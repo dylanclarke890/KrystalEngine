@@ -52,7 +52,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const ViewFunctionParameters &) const noexcept = default;
   };
 
-  using ViewFunction = css::FunctionNotation<css::ValueId::View, ViewFunctionParameters>;
+  using ViewFunction = FunctionNotation<ValueId::View, ViewFunctionParameters>;
 }
 
 namespace krys::web::css::traits
@@ -60,12 +60,12 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::ViewFunctionParameters>
   {
-    void operator()(StringBuilder &, const computed::ViewFunctionParameters &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::ViewFunctionParameters &) noexcept;
   };
 }
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD css::computed::ViewFunction ToComputedViewFunction(const css::specified::ViewFunction &value,
-                                                                    const StyleBuilderState &state) noexcept;
+  KRYS_NODISCARD computed::ViewFunction ToComputedViewFunction(const specified::ViewFunction &value,
+                                                               const StyleBuilderState &state) noexcept;
 }

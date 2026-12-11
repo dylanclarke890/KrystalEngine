@@ -61,15 +61,15 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD css::ValueId
-    ConvertSingleAnimationRangeNameToValueId(css::computed::SingleAnimationRangeName) noexcept;
+  KRYS_NODISCARD
+  ValueId ConvertSingleAnimationRangeNameToValueId(computed::SingleAnimationRangeName) noexcept;
 
-  KRYS_NODISCARD css::computed::SingleAnimationRangeName
-    ConvertValueIdToSingleAnimationRangeName(css::ValueId) noexcept;
+  KRYS_NODISCARD computed::SingleAnimationRangeName
+    ConvertValueIdToSingleAnimationRangeName(ValueId) noexcept;
 
   KRYS_NODISCARD
-  CSSOMString ConvertSingleAnimationRangeNameToRangeString(css::computed::SingleAnimationRangeName) noexcept;
+  CSSOMString ConvertSingleAnimationRangeNameToRangeString(computed::SingleAnimationRangeName) noexcept;
 
-  KRYS_NODISCARD css::computed::SingleAnimationRangeName
+  KRYS_NODISCARD computed::SingleAnimationRangeName
     ConvertRangeStringToSingleTimelineRangeName(const CSSOMString &) noexcept;
 }

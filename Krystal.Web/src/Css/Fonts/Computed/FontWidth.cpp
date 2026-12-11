@@ -33,9 +33,8 @@
 
 namespace krys::web::css::traits
 {
-  computed::FontWidth
-    ToComputed<computed::FontWidth>::operator()(const specified::FontWidth &value,
-                                                const css::StyleBuilderState &state) noexcept
+  computed::FontWidth ToComputed<computed::FontWidth>::operator()(const specified::FontWidth &value,
+                                                                  const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::Percentage<NonNegative> &percentage) -> computed::FontWidth

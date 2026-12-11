@@ -16,7 +16,6 @@ namespace krys::web::css::tests
       CHECK_FALSE(context.EnclosingRuleType);
       CHECK_FALSE(context.IsHTMLDocument);
       CHECK_FALSE(context.cssInternalAutoBaseParsingEnabled);
-      CHECK(context.PropertySettings == PropertySettings {});
     }
 
     SECTION("Base URL")

@@ -45,12 +45,12 @@ namespace krys::web::css
   namespace parse_property
   {
     // https://drafts.csswg.org/css-backgrounds/#border-image
-    KRYS_NODISCARD Maybe<css::specified::BorderImage>
+    KRYS_NODISCARD Maybe<specified::BorderImage>
       ConsumeBorderImageComponents(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     /// @brief Adds the longhands of `border-image` or `mask-border` (@p longhands, in its order) for
     /// @p components: each part as its typed value, or null (its initial value) when it's left out.
-    void AddBorderImageLonghands(ShorthandResult &result, const css::specified::BorderImage &components,
+    void AddBorderImageLonghands(ShorthandResult &result, const specified::BorderImage &components,
                                  const Array<PropertyId, 5uz> &longhands) noexcept;
 
     /// @brief Parses the `border` shorthand into its longhands.

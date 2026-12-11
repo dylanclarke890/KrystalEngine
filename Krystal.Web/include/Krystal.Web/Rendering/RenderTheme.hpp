@@ -775,12 +775,6 @@ namespace krys::web
       return false;
     }
 
-    // Used when we want to set computed style on a form control. Before Evaluation Time Zoom, we were
-    // setting the zoomed size on the computed style. In order to make sure this behavior remains if
-    // the flag is off, we return the used zoom value, which was being used before, when the flag
-    // is disabled and 1.0f when it is enabled so that we do not modify the value.
-    KRYS_NODISCARD static float UsedZoomForComputedStyle(const RenderStyle &) noexcept;
-
     KRYS_NODISCARD virtual ColorCache &GetColorCache(css::ColorOptions) const noexcept;
 
     KRYS_NODISCARD virtual Colour AutocorrectionReplacementMarkerColor(const RenderText &) const noexcept;

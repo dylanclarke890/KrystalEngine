@@ -149,13 +149,14 @@ namespace krys::web
         SetNeedsLayout(RenderObjectMarkingBehavior::MarkOnlyThis);
       }
 
-      innerTextRenderer->MutableStyle().SetLogicalHeight(
-        css::computed::PreferredSize::Fixed {inputContentBoxLogicalHeight.ToFloat()});
+      // The computed heights don't include the zoom the layout heights have.
+      innerTextRenderer->MutableStyle().SetLogicalHeight(css::computed::PreferredSize::Fixed {
+        inputContentBoxLogicalHeight.ToFloat() / innerTextRenderer->Style().UsedZoomForLength().Value});
       innerTextRenderer->SetNeedsLayout(RenderObjectMarkingBehavior::MarkOnlyThis);
       if (innerBlockRenderer)
       {
-        innerBlockRenderer->MutableStyle().SetLogicalHeight(
-          css::computed::PreferredSize::Fixed {inputContentBoxLogicalHeight.ToFloat()});
+        innerBlockRenderer->MutableStyle().SetLogicalHeight(css::computed::PreferredSize::Fixed {
+          inputContentBoxLogicalHeight.ToFloat() / innerBlockRenderer->Style().UsedZoomForLength().Value});
         innerBlockRenderer->SetNeedsLayout(RenderObjectMarkingBehavior::MarkOnlyThis);
       }
       innerTextLogicalHeight = inputContentBoxLogicalHeight;

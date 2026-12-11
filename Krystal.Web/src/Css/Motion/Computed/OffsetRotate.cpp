@@ -41,7 +41,7 @@ namespace krys::web::css::traits
 {
   computed::OffsetRotate
     ToComputed<computed::OffsetRotate>::operator()(const specified::OffsetRotate &rotate,
-                                                   const css::StyleBuilderState &state) noexcept
+                                                   const StyleBuilderState &state) noexcept
   {
     auto angleInDegrees = 0.0f;
     if (rotate.Angle)

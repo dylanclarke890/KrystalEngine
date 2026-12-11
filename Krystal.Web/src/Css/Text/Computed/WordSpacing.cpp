@@ -30,23 +30,17 @@
 
 namespace krys::web::css::traits
 {
-  computed::WordSpacing
-    ToComputed<computed::WordSpacing>::operator()(const specified::WordSpacing &value,
-                                                  const css::StyleBuilderState &state) noexcept
+  computed::WordSpacing ToComputed<computed::WordSpacing>::operator()(const specified::WordSpacing &value,
+                                                                      const StyleBuilderState &state) noexcept
   {
     auto conversionData = [&]() -> ToLengthConversionData
     {
       const auto &data = state.CssToLengthConversionData();
       if (state.UseSVGZoomRulesForLength())
       {
-        return data.CopyWithAdjustedZoom(1.0f);
-      }
-      auto zoom = state.ZoomWithTextZoomFactor();
-      if (zoom == data.Zoom())
-      {
         return data;
       }
-      return data.CopyWithAdjustedZoom(zoom, computed::WordSpacing::Fixed::Range.ZoomOptions);
+      return data.CopyWithAdjustedZoom(state.TextZoomFactor());
     }();
 
     return krys::SwitchOn(
@@ -54,7 +48,7 @@ namespace krys::web::css::traits
       [&](const auto &length) -> computed::WordSpacing
       {
         return computed::WordSpacing {
-          css::ToComputed(specified::LengthPercentage<AllUnzoomed> {length}, conversionData)};
+          css::ToComputed(specified::LengthPercentage<All> {length}, conversionData)};
       });
   }
 }

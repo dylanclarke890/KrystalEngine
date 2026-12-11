@@ -34,29 +34,29 @@ namespace krys::web::css
     return _inheritedData->Color;
   }
 
-  css::computed::LineWidth ComputedStyleProperties::OutlineWidth() const noexcept
+  computed::LineWidth ComputedStyleProperties::OutlineWidth() const noexcept
   {
     auto &outline = _nonInheritedData->BackgroundData->Outline;
-    if (static_cast<css::computed::OutlineStyle>(outline.OutlineStyle) == css::computed::OutlineStyle::None)
+    if (static_cast<computed::OutlineStyle>(outline.OutlineStyle) == computed::OutlineStyle::None)
     {
       return 0_css_px;
     }
-    if (static_cast<css::computed::OutlineStyle>(outline.OutlineStyle) == css::computed::OutlineStyle::Auto)
+    if (static_cast<computed::OutlineStyle>(outline.OutlineStyle) == computed::OutlineStyle::Auto)
     {
-      return css::computed::LineWidth {std::max(Evaluate<float>(outline.OutlineWidth, ZoomNeeded {}),
-                                                RenderTheme::PlatformFocusRingWidth())};
+      return computed::LineWidth {
+        std::max(outline.OutlineWidth.Value.UnresolvedValue(), RenderTheme::PlatformFocusRingWidth())};
     }
     return outline.OutlineWidth;
   }
 
-  css::computed::Length<> ComputedStyleProperties::OutlineOffset() const noexcept
+  computed::Length<> ComputedStyleProperties::OutlineOffset() const noexcept
   {
     auto &outline = _nonInheritedData->BackgroundData->Outline;
-    if (static_cast<css::computed::OutlineStyle>(outline.OutlineStyle) == css::computed::OutlineStyle::Auto)
+    if (static_cast<computed::OutlineStyle>(outline.OutlineStyle) == computed::OutlineStyle::Auto)
     {
-      return css::computed::Length<> {
-        Evaluate<float>(outline.OutlineOffset, ZoomNeeded {})
-        + RenderTheme::PlatformFocusRingOffset(Evaluate<float>(outline.OutlineWidth, ZoomNeeded {}))};
+      return computed::Length<> {
+        outline.OutlineOffset.UnresolvedValue()
+        + RenderTheme::PlatformFocusRingOffset(outline.OutlineWidth.Value.UnresolvedValue())};
     }
     return outline.OutlineOffset;
   }

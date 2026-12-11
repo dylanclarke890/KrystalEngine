@@ -36,8 +36,7 @@ namespace krys::web::css::traits
 {
   // MARK: - Serialisation
 
-  void Serialise<css::specified::Url>::operator()(StringBuilder &builder,
-                                                  const css::specified::Url &value) noexcept
+  void Serialise<specified::Url>::operator()(StringBuilder &builder, const specified::Url &value) noexcept
   {
     // https://drafts.csswg.org/cssom/#serialize-a-url
 
@@ -133,18 +132,17 @@ namespace krys::web::css
 
   namespace
   {
-    css::specified::Url CompleteUrl(const CSSOMString &string, const net::Url &baseUrl) noexcept
+    specified::Url CompleteUrl(const CSSOMString &string, const net::Url &baseUrl) noexcept
     {
       if (string.empty() || string.starts_with(u8'#'))
       {
-        return css::specified::Url {.Specified = string, .Resolved = net::Url {string}, .Modifiers = {}};
+        return specified::Url {.Specified = string, .Resolved = net::Url {string}, .Modifiers = {}};
       }
       if (baseUrl.IsNull() || baseUrl.IsAboutBlank())
       {
-        return css::specified::Url {.Specified = string, .Resolved = net::Url {}, .Modifiers = {}};
+        return specified::Url {.Specified = string, .Resolved = net::Url {}, .Modifiers = {}};
       }
-      return css::specified::Url {
-        .Specified = string, .Resolved = net::Url {baseUrl, string}, .Modifiers = {}};
+      return specified::Url {.Specified = string, .Resolved = net::Url {baseUrl, string}, .Modifiers = {}};
     }
   }
 }
@@ -160,7 +158,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::specified
 {
-  css::specified::Url Resolve(css::specified::Url &&url) noexcept
+  specified::Url Resolve(specified::Url &&url) noexcept
   {
     if (url.Resolved.IsNull())
     {

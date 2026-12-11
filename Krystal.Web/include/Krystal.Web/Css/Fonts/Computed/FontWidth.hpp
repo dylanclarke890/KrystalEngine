@@ -50,41 +50,41 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-width
   struct FontWidth
   {
-    using Percentage = css::computed::Percentage<css::NonNegative>;
+    using Percentage = computed::Percentage<NonNegative>;
 
-    FontWidth(css::keywords::Normal) noexcept : _platform {NormalWidthValue()}
+    FontWidth(keywords::Normal) noexcept : _platform {NormalWidthValue()}
     {
     }
 
-    FontWidth(css::keywords::UltraCondensed) noexcept : _platform {UltraCondensedWidthValue()}
+    FontWidth(keywords::UltraCondensed) noexcept : _platform {UltraCondensedWidthValue()}
     {
     }
 
-    FontWidth(css::keywords::ExtraCondensed) noexcept : _platform {ExtraCondensedWidthValue()}
+    FontWidth(keywords::ExtraCondensed) noexcept : _platform {ExtraCondensedWidthValue()}
     {
     }
 
-    FontWidth(css::keywords::Condensed) noexcept : _platform {CondensedWidthValue()}
+    FontWidth(keywords::Condensed) noexcept : _platform {CondensedWidthValue()}
     {
     }
 
-    FontWidth(css::keywords::SemiCondensed) noexcept : _platform {SemiCondensedWidthValue()}
+    FontWidth(keywords::SemiCondensed) noexcept : _platform {SemiCondensedWidthValue()}
     {
     }
 
-    FontWidth(css::keywords::SemiExpanded) noexcept : _platform {SemiExpandedWidthValue()}
+    FontWidth(keywords::SemiExpanded) noexcept : _platform {SemiExpandedWidthValue()}
     {
     }
 
-    FontWidth(css::keywords::Expanded) noexcept : _platform {ExpandedWidthValue()}
+    FontWidth(keywords::Expanded) noexcept : _platform {ExpandedWidthValue()}
     {
     }
 
-    FontWidth(css::keywords::ExtraExpanded) noexcept : _platform {ExtraExpandedWidthValue()}
+    FontWidth(keywords::ExtraExpanded) noexcept : _platform {ExtraExpandedWidthValue()}
     {
     }
 
-    FontWidth(css::keywords::UltraExpanded) noexcept : _platform {UltraExpandedWidthValue()}
+    FontWidth(keywords::UltraExpanded) noexcept : _platform {UltraExpandedWidthValue()}
     {
     }
 
@@ -127,7 +127,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::FontWidth>
   {
     KRYS_NODISCARD computed::FontWidth operator()(const specified::FontWidth &,
-                                                  const css::StyleBuilderState &) noexcept;
+                                                  const StyleBuilderState &) noexcept;
   };
 
   template <>

@@ -139,8 +139,6 @@ namespace krys::web
   template <typename TSize>
   float SVGLengthContext::ValueForSizeType(const TSize &size, css::ZoomFactor usedZoom,
                                            SVGLengthMode lengthMode) noexcept
-  requires(TSize::Fixed::Range.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed
-           || TSize::Calc::Range.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed)
   {
     return size.SwitchOn(
       [&](const typename TSize::Fixed &fixed) -> float { return css::Evaluate<float>(fixed, usedZoom); },
@@ -161,29 +159,6 @@ namespace krys::web
       [&](const auto &) -> float { return 0; });
   }
 
-  template <typename TSize>
-  float SVGLengthContext::ValueForSizeType(const TSize &size, css::ZoomNeeded zoomNeeded,
-                                           SVGLengthMode lengthMode) noexcept
-  {
-    return size.SwitchOn(
-      [&](const typename TSize::Fixed &fixed) -> float { return css::Evaluate<float>(fixed, zoomNeeded); },
-      [&](const typename TSize::Percentage &percentage) -> float
-      {
-        auto result = ConvertValueFromPercentageToUserUnits(percentage.Value / 100, lengthMode);
-        if (result.HasException())
-        {
-          return 0;
-        }
-        return result.ReleaseValue();
-      },
-      [&](const typename TSize::Calc &calc) -> float
-      {
-        auto viewportSize = this->ViewportSize().value_or(SizeF {});
-        return css::Evaluate<float>(calc, DimensionForLengthMode(lengthMode, viewportSize), zoomNeeded);
-      },
-      [&](const auto &) -> float { return 0; });
-  }
-
   float SVGLengthContext::ValueForLength(const css::computed::PreferredSize &size, css::ZoomFactor usedZoom,
                                          SVGLengthMode lengthMode) noexcept
   {
@@ -191,39 +166,39 @@ namespace krys::web
   }
 
   float SVGLengthContext::ValueForLength(const css::computed::LengthPercentage<> &size,
-                                         css::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
+                                         css::ZoomFactor usedZoom, SVGLengthMode lengthMode) noexcept
   {
-    return ValueForSizeType(size, zoomNeeded, lengthMode);
+    return ValueForSizeType(size, usedZoom, lengthMode);
   }
 
   float SVGLengthContext::ValueForLength(const css::computed::LengthPercentage<css::NonNegative> &size,
-                                         css::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
+                                         css::ZoomFactor usedZoom, SVGLengthMode lengthMode) noexcept
   {
-    return ValueForSizeType(size, zoomNeeded, lengthMode);
+    return ValueForSizeType(size, usedZoom, lengthMode);
   }
 
   float SVGLengthContext::ValueForLength(const css::computed::SVGRadiusComponent &size,
-                                         css::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
+                                         css::ZoomFactor usedZoom, SVGLengthMode lengthMode) noexcept
   {
-    return ValueForSizeType(size, zoomNeeded, lengthMode);
+    return ValueForSizeType(size, usedZoom, lengthMode);
   }
 
   float SVGLengthContext::ValueForLength(const css::computed::StrokeDasharrayValue &size,
-                                         css::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
+                                         css::ZoomFactor usedZoom, SVGLengthMode lengthMode) noexcept
   {
-    return ValueForSizeType(size, zoomNeeded, lengthMode);
+    return ValueForSizeType(size, usedZoom, lengthMode);
   }
 
   float SVGLengthContext::ValueForLength(const css::computed::StrokeDashoffset &size,
-                                         css::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
+                                         css::ZoomFactor usedZoom, SVGLengthMode lengthMode) noexcept
   {
-    return ValueForSizeType(size, zoomNeeded, lengthMode);
+    return ValueForSizeType(size, usedZoom, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const css::computed::StrokeWidth &size, css::ZoomNeeded zoomNeeded,
+  float SVGLengthContext::ValueForLength(const css::computed::StrokeWidth &size, css::ZoomFactor usedZoom,
                                          SVGLengthMode lengthMode) noexcept
   {
-    return ValueForSizeType(size, zoomNeeded, lengthMode);
+    return ValueForSizeType(size, usedZoom, lengthMode);
   }
 
   float SVGLengthContext::ComputeNonCalcLength(float inputValue, css::LengthUnit unit) const noexcept
@@ -239,48 +214,8 @@ namespace krys::web
       return 0.0f;
     }
 
-    auto resolvedValue = ClampTo<float>(css::ComputeNonCalcLengthDouble(inputValue, unit, *conversionData));
-
-    // "Font dependent" or "Root font dependent" resolve against computed font sizes, which may include
-    // CSS zoom scaling. However, lengths within the SVG subtree shall be resolved
-    // excluding zoom, because the (anonymous) RenderSVGViewportContainer applies zooming
-    // for the whole SVG subtree as an affine transform. Therefore any font-relative length
-    // within the SVG subtree needs to exclude the 'zoom' information.
-    if (css::IsFontRelativeLength(css::ToUnitType(unit)))
-    {
-      resolvedValue = RemoveZoomFromFontOrRootFontRelativeLength(resolvedValue, unit);
-    }
-
-    return resolvedValue;
-  }
-
-  float SVGLengthContext::RemoveZoomFromFontOrRootFontRelativeLength(float value,
-                                                                     css::LengthUnit unit) const noexcept
-  {
-    RefPtr<const SVGSvgElement> svgElement = ShareRefPtr(
-      _context->IsOutermostSVGSVGElement() ? Downcast<SVGSvgElement>(_context.get())
-                                           : DynamicDowncast<SVGSvgElement>(_context->ViewportElement()));
-
-    if (!svgElement || !svgElement->Renderer())
-    {
-      return value;
-    }
-
-    float usedZoom = 1.0f;
-
-    if (css::IsRootFontRelativeLength(css::ToUnitType(unit)))
-    {
-      if (auto *rootRenderer = svgElement->NodeDocument().DocumentElement()->Renderer())
-      {
-        usedZoom = rootRenderer->Style().UsedZoom();
-      }
-    }
-    else if (css::IsFontRelativeLength(css::ToUnitType(unit)))
-    {
-      usedZoom = svgElement->Renderer()->Style().UsedZoom();
-    }
-
-    return (usedZoom != 1.0f) ? value / usedZoom : value;
+    // Font-relative lengths resolve without the zoom, which the SVG subtree gets as a whole as a transform.
+    return ClampTo<float>(css::ComputeNonCalcLengthDouble(inputValue, unit, *conversionData));
   }
 
   ExceptionOr<float> SVGLengthContext::ResolveValueToUserUnits(float value,

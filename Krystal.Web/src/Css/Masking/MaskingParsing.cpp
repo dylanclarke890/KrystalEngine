@@ -59,11 +59,11 @@ namespace krys::web::css::parse_property
   bool ConsumeMaskPositionShorthand(TokenRange &tokens, PropertyParserState &state,
                                     const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {
-    CommaSeparated<SmallList<css::specified::PositionX, 0>> x;
-    CommaSeparated<SmallList<css::specified::PositionY, 0>> y;
+    CommaSeparated<SmallList<specified::PositionX, 0>> x;
+    CommaSeparated<SmallList<specified::PositionY, 0>> y;
     do
     {
-      auto position = Parse<css::specified::Position>(tokens, state);
+      auto position = Parse<specified::Position>(tokens, state);
       if (!position)
       {
         return false;

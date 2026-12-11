@@ -60,44 +60,41 @@ namespace krys::web::css::specified
 {
   namespace
   {
-    css::specified::TwoComponentPositionHorizontal
-      ToTwoComponent(const css::specified::ThreeComponentPositionHorizontal &component) noexcept
+    specified::TwoComponentPositionHorizontal
+      ToTwoComponent(const specified::ThreeComponentPositionHorizontal &component) noexcept
     {
-      return krys::SwitchOn(component.Offset,
-                            [](auto keyword) -> css::specified::TwoComponentPositionHorizontal
+      return krys::SwitchOn(component.Offset, [](auto keyword) -> specified::TwoComponentPositionHorizontal
                             { return {keyword}; });
     }
 
-    css::specified::TwoComponentPositionVertical
-      ToTwoComponent(const css::specified::ThreeComponentPositionVertical &component) noexcept
+    specified::TwoComponentPositionVertical
+      ToTwoComponent(const specified::ThreeComponentPositionVertical &component) noexcept
     {
-      return krys::SwitchOn(component.Offset, [](auto keyword) -> css::specified::TwoComponentPositionVertical
+      return krys::SwitchOn(component.Offset, [](auto keyword) -> specified::TwoComponentPositionVertical
                             { return {keyword}; });
     }
   }
 
-  Pair<css::specified::PositionX, css::specified::PositionY> Split(css::specified::Position position) noexcept
+  Pair<specified::PositionX, specified::PositionY> Split(specified::Position position) noexcept
   {
     // PositionX and PositionY don't utilize the three component variants, so the non-length containing item
     // must be converted to its two component variant.
 
     return krys::SwitchOn(
       krys::move(position.Value),
-      [&](const auto &components) -> Pair<css::specified::PositionX, css::specified::PositionY>
+      [&](const auto &components) -> Pair<specified::PositionX, specified::PositionY>
+      { return {specified::PositionX(get<0>(components)), specified::PositionY(get<1>(components))}; },
+      [&](const specified::ThreeComponentPositionHorizontalVerticalLengthFirst &components)
+        -> Pair<specified::PositionX, specified::PositionY>
       {
-        return {css::specified::PositionX(get<0>(components)), css::specified::PositionY(get<1>(components))};
+        return {specified::PositionX(get<0>(components)),
+                specified::PositionY(ToTwoComponent(get<1>(components)))};
       },
-      [&](const css::specified::ThreeComponentPositionHorizontalVerticalLengthFirst &components)
-        -> Pair<css::specified::PositionX, css::specified::PositionY>
+      [&](const specified::ThreeComponentPositionHorizontalVerticalLengthSecond &components)
+        -> Pair<specified::PositionX, specified::PositionY>
       {
-        return {css::specified::PositionX(get<0>(components)),
-                css::specified::PositionY(ToTwoComponent(get<1>(components)))};
-      },
-      [&](const css::specified::ThreeComponentPositionHorizontalVerticalLengthSecond &components)
-        -> Pair<css::specified::PositionX, css::specified::PositionY>
-      {
-        return {css::specified::PositionX(ToTwoComponent(get<0>(components))),
-                css::specified::PositionY(get<1>(components))};
+        return {specified::PositionX(ToTwoComponent(get<0>(components))),
+                specified::PositionY(get<1>(components))};
       });
   }
 }
@@ -144,14 +141,14 @@ namespace krys::web::css::parse_property
 
   namespace
   {
-    using css::specified::FourComponentPositionHorizontal;
-    using css::specified::FourComponentPositionVertical;
-    using css::specified::LengthPercentage;
-    using css::specified::Position;
-    using css::specified::ThreeComponentPositionHorizontal;
-    using css::specified::ThreeComponentPositionVertical;
-    using css::specified::TwoComponentPositionHorizontal;
-    using css::specified::TwoComponentPositionVertical;
+    using specified::FourComponentPositionHorizontal;
+    using specified::FourComponentPositionVertical;
+    using specified::LengthPercentage;
+    using specified::Position;
+    using specified::ThreeComponentPositionHorizontal;
+    using specified::ThreeComponentPositionVertical;
+    using specified::TwoComponentPositionHorizontal;
+    using specified::TwoComponentPositionVertical;
 
     using Component =
       Variant<keywords::Left, keywords::Right, keywords::XStart, keywords::XEnd, keywords::Top,
@@ -193,10 +190,10 @@ namespace krys::web::css::parse_property
     {
       if (auto horizontal = ComponentAs<TwoComponentPositionHorizontal>(component))
       {
-        return css::specified::TwoComponentPositionHorizontalVertical {
+        return specified::TwoComponentPositionHorizontalVertical {
           *horizontal, TwoComponentPositionVertical {keywords::Center {}}};
       }
-      return css::specified::TwoComponentPositionHorizontalVertical {
+      return specified::TwoComponentPositionHorizontalVertical {
         TwoComponentPositionHorizontal {keywords::Center {}},
         *ComponentAs<TwoComponentPositionVertical>(component)};
     }
@@ -221,15 +218,15 @@ namespace krys::web::css::parse_property
       {
         return null;
       }
-      return css::specified::TwoComponentPositionHorizontalVertical {*horizontal, *vertical};
+      return specified::TwoComponentPositionHorizontalVertical {*horizontal, *vertical};
     }
 
     // <bg-position-three>
     KRYS_NODISCARD Maybe<Position> PositionFrom(const Component &first, const Component &second,
                                                 const Component &third) noexcept
     {
-      using LengthFirst = css::specified::ThreeComponentPositionHorizontalVerticalLengthFirst;
-      using LengthSecond = css::specified::ThreeComponentPositionHorizontalVerticalLengthSecond;
+      using LengthFirst = specified::ThreeComponentPositionHorizontalVerticalLengthFirst;
+      using LengthSecond = specified::ThreeComponentPositionHorizontalVerticalLengthSecond;
 
       // The edge with an offset is either the first two components or the last two.
       auto fromParts = [](const Component &edge, const Component &offset,
@@ -270,7 +267,7 @@ namespace krys::web::css::parse_property
       {
         return null;
       }
-      return css::specified::FourComponentPositionHorizontalVertical {*horizontal, *vertical};
+      return specified::FourComponentPositionHorizontalVertical {*horizontal, *vertical};
     }
 
     enum class AllowThreeComponents : bool

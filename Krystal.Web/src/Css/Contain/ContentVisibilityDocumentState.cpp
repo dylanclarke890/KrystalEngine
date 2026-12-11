@@ -260,7 +260,7 @@ namespace krys::web::css
              candidate = ShareRefPtr<const Element>(candidate->ParentElementInComposedTree()))
         {
           if (candidate->Renderer()
-              && candidate->Renderer()->Style().ContentVisibility() == css::computed::ContentVisibility::Auto)
+              && candidate->Renderer()->Style().ContentVisibility() == computed::ContentVisibility::Auto)
           {
             found = candidate;
           }
@@ -307,8 +307,7 @@ namespace krys::web::css
     }
     for (auto *animation : WebAnimation::Instances())
     {
-      RefPtr styleOriginatedAnimation =
-        ShareRefPtr(DynamicDowncast<css::StyleOriginatedAnimation>(animation));
+      RefPtr styleOriginatedAnimation = ShareRefPtr(DynamicDowncast<StyleOriginatedAnimation>(animation));
       if (!styleOriginatedAnimation)
       {
         continue;

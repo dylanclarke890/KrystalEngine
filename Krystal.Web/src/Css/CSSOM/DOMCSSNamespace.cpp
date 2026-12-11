@@ -99,8 +99,7 @@ namespace krys::web
              != css::Parser::ParseResult::Error;
     }
 
-    if (propertyId == css::PropertyId::Invalid || !IsExposed(propertyId, context.PropertySettings)
-        || value.empty())
+    if (propertyId == css::PropertyId::Invalid || !IsExposed(propertyId) || value.empty())
     {
       return false;
     }

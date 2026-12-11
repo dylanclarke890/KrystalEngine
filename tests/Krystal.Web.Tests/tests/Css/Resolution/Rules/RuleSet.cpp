@@ -1,13 +1,19 @@
 ﻿#include "Krystal.Web/Css/Resolution/Rules/RuleSet.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/StyleTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Animations/KeyframeRule.hpp"
+#include "Krystal.Web/Css/Cascade/ImportRule.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Resolution/Rules/RuleSetBuilder.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Selectors/Selector.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
+#include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -190,7 +196,9 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("RuleSet: cascade layers", "[Style][RuleSet]")
+  TEST_CASE("RuleSet: cascade layers",
+            "[Style][RuleSet][css-cascade-5:layer-ordering][css-cascade-5:unnamed-layers]"
+            "[css-cascade-5:layer-declaration][css-cascade-5:at-import]")
   {
     auto sheet = ParseSheet(u8"@layer a, b; @layer b { .x {} } @layer a { .y {} @layer c { .z {} } }"
                             u8"@layer { .anon {} } @layer a.c { .w {} } .u {}");
@@ -221,6 +229,23 @@ namespace krys::web::css::tests
       auto a = anonymousRuleSet->CascadeLayerPriorityFor(anonymousRuleSet->ClassRules(Atom(u8"a"))->front());
       auto b = anonymousRuleSet->CascadeLayerPriorityFor(anonymousRuleSet->ClassRules(Atom(u8"b"))->front());
       REQUIRE(b > a);
+    }
+
+    SECTION("A layered import declares its layer even when its style sheet isn't loaded")
+    {
+      auto imports =
+        ParseSheet(u8"@import url(unloaded.css) layer(b); @import url(hidden.css) print layer(c);"
+                   u8"@layer a { .a {} } @layer b { .b {} } @layer c { .c {} }");
+      REQUIRE_FALSE(imports->ImportRules().front()->StyleSheet());
+      auto importsRuleSet = Build(*imports);
+      auto layerPriority = [&](utf8_stringview className)
+      {
+        return importsRuleSet->CascadeLayerPriorityFor(importsRuleSet->ClassRules(Atom(className))->front());
+      };
+      // b is declared by the import, before a.
+      REQUIRE(layerPriority(u8"a") > layerPriority(u8"b"));
+      // The print import's conditions are false, so c is declared by its @layer rule, after a.
+      REQUIRE(layerPriority(u8"c") > layerPriority(u8"a"));
     }
   }
 
@@ -361,5 +386,31 @@ namespace krys::web::css::tests
     auto ruleSet = Build(*sheet);
     REQUIRE_FALSE(ruleSet->PositionTryRuleForName(Atom(u8"--p")));
     REQUIRE(ruleSet->RuleCount() == 1u);
+  }
+
+  TEST_CASE("RuleSet: at-rules in layers follow the layer order", "[Style][RuleSet][css-cascade-5:layering]")
+  {
+    css::tests::ResolverFixture fixture {
+      u8"<!DOCTYPE html><style>@keyframes k { from { --n: unlayered; } }</style>"
+      u8"<body></body>"};
+    auto &document = *fixture.Document;
+    document.UpdateStyleIfNeeded();
+
+    auto keyframesText = [&]
+    {
+      auto keyframes = fixture.GetResolver().KeyframeRulesForName(Atom(u8"k"), nullptr);
+      REQUIRE(keyframes.size() == 1uz);
+      return ToNarrow(keyframes.front()->Properties().AsText());
+    };
+    REQUIRE(keyframesText() == "--n: unlayered;");
+
+    // A later style sheet's layered keyframes lose to the earlier unlayered ones, also when the sheet is
+    // added to the existing rule set rather than rebuilding it.
+    auto style = document.CreateElement(u8"style").ReleaseValue();
+    REQUIRE_FALSE(
+      style->TextContent(u8"@layer a { @keyframes k { from { --n: layered; } } }").HasException());
+    REQUIRE_FALSE(document.Body()->AppendChild(*style).HasException());
+    document.UpdateStyleIfNeeded();
+    CHECK(keyframesText() == "--n: unlayered;");
   }
 }

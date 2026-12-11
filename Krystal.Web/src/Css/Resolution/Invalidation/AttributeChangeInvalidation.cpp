@@ -115,12 +115,12 @@ namespace krys::web::css
         for (auto &selector : invalidationRuleSet.InvalidationSelectors)
         {
           krys_debug_assert(selector.IsAttributeSelector());
-          bool oldMatches = oldValueAtom
-                            && css::SelectorChecker::AttributeSelectorMatches(*_element, attributeName,
-                                                                              *oldValueAtom, selector);
-          bool newMatches = newValueAtom
-                            && css::SelectorChecker::AttributeSelectorMatches(*_element, attributeName,
-                                                                              *newValueAtom, selector);
+          bool oldMatches =
+            oldValueAtom
+            && SelectorChecker::AttributeSelectorMatches(*_element, attributeName, *oldValueAtom, selector);
+          bool newMatches =
+            newValueAtom
+            && SelectorChecker::AttributeSelectorMatches(*_element, attributeName, *newValueAtom, selector);
           if (oldMatches != newMatches)
           {
             StyleInvalidator::AddToMatchElementRuleSets(_matchElementRuleSets, invalidationRuleSet);

@@ -45,7 +45,7 @@ namespace krys::web::css::computed
   {
     using Platform = web::FontVariantNumericValues;
 
-    constexpr FontVariantNumeric(css::keywords::Normal) noexcept : _platform {}
+    constexpr FontVariantNumeric(keywords::Normal) noexcept : _platform {}
     {
     }
 
@@ -74,62 +74,60 @@ namespace krys::web::css::computed
 
       if (IsNormal())
       {
-        return visitor(css::keywords::Normal {});
+        return visitor(keywords::Normal {});
       }
 
-      auto figureValue =
-        [](auto value) -> Maybe<Variant<css::keywords::LiningNums, css::keywords::OldstyleNums>>
+      auto figureValue = [](auto value) -> Maybe<Variant<keywords::LiningNums, keywords::OldstyleNums>>
       {
         using enum FontVariantNumericFigure;
         switch (value)
         {
-          case Normal:          return std::nullopt;
-          case LiningNumbers:   return css::keywords::LiningNums {};
-          case OldStyleNumbers: return css::keywords::OldstyleNums {};
+          case Normal:          return null;
+          case LiningNumbers:   return keywords::LiningNums {};
+          case OldStyleNumbers: return keywords::OldstyleNums {};
         }
         krys_unreachable();
       };
-      auto spacingValue =
-        [](auto value) -> Maybe<Variant<css::keywords::ProportionalNums, css::keywords::TabularNums>>
+      auto spacingValue = [](auto value) -> Maybe<Variant<keywords::ProportionalNums, keywords::TabularNums>>
       {
         using enum FontVariantNumericSpacing;
         switch (value)
         {
-          case Normal:              return std::nullopt;
-          case ProportionalNumbers: return css::keywords::ProportionalNums {};
-          case TabularNumbers:      return css::keywords::TabularNums {};
+          case Normal:              return null;
+          case ProportionalNumbers: return keywords::ProportionalNums {};
+          case TabularNumbers:      return keywords::TabularNums {};
         }
         krys_unreachable();
       };
       auto fractionValue =
-        [](auto value) -> Maybe<Variant<css::keywords::DiagonalFractions, css::keywords::StackedFractions>>
+        [](auto value) -> Maybe<Variant<keywords::DiagonalFractions, keywords::StackedFractions>>
       {
         using enum FontVariantNumericFraction;
         switch (value)
         {
-          case Normal:            return std::nullopt;
-          case DiagonalFractions: return css::keywords::DiagonalFractions {};
-          case StackedFractions:  return css::keywords::StackedFractions {};
+          case Normal:            return null;
+          case DiagonalFractions: return keywords::DiagonalFractions {};
+          case StackedFractions:  return keywords::StackedFractions {};
         }
         krys_unreachable();
       };
-      auto ordinalValue = [](auto value) -> Maybe<css::keywords::Ordinal>
+      auto ordinalValue = [](auto value) -> Maybe<keywords::Ordinal>
       {
         using enum FontVariantNumericOrdinal;
         switch (value)
         {
-          case Normal: return std::nullopt;
-          case Yes:    return css::keywords::Ordinal {};
+          case Normal: return null;
+          case Yes:    return keywords::Ordinal {};
         }
         krys_unreachable();
       };
-      auto slashedZeroValue = [](auto value) -> Maybe<css::keywords::SlashedZero>
+      auto slashedZeroValue = [](auto value) -> Maybe<keywords::SlashedZero>
       {
         using enum FontVariantNumericSlashedZero;
         switch (value)
         {
-          case Normal: return std::nullopt;
-          case Yes:    return css::keywords::SlashedZero {};
+          case Normal: return null;
+          case Yes:    return keywords::SlashedZero {};
         }
         krys_unreachable();
       };

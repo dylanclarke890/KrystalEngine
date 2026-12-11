@@ -24,7 +24,6 @@
 
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
-#include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/TextAffinity.hpp"
@@ -636,9 +635,9 @@ namespace krys::web
     const auto &objectPosition = Style().ObjectPosition();
 
     auto xOffset = css::Evaluate<LayoutUnit>(objectPosition.X, contentRect.Width() - finalRect.Width(),
-                                             css::ZoomNeeded {});
+                                             Style().UsedZoomForLength());
     auto yOffset = css::Evaluate<LayoutUnit>(objectPosition.Y, contentRect.Height() - finalRect.Height(),
-                                             css::ZoomNeeded {});
+                                             Style().UsedZoomForLength());
 
     finalRect.Move(xOffset, yOffset);
 

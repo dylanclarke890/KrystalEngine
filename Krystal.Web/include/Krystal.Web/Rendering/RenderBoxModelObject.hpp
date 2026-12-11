@@ -31,7 +31,6 @@
 #include "Krystal.Web/Css/Sizing/Computed/MaximumSize.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/MinimumSize.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
@@ -371,7 +370,7 @@ namespace krys::web
       {
         containerWidth = ContainingBlockLogicalWidthForContent();
       }
-      return css::EvaluateMinimum<LayoutUnit>(value, containerWidth, css::ZoomNeeded {});
+      return css::EvaluateMinimum<LayoutUnit>(value, containerWidth, Style().UsedZoomForLength());
     }
 
     KRYS_NODISCARD LayoutUnit ResolveLengthPercentageUsingContainerLogicalWidth(

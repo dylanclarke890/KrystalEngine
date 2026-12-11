@@ -39,7 +39,8 @@ namespace krys::web::layout
 
     // https://www.w3.org/TR/css-grid-1/#algo-init
     KRYS_NODISCARD List<UnsizedTrack>
-      InitializeTrackSizes(const TrackSizingFunctionsList &trackSizingFunctionsList) noexcept
+      InitializeTrackSizes(const TrackSizingFunctionsList &trackSizingFunctionsList,
+                           const css::ZoomFactor &zoom) noexcept
     {
       List<UnsizedTrack> unsizedTracks;
       unsizedTracks.reserve(trackSizingFunctionsList.size());
@@ -57,7 +58,7 @@ namespace krys::web::layout
             const auto &trackBreadthLength = minTrackSizingFunction.Length();
             if (auto fixedValue = trackBreadthLength.TryFixed())
             {
-              return css::Evaluate<LayoutUnit>(*fixedValue, css::ZoomNeeded {});
+              return css::Evaluate<LayoutUnit>(*fixedValue, zoom);
             }
 
             if (trackBreadthLength.TryPercentage())
@@ -90,7 +91,7 @@ namespace krys::web::layout
           {
             if (auto fixedValue = maxTrackSizingFunction.Length().TryFixed())
             {
-              return css::Evaluate<LayoutUnit>(*fixedValue, css::ZoomNeeded {});
+              return css::Evaluate<LayoutUnit>(*fixedValue, zoom);
             }
           }
 
@@ -114,10 +115,11 @@ namespace krys::web::layout
 
   // https://drafts.csswg.org/css-grid-1/#algo-track-sizing
   TrackSizes TrackSizingAlgorithm::SizeTracks(const PlacedGridItems &,
-                                              const TrackSizingFunctionsList &trackSizingFunctions) noexcept
+                                              const TrackSizingFunctionsList &trackSizingFunctions,
+                                              const css::ZoomFactor &zoom) noexcept
   {
     // 1. Initialize Track Sizes
-    auto unsizedTracks = InitializeTrackSizes(trackSizingFunctions);
+    auto unsizedTracks = InitializeTrackSizes(trackSizingFunctions, zoom);
 
     // FIXME: 2. Resolve Intrinsic Track Sizes
     // FIXME: 3. Maximize Tracks

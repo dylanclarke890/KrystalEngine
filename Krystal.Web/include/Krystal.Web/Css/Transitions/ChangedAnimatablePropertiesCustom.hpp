@@ -43,7 +43,7 @@ namespace krys::web::css
     {
       if (a.CursorType != b.CursorType)
       {
-        changingProperties.Set(css::PropertyId::Cursor);
+        changingProperties.Set(PropertyId::Cursor);
       }
     }
 
@@ -52,7 +52,7 @@ namespace krys::web::css
     {
       if (a.SpecifiedZIndex() != b.SpecifiedZIndex())
       {
-        changingProperties.Set(css::PropertyId::ZIndex);
+        changingProperties.Set(PropertyId::ZIndex);
       }
     }
   };

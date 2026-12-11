@@ -28,10 +28,9 @@
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Executor.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKey.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/TreeMappings.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp"
 #include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
 
@@ -95,7 +94,7 @@ namespace krys::web::css::specified::calc
       return null;
     }
 
-    return ExecuteOperation<ToCalculationTreeOp<Op>::Op>(args.value()...);
+    return ExecuteOperation<Op::Op>(args.value()...);
   }
 
   template <typename Op>
@@ -103,16 +102,16 @@ namespace krys::web::css::specified::calc
                                                                    const EvaluationOptions &options) noexcept
   {
     bool failure = false;
-    auto result = ExecuteOperation<ToCalculationTreeOp<Op>::Op>(op->Children.Value,
-                                                                [&](const auto &child) -> double
-                                                                {
-                                                                  if (auto value = Evaluate(child, options))
-                                                                  {
-                                                                    return *value;
-                                                                  }
-                                                                  failure = true;
-                                                                  return Limits<double>::quiet_NaN();
-                                                                });
+    auto result = ExecuteOperation<Op::Op>(op->Children,
+                                           [&](const auto &child) -> double
+                                           {
+                                             if (auto value = Evaluate(child, options))
+                                             {
+                                               return *value;
+                                             }
+                                             failure = true;
+                                             return Limits<double>::quiet_NaN();
+                                           });
 
     if (failure)
     {
@@ -285,17 +284,17 @@ namespace krys::web::css::specified::calc
       [&](const Random::SharingFixed &sharingFixed) -> Maybe<double>
       {
         return sharingFixed.Value.SwitchOn(
-          [&](const css::specified::Number<css::ClosedUnitRange>::Literal &literal) -> Maybe<double>
+          [&](const specified::Number<ClosedUnitRange>::Literal &literal) -> Maybe<double>
           { return literal.Value; },
-          [&](const css::specified::Number<css::ClosedUnitRange>::Calc &calc) -> Maybe<double>
-          { return calc.Evaluate(css::NumericKind::Number, *options.ConversionData->StyleBuilderState()); });
+          [&](const specified::Number<ClosedUnitRange>::Calc &calc) -> Maybe<double>
+          { return calc.Evaluate(NumericKind::Number, *options.ConversionData->StyleBuilderState()); });
       });
     if (!randomBaseValue)
     {
       return null;
     }
 
-    return ExecuteOperation<ToCalculationTreeOp<Random>::Op>(*randomBaseValue, *min, *max, *step);
+    return ExecuteOperation<Random::Op>(*randomBaseValue, *min, *max, *step);
   }
 
   Maybe<double> Evaluate(const IndirectNode<Anchor> &anchor, const EvaluationOptions &options) noexcept
@@ -334,15 +333,15 @@ namespace krys::web::css::specified::calc
 
     auto builderState = options.ConversionData->StyleBuilderState();
 
-    Maybe<css::computed::ScopedName> anchorSizeScopedName;
+    Maybe<computed::ScopedName> anchorSizeScopedName;
     if (anchorSize->ElementName != null)
     {
-      anchorSizeScopedName = css::computed::ScopedName {.Name = anchorSize->ElementName,
-                                                        .ScopeOrdinal = builderState->StyleScopeOrdinal()};
+      anchorSizeScopedName = computed::ScopedName {.Name = anchorSize->ElementName,
+                                                   .ScopeOrdinal = builderState->StyleScopeOrdinal()};
     }
 
     auto result =
-      css::AnchorPositionEvaluator::EvaluateSize(*builderState, anchorSizeScopedName, anchorSize->Dimension);
+      AnchorPositionEvaluator::EvaluateSize(*builderState, anchorSizeScopedName, anchorSize->Dimension);
 
     if (!result && anchorSize->Fallback)
     {
@@ -371,7 +370,7 @@ namespace krys::web::css::specified::calc
     {
       argument = deg2rad(*argument);
     }
-    return ExecuteOperation<ToCalculationTreeOp<Op>::Op>(*argument);
+    return ExecuteOperation<Op::Op>(*argument);
   }
 
   Maybe<double> Evaluate(const IndirectNode<Sin> &root, const EvaluationOptions &options) noexcept
@@ -393,7 +392,8 @@ namespace krys::web::css::specified::calc
   Maybe<double> Evaluate(const IndirectNode<Op> &root, const EvaluationOptions &options) noexcept
   {
     return krys::apply([&](const auto &...x)
-                       { return ExecuteMathOperationAfterUnwrapping<Op>(Evaluate(x, options)...); }, *root);
+                       { return ExecuteMathOperationAfterUnwrapping<Op>(Evaluate(x, options)...); },
+                       root->Tie());
   }
 
   Maybe<double> EvaluateDouble(const Tree &tree, const EvaluationOptions &options) noexcept
@@ -406,17 +406,17 @@ namespace krys::web::css::specified::calc
     auto builderState = options.ConversionData->StyleBuilderState();
 
     auto side = krys::SwitchOn(
-      anchor.Side, [&](const Child &percentage) -> css::AnchorPositionEvaluator::Side
+      anchor.Side, [&](const Child &percentage) -> AnchorPositionEvaluator::Side
       { return Evaluate(percentage, options).value_or(0) / 100; },
-      [&](ValueId sideId) -> css::AnchorPositionEvaluator::Side { return sideId; });
+      [&](ValueId sideId) -> AnchorPositionEvaluator::Side { return sideId; });
 
-    Maybe<css::computed::ScopedName> anchorScopedName;
+    Maybe<computed::ScopedName> anchorScopedName;
     if (anchor.ElementName != null)
     {
-      anchorScopedName = css::computed::ScopedName {.Name = anchor.ElementName,
-                                                    .ScopeOrdinal = builderState->StyleScopeOrdinal()};
+      anchorScopedName =
+        computed::ScopedName {.Name = anchor.ElementName, .ScopeOrdinal = builderState->StyleScopeOrdinal()};
     }
 
-    return css::AnchorPositionEvaluator::Evaluate(*builderState, anchorScopedName, side);
+    return AnchorPositionEvaluator::Evaluate(*builderState, anchorScopedName, side);
   }
 }

@@ -48,10 +48,10 @@ namespace krys::web::css::traits
 
     // Both must be length-percentage values
     return a.SwitchOn(
-      [&](const computed::LengthPercentage<NonNegativeUnzoomed> &aValue)
+      [&](const computed::LengthPercentage<NonNegative> &aValue)
       {
         return b.SwitchOn(
-          [&](const computed::LengthPercentage<NonNegativeUnzoomed> &bValue) -> computed::ItemTolerance
+          [&](const computed::LengthPercentage<NonNegative> &bValue) -> computed::ItemTolerance
           { return css::Blend(aValue, bValue, context); },
           [&](const auto &) -> computed::ItemTolerance
           {

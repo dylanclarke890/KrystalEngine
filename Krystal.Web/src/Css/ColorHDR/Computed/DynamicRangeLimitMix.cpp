@@ -39,16 +39,16 @@ namespace krys::web::css::computed
   {
     krys::SwitchOn(
       limit,
-      [&](const css::keywords::Standard &)
+      [&](const keywords::Standard &)
       {
         addingTo->Standard.Value += mixPercentage.Value; /* implicit multiplication by (100 / 100) elided */
       },
-      [&](const css::keywords::Constrained &)
+      [&](const keywords::Constrained &)
       {
         addingTo->Constrained.Value +=
           mixPercentage.Value; /* implicit multiplication by (100 / 100) elided */
       },
-      [&](const css::keywords::NoLimit &)
+      [&](const keywords::NoLimit &)
       {
         addingTo->NoLimit.Value += mixPercentage.Value; /* implicit multiplication by (100 / 100) elided */
       },
@@ -73,7 +73,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   computed::DynamicRangeLimitMixFunction ToComputed<computed::DynamicRangeLimitMixFunction>::operator()(
-    const specified::DynamicRangeLimitMixFunction &mix, const css::StyleBuilderState &state) noexcept
+    const specified::DynamicRangeLimitMixFunction &mix, const StyleBuilderState &state) noexcept
   {
     return this->operator()(mix, state.CssToLengthConversionData());
   }

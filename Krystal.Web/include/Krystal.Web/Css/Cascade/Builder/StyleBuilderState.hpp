@@ -85,7 +85,7 @@ namespace krys::web::css
   class StyleBuilderState;
 
   void MaybeUpdateFontForLetterSpacingOrWordSpacing(StyleBuilderState &,
-                                                    const css::ComputedStyleDependencies &) noexcept;
+                                                    const ComputedStyleDependencies &) noexcept;
 
   enum class ApplyValueType : uint8
   {
@@ -96,8 +96,8 @@ namespace krys::web::css
 
   struct StyleBuilderPositionTryFallback
   {
-    RefPtr<const css::StyleProperties> Properties;
-    List<css::computed::PositionTryFallbackTactic> Tactics;
+    RefPtr<const StyleProperties> Properties;
+    List<computed::PositionTryFallbackTactic> Tactics;
   };
 
   struct StyleBuilderContext
@@ -106,7 +106,7 @@ namespace krys::web::css
     const RenderStyle *ParentStyle {};
     const RenderStyle *RootElementStyle {};
     RefPtr<const web::Element> Element;
-    css::StyleTreeResolutionState *TreeResolutionState {};
+    StyleTreeResolutionState *TreeResolutionState {};
     Maybe<StyleBuilderPositionTryFallback> PositionTryFallback;
   };
 
@@ -114,7 +114,7 @@ namespace krys::web::css
   {
     // See the comment in maybeUpdateFontForLetterSpacingOrWordSpacing() about why this needs to be a friend.
     friend void MaybeUpdateFontForLetterSpacingOrWordSpacing(StyleBuilderState &,
-                                                             const css::ComputedStyleDependencies &) noexcept;
+                                                             const ComputedStyleDependencies &) noexcept;
 
     friend class StyleBuilder;
     KRYS_NON_COPY_MOVABLE(StyleBuilderState);
@@ -124,9 +124,9 @@ namespace krys::web::css
     RenderStyle &_style;
     StyleBuilderContext _context;
 
-    const css::ToLengthConversionData _cssToLengthConversionData;
+    const ToLengthConversionData _cssToLengthConversionData;
 
-    std::bitset<css::TotalPropertyIdValues> _invalidAtComputedValueTimeProperties;
+    std::bitset<TotalPropertyIdValues> _invalidAtComputedValueTimeProperties;
 
     // The declaration being applied, which the builder sets.
     const PropertyCascade::Property *_currentProperty {nullptr};
@@ -171,7 +171,7 @@ namespace krys::web::css
       return _context.Element.get();
     }
 
-    inline void SetZoom(css::computed::Zoom) noexcept;
+    inline void SetZoom(computed::Zoom) noexcept;
 
     inline void SetUsedZoom(float) noexcept;
 
@@ -193,18 +193,19 @@ namespace krys::web::css
 
     KRYS_NODISCARD inline const FontCascadeDescription &ParentFontDescription() const noexcept;
 
-    KRYS_NODISCARD float ZoomWithTextZoomFactor() const noexcept;
+    /// @brief The frame's text zoom, which the computed font size and spacing include.
+    KRYS_NODISCARD float TextZoomFactor() const noexcept;
 
     KRYS_NODISCARD bool UseSVGZoomRules() const noexcept;
 
     KRYS_NODISCARD bool UseSVGZoomRulesForLength() const noexcept;
 
-    KRYS_NODISCARD css::ScopeOrdinal StyleScopeOrdinal() const noexcept
+    KRYS_NODISCARD ScopeOrdinal StyleScopeOrdinal() const noexcept
     {
       return _currentProperty->StyleScopeOrdinal;
     }
 
-    KRYS_NODISCARD RefPtr<StyleImage> CreateStyleImage(const css::specified::Image &) const noexcept;
+    KRYS_NODISCARD RefPtr<StyleImage> CreateStyleImage(const specified::Image &) const noexcept;
 
     KRYS_NODISCARD const List<CSSOMStringAtom> &RegisteredContentAttributes() const noexcept
     {
@@ -213,7 +214,7 @@ namespace krys::web::css
 
     void RegisterContentAttribute(const CSSOMStringAtom &attributeLocalName) noexcept;
 
-    KRYS_NODISCARD const css::ToLengthConversionData &CssToLengthConversionData() const noexcept
+    KRYS_NODISCARD const ToLengthConversionData &CssToLengthConversionData() const noexcept
     {
       return _cssToLengthConversionData;
     }
@@ -223,7 +224,7 @@ namespace krys::web::css
       return _currentProperty && _currentProperty->Origin == PropertyCascade::Origin::Author;
     }
 
-    KRYS_NODISCARD css::PropertyId CssPropertyId() const noexcept;
+    KRYS_NODISCARD PropertyId CssPropertyId() const noexcept;
 
     KRYS_NODISCARD bool IsCurrentPropertyInvalidAtComputedValueTime() const noexcept;
 
@@ -233,8 +234,8 @@ namespace krys::web::css
 
     void SetUsesContainerUnits() noexcept;
 
-    KRYS_NODISCARD double LookupCSSRandomBaseValue(const css::specified::calc::RandomCachingKey &,
-                                                   Maybe<css::keywords::ElementShared>) const noexcept;
+    KRYS_NODISCARD double LookupCSSRandomBaseValue(const specified::calc::RandomCachingKey &,
+                                                   Maybe<keywords::ElementShared>) const noexcept;
 
     // Accessors for sibling information used by the sibling-count() and sibling-index() CSS functions.
     KRYS_NODISCARD uint32 SiblingCount() noexcept;
@@ -257,21 +258,21 @@ namespace krys::web::css
 
     void SetFontSize(FontCascadeDescription &, float size) noexcept;
 
-    inline void SetFontDescriptionKeywordSizeFromIdentifier(css::ValueId) noexcept;
+    inline void SetFontDescriptionKeywordSizeFromIdentifier(ValueId) noexcept;
 
     inline void SetFontDescriptionIsAbsoluteSize(bool) noexcept;
 
     inline void SetFontDescriptionFontSize(float) noexcept;
 
-    inline void SetFontDescriptionFamilies(css::computed::FontFamily) noexcept;
+    inline void SetFontDescriptionFamilies(computed::FontFamily) noexcept;
 
-    inline void SetFontDescriptionFeatureSettings(css::computed::FontFeatureSettings) noexcept;
+    inline void SetFontDescriptionFeatureSettings(computed::FontFeatureSettings) noexcept;
 
-    inline void SetFontDescriptionFontPalette(css::computed::FontPalette) noexcept;
+    inline void SetFontDescriptionFontPalette(computed::FontPalette) noexcept;
 
-    inline void SetFontDescriptionFontSizeAdjust(css::computed::FontSizeAdjust) noexcept;
+    inline void SetFontDescriptionFontSizeAdjust(computed::FontSizeAdjust) noexcept;
 
-    inline void SetFontDescriptionFontStyle(css::computed::FontStyle) noexcept;
+    inline void SetFontDescriptionFontStyle(computed::FontStyle) noexcept;
 
     inline void SetFontDescriptionFontSynthesisSmallCaps(FontSynthesisLonghandValue) noexcept;
 
@@ -283,13 +284,13 @@ namespace krys::web::css
 
     inline void SetFontDescriptionOpticalSizing(FontOpticalSizing) noexcept;
 
-    inline void SetFontDescriptionSpecifiedLocale(css::computed::ContentLanguage) noexcept;
+    inline void SetFontDescriptionSpecifiedLocale(computed::ContentLanguage) noexcept;
 
-    inline void SetFontDescriptionTextAutospace(css::computed::TextAutospace) noexcept;
+    inline void SetFontDescriptionTextAutospace(computed::TextAutospace) noexcept;
 
     inline void SetFontDescriptionTextRenderingMode(TextRenderingMode) noexcept;
 
-    inline void SetFontDescriptionTextSpacingTrim(css::computed::TextSpacingTrim) noexcept;
+    inline void SetFontDescriptionTextSpacingTrim(computed::TextSpacingTrim) noexcept;
 
     inline void SetFontDescriptionVariantCaps(FontVariantCaps) noexcept;
 
@@ -297,23 +298,23 @@ namespace krys::web::css
 
     inline void SetFontDescriptionVariantPosition(FontVariantPosition) noexcept;
 
-    inline void SetFontDescriptionVariationSettings(css::computed::FontVariationSettings) noexcept;
+    inline void SetFontDescriptionVariationSettings(computed::FontVariationSettings) noexcept;
 
-    inline void SetFontDescriptionWeight(css::computed::FontWeight) noexcept;
+    inline void SetFontDescriptionWeight(computed::FontWeight) noexcept;
 
-    inline void SetFontDescriptionWidth(css::computed::FontWidth) noexcept;
+    inline void SetFontDescriptionWidth(computed::FontWidth) noexcept;
 
-    inline void SetFontDescriptionVariantAlternates(css::computed::FontVariantAlternates) noexcept;
+    inline void SetFontDescriptionVariantAlternates(computed::FontVariantAlternates) noexcept;
 
-    inline void SetFontDescriptionVariantEastAsian(css::computed::FontVariantEastAsian) noexcept;
+    inline void SetFontDescriptionVariantEastAsian(computed::FontVariantEastAsian) noexcept;
 
     inline void SetFontDescriptionKeywordSize(uint32) noexcept;
 
-    inline void SetFontDescriptionVariantLigatures(css::computed::FontVariantLigatures) noexcept;
+    inline void SetFontDescriptionVariantLigatures(computed::FontVariantLigatures) noexcept;
 
-    inline void SetFontDescriptionVariantNumeric(css::computed::FontVariantNumeric) noexcept;
+    inline void SetFontDescriptionVariantNumeric(computed::FontVariantNumeric) noexcept;
 
-    void DisableNativeAppearanceIfNeeded(css::PropertyId, PropertyCascade::Origin) noexcept;
+    void DisableNativeAppearanceIfNeeded(PropertyId, PropertyCascade::Origin) noexcept;
 
   private:
     void AdjustStyleForInterCharacterRuby() noexcept;

@@ -41,7 +41,6 @@ namespace krys::web
     int32 DefaultFixedFontSize {13};
     int32 MinimumFontSize {0};
     int32 MinimumLogicalFontSize {0};
-    bool EvaluationTimeZoomEnabled {false};
     /// @brief Whether characters no family has try the pictograph family before the registered fonts.
     bool FontFallbackPrefersPictographs {false};
     /// @brief The families the generic families resolve to; none by default, so they use the bundled font.

@@ -33,7 +33,7 @@
 namespace krys::web::css::computed
 {
   // <dasharray-value> = [ <length-percentage [0,∞]> | <number [0,∞]>@(converted-to-px) ]
-  using StrokeDasharrayValueLength = css::computed::LengthPercentage<css::NonNegative>;
+  using StrokeDasharrayValueLength = computed::LengthPercentage<NonNegative>;
 
   struct StrokeDasharrayValue
   {
@@ -47,12 +47,11 @@ namespace krys::web::css::computed
     {
     }
 
-    StrokeDasharrayValue(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Value {constant}
+    StrokeDasharrayValue(UnitConstant<LengthUnit::Px> constant) noexcept : Value {constant}
     {
     }
 
-    StrokeDasharrayValue(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
-        : Value {constant}
+    StrokeDasharrayValue(UnitConstant<PercentageUnit::Percentage> constant) noexcept : Value {constant}
     {
     }
 
@@ -68,14 +67,14 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(StrokeDasharrayValue, Value);
 
   // <dasharray> = [ <dasharray-value>+ ]#
-  using StrokeDasharrayList = css::CommaSeparated<FixedList<StrokeDasharrayValue>>;
+  using StrokeDasharrayList = CommaSeparated<FixedList<StrokeDasharrayValue>>;
 
   // <'stroke-dasharray'> = none | <dasharray>
   // NOTE: Unitless numbers come from SVG 2's definition; fill-stroke-3 takes only <length-percentage>.
   // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray
-  struct StrokeDasharray : css::ListOrNone<StrokeDasharrayList>
+  struct StrokeDasharray : ListOrNone<StrokeDasharrayList>
   {
-    using css::ListOrNone<StrokeDasharrayList>::ListOrNone;
+    using ListOrNone<StrokeDasharrayList>::ListOrNone;
   };
 }
 
@@ -85,7 +84,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::StrokeDasharray>
   {
     KRYS_NODISCARD computed::StrokeDasharray operator()(const specified::StrokeDasharray &,
-                                                        const css::StyleBuilderState &) noexcept;
+                                                        const StyleBuilderState &) noexcept;
   };
 
   template <>

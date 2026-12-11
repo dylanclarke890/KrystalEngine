@@ -165,32 +165,11 @@ namespace krys::web
                                               RenderElement *backgroundObject) const noexcept
   {
     using TLayer = typename TLayers::value_type;
-    bool shouldDrawBackgroundInSeparateBuffer = false;
-
-    css::ComputeClipMax(fillLayers);
-
-    for (const auto &layer : fillLayers.UsedValues())
-    {
-      if (layer.GetBlendMode() != BlendMode::Normal)
-      {
-        shouldDrawBackgroundInSeparateBuffer = true;
-      }
-
-      // Stop traversal when an opaque layer is encountered.
-      // FIXME: It would be possible for the following occlusion culling test to be more aggressive
-      // on layers with no repeat by testing whether the image covers the layout rect.
-      // Testing that here would imply duplicating a lot of calculations that are currently done in
-      // BackgroundPainter::paintFillLayer. A more efficient solution might be to move
-      // the layer recursion into paintFillLayer, or to compute the layer geometry here
-      // and pass it down.
-      if (layer.ClipOccludesNextLayers() && layer.HasOpaqueImage(_renderer)
-          && layer.GetImage().TryStyleImage()->CanRender(&_renderer, _renderer.Style().UsedZoom())
-          && layer.HasRepeatXY() && layer.GetBlendMode() == BlendMode::Normal
-          && !BoxShadowShouldBeAppliedToBackground(_renderer, rect.Location(), bleedAvoidance, {}))
-      {
-        break;
-      }
-    }
+    // Blended layers are drawn into a buffer of their own, so they blend with each other and not with what's
+    // under the element.
+    // FIXME: Skipping the layers an opaque layer hides.
+    bool shouldDrawBackgroundInSeparateBuffer = std::ranges::any_of(
+      fillLayers.UsedValues(), [](const TLayer &layer) { return layer.GetBlendMode() != BlendMode::Normal; });
 
     auto &context = _paintInfo.Context();
     auto baseBgColorUsage = BaseBackgroundColorUse;
@@ -218,6 +197,26 @@ namespace krys::web
 
   namespace
   {
+    /// @brief The operator a mask layer is drawn onto the layers below it with.
+    /// @see https://drafts.csswg.org/css-masking-1/#the-mask-composite
+    KRYS_NODISCARD CompositeOperator MaskCompositeOperator(css::computed::MaskComposite composite,
+                                                           bool isBottomLayer) noexcept
+    {
+      // There's nothing below the bottom layer to combine with, so its operator is ignored.
+      if (isBottomLayer)
+      {
+        return CompositeOperator::SourceOver;
+      }
+      switch (composite)
+      {
+        case css::computed::MaskComposite::Add:       return CompositeOperator::SourceOver;
+        case css::computed::MaskComposite::Subtract:  return CompositeOperator::SourceOut;
+        case css::computed::MaskComposite::Intersect: return CompositeOperator::SourceIn;
+        case css::computed::MaskComposite::Exclude:   return CompositeOperator::Xor;
+      }
+      krys_unreachable();
+    }
+
     void ApplyBoxShadowForBackground(GraphicsContext &context, const RenderStyle &style) noexcept
     {
       for (const auto &shadow : style.BoxShadow())
@@ -625,11 +624,21 @@ namespace krys::web
           && (image = bgImage->GetImage(backgroundObject ? backgroundObject : &_renderer,
                                         SizeF(geometry.TileSize), context, isFirstLine)))
       {
-        context.SetDrawLuminanceMask(layer.Layer.GetMaskMode() == css::computed::MaskMode::Luminance);
+        // Set for every layer, so a mask's doesn't outlast it.
+        bool isLuminanceMask = false;
+        auto layerOp = op;
+        if constexpr (SameType<TLayer, css::computed::MaskLayer>)
+        {
+          isLuminanceMask = layer.Layer.GetMaskMode() == css::computed::MaskMode::Luminance;
+          if (op == CompositeOperator::SourceOver)
+          {
+            layerOp = MaskCompositeOperator(layer.Layer.GetComposite(), layer.IsLast);
+          }
+        }
+        context.SetDrawLuminanceMask(isLuminanceMask);
 
         ImagePaintingOptions options = {
-          op == CompositeOperator::SourceOver ? layer.Layer.CompositeForPainting(layer.IsLast) : op,
-          layer.Layer.GetBlendMode(), _renderer.DecodingModeForImageDraw(*image, _paintInfo),
+          layerOp, layer.Layer.GetBlendMode(), _renderer.DecodingModeForImageDraw(*image, _paintInfo),
           img::ImageOrientation::Orientation::FromImage,
           _renderer.ChooseInterpolationQuality(context, *image, &layer.Layer, geometry.TileSize)};
 
@@ -818,8 +827,8 @@ namespace krys::web
 
     LayoutSize spaceSize;
     LayoutSize phase;
-    auto computedXPosition =
-      css::Evaluate<LayoutUnit>(fillLayer.GetPositionX(), availableWidth, css::ZoomNeeded {});
+    auto computedXPosition = css::Evaluate<LayoutUnit>(fillLayer.GetPositionX(), availableWidth,
+                                                       renderer.Style().UsedZoomForLength());
     if (backgroundRepeatX == FillRepeat::Round && positioningAreaSize.Width() > 0 && tileSize.Width() > 0)
     {
       int32 numTiles = std::max(1, RoundToInt(positioningAreaSize.Width() / tileSize.Width()));
@@ -835,8 +844,8 @@ namespace krys::web
           : 0));
     }
 
-    auto computedYPosition =
-      css::Evaluate<LayoutUnit>(fillLayer.GetPositionY(), availableHeight, css::ZoomNeeded {});
+    auto computedYPosition = css::Evaluate<LayoutUnit>(fillLayer.GetPositionY(), availableHeight,
+                                                       renderer.Style().UsedZoomForLength());
     if (backgroundRepeatY == FillRepeat::Round && positioningAreaSize.Height() > 0 && tileSize.Height() > 0)
     {
       int32 numTiles = std::max(1, RoundToInt(positioningAreaSize.Height() / tileSize.Height()));
@@ -1003,24 +1012,24 @@ namespace krys::web
 
         if (auto fixed = layerWidth.TryFixed())
         {
-          tileSize.SetWidth(css::Evaluate<LayoutUnit>(*fixed, css::ZoomNeeded {}));
+          tileSize.SetWidth(css::Evaluate<LayoutUnit>(*fixed, renderer.Style().UsedZoomForLength()));
         }
         else if (layerWidth.IsPercentOrCalculated())
         {
-          auto resolvedWidth =
-            css::Evaluate<LayoutUnit>(layerWidth, positioningAreaSize.Width(), css::ZoomNeeded {});
+          auto resolvedWidth = css::Evaluate<LayoutUnit>(layerWidth, positioningAreaSize.Width(),
+                                                         renderer.Style().UsedZoomForLength());
           // Non-zero resolved value should always produce some content.
           tileSize.SetWidth(!resolvedWidth ? resolvedWidth : std::max(devicePixelSize, resolvedWidth));
         }
 
         if (auto fixed = layerHeight.TryFixed())
         {
-          tileSize.SetHeight(css::Evaluate<LayoutUnit>(*fixed, css::ZoomNeeded {}));
+          tileSize.SetHeight(css::Evaluate<LayoutUnit>(*fixed, renderer.Style().UsedZoomForLength()));
         }
         else if (layerHeight.IsPercentOrCalculated())
         {
-          auto resolvedHeight =
-            css::Evaluate<LayoutUnit>(layerHeight, positioningAreaSize.Height(), css::ZoomNeeded {});
+          auto resolvedHeight = css::Evaluate<LayoutUnit>(layerHeight, positioningAreaSize.Height(),
+                                                          renderer.Style().UsedZoomForLength());
           // Non-zero resolved value should always produce some content.
           tileSize.SetHeight(!resolvedHeight ? resolvedHeight : std::max(devicePixelSize, resolvedHeight));
         }

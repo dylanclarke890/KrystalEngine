@@ -31,5 +31,5 @@ namespace krys::web::css::computed
 {
   // <'r'> = <length-percentage [0,∞]>
   // https://svgwg.org/svg2-draft/geometry.html#R
-  using SVGRadius = css::computed::LengthPercentage<css::NonNegative>;
+  using SVGRadius = computed::LengthPercentage<NonNegative>;
 }

@@ -33,27 +33,25 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD css::specified::HueRotate ToSpecifiedHueRotate(const krys::FilterFunction &function,
-                                                                const RenderStyle &style) noexcept
+  KRYS_NODISCARD specified::HueRotate ToSpecifiedHueRotate(const krys::FilterFunction &function) noexcept
   {
-    return {css::specified::HueRotate::Parameter {
-      css::ToSpecified(css::computed::Angle<> {function.Amount}, style)}};
+    return {specified::HueRotate::Parameter {ToSpecified(computed::Angle<> {function.Amount})}};
   }
 
-  KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::HueRotate &filter,
-                                                              const StyleBuilderState &state) noexcept
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::HueRotate &filter,
+                                                         const StyleBuilderState &state) noexcept
   {
     double value;
     if (auto parameter = filter.Value)
     {
-      value = css::ToComputed(*parameter, state).Value;
+      value = ToComputed(*parameter, state).Value;
     }
     else
     {
-      value = css::FilterFunctionDefaultValue<css::specified::HueRotateFunction::Name>().Value;
+      value = css::FilterFunctionDefaultValue<specified::HueRotateFunction::Name>().Value;
     }
 
     return krys::FilterFunction::ColourFunction(
-      css::FilterFunctionOperationType<css::specified::HueRotateFunction::Name>(), value);
+      css::FilterFunctionOperationType<specified::HueRotateFunction::Name>(), value);
   }
 }

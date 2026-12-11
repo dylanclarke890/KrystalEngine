@@ -299,8 +299,8 @@ namespace krys::web
 
   float RenderStyle::OutlineSize() const noexcept
   {
-    return std::max(0.0f, css::Evaluate<float>(OutlineWidth(), css::ZoomNeeded {})
-                            + css::Evaluate<float>(OutlineOffset(), css::ZoomNeeded {}));
+    return std::max(0.0f, css::Evaluate<float>(OutlineWidth(), UsedZoomForLength())
+                            + css::Evaluate<float>(OutlineOffset(), UsedZoomForLength()));
   }
 
   CSSOMString RenderStyle::AltFromContent() const noexcept
@@ -343,7 +343,7 @@ namespace krys::web
 
     return krys::SwitchOn(
       StrokeWidth(), [&](const css::computed::StrokeWidth::Fixed &fixedStrokeWidth) -> float
-      { return css::Evaluate<float>(fixedStrokeWidth, css::ZoomNeeded {}); },
+      { return css::Evaluate<float>(fixedStrokeWidth, UsedZoomForLength()); },
       [&](const css::computed::StrokeWidth::Percentage &percentageStrokeWidth) -> float
       {
         // According to the spec, https://drafts.csswg.org/fill-stroke-3/#stroke-width, the percentage is relative to
@@ -356,7 +356,7 @@ namespace krys::web
         // FIXME: It is almost certainly wrong that calc and percentage are being handled differently -
         // https://bugs.webkit.org/show_bug.cgi?id=296482
         return css::Evaluate<float>(calcStrokeWidth, static_cast<float>(viewportSize.Width()),
-                                    css::ZoomNeeded {});
+                                    UsedZoomForLength());
       });
   }
 
@@ -452,26 +452,26 @@ namespace krys::web
   // MARK: - Derived Values
 
   template <typename OutsetValue>
-  KRYS_NODISCARD static LayoutUnit ComputeOutset(const OutsetValue &outsetValue,
-                                                 LayoutUnit borderWidth) noexcept
+  KRYS_NODISCARD static LayoutUnit ComputeOutset(const OutsetValue &outsetValue, LayoutUnit borderWidth,
+                                                 css::ZoomFactor zoom) noexcept
   {
     return krys::SwitchOn(
-      outsetValue, [&](const typename OutsetValue::Number &number)
-      { return LayoutUnit(number.Value * borderWidth); }, [&](const typename OutsetValue::Length &length)
-      { return LayoutUnit(length.ResolveZoom(css::ZoomNeeded {})); });
+      outsetValue,
+      [&](const typename OutsetValue::Number &number) { return LayoutUnit(number.Value * borderWidth); },
+      [&](const typename OutsetValue::Length &length) { return LayoutUnit(length.ResolveZoom(zoom)); });
   }
 
   LayoutBoxExtent RenderStyle::ImageOutsets(const css::computed::BorderImage &image) const noexcept
   {
     return {
       ComputeOutset(image.Outset.Values->Top(),
-                    css::Evaluate<LayoutUnit>(BorderTopWidth(), css::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderTopWidth(), UsedZoomForLength()), UsedZoomForLength()),
       ComputeOutset(image.Outset.Values->Right(),
-                    css::Evaluate<LayoutUnit>(BorderRightWidth(), css::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderRightWidth(), UsedZoomForLength()), UsedZoomForLength()),
       ComputeOutset(image.Outset.Values->Bottom(),
-                    css::Evaluate<LayoutUnit>(BorderBottomWidth(), css::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderBottomWidth(), UsedZoomForLength()), UsedZoomForLength()),
       ComputeOutset(image.Outset.Values->Left(),
-                    css::Evaluate<LayoutUnit>(BorderLeftWidth(), css::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderLeftWidth(), UsedZoomForLength()), UsedZoomForLength()),
     };
   }
 
@@ -479,13 +479,13 @@ namespace krys::web
   {
     return {
       ComputeOutset(image.Outset.Values->Top(),
-                    css::Evaluate<LayoutUnit>(BorderTopWidth(), css::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderTopWidth(), UsedZoomForLength()), UsedZoomForLength()),
       ComputeOutset(image.Outset.Values->Right(),
-                    css::Evaluate<LayoutUnit>(BorderRightWidth(), css::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderRightWidth(), UsedZoomForLength()), UsedZoomForLength()),
       ComputeOutset(image.Outset.Values->Bottom(),
-                    css::Evaluate<LayoutUnit>(BorderBottomWidth(), css::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderBottomWidth(), UsedZoomForLength()), UsedZoomForLength()),
       ComputeOutset(image.Outset.Values->Left(),
-                    css::Evaluate<LayoutUnit>(BorderLeftWidth(), css::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderLeftWidth(), UsedZoomForLength()), UsedZoomForLength()),
     };
   }
 

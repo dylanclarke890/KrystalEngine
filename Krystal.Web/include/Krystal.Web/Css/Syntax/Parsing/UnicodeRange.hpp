@@ -36,6 +36,6 @@ namespace krys::web::css
   {
     // https://drafts.csswg.org/css-syntax-3/#typedef-unicode-range-token
 
-    KRYS_NODISCARD Maybe<css::specified::UnicodeRange> ConsumeUnicodeRangeToken(TokenRange &tokens) noexcept;
+    KRYS_NODISCARD Maybe<specified::UnicodeRange> ConsumeUnicodeRangeToken(TokenRange &tokens) noexcept;
   }
 }

@@ -36,19 +36,19 @@ namespace krys::web::css::computed
   struct Circle
   {
     using Extent = RadialExtent;
-    using Length = css::computed::LengthPercentage<css::NonNegative>;
+    using Length = computed::LengthPercentage<NonNegative>;
     using RadialSize = Variant<Length, Extent>;
 
     RadialSize Radius;
-    Maybe<css::computed::Position> Position;
+    Maybe<computed::Position> Position;
 
-    KRYS_NODISCARD bool operator==(const css::computed::Circle &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::Circle &) const noexcept = default;
   };
 
-  using CircleFunction = css::FunctionNotation<css::ValueId::Circle, css::computed::Circle>;
+  using CircleFunction = FunctionNotation<ValueId::Circle, computed::Circle>;
 
   template <size_t I>
-  const auto &get(const css::computed::Circle &value)
+  const auto &get(const computed::Circle &value)
   {
     if constexpr (!I)
     {
@@ -75,18 +75,18 @@ namespace krys::web::css::traits
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD PointF ResolvePosition(const css::computed::Circle &value, SizeF boxSize) noexcept;
+  KRYS_NODISCARD PointF ResolvePosition(const computed::Circle &value, SizeF boxSize, ZoomFactor) noexcept;
 
-  KRYS_NODISCARD float ResolveRadius(const css::computed::Circle &value, SizeF boxSize,
-                                     PointF center) noexcept;
+  KRYS_NODISCARD float ResolveRadius(const computed::Circle &value, SizeF boxSize, PointF center,
+                                     ZoomFactor) noexcept;
 
-  KRYS_NODISCARD web::Path PathForCenterCoordinate(const css::computed::Circle &, const RectF &,
-                                                   PointF) noexcept;
+  KRYS_NODISCARD web::Path PathForCenterCoordinate(const computed::Circle &, const RectF &, PointF,
+                                                   ZoomFactor) noexcept;
 
   template <>
-  struct PathComputation<css::computed::Circle>
+  struct PathComputation<computed::Circle>
   {
-    KRYS_NODISCARD web::Path operator()(const css::computed::Circle &, const RectF &) noexcept;
+    KRYS_NODISCARD web::Path operator()(const computed::Circle &, const RectF &, ZoomFactor) noexcept;
   };
 }
 

@@ -54,7 +54,7 @@ namespace krys::web::css::traits
     // FIXME: The spec says that `farthest-corner` should be the default, but this does not match the tests.
     if (!radii)
     {
-      RadialSize closestSide {specified::Ellipse::Extent {keywords::ClosestSide {}}};
+      RadialSize closestSide {specified::Ellipse::Extent::ClosestSide};
       radii = SpaceSeparated<Array<RadialSize, 2>> {closestSide, closestSide};
     }
 

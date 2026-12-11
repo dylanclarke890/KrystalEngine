@@ -49,7 +49,7 @@ namespace krys::web::css
 
   /// @brief Evaluates the container queries of the rules that apply to an element against its query
   /// containers.
-  class ContainerQueryEvaluator : public css::mq::GenericMediaQueryEvaluator<ContainerQueryEvaluator>
+  class ContainerQueryEvaluator : public mq::GenericMediaQueryEvaluator<ContainerQueryEvaluator>
   {
   public:
     enum class SelectionMode : uint8
@@ -69,18 +69,18 @@ namespace krys::web::css
     ContainerQueryEvaluator(const Element &element, SelectionMode selectionMode, ScopeOrdinal scopeOrdinal,
                             ContainerQueryEvaluationState *evaluationState) noexcept;
 
-    KRYS_NODISCARD bool Evaluate(const css::cq::ContainerQuery &containerQuery) const noexcept;
+    KRYS_NODISCARD bool Evaluate(const cq::ContainerQuery &containerQuery) const noexcept;
 
     /// @brief The query container for @p element: the nearest ancestor (in the composed tree) that is a
     /// container for all of @p requiredAxes and, if @p name isn't empty, has that container name.
     KRYS_NODISCARD static RefPtr<const Element>
-      SelectContainer(EnumSet<css::cq::Axis> requiredAxes, const CSSOMString &name, const Element &element,
+      SelectContainer(EnumSet<cq::Axis> requiredAxes, const CSSOMString &name, const Element &element,
                       SelectionMode selectionMode = SelectionMode::Element,
                       ScopeOrdinal scopeOrdinal = ScopeOrdinal::Element,
                       const ContainerQueryEvaluationState *evaluationState = nullptr) noexcept;
 
   private:
-    KRYS_NODISCARD Maybe<css::mq::FeatureEvaluationContext>
-      FeatureEvaluationContextForQuery(const css::cq::ContainerQuery &containerQuery) const noexcept;
+    KRYS_NODISCARD Maybe<mq::FeatureEvaluationContext>
+      FeatureEvaluationContextForQuery(const cq::ContainerQuery &containerQuery) const noexcept;
   };
 }

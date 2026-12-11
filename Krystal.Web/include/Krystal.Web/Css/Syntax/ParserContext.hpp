@@ -59,9 +59,6 @@ namespace krys::web::css
     // A document quirk.
     bool webkitMediaTextTrackDisplayQuirkEnabled : 1 {false};
 
-    // Settings, those affecting properties.
-    css::PropertySettings PropertySettings;
-
     /// @brief Creates a context for @p mode, with every setting at its default.
     /// @note Initialises the static value pool.
     explicit ParserContext(ParserMode mode, net::Url baseUrl = {}) noexcept;

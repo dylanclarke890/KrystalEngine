@@ -32,14 +32,13 @@ namespace krys::web::css::computed
 {
   // <single-animation-duration> = auto | <time [0s,∞]>
   // https://www.w3.org/TR/css-animations-2/#propdef-animation-duration
-  struct SingleAnimationDuration
-      : css::ValueOrKeyword<css::computed::Time<css::NonNegative>, css::keywords::Auto>
+  struct SingleAnimationDuration : ValueOrKeyword<computed::Time<NonNegative>, keywords::Auto>
   {
     using Base::Base;
-    using Specified = css::specified::SingleAnimationDuration;
+    using Specified = specified::SingleAnimationDuration;
     using Time = Base::Value;
 
-    SingleAnimationDuration(css::UnitConstant<css::TimeUnit::S> constant) noexcept
+    SingleAnimationDuration(UnitConstant<TimeUnit::S> constant) noexcept
         : SingleAnimationDuration {Time {constant}}
     {
     }

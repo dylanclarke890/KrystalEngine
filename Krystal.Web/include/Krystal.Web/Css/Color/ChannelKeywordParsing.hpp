@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::traits

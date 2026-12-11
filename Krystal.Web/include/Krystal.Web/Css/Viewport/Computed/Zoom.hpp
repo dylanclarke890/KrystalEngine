@@ -32,8 +32,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-viewport/#propdef-zoom
   struct Zoom
   {
-    using Representation =
-      css::computed::NumberOrPercentageResolvedToNumber<css::NonNegative, css::NonNegative, float>;
+    using Representation = computed::NumberOrPercentageResolvedToNumber<NonNegative, NonNegative, float>;
     using Number = Representation::Number;
     using Percentage = Representation::Percentage;
 
@@ -55,11 +54,11 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr Zoom(css::UnitConstant<css::NumberUnit::Number> constant) noexcept : Value {constant}
+    constexpr Zoom(UnitConstant<NumberUnit::Number> constant) noexcept : Value {constant}
     {
     }
 
-    constexpr Zoom(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept : Value {constant}
+    constexpr Zoom(UnitConstant<PercentageUnit::Percentage> constant) noexcept : Value {constant}
     {
     }
 

@@ -66,6 +66,13 @@ namespace krys::web::css
     {
       return;
     }
+    // "if a <supports-condition> blocks the application of the imported style sheet, the UA must not fetch
+    // the style sheet" https://drafts.csswg.org/css-cascade-5/#conditional-import
+    if (!_supportsCondition.ConditionMatches)
+    {
+      return;
+    }
+
     auto *document = _parentStyleSheet->SingleOwnerDocument();
     // A sheet that isn't a document's, or a document without a frame, loads nothing.
     if (!document || !document->Frame())

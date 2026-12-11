@@ -46,7 +46,7 @@ namespace krys::web::css
     KRYS_NON_COPY_MOVABLE(StyleSheetContentsCache);
 
   public:
-    using Key = Pair<CSSOMString, css::ParserContext>;
+    using Key = Pair<CSSOMString, ParserContext>;
 
   private:
     struct KeyHash
@@ -54,7 +54,7 @@ namespace krys::web::css
       KRYS_NODISCARD size_t operator()(const Key &key) const noexcept;
     };
 
-    HashMap<Key, Ref<css::StyleSheetContents>, KeyHash> _cache;
+    HashMap<Key, Ref<StyleSheetContents>, KeyHash> _cache;
 
   public:
     StyleSheetContentsCache() noexcept;
@@ -63,9 +63,9 @@ namespace krys::web::css
 
     KRYS_NODISCARD static StyleSheetContentsCache &Singleton() noexcept;
 
-    KRYS_NODISCARD RefPtr<css::StyleSheetContents> Get(const Key &key) const noexcept;
+    KRYS_NODISCARD RefPtr<StyleSheetContents> Get(const Key &key) const noexcept;
 
-    void Add(Key &&key, Ref<css::StyleSheetContents> contents) noexcept;
+    void Add(Key &&key, Ref<StyleSheetContents> contents) noexcept;
 
     void Clear() noexcept;
   };

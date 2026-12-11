@@ -34,7 +34,7 @@
 namespace krys::web::css
 {
   RefPtr<PathOperation>
-    ToPlatform<css::computed::OffsetPath>::operator()(const css::computed::OffsetPath &value) noexcept
+    ToPlatform<computed::OffsetPath>::operator()(const computed::OffsetPath &value) noexcept
   {
     return value._operation;
   }
@@ -42,9 +42,8 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
-  computed::OffsetPath
-    ToComputed<computed::OffsetPath>::operator()(const specified::OffsetPath &offsetPath,
-                                                 const css::StyleBuilderState &state) noexcept
+  computed::OffsetPath ToComputed<computed::OffsetPath>::operator()(const specified::OffsetPath &offsetPath,
+                                                                    const StyleBuilderState &state) noexcept
   {
     auto offsetPathOf = [](RefPtr<PathOperation> operation)
     {
@@ -71,8 +70,8 @@ namespace krys::web::css::traits
           { return offsetPathOf(css::ReferencePathOperationFor(state, url)); },
           [&](const specified::BasicShape &shape) -> computed::OffsetPath
           {
-            return offsetPathOf(ShapePathOperation::Create(
-              css::ToComputed<computed::BasicShape>(shape, state, std::nullopt), box));
+            return offsetPathOf(
+              ShapePathOperation::Create(css::ToComputed<computed::BasicShape>(shape, state), box));
           });
       });
   }
@@ -82,7 +81,7 @@ namespace krys::web::css::traits
   {
     return krys::SwitchOn(
       value, [&](const computed::BasicShapePath &path)
-      { css::Serialise(builder, path, style, computed::PathConversion::ForceAbsolute); },
+      { css::Serialise(builder, path, computed::PathConversion::ForceAbsolute); },
       [&](const auto &path) { css::Serialise(builder, path, style); });
   }
 

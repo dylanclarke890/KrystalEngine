@@ -40,15 +40,15 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToPlatform<css::computed::ScrollbarWidth>
+  struct ToPlatform<computed::ScrollbarWidth>
   {
-    KRYS_NODISCARD web::ScrollbarWidth operator()(css::computed::ScrollbarWidth value) noexcept
+    KRYS_NODISCARD web::ScrollbarWidth operator()(computed::ScrollbarWidth value) noexcept
     {
       switch (value)
       {
-        case css::computed::ScrollbarWidth::Auto: return web::ScrollbarWidth::Auto;
-        case css::computed::ScrollbarWidth::Thin: return web::ScrollbarWidth::Thin;
-        case css::computed::ScrollbarWidth::None: return web::ScrollbarWidth::None;
+        case computed::ScrollbarWidth::Auto: return web::ScrollbarWidth::Auto;
+        case computed::ScrollbarWidth::Thin: return web::ScrollbarWidth::Thin;
+        case computed::ScrollbarWidth::None: return web::ScrollbarWidth::None;
       }
       krys_unreachable();
     }

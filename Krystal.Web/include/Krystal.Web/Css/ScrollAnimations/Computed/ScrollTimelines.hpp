@@ -33,8 +33,8 @@ namespace krys::web::css::computed
 {
   // <'scroll-timeline'> = [ <'scroll-timeline-name'> <'scroll-timeline-axis'>? ]#
   // https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline
-  struct ScrollTimelines : css::CommaSeparated<FixedList<Ref<ScrollTimeline>>>
+  struct ScrollTimelines : CommaSeparated<FixedList<Ref<ScrollTimeline>>>
   {
-    using css::CommaSeparated<FixedList<Ref<ScrollTimeline>>>::CommaSeparated;
+    using CommaSeparated<FixedList<Ref<ScrollTimeline>>>::CommaSeparated;
   };
 }

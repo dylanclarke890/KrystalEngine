@@ -32,7 +32,7 @@
 
 namespace krys::web::layout::grid_layout_utils
 {
-  LayoutUnit ComputeGapValue(const css::computed::GapGutter &gap) noexcept
+  LayoutUnit ComputeGapValue(const css::computed::GapGutter &gap, const css::ZoomFactor &zoom) noexcept
   {
     if (gap.IsNormal())
     {
@@ -42,7 +42,7 @@ namespace krys::web::layout::grid_layout_utils
     // Only handle fixed length gaps for now
     if (auto fixedGap = gap.TryFixed())
     {
-      return css::Evaluate<LayoutUnit>(*fixedGap, css::ZoomNeeded {});
+      return css::Evaluate<LayoutUnit>(*fixedGap, zoom);
     }
 
     krys_debug_assert(false);

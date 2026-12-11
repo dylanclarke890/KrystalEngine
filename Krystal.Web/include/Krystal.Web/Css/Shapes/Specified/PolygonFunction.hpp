@@ -46,7 +46,7 @@ namespace krys::web::css::specified
     using Vertex = SpaceSeparated<XAndY<LengthPercentage<>>>;
     using VerticesType = CommaSeparated<SmallList<Vertex, 0>>;
 
-    Maybe<web::css::specified::FillRule> FillRule;
+    Maybe<specified::FillRule> FillRule;
     VerticesType Vertices;
 
     KRYS_NODISCARD bool operator==(const Polygon &) const noexcept = default;

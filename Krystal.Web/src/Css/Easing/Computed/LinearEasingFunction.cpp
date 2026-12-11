@@ -34,7 +34,7 @@ namespace krys::web::css
 {
   template <typename StyleResolver>
   KRYS_NODISCARD static TimingFunction
-    CreateTimingFunctionWithResolver(const css::specified::LinearEasingFunction &function,
+    CreateTimingFunctionWithResolver(const specified::LinearEasingFunction &function,
                                      StyleResolver resolver) noexcept
   {
     // https://drafts.csswg.org/css-easing-2/#create-a-linear-easing-function
@@ -150,7 +150,7 @@ namespace krys::web::css
             {.Value = points[j].Output,
              .Progress = startInput + increment * static_cast<double>(j - *missingInputRunStart + 1)});
         }
-        missingInputRunStart = std::nullopt;
+        missingInputRunStart = null;
       }
 
       if (i < points.size() && points[i].Input)
@@ -166,21 +166,21 @@ namespace krys::web::css
   }
 
   TimingFunction CreateTimingFunction(const StyleBuilderState &state,
-                                      const css::specified::LinearEasingFunction &function) noexcept
+                                      const specified::LinearEasingFunction &function) noexcept
   {
     return CreateTimingFunctionWithResolver(function, [&](const auto &value) -> double
-                                            { return css::ToComputed(value, state).Value; });
+                                            { return ToComputed(value, state).Value; });
   }
 
-  TimingFunction CreateTimingFunctionDeprecated(const css::specified::LinearEasingFunction &function) noexcept
+  TimingFunction CreateTimingFunctionDeprecated(const specified::LinearEasingFunction &function) noexcept
   {
-    if (!css::CollectDependencies(function).CanResolveDependenciesWithConversionData({}))
+    if (!CollectDependencies(function).CanResolveDependenciesWithConversionData({}))
     {
       return TimingFunction {};
     }
 
     return CreateTimingFunctionWithResolver(
-      function, [&](const auto &value) -> double
-      { return css::ToComputed(value, css::NoConversionDataRequiredTag {}).Value; });
+      function,
+      [&](const auto &value) -> double { return ToComputed(value, NoConversionDataRequiredTag {}).Value; });
   }
 }

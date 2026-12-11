@@ -52,12 +52,12 @@ namespace krys::web::css::cq
 
   namespace
   {
-    KRYS_NODISCARD LayoutUnit UnscaledSizeForPrincipleBox(const css::computed::PreferredSize &computedSize,
-                                                          LayoutUnit usedSize,
+    /// @brief The box's @p usedSize in CSS pixels, as the query's lengths are.
+    KRYS_NODISCARD LayoutUnit UnscaledSizeForPrincipleBox(LayoutUnit usedSize,
                                                           UsesSVGZoomRulesForLength usesSVGZoomRulesForLength,
                                                           float usedZoom) noexcept
     {
-      if (usesSVGZoomRulesForLength == UsesSVGZoomRulesForLength::Yes || !computedSize.IsFixed())
+      if (usesSVGZoomRulesForLength == UsesSVGZoomRulesForLength::Yes)
       {
         return usedSize;
       }
@@ -127,8 +127,8 @@ namespace krys::web::css::cq
                  const ToLengthConversionData &conversionData) const noexcept override
       {
         const auto &renderStyle = renderer.Style();
-        auto width = UnscaledSizeForPrincipleBox(renderStyle.Width(), renderer.ContentBoxWidth(),
-                                                 UsesSVGZoomRules(renderStyle), renderStyle.UsedZoom());
+        auto width = UnscaledSizeForPrincipleBox(renderer.ContentBoxWidth(), UsesSVGZoomRules(renderStyle),
+                                                 renderStyle.UsedZoom());
         return mq::EvaluateLengthFeature(feature, width, conversionData);
       }
     };
@@ -150,8 +150,8 @@ namespace krys::web::css::cq
                  const ToLengthConversionData &conversionData) const noexcept override
       {
         const auto &renderStyle = renderer.Style();
-        auto height = UnscaledSizeForPrincipleBox(renderStyle.Height(), renderer.ContentBoxHeight(),
-                                                  UsesSVGZoomRules(renderStyle), renderStyle.UsedZoom());
+        auto height = UnscaledSizeForPrincipleBox(renderer.ContentBoxHeight(), UsesSVGZoomRules(renderStyle),
+                                                  renderStyle.UsedZoom());
         return mq::EvaluateLengthFeature(feature, height, conversionData);
       }
     };
@@ -173,9 +173,8 @@ namespace krys::web::css::cq
                  const ToLengthConversionData &conversionData) const noexcept override
       {
         const auto &renderStyle = renderer.Style();
-        auto logicalWidth =
-          UnscaledSizeForPrincipleBox(renderStyle.LogicalWidth(), renderer.ContentBoxLogicalWidth(),
-                                      UsesSVGZoomRules(renderStyle), renderStyle.UsedZoom());
+        auto logicalWidth = UnscaledSizeForPrincipleBox(
+          renderer.ContentBoxLogicalWidth(), UsesSVGZoomRules(renderStyle), renderStyle.UsedZoom());
         return mq::EvaluateLengthFeature(feature, logicalWidth, conversionData);
       }
     };
@@ -197,9 +196,8 @@ namespace krys::web::css::cq
                  const ToLengthConversionData &conversionData) const noexcept override
       {
         const auto &renderStyle = renderer.Style();
-        auto logicalHeight =
-          UnscaledSizeForPrincipleBox(renderStyle.LogicalHeight(), renderer.ContentBoxLogicalHeight(),
-                                      UsesSVGZoomRules(renderStyle), renderStyle.UsedZoom());
+        auto logicalHeight = UnscaledSizeForPrincipleBox(
+          renderer.ContentBoxLogicalHeight(), UsesSVGZoomRules(renderStyle), renderStyle.UsedZoom());
         return mq::EvaluateLengthFeature(feature, logicalHeight, conversionData);
       }
     };
@@ -308,7 +306,7 @@ namespace krys::web::css::cq
         {
           // A custom property name is substituted as if it were var(), and other values have their
           // substitution functions replaced.
-          auto substituted = [&]() -> RefPtr<const css::computed::CustomProperty>
+          auto substituted = [&]() -> RefPtr<const computed::CustomProperty>
           {
             if (!rangeValue.Value)
             {
@@ -328,8 +326,8 @@ namespace krys::web::css::cq
           tokens.DiscardWhitespace();
           auto state = PropertyParserState {.Context = StrictParserContext()};
           auto value =
-            css::Parse<specified::Number<>, specified::Percentage<>, specified::Length<>, specified::Angle<>,
-                       specified::Time<>, specified::Frequency<>, specified::Resolution<>>(tokens, state);
+            Parse<specified::Number<>, specified::Percentage<>, specified::Length<>, specified::Angle<>,
+                  specified::Time<>, specified::Frequency<>, specified::Resolution<>>(tokens, state);
           tokens.DiscardWhitespace();
           if (!value || !tokens.IsAtEnd())
           {
@@ -393,19 +391,19 @@ namespace krys::web::css::cq
       }
 
       /// @brief Resolves a queried value for var() references, CSS-wide keywords and registered properties.
-      KRYS_NODISCARD static RefPtr<const css::computed::CustomProperty>
+      KRYS_NODISCARD static RefPtr<const computed::CustomProperty>
         ResolveQueriedValue(const specified::CustomProperty &value,
                             const mq::FeatureEvaluationContext &context) noexcept
       {
         auto builderContext =
-          css::StyleBuilderContext {ShareRefPtr(context.Document.get()), context.ConversionData.ParentStyle(),
-                                    context.ConversionData.RootStyle(),
-                                    ShareRefPtr(context.ConversionData.ElementForContainerUnitResolution())};
+          StyleBuilderContext {ShareRefPtr(context.Document.get()), context.ConversionData.ParentStyle(),
+                               context.ConversionData.RootStyle(),
+                               ShareRefPtr(context.ConversionData.ElementForContainerUnitResolution())};
 
         auto dummyStyle = RenderStyle::Clone(*context.ConversionData.Style());
-        auto dummyMatchResult = css::MatchResult::Create();
+        auto dummyMatchResult = MatchResult::Create();
 
-        auto styleBuilder = css::StyleBuilder {dummyStyle, krys::move(builderContext), *dummyMatchResult};
+        auto styleBuilder = StyleBuilder {dummyStyle, krys::move(builderContext), *dummyMatchResult};
         return styleBuilder.ResolveCustomPropertyForContainerQueries(value);
       }
     };

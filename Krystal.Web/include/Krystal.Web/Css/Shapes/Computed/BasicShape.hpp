@@ -41,13 +41,12 @@ namespace krys::web::css::computed
 {
   // NOTE: This differs from specified::BasicShape in not having RectFunction and XywhFunction, which both
   // compute to InsetFunction.
-  using BasicShape =
-    Variant<css::computed::CircleFunction, css::computed::EllipseFunction, css::computed::InsetFunction,
-            css::computed::PathFunction, css::computed::PolygonFunction, css::computed::ShapeFunction>;
+  using BasicShape = Variant<computed::CircleFunction, computed::EllipseFunction, computed::InsetFunction,
+                             computed::PathFunction, computed::PolygonFunction, computed::ShapeFunction>;
 
   template <typename T>
   concept ShapeWithCenterCoordinate =
-    std::same_as<T, css::computed::CircleFunction> || std::same_as<T, css::computed::EllipseFunction>;
+    std::same_as<T, computed::CircleFunction> || std::same_as<T, computed::EllipseFunction>;
 }
 
 namespace krys::web::css::traits
@@ -56,14 +55,13 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BasicShape>
   {
     KRYS_NODISCARD computed::BasicShape operator()(const specified::BasicShape &,
-                                                   const css::StyleBuilderState &,
-                                                   Maybe<float> zoom = 1.0f) noexcept;
+                                                   const StyleBuilderState &) noexcept;
   };
 
   template <>
   struct Serialise<computed::BasicShape>
   {
-    void operator()(StringBuilder &, const computed::BasicShape &, const RenderStyle &,
+    void operator()(StringBuilder &, const computed::BasicShape &,
                     computed::PathConversion = computed::PathConversion::None) noexcept;
   };
 
@@ -80,14 +78,14 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   template <>
-  struct PathComputation<css::computed::BasicShape>
+  struct PathComputation<computed::BasicShape>
   {
-    KRYS_NODISCARD web::Path operator()(const css::computed::BasicShape &, const RectF &) noexcept;
+    KRYS_NODISCARD web::Path operator()(const computed::BasicShape &, const RectF &, ZoomFactor) noexcept;
   };
 
   template <>
-  struct WindRuleComputation<css::computed::BasicShape>
+  struct WindRuleComputation<computed::BasicShape>
   {
-    KRYS_NODISCARD WindRule operator()(const css::computed::BasicShape &) noexcept;
+    KRYS_NODISCARD WindRule operator()(const computed::BasicShape &) noexcept;
   };
 }

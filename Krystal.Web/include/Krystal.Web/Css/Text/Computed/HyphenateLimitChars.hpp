@@ -11,13 +11,13 @@ namespace krys::web::css::computed
   struct HyphenateLimitChars
   {
     /// @brief The minimum length of a word that can be hyphenated.
-    HyphenateLimitEdge Word {css::keywords::Auto {}};
+    HyphenateLimitEdge Word {keywords::Auto {}};
     /// @brief The minimum number of characters before the hyphen.
-    HyphenateLimitEdge Before {css::keywords::Auto {}};
+    HyphenateLimitEdge Before {keywords::Auto {}};
     /// @brief The minimum number of characters after the hyphen.
-    HyphenateLimitEdge After {css::keywords::Auto {}};
+    HyphenateLimitEdge After {keywords::Auto {}};
 
-    constexpr HyphenateLimitChars(css::keywords::Auto) noexcept
+    constexpr HyphenateLimitChars(keywords::Auto) noexcept
     {
     }
 
@@ -55,7 +55,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::HyphenateLimitChars>
   {
     KRYS_NODISCARD computed::HyphenateLimitChars operator()(const specified::HyphenateLimitChars &,
-                                                            const css::StyleBuilderState &) noexcept;
+                                                            const StyleBuilderState &) noexcept;
   };
 }
 

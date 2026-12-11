@@ -119,7 +119,7 @@ namespace krys::web
 
   inline float RenderStyle::UsedPerspective() const noexcept
   {
-    return Perspective().UsedPerspective();
+    return Perspective().UsedPerspective(UsedZoomForLength());
   }
 
   inline css::computed::Visibility RenderStyle::UsedVisibility() const noexcept

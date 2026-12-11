@@ -46,9 +46,8 @@ namespace krys::web::css
   struct FilterValue;
   class StyleBuilderState;
 
-  KRYS_NODISCARD css::specified::Saturate ToSpecifiedSaturate(const krys::FilterFunction &,
-                                                              const RenderStyle &) noexcept;
+  KRYS_NODISCARD specified::Saturate ToSpecifiedSaturate(const krys::FilterFunction &) noexcept;
 
-  KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Saturate &,
-                                                              const StyleBuilderState &) noexcept;
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Saturate &,
+                                                         const StyleBuilderState &) noexcept;
 }

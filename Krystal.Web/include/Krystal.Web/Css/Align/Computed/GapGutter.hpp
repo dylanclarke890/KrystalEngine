@@ -31,7 +31,7 @@ namespace krys::web::css::computed
 {
   // <'row-gap/column-gap'> = normal | <length-percentage [0,∞]>
   // https://drafts.csswg.org/css-align/#column-row-gap
-  struct GapGutter : css::computed::LengthPercentageOrKeyword<NonNegative, keywords::Normal>
+  struct GapGutter : computed::LengthPercentageOrKeyword<NonNegative, keywords::Normal>
   {
     using Base::Base;
 

@@ -32,11 +32,6 @@
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-namespace krys::web
-{
-  class RenderStyle;
-}
-
 namespace krys::web::css::traits
 {
   template <computed::Numeric T>
@@ -48,33 +43,32 @@ namespace krys::web::css::traits
     }
   };
 
-  // A computed length is zoomed, and its text isn't.
+  // Takes the style as the other dimensions with percentages do, though a computed length doesn't need it.
   template <auto R, typename V>
   struct Serialise<computed::Length<R, V>>
   {
-    void operator()(StringBuilder &builder, const computed::Length<R, V> &value,
-                    const RenderStyle &style) noexcept
+    void operator()(StringBuilder &builder, const computed::Length<R, V> &value) noexcept
     {
-      css::Serialise(builder, LengthLiteral<R> {value.Unit, css::UnzoomedLength(value, style)});
+      css::Serialise(builder, LengthLiteral<R> {value.Unit, value.UnresolvedValue()});
     }
   };
 
   template <computed::DimensionPercentageNumeric T>
   struct Serialise<T>
   {
-    void operator()(StringBuilder &builder, const T &value, const RenderStyle &style) noexcept
+    void operator()(StringBuilder &builder, const T &value) noexcept
     {
-      SerialiseOnVariantLike(builder, value, style);
+      SerialiseOnVariantLike(builder, value);
     }
   };
 
   template <computed::Calc T>
   struct Serialise<T>
   {
-    void operator()(StringBuilder &builder, const T &value, const RenderStyle &style) noexcept
+    void operator()(StringBuilder &builder, const T &value) noexcept
     {
       // FIXME: Serialise the computed calculation without making a specified one of it.
-      css::Serialise(builder, css::ToSpecified<typename T::CSS::Calc>(value, style));
+      css::Serialise(builder, css::ToSpecified<typename T::CSS::Calc>(value));
     }
   };
 

@@ -34,27 +34,25 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD css::specified::Brightness ToSpecifiedBrightness(const krys::FilterFunction &function,
-                                                                  const RenderStyle &style) noexcept
+  KRYS_NODISCARD specified::Brightness ToSpecifiedBrightness(const krys::FilterFunction &function) noexcept
   {
-    return {css::specified::Brightness::Parameter {
-      css::ToSpecified(css::computed::Number<css::NonNegative> {function.Amount}, style)}};
+    return {specified::Brightness::Parameter {ToSpecified(computed::Number<NonNegative> {function.Amount})}};
   }
 
-  KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Brightness &filter,
-                                                              const StyleBuilderState &state) noexcept
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Brightness &filter,
+                                                         const StyleBuilderState &state) noexcept
   {
     double value;
     if (auto parameter = filter.Value)
     {
-      value = Evaluate<double>(css::ToComputed(*parameter, state));
+      value = Evaluate<double>(ToComputed(*parameter, state));
     }
     else
     {
-      value = css::FilterFunctionDefaultValue<css::specified::BrightnessFunction::Name>().Value;
+      value = css::FilterFunctionDefaultValue<specified::BrightnessFunction::Name>().Value;
     }
 
     return krys::FilterFunction::ColourFunction(
-      css::FilterFunctionOperationType<css::specified::BrightnessFunction::Name>(), value);
+      css::FilterFunctionOperationType<specified::BrightnessFunction::Name>(), value);
   }
 }

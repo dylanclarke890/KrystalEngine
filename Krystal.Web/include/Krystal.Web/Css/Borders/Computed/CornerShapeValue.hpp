@@ -36,36 +36,35 @@ namespace krys::web::css::computed
 {
   // NOTE: the keyword value "infinity" is represented as the standard double value
   // `std::numeric_limits<double>::infinity()`.
-  using SuperellipseFunction =
-    css::FunctionNotation<css::ValueId::Superellipse, css::computed::Number<css::NonNegative>>;
+  using SuperellipseFunction = FunctionNotation<ValueId::Superellipse, computed::Number<NonNegative>>;
 
   // https://drafts.csswg.org/css-borders-4/#typedef-corner-shape-value
   struct CornerShapeValue
   {
     SuperellipseFunction Superellipse;
 
-    constexpr CornerShapeValue(css::keywords::Round) noexcept : Superellipse {2.0}
+    constexpr CornerShapeValue(keywords::Round) noexcept : Superellipse {2.0}
     {
     }
 
-    constexpr CornerShapeValue(css::keywords::Scoop) noexcept : Superellipse {0.5}
+    constexpr CornerShapeValue(keywords::Scoop) noexcept : Superellipse {0.5}
     {
     }
 
-    constexpr CornerShapeValue(css::keywords::Bevel) noexcept : Superellipse {1.0}
+    constexpr CornerShapeValue(keywords::Bevel) noexcept : Superellipse {1.0}
     {
     }
 
-    constexpr CornerShapeValue(css::keywords::Notch) noexcept : Superellipse {0.0}
+    constexpr CornerShapeValue(keywords::Notch) noexcept : Superellipse {0.0}
     {
     }
 
-    constexpr CornerShapeValue(css::keywords::Straight) noexcept
+    constexpr CornerShapeValue(keywords::Straight) noexcept
         : Superellipse {std::numeric_limits<double>::infinity()}
     {
     }
 
-    constexpr CornerShapeValue(css::keywords::Squircle) noexcept : Superellipse {4.0}
+    constexpr CornerShapeValue(keywords::Squircle) noexcept : Superellipse {4.0}
     {
     }
 
@@ -76,29 +75,29 @@ namespace krys::web::css::computed
     template <typename F>
     decltype(auto) SwitchOn(F functor) const noexcept
     {
-      if (*this == CornerShapeValue(css::keywords::Round {}))
+      if (*this == CornerShapeValue(keywords::Round {}))
       {
-        return functor(css::keywords::Round {});
+        return functor(keywords::Round {});
       }
-      if (*this == CornerShapeValue(css::keywords::Scoop {}))
+      if (*this == CornerShapeValue(keywords::Scoop {}))
       {
-        return functor(css::keywords::Scoop {});
+        return functor(keywords::Scoop {});
       }
-      if (*this == CornerShapeValue(css::keywords::Bevel {}))
+      if (*this == CornerShapeValue(keywords::Bevel {}))
       {
-        return functor(css::keywords::Bevel {});
+        return functor(keywords::Bevel {});
       }
-      if (*this == CornerShapeValue(css::keywords::Notch {}))
+      if (*this == CornerShapeValue(keywords::Notch {}))
       {
-        return functor(css::keywords::Notch {});
+        return functor(keywords::Notch {});
       }
-      if (*this == CornerShapeValue(css::keywords::Straight {}))
+      if (*this == CornerShapeValue(keywords::Straight {}))
       {
-        return functor(css::keywords::Straight {});
+        return functor(keywords::Straight {});
       }
-      if (*this == CornerShapeValue(css::keywords::Squircle {}))
+      if (*this == CornerShapeValue(keywords::Squircle {}))
       {
-        return functor(css::keywords::Squircle {});
+        return functor(keywords::Squircle {});
       }
       return functor(Superellipse);
     }
@@ -113,7 +112,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::CornerShapeValue>
   {
     KRYS_NODISCARD computed::CornerShapeValue operator()(const specified::CornerShapeValue &,
-                                                         const css::StyleBuilderState &) noexcept;
+                                                         const StyleBuilderState &) noexcept;
   };
 
   template <>

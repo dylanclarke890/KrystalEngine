@@ -226,15 +226,15 @@ namespace krys::web::css
     return ComputeLineHeight(LineHeight());
   }
 
-  float ComputedStyle::ComputeLineHeight(const css::computed::LineHeight &lineHeight) const noexcept
+  float ComputedStyle::ComputeLineHeight(const computed::LineHeight &lineHeight) const noexcept
   {
     return krys::SwitchOn(
-      lineHeight, [&](const css::keywords::Normal &) -> float { return MetricsOfPrimaryFont().LineSpacing; },
-      [&](const css::computed::LineHeight::Fixed &fixed) -> float
+      lineHeight, [&](const keywords::Normal &) -> float { return MetricsOfPrimaryFont().LineSpacing; },
+      [&](const computed::LineHeight::Fixed &fixed) -> float
       { return Evaluate<LayoutUnit>(fixed, UsedZoomForLength()).ToFloat(); },
-      [&](const css::computed::LineHeight::Percentage &percentage) -> float
+      [&](const computed::LineHeight::Percentage &percentage) -> float
       { return Evaluate<LayoutUnit>(percentage, LayoutUnit {ComputedFontSize()}).ToFloat(); },
-      [&](const css::computed::LineHeight::Calc &calc) -> float
+      [&](const computed::LineHeight::Calc &calc) -> float
       { return Evaluate<LayoutUnit>(calc, LayoutUnit {ComputedFontSize()}, UsedZoomForLength()).ToFloat(); });
   }
 
@@ -245,8 +245,8 @@ namespace krys::web::css
       return;
     }
 
-    SetTransform(css::computed::Transform {css::computed::TransformFunction {
-      css::computed::ScaleFunction {scale, scale, 1}, css::computed::TransformFunctionType::Scale}});
+    SetTransform(computed::Transform {computed::TransformFunction {computed::ScaleFunction {scale, scale, 1},
+                                                                   computed::TransformFunctionType::Scale}});
     SetTransformOriginX(0_css_px);
     SetTransformOriginY(0_css_px);
   }
@@ -321,13 +321,13 @@ namespace krys::web::css
     auto numberOfAxes = axes.size();
     krys_debug_assert(numberOfAxes > 0);
 
-    auto timelines = css::CommaSeparated<FixedList<Ref<ScrollTimeline>>>(
+    auto timelines = CommaSeparated<FixedList<Ref<ScrollTimeline>>>(
       std::from_range,
       std::views::iota(0uz, names.size())
         | std::views::transform(
           [&](auto i) { return ScrollTimeline::Create(names[i].Value.Value, axes[i % numberOfAxes]); }));
     _nonInheritedData.Access().RareData.Access().ScrollTimelines =
-      css::computed::ScrollTimelines {krys::move(*timelines)};
+      computed::ScrollTimelines {krys::move(*timelines)};
   }
 
   void ComputedStyle::AdjustViewTimelines() noexcept
@@ -346,7 +346,7 @@ namespace krys::web::css
     auto numberOfInsets = insets.size();
     krys_debug_assert(numberOfInsets > 0);
 
-    auto timelines = css::CommaSeparated<FixedList<Ref<ViewTimeline>>>(
+    auto timelines = CommaSeparated<FixedList<Ref<ViewTimeline>>>(
       std::from_range, std::views::iota(0uz, names.size())
                          | std::views::transform(
                            [&](auto i)
@@ -355,6 +355,6 @@ namespace krys::web::css
                                                          insets[i % numberOfInsets]);
                            }));
     _nonInheritedData.Access().RareData.Access().ViewTimelines =
-      css::computed::ViewTimelines {krys::move(*timelines)};
+      computed::ViewTimelines {krys::move(*timelines)};
   }
 }

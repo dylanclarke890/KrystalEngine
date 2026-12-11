@@ -185,8 +185,8 @@ namespace krys::web::css
 
     auto hasMatchingInvalidationSelector = [&](const InvalidationRuleSet &invalidationRuleSet)
     {
-      css::SelectorChecker selectorChecker(changedElement.NodeDocument());
-      css::SelectorChecker::CheckingContext checkingContext(css::SelectorChecker::Mode::StyleInvalidation);
+      SelectorChecker selectorChecker(changedElement.NodeDocument());
+      SelectorChecker::CheckingContext checkingContext(SelectorChecker::Mode::StyleInvalidation);
       checkingContext.MatchesAllHasScopes = true;
 
       for (auto &selector : invalidationRuleSet.InvalidationSelectors)
@@ -240,7 +240,7 @@ namespace krys::web::css
       }
     };
 
-    for (auto &key : MakePseudoClassInvalidationKeys(css::SelectorPseudoClass::Has, changedElement))
+    for (auto &key : MakePseudoClassInvalidationKeys(SelectorPseudoClass::Has, changedElement))
     {
       addHasInvalidation(ruleSets.HasPseudoClassInvalidationRuleSets(key));
     }

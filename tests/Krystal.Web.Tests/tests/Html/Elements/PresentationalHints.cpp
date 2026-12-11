@@ -48,13 +48,10 @@ namespace krys::web::html::tests
     CHECK(Hints(u8"<span id=e></span>").empty());
     CHECK(Hints(u8"<span id=e align=middle></span>") == "text-align: center;");
     CHECK(Hints(u8"<span id=e align=right></span>") == "text-align: right;");
-    CHECK(Hints(u8"<span id=e hidden></span>") == "display: none;");
-    CHECK(Hints(u8"<span id=e hidden=until-found></span>") == "content-visibility: hidden;");
-    CHECK(Hints(u8"<span id=e dir=rtl></span>") == "direction: rtl; unicode-bidi: isolate;");
-    CHECK(Hints(u8"<bdo id=e dir=ltr></bdo>") == "direction: ltr;");
-    CHECK(Hints(u8"<span id=e dir=auto></span>") == "unicode-bidi: isolate;");
-    CHECK(Hints(u8"<pre id=e dir=auto></pre>") == "unicode-bidi: plaintext;");
-    CHECK(Hints(u8"<span id=e dir=sideways></span>").empty());
+    // hidden and dir are styled by the user agent style sheet, not by hints.
+    CHECK(Hints(u8"<span id=e hidden></span>").empty());
+    CHECK(Hints(u8"<span id=e dir=rtl></span>").empty());
+    CHECK(Hints(u8"<pre id=e dir=auto></pre>").empty());
     CHECK(Hints(u8"<span id=e draggable=true></span>") == "-internal-user-drag: element;");
     CHECK(Hints(u8"<span id=e draggable=false></span>") == "-internal-user-drag: none;");
     CHECK(Hints(u8"<span id=e contenteditable></span>")
@@ -135,7 +132,7 @@ namespace krys::web::html::tests
     CHECK(Hints(u8"<canvas id=e width=300 height=150></canvas>") == "aspect-ratio: auto 300 / 150;");
     CHECK(Hints(u8"<video id=e width=320></video>") == "width: 320px;");
     CHECK(Hints(u8"<iframe id=e frameborder=0 width=10></iframe>") == "border-width: 0px; width: 10px;");
-    CHECK(Hints(u8"<embed id=e hidden>") == "width: 0px; height: 0px;");
+    CHECK(Hints(u8"<embed id=e hidden>").empty());
     CHECK(Hints(u8"<object id=e border=1 vspace=2></object>")
           == "border-width: 1px; border-style: solid; margin-top: 2px; margin-bottom: 2px;");
     CHECK(Hints(u8"<input id=e type=image width=20 align=right>")
@@ -278,7 +275,7 @@ namespace krys::web::html::tests
       <body link=red><p id=hidden hidden></p><p id=shown class=shown hidden></p><img id=img width=100>
       <a id=link href=x></a><table cellpadding=5><tr><td id=cell></td></tr></table>)"};
 
-    // Hints sit below author rules in the cascade.
+    // hidden's user agent rule sits below author rules in the cascade.
     CHECK(fixture.Resolve(fixture.ById(u8"hidden")).Style->Display() == css::computed::Display::None);
     CHECK(fixture.Resolve(fixture.ById(u8"shown")).Style->Display() == css::computed::Display::Block);
 

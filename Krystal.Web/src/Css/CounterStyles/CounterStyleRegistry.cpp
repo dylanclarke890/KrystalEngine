@@ -185,8 +185,7 @@ namespace krys::web::css
     return GetCounterStyle(name, &_authorCounterStyles);
   }
 
-  Ref<CounterStyle>
-    CounterStyleRegistry::ResolvedCounterStyle(const css::computed::CounterStyle &style) noexcept
+  Ref<CounterStyle> CounterStyleRegistry::ResolvedCounterStyle(const computed::CounterStyle &style) noexcept
   {
     return ResolvedCounterStyle(style.Identifier.Value);
   }

@@ -56,10 +56,6 @@ namespace krys::web::css
           ApplyInitialCoordinatedValueListProperty<TLonghand::AccessorId, TLonghand::EnsureList,
                                                    typename TLonghand::List>(state);
         }
-        else if constexpr (requires { TLonghand::ZoomedInitial; })
-        {
-          SetLonghandValue<TLonghand>(state, ZoomedLineWidth(TLonghand::Initial(), state));
-        }
         else
         {
           SetLonghandValue<TLonghand>(state, TLonghand::Initial());
@@ -128,7 +124,7 @@ namespace krys::web::css
         }
         else
         {
-          SetLonghandValue<TLonghand>(state, css::ToComputed<typename TLonghand::Computed>(value, state));
+          SetLonghandValue<TLonghand>(state, ToComputed<typename TLonghand::Computed>(value, state));
         }
 
         if constexpr (HasExplicitlySetFlag<TLonghand>)

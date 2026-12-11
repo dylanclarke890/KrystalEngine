@@ -9,18 +9,17 @@ namespace krys::web::css::traits
 {
   computed::ContainerName
     ToComputed<computed::ContainerName>::operator()(const specified::ContainerName &value,
-                                                    const css::StyleBuilderState &state) noexcept
+                                                    const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::None) -> computed::ContainerName { return keywords::None {}; },
       [&](const SpaceSeparated<SmallList<CustomIdentifier, 0>> &names) -> computed::ContainerName
       {
         return computed::ContainerNameList(
-          std::from_range,
-          names
-            | std::views::transform(
-              [&](const CustomIdentifier &name)
-              { return css::computed::ScopedName {name.Value, state.StyleScopeOrdinal()}; }));
+          std::from_range, names
+                             | std::views::transform(
+                               [&](const CustomIdentifier &name)
+                               { return computed::ScopedName {name.Value, state.StyleScopeOrdinal()}; }));
       });
   }
 }

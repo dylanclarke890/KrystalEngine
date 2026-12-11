@@ -24,6 +24,12 @@
  */
 
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
+#include "Krystal.Web/Css/Properties/PropertyId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 
 namespace krys::web::css::specified::calc
@@ -462,5 +468,71 @@ namespace krys::web::css::specified::calc
     type = MergeTypesFor(root, type, GetValidatedTypeFor(root, root.End));
 
     return TransformTypeFor(root, type);
+  }
+}
+
+namespace krys::web::css::specified::calc
+{
+  static void CollectDependencies(const Child &root, ComputedStyleDependencies &dependencies) noexcept
+  {
+    krys::SwitchOn(
+      root,
+      [&](const Number &)
+      {
+        // No potential dependencies.
+      },
+      [&](const Percentage &)
+      {
+        // No potential dependencies.
+      },
+      [&](const CanonicalDimension &)
+      {
+        // No potential dependencies.
+      },
+      [&](const NonCanonicalDimension &root)
+      {
+        if (auto lengthUnit = css::ToUnit<LengthUnit>(root.Unit))
+        {
+          css::CollectDependencies(dependencies, *lengthUnit);
+        }
+      },
+      [&](const Symbol &root)
+      {
+        if (auto lengthUnit = css::ToUnit<LengthUnit>(root.Unit))
+        {
+          css::CollectDependencies(dependencies, *lengthUnit);
+        }
+      },
+      [&](const SiblingCount &)
+      {
+        // No potential dependencies.
+      },
+      [&](const SiblingIndex &)
+      {
+        // No potential dependencies.
+      },
+      [&](const IndirectNode<Anchor> &anchor)
+      {
+        dependencies.Anchors = true;
+        if (anchor->Fallback)
+        {
+          CollectDependencies(*anchor->Fallback, dependencies);
+        }
+      },
+      [&](const IndirectNode<AnchorSize> &anchorSize)
+      {
+        dependencies.Anchors = true;
+        if (anchorSize->Fallback)
+        {
+          CollectDependencies(*anchorSize->Fallback, dependencies);
+        }
+      },
+      [&](const auto &root)
+      { ForAllChildNodes(*root, [&](const auto &root) { CollectDependencies(root, dependencies); }); });
+  }
+
+  void CollectDependencies(const Tree &tree, ComputedStyleDependencies &dependencies) noexcept
+  {
+    CollectDependencies(tree.Root, dependencies);
   }
 }

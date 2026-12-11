@@ -76,8 +76,8 @@ namespace krys::web::css
       }
       case PropertyId::ViewTimelineInset:
       {
-        if (IsEqualTo(property, CommaSeparated<SmallList<css::specified::SingleViewTimelineInset, 0>> {
-                                  css::specified::SingleViewTimelineInset {.Start = keywords::Auto {}}}))
+        if (IsEqualTo(property, CommaSeparated<SmallList<specified::SingleViewTimelineInset, 0>> {
+                                  specified::SingleViewTimelineInset {.Start = keywords::Auto {}}}))
         {
           return true;
         }
@@ -86,8 +86,8 @@ namespace krys::web::css
       case PropertyId::GridAutoColumns:
       case PropertyId::GridAutoRows:
       {
-        if (IsEqualTo(property, css::specified::GridTrackSizes {css::specified::GridTrackSize {
-                                  css::specified::GridTrackBreadth {keywords::Auto {}}}}))
+        if (IsEqualTo(property, specified::GridTrackSizes {specified::GridTrackSize {
+                                  specified::GridTrackBreadth {keywords::Auto {}}}}))
         {
           return true;
         }
@@ -95,9 +95,9 @@ namespace krys::web::css
       }
       case PropertyId::BackgroundSize:
       {
-        if (IsEqualTo(property, CommaSeparated<SmallList<css::specified::BackgroundSize, 0>> {
-                                  css::specified::BackgroundSize {css::specified::BackgroundSizeLengths {
-                                    .Width = css::specified::BackgroundSizeLength {keywords::Auto {}}}}}))
+        if (IsEqualTo(property, CommaSeparated<SmallList<specified::BackgroundSize, 0>> {
+                                  specified::BackgroundSize {specified::BackgroundSizeLengths {
+                                    .Width = specified::BackgroundSizeLength {keywords::Auto {}}}}}))
         {
           return true;
         }
@@ -105,9 +105,9 @@ namespace krys::web::css
       }
       case PropertyId::MaskSize:
       {
-        if (IsEqualTo(property, CommaSeparated<SmallList<css::specified::MaskSize, 0>> {
-                                  css::specified::MaskSize {{css::specified::BackgroundSizeLengths {
-                                    .Width = css::specified::BackgroundSizeLength {keywords::Auto {}}}}}}))
+        if (IsEqualTo(property, CommaSeparated<SmallList<specified::MaskSize, 0>> {
+                                  specified::MaskSize {{specified::BackgroundSizeLengths {
+                                    .Width = specified::BackgroundSizeLength {keywords::Auto {}}}}}}))
         {
           return true;
         }
@@ -116,8 +116,8 @@ namespace krys::web::css
       case PropertyId::BorderImageOutset:
       case PropertyId::MaskBorderOutset:
       {
-        if (IsEqualTo(property, css::specified::BorderImageOutset {
-                                  {css::specified::Number<NonNegative> {0_css_number}}}))
+        if (IsEqualTo(property,
+                      specified::BorderImageOutset {{specified::Number<NonNegative> {0_css_number}}}))
         {
           return true;
         }
@@ -126,7 +126,7 @@ namespace krys::web::css
       case PropertyId::BorderImageRepeat:
       case PropertyId::MaskBorderRepeat:
       {
-        if (IsEqualTo(property, css::specified::BorderImageRepeat {{keywords::Stretch {}}}))
+        if (IsEqualTo(property, specified::BorderImageRepeat {{keywords::Stretch {}}}))
         {
           return true;
         }
@@ -134,8 +134,8 @@ namespace krys::web::css
       }
       case PropertyId::BorderImageSlice:
       {
-        if (IsEqualTo(property, css::specified::BorderImageSlice {
-                                  {css::specified::Percentage<NonNegative> {100_css_percentage}}}))
+        if (IsEqualTo(property, specified::BorderImageSlice {
+                                  {specified::Percentage<NonNegative> {100_css_percentage}}}))
         {
           return true;
         }
@@ -143,8 +143,8 @@ namespace krys::web::css
       }
       case PropertyId::BorderImageWidth:
       {
-        if (IsEqualTo(property, css::specified::BorderImageWidth {
-                                  {css::specified::Number<NonNegative> {1_css_number}}}))
+        if (IsEqualTo(property,
+                      specified::BorderImageWidth {{specified::Number<NonNegative> {1_css_number}}}))
         {
           return true;
         }
@@ -152,8 +152,7 @@ namespace krys::web::css
       }
       case PropertyId::OffsetRotate:
       {
-        if (const auto *rotate = property.TryGet<css::specified::OffsetRotate>();
-            rotate && rotate->IsInitial())
+        if (const auto *rotate = property.TryGet<specified::OffsetRotate>(); rotate && rotate->IsInitial())
         {
           return true;
         }
@@ -161,8 +160,8 @@ namespace krys::web::css
       }
       case PropertyId::MaskBorderSlice:
       {
-        if (IsEqualTo(property, css::specified::BorderImageSlice {
-                                  {css::specified::Number<NonNegative> {0_css_number}}}))
+        if (IsEqualTo(property,
+                      specified::BorderImageSlice {{specified::Number<NonNegative> {0_css_number}}}))
         {
           return true;
         }
@@ -170,7 +169,7 @@ namespace krys::web::css
       }
       case PropertyId::MaskBorderWidth:
       {
-        if (IsEqualTo(property, css::specified::BorderImageWidth {{keywords::Auto {}}}))
+        if (IsEqualTo(property, specified::BorderImageWidth {{keywords::Auto {}}}))
         {
           return true;
         }

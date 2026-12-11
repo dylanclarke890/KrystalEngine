@@ -1777,7 +1777,7 @@ namespace krys::web::css
 
   namespace
   {
-    KRYS_NODISCARD Maybe<css::PseudoElementIdentifier>
+    KRYS_NODISCARD Maybe<PseudoElementIdentifier>
       PseudoElementIdentifierFor(SelectorPseudoElement selectorPseudoElement) noexcept
     {
       auto type = Selector::StylePseudoElementTypeFor(selectorPseudoElement);
@@ -1785,13 +1785,13 @@ namespace krys::web::css
       {
         return {};
       }
-      return css::PseudoElementIdentifier {*type};
+      return PseudoElementIdentifier {*type};
     }
   }
 
   // FIXME: It's probably worth investigating if more logic can be shared with
   // SelectorParser::ConsumePseudo(), though note that the requirements are subtly different.
-  Pair<bool, Maybe<css::PseudoElementIdentifier>>
+  Pair<bool, Maybe<PseudoElementIdentifier>>
     SelectorParser::ParsePseudoElement(CSSOMStringView input, const SelectorParserContext &context) noexcept
   {
     InputStream inputStream {input};
@@ -1858,8 +1858,8 @@ namespace krys::web::css
         {
           return {};
         }
-        return {true, css::PseudoElementIdentifier {PseudoElementType::Highlight,
-                                                    CSSOMStringAtom(ident.IdentCodePoints())}};
+        return {true, PseudoElementIdentifier {PseudoElementType::Highlight,
+                                               CSSOMStringAtom(ident.IdentCodePoints())}};
       }
       default:
       {

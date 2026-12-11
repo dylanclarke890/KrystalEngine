@@ -147,7 +147,6 @@ set_source_files_properties(${KRYSTAL_WEB_GENERATED_SOURCES}
 
 set(KRYSTAL_WEB_CODEGEN_SCRIPT_ARGS
   --gperf-executable=${GPERF_EXECUTABLE}
-  --defines=ENABLE_APPLICATION_MANIFEST,ENABLE_DARK_MODE_CSS,ENABLE_VARIATION_FONTS
   --output-headers-dir=${KRYSTAL_WEB_HEADER_OUTPUT_DIR}
   --output-sources-dir=${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}
 )
@@ -597,7 +596,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Box/Computed/Margin.hpp
   include/Krystal.Web/Css/Box/Computed/MarginTrim.hpp
   include/Krystal.Web/Css/Box/Computed/Padding.hpp
-  include/Krystal.Web/Css/Box/Specified/MarginEdge.hpp
+  include/Krystal.Web/Css/Box/Specified/Margin.hpp
   include/Krystal.Web/Css/Box/Specified/MarginTrim.hpp
   include/Krystal.Web/Css/Break/BreakParsing.hpp
   include/Krystal.Web/Css/Break/Computed/BoxDecorationBreak.hpp
@@ -922,6 +921,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Masking/Computed/MaskBorderSlice.hpp
   include/Krystal.Web/Css/Masking/Computed/MaskBorderSource.hpp
   include/Krystal.Web/Css/Masking/Computed/MaskBorderWidth.hpp
+  include/Krystal.Web/Css/Masking/Computed/MaskComposite.hpp
   include/Krystal.Web/Css/Masking/Computed/MaskLayer.hpp
   include/Krystal.Web/Css/Masking/Computed/MaskLayers.hpp
   include/Krystal.Web/Css/Masking/Computed/MaskMode.hpp
@@ -1412,9 +1412,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/UI/Specified/UserSelect.hpp
   include/Krystal.Web/Css/Values/Computed/Calc/Tree.hpp
   include/Krystal.Web/Css/Values/Computed/Calc/TreeConversion.hpp
-  include/Krystal.Web/Css/Values/Computed/Calc/TreeCopy.hpp
-  include/Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp
-  include/Krystal.Web/Css/Values/Computed/Calc/TreeTraversal.hpp
   include/Krystal.Web/Css/Values/Computed/Calc/Value.hpp
   include/Krystal.Web/Css/Values/Computed/Concepts.hpp
   include/Krystal.Web/Css/Values/Computed/CoordinatedValueList.hpp
@@ -1479,19 +1476,13 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Parsing/ShorthandParsing.hpp
   include/Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp
   include/Krystal.Web/Css/Values/Specified/Attr.hpp
-  include/Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/CalcType.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/Executor.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/Operator.hpp
-  include/Krystal.Web/Css/Values/Specified/Calc/RandomCachingKey.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/Tree.hpp
-  include/Krystal.Web/Css/Values/Specified/Calc/TreeComputedStyleDependencies.hpp
-  include/Krystal.Web/Css/Values/Specified/Calc/TreeCopy.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/TreeEvaluation.hpp
-  include/Krystal.Web/Css/Values/Specified/Calc/TreeMappings.hpp
-  include/Krystal.Web/Css/Values/Specified/Calc/TreeNumericIdentity.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/TreeSerialisation.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp
@@ -1507,7 +1498,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Position.hpp
   include/Krystal.Web/Css/Values/Specified/Ratio.hpp
   include/Krystal.Web/Css/Values/Specified/SharedNumbers.hpp
-  include/Krystal.Web/Css/Values/Specified/StringOrAuto.hpp
   include/Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp
   include/Krystal.Web/Css/Values/Specified/Url.hpp
   include/Krystal.Web/Css/Values/Specified/UrlModifiers.hpp
@@ -1601,7 +1591,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Borders/Specified/BorderImageWidth.cpp
   src/Css/Borders/Specified/BorderRadius.cpp
   src/Css/Borders/Specified/BoxShadow.cpp
-  src/Css/Box/Specified/MarginEdge.cpp
+  src/Css/Box/Specified/Margin.cpp
   src/Css/Box/Specified/MarginTrim.cpp
   src/Css/Contain/Specified/ContainerName.cpp
   src/Css/Content/Specified/Content.cpp
@@ -2097,8 +2087,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/UI/Specified/Cursor.cpp
   src/Css/Values/Computed/Calc/Tree.cpp
   src/Css/Values/Computed/Calc/TreeConversion.cpp
-  src/Css/Values/Computed/Calc/TreeCopy.cpp
-  src/Css/Values/Computed/Calc/TreeEvaluation.cpp
   src/Css/Values/Computed/Calc/Value.cpp
   src/Css/Values/Computed/LengthResolution.cpp
   src/Css/Values/Computed/NumberConversion.cpp
@@ -2119,15 +2107,11 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Specified/Attr.cpp
   src/Css/Values/Specified/Calc/CalcType.cpp
   src/Css/Values/Specified/Calc/Tree.cpp
-  src/Css/Values/Specified/Calc/TreeComputedStyleDependencies.cpp
-  src/Css/Values/Specified/Calc/TreeCopy.cpp
   src/Css/Values/Specified/Calc/TreeEvaluation.cpp
   src/Css/Values/Specified/Calc/TreeParser.cpp
   src/Css/Values/Specified/Calc/TreeSerialisation.cpp
   src/Css/Values/Specified/Calc/TreeSimplification.cpp
   src/Css/Values/Specified/Calc/Value.cpp
-  src/Css/Values/Specified/Calc/ValueEvaluation.cpp
-  src/Css/Values/Specified/Calc/ValueParsing.cpp
   src/Css/Values/Specified/Number.cpp
   src/Css/Values/Specified/NumberSerialisation.cpp
   src/Css/Values/Specified/Position.cpp

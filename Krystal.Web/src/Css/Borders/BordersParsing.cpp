@@ -131,8 +131,8 @@ namespace krys::web::css::parse_property
 
   // MARK: - Border Image
 
-  Maybe<css::specified::BorderImage> ConsumeBorderImageComponents(TokenRange &tokens,
-                                                                  PropertyParserState &state) noexcept
+  Maybe<specified::BorderImage> ConsumeBorderImageComponents(TokenRange &tokens,
+                                                             PropertyParserState &state) noexcept
   {
     // <'border-image'> = <'border-image-source'>
     //                 || <'border-image-slice'> [ / <'border-image-width'> | / <'border-image-width'>? /
@@ -140,12 +140,12 @@ namespace krys::web::css::parse_property
     //                 || <'border-image-repeat'>
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image
 
-    css::specified::BorderImage components;
+    specified::BorderImage components;
     do
     {
       if (!components.Source)
       {
-        components.Source = Parse<css::specified::ImageOrNone>(tokens, state);
+        components.Source = Parse<specified::ImageOrNone>(tokens, state);
         if (components.Source)
         {
           continue;
@@ -153,7 +153,7 @@ namespace krys::web::css::parse_property
       }
       if (!components.Repeat)
       {
-        components.Repeat = Parse<css::specified::BorderImageRepeat>(tokens, state);
+        components.Repeat = Parse<specified::BorderImageRepeat>(tokens, state);
         if (components.Repeat)
         {
           continue;
@@ -161,16 +161,16 @@ namespace krys::web::css::parse_property
       }
       if (!components.Slice)
       {
-        components.Slice = Parse<css::specified::BorderImageSlice>(tokens, state);
+        components.Slice = Parse<specified::BorderImageSlice>(tokens, state);
         if (components.Slice)
         {
           krys_debug_assert(!components.Width && !components.Outset);
           if (ConsumeSlash(tokens))
           {
-            components.Width = Parse<css::specified::BorderImageWidth>(tokens, state);
+            components.Width = Parse<specified::BorderImageWidth>(tokens, state);
             if (ConsumeSlash(tokens))
             {
-              components.Outset = Parse<css::specified::BorderImageOutset>(tokens, state);
+              components.Outset = Parse<specified::BorderImageOutset>(tokens, state);
               if (!components.Outset)
               {
                 return null;
@@ -198,7 +198,7 @@ namespace krys::web::css::parse_property
 
   /// @brief The longhands of `border-image` or `mask-border`, @p longhands in its order: each part as its
   /// typed value, or null (its initial value) when it's left out.
-  void AddBorderImageLonghands(ShorthandResult &result, const css::specified::BorderImage &components,
+  void AddBorderImageLonghands(ShorthandResult &result, const specified::BorderImage &components,
                                const Array<PropertyId, 5uz> &longhands) noexcept
   {
     result.Add(longhands[0uz], components.Source);
@@ -282,7 +282,7 @@ namespace krys::web::css::parse_property
   bool ConsumeBorderRadiusShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                     ShorthandResult &result) noexcept
   {
-    auto borderRadius = Parse<css::specified::BorderRadius>(tokens, state);
+    auto borderRadius = Parse<specified::BorderRadius>(tokens, state);
     if (!borderRadius || !tokens.IsAtEnd())
     {
       return false;

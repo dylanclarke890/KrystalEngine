@@ -42,7 +42,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const ScrollFunctionParameters &) const noexcept = default;
   };
 
-  using ScrollFunction = css::FunctionNotation<css::ValueId::Scroll, ScrollFunctionParameters>;
+  using ScrollFunction = FunctionNotation<ValueId::Scroll, ScrollFunctionParameters>;
 }
 
 namespace krys::web::css::traits
@@ -56,6 +56,6 @@ namespace krys::web::css::traits
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD css::computed::ScrollFunction
-    ToComputedScrollFunction(const css::specified::ScrollFunction &value) noexcept;
+  KRYS_NODISCARD computed::ScrollFunction
+    ToComputedScrollFunction(const specified::ScrollFunction &value) noexcept;
 }

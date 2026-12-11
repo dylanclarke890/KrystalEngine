@@ -37,8 +37,8 @@
 
 namespace krys::web::css::computed
 {
-  using BorderRadiusValue = css::SpaceSeparated<
-    css::Coalescing<css::WidthAndHeight<css::computed::LengthPercentage<css::NonNegative>>>>;
+  using BorderRadiusValue =
+    SpaceSeparated<Coalescing<WidthAndHeight<computed::LengthPercentage<NonNegative>>>>;
 
   // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
   // https://drafts.csswg.org/css-backgrounds-3/#propdef-border-radius
@@ -92,24 +92,23 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BorderRadius>
   {
     KRYS_NODISCARD computed::BorderRadius operator()(const specified::BorderRadius &,
-                                                     const css::StyleBuilderState &) noexcept;
+                                                     const StyleBuilderState &) noexcept;
   };
 }
 
 namespace krys::web::css
 {
   template <>
-  struct Evaluation<css::computed::BorderRadius, RoundedRect::Radii>
+  struct Evaluation<computed::BorderRadius, RoundedRect::Radii>
   {
-    KRYS_NODISCARD RoundedRect::Radii operator()(const css::computed::BorderRadius &, SizeF,
-                                                 ZoomNeeded) noexcept;
+    KRYS_NODISCARD RoundedRect::Radii operator()(const computed::BorderRadius &, SizeF, ZoomFactor) noexcept;
   };
 
   template <>
-  struct Evaluation<css::computed::BorderRadius, LayoutRoundedRect::Radii>
+  struct Evaluation<computed::BorderRadius, LayoutRoundedRect::Radii>
   {
-    KRYS_NODISCARD LayoutRoundedRect::Radii operator()(const css::computed::BorderRadius &, LayoutSize,
-                                                       ZoomNeeded) noexcept;
+    KRYS_NODISCARD LayoutRoundedRect::Radii operator()(const computed::BorderRadius &, LayoutSize,
+                                                       ZoomFactor) noexcept;
   };
 }
 

@@ -44,13 +44,13 @@ namespace krys::web::css::specified
 namespace krys::web::css::computed
 {
   // <anchor-name-list> = <single-anchor-name>#
-  using AnchorNameList = css::CommaSeparated<FixedList<ScopedName>>;
+  using AnchorNameList = CommaSeparated<FixedList<ScopedName>>;
 
   // <'anchor-name'> = none | <anchor-name-list>
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
-  struct AnchorName : css::ListOrNone<AnchorNameList>
+  struct AnchorName : ListOrNone<AnchorNameList>
   {
-    using css::ListOrNone<AnchorNameList>::ListOrNone;
+    using ListOrNone<AnchorNameList>::ListOrNone;
   };
 }
 
@@ -60,7 +60,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::AnchorName>
   {
     KRYS_NODISCARD computed::AnchorName operator()(const specified::AnchorName &,
-                                                   const css::StyleBuilderState &) noexcept;
+                                                   const StyleBuilderState &) noexcept;
   };
 }
 

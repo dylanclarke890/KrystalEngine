@@ -429,8 +429,7 @@ namespace krys::web
       for (const auto *inputProperty : inputProperties)
       {
         auto cssProperty = IDLAttributeNameToAnimationPropertyName(inputProperty->first);
-        if (cssProperty != css::PropertyId::Custom
-            && !css::IsExposed(cssProperty, &parserContext.PropertySettings))
+        if (cssProperty != css::PropertyId::Custom && !css::IsExposed(cssProperty))
         {
           cssProperty = css::PropertyId::Invalid;
         }
@@ -1628,11 +1627,9 @@ namespace krys::web
     _acceleratedProperties.clear();
     _acceleratedPropertiesWithImplicitKeyframe.clear();
 
-    krys_debug_assert(Document());
-    const auto &settings = Document()->GetSettings();
     for (const auto &property : _blendingKeyframes.Properties())
     {
-      if (!css::lerp::IsAccelerated(property, settings))
+      if (!css::lerp::IsAccelerated(property))
       {
         continue;
       }
@@ -2031,8 +2028,7 @@ namespace krys::web
     }
 
     krys_debug_assert(Document());
-    return css::lerp::IsAccelerated(property, Document()->GetSettings())
-           && _blendingKeyframes.Properties().contains(property);
+    return css::lerp::IsAccelerated(property) && _blendingKeyframes.Properties().contains(property);
   }
 
   bool KeyframeEffect::IsRunningAcceleratedTransformRelatedAnimation() const noexcept
@@ -2064,13 +2060,12 @@ namespace krys::web
     bool hasSomeAcceleratedProperties = false;
     bool hasSomeUnacceleratedProperties = false;
 
-    if (auto *document = Document())
+    if (Document())
     {
-      const auto &settings = document->GetSettings();
       for (const auto &property : _blendingKeyframes.Properties())
       {
         // If any animated property can be accelerated, then the animation should run accelerated.
-        if (css::lerp::IsAccelerated(property, settings))
+        if (css::lerp::IsAccelerated(property))
         {
           hasSomeAcceleratedProperties = true;
         }
@@ -3299,9 +3294,6 @@ namespace krys::web
         return false;
       }
 
-      krys_debug_assert(Document());
-      const auto &settings = Document()->GetSettings();
-
       if (_blendingKeyframes.IsEmpty())
       {
         // We may not have computed keyframes yet, so we should check our parsed keyframes in the same way we
@@ -3347,7 +3339,7 @@ namespace krys::web
           // check them for any accelerated property.
           for (auto implicitProperty : implicitProperties)
           {
-            if (css::lerp::IsAccelerated(implicitProperty, settings))
+            if (css::lerp::IsAccelerated(implicitProperty))
             {
               return true;
             }
@@ -3383,14 +3375,14 @@ namespace krys::web
       // check them for any accelerated property.
       for (const auto &implicitProperty : implicitZeroProperties)
       {
-        if (css::lerp::IsAccelerated(implicitProperty, settings))
+        if (css::lerp::IsAccelerated(implicitProperty))
         {
           return true;
         }
       }
       for (const auto &implicitProperty : implicitOneProperties)
       {
-        if (css::lerp::IsAccelerated(implicitProperty, settings))
+        if (css::lerp::IsAccelerated(implicitProperty))
         {
           return true;
         }
@@ -3408,9 +3400,6 @@ namespace krys::web
         return false;
       }
 
-      krys_debug_assert(Document());
-      const auto &settings = Document()->GetSettings();
-
       if (!_blendingKeyframes.IsEmpty())
       {
         for (const auto &keyframe : _blendingKeyframes)
@@ -3423,7 +3412,7 @@ namespace krys::web
             {
               for (const auto &property : keyframe.Properties())
               {
-                if (css::lerp::IsAccelerated(property, settings))
+                if (css::lerp::IsAccelerated(property))
                 {
                   return true;
                 }
@@ -3445,7 +3434,7 @@ namespace krys::web
         }
         for (const auto &property : *keyframe.Style)
         {
-          if (css::lerp::IsAccelerated(property.Id(), settings))
+          if (css::lerp::IsAccelerated(property.Id()))
           {
             return true;
           }

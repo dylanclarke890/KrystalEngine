@@ -31,11 +31,10 @@
 
 namespace krys::web::css
 {
-  using namespace css::literals;
+  using namespace literals;
 
-  PointF Evaluation<css::computed::Position, PointF>::operator()(const css::computed::Position &position,
-                                                                 SizeF referenceBox,
-                                                                 ZoomNeeded token) noexcept
+  PointF Evaluation<computed::Position, PointF>::operator()(const computed::Position &position,
+                                                            SizeF referenceBox, ZoomFactor token) noexcept
   {
     return {Evaluate<float>(position.X, referenceBox.Width(), token),
             Evaluate<float>(position.Y, referenceBox.Height(), token)};
@@ -49,59 +48,59 @@ namespace krys::web::css
     // MARK: Core Keyword Resolution
 
     KRYS_NODISCARD computed::LengthPercentage<> ResolveKeyword(keywords::Top,
-                                                               const css::StyleBuilderState &) noexcept
+                                                               const StyleBuilderState &) noexcept
     {
       return 0_css_percentage;
     }
 
     KRYS_NODISCARD computed::LengthPercentage<>
-      ResolveKeyword(keywords::Top, const css::StyleBuilderState &state,
+      ResolveKeyword(keywords::Top, const StyleBuilderState &state,
                      const specified::LengthPercentage<> &length) noexcept
     {
       return ToComputed(length, state);
     }
 
     KRYS_NODISCARD computed::LengthPercentage<> ResolveKeyword(keywords::Right,
-                                                               const css::StyleBuilderState &) noexcept
+                                                               const StyleBuilderState &) noexcept
     {
       return 100_css_percentage;
     }
 
     KRYS_NODISCARD computed::LengthPercentage<>
-      ResolveKeyword(keywords::Right, const css::StyleBuilderState &state,
+      ResolveKeyword(keywords::Right, const StyleBuilderState &state,
                      const specified::LengthPercentage<> &length) noexcept
     {
       return css::Reflect(ToComputed(length, state));
     }
 
     KRYS_NODISCARD computed::LengthPercentage<> ResolveKeyword(keywords::Bottom,
-                                                               const css::StyleBuilderState &) noexcept
+                                                               const StyleBuilderState &) noexcept
     {
       return 100_css_percentage;
     }
 
     KRYS_NODISCARD computed::LengthPercentage<>
-      ResolveKeyword(keywords::Bottom, const css::StyleBuilderState &state,
+      ResolveKeyword(keywords::Bottom, const StyleBuilderState &state,
                      const specified::LengthPercentage<> &length) noexcept
     {
       return css::Reflect(ToComputed(length, state));
     }
 
     KRYS_NODISCARD computed::LengthPercentage<> ResolveKeyword(keywords::Left,
-                                                               const css::StyleBuilderState &) noexcept
+                                                               const StyleBuilderState &) noexcept
     {
       return 0_css_percentage;
     }
 
     KRYS_NODISCARD computed::LengthPercentage<>
-      ResolveKeyword(keywords::Left, const css::StyleBuilderState &state,
+      ResolveKeyword(keywords::Left, const StyleBuilderState &state,
                      const specified::LengthPercentage<> &length) noexcept
     {
       return ToComputed(length, state);
     }
 
     KRYS_NODISCARD computed::LengthPercentage<> ResolveKeyword(keywords::Center,
-                                                               const css::StyleBuilderState &) noexcept
+                                                               const StyleBuilderState &) noexcept
     {
       return 50_css_percentage;
     }
@@ -110,7 +109,7 @@ namespace krys::web::css
 
     template <typename... Args>
     KRYS_NODISCARD computed::LengthPercentage<>
-      ResolveKeyword(keywords::XStart, const css::StyleBuilderState &state, Args &&...args) noexcept
+      ResolveKeyword(keywords::XStart, const StyleBuilderState &state, Args &&...args) noexcept
     {
       return state.Style().GetWritingMode().IsAnyLeftToRight()
                ? ResolveKeyword(keywords::Left {}, state, std::forward<Args>(args)...)
@@ -118,8 +117,8 @@ namespace krys::web::css
     }
 
     template <typename... Args>
-    KRYS_NODISCARD computed::LengthPercentage<>
-      ResolveKeyword(keywords::XEnd, const css::StyleBuilderState &state, Args &&...args) noexcept
+    KRYS_NODISCARD computed::LengthPercentage<> ResolveKeyword(keywords::XEnd, const StyleBuilderState &state,
+                                                               Args &&...args) noexcept
     {
       return state.Style().GetWritingMode().IsAnyLeftToRight()
                ? ResolveKeyword(keywords::Right {}, state, std::forward<Args>(args)...)
@@ -128,7 +127,7 @@ namespace krys::web::css
 
     template <typename... Args>
     KRYS_NODISCARD computed::LengthPercentage<>
-      ResolveKeyword(keywords::YStart, const css::StyleBuilderState &state, Args &&...args) noexcept
+      ResolveKeyword(keywords::YStart, const StyleBuilderState &state, Args &&...args) noexcept
     {
       return state.Style().GetWritingMode().IsAnyTopToBottom()
                ? ResolveKeyword(keywords::Top {}, state, std::forward<Args>(args)...)
@@ -136,8 +135,8 @@ namespace krys::web::css
     }
 
     template <typename... Args>
-    KRYS_NODISCARD computed::LengthPercentage<>
-      ResolveKeyword(keywords::YEnd, const css::StyleBuilderState &state, Args &&...args) noexcept
+    KRYS_NODISCARD computed::LengthPercentage<> ResolveKeyword(keywords::YEnd, const StyleBuilderState &state,
+                                                               Args &&...args) noexcept
     {
       return state.Style().GetWritingMode().IsAnyTopToBottom()
                ? ResolveKeyword(keywords::Bottom {}, state, std::forward<Args>(args)...)
@@ -147,8 +146,7 @@ namespace krys::web::css
     // MARK: Horizontal/Vertical
 
     KRYS_NODISCARD computed::LengthPercentage<>
-      Resolve(const specified::TwoComponentPositionHorizontal &value,
-              const css::StyleBuilderState &state) noexcept
+      Resolve(const specified::TwoComponentPositionHorizontal &value, const StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(
         value.Offset, [&](auto keyword) { return ResolveKeyword(keyword, state); },
@@ -156,7 +154,7 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD computed::LengthPercentage<> Resolve(const specified::TwoComponentPositionVertical &value,
-                                                        const css::StyleBuilderState &state) noexcept
+                                                        const StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(
         value.Offset, [&](auto keyword) { return ResolveKeyword(keyword, state); },
@@ -165,28 +163,27 @@ namespace krys::web::css
 
     KRYS_NODISCARD computed::LengthPercentage<>
       Resolve(const specified::ThreeComponentPositionHorizontal &value,
-              const css::StyleBuilderState &state) noexcept
+              const StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(value.Offset, [&](auto keyword) { return ResolveKeyword(keyword, state); });
     }
 
     KRYS_NODISCARD computed::LengthPercentage<>
-      Resolve(const specified::ThreeComponentPositionVertical &value,
-              const css::StyleBuilderState &state) noexcept
+      Resolve(const specified::ThreeComponentPositionVertical &value, const StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(value.Offset, [&](auto keyword) { return ResolveKeyword(keyword, state); });
     }
 
     KRYS_NODISCARD computed::LengthPercentage<>
       Resolve(const specified::FourComponentPositionHorizontal &value,
-              const css::StyleBuilderState &state) noexcept
+              const StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(get<0>(value.Offset), [&](auto keyword)
                             { return ResolveKeyword(keyword, state, get<1>(value.Offset)); });
     }
 
     KRYS_NODISCARD computed::LengthPercentage<> Resolve(const specified::FourComponentPositionVertical &value,
-                                                        const css::StyleBuilderState &state) noexcept
+                                                        const StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(get<0>(value.Offset), [&](auto keyword)
                             { return ResolveKeyword(keyword, state, get<1>(value.Offset)); });
@@ -198,60 +195,59 @@ namespace krys::web::css::traits
 {
   specified::TwoComponentPositionHorizontal
     ToSpecified<specified::TwoComponentPositionHorizontal>::operator()(
-      const computed::TwoComponentPositionHorizontal &value, const RenderStyle &style) noexcept
+      const computed::TwoComponentPositionHorizontal &value) noexcept
   {
     return krys::SwitchOn(value.Offset,
                           [&](const auto &value)
                           {
                             return specified::TwoComponentPositionHorizontal {
-                              css::ToSpecified(computed::LengthPercentage<> {value}, style)};
+                              css::ToSpecified(computed::LengthPercentage<> {value})};
                           });
   }
 
   computed::TwoComponentPositionHorizontal ToComputed<computed::TwoComponentPositionHorizontal>::operator()(
-    const specified::TwoComponentPositionHorizontal &value, const css::StyleBuilderState &state) noexcept
+    const specified::TwoComponentPositionHorizontal &value, const StyleBuilderState &state) noexcept
   {
     return {computed::PositionX {Resolve(value, state)}};
   }
 
   specified::TwoComponentPositionVertical ToSpecified<specified::TwoComponentPositionVertical>::operator()(
-    const computed::TwoComponentPositionVertical &value, const RenderStyle &style) noexcept
+    const computed::TwoComponentPositionVertical &value) noexcept
   {
     return krys::SwitchOn(value.Offset,
                           [&](const auto &value)
                           {
                             return specified::TwoComponentPositionVertical {
-                              css::ToSpecified(computed::LengthPercentage<> {value}, style)};
+                              css::ToSpecified(computed::LengthPercentage<> {value})};
                           });
   }
 
   computed::TwoComponentPositionVertical ToComputed<computed::TwoComponentPositionVertical>::operator()(
-    const specified::TwoComponentPositionVertical &value, const css::StyleBuilderState &state) noexcept
+    const specified::TwoComponentPositionVertical &value, const StyleBuilderState &state) noexcept
   {
     return {computed::PositionY {Resolve(value, state)}};
   }
 
   // MARK: <position> conversion
-  specified::Position ToSpecified<specified::Position>::operator()(const computed::Position &value,
-                                                                   const RenderStyle &style) noexcept
+  specified::Position ToSpecified<specified::Position>::operator()(const computed::Position &value) noexcept
   {
     return specified::TwoComponentPositionHorizontalVertical {
       krys::SwitchOn(value.X,
                      [&](const auto &value)
                      {
                        return specified::TwoComponentPositionHorizontal {
-                         css::ToSpecified(computed::LengthPercentage<> {value}, style)};
+                         css::ToSpecified(computed::LengthPercentage<> {value})};
                      }),
       krys::SwitchOn(value.Y,
                      [&](const auto &value)
                      {
                        return specified::TwoComponentPositionVertical {
-                         css::ToSpecified(computed::LengthPercentage<> {value}, style)};
+                         css::ToSpecified(computed::LengthPercentage<> {value})};
                      })};
   }
 
   computed::Position ToComputed<computed::Position>::operator()(const specified::Position &position,
-                                                                const css::StyleBuilderState &state) noexcept
+                                                                const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(position.Value,
                           [&](const auto &components)
@@ -264,40 +260,38 @@ namespace krys::web::css::traits
   }
 
   // MARK: <position-x> conversion
-  specified::PositionX ToSpecified<specified::PositionX>::operator()(const computed::PositionX &value,
-                                                                     const RenderStyle &style) noexcept
+  specified::PositionX
+    ToSpecified<specified::PositionX>::operator()(const computed::PositionX &value) noexcept
   {
     return krys::SwitchOn(value,
                           [&](const auto &value) -> specified::PositionX
                           {
                             return specified::TwoComponentPositionHorizontal {
-                              css::ToSpecified(computed::LengthPercentage<> {value}, style)};
+                              css::ToSpecified(computed::LengthPercentage<> {value})};
                           });
   }
 
-  computed::PositionX
-    ToComputed<computed::PositionX>::operator()(const specified::PositionX &positionX,
-                                                const css::StyleBuilderState &state) noexcept
+  computed::PositionX ToComputed<computed::PositionX>::operator()(const specified::PositionX &positionX,
+                                                                  const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(positionX.Value,
                           [&](const auto &value) { return computed::PositionX {Resolve(value, state)}; });
   }
 
   // MARK: <position-y> conversion
-  specified::PositionY ToSpecified<specified::PositionY>::operator()(const computed::PositionY &value,
-                                                                     const RenderStyle &style) noexcept
+  specified::PositionY
+    ToSpecified<specified::PositionY>::operator()(const computed::PositionY &value) noexcept
   {
     return krys::SwitchOn(value,
                           [&](const auto &value) -> specified::PositionY
                           {
                             return specified::TwoComponentPositionVertical {
-                              css::ToSpecified(computed::LengthPercentage<> {value}, style)};
+                              css::ToSpecified(computed::LengthPercentage<> {value})};
                           });
   }
 
-  computed::PositionY
-    ToComputed<computed::PositionY>::operator()(const specified::PositionY &positionY,
-                                                const css::StyleBuilderState &state) noexcept
+  computed::PositionY ToComputed<computed::PositionY>::operator()(const specified::PositionY &positionY,
+                                                                  const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(positionY.Value,
                           [&](const auto &value) { return computed::PositionY {Resolve(value, state)}; });

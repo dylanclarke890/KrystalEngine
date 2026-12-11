@@ -57,7 +57,7 @@ namespace krys::web::css::parse_property
     krys_debug_assert(shorthand.Id() == state.CurrentProperty);
 
     // The box of the layer's origin, which is also its clip when that's left out.
-    Maybe<css::specified::VisualBox> origin;
+    Maybe<specified::VisualBox> origin;
     auto ConsumeBackgroundComponent = [&](PropertyId property) -> Maybe<Property>
     {
       switch (property)
@@ -65,85 +65,85 @@ namespace krys::web::css::parse_property
         // background-*
         case PropertyId::BackgroundClip:
         {
-          return CreateItemProperty(property, Parse<css::specified::BackgroundClip>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::BackgroundClip>(tokens, state));
         }
         case PropertyId::BackgroundBlendMode:
         {
-          return CreateItemProperty(property, Parse<css::specified::BackgroundBlendMode>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::BackgroundBlendMode>(tokens, state));
         }
         case PropertyId::BackgroundAttachment:
         {
-          return CreateItemProperty(property, Parse<css::specified::BackgroundAttachment>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::BackgroundAttachment>(tokens, state));
         }
         case PropertyId::BackgroundOrigin:
         {
-          origin = Parse<css::specified::VisualBox>(tokens, state);
+          origin = Parse<specified::VisualBox>(tokens, state);
           return CreateItemProperty(property, origin);
         }
         case PropertyId::BackgroundImage:
         {
-          return CreateItemProperty(property, Parse<css::specified::ImageOrNone>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::ImageOrNone>(tokens, state));
         }
         case PropertyId::BackgroundRepeat:
         {
-          return CreateItemProperty(property, Parse<css::specified::RepeatStyle>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::RepeatStyle>(tokens, state));
         }
         case PropertyId::BackgroundPositionX:
         {
-          return CreateItemProperty(property, Parse<css::specified::PositionX>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::PositionX>(tokens, state));
         }
         case PropertyId::BackgroundPositionY:
         {
-          return CreateItemProperty(property, Parse<css::specified::PositionY>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::PositionY>(tokens, state));
         }
         case PropertyId::BackgroundSize:
         {
-          return CreateItemProperty(property, Parse<css::specified::BackgroundSize>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::BackgroundSize>(tokens, state));
         }
         case PropertyId::BackgroundColor:
         {
-          return Property::Create(property, Parse<css::specified::Color>(tokens, state));
+          return Property::Create(property, Parse<specified::Color>(tokens, state));
         }
 
         // mask-*
         case PropertyId::MaskComposite:
         {
-          return CreateItemProperty(property, Parse<css::specified::MaskComposite>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::MaskComposite>(tokens, state));
         }
         case PropertyId::MaskOrigin:
         {
-          origin = Parse<css::specified::VisualBox>(tokens, state);
+          origin = Parse<specified::VisualBox>(tokens, state);
           return CreateItemProperty(property, origin);
         }
         case PropertyId::MaskClip:
         {
-          return CreateItemProperty(property, Parse<css::specified::MaskClip>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::MaskClip>(tokens, state));
         }
         case PropertyId::MaskImage:
         {
-          return CreateItemProperty(property, Parse<css::specified::ImageOrNone>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::ImageOrNone>(tokens, state));
         }
         case PropertyId::MaskMode:
         {
-          return CreateItemProperty(property, Parse<css::specified::MaskMode>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::MaskMode>(tokens, state));
         }
         case PropertyId::MaskRepeat:
         {
-          return CreateItemProperty(property, Parse<css::specified::RepeatStyle>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::RepeatStyle>(tokens, state));
         }
         case PropertyId::MaskSize:
         {
-          return CreateItemProperty(property, Parse<css::specified::MaskSize>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::MaskSize>(tokens, state));
         }
 
         // -webkit-mask-*
         case PropertyId::InternalMaskPositionX:
         {
-          return CreateItemProperty(property, Parse<css::specified::PositionX>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::PositionX>(tokens, state));
         }
         case PropertyId::InternalMaskPositionY:
         {
-          return CreateItemProperty(property, Parse<css::specified::PositionY>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::PositionY>(tokens, state));
         }
 
         default:
@@ -190,7 +190,7 @@ namespace krys::web::css::parse_property
           {
             // Note: This assumes y properties (for example background-position-y) follow the x properties
             // in the shorthand array.
-            auto position = Parse<css::specified::BackgroundPosition>(tokens, state);
+            auto position = Parse<specified::BackgroundPosition>(tokens, state);
             if (!position)
             {
               continue;
@@ -212,7 +212,7 @@ namespace krys::web::css::parse_property
               return false;
             }
 
-            value = CreateItemProperty(property, Parse<css::specified::BackgroundSize>(tokens, state));
+            value = CreateItemProperty(property, Parse<specified::BackgroundSize>(tokens, state));
             if (!value)
             {
               return false;
@@ -230,7 +230,7 @@ namespace krys::web::css::parse_property
               return false;
             }
 
-            value = CreateItemProperty(property, Parse<css::specified::MaskSize>(tokens, state));
+            value = CreateItemProperty(property, Parse<specified::MaskSize>(tokens, state));
             if (!value)
             {
               return false;
@@ -286,14 +286,14 @@ namespace krys::web::css::parse_property
         if ((property == PropertyId::BackgroundClip || property == PropertyId::MaskClip) && !parsedLonghand[i]
             && origin)
         {
-          auto clip = krys::SwitchOn(
-            *origin,
-            [&](auto box)
-            {
-              return property == PropertyId::BackgroundClip
-                       ? CreateItemProperty(property, Maybe {css::specified::BackgroundClip {box}})
-                       : CreateItemProperty(property, Maybe {css::specified::MaskClip {box}});
-            });
+          auto clip =
+            krys::SwitchOn(*origin,
+                           [&](auto box)
+                           {
+                             return property == PropertyId::BackgroundClip
+                                      ? CreateItemProperty(property, Maybe {specified::BackgroundClip {box}})
+                                      : CreateItemProperty(property, Maybe {specified::MaskClip {box}});
+                           });
           AppendItems(longhands[i], krys::move(*clip));
           continue;
         }
@@ -302,7 +302,7 @@ namespace krys::web::css::parse_property
         {
           AppendItems(
             longhands[i],
-            *CreateItemProperty(property, Maybe {css::specified::BackgroundOrigin {keywords::BorderBox {}}}));
+            *CreateItemProperty(property, Maybe {specified::BackgroundOrigin {keywords::BorderBox {}}}));
           continue;
         }
 
@@ -333,11 +333,11 @@ namespace krys::web::css::parse_property
   {
     krys_debug_assert(shorthand.Id() == state.CurrentProperty);
 
-    CommaSeparated<SmallList<css::specified::PositionX, 0>> x;
-    CommaSeparated<SmallList<css::specified::PositionY, 0>> y;
+    CommaSeparated<SmallList<specified::PositionX, 0>> x;
+    CommaSeparated<SmallList<specified::PositionY, 0>> y;
     do
     {
-      auto position = Parse<css::specified::BackgroundPosition>(tokens, state);
+      auto position = Parse<specified::BackgroundPosition>(tokens, state);
       if (!position)
       {
         return false;

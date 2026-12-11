@@ -31,7 +31,7 @@
 namespace krys::web::css::traits
 {
   computed::Opacity ToComputed<computed::Opacity>::operator()(const specified::OpacityValue &value,
-                                                              const css::StyleBuilderState &state) noexcept
+                                                              const StyleBuilderState &state) noexcept
   {
     auto opacity = krys::SwitchOn(
       value, [&](const specified::Number<> &number) { return css::ToComputed(number, state).Value; },

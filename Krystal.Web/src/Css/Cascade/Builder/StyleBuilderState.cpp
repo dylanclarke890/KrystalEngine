@@ -42,7 +42,7 @@
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKey.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
@@ -80,16 +80,11 @@ namespace krys::web::css
 
   StyleBuilderState::~StyleBuilderState() noexcept = default;
 
-  float StyleBuilderState::ZoomWithTextZoomFactor() const noexcept
+  float StyleBuilderState::TextZoomFactor() const noexcept
   {
-    if (auto *frame = GetDocument().Frame())
-    {
-      // `-webkit-text-zoom: reset` isn't supported, so the text zoom always applies.
-      float textZoomFactor = frame->TextZoomFactor();
-      float usedZoom = EvaluationTimeZoomEnabled(*this) ? 1.0f : Style().UsedZoom();
-      return usedZoom * textZoomFactor;
-    }
-    return CssToLengthConversionData().Zoom();
+    // `-webkit-text-zoom: reset` isn't supported, so the text zoom always applies.
+    auto *frame = GetDocument().Frame();
+    return frame ? frame->TextZoomFactor() : 1.0f;
   }
 
   // SVG handles zooming in a different way compared to CSS. The whole document is scaled instead
@@ -111,11 +106,11 @@ namespace krys::web::css
     return svgElement && !(Is<SVGSvgElement>(*svgElement) && svgElement->ParentNode());
   }
 
-  RefPtr<StyleImage> StyleBuilderState::CreateStyleImage(const css::specified::Image &image) const noexcept
+  RefPtr<StyleImage> StyleBuilderState::CreateStyleImage(const specified::Image &image) const noexcept
   {
     return krys::SwitchOn(
       image.Value,
-      [&](const css::specified::ImageUrl &imageUrl) -> RefPtr<StyleImage>
+      [&](const specified::ImageUrl &imageUrl) -> RefPtr<StyleImage>
       {
         if (imageUrl.IsInvalid())
         {
@@ -123,7 +118,7 @@ namespace krys::web::css
         }
 
         // An image the document has already requested starts out loaded, so it isn't requested again.
-        auto location = css::ToComputed<css::computed::Url>(imageUrl.Location, *this);
+        auto location = ToComputed<computed::Url>(imageUrl.Location, *this);
         CachedResourceHandle<CachedImage> cachedImage;
         auto resourceUrl = MemoryCache::RemoveFragmentIdentifierIfNeeded(location.Resolved);
         if (auto *resource = GetDocument().GetCachedResourceLoader().GetCachedResource(resourceUrl))
@@ -136,9 +131,9 @@ namespace krys::web::css
         return StyleCachedImage::Create(krys::move(location), imageUrl.InitiatorType,
                                         krys::move(cachedImage));
       },
-      [&](const css::specified::Gradient &gradient) -> RefPtr<StyleImage>
-      { return StyleGradientImage::Create(css::ToComputed<css::computed::Gradient>(gradient, *this)); },
-      [&](const css::Indirect<css::specified::ImageSetFunction> &imageSet) -> RefPtr<StyleImage>
+      [&](const specified::Gradient &gradient) -> RefPtr<StyleImage>
+      { return StyleGradientImage::Create(ToComputed<computed::Gradient>(gradient, *this)); },
+      [&](const Indirect<specified::ImageSetFunction> &imageSet) -> RefPtr<StyleImage>
       {
         const auto &options = (*imageSet)->Options;
         List<ImageWithScale> images;
@@ -151,7 +146,7 @@ namespace krys::web::css
             type = option.Type->Parameters;
           }
           images.push_back(ImageWithScale {CreateStyleImage(option.Source),
-                                           static_cast<float>(css::ToComputed(option.Density, *this).Value),
+                                           static_cast<float>(ToComputed(option.Density, *this).Value),
                                            krys::move(type)});
         }
 
@@ -163,22 +158,22 @@ namespace krys::web::css
                          { return images[lhs].ScaleFactor < images[rhs].ScaleFactor; });
         return StyleImageSet::Create(krys::move(images), krys::move(sortedIndices));
       },
-      [&](const css::Indirect<css::specified::CrossFadeFunction> &crossFade) -> RefPtr<StyleImage>
+      [&](const Indirect<specified::CrossFadeFunction> &crossFade) -> RefPtr<StyleImage>
       {
         const auto &images = (*crossFade)->Images;
-        auto styleImageOf = [&](const css::specified::CrossFadeImage &image) -> RefPtr<StyleImage>
+        auto styleImageOf = [&](const specified::CrossFadeImage &image) -> RefPtr<StyleImage>
         {
           // FIXME: Colours, as solid colour images.
-          const auto *source = std::get_if<css::specified::Image>(&image.Source);
+          const auto *source = std::get_if<specified::Image>(&image.Source);
           return source ? CreateStyleImage(*source) : StyleInvalidImage::Create();
         };
-        auto weightOf = [&](const css::specified::CrossFadeImage &image) -> Maybe<double>
+        auto weightOf = [&](const specified::CrossFadeImage &image) -> Maybe<double>
         {
           if (!image.Weight)
           {
             return null;
           }
-          return css::ToComputed(*image.Weight, *this).Value / 100.0;
+          return ToComputed(*image.Weight, *this).Value / 100.0;
         };
 
         if (images.size() == 1uz)
@@ -212,10 +207,10 @@ namespace krys::web::css
         return StyleCrossfadeImage::Create(styleImageOf(images[0uz]), styleImageOf(images[1uz]),
                                            total > 0 ? *to / total : 0.5);
       },
-      [&](const css::Indirect<css::specified::FilterImageFunction> &filter) -> RefPtr<StyleImage>
+      [&](const Indirect<specified::FilterImageFunction> &filter) -> RefPtr<StyleImage>
       {
         return StyleFilterImage::Create(CreateStyleImage((*filter)->Source),
-                                        css::ToComputed<css::computed::Filter>((*filter)->Effects, *this));
+                                        ToComputed<computed::Filter>((*filter)->Effects, *this));
       });
   }
 
@@ -236,7 +231,7 @@ namespace krys::web::css
       return;
     }
 
-    _style.SetTextAlign(css::computed::TextAlign::Center);
+    _style.SetTextAlign(computed::TextAlign::Center);
     if (!_style.GetWritingMode().IsVerticalTypographic())
     {
       std::ignore = _style.SetWritingMode(StyleWritingMode::VerticalLr);
@@ -303,8 +298,7 @@ namespace krys::web::css
     // multiplying by our scale factor.
     float size = [&]
     {
-      if (css::ValueId sizeIdentifier = childFont.KeywordSizeAsIdentifier();
-          sizeIdentifier != css::ValueId::Invalid)
+      if (ValueId sizeIdentifier = childFont.KeywordSizeAsIdentifier(); sizeIdentifier != ValueId::Invalid)
       {
         return css::FontSizeForKeyword(static_cast<uint32>(sizeIdentifier), childFont.UseFixedDefaultSize(),
                                        GetDocument());
@@ -355,9 +349,9 @@ namespace krys::web::css
     fontDescription.SetComputedSize(computedFontSize.Size, computedFontSize.UsedZoomFactor);
   }
 
-  css::PropertyId StyleBuilderState::CssPropertyId() const noexcept
+  PropertyId StyleBuilderState::CssPropertyId() const noexcept
   {
-    return _currentProperty ? _currentProperty->Id : css::PropertyId::Invalid;
+    return _currentProperty ? _currentProperty->Id : PropertyId::Invalid;
   }
 
   bool StyleBuilderState::IsCurrentPropertyInvalidAtComputedValueTime() const noexcept
@@ -380,9 +374,9 @@ namespace krys::web::css
     _style.SetUsesContainerUnits();
   }
 
-  double StyleBuilderState::LookupCSSRandomBaseValue(
-    const css::specified::calc::RandomCachingKey &key,
-    Maybe<css::keywords::ElementShared> elementShared) const noexcept
+  double
+    StyleBuilderState::LookupCSSRandomBaseValue(const specified::calc::RandomCachingKey &key,
+                                                Maybe<keywords::ElementShared> elementShared) const noexcept
   {
     if (!elementShared)
     {
@@ -448,7 +442,7 @@ namespace krys::web::css
     return count;
   }
 
-  void StyleBuilderState::DisableNativeAppearanceIfNeeded(css::PropertyId propertyID,
+  void StyleBuilderState::DisableNativeAppearanceIfNeeded(PropertyId propertyID,
                                                           PropertyCascade::Origin origin) noexcept
   {
     auto shouldDisable = [&]

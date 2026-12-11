@@ -41,19 +41,19 @@ namespace krys::web::css
     UniquePtr<RenderStyle> _targetStyle;
     UniquePtr<RenderStyle> _reversingAdjustedStartStyle;
     double _reversingShorteningFactor;
-    css::computed::Transition _backingStyleTransition;
+    computed::Transition _backingStyleTransition;
 
-    CSSTransition(const css::Styleable &styleable, AnimatableCSSProperty property, Seconds generationTime,
-                  css::computed::Transition backingStyleTransition, const RenderStyle &targetStyle,
+    CSSTransition(const Styleable &styleable, AnimatableCSSProperty property, Seconds generationTime,
+                  computed::Transition backingStyleTransition, const RenderStyle &targetStyle,
                   const RenderStyle &reversingAdjustedStartStyle, double reversingShorteningFactor) noexcept;
 
   public:
     ~CSSTransition() noexcept override;
 
     KRYS_NODISCARD static Ref<CSSTransition>
-      Create(const css::Styleable &owningElement, const AnimatableCSSProperty &property,
-             Seconds generationTime, const css::computed::Transition &backingStyleTransition,
-             const RenderStyle &oldStyle, const RenderStyle &newStyle, Seconds delay, Seconds duration,
+      Create(const Styleable &owningElement, const AnimatableCSSProperty &property, Seconds generationTime,
+             const computed::Transition &backingStyleTransition, const RenderStyle &oldStyle,
+             const RenderStyle &newStyle, Seconds delay, Seconds duration,
              const RenderStyle &reversingAdjustedStartStyle, double reversingShorteningFactor) noexcept;
 
     /// @see https://drafts.csswg.org/css-transitions-2/#dom-csstransition-transitionproperty
@@ -88,7 +88,7 @@ namespace krys::web::css
       return _reversingShorteningFactor;
     }
 
-    KRYS_NODISCARD const css::computed::Transition &BackingStyleTransition() const noexcept
+    KRYS_NODISCARD const computed::Transition &BackingStyleTransition() const noexcept
     {
       return _backingStyleTransition;
     }
@@ -98,7 +98,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD Ref<StyleOriginatedAnimationEvent>
       CreateEvent(DOMStringAtom eventType, Maybe<Seconds> scheduledTime, double elapsedTime,
-                  const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
+                  const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
 
     void AnimationDidFinish() noexcept final;
 
@@ -107,7 +107,7 @@ namespace krys::web::css
       return true;
     }
 
-    KRYS_NODISCARD css::computed::AnimationPlayState BackingAnimationPlayState() const noexcept final;
+    KRYS_NODISCARD computed::AnimationPlayState BackingAnimationPlayState() const noexcept final;
 
     KRYS_NODISCARD const krys::TimingFunction &BackingAnimationTimingFunction() const noexcept final;
   };

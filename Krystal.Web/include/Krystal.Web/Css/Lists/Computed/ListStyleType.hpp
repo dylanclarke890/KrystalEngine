@@ -59,7 +59,7 @@ namespace krys::web::css::computed
     CSSOMStringAtom _identifier {null};
 
   public:
-    ListStyleType(css::keywords::None) noexcept
+    ListStyleType(keywords::None) noexcept
     {
     }
 
@@ -67,34 +67,30 @@ namespace krys::web::css::computed
     {
     }
 
-    ListStyleType(css::computed::CounterStyle &&counterStyle) noexcept
+    ListStyleType(computed::CounterStyle &&counterStyle) noexcept
         : _type {Type::CounterStyle}, _identifier {krys::move(counterStyle.Identifier.Value)}
     {
     }
 
     // <counter-style> specific constructors.
 
-    ListStyleType(css::keywords::Circle) noexcept
-        : ListStyleType {
-            css::computed::CounterStyle {{CSSOMStringAtom {css::ToString(css::keywords::Circle::Value)}}}}
+    ListStyleType(keywords::Circle) noexcept
+        : ListStyleType {computed::CounterStyle {{CSSOMStringAtom {css::ToString(keywords::Circle::Value)}}}}
     {
     }
 
-    ListStyleType(css::keywords::Decimal) noexcept
-        : ListStyleType {
-            css::computed::CounterStyle {{CSSOMStringAtom {css::ToString(css::keywords::Decimal::Value)}}}}
+    ListStyleType(keywords::Decimal) noexcept
+        : ListStyleType {computed::CounterStyle {{CSSOMStringAtom {css::ToString(keywords::Decimal::Value)}}}}
     {
     }
 
-    ListStyleType(css::keywords::Disc) noexcept
-        : ListStyleType {
-            css::computed::CounterStyle {{CSSOMStringAtom {css::ToString(css::keywords::Disc::Value)}}}}
+    ListStyleType(keywords::Disc) noexcept
+        : ListStyleType {computed::CounterStyle {{CSSOMStringAtom {css::ToString(keywords::Disc::Value)}}}}
     {
     }
 
-    ListStyleType(css::keywords::Square) noexcept
-        : ListStyleType {
-            css::computed::CounterStyle {{CSSOMStringAtom {css::ToString(css::keywords::Square::Value)}}}}
+    ListStyleType(keywords::Square) noexcept
+        : ListStyleType {computed::CounterStyle {{CSSOMStringAtom {css::ToString(keywords::Square::Value)}}}}
     {
     }
 
@@ -123,11 +119,9 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool IsSquare() const noexcept;
 
-    KRYS_NODISCARD Maybe<css::computed::CounterStyle> TryCounterStyle() const noexcept
+    KRYS_NODISCARD Maybe<computed::CounterStyle> TryCounterStyle() const noexcept
     {
-      return IsCounterStyle()
-               ? Maybe<css::computed::CounterStyle> {css::computed::CounterStyle {{_identifier}}}
-               : null;
+      return IsCounterStyle() ? Maybe<computed::CounterStyle> {computed::CounterStyle {{_identifier}}} : null;
     }
 
     KRYS_NODISCARD Maybe<CSSOMStringAtom> TryString() const noexcept
@@ -142,9 +136,9 @@ namespace krys::web::css::computed
 
       switch (_type)
       {
-        case Type::None:         return visitor(css::keywords::None {});
+        case Type::None:         return visitor(keywords::None {});
         case Type::String:       return visitor(_identifier);
-        case Type::CounterStyle: return visitor(css::computed::CounterStyle {{_identifier}});
+        case Type::CounterStyle: return visitor(computed::CounterStyle {{_identifier}});
       }
       krys_unreachable();
     }

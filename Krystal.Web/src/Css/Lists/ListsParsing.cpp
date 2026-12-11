@@ -82,14 +82,14 @@ namespace krys::web::css::parse_property
     {
       // Using implicit none for list-style-image is how we serialize "none" instead of "none none".
       image = null;
-      type = Property(PropertyId::ListStyleType, css::specified::ListStyleType {keywords::None {}});
+      type = Property(PropertyId::ListStyleType, specified::ListStyleType {keywords::None {}});
     }
     else if (noneCount == 1uz)
     {
       // Use implicit none for list-style-image, but non-implicit for type.
       if (!type)
       {
-        type = Property(PropertyId::ListStyleType, css::specified::ListStyleType {keywords::None {}});
+        type = Property(PropertyId::ListStyleType, specified::ListStyleType {keywords::None {}});
       }
     }
 

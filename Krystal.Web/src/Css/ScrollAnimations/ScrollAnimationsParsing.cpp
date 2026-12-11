@@ -54,13 +54,13 @@ namespace krys::web::css::parse_property
 
   namespace
   {
-    KRYS_NODISCARD css::specified::ScrollTimelineAxis DefaultTimelineAxis() noexcept
+    KRYS_NODISCARD specified::ScrollTimelineAxis DefaultTimelineAxis() noexcept
     {
       return keywords::Block {};
     }
   }
 
-  Maybe<css::specified::SingleViewTimelineInset>
+  Maybe<specified::SingleViewTimelineInset>
     ParseSingleViewTimelineInsetItem(const CSSOMString &input, const ParserContext &context) noexcept
   {
     auto inputStream = InputStream(input);
@@ -72,7 +72,7 @@ namespace krys::web::css::parse_property
     tokens.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto result = Parse<css::specified::SingleViewTimelineInset>(tokens, state);
+    auto result = Parse<specified::SingleViewTimelineInset>(tokens, state);
 
     // Handle trailing whitespace.
     tokens.DiscardWhitespace();
@@ -85,9 +85,9 @@ namespace krys::web::css::parse_property
     return result;
   }
 
-  Maybe<css::specified::SingleAnimationRange>
+  Maybe<specified::SingleAnimationRange>
     ParseSingleAnimationRange(const CSSOMString &input, const ParserContext &context,
-                              css::computed::SingleAnimationRangeType type) noexcept
+                              computed::SingleAnimationRangeType type) noexcept
   {
     auto inputStream = InputStream(input);
     auto tokenizer = Tokenizer(inputStream);
@@ -98,14 +98,14 @@ namespace krys::web::css::parse_property
     tokens.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    Maybe<css::specified::SingleAnimationRange> result;
-    if (type == css::computed::SingleAnimationRangeType::Start)
+    Maybe<specified::SingleAnimationRange> result;
+    if (type == computed::SingleAnimationRangeType::Start)
     {
-      result = Parse<css::specified::SingleAnimationRangeStart>(tokens, state);
+      result = Parse<specified::SingleAnimationRangeStart>(tokens, state);
     }
     else
     {
-      result = Parse<css::specified::SingleAnimationRangeEnd>(tokens, state);
+      result = Parse<specified::SingleAnimationRangeEnd>(tokens, state);
     }
 
     // Handle trailing whitespace.
@@ -122,13 +122,13 @@ namespace krys::web::css::parse_property
   bool ConsumeScrollTimelineShorthand(TokenRange &tokens, PropertyParserState &state,
                                       const PropertyShorthand &, ShorthandResult &result) noexcept
   {
-    CommaSeparated<SmallList<css::specified::SingleScrollTimelineName, 0>> namesList;
-    CommaSeparated<SmallList<css::specified::ScrollTimelineAxis, 0>> axesList;
+    CommaSeparated<SmallList<specified::SingleScrollTimelineName, 0>> namesList;
+    CommaSeparated<SmallList<specified::ScrollTimelineAxis, 0>> axesList;
 
     do
     {
       // A valid scroll-timeline-name is required.
-      if (auto name = Parse<css::specified::SingleScrollTimelineName>(tokens, state))
+      if (auto name = Parse<specified::SingleScrollTimelineName>(tokens, state))
       {
         namesList->push_back(krys::move(*name));
       }
@@ -142,7 +142,7 @@ namespace krys::web::css::parse_property
       {
         axesList->push_back(DefaultTimelineAxis());
       }
-      else if (auto axis = Parse<css::specified::ScrollTimelineAxis>(tokens, state))
+      else if (auto axis = Parse<specified::ScrollTimelineAxis>(tokens, state))
       {
         axesList->push_back(krys::move(*axis));
       }
@@ -169,19 +169,19 @@ namespace krys::web::css::parse_property
   bool ConsumeViewTimelineShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                     ShorthandResult &result) noexcept
   {
-    CommaSeparated<SmallList<css::specified::SingleScrollTimelineName, 0>> namesList;
-    CommaSeparated<SmallList<css::specified::ScrollTimelineAxis, 0>> axesList;
-    CommaSeparated<SmallList<css::specified::SingleViewTimelineInset, 0>> insetsList;
+    CommaSeparated<SmallList<specified::SingleScrollTimelineName, 0>> namesList;
+    CommaSeparated<SmallList<specified::ScrollTimelineAxis, 0>> axesList;
+    CommaSeparated<SmallList<specified::SingleViewTimelineInset, 0>> insetsList;
 
     auto DefaultInsets = []
     {
-      return css::specified::SingleViewTimelineInset {.Start = keywords::Auto {}};
+      return specified::SingleViewTimelineInset {.Start = keywords::Auto {}};
     };
 
     do
     {
       // A valid view-timeline-name is required.
-      if (auto name = Parse<css::specified::SingleScrollTimelineName>(tokens, state))
+      if (auto name = Parse<specified::SingleScrollTimelineName>(tokens, state))
       {
         namesList->push_back(krys::move(*name));
       }
@@ -193,14 +193,14 @@ namespace krys::web::css::parse_property
       // Both a view-timeline-axis and a view-timeline-inset are optional.
       if (tokens.Peek().Type() != TokenType::Comma && !tokens.IsAtEnd())
       {
-        auto axis = Parse<css::specified::ScrollTimelineAxis>(tokens, state);
-        auto insets = Parse<css::specified::SingleViewTimelineInset>(tokens, state);
+        auto axis = Parse<specified::ScrollTimelineAxis>(tokens, state);
+        auto insets = Parse<specified::SingleViewTimelineInset>(tokens, state);
 
         // Since the order of view-timeline-axis and view-timeline-inset is not guaranteed, let's try
         // view-timeline-axis again.
         if (!axis)
         {
-          axis = Parse<css::specified::ScrollTimelineAxis>(tokens, state);
+          axis = Parse<specified::ScrollTimelineAxis>(tokens, state);
         }
 
         if (!axis && !insets)
@@ -248,28 +248,28 @@ namespace krys::web::css::parse_property
   bool ConsumeAnimationRangeShorthand(TokenRange &tokens, PropertyParserState &state,
                                       const PropertyShorthand &, ShorthandResult &result) noexcept
   {
-    CommaSeparated<SmallList<css::specified::SingleAnimationRangeStart, 0>> startList;
-    CommaSeparated<SmallList<css::specified::SingleAnimationRangeEnd, 0>> endList;
+    CommaSeparated<SmallList<specified::SingleAnimationRangeStart, 0>> startList;
+    CommaSeparated<SmallList<specified::SingleAnimationRangeEnd, 0>> endList;
 
     do
     {
-      auto start = Parse<css::specified::SingleAnimationRangeStart>(tokens, state);
+      auto start = Parse<specified::SingleAnimationRangeStart>(tokens, state);
       if (!start)
       {
         return false;
       }
       tokens.DiscardWhitespace();
 
-      Maybe<css::specified::SingleAnimationRangeEnd> end;
+      Maybe<specified::SingleAnimationRangeEnd> end;
       if (tokens.IsAtEnd() || tokens.Peek().Type() == TokenType::Comma)
       {
         // From the spec: If <'animation-range-end'> is omitted and <'animation-range-start'> includes a
         // component, then animation-range-end is set to that same and 100%. Otherwise, any omitted longhand
         // is set to its initial value.
-        using css::specified::SingleAnimationRangeEnd;
-        if (const auto *named = std::get_if<css::specified::NamedAnimationRange>(&start->Value))
+        using specified::SingleAnimationRangeEnd;
+        if (const auto *named = std::get_if<specified::NamedAnimationRange>(&start->Value))
         {
-          end = SingleAnimationRangeEnd {{css::specified::NamedAnimationRange {.Name = named->Name}}};
+          end = SingleAnimationRangeEnd {{specified::NamedAnimationRange {.Name = named->Name}}};
         }
         else
         {
@@ -278,7 +278,7 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        end = Parse<css::specified::SingleAnimationRangeEnd>(tokens, state);
+        end = Parse<specified::SingleAnimationRangeEnd>(tokens, state);
         tokens.DiscardWhitespace();
         if (!end)
         {

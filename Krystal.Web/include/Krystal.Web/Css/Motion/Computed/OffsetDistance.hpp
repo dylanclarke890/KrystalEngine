@@ -31,5 +31,5 @@ namespace krys::web::css::computed
 {
   // <'offset-distance'> = <length-percentage>
   // https://drafts.csswg.org/motion-1/#propdef-offset-distance
-  using OffsetDistance = css::computed::LengthPercentage<>;
+  using OffsetDistance = computed::LengthPercentage<>;
 }

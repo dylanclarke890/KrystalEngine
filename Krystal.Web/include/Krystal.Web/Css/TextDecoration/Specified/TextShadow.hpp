@@ -43,9 +43,9 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
   struct SingleTextShadow
   {
-    Markable<web::css::specified::Color> Color;
-    SpaceSeparated<XAndY<Length<AllUnzoomed>>> Location;
-    Markable<Length<NonNegativeUnzoomed>> Blur;
+    Markable<specified::Color> Color;
+    SpaceSeparated<XAndY<Length<All>>> Location;
+    Markable<Length<NonNegative>> Blur;
 
     KRYS_NODISCARD bool operator==(const SingleTextShadow &) const noexcept = default;
   };

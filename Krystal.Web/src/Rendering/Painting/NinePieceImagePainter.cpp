@@ -75,10 +75,10 @@ namespace krys::web
 
     template <typename TWidthValue>
     KRYS_NODISCARD LayoutUnit ComputeSlice(const TWidthValue &length, LayoutUnit width, LayoutUnit slice,
-                                           LayoutUnit extent) noexcept
+                                           LayoutUnit extent, css::ZoomFactor zoom) noexcept
     {
       return length.SwitchOn([&](const typename TWidthValue::LengthPercentage &value)
-                             { return css::Evaluate<LayoutUnit>(value, extent, css::ZoomNeeded {}); },
+                             { return css::Evaluate<LayoutUnit>(value, extent, zoom); },
                              [&](const typename TWidthValue::Number &value)
                              { return LayoutUnit {value.Value * width.ToFloat()}; },
                              [&](const css::keywords::Auto &) { return slice; });
@@ -87,14 +87,16 @@ namespace krys::web
     template <typename TWidthValues>
     KRYS_NODISCARD LayoutBoxExtent ComputeSlices(const LayoutSize &size, const TWidthValues &widths,
                                                  const FloatBoxExtent &borderWidths,
-                                                 const LayoutBoxExtent &slices) noexcept
+                                                 const LayoutBoxExtent &slices, css::ZoomFactor zoom) noexcept
     {
       return {
-        ComputeSlice(widths.Values->Top(), LayoutUnit(borderWidths.Top()), slices.Top(), size.Height()),
-        ComputeSlice(widths.Values->Right(), LayoutUnit(borderWidths.Right()), slices.Right(), size.Width()),
+        ComputeSlice(widths.Values->Top(), LayoutUnit(borderWidths.Top()), slices.Top(), size.Height(), zoom),
+        ComputeSlice(widths.Values->Right(), LayoutUnit(borderWidths.Right()), slices.Right(), size.Width(),
+                     zoom),
         ComputeSlice(widths.Values->Bottom(), LayoutUnit(borderWidths.Bottom()), slices.Bottom(),
-                     size.Height()),
-        ComputeSlice(widths.Values->Left(), LayoutUnit(borderWidths.Left()), slices.Left(), size.Width()),
+                     size.Height(), zoom),
+        ComputeSlice(widths.Values->Left(), LayoutUnit(borderWidths.Left()), slices.Left(), size.Width(),
+                     zoom),
       };
     }
 
@@ -287,7 +289,8 @@ namespace krys::web
         ComputeSlices(source, ninePieceImage.Slice, static_cast<int32>(styleImage->ImageScaleFactor()));
       auto destinationSlices =
         ComputeSlices(destination.Size(), ninePieceImage.Width,
-                      css::Evaluate<FloatBoxExtent>(style.BorderWidth(), css::ZoomNeeded {}), sourceSlices);
+                      css::Evaluate<FloatBoxExtent>(style.BorderWidth(), style.UsedZoomForLength()),
+                      sourceSlices, style.UsedZoomForLength());
 
       ScaleSlicesIfNeeded(destination.Size(), destinationSlices, deviceScaleFactor);
 

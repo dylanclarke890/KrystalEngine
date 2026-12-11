@@ -40,10 +40,9 @@ namespace krys::web::css::parse_property
 {
   // MARK: <'filter'> parsing (raw)
 
-  Maybe<css::computed::Filter> ParseFilterValueListOrNoneRaw(const CSSOMString &string,
-                                                             const ParserContext &context,
-                                                             const Document &document,
-                                                             RenderStyle &style) noexcept
+  Maybe<computed::Filter> ParseFilterValueListOrNoneRaw(const CSSOMString &string,
+                                                        const ParserContext &context,
+                                                        const Document &document, RenderStyle &style) noexcept
   {
     InputStream inputStream {string};
     Tokenizer tokenizer(inputStream);
@@ -54,7 +53,7 @@ namespace krys::web::css::parse_property
     range.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto filter = Parse<css::specified::Filter>(range, state);
+    auto filter = Parse<specified::Filter>(range, state);
     if (!filter)
     {
       return {};
@@ -69,8 +68,8 @@ namespace krys::web::css::parse_property
     }
 
     // A builder state can't live on the stack.
-    auto builderState = CreateUnique<css::StyleBuilderState>(
-      style, css::StyleBuilderContext {.Document = ShareRefPtr(&document)});
-    return ToComputed<css::computed::Filter>(*filter, *builderState);
+    auto builderState =
+      CreateUnique<StyleBuilderState>(style, StyleBuilderContext {.Document = ShareRefPtr(&document)});
+    return ToComputed<computed::Filter>(*filter, *builderState);
   }
 }

@@ -26,11 +26,9 @@
 
 namespace krys::web::css
 {
-  // Token passed around to indicate that the evaluation will need zoom passed in the future.
-  struct ZoomNeeded
-  {
-  };
-
+  /// @brief The zoom a computed length is used at: its element's used `zoom`, or 1 under SVG's zoom rules,
+  /// where the whole document is scaled instead.
+  /// @see https://drafts.csswg.org/css-viewport-1/#zoom-property
   struct ZoomFactor
   {
     float Value;

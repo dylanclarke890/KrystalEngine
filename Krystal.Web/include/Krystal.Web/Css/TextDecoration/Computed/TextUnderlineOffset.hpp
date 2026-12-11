@@ -31,13 +31,13 @@ namespace krys::web::css::computed
 {
   // <'text-underline-offset'> = auto | <length-percentage>
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-offset
-  struct TextUnderlineOffset : css::computed::LengthPercentageOrKeyword<css::AllUnzoomed, css::keywords::Auto>
+  struct TextUnderlineOffset : computed::LengthPercentageOrKeyword<All, keywords::Auto>
   {
     using Base::Base;
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsAuto() const noexcept
     {
-      return HoldsAlternative<css::keywords::Auto>();
+      return HoldsAlternative<keywords::Auto>();
     }
 
     KRYS_NODISCARD float Resolve(const RenderStyle &, float autoValue = 0.0f) const noexcept;
@@ -51,11 +51,11 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TextUnderlineOffset &,
                                         const computed::TextUnderlineOffset &,
-                                        const css::lerp::Context &) noexcept;
+                                        const lerp::Context &) noexcept;
 
     KRYS_NODISCARD computed::TextUnderlineOffset operator()(const computed::TextUnderlineOffset &,
                                                             const computed::TextUnderlineOffset &,
-                                                            const css::lerp::Context &) noexcept;
+                                                            const lerp::Context &) noexcept;
   };
 }
 

@@ -1,223 +1,105 @@
 ﻿{
   "instructions": [
-    "CSS Properties",
+    "CSS properties and descriptors, read by codegen/css_properties.py.",
     "",
-    "Some properties are used internally, but are not part of CSS. They are used to get",
-    "HTML4 compatibility in the rendering engine.",
+    "\"properties\" maps each property's name to its definition; \"descriptors\" maps each at-rule (\"@font-face\",",
+    "\"@counter-style\", ...) to its descriptors' definitions. Internal properties, which only the user agent style",
+    "sheets and C++ set, are named \"-internal-*\" and have \"internal-only\" set.",
     "",
-    "Microsoft extensions are documented here:",
-    "http://msdn.microsoft.com/workshop/author/css/reference/attributes.asp",
+    "Any key can have a \"<key>-comment\" next to it, and any object a \"comment\".",
     "",
-    "1. Possible Keys",
+    "1. A property's keys",
     "",
-    "Keys that control CSS behavior:",
+    "* \"inherited\": whether the property is inherited (default false).",
+    "* \"initial\": its initial value, from the \"Initial\" line of its definition.",
+    "* \"animation-type\": its \"Animation type\": \"discrete\", \"by computed value\", \"repeatable list\", \"see prose\",",
+    "  \"not animatable\", \"not animatable (needs triage)\", \"not animatable (legacy)\" or \"not animatable (internal)\".",
+    "* \"values\": the keywords it takes, each a string or an object with \"value\" and optionally:",
+    "  - \"status\": \"unimplemented\" (a standard keyword that isn't supported yet; it isn't generated), \"internal\"",
+    "    (only user agent style sheets may use it; its name starts \"-internal-\"), or \"deprecated\", \"non-standard\" or",
+    "    \"experimental\", which are notes.",
+    "  - \"url\": where it's defined.",
+    "* \"specification\": an object with the \"module\" (the spec's short name, such as \"css-fonts-4\") and the \"url\" of",
+    "  the property's definition.",
+    "* \"codegen-properties\": an object of the keys below.",
     "",
-    "* inherited:",
-    "Whether the property is inherited.",
+    "2. Code generation keys (\"codegen-properties\")",
     "",
-    "* animation-type:",
-    "Indicates what type of animation this CSS property supports. The possible",
-    "values are 'discrete', 'by computed value', 'repeatable list', 'see prose',",
-    "'not animatable', 'not animatable (needs triage)', 'not animatable (legacy)',",
-    "and 'not animatable (internal)'. This comes from the 'Animation Type' field",
-    "of property's definition.",
+    "Parsing:",
+    "* \"parser-function\": the function that parses the property, usually Parse<> of its specified type.",
+    "* \"specified-type\": the specified type of a property that only takes the keywords in \"values\" (an enum, or a",
+    "  variant of keywords). It has no \"parser-function\".",
+    "* \"parser-function-allows-number-or-integer-input\": the property takes a bare <number> or <integer>.",
+    "* \"parser-exported\": the property's consume function is a member of PropertyParsing, for use outside the",
+    "  generated code.",
+    "* \"skip-parser\": the property isn't parsed from style sheets.",
+    "* \"accepts-quirky-color\", \"accepts-quirky-length\": quirks mode accepts hashless colours",
+    "  (https://drafts.csswg.org/css-color-4/#quirky-color) or unitless lengths",
+    "  (https://drafts.csswg.org/css-values-4/#deprecated-quirky-length).",
     "",
-    "* initial:",
-    "Indicates the initial value for the property. This comes from the 'Initial'",
-    "field of property's definition.",
+    "Shorthands:",
+    "* \"longhands\": the property is a shorthand of these longhands, in order. PropertyShorthandFunctions gets an",
+    "  <Name>Shorthand() function for it.",
+    "* \"parser-shorthand\": the name of that function, when it isn't the default.",
+    "* \"shorthand-pattern\": how the shorthand is parsed and serialised; \"shorthand-parser-pattern\" and",
+    "  \"shorthand-style-extractor-pattern\" set the two separately.",
+    "* \"separator\": the separator of a list-valued property's values.",
     "",
-    "Keys that control code generation:",
+    "Cascade and style building:",
+    "* \"top-priority\", \"high-priority\", \"medium-priority\", \"sink-priority\": the property is applied before the",
+    "  properties of lower priorities (or last in its group, for sink-priority). Font properties are high-priority,",
+    "  and high-priority properties can't take lengths. \"top-priority-reason\" is required with top-priority.",
+    "* \"logical-property-group\": an object with the group's \"name\" (such as \"margin\") and the property's \"resolver\"",
+    "  (such as \"block-start\" or \"top\"), for logical properties and their physical counterparts",
+    "  (https://drafts.csswg.org/css-logical-1/#logical-property-group).",
+    "* \"style-builder-custom\": \"All\", or any of \"Initial\", \"Inherit\" and \"Value\" joined by \"|\": the builder calls",
+    "  StyleBuilderCustom's ApplyInitial<Name>, ApplyInherit<Name> or ApplyValue<Name> for those instead of the",
+    "  generated code.",
+    "* \"skip-style-builder\": the builder doesn't apply the property.",
+    "* \"fast-path-inherited\": the property can use inheritance's fast path, which setting it explicitly disables.",
+    "* \"disables-native-appearance\": declaring it in the author origin turns off a widget's native appearance.",
+    "* \"color-property\": the property takes a colour (IsColorProperty).",
+    "* \"font-property\": the property is stored in the FontDescription; \"font-description-name-for-methods\" and",
+    "  \"font-description-setter\" name its accessors there.",
+    "* \"coordinated-value-list-property\": the property is one of the lists of a coordinated value list (animations,",
+    "  transitions, backgrounds, masks), with items of \"coordinated-value-list-property-item-type\".",
+    "* \"internal-only\": the property is internal (see above).",
+    "* \"affected-by-all\": whether the all shorthand resets it (default true): false for direction, unicode-bidi and the",
+    "  internal properties that hold what markup sets.",
     "",
-    "* render-style-initial:",
-    "Overrides the method name on RenderStyle to get the initial value for",
-    "the property. By default, \"initial\" + PropertyId is used (e.g.",
-    "initialBorderCollapse()).",
+    "Computed style storage and accessors (\"render-style-*\"):",
+    "* \"render-style-type\": the computed type; \"render-style-storage-kind\": \"value\", \"reference\", \"enum\" or \"raw\";",
+    "  \"render-style-storage-container\": \"data\", \"struct\", \"physical-group\", \"wrapped-physical-group\" or \"opaque\";",
+    "  \"render-style-storage-path\": the members it's stored under; \"render-style-storage-name\": its member's name.",
+    "* \"render-style-name-for-methods\": the name its accessors are built from, Width() / SetWidth() / InitialWidth()",
+    "  by default; \"render-style-getter\", \"render-style-setter\" and \"render-style-initial\" override one name each.",
+    "* \"render-style-getter-custom\", \"render-style-setter-custom\", \"render-style-initial-custom\": the accessor is",
+    "  written by hand rather than generated; \"render-style-changed-for-animation-custom\" likewise for the check of",
+    "  whether it changed. \"render-style-getter-constexpr\", \"render-style-getter-inline\", \"render-style-getter-exported\"",
+    "  and \"render-style-initial-constexpr\" choose how they're declared. \"render-style-setter-returns-if-changed\": the",
+    "  setter returns whether the value changed.",
+    "* \"render-style-has-explicitly-set-storage-container\", \"-storage-path\" and \"-storage-name\": where the flag",
+    "  recording that the property was set explicitly is stored, as for the value.",
+    "* \"skip-render-style-getter\", \"skip-render-style-setter\", \"skip-render-style-initial\": that accessor isn't",
+    "  generated.",
     "",
-    "* render-style-getter:",
-    "Overrides the method name on RenderStyle to get the current value for",
-    "the property. By default, the PropertyId with first letter lowercased",
-    "is used (e.g. borderCollapse()).",
+    "getComputedStyle():",
+    "* \"style-extractor-custom\": the extractor calls hand-written code for the property.",
+    "* \"skip-style-extractor\": the property isn't in getComputedStyle().",
     "",
-    "* render-style-setter:",
-    "Overrides the method name on RenderStyle to set the current value for",
-    "the property. By default, \"set\" + PropertyId is used (e.g.",
-    "setBorderCollapse()).",
+    "Animation:",
+    "* \"animation-wrapper\": the interpolation wrapper's type, when it isn't the default;",
+    "  \"animation-wrapper-requires-getter\", \"animation-wrapper-requires-setter\" and",
+    "  \"animation-wrapper-requires-override-parameters\" give it other accessors or parameters.",
+    "* \"animation-wrapper-acceleration\": \"always\", for the properties whose animations can be accelerated",
+    "  (AnimationIsAccelerated).",
+    "* \"animation-wrapper-requires-non-additive-or-cumulative-interpolation\",",
+    "  \"animation-wrapper-requires-non-normalized-discrete-interpolation\": the property interpolates without additive",
+    "  or accumulative composition, or discretely at its non-normalised progress.",
     "",
-    "* render-style-name-for-methods:",
-    "Overrides the getter / setter / initial method names on RenderStyle.",
-    "For example, '\"render-style-name-for-methods\": \"OverflowWrap\"' will use",
-    "\"overflowWrap() / setOverflowWrap() / initialOverflowWrap()\".",
+    "3. A descriptor's keys",
     "",
-    "* style-builder-custom:",
-    "A string that is \"All\", \"Initial\", \"Inherit\", or \"Value\" or some combination",
-    "of the latter three separated by '|' (e.g. \"Inherit|Value\"). These options",
-    "are described as follows:",
-    "",
-    "All - the CSS property requires special handling to set its initial value,",
-    "inherit value, and its value. Prefer this option over listing the individual",
-    "options.",
-    "",
-    "Initial - the CSS property requires special handling to set its initial value.",
-    "",
-    "Inherit - the CSS property requires special handling to set its inherit value.",
-    "",
-    "Value - the CSS property requires special handling to set its value, and a",
-    "regular converter helper cannot be used.",
-    "",
-    "The custom code for the property should be located in css/StyleBuilderCustom.h",
-    "and named applyValue[CSSPropertyName]().",
-    "",
-    "* color-property:",
-    "Indicates that this CSS property is color-related (populates",
-    "CSSProperty::isColorProperty().",
-    "",
-    "* fast-path-inherited:",
-    "Indicates that this CSS property can use the fast-path inheritance mechanism.",
-    "This generates code that disables the mechanism if the property is explicitly mutated.",
-    "",
-    "* disables-native-appearance",
-    "Indicates that this CSS property, when declared in the Author Origin,",
-    "will disable the native appearance of devolvable widgets.",
-    "",
-    "* logical-property-group:",
-    "Indicates that this CSS property belongs to a logical property group",
-    "(https://drafts.csswg.org/css-logical/#logical-property-group)",
-    "This is used for both logical properties that depend on writing-mode",
-    "and/or text-direction (for which CSSProperty::isDirectionAwareProperty()",
-    "returns true), and also for their physical counterparts.",
-    "If set, the value must be an object with these properties:",
-    " - name: a string identifying the logical property group. All logical",
-    "   and physical properties in the same group should have the same name.",
-    "   Examples: \"border-radius\", \"margin\", \"min-size\".",
-    " - resolver: a string with the mapping that will be used to convert to",
-    "   the equivalent physical or logical property within the same group.",
-    "   Also identifies the mapping logic of the group",
-    "   (https://drafts.csswg.org/css-logical-1/#mapping-logic).",
-    "   Examples: \"top-left\", \"block-start\", \"horizontal\".",
-    "",
-    "* coordinated-value-list-property:",
-    "Indicates that this CSS property is a CoordinatedValueList property. It must have",
-    "corresponding methods on the CoordinatedValueList value type's class.",
-    "",
-    "* font-property:",
-    "Indicates that this CSS property is font-related. It must have corresponding",
-    "methods on the FontDescription class.",
-    "",
-    "* separator:",
-    "Indicates separator for list-valued CSS property (populates",
-    "CSSProperty::listPropertySeparator().",
-    "",
-    "* skip-style-builder:",
-    "Ignore this property in the StyleBuilder.",
-    "",
-    "* longhands:",
-    "Indicated the array longhand property names associated with this shorthand",
-    "property. Shorthand properties should not use the StyleBuilder. An",
-    "ASSERT_NOT_REACHED() will be generated for this property in the StyleBuilder.",
-    "property1, property2, ... are the longhands for this shorthand property. A",
-    "corresponding \"StylePropertyShorthand propertyIdShorthand()\" function will be",
-    "generated in StylePropertyShorthandFunctions.h header.",
-    "",
-    "* top-priority:",
-    "Whether the property needs to be applied before high-priority properties",
-    "in CSS cascading order. Please justify usage with a comment in a corresponding",
-    "top-priority-reason field.",
-    "",
-    "* high-priority:",
-    "Whether the property needs to be applied before non-high-priority properties",
-    "in CSS cascading order. High priority properties must not accept <length>",
-    "values. All font-properties must be high-priority.",
-    "",
-    "* medium-priority:",
-    "Whether the property needs to be applied before non-medium-priority properties",
-    "in CSS cascading order.",
-    "",
-    "* sink-priority:",
-    "Whether the property needs to be applied at the end of its priority bucket",
-    "in CSS cascading order.",
-    "",
-    "* aliases:",
-    "An array of the alternative names for this property. Aliases are folded at",
-    "parse time and don't have their own CSSPropertyID.",
-    "",
-    "* cascade-alias:",
-    "An alternative name for this property that gets its own CSSPropertyID.",
-    "This allows parsing and compute style code to handle differences in allowed values.",
-    "In terms of cascade they behave like the same property.",
-    "Must also set skip-style-builder.",
-    "",
-    "* enable-if:",
-    "Indicates that code should only be generated for this property/value if the",
-    "specified macro define is enabled. Prefix the macro define with '!' to",
-    "generate code when the macro define is not enabled.",
-    "",
-    "* settings-flag:",
-    "The name of the flag on Settings (e.g. \"CSSOMViewSmoothScrolling\")",
-    "that conditionally enables the property.",
-    "",
-    "* parser-function-allows-number-or-integer-input:",
-    "Indicates that the property accepts a bare <number> or <integer>.",
-    "",
-    "* parser-function:",
-    "The function that parses the property, which gives its typed value. This is",
-    "usually `Parse<>` of its specified type.",
-    "",
-    "* specified-type:",
-    "The specified type of a property that only takes keywords, which are those in",
-    "\"values\". It has no 'parser-function'.",
-    "",
-    "* accepts-quirky-color:",
-    "Indicates the property is listed as support quirky colors in quirks mode",
-    "in https://drafts.csswg.org/css-color-4/#quirky-color.",
-    "",
-    "* accepts-quirky-length:",
-    "Indicates the property is listed as support quirky lengths in quirks mode",
-    "in https://drafts.csswg.org/css-values-4/#deprecated-quirky-length.",
-    "",
-    "2. Lesser known capabilities of this file format",
-    "",
-    "Conditional CSS keyword value:",
-    "",
-    "Typically the value of key \"values\" is an array of strings that represent the",
-    "CSS keyword values that are recognized by a CSS property. This array may also",
-    "contain objects of the form:",
-    "",
-    "    {",
-    "        \"value\": \"awesome\",",
-    "        \"enable-if\": \"ENABLE_AWESOME_FEATURE\"",
-    "    }",
-    "",
-    "The key \"value\" is the name of the conditional keyword and key \"enable-if\"",
-    "describes the code generation criterion. See the documentation for \"enable-if\"",
-    "above for more details.",
-    "",
-    "Conditional CSS property definition:",
-    "",
-    "A CSS property can have more than one definition so long as the key \"enable-if\"",
-    "differs in each definition. For example, ",
-    "",
-    "    \"awesome-property\": [",
-    "        {",
-    "            \"inherited\": true,",
-    "            ...,",
-    "            \"codegen-properties\": {",
-    "                ...",
-    "                \"enable-if\": \"ENABLE_AWESOME_FEATURE\"",
-    "            }",
-    "        },",
-    "        {",
-    "            \"inherited\": false,",
-    "            ...,",
-    "            \"codegen-properties\": {",
-    "                ...",
-    "                \"enable-if\": \"!ENABLE_AWESOME_FEATURE\"",
-    "            }",
-    "        },",
-    "        ...",
-    "    ],",
-    "",
-    "The first definition in parse order whose \"enable-if\" criterion evaluates",
-    "to true is chosen for code generation."
+    "\"values\" and \"specification\" as for properties, and \"codegen-properties\" with its \"parser-function\"."
   ],
   "properties": {
     "accent-color": {
@@ -250,8 +132,7 @@
       "specification": {
         "module": "css-rhythm",
         "url": "https://drafts.csswg.org/css-rhythm-1/#propdef-block-step"
-      },
-      "status": "in development"
+      }
     },
     "block-step-align": {
       "animation-type": "discrete",
@@ -267,8 +148,7 @@
       "specification": {
         "module": "css-rhythm",
         "url": "https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-align"
-      },
-      "status": "in development"
+      }
     },
     "block-step-insert": {
       "animation-type": "discrete",
@@ -284,8 +164,7 @@
       "specification": {
         "module": "css-rhythm",
         "url": "https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-insert"
-      },
-      "status": "in development"
+      }
     },
     "block-step-round": {
       "animation-type": "discrete",
@@ -301,8 +180,7 @@
       "specification": {
         "module": "css-rhythm",
         "url": "https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-round"
-      },
-      "status": "in development"
+      }
     },
     "block-step-size": {
       "animation-type": "by computed value",
@@ -316,8 +194,7 @@
       "specification": {
         "module": "css-rhythm",
         "url": "https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-size"
-      },
-      "status": "in development"
+      }
     },
     "caret-color": {
       "animation-type": "by computed value",
@@ -359,9 +236,6 @@
         "render-style-type": "Colour",
         "parser-function": "Parse<css::specified::Color>"
       },
-      "status": {
-        "comment": "All the values from CSS Color Level 3 are supported, as well as the 8- and 4-digit forms of hex color, and the color() function."
-      },
       "specification": {
         "module": "css-color",
         "url": "https://drafts.csswg.org/css-color-4/#propdef-color"
@@ -382,8 +256,7 @@
       "specification": {
         "module": "css-overflow",
         "url": "https://drafts.csswg.org/css-overflow-4/#propdef-continue"
-      },
-      "status": "in development"
+      }
     },
     "direction": {
       "animation-type": "not animatable",
@@ -391,6 +264,7 @@
       "initial": "ltr",
       "values": ["ltr", "rtl"],
       "codegen-properties": {
+        "affected-by-all": false,
         "style-builder-custom": "Value",
         "style-extractor-custom": true,
         "render-style-has-explicitly-set-storage-path": [
@@ -462,16 +336,9 @@
         "contents",
         "none",
         {
-          "value": "compact",
-          "status": "removed",
-          "url": "https://www.w3.org/TR/REC-CSS2/visuren.html#compact",
-          "comment": "Removed in https://commits.webkit.org/r253917"
-        },
-        {
           "value": "run-in",
-          "status": "removed",
-          "url": "https://www.w3.org/TR/css-display-3/#valdef-display-run-in",
-          "comment": "Removed in https://commits.webkit.org/r163560"
+          "status": "unimplemented",
+          "url": "https://drafts.csswg.org/css-display-3/#valdef-display-run-in"
         }
       ],
       "codegen-properties": {
@@ -504,8 +371,7 @@
       "specification": {
         "module": "css-ui",
         "url": "https://drafts.csswg.org/css-ui-4/#propdef-field-sizing"
-      },
-      "status": "in development"
+      }
     },
     "font-family": {
       "animation-type": "discrete",
@@ -707,38 +573,20 @@
         "extra-expanded",
         "ultra-expanded"
       ],
-      "codegen-properties": [
-        {
-          "enable-if": "ENABLE_VARIATION_FONTS",
-          "font-description-name-for-methods": "Width",
-          "font-property": true,
-          "high-priority": true,
-          "render-style-storage-container": "opaque",
-          "render-style-storage-path": [
-            "_inheritedData",
-            "FontData",
-            "FontCascade"
-          ],
-          "render-style-storage-kind": "value",
-          "render-style-type": "css::computed::FontWidth",
-          "parser-function": "Parse<css::specified::FontWidth>"
-        },
-        {
-          "enable-if": "!ENABLE_VARIATION_FONTS",
-          "font-description-name-for-methods": "Width",
-          "font-property": true,
-          "high-priority": true,
-          "render-style-storage-container": "opaque",
-          "render-style-storage-path": [
-            "_inheritedData",
-            "FontData",
-            "FontCascade"
-          ],
-          "render-style-storage-kind": "value",
-          "render-style-type": "css::computed::FontWidth",
-          "parser-function": "Parse<css::specified::FontWidth>"
-        }
-      ],
+      "codegen-properties": {
+        "font-description-name-for-methods": "Width",
+        "font-property": true,
+        "high-priority": true,
+        "render-style-storage-container": "opaque",
+        "render-style-storage-path": [
+          "_inheritedData",
+          "FontData",
+          "FontCascade"
+        ],
+        "render-style-storage-kind": "value",
+        "render-style-type": "css::computed::FontWidth",
+        "parser-function": "Parse<css::specified::FontWidth>"
+      },
       "specification": {
         "module": "css-fonts-4",
         "url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-width"
@@ -779,8 +627,7 @@
       "specification": {
         "module": "css-inline",
         "url": "https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge"
-      },
-      "status": "experimental"
+      }
     },
     "text-box-trim": {
       "animation-type": "discrete",
@@ -796,8 +643,7 @@
       "specification": {
         "module": "css-inline",
         "url": "https://drafts.csswg.org/css-inline-3/#propdef-text-box-trim"
-      },
-      "status": "experimental"
+      }
     },
     "text-rendering": {
       "animation-type": "discrete",
@@ -858,7 +704,6 @@
       "initial": "normal",
       "values": ["normal"],
       "codegen-properties": {
-        "enable-if": "ENABLE_VARIATION_FONTS",
         "font-description-name-for-methods": "VariationSettings",
         "font-property": true,
         "high-priority": true,
@@ -1227,7 +1072,6 @@
       "initial": "auto",
       "values": ["auto", "none"],
       "codegen-properties": {
-        "enable-if": "ENABLE_VARIATION_FONTS",
         "font-description-name-for-methods": "OpticalSizing",
         "font-property": true,
         "high-priority": true,
@@ -1266,14 +1110,8 @@
           "font-variant-position",
           "font-variant-emoji",
           "font-feature-settings",
-          {
-            "value": "font-optical-sizing",
-            "enable-if": "ENABLE_VARIATION_FONTS"
-          },
-          {
-            "value": "font-variation-settings",
-            "enable-if": "ENABLE_VARIATION_FONTS"
-          }
+          "font-optical-sizing",
+          "font-variation-settings"
         ],
         "parser-function": "parse_property::ConsumeFontShorthand"
       },
@@ -1309,6 +1147,7 @@
       "initial": "auto",
       "values": ["auto"],
       "codegen-properties": {
+        "affected-by-all": false,
         "internal-only": true,
         "font-description-name-for-methods": "SpecifiedLocale",
         "font-property": true,
@@ -1322,8 +1161,7 @@
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::ContentLanguage",
         "parser-function": "Parse<css::specified::ContentLanguage>"
-      },
-      "status": "non-standard"
+      }
     },
     "text-orientation": {
       "animation-type": "not animatable",
@@ -1390,7 +1228,6 @@
         "specified-type": "css::specified::TextSpacingTrim",
         "specified-type-comment": "Current spec grammar is 'space-all | normal | space-first | trim-start | trim-both | trim-all | auto'"
       },
-      "status": "in development",
       "specification": {
         "module": "css-text",
         "url": "https://drafts.csswg.org/css-text-4/#propdef-text-spacing-trim"
@@ -1424,7 +1261,6 @@
         "parser-function": "Parse<css::specified::TextAutospace>",
         "parser-function-comment": "Current spec grammar is 'normal | auto | no-autospace | [ [ ideograph-alpha || ideograph-numeric || punctuation ] || [ insert | replace ] ]'"
       },
-      "status": "in development",
       "specification": {
         "module": "css-text",
         "url": "https://drafts.csswg.org/css-text-4/#propdef-text-autospace"
@@ -1463,10 +1299,6 @@
         {
           "value": "tb",
           "status": "deprecated"
-        },
-        {
-          "value": "horizontal-bt",
-          "status": "non-standard"
         }
       ],
       "codegen-properties": {
@@ -1606,7 +1438,6 @@
       "values": ["add", "accumulate", "replace"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "CompositeOperation",
         "coordinated-value-list-property-item-type": "krys::CompositeOperation",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -1626,7 +1457,6 @@
       "initial": "0s",
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Delay",
         "coordinated-value-list-property-item-type": "css::computed::SingleAnimationDelay",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -1648,7 +1478,6 @@
       "values": ["normal", "reverse", "alternate", "alternate-reverse"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Direction",
         "coordinated-value-list-property-item-type": "css::computed::AnimationDirection",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -1669,7 +1498,6 @@
       "initial": "auto",
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Duration",
         "coordinated-value-list-property-item-type": "css::computed::SingleAnimationDuration",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -1683,8 +1511,7 @@
       },
       "specification": {
         "module": "css-animations",
-        "url": "https://drafts.csswg.org/css-animations-2/#propdef-animation-duration",
-        "documentation-url": "https://developer.mozilla.org/en-US/docs/Web/CSS/animation-duration"
+        "url": "https://drafts.csswg.org/css-animations-2/#propdef-animation-duration"
       }
     },
     "animation-fill-mode": {
@@ -1693,7 +1520,6 @@
       "values": ["none", "forwards", "backwards", "both"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "FillMode",
         "coordinated-value-list-property-item-type": "css::computed::AnimationFillMode",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -1714,7 +1540,6 @@
       "initial": "1",
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "IterationCount",
         "coordinated-value-list-property-item-type": "css::computed::SingleAnimationIterationCount",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -1737,7 +1562,6 @@
       "values": ["none"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Name",
         "coordinated-value-list-property-item-type": "css::computed::SingleAnimationName",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -1759,7 +1583,6 @@
       "values": ["running", "paused"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "PlayState",
         "coordinated-value-list-property-item-type": "css::computed::AnimationPlayState",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -1801,7 +1624,6 @@
       ],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "RangeStart",
         "coordinated-value-list-property-item-type": "css::computed::SingleAnimationRangeStart",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -1831,7 +1653,6 @@
       ],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "RangeEnd",
         "coordinated-value-list-property-item-type": "css::computed::SingleAnimationRangeEnd",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -1853,7 +1674,6 @@
       "values": ["auto", "none"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Timeline",
         "coordinated-value-list-property-item-type": "css::computed::SingleAnimationTimeline",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -1882,7 +1702,6 @@
       ],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "TimingFunction",
         "coordinated-value-list-property-item-type": "css::computed::EasingFunction",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -1924,7 +1743,6 @@
       "values": ["scroll", "fixed", "local"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Attachment",
         "coordinated-value-list-property-item-type": "css::computed::FillAttachment",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -1972,7 +1790,6 @@
       ],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "BlendMode",
         "coordinated-value-list-property-item-type": "krys::BlendMode",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -2012,7 +1829,6 @@
       ],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Clip",
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -2054,7 +1870,6 @@
         "animation-wrapper": "CoordinatedValueListPropertyWrapper",
         "animation-wrapper-comment": "Explicitly set to CoordinatedValueListPropertyWrapper to override 'discrete' animation-type.",
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Image",
         "coordinated-value-list-property-item-type": "css::computed::ImageOrNone",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -2079,7 +1894,6 @@
       "values": ["border-box", "padding-box", "content-box"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Origin",
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -2114,7 +1928,6 @@
       "initial": "0%",
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "PositionX",
         "coordinated-value-list-property-item-type": "css::computed::PositionX",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -2135,7 +1948,6 @@
       "initial": "0%",
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "PositionY",
         "coordinated-value-list-property-item-type": "css::computed::PositionY",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -2164,7 +1976,6 @@
       ],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Repeat",
         "coordinated-value-list-property-item-type": "css::computed::RepeatStyle",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -2185,7 +1996,6 @@
       "values": ["auto", "cover", "contain"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Size",
         "coordinated-value-list-property-item-type": "css::computed::BackgroundSize",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -2231,8 +2041,7 @@
       "specification": {
         "module": "css-overflow",
         "url": "https://drafts.csswg.org/css-overflow-4/#propdef-block-ellipsis"
-      },
-      "status": "in development"
+      }
     },
     "block-size": {
       "animation-type": "by computed value",
@@ -2636,7 +2445,6 @@
           "resolver": "bottom"
         },
         "accepts-quirky-length": true,
-        "style-builder-initial-zoomed": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
@@ -3150,7 +2958,6 @@
           "resolver": "left"
         },
         "accepts-quirky-length": true,
-        "style-builder-initial-zoomed": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
@@ -3272,7 +3079,6 @@
           "resolver": "right"
         },
         "accepts-quirky-length": true,
-        "style-builder-initial-zoomed": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
@@ -3501,7 +3307,6 @@
           "resolver": "top"
         },
         "accepts-quirky-length": true,
-        "style-builder-initial-zoomed": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
@@ -3588,9 +3393,6 @@
         "render-style-storage-kind": "enum",
         "render-style-type": "css::computed::BoxSizing",
         "specified-type": "css::specified::BoxSizing"
-      },
-      "status": {
-        "comment": "-webkit-box-sizing worked in Safari 4 and earlier."
       },
       "specification": {
         "module": "css-sizing",
@@ -4765,8 +4567,7 @@
       "specification": {
         "module": "css-inline",
         "url": "https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge"
-      },
-      "status": "experimental"
+      }
     },
     "line-height": {
       "animation-type": "by computed value",
@@ -5413,7 +5214,6 @@
       ],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Clip",
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
@@ -5430,8 +5230,7 @@
       "values": ["add", "subtract", "intersect", "exclude"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Composite",
-        "coordinated-value-list-property-item-type": "CompositeOperator",
+        "coordinated-value-list-property-item-type": "css::computed::MaskComposite",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskComposite, 0>>>"
@@ -5447,7 +5246,6 @@
       "values": ["none"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Image",
         "coordinated-value-list-property-item-type": "css::computed::ImageOrNone",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
@@ -5465,7 +5263,6 @@
       "values": ["alpha", "luminance", "match-source"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "MaskMode",
         "coordinated-value-list-property-item-type": "css::computed::MaskMode",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
@@ -5498,7 +5295,6 @@
       ],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Origin",
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
@@ -5525,15 +5321,10 @@
       "codegen-properties": {
         "internal-only": true,
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "PositionX",
         "coordinated-value-list-property-item-type": "css::computed::PositionX",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::PositionX, 0>>>"
-      },
-      "status": {
-        "status": "non-standard",
-        "comment": "The unprefixed property should be internal-only"
       },
       "specification": {
         "module": "css-masking",
@@ -5546,15 +5337,10 @@
       "codegen-properties": {
         "internal-only": true,
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "PositionY",
         "coordinated-value-list-property-item-type": "css::computed::PositionY",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::PositionY, 0>>>"
-      },
-      "status": {
-        "status": "non-standard",
-        "comment": "The unprefixed property should be internal-only"
       },
       "specification": {
         "module": "css-masking",
@@ -5574,7 +5360,6 @@
       ],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Repeat",
         "coordinated-value-list-property-item-type": "css::computed::RepeatStyle",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
@@ -5591,7 +5376,6 @@
       "values": ["auto", "cover", "contain"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Size",
         "coordinated-value-list-property-item-type": "css::computed::BackgroundSize",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
@@ -5770,8 +5554,7 @@
       "specification": {
         "module": "css-overflow",
         "url": "https://drafts.csswg.org/css-overflow-4/#propdef-max-lines"
-      },
-      "status": "in development"
+      }
     },
     "max-width": {
       "animation-type": "by computed value",
@@ -5953,7 +5736,6 @@
       "initial": "none",
       "values": ["none"],
       "codegen-properties": {
-        "animation-wrapper-acceleration": "threaded-only",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::OffsetPath",
@@ -5968,7 +5750,6 @@
       "animation-type": "by computed value",
       "initial": "0px",
       "codegen-properties": {
-        "animation-wrapper-acceleration": "threaded-only",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::OffsetDistance",
@@ -5984,7 +5765,6 @@
       "initial": "normal",
       "values": ["normal", "auto"],
       "codegen-properties": {
-        "animation-wrapper-acceleration": "threaded-only",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::OffsetPosition",
@@ -6000,7 +5780,6 @@
       "initial": "auto",
       "values": ["auto"],
       "codegen-properties": {
-        "animation-wrapper-acceleration": "threaded-only",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::OffsetAnchor",
@@ -6016,7 +5795,6 @@
       "initial": "auto",
       "values": ["auto", "reverse"],
       "codegen-properties": {
-        "animation-wrapper-acceleration": "threaded-only",
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
@@ -6055,9 +5833,6 @@
         "render-style-type": "css::computed::Opacity",
         "parser-function": "Parse<css::specified::OpacityValue>",
         "parser-function-allows-number-or-integer-input": true
-      },
-      "status": {
-        "comment": "Honor -webkit-opacity as a synonym for opacity. This was the only syntax that worked in Safari 1.1, and may be in use on some websites and widgets."
       },
       "specification": {
         "module": "css-color",
@@ -6174,7 +5949,6 @@
       "initial": "medium",
       "values": ["thin", "medium", "thick"],
       "codegen-properties": {
-        "style-builder-initial-zoomed": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
         "render-style-getter-custom": true,
@@ -6218,8 +5992,7 @@
       "specification": {
         "module": "css-scroll-anchoring",
         "url": "https://www.w3.org/TR/css-scroll-anchoring-1/#propdef-overflow-anchor"
-      },
-      "status": "in development"
+      }
     },
     "overflow-wrap": {
       "animation-type": "discrete",
@@ -6245,11 +6018,7 @@
         "hidden",
         "clip",
         "scroll",
-        "auto",
-        {
-          "value": "overlay",
-          "status": "non-standard"
-        }
+        "auto"
       ],
       "codegen-properties": {
         "logical-property-group": {
@@ -6275,11 +6044,7 @@
         "hidden",
         "clip",
         "scroll",
-        "auto",
-        {
-          "value": "overlay",
-          "status": "non-standard"
-        }
+        "auto"
       ],
       "codegen-properties": {
         "logical-property-group": {
@@ -6661,7 +6426,6 @@
         "render-style-type": "css::computed::PaintOrder",
         "parser-function": "Parse<css::specified::PaintOrder>"
       },
-      "status": "supported",
       "specification": {
         "module": "svg",
         "url": "https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty"
@@ -6815,8 +6579,7 @@
       "specification": {
         "module": "css-ruby",
         "url": "https://www.w3.org/TR/css-ruby-1/#propdef-ruby-align"
-      },
-      "status": "in development"
+      }
     },
     "ruby-overhang": {
       "animation-type": "discrete",
@@ -6833,8 +6596,7 @@
       "specification": {
         "module": "css-ruby",
         "url": "https://www.w3.org/TR/css-ruby-1/#propdef-ruby-overhang"
-      },
-      "status": "in development"
+      }
     },
     "rx": {
       "animation-type": "by computed value",
@@ -6998,7 +6760,6 @@
         "render-style-type": "LineCap",
         "specified-type": "css::specified::StrokeLinecap"
       },
-      "status": "supported",
       "specification": {
         "module": "css-text-fill-and-stroke",
         "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-linecap"
@@ -7017,7 +6778,6 @@
         "specified-type": "css::specified::StrokeLinejoin",
         "comment": "SVG 2's values: Fill and Stroke 3's [ crop | arcs | miter ] || [ bevel | round | fallback ] isn't supported."
       },
-      "status": "supported",
       "specification": {
         "module": "css-text-fill-and-stroke",
         "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-linejoin"
@@ -7037,7 +6797,6 @@
         "parser-function-allows-number-or-integer-input": true,
         "parser-function-comment": "Current spec grammar is '<number [1,inf]>'."
       },
-      "status": "supported",
       "specification": {
         "module": "css-text-fill-and-stroke",
         "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-miterlimit"
@@ -7078,7 +6837,6 @@
         "color-property": true,
         "parser-function": "Parse<css::specified::Color>"
       },
-      "status": "supported",
       "specification": {
         "module": "css-text-fill-and-stroke",
         "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-color"
@@ -7096,7 +6854,6 @@
         "parser-function": "Parse<css::specified::StrokeWidth>",
         "parser-function-allows-number-or-integer-input": true
       },
-      "status": "supported",
       "specification": {
         "module": "css-text-fill-and-stroke",
         "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-width"
@@ -7111,11 +6868,7 @@
         "spell-out",
         "digits",
         "literal-punctuation",
-        "no-punctuation",
-        {
-          "value": "none",
-          "status": "non-standard"
-        }
+        "no-punctuation"
       ],
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
@@ -7260,8 +7013,7 @@
       "specification": {
         "module": "css-text",
         "url": "https://drafts.csswg.org/css-text-4/#propdef-text-group-align"
-      },
-      "status": "in development"
+      }
     },
     "text-indent": {
       "animation-type": "by computed value",
@@ -7421,8 +7173,7 @@
       "specification": {
         "module": "css-text",
         "url": "https://drafts.csswg.org/css-text-4/#propdef-text-wrap-style"
-      },
-      "status": "experimental"
+      }
     },
     "top": {
       "animation-type": "by computed value",
@@ -7473,7 +7224,6 @@
       "values": ["normal", "allow-discrete"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Behavior",
         "coordinated-value-list-property-item-type": "css::computed::TransitionBehavior",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -7494,7 +7244,6 @@
       "initial": "0s",
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Delay",
         "coordinated-value-list-property-item-type": "css::computed::SingleTransitionDelay",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -7515,7 +7264,6 @@
       "initial": "0s",
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Duration",
         "coordinated-value-list-property-item-type": "css::computed::SingleTransitionDuration",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -7537,7 +7285,6 @@
       "values": ["none", "all"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "Property",
         "coordinated-value-list-property-item-type": "css::computed::SingleTransitionProperty",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -7566,7 +7313,6 @@
       ],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-name-for-methods": "TimingFunction",
         "coordinated-value-list-property-item-type": "css::computed::EasingFunction",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
@@ -7593,6 +7339,7 @@
         "plaintext"
       ],
       "codegen-properties": {
+        "affected-by-all": false,
         "render-style-storage-path": ["_nonInheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
@@ -8088,9 +7835,6 @@
         "render-style-type": "css::computed::ContentVisibility",
         "specified-type": "css::specified::ContentVisibility"
       },
-      "status": {
-        "status": "in development"
-      },
       "specification": {
         "module": "css-contain",
         "url": "https://drafts.csswg.org/css-contain-2/#propdef-content-visibility"
@@ -8280,7 +8024,6 @@
       "initial": "medium",
       "values": ["thin", "medium", "thick"],
       "codegen-properties": {
-        "style-builder-initial-zoomed": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
         "render-style-getter-custom": true,
@@ -8359,9 +8102,6 @@
         "render-style-storage-kind": "enum",
         "render-style-type": "css::computed::BoxDecorationBreak",
         "specified-type": "css::specified::BoxDecorationBreak"
-      },
-      "status": {
-        "status": "experimental"
       },
       "specification": {
         "module": "css-break",
@@ -8712,9 +8452,6 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Filter",
         "parser-function": "Parse<css::specified::Filter>"
-      },
-      "status": {
-        "status": "experimental"
       },
       "specification": {
         "module": "css-filters",
@@ -9155,7 +8892,6 @@
       "initial": "normal",
       "values": ["normal", "light", "dark", "only"],
       "codegen-properties": {
-        "enable-if": "ENABLE_DARK_MODE_CSS",
         "render-style-has-explicitly-set-storage-path": [
           "_nonInheritedData",
           "MiscData"
@@ -9170,9 +8906,6 @@
       "specification": {
         "module": "css-color-adjust",
         "url": "https://drafts.csswg.org/css-color-adjust-1/#propdef-color-scheme"
-      },
-      "status": {
-        "status": "supported"
       }
     },
     "order": {
@@ -9302,9 +9035,6 @@
         ],
         "shorthand-pattern": "StandardSpaceSeparated",
         "style-extractor-custom": true
-      },
-      "status": {
-        "status": "experimental"
       },
       "specification": {
         "module": "css-text-decor",
@@ -9446,6 +9176,7 @@
       "inherited": true,
       "initial": "none",
       "codegen-properties": {
+        "affected-by-all": false,
         "internal-only": true,
         "skip-style-builder": true,
         "render-style-name-for-methods": "TextDecorationLineInEffect",
@@ -9454,8 +9185,7 @@
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::TextDecorationLine",
         "parser-function": "Parse<css::specified::TextDecorationLine>"
-      },
-      "status": "non-standard"
+      }
     },
     "text-emphasis": {
       "inherited": true,
@@ -9521,13 +9251,13 @@
       "initial": "none",
       "values": ["disc", "none"],
       "codegen-properties": {
+        "affected-by-all": false,
         "internal-only": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
         "render-style-type": "css::computed::TextSecurity",
         "specified-type": "css::specified::TextSecurity"
-      },
-      "status": "non-standard"
+      }
     },
     "transform": {
       "animation-type": "see prose",
@@ -9730,13 +9460,13 @@
       "initial": "auto",
       "values": ["auto", "none", "element"],
       "codegen-properties": {
+        "affected-by-all": false,
         "internal-only": true,
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "enum",
         "render-style-type": "css::computed::UserDrag",
         "specified-type": "css::specified::UserDrag"
-      },
-      "status": "non-standard"
+      }
     },
     "-internal-user-modify": {
       "animation-type": "not animatable (internal)",
@@ -9744,13 +9474,13 @@
       "initial": "read-only",
       "values": ["read-only", "read-write", "read-write-plaintext-only"],
       "codegen-properties": {
+        "affected-by-all": false,
         "internal-only": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
         "render-style-type": "css::computed::UserModify",
         "specified-type": "css::specified::UserModify"
-      },
-      "status": "non-standard"
+      }
     },
     "user-select": {
       "animation-type": "not animatable (needs triage)",
@@ -10317,8 +10047,7 @@
       "specification": {
         "module": "css-scrollbars",
         "url": "https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-color"
-      },
-      "status": "in development"
+      }
     },
     "scrollbar-gutter": {
       "animation-type": "discrete",
@@ -10334,9 +10063,6 @@
       "specification": {
         "module": "css-overflow",
         "url": "https://drafts.csswg.org/css-overflow-3/#propdef-scrollbar-gutter"
-      },
-      "status": {
-        "status": "in development"
       }
     },
     "scrollbar-width": {
@@ -10352,9 +10078,6 @@
       "specification": {
         "module": "css-scrollbars",
         "url": "https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-width"
-      },
-      "status": {
-        "status": "in development"
       }
     },
     "shape-outside": {
@@ -10633,10 +10356,7 @@
           "status": "unimplemented",
           "url": "https://w3c.github.io/pointerevents/#the-touch-action-css-property"
         },
-        {
-          "value": "pinch-zoom",
-          "status": "non-standard"
-        }
+        "pinch-zoom"
       ],
       "codegen-properties": {
         "render-style-initial-constexpr": true,
@@ -10644,7 +10364,7 @@
         "render-style-storage-kind": "value",
         "parser-function": "Parse<css::specified::TouchAction>",
         "render-style-type": "css::computed::TouchAction",
-        "parser-function-comment": "Current spec grammar is 'auto | none | [ [ pan-x | pan-left | pan-right ] || [ pan-y | pan-up | pan-down ] ] | manipulation'"
+        "parser-function-comment": "Current spec grammar is 'auto | none | [ [ pan-x | pan-left | pan-right ] || [ pan-y | pan-up | pan-down ] || pinch-zoom ] | manipulation'"
       },
       "specification": {
         "module": "pointerevents",
@@ -10779,8 +10499,7 @@
         "values": [
           {
             "value": "auto",
-            "status": "unimplemented",
-            "enable-if": "ENABLE_VARIATION_FONTS"
+            "status": "unimplemented"
           },
           "normal",
           "ultra-condensed",
@@ -10804,8 +10523,7 @@
         "values": [
           {
             "value": "auto",
-            "status": "unimplemented",
-            "enable-if": "ENABLE_VARIATION_FONTS"
+            "status": "unimplemented"
           },
           "normal",
           "italic",
@@ -10823,8 +10541,7 @@
         "values": [
           {
             "value": "auto",
-            "status": "unimplemented",
-            "enable-if": "ENABLE_VARIATION_FONTS"
+            "status": "unimplemented"
           },
           "normal",
           "bold"
@@ -10933,288 +10650,6 @@
           "url": "https://www.w3.org/TR/css-mixins-1/#descdef-function-result"
         }
       }
-    }
-  },
-  "categories": {
-    "css-22": {
-      "shortname": "CSS 2.2",
-      "longname": "CSS 2.2",
-      "url": "https://www.w3.org/TR/CSS22/"
-    },
-    "css-align": {
-      "shortname": "CSS Box Alignment",
-      "longname": "CSS Box Alignment Module",
-      "url": "https://www.w3.org/TR/css-align-3/"
-    },
-    "css-anchor-position": {
-      "shortname": "CSS Anchor Positioning",
-      "longname": "CSS Anchor Positioning",
-      "url": "https://www.w3.org/TR/css-anchor-position-1/"
-    },
-    "css-animations": {
-      "shortname": "CSS Animations",
-      "longname": "CSS Animations",
-      "url": "https://www.w3.org/TR/css3-animations/"
-    },
-    "css-backgrounds": {
-      "shortname": "CSS Backgrounds and Borders",
-      "longname": "CSS Backgrounds and Borders Module",
-      "url": "https://www.w3.org/TR/css3-background/"
-    },
-    "css-borders": {
-      "shortname": "CSS Borders and Box Decorations",
-      "longname": "CSS Borders and Box Decorations Module",
-      "url": "https://drafts.csswg.org/css-borders-4/"
-    },
-    "css-box-4": {
-      "shortname": "CSS Box 4",
-      "longname": "CSS Box Model Module Level 4",
-      "url": "https://www.w3.org/TR/css-box-4/"
-    },
-    "css-break": {
-      "shortname": "CSS Fragmentation",
-      "longname": "CSS Fragmentation Module",
-      "url": "https://www.w3.org/TR/css-break-3/"
-    },
-    "css-cascade": {
-      "shortname": "CSS Cascade",
-      "longname": "CSS Cascading and Inheritance",
-      "url": "https://www.w3.org/TR/css-cascade-3/"
-    },
-    "css-color": {
-      "shortname": "CSS Color",
-      "longname": "CSS Color Module",
-      "url": "https://www.w3.org/TR/css-color/"
-    },
-    "css-color-adjust": {
-      "shortname": "CSS Color Adjustment",
-      "longname": "CSS Color Adjustment Module",
-      "url": "https://www.w3.org/TR/css-color-adjust/"
-    },
-    "css-compositing": {
-      "shortname": "CSS Compositing and Blending",
-      "longname": "CSS Compositing and Blending",
-      "url": "https://www.w3.org/TR/compositing-1/"
-    },
-    "css-contain": {
-      "shortname": "CSS Containment",
-      "longname": "CSS Containment Module",
-      "url": "https://drafts.csswg.org/css-contain-2/"
-    },
-    "css-content": {
-      "shortname": "CSS Generated Content",
-      "longname": "CSS Generated Content Module",
-      "url": "https://www.w3.org/TR/css-content-3/"
-    },
-    "css-content-visibility": {
-      "shortname": "CSS Content Visibility",
-      "longname": "CSS Content Visibility Module",
-      "url": "https://www.w3.org/TR/css-contain-2/#content-visibility"
-    },
-    "css-counter-styles": {
-      "shortname": "CSS Counter Styles",
-      "longname": "CSS Counter Styles Module",
-      "url": "https://www.w3.org/TR/css-counter-styles-3"
-    },
-    "css-display": {
-      "shortname": "CSS Display",
-      "longname": "CSS Display Module",
-      "url": "https://www.w3.org/TR/css-display-3/"
-    },
-    "css-filters": {
-      "shortname": "CSS Filter Effects",
-      "longname": "CSS Filter Effects Module",
-      "url": "https://drafts.csswg.org/filter-effects-1/"
-    },
-    "css-flexbox": {
-      "shortname": "CSS Flexbox",
-      "longname": "CSS Flexible Box Module",
-      "url": "https://www.w3.org/TR/css-flexbox-1/"
-    },
-    "css-fonts": {
-      "shortname": "CSS Fonts",
-      "longname": "CSS Fonts Module",
-      "url": "https://www.w3.org/TR/css-fonts-3/"
-    },
-    "css-fonts-4": {
-      "shortname": "CSS Fonts Level 4",
-      "longname": "CSS Fonts Module Level 4",
-      "url": "https://drafts.csswg.org/css-fonts-4"
-    },
-    "css-fonts-5": {
-      "shortname": "CSS Fonts Level 5",
-      "longname": "CSS Fonts Module Level 5",
-      "url": "https://www.w3.org/TR/css-fonts-5"
-    },
-    "css-grid": {
-      "shortname": "CSS Grid Layout",
-      "longname": "CSS Grid Layout Module",
-      "url": "https://www.w3.org/TR/css-grid-1/"
-    },
-    "css-images": {
-      "shortname": "CSS Images",
-      "longname": "CSS Image Values and Replaced Content Module",
-      "url": "https://www.w3.org/TR/css3-images/"
-    },
-    "css-inline": {
-      "shortname": "CSS Inline Layout",
-      "longname": "CSS Inline Layout Module",
-      "url": "https://www.w3.org/TR/css-inline-3/"
-    },
-    "css-line-grid": {
-      "shortname": "CSS Line Grid",
-      "longname": "CSS Line Grid Module",
-      "url": "https://www.w3.org/TR/css-line-grid-1/"
-    },
-    "css-lists": {
-      "shortname": "CSS Lists and Counters",
-      "longname": "CSS Lists and Counters Module",
-      "url": "https://www.w3.org/TR/css-lists-3/"
-    },
-    "css-logical-props": {
-      "shortname": "CSS Logical Properties",
-      "longname": "CSS Logical Properties Module",
-      "url": "https://drafts.csswg.org/css-logical-props/"
-    },
-    "css-masking": {
-      "shortname": "CSS Masking",
-      "longname": "CSS Masking Module",
-      "url": "https://drafts.fxtf.org/css-masking-1/"
-    },
-    "css-mixins": {
-      "shortname": "CSS Functions and Mixins",
-      "longname": "CSS Functions and Mixins Module",
-      "url": "https://www.w3.org/TR/css-mixins-1"
-    },
-    "css-motion-path": {
-      "shortname": "CSS Motion Path",
-      "longname": "CSS Motion Path Module",
-      "url": "https://drafts.csswg.org/motion-1/"
-    },
-    "css-multicol": {
-      "shortname": "CSS Multi-column Layout",
-      "longname": "CSS Multi-column Layout Module",
-      "url": "https://www.w3.org/TR/css3-multicol/"
-    },
-    "css-overflow": {
-      "shortname": "CSS Overflow",
-      "longname": "CSS Overflow Module",
-      "url": "https://drafts.csswg.org/css-overflow-3/"
-    },
-    "css-page": {
-      "shortname": "CSS Paged Media",
-      "longname": "CSS Paged Media Module",
-      "url": "https://www.w3.org/TR/css3-page/"
-    },
-    "css-position-3": {
-      "shortname": "CSS Positioned Layout",
-      "longname": "CSS Positioned Layout Module Level 3",
-      "url": "https://drafts.csswg.org/css-position-3/"
-    },
-    "css-properties-and-values": {
-      "shortname": "CSS Properties and Values API",
-      "longname": "CSS Properties and Values API",
-      "url": "https://drafts.css-houdini.org/css-properties-values-api"
-    },
-    "css-rhythm": {
-      "shortname": "CSS Rhythmic Sizing",
-      "longname": "CSS Rhythmic Sizing",
-      "url": "https://www.w3.org/TR/css-rhythm-1/"
-    },
-    "css-ruby": {
-      "shortname": "CSS Ruby",
-      "longname": "CSS Ruby Layout Module",
-      "url": "https://www.w3.org/TR/css-ruby-1/"
-    },
-    "css-scroll-anchoring": {
-      "shortname": "CSS Scroll Anchoring",
-      "longname": "CSS Scroll Anchoring Module",
-      "url": "https://www.w3.org/TR/css-scroll-anchoring-1/"
-    },
-    "css-scroll-snap": {
-      "shortname": "CSS Scroll Snap",
-      "longname": "CSS Scroll Snap Module",
-      "url": "https://www.w3.org/TR/css-scroll-snap-1/"
-    },
-    "css-scrollbars": {
-      "shortname": "CSS Scrollbars",
-      "longname": "CSS Scrollbars Styling Module",
-      "url": "https://www.w3.org/TR/css-scrollbars-1/"
-    },
-    "css-shapes": {
-      "shortname": "CSS Shapes",
-      "longname": "CSS Shapes Module",
-      "url": "https://www.w3.org/TR/css-shapes/"
-    },
-    "css-sizing": {
-      "shortname": "CSS Box Sizing",
-      "longname": "CSS Box Sizing Module Level 4",
-      "url": "https://drafts.csswg.org/css-sizing-4/"
-    },
-    "css-speech": {
-      "shortname": "CSS Speech",
-      "longname": "CSS Speech Module",
-      "url": "https://www.w3.org/TR/css3-speech/"
-    },
-    "css-text": {
-      "shortname": "CSS Text",
-      "longname": "CSS Text Module",
-      "url": "https://www.w3.org/TR/css-text-3/"
-    },
-    "css-text-fill-and-stroke": {
-      "shortname": "CSS Text Fill and Stroke",
-      "longname": "CSS Text Fill and Stroke Module",
-      "url": "https://drafts.fxtf.org/paint/"
-    },
-    "css-text-decor": {
-      "shortname": "CSS Text Decoration",
-      "longname": "CSS Text Decoration Module",
-      "url": "https://www.w3.org/TR/css-text-decor-3/"
-    },
-    "css-transforms": {
-      "shortname": "CSS Transforms",
-      "longname": "CSS Transforms Module",
-      "url": "https://www.w3.org/TR/css-transforms-1/"
-    },
-    "css-transitions": {
-      "shortname": "CSS Transitions",
-      "longname": "CSS Transitions Module",
-      "url": "https://www.w3.org/TR/css3-transitions/"
-    },
-    "css-ui": {
-      "shortname": "CSS Basic User Interface",
-      "longname": "CSS Basic User Interface Module",
-      "url": "https://www.w3.org/TR/css-ui-3/"
-    },
-    "css-viewport": {
-      "shortname": "CSS Viewport",
-      "longname": "CSS Viewport Module",
-      "url": "https://drafts.csswg.org/css-viewport/"
-    },
-    "css-will-change": {
-      "shortname": "CSS Will Change",
-      "longname": "CSS Will Change Module",
-      "url": "https://www.w3.org/TR/css-will-change/"
-    },
-    "css-writing-modes": {
-      "shortname": "CSS Writing Modes",
-      "longname": "CSS Writing Modes Module",
-      "url": "https://www.w3.org/TR/css-writing-modes-3/"
-    },
-    "mathml-core": {
-      "shortname": "MathML Core",
-      "longname": "MathML Core",
-      "url": "https://w3c.github.io/mathml-core/"
-    },
-    "scroll-animations": {
-      "shortname": "Scroll-driven Animations",
-      "longname": "Scroll-driven Animations",
-      "url": "https://www.w3.org/TR/scroll-animations-1/"
-    },
-    "svg": {
-      "shortname": "SVG",
-      "longname": "SVG",
-      "url": "https://www.w3.org/TR/SVG11/"
     }
   }
 }

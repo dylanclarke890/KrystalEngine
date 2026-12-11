@@ -56,7 +56,7 @@ namespace krys::web::css
     KRYS_NON_COPY_MOVABLE(PropertyCascade);
 
   public:
-    using PropertyBitSet = std::bitset<ToUnderlying(css::LastLowPriorityProperty) + 1>;
+    using PropertyBitSet = std::bitset<ToUnderlying(LastLowPriorityProperty) + 1>;
 
     enum class PropertyType : uint8
     {
@@ -90,7 +90,7 @@ namespace krys::web::css
     {
       EnumSet<PropertyType> Types;
       // Ids are mutually exclusive with types. They are low-priority only.
-      SmallList<css::PropertyId, 4> Ids;
+      SmallList<PropertyId, 4> Ids;
 
       KRYS_NODISCARD bool IsEmpty() const noexcept
       {
@@ -105,7 +105,7 @@ namespace krys::web::css
 
     struct Property
     {
-      css::PropertyId Id {css::PropertyId::Invalid};
+      PropertyId Id {PropertyId::Invalid};
       PropertyCascade::Origin Origin {PropertyCascade::Origin::UserAgent};
       ScopeOrdinal StyleScopeOrdinal {ScopeOrdinal::Element};
       css::CascadeLayerPriority CascadeLayerPriority {0};
@@ -131,7 +131,7 @@ namespace krys::web::css
     };
 
     constexpr static size_t LogicalGroupPropertyCount =
-      ToUnderlying(css::LastLogicalGroupProperty) - ToUnderlying(css::FirstLogicalGroupProperty) + 1;
+      ToUnderlying(LastLogicalGroupProperty) - ToUnderlying(FirstLogicalGroupProperty) + 1;
 
     const MatchResult &_matchResult;
     const IncludedProperties _includedProperties;
@@ -152,22 +152,22 @@ namespace krys::web::css
     // 1'. It could actually be 2 units smaller, but then we would have to subtract 'FirstProperty', which may
     // not be worth it. '_propertyIsPresent' is not used for logical group properties, so we only need to
     // cover up to the last low priority one.
-    Array<Property, ToUnderlying(css::LastLogicalGroupProperty) + 1> _properties {};
+    Array<Property, ToUnderlying(LastLogicalGroupProperty) + 1> _properties {};
     PropertyBitSet _propertyIsPresent;
 
     Array<uint32, LogicalGroupPropertyCount> _logicalGroupPropertyIndices {};
     uint32 _lastIndexForLogicalGroup {0};
-    Array<css::PropertyId, LogicalGroupPropertyCount> _logicalGroupPropertyIds {};
+    Array<PropertyId, LogicalGroupPropertyCount> _logicalGroupPropertyIds {};
     uint32 _seenLogicalGroupPropertyCount {0};
-    css::PropertyId _lowestSeenLogicalGroupProperty {css::LastLogicalGroupProperty};
-    css::PropertyId _highestSeenLogicalGroupProperty {css::FirstLogicalGroupProperty};
+    PropertyId _lowestSeenLogicalGroupProperty {LastLogicalGroupProperty};
+    PropertyId _highestSeenLogicalGroupProperty {FirstLogicalGroupProperty};
 
     HashMap<CSSOMStringAtom, Property> _customProperties;
 
   public:
     PropertyCascade(const MatchResult &matchResult, IncludedProperties &&includedProperties,
                     const HashSet<AnimatableCSSProperty> *animatedProperties = nullptr,
-                    const css::StyleProperties *positionTryFallbackProperties = nullptr,
+                    const StyleProperties *positionTryFallbackProperties = nullptr,
                     const HashSet<AnimatableCSSProperty> *transitioningProperties = nullptr) noexcept;
 
     PropertyCascade(const PropertyCascade &parent, Origin maximumOrigin,
@@ -181,22 +181,22 @@ namespace krys::web::css
       return _propertyIsPresent.none() && !_seenLogicalGroupPropertyCount;
     }
 
-    KRYS_NODISCARD bool HasNormalProperty(css::PropertyId id) const noexcept;
+    KRYS_NODISCARD bool HasNormalProperty(PropertyId id) const noexcept;
 
-    KRYS_NODISCARD const Property &NormalProperty(css::PropertyId id) const noexcept;
+    KRYS_NODISCARD const Property &NormalProperty(PropertyId id) const noexcept;
 
-    KRYS_NODISCARD bool HasLogicalGroupProperty(css::PropertyId id) const noexcept;
+    KRYS_NODISCARD bool HasLogicalGroupProperty(PropertyId id) const noexcept;
 
-    KRYS_NODISCARD const Property &LogicalGroupProperty(css::PropertyId id) const noexcept;
+    KRYS_NODISCARD const Property &LogicalGroupProperty(PropertyId id) const noexcept;
 
     KRYS_NODISCARD const Property *
-      LastPropertyResolvingLogicalPropertyPair(css::PropertyId id, WritingMode writingMode) const noexcept;
+      LastPropertyResolvingLogicalPropertyPair(PropertyId id, WritingMode writingMode) const noexcept;
 
     KRYS_NODISCARD bool HasCustomProperty(const CSSOMStringAtom &name) const noexcept;
 
     KRYS_NODISCARD const Property &GetCustomProperty(const CSSOMStringAtom &name) const noexcept;
 
-    KRYS_NODISCARD Span<const css::PropertyId> LogicalGroupPropertyIds() const noexcept;
+    KRYS_NODISCARD Span<const PropertyId> LogicalGroupPropertyIds() const noexcept;
 
     KRYS_NODISCARD const HashMap<CSSOMStringAtom, Property> &CustomProperties() const noexcept
     {
@@ -227,76 +227,73 @@ namespace krys::web::css
 
     void AddImportantMatches(Origin origin) noexcept;
 
-    bool AddMatch(const MatchedProperties &matchedProperties, Origin origin,
-                  css::IsImportant important) noexcept;
+    bool AddMatch(const MatchedProperties &matchedProperties, Origin origin, IsImportant important) noexcept;
 
     KRYS_NODISCARD bool ShouldApplyAfterAnimation(const css::Property &property) noexcept;
 
     void AddPositionTryFallbackProperties() noexcept;
 
-    void Set(css::PropertyId id, const css::Property &declaration, const MatchedProperties &matchedProperties,
+    void Set(PropertyId id, const css::Property &declaration, const MatchedProperties &matchedProperties,
              Origin origin) noexcept;
 
-    void SetLogicalGroupProperty(css::PropertyId id, const css::Property &declaration,
+    void SetLogicalGroupProperty(PropertyId id, const css::Property &declaration,
                                  const MatchedProperties &matchedProperties, Origin origin) noexcept;
 
-    static void SetPropertyInternal(Property &property, css::PropertyId id, const css::Property &declaration,
+    static void SetPropertyInternal(Property &property, PropertyId id, const css::Property &declaration,
                                     const MatchedProperties &matchedProperties, Origin origin) noexcept;
 
-    KRYS_NODISCARD bool HasProperty(css::PropertyId propertyId,
-                                    const css::Property &declaration) const noexcept;
+    KRYS_NODISCARD bool HasProperty(PropertyId propertyId, const css::Property &declaration) const noexcept;
 
-    KRYS_NODISCARD bool MayOverrideExistingProperty(css::PropertyId propertyId,
+    KRYS_NODISCARD bool MayOverrideExistingProperty(PropertyId propertyId,
                                                     const css::Property &declaration) const noexcept;
 
-    KRYS_NODISCARD uint32 LogicalGroupPropertyIndex(css::PropertyId id) const noexcept;
+    KRYS_NODISCARD uint32 LogicalGroupPropertyIndex(PropertyId id) const noexcept;
 
-    void SetLogicalGroupPropertyIndex(css::PropertyId id, uint32 index) noexcept;
+    void SetLogicalGroupPropertyIndex(PropertyId id, uint32 index) noexcept;
 
     void SortLogicalGroupPropertyIds() noexcept;
   };
 
-  inline bool PropertyCascade::HasNormalProperty(css::PropertyId id) const noexcept
+  inline bool PropertyCascade::HasNormalProperty(PropertyId id) const noexcept
   {
-    krys_debug_assert(id < css::FirstLogicalGroupProperty);
+    krys_debug_assert(id < FirstLogicalGroupProperty);
     return _propertyIsPresent.test(ToUnderlying(id));
   }
 
-  inline const PropertyCascade::Property &PropertyCascade::NormalProperty(css::PropertyId id) const noexcept
+  inline const PropertyCascade::Property &PropertyCascade::NormalProperty(PropertyId id) const noexcept
   {
     krys_debug_assert(HasNormalProperty(id));
     return _properties[ToUnderlying(id)];
   }
 
-  inline uint32 PropertyCascade::LogicalGroupPropertyIndex(css::PropertyId id) const noexcept
+  inline uint32 PropertyCascade::LogicalGroupPropertyIndex(PropertyId id) const noexcept
   {
-    krys_debug_assert(id >= css::FirstLogicalGroupProperty);
-    krys_debug_assert(id <= css::LastLogicalGroupProperty);
-    return _logicalGroupPropertyIndices[ToUnderlying(id) - ToUnderlying(css::FirstLogicalGroupProperty)];
+    krys_debug_assert(id >= FirstLogicalGroupProperty);
+    krys_debug_assert(id <= LastLogicalGroupProperty);
+    return _logicalGroupPropertyIndices[ToUnderlying(id) - ToUnderlying(FirstLogicalGroupProperty)];
   }
 
-  inline void PropertyCascade::SetLogicalGroupPropertyIndex(css::PropertyId id, uint32 index) noexcept
+  inline void PropertyCascade::SetLogicalGroupPropertyIndex(PropertyId id, uint32 index) noexcept
   {
-    krys_debug_assert(id >= css::FirstLogicalGroupProperty);
-    krys_debug_assert(id <= css::LastLogicalGroupProperty);
-    _logicalGroupPropertyIndices[ToUnderlying(id) - ToUnderlying(css::FirstLogicalGroupProperty)] = index;
+    krys_debug_assert(id >= FirstLogicalGroupProperty);
+    krys_debug_assert(id <= LastLogicalGroupProperty);
+    _logicalGroupPropertyIndices[ToUnderlying(id) - ToUnderlying(FirstLogicalGroupProperty)] = index;
   }
 
-  inline bool PropertyCascade::HasLogicalGroupProperty(css::PropertyId id) const noexcept
+  inline bool PropertyCascade::HasLogicalGroupProperty(PropertyId id) const noexcept
   {
     return LogicalGroupPropertyIndex(id);
   }
 
-  inline const PropertyCascade::Property &
-    PropertyCascade::LogicalGroupProperty(css::PropertyId id) const noexcept
+  inline const PropertyCascade::Property &PropertyCascade::LogicalGroupProperty(PropertyId id) const noexcept
   {
     krys_debug_assert(HasLogicalGroupProperty(id));
     return _properties[ToUnderlying(id)];
   }
 
-  inline Span<const css::PropertyId> PropertyCascade::LogicalGroupPropertyIds() const noexcept
+  inline Span<const PropertyId> PropertyCascade::LogicalGroupPropertyIds() const noexcept
   {
-    return Span<const css::PropertyId> {_logicalGroupPropertyIds}.first(_seenLogicalGroupPropertyCount);
+    return Span<const PropertyId> {_logicalGroupPropertyIds}.first(_seenLogicalGroupPropertyCount);
   }
 
   inline bool PropertyCascade::HasCustomProperty(const CSSOMStringAtom &name) const noexcept

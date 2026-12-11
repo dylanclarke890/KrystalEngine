@@ -75,11 +75,11 @@ namespace krys::web::css::computed
 
     using Base::Base;
 
-    constexpr Contain(css::keywords::Strict) noexcept : Base {Strict}
+    constexpr Contain(keywords::Strict) noexcept : Base {Strict}
     {
     }
 
-    constexpr Contain(css::keywords::Content) noexcept : Base {Content}
+    constexpr Contain(keywords::Content) noexcept : Base {Content}
     {
     }
 
@@ -100,17 +100,17 @@ namespace krys::web::css::computed
 
       if (IsNone())
       {
-        return visitor(css::keywords::None {});
+        return visitor(keywords::None {});
       }
 
       // Handle "strict" and "content" shorthands
       if (_value == Strict)
       {
-        return visitor(css::keywords::Strict {});
+        return visitor(keywords::Strict {});
       }
       if (_value == Content)
       {
-        return visitor(css::keywords::Content {});
+        return visitor(keywords::Content {});
       }
 
       return visitor(_value);

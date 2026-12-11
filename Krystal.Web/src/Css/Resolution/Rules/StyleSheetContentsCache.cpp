@@ -46,7 +46,7 @@ namespace krys::web::css
     return cache;
   }
 
-  RefPtr<css::StyleSheetContents> StyleSheetContentsCache::Get(const Key &key) const noexcept
+  RefPtr<StyleSheetContents> StyleSheetContentsCache::Get(const Key &key) const noexcept
   {
     auto it = _cache.find(key);
     if (it == _cache.end())
@@ -56,7 +56,7 @@ namespace krys::web::css
     return it->second;
   }
 
-  void StyleSheetContentsCache::Add(Key &&key, Ref<css::StyleSheetContents> contents) noexcept
+  void StyleSheetContentsCache::Add(Key &&key, Ref<StyleSheetContents> contents) noexcept
   {
     krys_debug_assert(contents->IsCacheable());
 

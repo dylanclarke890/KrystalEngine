@@ -1,6 +1,8 @@
 ﻿#include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"
+#include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 
 namespace krys::web::css::tests
 {
@@ -75,5 +77,22 @@ namespace krys::web::css::tests
       std::ranges::sort(parsing);
       CHECK(generated == parsing);
     }
+  }
+
+  TEST_CASE("PropertyShorthand: all", "[CSS][Properties][PropertyShorthand][css-cascade-5:all-shorthand]")
+  {
+    ResolverFixture fixture {u8R"(<!DOCTYPE html><style>.reset { all: initial; --x: kept }</style>
+      <div id=e class=reset dir=rtl lang=fr contenteditable draggable=true style="--y: kept"></div>)"};
+    auto style = fixture.Resolve(fixture.ById(u8"e")).Style;
+
+    // direction and unicode-bidi aren't reset, nor are custom properties.
+    CHECK(style->GetWritingMode().ComputedTextDirection() == text::TextDirection::RTL);
+    CHECK(style->UnicodeBidi() == UnicodeBidi::Isolate);
+    CHECK(fixture.Resolve(fixture.ById(u8"e")).Style->Opacity() == ComputedStyle::InitialOpacity());
+
+    // Nor is what the engine's internal properties take from markup.
+    CHECK(style->UserModify() != ComputedStyle::InitialUserModify());
+    CHECK(style->UserDrag() != ComputedStyle::InitialUserDrag());
+    CHECK(style->Locale() != ComputedStyle::InitialLocale());
   }
 }

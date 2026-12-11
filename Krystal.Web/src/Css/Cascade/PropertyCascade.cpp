@@ -36,7 +36,7 @@ namespace krys::web::css
 {
   PropertyCascade::PropertyCascade(const MatchResult &matchResult, IncludedProperties &&includedProperties,
                                    const HashSet<AnimatableCSSProperty> *animatedProperties,
-                                   const css::StyleProperties *positionTryFallbackProperties,
+                                   const StyleProperties *positionTryFallbackProperties,
                                    const HashSet<AnimatableCSSProperty> *transitioningProperties) noexcept
       : _matchResult(matchResult), _includedProperties(krys::move(includedProperties)),
         _maximumOrigin(positionTryFallbackProperties ? Origin::PositionFallback : Origin::Author)
@@ -58,7 +58,7 @@ namespace krys::web::css
 
   PropertyCascade::PropertyCascade(
     const PropertyCascade &parent, Origin maximumOrigin, Maybe<ScopeOrdinal> rollbackScope,
-    Maybe<css::CascadeLayerPriority> maximumCascadeLayerPriorityForRollback) noexcept
+    Maybe<CascadeLayerPriority> maximumCascadeLayerPriorityForRollback) noexcept
       : _matchResult(parent._matchResult),
         // Include all properties to the rollback cascade, lower prority layers may not get included
         // otherwise.
@@ -80,8 +80,8 @@ namespace krys::web::css
     HasCustomProperties = std::ranges::any_of(properties, [](auto &property)
                                               { return std::holds_alternative<CSSOMStringAtom>(property); });
 
-    HasFontSize = properties.contains(css::PropertyId::FontSize);
-    HasLineHeight = properties.contains(css::PropertyId::LineHeight);
+    HasFontSize = properties.contains(PropertyId::FontSize);
+    HasLineHeight = properties.contains(PropertyId::LineHeight);
   }
 
   void PropertyCascade::BuildCascade() noexcept
@@ -118,7 +118,7 @@ namespace krys::web::css
     SortLogicalGroupPropertyIds();
   }
 
-  void PropertyCascade::SetPropertyInternal(Property &property, css::PropertyId id,
+  void PropertyCascade::SetPropertyInternal(Property &property, PropertyId id,
                                             const css::Property &declaration,
                                             const MatchedProperties &matchedProperties,
                                             Origin origin) noexcept
@@ -131,18 +131,18 @@ namespace krys::web::css
     property.Declaration = &declaration;
   }
 
-  void PropertyCascade::Set(css::PropertyId id, const css::Property &declaration,
+  void PropertyCascade::Set(PropertyId id, const css::Property &declaration,
                             const MatchedProperties &matchedProperties, Origin origin) noexcept
   {
     krys_debug_assert(!css::IsInLogicalPropertyGroup(id));
-    krys_debug_assert(id < css::FirstLogicalGroupProperty);
+    krys_debug_assert(id < FirstLogicalGroupProperty);
 
     krys_debug_assert(ToUnderlying(id) < _propertyIsPresent.size());
-    if (id == css::PropertyId::Custom)
+    if (id == PropertyId::Custom)
     {
       _propertyIsPresent.set(ToUnderlying(id));
       auto [iterator, isNewEntry] =
-        _customProperties.try_emplace(declaration.Get<css::specified::CustomProperty>().Name);
+        _customProperties.try_emplace(declaration.Get<specified::CustomProperty>().Name);
       SetPropertyInternal(iterator->second, id, declaration, matchedProperties, origin);
       return;
     }
@@ -156,12 +156,12 @@ namespace krys::web::css
     SetPropertyInternal(property, id, declaration, matchedProperties, origin);
   }
 
-  void PropertyCascade::SetLogicalGroupProperty(css::PropertyId id, const css::Property &declaration,
+  void PropertyCascade::SetLogicalGroupProperty(PropertyId id, const css::Property &declaration,
                                                 const MatchedProperties &matchedProperties,
                                                 Origin origin) noexcept
   {
-    krys_debug_assert(id >= css::FirstLogicalGroupProperty);
-    krys_debug_assert(id <= css::LastLogicalGroupProperty);
+    krys_debug_assert(id >= FirstLogicalGroupProperty);
+    krys_debug_assert(id <= LastLogicalGroupProperty);
 
     auto &property = _properties[ToUnderlying(id)];
     if (!HasLogicalGroupProperty(id))
@@ -174,25 +174,24 @@ namespace krys::web::css
     SetPropertyInternal(property, id, declaration, matchedProperties, origin);
   }
 
-  bool PropertyCascade::HasProperty(css::PropertyId propertyId,
-                                    const css::Property &declaration) const noexcept
+  bool PropertyCascade::HasProperty(PropertyId propertyId, const css::Property &declaration) const noexcept
   {
-    if (propertyId == css::PropertyId::Custom)
+    if (propertyId == PropertyId::Custom)
     {
-      return HasCustomProperty(declaration.Get<css::specified::CustomProperty>().Name);
+      return HasCustomProperty(declaration.Get<specified::CustomProperty>().Name);
     }
-    return propertyId < css::FirstLogicalGroupProperty ? HasNormalProperty(propertyId)
-                                                       : HasLogicalGroupProperty(propertyId);
+    return propertyId < FirstLogicalGroupProperty ? HasNormalProperty(propertyId)
+                                                  : HasLogicalGroupProperty(propertyId);
   }
 
-  bool PropertyCascade::MayOverrideExistingProperty(css::PropertyId propertyId,
+  bool PropertyCascade::MayOverrideExistingProperty(PropertyId propertyId,
                                                     const css::Property &declaration) const noexcept
   {
-    if (propertyId == css::PropertyId::Custom)
+    if (propertyId == PropertyId::Custom)
     {
-      return HasCustomProperty(declaration.Get<css::specified::CustomProperty>().Name);
+      return HasCustomProperty(declaration.Get<specified::CustomProperty>().Name);
     }
-    if (propertyId < css::FirstLogicalGroupProperty)
+    if (propertyId < FirstLogicalGroupProperty)
     {
       return HasNormalProperty(propertyId);
     }
@@ -204,7 +203,7 @@ namespace krys::web::css
   }
 
   const PropertyCascade::Property *
-    PropertyCascade::LastPropertyResolvingLogicalPropertyPair(css::PropertyId propertyId,
+    PropertyCascade::LastPropertyResolvingLogicalPropertyPair(PropertyId propertyId,
                                                               WritingMode writingMode) const noexcept
   {
     krys_debug_assert(css::IsInLogicalPropertyGroup(propertyId));
@@ -217,7 +216,7 @@ namespace krys::web::css
       }
       return css::UnresolvePhysicalProperty(propertyId, writingMode);
     }();
-    krys_debug_assert(pairId != css::PropertyId::Invalid);
+    krys_debug_assert(pairId != PropertyId::Invalid);
 
     auto indexForPropertyId = LogicalGroupPropertyIndex(propertyId);
     auto indexForPairId = LogicalGroupPropertyIndex(pairId);
@@ -235,7 +234,7 @@ namespace krys::web::css
   }
 
   bool PropertyCascade::AddMatch(const MatchedProperties &matchedProperties, Origin origin,
-                                 css::IsImportant important) noexcept
+                                 IsImportant important) noexcept
   {
     auto includePropertiesForRollback = [&]
     {
@@ -273,13 +272,13 @@ namespace krys::web::css
       {
         hasImportantProperties = true;
       }
-      if ((important == css::IsImportant::No && current.IsImportant())
-          || (important == css::IsImportant::Yes && !current.IsImportant()))
+      if ((important == IsImportant::No && current.IsImportant())
+          || (important == IsImportant::Yes && !current.IsImportant()))
       {
         continue;
       }
 
-      auto propertyId = css::CascadeAliasProperty(current.Id());
+      auto propertyId = current.Id();
 
       auto shouldIncludeProperty = [&]
       {
@@ -340,7 +339,7 @@ namespace krys::web::css
           return true;
         }
         if (_includedProperties.Types.contains(PropertyType::ExplicitlyInherited)
-            && current.ValueId() == css::ValueId::Inherit)
+            && current.ValueId() == ValueId::Inherit)
         {
           return true;
         }
@@ -357,7 +356,7 @@ namespace krys::web::css
         continue;
       }
 
-      if (propertyId < css::FirstLogicalGroupProperty)
+      if (propertyId < FirstLogicalGroupProperty)
       {
         Set(propertyId, current, matchedProperties, origin);
       }
@@ -375,7 +374,7 @@ namespace krys::web::css
     krys_debug_assert(_animationLayer);
 
     auto id = property.Id();
-    const auto *customProperty = property.TryGet<css::specified::CustomProperty>();
+    const auto *customProperty = property.TryGet<specified::CustomProperty>();
 
     auto isAnimatedProperty = [&]
     {
@@ -422,15 +421,15 @@ namespace krys::web::css
     // Check for 'em' units and similar property dependencies.
     if (_animationLayer->HasFontSize || _animationLayer->HasLineHeight)
     {
-      css::ComputedStyleDependencies dependencies;
+      ComputedStyleDependencies dependencies;
       property.CollectDependencies(dependencies);
       if (_animationLayer->HasFontSize
-          && std::ranges::contains(dependencies.Properties, css::PropertyId::FontSize))
+          && std::ranges::contains(dependencies.Properties, PropertyId::FontSize))
       {
         return true;
       }
       if (_animationLayer->HasLineHeight
-          && std::ranges::contains(dependencies.Properties, css::PropertyId::LineHeight))
+          && std::ranges::contains(dependencies.Properties, PropertyId::LineHeight))
       {
         return true;
       }
@@ -451,7 +450,7 @@ namespace krys::web::css
       return;
     }
 
-    AddMatch(*_positionTryFallbackProperties, Origin::PositionFallback, css::IsImportant::No);
+    AddMatch(*_positionTryFallbackProperties, Origin::PositionFallback, IsImportant::No);
   }
 
   namespace
@@ -470,7 +469,7 @@ namespace krys::web::css
       return matchResult.AuthorDeclarations;
     }
 
-    KRYS_NODISCARD bool HasImportantProperties(const css::StyleProperties &properties) noexcept
+    KRYS_NODISCARD bool HasImportantProperties(const StyleProperties &properties) noexcept
     {
       for (auto property : properties)
       {
@@ -488,7 +487,7 @@ namespace krys::web::css
     bool hasImportant = false;
     for (auto &matchedDeclarations : DeclarationsForOrigin(_matchResult, origin))
     {
-      hasImportant |= AddMatch(matchedDeclarations, origin, css::IsImportant::No);
+      hasImportant |= AddMatch(matchedDeclarations, origin, IsImportant::No);
     }
 
     return hasImportant;
@@ -500,7 +499,7 @@ namespace krys::web::css
     {
       uint32 Index;
       ScopeOrdinal Ordinal;
-      css::CascadeLayerPriority LayerPriority;
+      CascadeLayerPriority LayerPriority;
       css::FromStyleAttribute FromStyleAttribute;
     };
 
@@ -556,7 +555,7 @@ namespace krys::web::css
 
     for (auto &match : importantMatches)
     {
-      AddMatch(matchedDeclarations[match.Index], origin, css::IsImportant::Yes);
+      AddMatch(matchedDeclarations[match.Index], origin, IsImportant::Yes);
     }
   }
 
@@ -566,14 +565,14 @@ namespace krys::web::css
     for (auto id = ToUnderlying(_lowestSeenLogicalGroupProperty);
          id <= ToUnderlying(_highestSeenLogicalGroupProperty); ++id)
     {
-      auto propertyId = static_cast<css::PropertyId>(id);
+      auto propertyId = static_cast<PropertyId>(id);
       if (HasLogicalGroupProperty(propertyId))
       {
         _logicalGroupPropertyIds[endIndex++] = propertyId;
       }
     }
     _seenLogicalGroupPropertyCount = endIndex;
-    auto logicalGroupPropertyIds = Span<css::PropertyId> {_logicalGroupPropertyIds}.first(endIndex);
+    auto logicalGroupPropertyIds = Span<PropertyId> {_logicalGroupPropertyIds}.first(endIndex);
     std::ranges::sort(logicalGroupPropertyIds, [&](auto id1, auto id2)
                       { return LogicalGroupPropertyIndex(id1) < LogicalGroupPropertyIndex(id2); });
   }

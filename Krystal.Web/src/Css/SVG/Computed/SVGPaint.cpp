@@ -46,7 +46,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   computed::SVGPaint ToComputed<computed::SVGPaint>::operator()(const specified::SVGPaint &value,
-                                                                css::StyleBuilderState &state) noexcept
+                                                                StyleBuilderState &state) noexcept
   {
     auto toColor = [&](const specified::Color &color) -> computed::Color
     {
@@ -77,7 +77,7 @@ namespace krys::web::css::traits
   }
 
   bool Blend<computed::SVGPaint>::Equals(const computed::SVGPaint &a, const computed::SVGPaint &b,
-                                         const css::lerp::Context &context) noexcept
+                                         const lerp::Context &context) noexcept
   {
     if (!a.HasSameType(b))
     {
@@ -107,7 +107,7 @@ namespace krys::web::css::traits
 
   computed::SVGPaint Blend<computed::SVGPaint>::operator()(const computed::SVGPaint &a,
                                                            const computed::SVGPaint &b,
-                                                           const css::lerp::Context &context) noexcept
+                                                           const lerp::Context &context) noexcept
   {
     return css::Blend(a.ColorDisregardingType(), b.ColorDisregardingType(), context);
   }

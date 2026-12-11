@@ -55,16 +55,16 @@ namespace krys::web::css::lerp
     KRYS_NON_COPYABLE(WrapperBase);
 
   private:
-    css::PropertyId _property;
+    PropertyId _property;
 
   public:
-    explicit WrapperBase(css::PropertyId property) noexcept : _property(property)
+    explicit WrapperBase(PropertyId property) noexcept : _property(property)
     {
     }
 
     virtual ~WrapperBase() noexcept = default;
 
-    KRYS_NODISCARD css::PropertyId Property() const noexcept
+    KRYS_NODISCARD PropertyId Property() const noexcept
     {
       return _property;
     }

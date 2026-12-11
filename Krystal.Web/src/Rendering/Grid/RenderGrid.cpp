@@ -930,7 +930,7 @@ namespace krys::web
       return Downcast<RenderGrid>(Parent())->GridGap(parentDirection);
     }
 
-    return css::EvaluateMinimum<LayoutUnit>(gap, availableSize.value_or(0_lu), css::ZoomNeeded {});
+    return css::EvaluateMinimum<LayoutUnit>(gap, availableSize.value_or(0_lu), Style().UsedZoomForLength());
   }
 
   LayoutUnit RenderGrid::GridGap(GridTrackSizingDirection direction) const noexcept
@@ -1276,7 +1276,8 @@ namespace krys::web
 
       auto evaluate = [&](const css::computed::GridTrackBreadth &breadth)
       {
-        return css::EvaluateMinimum<LayoutUnit>(breadth.Length(), *availableSize, css::ZoomNeeded {});
+        return css::EvaluateMinimum<LayoutUnit>(breadth.Length(), *availableSize,
+                                                Style().UsedZoomForLength());
       };
       auto contributingTrackSize = [&]
       {
@@ -1306,7 +1307,7 @@ namespace krys::web
                         || (track.MinTrackBreadth().IsLength() && !track.MinTrackBreadth().IsContentSized()));
       tracksSize += css::EvaluateMinimum<LayoutUnit>(
         hasDefiniteMaxTrackBreadth ? track.MaxTrackBreadth().Length() : track.MinTrackBreadth().Length(),
-        availableSize.value(), css::ZoomNeeded {});
+        availableSize.value(), Style().UsedZoomForLength());
     }
 
     // Add gutters as if auto repeat tracks were only repeated once. Gaps between different repetitions will

@@ -43,7 +43,7 @@ namespace krys::web::css::computed
   struct Path;
 
   // <coordinate-pair> = <length-percentage>{2}
-  using CoordinatePair = css::SpaceSeparated<css::XAndY<css::computed::LengthPercentage<>>>;
+  using CoordinatePair = SpaceSeparated<XAndY<computed::LengthPercentage<>>>;
 
   using CommandAffinity = css::CommandAffinity;
   using ArcSweep = css::ArcSweep;
@@ -53,42 +53,42 @@ namespace krys::web::css::computed
   // <to-position> = to <position>
   struct ToPosition
   {
-    constexpr static css::computed::CommandAffinity Affinity = css::keywords::To {};
+    constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::To;
 
-    css::computed::Position Offset;
+    computed::Position Offset;
 
-    KRYS_NODISCARD bool operator==(const css::computed::ToPosition &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::ToPosition &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(css::computed::ToPosition, Offset);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(computed::ToPosition, Offset);
 
   // <by-coordinate-pair> = by <coordinate-pair>
   struct ByCoordinatePair
   {
-    constexpr static css::computed::CommandAffinity Affinity = css::keywords::By {};
+    constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::By;
 
-    css::computed::CoordinatePair Offset;
+    computed::CoordinatePair Offset;
 
-    KRYS_NODISCARD bool operator==(const css::computed::ByCoordinatePair &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::ByCoordinatePair &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(css::computed::ByCoordinatePair, Offset);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(computed::ByCoordinatePair, Offset);
 
   // <relative-control-point> = [<coordinate-pair> [from [start | end | origin]]?]
   // Specified https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
   struct RelativeControlPoint
   {
     using AnchorType = ControlPointAnchor;
-    constexpr static auto DefaultAnchor = AnchorType {css::keywords::Start {}};
+    constexpr static auto DefaultAnchor = AnchorType::Start;
 
-    css::computed::CoordinatePair Offset;
+    computed::CoordinatePair Offset;
     Maybe<AnchorType> Anchor;
 
-    KRYS_NODISCARD bool operator==(const css::computed::RelativeControlPoint &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::RelativeControlPoint &) const noexcept = default;
   };
 
   template <size_t I>
-  const auto &get(const css::computed::RelativeControlPoint &value)
+  const auto &get(const computed::RelativeControlPoint &value)
   {
     if constexpr (!I)
     {
@@ -105,16 +105,16 @@ namespace krys::web::css::computed
   struct AbsoluteControlPoint
   {
     using AnchorType = ControlPointAnchor;
-    constexpr static auto DefaultAnchor = AnchorType {css::keywords::Origin {}};
+    constexpr static auto DefaultAnchor = AnchorType::Origin;
 
-    css::computed::Position Offset;
+    computed::Position Offset;
     Maybe<AnchorType> Anchor;
 
-    KRYS_NODISCARD bool operator==(const css::computed::AbsoluteControlPoint &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::AbsoluteControlPoint &) const noexcept = default;
   };
 
   template <size_t I>
-  const auto &get(const css::computed::AbsoluteControlPoint &value)
+  const auto &get(const computed::AbsoluteControlPoint &value)
   {
     if constexpr (!I)
     {
@@ -133,15 +133,15 @@ namespace krys::web::css::computed
   // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
   struct MoveCommand
   {
-    constexpr static auto Name = css::ValueId::Move;
+    constexpr static auto Name = ValueId::Move;
     using To = ToPosition;
     using By = ByCoordinatePair;
     Variant<To, By> ToBy;
 
-    KRYS_NODISCARD bool operator==(const css::computed::MoveCommand &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::MoveCommand &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(css::computed::MoveCommand, ToBy);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(computed::MoveCommand, ToBy);
 
   // MARK: - Line Command
 
@@ -150,15 +150,15 @@ namespace krys::web::css::computed
   // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
   struct LineCommand
   {
-    constexpr static auto Name = css::ValueId::Line;
+    constexpr static auto Name = ValueId::Line;
     using To = ToPosition;
     using By = ByCoordinatePair;
     Variant<To, By> ToBy;
 
-    KRYS_NODISCARD bool operator==(const css::computed::LineCommand &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::LineCommand &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(css::computed::LineCommand, ToBy);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(computed::LineCommand, ToBy);
 
   // MARK: - HLine Command
 
@@ -167,34 +167,34 @@ namespace krys::web::css::computed
   // by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2426552611
   struct HLineCommand
   {
-    constexpr static auto Name = css::ValueId::Hline;
+    constexpr static auto Name = ValueId::Hline;
 
     struct To
     {
-      constexpr static css::computed::CommandAffinity Affinity = css::keywords::To {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::To;
 
-      css::computed::TwoComponentPositionHorizontal Offset;
+      computed::TwoComponentPositionHorizontal Offset;
 
       KRYS_NODISCARD bool operator==(const To &) const noexcept = default;
     };
 
     struct By
     {
-      constexpr static css::computed::CommandAffinity Affinity = css::keywords::By {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::By;
 
-      css::computed::LengthPercentage<> Offset;
+      computed::LengthPercentage<> Offset;
 
       KRYS_NODISCARD bool operator==(const By &) const noexcept = default;
     };
 
     Variant<To, By> ToBy;
 
-    KRYS_NODISCARD bool operator==(const css::computed::HLineCommand &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::HLineCommand &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(css::computed::HLineCommand::By, Offset);
-  KRYS_DEFINE_TYPE_WRAPPER_GET(css::computed::HLineCommand::To, Offset);
-  KRYS_DEFINE_TYPE_WRAPPER_GET(css::computed::HLineCommand, ToBy);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(computed::HLineCommand::By, Offset);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(computed::HLineCommand::To, Offset);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(computed::HLineCommand, ToBy);
 
   // MARK: - VLine Command
 
@@ -203,34 +203,34 @@ namespace krys::web::css::computed
   // https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2426552611
   struct VLineCommand
   {
-    constexpr static auto Name = css::ValueId::Vline;
+    constexpr static auto Name = ValueId::Vline;
 
     struct To
     {
-      constexpr static css::computed::CommandAffinity Affinity = css::keywords::To {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::To;
 
-      css::computed::TwoComponentPositionVertical Offset;
+      computed::TwoComponentPositionVertical Offset;
 
       KRYS_NODISCARD bool operator==(const To &) const noexcept = default;
     };
 
     struct By
     {
-      constexpr static css::computed::CommandAffinity Affinity = css::keywords::By {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::By;
 
-      css::computed::LengthPercentage<> Offset;
+      computed::LengthPercentage<> Offset;
 
       KRYS_NODISCARD bool operator==(const By &) const noexcept = default;
     };
 
     Variant<To, By> ToBy;
 
-    KRYS_NODISCARD bool operator==(const css::computed::VLineCommand &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::VLineCommand &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(css::computed::VLineCommand::By, Offset);
-  KRYS_DEFINE_TYPE_WRAPPER_GET(css::computed::VLineCommand::To, Offset);
-  KRYS_DEFINE_TYPE_WRAPPER_GET(css::computed::VLineCommand, ToBy);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(computed::VLineCommand::By, Offset);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(computed::VLineCommand::To, Offset);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(computed::VLineCommand, ToBy);
 
   // MARK: - Curve Command
 
@@ -241,37 +241,37 @@ namespace krys::web::css::computed
   // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
   struct CurveCommand
   {
-    constexpr static auto Name = css::ValueId::Curve;
+    constexpr static auto Name = ValueId::Curve;
 
     struct To
     {
-      constexpr static css::computed::CommandAffinity Affinity = css::keywords::To {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::To;
 
-      css::computed::Position Offset;
-      css::computed::AbsoluteControlPoint ControlPoint1;
-      Maybe<css::computed::AbsoluteControlPoint> ControlPoint2;
+      computed::Position Offset;
+      computed::AbsoluteControlPoint ControlPoint1;
+      Maybe<computed::AbsoluteControlPoint> ControlPoint2;
 
       KRYS_NODISCARD bool operator==(const To &) const noexcept = default;
     };
 
     struct By
     {
-      constexpr static css::computed::CommandAffinity Affinity = css::keywords::By {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::By;
 
-      css::computed::CoordinatePair Offset;
-      css::computed::RelativeControlPoint ControlPoint1;
-      Maybe<css::computed::RelativeControlPoint> ControlPoint2;
+      computed::CoordinatePair Offset;
+      computed::RelativeControlPoint ControlPoint1;
+      Maybe<computed::RelativeControlPoint> ControlPoint2;
 
       KRYS_NODISCARD bool operator==(const By &) const noexcept = default;
     };
 
     Variant<To, By> ToBy;
 
-    KRYS_NODISCARD bool operator==(const css::computed::CurveCommand &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::CurveCommand &) const noexcept = default;
   };
 
   template <size_t I>
-  const auto &get(const css::computed::CurveCommand::To &value)
+  const auto &get(const computed::CurveCommand::To &value)
   {
     if constexpr (!I)
     {
@@ -288,7 +288,7 @@ namespace krys::web::css::computed
   }
 
   template <size_t I>
-  const auto &get(const css::computed::CurveCommand::By &value)
+  const auto &get(const computed::CurveCommand::By &value)
   {
     if constexpr (!I)
     {
@@ -304,7 +304,7 @@ namespace krys::web::css::computed
     }
   }
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(css::computed::CurveCommand, ToBy);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(computed::CurveCommand, ToBy);
 
   // MARK: - Smooth Command
 
@@ -314,35 +314,35 @@ namespace krys::web::css::computed
   // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
   struct SmoothCommand
   {
-    constexpr static auto Name = css::ValueId::Smooth;
+    constexpr static auto Name = ValueId::Smooth;
 
     struct To
     {
-      constexpr static css::computed::CommandAffinity Affinity = css::keywords::To {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::To;
 
-      css::computed::Position Offset;
-      Maybe<css::computed::AbsoluteControlPoint> ControlPoint;
+      computed::Position Offset;
+      Maybe<computed::AbsoluteControlPoint> ControlPoint;
 
       KRYS_NODISCARD bool operator==(const To &) const noexcept = default;
     };
 
     struct By
     {
-      constexpr static css::computed::CommandAffinity Affinity = css::keywords::By {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::By;
 
-      css::computed::CoordinatePair Offset;
-      Maybe<css::computed::RelativeControlPoint> ControlPoint;
+      computed::CoordinatePair Offset;
+      Maybe<computed::RelativeControlPoint> ControlPoint;
 
       KRYS_NODISCARD bool operator==(const By &) const noexcept = default;
     };
 
     Variant<To, By> ToBy;
 
-    KRYS_NODISCARD bool operator==(const css::computed::SmoothCommand &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::SmoothCommand &) const noexcept = default;
   };
 
   template <size_t I>
-  const auto &get(const css::computed::SmoothCommand::To &value)
+  const auto &get(const computed::SmoothCommand::To &value)
   {
     if constexpr (!I)
     {
@@ -355,7 +355,7 @@ namespace krys::web::css::computed
   }
 
   template <size_t I>
-  const auto &get(const css::computed::SmoothCommand::By &value)
+  const auto &get(const computed::SmoothCommand::By &value)
   {
     if constexpr (!I)
     {
@@ -367,7 +367,7 @@ namespace krys::web::css::computed
     }
   }
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(css::computed::SmoothCommand, ToBy);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(computed::SmoothCommand, ToBy);
 
   // MARK: - Arc Command
 
@@ -376,24 +376,23 @@ namespace krys::web::css::computed
   // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
   struct ArcCommand
   {
-    constexpr static auto Name = css::ValueId::Arc;
+    constexpr static auto Name = ValueId::Arc;
     using To = ToPosition;
     using By = ByCoordinatePair;
     Variant<To, By> ToBy;
 
-    using SizeOfEllipse =
-      css::SpaceSeparated<css::Coalescing<css::WidthAndHeight<css::computed::LengthPercentage<>>>>;
+    using SizeOfEllipse = SpaceSeparated<Coalescing<WidthAndHeight<computed::LengthPercentage<>>>>;
     SizeOfEllipse Size;
 
-    css::computed::ArcSweep ArcSweep;
-    css::computed::ArcSize ArcSize;
-    css::computed::Angle<> Rotation;
+    computed::ArcSweep ArcSweep;
+    computed::ArcSize ArcSize;
+    computed::Angle<> Rotation;
 
-    KRYS_NODISCARD bool operator==(const css::computed::ArcCommand &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::ArcCommand &) const noexcept = default;
   };
 
   template <size_t I>
-  const auto &get(const css::computed::ArcCommand &value)
+  const auto &get(const computed::ArcCommand &value)
   {
     if constexpr (!I)
     {
@@ -421,16 +420,15 @@ namespace krys::web::css::computed
 
   // <close> = close
   // https://drafts.csswg.org/css-shapes-2/#valdef-shape-close
-  using CloseCommand = css::keywords::Close;
+  using CloseCommand = keywords::Close;
 
   // MARK: - Shape Command (variant)
 
   // <shape-command> = <move-command> | <line-command> | <hv-line-command> | <curve-command> |
   // <smooth-command> | <arc-command> | close https://drafts.csswg.org/css-shapes-2/#typedef-shape-command
   using ShapeCommand =
-    Variant<css::computed::MoveCommand, css::computed::LineCommand, css::computed::HLineCommand,
-            css::computed::VLineCommand, css::computed::CurveCommand, SmoothCommand,
-            css::computed::ArcCommand, css::computed::CloseCommand>;
+    Variant<computed::MoveCommand, computed::LineCommand, computed::HLineCommand, computed::VLineCommand,
+            computed::CurveCommand, SmoothCommand, computed::ArcCommand, computed::CloseCommand>;
 
   // MARK: - <shape()>
 
@@ -438,21 +436,21 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-shapes-2/#shape-function
   struct Shape
   {
-    using CommandsType = css::CommaSeparated<SmallList<css::computed::ShapeCommand, 0>>;
+    using CommandsType = CommaSeparated<SmallList<computed::ShapeCommand, 0>>;
 
-    Maybe<css::computed::FillRule> FillRule;
+    Maybe<computed::FillRule> FillRule;
     // FIXME: The spec says this should be a <coordinate-pair>, but the tests and some comments indicate it
     // has changed to position.
-    css::computed::Position StartingPoint;
+    computed::Position StartingPoint;
     CommandsType Commands;
 
-    KRYS_NODISCARD bool operator==(const css::computed::Shape &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::Shape &) const noexcept = default;
   };
 
-  using ShapeFunction = css::FunctionNotation<css::ValueId::Shape, css::computed::Shape>;
+  using ShapeFunction = FunctionNotation<ValueId::Shape, computed::Shape>;
 
   template <size_t I>
-  const auto &get(const css::computed::Shape &value)
+  const auto &get(const computed::Shape &value)
   {
     if constexpr (!I)
     {
@@ -520,21 +518,20 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   template <>
-  struct PathComputation<css::computed::Shape>
+  struct PathComputation<computed::Shape>
   {
-    KRYS_NODISCARD web::Path operator()(const css::computed::Shape &, const RectF &) noexcept;
+    KRYS_NODISCARD web::Path operator()(const computed::Shape &, const RectF &, ZoomFactor) noexcept;
   };
 
   template <>
-  struct WindRuleComputation<css::computed::Shape>
+  struct WindRuleComputation<computed::Shape>
   {
-    KRYS_NODISCARD WindRule operator()(const css::computed::Shape &) noexcept;
+    KRYS_NODISCARD WindRule operator()(const computed::Shape &) noexcept;
   };
 
-  KRYS_NODISCARD bool CanBlendShapeWithPath(const css::computed::Shape &,
-                                            const css::computed::Path &) noexcept;
+  KRYS_NODISCARD bool CanBlendShapeWithPath(const computed::Shape &, const computed::Path &) noexcept;
 
-  KRYS_NODISCARD Maybe<css::computed::Shape> MakeShapeFromPath(const css::computed::Path &) noexcept;
+  KRYS_NODISCARD Maybe<computed::Shape> MakeShapeFromPath(const computed::Path &) noexcept;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ToPosition, 1)

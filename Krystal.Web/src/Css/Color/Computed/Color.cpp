@@ -63,7 +63,7 @@ namespace krys::web::css::computed
   {
   }
 
-  Color::Color(css::keywords::Currentcolor) noexcept : _value {CurrentColor {}}
+  Color::Color(keywords::Currentcolor) noexcept : _value {CurrentColor {}}
   {
   }
 
@@ -75,15 +75,15 @@ namespace krys::web::css::computed
   {
   }
 
-  Color::Color(css::keywords::Transparent) noexcept : _value {ResolvedColor {Colour::transparentBlack}}
+  Color::Color(keywords::Transparent) noexcept : _value {ResolvedColor {Colour::transparentBlack}}
   {
   }
 
-  Color::Color(css::keywords::Black) noexcept : _value {ResolvedColor {Colour::black}}
+  Color::Color(keywords::Black) noexcept : _value {ResolvedColor {Colour::black}}
   {
   }
 
-  Color::Color(css::keywords::White) noexcept : _value {ResolvedColor {Colour::white}}
+  Color::Color(keywords::White) noexcept : _value {ResolvedColor {Colour::white}}
   {
   }
 
@@ -103,82 +103,79 @@ namespace krys::web::css::computed
   {
   }
 
-  Color::Color(RelativeColor<css::RGBFunctionModernRelative> &&color) noexcept
+  Color::Color(RelativeColor<RGBFunctionModernRelative> &&color) noexcept
       : _value {CreateIndirectColor(krys::move(color))}
   {
   }
 
-  Color::Color(RelativeColor<css::HSLFunctionModern> &&color) noexcept
+  Color::Color(RelativeColor<HSLFunctionModern> &&color) noexcept
       : _value {CreateIndirectColor(krys::move(color))}
   {
   }
 
-  Color::Color(RelativeColor<css::HWBFunction> &&color) noexcept
+  Color::Color(RelativeColor<HWBFunction> &&color) noexcept : _value {CreateIndirectColor(krys::move(color))}
+  {
+  }
+
+  Color::Color(RelativeColor<LabFunction> &&color) noexcept : _value {CreateIndirectColor(krys::move(color))}
+  {
+  }
+
+  Color::Color(RelativeColor<LCHFunction> &&color) noexcept : _value {CreateIndirectColor(krys::move(color))}
+  {
+  }
+
+  Color::Color(RelativeColor<OKLabFunction> &&color) noexcept
       : _value {CreateIndirectColor(krys::move(color))}
   {
   }
 
-  Color::Color(RelativeColor<css::LabFunction> &&color) noexcept
+  Color::Color(RelativeColor<OKLCHFunction> &&color) noexcept
       : _value {CreateIndirectColor(krys::move(color))}
   {
   }
 
-  Color::Color(RelativeColor<css::LCHFunction> &&color) noexcept
+  Color::Color(RelativeColor<ColorRGBFunction<ExtendedA98RGB<float>>> &&color) noexcept
       : _value {CreateIndirectColor(krys::move(color))}
   {
   }
 
-  Color::Color(RelativeColor<css::OKLabFunction> &&color) noexcept
+  Color::Color(RelativeColor<ColorRGBFunction<ExtendedDisplayP3<float>>> &&color) noexcept
       : _value {CreateIndirectColor(krys::move(color))}
   {
   }
 
-  Color::Color(RelativeColor<css::OKLCHFunction> &&color) noexcept
+  Color::Color(RelativeColor<ColorRGBFunction<ExtendedLinearDisplayP3<float>>> &&color) noexcept
       : _value {CreateIndirectColor(krys::move(color))}
   {
   }
 
-  Color::Color(RelativeColor<css::ColorRGBFunction<ExtendedA98RGB<float>>> &&color) noexcept
+  Color::Color(RelativeColor<ColorRGBFunction<ExtendedProPhotoRGB<float>>> &&color) noexcept
       : _value {CreateIndirectColor(krys::move(color))}
   {
   }
 
-  Color::Color(RelativeColor<css::ColorRGBFunction<ExtendedDisplayP3<float>>> &&color) noexcept
+  Color::Color(RelativeColor<ColorRGBFunction<ExtendedRec2020<float>>> &&color) noexcept
       : _value {CreateIndirectColor(krys::move(color))}
   {
   }
 
-  Color::Color(RelativeColor<css::ColorRGBFunction<ExtendedLinearDisplayP3<float>>> &&color) noexcept
+  Color::Color(RelativeColor<ColorRGBFunction<ExtendedSRGBA<float>>> &&color) noexcept
       : _value {CreateIndirectColor(krys::move(color))}
   {
   }
 
-  Color::Color(RelativeColor<css::ColorRGBFunction<ExtendedProPhotoRGB<float>>> &&color) noexcept
+  Color::Color(RelativeColor<ColorRGBFunction<ExtendedLinearSRGBA<float>>> &&color) noexcept
       : _value {CreateIndirectColor(krys::move(color))}
   {
   }
 
-  Color::Color(RelativeColor<css::ColorRGBFunction<ExtendedRec2020<float>>> &&color) noexcept
+  Color::Color(RelativeColor<ColorXYZFunction<XYZA<float, WhitePoint::D50>>> &&color) noexcept
       : _value {CreateIndirectColor(krys::move(color))}
   {
   }
 
-  Color::Color(RelativeColor<css::ColorRGBFunction<ExtendedSRGBA<float>>> &&color) noexcept
-      : _value {CreateIndirectColor(krys::move(color))}
-  {
-  }
-
-  Color::Color(RelativeColor<css::ColorRGBFunction<ExtendedLinearSRGBA<float>>> &&color) noexcept
-      : _value {CreateIndirectColor(krys::move(color))}
-  {
-  }
-
-  Color::Color(RelativeColor<css::ColorXYZFunction<XYZA<float, WhitePoint::D50>>> &&color) noexcept
-      : _value {CreateIndirectColor(krys::move(color))}
-  {
-  }
-
-  Color::Color(RelativeColor<css::ColorXYZFunction<XYZA<float, WhitePoint::D65>>> &&color) noexcept
+  Color::Color(RelativeColor<ColorXYZFunction<XYZA<float, WhitePoint::D65>>> &&color) noexcept
       : _value {CreateIndirectColor(krys::move(color))}
   {
   }
@@ -227,12 +224,12 @@ namespace krys::web::css::computed
 
   Colour Color::ResolveColor(const Colour &currentColor) const noexcept
   {
-    return SwitchOn([&](const auto &kind) { return css::computed::ResolveColor(kind, currentColor); });
+    return SwitchOn([&](const auto &kind) { return computed::ResolveColor(kind, currentColor); });
   }
 
   bool Color::ContainsCurrentColor() const noexcept
   {
-    return SwitchOn([](const auto &kind) { return css::computed::ContainsCurrentColor(kind); });
+    return SwitchOn([](const auto &kind) { return computed::ContainsCurrentColor(kind); });
   }
 
   bool Color::IsCurrentColor() const noexcept
@@ -286,28 +283,27 @@ namespace krys::web::css::computed
 
   CSSOMString SerialisationForCSSTokenization(const Color &value) noexcept
   {
-    return krys::SwitchOn(value, [&](const auto &kind)
-                          { return css::computed::SerialisationForCSSTokenization(kind); });
+    return krys::SwitchOn(value,
+                          [&](const auto &kind) { return computed::SerialisationForCSSTokenization(kind); });
   }
 
   void SerialisationForCSSTokenization(StringBuilder &builder, const Color &value) noexcept
   {
     krys::SwitchOn(value,
-                   [&](const auto &kind) { css::computed::SerialisationForCSSTokenization(builder, kind); });
+                   [&](const auto &kind) { computed::SerialisationForCSSTokenization(builder, kind); });
   }
 }
 
 namespace krys::web::css
 {
-  css::computed::Color ToComputedColor(const css::specified::Color &value,
-                                       ColorResolutionState &state) noexcept
+  computed::Color ToComputedColor(const specified::Color &value, ColorResolutionState &state) noexcept
   {
     return krys::SwitchOn(value, [&](const auto &color) { return ToComputedColor(color, state); });
   }
 
-  css::computed::Color ToComputedColor(const css::specified::Color &value, Ref<const Document> document,
-                                       const RenderStyle &style,
-                                       const css::ToLengthConversionData &conversionData) noexcept
+  computed::Color ToComputedColor(const specified::Color &value, Ref<const Document> document,
+                                  const RenderStyle &style,
+                                  const ToLengthConversionData &conversionData) noexcept
   {
     auto resolutionState = ColorResolutionState {
       .Document = krys::move(document),
@@ -317,8 +313,8 @@ namespace krys::web::css
     return ToComputedColor(value, resolutionState);
   }
 
-  css::computed::Color ToComputedColor(const css::specified::Color &value,
-                                       const StyleBuilderState &builderState) noexcept
+  computed::Color ToComputedColor(const specified::Color &value,
+                                  const StyleBuilderState &builderState) noexcept
   {
     return ToComputedColor(value, ShareRef(builderState.GetDocument()), builderState.Style(),
                            builderState.CssToLengthConversionData());
@@ -334,7 +330,7 @@ namespace krys::web::css::traits
   }
 
   computed::Color ToComputed<computed::Color>::operator()(const specified::Color &value,
-                                                          const css::StyleBuilderState &builderState) noexcept
+                                                          const StyleBuilderState &builderState) noexcept
   {
     return css::ToComputedColor(value, builderState);
   }
@@ -347,7 +343,7 @@ namespace krys::web::css::traits
   }
 
   bool Blend<computed::Color>::Equals(const computed::Color &a, const computed::Color &b,
-                                      const css::lerp::Context &context) noexcept
+                                      const lerp::Context &context) noexcept
   {
     if (a.IsCurrentColor() && b.IsCurrentColor())
     {
@@ -368,7 +364,7 @@ namespace krys::web::css::traits
   }
 
   computed::Color Blend<computed::Color>::operator()(const computed::Color &a, const computed::Color &b,
-                                                     const css::lerp::Context &context) noexcept
+                                                     const lerp::Context &context) noexcept
   {
     return web::Blend(context.FromStyle.ColorResolvingCurrentColor(a),
                       context.ToStyle.ColorResolvingCurrentColor(b), context);

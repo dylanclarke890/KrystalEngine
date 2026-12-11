@@ -60,7 +60,6 @@ namespace krys::web
   {
     HorizontalTb = 0,
     SidewaysLr = static_cast<uint8>(WritingModeFlags::IsVerticalText),
-    HorizontalBt = static_cast<uint8>(WritingModeFlags::IsFlippedBlock), // Non-standard.
     SidewaysRl = static_cast<uint8>(WritingModeFlags::IsVerticalText | WritingModeFlags::IsFlippedBlock),
     VerticalLr = static_cast<uint8>(WritingModeFlags::IsVerticalText | WritingModeFlags::IsVerticalType),
     VerticalRl = static_cast<uint8>(WritingModeFlags::IsVerticalText | WritingModeFlags::IsVerticalType
@@ -288,11 +287,9 @@ namespace krys::web
     /// @brief line-over != block-start
     KRYS_NODISCARD constexpr bool IsLineInverted() const noexcept
     {
-      auto bits = _bits & WritingModeFlags::WritingModeMask;
-      bool isHorizontalBt = static_cast<uint8>(WritingModeFlags::IsFlippedBlock) == bits;
-      bool isVerticalLr =
-        static_cast<uint8>(WritingModeFlags::IsVerticalText | WritingModeFlags::IsVerticalType) == bits;
-      return isHorizontalBt || isVerticalLr;
+      // Only vertical-lr: line-over is right, block-start left.
+      return static_cast<uint8>(WritingModeFlags::IsVerticalText | WritingModeFlags::IsVerticalType)
+             == (_bits & WritingModeFlags::WritingModeMask);
     }
 
     /// @brief line-over == right

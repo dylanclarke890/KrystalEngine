@@ -46,15 +46,15 @@ namespace krys::web::css::computed
 
       if (mix->Standard == 100_css_percentage)
       {
-        return DynamicRangeLimit(css::keywords::Standard {});
+        return DynamicRangeLimit(keywords::Standard {});
       }
       if (mix->Constrained == 100_css_percentage)
       {
-        return DynamicRangeLimit(css::keywords::Constrained {});
+        return DynamicRangeLimit(keywords::Constrained {});
       }
       if (mix->NoLimit == 100_css_percentage)
       {
-        return DynamicRangeLimit(css::keywords::NoLimit {});
+        return DynamicRangeLimit(keywords::NoLimit {});
       }
       return DynamicRangeLimit(krys::move(mix));
     }
@@ -69,15 +69,15 @@ namespace krys::web::css::computed
     return krys::SwitchOn(*this,
                           [&]<typename Kind>(const Kind &kind) -> PlatformDynamicRangeLimit
                           {
-                            if constexpr (SameType<Kind, css::keywords::Standard>)
+                            if constexpr (SameType<Kind, keywords::Standard>)
                             {
                               return PlatformDynamicRangeLimit::Standard();
                             }
-                            else if constexpr (SameType<Kind, css::keywords::Constrained>)
+                            else if constexpr (SameType<Kind, keywords::Constrained>)
                             {
                               return PlatformDynamicRangeLimit::Constrained();
                             }
-                            else if constexpr (SameType<Kind, css::keywords::NoLimit>)
+                            else if constexpr (SameType<Kind, keywords::NoLimit>)
                             {
                               return PlatformDynamicRangeLimit::NoLimit();
                             }
@@ -95,7 +95,7 @@ namespace krys::web::css::traits
 {
   computed::DynamicRangeLimit
     ToComputed<computed::DynamicRangeLimit>::operator()(const specified::DynamicRangeLimit &limit,
-                                                        const css::StyleBuilderState &state) noexcept
+                                                        const StyleBuilderState &state) noexcept
   {
     return this->operator()(limit, state.CssToLengthConversionData());
   }

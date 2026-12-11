@@ -100,14 +100,14 @@ namespace krys::web::css
   template <typename T, typename TValue, typename... TContext>
   KRYS_NODISCARD T ToComputed(const TValue &value, TContext &&...context) noexcept
   {
-    return css::detail::Convert<css::traits::ToComputed, T>(value, context...);
+    return detail::Convert<traits::ToComputed, T>(value, context...);
   }
 
   /// @brief The specified @p T for the computed @p value.
   template <typename T, typename TValue, typename... TContext>
   KRYS_NODISCARD T ToSpecified(const TValue &value, TContext &&...context) noexcept
   {
-    return css::detail::Convert<css::traits::ToSpecified, T>(value, context...);
+    return detail::Convert<traits::ToSpecified, T>(value, context...);
   }
 
   // NOLINTEND(cppcoreguidelines-missing-std-forward)

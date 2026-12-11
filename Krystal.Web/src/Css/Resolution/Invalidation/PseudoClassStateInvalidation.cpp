@@ -12,7 +12,7 @@ namespace krys::web::css
 {
   namespace
   {
-    using PseudoClass = css::SelectorPseudoClass;
+    using PseudoClass = SelectorPseudoClass;
 
     KRYS_NODISCARD bool IsHTMLElement(const Element &element, TagName tagName) noexcept
     {

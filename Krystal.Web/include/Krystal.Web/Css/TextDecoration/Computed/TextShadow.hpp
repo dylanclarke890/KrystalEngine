@@ -38,9 +38,9 @@ namespace krys::web::css::computed
 {
   struct SingleTextShadow
   {
-    css::computed::Color Color;
-    css::SpaceSeparated<css::XAndY<css::computed::Length<css::AllUnzoomed>>> Location;
-    css::computed::Length<css::NonNegativeUnzoomed> Blur;
+    computed::Color Color;
+    SpaceSeparated<XAndY<computed::Length<All>>> Location;
+    computed::Length<NonNegative> Blur;
 
     KRYS_NODISCARD bool operator==(const SingleTextShadow &) const noexcept = default;
   };
@@ -63,17 +63,17 @@ namespace krys::web::css::computed
   }
 
   // <text-shadow-list> = <single-text-shadow>#
-  using TextShadowList = css::computed::ShadowList<SingleTextShadow>;
+  using TextShadowList = computed::ShadowList<SingleTextShadow>;
 
   // <'text-shadow'> = none | <text-list>
   // https://www.w3.org/TR/css-text-decor-3/#propdef-text-shadow
-  using TextShadow = css::computed::Shadows<SingleTextShadow>;
+  using TextShadow = computed::Shadows<SingleTextShadow>;
 
   // MARK: - Shadow-specific Interfaces
 
-  KRYS_NODISCARD constexpr css::computed::ShadowStyle GetShadowStyle(const SingleTextShadow &) noexcept
+  KRYS_NODISCARD constexpr computed::ShadowStyle GetShadowStyle(const SingleTextShadow &) noexcept
   {
-    return css::computed::ShadowStyle::Normal;
+    return computed::ShadowStyle::Normal;
   }
 
   KRYS_NODISCARD constexpr bool IsInset(const SingleTextShadow &) noexcept
@@ -81,8 +81,7 @@ namespace krys::web::css::computed
     return false;
   }
 
-  KRYS_NODISCARD constexpr LayoutUnit PaintingSpread(const SingleTextShadow &,
-                                                     const css::ZoomFactor &) noexcept
+  KRYS_NODISCARD constexpr LayoutUnit PaintingSpread(const SingleTextShadow &, const ZoomFactor &) noexcept
   {
     return LayoutUnit();
   }
@@ -99,14 +98,14 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SingleTextShadow>
   {
     KRYS_NODISCARD computed::SingleTextShadow operator()(const specified::SingleTextShadow &,
-                                                         const css::StyleBuilderState &) noexcept;
+                                                         const StyleBuilderState &) noexcept;
   };
 
   template <>
   struct ToComputed<computed::TextShadow>
   {
     KRYS_NODISCARD computed::TextShadow operator()(const specified::TextShadow &,
-                                                   const css::StyleBuilderState &) noexcept;
+                                                   const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -120,7 +119,7 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::SingleTextShadow operator()(const computed::SingleTextShadow &,
                                                          const computed::SingleTextShadow &,
-                                                         const css::lerp::Context &) noexcept;
+                                                         const lerp::Context &) noexcept;
   };
 
   template <>
@@ -137,7 +136,7 @@ namespace krys::web::css::traits
     }
 
     KRYS_NODISCARD computed::TextShadow operator()(const computed::TextShadow &, const computed::TextShadow &,
-                                                   const css::lerp::Context &) noexcept;
+                                                   const lerp::Context &) noexcept;
   };
 }
 

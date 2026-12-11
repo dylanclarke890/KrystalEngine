@@ -97,17 +97,19 @@ namespace krys::web::css
                                                      bool useSVGZoomRules, const RenderStyle *style,
                                                      const Document &document) noexcept
   {
+    // The text zoom is part of the computed font size, and the `zoom` property only of the used one.
     float zoomFactor = 1.0f;
+    float textZoomFactor = 1.0f;
     if (!useSVGZoomRules)
     {
       zoomFactor = style->UsedZoom();
       // `-webkit-text-zoom: reset` isn't supported, so the text zoom always applies.
       if (auto *frame = document.Frame())
       {
-        zoomFactor *= frame->TextZoomFactor();
+        textZoomFactor = frame->TextZoomFactor();
       }
     }
-    return {ComputedFontSizeFromSpecifiedSize(specifiedSize, isAbsoluteSize, zoomFactor,
+    return {ComputedFontSizeFromSpecifiedSize(specifiedSize, isAbsoluteSize, zoomFactor * textZoomFactor,
                                               useSVGZoomRules ? MinimumFontSizeRule::None
                                                               : MinimumFontSizeRule::AbsoluteAndRelative,
                                               document.GetSettings().Values),
@@ -162,13 +164,13 @@ namespace krys::web::css
     {
       // Look up the entry in the table.
       int32 row = mediumSize - fontSizeTableMin;
-      int32 col = static_cast<int32>(keywordID) - static_cast<int32>(css::ValueId::XxSmall);
+      int32 col = static_cast<int32>(keywordID) - static_cast<int32>(ValueId::XxSmall);
       return static_cast<float>(inQuirksMode ? quirksFontSizeTable[row][col] : strictFontSizeTable[row][col]);
     }
 
     // Value is outside the range of the table. Apply the scale factor instead.
     float minLogicalSize = std::max<float>(static_cast<float>(settings.MinimumLogicalFontSize), 1);
-    return std::max(fontSizeFactors[keywordID - static_cast<uint32>(css::ValueId::XxSmall)]
+    return std::max(fontSizeFactors[keywordID - static_cast<uint32>(ValueId::XxSmall)]
                       * static_cast<float>(mediumSize),
                     minLogicalSize);
   }

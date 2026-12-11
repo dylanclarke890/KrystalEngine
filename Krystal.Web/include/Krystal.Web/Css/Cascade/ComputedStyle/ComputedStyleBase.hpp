@@ -336,7 +336,7 @@ namespace krys::web
     struct Zoom;
 
     using OffsetDistance = LengthPercentage<>;
-    using PaddingEdge = LengthPercentage<NonNegativeUnzoomed>;
+    using PaddingEdge = LengthPercentage<NonNegative>;
     using SVGCenterCoordinateComponent = LengthPercentage<>;
     using SVGCoordinateComponent = LengthPercentage<>;
     using SVGRadius = LengthPercentage<NonNegative>;
@@ -346,37 +346,36 @@ namespace krys::web
     enum class TextAlign : uint8;
     enum class TextAlignLast : uint8;
 
-    using Animations = css::computed::CoordinatedValueList<Animation>;
+    using Animations = computed::CoordinatedValueList<Animation>;
     using ImageOrientation = css::ImageOrientation;
     using PositionTryOrder = css::PositionTryOrder;
     using ScrollbarWidth = css::ScrollbarWidth;
-    using BackgroundLayers = css::computed::CoordinatedValueList<BackgroundLayer>;
+    using BackgroundLayers = computed::CoordinatedValueList<BackgroundLayer>;
     using BorderRadiusValue =
-      SpaceSeparated<Coalescing<WidthAndHeight<css::computed::LengthPercentage<NonNegative>>>>;
-    using BorderSpacing =
-      SpaceSeparated<Coalescing<WidthAndHeight<css::computed::Length<NonNegativeUnzoomed>>>>;
-    using BoxShadow = css::computed::Shadows<SingleBoxShadow>;
-    using FlexGrow = css::computed::Number<NonNegative, float>;
-    using FlexShrink = css::computed::Number<NonNegative, float>;
+      SpaceSeparated<Coalescing<WidthAndHeight<computed::LengthPercentage<NonNegative>>>>;
+    using BorderSpacing = SpaceSeparated<Coalescing<WidthAndHeight<computed::Length<NonNegative>>>>;
+    using BoxShadow = computed::Shadows<SingleBoxShadow>;
+    using FlexGrow = computed::Number<NonNegative, float>;
+    using FlexShrink = computed::Number<NonNegative, float>;
     using InsetBox = SpaceSeparated<Coalescing<RectEdges<InsetEdge>>>;
     using LineWidthBox = SpaceSeparated<Coalescing<RectEdges<LineWidth>>>;
     using MarginBox = SpaceSeparated<Coalescing<RectEdges<MarginEdge>>>;
-    using MaskLayers = css::computed::CoordinatedValueList<MaskLayer>;
-    using ObjectPosition = css::computed::Position;
-    using Order = css::computed::Integer<>;
+    using MaskLayers = computed::CoordinatedValueList<MaskLayer>;
+    using ObjectPosition = computed::Position;
+    using Order = computed::Integer<>;
     using PaddingBox = SpaceSeparated<Coalescing<RectEdges<PaddingEdge>>>;
-    using PerspectiveOrigin = css::computed::Position;
-    using PerspectiveOriginX = css::computed::PositionX;
-    using PerspectiveOriginY = css::computed::PositionY;
+    using PerspectiveOrigin = computed::Position;
+    using PerspectiveOriginX = computed::PositionX;
+    using PerspectiveOriginY = computed::PositionY;
     using ScrollMarginBox = SpaceSeparated<Coalescing<RectEdges<ScrollMarginEdge>>>;
     using ScrollPaddingBox = SpaceSeparated<Coalescing<RectEdges<ScrollPaddingEdge>>>;
-    using ShapeImageThreshold = css::computed::Number<ClosedUnitRangeClampBoth, float>;
-    using TextShadow = css::computed::Shadows<SingleTextShadow>;
-    using TransformOriginX = css::computed::PositionX;
-    using TransformOriginXY = css::computed::Position;
-    using TransformOriginY = css::computed::PositionY;
-    using TransformOriginZ = css::computed::Length<>;
-    using Transitions = css::computed::CoordinatedValueList<Transition>;
+    using ShapeImageThreshold = computed::Number<ClosedUnitRangeClampBoth, float>;
+    using TextShadow = computed::Shadows<SingleTextShadow>;
+    using TransformOriginX = computed::PositionX;
+    using TransformOriginXY = computed::Position;
+    using TransformOriginY = computed::PositionY;
+    using TransformOriginZ = computed::Length<>;
+    using Transitions = computed::CoordinatedValueList<Transition>;
   }
 
   namespace css
@@ -533,34 +532,34 @@ namespace krys::web
       inline void SetIsEffectivelyTransparent(bool) noexcept;
 
       // No setter. Set via `ComputedStyleProperties::setDisplay()`.
-      KRYS_NODISCARD constexpr inline css::computed::Display OriginalDisplay() const noexcept;
+      KRYS_NODISCARD constexpr inline computed::Display OriginalDisplay() const noexcept;
 
       // `effectiveDisplay()` getter is an alias of `ComputedStyleProperties::display()`.
-      KRYS_NODISCARD inline css::computed::Display EffectiveDisplay() const noexcept;
+      KRYS_NODISCARD inline computed::Display EffectiveDisplay() const noexcept;
 
-      inline void SetEffectiveDisplay(css::computed::Display) noexcept;
+      inline void SetEffectiveDisplay(computed::Display) noexcept;
 
-      KRYS_NODISCARD inline css::computed::Appearance UsedAppearance() const noexcept;
+      KRYS_NODISCARD inline computed::Appearance UsedAppearance() const noexcept;
 
-      inline void SetUsedAppearance(css::computed::Appearance) noexcept;
+      inline void SetUsedAppearance(computed::Appearance) noexcept;
 
       // usedContentVisibility will return ContentVisibility::Hidden in a content-Visibility: hidden subtree
       // (overriding content-Visibility: auto at all times), ContentVisibility::Auto in a content-Visibility:
       // auto subtree (when the content is not user relevant and thus skipped), and ContentVisibility::Visible
       // otherwise.
-      KRYS_NODISCARD inline css::computed::ContentVisibility UsedContentVisibility() const noexcept;
+      KRYS_NODISCARD inline computed::ContentVisibility UsedContentVisibility() const noexcept;
 
-      inline void SetUsedContentVisibility(css::computed::ContentVisibility) noexcept;
+      inline void SetUsedContentVisibility(computed::ContentVisibility) noexcept;
 
       // 'touch-action' behavior depends on values in ancestors. We use an additional inherited property to
       // implement that.
-      KRYS_NODISCARD inline css::computed::TouchAction UsedTouchAction() const noexcept;
+      KRYS_NODISCARD inline computed::TouchAction UsedTouchAction() const noexcept;
 
-      inline void SetUsedTouchAction(css::computed::TouchAction) noexcept;
+      inline void SetUsedTouchAction(computed::TouchAction) noexcept;
 
-      KRYS_NODISCARD inline css::computed::ZIndex UsedZIndex() const noexcept;
+      KRYS_NODISCARD inline computed::ZIndex UsedZIndex() const noexcept;
 
-      inline void SetUsedZIndex(css::computed::ZIndex) noexcept;
+      inline void SetUsedZIndex(computed::ZIndex) noexcept;
 
       // MARK: - Pseudo element/style
 
@@ -598,10 +597,10 @@ namespace krys::web
 
       inline const CustomPropertyData &NonInheritedCustomProperties() const noexcept;
 
-      KRYS_NODISCARD const css::computed::CustomProperty *
+      KRYS_NODISCARD const computed::CustomProperty *
         CustomPropertyValue(const CSSOMStringAtom &) const noexcept;
 
-      void SetCustomPropertyValue(Ref<const css::computed::CustomProperty>, bool isInherited) noexcept;
+      void SetCustomPropertyValue(Ref<const computed::CustomProperty>, bool isInherited) noexcept;
 
       KRYS_NODISCARD bool CustomPropertyValueEqual(const ComputedStyleBase &,
                                                    const CSSOMStringAtom &) const noexcept;
@@ -616,10 +615,6 @@ namespace krys::web
 
       // MARK: - Zoom
 
-      KRYS_NODISCARD inline bool EvaluationTimeZoomEnabled() const noexcept;
-
-      inline void SetEvaluationTimeZoomEnabled(bool) noexcept;
-
       KRYS_NODISCARD inline float DeviceScaleFactor() const noexcept;
 
       inline void SetDeviceScaleFactor(float) noexcept;
@@ -632,6 +627,7 @@ namespace krys::web
 
       KRYS_NODISCARD inline bool SetUsedZoom(float) noexcept;
 
+      /// @brief The zoom the computed lengths are used at: the used zoom, or 1 under SVG's zoom rules.
       KRYS_NODISCARD inline ZoomFactor UsedZoomForLength() const noexcept;
 
       // MARK: - Fonts
@@ -660,13 +656,13 @@ namespace krys::web
 
       KRYS_NODISCARD float ComputedFontSize() const noexcept;
 
-      KRYS_NODISCARD inline css::computed::ContentLanguage ComputedLocale() const noexcept;
+      KRYS_NODISCARD inline computed::ContentLanguage ComputedLocale() const noexcept;
 
-      KRYS_NODISCARD const css::computed::LineHeight &SpecifiedLineHeight() const noexcept;
+      KRYS_NODISCARD const computed::LineHeight &SpecifiedLineHeight() const noexcept;
 
-      void SetLetterSpacingFromAnimation(css::computed::LetterSpacing) noexcept;
+      void SetLetterSpacingFromAnimation(computed::LetterSpacing) noexcept;
 
-      void SetWordSpacingFromAnimation(css::computed::WordSpacing) noexcept;
+      void SetWordSpacingFromAnimation(computed::WordSpacing) noexcept;
 
       void SynchronizeLetterSpacingWithFontCascade() noexcept;
 
@@ -698,13 +694,13 @@ namespace krys::web
 
       // MARK: Aggregates
 
-      inline css::computed::Animations &EnsureAnimations() noexcept;
+      inline computed::Animations &EnsureAnimations() noexcept;
 
-      inline css::computed::BackgroundLayers &EnsureBackgroundLayers() noexcept;
+      inline computed::BackgroundLayers &EnsureBackgroundLayers() noexcept;
 
-      inline css::computed::MaskLayers &EnsureMaskLayers() noexcept;
+      inline computed::MaskLayers &EnsureMaskLayers() noexcept;
 
-      inline css::computed::Transitions &EnsureTransitions() noexcept;
+      inline computed::Transitions &EnsureTransitions() noexcept;
 
       inline const BorderData &Border() const noexcept;
 
@@ -720,45 +716,45 @@ namespace krys::web
 
       inline const OutlineValue &Outline() const noexcept;
 
-      inline const css::computed::Animations &Animations() const noexcept;
+      inline const computed::Animations &Animations() const noexcept;
 
-      inline const css::computed::BackgroundLayers &BackgroundLayers() const noexcept;
+      inline const computed::BackgroundLayers &BackgroundLayers() const noexcept;
 
-      inline const css::computed::BorderImage &BorderImage() const noexcept;
+      inline const computed::BorderImage &BorderImage() const noexcept;
 
-      inline const css::computed::BorderRadius &BorderRadii() const noexcept;
+      inline const computed::BorderRadius &BorderRadii() const noexcept;
 
-      inline const css::computed::InsetBox &GetInsetBox() const noexcept;
+      inline const computed::InsetBox &GetInsetBox() const noexcept;
 
-      inline const css::computed::MarginBox &GetMarginBox() const noexcept;
+      inline const computed::MarginBox &GetMarginBox() const noexcept;
 
-      inline const css::computed::MaskBorder &MaskBorder() const noexcept;
+      inline const computed::MaskBorder &MaskBorder() const noexcept;
 
-      inline const css::computed::MaskLayers &MaskLayers() const noexcept;
+      inline const computed::MaskLayers &MaskLayers() const noexcept;
 
-      inline const css::computed::PaddingBox &GetPaddingBox() const noexcept;
+      inline const computed::PaddingBox &GetPaddingBox() const noexcept;
 
-      inline const css::computed::PerspectiveOrigin &PerspectiveOrigin() const noexcept;
+      inline const computed::PerspectiveOrigin &PerspectiveOrigin() const noexcept;
 
-      inline const css::computed::ScrollMarginBox &GetScrollMarginBox() const noexcept;
+      inline const computed::ScrollMarginBox &GetScrollMarginBox() const noexcept;
 
-      inline const css::computed::ScrollPaddingBox &GetScrollPaddingBox() const noexcept;
+      inline const computed::ScrollPaddingBox &GetScrollPaddingBox() const noexcept;
 
-      inline const css::computed::ScrollTimelines &GetScrollTimelines() const noexcept;
+      inline const computed::ScrollTimelines &GetScrollTimelines() const noexcept;
 
-      inline const css::computed::TransformOrigin &TransformOrigin() const noexcept;
+      inline const computed::TransformOrigin &TransformOrigin() const noexcept;
 
-      inline const css::computed::Transitions &Transitions() const noexcept;
+      inline const computed::Transitions &Transitions() const noexcept;
 
-      inline const css::computed::ViewTimelines &GetViewTimelines() const noexcept;
+      inline const computed::ViewTimelines &GetViewTimelines() const noexcept;
 
-      KRYS_NODISCARD inline css::computed::LineWidthBox BorderWidth() const noexcept;
+      KRYS_NODISCARD inline computed::LineWidthBox BorderWidth() const noexcept;
 
-      inline void SetBackgroundLayers(css::computed::BackgroundLayers) noexcept;
+      inline void SetBackgroundLayers(computed::BackgroundLayers) noexcept;
 
-      inline void SetBorderImage(css::computed::BorderImage) noexcept;
+      inline void SetBorderImage(computed::BorderImage) noexcept;
 
-      inline void SetBorderRadius(css::computed::BorderRadiusValue) noexcept;
+      inline void SetBorderRadius(computed::BorderRadiusValue) noexcept;
 
       inline void SetBorderTop(BorderValue) noexcept;
 
@@ -768,24 +764,24 @@ namespace krys::web
 
       inline void SetBorderLeft(BorderValue) noexcept;
 
-      inline void SetInsetBox(css::computed::InsetBox) noexcept;
+      inline void SetInsetBox(computed::InsetBox) noexcept;
 
-      inline void SetMarginBox(css::computed::MarginBox) noexcept;
+      inline void SetMarginBox(computed::MarginBox) noexcept;
 
-      inline void SetMaskBorder(css::computed::MaskBorder) noexcept;
+      inline void SetMaskBorder(computed::MaskBorder) noexcept;
 
-      inline void SetMaskLayers(css::computed::MaskLayers) noexcept;
+      inline void SetMaskLayers(computed::MaskLayers) noexcept;
 
-      inline void SetPaddingBox(css::computed::PaddingBox) noexcept;
+      inline void SetPaddingBox(computed::PaddingBox) noexcept;
 
-      inline void SetPerspectiveOrigin(css::computed::PerspectiveOrigin) noexcept;
+      inline void SetPerspectiveOrigin(computed::PerspectiveOrigin) noexcept;
 
-      inline void SetTransformOrigin(css::computed::TransformOrigin) noexcept;
+      inline void SetTransformOrigin(computed::TransformOrigin) noexcept;
 
       // MARK: - Properties/descriptors that are not yet generated
 
       // `cursor`
-      KRYS_NODISCARD inline css::computed::CursorType GetCursorType() const noexcept;
+      KRYS_NODISCARD inline computed::CursorType GetCursorType() const noexcept;
 
       // `counter-*`
       KRYS_NODISCARD const CounterDirectiveLists &GetCounterDirectives() const noexcept;

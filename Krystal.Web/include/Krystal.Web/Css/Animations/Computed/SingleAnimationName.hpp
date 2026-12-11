@@ -46,12 +46,11 @@ namespace krys::web::css::computed
   // https://www.w3.org/TR/css-animations-1/#propdef-animation-name
   struct SingleAnimationName
   {
-    SingleAnimationName(css::keywords::None) noexcept : _value {css::computed::ScopedName {null}}
+    SingleAnimationName(keywords::None) noexcept : _value {computed::ScopedName {null}}
     {
     }
 
-    SingleAnimationName(css::computed::ScopedName &&keyframesName) noexcept
-        : _value {krys::move(keyframesName)}
+    SingleAnimationName(computed::ScopedName &&keyframesName) noexcept : _value {krys::move(keyframesName)}
     {
     }
 
@@ -65,9 +64,9 @@ namespace krys::web::css::computed
       return _value.Name != null;
     }
 
-    KRYS_NODISCARD Maybe<css::computed::ScopedName> TryKeyframesName() const noexcept
+    KRYS_NODISCARD Maybe<computed::ScopedName> TryKeyframesName() const noexcept
     {
-      return IsKeyframesName() ? Maybe<css::computed::ScopedName> {_value} : std::nullopt;
+      return IsKeyframesName() ? Maybe<computed::ScopedName> {_value} : null;
     }
 
     template <typename... F>
@@ -77,7 +76,7 @@ namespace krys::web::css::computed
 
       if (IsNone())
       {
-        return visitor(css::keywords::None {});
+        return visitor(keywords::None {});
       }
       return visitor(_value);
     }
@@ -85,7 +84,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const SingleAnimationName &) const noexcept = default;
 
   private:
-    css::computed::ScopedName _value;
+    computed::ScopedName _value;
   };
 }
 
@@ -95,7 +94,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SingleAnimationName>
   {
     KRYS_NODISCARD computed::SingleAnimationName operator()(const specified::SingleAnimationName &,
-                                                            const css::StyleBuilderState &) noexcept;
+                                                            const StyleBuilderState &) noexcept;
   };
 }
 

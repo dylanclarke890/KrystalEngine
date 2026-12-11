@@ -505,7 +505,7 @@ namespace krys::web
       return LayoutUnit(parentBlock.Style().GetFontDescription().ComputedSize);
     }
     return css::Evaluate<LayoutUnit>(parentBlockGap, parentBlock.ContentBoxLogicalWidth(),
-                                     css::ZoomNeeded {});
+                                     parentBlock.Style().UsedZoomForLength());
   }
 
   uint32 RenderMultiColumnSet::ColumnCount() const noexcept
@@ -685,7 +685,8 @@ namespace krys::web
     auto ruleColor = blockStyle.ColorResolvingCurrentColor(css::PropertyId::ColumnRuleColor);
     bool ruleTransparent = blockStyle.ColumnRuleIsTransparent();
     auto ruleStyle = CollapsedBorderStyle(blockStyle.ColumnRuleStyle());
-    auto ruleThickness = css::Evaluate<LayoutUnit>(blockStyle.ColumnRuleWidth(), css::ZoomNeeded {});
+    auto ruleThickness =
+      css::Evaluate<LayoutUnit>(blockStyle.ColumnRuleWidth(), blockStyle.UsedZoomForLength());
     auto columnGap = ColumnGap();
     bool renderRule = ruleStyle > css::computed::BorderStyle::Hidden && !ruleTransparent;
     if (!renderRule)

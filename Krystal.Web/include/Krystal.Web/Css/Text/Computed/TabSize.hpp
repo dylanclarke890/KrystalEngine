@@ -54,15 +54,14 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-text-3/#propdef-tab-size
   struct TabSize
   {
-    using Spaces = css::computed::Number<css::NonNegative, float>;
-    using Length = css::computed::Length<css::NonNegative, float>;
+    using Spaces = computed::Number<NonNegative, float>;
+    using Length = computed::Length<NonNegative, float>;
 
-    constexpr TabSize(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
-        : _value {Spaces {constant}}
+    constexpr TabSize(UnitConstant<NumberUnit::Number> constant) noexcept : _value {Spaces {constant}}
     {
     }
 
-    constexpr TabSize(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : _value {Length {constant}}
+    constexpr TabSize(UnitConstant<LengthUnit::Px> constant) noexcept : _value {Length {constant}}
     {
     }
 
@@ -114,7 +113,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::traits::Blend<TabSize>;
+    friend struct traits::Blend<TabSize>;
 
     Variant<Spaces, Length> _value;
   };
@@ -126,7 +125,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TabSize>
   {
     KRYS_NODISCARD computed::TabSize operator()(const specified::TabSize &,
-                                                const css::StyleBuilderState &) noexcept;
+                                                const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -142,14 +141,15 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   template <>
-  struct ToPlatform<css::computed::TabSize>
+  struct ToPlatform<computed::TabSize>
   {
-    KRYS_NODISCARD web::TabSize operator()(const css::computed::TabSize &) noexcept;
+    KRYS_NODISCARD web::TabSize operator()(const computed::TabSize &, ZoomFactor) noexcept;
   };
 
-  /// @brief The tab size text is measured with: null where white space collapses, as tabs do with it.
-  KRYS_NODISCARD Maybe<web::TabSize> UsedTabSize(const css::computed::TabSize &tabSize,
-                                                 bool collapseWhiteSpace) noexcept;
+  /// @brief The tab size text is measured with at @p zoom: null where white space collapses, as tabs do
+  /// with it.
+  KRYS_NODISCARD Maybe<web::TabSize> UsedTabSize(const computed::TabSize &tabSize, bool collapseWhiteSpace,
+                                                 ZoomFactor zoom) noexcept;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TabSize);

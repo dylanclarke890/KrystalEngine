@@ -83,8 +83,8 @@ namespace krys::web::css::computed
       SingleAnimationDuration _duration;
       SingleAnimationIterationCount _iterationCount;
       SingleAnimationTimeline _timeline;
-      css::computed::EasingFunction _timingFunction;
-      Maybe<css::computed::EasingFunction> _defaultTimingFunctionForKeyframes;
+      computed::EasingFunction _timingFunction;
+      Maybe<computed::EasingFunction> _defaultTimingFunctionForKeyframes;
       SingleAnimationRangeStart _rangeStart;
       SingleAnimationRangeEnd _rangeEnd;
       uint8 _direction : 2;
@@ -158,7 +158,7 @@ namespace krys::web::css::computed
       return _data->_timeline;
     }
 
-    KRYS_NODISCARD const css::computed::EasingFunction &GetTimingFunction() const noexcept
+    KRYS_NODISCARD const computed::EasingFunction &GetTimingFunction() const noexcept
     {
       return _data->_timingFunction;
     }
@@ -180,7 +180,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD static SingleAnimationName InitialName() noexcept
     {
-      return css::keywords::None {};
+      return keywords::None {};
     }
 
     KRYS_NODISCARD static SingleAnimationDelay InitialDelay() noexcept
@@ -195,7 +195,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD static SingleAnimationDuration InitialDuration() noexcept
     {
-      return css::keywords::Auto {};
+      return keywords::Auto {};
     }
 
     KRYS_NODISCARD static AnimationFillMode InitialFillMode() noexcept
@@ -220,31 +220,30 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD static SingleAnimationTimeline InitialTimeline() noexcept
     {
-      return css::keywords::Auto {};
+      return keywords::Auto {};
     }
 
-    KRYS_NODISCARD static css::computed::EasingFunction InitialTimingFunction() noexcept
+    KRYS_NODISCARD static computed::EasingFunction InitialTimingFunction() noexcept
     {
-      return css::computed::EasingFunction::FromKeyword(css::computed::CubicBezierKeyword::Ease);
+      return computed::EasingFunction::FromKeyword(computed::CubicBezierKeyword::Ease);
     }
 
     KRYS_NODISCARD static SingleAnimationRangeStart InitialRangeStart() noexcept
     {
-      return css::keywords::Normal {};
+      return keywords::Normal {};
     }
 
     KRYS_NODISCARD static SingleAnimationRangeEnd InitialRangeEnd() noexcept
     {
-      return css::keywords::Normal {};
+      return keywords::Normal {};
     }
 
-    KRYS_NODISCARD const Maybe<css::computed::EasingFunction> &
-      DefaultTimingFunctionForKeyframes() const noexcept
+    KRYS_NODISCARD const Maybe<computed::EasingFunction> &DefaultTimingFunctionForKeyframes() const noexcept
     {
       return _data->_defaultTimingFunctionForKeyframes;
     }
 
-    void SetDefaultTimingFunctionForKeyframes(Maybe<css::computed::EasingFunction> function) noexcept
+    void SetDefaultTimingFunctionForKeyframes(Maybe<computed::EasingFunction> function) noexcept
     {
       _data->_defaultTimingFunctionForKeyframes = krys::move(function);
     }
@@ -312,7 +311,7 @@ namespace krys::web::css::computed
     // CoordinatedValueList interface.
 
     constexpr static auto ComputedValueUsesUsedValues = false;
-    constexpr static auto BaseProperty = css::PropertyNameConstant<css::PropertyId::AnimationName> {};
+    constexpr static auto BaseProperty = PropertyNameConstant<PropertyId::AnimationName> {};
     constexpr static auto Properties =
       std::tuple {KRYS_FOR_EACH_ANIMATION_PROPERTY(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY)};
 

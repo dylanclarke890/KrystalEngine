@@ -31,27 +31,27 @@
  */
 
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/Computed/Calc/TreeCopy.hpp"
-#include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 #include <algorithm>
 #include <cmath>
 
 namespace krys::web::css::computed::calc
 {
-  Ref<Value> Value::Create(css::NumericKind kind, css::NumericRange range, calc::Tree &&tree) noexcept
+  Ref<Value> Value::Create(NumericKind kind, NumericRange range, calc::Tree &&tree) noexcept
   {
     return AdoptRef(*new Value(kind, range, krys::move(tree)));
   }
 
-  Value::Value(css::NumericKind kind, css::NumericRange range, calc::Tree &&tree) noexcept
+  Value::Value(NumericKind kind, NumericRange range, calc::Tree &&tree) noexcept
       : _kind(kind), _range(range), _tree(krys::move(tree))
   {
   }
 
   Value::~Value() noexcept = default;
 
-  double Value::Evaluate(double percentResolutionLength, const css::ZoomFactor &usedZoom) const noexcept
+  double Value::Evaluate(double percentResolutionLength, const ZoomFactor &usedZoom) const noexcept
   {
     auto result = calc::Evaluate(_tree, percentResolutionLength, usedZoom);
     if (std::isnan(result))
@@ -61,25 +61,15 @@ namespace krys::web::css::computed::calc
     return std::clamp(result, _range.Min, _range.Max);
   }
 
-  double Value::Evaluate(double percentResolutionLength, const css::ZoomNeeded &zoomNeeded) const noexcept
+  double Value::Evaluate(double percentResolutionLength) const noexcept
   {
-    auto result = calc::Evaluate(_tree, percentResolutionLength, zoomNeeded);
+    krys_debug_assert(_kind != NumericKind::Length && _kind != NumericKind::LengthPercentage);
+    auto result = calc::Evaluate(_tree, percentResolutionLength);
     if (std::isnan(result))
     {
       return 0;
     }
     return std::clamp(result, _range.Min, _range.Max);
-  }
-
-  calc::Tree Value::CopyTree() const noexcept
-  {
-    return calc::Copy(_tree);
-  }
-
-  Child Value::CopyRoot() const noexcept
-  {
-    auto tree = CopyTree();
-    return {krys::move(tree.Root)};
   }
 
   bool Value::operator==(const Value &other) const noexcept

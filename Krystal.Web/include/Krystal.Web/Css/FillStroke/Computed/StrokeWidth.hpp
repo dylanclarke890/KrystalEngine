@@ -30,7 +30,7 @@
 
 namespace krys::web::css::computed
 {
-  using StrokeWidthLength = css::computed::LengthPercentage<css::NonNegative>;
+  using StrokeWidthLength = computed::LengthPercentage<NonNegative>;
 
   // <'stroke-width'> = <length-percentage [0,∞]> | <number [0,∞]>@(converted-to-px)
   // FIXME: The current spec has the grammar as <'stroke-width'> = <length-percentage [0,∞]>#.
@@ -47,11 +47,11 @@ namespace krys::web::css::computed
     {
     }
 
-    StrokeWidth(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Value {constant}
+    StrokeWidth(UnitConstant<LengthUnit::Px> constant) noexcept : Value {constant}
     {
     }
 
-    StrokeWidth(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept : Value {constant}
+    StrokeWidth(UnitConstant<PercentageUnit::Percentage> constant) noexcept : Value {constant}
     {
     }
 
@@ -77,7 +77,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::StrokeWidth>
   {
     KRYS_NODISCARD computed::StrokeWidth operator()(const specified::StrokeWidth &,
-                                                    const css::StyleBuilderState &) noexcept;
+                                                    const StyleBuilderState &) noexcept;
   };
 }
 

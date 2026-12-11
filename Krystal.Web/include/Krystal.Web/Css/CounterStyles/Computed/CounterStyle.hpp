@@ -35,11 +35,11 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style
   struct CounterStyle
   {
-    css::CustomIdentifier Identifier;
+    CustomIdentifier Identifier;
 
     KRYS_NODISCARD bool operator==(const CounterStyle &) const noexcept = default;
 
-    KRYS_NODISCARD bool operator==(const css::CustomIdentifier &other) const noexcept
+    KRYS_NODISCARD bool operator==(const CustomIdentifier &other) const noexcept
     {
       return Identifier == other;
     }
@@ -49,7 +49,7 @@ namespace krys::web::css::computed
       return Identifier.Value == other;
     }
 
-    KRYS_NODISCARD bool operator==(css::ValueId other) const noexcept
+    KRYS_NODISCARD bool operator==(ValueId other) const noexcept
     {
       return Identifier.Value == CSSOMStringAtom {css::ToString(other)};
     }

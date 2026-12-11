@@ -97,15 +97,15 @@ namespace krys::web::css::computed
 
     constexpr TextDecorationLine() noexcept = default;
 
-    constexpr TextDecorationLine(css::keywords::None) noexcept : _packed(SingleValueNone)
+    constexpr TextDecorationLine(keywords::None) noexcept : _packed(SingleValueNone)
     {
     }
 
-    constexpr TextDecorationLine(css::keywords::SpellingError) noexcept : _packed(SingleValueSpellingError)
+    constexpr TextDecorationLine(keywords::SpellingError) noexcept : _packed(SingleValueSpellingError)
     {
     }
 
-    constexpr TextDecorationLine(css::keywords::GrammarError) noexcept : _packed(SingleValueGrammarError)
+    constexpr TextDecorationLine(keywords::GrammarError) noexcept : _packed(SingleValueGrammarError)
     {
     }
 
@@ -219,18 +219,18 @@ namespace krys::web::css::computed
         {
           if (IsNone())
           {
-            return visitor(css::keywords::None {});
+            return visitor(keywords::None {});
           }
           if (IsSpellingError())
           {
-            return visitor(css::keywords::SpellingError {});
+            return visitor(keywords::SpellingError {});
           }
           krys_debug_assert(IsGrammarError());
-          return visitor(css::keywords::GrammarError {});
+          return visitor(keywords::GrammarError {});
         }
       }
       krys_debug_assert_msg(false, "Unreachable");
-      return visitor(css::keywords::None {});
+      return visitor(keywords::None {});
     }
 
     constexpr void SetNone() noexcept

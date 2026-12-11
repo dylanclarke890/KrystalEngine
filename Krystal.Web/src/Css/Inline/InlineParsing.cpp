@@ -46,14 +46,14 @@ namespace krys::web::css::parse_property
       // if the single keyword normal is specified, it sets text-box-trim to none and text-box-edge to auto.
       result.Add(PropertyId::TextBoxTrim,
                  PropertyParsing::CreateKeywordProperty(PropertyId::TextBoxTrim, ValueId::None));
-      result.Add(PropertyId::TextBoxEdge, css::specified::TextBoxEdge {keywords::Auto {}});
+      result.Add(PropertyId::TextBoxEdge, specified::TextBoxEdge {keywords::Auto {}});
 
       DiscardIdent(tokens);
       return true;
     }
 
     Maybe<Property> textBoxTrim;
-    Maybe<css::specified::TextBoxEdge> textBoxEdge;
+    Maybe<specified::TextBoxEdge> textBoxEdge;
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
@@ -62,7 +62,7 @@ namespace krys::web::css::parse_property
         continue;
       }
 
-      if (!textBoxEdge && (textBoxEdge = Parse<css::specified::TextBoxEdge>(tokens, state)))
+      if (!textBoxEdge && (textBoxEdge = Parse<specified::TextBoxEdge>(tokens, state)))
       {
         continue;
       }
@@ -74,7 +74,7 @@ namespace krys::web::css::parse_property
     // Omitting the text-box-edge value sets it to auto (the initial value)
     if (!textBoxEdge)
     {
-      textBoxEdge = css::specified::TextBoxEdge {keywords::Auto {}};
+      textBoxEdge = specified::TextBoxEdge {keywords::Auto {}};
     }
 
     // Omitting the text-box-trim value sets it to both (not the initial value)

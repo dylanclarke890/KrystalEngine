@@ -40,12 +40,11 @@ namespace krys::web::css::computed
 {
   // <'block-step-size'> = none | <length [0,∞]>
   // https://www.w3.org/TR/css-rhythm-1/#propdef-block-step-size
-  struct BlockStepSize
-      : css::ValueOrKeyword<css::computed::Length<css::NonNegative, float>, css::keywords::None>
+  struct BlockStepSize : ValueOrKeyword<computed::Length<NonNegative, float>, keywords::None>
   {
     using Base::Base;
     using Length = typename Base::Value;
-    using Specified = css::specified::BlockStepSize;
+    using Specified = specified::BlockStepSize;
 
     KRYS_NODISCARD bool IsNone() const noexcept
     {

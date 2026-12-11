@@ -68,10 +68,9 @@ namespace krys::web::css::parse_property
       // FIXME: The percentage resolves without an element, so a calc() with font-relative or viewport units
       // resolves against initial values. Keep the CSS value on the BlendingKeyframe and resolve it once the
       // keyframes have a target element.
-      if (auto percentage = Parse<css::specified::Percentage<>>(tokens, state))
+      if (auto percentage = Parse<specified::Percentage<>>(tokens, state))
       {
-        auto resolvedPercentage =
-          ToComputed(*percentage, css::ToLengthConversionData::WithoutElement()).Value;
+        auto resolvedPercentage = ToComputed(*percentage, ToLengthConversionData::WithoutElement()).Value;
         if (restricted == RestrictedToZeroToHundredRange::No)
         {
           return resolvedPercentage / 100;
@@ -187,37 +186,35 @@ namespace krys::web::css::parse_property
       {
         case PropertyId::AnimationDelay:
         {
-          return CreateItemProperty(property, Parse<css::specified::Time<>>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::Time<>>(tokens, state));
         }
         case PropertyId::AnimationDirection:
         {
-          return CreateItemProperty(property, Parse<css::specified::SingleAnimationDirection>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::SingleAnimationDirection>(tokens, state));
         }
         case PropertyId::AnimationDuration:
         {
-          return CreateItemProperty(property, Parse<css::specified::SingleAnimationDuration>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::SingleAnimationDuration>(tokens, state));
         }
         case PropertyId::AnimationFillMode:
         {
-          return CreateItemProperty(property, Parse<css::specified::SingleAnimationFillMode>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::SingleAnimationFillMode>(tokens, state));
         }
         case PropertyId::AnimationIterationCount:
         {
-          return CreateItemProperty(property,
-                                    Parse<css::specified::SingleAnimationIterationCount>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::SingleAnimationIterationCount>(tokens, state));
         }
         case PropertyId::AnimationName:
         {
-          return CreateItemProperty(property, Parse<css::specified::SingleAnimationName>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::SingleAnimationName>(tokens, state));
         }
         case PropertyId::AnimationPlayState:
         {
-          return CreateItemProperty(property, Parse<css::specified::SingleAnimationPlayState>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::SingleAnimationPlayState>(tokens, state));
         }
         case PropertyId::AnimationComposition:
         {
-          return CreateItemProperty(property,
-                                    Parse<css::specified::SingleAnimationComposition>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::SingleAnimationComposition>(tokens, state));
         }
         case PropertyId::AnimationTimeline:
         case PropertyId::AnimationRangeStart:
@@ -227,11 +224,11 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::AnimationTimingFunction:
         {
-          return CreateItemProperty(property, Parse<css::specified::EasingFunction>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::EasingFunction>(tokens, state));
         }
         case PropertyId::TransitionBehavior:
         {
-          return CreateItemProperty(property, Parse<css::specified::TransitionBehavior>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::TransitionBehavior>(tokens, state));
         }
         default:
         {

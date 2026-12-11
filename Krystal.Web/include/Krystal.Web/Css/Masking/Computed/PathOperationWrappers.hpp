@@ -58,7 +58,7 @@ namespace krys::web::css::computed
     {
     }
 
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE const css::computed::RayFunction &Ray() const noexcept
+    KRYS_NODISCARD KRYS_ALWAYS_INLINE const computed::RayFunction &Ray() const noexcept
     {
       return _operation->Ray();
     }
@@ -87,7 +87,7 @@ namespace krys::web::css::computed
 
   private:
     friend ClipPath;
-    friend css::computed::OffsetPath;
+    friend computed::OffsetPath;
 
     friend Maybe<web::Path> TryPath(const RayPath &, const TransformOperationData &) noexcept;
 
@@ -106,7 +106,7 @@ namespace krys::web::css::computed
     {
     }
 
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE const css::computed::Url &Url() const noexcept
+    KRYS_NODISCARD KRYS_ALWAYS_INLINE const computed::Url &Url() const noexcept
     {
       return _operation->Url();
     }
@@ -140,7 +140,7 @@ namespace krys::web::css::computed
 
   private:
     friend ClipPath;
-    friend css::computed::OffsetPath;
+    friend computed::OffsetPath;
 
     friend Maybe<web::Path> TryPath(const ReferencePath &, const TransformOperationData &) noexcept;
 
@@ -158,7 +158,7 @@ namespace krys::web::css::computed
     {
     }
 
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE const css::computed::BasicShape &GetShape() const noexcept
+    KRYS_NODISCARD KRYS_ALWAYS_INLINE const computed::BasicShape &GetShape() const noexcept
     {
       return _operation->GetShape();
     }
@@ -187,7 +187,7 @@ namespace krys::web::css::computed
 
   private:
     friend ClipPath;
-    friend css::computed::OffsetPath;
+    friend computed::OffsetPath;
 
     friend Maybe<web::Path> TryPath(const BasicShapePath &, const TransformOperationData &) noexcept;
 
@@ -224,7 +224,7 @@ namespace krys::web::css::computed
 
   private:
     friend ClipPath;
-    friend css::computed::OffsetPath;
+    friend computed::OffsetPath;
 
     friend Maybe<web::Path> TryPath(const BoxPath &, const TransformOperationData &) noexcept;
 
@@ -261,7 +261,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::BasicShapePath>
   {
-    void operator()(StringBuilder &, const computed::BasicShapePath &, const RenderStyle &,
+    void operator()(StringBuilder &, const computed::BasicShapePath &,
                     computed::PathConversion = computed::PathConversion::None) noexcept;
   };
 }
@@ -269,15 +269,15 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   /// @brief The reference box a `<geometry-box>` names.
-  KRYS_NODISCARD CSSBoxType ToCSSBoxType(const css::specified::GeometryBox &box) noexcept;
+  KRYS_NODISCARD CSSBoxType ToCSSBoxType(const specified::GeometryBox &box) noexcept;
 
   /// @brief The `<geometry-box>` naming @p box, or none for `CSSBoxType::BoxMissing`.
-  KRYS_NODISCARD Maybe<css::specified::GeometryBox> ToGeometryBox(CSSBoxType box) noexcept;
+  KRYS_NODISCARD Maybe<specified::GeometryBox> ToGeometryBox(CSSBoxType box) noexcept;
 
   /// @brief The path of a `<url>` referencing an SVG element in the tree scope of @p state's element.
   // FIXME: References aren't hooked up to support remote URLs yet, so only document-local ones work.
   KRYS_NODISCARD Ref<PathOperation> ReferencePathOperationFor(const StyleBuilderState &state,
-                                                              const css::specified::Url &url) noexcept;
+                                                              const specified::Url &url) noexcept;
 
   // `BasicShapePath` is special-cased to handle non-standard `PathConversion` argument.
 }

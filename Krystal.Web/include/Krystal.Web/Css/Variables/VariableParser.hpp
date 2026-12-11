@@ -57,7 +57,7 @@ namespace krys::web::css
       ParseDeclarationValue(const CSSOMStringAtom &variableName, TokenRange tokens,
                             const ParserContext &context) noexcept;
 
-    KRYS_NODISCARD static RefPtr<const css::computed::CustomProperty>
+    KRYS_NODISCARD static RefPtr<const computed::CustomProperty>
       ParseInitialValueForUniversalSyntax(const CSSOMStringAtom &variableName, TokenRange tokens) noexcept;
 
     KRYS_NODISCARD static bool IsValidVariableName(const Token &token) noexcept;

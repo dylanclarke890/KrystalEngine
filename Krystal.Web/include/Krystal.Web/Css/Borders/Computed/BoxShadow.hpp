@@ -39,11 +39,11 @@ namespace krys::web::css::computed
 {
   struct SingleBoxShadow
   {
-    css::computed::Color Color;
-    css::SpaceSeparated<css::XAndY<css::computed::Length<css::AllUnzoomed>>> Location;
-    css::computed::Length<css::NonNegativeUnzoomed> Blur;
-    css::computed::Length<css::AllUnzoomed> Spread;
-    Maybe<css::keywords::Inset> Inset;
+    computed::Color Color;
+    SpaceSeparated<XAndY<computed::Length<All>>> Location;
+    computed::Length<NonNegative> Blur;
+    computed::Length<All> Spread;
+    Maybe<keywords::Inset> Inset;
 
     KRYS_NODISCARD bool operator==(const SingleBoxShadow &) const noexcept = default;
   };
@@ -74,17 +74,17 @@ namespace krys::web::css::computed
   }
 
   // <box-shadow-list> = <single-box-shadow>#
-  using BoxShadowList = css::computed::ShadowList<SingleBoxShadow>;
+  using BoxShadowList = computed::ShadowList<SingleBoxShadow>;
 
   // <'box-shadow'> = none | <box-shadow-list>
   // https://www.w3.org/TR/css-backgrounds-3/#propdef-box-shadow
-  using BoxShadow = css::computed::Shadows<SingleBoxShadow>;
+  using BoxShadow = computed::Shadows<SingleBoxShadow>;
 
   // MARK: - Shadow-specific Interfaces
 
-  KRYS_NODISCARD inline css::computed::ShadowStyle GetShadowStyle(const SingleBoxShadow &shadow) noexcept
+  KRYS_NODISCARD inline computed::ShadowStyle GetShadowStyle(const SingleBoxShadow &shadow) noexcept
   {
-    return shadow.Inset.has_value() ? css::computed::ShadowStyle::Inset : css::computed::ShadowStyle::Normal;
+    return shadow.Inset.has_value() ? computed::ShadowStyle::Inset : computed::ShadowStyle::Normal;
   }
 
   KRYS_NODISCARD inline bool IsInset(const SingleBoxShadow &shadow) noexcept
@@ -93,7 +93,7 @@ namespace krys::web::css::computed
   }
 
   KRYS_NODISCARD inline LayoutUnit PaintingSpread(const SingleBoxShadow &shadow,
-                                                  const css::ZoomFactor &zoomFactor) noexcept
+                                                  const ZoomFactor &zoomFactor) noexcept
   {
     return LayoutUnit {shadow.Spread.ResolveZoom(zoomFactor)};
   }
@@ -110,14 +110,14 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SingleBoxShadow>
   {
     KRYS_NODISCARD computed::SingleBoxShadow operator()(const specified::SingleBoxShadow &,
-                                                        const css::StyleBuilderState &) noexcept;
+                                                        const StyleBuilderState &) noexcept;
   };
 
   template <>
   struct ToComputed<computed::BoxShadow>
   {
     KRYS_NODISCARD computed::BoxShadow operator()(const specified::BoxShadow &,
-                                                  const css::StyleBuilderState &) noexcept;
+                                                  const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -131,7 +131,7 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::SingleBoxShadow operator()(const computed::SingleBoxShadow &,
                                                         const computed::SingleBoxShadow &,
-                                                        const css::lerp::Context &) noexcept;
+                                                        const lerp::Context &) noexcept;
   };
 
   template <>
@@ -148,7 +148,7 @@ namespace krys::web::css::traits
     }
 
     KRYS_NODISCARD computed::BoxShadow operator()(const computed::BoxShadow &, const computed::BoxShadow &,
-                                                  const css::lerp::Context &) noexcept;
+                                                  const lerp::Context &) noexcept;
   };
 }
 

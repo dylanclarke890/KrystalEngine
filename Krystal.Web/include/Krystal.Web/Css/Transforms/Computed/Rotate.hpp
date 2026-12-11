@@ -45,7 +45,7 @@ namespace krys::web::css::computed
       decltype(auto) SwitchOn(F &&...) const;
     };
 
-    Rotate(css::keywords::None) noexcept : _value {null}
+    Rotate(keywords::None) noexcept : _value {null}
     {
     }
 
@@ -96,7 +96,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::traits::Blend<Rotate>;
+    friend struct traits::Blend<Rotate>;
     friend struct css::ToPlatform<Rotate>;
 
     Maybe<TransformFunction> _value;
@@ -117,11 +117,11 @@ namespace krys::web::css::computed
     }
     if (!protectedValue.X.IsZero() && protectedValue.Y.IsZero() && protectedValue.Z.IsZero())
     {
-      return visitor(css::CreateSpaceSeparated(css::keywords::X {}, protectedValue.Angle));
+      return visitor(css::CreateSpaceSeparated(keywords::X {}, protectedValue.Angle));
     }
     if (protectedValue.X.IsZero() && !protectedValue.Y.IsZero() && protectedValue.Z.IsZero())
     {
-      return visitor(css::CreateSpaceSeparated(css::keywords::Y {}, protectedValue.Angle));
+      return visitor(css::CreateSpaceSeparated(keywords::Y {}, protectedValue.Angle));
     }
     return visitor(
       css::CreateSpaceSeparated(protectedValue.X, protectedValue.Y, protectedValue.Z, protectedValue.Angle));
@@ -132,7 +132,7 @@ namespace krys::web::css::computed
   template <typename T>
   bool Rotate::HoldsAlternative() const noexcept
   {
-    if constexpr (std::same_as<T, css::keywords::None>)
+    if constexpr (std::same_as<T, keywords::None>)
     {
       return IsNone();
     }
@@ -149,7 +149,7 @@ namespace krys::web::css::computed
 
     if (!_value)
     {
-      return visitor(css::keywords::None {});
+      return visitor(keywords::None {});
     }
     return visitor(Function {*_value});
   }
@@ -160,8 +160,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Rotate>
   {
-    KRYS_NODISCARD computed::Rotate operator()(const specified::Rotate &,
-                                               const css::StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Rotate operator()(const specified::Rotate &, const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -175,10 +174,9 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   template <>
-  struct ToPlatform<css::computed::Rotate>
+  struct ToPlatform<computed::Rotate>
   {
-    KRYS_NODISCARD Maybe<TransformOperation> operator()(const css::computed::Rotate &,
-                                                        const SizeF &) noexcept;
+    KRYS_NODISCARD Maybe<TransformOperation> operator()(const computed::Rotate &, const SizeF &) noexcept;
   };
 }
 

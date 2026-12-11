@@ -55,7 +55,7 @@ namespace krys::web::css
   /// @brief A declaration block that applies to an element, with where it came from.
   struct MatchedProperties
   {
-    Ref<const css::StyleProperties> Properties;
+    Ref<const StyleProperties> Properties;
     PropertyAllowlist AllowlistType {PropertyAllowlist::None};
     ScopeOrdinal StyleScopeOrdinal {ScopeOrdinal::Element};
     css::FromStyleAttribute FromStyleAttribute {css::FromStyleAttribute::No};
@@ -81,7 +81,7 @@ namespace krys::web::css
     List<MatchedProperties> UserAgentDeclarations;
     List<MatchedProperties> UserDeclarations;
     List<MatchedProperties> AuthorDeclarations;
-    SmallList<css::PropertyId, 4> NonCacheablePropertyIds;
+    SmallList<PropertyId, 4> NonCacheablePropertyIds;
 
     KRYS_NODISCARD static Ref<MatchResult> Create(bool isForLink = false) noexcept
     {
@@ -121,18 +121,17 @@ namespace krys::web::css
     // Currently the cached style contains also the non-cacheable property values from when the entry was made
     // so we can only allow styles that override the same exact properties. Content usually animates or varies
     // the same small set of properties so this doesn't make a significant difference.
-    auto nonCacheableEqual =
-      std::ranges::equal(NonCacheablePropertyIds, other.NonCacheablePropertyIds,
-                         [](css::PropertyId idA, css::PropertyId idB)
-                         {
-                           // This would need to check the custom property names for
-                           // equality.
-                           if (idA == css::PropertyId::Custom || idB == css::PropertyId::Custom)
-                           {
-                             return false;
-                           }
-                           return idA == idB;
-                         });
+    auto nonCacheableEqual = std::ranges::equal(NonCacheablePropertyIds, other.NonCacheablePropertyIds,
+                                                [](PropertyId idA, PropertyId idB)
+                                                {
+                                                  // This would need to check the custom property names for
+                                                  // equality.
+                                                  if (idA == PropertyId::Custom || idB == PropertyId::Custom)
+                                                  {
+                                                    return false;
+                                                  }
+                                                  return idA == idB;
+                                                });
     if (!nonCacheableEqual)
     {
       return false;

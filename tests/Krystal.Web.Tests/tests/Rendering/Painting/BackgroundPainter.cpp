@@ -367,6 +367,25 @@ namespace krys::web::tests
     CHECK(painted.find(u8"(draw-glyphs", background) != utf8_string::npos);
   }
 
+  TEST_CASE("BackgroundPainter: paints every mask layer", "[Rendering][BackgroundPainter]")
+  {
+    // The bottom layer's tiles are 1x20, so the dump shows whether it was painted.
+    auto paintedWith = [](utf8_stringview topLayer)
+    {
+      return Painted(utf8_string(u8"<style>body{margin:0}div{width:40px;height:40px;background:green;"
+                                 u8"mask-image:linear-gradient(black,black),linear-gradient(white,white);"
+                                 u8"mask-size:auto,40px 20px;")
+                     + utf8_string(topLayer) + u8"}</style><div></div>");
+    };
+    constexpr utf8_stringview bottomLayer = u8"(tile-rect at (0,0) size 1x20)";
+
+    CHECK(paintedWith(u8"").contains(bottomLayer));
+    // Opaque black is a transparent luminance mask, which hides nothing.
+    CHECK(paintedWith(u8"mask-mode:luminance,alpha").contains(bottomLayer));
+    // A layer that intersects with the ones below needs them.
+    CHECK(paintedWith(u8"mask-composite:intersect,add").contains(bottomLayer));
+  }
+
   TEST_CASE("BackgroundPainter: clips to the border area", "[Rendering][BackgroundPainter]")
   {
     // A solid border's area is a path to clip to.

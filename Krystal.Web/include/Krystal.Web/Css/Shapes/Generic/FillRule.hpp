@@ -1,11 +1,27 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css
 {
   // <'fill-rule'> = nonzero | evenodd
   // https://svgwg.org/svg2-draft/painting.html#FillRuleProperty
-  using FillRule = Variant<keywords::Nonzero, keywords::Evenodd>;
+  enum class FillRule : bool
+  {
+    Nonzero,
+    Evenodd,
+  };
+
+  consteval FillRule MaxEnumValue(FillRule) noexcept
+  {
+    return FillRule::Evenodd;
+  }
+
+  consteval auto EnumKeywords(FillRule) noexcept
+  {
+    return KeywordTable<FillRule>({
+      {FillRule::Nonzero, ValueId::Nonzero},
+      {FillRule::Evenodd, ValueId::Evenodd},
+    });
+  }
 }

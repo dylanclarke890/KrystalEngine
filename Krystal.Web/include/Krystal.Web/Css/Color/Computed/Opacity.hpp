@@ -41,7 +41,7 @@ namespace krys::web::css::computed
   // converted-to-number)> https://drafts.csswg.org/css-color-4/#typedef-opacity-opacity-value
   struct Opacity
   {
-    using Number = css::computed::Number<css::ClosedUnitRange, float>;
+    using Number = computed::Number<ClosedUnitRange, float>;
 
     Number Value;
 
@@ -53,7 +53,7 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr Opacity(css::UnitConstant<css::NumberUnit::Number> constant) noexcept : Value {constant}
+    constexpr Opacity(UnitConstant<NumberUnit::Number> constant) noexcept : Value {constant}
     {
     }
 
@@ -86,7 +86,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::Opacity>
   {
     KRYS_NODISCARD computed::Opacity operator()(const specified::OpacityValue &,
-                                                const css::StyleBuilderState &) noexcept;
+                                                const StyleBuilderState &) noexcept;
   };
 }
 

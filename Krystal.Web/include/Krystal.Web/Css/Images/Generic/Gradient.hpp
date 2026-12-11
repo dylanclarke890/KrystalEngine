@@ -29,16 +29,50 @@
 #include "Krystal.Colour/AlphaPremultiplication.hpp"
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 
 namespace krys::web::css
 {
   // <side-or-corner> = [ left | right ] || [ top | bottom ]
   // https://drafts.csswg.org/css-images-4/#typedef-side-or-corner
-  using HorizontalSide = Variant<keywords::Left, keywords::Right>;
-  using VerticalSide = Variant<keywords::Top, keywords::Bottom>;
+  enum class HorizontalSide : bool
+  {
+    Left,
+    Right,
+  };
+
+  consteval HorizontalSide MaxEnumValue(HorizontalSide) noexcept
+  {
+    return HorizontalSide::Right;
+  }
+
+  consteval auto EnumKeywords(HorizontalSide) noexcept
+  {
+    return KeywordTable<HorizontalSide>({
+      {HorizontalSide::Left, ValueId::Left},
+      {HorizontalSide::Right, ValueId::Right},
+    });
+  }
+
+  enum class VerticalSide : bool
+  {
+    Top,
+    Bottom,
+  };
+
+  consteval VerticalSide MaxEnumValue(VerticalSide) noexcept
+  {
+    return VerticalSide::Bottom;
+  }
+
+  consteval auto EnumKeywords(VerticalSide) noexcept
+  {
+    return KeywordTable<VerticalSide>({
+      {VerticalSide::Top, ValueId::Top},
+      {VerticalSide::Bottom, ValueId::Bottom},
+    });
+  }
 
   struct GradientColorInterpolationMethod
   {

@@ -29,7 +29,7 @@
 
 namespace krys::web::css::computed
 {
-  using BaselineShiftLength = css::computed::LengthPercentage<>;
+  using BaselineShiftLength = computed::LengthPercentage<>;
 
   // <'baseline-shift'> = <length-percentage> | sub | super | top | center | bottom
   // https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift
@@ -38,11 +38,11 @@ namespace krys::web::css::computed
   {
     using Length = BaselineShiftLength;
 
-    BaselineShift(css::keywords::Sub keyword) noexcept : _value {keyword}
+    BaselineShift(keywords::Sub keyword) noexcept : _value {keyword}
     {
     }
 
-    BaselineShift(css::keywords::Super keyword) noexcept : _value {keyword}
+    BaselineShift(keywords::Super keyword) noexcept : _value {keyword}
     {
     }
 
@@ -50,18 +50,18 @@ namespace krys::web::css::computed
     {
     }
 
-    BaselineShift(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : _value {Length {constant}}
+    BaselineShift(UnitConstant<LengthUnit::Px> constant) noexcept : _value {Length {constant}}
     {
     }
 
     KRYS_NODISCARD bool IsSub() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Sub>(_value);
+      return krys::HoldsAlternative<keywords::Sub>(_value);
     }
 
     KRYS_NODISCARD bool IsSuper() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Super>(_value);
+      return krys::HoldsAlternative<keywords::Super>(_value);
     }
 
     KRYS_NODISCARD bool IsLength() const noexcept
@@ -71,7 +71,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD Maybe<Length> TryLength() const noexcept
     {
-      return IsLength() ? Maybe(std::get<Length>(_value)) : std::nullopt;
+      return IsLength() ? Maybe(std::get<Length>(_value)) : null;
     }
 
     template <typename... F>
@@ -83,9 +83,9 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const BaselineShift &) const noexcept = default;
 
   private:
-    friend struct css::traits::Blend<BaselineShift>;
+    friend struct traits::Blend<BaselineShift>;
 
-    Variant<css::keywords::Sub, css::keywords::Super, BaselineShiftLength> _value;
+    Variant<keywords::Sub, keywords::Super, BaselineShiftLength> _value;
   };
 }
 
@@ -95,7 +95,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BaselineShift>
   {
     KRYS_NODISCARD computed::BaselineShift operator()(const specified::BaselineShift &,
-                                                      const css::StyleBuilderState &) noexcept;
+                                                      const StyleBuilderState &) noexcept;
   };
 
   template <>

@@ -43,7 +43,7 @@ namespace krys::web::css
   {
     KRYS_NON_COPY_MOVABLE(ChildChangeInvalidation);
 
-    using MatchingHasSelectors = HashSet<const css::Selector *>;
+    using MatchingHasSelectors = HashSet<const Selector *>;
 
     enum class ChangedElementRelation : uint8
     {

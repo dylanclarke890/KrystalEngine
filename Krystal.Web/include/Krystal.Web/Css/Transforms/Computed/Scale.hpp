@@ -45,7 +45,7 @@ namespace krys::web::css::computed
       decltype(auto) SwitchOn(F &&...) const;
     };
 
-    Scale(css::keywords::None) noexcept : _value {null}
+    Scale(keywords::None) noexcept : _value {null}
     {
     }
 
@@ -96,7 +96,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::traits::Blend<Scale>;
+    friend struct traits::Blend<Scale>;
     friend struct css::ToPlatform<Scale>;
 
     Maybe<TransformFunction> _value;
@@ -126,7 +126,7 @@ namespace krys::web::css::computed
   template <typename T>
   bool Scale::HoldsAlternative() const noexcept
   {
-    if constexpr (std::same_as<T, css::keywords::None>)
+    if constexpr (std::same_as<T, keywords::None>)
     {
       return IsNone();
     }
@@ -143,7 +143,7 @@ namespace krys::web::css::computed
 
     if (!_value)
     {
-      return visitor(css::keywords::None {});
+      return visitor(keywords::None {});
     }
     return visitor(Function {*_value});
   }
@@ -154,8 +154,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Scale>
   {
-    KRYS_NODISCARD computed::Scale operator()(const specified::Scale &,
-                                              const css::StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Scale operator()(const specified::Scale &, const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -169,9 +168,9 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   template <>
-  struct ToPlatform<css::computed::Scale>
+  struct ToPlatform<computed::Scale>
   {
-    KRYS_NODISCARD Maybe<TransformOperation> operator()(const css::computed::Scale &, const SizeF &) noexcept;
+    KRYS_NODISCARD Maybe<TransformOperation> operator()(const computed::Scale &, const SizeF &) noexcept;
   };
 }
 

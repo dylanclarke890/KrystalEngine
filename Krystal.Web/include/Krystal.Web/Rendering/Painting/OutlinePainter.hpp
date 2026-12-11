@@ -61,12 +61,13 @@ namespace krys::web
       CollectFocusRingRects(const RenderElement &, const LayoutPoint &additionalOffset,
                             const RenderLayerModelObject *paintContainer) noexcept;
 
-    /// @brief One path outlining @p rects (an inline's line boxes) with the box's corner radii on its first
-    /// and last lines, or an empty path when they don't join into one shape.
+    /// @brief One path outlining @p rects (an inline's line boxes) with the box's corner radii, at @p zoom,
+    /// on its first and last lines, or an empty path when they don't join into one shape.
     KRYS_NODISCARD static Path PathWithShrinkWrappedRects(const List<RectF> &rects,
                                                           const css::computed::BorderRadius &radii,
                                                           float outlineOffset, WritingMode writingMode,
-                                                          float deviceScaleFactor) noexcept;
+                                                          float deviceScaleFactor,
+                                                          css::ZoomFactor zoom) noexcept;
 
   private:
     void PaintOutlineWithLineRects(const RenderInline &, const LayoutPoint &paintOffset,

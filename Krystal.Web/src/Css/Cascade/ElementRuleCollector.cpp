@@ -35,7 +35,6 @@
 #include "Krystal.Web/Css/Conditional/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
-#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
@@ -56,40 +55,13 @@
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Dom/Trees/SlotAlgorithms.hpp"
-#include "Krystal.Web/Html/Elements/Algorithms/ElementTextDirection.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
-#include "Krystal.Web/Text/WritingMode.hpp"
 #include <algorithm>
 
 namespace krys::web::css
 {
-  namespace
-  {
-    KRYS_NODISCARD const css::StyleProperties &LeftToRightDeclaration() noexcept
-    {
-      static auto &declaration = []() -> const css::StyleProperties &
-      {
-        auto properties = css::MutableStyleProperties::Create();
-        properties->SetProperty(css::PropertyId::Direction, css::ValueId::Ltr);
-        return *properties.release();
-      }();
-      return declaration;
-    }
-
-    KRYS_NODISCARD const css::StyleProperties &RightToLeftDeclaration() noexcept
-    {
-      static auto &declaration = []() -> const css::StyleProperties &
-      {
-        auto properties = css::MutableStyleProperties::Create();
-        properties->SetProperty(css::PropertyId::Direction, css::ValueId::Rtl);
-        return *properties.release();
-      }();
-      return declaration;
-    }
-  }
-
   struct MatchRequest
   {
     const css::RuleSet &RuleSet;
@@ -105,7 +77,7 @@ namespace krys::web::css
 
   ElementRuleCollector::ElementRuleCollector(const web::Element &element, const ScopeRuleSets &ruleSets,
                                              SelectorMatchingState *selectorMatchingState,
-                                             css::SelectorChecker::Mode mode) noexcept
+                                             SelectorChecker::Mode mode) noexcept
       : _element(ShareRef(element)), _authorStyle(ShareRef(ruleSets.AuthorStyle())),
         _userStyle(ShareRefPtr(ruleSets.UserStyle())),
         _userAgentMediaQueryStyle(ShareRefPtr(ruleSets.UserAgentMediaQueryStyle())),
@@ -119,7 +91,7 @@ namespace krys::web::css
 
   ElementRuleCollector::ElementRuleCollector(const web::Element &element, const RuleSet &authorStyle,
                                              SelectorMatchingState *selectorMatchingState,
-                                             css::SelectorChecker::Mode mode) noexcept
+                                             SelectorChecker::Mode mode) noexcept
       : _element(ShareRef(element)), _authorStyle(ShareRef(authorStyle)),
         _selectorMatchingState(selectorMatchingState), _mode(mode),
         _result(MatchResult::Create(css::IsLink(element)))
@@ -131,14 +103,14 @@ namespace krys::web::css
 
   ElementRuleCollector::~ElementRuleCollector() noexcept = default;
 
-  void ElementRuleCollector::SetMedium(const css::mq::MediaQueryEvaluator &medium) noexcept
+  void ElementRuleCollector::SetMedium(const mq::MediaQueryEvaluator &medium) noexcept
   {
     _isPrintStyle = medium.IsPrintMedia();
   }
 
   const MatchResult &ElementRuleCollector::GetMatchResult() const noexcept
   {
-    krys_debug_assert(_mode == css::SelectorChecker::Mode::ResolvingStyle);
+    krys_debug_assert(_mode == SelectorChecker::Mode::ResolvingStyle);
     return *_result;
   }
 
@@ -147,9 +119,9 @@ namespace krys::web::css
     return krys::move(_result);
   }
 
-  const List<RefPtr<const css::StyleRule>> &ElementRuleCollector::MatchedRuleList() const noexcept
+  const List<RefPtr<const StyleRule>> &ElementRuleCollector::MatchedRuleList() const noexcept
   {
-    krys_debug_assert(_mode == css::SelectorChecker::Mode::CollectingRules);
+    krys_debug_assert(_mode == SelectorChecker::Mode::CollectingRules);
     return _matchedRuleList;
   }
 
@@ -168,7 +140,7 @@ namespace krys::web::css
     _matchedRuleTransferIndex = 0;
   }
 
-  inline void ElementRuleCollector::AddElementStyleProperties(const css::StyleProperties *propertySet,
+  inline void ElementRuleCollector::AddElementStyleProperties(const StyleProperties *propertySet,
                                                               CascadeLayerPriority priority,
                                                               IsCacheable isCacheable,
                                                               FromStyleAttribute fromStyleAttribute) noexcept
@@ -187,7 +159,7 @@ namespace krys::web::css
 
   bool ElementRuleCollector::IsFirstMatchModeAndHasMatchedAnyRules() const noexcept
   {
-    return _mode == css::SelectorChecker::Mode::StyleInvalidation && !_matchedRules.empty();
+    return _mode == SelectorChecker::Mode::StyleInvalidation && !_matchedRules.empty();
   }
 
   void ElementRuleCollector::CollectMatchingRules(DeclarationOrigin origin) noexcept
@@ -265,7 +237,7 @@ namespace krys::web::css
   void ElementRuleCollector::CollectMatchingRules(const MatchRequest &matchRequest) noexcept
   {
     krys_debug_assert_msg(
-      !(_mode == css::SelectorChecker::Mode::StyleInvalidation && _pseudoElementRequest),
+      !(_mode == SelectorChecker::Mode::StyleInvalidation && _pseudoElementRequest),
       "When in StyleInvalidation or SharingRules, SelectorChecker does not try to match the pseudo ID. While "
       "ElementRuleCollector supports matching a particular pseudoId in this case, this would indicate a "
       "error at "
@@ -353,7 +325,7 @@ namespace krys::web::css
   void ElementRuleCollector::TransferMatchedRules(DeclarationOrigin origin,
                                                   Maybe<ScopeOrdinal> fromScope) noexcept
   {
-    if (_mode != css::SelectorChecker::Mode::CollectingRules)
+    if (_mode != SelectorChecker::Mode::CollectingRules)
     {
       DeclarationsForOrigin(origin).reserve(_matchedRules.size());
     }
@@ -366,7 +338,7 @@ namespace krys::web::css
         break;
       }
 
-      if (_mode == css::SelectorChecker::Mode::CollectingRules)
+      if (_mode == SelectorChecker::Mode::CollectingRules)
       {
         _matchedRuleList.push_back(ShareRefPtr(&matchedRule.RuleData->StyleRule()));
         continue;
@@ -605,19 +577,19 @@ namespace krys::web::css
         case MatchBasedOnRuleHash::None:      krys_debug_assert(false); break;
         case MatchBasedOnRuleHash::Universal: specificity = 0; break;
         case MatchBasedOnRuleHash::ClassA:
-          specificity = ToUnderlying(css::SelectorSpecificityIncrement::ClassA);
+          specificity = ToUnderlying(SelectorSpecificityIncrement::ClassA);
           break;
         case MatchBasedOnRuleHash::ClassB:
-          specificity = ToUnderlying(css::SelectorSpecificityIncrement::ClassB);
+          specificity = ToUnderlying(SelectorSpecificityIncrement::ClassB);
           break;
         case MatchBasedOnRuleHash::ClassC:
-          specificity = ToUnderlying(css::SelectorSpecificityIncrement::ClassC);
+          specificity = ToUnderlying(SelectorSpecificityIncrement::ClassC);
           break;
       }
       return true;
     }
 
-    css::SelectorChecker::CheckingContext context(_mode);
+    SelectorChecker::CheckingContext context(_mode);
     if (_pseudoElementRequest)
     {
       auto &pseudoElementIdentifier = _pseudoElementRequest->Identifier();
@@ -632,7 +604,7 @@ namespace krys::web::css
 
     auto *selector = ruleData.Selector();
     // Slow path.
-    css::SelectorChecker selectorChecker(Element().NodeDocument());
+    SelectorChecker selectorChecker(Element().NodeDocument());
     bool selectorMatches = selectorChecker.Match(*selector, Element(), context);
     if (selectorMatches)
     {
@@ -777,18 +749,18 @@ namespace krys::web::css
       return {true, {}};
     }
 
-    css::SelectorChecker checker(Element().NodeDocument());
-    css::SelectorChecker::CheckingContext context(_mode);
+    SelectorChecker checker(Element().NodeDocument());
+    SelectorChecker::CheckingContext context(_mode);
     context.StyleScopeOrdinal = matchRequest.StyleScopeOrdinal;
 
     List<ScopingRootWithDistance> scopingRoots;
-    auto isWithinScope = [&](const css::ScopeRule &rule)
+    auto isWithinScope = [&](const ScopeRule &rule)
     {
       auto previousScopingRoots = krys::move(scopingRoots);
       // The last rule (=innermost @scope rule) determines the scoping roots
       scopingRoots.clear();
 
-      auto findScopingRoots = [&](const css::SelectorList &selectorList)
+      auto findScopingRoots = [&](const SelectorList &selectorList)
       {
         uint32 distance = 0;
         const web::Element *ancestor = &Element();
@@ -836,9 +808,9 @@ namespace krys::web::css
       // An element is in scope if:
       //     It is an inclusive descendant of the scoping root, and
       //     It is not an inclusive descendant of a scoping limit.
-      auto isWithinScopingRootsAndScopeEnd = [&](const css::SelectorList &scopeEnd)
+      auto isWithinScopingRootsAndScopeEnd = [&](const SelectorList &scopeEnd)
       {
-        auto match = [&](const ContainerNode *scopingRoot, const css::Selector &selector)
+        auto match = [&](const ContainerNode *scopingRoot, const Selector &selector)
         {
           auto subContext = context;
           subContext.Scope = ShareRefPtr(scopingRoot);
@@ -1054,16 +1026,6 @@ namespace krys::web::css
       // after all attributes, since their style depends on the values of multiple attributes.
       AddElementStyleProperties(styledElement->AdditionalPresentationalHintStyle(),
                                 RuleSet::CascadeLayerPriorityForPresentationalHints);
-
-      if (auto *htmlElement = DynamicDowncast<HTMLElement>(*styledElement))
-      {
-        if (auto textDirection = html::ComputeTextDirectionIfDirIsAuto(*htmlElement))
-        {
-          auto &properties =
-            *textDirection == text::TextDirection::LTR ? LeftToRightDeclaration() : RightToLeftDeclaration();
-          AddMatchedProperties({ShareRef(properties)}, DeclarationOrigin::Author);
-        }
-      }
     }
 
     if (matchAuthorAndUserStyles)
@@ -1139,7 +1101,7 @@ namespace krys::web::css
     declarations.push_back(krys::move(matchedProperties));
   }
 
-  void ElementRuleCollector::AddAuthorKeyframeRules(const css::KeyframeRule &keyframe) noexcept
+  void ElementRuleCollector::AddAuthorKeyframeRules(const KeyframeRule &keyframe) noexcept
   {
     krys_debug_assert(_result->AuthorDeclarations.empty());
     auto propertyAllowlist = _pseudoElementRequest

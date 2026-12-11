@@ -36,7 +36,7 @@ namespace krys::web::css::traits
 {
   computed::BaselineShift
     ToComputed<computed::BaselineShift>::operator()(const specified::BaselineShift &value,
-                                                    const css::StyleBuilderState &state) noexcept
+                                                    const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(value,
                           [&](const auto &value) -> computed::BaselineShift

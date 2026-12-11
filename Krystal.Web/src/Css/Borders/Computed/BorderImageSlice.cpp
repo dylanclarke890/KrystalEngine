@@ -35,7 +35,7 @@ namespace krys::web::css::traits
 {
   computed::BorderImageSlice
     ToComputed<computed::BorderImageSlice>::operator()(const specified::BorderImageSlice &slice,
-                                                       const css::StyleBuilderState &state) noexcept
+                                                       const StyleBuilderState &state) noexcept
   {
     auto convert = [&](const specified::BorderImageSliceValue &edge) -> computed::BorderImageSliceValue
     {

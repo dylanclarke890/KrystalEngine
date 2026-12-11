@@ -89,17 +89,16 @@ namespace krys::web::css
     return cache->Get(SVGPathTransformedByteStream {stream, zoom, offset});
   }
 
-  web::Path PathComputation<css::computed::Path>::operator()(const css::computed::Path &value,
-                                                             const RectF &boundingBox) noexcept
+  web::Path PathComputation<computed::Path>::operator()(const computed::Path &value, const RectF &boundingBox,
+                                                        ZoomFactor zoom) noexcept
   {
-    return CachedTransformedByteStreamPath(value.Data.ByteStream, value.Zoom, boundingBox.Location());
+    return CachedTransformedByteStreamPath(value.Data.ByteStream, zoom.Value, boundingBox.Location());
   }
 
-  WindRule WindRuleComputation<css::computed::Path>::operator()(const css::computed::Path &value) noexcept
+  WindRule WindRuleComputation<computed::Path>::operator()(const computed::Path &value) noexcept
   {
-    return (!value.FillRule || std::holds_alternative<css::keywords::Nonzero>(*value.FillRule))
-             ? WindRule::NonZero
-             : WindRule::EvenOdd;
+    return (!value.FillRule || *value.FillRule == computed::FillRule::Nonzero) ? WindRule::NonZero
+                                                                               : WindRule::EvenOdd;
   }
 }
 
@@ -112,16 +111,13 @@ namespace krys::web::css::traits
   }
 
   computed::Path ToComputed<computed::Path>::operator()(const specified::Path &value,
-                                                        const css::StyleBuilderState &state,
-                                                        Maybe<float> zoom) noexcept
+                                                        const StyleBuilderState &state) noexcept
   {
     return {.FillRule = css::ToComputed<Maybe<computed::FillRule>>(value.FillRule, state),
-            .Data = css::ToComputed<computed::Path::PathData>(value.Data, state),
-            .Zoom = zoom.value_or(state.Style().UsedZoom())};
+            .Data = css::ToComputed<computed::Path::PathData>(value.Data, state)};
   }
 
   void Serialise<computed::Path>::operator()(StringBuilder &builder, const computed::Path &value,
-                                             const RenderStyle &,
                                              computed::PathConversion conversion) noexcept
   {
     const bool isEvenOdd = css::ComputeWindRule(value) == WindRule::EvenOdd;
@@ -149,6 +145,6 @@ namespace krys::web::css::traits
     (void)svg::BuildAnimatedSVGPathByteStream(a.Data.ByteStream, b.Data.ByteStream, resultingPathBytes,
                                               static_cast<float>(context.Progress));
 
-    return {.FillRule = a.FillRule, .Data = {krys::move(resultingPathBytes)}, .Zoom = a.Zoom};
+    return {.FillRule = a.FillRule, .Data = {krys::move(resultingPathBytes)}};
   }
 }

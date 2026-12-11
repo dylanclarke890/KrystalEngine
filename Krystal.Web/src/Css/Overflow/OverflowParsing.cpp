@@ -79,27 +79,27 @@ namespace krys::web::css::parse_property
     if (tokens.Peek().ValueId() == ValueId::None)
     {
       // Sets max-lines to none, continue to auto, and block-ellipsis to none.
-      result.Add(PropertyId::MaxLines, css::specified::MaxLines {keywords::None {}});
+      result.Add(PropertyId::MaxLines, specified::MaxLines {keywords::None {}});
       result.Add(PropertyId::Continue,
                  PropertyParsing::CreateKeywordProperty(PropertyId::Continue, ValueId::Auto));
-      result.Add(PropertyId::BlockEllipsis, css::specified::BlockEllipsis {keywords::None {}});
+      result.Add(PropertyId::BlockEllipsis, specified::BlockEllipsis {keywords::None {}});
 
       DiscardIdent(tokens);
 
       return true;
     }
 
-    Maybe<css::specified::MaxLines> maxLines;
-    Maybe<css::specified::BlockEllipsis> blockEllipsis;
+    Maybe<specified::MaxLines> maxLines;
+    Maybe<specified::BlockEllipsis> blockEllipsis;
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
-      if (!maxLines && (maxLines = Parse<css::specified::MaxLines>(tokens, state)))
+      if (!maxLines && (maxLines = Parse<specified::MaxLines>(tokens, state)))
       {
         continue;
       }
 
-      if (!blockEllipsis && (blockEllipsis = Parse<css::specified::BlockEllipsis>(tokens, state)))
+      if (!blockEllipsis && (blockEllipsis = Parse<specified::BlockEllipsis>(tokens, state)))
       {
         continue;
       }
@@ -110,12 +110,12 @@ namespace krys::web::css::parse_property
 
     if (!blockEllipsis)
     {
-      blockEllipsis = css::specified::BlockEllipsis {keywords::Auto {}};
+      blockEllipsis = specified::BlockEllipsis {keywords::Auto {}};
     }
 
     if (!maxLines)
     {
-      maxLines = css::specified::MaxLines {keywords::None {}};
+      maxLines = specified::MaxLines {keywords::None {}};
     }
 
     result.Add(PropertyId::MaxLines, krys::move(maxLines));

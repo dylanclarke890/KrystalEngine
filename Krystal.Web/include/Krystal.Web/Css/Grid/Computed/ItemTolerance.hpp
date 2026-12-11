@@ -41,19 +41,18 @@ namespace krys::web::css::computed
   // <'item-tolerance'> = normal | <length-percentage [0,∞]> | infinite
   // https://drafts.csswg.org/css-grid-3/#item-tolerance
   struct ItemTolerance
-      : css::computed::LengthPercentageOrKeyword<css::NonNegativeUnzoomed, css::keywords::Normal,
-                                                 css::keywords::Infinite>
+      : computed::LengthPercentageOrKeyword<NonNegative, keywords::Normal, keywords::Infinite>
   {
     using Base::Base;
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsNormal() const noexcept
     {
-      return HoldsAlternative<css::keywords::Normal>();
+      return HoldsAlternative<keywords::Normal>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsInfinite() const noexcept
     {
-      return HoldsAlternative<css::keywords::Infinite>();
+      return HoldsAlternative<keywords::Infinite>();
     }
   };
 }

@@ -38,19 +38,19 @@ namespace krys::web::css::computed
   struct Ellipse
   {
     using Extent = RadialExtent;
-    using Length = css::computed::LengthPercentage<css::NonNegative>;
+    using Length = computed::LengthPercentage<NonNegative>;
     using RadialSize = Variant<Length, Extent>;
 
-    css::SpaceSeparated<Array<RadialSize, 2>> Radii;
-    Maybe<css::computed::Position> Position;
+    SpaceSeparated<Array<RadialSize, 2>> Radii;
+    Maybe<computed::Position> Position;
 
-    KRYS_NODISCARD bool operator==(const css::computed::Ellipse &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::Ellipse &) const noexcept = default;
   };
 
-  using EllipseFunction = css::FunctionNotation<css::ValueId::Ellipse, css::computed::Ellipse>;
+  using EllipseFunction = FunctionNotation<ValueId::Ellipse, computed::Ellipse>;
 
   template <size_t I>
-  const auto &get(const css::computed::Ellipse &value)
+  const auto &get(const computed::Ellipse &value)
   {
     if constexpr (!I)
     {
@@ -77,17 +77,18 @@ namespace krys::web::css::traits
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD PointF ResolvePosition(const css::computed::Ellipse &value, SizeF boxSize) noexcept;
+  KRYS_NODISCARD PointF ResolvePosition(const computed::Ellipse &value, SizeF boxSize, ZoomFactor) noexcept;
 
-  KRYS_NODISCARD SizeF ResolveRadii(const css::computed::Ellipse &, SizeF boxSize, PointF center) noexcept;
+  KRYS_NODISCARD SizeF ResolveRadii(const computed::Ellipse &, SizeF boxSize, PointF center,
+                                    ZoomFactor) noexcept;
 
-  KRYS_NODISCARD web::Path PathForCenterCoordinate(const css::computed::Ellipse &, const RectF &,
-                                                   PointF) noexcept;
+  KRYS_NODISCARD web::Path PathForCenterCoordinate(const computed::Ellipse &, const RectF &, PointF,
+                                                   ZoomFactor) noexcept;
 
   template <>
-  struct PathComputation<css::computed::Ellipse>
+  struct PathComputation<computed::Ellipse>
   {
-    KRYS_NODISCARD web::Path operator()(const css::computed::Ellipse &, const RectF &) noexcept;
+    KRYS_NODISCARD web::Path operator()(const computed::Ellipse &, const RectF &, ZoomFactor) noexcept;
   };
 }
 

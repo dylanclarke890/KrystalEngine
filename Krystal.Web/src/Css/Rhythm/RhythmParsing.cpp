@@ -39,14 +39,14 @@ namespace krys::web::css::parse_property
                                  ShorthandResult &result) noexcept
   {
     // https://drafts.csswg.org/css-rhythm/#block-step
-    Maybe<css::specified::LengthOrNone> size;
+    Maybe<specified::LengthOrNone> size;
     Maybe<Property> insert;
     Maybe<Property> align;
     Maybe<Property> round;
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 4uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
-      if (!size && (size = Parse<css::specified::LengthOrNone>(tokens, state)))
+      if (!size && (size = Parse<specified::LengthOrNone>(tokens, state)))
       {
         continue;
       }

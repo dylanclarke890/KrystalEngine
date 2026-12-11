@@ -38,7 +38,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  using GridTrackSizeList = css::SpaceSeparated<FixedList<GridTrackSize>>;
+  using GridTrackSizeList = SpaceSeparated<FixedList<GridTrackSize>>;
 
   // Default values for <'grid-auto-columns'>/<'grid-auto-rows'> is 'auto'.
   struct GridTrackSizeDefaulter
@@ -50,12 +50,12 @@ namespace krys::web::css::computed
 
   // <'grid-auto-columns'>/<'grid-auto-rows'> = <track-size>+
   // https://www.w3.org/TR/css-grid-2/#propdef-grid-auto-rows
-  struct GridTrackSizes : css::ListOrDefault<GridTrackSizeList, GridTrackSizeDefaulter>
+  struct GridTrackSizes : ListOrDefault<GridTrackSizeList, GridTrackSizeDefaulter>
   {
-    using css::ListOrDefault<GridTrackSizeList, GridTrackSizeDefaulter>::ListOrDefault;
+    using ListOrDefault<GridTrackSizeList, GridTrackSizeDefaulter>::ListOrDefault;
 
     // Special constructor for use constructing initial 'auto' value.
-    GridTrackSizes(css::keywords::Auto) noexcept
+    GridTrackSizes(keywords::Auto) noexcept
         : css::ListOrDefault<GridTrackSizeList, GridTrackSizeDefaulter> {DefaultValue}
     {
     }
@@ -68,7 +68,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::GridTrackSizes>
   {
     KRYS_NODISCARD computed::GridTrackSizes operator()(const specified::GridTrackSizes &,
-                                                       const css::StyleBuilderState &) noexcept;
+                                                       const StyleBuilderState &) noexcept;
   };
 }
 

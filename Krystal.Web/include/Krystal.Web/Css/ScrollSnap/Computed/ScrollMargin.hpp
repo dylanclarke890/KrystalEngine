@@ -51,13 +51,13 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-scroll-snap-1/#margin-longhands-physical
   struct ScrollMarginEdge
   {
-    using Fixed = css::computed::Length<>;
+    using Fixed = computed::Length<>;
 
     ScrollMarginEdge(const Fixed &fixed) noexcept : _value(fixed)
     {
     }
 
-    ScrollMarginEdge(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : _value(constant)
+    ScrollMarginEdge(UnitConstant<LengthUnit::Px> constant) noexcept : _value(constant)
     {
     }
 
@@ -87,15 +87,15 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const ScrollMarginEdge &) const noexcept = default;
 
   private:
-    friend struct css::Evaluation<ScrollMarginEdge, LayoutUnit>;
-    friend struct css::Evaluation<ScrollMarginEdge, float>;
+    friend struct Evaluation<ScrollMarginEdge, LayoutUnit>;
+    friend struct Evaluation<ScrollMarginEdge, float>;
 
-    css::computed::Length<> _value;
+    computed::Length<> _value;
   };
 
   // <'scroll-margin'> = <length>{1,4}
   // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-margin
-  using ScrollMarginBox = css::SpaceSeparated<css::Coalescing<RectEdges<ScrollMarginEdge>>>;
+  using ScrollMarginBox = SpaceSeparated<Coalescing<RectEdges<ScrollMarginEdge>>>;
 }
 
 namespace krys::web::css::traits
@@ -104,34 +104,34 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ScrollMarginEdge>
   {
     KRYS_NODISCARD computed::ScrollMarginEdge operator()(const specified::Length<> &,
-                                                         const css::StyleBuilderState &) noexcept;
+                                                         const StyleBuilderState &) noexcept;
   };
 }
 
 namespace krys::web::css
 {
   template <>
-  struct Evaluation<css::computed::ScrollMarginEdge, LayoutUnit>
+  struct Evaluation<computed::ScrollMarginEdge, LayoutUnit>
   {
-    KRYS_NODISCARD LayoutUnit operator()(const css::computed::ScrollMarginEdge &, LayoutUnit referenceLength,
-                                         css::ZoomNeeded) noexcept;
+    KRYS_NODISCARD LayoutUnit operator()(const computed::ScrollMarginEdge &, LayoutUnit referenceLength,
+                                         ZoomFactor) noexcept;
 
-    KRYS_NODISCARD LayoutUnit operator()(const css::computed::ScrollMarginEdge &, css::ZoomNeeded) noexcept;
+    KRYS_NODISCARD LayoutUnit operator()(const computed::ScrollMarginEdge &, ZoomFactor) noexcept;
   };
 
   template <>
-  struct Evaluation<css::computed::ScrollMarginEdge, float>
+  struct Evaluation<computed::ScrollMarginEdge, float>
   {
-    KRYS_NODISCARD float operator()(const css::computed::ScrollMarginEdge &, float referenceLength,
-                                    css::ZoomNeeded) noexcept;
+    KRYS_NODISCARD float operator()(const computed::ScrollMarginEdge &, float referenceLength,
+                                    ZoomFactor) noexcept;
 
-    KRYS_NODISCARD float operator()(const css::computed::ScrollMarginEdge &, css::ZoomNeeded) noexcept;
+    KRYS_NODISCARD float operator()(const computed::ScrollMarginEdge &, ZoomFactor) noexcept;
   };
 
   // MARK: - Extent
 
-  KRYS_NODISCARD LayoutBoxExtent ExtentForRect(const css::computed::ScrollMarginBox &,
-                                               const LayoutRect &) noexcept;
+  KRYS_NODISCARD LayoutBoxExtent ExtentForRect(const computed::ScrollMarginBox &, const LayoutRect &,
+                                               ZoomFactor) noexcept;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScrollMarginEdge)

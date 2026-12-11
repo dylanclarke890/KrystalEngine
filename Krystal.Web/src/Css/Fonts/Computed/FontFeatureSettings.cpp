@@ -36,7 +36,7 @@ namespace krys::web::css::traits
 {
   computed::FontFeatureSettings
     ToComputed<computed::FontFeatureSettings>::operator()(const specified::FontFeatureSettings &value,
-                                                          const css::StyleBuilderState &state) noexcept
+                                                          const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Normal keyword) -> computed::FontFeatureSettings { return keyword; },

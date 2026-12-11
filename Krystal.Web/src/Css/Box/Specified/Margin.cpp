@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
+﻿#include "Krystal.Web/Css/Box/Specified/Margin.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"

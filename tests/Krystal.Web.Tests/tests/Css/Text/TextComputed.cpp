@@ -108,9 +108,15 @@ namespace krys::web::css::tests
       CHECK(TextRoundTrip<css::computed::TabSize, PropertyId::TabSize>(*this, u8"4") == "4");
       CHECK(TextRoundTrip<css::computed::TabSize, PropertyId::TabSize>(*this, u8"20px") == "20px");
       // Text is measured with tab stops where white space is preserved.
-      CHECK(UsedTabSize(css::computed::TabSize {4_css_number}, false) == web::TabSize::Spaces(4));
-      CHECK(UsedTabSize(css::computed::TabSize {20_css_px}, false) == web::TabSize::Pixels(20));
-      CHECK_FALSE(UsedTabSize(css::computed::TabSize {4_css_number}, true));
+      auto noZoom = css::ZoomFactor {1.0f, 1.0f};
+      CHECK(UsedTabSize(css::computed::TabSize {4_css_number}, false, noZoom) == web::TabSize::Spaces(4));
+      CHECK(UsedTabSize(css::computed::TabSize {20_css_px}, false, noZoom) == web::TabSize::Pixels(20));
+      CHECK_FALSE(UsedTabSize(css::computed::TabSize {4_css_number}, true, noZoom));
+      // A length is used at the zoom, and a number of spaces is the font's.
+      CHECK(UsedTabSize(css::computed::TabSize {20_css_px}, false, css::ZoomFactor {2.0f, 1.0f})
+            == web::TabSize::Pixels(40));
+      CHECK(UsedTabSize(css::computed::TabSize {4_css_number}, false, css::ZoomFactor {2.0f, 1.0f})
+            == web::TabSize::Spaces(4));
       CHECK(TextRoundTrip<css::computed::HyphenateCharacter, PropertyId::HyphenateCharacter>(*this, u8"auto")
             == "auto");
       CHECK(TextRoundTrip<css::computed::HyphenateCharacter, PropertyId::HyphenateCharacter>(*this, u8"\"-\"")

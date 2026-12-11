@@ -41,24 +41,13 @@ namespace krys::web::css
   {
     KRYS_NODISCARD computed::BackgroundSizeLength
       ComputedBackgroundSizeLength(const specified::BackgroundSizeLength &length,
-                                   const css::StyleBuilderState &state) noexcept
+                                   const StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(
         length, [](keywords::Auto) -> computed::BackgroundSizeLength { return keywords::Auto {}; },
         [&](
           const specified::LengthPercentage<NonNegative> &lengthPercentage) -> computed::BackgroundSizeLength
         { return {ToComputed(lengthPercentage, state)}; });
-    }
-
-    KRYS_NODISCARD specified::BackgroundSizeLength
-      SpecifiedBackgroundSizeLength(const computed::BackgroundSizeLength &length,
-                                    const RenderStyle &style) noexcept
-    {
-      if (auto lengthPercentage = length.TryLengthPercentage())
-      {
-        return ToSpecified(*lengthPercentage, style);
-      }
-      return keywords::Auto {};
     }
   }
 }
@@ -67,7 +56,7 @@ namespace krys::web::css::traits
 {
   computed::BackgroundSize
     ToComputed<computed::BackgroundSize>::operator()(const specified::BackgroundSize &value,
-                                                     const css::StyleBuilderState &state) noexcept
+                                                     const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Cover) -> computed::BackgroundSize { return keywords::Cover {}; },
@@ -82,23 +71,22 @@ namespace krys::web::css::traits
   }
 
   void Serialise<computed::BackgroundSize>::operator()(StringBuilder &builder,
-                                                       const computed::BackgroundSize &value,
-                                                       const RenderStyle &style) noexcept
+                                                       const computed::BackgroundSize &value) noexcept
   {
     krys::SwitchOn(
-      value, [&](const keywords::Cover &keyword) { css::Serialise(builder, keyword, style); },
-      [&](const keywords::Contain &keyword) { css::Serialise(builder, keyword, style); },
+      value, [&](const keywords::Cover &keyword) { css::Serialise(builder, keyword); },
+      [&](const keywords::Contain &keyword) { css::Serialise(builder, keyword); },
       [&](const computed::BackgroundSize::LengthSize &lengthSize)
       {
         // FIXME: This should probably serialize just the first value if the second is `auto` but this
         // currently causes a WPT test to fail.
         if (lengthSize->Width().IsAuto() && lengthSize->Height().IsAuto())
         {
-          css::Serialise(builder, keywords::Auto {}, style);
+          css::Serialise(builder, keywords::Auto {});
         }
         else
         {
-          css::Serialise(builder, lengthSize, style);
+          css::Serialise(builder, lengthSize);
         }
       });
   }

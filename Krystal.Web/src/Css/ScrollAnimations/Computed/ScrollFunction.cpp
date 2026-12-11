@@ -29,13 +29,13 @@
 
 namespace krys::web::css
 {
-  css::computed::ScrollFunction ToComputedScrollFunction(const css::specified::ScrollFunction &value) noexcept
+  computed::ScrollFunction ToComputedScrollFunction(const specified::ScrollFunction &value) noexcept
   {
     const auto &scroller = get<0>(value.Parameters);
     const auto &axis = get<1>(value.Parameters);
-    return css::computed::ScrollFunction {css::computed::ScrollFunctionParameters {
-      scroller ? css::ToComputed<Scroller>(*scroller) : Scroller::Nearest,
-      axis ? css::ToComputed<ScrollAxis>(*axis) : ScrollAxis::Block}};
+    return computed::ScrollFunction {
+      computed::ScrollFunctionParameters {scroller ? ToComputed<Scroller>(*scroller) : Scroller::Nearest,
+                                          axis ? ToComputed<ScrollAxis>(*axis) : ScrollAxis::Block}};
   }
 }
 

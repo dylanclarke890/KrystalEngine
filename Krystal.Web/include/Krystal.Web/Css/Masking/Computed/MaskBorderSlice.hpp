@@ -41,14 +41,14 @@ namespace krys::web::css::computed
   // <mask-border-slice-value> = <number [0,∞]> | <percentage [0,∞]>
   struct MaskBorderSliceValue
   {
-    using Number = css::computed::Number<css::NonNegative, float>;
-    using Percentage = css::computed::Percentage<css::NonNegative, float>;
+    using Number = computed::Number<NonNegative, float>;
+    using Percentage = computed::Percentage<NonNegative, float>;
 
     constexpr MaskBorderSliceValue(Number number) noexcept : _value {number}
     {
     }
 
-    constexpr MaskBorderSliceValue(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+    constexpr MaskBorderSliceValue(UnitConstant<NumberUnit::Number> constant) noexcept
         : _value {Number {constant}}
     {
     }
@@ -57,7 +57,7 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr MaskBorderSliceValue(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+    constexpr MaskBorderSliceValue(UnitConstant<PercentageUnit::Percentage> constant) noexcept
         : _value {Percentage {constant}}
     {
     }
@@ -86,7 +86,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::traits::Blend<MaskBorderSliceValue>;
+    friend struct traits::Blend<MaskBorderSliceValue>;
 
     Variant<Number, Percentage> _value {Number {0}};
   };
@@ -96,44 +96,43 @@ namespace krys::web::css::computed
   struct MaskBorderSlice
   {
     using Value = MaskBorderSliceValue;
-    using Edges = css::SpaceSeparated<css::Coalescing<RectEdges<Value>>>;
+    using Edges = SpaceSeparated<Coalescing<RectEdges<Value>>>;
 
     Edges Values {Value::Number {0}};
-    Maybe<css::keywords::Fill> Fill;
+    Maybe<keywords::Fill> Fill;
 
-    MaskBorderSlice(Edges values, Maybe<css::keywords::Fill> fill = {}) noexcept
+    MaskBorderSlice(Edges values, Maybe<keywords::Fill> fill = {}) noexcept
         : Values {krys::move(values)}, Fill {fill}
     {
     }
 
     MaskBorderSlice(Value top, Value right, Value bottom, Value left,
-                    Maybe<css::keywords::Fill> fill = {}) noexcept
+                    Maybe<keywords::Fill> fill = {}) noexcept
         : Values {top, right, bottom, left}, Fill {fill}
     {
     }
 
-    MaskBorderSlice(Value value, Maybe<css::keywords::Fill> fill = {}) noexcept : Values {value}, Fill {fill}
+    MaskBorderSlice(Value value, Maybe<keywords::Fill> fill = {}) noexcept : Values {value}, Fill {fill}
     {
     }
 
-    MaskBorderSlice(Value::Number number, Maybe<css::keywords::Fill> fill = {}) noexcept
+    MaskBorderSlice(Value::Number number, Maybe<keywords::Fill> fill = {}) noexcept
         : Values {number}, Fill {fill}
     {
     }
 
-    MaskBorderSlice(css::UnitConstant<css::NumberUnit::Number> constant,
-                    Maybe<css::keywords::Fill> fill = {}) noexcept
+    MaskBorderSlice(UnitConstant<NumberUnit::Number> constant, Maybe<keywords::Fill> fill = {}) noexcept
         : Values {Value::Number {constant}}, Fill {fill}
     {
     }
 
-    MaskBorderSlice(Value::Percentage percentage, Maybe<css::keywords::Fill> fill = {}) noexcept
+    MaskBorderSlice(Value::Percentage percentage, Maybe<keywords::Fill> fill = {}) noexcept
         : Values {percentage}, Fill {fill}
     {
     }
 
-    MaskBorderSlice(css::UnitConstant<css::PercentageUnit::Percentage> constant,
-                    Maybe<css::keywords::Fill> fill = {}) noexcept
+    MaskBorderSlice(UnitConstant<PercentageUnit::Percentage> constant,
+                    Maybe<keywords::Fill> fill = {}) noexcept
         : Values {Value::Percentage {constant}}, Fill {fill}
     {
     }
@@ -166,7 +165,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::MaskBorderSlice>
   {
     KRYS_NODISCARD computed::MaskBorderSlice operator()(const specified::BorderImageSlice &,
-                                                        const css::StyleBuilderState &) noexcept;
+                                                        const StyleBuilderState &) noexcept;
   };
 
   template <>

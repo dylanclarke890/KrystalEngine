@@ -230,8 +230,8 @@ namespace krys::web::css::traits
     tokens = copy;
     return specified::ArcCommand {.ToBy = krys::move(*toBy),
                                   .Size = krys::move(*size),
-                                  .ArcSweep = arcSweep.value_or(specified::ArcSweep {keywords::Ccw {}}),
-                                  .ArcSize = arcSize.value_or(specified::ArcSize {keywords::Small {}}),
+                                  .ArcSweep = arcSweep.value_or(specified::ArcSweep::Ccw),
+                                  .ArcSize = arcSize.value_or(specified::ArcSize::Small),
                                   .Rotation = rotation.value_or(specified::Angle<> {0_css_deg})};
   }
 

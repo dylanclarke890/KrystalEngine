@@ -606,7 +606,7 @@ namespace krys::web::css::specified::calc
     auto numberParsingState = css::PropertyParserState {
       .Context = state.PropertyParserState.Context,
     };
-    auto number = css::Parse<css::specified::Number<ClosedUnitRange>>(tokens, numberParsingState);
+    auto number = css::Parse<specified::Number<ClosedUnitRange>>(tokens, numberParsingState);
     if (!number)
     {
       return null;
@@ -1082,17 +1082,16 @@ namespace krys::web::css::specified::calc
     return TypedChild {CreateChild(krys::move(anchor), type), type};
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::AnchorSizeDimension>
-    ToAnchorSizeDimension(ValueId value) noexcept
+  KRYS_NODISCARD static Maybe<specified::AnchorSizeDimension> ToAnchorSizeDimension(ValueId value) noexcept
   {
     switch (value)
     {
-      case ValueId::Width:      return css::specified::AnchorSizeDimension::Width;
-      case ValueId::Height:     return css::specified::AnchorSizeDimension::Height;
-      case ValueId::Block:      return css::specified::AnchorSizeDimension::Block;
-      case ValueId::Inline:     return css::specified::AnchorSizeDimension::Inline;
-      case ValueId::SelfBlock:  return css::specified::AnchorSizeDimension::SelfBlock;
-      case ValueId::SelfInline: return css::specified::AnchorSizeDimension::SelfInline;
+      case ValueId::Width:      return specified::AnchorSizeDimension::Width;
+      case ValueId::Height:     return specified::AnchorSizeDimension::Height;
+      case ValueId::Block:      return specified::AnchorSizeDimension::Block;
+      case ValueId::Inline:     return specified::AnchorSizeDimension::Inline;
+      case ValueId::SelfBlock:  return specified::AnchorSizeDimension::SelfBlock;
+      case ValueId::SelfInline: return specified::AnchorSizeDimension::SelfInline;
       default:                  return null;
     }
   }

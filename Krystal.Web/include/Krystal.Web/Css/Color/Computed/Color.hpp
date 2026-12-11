@@ -99,19 +99,19 @@ namespace krys::web::css::computed
     // FIXME: Replace Variant with a generic CompactPointerVariant type.
     using ColorKind =
       Variant<EmptyToken, ResolvedColor, CurrentColor, UniquePtr<ColorMix>, UniquePtr<ContrastColor>,
-              UniquePtr<RelativeColor<css::RGBFunctionModernRelative>>,
-              UniquePtr<RelativeColor<css::HSLFunctionModern>>, UniquePtr<RelativeColor<css::HWBFunction>>,
-              UniquePtr<RelativeColor<css::LabFunction>>, UniquePtr<RelativeColor<css::LCHFunction>>,
-              UniquePtr<RelativeColor<css::OKLabFunction>>, UniquePtr<RelativeColor<css::OKLCHFunction>>,
-              UniquePtr<RelativeColor<css::ColorRGBFunction<ExtendedA98RGB<float>>>>,
-              UniquePtr<RelativeColor<css::ColorRGBFunction<ExtendedDisplayP3<float>>>>,
-              UniquePtr<RelativeColor<css::ColorRGBFunction<ExtendedLinearDisplayP3<float>>>>,
-              UniquePtr<RelativeColor<css::ColorRGBFunction<ExtendedProPhotoRGB<float>>>>,
-              UniquePtr<RelativeColor<css::ColorRGBFunction<ExtendedRec2020<float>>>>,
-              UniquePtr<RelativeColor<css::ColorRGBFunction<ExtendedSRGBA<float>>>>,
-              UniquePtr<RelativeColor<css::ColorRGBFunction<ExtendedLinearSRGBA<float>>>>,
-              UniquePtr<RelativeColor<css::ColorXYZFunction<XYZA<float, WhitePoint::D50>>>>,
-              UniquePtr<RelativeColor<css::ColorXYZFunction<XYZA<float, WhitePoint::D65>>>>>;
+              UniquePtr<RelativeColor<RGBFunctionModernRelative>>,
+              UniquePtr<RelativeColor<HSLFunctionModern>>, UniquePtr<RelativeColor<HWBFunction>>,
+              UniquePtr<RelativeColor<LabFunction>>, UniquePtr<RelativeColor<LCHFunction>>,
+              UniquePtr<RelativeColor<OKLabFunction>>, UniquePtr<RelativeColor<OKLCHFunction>>,
+              UniquePtr<RelativeColor<ColorRGBFunction<ExtendedA98RGB<float>>>>,
+              UniquePtr<RelativeColor<ColorRGBFunction<ExtendedDisplayP3<float>>>>,
+              UniquePtr<RelativeColor<ColorRGBFunction<ExtendedLinearDisplayP3<float>>>>,
+              UniquePtr<RelativeColor<ColorRGBFunction<ExtendedProPhotoRGB<float>>>>,
+              UniquePtr<RelativeColor<ColorRGBFunction<ExtendedRec2020<float>>>>,
+              UniquePtr<RelativeColor<ColorRGBFunction<ExtendedSRGBA<float>>>>,
+              UniquePtr<RelativeColor<ColorRGBFunction<ExtendedLinearSRGBA<float>>>>,
+              UniquePtr<RelativeColor<ColorXYZFunction<XYZA<float, WhitePoint::D50>>>>,
+              UniquePtr<RelativeColor<ColorXYZFunction<XYZA<float, WhitePoint::D65>>>>>;
 
     // The indirect alternatives are never null, except after a move.
     ColorKind _value;
@@ -125,18 +125,18 @@ namespace krys::web::css::computed
     // we might want to remove it entirely at some point.
     Color() noexcept;
 
-    Color(css::keywords::Currentcolor) noexcept;
+    Color(keywords::Currentcolor) noexcept;
 
     // Convenience constructors that create css::computed::ResolvedColor.
     Color(Colour color) noexcept;
 
     Color(SRGBA<uint8> color) noexcept;
 
-    Color(css::keywords::Transparent) noexcept;
+    Color(keywords::Transparent) noexcept;
 
-    Color(css::keywords::Black) noexcept;
+    Color(keywords::Black) noexcept;
 
-    Color(css::keywords::White) noexcept;
+    Color(keywords::White) noexcept;
 
     Color(ResolvedColor &&color) noexcept;
 
@@ -146,37 +146,37 @@ namespace krys::web::css::computed
 
     explicit Color(ContrastColor &&color) noexcept;
 
-    explicit Color(RelativeColor<css::RGBFunctionModernRelative> &&color) noexcept;
+    explicit Color(RelativeColor<RGBFunctionModernRelative> &&color) noexcept;
 
-    explicit Color(RelativeColor<css::HSLFunctionModern> &&color) noexcept;
+    explicit Color(RelativeColor<HSLFunctionModern> &&color) noexcept;
 
-    explicit Color(RelativeColor<css::HWBFunction> &&color) noexcept;
+    explicit Color(RelativeColor<HWBFunction> &&color) noexcept;
 
-    explicit Color(RelativeColor<css::LabFunction> &&color) noexcept;
+    explicit Color(RelativeColor<LabFunction> &&color) noexcept;
 
-    explicit Color(RelativeColor<css::LCHFunction> &&color) noexcept;
+    explicit Color(RelativeColor<LCHFunction> &&color) noexcept;
 
-    explicit Color(RelativeColor<css::OKLabFunction> &&color) noexcept;
+    explicit Color(RelativeColor<OKLabFunction> &&color) noexcept;
 
-    explicit Color(RelativeColor<css::OKLCHFunction> &&color) noexcept;
+    explicit Color(RelativeColor<OKLCHFunction> &&color) noexcept;
 
-    explicit Color(RelativeColor<css::ColorRGBFunction<ExtendedA98RGB<float>>> &&color) noexcept;
+    explicit Color(RelativeColor<ColorRGBFunction<ExtendedA98RGB<float>>> &&color) noexcept;
 
-    explicit Color(RelativeColor<css::ColorRGBFunction<ExtendedDisplayP3<float>>> &&color) noexcept;
+    explicit Color(RelativeColor<ColorRGBFunction<ExtendedDisplayP3<float>>> &&color) noexcept;
 
-    explicit Color(RelativeColor<css::ColorRGBFunction<ExtendedLinearDisplayP3<float>>> &&color) noexcept;
+    explicit Color(RelativeColor<ColorRGBFunction<ExtendedLinearDisplayP3<float>>> &&color) noexcept;
 
-    explicit Color(RelativeColor<css::ColorRGBFunction<ExtendedProPhotoRGB<float>>> &&color) noexcept;
+    explicit Color(RelativeColor<ColorRGBFunction<ExtendedProPhotoRGB<float>>> &&color) noexcept;
 
-    explicit Color(RelativeColor<css::ColorRGBFunction<ExtendedRec2020<float>>> &&color) noexcept;
+    explicit Color(RelativeColor<ColorRGBFunction<ExtendedRec2020<float>>> &&color) noexcept;
 
-    explicit Color(RelativeColor<css::ColorRGBFunction<ExtendedSRGBA<float>>> &&color) noexcept;
+    explicit Color(RelativeColor<ColorRGBFunction<ExtendedSRGBA<float>>> &&color) noexcept;
 
-    explicit Color(RelativeColor<css::ColorRGBFunction<ExtendedLinearSRGBA<float>>> &&color) noexcept;
+    explicit Color(RelativeColor<ColorRGBFunction<ExtendedLinearSRGBA<float>>> &&color) noexcept;
 
-    explicit Color(RelativeColor<css::ColorXYZFunction<XYZA<float, WhitePoint::D50>>> &&color) noexcept;
+    explicit Color(RelativeColor<ColorXYZFunction<XYZA<float, WhitePoint::D50>>> &&color) noexcept;
 
-    explicit Color(RelativeColor<css::ColorXYZFunction<XYZA<float, WhitePoint::D65>>> &&color) noexcept;
+    explicit Color(RelativeColor<ColorXYZFunction<XYZA<float, WhitePoint::D65>>> &&color) noexcept;
 
     Color(const Color &other) noexcept;
 
@@ -256,8 +256,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Color>
   {
-    KRYS_NODISCARD computed::Color operator()(const specified::Color &,
-                                              const css::StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Color operator()(const specified::Color &, const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -270,7 +269,7 @@ namespace krys::web::css::traits
   struct Blend<computed::Color>
   {
     KRYS_NODISCARD static bool Equals(const computed::Color &a, const computed::Color &b,
-                                      const css::lerp::Context &context) noexcept;
+                                      const lerp::Context &context) noexcept;
 
     KRYS_NODISCARD static bool CanBlend(const computed::Color &a, const computed::Color &b) noexcept;
 
@@ -281,21 +280,21 @@ namespace krys::web::css::traits
     }
 
     KRYS_NODISCARD computed::Color operator()(const computed::Color &a, const computed::Color &b,
-                                              const css::lerp::Context &context) noexcept;
+                                              const lerp::Context &context) noexcept;
   };
 }
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::Color &value,
-                                                      ColorResolutionState &state) noexcept;
+  KRYS_NODISCARD computed::Color ToComputedColor(const specified::Color &value,
+                                                 ColorResolutionState &state) noexcept;
 
-  KRYS_NODISCARD css::computed::Color
-    ToComputedColor(const css::specified::Color &value, Ref<const Document> document,
-                    const RenderStyle &style, const css::ToLengthConversionData &conversionData) noexcept;
+  KRYS_NODISCARD computed::Color ToComputedColor(const specified::Color &value, Ref<const Document> document,
+                                                 const RenderStyle &style,
+                                                 const ToLengthConversionData &conversionData) noexcept;
 
-  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::Color &value,
-                                                      const StyleBuilderState &builderState) noexcept;
+  KRYS_NODISCARD computed::Color ToComputedColor(const specified::Color &value,
+                                                 const StyleBuilderState &builderState) noexcept;
 }
 
 namespace krys

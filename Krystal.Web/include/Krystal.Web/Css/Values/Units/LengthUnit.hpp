@@ -115,7 +115,7 @@ namespace krys::web::css
       UnitType::cqmin, UnitType::cqmax};
     constexpr static auto Count = std::size(UnitTypes);
     constexpr static auto Canonical = LengthUnit::Px;
-    constexpr static auto Kind = css::NumericKind::Length;
+    constexpr static auto Kind = NumericKind::Length;
 
     KRYS_NODISCARD consteval static bool IsValidRangeForKind(NumericRange) noexcept
     {

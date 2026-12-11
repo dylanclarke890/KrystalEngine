@@ -63,7 +63,7 @@ namespace krys::web::css
 
     // FIXME: Maybe we can unify both following functions
     KRYS_NODISCARD bool
-      HasHostOrScopePseudoClassSubjectInSelectorList(const css::SelectorList *selectorList) noexcept
+      HasHostOrScopePseudoClassSubjectInSelectorList(const SelectorList *selectorList) noexcept
     {
       if (!selectorList)
       {
@@ -86,9 +86,9 @@ namespace krys::web::css
       return false;
     }
 
-    KRYS_NODISCARD bool IsHostSelectorMatchingInShadowTree(const css::Selector &startSelector) noexcept
+    KRYS_NODISCARD bool IsHostSelectorMatchingInShadowTree(const Selector &startSelector) noexcept
     {
-      auto isHostSelectorMatchingInShadowTreeInSelectorList = [](const css::SelectorList *selectorList)
+      auto isHostSelectorMatchingInShadowTreeInSelectorList = [](const SelectorList *selectorList)
       {
         if (!selectorList || selectorList->IsEmpty())
         {
@@ -109,8 +109,8 @@ namespace krys::web::css
       for (auto *selector = &startSelector; selector;
            selector = selector->PrecedingComplexSelectorComponent())
       {
-        if (selector->Match() == css::SelectorMatch::PseudoClass
-            && selector->PseudoClass() == css::SelectorPseudoClass::Host)
+        if (selector->Match() == SelectorMatch::PseudoClass
+            && selector->PseudoClass() == SelectorPseudoClass::Host)
         {
           hasHostInLastCompound = true;
         }
@@ -119,7 +119,7 @@ namespace krys::web::css
           return true;
         }
         if (selector->PrecedingComplexSelectorComponent()
-            && selector->Relation() != css::SelectorRelation::Compounding)
+            && selector->Relation() != SelectorRelation::Compounding)
         {
           hasOnlyOneCompound = false;
           hasHostInLastCompound = false;
@@ -128,7 +128,7 @@ namespace krys::web::css
       return !hasOnlyOneCompound && hasHostInLastCompound;
     }
 
-    KRYS_NODISCARD bool ShouldHaveBucketForAttributeName(const css::Selector &attributeSelector) noexcept
+    KRYS_NODISCARD bool ShouldHaveBucketForAttributeName(const Selector &attributeSelector) noexcept
     {
       // Don't make buckets for lazy attributes since we don't want to synchronize.
       if (attributeSelector.Attribute().LocalNameLower().View() == u8"style")
@@ -167,7 +167,7 @@ namespace krys::web::css
     rules->push_back(ruleData);
   }
 
-  void RuleSet::AddRule(const css::StyleRule &rule, uint32 selectorIndex, uint32 selectorListIndex) noexcept
+  void RuleSet::AddRule(const StyleRule &rule, uint32 selectorIndex, uint32 selectorListIndex) noexcept
   {
     RuleData ruleData(rule, selectorIndex, selectorListIndex, _ruleCount, {});
     // This path is used when building invalidation RuleSets, no need to collect features (nullptr
@@ -203,26 +203,26 @@ namespace krys::web::css
     }
 
     size_t classBucketSize = 0;
-    const css::Selector *idSelector = nullptr;
-    const css::Selector *tagSelector = nullptr;
-    const css::Selector *classSelector = nullptr;
-    const css::Selector *attributeSelector = nullptr;
-    const css::Selector *linkSelector = nullptr;
-    const css::Selector *focusSelector = nullptr;
-    const css::Selector *focusVisibleSelector = nullptr;
-    const css::Selector *rootElementSelector = nullptr;
-    const css::Selector *hostPseudoClassSelector = nullptr;
-    const css::Selector *customPseudoElementSelector = nullptr;
-    const css::Selector *slottedPseudoElementSelector = nullptr;
-    const css::Selector *partPseudoElementSelector = nullptr;
-    const css::Selector *cuePseudoElementSelector = nullptr;
-    const css::Selector *selector = ruleData.Selector();
+    const Selector *idSelector = nullptr;
+    const Selector *tagSelector = nullptr;
+    const Selector *classSelector = nullptr;
+    const Selector *attributeSelector = nullptr;
+    const Selector *linkSelector = nullptr;
+    const Selector *focusSelector = nullptr;
+    const Selector *focusVisibleSelector = nullptr;
+    const Selector *rootElementSelector = nullptr;
+    const Selector *hostPseudoClassSelector = nullptr;
+    const Selector *customPseudoElementSelector = nullptr;
+    const Selector *slottedPseudoElementSelector = nullptr;
+    const Selector *partPseudoElementSelector = nullptr;
+    const Selector *cuePseudoElementSelector = nullptr;
+    const Selector *selector = ruleData.Selector();
     do
     {
       switch (selector->Match())
       {
-        case css::SelectorMatch::Id: idSelector = selector; break;
-        case css::SelectorMatch::Class:
+        case SelectorMatch::Id: idSelector = selector; break;
+        case SelectorMatch::Class:
         {
           auto &className = selector->Value();
           if (!classSelector)
@@ -241,47 +241,45 @@ namespace krys::web::css
           }
           break;
         }
-        case css::SelectorMatch::AttributeEquals:
-        case css::SelectorMatch::AttributeExists:
-        case css::SelectorMatch::AttributeIncludes:
-        case css::SelectorMatch::AttributeDash:
-        case css::SelectorMatch::AttributeSubstring:
-        case css::SelectorMatch::AttributePrefix:
-        case css::SelectorMatch::AttributeSuffix:
+        case SelectorMatch::AttributeEquals:
+        case SelectorMatch::AttributeExists:
+        case SelectorMatch::AttributeIncludes:
+        case SelectorMatch::AttributeDash:
+        case SelectorMatch::AttributeSubstring:
+        case SelectorMatch::AttributePrefix:
+        case SelectorMatch::AttributeSuffix:
           if (ShouldHaveBucketForAttributeName(*selector))
           {
             attributeSelector = selector;
           }
           break;
-        case css::SelectorMatch::Type:
+        case SelectorMatch::Type:
           if (selector->TagQualifiedName().LocalName() != dom::StarAtom())
           {
             tagSelector = selector;
           }
           break;
-        case css::SelectorMatch::PseudoElement:
+        case SelectorMatch::PseudoElement:
           switch (selector->PseudoElement())
           {
-            case css::SelectorPseudoElement::UserAgentPart: customPseudoElementSelector = selector; break;
-            case css::SelectorPseudoElement::Slotted:       slottedPseudoElementSelector = selector; break;
-            case css::SelectorPseudoElement::Part:          partPseudoElementSelector = selector; break;
-            case css::SelectorPseudoElement::Cue:           cuePseudoElementSelector = selector; break;
-            default:                                        break;
+            case SelectorPseudoElement::UserAgentPart: customPseudoElementSelector = selector; break;
+            case SelectorPseudoElement::Slotted:       slottedPseudoElementSelector = selector; break;
+            case SelectorPseudoElement::Part:          partPseudoElementSelector = selector; break;
+            case SelectorPseudoElement::Cue:           cuePseudoElementSelector = selector; break;
+            default:                                   break;
           }
           break;
-        case css::SelectorMatch::PseudoClass:
+        case SelectorMatch::PseudoClass:
           switch (selector->PseudoClass())
           {
-            case css::SelectorPseudoClass::Link:
-            case css::SelectorPseudoClass::Visited:
-            case css::SelectorPseudoClass::AnyLink:      linkSelector = selector; break;
-            case css::SelectorPseudoClass::Focus:        focusSelector = selector; break;
-            case css::SelectorPseudoClass::FocusVisible: focusVisibleSelector = selector; break;
-            case css::SelectorPseudoClass::Host:         hostPseudoClassSelector = selector; break;
-            case css::SelectorPseudoClass::Root:         rootElementSelector = selector; break;
-            case css::SelectorPseudoClass::Scope:
-              _hasHostOrScopePseudoClassRulesInUniversalBucket = true;
-              break;
+            case SelectorPseudoClass::Link:
+            case SelectorPseudoClass::Visited:
+            case SelectorPseudoClass::AnyLink:      linkSelector = selector; break;
+            case SelectorPseudoClass::Focus:        focusSelector = selector; break;
+            case SelectorPseudoClass::FocusVisible: focusVisibleSelector = selector; break;
+            case SelectorPseudoClass::Host:         hostPseudoClassSelector = selector; break;
+            case SelectorPseudoClass::Root:         rootElementSelector = selector; break;
+            case SelectorPseudoClass::Scope:        _hasHostOrScopePseudoClassRulesInUniversalBucket = true; break;
             default:
               if (HasHostOrScopePseudoClassSubjectInSelectorList(selector->SubSelectors()))
               {
@@ -290,14 +288,14 @@ namespace krys::web::css
               break;
           }
           break;
-        case css::SelectorMatch::None:
-        case css::SelectorMatch::ForgivingUnknown:
-        case css::SelectorMatch::ForgivingUnknownNestContaining:
-        case css::SelectorMatch::HasScope:
-        case css::SelectorMatch::NestingParent:                  break;
+        case SelectorMatch::None:
+        case SelectorMatch::ForgivingUnknown:
+        case SelectorMatch::ForgivingUnknownNestContaining:
+        case SelectorMatch::HasScope:
+        case SelectorMatch::NestingParent:                  break;
       }
       // We only process the subject (rightmost compound selector).
-      if (selector->Relation() != css::SelectorRelation::Compounding)
+      if (selector->Relation() != SelectorRelation::Compounding)
       {
         break;
       }
@@ -338,8 +336,8 @@ namespace krys::web::css
       ruleData.DisableSelectorFiltering();
 
       auto *nextSelector = customPseudoElementSelector->PrecedingComplexSelectorComponent();
-      if (nextSelector && nextSelector->Match() == css::SelectorMatch::PseudoElement
-          && nextSelector->PseudoElement() == css::SelectorPseudoElement::Part)
+      if (nextSelector && nextSelector->Match() == SelectorMatch::PseudoElement
+          && nextSelector->PseudoElement() == SelectorPseudoElement::Part)
       {
         // Handle selectors like ::part(foo)::placeholder with the part codepath.
         _partPseudoElementRules.push_back(ruleData);
@@ -457,7 +455,7 @@ namespace krys::web::css
   }
 
   Maybe<DynamicMediaQueryEvaluationChanges>
-    RuleSet::EvaluateDynamicMediaQueryRules(const css::mq::MediaQueryEvaluator &evaluator) noexcept
+    RuleSet::EvaluateDynamicMediaQueryRules(const mq::MediaQueryEvaluator &evaluator) noexcept
   {
     auto collectedChanges = EvaluateDynamicMediaQueryRules(evaluator, 0);
 
@@ -476,8 +474,8 @@ namespace krys::web::css
     {
       auto ruleSet = RuleSet::Create();
       {
-        const css::mq::MediaQueryEvaluator screenEvaluator {CSSOMStringAtom(u8"screen"),
-                                                            css::mq::EvaluationResult::True};
+        const mq::MediaQueryEvaluator screenEvaluator {CSSOMStringAtom(u8"screen"),
+                                                       mq::EvaluationResult::True};
         RuleSetBuilder builder(*ruleSet, screenEvaluator);
         for (auto *rules : collectedChanges.AffectedRules)
         {
@@ -498,7 +496,7 @@ namespace krys::web::css
   }
 
   RuleSet::CollectedMediaQueryChanges
-    RuleSet::EvaluateDynamicMediaQueryRules(const css::mq::MediaQueryEvaluator &evaluator,
+    RuleSet::EvaluateDynamicMediaQueryRules(const mq::MediaQueryEvaluator &evaluator,
                                             size_t startIndex) noexcept
   {
     CollectedMediaQueryChanges collectedChanges;
@@ -595,12 +593,12 @@ namespace krys::web::css
     _cascadeLayerIdentifierForRulePosition.shrink_to_fit();
     _containerQueries.shrink_to_fit();
     _containerQueryIdentifierForRulePosition.shrink_to_fit();
-    _resolverMutatingRulesInLayers.shrink_to_fit();
+    _resolverMutatingRules.shrink_to_fit();
   }
 
-  List<Ref<const css::ContainerRule>> RuleSet::ContainerQueryRules() const noexcept
+  List<Ref<const ContainerRule>> RuleSet::ContainerQueryRules() const noexcept
   {
-    List<Ref<const css::ContainerRule>> rules;
+    List<Ref<const ContainerRule>> rules;
     rules.reserve(_containerQueries.size());
     for (auto &entry : _containerQueries)
     {
@@ -609,14 +607,14 @@ namespace krys::web::css
     return rules;
   }
 
-  List<Ref<const css::ScopeRule>> RuleSet::ScopeRulesFor(const RuleData &ruleData) const noexcept
+  List<Ref<const ScopeRule>> RuleSet::ScopeRulesFor(const RuleData &ruleData) const noexcept
   {
     if (_scopeRuleIdentifierForRulePosition.size() <= ruleData.Position())
     {
       return {};
     }
 
-    List<Ref<const css::ScopeRule>> queries;
+    List<Ref<const ScopeRule>> queries;
     auto identifier = _scopeRuleIdentifierForRulePosition[ruleData.Position()];
     while (identifier)
     {
@@ -630,8 +628,7 @@ namespace krys::web::css
     return queries;
   }
 
-  RefPtr<const css::PositionTryRule>
-    RuleSet::PositionTryRuleForName(const CSSOMStringAtom &name) const noexcept
+  RefPtr<const PositionTryRule> RuleSet::PositionTryRuleForName(const CSSOMStringAtom &name) const noexcept
   {
     auto it = _positionTryRules.find(name);
     return it == _positionTryRules.end() ? nullptr : it->second;

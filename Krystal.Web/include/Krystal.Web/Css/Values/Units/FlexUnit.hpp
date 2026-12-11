@@ -49,7 +49,7 @@ namespace krys::web::css
     constexpr static UnitType UnitTypes[] = {UnitType::fr};
     constexpr static auto Count = std::size(UnitTypes);
     constexpr static auto Canonical = FlexUnit::Fr;
-    constexpr static auto Kind = css::NumericKind::Flex;
+    constexpr static auto Kind = NumericKind::Flex;
 
     KRYS_NODISCARD consteval static bool IsValidRangeForKind(NumericRange) noexcept
     {

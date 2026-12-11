@@ -43,19 +43,19 @@ namespace krys::web::css::computed
   {
     struct ScrollSnapContainer
     {
-      css::computed::ScrollSnapAxis Axis;
-      css::computed::ScrollSnapStrictness Strictness;
+      computed::ScrollSnapAxis Axis;
+      computed::ScrollSnapStrictness Strictness;
 
       KRYS_NODISCARD constexpr bool operator==(const ScrollSnapContainer &) const noexcept = default;
     };
 
-    constexpr ScrollSnapType(css::keywords::None) noexcept
+    constexpr ScrollSnapType(keywords::None) noexcept
     {
     }
 
-    constexpr ScrollSnapType(css::computed::ScrollSnapAxis axis,
-                             css::computed::ScrollSnapStrictness strictness =
-                               css::computed::ScrollSnapStrictness::Proximity) noexcept
+    constexpr ScrollSnapType(
+      computed::ScrollSnapAxis axis,
+      computed::ScrollSnapStrictness strictness = computed::ScrollSnapStrictness::Proximity) noexcept
         : _value {ScrollSnapContainer {axis, strictness}}
     {
     }
@@ -82,14 +82,14 @@ namespace krys::web::css::computed
 
       if (IsNone())
       {
-        return visitor(css::keywords::None {});
+        return visitor(keywords::None {});
       }
 
       switch (_value->Strictness)
       {
-        case css::computed::ScrollSnapStrictness::Proximity: return visitor(_value->Axis);
-        case css::computed::ScrollSnapStrictness::Mandatory:
-          return visitor(css::CreateSpaceSeparated(_value->Axis, css::keywords::Mandatory {}));
+        case computed::ScrollSnapStrictness::Proximity: return visitor(_value->Axis);
+        case computed::ScrollSnapStrictness::Mandatory:
+          return visitor(css::CreateSpaceSeparated(_value->Axis, keywords::Mandatory {}));
       }
       krys_unreachable();
     }

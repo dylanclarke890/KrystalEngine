@@ -31,8 +31,17 @@
  */
 
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/TreeComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Computed/Calc/TreeConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/TreeEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp"
+#include "Krystal.Web/Css/Values/Traits/NoConversionDataRequiredTag.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <algorithm>
@@ -40,12 +49,12 @@
 
 namespace krys::web::css::specified::calc
 {
-  Ref<Value> Value::Create(css::NumericKind kind, css::NumericRange range, calc::Tree &&tree) noexcept
+  Ref<Value> Value::Create(NumericKind kind, NumericRange range, calc::Tree &&tree) noexcept
   {
     return AdoptRef(*new Value(kind, range, krys::move(tree)));
   }
 
-  Value::Value(css::NumericKind kind, css::NumericRange range, calc::Tree &&tree) noexcept
+  Value::Value(NumericKind kind, NumericRange range, calc::Tree &&tree) noexcept
       : _kind {kind}, _range {range}, _tree {krys::move(tree)}
   {
   }
@@ -54,7 +63,7 @@ namespace krys::web::css::specified::calc
 
   bool Value::IsPercentageWithLength() const noexcept
   {
-    return _kind == css::NumericKind::LengthPercentage && _tree.Type.PercentHint
+    return _kind == NumericKind::LengthPercentage && _tree.Type.PercentHint
            && !krys::HoldsAlternative<Percentage>(_tree.Root);
   }
 
@@ -62,43 +71,43 @@ namespace krys::web::css::specified::calc
   {
     switch (_kind)
     {
-      case css::NumericKind::Integer:
+      case NumericKind::Integer:
       {
         return UnitType::Integer;
       }
-      case css::NumericKind::Number:
+      case NumericKind::Number:
       {
         return UnitType::Number;
       }
-      case css::NumericKind::Percentage:
+      case NumericKind::Percentage:
       {
         return UnitType::Percentage;
       }
-      case css::NumericKind::Length:
+      case NumericKind::Length:
       {
         return UnitType::px;
       }
-      case css::NumericKind::Angle:
+      case NumericKind::Angle:
       {
         return UnitType::deg;
       }
-      case css::NumericKind::Time:
+      case NumericKind::Time:
       {
         return UnitType::s;
       }
-      case css::NumericKind::Frequency:
+      case NumericKind::Frequency:
       {
         return UnitType::hz;
       }
-      case css::NumericKind::Resolution:
+      case NumericKind::Resolution:
       {
         return UnitType::dppx;
       }
-      case css::NumericKind::Flex:
+      case NumericKind::Flex:
       {
         return UnitType::fr;
       }
-      case css::NumericKind::LengthPercentage:
+      case NumericKind::LengthPercentage:
       {
         if (!_tree.Type.PercentHint)
         {
@@ -112,7 +121,7 @@ namespace krys::web::css::specified::calc
 
         return UnitType::Unknown;
       }
-      case css::NumericKind::AnglePercentage:
+      case NumericKind::AnglePercentage:
       {
         if (!_tree.Type.PercentHint)
         {
@@ -157,16 +166,190 @@ namespace krys::web::css::specified::calc
 
     // If an <angle> must be converted due to exceeding the implementation-defined range of supported values,
     // it must be clamped to the nearest supported multiple of 360deg.
-    if (_kind == css::NumericKind::Angle && std::isinf(value))
+    if (_kind == NumericKind::Angle && std::isinf(value))
     {
       return 0;
     }
 
-    if (_kind == css::NumericKind::Integer)
+    if (_kind == NumericKind::Integer)
     {
       value = std::floor(value + 0.5);
     }
 
     return std::clamp(value, _range.Min, _range.Max);
+  }
+
+  RefPtr<Value> Value::Parse(TokenRange &tokens, PropertyParserState &state, NumericKind kind,
+                             NumericRange range, AllowedSymbols symbolsAllowed,
+                             NumberParsingOptions numberOptions) noexcept
+  {
+    auto parserOptions = ParserOptions {
+      .Kind = kind,
+      .Range = range,
+      .AllowedSymbols = krys::move(symbolsAllowed),
+      .NumberOptions = numberOptions,
+    };
+    auto simplificationOptions = SimplificationOptions {
+      .Kind = kind,
+      .Range = range,
+      .ConversionData = null,
+      .SymbolTable = {},
+      .AllowZeroValueLengthRemovalFromSum = false,
+    };
+
+    auto tree = ParseAndSimplify(tokens, state, parserOptions, simplificationOptions);
+    if (!tree)
+    {
+      return nullptr;
+    }
+
+    return AdoptRefPtr(new Value(kind, range, krys::move(*tree)));
+  }
+
+  Ref<Value> Value::Create(const computed::calc::Value &value) noexcept
+  {
+    auto kind = value.GetKind();
+    auto range = value.GetRange();
+
+    auto toSpecifiedOptions = computed::calc::ToSpecifiedOptions {
+      .Kind = kind,
+      .Range = range,
+    };
+    return Value::Create(kind, range, computed::calc::ToSpecified(value.GetTree(), toSpecifiedOptions));
+  }
+
+  Ref<Value> Value::CopySimplified(const ToLengthConversionData &conversionData) const noexcept
+  {
+    return CopySimplified(conversionData, {});
+  }
+
+  Ref<Value> Value::CopySimplified(const ToLengthConversionData &conversionData,
+                                   const SymbolTable &symbolTable) const noexcept
+  {
+    auto simplificationOptions = SimplificationOptions {
+      .Kind = _kind,
+      .Range = _range,
+      .ConversionData = conversionData,
+      .SymbolTable = symbolTable,
+      .AllowZeroValueLengthRemovalFromSum = true,
+    };
+
+    if (!CanSimplify(_tree, simplificationOptions))
+    {
+      return ShareRef(const_cast<Value &>(*this));
+    }
+
+    return Create(_kind, _range, CopyAndSimplify(_tree, simplificationOptions));
+  }
+
+  Ref<Value> Value::CopySimplified(NoConversionDataRequiredTag tag) const noexcept
+  {
+    return CopySimplified(tag, {});
+  }
+
+  Ref<Value> Value::CopySimplified(NoConversionDataRequiredTag, const SymbolTable &symbolTable) const noexcept
+  {
+    auto simplificationOptions = SimplificationOptions {
+      .Kind = _kind,
+      .Range = _range,
+      .ConversionData = null,
+      .SymbolTable = symbolTable,
+      .AllowZeroValueLengthRemovalFromSum = true,
+    };
+
+    if (!CanSimplify(_tree, simplificationOptions))
+    {
+      return ShareRef(const_cast<Value &>(*this));
+    }
+
+    return Create(_kind, _range, CopyAndSimplify(_tree, simplificationOptions));
+  }
+
+  double Value::DoubleValue(const ToLengthConversionData &conversionData) const noexcept
+  {
+    return DoubleValue(conversionData, {});
+  }
+
+  double Value::DoubleValue(const ToLengthConversionData &conversionData,
+                            const SymbolTable &symbolTable) const noexcept
+  {
+    auto options = EvaluationOptions {
+      .Kind = _kind,
+      .Range = _range,
+      .ConversionData = conversionData,
+      .SymbolTable = symbolTable,
+    };
+    return ClampToPermittedRange(EvaluateDouble(_tree, options).value_or(0));
+  }
+
+  double Value::DoubleValue(NoConversionDataRequiredTag tag) const noexcept
+  {
+    return DoubleValue(tag, {});
+  }
+
+  double Value::DoubleValue(NoConversionDataRequiredTag, const SymbolTable &symbolTable) const noexcept
+  {
+    auto options = EvaluationOptions {
+      .Kind = _kind,
+      .Range = _range,
+      .ConversionData = null,
+      .SymbolTable = symbolTable,
+    };
+    return ClampToPermittedRange(EvaluateDouble(_tree, options).value_or(0));
+  }
+
+  double Value::ComputeLengthPx(const ToLengthConversionData &conversionData) const noexcept
+  {
+    return ComputeLengthPx(conversionData, {});
+  }
+
+  double Value::ComputeLengthPx(const ToLengthConversionData &conversionData,
+                                const SymbolTable &symbolTable) const noexcept
+  {
+    auto options = EvaluationOptions {
+      .Kind = _kind,
+      .Range = _range,
+      .ConversionData = conversionData,
+      .SymbolTable = symbolTable,
+    };
+    return ClampToPermittedRange(css::ComputeNonCalcLengthDouble(EvaluateDouble(_tree, options).value_or(0),
+                                                                 LengthUnit::Px, conversionData));
+  }
+
+  Ref<computed::calc::Value>
+    Value::CreateCalculationValue(const ToLengthConversionData &conversionData) const noexcept
+  {
+    return CreateCalculationValue(conversionData, {});
+  }
+
+  Ref<computed::calc::Value> Value::CreateCalculationValue(const ToLengthConversionData &conversionData,
+                                                           const SymbolTable &symbolTable) const noexcept
+  {
+    auto toComputedOptions = computed::calc::ToComputedOptions {
+      .Kind = _kind,
+      .Range = _range,
+      .ConversionData = conversionData,
+      .SymbolTable = symbolTable,
+    };
+    return computed::calc::Value::Create(_kind, _range, computed::calc::ToComputed(_tree, toComputedOptions));
+  }
+
+  Ref<computed::calc::Value> Value::CreateCalculationValue(NoConversionDataRequiredTag tag) const noexcept
+  {
+    return CreateCalculationValue(tag, {});
+  }
+
+  Ref<computed::calc::Value> Value::CreateCalculationValue(NoConversionDataRequiredTag,
+                                                           const SymbolTable &symbolTable) const noexcept
+  {
+    krys_debug_assert(!_tree.RequiresConversionData);
+
+    auto toComputedOptions = computed::calc::ToComputedOptions {
+      .Kind = _kind,
+      .Range = _range,
+      .ConversionData = null,
+      .SymbolTable = symbolTable,
+    };
+    return computed::calc::Value::Create(_kind, _range, computed::calc::ToComputed(_tree, toComputedOptions));
   }
 }

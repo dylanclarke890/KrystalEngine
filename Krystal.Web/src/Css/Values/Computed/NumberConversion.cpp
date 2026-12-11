@@ -24,55 +24,36 @@
 
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css
 {
   // MARK: Length Canonicalization
 
-  double CanonicalizeLength(double value, css::LengthUnit unit, css::NoConversionDataRequiredTag) noexcept
+  double CanonicalizeLength(double value, LengthUnit unit, NoConversionDataRequiredTag) noexcept
   {
     return ComputeNonCalcLengthDouble(value, unit, {});
   }
 
-  double CanonicalizeLength(double value, css::LengthUnit unit,
-                            const css::ToLengthConversionData &conversionData) noexcept
+  double CanonicalizeLength(double value, LengthUnit unit,
+                            const ToLengthConversionData &conversionData) noexcept
   {
     return ComputeNonCalcLengthDouble(value, unit, conversionData);
   }
 
   float ClampLengthToAllowedLimits(double value) noexcept
   {
-    return ClampTo<float>(static_cast<float>(value), css::MinValueForCssLength, css::MaxValueForCssLength);
+    return ClampTo<float>(static_cast<float>(value), MinValueForCssLength, MaxValueForCssLength);
   }
 
-  float CanonicalizeAndClampLength(double value, css::LengthUnit unit,
-                                   css::NoConversionDataRequiredTag token) noexcept
+  float CanonicalizeAndClampLength(double value, LengthUnit unit, NoConversionDataRequiredTag token) noexcept
   {
     return ClampLengthToAllowedLimits(CanonicalizeLength(value, unit, token));
   }
 
-  float CanonicalizeAndClampLength(double value, css::LengthUnit unit,
-                                   const css::ToLengthConversionData &conversionData) noexcept
+  float CanonicalizeAndClampLength(double value, LengthUnit unit,
+                                   const ToLengthConversionData &conversionData) noexcept
   {
     return ClampLengthToAllowedLimits(CanonicalizeLength(value, unit, conversionData));
-  }
-
-  float AdjustForZoom(float value, const RenderStyle &style) noexcept
-  {
-    return AdjustFloatForAbsoluteZoom(value, style);
-  }
-
-  bool EvaluationTimeZoomEnabled(const RenderStyle &style) noexcept
-  {
-    return style.EvaluationTimeZoomEnabled();
-  }
-
-  bool EvaluationTimeZoomEnabled(const StyleBuilderState &state) noexcept
-  {
-    return state.GetDocument().GetSettings().Values.EvaluationTimeZoomEnabled;
   }
 }

@@ -49,8 +49,8 @@ namespace krys::web
     }
 
     CollapsedBorderValue(const BorderValue &border, Colour color, BorderPrecedence precedence,
-                         const css::ZoomFactor) noexcept
-        : _width(border.NonZero() ? css::Evaluate<LayoutUnit>(border.Width, css::ZoomNeeded {}) : 0_lu),
+                         css::ZoomFactor zoom) noexcept
+        : _width(border.NonZero() ? css::Evaluate<LayoutUnit>(border.Width, zoom) : 0_lu),
           _color(krys::move(color)), _style(border.Style), _precedence(static_cast<uint8>(precedence)),
           _transparent(border.IsTransparent())
     {

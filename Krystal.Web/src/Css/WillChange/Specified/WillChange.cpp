@@ -67,14 +67,14 @@ namespace krys::web::css
       return null;
     }
 
-    if (propertyId != PropertyId::Invalid && IsExposed(propertyId, &state.Context.PropertySettings))
+    if (propertyId != PropertyId::Invalid && IsExposed(propertyId))
     {
       tokens.DiscardIncludingWhitespace();
       return PropertyIdentifier {propertyId};
     }
 
     // Properties we don't recognise, but that are legal.
-    if (auto name = css::Parse<CustomIdentifier>(tokens, state))
+    if (auto name = Parse<CustomIdentifier>(tokens, state))
     {
       return krys::move(*name);
     }

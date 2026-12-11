@@ -90,13 +90,13 @@ namespace krys::web::css::specified
     }
   }
 
-  using GradientAngularColorStopColor = Markable<css::specified::Color>;
+  using GradientAngularColorStopColor = Markable<specified::Color>;
   using GradientAngularColorStopPosition = Maybe<AnglePercentage<>>;
   using GradientAngularColorStop =
     GradientColorStop<GradientAngularColorStopColor, GradientAngularColorStopPosition>;
   using GradientAngularColorStopList = GradientColorStopList<GradientAngularColorStop>;
 
-  using GradientLinearColorStopColor = Markable<css::specified::Color>;
+  using GradientLinearColorStopColor = Markable<specified::Color>;
   using GradientLinearColorStopPosition = Maybe<LengthPercentage<>>;
   using GradientLinearColorStop =
     GradientColorStop<GradientLinearColorStopColor, GradientLinearColorStopPosition>;
@@ -144,17 +144,17 @@ namespace krys::web::css::specified
       using SizeType = SpaceSeparated<Array<LengthPercentage<NonNegative>, 2>>;
 
       Variant<SizeType, Extent> Size;
-      Maybe<web::css::specified::Position> Position;
+      Maybe<specified::Position> Position;
 
       KRYS_NODISCARD bool operator==(const Ellipse &) const noexcept = default;
     };
 
     struct Circle
     {
-      using Length = css::specified::Length<NonNegative>;
+      using Length = specified::Length<NonNegative>;
 
       Variant<Length, Extent> Size;
-      Maybe<web::css::specified::Position> Position;
+      Maybe<specified::Position> Position;
 
       KRYS_NODISCARD bool operator==(const Circle &) const noexcept = default;
     };
@@ -217,8 +217,8 @@ namespace krys::web::css::specified
   {
     struct GradientBoxType
     {
-      Maybe<web::css::specified::Angle<>> Angle;
-      Maybe<web::css::specified::Position> Position;
+      Maybe<specified::Angle<>> Angle;
+      Maybe<specified::Position> Position;
 
       KRYS_NODISCARD bool operator==(const GradientBoxType &) const noexcept = default;
     };

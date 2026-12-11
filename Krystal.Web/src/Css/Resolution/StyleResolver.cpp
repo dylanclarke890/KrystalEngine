@@ -78,13 +78,13 @@ namespace krys::web::css
     const RenderStyle *_parentStyle {};
     UniquePtr<const RenderStyle> _ownedParentStyle;
     const RenderStyle *_rootElementStyle {};
-    css::StyleTreeResolutionState *_treeResolutionState {};
+    StyleTreeResolutionState *_treeResolutionState {};
 
   public:
     State() noexcept = default;
 
     State(const Element &element, const RenderStyle *parentStyle, const RenderStyle *documentElementStyle,
-          css::StyleTreeResolutionState *treeResolutionState, bool isPseudoElement = false) noexcept
+          StyleTreeResolutionState *treeResolutionState, bool isPseudoElement = false) noexcept
         : _element(&element), _parentStyle(parentStyle), _treeResolutionState(treeResolutionState)
     {
       krys_debug_assert(element.IsConnected());
@@ -150,7 +150,7 @@ namespace krys::web::css
       return _rootElementStyle;
     }
 
-    KRYS_NODISCARD css::StyleTreeResolutionState *GetTreeResolutionState() const noexcept
+    KRYS_NODISCARD StyleTreeResolutionState *GetTreeResolutionState() const noexcept
     {
       return _treeResolutionState;
     }
@@ -181,11 +181,11 @@ namespace krys::web::css
     auto *view = Document().View();
     if (view)
     {
-      _mediaQueryEvaluator = css::mq::MediaQueryEvaluator {view->MediaType()};
+      _mediaQueryEvaluator = mq::MediaQueryEvaluator {view->MediaType()};
     }
     else
     {
-      _mediaQueryEvaluator = css::mq::MediaQueryEvaluator {};
+      _mediaQueryEvaluator = mq::MediaQueryEvaluator {};
     }
 
     if (auto documentElement = Document().DocumentElement())
@@ -204,8 +204,7 @@ namespace krys::web::css
 
     if (_rootDefaultStyle && view)
     {
-      _mediaQueryEvaluator =
-        css::mq::MediaQueryEvaluator {view->MediaType(), Document(), _rootDefaultStyle.get()};
+      _mediaQueryEvaluator = mq::MediaQueryEvaluator {view->MediaType(), Document(), _rootDefaultStyle.get()};
     }
 
     _ruleSets.ResetAuthorStyle();
@@ -241,13 +240,13 @@ namespace krys::web::css
     return keyframes;
   }
 
-  void StyleResolver::AddUserAgentKeyframeStyle(Ref<css::KeyframesRule> &&rule) noexcept
+  void StyleResolver::AddUserAgentKeyframeStyle(Ref<KeyframesRule> &&rule) noexcept
   {
     const auto animationName = rule->Name();
     UserAgentKeyframes().insert_or_assign(animationName, krys::move(rule));
   }
 
-  void StyleResolver::AddKeyframeStyle(Ref<css::KeyframesRule> &&rule) noexcept
+  void StyleResolver::AddKeyframeStyle(Ref<KeyframesRule> &&rule) noexcept
   {
     const auto animationName = rule->Name();
     _keyframesRuleMap.insert_or_assign(animationName, krys::move(rule));
@@ -392,7 +391,7 @@ namespace krys::web::css
 
   UniquePtr<RenderStyle> StyleResolver::StyleForKeyframe(Element &element, const RenderStyle &elementStyle,
                                                          const StyleResolutionContext &context,
-                                                         const css::KeyframeRule &keyframe,
+                                                         const KeyframeRule &keyframe,
                                                          BlendingKeyframe &blendingKeyframe) const noexcept
   {
     // Add all the animating properties to the keyframe.
@@ -409,10 +408,10 @@ namespace krys::web::css
       }
       auto resolvedProperty =
         css::ResolveDirectionAwareProperty(unresolvedProperty, elementStyle.GetWritingMode());
-      if (resolvedProperty != css::PropertyId::AnimationTimingFunction
-          && resolvedProperty != css::PropertyId::AnimationComposition)
+      if (resolvedProperty != PropertyId::AnimationTimingFunction
+          && resolvedProperty != PropertyId::AnimationComposition)
       {
-        if (const auto *customProperty = property.TryGet<css::specified::CustomProperty>())
+        if (const auto *customProperty = property.TryGet<specified::CustomProperty>())
         {
           blendingKeyframe.AddProperty(customProperty->Name);
         }
@@ -421,7 +420,7 @@ namespace krys::web::css
           blendingKeyframe.AddProperty(resolvedProperty);
         }
       }
-      if (property.ValueId() == css::ValueId::Revert)
+      if (property.ValueId() == ValueId::Revert)
       {
         hasRevert = true;
       }
@@ -467,7 +466,7 @@ namespace krys::web::css
     return _keyframesRuleMap.contains(atom) || UserAgentKeyframes().contains(atom);
   }
 
-  List<Ref<css::KeyframeRule>>
+  List<Ref<KeyframeRule>>
     StyleResolver::KeyframeRulesForName(const CSSOMStringAtom &animationName,
                                         const TimingFunction *defaultTimingFunction) const noexcept
   {
@@ -487,16 +486,16 @@ namespace krys::web::css
       }
     }
 
-    auto compositeOperationForKeyframe = [](const css::KeyframeRule &keyframe) -> CompositeOperation
+    auto compositeOperationForKeyframe = [](const KeyframeRule &keyframe) -> CompositeOperation
     {
       return KeyframeRuleCompositeOperation(keyframe).value_or(
-        css::computed::Animation::InitialCompositeOperation());
+        computed::Animation::InitialCompositeOperation());
     };
 
-    auto timingFunctionForKeyframe = [&](const css::KeyframeRule &keyframe) -> TimingFunction
+    auto timingFunctionForKeyframe = [&](const KeyframeRule &keyframe) -> TimingFunction
     {
       if (auto timingFunctionProperty =
-            keyframe.Properties().GetProperty(css::PropertyId::AnimationTimingFunction))
+            keyframe.Properties().GetProperty(PropertyId::AnimationTimingFunction))
       {
         if (auto timingFunction = CreateTimingFunctionDeprecated(*timingFunctionProperty))
         {
@@ -514,7 +513,7 @@ namespace krys::web::css
 
     struct KeyframeUniqueKey
     {
-      css::KeyframeRule::Key Key;
+      KeyframeRule::Key Key;
       krys::TimingFunction TimingFunction;
       CompositeOperation CompositeOperation;
 
@@ -548,8 +547,8 @@ namespace krys::web::css
 
     // Merge keyframes with a similar offset and timing function ensuring that merged keyframes
     // move to the end of the list if the offset is a timeline range.
-    List<Ref<css::KeyframeRule>> deduplicatedKeyframes;
-    List<Pair<KeyframeUniqueKey, Ref<css::KeyframeRule>>> keyframesMap;
+    List<Ref<KeyframeRule>> deduplicatedKeyframes;
+    List<Pair<KeyframeUniqueKey, Ref<KeyframeRule>>> keyframesMap;
     for (const auto &originalKeyframe : keyframes)
     {
       auto compositeOperation = compositeOperationForKeyframe(*originalKeyframe);
@@ -561,20 +560,20 @@ namespace krys::web::css
           std::ranges::find_if(keyframesMap, [&](const auto &entry) { return entry.first == uniqueKey; });
         if (existing != keyframesMap.end())
         {
-          Ref<css::KeyframeRule> existingStyleRuleKeyframe = existing->second;
+          Ref<KeyframeRule> existingStyleRuleKeyframe = existing->second;
           existingStyleRuleKeyframe->MutableProperties().MergeAndOverrideOnConflict(
             originalKeyframe->Properties());
-          if (existingStyleRuleKeyframe->Keys()[0].RangeName == css::ValueId::Normal)
+          if (existingStyleRuleKeyframe->Keys()[0].RangeName == ValueId::Normal)
           {
             continue;
           }
-          std::erase_if(deduplicatedKeyframes, [&](const Ref<css::KeyframeRule> &styleRuleKeyframe)
+          std::erase_if(deduplicatedKeyframes, [&](const Ref<KeyframeRule> &styleRuleKeyframe)
                         { return &*styleRuleKeyframe == &*existingStyleRuleKeyframe; });
           deduplicatedKeyframes.push_back(existingStyleRuleKeyframe);
         }
         else
         {
-          auto styleRuleKeyframe = css::KeyframeRule::Create(css::MutableStyleProperties::Create());
+          auto styleRuleKeyframe = KeyframeRule::Create(MutableStyleProperties::Create());
           styleRuleKeyframe->SetKey(key);
           styleRuleKeyframe->MutableProperties().MergeAndOverrideOnConflict(originalKeyframe->Properties());
           keyframesMap.emplace_back(krys::move(uniqueKey), styleRuleKeyframe);
@@ -610,7 +609,7 @@ namespace krys::web::css
         blendingKeyframe.SetStyle(
           StyleForKeyframe(element, elementStyle, context, *keyframeRule, blendingKeyframe));
         if (auto timingFunctionProperty =
-              keyframeRule->Properties().GetProperty(css::PropertyId::AnimationTimingFunction))
+              keyframeRule->Properties().GetProperty(PropertyId::AnimationTimingFunction))
         {
           blendingKeyframe.SetTimingFunction(CreateTimingFunctionDeprecated(*timingFunctionProperty));
         }
@@ -711,10 +710,10 @@ namespace krys::web::css
       RenderStyle::CreatePtrWithRegisteredInitialValues(document.StyleScope().GetCustomPropertyRegistry());
 
     FontCascadeDescription fontDescription;
-    fontDescription.Families[0] = css::generic_font_family_names::StandardFamily();
-    fontDescription.SetKeywordSizeFromIdentifier(css::ValueId::Medium);
+    fontDescription.Families[0] = generic_font_family_names::StandardFamily();
+    fontDescription.SetKeywordSizeFromIdentifier(ValueId::Medium);
 
-    auto size = FontSizeForKeyword(static_cast<uint32>(css::ValueId::Medium), false, document);
+    auto size = FontSizeForKeyword(static_cast<uint32>(ValueId::Medium), false, document);
     fontDescription.SpecifiedSize = size;
     auto computedFontSize = ComputedFontSizeFromSpecifiedSize(
       size, fontDescription.IsAbsoluteSize, element && Is<SVGElement>(*element), style.get(), document);
@@ -725,13 +724,13 @@ namespace krys::web::css
     return style;
   }
 
-  List<RefPtr<const css::StyleRule>> StyleResolver::StyleRulesForElement(const Element *element,
-                                                                         uint32 rulesToInclude) noexcept
+  List<RefPtr<const StyleRule>> StyleResolver::StyleRulesForElement(const Element *element,
+                                                                    uint32 rulesToInclude) noexcept
   {
     return PseudoStyleRulesForElement(element, {}, rulesToInclude);
   }
 
-  List<RefPtr<const css::StyleRule>>
+  List<RefPtr<const StyleRule>>
     StyleResolver::PseudoStyleRulesForElement(const Element *element,
                                               const Maybe<PseudoElementRequest> &pseudoElementIdentifier,
                                               uint32 rulesToInclude) noexcept
@@ -741,7 +740,7 @@ namespace krys::web::css
       return {};
     }
 
-    ElementRuleCollector collector(*element, _ruleSets, nullptr, css::SelectorChecker::Mode::CollectingRules);
+    ElementRuleCollector collector(*element, _ruleSets, nullptr, SelectorChecker::Mode::CollectingRules);
     if (pseudoElementIdentifier)
     {
       collector.SetPseudoElementRequest(*pseudoElementIdentifier);

@@ -65,22 +65,22 @@ namespace krys::web::css
     using Property = CSSAnimationProperty;
 
   private:
-    css::computed::ScopedName _animationName;
+    computed::ScopedName _animationName;
     EnumSet<Property> _overriddenProperties;
-    Maybe<css::computed::AnimationPlayState> _lastStyleOriginatedPlayState;
-    css::computed::Animation _backingStyleAnimation;
+    Maybe<computed::AnimationPlayState> _lastStyleOriginatedPlayState;
+    computed::Animation _backingStyleAnimation;
 
-    CSSAnimation(const css::Styleable &styleable, css::computed::ScopedName &&animationName,
-                 css::computed::Animation &&backingStyleAnimation) noexcept;
+    CSSAnimation(const Styleable &styleable, computed::ScopedName &&animationName,
+                 computed::Animation &&backingStyleAnimation) noexcept;
 
   public:
     ~CSSAnimation() noexcept override;
 
     /// @attention @p backingStyleAnimation must name keyframes (not `none`).
-    KRYS_NODISCARD static Ref<CSSAnimation>
-      Create(const css::Styleable &owningElement, css::computed::Animation &&backingStyleAnimation,
-             const RenderStyle *oldStyle, const RenderStyle &newStyle,
-             const css::StyleResolutionContext &resolutionContext) noexcept;
+    KRYS_NODISCARD static Ref<CSSAnimation> Create(const Styleable &owningElement,
+                                                   computed::Animation &&backingStyleAnimation,
+                                                   const RenderStyle *oldStyle, const RenderStyle &newStyle,
+                                                   const StyleResolutionContext &resolutionContext) noexcept;
 
     KRYS_NODISCARD bool IsCSSAnimation() const noexcept final
     {
@@ -93,7 +93,7 @@ namespace krys::web::css
       return _animationName.Name;
     }
 
-    KRYS_NODISCARD const css::computed::ScopedName &ScopedAnimationName() const noexcept
+    KRYS_NODISCARD const computed::ScopedName &ScopedAnimationName() const noexcept
     {
       return _animationName;
     }
@@ -108,16 +108,16 @@ namespace krys::web::css
     void KeyframesRuleDidChange() noexcept;
 
     void UpdateKeyframesIfNeeded(const RenderStyle *oldStyle, const RenderStyle &newStyle,
-                                 const css::StyleResolutionContext &resolutionContext) noexcept;
+                                 const StyleResolutionContext &resolutionContext) noexcept;
 
     void SyncStyleOriginatedTimeline() noexcept;
 
-    KRYS_NODISCARD const css::computed::Animation &BackingStyleAnimation() const noexcept
+    KRYS_NODISCARD const computed::Animation &BackingStyleAnimation() const noexcept
     {
       return _backingStyleAnimation;
     }
 
-    void SetBackingStyleAnimation(const css::computed::Animation &backingStyleAnimation) noexcept;
+    void SetBackingStyleAnimation(const computed::Animation &backingStyleAnimation) noexcept;
 
     // The Web Animations interface: what it changes no longer follows the animation's style.
     KRYS_NODISCARD AnimationTimeline *Timeline() const noexcept final;
@@ -141,13 +141,13 @@ namespace krys::web::css
   private:
     void SyncPropertiesWithBackingAnimation() noexcept final;
 
-    KRYS_NODISCARD css::computed::AnimationPlayState BackingAnimationPlayState() const noexcept final;
+    KRYS_NODISCARD computed::AnimationPlayState BackingAnimationPlayState() const noexcept final;
 
     KRYS_NODISCARD const krys::TimingFunction &BackingAnimationTimingFunction() const noexcept final;
 
     KRYS_NODISCARD Ref<StyleOriginatedAnimationEvent>
       CreateEvent(DOMStringAtom eventType, Maybe<Seconds> scheduledTime, double elapsedTime,
-                  const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
+                  const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
   };
 }
 

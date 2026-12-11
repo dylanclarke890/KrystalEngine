@@ -59,21 +59,4 @@ namespace krys::web::css::computed
       {FillBox::NoClip, ValueId::NoClip},
     });
   }
-
-  KRYS_NODISCARD constexpr FillBox ClipMax(FillBox clipA, FillBox clipB) noexcept
-  {
-    if (clipA == FillBox::BorderBox || clipB == FillBox::BorderBox)
-    {
-      return FillBox::BorderBox;
-    }
-    if (clipA == FillBox::PaddingBox || clipB == FillBox::PaddingBox)
-    {
-      return FillBox::PaddingBox;
-    }
-    if (clipA == FillBox::ContentBox || clipB == FillBox::ContentBox)
-    {
-      return FillBox::ContentBox;
-    }
-    return FillBox::NoClip;
-  }
 }

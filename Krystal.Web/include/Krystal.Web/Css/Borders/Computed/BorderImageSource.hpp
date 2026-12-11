@@ -39,11 +39,11 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-source
   struct BorderImageSource
   {
-    BorderImageSource(css::keywords::None) noexcept
+    BorderImageSource(keywords::None) noexcept
     {
     }
 
-    BorderImageSource(css::computed::ImageWrapper &&image) noexcept : _image {krys::move(image.Value)}
+    BorderImageSource(computed::ImageWrapper &&image) noexcept : _image {krys::move(image.Value)}
     {
     }
 
@@ -57,10 +57,9 @@ namespace krys::web::css::computed
       return !!_image;
     }
 
-    KRYS_NODISCARD Maybe<css::computed::ImageWrapper> TryImage() const noexcept
+    KRYS_NODISCARD Maybe<computed::ImageWrapper> TryImage() const noexcept
     {
-      return _image ? Maybe<css::computed::ImageWrapper> {css::computed::ImageWrapper {ShareRef(*_image)}}
-                    : std::nullopt;
+      return _image ? Maybe<computed::ImageWrapper> {computed::ImageWrapper {ShareRef(*_image)}} : null;
     }
 
     KRYS_NODISCARD RefPtr<StyleImage> TryStyleImage() const noexcept
@@ -75,9 +74,9 @@ namespace krys::web::css::computed
 
       if (IsNone())
       {
-        return visitor(css::keywords::None {});
+        return visitor(keywords::None {});
       }
-      return visitor(css::computed::ImageWrapper {ShareRef(*_image)});
+      return visitor(computed::ImageWrapper {ShareRef(*_image)});
     }
 
     bool operator==(const BorderImageSource &other) const noexcept
@@ -96,7 +95,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BorderImageSource>
   {
     KRYS_NODISCARD computed::BorderImageSource operator()(const specified::ImageOrNone &,
-                                                          const css::StyleBuilderState &) noexcept;
+                                                          const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -107,7 +106,7 @@ namespace krys::web::css::traits
 
     KRYS_NODISCARD computed::BorderImageSource operator()(const computed::BorderImageSource &,
                                                           const computed::BorderImageSource &,
-                                                          const css::lerp::Context &) noexcept;
+                                                          const lerp::Context &) noexcept;
   };
 }
 

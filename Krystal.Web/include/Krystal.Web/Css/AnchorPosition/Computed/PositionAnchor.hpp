@@ -45,7 +45,7 @@ namespace krys::web::css::computed
 {
   // <'position-anchor'> = auto | <anchor-name>
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-anchor
-  struct PositionAnchor : css::ValueOrKeyword<ScopedName, css::keywords::Auto>
+  struct PositionAnchor : ValueOrKeyword<ScopedName, keywords::Auto>
   {
     using Base::Base;
 
@@ -72,7 +72,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::PositionAnchor>
   {
     KRYS_NODISCARD computed::PositionAnchor operator()(const specified::PositionAnchor &,
-                                                       const css::StyleBuilderState &) noexcept;
+                                                       const StyleBuilderState &) noexcept;
   };
 }
 

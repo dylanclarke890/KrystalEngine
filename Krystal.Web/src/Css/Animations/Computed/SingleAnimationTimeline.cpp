@@ -33,7 +33,7 @@ namespace krys::web::css::traits
 {
   computed::SingleAnimationTimeline
     ToComputed<computed::SingleAnimationTimeline>::operator()(const specified::SingleAnimationTimeline &value,
-                                                              const css::StyleBuilderState &state) noexcept
+                                                              const StyleBuilderState &state) noexcept
   {
     using Computed = computed::SingleAnimationTimeline;
     return krys::SwitchOn(

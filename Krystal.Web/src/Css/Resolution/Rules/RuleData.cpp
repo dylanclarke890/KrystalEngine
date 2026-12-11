@@ -47,13 +47,13 @@ namespace krys::web::css
       uint32 D[4];
     };
 
-    KRYS_NODISCARD MatchBasedOnRuleHash ComputeMatchBasedOnRuleHash(const css::Selector &selector) noexcept
+    KRYS_NODISCARD MatchBasedOnRuleHash ComputeMatchBasedOnRuleHash(const Selector &selector) noexcept
     {
       if (selector.PrecedingComplexSelectorComponent())
       {
         return MatchBasedOnRuleHash::None;
       }
-      if (selector.Match() == css::SelectorMatch::Type)
+      if (selector.Match() == SelectorMatch::Type)
       {
         const auto &tagQualifiedName = selector.TagQualifiedName();
         const auto &selectorNamespace = tagQualifiedName.NamespaceURI();
@@ -67,15 +67,15 @@ namespace krys::web::css
         }
         return MatchBasedOnRuleHash::None;
       }
-      if (css::SelectorChecker::IsCommonPseudoClassSelector(&selector))
+      if (SelectorChecker::IsCommonPseudoClassSelector(&selector))
       {
         return MatchBasedOnRuleHash::ClassB;
       }
-      if (selector.Match() == css::SelectorMatch::Id)
+      if (selector.Match() == SelectorMatch::Id)
       {
         return MatchBasedOnRuleHash::ClassA;
       }
-      if (selector.Match() == css::SelectorMatch::Class)
+      if (selector.Match() == SelectorMatch::Class)
       {
         return MatchBasedOnRuleHash::ClassB;
       }
@@ -83,27 +83,27 @@ namespace krys::web::css
       return MatchBasedOnRuleHash::None;
     }
 
-    KRYS_NODISCARD PropertyAllowlist DeterminePropertyAllowlist(const css::Selector *selector) noexcept
+    KRYS_NODISCARD PropertyAllowlist DeterminePropertyAllowlist(const Selector *selector) noexcept
     {
-      for (const css::Selector *component = selector; component;
+      for (const Selector *component = selector; component;
            component = component->PrecedingComplexSelectorComponent())
       {
         // Property allow-list for `::cue`:
-        if (component->Match() == css::SelectorMatch::PseudoElement
-            && component->PseudoElement() == css::SelectorPseudoElement::UserAgentPart
-            && component->Value() == css::user_agent_parts::Cue())
+        if (component->Match() == SelectorMatch::PseudoElement
+            && component->PseudoElement() == SelectorPseudoElement::UserAgentPart
+            && component->Value() == user_agent_parts::Cue())
         {
           return PropertyAllowlist::Cue;
         }
         // Property allow-list for `::cue(selector)`:
-        if (component->Match() == css::SelectorMatch::PseudoElement
-            && component->PseudoElement() == css::SelectorPseudoElement::Cue)
+        if (component->Match() == SelectorMatch::PseudoElement
+            && component->PseudoElement() == SelectorPseudoElement::Cue)
         {
           return PropertyAllowlist::CueSelector;
         }
         // FIXME: The allow-list for '::-internal-cue-background', once there are WebVTT cues.
-        if (component->Match() == css::SelectorMatch::PseudoElement
-            && component->PseudoElement() == css::SelectorPseudoElement::Marker)
+        if (component->Match() == SelectorMatch::PseudoElement
+            && component->PseudoElement() == SelectorPseudoElement::Marker)
         {
           return PropertyAllowlistForPseudoElement(PseudoElementType::Marker);
         }
@@ -134,7 +134,7 @@ namespace krys::web::css
         _canMatchPseudoElement(css::ComplexSelectorCanMatchPseudoElement(*Selector())),
         _propertyAllowlist(ToUnderlying(DeterminePropertyAllowlist(Selector()))),
         _usedRuleTypes(static_cast<uint32>(usedRuleTypes.ToRaw())), _position(position),
-        _descendantSelectorIdentifierHashes(css::SelectorFilter::CollectHashes(*Selector()))
+        _descendantSelectorIdentifierHashes(SelectorFilter::CollectHashes(*Selector()))
   {
     krys_debug_assert(_position == position);
     krys_debug_assert(SelectorIndex() == selectorIndex);

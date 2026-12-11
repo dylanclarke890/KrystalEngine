@@ -55,7 +55,7 @@ namespace krys::web::css
       }
     }
 
-    return T {css::Blend(*a.TryLengthPercentage(), *b.TryLengthPercentage(), context)};
+    return T {Blend(*a.TryLengthPercentage(), *b.TryLengthPercentage(), context)};
   }
 }
 

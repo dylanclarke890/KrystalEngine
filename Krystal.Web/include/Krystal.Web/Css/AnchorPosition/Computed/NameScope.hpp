@@ -70,23 +70,22 @@ namespace krys::web::css::computed
       Ident,
     };
 
-    NameScope(css::keywords::None) noexcept
+    NameScope(keywords::None) noexcept
     {
     }
 
-    NameScope(css::keywords::All, css::ScopeOrdinal scopeOrdinal) noexcept
+    NameScope(keywords::All, css::ScopeOrdinal scopeOrdinal) noexcept
         : Type {NameScope::Type::All}, ScopeOrdinal {scopeOrdinal}
     {
     }
 
-    NameScope(css::CommaSeparated<ListHashSet<css::CustomIdentifier>> &&names,
-              css::ScopeOrdinal scopeOrdinal) noexcept
+    NameScope(CommaSeparated<ListHashSet<CustomIdentifier>> &&names, css::ScopeOrdinal scopeOrdinal) noexcept
         : Type {NameScope::Type::Ident}, Names {krys::move(names)}, ScopeOrdinal {scopeOrdinal}
     {
     }
 
     NameScope::Type Type {NameScope::Type::None};
-    css::CommaSeparated<ListHashSet<css::CustomIdentifier>> Names;
+    CommaSeparated<ListHashSet<CustomIdentifier>> Names;
     css::ScopeOrdinal ScopeOrdinal {css::ScopeOrdinal::Element};
 
     template <typename... F>
@@ -96,12 +95,12 @@ namespace krys::web::css::computed
 
       switch (Type)
       {
-        case NameScope::Type::None: return visitor(css::keywords::None {});
-        case NameScope::Type::All:  return visitor(css::keywords::All {});
+        case NameScope::Type::None: return visitor(keywords::None {});
+        case NameScope::Type::All:  return visitor(keywords::All {});
         case NameScope::Type::Ident:
           if (Names.empty())
           {
-            return visitor(css::keywords::None {});
+            return visitor(keywords::None {});
           }
           return visitor(Names);
       }
@@ -123,10 +122,10 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
-  struct ToComputed<css::computed::NameScope>
+  struct ToComputed<computed::NameScope>
   {
-    KRYS_NODISCARD css::computed::NameScope operator()(const specified::NameScope &,
-                                                       const css::StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::NameScope operator()(const specified::NameScope &,
+                                                  const StyleBuilderState &) noexcept;
   };
 }
 

@@ -37,12 +37,12 @@ namespace krys::web::css::specified
     return UnevaluatedCalcBase {_calc->CopySimplified(conversionData, symbolTable)};
   }
 
-  double UnevaluatedCalcBase::Evaluate(NumericKind kind, const css::StyleBuilderState &state) const noexcept
+  double UnevaluatedCalcBase::Evaluate(NumericKind kind, const StyleBuilderState &state) const noexcept
   {
     return Evaluate(kind, state.CssToLengthConversionData(), {});
   }
 
-  double UnevaluatedCalcBase::Evaluate(NumericKind kind, const css::StyleBuilderState &state,
+  double UnevaluatedCalcBase::Evaluate(NumericKind kind, const StyleBuilderState &state,
                                        const SymbolTable &symbolTable) const noexcept
   {
     return Evaluate(kind, state.CssToLengthConversionData(), symbolTable);

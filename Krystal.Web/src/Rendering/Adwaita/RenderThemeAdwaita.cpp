@@ -276,11 +276,11 @@ namespace krys::web
       return css::computed::PaddingBox {css::computed::PaddingEdge::Fixed {0}};
     }
 
-    auto zoomedArrowSize = MenuListButtonArrowSize * style.UsedZoom();
-    int32 leftPadding =
-      static_cast<int32>(MenuListButtonPadding + (style.GetWritingMode().IsBidiRTL() ? zoomedArrowSize : 0));
-    int32 rightPadding =
-      static_cast<int32>(MenuListButtonPadding + (style.GetWritingMode().IsBidiLTR() ? zoomedArrowSize : 0));
+    // A computed padding, which the zoom applies to when it's used.
+    int32 leftPadding = static_cast<int32>(
+      MenuListButtonPadding + (style.GetWritingMode().IsBidiRTL() ? MenuListButtonArrowSize : 0));
+    int32 rightPadding = static_cast<int32>(
+      MenuListButtonPadding + (style.GetWritingMode().IsBidiLTR() ? MenuListButtonArrowSize : 0));
 
     return {
       css::computed::PaddingEdge::Fixed {static_cast<float>(MenuListButtonPadding)},

@@ -53,7 +53,7 @@ namespace krys::web::css::computed
       auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
       if (IsIdentifier)
       {
-        return visitor(css::CustomIdentifier {Name});
+        return visitor(CustomIdentifier {Name});
       }
       return visitor(Name);
     }

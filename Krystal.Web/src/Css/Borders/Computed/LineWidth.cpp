@@ -35,8 +35,36 @@
 
 namespace krys::web::css
 {
-  FloatBoxExtent Evaluation<css::computed::LineWidthBox, FloatBoxExtent>::operator()(
-    const css::computed::LineWidthBox &value, ZoomNeeded zoom) noexcept
+  float SnapAsBorderWidth(float length, float deviceScaleFactor) noexcept
+  {
+    // 1. Assert: len is non-negative.
+    krys_debug_assert(length >= 0);
+
+    // 2. If len is an integer number of device pixels, do nothing.
+    auto devicePixels = length * deviceScaleFactor;
+    if (devicePixels == std::floor(devicePixels))
+    {
+      return length;
+    }
+
+    // 3. If len is greater than zero, but less than 1 device pixel, round len up to 1 device pixel.
+    if (devicePixels < 1)
+    {
+      return 1 / deviceScaleFactor;
+    }
+
+    // 4. If len is greater than 1 device pixel, round it down to the nearest integer number of device pixels.
+    return std::floor(devicePixels) / deviceScaleFactor;
+  }
+
+  float UsedLineWidth(const computed::LineWidth &value, ZoomFactor zoom) noexcept
+  {
+    return SnapAsBorderWidth(value.Value.UnresolvedValue() * zoom.Value, zoom.DeviceScaleFactor);
+  }
+
+  FloatBoxExtent
+    Evaluation<computed::LineWidthBox, FloatBoxExtent>::operator()(const computed::LineWidthBox &value,
+                                                                   ZoomFactor zoom) noexcept
   {
     return {
       Evaluate<float>(value->Top(), zoom),
@@ -46,8 +74,9 @@ namespace krys::web::css
     };
   }
 
-  LayoutBoxExtent Evaluation<css::computed::LineWidthBox, LayoutBoxExtent>::operator()(
-    const css::computed::LineWidthBox &value, ZoomNeeded zoom) noexcept
+  LayoutBoxExtent
+    Evaluation<computed::LineWidthBox, LayoutBoxExtent>::operator()(const computed::LineWidthBox &value,
+                                                                    ZoomFactor zoom) noexcept
   {
     return {
       Evaluate<LayoutUnit>(value->Top(), zoom),
@@ -60,15 +89,13 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
-  computed::LineWidth
-    ToComputed<computed::LineWidth>::operator()(const specified::LineWidth &value,
-                                                const css::StyleBuilderState &state) noexcept
+  computed::LineWidth ToComputed<computed::LineWidth>::operator()(const specified::LineWidth &value,
+                                                                  const StyleBuilderState &state) noexcept
   {
-    auto zoom = state.Style().UsedZoom();
-    auto deviceScaleFactor = state.Style().DeviceScaleFactor();
-    auto fromKeyword = [&](float width) -> computed::LineWidth
+    // Not snapped: `UsedLineWidth` snaps the zoomed width.
+    auto fromKeyword = [](float width) -> computed::LineWidth
     {
-      return computed::LineWidth::Length {FloorToDevicePixel(width * zoom, deviceScaleFactor)};
+      return computed::LineWidth::Length {width};
     };
 
     return krys::SwitchOn(
@@ -77,23 +104,14 @@ namespace krys::web::css::traits
       [&](const auto &number) -> computed::LineWidth
       {
         specified::Length<NonNegative> length {number};
-        const auto &conversionData = state.CssToLengthConversionData();
-        auto result = css::ToComputed(length, conversionData).UnresolvedValue();
-
-        // Any original result that was >= 1 should not be allowed to fall below 1. This keeps border lines
-        // from vanishing.
-        if (zoom < 1.0f && result < 1.0f
-            && css::ToComputed(length, conversionData.CopyWithAdjustedZoom(1.0f)).UnresolvedValue() >= 1.0f)
-        {
-          return computed::LineWidth::Length {1.0f};
-        }
-
-        if (auto minimumLineWidth = 1.0f / deviceScaleFactor; result > 0.0f && result < minimumLineWidth)
-        {
-          return computed::LineWidth::Length {minimumLineWidth};
-        }
-
-        return computed::LineWidth::Length {FloorToDevicePixel(result, deviceScaleFactor)};
+        return css::ToComputed(length, state.CssToLengthConversionData());
       });
+  }
+
+  void Serialise<computed::LineWidth>::operator()(StringBuilder &builder, const computed::LineWidth &value,
+                                                  const RenderStyle &style) noexcept
+  {
+    auto zoom = style.UsedZoomForLength();
+    css::Serialise(builder, computed::LineWidth::Length {UsedLineWidth(value, zoom) / zoom.Value});
   }
 }

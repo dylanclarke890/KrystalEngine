@@ -45,8 +45,8 @@ namespace krys::web::css::computed
     }
 
     return krys::SwitchOn(
-      _value, [&](const GuaranteedInvalid &) { return true; }, [&](const Ref<css::VariableData> &value)
-      { return ArePointingToEqualData(value, std::get<Ref<css::VariableData>>(other._value)); },
+      _value, [&](const GuaranteedInvalid &) { return true; }, [&](const Ref<VariableData> &value)
+      { return ArePointingToEqualData(value, std::get<Ref<VariableData>>(other._value)); },
       [&](const CustomPropertyValue &value) { return value == std::get<CustomPropertyValue>(other._value); },
       [&](const CustomPropertyValueList &value)
       { return value == std::get<CustomPropertyValueList>(other._value); });
@@ -64,7 +64,7 @@ namespace krys::web::css::computed
   {
     auto serialiseValue = [&](const CustomPropertyValue &value)
     {
-      value.SwitchOn([&](const auto &alternative) { css::Serialise(builder, alternative, style); });
+      value.SwitchOn([&](const auto &alternative) { Serialise(builder, alternative, style); });
     };
 
     krys::SwitchOn(
@@ -74,7 +74,7 @@ namespace krys::web::css::computed
         // "The guaranteed-invalid value serializes as the empty string".
         // https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
       },
-      [&](const Ref<css::VariableData> &value) { builder.Append(value->Serialise()); },
+      [&](const Ref<VariableData> &value) { builder.Append(value->Serialise()); },
       [&](const CustomPropertyValue &value) { serialiseValue(value); },
       [&](const CustomPropertyValueList &valueList)
       {
@@ -111,9 +111,9 @@ namespace krys::web::css::computed
 
     auto serialiseValue = [&](const CustomPropertyValue &value)
     {
-      value.SwitchOn([&](const css::computed::Color &color)
-                     { css::computed::SerialisationForCSSTokenization(builder, color); },
-                     [&](const auto &alternative) { css::Serialise(builder, alternative, style); });
+      value.SwitchOn([&](const computed::Color &color)
+                     { computed::SerialisationForCSSTokenization(builder, color); },
+                     [&](const auto &alternative) { Serialise(builder, alternative, style); });
     };
 
     krys::SwitchOn(
@@ -123,7 +123,7 @@ namespace krys::web::css::computed
         // "The guaranteed-invalid value serializes as the empty string".
         // https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
       },
-      [&](const Ref<css::VariableData> &value) { builder.Append(value->Serialise()); },
+      [&](const Ref<VariableData> &value) { builder.Append(value->Serialise()); },
       [&](const CustomPropertyValue &value) { serialiseValue(value); },
       [&](const CustomPropertyValueList &valueList)
       {
@@ -139,20 +139,18 @@ namespace krys::web::css::computed
       });
   }
 
-  const List<css::Token> &CustomProperty::Tokens() const noexcept
+  const List<Token> &CustomProperty::Tokens() const noexcept
   {
     return krys::SwitchOn(
-      _value,
-      [&](const Ref<css::VariableData> &value) -> const List<css::Token> & { return value->Tokens(); },
-      [&](const auto &) -> const List<css::Token> &
+      _value, [&](const Ref<VariableData> &value) -> const List<Token> & { return value->Tokens(); },
+      [&](const auto &) -> const List<Token> &
       {
         if (!_cachedTokens)
         {
-          css::InputStream input {
-            PropertyValueSerialisationForTokenization(RenderStyle::DefaultStyleSingleton())};
-          css::Tokenizer tokenizer {input};
+          InputStream input {PropertyValueSerialisationForTokenization(RenderStyle::DefaultStyleSingleton())};
+          Tokenizer tokenizer {input};
           std::ignore = tokenizer.PumpTokenizer();
-          _cachedTokens = css::VariableData::Create(tokenizer.Tokens());
+          _cachedTokens = VariableData::Create(tokenizer.Tokens());
         }
         return _cachedTokens->Tokens();
       });

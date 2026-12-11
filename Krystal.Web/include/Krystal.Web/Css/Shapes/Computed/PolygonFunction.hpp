@@ -39,21 +39,21 @@ namespace krys::web::css::computed
 {
   struct Polygon
   {
-    using Vertex = css::SpaceSeparated<css::XAndY<css::computed::LengthPercentage<>>>;
-    using VerticesType = css::CommaSeparated<SmallList<Vertex, 0>>;
+    using Vertex = SpaceSeparated<XAndY<computed::LengthPercentage<>>>;
+    using VerticesType = CommaSeparated<SmallList<Vertex, 0>>;
 
     // FIXME: Add support the "round" clause.
 
-    Maybe<css::computed::FillRule> FillRule;
+    Maybe<computed::FillRule> FillRule;
     VerticesType Vertices;
 
-    KRYS_NODISCARD bool operator==(const css::computed::Polygon &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::Polygon &) const noexcept = default;
   };
 
-  using PolygonFunction = css::FunctionNotation<css::ValueId::Polygon, css::computed::Polygon>;
+  using PolygonFunction = FunctionNotation<ValueId::Polygon, computed::Polygon>;
 
   template <size_t I>
-  const auto &get(const css::computed::Polygon &value)
+  const auto &get(const computed::Polygon &value)
   {
     if constexpr (!I)
     {
@@ -81,15 +81,15 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   template <>
-  struct PathComputation<css::computed::Polygon>
+  struct PathComputation<computed::Polygon>
   {
-    KRYS_NODISCARD web::Path operator()(const css::computed::Polygon &, const RectF &) noexcept;
+    KRYS_NODISCARD web::Path operator()(const computed::Polygon &, const RectF &, ZoomFactor) noexcept;
   };
 
   template <>
-  struct WindRuleComputation<css::computed::Polygon>
+  struct WindRuleComputation<computed::Polygon>
   {
-    KRYS_NODISCARD WindRule operator()(const css::computed::Polygon &) noexcept;
+    KRYS_NODISCARD WindRule operator()(const computed::Polygon &) noexcept;
   };
 }
 

@@ -34,27 +34,25 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD css::specified::Saturate ToSpecifiedSaturate(const krys::FilterFunction &function,
-                                                              const RenderStyle &style) noexcept
+  KRYS_NODISCARD specified::Saturate ToSpecifiedSaturate(const krys::FilterFunction &function) noexcept
   {
-    return {css::specified::Saturate::Parameter {
-      css::ToSpecified(css::computed::Number<css::NonNegative> {function.Amount}, style)}};
+    return {specified::Saturate::Parameter {ToSpecified(computed::Number<NonNegative> {function.Amount})}};
   }
 
-  KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Saturate &filter,
-                                                              const StyleBuilderState &state) noexcept
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Saturate &filter,
+                                                         const StyleBuilderState &state) noexcept
   {
     double value;
     if (auto parameter = filter.Value)
     {
-      value = Evaluate<double>(css::ToComputed(*parameter, state));
+      value = Evaluate<double>(ToComputed(*parameter, state));
     }
     else
     {
-      value = css::FilterFunctionDefaultValue<css::specified::SaturateFunction::Name>().Value;
+      value = css::FilterFunctionDefaultValue<specified::SaturateFunction::Name>().Value;
     }
 
     return krys::FilterFunction::ColourFunction(
-      css::FilterFunctionOperationType<css::specified::SaturateFunction::Name>(), value);
+      css::FilterFunctionOperationType<specified::SaturateFunction::Name>(), value);
   }
 }

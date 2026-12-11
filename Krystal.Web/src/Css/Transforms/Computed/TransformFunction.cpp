@@ -48,10 +48,10 @@
 namespace krys::web::css
 {
   TransformOperation
-    ToPlatform<css::computed::TransformFunction>::operator()(const css::computed::TransformFunction &value,
-                                                             const SizeF &size) noexcept
+    ToPlatform<computed::TransformFunction>::operator()(const computed::TransformFunction &value,
+                                                        const SizeF &size, ZoomFactor zoom) noexcept
   {
-    return value.ToPlatform(size);
+    return value.ToPlatform(size, zoom);
   }
 }
 
@@ -64,7 +64,7 @@ namespace krys::web::css
     // `MaxValueForCssLength`, which breaks translating content off to infinity and back.
     KRYS_NODISCARD computed::TranslateLengthPercentage
       ToTranslateLengthPercentage(const specified::LengthPercentage<> &value,
-                                  const css::StyleBuilderState &state) noexcept
+                                  const StyleBuilderState &state) noexcept
     {
       using Result = computed::TranslateLengthPercentage;
       if (auto literal = value.GetLiteral())
@@ -82,7 +82,7 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD computed::Length<> ToTranslateLength(const specified::Length<> &value,
-                                                        const css::StyleBuilderState &state) noexcept
+                                                        const StyleBuilderState &state) noexcept
     {
       if (auto literal = value.GetLiteral())
       {
@@ -112,7 +112,7 @@ namespace krys::web::css::traits
 {
   computed::TransformFunction
     ToComputed<computed::TransformFunction>::operator()(const specified::TransformFunction &value,
-                                                        const css::StyleBuilderState &state) noexcept
+                                                        const StyleBuilderState &state) noexcept
   {
     using Type = computed::TransformFunctionType;
     using Function = computed::TransformFunction;
@@ -149,16 +149,14 @@ namespace krys::web::css::traits
       value,
       [&](const specified::MatrixFunction &matrix)
       {
-        auto zoom = state.CssToLengthConversionData().Zoom();
         auto e = numbers(matrix.Parameters);
-        return Function(computed::MatrixFunction {e[0], e[1], e[2], e[3], e[4] * zoom, e[5] * zoom});
+        return Function(computed::MatrixFunction {e[0], e[1], e[2], e[3], e[4], e[5]});
       },
       [&](const specified::Matrix3DFunction &matrix)
       {
         auto e = numbers(matrix.Parameters);
         TransformationMatrix result(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8], e[9], e[10], e[11],
                                     e[12], e[13], e[14], e[15]);
-        result.Zoom(state.CssToLengthConversionData().Zoom());
         return Function(computed::Matrix3DFunction(result));
       },
       [&](const specified::TranslateFunction &translate)
@@ -336,8 +334,9 @@ namespace krys::web::css::traits
       case Type::Matrix:
       case Type::Matrix3D:
       {
+        // The matrix serialises at the zoom it's used at, which is taken out again.
         TransformationMatrix transform;
-        value.Apply(transform, {});
+        value.Apply(transform, {}, style.UsedZoomForLength());
         css::Serialise(builder, transform, style);
         return;
       }
@@ -354,7 +353,8 @@ namespace krys::web::css::traits
     {
       SerialiseTransformFunction(builder, style, name, computed::Number<> {numbers}...);
     };
-    const double zoom = style.UsedZoom();
+    // The matrix is at the style's used zoom, and its serialisation isn't.
+    const double zoom = style.UsedZoomForLength().Value;
     if (transform.IsAffine())
     {
       append(ValueId::Matrix, transform.A(), transform.B(), transform.C(), transform.D(),

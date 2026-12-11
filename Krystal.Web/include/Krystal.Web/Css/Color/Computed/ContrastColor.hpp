@@ -39,7 +39,7 @@ namespace krys::web::css::computed
   /// on `currentcolor`.
   struct ContrastColor
   {
-    css::computed::Color Color;
+    computed::Color Color;
 
     KRYS_NODISCARD bool operator==(const ContrastColor &) const noexcept = default;
   };
@@ -55,6 +55,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::ContrastColor &unresolved,
-                                                      ColorResolutionState &state) noexcept;
+  KRYS_NODISCARD computed::Color ToComputedColor(const specified::ContrastColor &unresolved,
+                                                 ColorResolutionState &state) noexcept;
 }

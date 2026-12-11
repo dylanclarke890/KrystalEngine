@@ -30,20 +30,20 @@
 
 namespace krys::web::css::computed
 {
-  const css::computed::Color &ColorOrAuto::ColorOrCurrentColor() const noexcept
+  const computed::Color &ColorOrAuto::ColorOrCurrentColor() const noexcept
   {
     if (_value)
     {
       return *_value;
     }
-    return css::computed::Color::GetCurrentColor();
+    return computed::Color::GetCurrentColor();
   }
 }
 
 namespace krys::web::css::traits
 {
   bool Blend<computed::ColorOrAuto>::Equals(const computed::ColorOrAuto &a, const computed::ColorOrAuto &b,
-                                            const css::lerp::Context &context) noexcept
+                                            const lerp::Context &context) noexcept
   {
     bool aAuto = a.IsAuto();
     bool bAuto = b.IsAuto();
@@ -64,7 +64,7 @@ namespace krys::web::css::traits
 
   computed::ColorOrAuto Blend<computed::ColorOrAuto>::operator()(const computed::ColorOrAuto &a,
                                                                  const computed::ColorOrAuto &b,
-                                                                 const css::lerp::Context &context) noexcept
+                                                                 const lerp::Context &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return css::Blend(*a.TryColor(), *b.TryColor(), context);

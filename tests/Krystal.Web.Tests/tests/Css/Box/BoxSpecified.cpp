@@ -1,6 +1,6 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
-#include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
+#include "Krystal.Web/Css/Box/Specified/Margin.hpp"
 #include "Krystal.Web/Css/Box/Specified/MarginTrim.hpp"
 #include "Krystal.Web/Css/Position/Specified/InsetEdge.hpp"
 

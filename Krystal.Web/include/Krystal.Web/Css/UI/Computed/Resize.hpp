@@ -73,7 +73,6 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Resize>
   {
-    KRYS_NODISCARD computed::Resize operator()(const specified::Resize &,
-                                               const css::StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Resize operator()(const specified::Resize &, const StyleBuilderState &) noexcept;
   };
 }

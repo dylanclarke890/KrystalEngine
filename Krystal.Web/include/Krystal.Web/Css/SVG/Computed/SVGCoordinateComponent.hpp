@@ -32,5 +32,5 @@ namespace krys::web::css::computed
   // <'x'/'y'> = <length-percentage>
   // https://svgwg.org/svg2-draft/geometry.html#X
   // https://svgwg.org/svg2-draft/geometry.html#Y
-  using SVGCoordinateComponent = css::computed::LengthPercentage<>;
+  using SVGCoordinateComponent = computed::LengthPercentage<>;
 }

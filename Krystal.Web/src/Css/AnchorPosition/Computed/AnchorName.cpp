@@ -6,20 +6,18 @@
 
 namespace krys::web::css::traits
 {
-  computed::AnchorName
-    ToComputed<computed::AnchorName>::operator()(const specified::AnchorName &value,
-                                                 const css::StyleBuilderState &state) noexcept
+  computed::AnchorName ToComputed<computed::AnchorName>::operator()(const specified::AnchorName &value,
+                                                                    const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::None) -> computed::AnchorName { return keywords::None {}; },
       [&](const CommaSeparated<SmallList<DashedIdentifier, 0>> &names) -> computed::AnchorName
       {
         return computed::AnchorNameList(
-          std::from_range,
-          names
-            | std::views::transform(
-              [&](const DashedIdentifier &name)
-              { return css::computed::ScopedName {name.Value, state.StyleScopeOrdinal()}; }));
+          std::from_range, names
+                             | std::views::transform(
+                               [&](const DashedIdentifier &name)
+                               { return computed::ScopedName {name.Value, state.StyleScopeOrdinal()}; }));
       });
   }
 }

@@ -30,7 +30,14 @@ namespace krys::web::css::tests
     CHECK((*functions)[1]
           == krys::FilterFunction::ColourFunction(krys::FilterFunction::Kind::Grayscale, 0.5));
     CHECK((*functions)[2] == krys::FilterFunction::DropShadow({1, 2}, 3, Colour::black));
-    CHECK(filter.Outsets() == Outsets(*functions));
+    CHECK(filter.Outsets(1.0f) == Outsets(*functions));
+    // The lengths are used at the zoom.
+    CHECK(ZoomedFilterFunction(krys::FilterFunction::Blur(4), 2.0f) == krys::FilterFunction::Blur(8));
+    CHECK(ZoomedFilterFunction(krys::FilterFunction::DropShadow({1, 2}, 3, Colour::black), 2.0f)
+          == krys::FilterFunction::DropShadow({2, 4}, 6, Colour::black));
+    CHECK(ZoomedFilterFunction(
+            krys::FilterFunction::ColourFunction(krys::FilterFunction::Kind::Grayscale, 0.5), 2.0f)
+          == krys::FilterFunction::ColourFunction(krys::FilterFunction::Kind::Grayscale, 0.5));
 
     SECTION("functions")
     {

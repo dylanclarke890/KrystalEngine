@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
+#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGModelObject.hpp"
 
 namespace krys::web
@@ -35,6 +36,7 @@ namespace krys::web
     {
       MotionPathData = MotionPath::MotionPathDataForRenderer(*renderer);
       IsSVGRenderer = Is<LegacyRenderSVGModelObject>(*renderer);
+      Zoom = renderer->Style().UsedZoomForLength();
     }
   }
 }

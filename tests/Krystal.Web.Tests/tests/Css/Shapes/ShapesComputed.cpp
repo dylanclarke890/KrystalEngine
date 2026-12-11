@@ -21,7 +21,7 @@ namespace krys::web::css::tests
     {
       const auto *shape = value.GetShape();
       REQUIRE(shape);
-      return ComputePath(*shape, Reference);
+      return ComputePath(*shape, Reference, css::ZoomFactor {1.0f, 1.0f});
     }
   }
 

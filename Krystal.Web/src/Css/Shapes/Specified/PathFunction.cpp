@@ -43,7 +43,7 @@ namespace krys::web::css
 
     if (isEvenOdd)
     {
-      Serialise(builder, keywords::Evenodd {});
+      Serialise(builder, specified::FillRule::Evenodd);
       builder.Append(u8", ");
     }
 
@@ -58,8 +58,7 @@ namespace krys::web::css::traits
 {
   void Serialise<specified::Path>::operator()(StringBuilder &builder, const specified::Path &value) noexcept
   {
-    SerialisePath(builder, value.FillRule && std::holds_alternative<keywords::Evenodd>(*value.FillRule),
-                  value.Data.ByteStream);
+    SerialisePath(builder, value.FillRule == specified::FillRule::Evenodd, value.Data.ByteStream);
   }
 
   void CollectDependencies<specified::Path::PathData>::operator()(ComputedStyleDependencies &,

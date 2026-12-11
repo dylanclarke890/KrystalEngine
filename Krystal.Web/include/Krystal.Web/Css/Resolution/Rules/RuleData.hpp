@@ -63,7 +63,7 @@ namespace krys::web::css
     uint32 _isEnabled : 1 {true};
     // If we have more rules than 2^bitcount here we'll get confused about rule order.
     uint32 _position : 21;
-    css::SelectorFilter::Hashes _descendantSelectorIdentifierHashes;
+    SelectorFilter::Hashes _descendantSelectorIdentifierHashes;
 
   public:
     RuleData(const css::StyleRule &styleRule, uint32 selectorIndex, uint32 selectorListIndex, uint32 position,
@@ -104,9 +104,9 @@ namespace krys::web::css
       return static_cast<MatchBasedOnRuleHash>(_matchBasedOnRuleHash);
     }
 
-    KRYS_NODISCARD css::PropertyAllowlist GetPropertyAllowlist() const noexcept
+    KRYS_NODISCARD PropertyAllowlist GetPropertyAllowlist() const noexcept
     {
-      return static_cast<css::PropertyAllowlist>(_propertyAllowlist);
+      return static_cast<PropertyAllowlist>(_propertyAllowlist);
     }
 
     KRYS_NODISCARD EnumSet<UsedRuleType> UsedRuleTypes() const noexcept
@@ -124,7 +124,7 @@ namespace krys::web::css
       _isEnabled = value;
     }
 
-    KRYS_NODISCARD const css::SelectorFilter::Hashes &DescendantSelectorIdentifierHashes() const noexcept
+    KRYS_NODISCARD const SelectorFilter::Hashes &DescendantSelectorIdentifierHashes() const noexcept
     {
       return _descendantSelectorIdentifierHashes;
     }

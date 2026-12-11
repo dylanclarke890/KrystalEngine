@@ -25,10 +25,61 @@
 #pragma once
 
 #include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKey.hpp"
+#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Core/TypeTraits.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include <random>
+
+namespace krys::web::css::specified::calc
+{
+  struct RandomCachingKey
+  {
+    using IdentifierVariant = Variant<Random::SharingOptions::Auto, CSSOMStringAtom>;
+
+    IdentifierVariant Identifier;
+
+    RandomCachingKey(IdentifierVariant identifier) noexcept : Identifier {krys::move(identifier)}
+    {
+    }
+
+    KRYS_NODISCARD bool operator==(const RandomCachingKey &) const noexcept = default;
+  };
+
+  struct RandomCachingKeyHash
+  {
+    KRYS_NODISCARD static size_t Hash(const RandomCachingKey &key) noexcept
+    {
+      return krys::SwitchOn(
+        key.Identifier,
+        [&](const Random::SharingOptions::Auto &autoValue) -> size_t
+        {
+          return krys::CombineFastHashes(key.Identifier.index(), ToUnderlying(autoValue.Property),
+                                         autoValue.Index);
+        },
+        [&](const CSSOMStringAtom &string) -> size_t
+        { return krys::CombineFastHashes(key.Identifier.index(), string); });
+    }
+
+    // Lets `HashMap` use this as its hasher.
+    KRYS_NODISCARD size_t operator()(const RandomCachingKey &key) const noexcept
+    {
+      return Hash(key);
+    }
+  };
+}
+
+namespace krys
+{
+  template <>
+  struct FastHash<krys::web::css::specified::calc::RandomCachingKey>
+      : public krys::web::css::specified::calc::RandomCachingKeyHash
+  {
+  };
+}
 
 namespace krys::web::css::specified::calc
 {

@@ -77,11 +77,17 @@ namespace krys::web::css::tests
       CHECK(HasImageInAnyLayer(layers));
       CHECK(HasImageWithAttachment(layers, css::computed::FillAttachment::FixedBackground));
       CHECK_FALSE(HasAnyBackgroundClipText(layers));
+      CHECK_FALSE(HasEntirelyFixedBackground(layers));
+      CHECK(FindLayerImage(layers, layers[0].GetImage().TryStyleImage()->Data())
+            == layers[0].GetImage().TryStyleImage());
+      CHECK_FALSE(FindLayerImage(layers, &layers));
 
-      // Each layer's clip max is the widest clip from it to the bottom layer.
-      ComputeClipMax(layers);
-      CHECK_FALSE(layers[0].ClipOccludesNextLayers());
-      CHECK(layers[1].ClipOccludesNextLayers());
+      // The initial values are css-backgrounds-3's, and a blend mode is part of a layer's value.
+      css::computed::BackgroundLayer blended;
+      CHECK(blended.GetBlendMode() == BlendMode::Normal);
+      blended.SetBlendMode(BlendMode::Multiply);
+      CHECK(blended.IsBlendModeSet());
+      CHECK_FALSE((blended == css::computed::BackgroundLayer {}));
 
       // The shorthand position is the two longhands.
       css::computed::BackgroundLayer positioned;

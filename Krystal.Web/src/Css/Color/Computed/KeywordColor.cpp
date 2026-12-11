@@ -33,21 +33,21 @@
 
 namespace krys::web::css
 {
-  css::computed::Color ToComputedColor(const css::specified::KeywordColor &unresolved,
-                                       ColorResolutionState &state) noexcept
+  computed::Color ToComputedColor(const specified::KeywordColor &unresolved,
+                                  ColorResolutionState &state) noexcept
   {
     Ref protectedDocument = state.Document;
     switch (unresolved.Value)
     {
-      case css::ValueId::InternalDocumentTextColor: return {protectedDocument->TextColor()};
-      case css::ValueId::WebkitLink:                return {protectedDocument->LinkColor(state.Style)};
-      case css::ValueId::WebkitActivelink:          return {protectedDocument->ActiveLinkColor(state.Style)};
-      case css::ValueId::WebkitFocusRingColor:
+      case ValueId::InternalDocumentTextColor: return {protectedDocument->TextColor()};
+      case ValueId::WebkitLink:                return {protectedDocument->LinkColor(state.Style)};
+      case ValueId::WebkitActivelink:          return {protectedDocument->ActiveLinkColor(state.Style)};
+      case ValueId::WebkitFocusRingColor:
         return {RenderTheme::Singleton().FocusRingColor(protectedDocument->StyleColorOptions(&state.Style))};
-      case css::ValueId::Currentcolor: return {css::computed::CurrentColor()};
+      case ValueId::Currentcolor: return {computed::CurrentColor()};
       default:
-        return {css::specified::ColorFromKeyword(unresolved.Value,
-                                                 protectedDocument->StyleColorOptions(&state.Style))};
+        return {
+          specified::ColorFromKeyword(unresolved.Value, protectedDocument->StyleColorOptions(&state.Style))};
     }
   }
 }

@@ -30,23 +30,23 @@
 namespace krys::web::css
 {
   EnumSet<web::TouchAction>
-    ToPlatform<css::computed::TouchAction>::operator()(const css::computed::TouchAction &value) noexcept
+    ToPlatform<computed::TouchAction>::operator()(const computed::TouchAction &value) noexcept
   {
     return krys::SwitchOn(
-      value, [](const css::keywords::Auto &) -> EnumSet<web::TouchAction> { return web::TouchAction::Auto; },
-      [](const css::keywords::None &) -> EnumSet<web::TouchAction> { return web::TouchAction::None; },
-      [](const css::keywords::Manipulation &) -> EnumSet<web::TouchAction>
+      value, [](const keywords::Auto &) -> EnumSet<web::TouchAction> { return web::TouchAction::Auto; },
+      [](const keywords::None &) -> EnumSet<web::TouchAction> { return web::TouchAction::None; },
+      [](const keywords::Manipulation &) -> EnumSet<web::TouchAction>
       { return web::TouchAction::Manipulation; },
-      [](const css::computed::TouchActionValueEnumSet &set) -> EnumSet<web::TouchAction>
+      [](const computed::TouchActionValueEnumSet &set) -> EnumSet<web::TouchAction>
       {
         EnumSet<web::TouchAction> result;
         for (auto action : set)
         {
           switch (action)
           {
-            case css::computed::TouchActionValue::PanX:      result.Add(web::TouchAction::PanX); break;
-            case css::computed::TouchActionValue::PanY:      result.Add(web::TouchAction::PanY); break;
-            case css::computed::TouchActionValue::PinchZoom: result.Add(web::TouchAction::PinchZoom); break;
+            case computed::TouchActionValue::PanX:      result.Add(web::TouchAction::PanX); break;
+            case computed::TouchActionValue::PanY:      result.Add(web::TouchAction::PanY); break;
+            case computed::TouchActionValue::PinchZoom: result.Add(web::TouchAction::PinchZoom); break;
           }
         }
         return result;

@@ -38,13 +38,14 @@ namespace krys::web::layout
     template <typename PreferredLineHeightFunctor>
     KRYS_NODISCARD InlineLevelBox::VerticalAlignment
       ToInlineBoxLevelVerticalAlign(const css::computed::VerticalAlign &verticalAlign,
-                                    PreferredLineHeightFunctor &&preferredLineHeightFunctor) noexcept
+                                    PreferredLineHeightFunctor &&preferredLineHeightFunctor,
+                                    css::ZoomFactor zoom) noexcept
     {
       return verticalAlign.SwitchOn(
         [&](const css::computed::VerticalAlign::Length &length) -> InlineLevelBox::VerticalAlignment
         {
           return css::Evaluate<InlineLayoutUnit>(
-            length, std::forward<PreferredLineHeightFunctor>(preferredLineHeightFunctor), css::ZoomNeeded {});
+            length, std::forward<PreferredLineHeightFunctor>(preferredLineHeightFunctor), zoom);
         },
         [](const auto &keyword) -> InlineLevelBox::VerticalAlignment { return keyword; });
     }
@@ -64,8 +65,8 @@ namespace krys::web::layout
                 InlineLayoutUnit(style.GetFontCascade().GetFontDescription().ComputedSize),
                 css::keywords::Baseline {}})
   {
-    _style.VerticalAlignmentValue =
-      ToInlineBoxLevelVerticalAlign(style.VerticalAlign(), [this] { return PreferredLineHeight(); });
+    _style.VerticalAlignmentValue = ToInlineBoxLevelVerticalAlign(
+      style.VerticalAlign(), [this] { return PreferredLineHeight(); }, style.UsedZoomForLength());
   }
 
   InlineLevelBox InlineLevelBox::CreateAtomicInlineBox(const Box &layoutBox, const RenderStyle &style,

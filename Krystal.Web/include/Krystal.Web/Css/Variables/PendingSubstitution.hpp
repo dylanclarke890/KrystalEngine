@@ -82,7 +82,7 @@ namespace krys::web::css
 
     /// @brief The declaration of longhand @p propertyId that substituting the shorthand's references gives,
     /// or null if it's invalid. It's valid until the references are next resolved.
-    KRYS_NODISCARD const Property *ResolveProperty(css::StyleBuilder &builder,
+    KRYS_NODISCARD const Property *ResolveProperty(StyleBuilder &builder,
                                                    PropertyId propertyId) const noexcept;
   };
 }

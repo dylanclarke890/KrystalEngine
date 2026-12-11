@@ -39,7 +39,7 @@
 namespace krys::web::css::computed
 {
   template <typename D, size_t Index>
-  using RelativeColorComponent = css::GetCSSColorParseTypeWithCalcAndSymbolsComponentResult<D, Index>;
+  using RelativeColorComponent = GetCSSColorParseTypeWithCalcAndSymbolsComponentResult<D, Index>;
 
   /// @brief A relative colour whose origin couldn't be resolved during style building because it depends on
   /// `currentcolor`.
@@ -48,8 +48,8 @@ namespace krys::web::css::computed
   {
     using Descriptor = D;
 
-    css::computed::Color Origin;
-    css::CSSColorParseTypeWithCalcAndSymbols<Descriptor> Components;
+    computed::Color Origin;
+    CSSColorParseTypeWithCalcAndSymbols<Descriptor> Components;
 
     KRYS_NODISCARD bool operator==(const RelativeColor<Descriptor> &) const noexcept = default;
   };
@@ -57,14 +57,14 @@ namespace krys::web::css::computed
   template <typename D>
   KRYS_NODISCARD Colour ResolveColor(const RelativeColor<D> &relative, const Colour &currentColor) noexcept
   {
-    return css::specified::ResolveNoConversionDataRequired(css::specified::RelativeColorResolver<D> {
+    return specified::ResolveNoConversionDataRequired(specified::RelativeColorResolver<D> {
       .Origin = relative.Origin.ResolveColor(currentColor), .Components = relative.Components});
   }
 
   template <typename D>
   KRYS_NODISCARD bool ContainsCurrentColor(const RelativeColor<D> &relative) noexcept
   {
-    return css::computed::ContainsCurrentColor(relative.Origin);
+    return computed::ContainsCurrentColor(relative.Origin);
   }
 
   template <typename D>
@@ -89,16 +89,16 @@ namespace krys::web::css::computed
     const auto &[c1, c2, c3, alpha] = relative.Components;
 
     builder.Append(u8' ');
-    css::Serialise(builder, c1);
+    Serialise(builder, c1);
     builder.Append(u8' ');
-    css::Serialise(builder, c2);
+    Serialise(builder, c2);
     builder.Append(u8' ');
-    css::Serialise(builder, c3);
+    Serialise(builder, c3);
 
     if (alpha)
     {
       builder.Append(u8" / ");
-      css::Serialise(builder, *alpha);
+      Serialise(builder, *alpha);
     }
 
     builder.Append(u8')');
@@ -116,8 +116,8 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <typename D>
-  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::RelativeColor<D> &unresolved,
-                                                      ColorResolutionState &state) noexcept
+  KRYS_NODISCARD computed::Color ToComputedColor(const specified::RelativeColor<D> &unresolved,
+                                                 ColorResolutionState &state) noexcept
   {
     ColorResolutionStateNester nester {state};
 
@@ -127,19 +127,18 @@ namespace krys::web::css
       // If the origin is not absolute, we cannot fully resolve the color yet.
       // Instead, we simplify the calc values using the conversion data, and
       // return a css::computed::RelativeColor to be resolved at use time.
-      return css::computed::Color {css::computed::RelativeColor<D> {
+      return computed::Color {computed::RelativeColor<D> {
         .Origin = krys::move(origin),
-        .Components = css::specified::SimplifyUnevaluatedCalc<D>(unresolved.Components, state.ConversionData,
-                                                                 css::SymbolTable {}),
+        .Components =
+          specified::SimplifyUnevaluatedCalc<D>(unresolved.Components, state.ConversionData, SymbolTable {}),
       }};
     }
 
     // If the origin is absolute, we can fully resolve the entire color.
-    auto color =
-      css::specified::Resolve(css::specified::RelativeColorResolver<D> {.Origin = origin.GetResolvedColor(),
-                                                                        .Components = unresolved.Components},
-                              state.ConversionData);
+    auto color = specified::Resolve(specified::RelativeColorResolver<D> {.Origin = origin.GetResolvedColor(),
+                                                                         .Components = unresolved.Components},
+                                    state.ConversionData);
 
-    return {css::computed::ResolvedColor {krys::move(color)}};
+    return {computed::ResolvedColor {krys::move(color)}};
   }
 }

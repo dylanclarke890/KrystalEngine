@@ -74,7 +74,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::EasingFunction>
   {
     KRYS_NODISCARD computed::EasingFunction operator()(const specified::EasingFunction &,
-                                                       const css::StyleBuilderState &) noexcept;
+                                                       const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -88,11 +88,10 @@ namespace krys::web::css
 {
   // MARK: - Deprecated Conversions
 
-  KRYS_NODISCARD TimingFunction
-    CreateTimingFunctionDeprecated(const css::specified::EasingFunction &) noexcept;
+  KRYS_NODISCARD TimingFunction CreateTimingFunctionDeprecated(const specified::EasingFunction &) noexcept;
 
   /// @brief The timing function @p value gives; empty if it isn't an easing function.
-  KRYS_NODISCARD Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Property &) noexcept;
+  KRYS_NODISCARD Maybe<TimingFunction> CreateTimingFunctionDeprecated(const Property &) noexcept;
 
   /// @brief @p function as an `<easing-function>`, for the Web Animations API: a cubic Bézier curve with a
   /// keyword's control points as the keyword, and `steps()` jumping at the end without its position.

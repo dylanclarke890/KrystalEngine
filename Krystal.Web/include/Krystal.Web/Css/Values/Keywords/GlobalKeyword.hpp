@@ -33,6 +33,7 @@
 
 namespace krys::web::css
 {
+  // FIXME: revert-rule (https://drafts.csswg.org/css-cascade-5/#revert-rule-keyword).
   enum class GlobalKeyword : uint8
   {
     Initial,

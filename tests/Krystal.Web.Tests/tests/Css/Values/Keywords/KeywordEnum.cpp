@@ -81,7 +81,6 @@ namespace krys::web::css::tests
                         FontVariantCaps::Titling}));
 
       // Aliases map to their canonical value.
-      CHECK(FromValueId<css::computed::Overflow>(ValueId::Overlay) == css::computed::Overflow::Auto);
       CHECK(FromValueId<Kerning>(ValueId::None) == Kerning::NoShift);
       CHECK(FromValueId<css::computed::BreakBetween>(ValueId::Left) == css::computed::BreakBetween::LeftPage);
 

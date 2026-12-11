@@ -32,15 +32,13 @@
 
 namespace krys::web::css::traits
 {
-  css::computed::NameScope
-    ToComputed<css::computed::NameScope>::operator()(const specified::NameScope &value,
-                                                     const css::StyleBuilderState &state) noexcept
+  computed::NameScope ToComputed<computed::NameScope>::operator()(const specified::NameScope &value,
+                                                                  const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](keywords::None) -> css::computed::NameScope { return keywords::None {}; },
-      [&](keywords::All) -> css::computed::NameScope
-      { return {keywords::All {}, state.StyleScopeOrdinal()}; },
-      [&](const CommaSeparated<SmallList<DashedIdentifier, 0>> &names) -> css::computed::NameScope
+      value.Value, [](keywords::None) -> computed::NameScope { return keywords::None {}; },
+      [&](keywords::All) -> computed::NameScope { return {keywords::All {}, state.StyleScopeOrdinal()}; },
+      [&](const CommaSeparated<SmallList<DashedIdentifier, 0>> &names) -> computed::NameScope
       {
         CommaSeparated<ListHashSet<CustomIdentifier>> set;
         for (const auto &name : names)

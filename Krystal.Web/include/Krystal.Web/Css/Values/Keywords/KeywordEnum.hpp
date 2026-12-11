@@ -38,6 +38,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -58,7 +59,8 @@
 ///   });
 /// }
 ///
-/// Its parsing, its conversion from a specified value and its serialisation follow from that. An enumerator
+/// Its parsing, its conversion from a specified value, its serialisation and its blending (none between two
+/// keywords) follow from that. An enumerator
 /// with several keywords is written out as the first. One that only the engine sets has none.
 ///
 /// A property whose specified and computed values are the same keywords uses one enum for both, if each
@@ -198,6 +200,22 @@ namespace krys::web::css::traits
     }
   };
 
+  /// @brief Keywords don't interpolate: only the same keyword blends, to itself.
+  template <KeywordEnum T>
+  struct Blend<T>
+  {
+    KRYS_NODISCARD constexpr static bool CanBlend(T from, T to) noexcept
+    {
+      return from == to;
+    }
+
+    template <typename TContext>
+    KRYS_NODISCARD constexpr T operator()(T from, T, const TContext &) noexcept
+    {
+      return from;
+    }
+  };
+
   template <IsEnum T>
   struct Serialise<T>
   {
@@ -207,8 +225,8 @@ namespace krys::web::css::traits
     }
   };
 
-  /// @brief Converts a specified keyword, or a variant or wrapper of them. They must all be in the enum's
-  /// table.
+  /// @brief Converts a specified keyword, another keyword enum, or a variant or wrapper of them. They must
+  /// all be in the enum's table.
   template <IsEnum T>
   struct ToComputed<T>
   {
@@ -216,6 +234,16 @@ namespace krys::web::css::traits
     KRYS_NODISCARD T operator()(const KeywordValueConstant<C> &keyword) noexcept
     {
       return FromKeyword<T>(keyword);
+    }
+
+    /// @brief Converts another keyword enum by its keyword, which must be in this enum's table.
+    template <KeywordEnum TValue>
+    requires(!SameType<TValue, T>)
+    KRYS_NODISCARD T operator()(TValue value) noexcept
+    {
+      auto converted = FromValueId<T>(ToValueId(value));
+      krys_debug_assert_msg(converted.has_value(), "The enum's EnumKeywords doesn't have this keyword");
+      return *converted;
     }
 
     template <VariantLike TValue>

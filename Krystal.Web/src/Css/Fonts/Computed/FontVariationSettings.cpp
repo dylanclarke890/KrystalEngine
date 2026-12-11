@@ -38,7 +38,7 @@ namespace krys::web::css::traits
 {
   computed::FontVariationSettings
     ToComputed<computed::FontVariationSettings>::operator()(const specified::FontVariationSettings &value,
-                                                            const css::StyleBuilderState &state) noexcept
+                                                            const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Normal keyword) -> computed::FontVariationSettings { return keyword; },

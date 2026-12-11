@@ -3,7 +3,7 @@
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/RuleTestUtils.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKey.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 

@@ -16,7 +16,7 @@ namespace krys::web::css::specified
   struct AspectRatio
   {
     Maybe<keywords::Auto> Auto;
-    Maybe<css::specified::Ratio> Ratio;
+    Maybe<specified::Ratio> Ratio;
 
     KRYS_NODISCARD bool operator==(const AspectRatio &) const noexcept = default;
   };

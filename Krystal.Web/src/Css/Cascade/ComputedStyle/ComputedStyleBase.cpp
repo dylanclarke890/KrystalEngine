@@ -49,7 +49,7 @@
 namespace krys::web::css
 {
   static_assert(PublicPseudoIDBits == AllPublicPseudoElementTypes.size());
-  static_assert(!(static_cast<unsigned>(css::computed::maxTextTransformValue) >> TextTransformBits));
+  static_assert(!(static_cast<unsigned>(computed::maxTextTransformValue) >> TextTransformBits));
 
   // Value zero is used to indicate no pseudo-element.
   static_assert(!((ToUnderlying(web::PseudoElementType::HighestEnumValue) + 1) >> PseudoElementTypeBits));
@@ -108,7 +108,7 @@ namespace krys::web::css
 
   // MARK: - Custom properties
 
-  const css::computed::CustomProperty *
+  const computed::CustomProperty *
     ComputedStyleBase::CustomPropertyValue(const CSSOMStringAtom &name) const noexcept
   {
     for (auto *map : {&NonInheritedCustomProperties(), &InheritedCustomProperties()})
@@ -121,7 +121,7 @@ namespace krys::web::css
     return nullptr;
   }
 
-  void ComputedStyleBase::SetCustomPropertyValue(Ref<const css::computed::CustomProperty> value,
+  void ComputedStyleBase::SetCustomPropertyValue(Ref<const computed::CustomProperty> value,
                                                  bool isInherited) noexcept
   {
     auto &name = value->GetName();
@@ -282,12 +282,12 @@ namespace krys::web::css
     return GetFontDescription().ComputedSize;
   }
 
-  const css::computed::LineHeight &ComputedStyleBase::SpecifiedLineHeight() const noexcept
+  const computed::LineHeight &ComputedStyleBase::SpecifiedLineHeight() const noexcept
   {
     return _inheritedData->LineHeight;
   }
 
-  void ComputedStyleBase::SetLetterSpacingFromAnimation(css::computed::LetterSpacing value) noexcept
+  void ComputedStyleBase::SetLetterSpacingFromAnimation(computed::LetterSpacing value) noexcept
   {
     if (value != _inheritedData->FontData->LetterSpacing)
     {
@@ -297,7 +297,7 @@ namespace krys::web::css
     }
   }
 
-  void ComputedStyleBase::SetWordSpacingFromAnimation(css::computed::WordSpacing value) noexcept
+  void ComputedStyleBase::SetWordSpacingFromAnimation(computed::WordSpacing value) noexcept
   {
     if (value != _inheritedData->FontData->WordSpacing)
     {

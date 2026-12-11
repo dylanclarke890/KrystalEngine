@@ -45,7 +45,7 @@ namespace krys::web
 namespace krys::web::css
 {
   struct ZoomFactor;
-  struct ZoomNeeded;
+  struct ZoomFactor;
 }
 
 namespace krys::web
@@ -93,22 +93,23 @@ namespace krys::web
     KRYS_NODISCARD float ValueForLength(const css::computed::PreferredSize &, css::ZoomFactor usedZoom,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const css::computed::LengthPercentage<> &, css::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::LengthPercentage<> &, css::ZoomFactor usedZoom,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
     KRYS_NODISCARD float ValueForLength(const css::computed::LengthPercentage<css::NonNegative> &,
-                                        css::ZoomNeeded, SVGLengthMode = SVGLengthMode::Other) noexcept;
-
-    KRYS_NODISCARD float ValueForLength(const css::computed::SVGRadiusComponent &, css::ZoomNeeded,
+                                        css::ZoomFactor usedZoom,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const css::computed::StrokeDasharrayValue &, css::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::SVGRadiusComponent &, css::ZoomFactor usedZoom,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const css::computed::StrokeDashoffset &, css::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::StrokeDasharrayValue &, css::ZoomFactor usedZoom,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const css::computed::StrokeWidth &, css::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::StrokeDashoffset &, css::ZoomFactor usedZoom,
+                                        SVGLengthMode = SVGLengthMode::Other) noexcept;
+
+    KRYS_NODISCARD float ValueForLength(const css::computed::StrokeWidth &, css::ZoomFactor usedZoom,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
     KRYS_NODISCARD ExceptionOr<float> ResolveValueToUserUnits(float, const css::LengthPercentageUnit &,
@@ -137,21 +138,12 @@ namespace krys::web
 
     KRYS_NODISCARD float ComputeNonCalcLength(float, css::LengthUnit) const noexcept;
 
-    KRYS_NODISCARD float RemoveZoomFromFontOrRootFontRelativeLength(float value,
-                                                                    css::LengthUnit) const noexcept;
-
     KRYS_NODISCARD Maybe<css::ToLengthConversionData> CssConversionData() const noexcept;
 
     KRYS_NODISCARD const SVGElement *Context() const noexcept;
 
     template <typename TSize>
     KRYS_NODISCARD float ValueForSizeType(const TSize &, css::ZoomFactor usedZoom,
-                                          SVGLengthMode = SVGLengthMode::Other) noexcept
-    requires(TSize::Fixed::Range.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed
-             || TSize::Calc::Range.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed);
-
-    template <typename TSize>
-    KRYS_NODISCARD float ValueForSizeType(const TSize &, css::ZoomNeeded,
                                           SVGLengthMode = SVGLengthMode::Other) noexcept;
   };
 }

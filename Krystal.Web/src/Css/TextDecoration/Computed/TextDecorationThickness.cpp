@@ -47,9 +47,8 @@ namespace krys::web::css::computed
   {
     return krys::SwitchOn(
       _value,
-      [&](const css::keywords::Auto &) { return style.ComputedFontSize() / css::textDecorationBaseFontSize; },
-      [&](const css::keywords::FromFont &)
-      { return style.MetricsOfPrimaryFont().UnderlineThickness.value_or(0); },
+      [&](const keywords::Auto &) { return style.ComputedFontSize() / css::textDecorationBaseFontSize; },
+      [&](const keywords::FromFont &) { return style.MetricsOfPrimaryFont().UnderlineThickness.value_or(0); },
       [&](const TextDecorationThicknessLength &length)
       { return css::Evaluate<float>(length, style.ComputedFontSize(), style.UsedZoomForLength()); });
   }
@@ -59,7 +58,7 @@ namespace krys::web::css::traits
 {
   computed::TextDecorationThickness
     ToComputed<computed::TextDecorationThickness>::operator()(const specified::TextDecorationThickness &value,
-                                                              const css::StyleBuilderState &state) noexcept
+                                                              const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(value,
                           [&](const auto &value) -> computed::TextDecorationThickness
@@ -71,14 +70,14 @@ namespace krys::web::css::traits
                             else
                             {
                               return computed::TextDecorationThicknessLength {
-                                css::ToComputed(specified::LengthPercentage<AllUnzoomed> {value}, state)};
+                                css::ToComputed(specified::LengthPercentage<All> {value}, state)};
                             }
                           });
   }
 
   bool Blend<computed::TextDecorationThickness>::CanBlend(const computed::TextDecorationThickness &a,
                                                           const computed::TextDecorationThickness &b,
-                                                          const css::lerp::Context &context) noexcept
+                                                          const lerp::Context &context) noexcept
   {
     if (a.IsAuto() || b.IsAuto())
     {
@@ -90,7 +89,7 @@ namespace krys::web::css::traits
   computed::TextDecorationThickness
     Blend<computed::TextDecorationThickness>::operator()(const computed::TextDecorationThickness &a,
                                                          const computed::TextDecorationThickness &b,
-                                                         const css::lerp::Context &context) noexcept
+                                                         const lerp::Context &context) noexcept
   {
     return computed::TextDecorationThicknessLength {computed::TextDecorationThicknessLength::Fixed {
       web::Blend(a.Resolve(context.FromStyle), b.Resolve(context.ToStyle), context)}};

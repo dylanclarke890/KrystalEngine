@@ -65,13 +65,13 @@ namespace krys::web::css::computed
   };
 
   /// @brief What the computed numbers with a single value have in common.
-  template <typename U, css::NumericRange R, typename V>
+  template <typename U, NumericRange R, typename V>
   struct SingleValueNumeric
   {
     template <typename>
     friend struct PrimitiveNumericMarkableTraits;
 
-    using CSS = css::specified::PrimitiveNumeric<U, R>;
+    using CSS = specified::PrimitiveNumeric<U, R>;
     using Literal = typename CSS::Literal;
     using UnitType = typename CSS::UnitType;
     using UnitTraits = typename CSS::UnitTraits;
@@ -86,20 +86,20 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr SingleValueNumeric(css::UnitConstant<UnitTraits::Canonical> constant) noexcept
+    constexpr SingleValueNumeric(UnitConstant<UnitTraits::Canonical> constant) noexcept
         : Value {ClampTo<ResolvedValueType>(constant.Value)}
     {
     }
 
     /// @brief An `<integer>` from a number constant.
-    constexpr SingleValueNumeric(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+    constexpr SingleValueNumeric(UnitConstant<NumberUnit::Number> constant) noexcept
     requires SameType<U, IntegerUnit>
         : Value {ClampTo<ResolvedValueType>(constant.Value)}
     {
     }
 
     /// @brief A `<number>` from an integer constant.
-    constexpr SingleValueNumeric(css::UnitConstant<css::IntegerUnit::Integer> constant) noexcept
+    constexpr SingleValueNumeric(UnitConstant<IntegerUnit::Integer> constant) noexcept
     requires SameType<U, NumberUnit>
         : Value {ClampTo<ResolvedValueType>(constant.Value)}
     {
@@ -180,15 +180,16 @@ namespace krys::web::css::computed
   };
 
   // Default implementation of `PrimitiveNumeric` for non-composite numeric types.
-  template <typename U, css::NumericRange R, typename V>
+  template <typename U, NumericRange R, typename V>
   struct PrimitiveNumeric : SingleValueNumeric<U, R, V>
   {
     using SingleValueNumeric<U, R, V>::SingleValueNumeric;
   };
 
-  /// @brief A length. Its value is only for `ResolveZoom` and `UnresolvedValue`, so that reading one takes
-  /// the zoom into account.
-  template <css::NumericRange R, typename V>
+  /// @brief A length, without the `zoom` property's effect: that's applied to the used value. Its value is
+  /// only for `ResolveZoom` and `UnresolvedValue`, so that using one takes the zoom into account.
+  /// @see https://drafts.csswg.org/css-viewport-1/#zoom-property
+  template <NumericRange R, typename V>
   struct PrimitiveNumeric<LengthUnit, R, V> : SingleValueNumeric<LengthUnit, R, V>
   {
   private:
@@ -198,14 +199,8 @@ namespace krys::web::css::computed
   public:
     using Base::Base;
 
-    KRYS_NODISCARD constexpr auto ResolveZoom(css::ZoomNeeded) const noexcept
-    requires(R.ZoomOptions == css::NumericRangeZoomOptions::Default)
-    {
-      return Value;
-    }
-
-    KRYS_NODISCARD constexpr auto ResolveZoom(css::ZoomFactor zoom) const noexcept
-    requires(R.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed)
+    /// @brief The used length at @p zoom.
+    KRYS_NODISCARD constexpr auto ResolveZoom(ZoomFactor zoom) const noexcept
     {
       return Value * zoom.Value;
     }
@@ -217,14 +212,13 @@ namespace krys::web::css::computed
   };
 
   // Specialization of `PrimitiveNumeric` for composite dimension-percentage types.
-  template <css::CompositeUnitEnum U, css::NumericRange R, typename V>
+  template <CompositeUnitEnum U, NumericRange R, typename V>
   struct PrimitiveNumeric<U, R, V>
       : DimensionPercentageVariant<
-          PrimitiveNumeric<std::tuple_element_t<0, typename css::UnitTraits<U>::Composite>, R, V>,
-          PrimitiveNumeric<PercentageUnit, R, V>, UnevaluatedCalc<css::specified::PrimitiveNumeric<U, R>>,
-          false>
+          PrimitiveNumeric<std::tuple_element_t<0, typename UnitTraits<U>::Composite>, R, V>,
+          PrimitiveNumeric<PercentageUnit, R, V>, UnevaluatedCalc<specified::PrimitiveNumeric<U, R>>, false>
   {
-    using CSS = css::specified::PrimitiveNumeric<U, R>;
+    using CSS = specified::PrimitiveNumeric<U, R>;
     using Literal = typename CSS::Literal;
     using UnitType = typename CSS::UnitType;
     using UnitTraits = typename CSS::UnitTraits;
@@ -307,9 +301,9 @@ namespace krys::web::css
 
   /// @brief The specified number for the computed @p value.
   template <computed::Numeric TValue>
-  KRYS_NODISCARD auto ToSpecified(const TValue &value, const RenderStyle &style) noexcept
+  KRYS_NODISCARD auto ToSpecified(const TValue &value) noexcept
   {
-    return ToSpecified<typename TValue::CSS>(value, style);
+    return ToSpecified<typename TValue::CSS>(value);
   }
 
   // NOLINTEND(cppcoreguidelines-missing-std-forward)
@@ -334,7 +328,7 @@ namespace krys::web::css
 namespace krys::web::css::computed
 {
   /// @brief A `<number>` or a `<percentage>`, which computes to the number it's the same as.
-  template <css::NumericRange nR = css::All, css::NumericRange pR = nR, typename V = double>
+  template <NumericRange nR = All, NumericRange pR = nR, typename V = double>
   struct NumberOrPercentageResolvedToNumber
   {
     using Number = Number<nR, V>;
@@ -356,13 +350,12 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr NumberOrPercentageResolvedToNumber(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+    constexpr NumberOrPercentageResolvedToNumber(UnitConstant<NumberUnit::Number> constant) noexcept
         : NumberOrPercentageResolvedToNumber {Number {constant}}
     {
     }
 
-    constexpr NumberOrPercentageResolvedToNumber(
-      css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+    constexpr NumberOrPercentageResolvedToNumber(UnitConstant<PercentageUnit::Percentage> constant) noexcept
         : NumberOrPercentageResolvedToNumber {Percentage {constant}}
     {
     }

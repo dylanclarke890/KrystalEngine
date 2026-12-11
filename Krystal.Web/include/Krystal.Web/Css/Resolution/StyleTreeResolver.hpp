@@ -96,7 +96,7 @@ namespace krys::web::css
 
     struct Scope : RefCounted<Scope>
     {
-      Ref<css::StyleResolver> Resolver;
+      Ref<StyleResolver> Resolver;
       css::SelectorMatchingState SelectorMatchingState;
       RefPtr<web::ShadowRoot> ShadowRoot;
       RefPtr<Scope> EnclosingScope;
@@ -147,7 +147,7 @@ namespace krys::web::css
       UniquePtr<RenderStyle> Style;
 
       // The position option used to generate the style. If option is null, no position option is used.
-      Maybe<css::computed::PositionTryFallback> Option;
+      Maybe<computed::PositionTryFallback> Option;
 
       // The size of the content box of the element when the style is generated.
       // Non-overlay scrollbars appearing or disappearing may affect the content box size that anchor
@@ -231,7 +231,7 @@ namespace krys::web::css
                                          const StyleResolutionContext &resolutionContext) noexcept;
 
     KRYS_NODISCARD UniquePtr<RenderStyle>
-      GeneratePositionOption(const css::computed::PositionTryFallback &fallback,
+      GeneratePositionOption(const computed::PositionTryFallback &fallback,
                              const ResolvedStyle &resolvedStyle, const Styleable &styleable,
                              const StyleResolutionContext &resolutionContext) noexcept;
 
@@ -398,9 +398,9 @@ namespace krys::web::css
   KRYS_NODISCARD inline bool SupportsFirstLineAndLetterPseudoElement(const RenderStyle &style) noexcept
   {
     auto display = style.Display();
-    return display == css::computed::Display::Block || display == css::computed::Display::ListItem
-           || display == css::computed::Display::InlineBlock || display == css::computed::Display::TableCell
-           || display == css::computed::Display::TableCaption || display == css::computed::Display::FlowRoot;
+    return display == computed::Display::Block || display == computed::Display::ListItem
+           || display == computed::Display::InlineBlock || display == computed::Display::TableCell
+           || display == computed::Display::TableCaption || display == computed::Display::FlowRoot;
   }
 
   /// @brief Suspends the callbacks queued with `DeprecatedQueuePostResolutionCallback` until the outermost

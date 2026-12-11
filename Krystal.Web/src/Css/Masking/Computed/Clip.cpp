@@ -60,7 +60,7 @@ namespace krys::web::css::traits
   };
 
   computed::Clip ToComputed<computed::Clip>::operator()(const specified::Clip &value,
-                                                        const css::StyleBuilderState &state) noexcept
+                                                        const StyleBuilderState &state) noexcept
   {
     auto convertEdge = [&](const specified::ClipEdge &edge) -> computed::ClipEdge
     {

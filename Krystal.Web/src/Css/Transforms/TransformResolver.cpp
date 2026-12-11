@@ -58,8 +58,8 @@ namespace krys::web::css
     Point3F originTranslate;
     originTranslate.SetXY(
       boundingBox.Location()
-      + Evaluate<PointF>(style.TransformOrigin().XY(), boundingBox.Size(), ZoomNeeded {}));
-    originTranslate.SetZ(style.TransformOriginZ().ResolveZoom(ZoomNeeded {}));
+      + Evaluate<PointF>(style.TransformOrigin().XY(), boundingBox.Size(), style.UsedZoomForLength()));
+    originTranslate.SetZ(style.TransformOriginZ().ResolveZoom(style.UsedZoomForLength()));
     return originTranslate;
   }
 
@@ -72,7 +72,7 @@ namespace krys::web::css
                                                      const RectF &boundingBox) noexcept
   {
     return boundingBox.Location()
-           + Evaluate<PointF>(style.PerspectiveOrigin(), boundingBox.Size(), ZoomNeeded {});
+           + Evaluate<PointF>(style.PerspectiveOrigin(), boundingBox.Size(), style.UsedZoomForLength());
   }
 
   PointF TransformResolver::ComputePerspectiveOrigin(const RectF &boundingBox) const noexcept
@@ -91,7 +91,7 @@ namespace krys::web::css
 
     // 3. Multiply by the matrix that would be obtained from the perspective() transform function, where the
     // length is provided by the value of the perspective property
-    _transform.ApplyPerspective(_style.Perspective().UsedPerspective());
+    _transform.ApplyPerspective(_style.Perspective().UsedPerspective(_style.UsedZoomForLength()));
 
     // 4. Translate by the negated computed X and Y values of perspective-origin
     _transform.Translate(-originTranslate.X(), -originTranslate.Y());
@@ -128,7 +128,7 @@ namespace krys::web::css
     // 3. Translate by the computed X, Y, and Z values of translate.
     if (options.contains(Option::Translate))
     {
-      _style.Translate().Apply(_transform, boundingBox.Size());
+      _style.Translate().Apply(_transform, boundingBox.Size(), _style.UsedZoomForLength());
     }
 
     // 4. Rotate by the computed <angle> about the specified axis of rotate.
@@ -150,7 +150,7 @@ namespace krys::web::css
     }
 
     // 7. Multiply by each of the transform functions in transform from left to right.
-    _style.Transform().Apply(_transform, boundingBox.Size());
+    _style.Transform().Apply(_transform, boundingBox.Size(), _style.UsedZoomForLength());
 
     // 8. Translate by the negated computed X, Y and Z values of transform-origin.
     // (implemented in UnapplyTransformOrigin)
@@ -200,11 +200,12 @@ namespace krys::web::css
     auto transformOrigin = ComputeTransformOrigin(boundingBox).XY();
     auto transformBox = _style.TransformBox();
 
-    auto offsetDistance = Evaluate<float>(_style.OffsetDistance(), offsetPath->Length(), ZoomNeeded {});
+    auto offsetDistance =
+      Evaluate<float>(_style.OffsetDistance(), offsetPath->Length(), _style.UsedZoomForLength());
     auto offsetAnchor = krys::SwitchOn(
-      _style.OffsetAnchor(), [&](const css::computed::Position &position) -> Maybe<PointF>
-      { return Evaluate<PointF>(position, boundingBox.Size(), ZoomNeeded {}); },
-      [&](const css::keywords::Auto &) -> Maybe<PointF> { return null; });
+      _style.OffsetAnchor(), [&](const computed::Position &position) -> Maybe<PointF>
+      { return Evaluate<PointF>(position, boundingBox.Size(), _style.UsedZoomForLength()); },
+      [&](const keywords::Auto &) -> Maybe<PointF> { return null; });
     auto offsetRotate = _style.OffsetRotate().GetAngle().Value;
     auto offsetRotateHasAuto = _style.OffsetRotate().HasAuto();
 

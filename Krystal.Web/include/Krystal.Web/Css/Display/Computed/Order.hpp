@@ -30,5 +30,5 @@ namespace krys::web::css::computed
 {
   // <'order'> = <integer>
   // https://drafts.csswg.org/css-display-4/#propdef-order
-  using Order = css::computed::Integer<>;
+  using Order = computed::Integer<>;
 }

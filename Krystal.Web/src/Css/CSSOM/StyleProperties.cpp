@@ -94,7 +94,7 @@ namespace krys::web::css
     {
       return null;
     }
-    if (const auto *color = declaration->TryGet<css::specified::Color>())
+    if (const auto *color = declaration->TryGet<specified::Color>())
     {
       if (auto absolute = color->GetAbsoluteColor(); absolute.IsValid())
       {

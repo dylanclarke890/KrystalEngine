@@ -46,7 +46,7 @@ namespace krys::web::css::parse_property
     range.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto result = Parse<css::specified::EasingFunction>(range, state);
+    auto result = Parse<specified::EasingFunction>(range, state);
     if (!result)
     {
       return null;

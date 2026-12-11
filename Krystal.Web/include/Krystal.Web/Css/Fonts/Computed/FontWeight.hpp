@@ -49,13 +49,13 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-weight
   struct FontWeight
   {
-    using Number = css::computed::Number<css::NumericRange {1, 1'000}>;
+    using Number = computed::Number<NumericRange {1, 1'000}>;
 
-    FontWeight(css::keywords::Normal) noexcept : _platform {NormalWeightValue()}
+    FontWeight(keywords::Normal) noexcept : _platform {NormalWeightValue()}
     {
     }
 
-    FontWeight(css::keywords::Bold) noexcept : _platform {BoldWeightValue()}
+    FontWeight(keywords::Bold) noexcept : _platform {BoldWeightValue()}
     {
     }
 
@@ -115,7 +115,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::FontWeight>
   {
     KRYS_NODISCARD computed::FontWeight operator()(const specified::FontWeight &,
-                                                   const css::StyleBuilderState &) noexcept;
+                                                   const StyleBuilderState &) noexcept;
   };
 
   template <>

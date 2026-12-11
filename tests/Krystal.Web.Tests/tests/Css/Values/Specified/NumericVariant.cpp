@@ -12,7 +12,7 @@ namespace krys::web::css::tests
   {
     using specified::LineHeight;
     using Number = specified::Number<NonNegative>;
-    using Length = specified::LengthPercentage<NonNegativeUnzoomed>;
+    using Length = specified::LengthPercentage<NonNegative>;
 
     SECTION("Each alternative")
     {

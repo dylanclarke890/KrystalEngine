@@ -44,8 +44,8 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToPlatform<css::computed::ImageOrientation>
+  struct ToPlatform<computed::ImageOrientation>
   {
-    KRYS_NODISCARD img::ImageOrientation operator()(css::computed::ImageOrientation) noexcept;
+    KRYS_NODISCARD img::ImageOrientation operator()(computed::ImageOrientation) noexcept;
   };
 }

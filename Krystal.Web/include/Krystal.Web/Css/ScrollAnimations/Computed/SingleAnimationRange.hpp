@@ -55,9 +55,9 @@ namespace krys::web::css::computed
     End,
   };
 
-  struct SingleAnimationRangeLength : css::computed::LengthPercentage<>
+  struct SingleAnimationRangeLength : computed::LengthPercentage<>
   {
-    using Base = css::computed::LengthPercentage<>;
+    using Base = computed::LengthPercentage<>;
     using Base::Base;
 
     SingleAnimationRangeLength(const Base &value) noexcept : Base {value}
@@ -81,37 +81,37 @@ namespace krys::web::css::computed
     {
     }
 
-    SingleAnimationRangeEdge(css::keywords::Normal) noexcept
+    SingleAnimationRangeEdge(keywords::Normal) noexcept
         : SingleAnimationRangeEdge {Name::Normal, Maybe<Offset> {}}
     {
     }
 
-    SingleAnimationRangeEdge(css::keywords::Cover, Maybe<Offset> &&offset = std::nullopt) noexcept
+    SingleAnimationRangeEdge(keywords::Cover, Maybe<Offset> &&offset = null) noexcept
         : SingleAnimationRangeEdge {Name::Cover, krys::move(offset)}
     {
     }
 
-    SingleAnimationRangeEdge(css::keywords::Contain, Maybe<Offset> &&offset = std::nullopt) noexcept
+    SingleAnimationRangeEdge(keywords::Contain, Maybe<Offset> &&offset = null) noexcept
         : SingleAnimationRangeEdge {Name::Contain, krys::move(offset)}
     {
     }
 
-    SingleAnimationRangeEdge(css::keywords::Entry, Maybe<Offset> &&offset = std::nullopt) noexcept
+    SingleAnimationRangeEdge(keywords::Entry, Maybe<Offset> &&offset = null) noexcept
         : SingleAnimationRangeEdge {Name::Entry, krys::move(offset)}
     {
     }
 
-    SingleAnimationRangeEdge(css::keywords::Exit, Maybe<Offset> &&offset = std::nullopt) noexcept
+    SingleAnimationRangeEdge(keywords::Exit, Maybe<Offset> &&offset = null) noexcept
         : SingleAnimationRangeEdge {Name::Exit, krys::move(offset)}
     {
     }
 
-    SingleAnimationRangeEdge(css::keywords::EntryCrossing, Maybe<Offset> &&offset = std::nullopt) noexcept
+    SingleAnimationRangeEdge(keywords::EntryCrossing, Maybe<Offset> &&offset = null) noexcept
         : SingleAnimationRangeEdge {Name::EntryCrossing, krys::move(offset)}
     {
     }
 
-    SingleAnimationRangeEdge(css::keywords::ExitCrossing, Maybe<Offset> &&offset = std::nullopt) noexcept
+    SingleAnimationRangeEdge(keywords::ExitCrossing, Maybe<Offset> &&offset = null) noexcept
         : SingleAnimationRangeEdge {Name::ExitCrossing, krys::move(offset)}
     {
     }
@@ -137,14 +137,14 @@ namespace krys::web::css::computed
 
       switch (_name)
       {
-        case Name::Normal:        return visitor(css::keywords::Normal {});
+        case Name::Normal:        return visitor(keywords::Normal {});
         case Name::Omitted:       return visitor(_offset);
-        case Name::Cover:         return visitPredefinedNamedRange(css::keywords::Cover {});
-        case Name::Contain:       return visitPredefinedNamedRange(css::keywords::Contain {});
-        case Name::Entry:         return visitPredefinedNamedRange(css::keywords::Entry {});
-        case Name::Exit:          return visitPredefinedNamedRange(css::keywords::Exit {});
-        case Name::EntryCrossing: return visitPredefinedNamedRange(css::keywords::EntryCrossing {});
-        case Name::ExitCrossing:  return visitPredefinedNamedRange(css::keywords::ExitCrossing {});
+        case Name::Cover:         return visitPredefinedNamedRange(keywords::Cover {});
+        case Name::Contain:       return visitPredefinedNamedRange(keywords::Contain {});
+        case Name::Entry:         return visitPredefinedNamedRange(keywords::Entry {});
+        case Name::Exit:          return visitPredefinedNamedRange(keywords::Exit {});
+        case Name::EntryCrossing: return visitPredefinedNamedRange(keywords::EntryCrossing {});
+        case Name::ExitCrossing:  return visitPredefinedNamedRange(keywords::ExitCrossing {});
       }
       krys_unreachable();
     }
@@ -218,14 +218,14 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SingleAnimationRangeStart>
   {
     KRYS_NODISCARD computed::SingleAnimationRangeStart operator()(const specified::SingleAnimationRange &,
-                                                                  const css::StyleBuilderState &) noexcept;
+                                                                  const StyleBuilderState &) noexcept;
   };
 
   template <>
   struct ToComputed<computed::SingleAnimationRangeEnd>
   {
     KRYS_NODISCARD computed::SingleAnimationRangeEnd operator()(const specified::SingleAnimationRange &,
-                                                                const css::StyleBuilderState &) noexcept;
+                                                                const StyleBuilderState &) noexcept;
   };
 }
 
@@ -235,15 +235,15 @@ namespace krys::web::css
   /// one.
   template <typename Edge>
   KRYS_NODISCARD Maybe<Edge>
-    ConvertRangeEdgeWithoutElement(const css::specified::SingleAnimationRange &value) noexcept;
+    ConvertRangeEdgeWithoutElement(const specified::SingleAnimationRange &value) noexcept;
 
-  extern template Maybe<css::computed::SingleAnimationRangeStart>
-    ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeStart>(
-      const css::specified::SingleAnimationRange &) noexcept;
+  extern template Maybe<computed::SingleAnimationRangeStart>
+    ConvertRangeEdgeWithoutElement<computed::SingleAnimationRangeStart>(
+      const specified::SingleAnimationRange &) noexcept;
 
-  extern template Maybe<css::computed::SingleAnimationRangeEnd>
-    ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeEnd>(
-      const css::specified::SingleAnimationRange &) noexcept;
+  extern template Maybe<computed::SingleAnimationRangeEnd>
+    ConvertRangeEdgeWithoutElement<computed::SingleAnimationRangeEnd>(
+      const specified::SingleAnimationRange &) noexcept;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationRangeLength)

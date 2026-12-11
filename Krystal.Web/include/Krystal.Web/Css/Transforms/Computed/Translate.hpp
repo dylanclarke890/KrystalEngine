@@ -45,7 +45,7 @@ namespace krys::web::css::computed
       decltype(auto) SwitchOn(F &&...) const;
     };
 
-    Translate(css::keywords::None) noexcept : _value {null}
+    Translate(keywords::None) noexcept : _value {null}
     {
     }
 
@@ -69,7 +69,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD TransformFunctionSizeDependencies ComputeSizeDependencies() const noexcept;
 
-    void Apply(TransformationMatrix &, const SizeF &) const noexcept;
+    void Apply(TransformationMatrix &, const SizeF &, ZoomFactor) const noexcept;
 
     KRYS_NODISCARD bool IsNone() const noexcept
     {
@@ -93,7 +93,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::traits::Blend<Translate>;
+    friend struct traits::Blend<Translate>;
     friend struct css::ToPlatform<Translate>;
 
     Maybe<TransformFunction> _value;
@@ -123,7 +123,7 @@ namespace krys::web::css::computed
   template <typename T>
   bool Translate::HoldsAlternative() const noexcept
   {
-    if constexpr (std::same_as<T, css::keywords::None>)
+    if constexpr (std::same_as<T, keywords::None>)
     {
       return IsNone();
     }
@@ -140,7 +140,7 @@ namespace krys::web::css::computed
 
     if (!_value)
     {
-      return visitor(css::keywords::None {});
+      return visitor(keywords::None {});
     }
     return visitor(Function {*_value});
   }
@@ -152,7 +152,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::Translate>
   {
     KRYS_NODISCARD computed::Translate operator()(const specified::Translate &,
-                                                  const css::StyleBuilderState &) noexcept;
+                                                  const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -166,10 +166,10 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   template <>
-  struct ToPlatform<css::computed::Translate>
+  struct ToPlatform<computed::Translate>
   {
-    KRYS_NODISCARD Maybe<TransformOperation> operator()(const css::computed::Translate &,
-                                                        const SizeF &) noexcept;
+    KRYS_NODISCARD Maybe<TransformOperation> operator()(const computed::Translate &, const SizeF &,
+                                                        ZoomFactor) noexcept;
   };
 }
 

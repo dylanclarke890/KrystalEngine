@@ -409,6 +409,13 @@ namespace krys::web
 
     auto attachmentRangeOrDefault = attachmentRange.IsDefault() ? DefaultRange() : attachmentRange;
 
+    // The offsets are used at the source's zoom.
+    auto zoom = css::ZoomFactor {1.0f, 1.0f};
+    if (RefPtr source = SourceIgnoringPendingStyle(); source && source->Renderer())
+    {
+      zoom = source->Renderer()->Style().UsedZoomForLength();
+    }
+
     auto computedPercentageIfNecessary =
       [&](const css::computed::SingleAnimationRangeLength &rangeOffset) -> double
     {
@@ -416,7 +423,7 @@ namespace krys::web
       {
         return percentage->Value;
       }
-      return css::Evaluate<float>(rangeOffset, maxScrollOffset, css::ZoomNeeded {}) / maxScrollOffset * 100;
+      return css::Evaluate<float>(rangeOffset, maxScrollOffset, zoom) / maxScrollOffset * 100;
     };
 
     return {WebAnimationTime::FromPercentage(

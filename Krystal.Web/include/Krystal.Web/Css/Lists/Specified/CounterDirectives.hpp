@@ -60,7 +60,7 @@ namespace krys::web::css::traits
     KRYS_NODISCARD Maybe<T> operator()(TokenRange &tokens, PropertyParserState &state,
                                        const NumberParsingOptions &) noexcept
     {
-      auto directives = css::detail::ParseCounterDirectives(tokens, state, TDefault);
+      auto directives = detail::ParseCounterDirectives(tokens, state, TDefault);
       return directives ? Maybe<T> {T {krys::move(*directives)}} : null;
     }
   };

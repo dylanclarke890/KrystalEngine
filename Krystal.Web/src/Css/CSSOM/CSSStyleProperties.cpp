@@ -182,9 +182,7 @@ namespace krys::web
     CSSStyleProperties::GetPropertyIdFromJavaScriptPropertyName(const CSSOMStringAtom &propertyName) noexcept
   {
     auto property = ParseJavaScriptCSSPropertyName(propertyName);
-    return property != css::PropertyId::Invalid && css::IsExposed(property, nullptr)
-             ? property
-             : css::PropertyId::Invalid;
+    return css::IsExposed(property) ? property : css::PropertyId::Invalid;
   }
 
   CSSOMString
@@ -461,7 +459,7 @@ namespace krys::web
     }
 
     auto parserContext = CssParserContext();
-    return css::IsExposed(property, &parserContext.PropertySettings);
+    return css::IsExposed(property);
   }
 
   css::StyleSheetContents *PropertySetCSSStyleProperties::ContextStyleSheet() const noexcept

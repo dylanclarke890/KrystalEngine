@@ -40,7 +40,7 @@
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static Maybe<css::specified::ImageSetOption>
+  KRYS_NODISCARD static Maybe<specified::ImageSetOption>
     ConsumeImageSetOption(TokenRange &tokens, PropertyParserState &state,
                           EnumSet<AllowedImageType> allowedImageTypes) noexcept
   {
@@ -51,13 +51,13 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    Maybe<css::specified::Resolution<>> density;
-    Maybe<css::specified::ImageSetTypeFunction> type;
+    Maybe<specified::Resolution<>> density;
+    Maybe<specified::ImageSetTypeFunction> type;
     for (size_t i = 0; i < 2 && !tokens.IsAtEnd(); ++i)
     {
       if (!density)
       {
-        if (auto resolution = Parse<css::specified::Resolution<>>(tokens, state))
+        if (auto resolution = Parse<specified::Resolution<>>(tokens, state))
         {
           density = krys::move(*resolution);
           continue;
@@ -65,7 +65,7 @@ namespace krys::web::css::parse_property
       }
       if (!type)
       {
-        if (auto typeFunction = Parse<css::specified::ImageSetTypeFunction>(tokens, state))
+        if (auto typeFunction = Parse<specified::ImageSetTypeFunction>(tokens, state))
         {
           type = krys::move(*typeFunction);
           continue;
@@ -79,18 +79,18 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    return css::specified::ImageSetOption {
-      .Source = krys::move(*source),
-      .Density = density.value_or(css::specified::Resolution<> {css::ResolutionUnit::X, 1.0}),
-      .Type = krys::move(type)};
+    return specified::ImageSetOption {.Source = krys::move(*source),
+                                      .Density =
+                                        density.value_or(specified::Resolution<> {ResolutionUnit::X, 1.0}),
+                                      .Type = krys::move(type)};
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::Image>
+  KRYS_NODISCARD static Maybe<specified::Image>
     ConsumeImageSet(TokenRange &args, PropertyParserState &state,
                     EnumSet<AllowedImageType> allowedImageTypes) noexcept
   {
     // <image-set()> = image-set( <image-set-option># )
-    css::specified::ImageSet imageSet;
+    specified::ImageSet imageSet;
     do
     {
       auto option = ConsumeImageSetOption(args, state, allowedImageTypes);
@@ -102,43 +102,39 @@ namespace krys::web::css::parse_property
       imageSet.Options->push_back(krys::move(*option));
     } while (ConsumeComma(args));
 
-    return css::specified::Image {css::Indirect<css::specified::ImageSetFunction> {
-      css::specified::ImageSetFunction {krys::move(imageSet)}}};
+    return specified::Image {
+      Indirect<specified::ImageSetFunction> {specified::ImageSetFunction {krys::move(imageSet)}}};
   }
 
-  Maybe<css::specified::Image> ConsumeImage(TokenRange &tokens, PropertyParserState &state,
-                                            EnumSet<AllowedImageType> allowedImageTypes) noexcept
+  Maybe<specified::Image> ConsumeImage(TokenRange &tokens, PropertyParserState &state,
+                                       EnumSet<AllowedImageType> allowedImageTypes) noexcept
   {
     if (tokens.Peek().Type() == TokenType::String
         && allowedImageTypes.contains(AllowedImageType::RawStringAsUrl))
     {
-      auto imageUrl =
-        css::specified::CompleteUrl(CSSOMString(tokens.Peek().IdentCodePoints()), state.Context);
+      auto imageUrl = specified::CompleteUrl(CSSOMString(tokens.Peek().IdentCodePoints()), state.Context);
       if (!imageUrl)
       {
         return null;
       }
 
       tokens.DiscardIncludingWhitespace();
-      return css::specified::Image {
-        css::specified::ImageUrl {.Location = krys::move(*imageUrl), .InitiatorType = {}}};
+      return specified::Image {specified::ImageUrl {.Location = krys::move(*imageUrl), .InitiatorType = {}}};
     }
 
     if (allowedImageTypes.contains(AllowedImageType::GeneratedImage))
     {
-      if (auto gradient = Parse<css::specified::Gradient>(tokens, state))
+      if (auto gradient = Parse<specified::Gradient>(tokens, state))
       {
-        return css::specified::Image {krys::move(*gradient)};
+        return specified::Image {krys::move(*gradient)};
       }
-      if (auto crossFade = Parse<css::specified::CrossFadeFunction>(tokens, state))
+      if (auto crossFade = Parse<specified::CrossFadeFunction>(tokens, state))
       {
-        return css::specified::Image {
-          css::Indirect<css::specified::CrossFadeFunction> {krys::move(*crossFade)}};
+        return specified::Image {Indirect<specified::CrossFadeFunction> {krys::move(*crossFade)}};
       }
-      if (auto filter = Parse<css::specified::FilterImageFunction>(tokens, state))
+      if (auto filter = Parse<specified::FilterImageFunction>(tokens, state))
       {
-        return css::specified::Image {
-          css::Indirect<css::specified::FilterImageFunction> {krys::move(*filter)}};
+        return specified::Image {Indirect<specified::FilterImageFunction> {krys::move(*filter)}};
       }
     }
 
@@ -163,8 +159,8 @@ namespace krys::web::css::parse_property
       if (auto imageUrl =
             ConsumeUrl(tokens, state, {AllowedUrlModifier::CrossOrigin, AllowedUrlModifier::ReferrerPolicy}))
       {
-        return css::specified::Image {
-          css::specified::ImageUrl {.Location = krys::move(*imageUrl), .InitiatorType = {}}};
+        return specified::Image {
+          specified::ImageUrl {.Location = krys::move(*imageUrl), .InitiatorType = {}}};
       }
     }
 

@@ -28,7 +28,7 @@ namespace krys::web::css::computed
   };
 
   /// @brief A translation's x or y: a length, or a percentage of the reference box.
-  using TranslateLengthPercentage = css::computed::LengthPercentage<>;
+  using TranslateLengthPercentage = computed::LengthPercentage<>;
 
   /// @brief `translate()`, `translateX()`, `translateY()`, `translateZ()` and `translate3d()`.
   /// @see https://drafts.csswg.org/css-transforms-2/#funcdef-translate3d
@@ -36,7 +36,7 @@ namespace krys::web::css::computed
   {
     TranslateLengthPercentage X;
     TranslateLengthPercentage Y;
-    css::computed::Length<> Z;
+    computed::Length<> Z;
 
     KRYS_NODISCARD bool operator==(const TranslateFunction &) const noexcept = default;
   };
@@ -45,9 +45,9 @@ namespace krys::web::css::computed
   /// @see https://drafts.csswg.org/css-transforms-2/#funcdef-scale3d
   struct ScaleFunction
   {
-    css::computed::NumberOrPercentageResolvedToNumber<> X {1};
-    css::computed::NumberOrPercentageResolvedToNumber<> Y {1};
-    css::computed::NumberOrPercentageResolvedToNumber<> Z {1};
+    computed::NumberOrPercentageResolvedToNumber<> X {1};
+    computed::NumberOrPercentageResolvedToNumber<> Y {1};
+    computed::NumberOrPercentageResolvedToNumber<> Z {1};
 
     KRYS_NODISCARD bool operator==(const ScaleFunction &) const noexcept = default;
   };
@@ -57,10 +57,10 @@ namespace krys::web::css::computed
   /// @see https://drafts.csswg.org/css-transforms-2/#funcdef-rotate3d
   struct RotateFunction
   {
-    css::computed::Number<> X {0};
-    css::computed::Number<> Y {0};
-    css::computed::Number<> Z {1};
-    css::computed::Angle<> Angle {0};
+    computed::Number<> X {0};
+    computed::Number<> Y {0};
+    computed::Number<> Z {1};
+    computed::Angle<> Angle {0};
 
     KRYS_NODISCARD bool operator==(const RotateFunction &) const noexcept = default;
   };
@@ -69,8 +69,8 @@ namespace krys::web::css::computed
   /// @see https://drafts.csswg.org/css-transforms-1/#funcdef-transform-skew
   struct SkewFunction
   {
-    css::computed::Angle<> AngleX {0};
-    css::computed::Angle<> AngleY {0};
+    computed::Angle<> AngleX {0};
+    computed::Angle<> AngleY {0};
 
     KRYS_NODISCARD bool operator==(const SkewFunction &) const noexcept = default;
   };
@@ -79,12 +79,12 @@ namespace krys::web::css::computed
   /// @see https://drafts.csswg.org/css-transforms-1/#funcdef-transform-matrix
   struct MatrixFunction
   {
-    css::computed::Number<> A {1};
-    css::computed::Number<> B {0};
-    css::computed::Number<> C {0};
-    css::computed::Number<> D {1};
-    css::computed::Number<> E {0};
-    css::computed::Number<> F {0};
+    computed::Number<> A {1};
+    computed::Number<> B {0};
+    computed::Number<> C {0};
+    computed::Number<> D {1};
+    computed::Number<> E {0};
+    computed::Number<> F {0};
 
     KRYS_NODISCARD bool operator==(const MatrixFunction &) const noexcept = default;
 
@@ -102,7 +102,7 @@ namespace krys::web::css::computed
   /// @see https://drafts.csswg.org/css-transforms-2/#funcdef-perspective
   struct PerspectiveFunction
   {
-    css::computed::Perspective Distance;
+    computed::Perspective Distance;
 
     KRYS_NODISCARD bool operator==(const PerspectiveFunction &) const noexcept = default;
   };
@@ -187,11 +187,13 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD TransformFunctionSizeDependencies ComputeSizeDependencies() const noexcept;
 
-    /// @brief Multiplies @p matrix by the function's, percentages resolved against @p borderBoxSize.
-    void Apply(TransformationMatrix &matrix, const SizeF &borderBoxSize) const noexcept;
+    /// @brief Multiplies @p matrix by the function's, percentages resolved against @p borderBoxSize and
+    /// lengths used at @p zoom.
+    void Apply(TransformationMatrix &matrix, const SizeF &borderBoxSize, ZoomFactor zoom) const noexcept;
 
-    /// @brief The operation the function resolves to, percentages resolved against @p borderBoxSize.
-    KRYS_NODISCARD TransformOperation ToPlatform(const SizeF &borderBoxSize) const noexcept;
+    /// @brief The operation the function resolves to, percentages resolved against @p borderBoxSize and
+    /// lengths used at @p zoom.
+    KRYS_NODISCARD TransformOperation ToPlatform(const SizeF &borderBoxSize, ZoomFactor zoom) const noexcept;
   };
 }
 
@@ -200,14 +202,13 @@ namespace krys::web::css
   /// @brief @p from blended into @p to, @p from being the identity when null; @p to when they don't share a
   /// primitive. The result is of their shared primitive's type, or of @p to's when they're of the same type.
   /// @see https://drafts.csswg.org/css-transforms-2/#interpolation-of-transform-functions
-  KRYS_NODISCARD css::computed::TransformFunction
-    BlendTransformFunctions(const css::computed::TransformFunction *from,
-                            const css::computed::TransformFunction &to,
-                            const BlendingContext &context) noexcept;
+  KRYS_NODISCARD computed::TransformFunction BlendTransformFunctions(const computed::TransformFunction *from,
+                                                                     const computed::TransformFunction &to,
+                                                                     const BlendingContext &context) noexcept;
 
   /// @brief @p from blended into the identity, keeping its type.
-  KRYS_NODISCARD css::computed::TransformFunction
-    BlendTransformFunctionToIdentity(const css::computed::TransformFunction &from,
+  KRYS_NODISCARD computed::TransformFunction
+    BlendTransformFunctionToIdentity(const computed::TransformFunction &from,
                                      const BlendingContext &context) noexcept;
 }
 

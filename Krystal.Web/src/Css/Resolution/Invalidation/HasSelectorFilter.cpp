@@ -70,24 +70,24 @@ namespace krys::web::css
     }
   }
 
-  HasSelectorFilter::Key HasSelectorFilter::MakeKey(const css::Selector &hasSelector) noexcept
+  HasSelectorFilter::Key HasSelectorFilter::MakeKey(const Selector &hasSelector) noexcept
   {
-    css::SelectorFilter::CollectedSelectorHashes hashes;
+    SelectorFilter::CollectedSelectorHashes hashes;
     bool hasHoverInCompound = false;
     for (auto *simpleSelector = &hasSelector; simpleSelector;
          simpleSelector = simpleSelector->PrecedingComplexSelectorComponent())
     {
-      if (simpleSelector->Match() == css::SelectorMatch::PseudoClass
-          && simpleSelector->PseudoClass() == css::SelectorPseudoClass::Hover)
+      if (simpleSelector->Match() == SelectorMatch::PseudoClass
+          && simpleSelector->PseudoClass() == SelectorPseudoClass::Hover)
       {
         hasHoverInCompound = true;
       }
-      css::SelectorFilter::CollectSimpleSelectorHash(hashes, *simpleSelector);
+      SelectorFilter::CollectSimpleSelectorHash(hashes, *simpleSelector);
       if (!hashes.Ids.empty())
       {
         break;
       }
-      if (simpleSelector->Relation() != css::SelectorRelation::Compounding)
+      if (simpleSelector->Relation() != SelectorRelation::Compounding)
       {
         break;
       }
@@ -124,7 +124,7 @@ namespace krys::web::css
   void HasSelectorFilter::Add(const Element &element) noexcept
   {
     SmallList<uint32, 4> elementHashes;
-    css::SelectorFilter::CollectElementIdentifierHashes(element, elementHashes);
+    SelectorFilter::CollectElementIdentifierHashes(element, elementHashes);
 
     for (auto hash : elementHashes)
     {

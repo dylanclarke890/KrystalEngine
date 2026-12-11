@@ -49,7 +49,7 @@ namespace krys::web::css
     constexpr static UnitType UnitTypes[] = {UnitType::Percentage};
     constexpr static auto Count = std::size(UnitTypes);
     constexpr static auto Canonical = PercentageUnit::Percentage;
-    constexpr static auto Kind = css::NumericKind::Percentage;
+    constexpr static auto Kind = NumericKind::Percentage;
 
     KRYS_NODISCARD consteval static bool IsValidRangeForKind(NumericRange) noexcept
     {

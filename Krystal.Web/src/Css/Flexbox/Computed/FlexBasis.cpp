@@ -28,11 +28,10 @@
 
 namespace krys::web::css::computed
 {
-  Maybe<css::computed::PreferredSize> FlexBasis::TryPreferredSize() const noexcept
+  Maybe<computed::PreferredSize> FlexBasis::TryPreferredSize() const noexcept
   {
     return krys::SwitchOn(
-      *this, [&](const css::keywords::Content &) -> Maybe<css::computed::PreferredSize> { return {}; },
-      [&](const auto &value) -> Maybe<css::computed::PreferredSize>
-      { return css::computed::PreferredSize {value}; });
+      *this, [&](const keywords::Content &) -> Maybe<computed::PreferredSize> { return {}; },
+      [&](const auto &value) -> Maybe<computed::PreferredSize> { return computed::PreferredSize {value}; });
   }
 }

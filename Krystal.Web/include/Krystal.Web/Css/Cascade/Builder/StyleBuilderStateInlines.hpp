@@ -58,7 +58,7 @@ namespace krys::web::css
     _fontDirty |= _style.SetWritingMode(mode);
   }
 
-  inline void StyleBuilderState::SetZoom(css::computed::Zoom zoom) noexcept
+  inline void StyleBuilderState::SetZoom(computed::Zoom zoom) noexcept
   {
     _fontDirty |= _style.SetZoom(zoom);
   }
@@ -97,7 +97,7 @@ namespace krys::web::css
     ((fontCascade.*updates)(), ...);
   }
 
-  inline void StyleBuilderState::SetFontDescriptionKeywordSizeFromIdentifier(css::ValueId identifier) noexcept
+  inline void StyleBuilderState::SetFontDescriptionKeywordSizeFromIdentifier(ValueId identifier) noexcept
   {
     if (_style.GetFontDescription().KeywordSizeAsIdentifier() == identifier)
     {
@@ -132,7 +132,7 @@ namespace krys::web::css
     }
   }
 
-  inline void StyleBuilderState::SetFontDescriptionFamilies(css::computed::FontFamily families) noexcept
+  inline void StyleBuilderState::SetFontDescriptionFamilies(computed::FontFamily families) noexcept
   {
     if (_style.GetFontDescription().Families == families.ToPlatform()
         && _style.GetFontDescription().IsSpecifiedFont == families.IsSpecifiedFont())
@@ -148,25 +148,24 @@ namespace krys::web::css
   }
 
   inline void StyleBuilderState::SetFontDescriptionFeatureSettings(
-    css::computed::FontFeatureSettings featureSettings) noexcept
+    computed::FontFeatureSettings featureSettings) noexcept
   {
     SetFontDescriptionMember([](auto &font) -> auto & { return font.FeatureSettings; },
                              featureSettings.TakePlatform(), &FontCascade::UpdateRequiresShaping);
   }
 
-  inline void
-    StyleBuilderState::SetFontDescriptionFontPalette(css::computed::FontPalette fontPalette) noexcept
+  inline void StyleBuilderState::SetFontDescriptionFontPalette(computed::FontPalette fontPalette) noexcept
   {
     SetFontDescriptionMember([](auto &font) -> auto & { return font.Palette; }, fontPalette.TakePlatform());
   }
 
   inline void
-    StyleBuilderState::SetFontDescriptionFontSizeAdjust(css::computed::FontSizeAdjust fontSizeAdjust) noexcept
+    StyleBuilderState::SetFontDescriptionFontSizeAdjust(computed::FontSizeAdjust fontSizeAdjust) noexcept
   {
     SetFontDescriptionMember([](auto &font) -> auto & { return font.SizeAdjust; }, fontSizeAdjust.Platform());
   }
 
-  inline void StyleBuilderState::SetFontDescriptionFontStyle(css::computed::FontStyle fontStyle) noexcept
+  inline void StyleBuilderState::SetFontDescriptionFontStyle(computed::FontStyle fontStyle) noexcept
   {
     SetFontDescriptionMember([](auto &font) -> auto & { return font.Selection.Slope; },
                              fontStyle.PlatformSlope());
@@ -202,8 +201,8 @@ namespace krys::web::css
     SetFontDescriptionMember([](auto &font) -> auto & { return font.OpticalSizing; }, opticalSizing);
   }
 
-  inline void StyleBuilderState::SetFontDescriptionSpecifiedLocale(
-    css::computed::ContentLanguage specifiedLocale) noexcept
+  inline void
+    StyleBuilderState::SetFontDescriptionSpecifiedLocale(computed::ContentLanguage specifiedLocale) noexcept
   {
     if (_style.GetFontDescription().Locale.Specified() == specifiedLocale.GetPlatform())
     {
@@ -215,10 +214,10 @@ namespace krys::web::css
   }
 
   inline void
-    StyleBuilderState::SetFontDescriptionTextAutospace(css::computed::TextAutospace textAutospace) noexcept
+    StyleBuilderState::SetFontDescriptionTextAutospace(computed::TextAutospace textAutospace) noexcept
   {
     SetFontDescriptionMember([](auto &font) -> auto & { return font.Autospace; },
-                             ToPlatform<css::computed::TextAutospace> {}(textAutospace));
+                             ToPlatform<computed::TextAutospace> {}(textAutospace));
   }
 
   inline void
@@ -228,8 +227,8 @@ namespace krys::web::css
                              &FontCascade::UpdateEnableKerning, &FontCascade::UpdateRequiresShaping);
   }
 
-  inline void StyleBuilderState::SetFontDescriptionTextSpacingTrim(
-    css::computed::TextSpacingTrim textSpacingTrim) noexcept
+  inline void
+    StyleBuilderState::SetFontDescriptionTextSpacingTrim(computed::TextSpacingTrim textSpacingTrim) noexcept
   {
     SetFontDescriptionMember([](auto &font) -> auto & { return font.SpacingTrim; },
                              textSpacingTrim.Platform());
@@ -254,31 +253,31 @@ namespace krys::web::css
   }
 
   inline void StyleBuilderState::SetFontDescriptionVariationSettings(
-    css::computed::FontVariationSettings variationSettings) noexcept
+    computed::FontVariationSettings variationSettings) noexcept
   {
     SetFontDescriptionMember([](auto &font) -> auto & { return font.VariationSettings; },
                              variationSettings.TakePlatform());
   }
 
-  inline void StyleBuilderState::SetFontDescriptionWeight(css::computed::FontWeight weight) noexcept
+  inline void StyleBuilderState::SetFontDescriptionWeight(computed::FontWeight weight) noexcept
   {
     SetFontDescriptionMember([](auto &font) -> auto & { return font.Selection.Weight; }, weight.Platform());
   }
 
-  inline void StyleBuilderState::SetFontDescriptionWidth(css::computed::FontWidth width) noexcept
+  inline void StyleBuilderState::SetFontDescriptionWidth(computed::FontWidth width) noexcept
   {
     SetFontDescriptionMember([](auto &font) -> auto & { return font.Selection.Width; }, width.Platform());
   }
 
   inline void StyleBuilderState::SetFontDescriptionVariantAlternates(
-    css::computed::FontVariantAlternates alternates) noexcept
+    computed::FontVariantAlternates alternates) noexcept
   {
     SetFontDescriptionMember([](auto &font) -> auto & { return font.Variants.Alternates; },
                              alternates.TakePlatform(), &FontCascade::UpdateRequiresShaping);
   }
 
-  inline void StyleBuilderState::SetFontDescriptionVariantEastAsian(
-    css::computed::FontVariantEastAsian eastAsian) noexcept
+  inline void
+    StyleBuilderState::SetFontDescriptionVariantEastAsian(computed::FontVariantEastAsian eastAsian) noexcept
   {
     const auto &platform = eastAsian.GetPlatform();
     SetFontDescriptionMember([](auto &font) -> auto & { return font.Variants.EastAsianVariant; },
@@ -295,8 +294,8 @@ namespace krys::web::css
                              static_cast<uint8>(keywordSize));
   }
 
-  inline void StyleBuilderState::SetFontDescriptionVariantLigatures(
-    css::computed::FontVariantLigatures ligatures) noexcept
+  inline void
+    StyleBuilderState::SetFontDescriptionVariantLigatures(computed::FontVariantLigatures ligatures) noexcept
   {
     const auto &platform = ligatures.GetPlatform();
     SetFontDescriptionMember([](auto &font) -> auto & { return font.Variants.CommonLigatures; },
@@ -310,7 +309,7 @@ namespace krys::web::css
   }
 
   inline void
-    StyleBuilderState::SetFontDescriptionVariantNumeric(css::computed::FontVariantNumeric numeric) noexcept
+    StyleBuilderState::SetFontDescriptionVariantNumeric(computed::FontVariantNumeric numeric) noexcept
   {
     const auto &platform = numeric.GetPlatform();
     SetFontDescriptionMember([](auto &font) -> auto & { return font.Variants.NumericFigure; },

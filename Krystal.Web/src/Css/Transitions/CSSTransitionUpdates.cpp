@@ -68,7 +68,7 @@ namespace krys::web::css
       auto it = transitions.find(property);
       if (it != transitions.end())
       {
-        if (css::lerp::Equals(property, style, it->second->TargetStyle(), document))
+        if (lerp::Equals(property, style, it->second->TargetStyle(), document))
         {
           return true;
         }
@@ -76,7 +76,7 @@ namespace krys::web::css
       return false;
     }
 
-    bool TransitionMatchesProperty(const css::computed::Transition &transition,
+    bool TransitionMatchesProperty(const computed::Transition &transition,
                                    const AnimatableCSSProperty &property, const RenderStyle &style) noexcept
     {
       if (transition.IsPropertyFilled())
@@ -85,15 +85,15 @@ namespace krys::web::css
       }
 
       return transition.GetProperty().SwitchOn(
-        [&](const css::keywords::All &) { return true; }, [&](const css::keywords::None &) { return false; },
-        [&](const css::computed::SingleTransitionProperty::UnknownProperty &) { return false; },
-        [&](const css::computed::SingleTransitionProperty::SingleProperty &singleProperty)
+        [&](const keywords::All &) { return true; }, [&](const keywords::None &) { return false; },
+        [&](const computed::SingleTransitionProperty::UnknownProperty &) { return false; },
+        [&](const computed::SingleTransitionProperty::SingleProperty &singleProperty)
         {
           return krys::SwitchOn(
             singleProperty.Value,
-            [&](css::PropertyId propertyId)
+            [&](PropertyId propertyId)
             {
-              const auto *propertyIdToMatch = std::get_if<css::PropertyId>(&property);
+              const auto *propertyIdToMatch = std::get_if<PropertyId>(&property);
               if (!propertyIdToMatch)
               {
                 return false;
@@ -138,20 +138,20 @@ namespace krys::web::css
       for (const auto &transition : transitions.UsedValues())
       {
         transition.GetProperty().SwitchOn(
-          [&](const css::keywords::All &) { transitionPropertiesContainAll = true; },
-          [&](const css::keywords::None &)
+          [&](const keywords::All &) { transitionPropertiesContainAll = true; },
+          [&](const keywords::None &)
           {
             // Do nothing.
           },
-          [&](const css::computed::SingleTransitionProperty::UnknownProperty &)
+          [&](const computed::SingleTransitionProperty::UnknownProperty &)
           {
             // Do nothing.
           },
-          [&](const css::computed::SingleTransitionProperty::SingleProperty &property)
+          [&](const computed::SingleTransitionProperty::SingleProperty &property)
           {
             krys::SwitchOn(
               property.Value,
-              [&](css::PropertyId propertyId)
+              [&](PropertyId propertyId)
               {
                 auto resolvedPropertyId =
                   css::ResolveDirectionAwareProperty(propertyId, style.GetWritingMode());
@@ -162,7 +162,7 @@ namespace krys::web::css
                     transitionProperties.Set(longhand);
                   }
                 }
-                else if (resolvedPropertyId != css::PropertyId::Invalid)
+                else if (resolvedPropertyId != PropertyId::Invalid)
                 {
                   transitionProperties.Set(resolvedPropertyId);
                 }
@@ -182,7 +182,7 @@ namespace krys::web::css
       auto *animation = keyframeEffect ? keyframeEffect->Animation() : nullptr;
 
       bool isDeclarative = false;
-      if (auto *styleOriginatedAnimation = DynamicDowncast<css::StyleOriginatedAnimation>(animation))
+      if (auto *styleOriginatedAnimation = DynamicDowncast<StyleOriginatedAnimation>(animation))
       {
         if (auto owningElement = styleOriginatedAnimation->OwningElement())
         {
@@ -199,7 +199,7 @@ namespace krys::web::css
 
       auto hasMatchingTransitionProperty = false;
       auto matchingTransitionDuration = 0.0;
-      Maybe<css::computed::Transition> matchingTransition;
+      Maybe<computed::Transition> matchingTransition;
       if (const auto &transitions = newStyle.Transitions(); !transitions.IsInitial())
       {
         for (const auto &transition : transitions.UsedValues())
@@ -255,7 +255,7 @@ namespace krys::web::css
       // Animations.
       auto afterChangeStyle = [&]() -> RenderStyle
       {
-        if (animation && Is<css::CSSAnimation>(*animation) && animation->IsRelevant())
+        if (animation && Is<CSSAnimation>(*animation) && animation->IsRelevant())
         {
           auto animatedStyle = RenderStyle::Clone(newStyle);
           (void)animation->Resolve(animatedStyle, {nullptr});
@@ -266,28 +266,27 @@ namespace krys::web::css
 
       auto allowsDiscreteTransitions =
         matchingTransition
-        && matchingTransition->GetBehavior() == css::computed::TransitionBehavior::AllowDiscrete;
+        && matchingTransition->GetBehavior() == computed::TransitionBehavior::AllowDiscrete;
       auto propertyCanBeInterpolated =
         [&](const AnimatableCSSProperty &property, const RenderStyle &a, const RenderStyle &b)
       {
-        return allowsDiscreteTransitions || css::lerp::CanInterpolate(property, a, b, document);
+        return allowsDiscreteTransitions || lerp::CanInterpolate(property, a, b, document);
       };
 
       auto createCSSTransition = [&](const RenderStyle &oldStyle, Seconds delay, Seconds duration,
                                      const RenderStyle &reversingAdjustedStartStyle,
                                      double reversingShorteningFactor)
       {
-        auto cssTransition = css::CSSTransition::Create(
-          styleable, property, generationTime, *matchingTransition, oldStyle, afterChangeStyle, delay,
-          duration, reversingAdjustedStartStyle, reversingShorteningFactor);
-        newStyleOriginatedAnimations.push_back(
-          CreateWeakPtr<css::StyleOriginatedAnimation>(cssTransition.get()));
+        auto cssTransition = CSSTransition::Create(styleable, property, generationTime, *matchingTransition,
+                                                   oldStyle, afterChangeStyle, delay, duration,
+                                                   reversingAdjustedStartStyle, reversingShorteningFactor);
+        newStyleOriginatedAnimations.push_back(CreateWeakPtr<StyleOriginatedAnimation>(cssTransition.get()));
         styleable.EnsureRunningTransitionsByProperty().insert_or_assign(property, krys::move(cssTransition));
       };
 
       bool hasRunningTransition = styleable.HasRunningTransitionForProperty(property);
       if (!hasRunningTransition && hasMatchingTransitionProperty && matchingTransitionDuration > 0
-          && !css::lerp::Equals(property, beforeChangeStyle, afterChangeStyle, document)
+          && !lerp::Equals(property, beforeChangeStyle, afterChangeStyle, document)
           && propertyCanBeInterpolated(property, beforeChangeStyle, afterChangeStyle)
           && !PropertyInStyleMatchesValueForTransitionInMap(
             property, afterChangeStyle, styleable.EnsureCompletedTransitionsByProperty(), document))
@@ -381,7 +380,7 @@ namespace krys::web::css
         // 4. If the element has a running transition for the property, there is a matching
         //    transition-property value, and the end value of the running transition is not equal to the value
         //    of the property in the after-change style, then:
-        if (css::lerp::Equals(property, previouslyRunningTransitionCurrentStyle, afterChangeStyle, document)
+        if (lerp::Equals(property, previouslyRunningTransitionCurrentStyle, afterChangeStyle, document)
             || !propertyCanBeInterpolated(property, currentStyle, afterChangeStyle))
         // NOLINTNEXTLINE(bugprone-branch-clone): the spec's steps, in order.
         {
@@ -399,8 +398,8 @@ namespace krys::web::css
           //    in the after-change style, then implementations must cancel the running transition.
           previouslyRunningTransition->CancelFromStyle();
         }
-        else if (css::lerp::Equals(property, previouslyRunningTransition->ReversingAdjustedStartStyle(),
-                                   afterChangeStyle, document))
+        else if (lerp::Equals(property, previouslyRunningTransition->ReversingAdjustedStartStyle(),
+                              afterChangeStyle, document))
         {
           // 3. Otherwise, if the reversing-adjusted start value of the running transition is the same as the
           //    value of the property in the after-change style (see the section on reversing of transitions
@@ -473,15 +472,15 @@ namespace krys::web::css
                             WeakStyleOriginatedAnimations &newStyleOriginatedAnimations) noexcept
   {
     // In case &styleable element previous had "display: none" we can stop considering transitions altogether.
-    if (currentStyle.Display() == css::computed::Display::None)
+    if (currentStyle.Display() == computed::Display::None)
     {
       return;
     }
 
     // In case &styleable element is newly getting a "display: none" we need to cancel all of its transitions
     // and disregard new ones, unless it will transition the "display" property itself.
-    if (currentStyle.HasTransitions() && currentStyle.Display() != css::computed::Display::None
-        && newStyle.Display() == css::computed::Display::None && !StyleHasDisplayTransition(newStyle))
+    if (currentStyle.HasTransitions() && currentStyle.Display() != computed::Display::None
+        && newStyle.Display() == computed::Display::None && !StyleHasDisplayTransition(newStyle))
     {
       if (styleable.HasRunningTransitions())
       {
@@ -513,7 +512,7 @@ namespace krys::web::css
     {
       auto addProperty = [&](const AnimatableCSSProperty &property)
       {
-        if (const auto *propertyId = std::get_if<css::PropertyId>(&property))
+        if (const auto *propertyId = std::get_if<PropertyId>(&property))
         {
           if (css::IsShorthand(*propertyId))
           {
@@ -522,7 +521,7 @@ namespace krys::web::css
               transitionProperties.Set(longhand);
             }
           }
-          else if (*propertyId != css::PropertyId::Invalid)
+          else if (*propertyId != PropertyId::Invalid)
           {
             transitionProperties.Set(*propertyId);
           }
@@ -546,7 +545,7 @@ namespace krys::web::css
           {
             addProperty(property);
           }
-          if (auto *transition = DynamicDowncast<css::CSSTransition>(effect->Animation()))
+          if (auto *transition = DynamicDowncast<CSSTransition>(effect->Animation()))
           {
             addProperty(transition->Property());
           }
@@ -603,7 +602,7 @@ namespace krys::web::css
         continue;
       }
 
-      auto propertyId = static_cast<css::PropertyId>(index);
+      auto propertyId = static_cast<PropertyId>(index);
       if (css::IsShorthand(propertyId))
       {
         continue;

@@ -45,13 +45,13 @@ namespace krys::web::css::detail
     SpaceSeparated<SmallList<specified::CounterDirective, 0>> directives;
     do
     {
-      auto name = css::Parse<CustomIdentifier>(copy, state);
+      auto name = Parse<CustomIdentifier>(copy, state);
       if (!name)
       {
         return null;
       }
 
-      auto value = css::Parse<specified::Integer<>>(copy, state);
+      auto value = Parse<specified::Integer<>>(copy, state);
       directives->push_back(specified::CounterDirective {
         .Name = krys::move(*name),
         .Value = value ? krys::move(*value) : specified::Integer<> {IntegerLiteral<> {defaultValue}},

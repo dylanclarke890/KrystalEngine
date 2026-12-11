@@ -75,23 +75,4 @@ namespace krys::web
   }
 
 #pragma endregion
-
-  void HTMLEmbedElement::CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
-                                                                const DOMStringAtom &namespaceURI,
-                                                                DOMStringView value,
-                                                                css::MutableStyleProperties &style) noexcept
-  {
-    if (namespaceURI != null)
-    {
-      HTMLPlugInElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
-      return;
-    }
-    if (localName == u8"hidden")
-    {
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::Width, 0, css::UnitType::px);
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::Height, 0, css::UnitType::px);
-      return;
-    }
-    HTMLPlugInElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
-  }
 }

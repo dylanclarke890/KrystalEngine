@@ -37,8 +37,8 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-values-4/#ratio-value
   struct Ratio
   {
-    Number<css::NonNegative> Numerator;
-    Number<css::NonNegative> Denominator;
+    Number<NonNegative> Numerator;
+    Number<NonNegative> Denominator;
 
     KRYS_NODISCARD constexpr bool operator==(const Ratio &) const noexcept = default;
   };

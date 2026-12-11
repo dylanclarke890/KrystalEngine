@@ -29,17 +29,17 @@ namespace krys::web::css::traits
 namespace krys::web::css::parse_property
 {
   /// @brief Whether @p size is a `<fixed-size>`, which `auto-fill` and `auto-fit` need every track to be.
-  KRYS_NODISCARD static bool IsGridTrackFixedSized(const css::specified::GridTrackSize &size) noexcept
+  KRYS_NODISCARD static bool IsGridTrackFixedSized(const specified::GridTrackSize &size) noexcept
   {
     auto isFixed = []<typename... Ts>(const Variant<Ts...> &breadth)
     {
-      return krys::HoldsAlternative<css::specified::LengthPercentage<NonNegative>>(breadth);
+      return krys::HoldsAlternative<specified::LengthPercentage<NonNegative>>(breadth);
     };
     return krys::SwitchOn(
-      size, [&](const css::specified::GridTrackBreadth &breadth) { return isFixed(breadth); },
-      [&](const css::specified::GridTrackMinMax &minMax)
+      size, [&](const specified::GridTrackBreadth &breadth) { return isFixed(breadth); },
+      [&](const specified::GridTrackMinMax &minMax)
       { return isFixed(get<0>(minMax.Parameters)) || isFixed(get<1>(minMax.Parameters)); },
-      [](const css::specified::GridTrackFitContent &) { return false; });
+      [](const specified::GridTrackFitContent &) { return false; });
   }
 
   /// @brief What a track list has had so far, which decides what else it may have.
@@ -49,10 +49,10 @@ namespace krys::web::css::parse_property
     bool AllTracksAreFixedSized = true;
   };
 
-  using GridRepeatInteger = css::specified::Integer<Positive>;
+  using GridRepeatInteger = specified::Integer<Positive>;
 
   /// @brief Consumes `repeat()`: of tracks and their lines' names, or in a subgrid only of lines' names.
-  KRYS_NODISCARD static Maybe<css::specified::GridRepeatFunction>
+  KRYS_NODISCARD static Maybe<specified::GridRepeatFunction>
     ConsumeGridRepeatFunction(TokenRange &tokens, PropertyParserState &state, bool isSubgrid,
                               GridTrackListState &list) noexcept
   {
@@ -67,13 +67,13 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    SpaceSeparated<SmallList<css::specified::GridRepeatItem, 0>> items;
+    SpaceSeparated<SmallList<specified::GridRepeatItem, 0>> items;
     size_t lineCount = 1uz;
     if (isSubgrid)
     {
       do
       {
-        auto lineNames = Parse<css::specified::GridLineNames>(args, state);
+        auto lineNames = Parse<specified::GridLineNames>(args, state);
         if (!lineNames)
         {
           return null;
@@ -90,7 +90,7 @@ namespace krys::web::css::parse_property
       size_t trackCount = 0uz;
       while (!args.IsAtEnd())
       {
-        auto trackSize = Parse<css::specified::GridTrackSize>(args, state);
+        auto trackSize = Parse<specified::GridTrackSize>(args, state);
         if (!trackSize)
         {
           return null;
@@ -114,20 +114,20 @@ namespace krys::web::css::parse_property
     // The repeated tracks are kept within the grid's limit.
     if (auto *integer = std::get_if<GridRepeatInteger>(&*count))
     {
-      auto maxRepetitions = static_cast<uint32>(css::computed::GridPosition::Max() / lineCount);
+      auto maxRepetitions = static_cast<uint32>(computed::GridPosition::Max() / lineCount);
       if (auto literal = integer->GetLiteral(); literal && literal->Value > maxRepetitions)
       {
         *count = GridRepeatInteger {GridRepeatInteger::Literal {maxRepetitions}};
       }
     }
-    return css::specified::GridRepeatFunction {.Parameters = {krys::move(*count), krys::move(items)}};
+    return specified::GridRepeatFunction {.Parameters = {krys::move(*count), krys::move(items)}};
   }
 
   /// @brief Consumes a `<track-list>` or `<auto-track-list>`.
-  KRYS_NODISCARD static Maybe<css::specified::GridTrackList>
+  KRYS_NODISCARD static Maybe<specified::GridTrackList>
     ConsumeGridTrackList(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    css::specified::GridTrackList tracks;
+    specified::GridTrackList tracks;
     GridTrackListState list;
     if (auto lineNames = ConsumeNonEmptyLineNames(tokens, state))
     {
@@ -144,7 +144,7 @@ namespace krys::web::css::parse_property
         }
         tracks->push_back(krys::move(*repeat));
       }
-      else if (auto size = Parse<css::specified::GridTrackSize>(tokens, state))
+      else if (auto size = Parse<specified::GridTrackSize>(tokens, state))
       {
         list.AllTracksAreFixedSized = list.AllTracksAreFixedSized && IsGridTrackFixedSized(*size);
         tracks->push_back(krys::move(*size));

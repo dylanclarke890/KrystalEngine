@@ -36,7 +36,7 @@ namespace krys::web::css::specified
 {
   struct ContrastColor
   {
-    css::specified::Color Color;
+    specified::Color Color;
 
     KRYS_NODISCARD bool operator==(const ContrastColor &) const noexcept;
   };

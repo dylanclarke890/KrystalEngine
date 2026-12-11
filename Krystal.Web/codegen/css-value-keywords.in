@@ -1015,10 +1015,6 @@ no-limit
 manual
 // auto
 
-// -webkit-overflow-scrolling
-// auto
-touch enable-if=ENABLE_WEBKIT_OVERFLOW_SCROLLING_CSS_PROPERTY
-
 // writing-mode
 // SVG compatibility
 lr
@@ -1034,7 +1030,6 @@ vertical-rl
 sideways-lr
 sideways-rl
 // Non-standard
-horizontal-bt
 
 // ruby-position
 inter-character
@@ -1484,11 +1479,11 @@ custom
 light
 dark
 
-// color-scheme enable-if=ENABLE_DARK_MODE_CSS
-// normal enable-if=ENABLE_DARK_MODE_CSS
-// only enable-if=ENABLE_DARK_MODE_CSS
-// light enable-if=ENABLE_DARK_MODE_CSS
-// dark enable-if=ENABLE_DARK_MODE_CSS
+// color-scheme
+// normal
+// only
+// light
+// dark
 
 // auto-repeat
 auto-fill
@@ -1501,10 +1496,11 @@ swap
 fallback
 optional
 
-fullscreen enable-if=ENABLE_APPLICATION_MANIFEST
-standalone enable-if=ENABLE_APPLICATION_MANIFEST
-minimal-ui enable-if=ENABLE_APPLICATION_MANIFEST
-browser enable-if=ENABLE_APPLICATION_MANIFEST
+// display-mode
+fullscreen
+standalone
+minimal-ui
+browser
 
 // text-decoration-line
 grammar-error

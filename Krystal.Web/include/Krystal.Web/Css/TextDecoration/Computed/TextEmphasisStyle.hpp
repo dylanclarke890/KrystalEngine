@@ -62,9 +62,9 @@ namespace krys::web::css::computed
       KRYS_NODISCARD bool operator==(const Shape &) const noexcept = default;
     };
 
-    Variant<css::keywords::None, Shape, CSSOMStringAtom> Value;
+    Variant<keywords::None, Shape, CSSOMStringAtom> Value;
 
-    TextEmphasisStyle(css::keywords::None keyword) noexcept : Value {keyword}
+    TextEmphasisStyle(keywords::None keyword) noexcept : Value {keyword}
     {
     }
 
@@ -78,7 +78,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool IsNone() const noexcept
     {
-      return HoldsAlternative<css::keywords::None>(Value);
+      return HoldsAlternative<keywords::None>(Value);
     }
 
     // CSSOMString representation of the mark.
@@ -100,7 +100,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TextEmphasisStyle>
   {
     KRYS_NODISCARD computed::TextEmphasisStyle operator()(const specified::TextEmphasisStyle &,
-                                                          const css::StyleBuilderState &) noexcept;
+                                                          const StyleBuilderState &) noexcept;
   };
 }
 

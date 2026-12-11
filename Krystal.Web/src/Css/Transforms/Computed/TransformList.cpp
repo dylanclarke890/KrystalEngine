@@ -33,48 +33,49 @@
 
 namespace krys::web::css::computed
 {
-  void css::computed::TransformList::Apply(TransformationMatrix &matrix, const SizeF &size,
-                                           size_t start) const noexcept
+  void computed::TransformList::Apply(TransformationMatrix &matrix, const SizeF &size, ZoomFactor zoom,
+                                      size_t start) const noexcept
   {
     for (size_t i = start; i < _value.size(); ++i)
     {
-      _value[i].Apply(matrix, size);
+      _value[i].Apply(matrix, size, zoom);
     }
   }
 
-  bool css::computed::TransformList::Has3DOperation() const noexcept
+  bool computed::TransformList::Has3DOperation() const noexcept
   {
     return std::ranges::any_of(*this, [](auto &function) { return function.Is3DOperation(); });
   }
 
-  bool css::computed::TransformList::IsRepresentableIn2D() const noexcept
+  bool computed::TransformList::IsRepresentableIn2D() const noexcept
   {
     return std::ranges::all_of(*this, [](auto &function) { return function.IsRepresentableIn2D(); });
   }
 
-  bool css::computed::TransformList::AffectedByTransformOrigin() const noexcept
+  bool computed::TransformList::AffectedByTransformOrigin() const noexcept
   {
     return std::ranges::any_of(*this, [](auto &function) { return function.IsAffectedByTransformOrigin(); });
   }
 
-  bool css::computed::TransformList::IsInvertible(const LayoutSize &size) const noexcept
+  bool computed::TransformList::IsInvertible(const LayoutSize &size) const noexcept
   {
+    // The zoom doesn't change whether the transform is invertible.
     TransformationMatrix transform;
-    Apply(transform, size);
+    Apply(transform, size, ZoomFactor {1.0f, 1.0f});
     return transform.IsInvertible();
   }
 
-  bool css::computed::TransformList::ContainsNonInvertibleMatrix(const LayoutSize &boxSize) const noexcept
+  bool computed::TransformList::ContainsNonInvertibleMatrix(const LayoutSize &boxSize) const noexcept
   {
-    return (HasTransformOfType<css::computed::TransformFunctionType::Matrix>()
-            || HasTransformOfType<css::computed::TransformFunctionType::Matrix3D>())
+    return (HasTransformOfType<computed::TransformFunctionType::Matrix>()
+            || HasTransformOfType<computed::TransformFunctionType::Matrix3D>())
            && !IsInvertible(boxSize);
   }
 
-  css::computed::TransformFunctionSizeDependencies
-    css::computed::TransformList::ComputeSizeDependencies() const noexcept
+  computed::TransformFunctionSizeDependencies
+    computed::TransformList::ComputeSizeDependencies() const noexcept
   {
-    css::computed::TransformFunctionSizeDependencies result {};
+    computed::TransformFunctionSizeDependencies result {};
     for (auto &function : _value)
     {
       auto [isWidthDependent, isHeightDependent] = function.ComputeSizeDependencies();
@@ -114,10 +115,9 @@ namespace krys::web::css::traits
     return true;
   }
 
-  computed::TransformList
-    Blend<computed::TransformList>::operator()(const computed::TransformList &from,
-                                               const computed::TransformList &to,
-                                               const css::lerp::Context &context) noexcept
+  computed::TransformList Blend<computed::TransformList>::operator()(const computed::TransformList &from,
+                                                                     const computed::TransformList &to,
+                                                                     const lerp::Context &context) noexcept
   {
     auto *renderBox = context.Client ? DynamicDowncast<RenderBox>(context.Client->Renderer()) : nullptr;
     auto boxSize = renderBox ? renderBox->BorderBoxRect().Size() : LayoutSize();
@@ -163,10 +163,10 @@ namespace krys::web::css::traits
     auto createBlendedMatrixFunctionFromOperationsSuffix = [&](size_t i) -> computed::TransformFunction
     {
       TransformationMatrix fromTransform;
-      from.Apply(fromTransform, boxSize, i);
+      from.Apply(fromTransform, boxSize, ZoomFactor {1.0f, 1.0f}, i);
 
       TransformationMatrix toTransform;
-      to.Apply(toTransform, boxSize, i);
+      to.Apply(toTransform, boxSize, ZoomFactor {1.0f, 1.0f}, i);
 
       auto progress = context.Progress;
       auto compositeOperation = context.CompositeOperation;

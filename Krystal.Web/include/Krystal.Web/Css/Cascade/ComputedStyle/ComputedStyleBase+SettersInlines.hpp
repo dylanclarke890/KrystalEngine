@@ -215,28 +215,28 @@ namespace krys::web::css
     KRYS_SET_NESTED(_nonInheritedData, RareData, UsedPositionOptionIndex, index);
   }
 
-  inline void ComputedStyleBase::SetEffectiveDisplay(css::computed::Display EffectiveDisplay) noexcept
+  inline void ComputedStyleBase::SetEffectiveDisplay(computed::Display EffectiveDisplay) noexcept
   {
     _nonInheritedFlags.EffectiveDisplay = static_cast<unsigned>(EffectiveDisplay);
   }
 
-  inline void ComputedStyleBase::SetUsedAppearance(css::computed::Appearance a) noexcept
+  inline void ComputedStyleBase::SetUsedAppearance(computed::Appearance a) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, MiscData, UsedAppearance, static_cast<unsigned>(a));
   }
 
-  inline void ComputedStyleBase::SetUsedContentVisibility(
-    css::computed::ContentVisibility usedContentVisibility) noexcept
+  inline void
+    ComputedStyleBase::SetUsedContentVisibility(computed::ContentVisibility usedContentVisibility) noexcept
   {
     KRYS_SET(_rareInheritedData, UsedContentVisibility, static_cast<unsigned>(usedContentVisibility));
   }
 
-  inline void ComputedStyleBase::SetUsedTouchAction(css::computed::TouchAction touchAction) noexcept
+  inline void ComputedStyleBase::SetUsedTouchAction(computed::TouchAction touchAction) noexcept
   {
     KRYS_SET(_rareInheritedData, UsedTouchAction, touchAction);
   }
 
-  inline void ComputedStyleBase::SetUsedZIndex(css::computed::ZIndex index) noexcept
+  inline void ComputedStyleBase::SetUsedZIndex(computed::ZIndex index) noexcept
   {
     KRYS_SET_NESTED_PAIR(_nonInheritedData, BoxData, HasAutoUsedZIndex, static_cast<uint8>(index._isAuto),
                          UsedZIndexValue, index._value);
@@ -267,11 +267,6 @@ namespace krys::web::css
 
   // MARK: - Zoom
 
-  inline void ComputedStyleBase::SetEvaluationTimeZoomEnabled(bool value) noexcept
-  {
-    KRYS_SET(_rareInheritedData, EvaluationTimeZoomEnabled, value);
-  }
-
   inline void ComputedStyleBase::SetDeviceScaleFactor(float value) noexcept
   {
     KRYS_SET(_rareInheritedData, DeviceScaleFactor, value);
@@ -294,73 +289,73 @@ namespace krys::web::css
 
   // MARK: - Aggregates
 
-  inline css::computed::Animations &ComputedStyleBase::EnsureAnimations() noexcept
+  inline computed::Animations &ComputedStyleBase::EnsureAnimations() noexcept
   {
     return _nonInheritedData.Access().MiscData.Access().Animations.Access();
   }
 
-  inline css::computed::Transitions &ComputedStyleBase::EnsureTransitions() noexcept
+  inline computed::Transitions &ComputedStyleBase::EnsureTransitions() noexcept
   {
     return _nonInheritedData.Access().MiscData.Access().Transitions.Access();
   }
 
-  inline css::computed::BackgroundLayers &ComputedStyleBase::EnsureBackgroundLayers() noexcept
+  inline computed::BackgroundLayers &ComputedStyleBase::EnsureBackgroundLayers() noexcept
   {
     return _nonInheritedData.Access().BackgroundData.Access().Background.Access();
   }
 
-  inline css::computed::MaskLayers &ComputedStyleBase::EnsureMaskLayers() noexcept
+  inline computed::MaskLayers &ComputedStyleBase::EnsureMaskLayers() noexcept
   {
     return _nonInheritedData.Access().MiscData.Access().Mask.Access();
   }
 
-  inline void ComputedStyleBase::SetBackgroundLayers(css::computed::BackgroundLayers layers) noexcept
+  inline void ComputedStyleBase::SetBackgroundLayers(computed::BackgroundLayers layers) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, BackgroundData, Background, krys::move(layers));
   }
 
-  inline void ComputedStyleBase::SetMaskLayers(css::computed::MaskLayers layers) noexcept
+  inline void ComputedStyleBase::SetMaskLayers(computed::MaskLayers layers) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, MiscData, Mask, krys::move(layers));
   }
 
-  inline void ComputedStyleBase::SetMaskBorder(css::computed::MaskBorder image) noexcept
+  inline void ComputedStyleBase::SetMaskBorder(computed::MaskBorder image) noexcept
   {
     KRYS_SET_DOUBLY_NESTED(_nonInheritedData, RareData, MaskBorder, MaskBorder, krys::move(image));
   }
 
-  inline void ComputedStyleBase::SetBorderImage(css::computed::BorderImage image) noexcept
+  inline void ComputedStyleBase::SetBorderImage(computed::BorderImage image) noexcept
   {
     KRYS_SET_DOUBLY_NESTED(_nonInheritedData, SurroundData, Border.BorderImage, BorderImage,
                            krys::move(image));
   }
 
-  inline void ComputedStyleBase::SetPerspectiveOrigin(css::computed::PerspectiveOrigin origin) noexcept
+  inline void ComputedStyleBase::SetPerspectiveOrigin(computed::PerspectiveOrigin origin) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, RareData, PerspectiveOrigin, krys::move(origin));
   }
 
-  inline void ComputedStyleBase::SetTransformOrigin(css::computed::TransformOrigin origin) noexcept
+  inline void ComputedStyleBase::SetTransformOrigin(computed::TransformOrigin origin) noexcept
   {
     KRYS_SET_DOUBLY_NESTED(_nonInheritedData, MiscData, Transform, Origin, krys::move(origin));
   }
 
-  inline void ComputedStyleBase::SetInsetBox(css::computed::InsetBox box) noexcept
+  inline void ComputedStyleBase::SetInsetBox(computed::InsetBox box) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Inset, krys::move(box));
   }
 
-  inline void ComputedStyleBase::SetMarginBox(css::computed::MarginBox box) noexcept
+  inline void ComputedStyleBase::SetMarginBox(computed::MarginBox box) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Margin, krys::move(box));
   }
 
-  inline void ComputedStyleBase::SetPaddingBox(css::computed::PaddingBox box) noexcept
+  inline void ComputedStyleBase::SetPaddingBox(computed::PaddingBox box) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Padding, krys::move(box));
   }
 
-  inline void ComputedStyleBase::SetBorderRadius(css::computed::BorderRadiusValue size) noexcept
+  inline void ComputedStyleBase::SetBorderRadius(computed::BorderRadiusValue size) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Border.TopLeftRadius(), size);
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Border.TopRightRadius(), size);

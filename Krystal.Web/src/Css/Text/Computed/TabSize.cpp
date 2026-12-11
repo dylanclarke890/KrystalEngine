@@ -33,30 +33,32 @@
 
 namespace krys::web::css
 {
-  using namespace css::literals;
+  using namespace literals;
 
-  web::TabSize ToPlatform<css::computed::TabSize>::operator()(const css::computed::TabSize &value) noexcept
+  web::TabSize ToPlatform<computed::TabSize>::operator()(const computed::TabSize &value,
+                                                         ZoomFactor zoom) noexcept
   {
     return krys::SwitchOn(
-      value, [](const css::computed::TabSize::Spaces &spaces) { return web::TabSize::Spaces(spaces.Value); },
-      [](const css::computed::TabSize::Length &length)
-      { return web::TabSize::Pixels(Evaluate<float>(length, ZoomNeeded {})); });
+      value, [](const computed::TabSize::Spaces &spaces) { return web::TabSize::Spaces(spaces.Value); },
+      [&](const computed::TabSize::Length &length)
+      { return web::TabSize::Pixels(Evaluate<float>(length, zoom)); });
   }
 
-  Maybe<web::TabSize> UsedTabSize(const css::computed::TabSize &tabSize, bool collapseWhiteSpace) noexcept
+  Maybe<web::TabSize> UsedTabSize(const computed::TabSize &tabSize, bool collapseWhiteSpace,
+                                  ZoomFactor zoom) noexcept
   {
     if (collapseWhiteSpace)
     {
       return null;
     }
-    return ToPlatform<css::computed::TabSize> {}(tabSize);
+    return ToPlatform<computed::TabSize> {}(tabSize, zoom);
   }
 }
 
 namespace krys::web::css::traits
 {
   computed::TabSize ToComputed<computed::TabSize>::operator()(const specified::TabSize &value,
-                                                              const css::StyleBuilderState &state) noexcept
+                                                              const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const computed::TabSize::Spaces::CSS &spaces) -> computed::TabSize

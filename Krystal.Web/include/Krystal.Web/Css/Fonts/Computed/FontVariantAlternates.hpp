@@ -41,11 +41,11 @@ namespace krys::web::css::computed
   {
     using Platform = web::FontVariantAlternates;
 
-    FontVariantAlternates(css::keywords::Normal) noexcept : _platform {Platform::Normal()}
+    FontVariantAlternates(keywords::Normal) noexcept : _platform {Platform::Normal()}
     {
     }
 
-    FontVariantAlternates(css::keywords::HistoricalForms) noexcept : _platform {Platform::Normal()}
+    FontVariantAlternates(keywords::HistoricalForms) noexcept : _platform {Platform::Normal()}
     {
       _platform.ValuesRef().HistoricalForms = true;
     }

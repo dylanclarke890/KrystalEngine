@@ -39,16 +39,16 @@ namespace krys::web::css::computed
   // <'word-spacing'> = normal | <length-percentage>
   // NOTE: Computed value resolves `normal` to 0px.
   // https://drafts.csswg.org/css-text-4/#propdef-word-spacing
-  struct WordSpacing : css::computed::LengthPercentage<css::AllUnzoomed>
+  struct WordSpacing : computed::LengthPercentage<All>
   {
-    using Base = css::computed::LengthPercentage<css::AllUnzoomed>;
+    using Base = computed::LengthPercentage<All>;
     using Base::Base;
 
     WordSpacing(const Base &value) noexcept : Base {value}
     {
     }
 
-    WordSpacing(css::keywords::Normal) noexcept : Base {Fixed {0}}
+    WordSpacing(keywords::Normal) noexcept : Base {Fixed {0}}
     {
     }
   };
@@ -60,7 +60,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::WordSpacing>
   {
     KRYS_NODISCARD computed::WordSpacing operator()(const specified::WordSpacing &,
-                                                    const css::StyleBuilderState &) noexcept;
+                                                    const StyleBuilderState &) noexcept;
   };
 }
 

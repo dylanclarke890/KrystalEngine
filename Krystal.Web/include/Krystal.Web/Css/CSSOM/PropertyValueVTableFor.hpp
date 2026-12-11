@@ -142,7 +142,7 @@ namespace krys::web::css
 
       KRYS_NODISCARD static CSSOMString CssText(const std::byte *payload) noexcept
       {
-        return css::Serialise(PropertyValueStorage::Get<T>(payload));
+        return Serialise(PropertyValueStorage::Get<T>(payload));
       }
 
       KRYS_NODISCARD static bool Equals(const std::byte *a, const std::byte *b) noexcept
@@ -162,14 +162,14 @@ namespace krys::web::css
 
       KRYS_NODISCARD static bool MayDependOnBaseUrl(const std::byte *payload) noexcept
       {
-        return css::MayDependOnBaseUrlIn(PropertyValueStorage::Get<T>(payload));
+        return MayDependOnBaseUrlIn(PropertyValueStorage::Get<T>(payload));
       }
 
       KRYS_NODISCARD static bool
         TraverseSubresources(const std::byte *payload,
                              const Func<bool(const CachedResource &)> &handler) noexcept
       {
-        return css::TraverseSubresourcesIn(handler, PropertyValueStorage::Get<T>(payload));
+        return TraverseSubresourcesIn(handler, PropertyValueStorage::Get<T>(payload));
       }
 
       static void CollectDependencies(const std::byte *payload,

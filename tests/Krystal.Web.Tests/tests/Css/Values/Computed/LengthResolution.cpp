@@ -80,7 +80,6 @@ namespace krys::web::css::tests
     CHECK(conversionData.ElementForContainerUnitResolution() == nullptr);
     CHECK(conversionData.StyleBuilderState() == nullptr);
     CHECK(conversionData.Zoom() == 1.0f);
-    CHECK(conversionData.RangeZoomOption() == css::NumericRangeZoomOptions::Default);
     CHECK(conversionData.PropertyToCompute() == css::PropertyId::Invalid);
     CHECK_FALSE(conversionData.ComputingFontSize());
     CHECK_FALSE(conversionData.ComputingLineHeight());
@@ -95,14 +94,12 @@ namespace krys::web::css::tests
     CHECK(fontSize.PropertyToCompute() == css::PropertyId::FontSize);
     CHECK(fontSize.Zoom() == 1.0f);
 
-    auto adjusted = conversionData.CopyWithAdjustedZoom(1.5f, css::NumericRangeZoomOptions::Unzoomed);
+    auto adjusted = conversionData.CopyWithAdjustedZoom(1.5f);
     CHECK(adjusted.Zoom() == 1.5f);
-    CHECK(adjusted.RangeZoomOption() == css::NumericRangeZoomOptions::Unzoomed);
     CHECK_FALSE(adjusted.ComputingFontSize());
 
     auto lineHeight = conversionData.CopyForLineHeight(3.0f);
     CHECK(lineHeight.ComputingLineHeight());
     CHECK(lineHeight.Zoom() == 3.0f);
-    CHECK(lineHeight.RangeZoomOption() == css::NumericRangeZoomOptions::Unzoomed);
   }
 }

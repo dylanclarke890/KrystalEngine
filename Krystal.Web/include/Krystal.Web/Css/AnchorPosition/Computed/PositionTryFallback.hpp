@@ -62,7 +62,7 @@ namespace krys::web::css::computed
 
     struct RuleAndTactics
     {
-      Markable<css::computed::ScopedName> Rule;
+      Markable<computed::ScopedName> Rule;
       Maybe<SpaceSeparated<SmallList<Tactic, 0>>> Tactics;
 
       KRYS_NODISCARD bool operator==(const RuleAndTactics &) const noexcept = default;
@@ -70,7 +70,7 @@ namespace krys::web::css::computed
 
     struct PositionArea
     {
-      RefPtr<const css::ImmutableStyleProperties> Properties;
+      RefPtr<const ImmutableStyleProperties> Properties;
 
       KRYS_NODISCARD bool operator==(const PositionArea &) const noexcept;
     };
@@ -126,7 +126,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::PositionTryFallback>
   {
     KRYS_NODISCARD computed::PositionTryFallback operator()(const specified::PositionTryFallback &,
-                                                            const css::StyleBuilderState &) noexcept;
+                                                            const StyleBuilderState &) noexcept;
   };
 
   template <>

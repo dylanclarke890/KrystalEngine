@@ -50,26 +50,41 @@ namespace krys::web::css
   namespace
   {
     /// @brief @p shadow as a Krystal.Paint function, which knows its effects; its colour doesn't matter.
-    KRYS_NODISCARD krys::FilterFunction
-      ShadowFunctionOf(const css::computed::DropShadowFilter &shadow) noexcept
+    KRYS_NODISCARD krys::FilterFunction ShadowFunctionOf(const computed::DropShadowFilter &shadow) noexcept
     {
       return krys::FilterFunction::DropShadow(shadow.Location, shadow.StdDeviation, {});
     }
   }
 
-  Maybe<List<krys::FilterFunction>> ToFilterFunctions(const css::computed::Filter &filter,
+  krys::FilterFunction ZoomedFilterFunction(const krys::FilterFunction &function, float zoom) noexcept
+  {
+    using Kind = krys::FilterFunction::Kind;
+    switch (function.Type)
+    {
+      case Kind::Blur: return krys::FilterFunction::Blur(function.Amount * zoom);
+      case Kind::DropShadow:
+        return krys::FilterFunction::DropShadow(
+          {RoundToInt(static_cast<float>(function.Offset.X()) * zoom),
+           RoundToInt(static_cast<float>(function.Offset.Y()) * zoom)},
+          RoundToInt(static_cast<float>(function.ShadowStandardDeviation()) * zoom), function.ShadowColour);
+      default: return function;
+    }
+  }
+
+  Maybe<List<krys::FilterFunction>> ToFilterFunctions(const computed::Filter &filter,
                                                       const RenderStyle &style) noexcept
   {
+    auto zoom = style.UsedZoomForLength().Value;
     List<krys::FilterFunction> functions;
     for (const auto &value : filter)
     {
       if (const auto *function = value.Function())
       {
-        functions.push_back(*function);
+        functions.push_back(ZoomedFilterFunction(*function, zoom));
       }
       else if (const auto *shadow = value.DropShadow())
       {
-        functions.push_back(shadow->Resolved(style.Color()));
+        functions.push_back(ZoomedFilterFunction(shadow->Resolved(style.Color()), zoom));
       }
       else
       {
@@ -117,11 +132,12 @@ namespace krys::web::css::computed
     return !function || krys::MovesPixels(*function);
   }
 
-  IntOutsets FilterValue::Outsets() const noexcept
+  IntOutsets FilterValue::Outsets(float zoom) const noexcept
   {
     return krys::SwitchOn(
-      Value, [](const krys::FilterFunction &function) { return web::Outsets(function); },
-      [](const DropShadowFilter &shadow) { return web::Outsets(css::ShadowFunctionOf(shadow)); },
+      Value, [&](const krys::FilterFunction &function)
+      { return web::Outsets(css::ZoomedFilterFunction(function, zoom)); }, [&](const DropShadowFilter &shadow)
+      { return web::Outsets(css::ZoomedFilterFunction(css::ShadowFunctionOf(shadow), zoom)); },
       [](const FilterReference &) { return IntOutsets {}; });
   }
 
@@ -162,12 +178,12 @@ namespace krys::web::css::computed
     return HasReferenceFilter();
   }
 
-  IntOutsets Filter::Outsets() const noexcept
+  IntOutsets Filter::Outsets(float zoom) const noexcept
   {
     IntOutsets outsets;
     for (const auto &value : *this)
     {
-      outsets += value.Outsets();
+      outsets += value.Outsets(zoom);
     }
     return outsets;
   }
@@ -180,7 +196,7 @@ namespace krys::web::css
     /// @brief @p from blended into @p to, either of which is missing (not both), which is the identity.
     KRYS_NODISCARD computed::FilterValue BlendFilterValues(const computed::FilterValue *from,
                                                            const computed::FilterValue *to,
-                                                           const css::lerp::Context &context) noexcept
+                                                           const lerp::Context &context) noexcept
     {
       krys_debug_assert(from || to);
       if (from && to && !from->IsSameKind(*to))
@@ -232,30 +248,24 @@ namespace krys::web::css::traits
         switch (function.Type)
         {
           case Kind::Grayscale:
-            return specified::FilterData {
-              specified::GrayscaleFunction {css::ToSpecifiedGrayscale(function, style)}};
+            return specified::FilterData {specified::GrayscaleFunction {css::ToSpecifiedGrayscale(function)}};
           case Kind::Sepia:
-            return specified::FilterData {specified::SepiaFunction {css::ToSpecifiedSepia(function, style)}};
+            return specified::FilterData {specified::SepiaFunction {css::ToSpecifiedSepia(function)}};
           case Kind::Saturate:
-            return specified::FilterData {
-              specified::SaturateFunction {css::ToSpecifiedSaturate(function, style)}};
+            return specified::FilterData {specified::SaturateFunction {css::ToSpecifiedSaturate(function)}};
           case Kind::HueRotate:
-            return specified::FilterData {
-              specified::HueRotateFunction {css::ToSpecifiedHueRotate(function, style)}};
+            return specified::FilterData {specified::HueRotateFunction {css::ToSpecifiedHueRotate(function)}};
           case Kind::Invert:
-            return specified::FilterData {
-              specified::InvertFunction {css::ToSpecifiedInvert(function, style)}};
+            return specified::FilterData {specified::InvertFunction {css::ToSpecifiedInvert(function)}};
           case Kind::Opacity:
-            return specified::FilterData {
-              specified::OpacityFunction {css::ToSpecifiedOpacity(function, style)}};
+            return specified::FilterData {specified::OpacityFunction {css::ToSpecifiedOpacity(function)}};
           case Kind::Brightness:
             return specified::FilterData {
-              specified::BrightnessFunction {css::ToSpecifiedBrightness(function, style)}};
+              specified::BrightnessFunction {css::ToSpecifiedBrightness(function)}};
           case Kind::Contrast:
-            return specified::FilterData {
-              specified::ContrastFunction {css::ToSpecifiedContrast(function, style)}};
+            return specified::FilterData {specified::ContrastFunction {css::ToSpecifiedContrast(function)}};
           case Kind::Blur:
-            return specified::FilterData {specified::BlurFunction {css::ToSpecifiedBlur(function, style)}};
+            return specified::FilterData {specified::BlurFunction {css::ToSpecifiedBlur(function)}};
           case Kind::DropShadow: break;
         }
         krys_unreachable();
@@ -272,9 +282,8 @@ namespace krys::web::css::traits
       });
   }
 
-  computed::FilterValue
-    ToComputed<computed::FilterValue>::operator()(const specified::FilterData &value,
-                                                  const css::StyleBuilderState &state) noexcept
+  computed::FilterValue ToComputed<computed::FilterValue>::operator()(const specified::FilterData &value,
+                                                                      const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(value, [&](const auto &function) -> computed::FilterValue
                           { return css::CreateFilterValue(function, state); });
@@ -296,7 +305,7 @@ namespace krys::web::css::traits
   }
 
   computed::Filter ToComputed<computed::Filter>::operator()(const specified::Filter &value,
-                                                            const css::StyleBuilderState &state) noexcept
+                                                            const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](keywords::None keyword) -> computed::Filter { return keyword; },
@@ -347,7 +356,7 @@ namespace krys::web::css::traits
 
   computed::Filter Blend<computed::Filter>::operator()(const computed::Filter &from,
                                                        const computed::Filter &to,
-                                                       const css::lerp::Context &context) noexcept
+                                                       const lerp::Context &context) noexcept
   {
     using FilterList = std::remove_cvref_t<decltype(from._value)>;
     const auto &fromList = from._value;

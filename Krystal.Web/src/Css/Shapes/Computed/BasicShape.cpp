@@ -32,19 +32,19 @@
 
 namespace krys::web::css
 {
-  web::Path PathComputation<css::computed::BasicShape>::operator()(const css::computed::BasicShape &shape,
-                                                                   const RectF &rect) noexcept
+  web::Path PathComputation<computed::BasicShape>::operator()(const computed::BasicShape &shape,
+                                                              const RectF &rect, ZoomFactor zoom) noexcept
   {
-    return krys::SwitchOn(shape, [&](const auto &shape) { return krys::web::css::ComputePath(shape, rect); });
+    return krys::SwitchOn(shape,
+                          [&](const auto &shape) { return krys::web::css::ComputePath(shape, rect, zoom); });
   }
 
-  WindRule WindRuleComputation<css::computed::BasicShape>::operator()(
-    const css::computed::BasicShape &shape) noexcept
+  WindRule WindRuleComputation<computed::BasicShape>::operator()(const computed::BasicShape &shape) noexcept
   {
     return krys::SwitchOn(
-      shape, [&](const css::computed::PathFunction &path) { return krys::web::css::ComputeWindRule(path); },
-      [&](const css::computed::PolygonFunction &polygon) { return krys::web::css::ComputeWindRule(polygon); },
-      [&](const css::computed::ShapeFunction &shape) { return krys::web::css::ComputeWindRule(shape); },
+      shape, [&](const computed::PathFunction &path) { return krys::web::css::ComputeWindRule(path); },
+      [&](const computed::PolygonFunction &polygon) { return krys::web::css::ComputeWindRule(polygon); },
+      [&](const computed::ShapeFunction &shape) { return krys::web::css::ComputeWindRule(shape); },
       [&](const auto &) { return WindRule::NonZero; });
   }
 }
@@ -52,13 +52,12 @@ namespace krys::web::css
 namespace krys::web::css::traits
 {
   computed::BasicShape ToComputed<computed::BasicShape>::operator()(const specified::BasicShape &value,
-                                                                    const css::StyleBuilderState &state,
-                                                                    Maybe<float> zoom) noexcept
+                                                                    const StyleBuilderState &state) noexcept
   {
     using computed::BasicShape;
     return krys::SwitchOn(
       value, [&](const specified::PathFunction &path) -> BasicShape
-      { return css::ToComputed<computed::PathFunction>(path, state, zoom); },
+      { return css::ToComputed<computed::PathFunction>(path, state); },
       [&](const specified::RectFunction &rect) -> BasicShape
       { return computed::InsetFunction {ToComputedInset(rect.Parameters, state)}; },
       [&](const specified::XywhFunction &xywh) -> BasicShape
@@ -76,12 +75,11 @@ namespace krys::web::css::traits
   }
 
   void Serialise<computed::BasicShape>::operator()(StringBuilder &builder, const computed::BasicShape &value,
-                                                   const RenderStyle &style,
                                                    computed::PathConversion conversion) noexcept
   {
     krys::SwitchOn(
-      value, [&](const computed::PathFunction &path) { css::Serialise(builder, path, style, conversion); },
-      [&](const auto &shape) { css::Serialise(builder, shape, style); });
+      value, [&](const computed::PathFunction &path) { css::Serialise(builder, path, conversion); },
+      [&](const auto &shape) { css::Serialise(builder, shape); });
   }
 
   bool Blend<computed::BasicShape>::CanBlend(const computed::BasicShape &a,

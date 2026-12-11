@@ -47,6 +47,6 @@ namespace krys::web::css
 
   /// @brief Serialises the shorthand `shorthandId` from the computed values of its longhands.
   /// @return The serialisation, or an empty string if a longhand has no computed value.
-  KRYS_NODISCARD CSSOMString SerialiseShorthandValue(const css::ComputedStyleExtractor &extractor,
+  KRYS_NODISCARD CSSOMString SerialiseShorthandValue(const ComputedStyleExtractor &extractor,
                                                      PropertyId shorthandId) noexcept;
 }

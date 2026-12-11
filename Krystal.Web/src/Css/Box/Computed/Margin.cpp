@@ -27,7 +27,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
-#include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
+#include "Krystal.Web/Css/Box/Specified/Margin.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
@@ -36,33 +36,21 @@
 namespace krys::web::css
 {
   /// @brief Margins in font-relative units grow with the text zoom, and those in absolute ones don't.
-  KRYS_NODISCARD static ToLengthConversionData MarginConversionData(const css::StyleBuilderState &state,
+  KRYS_NODISCARD static ToLengthConversionData MarginConversionData(const StyleBuilderState &state,
                                                                     bool isFontIndependentLength) noexcept
   {
-    if (state.UseSVGZoomRulesForLength())
+    if (isFontIndependentLength || state.UseSVGZoomRulesForLength())
     {
-      return state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f);
+      return state.CssToLengthConversionData();
     }
-
-    auto usedZoom = 1.0f;
-    if (!isFontIndependentLength)
-    {
-      usedZoom = state.ZoomWithTextZoomFactor();
-    }
-    else if (!css::EvaluationTimeZoomEnabled(state))
-    {
-      usedZoom = state.Style().UsedZoom();
-    }
-    return state.CssToLengthConversionData().CopyWithAdjustedZoom(
-      usedZoom, computed::MarginEdge::Fixed::Range.ZoomOptions);
+    return state.CssToLengthConversionData().CopyWithAdjustedZoom(state.TextZoomFactor());
   }
 }
 
 namespace krys::web::css::traits
 {
-  computed::MarginEdge
-    ToComputed<computed::MarginEdge>::operator()(const specified::MarginEdge &value,
-                                                 const css::StyleBuilderState &state) noexcept
+  computed::MarginEdge ToComputed<computed::MarginEdge>::operator()(const specified::MarginEdge &value,
+                                                                    const StyleBuilderState &state) noexcept
   {
     using computed::MarginEdge;
     using SpecifiedNumeric = MarginEdge::LengthPercentage::CSS;

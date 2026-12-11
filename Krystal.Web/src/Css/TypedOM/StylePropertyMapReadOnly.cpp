@@ -93,8 +93,7 @@ namespace krys::web
     }
 
     auto propertyId = css::PropertyIdFromName(text::ToASCIILower(property));
-    if (propertyId == css::PropertyId::Invalid
-        || !IsExposed(propertyId, css::ParserContext(*document).PropertySettings))
+    if (propertyId == css::PropertyId::Invalid || !IsExposed(propertyId))
     {
       return Exception {ExceptionCode::TypeError};
     }
@@ -130,8 +129,7 @@ namespace krys::web
     }
 
     auto propertyId = css::PropertyIdFromName(text::ToASCIILower(property));
-    if (propertyId == css::PropertyId::Invalid
-        || !IsExposed(propertyId, css::ParserContext(*document).PropertySettings))
+    if (propertyId == css::PropertyId::Invalid || !IsExposed(propertyId))
     {
       return Exception {ExceptionCode::TypeError};
     }

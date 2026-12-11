@@ -71,7 +71,7 @@ namespace krys::web::css
         Maybe<TResult> result;
         auto tryParse = [&]<typename T>(std::type_identity<T>)
         {
-          if (auto value = css::Parse<T>(tokens, state, options))
+          if (auto value = Parse<T>(tokens, state, options))
           {
             result = TResult {krys::move(*value)};
           }

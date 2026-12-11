@@ -51,18 +51,17 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-style
   struct FontStyle
   {
-    using Angle = css::computed::Angle<css::NumericRange {-90, 90}>;
+    using Angle = computed::Angle<NumericRange {-90, 90}>;
 
-    FontStyle(css::keywords::Normal) noexcept : _platformSlope {std::nullopt}
+    FontStyle(keywords::Normal) noexcept : _platformSlope {null}
     {
     }
 
-    FontStyle(css::keywords::Italic) noexcept
-        : _platformSlope {ItalicValue()}, _platformAxis {FontStyleAxis::ital}
+    FontStyle(keywords::Italic) noexcept : _platformSlope {ItalicValue()}, _platformAxis {FontStyleAxis::ital}
     {
     }
 
-    FontStyle(css::keywords::Oblique) noexcept : _platformSlope {ItalicValue()}
+    FontStyle(keywords::Oblique) noexcept : _platformSlope {ItalicValue()}
     {
     }
 
@@ -94,7 +93,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD Maybe<Angle> GetAngle() const noexcept
     {
-      return _platformSlope ? Maybe<Angle> {Angle {static_cast<float>(*_platformSlope)}} : std::nullopt;
+      return _platformSlope ? Maybe<Angle> {Angle {static_cast<float>(*_platformSlope)}} : null;
     }
 
     template <typename... F>
@@ -104,18 +103,18 @@ namespace krys::web::css::computed
 
       if (!_platformSlope || !*_platformSlope)
       {
-        return visitor(css::keywords::Normal {});
+        return visitor(keywords::Normal {});
       }
       if (*_platformSlope == ItalicValue())
       {
         if (_platformAxis == FontStyleAxis::ital)
         {
-          return visitor(css::keywords::Italic {});
+          return visitor(keywords::Italic {});
         }
-        return visitor(css::keywords::Oblique {});
+        return visitor(keywords::Oblique {});
       }
       return visitor(
-        css::CreateSpaceSeparated(css::keywords::Oblique {}, Angle {static_cast<float>(*_platformSlope)}));
+        css::CreateSpaceSeparated(keywords::Oblique {}, Angle {static_cast<float>(*_platformSlope)}));
     }
 
     KRYS_NODISCARD Maybe<FontSelectionValue> PlatformSlope() const noexcept
@@ -149,7 +148,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::FontStyle>
   {
     KRYS_NODISCARD computed::FontStyle operator()(const specified::FontStyle &,
-                                                  const css::StyleBuilderState &) noexcept;
+                                                  const StyleBuilderState &) noexcept;
   };
 
   template <>

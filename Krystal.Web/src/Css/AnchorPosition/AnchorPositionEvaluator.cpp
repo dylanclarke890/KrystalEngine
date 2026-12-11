@@ -311,72 +311,69 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  static const css::computed::ScopedName &ImplicitAnchorElementName() noexcept
+  static const computed::ScopedName &ImplicitAnchorElementName() noexcept
   {
     // User specified anchor names start with "--".
-    static NeverDestroyed<css::computed::ScopedName> name {
-      css::computed::ScopedName {CSSOMStringAtom(u8"implicit-anchor-element")}};
+    static NeverDestroyed<computed::ScopedName> name {
+      computed::ScopedName {CSSOMStringAtom(u8"implicit-anchor-element")}};
     return name;
   }
 
-  static BoxAxis MapInsetPropertyToPhysicalAxis(css::PropertyId id, const WritingMode writingMode) noexcept
+  static BoxAxis MapInsetPropertyToPhysicalAxis(PropertyId id, const WritingMode writingMode) noexcept
   {
     switch (id)
     {
-      case css::PropertyId::Left:
-      case css::PropertyId::Right:  return BoxAxis::Horizontal;
-      case css::PropertyId::Top:
-      case css::PropertyId::Bottom: return BoxAxis::Vertical;
-      case css::PropertyId::InsetInlineStart:
-      case css::PropertyId::InsetInlineEnd:
-        return MapAxisLogicalToPhysical(writingMode, LogicalBoxAxis::Inline);
-      case css::PropertyId::InsetBlockStart:
-      case css::PropertyId::InsetBlockEnd:
-        return MapAxisLogicalToPhysical(writingMode, LogicalBoxAxis::Block);
-      default: krys_debug_assert(false); return BoxAxis::Horizontal;
+      case PropertyId::Left:
+      case PropertyId::Right:            return BoxAxis::Horizontal;
+      case PropertyId::Top:
+      case PropertyId::Bottom:           return BoxAxis::Vertical;
+      case PropertyId::InsetInlineStart:
+      case PropertyId::InsetInlineEnd:   return MapAxisLogicalToPhysical(writingMode, LogicalBoxAxis::Inline);
+      case PropertyId::InsetBlockStart:
+      case PropertyId::InsetBlockEnd:    return MapAxisLogicalToPhysical(writingMode, LogicalBoxAxis::Block);
+      default:                           krys_debug_assert(false); return BoxAxis::Horizontal;
     }
   }
 
-  static LogicalBoxAxis MapInsetPropertyToLogicalAxis(css::PropertyId id,
-                                                      const WritingMode writingMode) noexcept
+  static LogicalBoxAxis MapInsetPropertyToLogicalAxis(PropertyId id, const WritingMode writingMode) noexcept
   {
     switch (id)
     {
-      case css::PropertyId::Left:
-      case css::PropertyId::Right:
+      case PropertyId::Left:
+      case PropertyId::Right:
         return writingMode.IsHorizontal() ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block;
-      case css::PropertyId::Top:
-      case css::PropertyId::Bottom:
+      case PropertyId::Top:
+      case PropertyId::Bottom:
         return writingMode.IsHorizontal() ? LogicalBoxAxis::Block : LogicalBoxAxis::Inline;
-      case css::PropertyId::InsetInlineStart:
-      case css::PropertyId::InsetInlineEnd:   return LogicalBoxAxis::Inline;
-      case css::PropertyId::InsetBlockStart:
-      case css::PropertyId::InsetBlockEnd:    return LogicalBoxAxis::Block;
-      default:                                krys_debug_assert(false); return LogicalBoxAxis::Inline;
+      case PropertyId::InsetInlineStart:
+      case PropertyId::InsetInlineEnd:   return LogicalBoxAxis::Inline;
+      case PropertyId::InsetBlockStart:
+      case PropertyId::InsetBlockEnd:    return LogicalBoxAxis::Block;
+      default:                           krys_debug_assert(false); return LogicalBoxAxis::Inline;
     }
   }
 
   // Physical sides (left/right/top/bottom) can only be used in certain inset properties. "For example, left
   // is usable in left, right, or the logical inset properties that refer to the horizontal axis." See:
   // https://drafts.csswg.org/css-anchor-position-1/#typedef-anchor-side
-  static bool AnchorSideMatchesInsetProperty(css::ValueId anchorSideID, BoxAxis physicalAxis) noexcept
+  static bool AnchorSideMatchesInsetProperty(ValueId anchorSideID, BoxAxis physicalAxis) noexcept
   {
     switch (anchorSideID)
     {
-      case css::ValueId::Inside:
-      case css::ValueId::Outside:
-      case css::ValueId::Start:
-      case css::ValueId::End:
-      case css::ValueId::SelfStart:
-      case css::ValueId::SelfEnd:
-      case css::ValueId::Center:
-      case css::ValueId::Invalid: // percentage
+      case ValueId::Inside:
+      case ValueId::Outside:
+      case ValueId::Start:
+      case ValueId::End:
+      case ValueId::SelfStart:
+      case ValueId::SelfEnd:
+      case ValueId::Center:
+      case ValueId::Invalid: // percentage
         return true;
-      case css::ValueId::Top:
-      case css::ValueId::Bottom: return BoxAxis::Vertical == physicalAxis;
-      case css::ValueId::Left:
-      case css::ValueId::Right:  return BoxAxis::Horizontal == physicalAxis;
-      default:                   krys_debug_assert(false); return false;
+      case ValueId::Top:
+      case ValueId::Bottom: return BoxAxis::Vertical == physicalAxis;
+      case ValueId::Left:
+      case ValueId::Right:  return BoxAxis::Horizontal == physicalAxis;
+      default:              krys_debug_assert(false); return false;
     }
   }
 
@@ -552,47 +549,47 @@ namespace krys::web::css
     return LayoutRect(anchorLocation, LayoutSize(anchorWidth, anchorHeight));
   }
 
-  static bool IsInsetPropertyContainerStartSide(css::PropertyId insetPropertyID,
+  static bool IsInsetPropertyContainerStartSide(PropertyId insetPropertyID,
                                                 PositionedLayoutConstraints &constraints) noexcept
   {
     switch (insetPropertyID)
     {
-      case css::PropertyId::Left:   return constraints.ContainingWritingMode().IsAnyLeftToRight();
-      case css::PropertyId::Right:  return !constraints.ContainingWritingMode().IsAnyLeftToRight();
-      case css::PropertyId::Top:    return constraints.ContainingWritingMode().IsAnyTopToBottom();
-      case css::PropertyId::Bottom: return !constraints.ContainingWritingMode().IsAnyTopToBottom();
-      case css::PropertyId::InsetInlineStart:
+      case PropertyId::Left:   return constraints.ContainingWritingMode().IsAnyLeftToRight();
+      case PropertyId::Right:  return !constraints.ContainingWritingMode().IsAnyLeftToRight();
+      case PropertyId::Top:    return constraints.ContainingWritingMode().IsAnyTopToBottom();
+      case PropertyId::Bottom: return !constraints.ContainingWritingMode().IsAnyTopToBottom();
+      case PropertyId::InsetInlineStart:
         return !constraints.SelfWritingMode().IsInlineOpposing(constraints.ContainingWritingMode());
-      case css::PropertyId::InsetInlineEnd:
+      case PropertyId::InsetInlineEnd:
         return constraints.SelfWritingMode().IsInlineOpposing(constraints.ContainingWritingMode());
-      case css::PropertyId::InsetBlockStart:
+      case PropertyId::InsetBlockStart:
         return !constraints.SelfWritingMode().IsBlockOpposing(constraints.ContainingWritingMode());
-      case css::PropertyId::InsetBlockEnd:
+      case PropertyId::InsetBlockEnd:
         return constraints.SelfWritingMode().IsBlockOpposing(constraints.ContainingWritingMode());
       default: krys_debug_assert(false); return true;
     }
   }
 
-  static css::PropertyId GetOppositeInset(css::PropertyId propertyID) noexcept
+  static PropertyId GetOppositeInset(PropertyId propertyID) noexcept
   {
     switch (propertyID)
     {
-      case css::PropertyId::Left:             return css::PropertyId::Right;
-      case css::PropertyId::Right:            return css::PropertyId::Left;
-      case css::PropertyId::Top:              return css::PropertyId::Bottom;
-      case css::PropertyId::Bottom:           return css::PropertyId::Top;
+      case PropertyId::Left:             return PropertyId::Right;
+      case PropertyId::Right:            return PropertyId::Left;
+      case PropertyId::Top:              return PropertyId::Bottom;
+      case PropertyId::Bottom:           return PropertyId::Top;
 
-      case css::PropertyId::InsetInlineStart: return css::PropertyId::InsetInlineEnd;
-      case css::PropertyId::InsetInlineEnd:   return css::PropertyId::InsetInlineStart;
-      case css::PropertyId::InsetBlockStart:  return css::PropertyId::InsetBlockEnd;
-      case css::PropertyId::InsetBlockEnd:    return css::PropertyId::InsetBlockStart;
+      case PropertyId::InsetInlineStart: return PropertyId::InsetInlineEnd;
+      case PropertyId::InsetInlineEnd:   return PropertyId::InsetInlineStart;
+      case PropertyId::InsetBlockStart:  return PropertyId::InsetBlockEnd;
+      case PropertyId::InsetBlockEnd:    return PropertyId::InsetBlockStart;
 
-      default:                                krys_debug_assert(false); return css::PropertyId::InsetBlockStart;
+      default:                           krys_debug_assert(false); return PropertyId::InsetBlockStart;
     }
   }
 
-  static Pair<css::PropertyId, bool>
-    ApplyTryTacticsToInset(css::PropertyId propertyID, WritingMode writingMode,
+  static Pair<PropertyId, bool>
+    ApplyTryTacticsToInset(PropertyId propertyID, WritingMode writingMode,
                            const StyleBuilderPositionTryFallback &fallback) noexcept
   {
     bool isFlipped = false;
@@ -600,51 +597,51 @@ namespace krys::web::css
     {
       switch (tactic)
       {
-        case css::computed::PositionTryFallbackTactic::FlipInline:
+        case computed::PositionTryFallbackTactic::FlipInline:
           if (LogicalBoxAxis::Inline == MapInsetPropertyToLogicalAxis(propertyID, writingMode))
           {
             propertyID = GetOppositeInset(propertyID);
             isFlipped = true;
           }
           break;
-        case css::computed::PositionTryFallbackTactic::FlipBlock:
+        case computed::PositionTryFallbackTactic::FlipBlock:
           if (LogicalBoxAxis::Block == MapInsetPropertyToLogicalAxis(propertyID, writingMode))
           {
             propertyID = GetOppositeInset(propertyID);
             isFlipped = true;
           }
           break;
-        case css::computed::PositionTryFallbackTactic::FlipX:
+        case computed::PositionTryFallbackTactic::FlipX:
           if (BoxAxis::Horizontal == MapInsetPropertyToPhysicalAxis(propertyID, writingMode))
           {
             propertyID = GetOppositeInset(propertyID);
             isFlipped = true;
           }
           break;
-        case css::computed::PositionTryFallbackTactic::FlipY:
+        case computed::PositionTryFallbackTactic::FlipY:
           if (BoxAxis::Vertical == MapInsetPropertyToPhysicalAxis(propertyID, writingMode))
           {
             propertyID = GetOppositeInset(propertyID);
             isFlipped = true;
           }
           break;
-        case css::computed::PositionTryFallbackTactic::FlipStart:
+        case computed::PositionTryFallbackTactic::FlipStart:
           propertyID = [&]
           {
             auto leftIsTop = writingMode.IsAnyLeftToRight() == writingMode.IsAnyTopToBottom();
             switch (propertyID)
             {
-              case css::PropertyId::InsetInlineStart: return css::PropertyId::InsetBlockStart;
-              case css::PropertyId::InsetInlineEnd:   return css::PropertyId::InsetBlockEnd;
-              case css::PropertyId::InsetBlockStart:  return css::PropertyId::InsetInlineStart;
-              case css::PropertyId::InsetBlockEnd:    return css::PropertyId::InsetInlineEnd;
+              case PropertyId::InsetInlineStart: return PropertyId::InsetBlockStart;
+              case PropertyId::InsetInlineEnd:   return PropertyId::InsetBlockEnd;
+              case PropertyId::InsetBlockStart:  return PropertyId::InsetInlineStart;
+              case PropertyId::InsetBlockEnd:    return PropertyId::InsetInlineEnd;
 
-              case css::PropertyId::Left:             return leftIsTop ? css::PropertyId::Top : css::PropertyId::Bottom;
-              case css::PropertyId::Right:            return leftIsTop ? css::PropertyId::Bottom : css::PropertyId::Top;
-              case css::PropertyId::Top:              return leftIsTop ? css::PropertyId::Left : css::PropertyId::Right;
-              case css::PropertyId::Bottom:           return leftIsTop ? css::PropertyId::Right : css::PropertyId::Left;
+              case PropertyId::Left:             return leftIsTop ? PropertyId::Top : PropertyId::Bottom;
+              case PropertyId::Right:            return leftIsTop ? PropertyId::Bottom : PropertyId::Top;
+              case PropertyId::Top:              return leftIsTop ? PropertyId::Left : PropertyId::Right;
+              case PropertyId::Bottom:           return leftIsTop ? PropertyId::Right : PropertyId::Left;
 
-              default:                                krys_debug_assert(false); return css::PropertyId::InsetBlockStart;
+              default:                           krys_debug_assert(false); return PropertyId::InsetBlockStart;
             }
           }();
           break;
@@ -658,7 +655,7 @@ namespace krys::web::css
   // function appears in with the specified border edge of the target anchor element..." See:
   // https://drafts.csswg.org/css-anchor-position-1/#anchor-pos
   static LayoutUnit
-    ComputeInsetValue(css::PropertyId insetPropertyID, const RenderBoxModelObject &anchorBox,
+    ComputeInsetValue(PropertyId insetPropertyID, const RenderBoxModelObject &anchorBox,
                       const RenderBox &anchorPositionedRenderer, AnchorPositionEvaluator::Side anchorSide,
                       const Maybe<StyleBuilderPositionTryFallback> &positionTryFallback) noexcept
   {
@@ -675,24 +672,24 @@ namespace krys::web::css
 
     auto anchorPercentage = [&]() -> double
     {
-      if (const auto *anchorSideID = std::get_if<css::ValueId>(&anchorSide))
+      if (const auto *anchorSideID = std::get_if<ValueId>(&anchorSide))
       {
         switch (*anchorSideID)
         {
-          case css::ValueId::Center:    return 0.5;
-          case css::ValueId::Start:     return 0;
-          case css::ValueId::End:       return 1;
-          case css::ValueId::SelfStart: return constraints.IsOpposing() ? 1 : 0;
-          case css::ValueId::SelfEnd:   return constraints.IsOpposing() ? 0 : 1;
+          case ValueId::Center:    return 0.5;
+          case ValueId::Start:     return 0;
+          case ValueId::End:       return 1;
+          case ValueId::SelfStart: return constraints.IsOpposing() ? 1 : 0;
+          case ValueId::SelfEnd:   return constraints.IsOpposing() ? 0 : 1;
 
-          case css::ValueId::Top:       return constraints.ContainingWritingMode().IsAnyTopToBottom() ? 0 : 1;
-          case css::ValueId::Bottom:    return constraints.ContainingWritingMode().IsAnyTopToBottom() ? 1 : 0;
-          case css::ValueId::Left:      return constraints.ContainingWritingMode().IsAnyLeftToRight() ? 0 : 1;
-          case css::ValueId::Right:     return constraints.ContainingWritingMode().IsAnyLeftToRight() ? 1 : 0;
+          case ValueId::Top:       return constraints.ContainingWritingMode().IsAnyTopToBottom() ? 0 : 1;
+          case ValueId::Bottom:    return constraints.ContainingWritingMode().IsAnyTopToBottom() ? 1 : 0;
+          case ValueId::Left:      return constraints.ContainingWritingMode().IsAnyLeftToRight() ? 0 : 1;
+          case ValueId::Right:     return constraints.ContainingWritingMode().IsAnyLeftToRight() ? 1 : 0;
 
-          case css::ValueId::Inside:
+          case ValueId::Inside:
             return IsInsetPropertyContainerStartSide(insetPropertyID, constraints) != isFlipped ? 0 : 1;
-          case css::ValueId::Outside:
+          case ValueId::Outside:
             return IsInsetPropertyContainerStartSide(insetPropertyID, constraints) != isFlipped ? 1 : 0;
 
           default: krys_debug_assert(false); return 0;
@@ -720,7 +717,7 @@ namespace krys::web::css
   }
 
   RenderBoxModelObject *AnchorPositionEvaluator::FindAnchorForAnchorFunctionAndAttemptResolution(
-    StyleBuilderState &builderState, Maybe<css::computed::ScopedName> anchorNameArgument) noexcept
+    StyleBuilderState &builderState, Maybe<computed::ScopedName> anchorNameArgument) noexcept
   {
     auto &style = builderState.Style();
     style.SetUsesAnchorFunctions();
@@ -836,8 +833,7 @@ namespace krys::web::css
   }
 
   Maybe<double> AnchorPositionEvaluator::Evaluate(StyleBuilderState &builderState,
-                                                  Maybe<css::computed::ScopedName> elementName,
-                                                  Side side) noexcept
+                                                  Maybe<computed::ScopedName> elementName, Side side) noexcept
   {
     auto &style = builderState.Style();
 
@@ -861,7 +857,7 @@ namespace krys::web::css
       // If its <anchor-side> specifies a physical keyword, it’s being used in an inset property in that axis.
       // (For example, left can only be used in left, right, or a logical inset property in the horizontal
       // axis.)
-      if (const auto *sideID = std::get_if<css::ValueId>(&side);
+      if (const auto *sideID = std::get_if<ValueId>(&side);
           sideID
           && !AnchorSideMatchesInsetProperty(
             *sideID, MapInsetPropertyToPhysicalAxis(propertyID, style.GetWritingMode())))
@@ -911,66 +907,65 @@ namespace krys::web::css
 
   // Returns the default anchor size dimension to use when it is not specified in anchor-size(). This matches
   // the axis of the property that anchor-size() is used in.
-  static css::specified::AnchorSizeDimension
-    DefaultDimensionForPropertyID(css::PropertyId propertyID) noexcept
+  static specified::AnchorSizeDimension DefaultDimensionForPropertyID(PropertyId propertyID) noexcept
   {
     switch (propertyID)
     {
-      case css::PropertyId::Width:
-      case css::PropertyId::MinWidth:
-      case css::PropertyId::MaxWidth:
-      case css::PropertyId::Left:
-      case css::PropertyId::Right:
-      case css::PropertyId::MarginLeft:
-      case css::PropertyId::MarginRight:       return css::specified::AnchorSizeDimension::Width;
+      case PropertyId::Width:
+      case PropertyId::MinWidth:
+      case PropertyId::MaxWidth:
+      case PropertyId::Left:
+      case PropertyId::Right:
+      case PropertyId::MarginLeft:
+      case PropertyId::MarginRight:       return specified::AnchorSizeDimension::Width;
 
-      case css::PropertyId::Height:
-      case css::PropertyId::MinHeight:
-      case css::PropertyId::MaxHeight:
-      case css::PropertyId::Top:
-      case css::PropertyId::Bottom:
-      case css::PropertyId::MarginTop:
-      case css::PropertyId::MarginBottom:      return css::specified::AnchorSizeDimension::Height;
+      case PropertyId::Height:
+      case PropertyId::MinHeight:
+      case PropertyId::MaxHeight:
+      case PropertyId::Top:
+      case PropertyId::Bottom:
+      case PropertyId::MarginTop:
+      case PropertyId::MarginBottom:      return specified::AnchorSizeDimension::Height;
 
-      case css::PropertyId::BlockSize:
-      case css::PropertyId::MinBlockSize:
-      case css::PropertyId::MaxBlockSize:
-      case css::PropertyId::InsetBlockStart:
-      case css::PropertyId::InsetBlockEnd:
-      case css::PropertyId::MarginBlockStart:
-      case css::PropertyId::MarginBlockEnd:    return css::specified::AnchorSizeDimension::Block;
+      case PropertyId::BlockSize:
+      case PropertyId::MinBlockSize:
+      case PropertyId::MaxBlockSize:
+      case PropertyId::InsetBlockStart:
+      case PropertyId::InsetBlockEnd:
+      case PropertyId::MarginBlockStart:
+      case PropertyId::MarginBlockEnd:    return specified::AnchorSizeDimension::Block;
 
-      case css::PropertyId::InlineSize:
-      case css::PropertyId::MinInlineSize:
-      case css::PropertyId::MaxInlineSize:
-      case css::PropertyId::InsetInlineStart:
-      case css::PropertyId::InsetInlineEnd:
-      case css::PropertyId::MarginInlineStart:
-      case css::PropertyId::MarginInlineEnd:   return css::specified::AnchorSizeDimension::Inline;
+      case PropertyId::InlineSize:
+      case PropertyId::MinInlineSize:
+      case PropertyId::MaxInlineSize:
+      case PropertyId::InsetInlineStart:
+      case PropertyId::InsetInlineEnd:
+      case PropertyId::MarginInlineStart:
+      case PropertyId::MarginInlineEnd:   return specified::AnchorSizeDimension::Inline;
 
       default:
         krys_debug_assert_msg(false,
                               "anchor-size() being used in disallowed CSS property, which should not happen");
-        return css::specified::AnchorSizeDimension::Width;
+        return specified::AnchorSizeDimension::Width;
     }
   }
 
   // Convert anchor size dimension to the physical dimension (width or height).
-  static BoxAxis AnchorSizeDimensionToPhysicalDimension(css::specified::AnchorSizeDimension dimension,
+  static BoxAxis AnchorSizeDimensionToPhysicalDimension(specified::AnchorSizeDimension dimension,
                                                         const RenderStyle &style,
                                                         const RenderStyle &containerStyle) noexcept
   {
     switch (dimension)
     {
-      case css::specified::AnchorSizeDimension::Width:  return BoxAxis::Horizontal;
-      case css::specified::AnchorSizeDimension::Height: return BoxAxis::Vertical;
-      case css::specified::AnchorSizeDimension::Block:
+      case specified::AnchorSizeDimension::Width:  return BoxAxis::Horizontal;
+      case specified::AnchorSizeDimension::Height: return BoxAxis::Vertical;
+      case specified::AnchorSizeDimension::Block:
         return MapAxisLogicalToPhysical(containerStyle.GetWritingMode(), LogicalBoxAxis::Block);
-      case css::specified::AnchorSizeDimension::Inline:
+      case specified::AnchorSizeDimension::Inline:
         return MapAxisLogicalToPhysical(containerStyle.GetWritingMode(), LogicalBoxAxis::Inline);
-      case css::specified::AnchorSizeDimension::SelfBlock:
+      case specified::AnchorSizeDimension::SelfBlock:
         return MapAxisLogicalToPhysical(style.GetWritingMode(), LogicalBoxAxis::Block);
-      case css::specified::AnchorSizeDimension::SelfInline:
+      case specified::AnchorSizeDimension::SelfInline:
         return MapAxisLogicalToPhysical(style.GetWritingMode(), LogicalBoxAxis::Inline);
     }
 
@@ -980,8 +975,8 @@ namespace krys::web::css
 
   Maybe<double>
     AnchorPositionEvaluator::EvaluateSize(StyleBuilderState &builderState,
-                                          Maybe<css::computed::ScopedName> elementName,
-                                          Maybe<css::specified::AnchorSizeDimension> dimension) noexcept
+                                          Maybe<computed::ScopedName> elementName,
+                                          Maybe<specified::AnchorSizeDimension> dimension) noexcept
   {
     auto propertyID = builderState.CssPropertyId();
     const auto &style = builderState.Style();
@@ -1039,7 +1034,7 @@ namespace krys::web::css
       if (css::IsSizingProperty(propertyID))
       {
         auto swapDimensions =
-          std::ranges::contains(fallback->Tactics, css::computed::PositionTryFallbackTactic::FlipStart);
+          std::ranges::contains(fallback->Tactics, computed::PositionTryFallbackTactic::FlipStart);
         if (swapDimensions)
         {
           physicalDimension = OppositeAxis(physicalDimension);
@@ -1139,7 +1134,7 @@ namespace krys::web::css
       }
       const auto &currentAncestorAnchorScope = currentAncestorStyle->AnchorScope();
 
-      if (css::computed::NameScope::Type::None == currentAncestorAnchorScope.Type)
+      if (computed::NameScope::Type::None == currentAncestorAnchorScope.Type)
       {
         continue;
       }
@@ -1152,8 +1147,8 @@ namespace krys::web::css
         continue;
       }
 
-      if (css::computed::NameScope::Type::All == currentAncestorAnchorScope.Type
-          || currentAncestorAnchorScope.Names.contains(css::CustomIdentifier {anchorName.Name()}))
+      if (computed::NameScope::Type::All == currentAncestorAnchorScope.Type
+          || currentAncestorAnchorScope.Names.contains(CustomIdentifier {anchorName.Name()}))
       {
         return currentAncestor;
       }
@@ -1475,7 +1470,7 @@ namespace krys::web::css
     }
 
     if (!anchored.Style().PositionTryFallbacks().IsNone()
-        || anchored.Style().PositionVisibility().contains(css::computed::PositionVisibilityValue::NoOverflow))
+        || anchored.Style().PositionVisibility().contains(computed::PositionVisibilityValue::NoOverflow))
     {
       adjuster.SetFallbackLimits(anchored);
     }
@@ -1528,14 +1523,14 @@ namespace krys::web::css
           }
           else
           {
-            shouldBeHidden = anchored->Style().PositionVisibility().contains(
-              css::computed::PositionVisibilityValue::NoOverflow);
+            shouldBeHidden =
+              anchored->Style().PositionVisibility().contains(computed::PositionVisibilityValue::NoOverflow);
           }
         }
       }
       if (!shouldBeHidden
           && anchored->Style().PositionVisibility().contains(
-            css::computed::PositionVisibilityValue::AnchorsVisible))
+            computed::PositionVisibilityValue::AnchorsVisible))
       {
         shouldBeHidden =
           AnchorPositionEvaluator::IsDefaultAnchorInvisibleOrClippedByInterveningBoxes(*anchored);
@@ -1644,7 +1639,7 @@ namespace krys::web::css
     // an empty anchor positioning state for it so we perform the required layout interleaving.
     auto hasPositionVisibilityNoOverflow =
       GeneratesBox(style) && style.HasOutOfFlowPosition()
-      && style.PositionVisibility().contains(css::computed::PositionVisibilityValue::NoOverflow);
+      && style.PositionVisibility().contains(computed::PositionVisibilityValue::NoOverflow);
 
     if (!shouldResolveDefaultAnchor && !hasPositionVisibilityNoOverflow)
     {
@@ -1726,31 +1721,31 @@ namespace krys::web::css
     return style.JustifySelf().IsAnchorCenter() || style.AlignSelf().IsAnchorCenter();
   }
 
-  static css::PropertyId FlipHorizontal(css::PropertyId propertyID) noexcept
+  static PropertyId FlipHorizontal(PropertyId propertyID) noexcept
   {
     switch (propertyID)
     {
-      case css::PropertyId::Left:        return css::PropertyId::Right;
-      case css::PropertyId::Right:       return css::PropertyId::Left;
-      case css::PropertyId::MarginLeft:  return css::PropertyId::MarginRight;
-      case css::PropertyId::MarginRight: return css::PropertyId::MarginLeft;
-      default:                           return propertyID;
+      case PropertyId::Left:        return PropertyId::Right;
+      case PropertyId::Right:       return PropertyId::Left;
+      case PropertyId::MarginLeft:  return PropertyId::MarginRight;
+      case PropertyId::MarginRight: return PropertyId::MarginLeft;
+      default:                      return propertyID;
     }
   }
 
-  static css::PropertyId FlipVertical(css::PropertyId propertyID) noexcept
+  static PropertyId FlipVertical(PropertyId propertyID) noexcept
   {
     switch (propertyID)
     {
-      case css::PropertyId::Top:          return css::PropertyId::Bottom;
-      case css::PropertyId::Bottom:       return css::PropertyId::Top;
-      case css::PropertyId::MarginTop:    return css::PropertyId::MarginBottom;
-      case css::PropertyId::MarginBottom: return css::PropertyId::MarginTop;
-      default:                            return propertyID;
+      case PropertyId::Top:          return PropertyId::Bottom;
+      case PropertyId::Bottom:       return PropertyId::Top;
+      case PropertyId::MarginTop:    return PropertyId::MarginBottom;
+      case PropertyId::MarginBottom: return PropertyId::MarginTop;
+      default:                       return propertyID;
     }
   }
 
-  static css::PropertyId FlipStart(css::PropertyId propertyID, WritingMode writingMode) noexcept
+  static PropertyId FlipStart(PropertyId propertyID, WritingMode writingMode) noexcept
   {
     auto logicalProperty = css::UnresolvePhysicalProperty(propertyID, writingMode);
 
@@ -1758,31 +1753,30 @@ namespace krys::web::css
     {
       switch (logicalProperty)
       {
-        case css::PropertyId::InsetBlockStart:   return css::PropertyId::InsetInlineStart;
-        case css::PropertyId::InsetBlockEnd:     return css::PropertyId::InsetInlineEnd;
-        case css::PropertyId::BlockSize:         return css::PropertyId::InlineSize;
-        case css::PropertyId::MinBlockSize:      return css::PropertyId::MinInlineSize;
-        case css::PropertyId::MaxBlockSize:      return css::PropertyId::MaxInlineSize;
-        case css::PropertyId::InsetInlineStart:  return css::PropertyId::InsetBlockStart;
-        case css::PropertyId::InsetInlineEnd:    return css::PropertyId::InsetBlockEnd;
-        case css::PropertyId::InlineSize:        return css::PropertyId::BlockSize;
-        case css::PropertyId::MinInlineSize:     return css::PropertyId::MinBlockSize;
-        case css::PropertyId::MaxInlineSize:     return css::PropertyId::MaxBlockSize;
-        case css::PropertyId::MarginBlockStart:  return css::PropertyId::MarginInlineStart;
-        case css::PropertyId::MarginBlockEnd:    return css::PropertyId::MarginInlineEnd;
-        case css::PropertyId::MarginInlineStart: return css::PropertyId::MarginBlockStart;
-        case css::PropertyId::MarginInlineEnd:   return css::PropertyId::MarginBlockEnd;
-        case css::PropertyId::AlignSelf:         return css::PropertyId::JustifySelf;
-        case css::PropertyId::JustifySelf:       return css::PropertyId::AlignSelf;
-        default:                                 return propertyID;
+        case PropertyId::InsetBlockStart:   return PropertyId::InsetInlineStart;
+        case PropertyId::InsetBlockEnd:     return PropertyId::InsetInlineEnd;
+        case PropertyId::BlockSize:         return PropertyId::InlineSize;
+        case PropertyId::MinBlockSize:      return PropertyId::MinInlineSize;
+        case PropertyId::MaxBlockSize:      return PropertyId::MaxInlineSize;
+        case PropertyId::InsetInlineStart:  return PropertyId::InsetBlockStart;
+        case PropertyId::InsetInlineEnd:    return PropertyId::InsetBlockEnd;
+        case PropertyId::InlineSize:        return PropertyId::BlockSize;
+        case PropertyId::MinInlineSize:     return PropertyId::MinBlockSize;
+        case PropertyId::MaxInlineSize:     return PropertyId::MaxBlockSize;
+        case PropertyId::MarginBlockStart:  return PropertyId::MarginInlineStart;
+        case PropertyId::MarginBlockEnd:    return PropertyId::MarginInlineEnd;
+        case PropertyId::MarginInlineStart: return PropertyId::MarginBlockStart;
+        case PropertyId::MarginInlineEnd:   return PropertyId::MarginBlockEnd;
+        case PropertyId::AlignSelf:         return PropertyId::JustifySelf;
+        case PropertyId::JustifySelf:       return PropertyId::AlignSelf;
+        default:                            return propertyID;
       }
     };
     return css::ResolveDirectionAwareProperty(flippedLogical(), writingMode);
   }
 
-  css::PropertyId AnchorPositionEvaluator::ResolvePositionTryFallbackProperty(
-    css::PropertyId propertyID, WritingMode writingMode,
-    const StyleBuilderPositionTryFallback &fallback) noexcept
+  PropertyId AnchorPositionEvaluator::ResolvePositionTryFallbackProperty(
+    PropertyId propertyID, WritingMode writingMode, const StyleBuilderPositionTryFallback &fallback) noexcept
   {
     krys_debug_assert(!css::IsLogicalPropertyGroupLogicalProperty(propertyID));
 
@@ -1790,15 +1784,15 @@ namespace krys::web::css
     {
       switch (tactic)
       {
-        case css::computed::PositionTryFallbackTactic::FlipInline:
+        case computed::PositionTryFallbackTactic::FlipInline:
           propertyID = writingMode.IsHorizontal() ? FlipHorizontal(propertyID) : FlipVertical(propertyID);
           break;
-        case css::computed::PositionTryFallbackTactic::FlipBlock:
+        case computed::PositionTryFallbackTactic::FlipBlock:
           propertyID = writingMode.IsHorizontal() ? FlipVertical(propertyID) : FlipHorizontal(propertyID);
           break;
-        case css::computed::PositionTryFallbackTactic::FlipX: propertyID = FlipHorizontal(propertyID); break;
-        case css::computed::PositionTryFallbackTactic::FlipY: propertyID = FlipVertical(propertyID); break;
-        case css::computed::PositionTryFallbackTactic::FlipStart:
+        case computed::PositionTryFallbackTactic::FlipX: propertyID = FlipHorizontal(propertyID); break;
+        case computed::PositionTryFallbackTactic::FlipY: propertyID = FlipVertical(propertyID); break;
+        case computed::PositionTryFallbackTactic::FlipStart:
           propertyID = FlipStart(propertyID, writingMode);
           break;
       }
@@ -1806,35 +1800,35 @@ namespace krys::web::css
     return propertyID;
   }
 
-  KRYS_NODISCARD static css::ValueId
-    ResolvePositionTryFallbackValueForSelfPosition(css::PropertyId propertyID, css::ValueId position,
+  KRYS_NODISCARD static ValueId
+    ResolvePositionTryFallbackValueForSelfPosition(PropertyId propertyID, ValueId position,
                                                    WritingMode writingMode,
                                                    const StyleBuilderPositionTryFallback &fallback) noexcept
   {
     // Implements the bullet starting "For the self-alignment properties" from step 4 of
     // https://drafts.csswg.org/css-anchor-position-1/#swap-due-to-a-try-tactic.
 
-    krys_debug_assert(propertyID == css::PropertyId::AlignSelf || propertyID == css::PropertyId::JustifySelf);
+    krys_debug_assert(propertyID == PropertyId::AlignSelf || propertyID == PropertyId::JustifySelf);
 
-    auto flipSidedPosition = [](css::ValueId position) -> css::ValueId
+    auto flipSidedPosition = [](ValueId position) -> ValueId
     {
       // Swap to the "opposite" position if the current position is "sided".
       // If there is no opposite value, nothing is changed.
       switch (position)
       {
-        case css::ValueId::Start:     return css::ValueId::End;
-        case css::ValueId::End:       return css::ValueId::Start;
-        case css::ValueId::SelfStart: return css::ValueId::SelfEnd;
-        case css::ValueId::SelfEnd:   return css::ValueId::SelfStart;
-        case css::ValueId::FlexStart: return css::ValueId::FlexEnd;
-        case css::ValueId::FlexEnd:   return css::ValueId::FlexStart;
-        case css::ValueId::Left:      return css::ValueId::Right;
-        case css::ValueId::Right:     return css::ValueId::Left;
-        default:                      return position;
+        case ValueId::Start:     return ValueId::End;
+        case ValueId::End:       return ValueId::Start;
+        case ValueId::SelfStart: return ValueId::SelfEnd;
+        case ValueId::SelfEnd:   return ValueId::SelfStart;
+        case ValueId::FlexStart: return ValueId::FlexEnd;
+        case ValueId::FlexEnd:   return ValueId::FlexStart;
+        case ValueId::Left:      return ValueId::Right;
+        case ValueId::Right:     return ValueId::Left;
+        default:                 return position;
       }
     };
 
-    auto flipStart = [](WritingMode writingMode, css::ValueId position) -> css::ValueId
+    auto flipStart = [](WritingMode writingMode, ValueId position) -> ValueId
     {
       // `justify-self` additionally takes `left`/`right`, `align-self` doesn't. When applying `flip-start`,
       // `justify-self` gets swapped with `align-self`. So if we're resolving `justify-self` (which later gets
@@ -1842,11 +1836,9 @@ namespace krys::web::css
       // `self-start`/`self-end`.
       switch (position)
       {
-        case css::ValueId::Left:
-          return writingMode.IsBidiLTR() ? css::ValueId::SelfStart : css::ValueId::SelfEnd;
-        case css::ValueId::Right:
-          return writingMode.IsBidiLTR() ? css::ValueId::SelfEnd : css::ValueId::SelfStart;
-        default: return position;
+        case ValueId::Left:  return writingMode.IsBidiLTR() ? ValueId::SelfStart : ValueId::SelfEnd;
+        case ValueId::Right: return writingMode.IsBidiLTR() ? ValueId::SelfEnd : ValueId::SelfStart;
+        default:             return position;
       }
     };
 
@@ -1854,34 +1846,32 @@ namespace krys::web::css
     {
       switch (tactic)
       {
-        case css::computed::PositionTryFallbackTactic::FlipBlock:
-          if (propertyID == css::PropertyId::AlignSelf)
+        case computed::PositionTryFallbackTactic::FlipBlock:
+          if (propertyID == PropertyId::AlignSelf)
           {
             position = flipSidedPosition(position);
           }
           break;
-        case css::computed::PositionTryFallbackTactic::FlipInline:
-          if (propertyID == css::PropertyId::JustifySelf)
+        case computed::PositionTryFallbackTactic::FlipInline:
+          if (propertyID == PropertyId::JustifySelf)
           {
             position = flipSidedPosition(position);
           }
           break;
-        case css::computed::PositionTryFallbackTactic::FlipX:
-          if (propertyID
-              == (writingMode.IsHorizontal() ? css::PropertyId::JustifySelf : css::PropertyId::AlignSelf))
+        case computed::PositionTryFallbackTactic::FlipX:
+          if (propertyID == (writingMode.IsHorizontal() ? PropertyId::JustifySelf : PropertyId::AlignSelf))
           {
             position = flipSidedPosition(position);
           }
           break;
-        case css::computed::PositionTryFallbackTactic::FlipY:
-          if (propertyID
-              == (writingMode.IsHorizontal() ? css::PropertyId::AlignSelf : css::PropertyId::JustifySelf))
+        case computed::PositionTryFallbackTactic::FlipY:
+          if (propertyID == (writingMode.IsHorizontal() ? PropertyId::AlignSelf : PropertyId::JustifySelf))
           {
             position = flipSidedPosition(position);
           }
           break;
-        case css::computed::PositionTryFallbackTactic::FlipStart:
-          if (propertyID == css::PropertyId::JustifySelf)
+        case computed::PositionTryFallbackTactic::FlipStart:
+          if (propertyID == PropertyId::JustifySelf)
           {
             position = flipStart(writingMode, position);
           }
@@ -1904,7 +1894,7 @@ namespace krys::web::css
       [&](const auto &alternative) -> Maybe<To>
       {
         using A = remove_cvref_t<decltype(alternative)>;
-        if constexpr (css::specified::IsPositionWithOverflow<A>)
+        if constexpr (specified::IsPositionWithOverflow<A>)
         {
           auto position = css::FromValueId<Position>(flip(css::ToValueId(alternative.Position)));
           if (!position)
@@ -1920,27 +1910,25 @@ namespace krys::web::css
       });
   }
 
-  Maybe<css::Property> AnchorPositionEvaluator::ResolvePositionTryFallbackSelfAlignment(
-    css::PropertyId declared, css::PropertyId applied, const css::Property &property, WritingMode writingMode,
+  Maybe<Property> AnchorPositionEvaluator::ResolvePositionTryFallbackSelfAlignment(
+    PropertyId declared, PropertyId applied, const Property &property, WritingMode writingMode,
     const StyleBuilderPositionTryFallback &fallback) noexcept
   {
-    auto flip = [&](css::ValueId position)
+    auto flip = [&](ValueId position)
     {
       return ResolvePositionTryFallbackValueForSelfPosition(declared, position, writingMode, fallback);
     };
     auto retype = [&](const auto &alignment)
     {
-      return applied == css::PropertyId::AlignSelf
-               ? css::Property::Create(applied,
-                                       RetypedSelfAlignment<css::specified::AlignSelf>(alignment, flip))
-               : css::Property::Create(applied,
-                                       RetypedSelfAlignment<css::specified::JustifySelf>(alignment, flip));
+      return applied == PropertyId::AlignSelf
+               ? Property::Create(applied, RetypedSelfAlignment<specified::AlignSelf>(alignment, flip))
+               : Property::Create(applied, RetypedSelfAlignment<specified::JustifySelf>(alignment, flip));
     };
-    if (const auto *align = property.TryGet<css::specified::AlignSelf>())
+    if (const auto *align = property.TryGet<specified::AlignSelf>())
     {
       return retype(*align);
     }
-    return retype(property.Get<css::specified::JustifySelf>());
+    return retype(property.Get<specified::JustifySelf>());
   }
 
   bool AnchorPositionEvaluator::OverflowsInsetModifiedContainingBlock(const RenderBox &anchoredBox) noexcept
@@ -1972,7 +1960,7 @@ namespace krys::web::css
       return false;
     }
 
-    if (defaultAnchor->Style().UsedVisibility() == css::computed::Visibility::Hidden)
+    if (defaultAnchor->Style().UsedVisibility() == computed::Visibility::Hidden)
     {
       return true;
     }
@@ -2094,7 +2082,7 @@ namespace krys::web::css
            || isImplicitAnchorForPseudoElement(PseudoElementType::After);
   }
 
-  css::computed::ScopedName AnchorPositionEvaluator::DefaultAnchorName(const RenderStyle &style) noexcept
+  computed::ScopedName AnchorPositionEvaluator::DefaultAnchorName(const RenderStyle &style) noexcept
   {
     if (auto name = style.PositionAnchor().TryName())
     {

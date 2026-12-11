@@ -44,9 +44,9 @@ namespace krys::web::css::traits
     auto rangeCopy = tokens;
 
     Maybe<specified::Color> color;
-    Maybe<specified::Length<AllUnzoomed>> x;
-    Maybe<specified::Length<AllUnzoomed>> y;
-    Maybe<specified::Length<NonNegativeUnzoomed>> blur;
+    Maybe<specified::Length<All>> x;
+    Maybe<specified::Length<All>> y;
+    Maybe<specified::Length<NonNegative>> blur;
 
     auto consumeOptionalColor = [&] -> bool
     {
@@ -72,19 +72,19 @@ namespace krys::web::css::traits
         return false;
       }
 
-      x = css::Parse<specified::Length<AllUnzoomed>>(rangeCopy, state);
+      x = css::Parse<specified::Length<All>>(rangeCopy, state);
       if (!x)
       {
         return false;
       }
 
-      y = css::Parse<specified::Length<AllUnzoomed>>(rangeCopy, state);
+      y = css::Parse<specified::Length<All>>(rangeCopy, state);
       if (!y)
       {
         return false;
       }
 
-      blur = css::Parse<specified::Length<NonNegativeUnzoomed>>(rangeCopy, state);
+      blur = css::Parse<specified::Length<NonNegative>>(rangeCopy, state);
 
       return true;
     };

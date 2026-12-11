@@ -61,7 +61,7 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-images-4/#image-values
 
     /// @brief An image, as its specified value.
-    KRYS_NODISCARD Maybe<css::specified::Image>
+    KRYS_NODISCARD Maybe<specified::Image>
       ConsumeImage(TokenRange &tokens, PropertyParserState &state,
                    EnumSet<AllowedImageType> allowedImageTypes = EnumSet<AllowedImageType> {
                      AllowedImageType::UrlFunction, AllowedImageType::ImageSet,

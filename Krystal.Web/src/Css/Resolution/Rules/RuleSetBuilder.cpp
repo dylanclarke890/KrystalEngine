@@ -60,14 +60,14 @@ namespace krys::web::css
     }
   }
 
-  RuleSetBuilder::RuleSetBuilder(RuleSet &ruleSet, const css::mq::MediaQueryEvaluator &evaluator,
+  RuleSetBuilder::RuleSetBuilder(RuleSet &ruleSet, const mq::MediaQueryEvaluator &evaluator,
                                  StyleResolver *resolver, ShrinkToFit shrinkToFit) noexcept
       : _ruleSet(ShareRefPtr(&ruleSet)), _mediaQueryCollector({.Evaluator = evaluator}), _resolver(resolver),
         _shrinkToFit(shrinkToFit)
   {
   }
 
-  RuleSetBuilder::RuleSetBuilder(const css::mq::MediaQueryEvaluator &evaluator) noexcept
+  RuleSetBuilder::RuleSetBuilder(const mq::MediaQueryEvaluator &evaluator) noexcept
       : _mediaQueryCollector({.Evaluator = evaluator, .CollectDynamic = true})
   {
   }
@@ -89,8 +89,8 @@ namespace krys::web::css
     }
   }
 
-  void RuleSetBuilder::AddRulesFromSheet(const css::StyleSheetContents &sheet,
-                                         const css::mq::MediaQueryList &sheetQuery) noexcept
+  void RuleSetBuilder::AddRulesFromSheet(const StyleSheetContents &sheet,
+                                         const mq::MediaQueryList &sheetQuery) noexcept
   {
     auto canUseDynamicMediaQueryEvaluation = [&]
     {
@@ -118,7 +118,7 @@ namespace krys::web::css
     _mediaQueryCollector.Pop(sheetQuery);
   }
 
-  void RuleSetBuilder::AddChildRules(const List<Ref<css::Rule>> &rules) noexcept
+  void RuleSetBuilder::AddChildRules(const List<Ref<Rule>> &rules) noexcept
   {
     for (auto &rule : rules)
     {
@@ -130,39 +130,39 @@ namespace krys::web::css
     }
   }
 
-  void RuleSetBuilder::AddChildRule(Ref<css::Rule> rule) noexcept
+  void RuleSetBuilder::AddChildRule(Ref<Rule> rule) noexcept
   {
     switch (rule->Type())
     {
-      case css::RuleType::StyleWithNesting:
+      case RuleType::StyleWithNesting:
         if (_ruleSet)
         {
-          AddStyleRule(static_cast<css::StyleRuleWithNesting &>(*rule));
+          AddStyleRule(static_cast<StyleRuleWithNesting &>(*rule));
         }
         return;
 
-      case css::RuleType::Style:
+      case RuleType::Style:
         if (_ruleSet)
         {
-          AddStyleRule(static_cast<const css::StyleRule &>(*rule));
+          AddStyleRule(static_cast<const StyleRule &>(*rule));
         }
         return;
 
-      case css::RuleType::NestedDeclarations:
+      case RuleType::NestedDeclarations:
         if (_ruleSet)
         {
-          AddStyleRule(static_cast<css::NestedDeclarationsRule &>(*rule));
+          AddStyleRule(static_cast<NestedDeclarationsRule &>(*rule));
         }
         return;
 
-      case css::RuleType::Scope:
+      case RuleType::Scope:
       {
-        auto &scopeRule = static_cast<css::ScopeRule &>(*rule);
+        auto &scopeRule = static_cast<ScopeRule &>(*rule);
         auto previousScopeIdentifier = _currentScopeIdentifier;
         if (_ruleSet)
         {
           _ruleSet->_scopeRules.push_back(
-            {.ScopeRule = ShareRef<const css::ScopeRule>(scopeRule), .Parent = previousScopeIdentifier});
+            {.ScopeRule = ShareRef<const ScopeRule>(scopeRule), .Parent = previousScopeIdentifier});
           _currentScopeIdentifier = static_cast<RuleSet::ScopeRuleIdentifier>(_ruleSet->_scopeRules.size());
         }
 
@@ -172,18 +172,18 @@ namespace krys::web::css
         // <scope-start> selector.
         if (!scopeRule.OriginalScopeStart().IsEmpty() && scopeRule.ScopeStart().IsEmpty())
         {
-          const css::SelectorList *parentResolvedSelectorList = nullptr;
+          const SelectorList *parentResolvedSelectorList = nullptr;
           if (!_selectorListStack.empty())
           {
             parentResolvedSelectorList = _selectorListStack.back();
           }
-          scopeRule.SetScopeStart(css::SelectorParser::ResolveNestingParent(scopeRule.OriginalScopeStart(),
-                                                                            parentResolvedSelectorList));
+          scopeRule.SetScopeStart(
+            SelectorParser::ResolveNestingParent(scopeRule.OriginalScopeStart(), parentResolvedSelectorList));
         }
         if (!scopeRule.OriginalScopeEnd().IsEmpty() && scopeRule.ScopeEnd().IsEmpty())
         {
           scopeRule.SetScopeEnd(
-            css::SelectorParser::ResolveNestingParent(scopeRule.OriginalScopeEnd(), &scopeRule.ScopeStart()));
+            SelectorParser::ResolveNestingParent(scopeRule.OriginalScopeEnd(), &scopeRule.ScopeStart()));
         }
 
         const auto &scopeStart = scopeRule.ScopeStart();
@@ -193,7 +193,7 @@ namespace krys::web::css
         {
           _selectorListStack.push_back(&scopeStart);
         }
-        _ancestorStack.push_back(css::NestedParserContextType::Scope);
+        _ancestorStack.push_back(NestedParserContextType::Scope);
         AddChildRules(scopeRule.ChildRules());
         _ancestorStack.pop_back();
         if (!scopeStart.IsEmpty())
@@ -208,9 +208,9 @@ namespace krys::web::css
         return;
       }
 
-      case css::RuleType::Media:
+      case RuleType::Media:
       {
-        auto &mediaRule = static_cast<css::MediaRule &>(*rule);
+        auto &mediaRule = static_cast<MediaRule &>(*rule);
         if (_mediaQueryCollector.PushAndEvaluate(mediaRule.MediaQueries()))
         {
           AddChildRules(mediaRule.ChildRules());
@@ -219,14 +219,14 @@ namespace krys::web::css
         return;
       }
 
-      case css::RuleType::Container:
+      case RuleType::Container:
       {
-        auto &containerRule = static_cast<css::ContainerRule &>(*rule);
+        auto &containerRule = static_cast<ContainerRule &>(*rule);
         auto previousContainerQueryIdentifier = _currentContainerQueryIdentifier;
         if (_ruleSet)
         {
           _ruleSet->_containerQueries.push_back(
-            {.ContainerRule = ShareRef<const css::ContainerRule>(containerRule),
+            {.ContainerRule = ShareRef<const ContainerRule>(containerRule),
              .Parent = previousContainerQueryIdentifier});
           _currentContainerQueryIdentifier =
             static_cast<RuleSet::ContainerQueryIdentifier>(_ruleSet->_containerQueries.size());
@@ -239,12 +239,12 @@ namespace krys::web::css
         return;
       }
 
-      case css::RuleType::LayerBlock:
-      case css::RuleType::LayerStatement:
+      case RuleType::LayerBlock:
+      case RuleType::LayerStatement:
       {
         DisallowDynamicMediaQueryEvaluationIfNeeded();
 
-        auto &layerRule = static_cast<css::LayerRule &>(*rule);
+        auto &layerRule = static_cast<LayerRule &>(*rule);
         if (layerRule.IsStatement())
         {
           // Statement syntax just registers the layers.
@@ -258,22 +258,22 @@ namespace krys::web::css
         return;
       }
 
-      case css::RuleType::StartingStyle:
+      case RuleType::StartingStyle:
       {
         auto previousUsedRuleTypes =
           std::exchange(_usedRuleTypes, _usedRuleTypes | UsedRuleType::StartingStyle);
-        AddChildRules(static_cast<css::StartingStyleRule &>(*rule).ChildRules());
+        AddChildRules(static_cast<StartingStyleRule &>(*rule).ChildRules());
         _usedRuleTypes = previousUsedRuleTypes;
         return;
       }
 
-      case css::RuleType::CounterStyle:
-      case css::RuleType::FontFace:
-      case css::RuleType::FontPaletteValues:
-      case css::RuleType::FontFeatureValues:
-      case css::RuleType::Keyframes:
-      case css::RuleType::Property:
-      case css::RuleType::PositionTry:
+      case RuleType::CounterStyle:
+      case RuleType::FontFace:
+      case RuleType::FontPaletteValues:
+      case RuleType::FontFeatureValues:
+      case RuleType::Keyframes:
+      case RuleType::Property:
+      case RuleType::PositionTry:
         DisallowDynamicMediaQueryEvaluationIfNeeded();
         if (_resolver)
         {
@@ -282,9 +282,9 @@ namespace krys::web::css
         }
         return;
 
-      case css::RuleType::Supports:
+      case RuleType::Supports:
       {
-        auto &supportsRule = static_cast<css::SupportsRule &>(*rule);
+        auto &supportsRule = static_cast<SupportsRule &>(*rule);
         if (supportsRule.ConditionIsSupported())
         {
           AddChildRules(supportsRule.ChildRules());
@@ -292,19 +292,19 @@ namespace krys::web::css
         return;
       }
 
-      case css::RuleType::Import:
-      case css::RuleType::Margin:
-      case css::RuleType::Namespace:
-      case css::RuleType::FontFeatureValuesBlock:
-      case css::RuleType::Function:
-      case css::RuleType::FunctionDeclarations:   return;
+      case RuleType::Import:
+      case RuleType::Margin:
+      case RuleType::Namespace:
+      case RuleType::FontFeatureValuesBlock:
+      case RuleType::Function:
+      case RuleType::FunctionDeclarations:   return;
 
-      case css::RuleType::Charset:
-      case css::RuleType::Keyframe:               krys_debug_assert(false); return;
+      case RuleType::Charset:
+      case RuleType::Keyframe:               krys_debug_assert(false); return;
     }
   }
 
-  void RuleSetBuilder::AddRulesFromSheetContents(const css::StyleSheetContents &sheet) noexcept
+  void RuleSetBuilder::AddRulesFromSheetContents(const StyleSheetContents &sheet) noexcept
   {
     for (auto &rule : sheet.LayerRulesBeforeImportRules())
     {
@@ -313,11 +313,6 @@ namespace krys::web::css
 
     for (auto &rule : sheet.ImportRules())
     {
-      if (!rule->StyleSheet())
-      {
-        continue;
-      }
-
       if (!rule->SupportsMatches())
       {
         continue;
@@ -325,6 +320,8 @@ namespace krys::web::css
 
       if (_mediaQueryCollector.PushAndEvaluate(rule->MediaQueries()))
       {
+        // "The layer is added to the layer order even if the import fails to load the stylesheet, but is
+        // subject to any import conditions" https://drafts.csswg.org/css-cascade-5/#at-import
         auto &cascadeLayerName = rule->GetCascadeLayerName();
         if (cascadeLayerName)
         {
@@ -332,7 +329,10 @@ namespace krys::web::css
           PushCascadeLayer(*cascadeLayerName);
         }
 
-        AddRulesFromSheetContents(*rule->StyleSheet());
+        if (rule->StyleSheet())
+        {
+          AddRulesFromSheetContents(*rule->StyleSheet());
+        }
 
         if (cascadeLayerName)
         {
@@ -345,23 +345,23 @@ namespace krys::web::css
     AddChildRules(sheet.ChildRules());
   }
 
-  void RuleSetBuilder::ResolveSelectorListWithNesting(css::StyleRuleWithNesting &rule) noexcept
+  void RuleSetBuilder::ResolveSelectorListWithNesting(StyleRuleWithNesting &rule) noexcept
   {
-    const css::SelectorList *parentResolvedSelectorList = nullptr;
+    const SelectorList *parentResolvedSelectorList = nullptr;
     bool parentIsScopeRule = false;
     if (!_selectorListStack.empty())
     {
       parentResolvedSelectorList = _selectorListStack.back();
-      parentIsScopeRule = _ancestorStack.back() == css::NestedParserContextType::Scope;
+      parentIsScopeRule = _ancestorStack.back() == NestedParserContextType::Scope;
     }
 
-    auto resolvedSelectorList = css::SelectorParser::ResolveNestingParent(
+    auto resolvedSelectorList = SelectorParser::ResolveNestingParent(
       rule.OriginalSelectorList(), parentResolvedSelectorList, parentIsScopeRule);
     rule.WrapperAdoptSelectorList(krys::move(resolvedSelectorList));
   }
 
-  void RuleSetBuilder::AddStyleRuleWithSelectorList(const css::SelectorList &selectorList,
-                                                    const css::StyleRule &rule) noexcept
+  void RuleSetBuilder::AddStyleRuleWithSelectorList(const SelectorList &selectorList,
+                                                    const StyleRule &rule) noexcept
   {
     // Empty selector list are only valid in forgiving selector list inside some functional pseudo-class.
     // It should not happen here.
@@ -381,7 +381,7 @@ namespace krys::web::css
     }
   }
 
-  void RuleSetBuilder::AddStyleRule(css::StyleRuleWithNesting &rule) noexcept
+  void RuleSetBuilder::AddStyleRule(StyleRuleWithNesting &rule) noexcept
   {
     krys_debug_assert(!rule.OriginalSelectorList().IsEmpty());
 
@@ -395,7 +395,7 @@ namespace krys::web::css
 
     // Process nested rules
     _selectorListStack.push_back(&selectorList);
-    _ancestorStack.push_back(css::NestedParserContextType::Style);
+    _ancestorStack.push_back(NestedParserContextType::Style);
     for (auto &nestedRule : rule.NestedRules())
     {
       AddChildRule(nestedRule);
@@ -404,28 +404,28 @@ namespace krys::web::css
     _selectorListStack.pop_back();
   }
 
-  void RuleSetBuilder::AddStyleRule(const css::StyleRule &rule) noexcept
+  void RuleSetBuilder::AddStyleRule(const StyleRule &rule) noexcept
   {
     AddStyleRuleWithSelectorList(rule.GetSelectorList(), rule);
   }
 
-  void RuleSetBuilder::AddStyleRule(css::NestedDeclarationsRule &rule) noexcept
+  void RuleSetBuilder::AddStyleRule(NestedDeclarationsRule &rule) noexcept
   {
     auto whereScopeSelector = []
     {
-      auto scopeSelector = CreateUnique<css::MutableSelector>();
-      scopeSelector->SetMatch(css::SelectorMatch::PseudoClass);
-      scopeSelector->SetPseudoClass(css::SelectorPseudoClass::Scope);
+      auto scopeSelector = CreateUnique<MutableSelector>();
+      scopeSelector->SetMatch(SelectorMatch::PseudoClass);
+      scopeSelector->SetPseudoClass(SelectorPseudoClass::Scope);
 
-      css::MutableSelectorList scopeList;
+      MutableSelectorList scopeList;
       scopeList.push_back(krys::move(scopeSelector));
 
-      auto whereSelector = CreateUnique<css::MutableSelector>();
-      whereSelector->SetMatch(css::SelectorMatch::PseudoClass);
-      whereSelector->SetPseudoClass(css::SelectorPseudoClass::Where);
-      whereSelector->SetSubSelectors(CreateUnique<css::SelectorList>(krys::move(scopeList)));
+      auto whereSelector = CreateUnique<MutableSelector>();
+      whereSelector->SetMatch(SelectorMatch::PseudoClass);
+      whereSelector->SetPseudoClass(SelectorPseudoClass::Where);
+      whereSelector->SetSubSelectors(CreateUnique<SelectorList>(krys::move(scopeList)));
 
-      css::MutableSelectorList whereList;
+      MutableSelectorList whereList;
       whereList.push_back(krys::move(whereSelector));
       return whereList;
     };
@@ -434,19 +434,19 @@ namespace krys::web::css
     {
       krys_debug_assert(!_ancestorStack.empty());
 
-      if (_ancestorStack.back() == css::NestedParserContextType::Style)
+      if (_ancestorStack.back() == NestedParserContextType::Style)
       {
         krys_debug_assert(!_selectorListStack.empty());
-        return css::SelectorList(*_selectorListStack.back());
+        return SelectorList(*_selectorListStack.back());
       }
 
-      if (_ancestorStack.back() == css::NestedParserContextType::Scope)
+      if (_ancestorStack.back() == NestedParserContextType::Scope)
       {
-        return css::SelectorList(whereScopeSelector());
+        return SelectorList(whereScopeSelector());
       }
 
       krys_debug_assert(false);
-      return css::SelectorList();
+      return SelectorList();
     };
 
     if (rule.GetSelectorList().IsEmpty())
@@ -466,7 +466,7 @@ namespace krys::web::css
     }
   }
 
-  void RuleSetBuilder::RegisterLayers(const List<css::CascadeLayerName> &names) noexcept
+  void RuleSetBuilder::RegisterLayers(const List<CascadeLayerName> &names) noexcept
   {
     for (auto &name : names)
     {
@@ -475,7 +475,7 @@ namespace krys::web::css
     }
   }
 
-  void RuleSetBuilder::PushCascadeLayer(const css::CascadeLayerName &name) noexcept
+  void RuleSetBuilder::PushCascadeLayer(const CascadeLayerName &name) noexcept
   {
     if (!_ruleSet)
     {
@@ -499,7 +499,7 @@ namespace krys::web::css
         // Make unique name for an anonymous layer.
         StringBuilder anonymousName;
         anonymousName.Append(u8"anon_", RandomNumber());
-        return css::CascadeLayerName {anonymousName.ToAtomString()};
+        return CascadeLayerName {anonymousName.ToAtomString()};
       }
       return name;
     };
@@ -523,7 +523,7 @@ namespace krys::web::css
     }
   }
 
-  void RuleSetBuilder::PopCascadeLayer(const css::CascadeLayerName &name) noexcept
+  void RuleSetBuilder::PopCascadeLayer(const CascadeLayerName &name) noexcept
   {
     if (!_ruleSet)
     {
@@ -622,53 +622,53 @@ namespace krys::web::css
       return aPriority < bPriority;
     };
 
-    // The order may change so we need to reprocess resolver mutating rules from earlier stylesheets.
-    auto rulesToAdd = std::exchange(_ruleSet->_resolverMutatingRulesInLayers, {});
+    auto &storedRules = _ruleSet->_resolverMutatingRules;
+    auto firstNewIndex = storedRules.size();
     for (auto &rule : _collectedResolverMutatingRules)
     {
-      rulesToAdd.push_back(krys::move(rule));
+      storedRules.push_back(krys::move(rule));
     }
     _collectedResolverMutatingRules.clear();
 
-    if (!_cascadeLayerIdentifierMap.empty())
+    // At-rules in layers use the layer order (https://drafts.csswg.org/css-cascade-5/#layering), so with layers
+    // every rule is added again, earlier style sheets' too, as the later one wins.
+    bool hasLayers = !_ruleSet->_cascadeLayers.empty();
+    List<RuleSet::ResolverMutatingRule> rulesToAdd(
+      storedRules.begin() + static_cast<ptrdiff_t>(hasLayers ? 0 : firstNewIndex), storedRules.end());
+    if (hasLayers)
     {
       std::ranges::stable_sort(rulesToAdd, compareLayers);
     }
 
     for (auto &collectedRule : rulesToAdd)
     {
-      if (collectedRule.LayerIdentifier)
-      {
-        _ruleSet->_resolverMutatingRulesInLayers.push_back(collectedRule);
-      }
-
       auto &rule = *collectedRule.Rule;
-      if (auto *styleRuleFontFace = DynamicDowncast<css::FontFaceRule>(rule))
+      if (auto *styleRuleFontFace = DynamicDowncast<FontFaceRule>(rule))
       {
         _resolver->Document().GetFontSelector().AddFontFaceRule(*styleRuleFontFace, false);
         _resolver->InvalidateMatchedDeclarationsCache();
         continue;
       }
-      if (auto *styleRuleFontPaletteValues = DynamicDowncast<css::FontPaletteValuesRule>(rule))
+      if (auto *styleRuleFontPaletteValues = DynamicDowncast<FontPaletteValuesRule>(rule))
       {
         _resolver->Document().GetFontSelector().AddFontPaletteValuesRule(*styleRuleFontPaletteValues);
         _resolver->InvalidateMatchedDeclarationsCache();
         continue;
       }
-      if (auto *styleRuleFontFeatureValues = DynamicDowncast<css::FontFeatureValuesRule>(rule))
+      if (auto *styleRuleFontFeatureValues = DynamicDowncast<FontFeatureValuesRule>(rule))
       {
         _resolver->Document().GetFontSelector().AddFontFeatureValuesRule(*styleRuleFontFeatureValues);
         _resolver->InvalidateMatchedDeclarationsCache();
         continue;
       }
 
-      if (auto *styleRuleKeyframes = DynamicDowncast<css::KeyframesRule>(rule))
+      if (auto *styleRuleKeyframes = DynamicDowncast<KeyframesRule>(rule))
       {
         _resolver->AddKeyframeStyle(ShareRef(*styleRuleKeyframes));
         continue;
       }
 
-      if (auto *styleRuleCounterStyle = DynamicDowncast<css::CounterStyleRule>(rule))
+      if (auto *styleRuleCounterStyle = DynamicDowncast<CounterStyleRule>(rule))
       {
         if (_resolver->GetScopeType() == StyleResolver::ScopeType::ShadowTree)
         {
@@ -679,7 +679,7 @@ namespace krys::web::css
         continue;
       }
 
-      if (auto *styleRuleProperty = DynamicDowncast<css::PropertyRule>(rule))
+      if (auto *styleRuleProperty = DynamicDowncast<PropertyRule>(rule))
       {
         // "A @property is invalid if it occurs in a stylesheet inside of a shadow tree, and must be ignored."
         // https://drafts.css-houdini.org/css-properties-values-api/#at-property-rule
@@ -692,19 +692,19 @@ namespace krys::web::css
         continue;
       }
 
-      if (auto *positionTryRule = DynamicDowncast<css::PositionTryRule>(rule))
+      if (auto *positionTryRule = DynamicDowncast<PositionTryRule>(rule))
       {
         // "If multiple @position-try rules are declared with the same name, the last one in document order
         // wins." https://drafts.csswg.org/css-anchor-position-1/#fallback-rule
-        _ruleSet->_positionTryRules.insert_or_assign(
-          positionTryRule->Name(), ShareRefPtr<const css::PositionTryRule>(positionTryRule));
+        _ruleSet->_positionTryRules.insert_or_assign(positionTryRule->Name(),
+                                                     ShareRefPtr<const PositionTryRule>(positionTryRule));
       }
     }
   }
 
   void RuleSetBuilder::UpdateDynamicMediaQueries() noexcept
   {
-    if (_mediaQueryCollector.AllDynamicDependencies.contains(css::mq::MediaQueryDynamicDependency::Viewport))
+    if (_mediaQueryCollector.AllDynamicDependencies.contains(mq::MediaQueryDynamicDependency::Viewport))
     {
       _ruleSet->_hasViewportDependentMediaQueries = true;
     }
@@ -723,8 +723,7 @@ namespace krys::web::css
     }
   }
 
-  bool
-    RuleSetBuilder::MediaQueryCollector::PushAndEvaluate(const css::mq::MediaQueryList &mediaQueries) noexcept
+  bool RuleSetBuilder::MediaQueryCollector::PushAndEvaluate(const mq::MediaQueryList &mediaQueries) noexcept
   {
     if (mediaQueries.empty())
     {
@@ -734,7 +733,7 @@ namespace krys::web::css
     auto dynamicDependencies = Evaluator.CollectDynamicDependencies(mediaQueries);
     AllDynamicDependencies |= dynamicDependencies;
 
-    if (dynamicDependencies != EnumSet<css::mq::MediaQueryDynamicDependency> {})
+    if (dynamicDependencies != EnumSet<mq::MediaQueryDynamicDependency> {})
     {
       DynamicContextStack.push_back({.Queries = mediaQueries});
       if (CollectDynamic)
@@ -745,7 +744,7 @@ namespace krys::web::css
     return Evaluator.Evaluate(mediaQueries);
   }
 
-  void RuleSetBuilder::MediaQueryCollector::Pop(const css::mq::MediaQueryList &mediaQueries) noexcept
+  void RuleSetBuilder::MediaQueryCollector::Pop(const mq::MediaQueryList &mediaQueries) noexcept
   {
     if (DynamicContextStack.empty() || &DynamicContextStack.back().Queries != &mediaQueries)
     {

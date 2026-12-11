@@ -49,18 +49,16 @@ namespace krys::web::css::computed
       KRYS_NODISCARD bool operator==(const PathData &) const noexcept = default;
     };
 
-    Maybe<css::computed::FillRule> FillRule;
+    Maybe<computed::FillRule> FillRule;
     PathData Data;
 
-    float Zoom {1};
-
-    KRYS_NODISCARD bool operator==(const css::computed::Path &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::Path &) const noexcept = default;
   };
 
-  using PathFunction = css::FunctionNotation<css::ValueId::Path, css::computed::Path>;
+  using PathFunction = FunctionNotation<ValueId::Path, computed::Path>;
 
   template <size_t I>
-  const auto &get(const css::computed::Path &value)
+  const auto &get(const computed::Path &value)
   {
     if constexpr (!I)
     {
@@ -70,10 +68,6 @@ namespace krys::web::css::computed
     {
       return value.Data;
     }
-    else if constexpr (I == 2)
-    {
-      return value.Zoom;
-    }
   }
 }
 
@@ -82,8 +76,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Path>
   {
-    KRYS_NODISCARD computed::Path operator()(const specified::Path &, const css::StyleBuilderState &,
-                                             Maybe<float> zoom = 1.0f) noexcept;
+    KRYS_NODISCARD computed::Path operator()(const specified::Path &, const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -95,7 +88,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::Path>
   {
-    void operator()(StringBuilder &, const computed::Path &, const RenderStyle &,
+    void operator()(StringBuilder &, const computed::Path &,
                     computed::PathConversion = computed::PathConversion::None) noexcept;
   };
 
@@ -112,15 +105,15 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   template <>
-  struct PathComputation<css::computed::Path>
+  struct PathComputation<computed::Path>
   {
-    KRYS_NODISCARD web::Path operator()(const css::computed::Path &, const RectF &) noexcept;
+    KRYS_NODISCARD web::Path operator()(const computed::Path &, const RectF &, ZoomFactor) noexcept;
   };
 
   template <>
-  struct WindRuleComputation<css::computed::Path>
+  struct WindRuleComputation<computed::Path>
   {
-    KRYS_NODISCARD WindRule operator()(const css::computed::Path &) noexcept;
+    KRYS_NODISCARD WindRule operator()(const computed::Path &) noexcept;
   };
 }
 

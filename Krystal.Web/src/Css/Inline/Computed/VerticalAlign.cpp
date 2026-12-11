@@ -37,7 +37,7 @@ namespace krys::web::css::traits
 {
   computed::VerticalAlign
     ToComputed<computed::VerticalAlign>::operator()(const specified::VerticalAlign &value,
-                                                    const css::StyleBuilderState &state) noexcept
+                                                    const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(value,
                           [&](const auto &value) -> computed::VerticalAlign

@@ -130,14 +130,14 @@ namespace krys::web::css
 
   StyleScope::StyleScope(web::Document &document) noexcept
       : _document(&document), _customPropertyRegistry(CreateUnique<CustomPropertyRegistry>(*this)),
-        _counterStyleRegistry(CreateUnique<css::CounterStyleRegistry>())
+        _counterStyleRegistry(CreateUnique<CounterStyleRegistry>())
   {
   }
 
   StyleScope::StyleScope(web::ShadowRoot &shadowRoot) noexcept
       : _document(&shadowRoot.NodeDocument()), _shadowRoot(&shadowRoot),
         _customPropertyRegistry(CreateUnique<CustomPropertyRegistry>(*this)),
-        _counterStyleRegistry(CreateUnique<css::CounterStyleRegistry>())
+        _counterStyleRegistry(CreateUnique<CounterStyleRegistry>())
   {
   }
 
@@ -254,7 +254,7 @@ namespace krys::web::css
   StyleScope::ResolverSharingKey StyleScope::MakeResolverSharingKey() noexcept
   {
     constexpr bool isNonEmptyHashTableValue = true;
-    List<RefPtr<css::StyleSheetContents>> contents;
+    List<RefPtr<StyleSheetContents>> contents;
     contents.reserve(_activeStyleSheets.size());
     for (auto &sheet : _activeStyleSheets)
     {
@@ -787,7 +787,7 @@ namespace krys::web::css
       return {ResolverUpdateType::Reconstruct};
     }
 
-    List<Ref<css::StyleSheetContents>> addedSheets;
+    List<Ref<StyleSheetContents>> addedSheets;
     size_t newIndex = 0;
     for (size_t oldIndex = 0; oldIndex < oldStylesheetCount; ++oldIndex)
     {
@@ -1256,9 +1256,9 @@ namespace krys::web::css
       {
         switch (containerRenderer->Style().ContainerType())
         {
-          case css::computed::ContainerType::InlineSize: return size.Width() != oldSize.Width();
-          case css::computed::ContainerType::Size:       return size != oldSize;
-          case css::computed::ContainerType::Normal:     break;
+          case computed::ContainerType::InlineSize: return size.Width() != oldSize.Width();
+          case computed::ContainerType::Size:       return size != oldSize;
+          case computed::ContainerType::Normal:     break;
         }
         krys_unreachable();
       };

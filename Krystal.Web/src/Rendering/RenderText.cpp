@@ -1236,7 +1236,7 @@ namespace krys::web
     }
     auto run = RenderBlock::ConstructTextRun(*this, start, length, style);
     run.CharacterScanForCodePath = !CanUseSimpleFontCodePath();
-    run.TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace());
+    run.TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace(), style.UsedZoomForLength());
     run.XPos = xPos;
     return fontCascade.Width(run, fallbackFonts, glyphOverflow);
   }
@@ -1836,7 +1836,8 @@ namespace krys::web
         else
         {
           auto run = RenderBlock::ConstructTextRun(*this, i, characterLength, style);
-          run.TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace());
+          run.TabSize =
+            css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace(), style.UsedZoomForLength());
           run.XPos = leadWidth + currMaxWidth;
 
           currMaxWidth += font.Width(run, &fallbackFonts);
@@ -1949,7 +1950,7 @@ namespace krys::web
     {
       auto run = RenderBlock::ConstructTextRun(*this, from, length, style);
       run.CharacterScanForCodePath = !CanUseSimpleFontCodePath();
-      run.TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace());
+      run.TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace(), style.UsedZoomForLength());
       run.XPos = xPos;
 
       width = fontCascade.Width(run, fallbackFonts, glyphOverflow);

@@ -104,7 +104,7 @@ namespace krys::web::css
       const Mode ResolvingMode;
 
     private:
-      Maybe<css::PseudoElementIdentifier> _requestedPseudoElement;
+      Maybe<PseudoElementIdentifier> _requestedPseudoElement;
 
     public:
       List<CSSOMStringAtom> ClassList;
@@ -116,14 +116,14 @@ namespace krys::web::css
       /// affects a `:has()`.
       bool MatchesAllHasScopes {false};
       /// @brief Which tree, relative to the element's, the rule being matched came from.
-      css::ScopeOrdinal StyleScopeOrdinal {css::ScopeOrdinal::Element};
+      ScopeOrdinal StyleScopeOrdinal {ScopeOrdinal::Element};
       /// @brief Caches of `:has()` results shared across matches, if any.
       css::SelectorMatchingState *SelectorMatchingState {nullptr};
 
       // FIXME: The outputs below would be clearer in a separate object from the inputs above.
 
       /// @brief How the element's style depends on other elements', recorded when resolving style.
-      css::StyleRelationList StyleRelations;
+      StyleRelationList StyleRelations;
       /// @brief The pseudo-elements a match against the element found, which style resolution then resolves.
       EnumSet<PseudoElementType> PublicPseudoElements;
       /// @brief Whether a `:has()` anchor was reached.
@@ -136,12 +136,12 @@ namespace krys::web::css
       }
 
       /// @brief Matches against the element's @p pseudoElementIdentifier rather than the element.
-      void SetRequestedPseudoElement(css::PseudoElementIdentifier pseudoElementIdentifier) noexcept
+      void SetRequestedPseudoElement(PseudoElementIdentifier pseudoElementIdentifier) noexcept
       {
         _requestedPseudoElement = krys::move(pseudoElementIdentifier);
       }
 
-      KRYS_NODISCARD const Maybe<css::PseudoElementIdentifier> &RequestedPseudoElement() const noexcept
+      KRYS_NODISCARD const Maybe<PseudoElementIdentifier> &RequestedPseudoElement() const noexcept
       {
         return _requestedPseudoElement;
       }

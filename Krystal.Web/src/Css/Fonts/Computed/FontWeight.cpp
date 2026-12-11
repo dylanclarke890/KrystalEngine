@@ -37,9 +37,8 @@
 
 namespace krys::web::css::traits
 {
-  computed::FontWeight
-    ToComputed<computed::FontWeight>::operator()(const specified::FontWeight &value,
-                                                 const css::StyleBuilderState &state) noexcept
+  computed::FontWeight ToComputed<computed::FontWeight>::operator()(const specified::FontWeight &value,
+                                                                    const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Normal keyword) -> computed::FontWeight { return keyword; },

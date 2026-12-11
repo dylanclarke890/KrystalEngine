@@ -83,7 +83,7 @@ namespace krys::web::css
       struct Builder
       {
         RefPtr<RuleSet> RuleSet;
-        List<const css::SelectorList *> InvalidationSelectors;
+        List<const SelectorList *> InvalidationSelectors;
         css::MatchElement MatchElement;
         css::IsNegation IsNegation;
       };
@@ -115,7 +115,7 @@ namespace krys::web::css
         if constexpr (std::is_same_v<typename TRuleFeatureVector::value_type,
                                      RuleFeatureWithInvalidationSelector>)
         {
-          auto alreadyContains = [&](const css::SelectorList &invalidationSelector)
+          auto alreadyContains = [&](const SelectorList &invalidationSelector)
           {
             constexpr auto maximumSearchCount = 8;
             auto count = 0;
@@ -146,7 +146,7 @@ namespace krys::web::css
         builder.RuleSet->ShrinkToFit();
         invalidationRuleSets->push_back(InvalidationRuleSet {
           .RuleSet = krys::move(builder.RuleSet),
-          .InvalidationSelectors = css::SelectorList::Join(builder.InvalidationSelectors),
+          .InvalidationSelectors = SelectorList::Join(builder.InvalidationSelectors),
           .MatchElement = builder.MatchElement,
           .IsNegation = builder.IsNegation,
         });
@@ -293,7 +293,7 @@ namespace krys::web::css
   }
 
   Maybe<DynamicMediaQueryEvaluationChanges>
-    ScopeRuleSets::EvaluateDynamicMediaQueryRules(const css::mq::MediaQueryEvaluator &evaluator) noexcept
+    ScopeRuleSets::EvaluateDynamicMediaQueryRules(const mq::MediaQueryEvaluator &evaluator) noexcept
   {
     Maybe<DynamicMediaQueryEvaluationChanges> evaluationChanges;
 
@@ -323,9 +323,8 @@ namespace krys::web::css
     return evaluationChanges;
   }
 
-  void
-    ScopeRuleSets::AppendAuthorStyleSheets(Span<const RefPtr<CSSStyleSheet>> styleSheets,
-                                           const css::mq::MediaQueryEvaluator &mediaQueryEvaluator) noexcept
+  void ScopeRuleSets::AppendAuthorStyleSheets(Span<const RefPtr<CSSStyleSheet>> styleSheets,
+                                              const mq::MediaQueryEvaluator &mediaQueryEvaluator) noexcept
   {
     {
       RuleSetBuilder builder(*_authorStyle, mediaQueryEvaluator, &_styleResolver,
@@ -446,14 +445,14 @@ namespace krys::web::css
         {
           for (const auto &query : rule->ContainerQueries())
           {
-            css::mq::TraverseFeatures(query.Condition,
-                                      [&](const css::mq::Feature &containerFeature)
-                                      {
-                                        if (css::IsCustomPropertyName(containerFeature.Name.View()))
-                                        {
-                                          propertyNames.insert(containerFeature.Name);
-                                        }
-                                      });
+            mq::TraverseFeatures(query.Condition,
+                                 [&](const mq::Feature &containerFeature)
+                                 {
+                                   if (css::IsCustomPropertyName(containerFeature.Name.View()))
+                                   {
+                                     propertyNames.insert(containerFeature.Name);
+                                   }
+                                 });
           }
         }
       };

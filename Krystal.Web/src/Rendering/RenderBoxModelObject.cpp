@@ -28,7 +28,6 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
-#include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/ImageObserver.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
@@ -292,22 +291,22 @@ namespace krys::web
 
   LayoutUnit RenderBoxModelObject::BorderTop() const noexcept
   {
-    return css::Evaluate<LayoutUnit>(Style().BorderTopWidth(), css::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderTopWidth(), Style().UsedZoomForLength());
   }
 
   LayoutUnit RenderBoxModelObject::BorderBottom() const noexcept
   {
-    return css::Evaluate<LayoutUnit>(Style().BorderBottomWidth(), css::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderBottomWidth(), Style().UsedZoomForLength());
   }
 
   LayoutUnit RenderBoxModelObject::BorderLeft() const noexcept
   {
-    return css::Evaluate<LayoutUnit>(Style().BorderLeftWidth(), css::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderLeftWidth(), Style().UsedZoomForLength());
   }
 
   LayoutUnit RenderBoxModelObject::BorderRight() const noexcept
   {
-    return css::Evaluate<LayoutUnit>(Style().BorderRightWidth(), css::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderRightWidth(), Style().UsedZoomForLength());
   }
 
   LayoutUnit RenderBoxModelObject::HorizontalBorderExtent() const noexcept
@@ -322,22 +321,22 @@ namespace krys::web
 
   LayoutUnit RenderBoxModelObject::BorderBefore() const noexcept
   {
-    return css::Evaluate<LayoutUnit>(Style().BorderWidthBefore(), css::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderWidthBefore(), Style().UsedZoomForLength());
   }
 
   LayoutUnit RenderBoxModelObject::BorderAfter() const noexcept
   {
-    return css::Evaluate<LayoutUnit>(Style().BorderWidthAfter(), css::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderWidthAfter(), Style().UsedZoomForLength());
   }
 
   LayoutUnit RenderBoxModelObject::BorderStart() const noexcept
   {
-    return css::Evaluate<LayoutUnit>(Style().BorderWidthStart(), css::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderWidthStart(), Style().UsedZoomForLength());
   }
 
   LayoutUnit RenderBoxModelObject::BorderEnd() const noexcept
   {
-    return css::Evaluate<LayoutUnit>(Style().BorderWidthEnd(), css::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderWidthEnd(), Style().UsedZoomForLength());
   }
 
   LayoutUnit RenderBoxModelObject::BorderAndPaddingStart() const noexcept

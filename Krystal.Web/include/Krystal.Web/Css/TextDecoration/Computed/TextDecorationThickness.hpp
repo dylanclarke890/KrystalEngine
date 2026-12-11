@@ -36,17 +36,17 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
-  using TextDecorationThicknessLength = css::computed::LengthPercentage<css::AllUnzoomed>;
+  using TextDecorationThicknessLength = computed::LengthPercentage<All>;
 
   // <'text-decoration-thickness'> = auto | from-font | <length-percentage>
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-thickness
   struct TextDecorationThickness
   {
-    TextDecorationThickness(css::keywords::Auto keyword) noexcept : _value {keyword}
+    TextDecorationThickness(keywords::Auto keyword) noexcept : _value {keyword}
     {
     }
 
-    TextDecorationThickness(css::keywords::FromFont keyword) noexcept : _value {keyword}
+    TextDecorationThickness(keywords::FromFont keyword) noexcept : _value {keyword}
     {
     }
 
@@ -56,12 +56,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Auto>(_value);
+      return krys::HoldsAlternative<keywords::Auto>(_value);
     }
 
     KRYS_NODISCARD bool IsFromFont() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::FromFont>(_value);
+      return krys::HoldsAlternative<keywords::FromFont>(_value);
     }
 
     KRYS_NODISCARD bool IsLength() const noexcept
@@ -80,7 +80,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const TextDecorationThickness &) const noexcept = default;
 
   private:
-    Variant<css::keywords::Auto, css::keywords::FromFont, TextDecorationThicknessLength> _value;
+    Variant<keywords::Auto, keywords::FromFont, TextDecorationThicknessLength> _value;
   };
 }
 
@@ -90,7 +90,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TextDecorationThickness>
   {
     KRYS_NODISCARD computed::TextDecorationThickness operator()(const specified::TextDecorationThickness &,
-                                                                const css::StyleBuilderState &) noexcept;
+                                                                const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -98,11 +98,11 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TextDecorationThickness &,
                                         const computed::TextDecorationThickness &,
-                                        const css::lerp::Context &) noexcept;
+                                        const lerp::Context &) noexcept;
 
     KRYS_NODISCARD computed::TextDecorationThickness operator()(const computed::TextDecorationThickness &,
                                                                 const computed::TextDecorationThickness &,
-                                                                const css::lerp::Context &) noexcept;
+                                                                const lerp::Context &) noexcept;
   };
 }
 

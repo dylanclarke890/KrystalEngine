@@ -243,29 +243,29 @@ namespace krys::web::css
   class AnchorPositionEvaluator
   {
   public:
-    using Side = Variant<css::ValueId, double>;
+    using Side = Variant<ValueId, double>;
 
     AnchorPositionEvaluator() = delete;
 
     /// @brief Whether @p property takes `anchor()`: the inset properties.
-    KRYS_NODISCARD static bool PropertyAllowsAnchorFunction(css::PropertyId property) noexcept
+    KRYS_NODISCARD static bool PropertyAllowsAnchorFunction(PropertyId property) noexcept
     {
       return css::IsInsetProperty(property);
     }
 
-    KRYS_NODISCARD static Maybe<double> Evaluate(StyleBuilderState &,
-                                                 Maybe<css::computed::ScopedName> elementName, Side) noexcept;
+    KRYS_NODISCARD static Maybe<double> Evaluate(StyleBuilderState &, Maybe<computed::ScopedName> elementName,
+                                                 Side) noexcept;
 
     /// @brief Whether @p property takes `anchor-size()`: the sizing, inset and margin properties.
-    KRYS_NODISCARD static bool PropertyAllowsAnchorSizeFunction(css::PropertyId property) noexcept
+    KRYS_NODISCARD static bool PropertyAllowsAnchorSizeFunction(PropertyId property) noexcept
     {
       return css::IsSizingProperty(property) || css::IsInsetProperty(property)
              || css::IsMarginProperty(property);
     }
 
     KRYS_NODISCARD static Maybe<double> EvaluateSize(StyleBuilderState &,
-                                                     Maybe<css::computed::ScopedName> elementName,
-                                                     Maybe<css::specified::AnchorSizeDimension>) noexcept;
+                                                     Maybe<computed::ScopedName> elementName,
+                                                     Maybe<specified::AnchorSizeDimension>) noexcept;
 
     static void UpdateAnchorPositioningStatesAfterInterleavedLayout(Document &,
                                                                     AnchorPositionedStates &) noexcept;
@@ -293,15 +293,15 @@ namespace krys::web::css
 
     KRYS_NODISCARD static bool IsLayoutTimeAnchorPositioned(const RenderStyle &) noexcept;
 
-    KRYS_NODISCARD static css::PropertyId
-      ResolvePositionTryFallbackProperty(css::PropertyId, WritingMode,
+    KRYS_NODISCARD static PropertyId
+      ResolvePositionTryFallbackProperty(PropertyId, WritingMode,
                                          const StyleBuilderPositionTryFallback &) noexcept;
 
     /// @brief @p value, declared for @p declared (`align-self` or `justify-self`), as @p applied's value once
     /// @p fallback's tactics are applied; null if its position has no counterpart there.
-    KRYS_NODISCARD static Maybe<css::Property>
-      ResolvePositionTryFallbackSelfAlignment(css::PropertyId declared, css::PropertyId applied,
-                                              const css::Property &property, WritingMode writingMode,
+    KRYS_NODISCARD static Maybe<Property>
+      ResolvePositionTryFallbackSelfAlignment(PropertyId declared, PropertyId applied,
+                                              const Property &property, WritingMode writingMode,
                                               const StyleBuilderPositionTryFallback &fallback) noexcept;
 
     KRYS_NODISCARD static bool OverflowsInsetModifiedContainingBlock(const RenderBox &anchoredBox) noexcept;
@@ -309,7 +309,7 @@ namespace krys::web::css
     KRYS_NODISCARD static bool
       IsDefaultAnchorInvisibleOrClippedByInterveningBoxes(const RenderBox &anchoredBox) noexcept;
 
-    KRYS_NODISCARD static css::computed::ScopedName DefaultAnchorName(const RenderStyle &) noexcept;
+    KRYS_NODISCARD static computed::ScopedName DefaultAnchorName(const RenderStyle &) noexcept;
 
     KRYS_NODISCARD static bool IsAnchor(const RenderStyle &) noexcept;
 
@@ -323,7 +323,7 @@ namespace krys::web::css
 
   private:
     KRYS_NODISCARD static RenderBoxModelObject *FindAnchorForAnchorFunctionAndAttemptResolution(
-      StyleBuilderState &, Maybe<css::computed::ScopedName> anchorNameArgument) noexcept;
+      StyleBuilderState &, Maybe<computed::ScopedName> anchorNameArgument) noexcept;
 
     KRYS_NODISCARD static AnchorElements
       FindAnchorsForAnchorPositionedElement(const web::Element &,

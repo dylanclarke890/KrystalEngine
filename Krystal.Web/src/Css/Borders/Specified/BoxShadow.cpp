@@ -41,10 +41,10 @@ namespace krys::web::css::traits
     auto rangeCopy = tokens;
 
     Maybe<specified::Color> color;
-    Maybe<specified::Length<AllUnzoomed>> x;
-    Maybe<specified::Length<AllUnzoomed>> y;
-    Maybe<specified::Length<NonNegativeUnzoomed>> blur;
-    Maybe<specified::Length<AllUnzoomed>> spread;
+    Maybe<specified::Length<All>> x;
+    Maybe<specified::Length<All>> y;
+    Maybe<specified::Length<NonNegative>> blur;
+    Maybe<specified::Length<All>> spread;
     Maybe<keywords::Inset> inset;
 
     for (size_t i = 0uz; i < 3uz; i++)
@@ -97,13 +97,13 @@ namespace krys::web::css::traits
         return {};
       }
 
-      x = css::Parse<specified::Length<AllUnzoomed>>(rangeCopy, state);
+      x = css::Parse<specified::Length<All>>(rangeCopy, state);
       if (!x)
       {
         return {};
       }
 
-      y = css::Parse<specified::Length<AllUnzoomed>>(rangeCopy, state);
+      y = css::Parse<specified::Length<All>>(rangeCopy, state);
       if (!y)
       {
         return {};
@@ -116,7 +116,7 @@ namespace krys::web::css::traits
       if (token.Type() == TokenType::Dimension || token.Type() == TokenType::Number
           || (token.Type() == TokenType::Function && specified::calc::IsCalcFunction(token.FunctionId())))
       {
-        blur = css::Parse<specified::Length<NonNegativeUnzoomed>>(rangeCopy, state);
+        blur = css::Parse<specified::Length<NonNegative>>(rangeCopy, state);
         if (!blur)
         {
           return {};
@@ -125,7 +125,7 @@ namespace krys::web::css::traits
 
       if (blur)
       {
-        spread = css::Parse<specified::Length<AllUnzoomed>>(rangeCopy, state);
+        spread = css::Parse<specified::Length<All>>(rangeCopy, state);
       }
     }
 

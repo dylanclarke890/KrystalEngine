@@ -346,13 +346,13 @@ namespace krys::web
     }
   }
 
-  void KeyframeEffectStack::CascadeDidOverrideProperties(const AnimatableCSSPropertySet &overriddenProperties,
-                                                         const Document &document) noexcept
+  void KeyframeEffectStack::CascadeDidOverrideProperties(
+    const AnimatableCSSPropertySet &overriddenProperties) noexcept
   {
     AnimatableCSSPropertySet acceleratedPropertiesOverriddenByCascade;
     for (const auto &animatedProperty : overriddenProperties)
     {
-      if (css::lerp::IsAccelerated(animatedProperty, document.GetSettings()))
+      if (css::lerp::IsAccelerated(animatedProperty))
       {
         acceleratedPropertiesOverriddenByCascade.insert(animatedProperty);
       }

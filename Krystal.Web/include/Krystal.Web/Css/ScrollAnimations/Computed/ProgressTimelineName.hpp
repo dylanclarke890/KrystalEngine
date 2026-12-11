@@ -44,7 +44,7 @@ namespace krys::web::css::computed
   // spec - https://bugs.webkit.org/show_bug.cgi?id=295467.
   struct ProgressTimelineName
   {
-    css::CustomIdentifier Value;
+    CustomIdentifier Value;
 
     KRYS_NODISCARD bool operator==(const ProgressTimelineName &) const noexcept = default;
   };
@@ -52,15 +52,15 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(ProgressTimelineName, Value);
 
   // <progress-timeline-name-list> = <single-progress-timeline-name>#
-  using ProgressTimelineNameList = css::CommaSeparated<FixedList<ProgressTimelineName>>;
+  using ProgressTimelineNameList = CommaSeparated<FixedList<ProgressTimelineName>>;
 
   // <'scroll-timeline-name'> = <progress-timeline-name-list>
   // https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline-name
   // <'view-timeline-name'> = <progress-timeline-name-list>
   // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-name
-  struct ProgressTimelineNames : css::ListOrNone<ProgressTimelineNameList>
+  struct ProgressTimelineNames : ListOrNone<ProgressTimelineNameList>
   {
-    using css::ListOrNone<ProgressTimelineNameList>::ListOrNone;
+    using ListOrNone<ProgressTimelineNameList>::ListOrNone;
   };
 }
 

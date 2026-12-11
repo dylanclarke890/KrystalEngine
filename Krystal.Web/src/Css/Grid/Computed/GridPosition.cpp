@@ -45,7 +45,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD int ClampGridIntegerPosition(int integerPosition) noexcept
     {
-      return ClampTo(integerPosition, css::computed::GridPosition::Min(), css::computed::GridPosition::Max());
+      return ClampTo(integerPosition, computed::GridPosition::Min(), computed::GridPosition::Max());
     }
   }
 }
@@ -66,7 +66,7 @@ namespace krys::web::css::computed
   {
   }
 
-  GridPosition::GridPosition(css::CustomIdentifier namedGridAreaPosition) noexcept
+  GridPosition::GridPosition(CustomIdentifier namedGridAreaPosition) noexcept
       : _type {GridPositionType::NamedGridArea}, _namedGridLine {krys::move(namedGridAreaPosition)}
   {
   }
@@ -110,7 +110,7 @@ namespace krys::web::css::traits
 {
   computed::GridPosition
     ToComputed<computed::GridPosition>::operator()(const specified::GridLine &value,
-                                                   const css::StyleBuilderState &state) noexcept
+                                                   const StyleBuilderState &state) noexcept
   {
     using computed::GridPosition;
 

@@ -36,10 +36,10 @@ namespace krys::web
   {
     class StyleBuilderState;
 
-    KRYS_NODISCARD TimingFunction CreateTimingFunction(
-      const StyleBuilderState &, const css::specified::CubicBezierEasingFunction &) noexcept;
+    KRYS_NODISCARD TimingFunction CreateTimingFunction(const StyleBuilderState &,
+                                                       const specified::CubicBezierEasingFunction &) noexcept;
 
     KRYS_NODISCARD TimingFunction
-      CreateTimingFunctionDeprecated(const css::specified::CubicBezierEasingFunction &) noexcept;
+      CreateTimingFunctionDeprecated(const specified::CubicBezierEasingFunction &) noexcept;
   }
 }

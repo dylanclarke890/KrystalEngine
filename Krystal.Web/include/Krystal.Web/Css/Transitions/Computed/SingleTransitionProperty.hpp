@@ -45,7 +45,7 @@ namespace krys::web::css::computed
   {
     struct UnknownProperty
     {
-      css::CustomIdentifier Value;
+      CustomIdentifier Value;
 
       KRYS_NODISCARD bool operator==(const UnknownProperty &) const noexcept = default;
     };
@@ -58,38 +58,37 @@ namespace krys::web::css::computed
       decltype(auto) SwitchOn(F &&...f) const noexcept
       {
         auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
-        return visitor(css::CustomIdentifier {AnimatablePropertyAsString(Value)});
+        return visitor(CustomIdentifier {AnimatablePropertyAsString(Value)});
       }
 
       KRYS_NODISCARD bool operator==(const SingleProperty &) const noexcept = default;
     };
 
-    SingleTransitionProperty(css::keywords::All keyword) noexcept : _value {keyword}
+    SingleTransitionProperty(keywords::All keyword) noexcept : _value {keyword}
     {
     }
 
-    SingleTransitionProperty(css::keywords::None keyword) noexcept : _value {keyword}
+    SingleTransitionProperty(keywords::None keyword) noexcept : _value {keyword}
     {
     }
 
-    SingleTransitionProperty(css::CustomIdentifier &&identifier) noexcept
+    SingleTransitionProperty(CustomIdentifier &&identifier) noexcept
         : _value {FromCustomIdentifier(krys::move(identifier))}
     {
     }
 
-    SingleTransitionProperty(css::PropertyId propertyID) noexcept
-        : _value {SingleProperty {.Value = propertyID}}
+    SingleTransitionProperty(PropertyId propertyID) noexcept : _value {SingleProperty {.Value = propertyID}}
     {
     }
 
     KRYS_NODISCARD bool IsAll() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::All>(_value);
+      return krys::HoldsAlternative<keywords::All>(_value);
     }
 
     KRYS_NODISCARD bool IsNone() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::None>(_value);
+      return krys::HoldsAlternative<keywords::None>(_value);
     }
 
     KRYS_NODISCARD bool IsUnknownProperty() const noexcept
@@ -111,9 +110,9 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const SingleTransitionProperty &) const noexcept = default;
 
   private:
-    using Kind = Variant<css::keywords::All, css::keywords::None, UnknownProperty, SingleProperty>;
+    using Kind = Variant<keywords::All, keywords::None, UnknownProperty, SingleProperty>;
 
-    KRYS_NODISCARD static Kind FromCustomIdentifier(css::CustomIdentifier &&identifier) noexcept
+    KRYS_NODISCARD static Kind FromCustomIdentifier(CustomIdentifier &&identifier) noexcept
     {
       if (css::IsCustomPropertyName(identifier.Value.View()))
       {

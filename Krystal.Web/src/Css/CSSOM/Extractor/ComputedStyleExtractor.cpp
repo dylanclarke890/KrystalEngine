@@ -75,7 +75,7 @@ namespace krys::web::css
       return dom::ComposedTreeAncestors(*node).First();
     }
 
-    KRYS_NODISCARD bool HasValidStyleForProperty(Element &element, css::PropertyId) noexcept
+    KRYS_NODISCARD bool HasValidStyleForProperty(Element &element, PropertyId) noexcept
     {
       if (element.StyleValidity() != StyleValidity::Valid)
       {
@@ -95,7 +95,7 @@ namespace krys::web::css
       auto isQueryContainer = [&](Element &element)
       {
         const auto *style = element.GetRenderStyle();
-        return style && style->ContainerType() != css::computed::ContainerType::Normal;
+        return style && style->ContainerType() != computed::ContainerType::Normal;
       };
 
       if (isQueryContainer(element))
@@ -129,12 +129,12 @@ namespace krys::web::css
 
     KRYS_NODISCARD const RenderStyle *
       ComputeRenderStyleForProperty(Element &element,
-                                    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
-                                    css::PropertyId propertyID, UniquePtr<RenderStyle> &ownedStyle) noexcept
+                                    const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier,
+                                    PropertyId propertyID, UniquePtr<RenderStyle> &ownedStyle) noexcept
     {
-      if (css::lerp::IsAccelerated(propertyID, element.NodeDocument().GetSettings()))
+      if (lerp::IsAccelerated(propertyID))
       {
-        css::Styleable styleable(element, pseudoElementIdentifier);
+        Styleable styleable(element, pseudoElementIdentifier);
         if (styleable.Renderer() && styleable.IsRunningAcceleratedAnimationOfProperty(propertyID))
         {
           ownedStyle = styleable.Renderer()->AnimatedStyle();
@@ -145,7 +145,7 @@ namespace krys::web::css
       return element.ComputedStyle(pseudoElementIdentifier);
     }
 
-    KRYS_NODISCARD bool IsLayoutDependent(css::PropertyId propertyID, const RenderStyle *style,
+    KRYS_NODISCARD bool IsLayoutDependent(PropertyId propertyID, const RenderStyle *style,
                                           const RenderElement *renderer) noexcept
     {
       auto isNonReplacedInline = [](auto &renderer)
@@ -165,17 +165,17 @@ namespace krys::web::css
         return renderer.Style();
       };
 
-      auto mapLogicalToPhysicalPaddingProperty = [&](auto direction, auto &renderer) -> css::PropertyId
+      auto mapLogicalToPhysicalPaddingProperty = [&](auto direction, auto &renderer) -> PropertyId
       {
         switch (MapSideLogicalToPhysical(formattingContextRootStyle(renderer).GetWritingMode(), direction))
         {
-          case PhysicalDirection::Top:    return css::PropertyId::PaddingTop;
-          case PhysicalDirection::Right:  return css::PropertyId::PaddingRight;
-          case PhysicalDirection::Bottom: return css::PropertyId::PaddingBottom;
-          case PhysicalDirection::Left:   return css::PropertyId::PaddingLeft;
+          case PhysicalDirection::Top:    return PropertyId::PaddingTop;
+          case PhysicalDirection::Right:  return PropertyId::PaddingRight;
+          case PhysicalDirection::Bottom: return PropertyId::PaddingBottom;
+          case PhysicalDirection::Left:   return PropertyId::PaddingLeft;
           default:
             krys_debug_assert_msg(false, "a flow-relative side maps to a physical side");
-            return css::PropertyId::Invalid;
+            return PropertyId::Invalid;
         }
       };
 
@@ -186,47 +186,47 @@ namespace krys::web::css
 
       switch (propertyID)
       {
-        case css::PropertyId::Top:
-        case css::PropertyId::Bottom:
-        case css::PropertyId::Left:
-        case css::PropertyId::Right:
-        case css::PropertyId::InsetBlockStart:
-        case css::PropertyId::InsetBlockEnd:
-        case css::PropertyId::InsetInlineStart:
-        case css::PropertyId::InsetInlineEnd:   return renderer && style && renderer->IsRenderBox();
-        case css::PropertyId::Width:
-        case css::PropertyId::Height:
-        case css::PropertyId::InlineSize:
-        case css::PropertyId::BlockSize:
+        case PropertyId::Top:
+        case PropertyId::Bottom:
+        case PropertyId::Left:
+        case PropertyId::Right:
+        case PropertyId::InsetBlockStart:
+        case PropertyId::InsetBlockEnd:
+        case PropertyId::InsetInlineStart:
+        case PropertyId::InsetInlineEnd:   return renderer && style && renderer->IsRenderBox();
+        case PropertyId::Width:
+        case PropertyId::Height:
+        case PropertyId::InlineSize:
+        case PropertyId::BlockSize:
           return renderer && !renderer->IsRenderOrLegacyRenderSVGModelObject()
                  && !isNonReplacedInline(*renderer);
-        case css::PropertyId::Margin:
-        case css::PropertyId::MarginBlock:
-        case css::PropertyId::MarginBlockStart:
-        case css::PropertyId::MarginBlockEnd:
-        case css::PropertyId::MarginInline:
-        case css::PropertyId::MarginInlineStart:
-        case css::PropertyId::MarginInlineEnd:
-        case css::PropertyId::MarginTop:
-        case css::PropertyId::MarginRight:
-        case css::PropertyId::MarginBottom:
-        case css::PropertyId::MarginLeft:        return renderer && renderer->IsRenderBox();
-        case css::PropertyId::PerspectiveOrigin:
-        case css::PropertyId::TransformOrigin:
-        case css::PropertyId::Transform:
-        case css::PropertyId::Filter:         // Why are filters layout-dependent?
-        case css::PropertyId::BackdropFilter: // Why are backdrop-filters layout-dependent?
+        case PropertyId::Margin:
+        case PropertyId::MarginBlock:
+        case PropertyId::MarginBlockStart:
+        case PropertyId::MarginBlockEnd:
+        case PropertyId::MarginInline:
+        case PropertyId::MarginInlineStart:
+        case PropertyId::MarginInlineEnd:
+        case PropertyId::MarginTop:
+        case PropertyId::MarginRight:
+        case PropertyId::MarginBottom:
+        case PropertyId::MarginLeft:        return renderer && renderer->IsRenderBox();
+        case PropertyId::PerspectiveOrigin:
+        case PropertyId::TransformOrigin:
+        case PropertyId::Transform:
+        case PropertyId::Filter:         // Why are filters layout-dependent?
+        case PropertyId::BackdropFilter: // Why are backdrop-filters layout-dependent?
           return true;
-        case css::PropertyId::Padding:
-          return IsLayoutDependent(css::PropertyId::PaddingBlock, style, renderer)
-                 || IsLayoutDependent(css::PropertyId::PaddingInline, style, renderer);
-        case css::PropertyId::PaddingBlock:
-          return IsLayoutDependent(css::PropertyId::PaddingBlockStart, style, renderer)
-                 || IsLayoutDependent(css::PropertyId::PaddingBlockEnd, style, renderer);
-        case css::PropertyId::PaddingInline:
-          return IsLayoutDependent(css::PropertyId::PaddingInlineStart, style, renderer)
-                 || IsLayoutDependent(css::PropertyId::PaddingInlineEnd, style, renderer);
-        case css::PropertyId::PaddingBlockStart:
+        case PropertyId::Padding:
+          return IsLayoutDependent(PropertyId::PaddingBlock, style, renderer)
+                 || IsLayoutDependent(PropertyId::PaddingInline, style, renderer);
+        case PropertyId::PaddingBlock:
+          return IsLayoutDependent(PropertyId::PaddingBlockStart, style, renderer)
+                 || IsLayoutDependent(PropertyId::PaddingBlockEnd, style, renderer);
+        case PropertyId::PaddingInline:
+          return IsLayoutDependent(PropertyId::PaddingInlineStart, style, renderer)
+                 || IsLayoutDependent(PropertyId::PaddingInlineEnd, style, renderer);
+        case PropertyId::PaddingBlockStart:
           if (const auto *renderBox = DynamicDowncast<RenderBox>(renderer))
           {
             return IsLayoutDependent(
@@ -234,7 +234,7 @@ namespace krys::web::css
               renderBox);
           }
           return false;
-        case css::PropertyId::PaddingBlockEnd:
+        case PropertyId::PaddingBlockEnd:
           if (const auto *renderBox = DynamicDowncast<RenderBox>(renderer))
           {
             return IsLayoutDependent(
@@ -242,7 +242,7 @@ namespace krys::web::css
               renderBox);
           }
           return false;
-        case css::PropertyId::PaddingInlineStart:
+        case PropertyId::PaddingInlineStart:
           if (const auto *renderBox = DynamicDowncast<RenderBox>(renderer))
           {
             return IsLayoutDependent(
@@ -250,7 +250,7 @@ namespace krys::web::css
               renderBox);
           }
           return false;
-        case css::PropertyId::PaddingInlineEnd:
+        case PropertyId::PaddingInlineEnd:
           if (const auto *renderBox = DynamicDowncast<RenderBox>(renderer))
           {
             return IsLayoutDependent(
@@ -258,21 +258,21 @@ namespace krys::web::css
               renderBox);
           }
           return false;
-        case css::PropertyId::PaddingTop:          return paddingIsLayoutDependent(&RenderStyle::PaddingTop);
-        case css::PropertyId::PaddingRight:        return paddingIsLayoutDependent(&RenderStyle::PaddingRight);
-        case css::PropertyId::PaddingBottom:       return paddingIsLayoutDependent(&RenderStyle::PaddingBottom);
-        case css::PropertyId::PaddingLeft:         return paddingIsLayoutDependent(&RenderStyle::PaddingLeft);
-        case css::PropertyId::GridTemplateColumns:
-        case css::PropertyId::GridTemplateRows:
-        case css::PropertyId::GridTemplate:
-        case css::PropertyId::Grid:                return renderer && renderer->IsRenderGrid();
-        default:                                   return false;
+        case PropertyId::PaddingTop:          return paddingIsLayoutDependent(&RenderStyle::PaddingTop);
+        case PropertyId::PaddingRight:        return paddingIsLayoutDependent(&RenderStyle::PaddingRight);
+        case PropertyId::PaddingBottom:       return paddingIsLayoutDependent(&RenderStyle::PaddingBottom);
+        case PropertyId::PaddingLeft:         return paddingIsLayoutDependent(&RenderStyle::PaddingLeft);
+        case PropertyId::GridTemplateColumns:
+        case PropertyId::GridTemplateRows:
+        case PropertyId::GridTemplate:
+        case PropertyId::Grid:                return renderer && renderer->IsRenderGrid();
+        default:                              return false;
       }
     }
   }
 
   ComputedStyleExtractor::ComputedStyleExtractor(
-    Node *node, const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    Node *node, const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
       : ComputedStyleExtractor(StyleElementForNode(node), pseudoElementIdentifier)
   {
   }
@@ -282,7 +282,7 @@ namespace krys::web::css
   }
 
   ComputedStyleExtractor::ComputedStyleExtractor(
-    Element *element, const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    Element *element, const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
       : _element(ShareRefPtr(element)), _pseudoElementIdentifier(pseudoElementIdentifier)
   {
   }
@@ -309,14 +309,13 @@ namespace krys::web::css
     }
 
     if (auto sizeIdentifier = style->GetFontDescription().KeywordSizeAsIdentifier();
-        sizeIdentifier != css::ValueId::Invalid)
+        sizeIdentifier != ValueId::Invalid)
     {
       return CSSOMString(ToString(sizeIdentifier));
     }
 
-    return css::FormatCSSNumberValue(css::SerialisableNumber {
-      .Value = AdjustFloatForAbsoluteZoom(style->GetFontDescription().ComputedSize, *style),
-      .Suffix = u8"px"});
+    return css::FormatCSSNumberValue(
+      SerialisableNumber {.Value = style->GetFontDescription().UnzoomedComputedSize(), .Suffix = u8"px"});
   }
 
   bool ComputedStyleExtractor::UseFixedFontDefaultSize() const noexcept
@@ -355,7 +354,7 @@ namespace krys::web::css
   }
 
   bool ComputedStyleExtractor::UpdateStyleIfNeededForProperty(Element &element,
-                                                              css::PropertyId propertyID) noexcept
+                                                              PropertyId propertyID) noexcept
   {
     Ref document = ShareRef(element.NodeDocument());
 
@@ -396,10 +395,10 @@ namespace krys::web::css
       return nullptr;
     }
 
-    UpdateStyleIfNeededForProperty(*element, css::PropertyId::Custom);
+    UpdateStyleIfNeededForProperty(*element, PropertyId::Custom);
 
     const auto *style =
-      ComputeRenderStyleForProperty(*element, _pseudoElementIdentifier, css::PropertyId::Custom, ownedStyle);
+      ComputeRenderStyleForProperty(*element, _pseudoElementIdentifier, PropertyId::Custom, ownedStyle);
     if (!style)
     {
       return nullptr;
@@ -432,8 +431,7 @@ namespace krys::web::css
     return {};
   }
 
-  const RenderStyle *ComputedStyleExtractor::ComputeStyle(css::PropertyId propertyID,
-                                                          UpdateLayout updateLayout,
+  const RenderStyle *ComputedStyleExtractor::ComputeStyle(PropertyId propertyID, UpdateLayout updateLayout,
                                                           UniquePtr<RenderStyle> &ownedStyle) const noexcept
   {
     RefPtr element = _element;
@@ -442,7 +440,7 @@ namespace krys::web::css
       return nullptr;
     }
 
-    if (!css::IsExposed(propertyID, element->NodeDocument().CssParserContext().PropertySettings))
+    if (!css::IsExposed(propertyID))
     {
       // Exit quickly, and avoid us ever having to update layout in this case.
       return nullptr;
@@ -457,7 +455,7 @@ namespace krys::web::css
 
       UpdateStyleIfNeededForProperty(*element, propertyID);
       const auto *renderer = ComputeRenderer();
-      if (propertyID == css::PropertyId::Display && !renderer)
+      if (propertyID == PropertyId::Display && !renderer)
       {
         auto *svgElement = DynamicDowncast<SVGElement>(*element);
         if (svgElement && !svgElement->IsValid())
@@ -502,8 +500,8 @@ namespace krys::web::css
     return style;
   }
 
-  Maybe<css::Property> ComputedStyleExtractor::GetProperty(
-    css::PropertyId propertyID, UpdateLayout updateLayout,
+  Maybe<Property> ComputedStyleExtractor::GetProperty(
+    PropertyId propertyID, UpdateLayout updateLayout,
     ComputedStyleExtractorState::PropertyValueType valueType) const noexcept
   {
     krys_debug_assert(!css::IsShorthand(propertyID));
@@ -512,11 +510,11 @@ namespace krys::web::css
     {
       return null;
     }
-    return css::PropertyParser::ParseStylePropertyLonghand(propertyID, text, css::UASheetParserContext());
+    return PropertyParser::ParseStylePropertyLonghand(propertyID, text, css::UASheetParserContext());
   }
 
   CSSOMString ComputedStyleExtractor::PropertyValueSerialisation(
-    css::PropertyId propertyID, UpdateLayout updateLayout,
+    PropertyId propertyID, UpdateLayout updateLayout,
     ComputedStyleExtractorState::PropertyValueType valueType) const noexcept
   {
     UniquePtr<RenderStyle> ownedStyle;
@@ -530,12 +528,12 @@ namespace krys::web::css
     {
       switch (propertyID)
       {
-        case css::PropertyId::Gap:
-        case css::PropertyId::GridArea:
-        case css::PropertyId::GridColumn:
-        case css::PropertyId::GridRow:
-        case css::PropertyId::GridTemplate: return true;
-        default:                            return false;
+        case PropertyId::Gap:
+        case PropertyId::GridArea:
+        case PropertyId::GridColumn:
+        case PropertyId::GridRow:
+        case PropertyId::GridTemplate: return true;
+        default:                       return false;
       }
     };
     if (css::IsShorthand(propertyID) && canUseShorthandSerialiserForPropertyValue())
@@ -550,11 +548,10 @@ namespace krys::web::css
   }
 
   CSSOMString ComputedStyleExtractor::PropertyValueSerialisationInStyle(
-    const RenderStyle &style, css::PropertyId propertyID, const RenderElement *renderer,
+    const RenderStyle &style, PropertyId propertyID, const RenderElement *renderer,
     ComputedStyleExtractorState::PropertyValueType valueType) const noexcept
   {
-    krys_debug_assert(
-      css::IsExposed(propertyID, _element->NodeDocument().CssParserContext().PropertySettings));
+    krys_debug_assert(css::IsExposed(propertyID));
 
     StringBuilder builder;
 
@@ -570,13 +567,13 @@ namespace krys::web::css
     return krys::move(builder).ToString();
   }
 
-  bool ComputedStyleExtractor::HasSameValue(const css::Property &property) const noexcept
+  bool ComputedStyleExtractor::HasSameValue(const Property &property) const noexcept
   {
     if (!_element)
     {
       return false;
     }
-    if (property.Id() == css::PropertyId::FontSize && property.IsValueId())
+    if (property.Id() == PropertyId::FontSize && property.IsValueId())
     {
       _element->NodeDocument().UpdateLayoutIgnorePendingStylesheets();
       const auto *style = _element->ComputedStyle(_pseudoElementIdentifier);
@@ -589,10 +586,10 @@ namespace krys::web::css
     return computed && computed->HasSameValueAs(property);
   }
 
-  Ref<css::MutableStyleProperties>
-    ComputedStyleExtractor::CopyProperties(Span<const css::PropertyId> properties) const noexcept
+  Ref<MutableStyleProperties>
+    ComputedStyleExtractor::CopyProperties(Span<const PropertyId> properties) const noexcept
   {
-    List<css::Property> list;
+    List<Property> list;
     for (auto property : properties)
     {
       if (auto computed = GetProperty(property))
@@ -600,12 +597,12 @@ namespace krys::web::css
         list.push_back(krys::move(*computed));
       }
     }
-    return css::MutableStyleProperties::Create(krys::move(list));
+    return MutableStyleProperties::Create(krys::move(list));
   }
 
-  Ref<css::MutableStyleProperties> ComputedStyleExtractor::CopyProperties() const noexcept
+  Ref<MutableStyleProperties> ComputedStyleExtractor::CopyProperties() const noexcept
   {
-    List<css::Property> list;
+    List<Property> list;
     for (auto property : css::AllLonghandProperties())
     {
       if (auto computed = GetProperty(property))
@@ -613,6 +610,6 @@ namespace krys::web::css
         list.push_back(krys::move(*computed));
       }
     }
-    return css::MutableStyleProperties::Create(krys::move(list));
+    return MutableStyleProperties::Create(krys::move(list));
   }
 }

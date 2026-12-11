@@ -52,40 +52,40 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/motion-1/#propdef-offset-position
   struct OffsetPosition
   {
-    OffsetPosition(css::keywords::Auto keyword) noexcept : _value {keyword}
+    OffsetPosition(keywords::Auto keyword) noexcept : _value {keyword}
     {
     }
 
-    OffsetPosition(css::keywords::Normal keyword) noexcept : _value {keyword}
+    OffsetPosition(keywords::Normal keyword) noexcept : _value {keyword}
     {
     }
 
-    OffsetPosition(css::computed::Position &&position) noexcept : _value {krys::move(position)}
+    OffsetPosition(computed::Position &&position) noexcept : _value {krys::move(position)}
     {
     }
 
-    OffsetPosition(const css::computed::Position &position) noexcept : _value {position}
+    OffsetPosition(const computed::Position &position) noexcept : _value {position}
     {
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsAuto() const noexcept
     {
-      return HoldsAlternative<css::keywords::Auto>();
+      return HoldsAlternative<keywords::Auto>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsNormal() const noexcept
     {
-      return HoldsAlternative<css::keywords::Normal>();
+      return HoldsAlternative<keywords::Normal>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsPosition() const noexcept
     {
-      return HoldsAlternative<css::computed::Position>();
+      return HoldsAlternative<computed::Position>();
     }
 
-    KRYS_NODISCARD Maybe<css::computed::Position> TryPosition() const noexcept
+    KRYS_NODISCARD Maybe<computed::Position> TryPosition() const noexcept
     {
-      return IsPosition() ? Maybe(std::get<css::computed::Position>(_value)) : std::nullopt;
+      return IsPosition() ? Maybe(std::get<computed::Position>(_value)) : null;
     }
 
     template <typename>
@@ -97,7 +97,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const OffsetPosition &) const noexcept = default;
 
   private:
-    Variant<css::keywords::Auto, css::keywords::Normal, css::computed::Position> _value;
+    Variant<keywords::Auto, keywords::Normal, computed::Position> _value;
   };
 
   template <typename T>
@@ -119,7 +119,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::OffsetPosition>
   {
     KRYS_NODISCARD computed::OffsetPosition operator()(const specified::OffsetPosition &,
-                                                       const css::StyleBuilderState &) noexcept;
+                                                       const StyleBuilderState &) noexcept;
   };
 
   template <>

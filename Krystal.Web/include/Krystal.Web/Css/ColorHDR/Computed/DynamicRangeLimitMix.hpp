@@ -39,7 +39,7 @@ namespace krys::web::css::computed
 {
   struct DynamicRangeLimit;
 
-  using DynamicRangeLimitMixPercentage = css::computed::Percentage<css::NumericRange {0, 100}>;
+  using DynamicRangeLimitMixPercentage = computed::Percentage<NumericRange {0, 100}>;
 
   /// @brief The computed `dynamic-range-limit-mix()` percentages of each keyword.
   struct DynamicRangeLimitMixParameters
@@ -52,7 +52,7 @@ namespace krys::web::css::computed
   };
 
   using DynamicRangeLimitMixFunction =
-    css::FunctionNotation<css::ValueId::DynamicRangeLimitMix, DynamicRangeLimitMixParameters>;
+    FunctionNotation<ValueId::DynamicRangeLimitMix, DynamicRangeLimitMixParameters>;
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const DynamicRangeLimitMixParameters &value) noexcept
@@ -92,7 +92,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::DynamicRangeLimitMixFunction>
   {
     KRYS_NODISCARD computed::DynamicRangeLimitMixFunction
-      operator()(const specified::DynamicRangeLimitMixFunction &, const css::StyleBuilderState &) noexcept;
+      operator()(const specified::DynamicRangeLimitMixFunction &, const StyleBuilderState &) noexcept;
 
     KRYS_NODISCARD computed::DynamicRangeLimitMixFunction
       operator()(const specified::DynamicRangeLimitMixFunction &, const ToLengthConversionData &) noexcept;

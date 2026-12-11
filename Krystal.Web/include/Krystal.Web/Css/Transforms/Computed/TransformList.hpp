@@ -58,7 +58,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-transforms-1/#typedef-transform-list
   struct TransformList
   {
-    using Container = css::SpaceSeparated<FixedList<TransformFunction>>;
+    using Container = SpaceSeparated<FixedList<TransformFunction>>;
     using const_iterator = typename Container::const_iterator;
     using const_reverse_iterator = typename Container::const_reverse_iterator;
     using value_type = typename Container::value_type;
@@ -113,7 +113,7 @@ namespace krys::web::css::computed
     template <TransformFunctionType>
     KRYS_NODISCARD bool HasTransformOfType() const noexcept;
 
-    void Apply(TransformationMatrix &, const SizeF &, size_t start = 0) const noexcept;
+    void Apply(TransformationMatrix &, const SizeF &, ZoomFactor, size_t start = 0) const noexcept;
 
     // Return true if any of the operation types are 3D operation types (even if the
     // values describe affine transforms)
@@ -128,7 +128,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD TransformFunctionSizeDependencies ComputeSizeDependencies() const noexcept;
 
   private:
-    friend struct css::traits::Blend<TransformList>;
+    friend struct traits::Blend<TransformList>;
     friend struct Transform;
 
     KRYS_NODISCARD bool IsInvertible(const LayoutSize &) const noexcept;
@@ -158,7 +158,7 @@ namespace krys::web::css::traits
 
     KRYS_NODISCARD computed::TransformList operator()(const computed::TransformList &,
                                                       const computed::TransformList &,
-                                                      const css::lerp::Context &) noexcept;
+                                                      const lerp::Context &) noexcept;
 
   private:
     KRYS_NODISCARD static computed::TransformList

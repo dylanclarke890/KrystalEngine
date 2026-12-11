@@ -34,27 +34,26 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD css::specified::Opacity ToSpecifiedOpacity(const krys::FilterFunction &function,
-                                                            const RenderStyle &style) noexcept
+  KRYS_NODISCARD specified::Opacity ToSpecifiedOpacity(const krys::FilterFunction &function) noexcept
   {
-    return {css::specified::Opacity::Parameter {
-      css::ToSpecified(css::computed::Number<css::ClosedUnitRangeClampUpper> {function.Amount}, style)}};
+    return {specified::Opacity::Parameter {
+      ToSpecified(computed::Number<ClosedUnitRangeClampUpper> {function.Amount})}};
   }
 
-  KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Opacity &filter,
-                                                              const StyleBuilderState &state) noexcept
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Opacity &filter,
+                                                         const StyleBuilderState &state) noexcept
   {
     double value;
     if (auto parameter = filter.Value)
     {
-      value = Evaluate<double>(css::ToComputed(*parameter, state));
+      value = Evaluate<double>(ToComputed(*parameter, state));
     }
     else
     {
-      value = css::FilterFunctionDefaultValue<css::specified::OpacityFunction::Name>().Value;
+      value = css::FilterFunctionDefaultValue<specified::OpacityFunction::Name>().Value;
     }
 
     return krys::FilterFunction::ColourFunction(
-      css::FilterFunctionOperationType<css::specified::OpacityFunction::Name>(), value);
+      css::FilterFunctionOperationType<specified::OpacityFunction::Name>(), value);
   }
 }

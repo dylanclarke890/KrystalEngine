@@ -42,15 +42,14 @@ namespace krys::web::css::computed
   /// @brief A computed `color-scheme`.
   struct ColorScheme
   {
-    css::SpaceSeparated<SmallList<css::CustomIdentifier, 0>> Schemes;
-    Maybe<css::keywords::Only> Only;
+    SpaceSeparated<SmallList<CustomIdentifier, 0>> Schemes;
+    Maybe<keywords::Only> Only;
 
-    ColorScheme(css::keywords::Normal) noexcept : Only {null}
+    ColorScheme(keywords::Normal) noexcept : Only {null}
     {
     }
 
-    ColorScheme(css::SpaceSeparated<SmallList<css::CustomIdentifier, 0>> &&schemes,
-                Maybe<css::keywords::Only> only) noexcept
+    ColorScheme(SpaceSeparated<SmallList<CustomIdentifier, 0>> &&schemes, Maybe<keywords::Only> only) noexcept
         : Schemes {krys::move(schemes)}, Only {only}
     {
     }

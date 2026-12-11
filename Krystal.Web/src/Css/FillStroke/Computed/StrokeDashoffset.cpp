@@ -33,7 +33,7 @@ namespace krys::web::css::traits
 {
   computed::StrokeDashoffset
     ToComputed<computed::StrokeDashoffset>::operator()(const specified::StrokeDashoffset &value,
-                                                       const css::StyleBuilderState &state) noexcept
+                                                       const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::LengthPercentage<All> &length) -> computed::StrokeDashoffset

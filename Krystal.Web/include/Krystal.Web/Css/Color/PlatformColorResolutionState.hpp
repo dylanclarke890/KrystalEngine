@@ -77,7 +77,7 @@ namespace krys::web::css
     Maybe<ToLengthConversionData> ConversionData;
 
     // Options to pass when resolving any other keyword with css::specified::ColorFromKeyword()
-    css::ColorOptions KeywordOptions {css::ColorOptions {}};
+    ColorOptions KeywordOptions {ColorOptions {}};
 
     // Appearance used to select from a light-dark() color function.
     // If unset, light-dark() colors will return the invalid Color.

@@ -35,7 +35,7 @@
 
 namespace krys::web::css::parse_property
 {
-  Maybe<CommaSeparated<SmallList<css::specified::PositionTryFallback, 0>>>
+  Maybe<CommaSeparated<SmallList<specified::PositionTryFallback, 0>>>
     ConsumePositionTryFallbacks(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'position-try-fallbacks'> = none | [ [<dashed-ident> || <try-tactic>] | <'position-area'> ]#
@@ -43,10 +43,10 @@ namespace krys::web::css::parse_property
 
     if (ConsumeIdent<ValueId::None>(tokens))
     {
-      return CommaSeparated<SmallList<css::specified::PositionTryFallback, 0>> {
-        {css::specified::PositionTryFallback {keywords::None {}}}};
+      return CommaSeparated<SmallList<specified::PositionTryFallback, 0>> {
+        {specified::PositionTryFallback {keywords::None {}}}};
     }
 
-    return Parse<CommaSeparated<SmallList<css::specified::PositionTryFallback, 0>>>(tokens, state);
+    return Parse<CommaSeparated<SmallList<specified::PositionTryFallback, 0>>>(tokens, state);
   }
 }

@@ -49,11 +49,11 @@ namespace krys::web::css::lerp
     const RenderStyle &FromStyle;
     const RenderStyle &ToStyle;
     AnimatableCSSProperty Property;
-    const css::lerp::Client *Client {nullptr};
+    const lerp::Client *Client {nullptr};
 
     Context(const RenderStyle &fromStyle, const RenderStyle &toStyle, const BlendingContext &blending = {},
-            AnimatableCSSProperty property = css::PropertyId::Invalid,
-            const css::lerp::Client *client = nullptr) noexcept
+            AnimatableCSSProperty property = PropertyId::Invalid,
+            const lerp::Client *client = nullptr) noexcept
         : BlendingContext(blending), FromStyle(fromStyle), ToStyle(toStyle), Property(krys::move(property)),
           Client(client)
     {

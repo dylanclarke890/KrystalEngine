@@ -58,7 +58,7 @@ namespace krys::web::css::parse_property
     return args.IsAtEnd();
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::CounterFunction>
+  KRYS_NODISCARD static Maybe<specified::CounterFunction>
     ConsumeCounterFunction(TokenRange args, PropertyParserState &state) noexcept
   {
     // counter() = counter( <counter-name>, <counter-style>? )
@@ -69,10 +69,10 @@ namespace krys::web::css::parse_property
     {
       return null;
     }
-    return css::specified::CounterFunction {.Parameters = {krys::move(*name), krys::move(style)}};
+    return specified::CounterFunction {.Parameters = {krys::move(*name), krys::move(style)}};
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::CountersFunction>
+  KRYS_NODISCARD static Maybe<specified::CountersFunction>
     ConsumeCountersFunction(TokenRange args, PropertyParserState &state) noexcept
   {
     // counters() = counters( <counter-name>, <string>, <counter-style>? )
@@ -92,19 +92,19 @@ namespace krys::web::css::parse_property
     {
       return null;
     }
-    return css::specified::CountersFunction {
+    return specified::CountersFunction {
       .Parameters = {krys::move(*name), krys::move(*separator), krys::move(style)}};
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::ContentItem>
-    ConsumeContentItem(TokenRange &tokens, PropertyParserState &state) noexcept
+  KRYS_NODISCARD static Maybe<specified::ContentItem> ConsumeContentItem(TokenRange &tokens,
+                                                                         PropertyParserState &state) noexcept
   {
-    using css::specified::ContentItem;
+    using specified::ContentItem;
     if (auto text = Parse<CSSOMString>(tokens, state))
     {
       return krys::move(*text);
     }
-    if (auto attr = Parse<css::specified::AttrFunction>(tokens, state))
+    if (auto attr = Parse<specified::AttrFunction>(tokens, state))
     {
       return krys::move(*attr);
     }

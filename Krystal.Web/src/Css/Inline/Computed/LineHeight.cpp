@@ -39,17 +39,15 @@
 
 namespace krys::web::css::traits
 {
-  computed::LineHeight
-    ToComputed<computed::LineHeight>::operator()(const specified::LineHeight &value,
-                                                 const css::StyleBuilderState &state) noexcept
+  computed::LineHeight ToComputed<computed::LineHeight>::operator()(const specified::LineHeight &value,
+                                                                    const StyleBuilderState &state) noexcept
   {
-    auto conversionData = state.CssToLengthConversionData().CopyForLineHeight(state.ZoomWithTextZoomFactor());
-    auto fontSize =
-      state.Style().GetFontDescription().ComputedSizeForRangeZoomOption(conversionData.RangeZoomOption());
+    auto conversionData = state.CssToLengthConversionData().CopyForLineHeight(state.TextZoomFactor());
+    auto fontSize = state.Style().GetFontDescription().UnzoomedComputedSize();
     auto fixed = [](double length) -> computed::LineHeight
     {
       return computed::LineHeight::Fixed {ClampToRange<computed::LineHeight::Fixed::Range, float>(
-        length, css::MinValueForCssLength, css::MaxValueForCssLength)};
+        length, MinValueForCssLength, MaxValueForCssLength)};
     };
 
     // Line-height percentages need to inherit as if they were Fixed pixel values. In the example:
@@ -65,7 +63,7 @@ namespace krys::web::css::traits
         return computed::LineHeight::Percentage {ClampToRange<computed::LineHeight::Percentage::Range, float>(
           css::ToComputed(number, conversionData).Value * 100.0)};
       },
-      [&](const specified::LengthPercentage<NonNegativeUnzoomed> &length) -> computed::LineHeight
+      [&](const specified::LengthPercentage<NonNegative> &length) -> computed::LineHeight
       {
         auto computed = computed::LineHeight {css::ToComputed(length, conversionData)};
         return computed.SwitchOn(
@@ -75,15 +73,14 @@ namespace krys::web::css::traits
           [&](const computed::LineHeight::Percentage &percentage) -> computed::LineHeight
           {
             // FIXME: percentage should not be restricted to an integer here.
-            auto textZoom = css::EvaluationTimeZoomEnabled(state) ? conversionData.Zoom() : 1.0f;
-            return fixed((fontSize * static_cast<int>(percentage.Value) * textZoom) / 100.0);
+            return fixed((fontSize * static_cast<int>(percentage.Value)) / 100.0);
           },
           [&](const computed::LineHeight::Calc &calc) -> computed::LineHeight
           {
-            // Without evaluation-time zoom the calc()'s lengths are already zoomed.
-            auto zoom = state.Style().EvaluationTimeZoomEnabled() ? conversionData.Zoom() : 1.0f;
-            return fixed(calc.Calculation().Evaluate(
-              fontSize, css::ZoomFactor {zoom, state.Style().DeviceScaleFactor()}));
+            // The calc()'s lengths already have the text zoom, and the `zoom` property applies when it's
+            // used.
+            return fixed(
+              calc.Calculation().Evaluate(fontSize, ZoomFactor {1.0f, state.Style().DeviceScaleFactor()}));
           });
       });
   }

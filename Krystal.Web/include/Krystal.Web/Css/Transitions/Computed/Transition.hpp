@@ -67,7 +67,7 @@ namespace krys::web::css::computed
       SingleTransitionProperty _property;
       SingleTransitionDelay _delay;
       SingleTransitionDuration _duration;
-      css::computed::EasingFunction _timingFunction;
+      computed::EasingFunction _timingFunction;
       uint8 _behavior : 1;
 
       KRYS_FOR_EACH_TRANSITION_PROPERTY(KRYS_DECLARE_COORDINATED_VALUE_LIST_IS_SET_AND_IS_FILLED_MEMBERS)
@@ -111,7 +111,7 @@ namespace krys::web::css::computed
       return _data->_duration;
     }
 
-    KRYS_NODISCARD const css::computed::EasingFunction &GetTimingFunction() const noexcept
+    KRYS_NODISCARD const computed::EasingFunction &GetTimingFunction() const noexcept
     {
       return _data->_timingFunction;
     }
@@ -123,7 +123,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD static SingleTransitionProperty InitialProperty() noexcept
     {
-      return css::keywords::All {};
+      return keywords::All {};
     }
 
     KRYS_NODISCARD static SingleTransitionDelay InitialDelay() noexcept
@@ -136,9 +136,9 @@ namespace krys::web::css::computed
       return SingleTransitionDuration {0};
     }
 
-    KRYS_NODISCARD static css::computed::EasingFunction InitialTimingFunction() noexcept
+    KRYS_NODISCARD static computed::EasingFunction InitialTimingFunction() noexcept
     {
-      return css::computed::EasingFunction::FromKeyword(css::computed::CubicBezierKeyword::Ease);
+      return computed::EasingFunction::FromKeyword(computed::CubicBezierKeyword::Ease);
     }
 
     KRYS_NODISCARD static TransitionBehavior InitialBehavior() noexcept
@@ -158,7 +158,7 @@ namespace krys::web::css::computed
     // CoordinatedValueList interface.
 
     constexpr static auto ComputedValueUsesUsedValues = false;
-    constexpr static auto BaseProperty = css::PropertyNameConstant<css::PropertyId::TransitionProperty> {};
+    constexpr static auto BaseProperty = PropertyNameConstant<PropertyId::TransitionProperty> {};
     constexpr static auto Properties =
       std::tuple {KRYS_FOR_EACH_TRANSITION_PROPERTY(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY)};
 

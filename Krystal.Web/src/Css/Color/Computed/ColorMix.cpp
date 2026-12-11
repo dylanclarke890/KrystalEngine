@@ -51,7 +51,7 @@ namespace krys::web::css::computed
     void SerialiseColorMixPercentage(StringBuilder &builder,
                                      const ColorMix::Component::PercentageType &percentage) noexcept
     {
-      css::Serialise(builder, css::PercentageLiteral<> {percentage.Value});
+      Serialise(builder, PercentageLiteral<> {percentage.Value});
     }
 
     void SerialisationForColorMixPercentage1(StringBuilder &builder, const ColorMix &value) noexcept
@@ -114,12 +114,12 @@ namespace krys::web::css::computed
 
   Colour ResolveColor(const ColorMix &colorMix, const Colour &currentColor) noexcept
   {
-    return css::specified::Mix(css::specified::ColorMixResolver {
+    return specified::Mix(specified::ColorMixResolver {
       colorMix.ColourInterpolationMethod,
-      css::specified::ColorMixResolver::Component {colorMix.MixComponents1.Color.ResolveColor(currentColor),
-                                                   colorMix.MixComponents1.Percentage},
-      css::specified::ColorMixResolver::Component {colorMix.MixComponents2.Color.ResolveColor(currentColor),
-                                                   colorMix.MixComponents2.Percentage},
+      specified::ColorMixResolver::Component {colorMix.MixComponents1.Color.ResolveColor(currentColor),
+                                              colorMix.MixComponents1.Percentage},
+      specified::ColorMixResolver::Component {colorMix.MixComponents2.Color.ResolveColor(currentColor),
+                                              colorMix.MixComponents2.Percentage},
     });
   }
 
@@ -127,15 +127,15 @@ namespace krys::web::css::computed
 
   bool ContainsCurrentColor(const ColorMix &colorMix) noexcept
   {
-    return css::computed::ContainsCurrentColor(colorMix.MixComponents1.Color)
-           || css::computed::ContainsCurrentColor(colorMix.MixComponents2.Color);
+    return computed::ContainsCurrentColor(colorMix.MixComponents1.Color)
+           || computed::ContainsCurrentColor(colorMix.MixComponents2.Color);
   }
 
   void SerialisationForCSSTokenization(StringBuilder &builder, const ColorMix &colorMix) noexcept
   {
     builder.Append(u8"color-mix(");
 
-    if (colorMix.ColourInterpolationMethod != css::specified::DefaultInterpolationMethodForColorMix)
+    if (colorMix.ColourInterpolationMethod != specified::DefaultInterpolationMethodForColorMix)
     {
       builder.Append(u8"in ");
       krys::SerialisationForCss(builder, colorMix.ColourInterpolationMethod);
@@ -160,17 +160,16 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  css::computed::Color ToComputedColor(const css::specified::ColorMix &unresolved,
-                                       ColorResolutionState &state) noexcept
+  computed::Color ToComputedColor(const specified::ColorMix &unresolved, ColorResolutionState &state) noexcept
   {
     ColorResolutionStateNester nester {state};
 
     auto component1Color = ToComputedColor(unresolved.MixComponents1.Color, state);
     auto component2Color = ToComputedColor(unresolved.MixComponents2.Color, state);
 
-    auto percentage1 = css::ToComputed<Maybe<css::computed::ColorMix::Component::PercentageType>>(
+    auto percentage1 = ToComputed<Maybe<computed::ColorMix::Component::PercentageType>>(
       unresolved.MixComponents1.Percentage, state.ConversionData);
-    auto percentage2 = css::ToComputed<Maybe<css::computed::ColorMix::Component::PercentageType>>(
+    auto percentage2 = ToComputed<Maybe<computed::ColorMix::Component::PercentageType>>(
       unresolved.MixComponents2.Percentage, state.ConversionData);
 
     if (!component1Color.IsResolvedColor() || !component2Color.IsResolvedColor())
@@ -178,19 +177,17 @@ namespace krys::web::css
       // If the either component is not resolved, we cannot fully resolve the color
       // yet. Instead, we resolve the calc values using the conversion data, and return
       // a css::computed::ColorMix to be resolved at use time.
-      return css::computed::Color {css::computed::ColorMix {
+      return computed::Color {computed::ColorMix {
         unresolved.ColourInterpolationMethod,
-        css::computed::ColorMix::Component {krys::move(component1Color), krys::move(percentage1)},
-        css::computed::ColorMix::Component {krys::move(component2Color), krys::move(percentage2)},
+        computed::ColorMix::Component {krys::move(component1Color), krys::move(percentage1)},
+        computed::ColorMix::Component {krys::move(component2Color), krys::move(percentage2)},
       }};
     }
 
-    return css::specified::Mix(css::specified::ColorMixResolver {
+    return specified::Mix(specified::ColorMixResolver {
       unresolved.ColourInterpolationMethod,
-      css::specified::ColorMixResolver::Component {component1Color.GetResolvedColor(),
-                                                   krys::move(percentage1)},
-      css::specified::ColorMixResolver::Component {component2Color.GetResolvedColor(),
-                                                   krys::move(percentage2)},
+      specified::ColorMixResolver::Component {component1Color.GetResolvedColor(), krys::move(percentage1)},
+      specified::ColorMixResolver::Component {component2Color.GetResolvedColor(), krys::move(percentage2)},
     });
   }
 }

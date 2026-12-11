@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 
 namespace krys::web::css
 {
@@ -48,21 +48,21 @@ namespace krys::web::css::specified::calc
   struct ParserOptions
   {
     /// @brief The context in which the parse is taking place.
-    css::NumericKind Kind;
+    NumericKind Kind;
 
     /// @brief The allowed numeric range for the calculated result.
-    css::NumericRange Range;
+    NumericRange Range;
 
     /// @brief Contains additional symbols that can be used in the calculation. These will need to be resolved
     /// before the calculation can be resolved.
     css::AllowedSymbols AllowedSymbols;
 
     /// @brief Contains options about the specific property the calc() is intended to be used with.
-    css::NumberParsingOptions NumberOptions;
+    NumberParsingOptions NumberOptions;
   };
 
   /// @brief Parses and simplifies the provided TokenRange into a Tree. Returns `null` on failure.
-  KRYS_NODISCARD Maybe<Tree> ParseAndSimplify(TokenRange &range, css::PropertyParserState &state,
+  KRYS_NODISCARD Maybe<Tree> ParseAndSimplify(TokenRange &range, PropertyParserState &state,
                                               const ParserOptions &options,
                                               const SimplificationOptions &simplificationOptions) noexcept;
 

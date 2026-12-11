@@ -36,7 +36,6 @@ namespace krys::web
 {
   class Document;
   class RenderStyle;
-  struct Settings;
 }
 
 namespace krys::web::css::lerp
@@ -57,7 +56,7 @@ namespace krys::web::css::lerp
 
   /// @brief Whether the property supports accelerated animation.
   /// @note For properties other than custom properties, the "animation-wrapper-acceleration" key decides.
-  KRYS_NODISCARD bool IsAccelerated(const AnimatableCSSProperty &property, const Settings &settings) noexcept;
+  KRYS_NODISCARD bool IsAccelerated(const AnimatableCSSProperty &property) noexcept;
 
   // MARK: - RenderStyle dependent
 

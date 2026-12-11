@@ -31,11 +31,9 @@
 namespace krys::web::css::computed
 {
   BorderImage::BorderImage() noexcept
-      : Source {css::ComputedStyle::InitialBorderImageSource()},
-        Slice {css::ComputedStyle::InitialBorderImageSlice()},
-        Width {css::ComputedStyle::InitialBorderImageWidth()},
-        Outset {css::ComputedStyle::InitialBorderImageOutset()},
-        Repeat {css::ComputedStyle::InitialBorderImageRepeat()}
+      : Source {ComputedStyle::InitialBorderImageSource()}, Slice {ComputedStyle::InitialBorderImageSlice()},
+        Width {ComputedStyle::InitialBorderImageWidth()}, Outset {ComputedStyle::InitialBorderImageOutset()},
+        Repeat {ComputedStyle::InitialBorderImageRepeat()}
   {
   }
 

@@ -59,33 +59,31 @@ namespace krys::web::css::computed
   // <'clip-path'> = none | <url> | [ <basic-shape> || <geometry-box> ]
   struct ClipPath
   {
-    ClipPath(css::keywords::None) noexcept : _operation {nullptr}
+    ClipPath(keywords::None) noexcept : _operation {nullptr}
     {
     }
 
-    ClipPath(css::computed::ReferencePath &&reference) noexcept
-        : _operation {krys::move(reference._operation)}
+    ClipPath(computed::ReferencePath &&reference) noexcept : _operation {krys::move(reference._operation)}
     {
     }
 
-    ClipPath(const css::computed::ReferencePath &reference) noexcept : _operation {reference._operation}
+    ClipPath(const computed::ReferencePath &reference) noexcept : _operation {reference._operation}
     {
     }
 
-    ClipPath(css::computed::BasicShapePath &&basicShape) noexcept
-        : _operation {krys::move(basicShape._operation)}
+    ClipPath(computed::BasicShapePath &&basicShape) noexcept : _operation {krys::move(basicShape._operation)}
     {
     }
 
-    ClipPath(const css::computed::BasicShapePath &basicShape) noexcept : _operation {basicShape._operation}
+    ClipPath(const computed::BasicShapePath &basicShape) noexcept : _operation {basicShape._operation}
     {
     }
 
-    ClipPath(css::computed::BoxPath &&box) noexcept : _operation {krys::move(box._operation)}
+    ClipPath(computed::BoxPath &&box) noexcept : _operation {krys::move(box._operation)}
     {
     }
 
-    ClipPath(const css::computed::BoxPath &box) noexcept : _operation {box._operation}
+    ClipPath(const computed::BoxPath &box) noexcept : _operation {box._operation}
     {
     }
 
@@ -119,11 +117,11 @@ namespace krys::web::css::computed
       return _operation && Is<BoxPathOperation>(*_operation);
     }
 
-    KRYS_NODISCARD Maybe<css::computed::ReferencePath> TryReference() const noexcept;
+    KRYS_NODISCARD Maybe<computed::ReferencePath> TryReference() const noexcept;
 
-    KRYS_NODISCARD Maybe<css::computed::BasicShapePath> TryBasicShape() const noexcept;
+    KRYS_NODISCARD Maybe<computed::BasicShapePath> TryBasicShape() const noexcept;
 
-    KRYS_NODISCARD Maybe<css::computed::BoxPath> TryBox() const noexcept;
+    KRYS_NODISCARD Maybe<computed::BoxPath> TryBox() const noexcept;
 
     template <typename>
     KRYS_NODISCARD bool HoldsAlternative() const noexcept;
@@ -137,7 +135,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::traits::Blend<ClipPath>;
+    friend struct traits::Blend<ClipPath>;
 
     friend CSSBoxType ReferenceBox(const ClipPath &) noexcept;
 
@@ -165,19 +163,19 @@ namespace krys::web::css::computed
   template <typename T>
   bool ClipPath::HoldsAlternative() const noexcept
   {
-    if constexpr (std::same_as<T, css::keywords::None>)
+    if constexpr (std::same_as<T, keywords::None>)
     {
       return IsNone();
     }
-    else if constexpr (std::same_as<T, css::computed::ReferencePath>)
+    else if constexpr (std::same_as<T, computed::ReferencePath>)
     {
       return IsReference();
     }
-    else if constexpr (std::same_as<T, css::computed::BasicShapePath>)
+    else if constexpr (std::same_as<T, computed::BasicShapePath>)
     {
       return IsBasicShape();
     }
-    else if constexpr (std::same_as<T, css::computed::BoxPath>)
+    else if constexpr (std::same_as<T, computed::BoxPath>)
     {
       return IsBox();
     }
@@ -190,45 +188,45 @@ namespace krys::web::css::computed
 
     if (!_operation)
     {
-      return visitor(css::keywords::None {});
+      return visitor(keywords::None {});
     }
 
     switch (_operation->GetType())
     {
       case PathOperation::Type::Reference:
-        return visitor(css::computed::ReferencePath {Downcast<ReferencePathOperation>(_operation)});
+        return visitor(computed::ReferencePath {Downcast<ReferencePathOperation>(_operation)});
       case PathOperation::Type::Shape:
-        return visitor(css::computed::BasicShapePath {Downcast<ShapePathOperation>(_operation)});
+        return visitor(computed::BasicShapePath {Downcast<ShapePathOperation>(_operation)});
       case PathOperation::Type::Box:
-        return visitor(css::computed::BoxPath {Downcast<BoxPathOperation>(_operation)});
+        return visitor(computed::BoxPath {Downcast<BoxPathOperation>(_operation)});
       case PathOperation::Type::Ray: break;
     }
     krys_unreachable();
   }
 
-  inline Maybe<css::computed::ReferencePath> ClipPath::TryReference() const noexcept
+  inline Maybe<computed::ReferencePath> ClipPath::TryReference() const noexcept
   {
     if (auto *reference = DynamicDowncast<ReferencePathOperation>(_operation.get()))
     {
-      return css::computed::ReferencePath {ShareRef(*reference)};
+      return computed::ReferencePath {ShareRef(*reference)};
     }
     return {};
   }
 
-  inline Maybe<css::computed::BasicShapePath> ClipPath::TryBasicShape() const noexcept
+  inline Maybe<computed::BasicShapePath> ClipPath::TryBasicShape() const noexcept
   {
     if (auto *basicShape = DynamicDowncast<ShapePathOperation>(_operation.get()))
     {
-      return css::computed::BasicShapePath {ShareRef(*basicShape)};
+      return computed::BasicShapePath {ShareRef(*basicShape)};
     }
     return {};
   }
 
-  inline Maybe<css::computed::BoxPath> ClipPath::TryBox() const noexcept
+  inline Maybe<computed::BoxPath> ClipPath::TryBox() const noexcept
   {
     if (auto *box = DynamicDowncast<BoxPathOperation>(_operation.get()))
     {
-      return css::computed::BoxPath {ShareRef(*box)};
+      return computed::BoxPath {ShareRef(*box)};
     }
     return {};
   }
@@ -240,7 +238,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ClipPath>
   {
     KRYS_NODISCARD computed::ClipPath operator()(const specified::ClipPath &,
-                                                 const css::StyleBuilderState &) noexcept;
+                                                 const StyleBuilderState &) noexcept;
   };
 
   template <>

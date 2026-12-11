@@ -43,11 +43,11 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-repeat
   struct BorderImageRepeat
   {
-    css::SpaceSeparated<css::Coalescing<css::WidthAndHeight<NinePieceImageRule>>> Values {
-      NinePieceImageRule::Stretch, NinePieceImageRule::Stretch};
+    SpaceSeparated<Coalescing<WidthAndHeight<NinePieceImageRule>>> Values {NinePieceImageRule::Stretch,
+                                                                           NinePieceImageRule::Stretch};
 
     constexpr BorderImageRepeat(
-      css::SpaceSeparated<css::Coalescing<css::WidthAndHeight<NinePieceImageRule>>> values) noexcept
+      SpaceSeparated<Coalescing<WidthAndHeight<NinePieceImageRule>>> values) noexcept
         : Values {values}
     {
     }
@@ -61,21 +61,19 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr BorderImageRepeat(css::keywords::Stretch) noexcept
-        : BorderImageRepeat {NinePieceImageRule::Stretch}
+    constexpr BorderImageRepeat(keywords::Stretch) noexcept : BorderImageRepeat {NinePieceImageRule::Stretch}
     {
     }
 
-    constexpr BorderImageRepeat(css::keywords::Repeat) noexcept
-        : BorderImageRepeat {NinePieceImageRule::Repeat}
+    constexpr BorderImageRepeat(keywords::Repeat) noexcept : BorderImageRepeat {NinePieceImageRule::Repeat}
     {
     }
 
-    constexpr BorderImageRepeat(css::keywords::Round) noexcept : BorderImageRepeat {NinePieceImageRule::Round}
+    constexpr BorderImageRepeat(keywords::Round) noexcept : BorderImageRepeat {NinePieceImageRule::Round}
     {
     }
 
-    constexpr BorderImageRepeat(css::keywords::Space) noexcept : BorderImageRepeat {NinePieceImageRule::Space}
+    constexpr BorderImageRepeat(keywords::Space) noexcept : BorderImageRepeat {NinePieceImageRule::Space}
     {
     }
 

@@ -31,26 +31,25 @@
 namespace krys::web::css
 {
   TimingFunction CreateTimingFunction(const StyleBuilderState &state,
-                                      const css::specified::CubicBezierEasingFunction &function) noexcept
+                                      const specified::CubicBezierEasingFunction &function) noexcept
   {
-    return CubicBezierTimingFunction {css::ToComputed(get<0>(get<0>(function->Value)), state).Value,
-                                      css::ToComputed(get<1>(get<0>(function->Value)), state).Value,
-                                      css::ToComputed(get<0>(get<1>(function->Value)), state).Value,
-                                      css::ToComputed(get<1>(get<1>(function->Value)), state).Value};
+    return CubicBezierTimingFunction {ToComputed(get<0>(get<0>(function->Value)), state).Value,
+                                      ToComputed(get<1>(get<0>(function->Value)), state).Value,
+                                      ToComputed(get<0>(get<1>(function->Value)), state).Value,
+                                      ToComputed(get<1>(get<1>(function->Value)), state).Value};
   }
 
-  TimingFunction
-    CreateTimingFunctionDeprecated(const css::specified::CubicBezierEasingFunction &function) noexcept
+  TimingFunction CreateTimingFunctionDeprecated(const specified::CubicBezierEasingFunction &function) noexcept
   {
-    if (!css::CollectDependencies(function).CanResolveDependenciesWithConversionData({}))
+    if (!CollectDependencies(function).CanResolveDependenciesWithConversionData({}))
     {
       return CubicBezierTimingFunction::Ease();
     }
 
     return CubicBezierTimingFunction {
-      css::ToComputed(get<0>(get<0>(function->Value)), css::NoConversionDataRequiredTag {}).Value,
-      css::ToComputed(get<1>(get<0>(function->Value)), css::NoConversionDataRequiredTag {}).Value,
-      css::ToComputed(get<0>(get<1>(function->Value)), css::NoConversionDataRequiredTag {}).Value,
-      css::ToComputed(get<1>(get<1>(function->Value)), css::NoConversionDataRequiredTag {}).Value};
+      ToComputed(get<0>(get<0>(function->Value)), NoConversionDataRequiredTag {}).Value,
+      ToComputed(get<1>(get<0>(function->Value)), NoConversionDataRequiredTag {}).Value,
+      ToComputed(get<0>(get<1>(function->Value)), NoConversionDataRequiredTag {}).Value,
+      ToComputed(get<1>(get<1>(function->Value)), NoConversionDataRequiredTag {}).Value};
   }
 }

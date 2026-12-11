@@ -34,19 +34,19 @@ namespace krys::web::css::computed
 {
   // <'top'>/<'right'>/<'bottom'>/<'left'> = auto | <length-percentage>
   // https://drafts.csswg.org/css-position/#insets
-  struct InsetEdge : css::computed::LengthPercentageOrKeyword<css::AllUnzoomed, css::keywords::Auto>
+  struct InsetEdge : computed::LengthPercentageOrKeyword<All, keywords::Auto>
   {
     using Base::Base;
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsAuto() const noexcept
     {
-      return HoldsAlternative<css::keywords::Auto>();
+      return HoldsAlternative<keywords::Auto>();
     }
   };
 
   // <'inset'> = <'top'>{1,4}
   // https://drafts.csswg.org/css-position/#propdef-inset
-  using InsetBox = css::SpaceSeparated<css::Coalescing<RectEdges<InsetEdge>>>;
+  using InsetBox = SpaceSeparated<Coalescing<RectEdges<InsetEdge>>>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::InsetEdge)

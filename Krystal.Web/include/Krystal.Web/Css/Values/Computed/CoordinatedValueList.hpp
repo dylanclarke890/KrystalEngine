@@ -85,8 +85,8 @@ namespace krys::web::css::computed
     }
 
   public:
-    template <css::ValueId ValueId>
-    CoordinatedValueList(css::KeywordValueConstant<ValueId> keyword) noexcept
+    template <ValueId ValueId>
+    CoordinatedValueList(KeywordValueConstant<ValueId> keyword) noexcept
         : CoordinatedValueList {Container {value_type {keyword}}}
     {
     }
@@ -237,9 +237,9 @@ namespace krys::web::css::computed
   template <typename T>
   void CoordinatedValueList<T>::FillUnsetProperties() noexcept
   {
-    auto fillUnsetProperty = [this]<css::PropertyId propertyId>()
+    auto fillUnsetProperty = [this]<PropertyId propertyId>()
     {
-      using PropertyAccessor = css::CoordinatedValueListPropertyAccessor<propertyId>;
+      using PropertyAccessor = CoordinatedValueListPropertyAccessor<propertyId>;
 
       size_t i = 0;
       for (; i < _data->Values.size() && PropertyAccessor {_data->Values[i]}.IsSet(); ++i)
@@ -265,7 +265,7 @@ namespace krys::web::css::computed
     // specified in one particular coordinating list property, the coordinating list
     // base property. (In the case of backgrounds, this is the background-image property.).
 
-    using BasePropertyAccessor = css::CoordinatedValueListPropertyConstAccessor<T::BaseProperty.value>;
+    using BasePropertyAccessor = CoordinatedValueListPropertyConstAccessor<T::BaseProperty.value>;
 
     uint32 result = 0;
     for (auto &value : _data->Values)

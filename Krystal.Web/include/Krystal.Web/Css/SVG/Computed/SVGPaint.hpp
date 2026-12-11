@@ -42,29 +42,29 @@ namespace krys::web::css::computed
   {
     struct UrlNone
     {
-      css::computed::Url Url;
-      css::keywords::None None;
+      computed::Url Url;
+      keywords::None None;
 
       KRYS_NODISCARD bool operator==(const UrlNone &) const noexcept = default;
     };
 
     struct UrlColor
     {
-      css::computed::Url Url;
-      css::computed::Color Color;
+      computed::Url Url;
+      computed::Color Color;
 
       KRYS_NODISCARD bool operator==(const UrlColor &) const noexcept = default;
     };
 
-    SVGPaint(css::keywords::None) noexcept : _type {Type::None}
+    SVGPaint(keywords::None) noexcept : _type {Type::None}
     {
     }
 
-    SVGPaint(css::computed::Color &&value) noexcept : _type {Type::Color}, _color {krys::move(value)}
+    SVGPaint(computed::Color &&value) noexcept : _type {Type::Color}, _color {krys::move(value)}
     {
     }
 
-    SVGPaint(css::computed::Url &&value) noexcept : _type {Type::Url}, _url {krys::move(value)}
+    SVGPaint(computed::Url &&value) noexcept : _type {Type::Url}, _url {krys::move(value)}
     {
     }
 
@@ -78,19 +78,19 @@ namespace krys::web::css::computed
     }
 
     // Convenience constructors for common named colors supported by Color.
-    SVGPaint(css::keywords::Currentcolor keyword) noexcept : SVGPaint {css::computed::Color {keyword}}
+    SVGPaint(keywords::Currentcolor keyword) noexcept : SVGPaint {computed::Color {keyword}}
     {
     }
 
-    SVGPaint(css::keywords::Transparent keyword) noexcept : SVGPaint {css::computed::Color {keyword}}
+    SVGPaint(keywords::Transparent keyword) noexcept : SVGPaint {computed::Color {keyword}}
     {
     }
 
-    SVGPaint(css::keywords::Black keyword) noexcept : SVGPaint {css::computed::Color {keyword}}
+    SVGPaint(keywords::Black keyword) noexcept : SVGPaint {computed::Color {keyword}}
     {
     }
 
-    SVGPaint(css::keywords::White keyword) noexcept : SVGPaint {css::computed::Color {keyword}}
+    SVGPaint(keywords::White keyword) noexcept : SVGPaint {computed::Color {keyword}}
     {
     }
 
@@ -129,42 +129,42 @@ namespace krys::web::css::computed
       return IsUrl() || IsUrlNone() || IsUrlColor();
     }
 
-    KRYS_NODISCARD Maybe<css::computed::Color> TryColor() const noexcept
+    KRYS_NODISCARD Maybe<computed::Color> TryColor() const noexcept
     {
-      return IsColor() ? Maybe(_color) : std::nullopt;
+      return IsColor() ? Maybe(_color) : null;
     }
 
-    KRYS_NODISCARD Maybe<css::computed::Url> TryUrl() const noexcept
+    KRYS_NODISCARD Maybe<computed::Url> TryUrl() const noexcept
     {
-      return IsUrl() ? Maybe(_url) : std::nullopt;
+      return IsUrl() ? Maybe(_url) : null;
     }
 
     KRYS_NODISCARD Maybe<UrlNone> TryUrlNone() const noexcept
     {
-      return IsUrlNone() ? Maybe(UrlNone {_url, css::keywords::None {}}) : std::nullopt;
+      return IsUrlNone() ? Maybe(UrlNone {_url, keywords::None {}}) : null;
     }
 
     KRYS_NODISCARD Maybe<UrlColor> TryUrlColor() const noexcept
     {
-      return IsUrlColor() ? Maybe(UrlColor {_url, _color}) : std::nullopt;
+      return IsUrlColor() ? Maybe(UrlColor {_url, _color}) : null;
     }
 
-    KRYS_NODISCARD Maybe<css::computed::Color> TryAnyColor() const noexcept
+    KRYS_NODISCARD Maybe<computed::Color> TryAnyColor() const noexcept
     {
-      return HasColor() ? Maybe(_color) : std::nullopt;
+      return HasColor() ? Maybe(_color) : null;
     }
 
-    KRYS_NODISCARD Maybe<css::computed::Url> TryAnyUrl() const noexcept
+    KRYS_NODISCARD Maybe<computed::Url> TryAnyUrl() const noexcept
     {
-      return HasUrl() ? Maybe(_url) : std::nullopt;
+      return HasUrl() ? Maybe(_url) : null;
     }
 
-    KRYS_NODISCARD const css::computed::Color &ColorDisregardingType() const noexcept
+    KRYS_NODISCARD const computed::Color &ColorDisregardingType() const noexcept
     {
       return _color;
     }
 
-    KRYS_NODISCARD const css::computed::Url &UrlDisregardingType() const noexcept
+    KRYS_NODISCARD const computed::Url &UrlDisregardingType() const noexcept
     {
       return _url;
     }
@@ -176,10 +176,10 @@ namespace krys::web::css::computed
 
       switch (_type)
       {
-        case Type::None:     return visitor(css::keywords::None {});
+        case Type::None:     return visitor(keywords::None {});
         case Type::Color:    return visitor(_color);
         case Type::Url:      return visitor(_url);
-        case Type::UrlNone:  return visitor(UrlNone {_url, css::keywords::None {}});
+        case Type::UrlNone:  return visitor(UrlNone {_url, keywords::None {}});
         case Type::UrlColor: return visitor(UrlColor {_url, _color});
       }
       krys_unreachable();
@@ -203,8 +203,8 @@ namespace krys::web::css::computed
     };
 
     Type _type;
-    css::computed::Url _url {.Resolved = {}, .Modifiers = {}};
-    css::computed::Color _color {Colour {}};
+    computed::Url _url {.Resolved = {}, .Modifiers = {}};
+    computed::Color _color {Colour {}};
   };
 
   template <size_t I>
@@ -233,7 +233,7 @@ namespace krys::web::css::computed
     }
   }
 
-  KRYS_NODISCARD bool ContainsCurrentColor(const css::computed::SVGPaint &) noexcept;
+  KRYS_NODISCARD bool ContainsCurrentColor(const computed::SVGPaint &) noexcept;
 }
 
 namespace krys::web::css::traits
@@ -251,20 +251,19 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::SVGPaint>
   {
-    KRYS_NODISCARD computed::SVGPaint operator()(const specified::SVGPaint &,
-                                                 css::StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::SVGPaint operator()(const specified::SVGPaint &, StyleBuilderState &) noexcept;
   };
 
   template <>
   struct Blend<computed::SVGPaint>
   {
     KRYS_NODISCARD static bool Equals(const computed::SVGPaint &, const computed::SVGPaint &,
-                                      const css::lerp::Context &) noexcept;
+                                      const lerp::Context &) noexcept;
 
     KRYS_NODISCARD static bool CanBlend(const computed::SVGPaint &, const computed::SVGPaint &) noexcept;
 
     KRYS_NODISCARD computed::SVGPaint operator()(const computed::SVGPaint &, const computed::SVGPaint &,
-                                                 const css::lerp::Context &) noexcept;
+                                                 const lerp::Context &) noexcept;
   };
 }
 

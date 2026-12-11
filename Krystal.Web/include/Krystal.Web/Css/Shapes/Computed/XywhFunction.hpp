@@ -30,6 +30,5 @@
 namespace krys::web::css
 {
   /// @brief The inset that a `xywh()` computes to.
-  KRYS_NODISCARD computed::Inset ToComputedInset(const specified::Xywh &,
-                                                 const css::StyleBuilderState &) noexcept;
+  KRYS_NODISCARD computed::Inset ToComputedInset(const specified::Xywh &, const StyleBuilderState &) noexcept;
 }

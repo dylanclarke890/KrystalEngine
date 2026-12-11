@@ -32,16 +32,14 @@ namespace krys::web::css::traits
 {
   computed::SingleAnimationName
     ToComputed<computed::SingleAnimationName>::operator()(const specified::SingleAnimationName &value,
-                                                          const css::StyleBuilderState &state) noexcept
+                                                          const StyleBuilderState &state) noexcept
   {
     using computed::SingleAnimationName;
     return krys::SwitchOn(
       value.Value, [](keywords::None) { return SingleAnimationName {keywords::None {}}; },
       [&](const CustomIdentifier &name)
-      {
-        return SingleAnimationName {css::computed::ScopedName {name.Value, state.StyleScopeOrdinal(), true}};
-      },
+      { return SingleAnimationName {computed::ScopedName {name.Value, state.StyleScopeOrdinal(), true}}; },
       [&](const CSSOMStringAtom &name)
-      { return SingleAnimationName {css::computed::ScopedName {name, state.StyleScopeOrdinal(), false}}; });
+      { return SingleAnimationName {computed::ScopedName {name, state.StyleScopeOrdinal(), false}}; });
   }
 }

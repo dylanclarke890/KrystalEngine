@@ -27,8 +27,6 @@
 
 namespace krys::web::css
 {
-  using css::PropertyId;
-
   PropertyAllowlist PropertyAllowlistForPseudoElement(PseudoElementType type) noexcept
   {
     if (type == PseudoElementType::Marker)

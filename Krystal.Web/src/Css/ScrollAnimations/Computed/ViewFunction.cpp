@@ -32,29 +32,28 @@
 
 namespace krys::web::css
 {
-  css::computed::ViewFunction ToComputedViewFunction(const css::specified::ViewFunction &value,
-                                                     const StyleBuilderState &state) noexcept
+  computed::ViewFunction ToComputedViewFunction(const specified::ViewFunction &value,
+                                                const StyleBuilderState &state) noexcept
   {
     const auto &axis = get<0>(value.Parameters);
     const auto &insets = get<1>(value.Parameters);
-    return css::computed::ViewFunction {css::computed::ViewFunctionParameters {
-      .Axis = axis ? css::ToComputed<ScrollAxis>(*axis) : ScrollAxis::Block,
-      .Insets = insets ? ToComputedInsetItem(*insets, state)
-                       : css::computed::SingleViewTimelineInset {css::keywords::Auto {}},
+    return computed::ViewFunction {computed::ViewFunctionParameters {
+      .Axis = axis ? ToComputed<ScrollAxis>(*axis) : ScrollAxis::Block,
+      .Insets =
+        insets ? ToComputedInsetItem(*insets, state) : computed::SingleViewTimelineInset {keywords::Auto {}},
     }};
   }
 }
 
 namespace krys::web::css::traits
 {
-  void Serialise<computed::ViewFunctionParameters>::operator()(StringBuilder &builder,
-                                                               const computed::ViewFunctionParameters &value,
-                                                               const RenderStyle &style) noexcept
+  void Serialise<computed::ViewFunctionParameters>::operator()(
+    StringBuilder &builder, const computed::ViewFunctionParameters &value) noexcept
   {
     bool needsSpace = false;
     if (value.Axis != ScrollAxis::Block)
     {
-      css::Serialise(builder, value.Axis, style);
+      css::Serialise(builder, value.Axis);
       needsSpace = true;
     }
 
@@ -69,7 +68,7 @@ namespace krys::web::css::traits
       {
         builder.Append(u8' ');
       }
-      css::Serialise(builder, value.Insets.Start(), style);
+      css::Serialise(builder, value.Insets.Start());
     }
     else
     {
@@ -78,9 +77,9 @@ namespace krys::web::css::traits
         builder.Append(u8' ');
       }
 
-      css::Serialise(builder, value.Insets.Start(), style);
+      css::Serialise(builder, value.Insets.Start());
       builder.Append(u8' ');
-      css::Serialise(builder, value.Insets.End(), style);
+      css::Serialise(builder, value.Insets.End());
     }
   }
 }

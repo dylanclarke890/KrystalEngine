@@ -76,24 +76,26 @@ namespace krys::web::css::computed
 
       if (IsNone())
       {
-        return visitor(css::keywords::None {});
+        return visitor(keywords::None {});
       }
 
       // Handle "block", "inline" and "block inline" shorthands
       if (_value->ContainsAll({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd})
           && !_value->ContainsAny({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd}))
       {
-        return visitor(css::keywords::Block {});
+        return visitor(keywords::Block {});
       }
+
       if (_value->ContainsAll({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd})
           && !_value->ContainsAny({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd}))
       {
-        return visitor(css::keywords::Inline {});
+        return visitor(keywords::Inline {});
       }
+
       if (_value->ContainsAll({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd,
                                MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd}))
       {
-        return visitor(css::CreateSpaceSeparated(css::keywords::Block {}, css::keywords::Inline {}));
+        return visitor(css::CreateSpaceSeparated(keywords::Block {}, keywords::Inline {}));
       }
 
       return visitor(_value);

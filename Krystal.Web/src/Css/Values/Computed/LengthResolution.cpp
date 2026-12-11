@@ -45,21 +45,13 @@
 
 namespace krys::web::css
 {
+  /// @brief A viewport @p dimension in CSS pixels: the view's are scaled by the page zoom, which the computed
+  /// length gets again when it's used.
   static double AdjustValueForPageZoom(double dimension,
-                                       const css::ToLengthConversionData &conversionData) noexcept
+                                       const ToLengthConversionData &conversionData) noexcept
   {
-    if (conversionData.RangeZoomOption() != css::NumericRangeZoomOptions::Unzoomed)
-    {
-      return dimension;
-    }
-
-    auto *style = conversionData.Style();
-    if (!style || !EvaluationTimeZoomEnabled(*style))
-    {
-      return dimension;
-    }
-
-    return dimension / conversionData.GetRenderView()->ZoomFactor();
+    auto *renderView = conversionData.GetRenderView();
+    return renderView ? dimension / renderView->ZoomFactor() : dimension;
   }
 
   static double LengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis logicalAxis, const SizeF &size,
@@ -91,24 +83,22 @@ namespace krys::web::css
     return LengthOfViewportPhysicalAxisForLogicalAxis(logicalAxis, size, rootElement->GetRenderStyle());
   }
 
-  double ComputeUnzoomedNonCalcLengthDouble(double value, css::LengthUnit lengthUnit,
-                                            css::PropertyId propertyToCompute,
+  double ComputeUnzoomedNonCalcLengthDouble(double value, LengthUnit lengthUnit, PropertyId propertyToCompute,
                                             const FontCascade *fontCascadeForUnit,
-                                            css::NumericRangeZoomOptions rangeZoomOption,
                                             const RenderView *renderView) noexcept
   {
-    using enum css::LengthUnit;
+    using enum LengthUnit;
 
     switch (lengthUnit)
     {
       case Px: return value;
-      case Cm: return css::pxPerCm * value;
-      case Mm: return css::pxPerMm * value;
-      case Q:  return css::pxPerQ * value;
-      case In: return css::pxPerInch * value;
-      case Pt: return css::pxPerPt * value;
+      case Cm: return pxPerCm * value;
+      case Mm: return pxPerMm * value;
+      case Q:  return pxPerQ * value;
+      case In: return pxPerInch * value;
+      case Pt: return pxPerPt * value;
       case Pc:
-        return css::pxPerPc * value;
+        return pxPerPc * value;
 
         // MARK: "font dependent" and "root font dependent" resolution
 
@@ -118,9 +108,8 @@ namespace krys::web::css
       {
         krys_debug_assert(fontCascadeForUnit);
         auto &fontDescription = fontCascadeForUnit->GetFontDescription();
-        return ((propertyToCompute == css::PropertyId::FontSize)
-                  ? fontDescription.SpecifiedSize
-                  : fontDescription.ComputedSizeForRangeZoomOption(rangeZoomOption))
+        return ((propertyToCompute == PropertyId::FontSize) ? fontDescription.SpecifiedSize
+                                                            : fontDescription.UnzoomedComputedSize())
                * value;
       }
       case Ex:
@@ -128,14 +117,13 @@ namespace krys::web::css
       {
         krys_debug_assert(fontCascadeForUnit);
         auto &fontMetrics = fontCascadeForUnit->MetricsOfPrimaryFont();
+        auto &fontDescription = fontCascadeForUnit->GetFontDescription();
         if (fontMetrics.XHeight)
         {
-          return fontMetrics.XHeight.value() * value;
+          return fontMetrics.XHeight.value() / fontDescription.UsedZoomFactor * value;
         }
-        auto &fontDescription = fontCascadeForUnit->GetFontDescription();
-        return ((propertyToCompute == css::PropertyId::FontSize)
-                  ? fontDescription.SpecifiedSize
-                  : fontDescription.ComputedSizeForRangeZoomOption(rangeZoomOption))
+        return ((propertyToCompute == PropertyId::FontSize) ? fontDescription.SpecifiedSize
+                                                            : fontDescription.UnzoomedComputedSize())
                / 2.0 * value;
       }
       case Cap:
@@ -143,23 +131,26 @@ namespace krys::web::css
       {
         krys_debug_assert(fontCascadeForUnit);
         auto &fontMetrics = fontCascadeForUnit->MetricsOfPrimaryFont();
+        auto zoom = fontCascadeForUnit->GetFontDescription().UsedZoomFactor;
         if (fontMetrics.CapHeight)
         {
-          return fontMetrics.CapHeight.value() * value;
+          return fontMetrics.CapHeight.value() / zoom * value;
         }
-        return fontMetrics.RoundedAscent() * value;
+        return fontMetrics.RoundedAscent() / zoom * value;
       }
       case Ch:
       case Rch:
       {
         krys_debug_assert(fontCascadeForUnit);
-        return fontCascadeForUnit->ZeroWidth() * value;
+        return fontCascadeForUnit->ZeroWidth() / fontCascadeForUnit->GetFontDescription().UsedZoomFactor
+               * value;
       }
       case Ic:
       case Ric:
       {
         krys_debug_assert(fontCascadeForUnit);
-        return fontCascadeForUnit->MetricsOfPrimaryFont().IdeogramWidth.value_or(0) * value;
+        return fontCascadeForUnit->MetricsOfPrimaryFont().IdeogramWidth.value_or(0)
+               / fontCascadeForUnit->GetFontDescription().UsedZoomFactor * value;
       }
 
         // MARK: "viewport percentage" resolution
@@ -254,61 +245,33 @@ namespace krys::web::css
     krys_unreachable();
   }
 
-  static double
-    AdjustZoomStateForFontRelativeUnitsIfNeeded(double value,
-                                                const css::ToLengthConversionData &conversionData) noexcept
+  /// @brief The used line height @p lineHeight of @p style without the zoom its font is at.
+  static double UnzoomedLineHeight(double lineHeight, const RenderStyle &style) noexcept
   {
-    // Apply text zoom for font-relative units when evaluationTimeZoomEnabled with unzoomed range option.
-    // computedSizeForRangeZoomOption returns unzoomed font size when rangeZoomOption is Unzoomed,
-    // so we need to multiply by text zoom to get the correct final value.
-    // We explicitly use zoomWithTextZoomFactor() here instead of conversionData.zoom() because
-    // zoomWithTextZoomFactor() is guaranteed to return only the text zoom factor (not page zoom or other zoom
-    // types) when evaluationTimeZoomEnabled is true. This ensures font-relative units scale correctly with
-    // text zoom while remaining independent of other zoom mechanisms.
-    if (conversionData.EvaluationTimeZoomEnabled()
-        && conversionData.RangeZoomOption() == css::NumericRangeZoomOptions::Unzoomed)
-    {
-      if (auto builderState = conversionData.StyleBuilderState())
-      {
-        auto textZoom = builderState->ZoomWithTextZoomFactor();
-        return value * textZoom;
-      }
-    }
-    return value;
+    return lineHeight / style.GetFontDescription().UsedZoomFactor;
   }
 
-  double ComputeCanonicalNonCalcLengthDouble(double value, css::LengthUnit lengthUnit,
-                                             const css::ToLengthConversionData &conversionData) noexcept
+  double ComputeCanonicalNonCalcLengthDouble(double value, LengthUnit lengthUnit,
+                                             const ToLengthConversionData &conversionData) noexcept
   {
-    // We are only interested in canonicalizing to `px`, not adjusting for zoom, which will be handled later.
-    // When computing font-size, zoom is not applied in the same way, so must be special cased here.
+    // The computed calculation scales its lengths by the conversion data's zoom, so it's left out here. Font
+    // sizes aren't scaled by it.
     auto computedValue = ComputeNonCalcLengthDouble(value, lengthUnit, conversionData);
     if (conversionData.ComputingFontSize())
     {
       return computedValue;
     }
-    // Without a style, the only zoom applied is the conversion data's own.
-    if (!conversionData.Style())
-    {
-      return computedValue / conversionData.Zoom();
-    }
-    if ((conversionData.EvaluationTimeZoomEnabled()
-         && conversionData.RangeZoomOption() == css::NumericRangeZoomOptions::Unzoomed))
-    {
-      return computedValue;
-    }
-
-    return computedValue / conversionData.Style()->UsedZoom();
+    return computedValue / conversionData.Zoom();
   }
 
-  double ComputeNonCalcLengthDouble(double value, css::LengthUnit lengthUnit,
-                                    const css::ToLengthConversionData &conversionData) noexcept
+  double ComputeNonCalcLengthDouble(double value, LengthUnit lengthUnit,
+                                    const ToLengthConversionData &conversionData) noexcept
   {
-    using enum css::LengthUnit;
+    using enum LengthUnit;
 
-    auto resolveContainerUnit = [&](css::cq::Axis physicalAxis) -> Maybe<double>
+    auto resolveContainerUnit = [&](cq::Axis physicalAxis) -> Maybe<double>
     {
-      krys_debug_assert(physicalAxis == css::cq::Axis::Width || physicalAxis == css::cq::Axis::Height);
+      krys_debug_assert(physicalAxis == cq::Axis::Width || physicalAxis == cq::Axis::Height);
 
       conversionData.SetUsesContainerUnits();
 
@@ -329,9 +292,10 @@ namespace krys::web::css
         auto *containerRenderer = DynamicDowncast<RenderBox>(element->Renderer());
         if (containerRenderer && containerRenderer->HasEligibleContainmentForSizeQuery())
         {
-          auto widthOrHeight = physicalAxis == css::cq::Axis::Width ? containerRenderer->ContentBoxWidth()
-                                                                    : containerRenderer->ContentBoxHeight();
-          return widthOrHeight * value / 100;
+          // The container's size in its own CSS pixels.
+          auto widthOrHeight = physicalAxis == cq::Axis::Width ? containerRenderer->ContentBoxWidth()
+                                                               : containerRenderer->ContentBoxHeight();
+          return widthOrHeight / containerRenderer->Style().UsedZoom() * value / 100;
         }
         // For pseudo-elements the element itself can be the container. Avoid looping forever.
         mode = ContainerQueryEvaluator::SelectionMode::Element;
@@ -342,13 +306,13 @@ namespace krys::web::css
     switch (lengthUnit)
     {
       case Px: break;
-      case Cm: value = css::pxPerCm * value; break;
-      case Mm: value = css::pxPerMm * value; break;
-      case Q:  value = css::pxPerQ * value; break;
-      case In: value = css::pxPerInch * value; break;
-      case Pt: value = css::pxPerPt * value; break;
+      case Cm: value = pxPerCm * value; break;
+      case Mm: value = pxPerMm * value; break;
+      case Q:  value = pxPerQ * value; break;
+      case In: value = pxPerInch * value; break;
+      case Pt: value = pxPerPt * value; break;
       case Pc:
-        value = css::pxPerPc * value;
+        value = pxPerPc * value;
         break;
 
         // MARK: "font dependent" resolution
@@ -360,13 +324,8 @@ namespace krys::web::css
       case Ch:
       case Ic:
       {
-        // FIXME: We have a bug right now where the zoom will be applied twice to EX units.
-        // We really need to compute EX using fontMetrics for the original specifiedSize and not use
-        // our actual constructed rendering font.
         value = ComputeUnzoomedNonCalcLengthDouble(value, lengthUnit, conversionData.PropertyToCompute(),
-                                                   &conversionData.FontCascadeForFontUnits(),
-                                                   conversionData.RangeZoomOption());
-        value = AdjustZoomStateForFontRelativeUnitsIfNeeded(value, conversionData);
+                                                   &conversionData.FontCascadeForFontUnits());
         break;
       }
 
@@ -376,25 +335,25 @@ namespace krys::web::css
         {
           // Try to get the parent's computed line-height, or fall back to the initial line-height of this
           // element's font spacing.
-          value *=
-            conversionData.ParentStyle()
-              ? conversionData.ParentStyle()->ComputedLineHeight()
-              : static_cast<float>(
-                  conversionData.FontCascadeForFontUnits().MetricsOfPrimaryFont().RoundedLineSpacing());
+          if (const auto *parentStyle = conversionData.ParentStyle())
+          {
+            value *= UnzoomedLineHeight(parentStyle->ComputedLineHeight(), *parentStyle);
+          }
+          else
+          {
+            const auto &fontCascade = conversionData.FontCascadeForFontUnits();
+            value *= fontCascade.MetricsOfPrimaryFont().RoundedLineSpacing()
+                     / fontCascade.GetFontDescription().UsedZoomFactor;
+          }
         }
         else if (auto fixedLineHeight = conversionData.Style()->LineHeight().TryFixed())
         {
-          // We can't use computedLineHeightForFontUnits if the line height is fixed since
-          // that will apply the usedZoomFactor. We probably should refactor it so that
-          // does not happen and we don't have to special case this scenario.
-          value *=
-            Evaluate<LayoutUnit>(*fixedLineHeight, ZoomFactor {conversionData.Zoom(),
-                                                               conversionData.Style()->DeviceScaleFactor()})
-              .ToFloat();
+          value *= fixedLineHeight->UnresolvedValue();
         }
         else
         {
-          value *= conversionData.ComputedLineHeightForFontUnits();
+          value *=
+            UnzoomedLineHeight(conversionData.ComputedLineHeightForFontUnits(), *conversionData.Style());
         }
         break;
       }
@@ -410,9 +369,7 @@ namespace krys::web::css
         const auto *rootStyle = conversionData.RootStyleForFontUnits();
         value = ComputeUnzoomedNonCalcLengthDouble(value, lengthUnit, conversionData.PropertyToCompute(),
                                                    rootStyle ? &rootStyle->GetFontCascade()
-                                                             : &conversionData.FontCascadeForFontUnits(),
-                                                   conversionData.RangeZoomOption());
-        value = AdjustZoomStateForFontRelativeUnitsIfNeeded(value, conversionData);
+                                                             : &conversionData.FontCascadeForFontUnits());
         break;
       }
 
@@ -422,11 +379,12 @@ namespace krys::web::css
         {
           if (conversionData.ComputingLineHeight() || conversionData.ComputingFontSize())
           {
-            value *= rootStyle->ComputeLineHeight(rootStyle->SpecifiedLineHeight());
+            value *=
+              UnzoomedLineHeight(rootStyle->ComputeLineHeight(rootStyle->SpecifiedLineHeight()), *rootStyle);
           }
           else
           {
-            value *= rootStyle->ComputedLineHeight();
+            value *= UnzoomedLineHeight(rootStyle->ComputedLineHeight(), *rootStyle);
           }
         }
         break;
@@ -556,7 +514,7 @@ namespace krys::web::css
 
       case Cqw:
       {
-        if (auto resolvedValue = resolveContainerUnit(css::cq::Axis::Width))
+        if (auto resolvedValue = resolveContainerUnit(cq::Axis::Width))
         {
           return *resolvedValue;
         }
@@ -565,7 +523,7 @@ namespace krys::web::css
 
       case Cqh:
       {
-        if (auto resolvedValue = resolveContainerUnit(css::cq::Axis::Height))
+        if (auto resolvedValue = resolveContainerUnit(cq::Axis::Height))
         {
           return *resolvedValue;
         }
@@ -574,9 +532,8 @@ namespace krys::web::css
 
       case Cqi:
       {
-        if (auto resolvedValue = resolveContainerUnit(conversionData.Style()->GetWritingMode().IsHorizontal()
-                                                        ? css::cq::Axis::Width
-                                                        : css::cq::Axis::Height))
+        if (auto resolvedValue = resolveContainerUnit(
+              conversionData.Style()->GetWritingMode().IsHorizontal() ? cq::Axis::Width : cq::Axis::Height))
         {
           return *resolvedValue;
         }
@@ -585,9 +542,8 @@ namespace krys::web::css
 
       case Cqb:
       {
-        if (auto resolvedValue = resolveContainerUnit(conversionData.Style()->GetWritingMode().IsHorizontal()
-                                                        ? css::cq::Axis::Height
-                                                        : css::cq::Axis::Width))
+        if (auto resolvedValue = resolveContainerUnit(
+              conversionData.Style()->GetWritingMode().IsHorizontal() ? cq::Axis::Height : cq::Axis::Width))
         {
           return *resolvedValue;
         }

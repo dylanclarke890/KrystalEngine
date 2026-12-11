@@ -44,7 +44,7 @@ namespace krys::web::css
 
   CustomPropertyRegistry::~CustomPropertyRegistry() noexcept = default;
 
-  const css::RegisteredCustomProperty *CustomPropertyRegistry::Get(const CSSOMStringAtom &name) const noexcept
+  const RegisteredCustomProperty *CustomPropertyRegistry::Get(const CSSOMStringAtom &name) const noexcept
   {
     krys_debug_assert(css::IsCustomPropertyName(name.View()));
 
@@ -68,13 +68,13 @@ namespace krys::web::css
     return registered ? registered->Inherits : true;
   }
 
-  bool CustomPropertyRegistry::RegisterFromAPI(css::RegisteredCustomProperty &&property) noexcept
+  bool CustomPropertyRegistry::RegisterFromAPI(RegisteredCustomProperty &&property) noexcept
   {
     // First registration wins.
     // https://drafts.css-houdini.org/css-properties-values-api/#determining-registration
     auto name = property.Name;
     auto success =
-      _propertiesFromAPI.try_emplace(name, CreateUnique<css::RegisteredCustomProperty>(krys::move(property)))
+      _propertiesFromAPI.try_emplace(name, CreateUnique<RegisteredCustomProperty>(krys::move(property)))
         .second;
 
     if (success)
@@ -86,10 +86,9 @@ namespace krys::web::css
     return success;
   }
 
-  void
-    CustomPropertyRegistry::RegisterFromStylesheet(const css::PropertyRule::Descriptor &descriptor) noexcept
+  void CustomPropertyRegistry::RegisterFromStylesheet(const PropertyRule::Descriptor &descriptor) noexcept
   {
-    auto syntax = css::CustomPropertySyntax::Parse(descriptor.Syntax);
+    auto syntax = CustomPropertySyntax::Parse(descriptor.Syntax);
     krys_debug_assert(syntax);
     if (!syntax)
     {
@@ -98,8 +97,8 @@ namespace krys::web::css
 
     auto &document = _scope.Document();
 
-    RefPtr<const css::computed::CustomProperty> initialValue;
-    RefPtr<const css::VariableData> initialValueTokensForViewportUnits;
+    RefPtr<const computed::CustomProperty> initialValue;
+    RefPtr<const VariableData> initialValueTokensForViewportUnits;
 
     if (descriptor.InitialValue)
     {
@@ -114,7 +113,7 @@ namespace krys::web::css
       initialValue = parsedInitialValue->first;
       if (parsedInitialValue->second == ViewportUnitDependency::Yes)
       {
-        initialValueTokensForViewportUnits = css::VariableData::Create(tokenRange);
+        initialValueTokensForViewportUnits = VariableData::Create(tokenRange);
         document.SetHasStyleWithViewportUnits();
       }
     }
@@ -123,7 +122,7 @@ namespace krys::web::css
       // "If the value of the syntax descriptor is the universal syntax definition, then the initial-value
       // descriptor is optional. If omitted, the initial value of the property is the guaranteed-invalid
       // value." https://drafts.css-houdini.org/css-properties-values-api/#initial-value-descriptor
-      initialValue = css::computed::CustomProperty::CreateForGuaranteedInvalid(descriptor.Name);
+      initialValue = computed::CustomProperty::CreateForGuaranteedInvalid(descriptor.Name);
     }
     else
     {
@@ -132,7 +131,7 @@ namespace krys::web::css
       return;
     }
 
-    auto property = css::RegisteredCustomProperty {
+    auto property = RegisteredCustomProperty {
       .Name = descriptor.Name,
       .Syntax = krys::move(*syntax),
       .Inherits = *descriptor.Inherits,
@@ -143,8 +142,8 @@ namespace krys::web::css
     // Last rule wins.
     // https://drafts.css-houdini.org/css-properties-values-api/#determining-registration
     auto name = property.Name;
-    _propertiesFromStylesheet.insert_or_assign(
-      name, CreateUnique<css::RegisteredCustomProperty>(krys::move(property)));
+    _propertiesFromStylesheet.insert_or_assign(name,
+                                               CreateUnique<RegisteredCustomProperty>(krys::move(property)));
 
     Invalidate(name);
   }
@@ -174,7 +173,7 @@ namespace krys::web::css
         {
           if (property->InitialValue && !property->InitialValue->IsGuaranteedInvalid())
           {
-            Ref<const css::computed::CustomProperty> initialValue = property->InitialValue;
+            Ref<const computed::CustomProperty> initialValue = property->InitialValue;
             _initialValuePrototypeStyle->SetCustomPropertyValue(krys::move(initialValue), property->Inherits);
           }
         }
@@ -220,10 +219,9 @@ namespace krys::web::css
 
   auto CustomPropertyRegistry::ParseInitialValue(const Document &document,
                                                  const CSSOMStringAtom &propertyName,
-                                                 const css::CustomPropertySyntax &syntax,
-                                                 css::TokenRange tokenRange) noexcept
-    -> Expected<Pair<RefPtr<const css::computed::CustomProperty>, ViewportUnitDependency>,
-                ParseInitialValueError>
+                                                 const CustomPropertySyntax &syntax,
+                                                 TokenRange tokenRange) noexcept
+    -> Expected<Pair<RefPtr<const computed::CustomProperty>, ViewportUnitDependency>, ParseInitialValueError>
   {
     // FIXME: This parses twice.
     auto dependencies =

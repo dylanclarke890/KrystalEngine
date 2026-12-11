@@ -57,41 +57,40 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/motion-1/#propdef-offset-path
   struct OffsetPath
   {
-    OffsetPath(css::keywords::None) noexcept : _operation {nullptr}
+    OffsetPath(keywords::None) noexcept : _operation {nullptr}
     {
     }
 
-    OffsetPath(css::computed::RayPath &&ray) noexcept : _operation {krys::move(ray._operation)}
+    OffsetPath(computed::RayPath &&ray) noexcept : _operation {krys::move(ray._operation)}
     {
     }
 
-    OffsetPath(const css::computed::RayPath &ray) noexcept : _operation {ray._operation}
+    OffsetPath(const computed::RayPath &ray) noexcept : _operation {ray._operation}
     {
     }
 
-    OffsetPath(css::computed::ReferencePath &&reference) noexcept
-        : _operation {krys::move(reference._operation)}
+    OffsetPath(computed::ReferencePath &&reference) noexcept : _operation {krys::move(reference._operation)}
     {
     }
 
-    OffsetPath(const css::computed::ReferencePath &reference) noexcept : _operation {reference._operation}
+    OffsetPath(const computed::ReferencePath &reference) noexcept : _operation {reference._operation}
     {
     }
 
-    OffsetPath(css::computed::BasicShapePath &&basicShape) noexcept
+    OffsetPath(computed::BasicShapePath &&basicShape) noexcept
         : _operation {krys::move(basicShape._operation)}
     {
     }
 
-    OffsetPath(const css::computed::BasicShapePath &basicShape) noexcept : _operation {basicShape._operation}
+    OffsetPath(const computed::BasicShapePath &basicShape) noexcept : _operation {basicShape._operation}
     {
     }
 
-    OffsetPath(css::computed::BoxPath &&box) noexcept : _operation {krys::move(box._operation)}
+    OffsetPath(computed::BoxPath &&box) noexcept : _operation {krys::move(box._operation)}
     {
     }
 
-    OffsetPath(const css::computed::BoxPath &box) noexcept : _operation {box._operation}
+    OffsetPath(const computed::BoxPath &box) noexcept : _operation {box._operation}
     {
     }
 
@@ -128,13 +127,13 @@ namespace krys::web::css::computed
       return _operation && Is<BoxPathOperation>(*_operation);
     }
 
-    KRYS_NODISCARD Maybe<css::computed::RayPath> TryRay() const noexcept;
+    KRYS_NODISCARD Maybe<computed::RayPath> TryRay() const noexcept;
 
-    KRYS_NODISCARD Maybe<css::computed::ReferencePath> TryReference() const noexcept;
+    KRYS_NODISCARD Maybe<computed::ReferencePath> TryReference() const noexcept;
 
-    KRYS_NODISCARD Maybe<css::computed::BasicShapePath> TryBasicShape() const noexcept;
+    KRYS_NODISCARD Maybe<computed::BasicShapePath> TryBasicShape() const noexcept;
 
-    KRYS_NODISCARD Maybe<css::computed::BoxPath> TryBox() const noexcept;
+    KRYS_NODISCARD Maybe<computed::BoxPath> TryBox() const noexcept;
 
     KRYS_NODISCARD bool AffectedByTransformOrigin() const noexcept
     {
@@ -153,7 +152,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::traits::Blend<OffsetPath>;
+    friend struct traits::Blend<OffsetPath>;
     friend struct css::ToPlatform<OffsetPath>;
 
     friend Maybe<web::Path> TryPath(const OffsetPath &, const TransformOperationData &) noexcept;
@@ -175,23 +174,23 @@ namespace krys::web::css::computed
   template <typename T>
   bool OffsetPath::HoldsAlternative() const noexcept
   {
-    if constexpr (std::same_as<T, css::keywords::None>)
+    if constexpr (std::same_as<T, keywords::None>)
     {
       return IsNone();
     }
-    else if constexpr (std::same_as<T, css::computed::RayPath>)
+    else if constexpr (std::same_as<T, computed::RayPath>)
     {
       return IsRay();
     }
-    else if constexpr (std::same_as<T, css::computed::ReferencePath>)
+    else if constexpr (std::same_as<T, computed::ReferencePath>)
     {
       return IsReference();
     }
-    else if constexpr (std::same_as<T, css::computed::BasicShapePath>)
+    else if constexpr (std::same_as<T, computed::BasicShapePath>)
     {
       return IsBasicShape();
     }
-    else if constexpr (std::same_as<T, css::computed::BoxPath>)
+    else if constexpr (std::same_as<T, computed::BoxPath>)
     {
       return IsBox();
     }
@@ -204,55 +203,55 @@ namespace krys::web::css::computed
 
     if (!_operation)
     {
-      return visitor(css::keywords::None {});
+      return visitor(keywords::None {});
     }
 
     switch (_operation->GetType())
     {
       case PathOperation::Type::Reference:
-        return visitor(css::computed::ReferencePath {Downcast<ReferencePathOperation>(_operation)});
+        return visitor(computed::ReferencePath {Downcast<ReferencePathOperation>(_operation)});
       case PathOperation::Type::Shape:
-        return visitor(css::computed::BasicShapePath {Downcast<ShapePathOperation>(_operation)});
+        return visitor(computed::BasicShapePath {Downcast<ShapePathOperation>(_operation)});
       case PathOperation::Type::Box:
-        return visitor(css::computed::BoxPath {Downcast<BoxPathOperation>(_operation)});
+        return visitor(computed::BoxPath {Downcast<BoxPathOperation>(_operation)});
       case PathOperation::Type::Ray:
-        return visitor(css::computed::RayPath {Downcast<RayPathOperation>(_operation)});
+        return visitor(computed::RayPath {Downcast<RayPathOperation>(_operation)});
     }
     krys_unreachable();
   }
 
-  inline Maybe<css::computed::RayPath> OffsetPath::TryRay() const noexcept
+  inline Maybe<computed::RayPath> OffsetPath::TryRay() const noexcept
   {
     if (auto *ray = DynamicDowncast<RayPathOperation>(_operation.get()))
     {
-      return css::computed::RayPath {ShareRef(*ray)};
+      return computed::RayPath {ShareRef(*ray)};
     }
     return {};
   }
 
-  inline Maybe<css::computed::ReferencePath> OffsetPath::TryReference() const noexcept
+  inline Maybe<computed::ReferencePath> OffsetPath::TryReference() const noexcept
   {
     if (auto *reference = DynamicDowncast<ReferencePathOperation>(_operation.get()))
     {
-      return css::computed::ReferencePath {ShareRef(*reference)};
+      return computed::ReferencePath {ShareRef(*reference)};
     }
     return {};
   }
 
-  inline Maybe<css::computed::BasicShapePath> OffsetPath::TryBasicShape() const noexcept
+  inline Maybe<computed::BasicShapePath> OffsetPath::TryBasicShape() const noexcept
   {
     if (auto *basicShape = DynamicDowncast<ShapePathOperation>(_operation.get()))
     {
-      return css::computed::BasicShapePath {ShareRef(*basicShape)};
+      return computed::BasicShapePath {ShareRef(*basicShape)};
     }
     return {};
   }
 
-  inline Maybe<css::computed::BoxPath> OffsetPath::TryBox() const noexcept
+  inline Maybe<computed::BoxPath> OffsetPath::TryBox() const noexcept
   {
     if (auto *box = DynamicDowncast<BoxPathOperation>(_operation.get()))
     {
-      return css::computed::BoxPath {ShareRef(*box)};
+      return computed::BoxPath {ShareRef(*box)};
     }
     return {};
   }
@@ -264,7 +263,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::OffsetPath>
   {
     KRYS_NODISCARD computed::OffsetPath operator()(const specified::OffsetPath &,
-                                                   const css::StyleBuilderState &) noexcept;
+                                                   const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -286,9 +285,9 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   template <>
-  struct ToPlatform<css::computed::OffsetPath>
+  struct ToPlatform<computed::OffsetPath>
   {
-    KRYS_NODISCARD RefPtr<PathOperation> operator()(const css::computed::OffsetPath &) noexcept;
+    KRYS_NODISCARD RefPtr<PathOperation> operator()(const computed::OffsetPath &) noexcept;
   };
 }
 

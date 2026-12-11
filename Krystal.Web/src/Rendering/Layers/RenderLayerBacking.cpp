@@ -3674,7 +3674,8 @@ namespace krys::web
     switch (property)
     {
       case AnimatedProperty::Translate:
-        applyOperation(css::ToPlatform<css::computed::Translate> {}(style.Translate(), size));
+        applyOperation(
+          css::ToPlatform<css::computed::Translate> {}(style.Translate(), size, style.UsedZoomForLength()));
         break;
       case AnimatedProperty::Scale:
         applyOperation(css::ToPlatform<css::computed::Scale> {}(style.Scale(), size));
@@ -3683,7 +3684,8 @@ namespace krys::web
         applyOperation(css::ToPlatform<css::computed::Rotate> {}(style.Rotate(), size));
         break;
       case AnimatedProperty::Transform:
-        css::ToPlatform<css::computed::Transform> {}(style.Transform(), size).Apply(matrix);
+        css::ToPlatform<css::computed::Transform> {}(style.Transform(), size, style.UsedZoomForLength())
+          .Apply(matrix);
         break;
       default: krys_debug_assert(false); break;
     }
@@ -3845,16 +3847,18 @@ namespace krys::web
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Translate))
       {
-        translateVector.Insert(
-          {offset,
-           toOperations(css::ToPlatform<css::computed::Translate> {}(keyframeStyle->Translate(), size)),
-           easing});
+        translateVector.Insert({offset,
+                                toOperations(css::ToPlatform<css::computed::Translate> {}(
+                                  keyframeStyle->Translate(), size, keyframeStyle->UsedZoomForLength())),
+                                easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Transform))
       {
-        transformVector.Insert(
-          {offset, css::ToPlatform<css::computed::Transform> {}(keyframeStyle->Transform(), size), easing});
+        transformVector.Insert({offset,
+                                css::ToPlatform<css::computed::Transform> {}(
+                                  keyframeStyle->Transform(), size, keyframeStyle->UsedZoomForLength()),
+                                easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Opacity))

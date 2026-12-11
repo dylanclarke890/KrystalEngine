@@ -80,7 +80,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD static ShadowsType Interpolate(const ShadowsType &fromShadows,
                                                   const ShadowsType &toShadows,
-                                                  const css::lerp::Context &context) noexcept
+                                                  const lerp::Context &context) noexcept
     {
       auto fromLength = fromShadows.size();
       auto toLength = toShadows.size();
@@ -114,7 +114,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD static ShadowsType BlendMatchedShadowLists(const ShadowsType &fromShadows,
                                                               const ShadowsType &toShadows, size_t length,
-                                                              const css::lerp::Context &context) noexcept
+                                                              const lerp::Context &context) noexcept
     {
       // `from` or `to` might be empty in which case we don't want to do additivity, but do replace instead.
       if (!fromShadows.IsNone() && !toShadows.IsNone()
@@ -127,13 +127,13 @@ namespace krys::web::css
         std::from_range,
         std::views::iota(0uz, length)
           | std::views::transform([&](auto index) -> ShadowType
-                                  { return css::Blend(fromShadows[index], toShadows[index], context); }));
+                                  { return Blend(fromShadows[index], toShadows[index], context); }));
     }
 
     KRYS_NODISCARD static ShadowsType BlendMismatchedShadowLists(const ShadowsType &fromShadows,
                                                                  const ShadowsType &toShadows,
                                                                  size_t fromLength, size_t toLength,
-                                                                 const css::lerp::Context &context) noexcept
+                                                                 const lerp::Context &context) noexcept
     {
       if (!fromShadows.IsNone() && !toShadows.IsNone()
           && context.CompositeOperation != CompositeOperation::Replace)
@@ -155,19 +155,19 @@ namespace krys::web::css
                                {
                                  const auto &fromShadow = fromShadows[index - (maxLength - fromLength)];
                                  const auto &toShadow = toShadows[index - (maxLength - toLength)];
-                                 return css::Blend(fromShadow, toShadow, context);
+                                 return Blend(fromShadow, toShadow, context);
                                }
                                if (hasFrom)
                                {
                                  const auto &fromShadow = fromShadows[index - (maxLength - fromLength)];
                                  const auto &toShadow = MatchingShadows::ShadowForInterpolation(fromShadow);
-                                 return css::Blend(fromShadow, toShadow, context);
+                                 return Blend(fromShadow, toShadow, context);
                                }
                                else if (hasTo)
                                {
                                  const auto &toShadow = toShadows[index - (maxLength - toLength)];
                                  const auto &fromShadow = MatchingShadows::ShadowForInterpolation(toShadow);
-                                 return css::Blend(fromShadow, toShadow, context);
+                                 return Blend(fromShadow, toShadow, context);
                                }
 
                                krys_unreachable();

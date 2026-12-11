@@ -11,6 +11,5 @@ namespace krys::web::css::specified
 {
   // <'item-tolerance'> = normal | <length-percentage [0,∞]> | infinite
   // https://drafts.csswg.org/css-grid-3/#item-tolerance
-  using ItemTolerance =
-    NumericVariant<LengthPercentage<NonNegativeUnzoomed>, keywords::Normal, keywords::Infinite>;
+  using ItemTolerance = NumericVariant<LengthPercentage<NonNegative>, keywords::Normal, keywords::Infinite>;
 }

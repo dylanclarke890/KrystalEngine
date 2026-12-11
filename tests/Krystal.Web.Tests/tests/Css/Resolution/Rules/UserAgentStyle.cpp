@@ -135,6 +135,33 @@ namespace krys::web::css::tests
     }
   }
 
+  TEST_CASE("UserAgentStyle: hidden elements", "[Style][UserAgentStyle][html:hidden-elements]")
+  {
+    ResolverFixture fixture {u8R"(<!DOCTYPE html><style>.revert { display: revert; }</style>
+      <p id=hidden hidden></p><p id=reverted class=revert hidden></p><p id=found hidden=UNTIL-FOUND></p>
+      <embed id=embed hidden><input id=input type=HIDDEN style="display: block">)"};
+    auto style = [&](DOMStringView id)
+    {
+      return fixture.Resolve(fixture.ById(id)).Style;
+    };
+
+    CHECK(style(u8"hidden")->Display() == computed::Display::None);
+    // `revert` rolls back to the user agent's rules, which keep the element hidden.
+    CHECK(style(u8"reverted")->Display() == computed::Display::None);
+
+    auto found = style(u8"found");
+    CHECK(found->Display() == computed::Display::Block);
+    CHECK(ResolverFixture::Serialised(*found, found->ContentVisibility()) == "hidden");
+
+    auto embed = style(u8"embed");
+    CHECK(embed->Display() == computed::Display::Inline);
+    CHECK(ResolverFixture::Serialised(*embed, embed->Width()) == "0px");
+    CHECK(ResolverFixture::Serialised(*embed, embed->Height()) == "0px");
+
+    // Hidden inputs stay hidden: the rule is important.
+    CHECK(style(u8"input")->Display() == computed::Display::None);
+  }
+
   TEST_CASE("UserAgentStyle: sheets added for elements", "[Style][UserAgentStyle]")
   {
     UserAgentStyle::InitDefaultStyleSheet();

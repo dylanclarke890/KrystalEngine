@@ -42,15 +42,15 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/motion-1/#ray-function
   struct Ray
   {
-    css::computed::Angle<> Angle;
+    computed::Angle<> Angle;
     RaySize Size;
-    Maybe<css::keywords::Contain> Contain;
-    Maybe<css::computed::Position> Position;
+    Maybe<keywords::Contain> Contain;
+    Maybe<computed::Position> Position;
 
     KRYS_NODISCARD bool operator==(const Ray &) const noexcept = default;
   };
 
-  using RayFunction = css::FunctionNotation<css::ValueId::Ray, Ray>;
+  using RayFunction = FunctionNotation<ValueId::Ray, Ray>;
 
   template <size_t I>
   const auto &get(const Ray &value)
@@ -79,7 +79,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::Ray>
   {
-    void operator()(StringBuilder &, const computed::Ray &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::Ray &) noexcept;
   };
 }
 

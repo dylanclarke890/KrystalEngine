@@ -37,37 +37,20 @@
 
 namespace krys::web::css
 {
-  using namespace css::literals;
+  using namespace literals;
 
 #pragma region Length
 
   template <auto R, typename V, typename Result>
-  struct Evaluation<css::computed::Length<R, V>, Result>
+  struct Evaluation<computed::Length<R, V>, Result>
   {
-    KRYS_NODISCARD constexpr Result operator()(const css::computed::Length<R, V> &value,
-                                               ZoomNeeded token) noexcept
-    requires(R.ZoomOptions == css::NumericRangeZoomOptions::Default)
-    {
-      return Result(value.ResolveZoom(token));
-    }
-
-    KRYS_NODISCARD constexpr Result operator()(const css::computed::Length<R, V> &value,
-                                               ZoomFactor zoom) noexcept
-    requires(R.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed)
+    KRYS_NODISCARD constexpr Result operator()(const computed::Length<R, V> &value, ZoomFactor zoom) noexcept
     {
       return Result(value.ResolveZoom(zoom));
     }
 
-    KRYS_NODISCARD constexpr Result operator()(const css::computed::Length<R, V> &value, Result,
-                                               ZoomNeeded token) noexcept
-    requires(R.ZoomOptions == css::NumericRangeZoomOptions::Default)
-    {
-      return Result(value.ResolveZoom(token));
-    }
-
-    KRYS_NODISCARD constexpr Result operator()(const css::computed::Length<R, V> &value, Result,
+    KRYS_NODISCARD constexpr Result operator()(const computed::Length<R, V> &value, Result,
                                                ZoomFactor zoom) noexcept
-    requires(R.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed)
     {
       return Result(value.ResolveZoom(zoom));
     }
@@ -78,14 +61,14 @@ namespace krys::web::css
 #pragma region Percentage
 
   template <auto R, typename V, typename Result>
-  struct Evaluation<css::computed::Percentage<R, V>, Result>
+  struct Evaluation<computed::Percentage<R, V>, Result>
   {
-    KRYS_NODISCARD constexpr Result operator()(const css::computed::Percentage<R, V> &percentage) noexcept
+    KRYS_NODISCARD constexpr Result operator()(const computed::Percentage<R, V> &percentage) noexcept
     {
       return Result(percentage.Value / 100.0);
     }
 
-    KRYS_NODISCARD constexpr Result operator()(const css::computed::Percentage<R, V> &percentage,
+    KRYS_NODISCARD constexpr Result operator()(const computed::Percentage<R, V> &percentage,
                                                Result referenceLength) noexcept
     {
       return Result(PercentageOf(percentage.Value, static_cast<double>(referenceLength)));
@@ -96,7 +79,7 @@ namespace krys::web::css
 
 #pragma region Numeric
 
-  template <css::computed::NonCompositeNumeric StyleType, typename Result>
+  template <computed::NonCompositeNumeric StyleType, typename Result>
   struct Evaluation<StyleType, Result>
   {
     KRYS_NODISCARD constexpr Result operator()(const StyleType &value) noexcept
@@ -115,37 +98,42 @@ namespace krys::web::css
 #pragma region Calculation
 
   template <typename Result>
-  struct Evaluation<Ref<css::computed::calc::Value>, Result>
+  struct Evaluation<Ref<computed::calc::Value>, Result>
   {
-    KRYS_NODISCARD Result operator()(const Ref<css::computed::calc::Value> &calculation,
-                                     Result referenceLength, ZoomFactor usedZoom) noexcept
+    KRYS_NODISCARD Result operator()(const Ref<computed::calc::Value> &calculation, Result referenceLength,
+                                     ZoomFactor usedZoom) noexcept
     {
       return Result(calculation->Evaluate(referenceLength, usedZoom));
     }
 
-    KRYS_NODISCARD Result operator()(const Ref<css::computed::calc::Value> &calculation,
-                                     Result referenceLength, ZoomNeeded token) noexcept
+    /// @brief The result of a calculation without lengths, such as an angle's.
+    KRYS_NODISCARD Result operator()(const Ref<computed::calc::Value> &calculation,
+                                     Result referenceLength) noexcept
     {
-      return Result(calculation->Evaluate(referenceLength, token));
+      return Result(calculation->Evaluate(referenceLength));
     }
   };
 
-  template <css::computed::Calc Calculation, typename Result>
+  template <computed::Calc Calculation, typename Result>
   struct Evaluation<Calculation, Result>
   {
+    /// @brief Whether the calculation's lengths need the zoom they're used at.
+    constexpr static bool HasLengths =
+      Calculation::Kind == NumericKind::Length || Calculation::Kind == NumericKind::LengthPercentage;
+
     template <typename... Rest>
-    KRYS_NODISCARD Result operator()(const Calculation &calculation, Result referenceLength, ZoomNeeded token,
+    KRYS_NODISCARD Result operator()(const Calculation &calculation, Result referenceLength,
                                      Rest &&...rest) noexcept
-    requires(Calculation::Range.ZoomOptions == css::NumericRangeZoomOptions::Default)
+    requires(!HasLengths)
     {
-      return Evaluate<Result>(ShareRef(calculation.Calculation()), referenceLength, token,
+      return Evaluate<Result>(ShareRef(calculation.Calculation()), referenceLength,
                               std::forward<Rest>(rest)...);
     }
 
     template <typename... Rest>
     KRYS_NODISCARD Result operator()(const Calculation &calculation, Result referenceLength,
                                      ZoomFactor usedZoom, Rest &&...rest) noexcept
-    requires(Calculation::Range.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed)
+    requires(HasLengths)
     {
       return Evaluate<Result>(ShareRef(calculation.Calculation()), referenceLength, usedZoom,
                               std::forward<Rest>(rest)...);
@@ -156,17 +144,17 @@ namespace krys::web::css
 
 #pragma region NumberOrPercentageResolvedToNumber
 
-  template <css::NumericRange nR, css::NumericRange pR, typename V, typename Result>
-  struct Evaluation<css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>, Result>
+  template <NumericRange nR, NumericRange pR, typename V, typename Result>
+  struct Evaluation<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>, Result>
   {
     KRYS_NODISCARD constexpr Result
-      operator()(const css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V> &value) noexcept
+      operator()(const computed::NumberOrPercentageResolvedToNumber<nR, pR, V> &value) noexcept
     {
       return Evaluate<Result>(value.Value);
     }
 
     KRYS_NODISCARD constexpr Result
-      operator()(const css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V> &value, Result) noexcept
+      operator()(const computed::NumberOrPercentageResolvedToNumber<nR, pR, V> &value, Result) noexcept
     {
       return Evaluate<Result>(value.Value);
     }
@@ -178,10 +166,10 @@ namespace krys::web::css
 
   /// @brief Convert to `calc(100% - value)`.
   template <auto R, typename V>
-  KRYS_NODISCARD css::computed::LengthPercentage<R, V>
-    Reflect(const css::computed::LengthPercentage<R, V> &value) noexcept
+  KRYS_NODISCARD computed::LengthPercentage<R, V>
+    Reflect(const computed::LengthPercentage<R, V> &value) noexcept
   {
-    using Result = css::computed::LengthPercentage<R, V>;
+    using Result = computed::LengthPercentage<R, V>;
     using Dimension = typename Result::Dimension;
     using Percentage = typename Result::Percentage;
     using Calc = typename Result::Calc;
@@ -197,8 +185,8 @@ namespace krys::web::css
         }
 
         // Turn this into a calc expression: `calc(100% - value)`.
-        return Calc {css::computed::calc::Subtract(css::computed::calc::CreatePercentage(100),
-                                                   CopyCalculation(dimension))};
+        return Calc {
+          computed::calc::Subtract(computed::calc::CreatePercentage(100), CopyCalculation(dimension))};
       },
       [&](const Percentage &percentage) -> Result
       {
@@ -208,31 +196,31 @@ namespace krys::web::css
       [&](const Calc &calculation) -> Result
       {
         // Turn this into a calc expression: `calc(100% - value)`.
-        return Calc {css::computed::calc::Subtract(css::computed::calc::CreatePercentage(100),
-                                                   CopyCalculation(calculation))};
+        return Calc {
+          computed::calc::Subtract(computed::calc::CreatePercentage(100), CopyCalculation(calculation))};
       });
   }
 
   /// @brief Merges the two ranges, `aR` and `bR`, creating a union of their ranges.
-  KRYS_NODISCARD consteval css::NumericRange MergeRanges(css::NumericRange aR, css::NumericRange bR) noexcept
+  KRYS_NODISCARD consteval NumericRange MergeRanges(NumericRange aR, NumericRange bR) noexcept
   {
-    return css::NumericRange {std::min(aR.Min, bR.Min), std::max(aR.Max, bR.Max)};
+    return NumericRange {std::min(aR.Min, bR.Min), std::max(aR.Max, bR.Max)};
   }
 
   /// @brief Convert to `calc(100% - (a + b))`.
   ///
   /// Returns a LengthPercentage with range, `resultR`, equal to union of the two input ranges `aR` and `bR`.
   template <auto aR, auto bR, typename V>
-  KRYS_NODISCARD css::computed::LengthPercentage<MergeRanges(aR, bR), V>
-    ReflectSum(const css::computed::LengthPercentage<aR, V> &a,
-               const css::computed::LengthPercentage<bR, V> &b) noexcept
+  KRYS_NODISCARD computed::LengthPercentage<MergeRanges(aR, bR), V>
+    ReflectSum(const computed::LengthPercentage<aR, V> &a,
+               const computed::LengthPercentage<bR, V> &b) noexcept
   {
     constexpr auto resultR = MergeRanges(aR, bR);
 
-    using Result = css::computed::LengthPercentage<resultR, V>;
+    using Result = computed::LengthPercentage<resultR, V>;
     using CalcResult = typename Result::Calc;
-    using PercentageA = typename css::computed::LengthPercentage<aR, V>::Percentage;
-    using PercentageB = typename css::computed::LengthPercentage<bR, V>::Percentage;
+    using PercentageA = typename computed::LengthPercentage<aR, V>::Percentage;
+    using PercentageB = typename computed::LengthPercentage<bR, V>::Percentage;
 
     bool aIsZero = a.IsKnownZero();
     bool bIsZero = b.IsKnownZero();
@@ -256,8 +244,8 @@ namespace krys::web::css
         [&](const auto &alternative) -> Result
         {
           // Otherwise, turn this into a calc expression: `calc(100% - b)`.
-          return CalcResult {css::computed::calc::Subtract(css::computed::calc::CreatePercentage(100),
-                                                           CopyCalculation(alternative))};
+          return CalcResult {
+            computed::calc::Subtract(computed::calc::CreatePercentage(100), CopyCalculation(alternative))};
         });
     }
 
@@ -274,8 +262,8 @@ namespace krys::web::css
         [&](const auto &alternative) -> Result
         {
           // Otherwise, turn this into a calc expression: `calc(100% - a)`.
-          return CalcResult {css::computed::calc::Subtract(css::computed::calc::CreatePercentage(100),
-                                                           CopyCalculation(alternative))};
+          return CalcResult {
+            computed::calc::Subtract(computed::calc::CreatePercentage(100), CopyCalculation(alternative))};
         });
     }
 
@@ -286,9 +274,8 @@ namespace krys::web::css
     }
 
     // Otherwise, turn this into a calc expression: `calc(100% - (a + b))`.
-    return CalcResult {
-      css::computed::calc::Subtract(css::computed::calc::CreatePercentage(100),
-                                    css::computed::calc::Add(CopyCalculation(a), CopyCalculation(b)))};
+    return CalcResult {computed::calc::Subtract(computed::calc::CreatePercentage(100),
+                                                computed::calc::Add(CopyCalculation(a), CopyCalculation(b)))};
   }
 
 #pragma endregion

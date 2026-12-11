@@ -29,34 +29,34 @@
 
 namespace krys::web::css
 {
-  LayoutUnit Evaluation<css::computed::ScrollPaddingEdge, LayoutUnit>::operator()(
-    const css::computed::ScrollPaddingEdge &edge, LayoutUnit referenceLength, ZoomNeeded token) noexcept
-  {
-    return krys::SwitchOn(
-      edge, [&](const css::computed::ScrollPaddingEdge::Fixed &fixed)
-      { return Evaluate<LayoutUnit>(fixed, token); },
-      [&](const css::computed::ScrollPaddingEdge::Percentage &percentage)
-      { return Evaluate<LayoutUnit>(percentage, referenceLength); },
-      [&](const css::computed::ScrollPaddingEdge::Calc &calculated)
-      { return Evaluate<LayoutUnit>(calculated, referenceLength, token); },
-      [&](const css::keywords::Auto &) { return 0_lu; });
-  }
-
-  float Evaluation<css::computed::ScrollPaddingEdge, float>::operator()(
-    const css::computed::ScrollPaddingEdge &edge, float referenceLength, ZoomNeeded token) noexcept
+  LayoutUnit Evaluation<computed::ScrollPaddingEdge, LayoutUnit>::operator()(
+    const computed::ScrollPaddingEdge &edge, LayoutUnit referenceLength, ZoomFactor token) noexcept
   {
     return krys::SwitchOn(
       edge,
-      [&](const css::computed::ScrollPaddingEdge::Fixed &fixed) { return Evaluate<float>(fixed, token); },
-      [&](const css::computed::ScrollPaddingEdge::Percentage &percentage)
-      { return Evaluate<float>(percentage, referenceLength); },
-      [&](const css::computed::ScrollPaddingEdge::Calc &calculated)
-      { return Evaluate<float>(calculated, referenceLength, token); },
-      [&](const css::keywords::Auto &) { return 0.0f; });
+      [&](const computed::ScrollPaddingEdge::Fixed &fixed) { return Evaluate<LayoutUnit>(fixed, token); },
+      [&](const computed::ScrollPaddingEdge::Percentage &percentage)
+      { return Evaluate<LayoutUnit>(percentage, referenceLength); },
+      [&](const computed::ScrollPaddingEdge::Calc &calculated)
+      { return Evaluate<LayoutUnit>(calculated, referenceLength, token); },
+      [&](const keywords::Auto &) { return 0_lu; });
   }
 
-  KRYS_NODISCARD LayoutBoxExtent ExtentForRect(const css::computed::ScrollPaddingBox &padding,
-                                               const LayoutRect &rect, ZoomNeeded token) noexcept
+  float Evaluation<computed::ScrollPaddingEdge, float>::operator()(const computed::ScrollPaddingEdge &edge,
+                                                                   float referenceLength,
+                                                                   ZoomFactor token) noexcept
+  {
+    return krys::SwitchOn(
+      edge, [&](const computed::ScrollPaddingEdge::Fixed &fixed) { return Evaluate<float>(fixed, token); },
+      [&](const computed::ScrollPaddingEdge::Percentage &percentage)
+      { return Evaluate<float>(percentage, referenceLength); },
+      [&](const computed::ScrollPaddingEdge::Calc &calculated)
+      { return Evaluate<float>(calculated, referenceLength, token); },
+      [&](const keywords::Auto &) { return 0.0f; });
+  }
+
+  KRYS_NODISCARD LayoutBoxExtent ExtentForRect(const computed::ScrollPaddingBox &padding,
+                                               const LayoutRect &rect, ZoomFactor token) noexcept
   {
     return LayoutBoxExtent {
       Evaluate<LayoutUnit>(padding->Top(), rect.Height(), token),

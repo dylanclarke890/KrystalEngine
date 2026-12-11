@@ -41,8 +41,8 @@ namespace krys::web::css::computed
   // <scrollbar-color-parts> = <color>{2}
   struct ScrollbarColorParts
   {
-    css::computed::Color Thumb;
-    css::computed::Color Track;
+    computed::Color Thumb;
+    computed::Color Track;
 
     KRYS_NODISCARD bool operator==(const ScrollbarColorParts &) const noexcept = default;
   };
@@ -64,20 +64,19 @@ namespace krys::web::css::computed
   {
     KRYS_NODISCARD static bool IsEmptyValue(const ScrollbarColorParts &value) noexcept
     {
-      return krys::MarkableTraits<css::computed::Color>::IsEmptyValue(value.Thumb);
+      return krys::MarkableTraits<computed::Color>::IsEmptyValue(value.Thumb);
     }
 
     KRYS_NODISCARD static ScrollbarColorParts EmptyValue() noexcept
     {
-      return {krys::MarkableTraits<css::computed::Color>::EmptyValue(),
-              krys::MarkableTraits<css::computed::Color>::EmptyValue()};
+      return {krys::MarkableTraits<computed::Color>::EmptyValue(),
+              krys::MarkableTraits<computed::Color>::EmptyValue()};
     }
   };
 
   // <'scrollbar-color'> = auto | <color>{2}
   // https://www.w3.org/TR/css-scrollbars/#propdef-scrollbar-color
-  struct ScrollbarColor
-      : css::ValueOrKeyword<ScrollbarColorParts, css::keywords::Auto, ScrollbarColorMarkableTraits>
+  struct ScrollbarColor : ValueOrKeyword<ScrollbarColorParts, keywords::Auto, ScrollbarColorMarkableTraits>
   {
     using Base::Base;
     using Parts = typename Base::Value;
@@ -105,20 +104,20 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ScrollbarColor>
   {
     KRYS_NODISCARD computed::ScrollbarColor operator()(const specified::ScrollbarColor &,
-                                                       const css::StyleBuilderState &) noexcept;
+                                                       const StyleBuilderState &) noexcept;
   };
 
   template <>
   struct Blend<computed::ScrollbarColor>
   {
     static bool Equals(const computed::ScrollbarColor &, const computed::ScrollbarColor &,
-                       const css::lerp::Context &) noexcept;
+                       const lerp::Context &) noexcept;
 
     KRYS_NODISCARD static bool CanBlend(const computed::ScrollbarColor &,
                                         const computed::ScrollbarColor &) noexcept;
 
     computed::ScrollbarColor operator()(const computed::ScrollbarColor &, const computed::ScrollbarColor &,
-                                        const css::lerp::Context &) noexcept;
+                                        const lerp::Context &) noexcept;
   };
 }
 

@@ -53,34 +53,31 @@ namespace krys::web::css::computed
     using value_type = std::span<const PaintType, 3>::value_type;
     using iterator = std::span<const PaintType, 3>::iterator;
 
-    constexpr PaintOrder(css::keywords::Normal) noexcept
+    constexpr PaintOrder(keywords::Normal) noexcept
     {
     }
 
-    constexpr PaintOrder(css::keywords::Fill) noexcept : _type {Type::FillStrokeMarkers}
+    constexpr PaintOrder(keywords::Fill) noexcept : _type {Type::FillStrokeMarkers}
     {
     }
 
-    constexpr PaintOrder(css::keywords::Fill, css::keywords::Markers) noexcept
-        : _type {Type::FillMarkersStroke}
+    constexpr PaintOrder(keywords::Fill, keywords::Markers) noexcept : _type {Type::FillMarkersStroke}
     {
     }
 
-    constexpr PaintOrder(css::keywords::Stroke) noexcept : _type {Type::StrokeFillMarkers}
+    constexpr PaintOrder(keywords::Stroke) noexcept : _type {Type::StrokeFillMarkers}
     {
     }
 
-    constexpr PaintOrder(css::keywords::Stroke, css::keywords::Markers) noexcept
-        : _type {Type::StrokeMarkersFill}
+    constexpr PaintOrder(keywords::Stroke, keywords::Markers) noexcept : _type {Type::StrokeMarkersFill}
     {
     }
 
-    constexpr PaintOrder(css::keywords::Markers) noexcept : _type {Type::MarkersFillStroke}
+    constexpr PaintOrder(keywords::Markers) noexcept : _type {Type::MarkersFillStroke}
     {
     }
 
-    constexpr PaintOrder(css::keywords::Markers, css::keywords::Stroke) noexcept
-        : _type {Type::MarkersStrokeFill}
+    constexpr PaintOrder(keywords::Markers, keywords::Stroke) noexcept : _type {Type::MarkersStrokeFill}
     {
     }
 
@@ -96,16 +93,16 @@ namespace krys::web::css::computed
 
       switch (_type)
       {
-        case Type::Normal:            return visitor(css::keywords::Normal {});
-        case Type::FillStrokeMarkers: return visitor(css::keywords::Fill {});
+        case Type::Normal:            return visitor(keywords::Normal {});
+        case Type::FillStrokeMarkers: return visitor(keywords::Fill {});
         case Type::FillMarkersStroke:
-          return visitor(css::CreateSpaceSeparated(css::keywords::Fill {}, css::keywords::Markers {}));
-        case Type::StrokeFillMarkers: return visitor(css::keywords::Stroke {});
+          return visitor(css::CreateSpaceSeparated(keywords::Fill {}, keywords::Markers {}));
+        case Type::StrokeFillMarkers: return visitor(keywords::Stroke {});
         case Type::StrokeMarkersFill:
-          return visitor(css::CreateSpaceSeparated(css::keywords::Stroke {}, css::keywords::Markers {}));
-        case Type::MarkersFillStroke: return visitor(css::keywords::Markers {});
+          return visitor(css::CreateSpaceSeparated(keywords::Stroke {}, keywords::Markers {}));
+        case Type::MarkersFillStroke: return visitor(keywords::Markers {});
         case Type::MarkersStrokeFill:
-          return visitor(css::CreateSpaceSeparated(css::keywords::Markers {}, css::keywords::Stroke {}));
+          return visitor(css::CreateSpaceSeparated(keywords::Markers {}, keywords::Stroke {}));
       }
       krys_unreachable();
     }

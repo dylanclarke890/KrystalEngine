@@ -34,12 +34,12 @@ namespace krys::web::css::computed
 {
   // <'hyphenate-character'> = auto | <string>
   // https://drafts.csswg.org/css-text-4/#propdef-hyphenate-character
-  struct HyphenateCharacter : css::ValueOrKeyword<CSSOMStringAtom, css::keywords::Auto>
+  struct HyphenateCharacter : ValueOrKeyword<CSSOMStringAtom, keywords::Auto>
   {
     using Base::Base;
 
     /// @brief The typed specified value it converts from.
-    using Specified = css::specified::HyphenateCharacter;
+    using Specified = specified::HyphenateCharacter;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {

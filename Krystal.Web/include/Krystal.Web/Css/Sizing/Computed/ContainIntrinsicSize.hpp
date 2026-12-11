@@ -53,7 +53,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override
   struct ContainIntrinsicSize
   {
-    using Length = css::computed::Length<NonNegative, float>;
+    using Length = computed::Length<NonNegative, float>;
 
     ContainIntrinsicSize(keywords::None) noexcept : _type {ContainIntrinsicSizeType::None}, _length {0_css_px}
     {
@@ -144,7 +144,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const ContainIntrinsicSize &) const noexcept = default;
 
   private:
-    friend struct css::traits::Blend<ContainIntrinsicSize>;
+    friend struct traits::Blend<ContainIntrinsicSize>;
 
     ContainIntrinsicSize(ContainIntrinsicSizeType type, Length length) noexcept
         : _type {type}, _length {length}
@@ -162,7 +162,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ContainIntrinsicSize>
   {
     KRYS_NODISCARD computed::ContainIntrinsicSize operator()(const specified::ContainIntrinsicSize &,
-                                                             const css::StyleBuilderState &) noexcept;
+                                                             const StyleBuilderState &) noexcept;
   };
 
   template <>

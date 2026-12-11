@@ -34,7 +34,7 @@
 namespace krys::web::css::traits
 {
   computed::Content ToComputed<computed::Content>::operator()(const specified::Content &value,
-                                                              css::StyleBuilderState &state) noexcept
+                                                              StyleBuilderState &state) noexcept
   {
     using Computed = computed::Content;
 
@@ -52,7 +52,7 @@ namespace krys::web::css::traits
 
       const auto &name = attr.Parameters.Name.Value;
       const auto *element = state.GetElement();
-      auto attributeValue = element ? element->GetAttributeNS(null, name) : std::nullopt;
+      auto attributeValue = element ? element->GetAttributeNS(null, name) : null;
 
       // Register the fact that the attribute value affects the style.
       state.RegisterContentAttribute(name);

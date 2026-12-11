@@ -11,6 +11,5 @@ namespace krys::web::css::specified
 {
   // <'line-height'> = normal | <number [0,∞]> | <length-percentage [0,∞]>
   // https://drafts.csswg.org/css-inline/#propdef-line-height
-  using LineHeight =
-    NumericVariant<keywords::Normal, Number<NonNegative>, LengthPercentage<NonNegativeUnzoomed>>;
+  using LineHeight = NumericVariant<keywords::Normal, Number<NonNegative>, LengthPercentage<NonNegative>>;
 }

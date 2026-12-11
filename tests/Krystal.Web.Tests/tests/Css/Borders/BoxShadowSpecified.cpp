@@ -9,8 +9,8 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    using L = css::specified::Length<AllUnzoomed>;
-    using NL = css::specified::Length<NonNegativeUnzoomed>;
+    using L = css::specified::Length<All>;
+    using NL = css::specified::Length<NonNegative>;
 
     css::specified::SingleBoxShadow Offset(L x, L y)
     {

@@ -31,87 +31,83 @@
 
 namespace krys::web::css
 {
-  css::computed::SingleAnimationRangeName
-    ConvertValueIdToSingleAnimationRangeName(css::ValueId valueID) noexcept
+  computed::SingleAnimationRangeName ConvertValueIdToSingleAnimationRangeName(ValueId valueID) noexcept
   {
     switch (valueID)
     {
-      case css::ValueId::Normal:        return css::computed::SingleAnimationRangeName::Normal;
-      case css::ValueId::Cover:         return css::computed::SingleAnimationRangeName::Cover;
-      case css::ValueId::Contain:       return css::computed::SingleAnimationRangeName::Contain;
-      case css::ValueId::Entry:         return css::computed::SingleAnimationRangeName::Entry;
-      case css::ValueId::Exit:          return css::computed::SingleAnimationRangeName::Exit;
-      case css::ValueId::EntryCrossing: return css::computed::SingleAnimationRangeName::EntryCrossing;
-      case css::ValueId::ExitCrossing:  return css::computed::SingleAnimationRangeName::ExitCrossing;
-      default:
-        krys_debug_assert_msg(false, "Unreachable");
-        return css::computed::SingleAnimationRangeName::Normal;
+      case ValueId::Normal:        return computed::SingleAnimationRangeName::Normal;
+      case ValueId::Cover:         return computed::SingleAnimationRangeName::Cover;
+      case ValueId::Contain:       return computed::SingleAnimationRangeName::Contain;
+      case ValueId::Entry:         return computed::SingleAnimationRangeName::Entry;
+      case ValueId::Exit:          return computed::SingleAnimationRangeName::Exit;
+      case ValueId::EntryCrossing: return computed::SingleAnimationRangeName::EntryCrossing;
+      case ValueId::ExitCrossing:  return computed::SingleAnimationRangeName::ExitCrossing;
+      default:                     krys_debug_assert_msg(false, "Unreachable"); return computed::SingleAnimationRangeName::Normal;
     }
   }
 
-  css::ValueId
-    ConvertSingleAnimationRangeNameToValueId(css::computed::SingleAnimationRangeName range) noexcept
+  ValueId ConvertSingleAnimationRangeNameToValueId(computed::SingleAnimationRangeName range) noexcept
   {
     switch (range)
     {
-      case css::computed::SingleAnimationRangeName::Normal:        return css::ValueId::Normal;
-      case css::computed::SingleAnimationRangeName::Cover:         return css::ValueId::Cover;
-      case css::computed::SingleAnimationRangeName::Contain:       return css::ValueId::Contain;
-      case css::computed::SingleAnimationRangeName::Entry:         return css::ValueId::Entry;
-      case css::computed::SingleAnimationRangeName::Exit:          return css::ValueId::Exit;
-      case css::computed::SingleAnimationRangeName::EntryCrossing: return css::ValueId::EntryCrossing;
-      case css::computed::SingleAnimationRangeName::ExitCrossing:  return css::ValueId::ExitCrossing;
-      case css::computed::SingleAnimationRangeName::Omitted:       return css::ValueId::Invalid;
+      case computed::SingleAnimationRangeName::Normal:        return ValueId::Normal;
+      case computed::SingleAnimationRangeName::Cover:         return ValueId::Cover;
+      case computed::SingleAnimationRangeName::Contain:       return ValueId::Contain;
+      case computed::SingleAnimationRangeName::Entry:         return ValueId::Entry;
+      case computed::SingleAnimationRangeName::Exit:          return ValueId::Exit;
+      case computed::SingleAnimationRangeName::EntryCrossing: return ValueId::EntryCrossing;
+      case computed::SingleAnimationRangeName::ExitCrossing:  return ValueId::ExitCrossing;
+      case computed::SingleAnimationRangeName::Omitted:       return ValueId::Invalid;
     }
     krys_debug_assert_msg(false, "Unreachable");
-    return css::ValueId::Normal;
+    return ValueId::Normal;
   }
 
   CSSOMString
-    ConvertSingleAnimationRangeNameToRangeString(css::computed::SingleAnimationRangeName rangeName) noexcept
+    ConvertSingleAnimationRangeNameToRangeString(computed::SingleAnimationRangeName rangeName) noexcept
   {
     switch (rangeName)
     {
-      case css::computed::SingleAnimationRangeName::Normal:        return u8"normal";
-      case css::computed::SingleAnimationRangeName::Omitted:       return u8"omitted";
-      case css::computed::SingleAnimationRangeName::Cover:         return u8"cover";
-      case css::computed::SingleAnimationRangeName::Contain:       return u8"contain";
-      case css::computed::SingleAnimationRangeName::Entry:         return u8"entry";
-      case css::computed::SingleAnimationRangeName::Exit:          return u8"exit";
-      case css::computed::SingleAnimationRangeName::EntryCrossing: return u8"entry-crossing";
-      case css::computed::SingleAnimationRangeName::ExitCrossing:  return u8"exit-crossing";
+      case computed::SingleAnimationRangeName::Normal:        return u8"normal";
+      case computed::SingleAnimationRangeName::Omitted:       return u8"omitted";
+      case computed::SingleAnimationRangeName::Cover:         return u8"cover";
+      case computed::SingleAnimationRangeName::Contain:       return u8"contain";
+      case computed::SingleAnimationRangeName::Entry:         return u8"entry";
+      case computed::SingleAnimationRangeName::Exit:          return u8"exit";
+      case computed::SingleAnimationRangeName::EntryCrossing: return u8"entry-crossing";
+      case computed::SingleAnimationRangeName::ExitCrossing:  return u8"exit-crossing";
     }
     krys_debug_assert_msg(false, "Unreachable");
     return u8"normal";
   }
 
-  css::computed::SingleAnimationRangeName
+  computed::SingleAnimationRangeName
     ConvertRangeStringToSingleTimelineRangeName(const CSSOMString &rangeString) noexcept
   {
     if (rangeString == u8"cover")
     {
-      return css::computed::SingleAnimationRangeName::Cover;
+      return computed::SingleAnimationRangeName::Cover;
     }
     if (rangeString == u8"contain")
     {
-      return css::computed::SingleAnimationRangeName::Contain;
+      return computed::SingleAnimationRangeName::Contain;
     }
     if (rangeString == u8"entry")
     {
-      return css::computed::SingleAnimationRangeName::Entry;
+      return computed::SingleAnimationRangeName::Entry;
     }
     if (rangeString == u8"exit")
     {
-      return css::computed::SingleAnimationRangeName::Exit;
+      return computed::SingleAnimationRangeName::Exit;
     }
     if (rangeString == u8"entry-crossing")
     {
-      return css::computed::SingleAnimationRangeName::EntryCrossing;
+      return computed::SingleAnimationRangeName::EntryCrossing;
     }
     if (rangeString == u8"exit-crossing")
     {
-      return css::computed::SingleAnimationRangeName::ExitCrossing;
+      return computed::SingleAnimationRangeName::ExitCrossing;
     }
-    return css::computed::SingleAnimationRangeName::Normal;
+    return computed::SingleAnimationRangeName::Normal;
   }
 }

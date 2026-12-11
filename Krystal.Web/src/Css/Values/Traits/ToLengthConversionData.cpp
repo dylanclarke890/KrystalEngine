@@ -70,7 +70,7 @@ namespace krys::web::css
                                                  const web::RenderView *renderView,
                                                  const Element *elementForContainerUnitResolution) noexcept
       : _style(&style), _rootStyle(rootStyle), _parentStyle(parentStyle), _renderView(renderView),
-        _elementForContainerUnitResolution(ShareRefPtr(elementForContainerUnitResolution)), _zoom(1.f)
+        _elementForContainerUnitResolution(ShareRefPtr(elementForContainerUnitResolution))
   {
   }
 
@@ -145,11 +145,6 @@ namespace krys::web::css
     return _isRootElement && ComputingLineHeight() ? _parentStyle : RootStyleForFontUnits();
   }
 
-  float ToLengthConversionData::Zoom() const noexcept
-  {
-    return _zoom.value_or(_style ? _style->UsedZoom() : 1.f);
-  }
-
   SizeF ToLengthConversionData::DefaultViewportFactor() const noexcept
   {
     if (_styleBuilderState)
@@ -221,11 +216,5 @@ namespace krys::web::css
   css::StyleBuilderState *ToLengthConversionData::StyleBuilderState() const noexcept
   {
     return _styleBuilderState.get();
-  }
-
-  bool ToLengthConversionData::EvaluationTimeZoomEnabled() const noexcept
-  {
-    krys_debug_assert(_style);
-    return _style->EvaluationTimeZoomEnabled();
   }
 }

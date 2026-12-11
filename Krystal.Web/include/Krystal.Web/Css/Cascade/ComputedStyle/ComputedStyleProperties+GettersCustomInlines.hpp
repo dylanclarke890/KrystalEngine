@@ -78,13 +78,12 @@ namespace krys::web::css
 {
   // FIXME: Support generating properties that have their storage spread out
 
-  inline css::computed::Cursor ComputedStyleProperties::Cursor() const noexcept
+  inline computed::Cursor ComputedStyleProperties::Cursor() const noexcept
   {
-    return {_rareInheritedData->CursorImages,
-            static_cast<css::computed::CursorType>(_inheritedFlags.CursorType)};
+    return {_rareInheritedData->CursorImages, static_cast<computed::CursorType>(_inheritedFlags.CursorType)};
   }
 
-  inline css::computed::ZIndex ComputedStyleProperties::SpecifiedZIndex() const noexcept
+  inline computed::ZIndex ComputedStyleProperties::SpecifiedZIndex() const noexcept
   {
     return _nonInheritedData->BoxData->SpecifiedZIndex();
   }
@@ -109,27 +108,27 @@ namespace krys::web::css
   // FIXME: Support properties where the getter returns a different value than the setter checks for equality
   // or rename these to be used*() and generate the real getters.
 
-  inline css::computed::LineWidth ComputedStyleProperties::BorderBottomWidth() const noexcept
+  inline computed::LineWidth ComputedStyleProperties::BorderBottomWidth() const noexcept
   {
     return Border().BorderBottomWidth();
   }
 
-  inline css::computed::LineWidth ComputedStyleProperties::BorderLeftWidth() const noexcept
+  inline computed::LineWidth ComputedStyleProperties::BorderLeftWidth() const noexcept
   {
     return Border().BorderLeftWidth();
   }
 
-  inline css::computed::LineWidth ComputedStyleProperties::BorderRightWidth() const noexcept
+  inline computed::LineWidth ComputedStyleProperties::BorderRightWidth() const noexcept
   {
     return Border().BorderRightWidth();
   }
 
-  inline css::computed::LineWidth ComputedStyleProperties::BorderTopWidth() const noexcept
+  inline computed::LineWidth ComputedStyleProperties::BorderTopWidth() const noexcept
   {
     return Border().BorderTopWidth();
   }
 
-  inline css::computed::LineWidth ComputedStyleProperties::ColumnRuleWidth() const noexcept
+  inline computed::LineWidth ComputedStyleProperties::ColumnRuleWidth() const noexcept
   {
     return _nonInheritedData->MiscData->MultiCol->ColumnRuleWidth();
   }
@@ -141,22 +140,22 @@ namespace krys::web::css
     return GetFontDescription().SpecifiedSize;
   }
 
-  inline css::computed::FontFamily ComputedStyleProperties::FontFamily() const noexcept
+  inline computed::FontFamily ComputedStyleProperties::FontFamily() const noexcept
   {
     return {List<CSSOMStringAtom> {GetFontDescription().Families}, GetFontDescription().IsSpecifiedFont};
   }
 
-  inline css::computed::FontPalette ComputedStyleProperties::FontPalette() const noexcept
+  inline computed::FontPalette ComputedStyleProperties::FontPalette() const noexcept
   {
     return GetFontDescription().Palette;
   }
 
-  inline css::computed::FontSizeAdjust ComputedStyleProperties::FontSizeAdjust() const noexcept
+  inline computed::FontSizeAdjust ComputedStyleProperties::FontSizeAdjust() const noexcept
   {
     return GetFontDescription().SizeAdjust;
   }
 
-  inline css::computed::FontStyle ComputedStyleProperties::FontStyle() const noexcept
+  inline computed::FontStyle ComputedStyleProperties::FontStyle() const noexcept
   {
     return {GetFontDescription().Selection.Slope, GetFontDescription().StyleAxis};
   }
@@ -166,22 +165,22 @@ namespace krys::web::css
     return GetFontDescription().OpticalSizing;
   }
 
-  inline css::computed::FontFeatureSettings ComputedStyleProperties::FontFeatureSettings() const noexcept
+  inline computed::FontFeatureSettings ComputedStyleProperties::FontFeatureSettings() const noexcept
   {
     return GetFontDescription().FeatureSettings;
   }
 
-  inline css::computed::FontVariationSettings ComputedStyleProperties::FontVariationSettings() const noexcept
+  inline computed::FontVariationSettings ComputedStyleProperties::FontVariationSettings() const noexcept
   {
     return GetFontDescription().VariationSettings;
   }
 
-  inline css::computed::FontWeight ComputedStyleProperties::FontWeight() const noexcept
+  inline computed::FontWeight ComputedStyleProperties::FontWeight() const noexcept
   {
     return GetFontDescription().Selection.Weight;
   }
 
-  inline css::computed::FontWidth ComputedStyleProperties::FontWidth() const noexcept
+  inline computed::FontWidth ComputedStyleProperties::FontWidth() const noexcept
   {
     return GetFontDescription().Selection.Width;
   }
@@ -206,7 +205,7 @@ namespace krys::web::css
     return GetFontDescription().Synthesis.Weight;
   }
 
-  inline css::computed::FontVariantAlternates ComputedStyleProperties::FontVariantAlternates() const noexcept
+  inline computed::FontVariantAlternates ComputedStyleProperties::FontVariantAlternates() const noexcept
   {
     return GetFontDescription().Variants.Alternates;
   }
@@ -216,7 +215,7 @@ namespace krys::web::css
     return GetFontDescription().Variants.Caps;
   }
 
-  inline css::computed::FontVariantEastAsian ComputedStyleProperties::FontVariantEastAsian() const noexcept
+  inline computed::FontVariantEastAsian ComputedStyleProperties::FontVariantEastAsian() const noexcept
   {
     return GetFontDescription().Variants.EastAsian();
   }
@@ -226,12 +225,12 @@ namespace krys::web::css
     return GetFontDescription().Variants.Emoji;
   }
 
-  inline css::computed::FontVariantLigatures ComputedStyleProperties::FontVariantLigatures() const noexcept
+  inline computed::FontVariantLigatures ComputedStyleProperties::FontVariantLigatures() const noexcept
   {
     return GetFontDescription().Variants.Ligatures();
   }
 
-  inline css::computed::FontVariantNumeric ComputedStyleProperties::FontVariantNumeric() const noexcept
+  inline computed::FontVariantNumeric ComputedStyleProperties::FontVariantNumeric() const noexcept
   {
     return GetFontDescription().Variants.Numeric();
   }
@@ -246,17 +245,17 @@ namespace krys::web::css
     return GetFontDescription().RenderingMode;
   }
 
-  inline css::computed::TextAutospace ComputedStyleProperties::TextAutospace() const noexcept
+  inline computed::TextAutospace ComputedStyleProperties::TextAutospace() const noexcept
   {
     return GetFontDescription().Autospace;
   }
 
-  inline css::computed::TextSpacingTrim ComputedStyleProperties::TextSpacingTrim() const noexcept
+  inline computed::TextSpacingTrim ComputedStyleProperties::TextSpacingTrim() const noexcept
   {
     return GetFontDescription().SpacingTrim;
   }
 
-  inline css::computed::ContentLanguage ComputedStyleProperties::Locale() const noexcept
+  inline computed::ContentLanguage ComputedStyleProperties::Locale() const noexcept
   {
     return GetFontDescription().Locale.Specified();
   }

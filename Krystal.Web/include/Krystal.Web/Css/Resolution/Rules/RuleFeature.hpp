@@ -132,11 +132,11 @@ namespace krys::web::css
 
   struct RuleFeatureWithInvalidationSelector : public RuleFeature
   {
-    css::SelectorList InvalidationSelector;
+    SelectorList InvalidationSelector;
 
     RuleFeatureWithInvalidationSelector(const RuleData &ruleData, css::MatchElement matchElement,
                                         css::IsNegation isNegation,
-                                        css::SelectorList &&invalidationSelector) noexcept;
+                                        SelectorList &&invalidationSelector) noexcept;
   };
 
 #pragma pack(pop)
@@ -200,8 +200,8 @@ namespace krys::web::css
     List<RuleAndSelector> ScopeBreakingHasPseudoClassRules;
     HashSet<CSSOMStringAtom> ClassesAffectingHost;
     HashSet<CSSOMStringAtom> AttributesAffectingHost;
-    HashSet<css::SelectorPseudoClass> PseudoClassesAffectingHost;
-    HashSet<css::SelectorPseudoClass> PseudoClasses;
+    HashSet<SelectorPseudoClass> PseudoClassesAffectingHost;
+    HashSet<SelectorPseudoClass> PseudoClasses;
     Array<bool, MatchElementCount> UsedMatchElements {};
     bool UsesFirstLineRules {false};
     bool UsesFirstLetterRules {false};
@@ -212,7 +212,7 @@ namespace krys::web::css
     {
       using InvalidationFeature = std::tuple<const css::Selector *, css::MatchElement, css::IsNegation>;
       using HasInvalidationFeature =
-        std::tuple<const css::Selector *, css::MatchElement, css::IsNegation, css::DoesBreakScope>;
+        std::tuple<const css::Selector *, css::MatchElement, css::IsNegation, DoesBreakScope>;
 
       List<InvalidationFeature> Ids;
       List<InvalidationFeature> Classes;
@@ -229,7 +229,7 @@ namespace krys::web::css
     void ShrinkToFit() noexcept;
 
     void CollectFeatures(CollectionContext &collectionContext, const RuleData &ruleData,
-                         const List<Ref<const css::ScopeRule>> &scopeRules = {}) noexcept;
+                         const List<Ref<const ScopeRule>> &scopeRules = {}) noexcept;
 
     void RegisterContentAttribute(const CSSOMStringAtom &attributeName) noexcept;
 
@@ -246,11 +246,11 @@ namespace krys::web::css
     }
 
   private:
-    css::DoesBreakScope RecursivelyCollectFeaturesFromSelector(
+    DoesBreakScope RecursivelyCollectFeaturesFromSelector(
       SelectorFeatures &selectorFeatures, const css::Selector &firstSelector,
       css::MatchElement matchElement = css::MatchElement::Subject,
       css::IsNegation isNegation = css::IsNegation::No,
-      css::CanBreakScope allComponentsCanBreakScope = css::CanBreakScope::No) noexcept;
+      CanBreakScope allComponentsCanBreakScope = CanBreakScope::No) noexcept;
 
     void CollectPseudoElementFeatures(const RuleData &ruleData) noexcept;
   };
@@ -269,12 +269,11 @@ namespace krys::web::css
     Tag,
   };
 
-  KRYS_NODISCARD PseudoClassInvalidationKey
-    MakePseudoClassInvalidationKey(css::SelectorPseudoClass pseudoClass, InvalidationKeyType keyType,
-                                   const CSSOMStringAtom &keyString) noexcept;
-
   KRYS_NODISCARD PseudoClassInvalidationKey MakePseudoClassInvalidationKey(
-    css::SelectorPseudoClass pseudoClass, InvalidationKeyType keyType) noexcept;
+    SelectorPseudoClass pseudoClass, InvalidationKeyType keyType, const CSSOMStringAtom &keyString) noexcept;
+
+  KRYS_NODISCARD PseudoClassInvalidationKey
+    MakePseudoClassInvalidationKey(SelectorPseudoClass pseudoClass, InvalidationKeyType keyType) noexcept;
 
   KRYS_NODISCARD bool UnlikelyToHaveSelectorForAttribute(const CSSOMStringAtom &name) noexcept;
 

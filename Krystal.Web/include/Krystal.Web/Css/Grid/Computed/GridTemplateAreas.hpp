@@ -40,7 +40,7 @@ namespace krys::web::css::computed
     GridNamedLinesMap ImplicitNamedGridColumnLines {};
     GridNamedLinesMap ImplicitNamedGridRowLines {};
 
-    GridTemplateAreas(css::keywords::None) noexcept
+    GridTemplateAreas(keywords::None) noexcept
     {
     }
 
@@ -60,21 +60,21 @@ namespace krys::web::css::computed
 
       if (IsNone())
       {
-        return visitor(css::keywords::None {});
+        return visitor(keywords::None {});
       }
       return visitor(Map);
     }
 
-    KRYS_NODISCARD size_t Count(css::GridTrackSizingDirection direction) const noexcept
+    KRYS_NODISCARD size_t Count(GridTrackSizingDirection direction) const noexcept
     {
-      return direction == css::GridTrackSizingDirection::Columns ? Map.ColumnCount : Map.RowCount;
+      return direction == GridTrackSizingDirection::Columns ? Map.ColumnCount : Map.RowCount;
     }
 
     KRYS_NODISCARD const GridNamedLinesMap &
-      ImplicitNamedGridLines(css::GridTrackSizingDirection direction) const noexcept
+      ImplicitNamedGridLines(GridTrackSizingDirection direction) const noexcept
     {
-      return direction == css::GridTrackSizingDirection::Columns ? ImplicitNamedGridColumnLines
-                                                                 : ImplicitNamedGridRowLines;
+      return direction == GridTrackSizingDirection::Columns ? ImplicitNamedGridColumnLines
+                                                            : ImplicitNamedGridRowLines;
     }
 
     KRYS_NODISCARD bool operator==(const GridTemplateAreas &other) const noexcept

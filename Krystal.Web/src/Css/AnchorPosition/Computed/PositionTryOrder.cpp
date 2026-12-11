@@ -27,18 +27,18 @@
 
 namespace krys::web::css
 {
-  LogicalBoxAxis BoxAxisForPositionTryOrder(css::computed::PositionTryOrder order,
+  LogicalBoxAxis BoxAxisForPositionTryOrder(computed::PositionTryOrder order,
                                             WritingMode writingMode) noexcept
   {
     switch (order)
     {
-      case css::computed::PositionTryOrder::MostWidth:
+      case computed::PositionTryOrder::MostWidth:
         return MapAxisPhysicalToLogical(writingMode, BoxAxis::Horizontal);
-      case css::computed::PositionTryOrder::MostHeight:
+      case computed::PositionTryOrder::MostHeight:
         return MapAxisPhysicalToLogical(writingMode, BoxAxis::Vertical);
-      case css::computed::PositionTryOrder::MostBlockSize:  return LogicalBoxAxis::Block;
-      case css::computed::PositionTryOrder::MostInlineSize: return LogicalBoxAxis::Inline;
-      case css::computed::PositionTryOrder::Normal:         break;
+      case computed::PositionTryOrder::MostBlockSize:  return LogicalBoxAxis::Block;
+      case computed::PositionTryOrder::MostInlineSize: return LogicalBoxAxis::Inline;
+      case computed::PositionTryOrder::Normal:         break;
     }
     krys_debug_assert_msg(false, "Unreachable");
     return LogicalBoxAxis::Inline;

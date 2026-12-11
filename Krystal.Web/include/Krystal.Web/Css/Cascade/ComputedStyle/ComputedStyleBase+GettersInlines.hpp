@@ -211,32 +211,32 @@ namespace krys::web::css
     return _nonInheritedData->RareData->UsedPositionOptionIndex;
   }
 
-  constexpr inline css::computed::Display ComputedStyleBase::OriginalDisplay() const noexcept
+  constexpr inline computed::Display ComputedStyleBase::OriginalDisplay() const noexcept
   {
-    return static_cast<css::computed::Display>(_nonInheritedFlags.OriginalDisplay);
+    return static_cast<computed::Display>(_nonInheritedFlags.OriginalDisplay);
   }
 
-  inline css::computed::Display ComputedStyleBase::EffectiveDisplay() const noexcept
+  inline computed::Display ComputedStyleBase::EffectiveDisplay() const noexcept
   {
-    return static_cast<css::computed::Display>(_nonInheritedFlags.EffectiveDisplay);
+    return static_cast<computed::Display>(_nonInheritedFlags.EffectiveDisplay);
   }
 
-  inline css::computed::Appearance ComputedStyleBase::UsedAppearance() const noexcept
+  inline computed::Appearance ComputedStyleBase::UsedAppearance() const noexcept
   {
-    return static_cast<css::computed::Appearance>(_nonInheritedData->MiscData->UsedAppearance);
+    return static_cast<computed::Appearance>(_nonInheritedData->MiscData->UsedAppearance);
   }
 
-  inline css::computed::ContentVisibility ComputedStyleBase::UsedContentVisibility() const noexcept
+  inline computed::ContentVisibility ComputedStyleBase::UsedContentVisibility() const noexcept
   {
-    return static_cast<css::computed::ContentVisibility>(_rareInheritedData->UsedContentVisibility);
+    return static_cast<computed::ContentVisibility>(_rareInheritedData->UsedContentVisibility);
   }
 
-  inline css::computed::TouchAction ComputedStyleBase::UsedTouchAction() const noexcept
+  inline computed::TouchAction ComputedStyleBase::UsedTouchAction() const noexcept
   {
     return _rareInheritedData->UsedTouchAction;
   }
 
-  inline css::computed::ZIndex ComputedStyleBase::UsedZIndex() const noexcept
+  inline computed::ZIndex ComputedStyleBase::UsedZIndex() const noexcept
   {
     return _nonInheritedData->BoxData->UsedZIndex();
   }
@@ -277,11 +277,6 @@ namespace krys::web::css
 
   // MARK: - Zoom
 
-  inline bool ComputedStyleBase::EvaluationTimeZoomEnabled() const noexcept
-  {
-    return _rareInheritedData->EvaluationTimeZoomEnabled;
-  }
-
   inline float ComputedStyleBase::DeviceScaleFactor() const noexcept
   {
     return _rareInheritedData->DeviceScaleFactor;
@@ -299,17 +294,7 @@ namespace krys::web::css
 
   inline ZoomFactor ComputedStyleBase::UsedZoomForLength() const noexcept
   {
-    if (UseSVGZoomRulesForLength())
-    {
-      return ZoomFactor(1.0f, DeviceScaleFactor());
-    }
-
-    if (EvaluationTimeZoomEnabled())
-    {
-      return ZoomFactor(UsedZoom(), DeviceScaleFactor());
-    }
-
-    return ZoomFactor(1.0f, DeviceScaleFactor());
+    return ZoomFactor(UseSVGZoomRulesForLength() ? 1.0f : UsedZoom(), DeviceScaleFactor());
   }
 
   // MARK: - Fonts
@@ -319,7 +304,7 @@ namespace krys::web::css
     return _inheritedData->FontData->FontCascade;
   }
 
-  inline css::computed::ContentLanguage ComputedStyleBase::ComputedLocale() const noexcept
+  inline computed::ContentLanguage ComputedStyleBase::ComputedLocale() const noexcept
   {
     return GetFontDescription().Locale.Computed();
   }
@@ -336,77 +321,77 @@ namespace krys::web::css
 
   // MARK: - Aggregates
 
-  inline const css::computed::InsetBox &ComputedStyleBase::GetInsetBox() const noexcept
+  inline const computed::InsetBox &ComputedStyleBase::GetInsetBox() const noexcept
   {
     return _nonInheritedData->SurroundData->Inset;
   }
 
-  inline const css::computed::MarginBox &ComputedStyleBase::GetMarginBox() const noexcept
+  inline const computed::MarginBox &ComputedStyleBase::GetMarginBox() const noexcept
   {
     return _nonInheritedData->SurroundData->Margin;
   }
 
-  inline const css::computed::PaddingBox &ComputedStyleBase::GetPaddingBox() const noexcept
+  inline const computed::PaddingBox &ComputedStyleBase::GetPaddingBox() const noexcept
   {
     return _nonInheritedData->SurroundData->Padding;
   }
 
-  inline const css::computed::ScrollMarginBox &ComputedStyleBase::GetScrollMarginBox() const noexcept
+  inline const computed::ScrollMarginBox &ComputedStyleBase::GetScrollMarginBox() const noexcept
   {
     return _nonInheritedData->RareData->ScrollMargin;
   }
 
-  inline const css::computed::ScrollPaddingBox &ComputedStyleBase::GetScrollPaddingBox() const noexcept
+  inline const computed::ScrollPaddingBox &ComputedStyleBase::GetScrollPaddingBox() const noexcept
   {
     return _nonInheritedData->RareData->ScrollPadding;
   }
 
-  inline const css::computed::ScrollTimelines &ComputedStyleBase::GetScrollTimelines() const noexcept
+  inline const computed::ScrollTimelines &ComputedStyleBase::GetScrollTimelines() const noexcept
   {
     return _nonInheritedData->RareData->ScrollTimelines;
   }
 
-  inline const css::computed::ViewTimelines &ComputedStyleBase::GetViewTimelines() const noexcept
+  inline const computed::ViewTimelines &ComputedStyleBase::GetViewTimelines() const noexcept
   {
     return _nonInheritedData->RareData->ViewTimelines;
   }
 
-  inline const css::computed::Animations &ComputedStyleBase::Animations() const noexcept
+  inline const computed::Animations &ComputedStyleBase::Animations() const noexcept
   {
     return _nonInheritedData->MiscData->Animations;
   }
 
-  inline const css::computed::Transitions &ComputedStyleBase::Transitions() const noexcept
+  inline const computed::Transitions &ComputedStyleBase::Transitions() const noexcept
   {
     return _nonInheritedData->MiscData->Transitions;
   }
 
-  inline const css::computed::BackgroundLayers &ComputedStyleBase::BackgroundLayers() const noexcept
+  inline const computed::BackgroundLayers &ComputedStyleBase::BackgroundLayers() const noexcept
   {
     return _nonInheritedData->BackgroundData->Background;
   }
 
-  inline const css::computed::MaskLayers &ComputedStyleBase::MaskLayers() const noexcept
+  inline const computed::MaskLayers &ComputedStyleBase::MaskLayers() const noexcept
   {
     return _nonInheritedData->MiscData->Mask;
   }
 
-  inline const css::computed::MaskBorder &ComputedStyleBase::MaskBorder() const noexcept
+  inline const computed::MaskBorder &ComputedStyleBase::MaskBorder() const noexcept
   {
     return _nonInheritedData->RareData->MaskBorder->MaskBorder;
   }
 
-  inline const css::computed::BorderImage &ComputedStyleBase::BorderImage() const noexcept
+  inline const computed::BorderImage &ComputedStyleBase::BorderImage() const noexcept
   {
     return _nonInheritedData->SurroundData->Border.BorderImage->BorderImage;
   }
 
-  inline const css::computed::TransformOrigin &ComputedStyleBase::TransformOrigin() const noexcept
+  inline const computed::TransformOrigin &ComputedStyleBase::TransformOrigin() const noexcept
   {
     return _nonInheritedData->MiscData->Transform->Origin;
   }
 
-  inline const css::computed::PerspectiveOrigin &ComputedStyleBase::PerspectiveOrigin() const noexcept
+  inline const computed::PerspectiveOrigin &ComputedStyleBase::PerspectiveOrigin() const noexcept
   {
     return _nonInheritedData->RareData->PerspectiveOrigin;
   }
@@ -421,12 +406,12 @@ namespace krys::web::css
     return _nonInheritedData->SurroundData->Border;
   }
 
-  inline css::computed::LineWidthBox ComputedStyleBase::BorderWidth() const noexcept
+  inline computed::LineWidthBox ComputedStyleBase::BorderWidth() const noexcept
   {
     return Border().BorderWidth();
   }
 
-  inline const css::computed::BorderRadius &ComputedStyleBase::BorderRadii() const noexcept
+  inline const computed::BorderRadius &ComputedStyleBase::BorderRadii() const noexcept
   {
     return Border().Radii;
   }
@@ -458,9 +443,9 @@ namespace krys::web::css
 
   // MARK: - Properties/descriptors that are not yet generated
 
-  inline css::computed::CursorType ComputedStyleBase::GetCursorType() const noexcept
+  inline computed::CursorType ComputedStyleBase::GetCursorType() const noexcept
   {
-    return static_cast<css::computed::CursorType>(_inheritedFlags.CursorType);
+    return static_cast<computed::CursorType>(_inheritedFlags.CursorType);
   }
 
   // FIXME: Support descriptors

@@ -25,10 +25,10 @@ namespace krys::web::css::tests
   {
     // `closest-side` is the default radius, so it's omitted.
     CHECK(SerialiseForTest(css::specified::CircleFunction {
-            css::specified::Circle {.Radius = css::specified::Circle::Extent {keywords::ClosestSide {}}}})
+            css::specified::Circle {.Radius = css::specified::Circle::Extent::ClosestSide}})
           == u8"circle()");
     CHECK(SerialiseForTest(css::specified::CircleFunction {
-            css::specified::Circle {.Radius = css::specified::Circle::Extent {keywords::FarthestCorner {}}}})
+            css::specified::Circle {.Radius = css::specified::Circle::Extent::FarthestCorner}})
           == u8"circle(farthest-corner)");
     CHECK(
       SerialiseForTest(css::specified::CircleFunction {css::specified::Circle {.Radius = NLP {10_css_px}}})
@@ -38,10 +38,9 @@ namespace krys::web::css::tests
           == u8"circle(50%)");
 
     // The position is always written when present, even at its default.
-    CHECK(
-      SerialiseForTest(css::specified::CircleFunction {css::specified::Circle {
-        .Radius = css::specified::Circle::Extent {keywords::ClosestSide {}}, .Position = CentrePosition()}})
-      == u8"circle(at center center)");
+    CHECK(SerialiseForTest(css::specified::CircleFunction {css::specified::Circle {
+            .Radius = css::specified::Circle::Extent::ClosestSide, .Position = CentrePosition()}})
+          == u8"circle(at center center)");
     CHECK(
       SerialiseForTest(css::specified::CircleFunction {css::specified::Circle {
         .Radius = NLP {10_css_px}, .Position = PositionAt({keywords::Left {}}, {LP {20_css_percentage}})}})
@@ -50,8 +49,7 @@ namespace krys::web::css::tests
 
   TEST_CASE("EllipseFunction(Serialise)", "[CSS][Shapes][EllipseFunction]")
   {
-    css::specified::Ellipse::RadialSize closestSide =
-      css::specified::Ellipse::Extent {keywords::ClosestSide {}};
+    css::specified::Ellipse::RadialSize closestSide = css::specified::Ellipse::Extent::ClosestSide;
 
     CHECK(SerialiseForTest(
             css::specified::EllipseFunction {css::specified::Ellipse {.Radii = {closestSide, closestSide}}})
@@ -60,8 +58,8 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(css::specified::EllipseFunction {
             css::specified::Ellipse {.Radii = {NLP {10_css_px}, closestSide}}})
           == u8"ellipse(10px closest-side)");
-    CHECK(SerialiseForTest(css::specified::EllipseFunction {css::specified::Ellipse {
-            .Radii = {closestSide, css::specified::Ellipse::Extent {keywords::FarthestSide {}}}}})
+    CHECK(SerialiseForTest(css::specified::EllipseFunction {
+            css::specified::Ellipse {.Radii = {closestSide, css::specified::Ellipse::Extent::FarthestSide}}})
           == u8"ellipse(closest-side farthest-side)");
     CHECK(SerialiseForTest(css::specified::EllipseFunction {css::specified::Ellipse {
             .Radii = {NLP {10_css_px}, NLP {20_css_px}}, .Position = CentrePosition()}})
@@ -94,11 +92,11 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(css::specified::PolygonFunction {css::specified::Polygon {.Vertices = vertices}})
           == u8"polygon(0px 0px, 100% 0px, 50% 10px)");
     // `nonzero` is the default, so it's omitted.
-    CHECK(SerialiseForTest(css::specified::PolygonFunction {css::specified::Polygon {
-            .FillRule = css::specified::FillRule {keywords::Nonzero {}}, .Vertices = vertices}})
+    CHECK(SerialiseForTest(css::specified::PolygonFunction {
+            css::specified::Polygon {.FillRule = css::specified::FillRule::Nonzero, .Vertices = vertices}})
           == u8"polygon(0px 0px, 100% 0px, 50% 10px)");
-    CHECK(SerialiseForTest(css::specified::PolygonFunction {css::specified::Polygon {
-            .FillRule = css::specified::FillRule {keywords::Evenodd {}}, .Vertices = vertices}})
+    CHECK(SerialiseForTest(css::specified::PolygonFunction {
+            css::specified::Polygon {.FillRule = css::specified::FillRule::Evenodd, .Vertices = vertices}})
           == u8"polygon(evenodd, 0px 0px, 100% 0px, 50% 10px)");
   }
 

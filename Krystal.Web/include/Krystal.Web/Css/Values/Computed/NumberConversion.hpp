@@ -39,89 +39,20 @@
 
 namespace krys::web::css
 {
-  // Out of line to avoid inclusion of the `RenderStyle` getters.
-  KRYS_NODISCARD float AdjustForZoom(float, const RenderStyle &) noexcept;
-
-  KRYS_NODISCARD bool EvaluationTimeZoomEnabled(const RenderStyle &) noexcept;
-
-  KRYS_NODISCARD bool EvaluationTimeZoomEnabled(const StyleBuilderState &) noexcept;
-
-#pragma region Conversion Data specialization
-
-  template <typename T>
-  struct ConversionDataSpecializer
-  {
-    KRYS_NODISCARD css::ToLengthConversionData operator()(const StyleBuilderState &state) const noexcept
-    {
-      return state.CssToLengthConversionData();
-    }
-  };
-
-  // FIXME: This is needed for `LengthPercentageLiteral` too: with `EvaluationTimeZoomEnabled`, a `width` is
-  // zoomed both here and in layout.
-  template <auto R>
-  struct ConversionDataSpecializer<css::LengthLiteral<R>>
-  {
-    KRYS_NODISCARD css::ToLengthConversionData operator()(const StyleBuilderState &state) const noexcept
-    {
-      if constexpr (R.ZoomOptions == css::NumericRangeZoomOptions::Default)
-      {
-        return state.UseSVGZoomRulesForLength() ? state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f)
-                                                : state.CssToLengthConversionData();
-      }
-      else if constexpr (R.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed)
-      {
-        if (EvaluationTimeZoomEnabled(state))
-        {
-          return state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f, R.ZoomOptions);
-        }
-
-        return state.UseSVGZoomRulesForLength() ? state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f)
-                                                : state.CssToLengthConversionData();
-      }
-    }
-  };
-
-  template <typename T>
-  KRYS_NODISCARD css::ToLengthConversionData ConversionData(const StyleBuilderState &state) noexcept
-  {
-    return ConversionDataSpecializer<T> {}(state);
-  }
-
-#pragma endregion
-
 #pragma region Length canonicalization
 
-  KRYS_NODISCARD double CanonicalizeLength(double, css::LengthUnit,
-                                           css::NoConversionDataRequiredTag) noexcept;
+  KRYS_NODISCARD double CanonicalizeLength(double, LengthUnit, NoConversionDataRequiredTag) noexcept;
 
-  KRYS_NODISCARD double CanonicalizeLength(double, css::LengthUnit,
-                                           const css::ToLengthConversionData &) noexcept;
+  KRYS_NODISCARD double CanonicalizeLength(double, LengthUnit, const ToLengthConversionData &) noexcept;
 
   KRYS_NODISCARD float ClampLengthToAllowedLimits(double) noexcept;
 
-  KRYS_NODISCARD float CanonicalizeAndClampLength(double, css::LengthUnit,
-                                                  css::NoConversionDataRequiredTag) noexcept;
+  KRYS_NODISCARD float CanonicalizeAndClampLength(double, LengthUnit, NoConversionDataRequiredTag) noexcept;
 
-  KRYS_NODISCARD float CanonicalizeAndClampLength(double, css::LengthUnit,
-                                                  const css::ToLengthConversionData &) noexcept;
+  KRYS_NODISCARD float CanonicalizeAndClampLength(double, LengthUnit,
+                                                  const ToLengthConversionData &) noexcept;
 
 #pragma endregion
-
-  /// @brief @p value without the zoom of the @p style it's from.
-  template <auto R, typename V>
-  KRYS_NODISCARD float UnzoomedLength(const css::computed::Length<R, V> &value,
-                                      const RenderStyle &style) noexcept
-  {
-    if constexpr (R.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed)
-    {
-      if (EvaluationTimeZoomEnabled(style))
-      {
-        return value.UnresolvedValue();
-      }
-    }
-    return AdjustForZoom(value.UnresolvedValue(), style);
-  }
 }
 
 namespace krys::web::css
@@ -218,7 +149,7 @@ namespace krys::web::css::traits
       }
       else if constexpr (Specified::Kind == NumericKind::Length)
       {
-        return {static_cast<V>(css::detail::ComputeLength(value, context...))};
+        return {static_cast<V>(detail::ComputeLength(value, context...))};
       }
       else if constexpr (Specified::Kind == NumericKind::Integer)
       {
@@ -239,7 +170,7 @@ namespace krys::web::css::traits
     {
       if constexpr (computed::DimensionPercentageNumeric<T>)
       {
-        return css::detail::ConvertDimensionPercentageCalc<T>(value, context...);
+        return detail::ConvertDimensionPercentageCalc<T>(value, context...);
       }
       else
       {
@@ -254,13 +185,12 @@ namespace krys::web::css::traits
                             [&](const auto &alternative) -> T { return (*this)(alternative, context...); });
     }
 
-    KRYS_NODISCARD T operator()(const Specified &value, const css::StyleBuilderState &state) noexcept
+    KRYS_NODISCARD T operator()(const Specified &value, const StyleBuilderState &state) noexcept
     {
-      return (*this)(value, css::ConversionData<Literal>(state));
+      return (*this)(value, state.CssToLengthConversionData());
     }
 
-    KRYS_NODISCARD T operator()(const specified::Number<> &value,
-                                const css::StyleBuilderState &state) noexcept
+    KRYS_NODISCARD T operator()(const specified::Number<> &value, const StyleBuilderState &state) noexcept
     requires IsClampedNumber
     {
       return {ClampToRange<T::Range, typename T::ResolvedValueType>(
@@ -294,9 +224,9 @@ namespace krys::web::css::traits
   {
     template <computed::Calc TValue>
     requires SameType<typename TValue::CSS::Calc, T>
-    KRYS_NODISCARD T operator()(const TValue &value, const RenderStyle &style) noexcept
+    KRYS_NODISCARD T operator()(const TValue &value) noexcept
     {
-      return T {specified::calc::Value::Create(value.Calculation(), style)};
+      return T {specified::calc::Value::Create(value.Calculation())};
     }
   };
 
@@ -305,29 +235,28 @@ namespace krys::web::css::traits
   {
     template <computed::Numeric TValue>
     requires SameType<typename TValue::CSS, T>
-    KRYS_NODISCARD T operator()(const TValue &value, const RenderStyle &style) noexcept
+    KRYS_NODISCARD T operator()(const TValue &value) noexcept
     {
       if constexpr (computed::DimensionPercentageNumeric<TValue>)
       {
         return krys::SwitchOn(
-          value, [&](const typename TValue::Calc &calc) -> T
-          { return css::ToSpecified<typename T::Calc>(calc, style); },
-          [&](const auto &numeric) -> T { return ToLiteral(numeric, style); });
+          value,
+          [&](const typename TValue::Calc &calc) -> T { return css::ToSpecified<typename T::Calc>(calc); },
+          [&](const auto &numeric) -> T { return ToLiteral(numeric); });
       }
       else
       {
-        return ToLiteral(value, style);
+        return ToLiteral(value);
       }
     }
 
   private:
     template <typename TValue>
-    KRYS_NODISCARD static typename T::Literal ToLiteral(const TValue &value,
-                                                        const RenderStyle &style) noexcept
+    KRYS_NODISCARD static typename T::Literal ToLiteral(const TValue &value) noexcept
     {
       if constexpr (TValue::CSS::Kind == NumericKind::Length)
       {
-        return {value.Unit, css::UnzoomedLength(value, style)};
+        return {value.Unit, value.UnresolvedValue()};
       }
       else
       {

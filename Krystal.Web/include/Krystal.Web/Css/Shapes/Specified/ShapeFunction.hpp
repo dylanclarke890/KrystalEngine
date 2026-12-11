@@ -376,8 +376,8 @@ namespace krys::web::css::specified
 
     Variant<To, By> ToBy;
     SizeOfEllipse Size;
-    web::css::specified::ArcSweep ArcSweep;
-    web::css::specified::ArcSize ArcSize;
+    specified::ArcSweep ArcSweep;
+    specified::ArcSize ArcSize;
     Angle<> Rotation;
 
     KRYS_NODISCARD bool operator==(const ArcCommand &) const noexcept = default;
@@ -424,7 +424,7 @@ namespace krys::web::css::specified
   {
     using CommandsType = CommaSeparated<SmallList<ShapeCommand, 0>>;
 
-    Maybe<web::css::specified::FillRule> FillRule;
+    Maybe<specified::FillRule> FillRule;
     // FIXME: The spec says this should be a <coordinate-pair>, but the tests and some comments indicate it
     // has changed to position.
     Position StartingPoint;

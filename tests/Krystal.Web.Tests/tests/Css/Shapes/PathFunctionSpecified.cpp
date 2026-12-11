@@ -24,9 +24,8 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(MakePath(u8"")) == u8"path(\"\")");
 
     // `nonzero` is the default, so it's omitted.
-    CHECK(SerialiseForTest(MakePath(u8"M 0 0", css::specified::FillRule {keywords::Nonzero {}}))
-          == u8"path(\"M 0 0\")");
-    CHECK(SerialiseForTest(MakePath(u8"M 0 0", css::specified::FillRule {keywords::Evenodd {}}))
+    CHECK(SerialiseForTest(MakePath(u8"M 0 0", css::specified::FillRule::Nonzero)) == u8"path(\"M 0 0\")");
+    CHECK(SerialiseForTest(MakePath(u8"M 0 0", css::specified::FillRule::Evenodd))
           == u8"path(evenodd, \"M 0 0\")");
   }
 
@@ -34,16 +33,15 @@ namespace krys::web::css::tests
   {
     CHECK(MakePath(u8"M 0 0 L 10 10") == MakePath(u8"M0,0L10,10"));
     CHECK(MakePath(u8"M 0 0 L 10 10") != MakePath(u8"M 0 0 L 10 11"));
-    CHECK(MakePath(u8"M 0 0") != MakePath(u8"M 0 0", css::specified::FillRule {keywords::Evenodd {}}));
+    CHECK(MakePath(u8"M 0 0") != MakePath(u8"M 0 0", css::specified::FillRule::Evenodd));
     // An explicit `nonzero` serialises the same as none, but is a different value.
-    CHECK(MakePath(u8"M 0 0") != MakePath(u8"M 0 0", css::specified::FillRule {keywords::Nonzero {}}));
+    CHECK(MakePath(u8"M 0 0") != MakePath(u8"M 0 0", css::specified::FillRule::Nonzero));
     // Relative and absolute commands are different paths, even if they draw the same thing.
     CHECK(MakePath(u8"M 0 0 L 10 10") != MakePath(u8"M 0 0 l 10 10"));
   }
 
   TEST_CASE("PathFunction(Dependencies)", "[CSS][Shapes][PathFunction]")
   {
-    CHECK(CollectDependencies(MakePath(u8"M 0 0", css::specified::FillRule {keywords::Evenodd {}}))
-            .Properties.empty());
+    CHECK(CollectDependencies(MakePath(u8"M 0 0", css::specified::FillRule::Evenodd)).Properties.empty());
   }
 }

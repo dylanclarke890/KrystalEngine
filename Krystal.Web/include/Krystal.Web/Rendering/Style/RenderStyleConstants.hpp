@@ -126,8 +126,6 @@ namespace krys::web
     Both,
   };
 
-  constexpr uint32 FillBoxBitWidth = 3;
-
   enum class FillRepeat : uint8
   {
     Repeat,

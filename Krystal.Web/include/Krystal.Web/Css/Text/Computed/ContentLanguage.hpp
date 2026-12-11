@@ -39,7 +39,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-text-3/#content-language
   struct ContentLanguage
   {
-    ContentLanguage(css::keywords::Auto) noexcept : _platform {null}
+    ContentLanguage(keywords::Auto) noexcept : _platform {null}
     {
     }
 
@@ -73,12 +73,12 @@ namespace krys::web::css::computed
 
       if (IsAuto())
       {
-        return visitor(css::keywords::Auto {});
+        return visitor(keywords::Auto {});
       }
 
       // FIXME: It seems wrong that we extract/serialize the value as a <custom-ident>, given it is parsed as
       // a <string>, but this maintains existing behavior. See https://bugs.webkit.org/show_bug.cgi?id=302724.
-      return visitor(css::CustomIdentifier {_platform});
+      return visitor(CustomIdentifier {_platform});
     }
 
     KRYS_NODISCARD bool operator==(const ContentLanguage &) const noexcept = default;
@@ -100,10 +100,9 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   template <>
-  struct ToPlatform<css::computed::ContentLanguage>
+  struct ToPlatform<computed::ContentLanguage>
   {
-    const CSSOMStringAtom &operator()(const css::computed::ContentLanguage &value
-                                      KRYS_LIFETIME_BOUND) noexcept
+    const CSSOMStringAtom &operator()(const computed::ContentLanguage &value KRYS_LIFETIME_BOUND) noexcept
     {
       return value.GetPlatform();
     }

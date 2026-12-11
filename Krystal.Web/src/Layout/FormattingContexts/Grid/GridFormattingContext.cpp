@@ -110,8 +110,9 @@ namespace krys::web::layout
       // For now, we handle fixed gaps only (not percentages or calc).
       const auto &gridStyle = Root().Style();
 
-      auto columnGap = grid_layout_utils::ComputeGapValue(gridStyle.ColumnGap());
-      auto rowGap = grid_layout_utils::ComputeGapValue(gridStyle.RowGap());
+      auto columnGap =
+        grid_layout_utils::ComputeGapValue(gridStyle.ColumnGap(), gridStyle.UsedZoomForLength());
+      auto rowGap = grid_layout_utils::ComputeGapValue(gridStyle.RowGap(), gridStyle.UsedZoomForLength());
 
       for (auto &gridItemRect : gridItemRects)
       {

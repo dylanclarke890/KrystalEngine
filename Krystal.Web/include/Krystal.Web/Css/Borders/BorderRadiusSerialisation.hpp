@@ -79,6 +79,7 @@ namespace krys::web::css
       using Radius = remove_cvref_t<decltype(corner->Width())>;
       return corner->Width() == Radius {0_css_px} && corner->Height() == Radius {0_css_px};
     };
+
     return isDefault(radii.TopLeft()) && isDefault(radii.TopRight()) && isDefault(radii.BottomRight())
            && isDefault(radii.BottomLeft());
   }

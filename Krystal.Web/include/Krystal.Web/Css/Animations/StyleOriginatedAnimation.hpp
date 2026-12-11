@@ -47,11 +47,11 @@ namespace krys::web::css
     bool _wasPending {false};
     AnimationEffectPhase _previousPhase {AnimationEffectPhase::Idle};
     WeakPtr<Element> _owningElement;
-    Maybe<css::PseudoElementIdentifier> _owningPseudoElementIdentifier;
+    Maybe<PseudoElementIdentifier> _owningPseudoElementIdentifier;
     double _previousIteration {0};
 
   protected:
-    explicit StyleOriginatedAnimation(const css::Styleable &styleable) noexcept;
+    explicit StyleOriginatedAnimation(const Styleable &styleable) noexcept;
 
   public:
     ~StyleOriginatedAnimation() noexcept override;
@@ -61,7 +61,7 @@ namespace krys::web::css
       return true;
     }
 
-    KRYS_NODISCARD Maybe<css::Styleable> OwningElement() const noexcept;
+    KRYS_NODISCARD Maybe<Styleable> OwningElement() const noexcept;
 
     /// @brief Cancels the animation because the style that created it changed, disassociating it from its
     /// owning element.
@@ -97,19 +97,19 @@ namespace krys::web::css
     /// @brief Brings the animation up to date with the owning element's style.
     void FlushPendingStyleChanges() const noexcept;
 
-    KRYS_NODISCARD virtual css::computed::AnimationPlayState BackingAnimationPlayState() const noexcept = 0;
+    KRYS_NODISCARD virtual computed::AnimationPlayState BackingAnimationPlayState() const noexcept = 0;
 
     KRYS_NODISCARD virtual const krys::TimingFunction &BackingAnimationTimingFunction() const noexcept = 0;
 
   protected:
     void Initialize(const RenderStyle *oldStyle, const RenderStyle &newStyle,
-                    const css::StyleResolutionContext &resolutionContext) noexcept;
+                    const StyleResolutionContext &resolutionContext) noexcept;
 
     virtual void SyncPropertiesWithBackingAnimation() noexcept;
 
     KRYS_NODISCARD virtual Ref<StyleOriginatedAnimationEvent>
       CreateEvent(DOMStringAtom eventType, Maybe<Seconds> scheduledTime, double elapsedTime,
-                  const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept = 0;
+                  const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier) noexcept = 0;
 
   private:
     void DisassociateFromOwningElement() noexcept;

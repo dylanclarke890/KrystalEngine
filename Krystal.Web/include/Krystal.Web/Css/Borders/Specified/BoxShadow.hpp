@@ -43,10 +43,10 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-backgrounds-3/#typedef-shadow
   struct SingleBoxShadow
   {
-    Markable<web::css::specified::Color> Color;
-    SpaceSeparated<XAndY<Length<AllUnzoomed>>> Location;
-    Markable<Length<NonNegativeUnzoomed>> Blur;
-    Markable<Length<AllUnzoomed>> Spread;
+    Markable<specified::Color> Color;
+    SpaceSeparated<XAndY<Length<All>>> Location;
+    Markable<Length<NonNegative>> Blur;
+    Markable<Length<All>> Spread;
     Maybe<keywords::Inset> Inset;
 
     KRYS_NODISCARD bool operator==(const SingleBoxShadow &) const noexcept = default;

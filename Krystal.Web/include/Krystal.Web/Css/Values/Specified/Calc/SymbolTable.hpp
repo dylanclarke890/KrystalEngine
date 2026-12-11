@@ -26,15 +26,56 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
+#include <algorithm>
 #include <initializer_list>
 #include <tuple>
 
 namespace krys::web::css
 {
-  enum class UnitType : uint8;
+  /// @brief The symbols a calc() may reference, and the unit each one resolves to.
+  class AllowedSymbols
+  {
+    using AllowedSymbolsList = SmallList<std::tuple<ValueId, UnitType>, 4uz>;
+
+  private:
+    AllowedSymbolsList _table;
+
+  public:
+    AllowedSymbols() noexcept = default;
+
+    AllowedSymbols(AllowedSymbolsList &&mappings) noexcept : _table(krys::move(mappings))
+    {
+    }
+
+    AllowedSymbols &operator=(const AllowedSymbols &) noexcept = default;
+
+    AllowedSymbols(const AllowedSymbols &) noexcept = default;
+
+    AllowedSymbols &operator=(AllowedSymbols &&) noexcept = default;
+
+    AllowedSymbols(AllowedSymbols &&) noexcept = default;
+
+    KRYS_NODISCARD Maybe<UnitType> Get(ValueId id) const noexcept
+    {
+      auto it = std::ranges::find_if(_table, [id](const auto &pair) { return std::get<0>(pair) == id; });
+      if (it != _table.end())
+      {
+        return std::get<1>(*it);
+      }
+
+      return null;
+    }
+
+    KRYS_NODISCARD bool Contains(ValueId id) const noexcept
+    {
+      return Get(id).has_value();
+    }
+  };
 
   /// @brief Values for the symbols (e.g. the channel keywords of relative colours) a calc() may reference.
   class SymbolTable
@@ -47,7 +88,8 @@ namespace krys::web::css
     };
 
   private:
-    HashMap<ValueId, Entry> _table;
+    // A relative colour has at most four channel keywords, so a linear search is enough.
+    SmallList<std::tuple<ValueId, Entry>, 4uz> _table;
 
   public:
     SymbolTable() noexcept = default;
@@ -56,15 +98,16 @@ namespace krys::web::css
     {
       for (const auto &[id, unit, value] : initializer)
       {
-        _table.emplace(id, Entry {unit, value});
+        _table.emplace_back(id, Entry {unit, value});
       }
     }
 
     KRYS_NODISCARD Maybe<Entry> Get(ValueId id) const noexcept
     {
-      if (const auto it = _table.find(id); it != _table.end())
+      auto it = std::ranges::find_if(_table, [id](const auto &pair) { return std::get<0>(pair) == id; });
+      if (it != _table.end())
       {
-        return it->second;
+        return std::get<1>(*it);
       }
 
       return null;
@@ -72,7 +115,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD bool Contains(ValueId id) const noexcept
     {
-      return _table.contains(id);
+      return Get(id).has_value();
     }
   };
 }

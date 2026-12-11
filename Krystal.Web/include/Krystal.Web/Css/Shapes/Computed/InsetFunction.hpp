@@ -42,18 +42,18 @@ namespace krys::web::css::computed
 {
   struct Inset
   {
-    using InsetsType = css::SpaceSeparated<css::Coalescing<RectEdges<css::computed::LengthPercentage<>>>>;
+    using InsetsType = SpaceSeparated<Coalescing<RectEdges<computed::LengthPercentage<>>>>;
 
     InsetsType Insets;
-    css::computed::BorderRadius Radii;
+    computed::BorderRadius Radii;
 
-    KRYS_NODISCARD bool operator==(const css::computed::Inset &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const computed::Inset &) const noexcept = default;
   };
 
-  using InsetFunction = css::FunctionNotation<css::ValueId::Inset, css::computed::Inset>;
+  using InsetFunction = FunctionNotation<ValueId::Inset, computed::Inset>;
 
   template <size_t I>
-  const auto &get(const css::computed::Inset &value)
+  const auto &get(const computed::Inset &value)
   {
     if constexpr (!I)
     {
@@ -69,9 +69,9 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct PathComputation<css::computed::Inset>
+  struct PathComputation<computed::Inset>
   {
-    KRYS_NODISCARD web::Path operator()(const css::computed::Inset &, const RectF &) noexcept;
+    KRYS_NODISCARD web::Path operator()(const computed::Inset &, const RectF &, ZoomFactor) noexcept;
   };
 }
 

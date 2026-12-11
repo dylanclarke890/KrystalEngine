@@ -65,32 +65,32 @@ namespace krys::web::css::computed
     };
 
     constexpr static int NumCSSPropertyIdBits = 14;
-    static_assert(css::TotalPropertyIdValues <= (1 << NumCSSPropertyIdBits),
+    static_assert(TotalPropertyIdValues <= (1 << NumCSSPropertyIdBits),
                   "css::PropertyId should fit in 14 bits");
 
   private:
     Feature _feature {Feature::Property};
-    uint16 _cssPropertyId : NumCSSPropertyIdBits {static_cast<uint16>(css::PropertyId::Invalid)};
+    uint16 _cssPropertyId : NumCSSPropertyIdBits {static_cast<uint16>(PropertyId::Invalid)};
 
   public:
-    WillChangeAnimatableFeature(Feature, css::PropertyId = css::PropertyId::Invalid) noexcept;
+    WillChangeAnimatableFeature(Feature, PropertyId = PropertyId::Invalid) noexcept;
 
     KRYS_NODISCARD Feature GetFeature() const noexcept
     {
       return _feature;
     }
 
-    KRYS_NODISCARD css::PropertyId Property() const noexcept
+    KRYS_NODISCARD PropertyId Property() const noexcept
     {
-      return GetFeature() == Feature::Property ? static_cast<css::PropertyId>(_cssPropertyId)
-                                               : css::PropertyId::Invalid;
+      return GetFeature() == Feature::Property ? static_cast<PropertyId>(_cssPropertyId)
+                                               : PropertyId::Invalid;
     }
 
-    KRYS_NODISCARD static bool PropertyCreatesStackingContext(css::PropertyId) noexcept;
+    KRYS_NODISCARD static bool PropertyCreatesStackingContext(PropertyId) noexcept;
 
-    KRYS_NODISCARD static bool PropertyTriggersCompositing(css::PropertyId) noexcept;
+    KRYS_NODISCARD static bool PropertyTriggersCompositing(PropertyId) noexcept;
 
-    KRYS_NODISCARD static bool PropertyTriggersCompositingOnBoxesOnly(css::PropertyId) noexcept;
+    KRYS_NODISCARD static bool PropertyTriggersCompositingOnBoxesOnly(PropertyId) noexcept;
 
     template <typename... F>
     decltype(auto) SwitchOn(F &&...f) const noexcept
@@ -99,9 +99,9 @@ namespace krys::web::css::computed
 
       switch (_feature)
       {
-        case Feature::ScrollPosition: return visitor(css::keywords::ScrollPosition {});
-        case Feature::Contents:       return visitor(css::keywords::Contents {});
-        case Feature::Property:       return visitor(css::PropertyIdentifier {Property()});
+        case Feature::ScrollPosition: return visitor(keywords::ScrollPosition {});
+        case Feature::Contents:       return visitor(keywords::Contents {});
+        case Feature::Property:       return visitor(PropertyIdentifier {Property()});
       }
       krys_unreachable();
     }
@@ -129,7 +129,7 @@ namespace krys::web::css::computed
 
       Data() noexcept = default;
 
-      Data(Feature feature, css::PropertyId propertyId) noexcept
+      Data(Feature feature, PropertyId propertyId) noexcept
       {
         AddFeature(feature, propertyId);
       }
@@ -140,7 +140,7 @@ namespace krys::web::css::computed
         return AdoptRef(*new Data);
       }
 
-      KRYS_NODISCARD static Ref<Data> Create(Feature feature, css::PropertyId propertyId) noexcept
+      KRYS_NODISCARD static Ref<Data> Create(Feature feature, PropertyId propertyId) noexcept
       {
         return AdoptRef(*new Data(feature, propertyId));
       }
@@ -149,7 +149,7 @@ namespace krys::web::css::computed
 
       KRYS_NODISCARD bool ContainsContents() const noexcept;
 
-      KRYS_NODISCARD bool ContainsProperty(css::PropertyId) const noexcept;
+      KRYS_NODISCARD bool ContainsProperty(PropertyId) const noexcept;
 
       KRYS_NODISCARD bool CreatesContainingBlockForAbsolutelyPositioned(bool isRootElement) const noexcept;
 
@@ -172,7 +172,7 @@ namespace krys::web::css::computed
         return _canTriggerCompositingOnInline;
       }
 
-      void AddFeature(Feature, css::PropertyId) noexcept;
+      void AddFeature(Feature, PropertyId) noexcept;
 
       KRYS_NODISCARD const_iterator begin() const noexcept
       {
@@ -198,8 +198,7 @@ namespace krys::web::css::computed
     {
     }
 
-    WillChangeAnimatableFeatures(Feature feature,
-                                 css::PropertyId propertyId = css::PropertyId::Invalid) noexcept
+    WillChangeAnimatableFeatures(Feature feature, PropertyId propertyId = PropertyId::Invalid) noexcept
         : _data {Data::Create(feature, propertyId)}
     {
     }
@@ -214,7 +213,7 @@ namespace krys::web::css::computed
       return _data->ContainsContents();
     }
 
-    KRYS_NODISCARD bool ContainsProperty(css::PropertyId property) const noexcept
+    KRYS_NODISCARD bool ContainsProperty(PropertyId property) const noexcept
     {
       return _data->ContainsProperty(property);
     }
@@ -249,7 +248,7 @@ namespace krys::web::css::computed
       return _data->CanTriggerCompositingOnInline();
     }
 
-    void AddFeature(Feature feature, css::PropertyId property = css::PropertyId::Invalid) noexcept
+    void AddFeature(Feature feature, PropertyId property = PropertyId::Invalid) noexcept
     {
       _data->AddFeature(feature, property);
     }
@@ -273,7 +272,7 @@ namespace krys::web::css::computed
     RefPtr<WillChangeAnimatableFeatures::Data> _data;
 
   public:
-    WillChange(css::keywords::Auto) noexcept : _data {nullptr}
+    WillChange(keywords::Auto) noexcept : _data {nullptr}
     {
     }
 
@@ -283,7 +282,7 @@ namespace krys::web::css::computed
     }
 
     WillChange(WillChangeAnimatableFeature::Feature feature,
-               css::PropertyId propertyId = css::PropertyId::Invalid) noexcept
+               PropertyId propertyId = PropertyId::Invalid) noexcept
         : _data {WillChangeAnimatableFeatures::Data::Create(feature, propertyId)}
     {
     }
@@ -305,7 +304,7 @@ namespace krys::web::css::computed
 
       if (IsAuto())
       {
-        return visitor(css::keywords::Auto {});
+        return visitor(keywords::Auto {});
       }
       return visitor(WillChangeAnimatableFeatures {ShareRef(*_data)});
     }
@@ -320,7 +319,7 @@ namespace krys::web::css::computed
       return _data && _data->ContainsContents();
     }
 
-    KRYS_NODISCARD bool ContainsProperty(css::PropertyId property) const noexcept
+    KRYS_NODISCARD bool ContainsProperty(PropertyId property) const noexcept
     {
       return _data && _data->ContainsProperty(property);
     }
@@ -373,7 +372,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::WillChange>
   {
     KRYS_NODISCARD computed::WillChange operator()(const specified::WillChange &,
-                                                   const css::StyleBuilderState &) noexcept;
+                                                   const StyleBuilderState &) noexcept;
   };
 }
 

@@ -52,7 +52,7 @@ namespace krys::web::css
     constexpr static UnitType UnitTypes[] = {UnitType::dppx, UnitType::x, UnitType::dpi, UnitType::dpcm};
     constexpr static auto Count = std::size(UnitTypes);
     constexpr static auto Canonical = ResolutionUnit::Dppx;
-    constexpr static auto Kind = css::NumericKind::Resolution;
+    constexpr static auto Kind = NumericKind::Resolution;
 
     KRYS_NODISCARD consteval static bool IsValidRangeForKind(NumericRange range) noexcept
     {

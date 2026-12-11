@@ -49,7 +49,7 @@ namespace krys::web::css
     constexpr utf8_stringview WhiteSesameDot = u8"﹆";
 
     KRYS_NODISCARD const CSSOMStringAtom &
-      MarkStringFromShape(const css::computed::TextEmphasisStyle::Shape &markShape) noexcept
+      MarkStringFromShape(const computed::TextEmphasisStyle::Shape &markShape) noexcept
     {
       auto pick = [&](const CSSOMStringAtom &filled, const CSSOMStringAtom &open) -> const CSSOMStringAtom &
       {
@@ -101,7 +101,7 @@ namespace krys::web::css::computed
   CSSOMStringAtom TextEmphasisStyle::MarkString() const noexcept
   {
     return krys::SwitchOn(
-      Value, [&](const css::keywords::None &) -> CSSOMStringAtom { return null; },
+      Value, [&](const keywords::None &) -> CSSOMStringAtom { return null; },
       [&](const Shape &shape) -> CSSOMStringAtom { return css::MarkStringFromShape(shape); },
       [&](const CSSOMStringAtom &customMark) -> CSSOMStringAtom { return customMark; });
   }
@@ -129,7 +129,7 @@ namespace krys::web::css::traits
 {
   computed::TextEmphasisStyle
     ToComputed<computed::TextEmphasisStyle>::operator()(const specified::TextEmphasisStyle &value,
-                                                        const css::StyleBuilderState &state) noexcept
+                                                        const StyleBuilderState &state) noexcept
   {
     using Computed = computed::TextEmphasisStyle;
 

@@ -33,8 +33,8 @@ namespace krys::web::css
 {
   // MARK: StyleDifferenceResult::Layout
 
-  static bool PositionChangeIsMovementOnly(const css::computed::InsetBox &a, const css::computed::InsetBox &b,
-                                           const css::computed::PreferredSize &width) noexcept
+  static bool PositionChangeIsMovementOnly(const computed::InsetBox &a, const computed::InsetBox &b,
+                                           const computed::PreferredSize &width) noexcept
   {
     // If any unit types are different, then we can't guarantee
     // that this was just a movement.
@@ -347,21 +347,20 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.UsedContain().contains(css::computed::ContainValue::Size)
-          != b.UsedContain().contains(css::computed::ContainValue::Size)
-        || a.UsedContain().contains(css::computed::ContainValue::InlineSize)
-             != b.UsedContain().contains(css::computed::ContainValue::InlineSize)
-        || a.UsedContain().contains(css::computed::ContainValue::Layout)
-             != b.UsedContain().contains(css::computed::ContainValue::Layout))
+    if (a.UsedContain().contains(computed::ContainValue::Size)
+          != b.UsedContain().contains(computed::ContainValue::Size)
+        || a.UsedContain().contains(computed::ContainValue::InlineSize)
+             != b.UsedContain().contains(computed::ContainValue::InlineSize)
+        || a.UsedContain().contains(computed::ContainValue::Layout)
+             != b.UsedContain().contains(computed::ContainValue::Layout))
     {
       return true;
     }
 
     // content-visibility:hidden turns on contain:size which requires relayout.
-    if ((static_cast<css::computed::ContentVisibility>(a.ContentVisibility)
-         == css::computed::ContentVisibility::Hidden)
-        != (static_cast<css::computed::ContentVisibility>(b.ContentVisibility)
-            == css::computed::ContentVisibility::Hidden))
+    if ((static_cast<computed::ContentVisibility>(a.ContentVisibility) == computed::ContentVisibility::Hidden)
+        != (static_cast<computed::ContentVisibility>(b.ContentVisibility)
+            == computed::ContentVisibility::Hidden))
     {
       return true;
     }
@@ -524,14 +523,14 @@ namespace krys::web::css
           return true;
         }
 
-        if (a.Position() != css::computed::PositionType::Static)
+        if (a.Position() != computed::PositionType::Static)
         {
           if (a.NonInheritedData().SurroundData->Inset != b.NonInheritedData().SurroundData->Inset)
           {
             // FIXME: We would like to use SimplifiedLayout for relative positioning, but we can't quite do
             // that yet. We need to make sure SimplifiedLayout can operate correctly on RenderInlines (we will
             // need to add a selfNeedsSimplifiedLayout bit in order to not get confused and taint every line).
-            if (a.Position() != css::computed::PositionType::Absolute)
+            if (a.Position() != computed::PositionType::Absolute)
             {
               return true;
             }
@@ -598,8 +597,7 @@ namespace krys::web::css
       return true;
     }
 
-    if (static_cast<css::computed::Display>(a.GetNonInheritedFlags().EffectiveDisplay)
-        >= css::computed::Display::Table)
+    if (static_cast<computed::Display>(a.GetNonInheritedFlags().EffectiveDisplay) >= computed::Display::Table)
     {
       if (a.GetInheritedFlags().BorderCollapse != b.GetInheritedFlags().BorderCollapse
           || a.GetInheritedFlags().EmptyCells != b.GetInheritedFlags().EmptyCells
@@ -612,29 +610,29 @@ namespace krys::web::css
       // In the collapsing border model, 'hidden' suppresses other borders, while 'none'
       // does not, so these style differences can be width differences.
       if (a.GetInheritedFlags().BorderCollapse
-          && ((a.BorderTopStyle() == css::computed::BorderStyle::Hidden
-               && b.BorderTopStyle() == css::computed::BorderStyle::None)
-              || (a.BorderTopStyle() == css::computed::BorderStyle::None
-                  && b.BorderTopStyle() == css::computed::BorderStyle::Hidden)
-              || (a.BorderBottomStyle() == css::computed::BorderStyle::Hidden
-                  && b.BorderBottomStyle() == css::computed::BorderStyle::None)
-              || (a.BorderBottomStyle() == css::computed::BorderStyle::None
-                  && b.BorderBottomStyle() == css::computed::BorderStyle::Hidden)
-              || (a.BorderLeftStyle() == css::computed::BorderStyle::Hidden
-                  && b.BorderLeftStyle() == css::computed::BorderStyle::None)
-              || (a.BorderLeftStyle() == css::computed::BorderStyle::None
-                  && b.BorderLeftStyle() == css::computed::BorderStyle::Hidden)
-              || (a.BorderRightStyle() == css::computed::BorderStyle::Hidden
-                  && b.BorderRightStyle() == css::computed::BorderStyle::None)
-              || (a.BorderRightStyle() == css::computed::BorderStyle::None
-                  && b.BorderRightStyle() == css::computed::BorderStyle::Hidden)))
+          && ((a.BorderTopStyle() == computed::BorderStyle::Hidden
+               && b.BorderTopStyle() == computed::BorderStyle::None)
+              || (a.BorderTopStyle() == computed::BorderStyle::None
+                  && b.BorderTopStyle() == computed::BorderStyle::Hidden)
+              || (a.BorderBottomStyle() == computed::BorderStyle::Hidden
+                  && b.BorderBottomStyle() == computed::BorderStyle::None)
+              || (a.BorderBottomStyle() == computed::BorderStyle::None
+                  && b.BorderBottomStyle() == computed::BorderStyle::Hidden)
+              || (a.BorderLeftStyle() == computed::BorderStyle::Hidden
+                  && b.BorderLeftStyle() == computed::BorderStyle::None)
+              || (a.BorderLeftStyle() == computed::BorderStyle::None
+                  && b.BorderLeftStyle() == computed::BorderStyle::Hidden)
+              || (a.BorderRightStyle() == computed::BorderStyle::Hidden
+                  && b.BorderRightStyle() == computed::BorderStyle::None)
+              || (a.BorderRightStyle() == computed::BorderStyle::None
+                  && b.BorderRightStyle() == computed::BorderStyle::Hidden)))
       {
         return true;
       }
     }
 
-    if (static_cast<css::computed::Display>(a.GetNonInheritedFlags().EffectiveDisplay)
-        == css::computed::Display::ListItem)
+    if (static_cast<computed::Display>(a.GetNonInheritedFlags().EffectiveDisplay)
+        == computed::Display::ListItem)
     {
       if (a.GetInheritedFlags().ListStylePosition != b.GetInheritedFlags().ListStylePosition
           || a.RareInheritedData().ListStyleType != b.RareInheritedData().ListStyleType)
@@ -666,8 +664,8 @@ namespace krys::web::css
       return true;
     }
 
-    if ((a.UsedVisibility() == css::computed::Visibility::Collapse)
-        != (b.UsedVisibility() == css::computed::Visibility::Collapse))
+    if ((a.UsedVisibility() == computed::Visibility::Collapse)
+        != (b.UsedVisibility() == computed::Visibility::Collapse))
     {
       return true;
     }
@@ -706,7 +704,7 @@ namespace krys::web::css
     ChangeRequiresOutOfFlowMovementLayoutOnly(const RenderStyle &a, const RenderStyle &b,
                                               EnumSet<StyleDifferenceContextSensitiveProperty> &) noexcept
   {
-    if (a.Position() != css::computed::PositionType::Absolute)
+    if (a.Position() != computed::PositionType::Absolute)
     {
       return false;
     }
@@ -785,7 +783,7 @@ namespace krys::web::css
         }
       }
 
-      if (a.Position() != css::computed::PositionType::Static)
+      if (a.Position() != computed::PositionType::Static)
       {
         if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
         {
@@ -837,7 +835,7 @@ namespace krys::web::css
 
   static bool RequiresPainting(const RenderStyle &style) noexcept
   {
-    if (style.UsedVisibility() == css::computed::Visibility::Hidden)
+    if (style.UsedVisibility() == computed::Visibility::Hidden)
     {
       return false;
     }
@@ -898,7 +896,7 @@ namespace krys::web::css
     return !a.ContainsCurrentColor();
   }
 
-  static bool ColorChangeRequiresRepaint(const css::computed::Color &a, const css::computed::Color &b,
+  static bool ColorChangeRequiresRepaint(const computed::Color &a, const computed::Color &b,
                                          bool currentColorDiffers) noexcept
   {
     if (a != b)
@@ -1049,8 +1047,7 @@ namespace krys::web::css
               return true;
             }
           }
-          else if (auto propertyId = css::PropertyIdFromName(name.View());
-                   propertyId != css::PropertyId::Invalid)
+          else if (auto propertyId = css::PropertyIdFromName(name.View()); propertyId != PropertyId::Invalid)
           {
             if (extractor.PropertyValueSerialisationInStyle(a, propertyId)
                 != extractor.PropertyValueSerialisationInStyle(b, propertyId))

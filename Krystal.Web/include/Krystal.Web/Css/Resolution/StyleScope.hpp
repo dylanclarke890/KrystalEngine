@@ -111,10 +111,10 @@ namespace krys::web::css
     struct StyleSheetChange
     {
       ResolverUpdateType UpdateType;
-      List<Ref<css::StyleSheetContents>> AddedSheets;
+      List<Ref<StyleSheetContents>> AddedSheets;
     };
 
-    using ResolverSharingKey = std::tuple<List<RefPtr<css::StyleSheetContents>>, bool, bool>;
+    using ResolverSharingKey = std::tuple<List<RefPtr<StyleSheetContents>>, bool, bool>;
 
     // These things affect evaluation of viewport dependent media queries.
     using MediaQueryViewportState = std::tuple<SizeI, float, bool>;
@@ -156,7 +156,7 @@ namespace krys::web::css
     bool _isUpdatingStyleResolver {false};
 
     const UniquePtr<CustomPropertyRegistry> _customPropertyRegistry;
-    const UniquePtr<css::CounterStyleRegistry> _counterStyleRegistry;
+    const UniquePtr<CounterStyleRegistry> _counterStyleRegistry;
 
     HashMap<ResolverSharingKey, Ref<StyleResolver>, ResolverSharingKeyHash> _sharedShadowTreeResolvers;
 
@@ -309,12 +309,12 @@ namespace krys::web::css
       return *_customPropertyRegistry;
     }
 
-    KRYS_NODISCARD const css::CounterStyleRegistry &GetCounterStyleRegistry() const noexcept
+    KRYS_NODISCARD const CounterStyleRegistry &GetCounterStyleRegistry() const noexcept
     {
       return *_counterStyleRegistry;
     }
 
-    KRYS_NODISCARD css::CounterStyleRegistry &GetCounterStyleRegistry() noexcept
+    KRYS_NODISCARD CounterStyleRegistry &GetCounterStyleRegistry() noexcept
     {
       return *_counterStyleRegistry;
     }
@@ -363,7 +363,7 @@ namespace krys::web::css
     /// @see https://drafts.csswg.org/css-scoping-1/#shadow-names
     template <typename TFunction>
     KRYS_NODISCARD static auto ResolveTreeScopedReference(const Element &element,
-                                                          const css::computed::ScopedName &reference,
+                                                          const computed::ScopedName &reference,
                                                           const TFunction &function) noexcept;
 
     /// @brief Invalidates the styles that depend on the last layout.
@@ -446,8 +446,7 @@ namespace krys::web::css
   };
 
   template <typename TFunction>
-  auto StyleScope::ResolveTreeScopedReference(const Element &element,
-                                              const css::computed::ScopedName &reference,
+  auto StyleScope::ResolveTreeScopedReference(const Element &element, const computed::ScopedName &reference,
                                               const TFunction &function) noexcept
   {
     using ReturnType = std::invoke_result_t<TFunction, const StyleScope &, const CSSOMStringAtom &>;

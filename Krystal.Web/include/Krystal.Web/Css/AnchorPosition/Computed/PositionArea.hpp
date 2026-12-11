@@ -94,7 +94,7 @@ namespace krys::web::css::computed
 
   struct PositionArea
   {
-    PositionArea(css::keywords::None) noexcept
+    PositionArea(keywords::None) noexcept
     {
     }
 
@@ -123,7 +123,7 @@ namespace krys::web::css::computed
       auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
       if (IsNone())
       {
-        return visitor(css::keywords::None {});
+        return visitor(keywords::None {});
       }
       return visitor(*_value);
     }
@@ -141,7 +141,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::PositionArea>
   {
     KRYS_NODISCARD computed::PositionArea operator()(const specified::PositionArea &,
-                                                     const css::StyleBuilderState &) noexcept;
+                                                     const StyleBuilderState &) noexcept;
   };
 
   template <>

@@ -42,7 +42,7 @@
 
 namespace krys::web::css::parse_property
 {
-  Maybe<css::specified::SingleTransitionProperty>
+  Maybe<specified::SingleTransitionProperty>
     ConsumeSingleTransitionPropertyOrNone(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // This variant of <single-transition-property> is used for the slightly different
@@ -53,23 +53,23 @@ namespace krys::web::css::parse_property
 
     if (ConsumeIdent<ValueId::None>(tokens))
     {
-      return css::specified::SingleTransitionProperty {keywords::None {}};
+      return specified::SingleTransitionProperty {keywords::None {}};
     }
 
-    return Parse<css::specified::SingleTransitionProperty>(tokens, state);
+    return Parse<specified::SingleTransitionProperty>(tokens, state);
   }
 
-  Maybe<CommaSeparated<SmallList<css::specified::SingleTransitionProperty, 0>>>
+  Maybe<CommaSeparated<SmallList<specified::SingleTransitionProperty, 0>>>
     ConsumeTransitionProperty(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'transition-property'> = none | <single-transition-property>#
     // https://drafts.csswg.org/css-transitions-1/#propdef-transition-property
     if (ConsumeIdent<ValueId::None>(tokens))
     {
-      return CommaSeparated<SmallList<css::specified::SingleTransitionProperty, 0>> {
-        {css::specified::SingleTransitionProperty {keywords::None {}}}};
+      return CommaSeparated<SmallList<specified::SingleTransitionProperty, 0>> {
+        {specified::SingleTransitionProperty {keywords::None {}}}};
     }
-    return Parse<CommaSeparated<SmallList<css::specified::SingleTransitionProperty, 0>>>(tokens, state);
+    return Parse<CommaSeparated<SmallList<specified::SingleTransitionProperty, 0>>>(tokens, state);
   }
 
   bool ConsumeTransitionShorthand(TokenRange &tokens, PropertyParserState &state,
@@ -90,11 +90,11 @@ namespace krys::web::css::parse_property
       {
         case PropertyId::TransitionDelay:
         {
-          return CreateItemProperty(property, Parse<css::specified::Time<>>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::Time<>>(tokens, state));
         }
         case PropertyId::TransitionDuration:
         {
-          return CreateItemProperty(property, Parse<css::specified::Time<NonNegative>>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::Time<NonNegative>>(tokens, state));
         }
         case PropertyId::TransitionProperty:
         {
@@ -102,11 +102,11 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::TransitionTimingFunction:
         {
-          return CreateItemProperty(property, Parse<css::specified::EasingFunction>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::EasingFunction>(tokens, state));
         }
         case PropertyId::TransitionBehavior:
         {
-          return CreateItemProperty(property, Parse<css::specified::TransitionBehavior>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::TransitionBehavior>(tokens, state));
         }
         default:
         {

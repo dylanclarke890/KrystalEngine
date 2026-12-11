@@ -43,9 +43,9 @@ namespace krys::web::css::specified
   {
     struct Component
     {
-      using PercentageType = css::specified::Percentage<NumericRange {0, 100}>;
+      using PercentageType = specified::Percentage<NumericRange {0, 100}>;
 
-      css::specified::Color Color;
+      specified::Color Color;
       Maybe<PercentageType> Percentage;
 
       KRYS_NODISCARD bool operator==(const Component &) const noexcept = default;
