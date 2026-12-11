@@ -176,6 +176,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 
 ### From the specs
 
+- Border, outline and column-rule widths are snapped to device pixels after the `zoom` applies, as in Chrome, not when computed; the specifications snap the computed width, before the zoom, which can leave a zoomed border a fraction of a device pixel (`UsedLineWidth`). The computed width is kept unsnapped and `getComputedStyle()` reports the snapped width without the zoom.
 - There's no history, so every link is unvisited: `:visited` never matches and there are no visited link styles (no per-link-state cascade, visited colours or `<body vlink>` colour). `:link` matches every link.
 
 ### From Chrome
