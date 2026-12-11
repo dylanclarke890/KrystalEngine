@@ -90,13 +90,25 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::LineWidth operator()(const specified::LineWidth &,
                                                   const StyleBuilderState &) noexcept;
   };
+
+  /// @brief Serialises the width snapped as it's used, without the zoom, as `getComputedStyle()` reports it.
+  template <>
+  struct Serialise<computed::LineWidth>
+  {
+    void operator()(StringBuilder &, const computed::LineWidth &, const RenderStyle &) noexcept;
+  };
 }
 
 namespace krys::web::css
 {
-  /// @brief The used width of @p value at @p zoom: snapped to device pixels, and at least a device pixel
-  /// unless it's 0. A width of at least 1px stays at least 1px when it's zoomed out, so that it doesn't
-  /// vanish.
+  /// @brief @p length (in CSS pixels) snapped as a border width: a whole number of device pixels, at least
+  /// one unless it's 0.
+  KRYS_NODISCARD float SnapAsBorderWidth(float length, float deviceScaleFactor) noexcept;
+
+  /// @brief The used width of @p value: zoomed, then snapped as a border width. The computed width isn't
+  /// snapped, since how many device pixels it is depends on the zoom.
+  /// @note The specification snaps the computed value, before the zoom applies, which leaves a zoomed width
+  /// that isn't a whole number of device pixels; Chrome snaps the zoomed width too.
   /// @see https://drafts.csswg.org/css-backgrounds-4/#snap-as-a-border-width
   KRYS_NODISCARD float UsedLineWidth(const computed::LineWidth &value, ZoomFactor zoom) noexcept;
 

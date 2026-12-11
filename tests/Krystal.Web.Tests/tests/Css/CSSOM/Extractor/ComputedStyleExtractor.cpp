@@ -351,6 +351,21 @@ namespace krys::web::css::tests
     CHECK(Computed(ea, css::PropertyId::Transform) == "matrix(1, 0, 0, 1, 11, 3)");
   }
 
+  TEST_CASE("ComputedStyleExtractor: border widths are snapped once they're zoomed",
+            "[Style][ComputedStyleExtractor]")
+  {
+    ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
+      #a { zoom: 2; border: 1.5px solid; outline: 2.7px solid }
+      #b { border: 1.5px solid }
+    </style><div id=a></div><div id=b></div>)"};
+    // 3 device pixels at zoom 2, and 5.4 snapped to 5.
+    ComputedStyleExtractor ea {&fixture.ById(u8"a")};
+    CHECK(Computed(ea, css::PropertyId::BorderTopWidth) == "1.5px");
+    CHECK(Computed(ea, css::PropertyId::OutlineWidth) == "2.5px");
+    ComputedStyleExtractor eb {&fixture.ById(u8"b")};
+    CHECK(Computed(eb, css::PropertyId::BorderTopWidth) == "1px");
+  }
+
   TEST_CASE("ComputedStyleExtractor: every font property keeps its own value",
             "[Style][ComputedStyleExtractor]")
   {

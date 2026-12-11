@@ -141,10 +141,31 @@ namespace krys::web::css::tests
     CHECK(Convert<css::computed::LineWidth, PropertyId::BorderTopWidth>(u8"thin").Value == 1_css_px);
     CHECK(Convert<css::computed::LineWidth, PropertyId::BorderTopWidth>(u8"medium").Value == 3_css_px);
     CHECK(Convert<css::computed::LineWidth, PropertyId::BorderTopWidth>(u8"thick").Value == 5_css_px);
-    CHECK(Convert<css::computed::LineWidth, PropertyId::BorderTopWidth>(u8"2.7px").Value == 2_css_px);
-    // Widths below a device pixel round up to one, so borders don't vanish.
-    CHECK(Convert<css::computed::LineWidth, PropertyId::BorderTopWidth>(u8"0.2px").Value == 1_css_px);
+    // The computed width isn't snapped: how many device pixels it is depends on the zoom.
+    auto fractional = Convert<css::computed::LineWidth, PropertyId::BorderTopWidth>(u8"2.7px");
+    CHECK(fractional.Value.UnresolvedValue() == Catch::Approx(2.7));
     CHECK(Convert<css::computed::LineWidth, PropertyId::BorderTopWidth>(u8"0").IsZero());
     CHECK(Serialised(Convert<css::computed::LineWidth, PropertyId::BorderTopWidth>(u8"thick")) == "5px");
+    // It's serialised as it's used, without the zoom.
+    CHECK(Serialised(fractional) == "2px");
+    CHECK(Serialised(Convert<css::computed::LineWidth, PropertyId::BorderTopWidth>(u8"0.2px")) == "1px");
+
+    SECTION("used widths")
+    {
+      auto width = [](float px)
+      {
+        return css::computed::LineWidth {css::computed::LineWidth::Length {px}};
+      };
+      // Snapped once the zoom applies, so a fractional width can make a whole one.
+      CHECK(css::UsedLineWidth(width(1.5f), css::ZoomFactor {2.0f, 1.0f}) == 3);
+      CHECK(css::UsedLineWidth(width(2.7f), css::ZoomFactor {1.0f, 1.0f}) == 2);
+      // Widths below a device pixel round up to one, so borders don't vanish.
+      CHECK(css::UsedLineWidth(width(0.2f), css::ZoomFactor {1.0f, 1.0f}) == 1);
+      CHECK(css::UsedLineWidth(width(0.0f), css::ZoomFactor {2.0f, 1.0f}) == 0);
+      // A device pixel on a 2x display is half a CSS pixel.
+      CHECK(css::UsedLineWidth(width(1.0f), css::ZoomFactor {0.5f, 2.0f}) == 0.5f);
+      CHECK(css::UsedLineWidth(width(1.3f), css::ZoomFactor {1.0f, 2.0f}) == 1);
+      CHECK(css::UsedLineWidth(width(0.1f), css::ZoomFactor {1.0f, 2.0f}) == 0.5f);
+    }
   }
 }

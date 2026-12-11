@@ -35,25 +35,31 @@
 
 namespace krys::web::css
 {
-  float UsedLineWidth(const computed::LineWidth &value, ZoomFactor zoom) noexcept
+  float SnapAsBorderWidth(float length, float deviceScaleFactor) noexcept
   {
-    // The computed width is snapped already.
-    auto width = value.Value.UnresolvedValue();
-    if (zoom.Value == 1.0f)
+    // 1. Assert: len is non-negative.
+    krys_debug_assert(length >= 0);
+
+    // 2. If len is an integer number of device pixels, do nothing.
+    auto devicePixels = length * deviceScaleFactor;
+    if (devicePixels == std::floor(devicePixels))
     {
-      return width;
+      return length;
     }
 
-    auto result = width * zoom.Value;
-    if (zoom.Value < 1.0f && result < 1.0f && width >= 1.0f)
+    // 3. If len is greater than zero, but less than 1 device pixel, round len up to 1 device pixel.
+    if (devicePixels < 1)
     {
-      return 1.0f;
+      return 1 / deviceScaleFactor;
     }
-    if (auto minimumLineWidth = 1.0f / zoom.DeviceScaleFactor; result > 0.0f && result < minimumLineWidth)
-    {
-      return minimumLineWidth;
-    }
-    return FloorToDevicePixel(result, zoom.DeviceScaleFactor);
+
+    // 4. If len is greater than 1 device pixel, round it down to the nearest integer number of device pixels.
+    return std::floor(devicePixels) / deviceScaleFactor;
+  }
+
+  float UsedLineWidth(const computed::LineWidth &value, ZoomFactor zoom) noexcept
+  {
+    return SnapAsBorderWidth(value.Value.UnresolvedValue() * zoom.Value, zoom.DeviceScaleFactor);
   }
 
   FloatBoxExtent
@@ -86,8 +92,7 @@ namespace krys::web::css::traits
   computed::LineWidth ToComputed<computed::LineWidth>::operator()(const specified::LineWidth &value,
                                                                   const StyleBuilderState &state) noexcept
   {
-    // Snapped as a border width in CSS pixels; `UsedLineWidth` snaps the zoomed width again.
-    auto deviceScaleFactor = state.Style().DeviceScaleFactor();
+    // Not snapped: `UsedLineWidth` snaps the zoomed width.
     auto fromKeyword = [](float width) -> computed::LineWidth
     {
       return computed::LineWidth::Length {width};
@@ -99,13 +104,14 @@ namespace krys::web::css::traits
       [&](const auto &number) -> computed::LineWidth
       {
         specified::Length<NonNegative> length {number};
-        auto result = css::ToComputed(length, state.CssToLengthConversionData()).UnresolvedValue();
-        if (auto minimumLineWidth = 1.0f / deviceScaleFactor; result > 0.0f && result < minimumLineWidth)
-        {
-          return computed::LineWidth::Length {minimumLineWidth};
-        }
-
-        return computed::LineWidth::Length {FloorToDevicePixel(result, deviceScaleFactor)};
+        return css::ToComputed(length, state.CssToLengthConversionData());
       });
+  }
+
+  void Serialise<computed::LineWidth>::operator()(StringBuilder &builder, const computed::LineWidth &value,
+                                                  const RenderStyle &style) noexcept
+  {
+    auto zoom = style.UsedZoomForLength();
+    css::Serialise(builder, computed::LineWidth::Length {UsedLineWidth(value, zoom) / zoom.Value});
   }
 }
