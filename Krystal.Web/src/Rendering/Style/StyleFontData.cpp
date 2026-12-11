@@ -30,8 +30,7 @@
 namespace krys::web
 {
   StyleFontData::StyleFontData() noexcept
-      : LetterSpacing(css::ComputedStyle::InitialLetterSpacing()),
-        WordSpacing(css::ComputedStyle::InitialWordSpacing())
+      : LetterSpacing(css::computed::InitialLetterSpacing()), WordSpacing(css::computed::InitialWordSpacing())
   {
   }
 

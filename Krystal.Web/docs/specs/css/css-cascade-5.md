@@ -211,7 +211,7 @@ Status: reviewed (2026-12-11)
 ### [7.1. Initial Values](https://drafts.csswg.org/css-cascade-5/#initial-values)
 
 Status: reviewed (2026-12-11)
-> Code: the generated ComputedStyle::Initial* values and PropertyInitialValues.
+> Code: the generated css::computed::Initial* functions (Css/Properties/Computed/InitialValues.hpp) and declared values (Css/Properties/Specified/InitialValues.hpp, used by PropertyInitialValues).
 <!-- definitions: initial-value -->
 
 ### [7.2. Inheritance](https://drafts.csswg.org/css-cascade-5/#inheriting)

@@ -196,11 +196,11 @@ namespace krys::web::css
         IsScrollableOverflow(style.OverflowX()) || IsScrollableOverflow(style.OverflowY());
       if (hasDefaultTouchBehavior)
       {
-        usedTouchAction = ComputedStyle::InitialTouchAction();
+        usedTouchAction = css::computed::InitialTouchAction();
       }
 
       auto touchAction = style.TouchAction();
-      if (touchAction == ComputedStyle::InitialTouchAction())
+      if (touchAction == css::computed::InitialTouchAction())
       {
         return usedTouchAction;
       }
@@ -850,14 +850,14 @@ namespace krys::web::css
     // Only the root <svg> element in an SVG document fragment tree honors css position
     if (!svgElement.IsOutermostSVGSVGElement())
     {
-      style.SetPosition(ComputedStyle::InitialPosition());
+      style.SetPosition(css::computed::InitialPosition());
     }
 
     // (Legacy)RenderSVGRoot handles zooming for the whole SVG subtree, so foreignObject content should
     // not be scaled again.
     if (Is<SVGForeignObjectElement>(svgElement))
     {
-      std::ignore = style.SetUsedZoom(Evaluate<float>(ComputedStyle::InitialZoom()));
+      std::ignore = style.SetUsedZoom(Evaluate<float>(css::computed::InitialZoom()));
     }
 
     // SVG text layout code expects us to be a block-level style element.
@@ -943,7 +943,7 @@ namespace krys::web::css
       {
         return documentElementStyle->GetWritingMode().ComputedWritingMode();
       }
-      return ComputedStyle::InitialWritingMode();
+      return css::computed::InitialWritingMode();
     }();
 
     auto direction = [&]
@@ -956,7 +956,7 @@ namespace krys::web::css
       {
         return bodyStyle->GetWritingMode().ComputedTextDirection();
       }
-      return ComputedStyle::InitialDirection();
+      return css::computed::InitialDirection();
     }();
 
     // https://drafts.csswg.org/css-writing-modes-3/#icb
@@ -991,8 +991,8 @@ namespace krys::web::css
   UniquePtr<RenderStyle>
     StyleAdjuster::RestoreUsedDocumentElementStyleToComputed(const RenderStyle &style) noexcept
   {
-    if (style.GetWritingMode().ComputedWritingMode() == ComputedStyle::InitialWritingMode()
-        && style.GetWritingMode().ComputedTextDirection() == ComputedStyle::InitialDirection())
+    if (style.GetWritingMode().ComputedWritingMode() == css::computed::InitialWritingMode()
+        && style.GetWritingMode().ComputedTextDirection() == css::computed::InitialDirection())
     {
       return {};
     }
@@ -1000,11 +1000,11 @@ namespace krys::web::css
     auto adjusted = RenderStyle::ClonePtr(style);
     if (!style.HasExplicitlySetWritingMode())
     {
-      adjusted->SetWritingMode(ComputedStyle::InitialWritingMode());
+      adjusted->SetWritingMode(css::computed::InitialWritingMode());
     }
     if (!style.HasExplicitlySetDirection())
     {
-      adjusted->SetDirection(ComputedStyle::InitialDirection());
+      adjusted->SetDirection(css::computed::InitialDirection());
     }
 
     return adjusted;

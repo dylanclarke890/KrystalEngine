@@ -88,7 +88,8 @@ set(KRYSTAL_WEB_GENERATED_HEADERS
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/PropertyId.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/DescriptorId.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/Descriptors.hpp
-  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/InitialValues.hpp
+  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/Computed/InitialValues.hpp
+  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/Specified/InitialValues.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/PropertyParsing.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/PropertySpecified.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/PropertyQueries.hpp
@@ -113,7 +114,6 @@ set(KRYSTAL_WEB_GENERATED_HEADERS
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/ComputedStyleInheritedFlags.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/ComputedStyleNonInheritedFlags.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersInlines.hpp
-  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+InitialInlines.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+SettersInlines.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Values/Interpolation/InterpolationWrapperMap.hpp
 
@@ -661,7 +661,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase+SettersInlines.hpp
   include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase.hpp
   include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustomInlines.hpp
-  include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+InitialCustomInlines.hpp
   include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+SettersCustomInlines.hpp
   include/Krystal.Web/Css/Cascade/CSSLayerBlockRule.hpp
   include/Krystal.Web/Css/Cascade/CSSLayerStatementRule.hpp
@@ -1023,6 +1022,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Motion/Specified/RayFunction.hpp
   include/Krystal.Web/Css/Multicol/Computed/ColumnCount.hpp
   include/Krystal.Web/Css/Multicol/Computed/ColumnFill.hpp
+  include/Krystal.Web/Css/Multicol/Computed/ColumnRuleWidth.hpp
   include/Krystal.Web/Css/Multicol/Computed/ColumnSpan.hpp
   include/Krystal.Web/Css/Multicol/Computed/ColumnWidth.hpp
   include/Krystal.Web/Css/Multicol/Generic/ColumnFill.hpp
@@ -1434,6 +1434,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/UI/Computed/FieldSizing.hpp
   include/Krystal.Web/Css/UI/Computed/InputSecurity.hpp
   include/Krystal.Web/Css/UI/Computed/OutlineStyle.hpp
+  include/Krystal.Web/Css/UI/Computed/OutlineWidth.hpp
   include/Krystal.Web/Css/UI/Computed/Resize.hpp
   include/Krystal.Web/Css/UI/Computed/UserDrag.hpp
   include/Krystal.Web/Css/UI/Computed/UserModify.hpp
@@ -1755,7 +1756,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Cascade/ComputedStyle/ComputedStyle.cpp
   src/Css/Cascade/ComputedStyle/ComputedStyleBase.cpp
   src/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustom.cpp
-  src/Css/Cascade/ComputedStyle/ComputedStyleProperties+InitialCustom.cpp
   src/Css/Cascade/CSSLayerBlockRule.cpp
   src/Css/Cascade/CSSLayerStatementRule.cpp
   src/Css/Cascade/CSSScopeRule.cpp

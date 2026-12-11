@@ -56,8 +56,7 @@ namespace krys::web::layout
       IsContentEligibleForNonLineBuilderMaximumWidth(const ElementBox &rootBox,
                                                      const InlineItemList &inlineItemList) noexcept
     {
-      if (inlineItemList.size() != 1
-          || rootBox.Style().TextIndent() != css::ComputedStyle::InitialTextIndent())
+      if (inlineItemList.size() != 1 || rootBox.Style().TextIndent() != css::computed::InitialTextIndent())
       {
         return false;
       }

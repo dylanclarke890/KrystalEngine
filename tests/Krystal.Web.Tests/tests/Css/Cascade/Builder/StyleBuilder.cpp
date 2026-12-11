@@ -118,7 +118,7 @@ namespace krys::web::css::tests
       Matched->AuthorDeclarations.push_back(Block(u8"opacity: unset"));
       Build();
       // Opacity isn't inherited, so unset is initial.
-      CHECK(Style.Opacity() == ComputedStyle::InitialOpacity());
+      CHECK(Style.Opacity() == css::computed::InitialOpacity());
     }
 
     SECTION("Explicitly inherited non-inherited properties are flagged")
@@ -150,7 +150,7 @@ namespace krys::web::css::tests
     SECTION("An empty cascade applies nothing")
     {
       Build();
-      CHECK(Style.Opacity() == ComputedStyle::InitialOpacity());
+      CHECK(Style.Opacity() == css::computed::InitialOpacity());
     }
   }
 
@@ -170,7 +170,7 @@ namespace krys::web::css::tests
     SECTION("revert without a value from an earlier origin is unset")
     {
       BuildAuthor(u8"opacity: 0.5; opacity: revert");
-      CHECK(Style.Opacity() == ComputedStyle::InitialOpacity());
+      CHECK(Style.Opacity() == css::computed::InitialOpacity());
     }
 
     SECTION("revert-layer rolls back to the previous layer")
@@ -195,7 +195,7 @@ namespace krys::web::css::tests
       ParentStyle.SetOpacity(css::computed::Opacity {0.75f});
       Matched->UserAgentDeclarations.push_back(Block(u8"opacity: 0.5; opacity: revert"));
       Build();
-      CHECK(Style.Opacity() == ComputedStyle::InitialOpacity());
+      CHECK(Style.Opacity() == css::computed::InitialOpacity());
     }
 
     SECTION("revert in the user origin rolls back to the user agent origin")

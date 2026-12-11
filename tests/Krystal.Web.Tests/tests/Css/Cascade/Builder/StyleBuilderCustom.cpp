@@ -73,7 +73,7 @@ namespace krys::web::css::tests
       CHECK_FALSE(Style.HasExplicitlySetColor());
 
       BuildAuthor(u8"color: initial");
-      CHECK(Style.Color() == ComputedStyle::InitialColor());
+      CHECK(Style.Color() == css::computed::InitialColor());
       CHECK(Style.HasExplicitlySetColor());
     }
 
@@ -270,7 +270,7 @@ namespace krys::web::css::tests
 
       Apply(PropertyId::Zoom, u8"1");
       CHECK(Style.UsedZoom() == 1.5f);
-      CHECK(Style.Zoom() == ComputedStyle::InitialZoom());
+      CHECK(Style.Zoom() == css::computed::InitialZoom());
     }
 
     SECTION("Zero is ignored, but the used zoom is still reset")

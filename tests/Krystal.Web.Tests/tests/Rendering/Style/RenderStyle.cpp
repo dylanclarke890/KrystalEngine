@@ -21,12 +21,12 @@ namespace krys::web::tests
     auto style = RenderStyle::Create();
     CHECK(style.Display() == css::computed::Display::Inline);
     CHECK(style.Color() == Colour {Colour::black});
-    CHECK(style.Opacity() == ComputedStyle::InitialOpacity());
-    CHECK(style.Width() == ComputedStyle::InitialWidth());
-    CHECK(style.MarginLeft() == ComputedStyle::InitialMarginLeft());
+    CHECK(style.Opacity() == css::computed::InitialOpacity());
+    CHECK(style.Width() == css::computed::InitialWidth());
+    CHECK(style.MarginLeft() == css::computed::InitialMarginLeft());
     CHECK(static_cast<css::computed::BorderStyle>(style.BorderTopStyle())
           == css::computed::BorderStyle::None);
-    CHECK(style.MathDepth() == ComputedStyle::InitialMathDepth());
+    CHECK(style.MathDepth() == css::computed::InitialMathDepth());
     CHECK(style.GetWritingMode().IsHorizontal());
     CHECK(style.GetWritingMode().IsBidiLTR());
     CHECK_FALSE(style.HasExplicitlySetColor());
@@ -85,7 +85,7 @@ namespace krys::web::tests
     CHECK_FALSE(style.HasBorderRadius());
     // A `none` border's width computes to 0, though its own width is kept.
     CHECK(style.BorderTopWidth() == css::computed::LineWidth {0_css_px});
-    CHECK(style.BorderTop().Width == ComputedStyle::InitialBorderTopWidth());
+    CHECK(style.BorderTop().Width == css::computed::InitialBorderTopWidth());
 
     auto other = RenderStyle::Clone(style);
     CHECK(style.BorderEqual(other));
@@ -157,7 +157,7 @@ namespace krys::web::tests
     child.InheritFrom(parent);
     CHECK(child.Color() == Red);
     CHECK(child.GetWritingMode().IsBidiRTL());
-    CHECK(child.Width() == ComputedStyle::InitialWidth());
+    CHECK(child.Width() == css::computed::InitialWidth());
     CHECK(child.InheritedEqual(parent));
     CHECK_FALSE(child.NonInheritedEqual(parent));
 

@@ -54,7 +54,7 @@ namespace krys::web::css::tests
     {
       Apply(PropertyId::Opacity, u8"0.5");
       ApplyInitial(PropertyId::Opacity);
-      CHECK(Style.Opacity() == ComputedStyle::InitialOpacity());
+      CHECK(Style.Opacity() == css::computed::InitialOpacity());
     }
 
     SECTION("The parent's value")
@@ -83,7 +83,7 @@ namespace krys::web::css::tests
     {
       ApplyLonghand(PropertyId::Invalid, *State,
                     css::Property(PropertyId::Opacity, css::GlobalKeyword::Initial), ApplyValueType::Initial);
-      CHECK(Style.Opacity() == ComputedStyle::InitialOpacity());
+      CHECK(Style.Opacity() == css::computed::InitialOpacity());
     }
   }
 
@@ -109,7 +109,7 @@ namespace krys::web::css::tests
       Apply(PropertyId::FontWeight, u8"bold");
       Apply(css::Property::CreateSystemFont(PropertyId::FontWeight, css::ValueId::Caption),
             ApplyValueType::Value);
-      CHECK(Style.FontWeight() == ComputedStyle::InitialFontWeight());
+      CHECK(Style.FontWeight() == css::computed::InitialFontWeight());
     }
   }
 

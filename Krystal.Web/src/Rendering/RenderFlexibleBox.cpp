@@ -2547,7 +2547,7 @@ namespace krys::web
         return AlignmentForFlexItem(flexItem) == css::computed::ItemPosition::Stretch;
       }
 
-      if (flexItem.Style().FlexGrow() == css::ComputedStyle::InitialFlexGrow()
+      if (flexItem.Style().FlexGrow() == css::computed::InitialFlexGrow()
           && flexItem.Style().FlexShrink().IsZero()
           && FlexItemMainSizeIsDefinite(flexItem, FlexBasisForFlexItem(flexItem)))
       {

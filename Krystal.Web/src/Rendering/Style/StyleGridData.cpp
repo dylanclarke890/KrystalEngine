@@ -30,12 +30,12 @@
 namespace krys::web
 {
   StyleGridData::StyleGridData() noexcept
-      : GridAutoFlow(css::ComputedStyle::InitialGridAutoFlow()),
-        GridAutoColumns(css::ComputedStyle::InitialGridAutoColumns()),
-        GridAutoRows(css::ComputedStyle::InitialGridAutoRows()),
-        GridTemplateAreas(css::ComputedStyle::InitialGridTemplateAreas()),
-        GridTemplateColumns(css::ComputedStyle::InitialGridTemplateColumns()),
-        GridTemplateRows(css::ComputedStyle::InitialGridTemplateRows())
+      : GridAutoFlow(css::computed::InitialGridAutoFlow()),
+        GridAutoColumns(css::computed::InitialGridAutoColumns()),
+        GridAutoRows(css::computed::InitialGridAutoRows()),
+        GridTemplateAreas(css::computed::InitialGridTemplateAreas()),
+        GridTemplateColumns(css::computed::InitialGridTemplateColumns()),
+        GridTemplateRows(css::computed::InitialGridTemplateRows())
   {
   }
 

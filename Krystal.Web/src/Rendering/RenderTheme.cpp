@@ -1500,7 +1500,7 @@ namespace krys::web
     {
       // If overriding the specified font with the theme font, also override the line height with the standard
       // line height.
-      style.SetLineHeight(css::ComputedStyle::InitialLineHeight());
+      style.SetLineHeight(css::computed::InitialLineHeight());
       style.SetFontDescription(krys::move(controlFont.value()));
     }
   }

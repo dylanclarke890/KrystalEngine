@@ -227,8 +227,8 @@ namespace krys::web
         }
       }
 
-      return {css::ComputedStyle::InitialWritingMode(), css::ComputedStyle::InitialDirection(),
-              css::ComputedStyle::InitialTextOrientation()};
+      return {css::computed::InitialWritingMode(), css::computed::InitialDirection(),
+              css::computed::InitialTextOrientation()};
     }();
 
     auto isVertical = [&]

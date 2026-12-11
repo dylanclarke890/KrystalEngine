@@ -4915,15 +4915,15 @@ namespace krys::web
   {
     css::computed::ShapeOutside shapeOutside = style.ShapeOutside();
     css::computed::ShapeOutside oldShapeOutside =
-      oldStyle ? oldStyle->ShapeOutside() : css::ComputedStyle::InitialShapeOutside();
+      oldStyle ? oldStyle->ShapeOutside() : css::computed::InitialShapeOutside();
 
     css::computed::ShapeMargin shapeMargin = style.ShapeMargin();
     css::computed::ShapeMargin oldShapeMargin =
-      oldStyle ? oldStyle->ShapeMargin() : css::ComputedStyle::InitialShapeMargin();
+      oldStyle ? oldStyle->ShapeMargin() : css::computed::InitialShapeMargin();
 
     css::computed::ShapeImageThreshold shapeImageThreshold = style.ShapeImageThreshold();
     css::computed::ShapeImageThreshold oldShapeImageThreshold =
-      oldStyle ? oldStyle->ShapeImageThreshold() : css::ComputedStyle::InitialShapeImageThreshold();
+      oldStyle ? oldStyle->ShapeImageThreshold() : css::computed::InitialShapeImageThreshold();
 
     // FIXME: A future optimization would do a deep comparison for equality. (bug 100811)
     if (shapeOutside == oldShapeOutside && shapeMargin == oldShapeMargin

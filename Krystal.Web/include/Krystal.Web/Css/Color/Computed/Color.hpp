@@ -32,6 +32,7 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
@@ -315,3 +316,13 @@ namespace krys
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Color)
+
+namespace krys::web::css::computed
+{
+  /// @brief The initial `color`: `CanvasText`, which is black in the light colour scheme every style starts
+  /// in.
+  KRYS_NODISCARD inline Colour InitialColor() noexcept
+  {
+    return Colour::black;
+  }
+}

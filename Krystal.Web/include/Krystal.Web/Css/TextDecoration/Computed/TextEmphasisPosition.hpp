@@ -152,3 +152,11 @@ namespace krys::web::css::traits
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextEmphasisPosition)
+
+namespace krys::web::css::computed
+{
+  KRYS_NODISCARD constexpr TextEmphasisPosition InitialTextEmphasisPosition() noexcept
+  {
+    return {TextEmphasisPositionValue::Over, TextEmphasisPositionValue::Right};
+  }
+}

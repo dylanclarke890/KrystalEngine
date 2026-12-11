@@ -88,11 +88,11 @@ namespace krys::web::css::tests
     // direction and unicode-bidi aren't reset, nor are custom properties.
     CHECK(style->GetWritingMode().ComputedTextDirection() == text::TextDirection::RTL);
     CHECK(style->UnicodeBidi() == UnicodeBidi::Isolate);
-    CHECK(fixture.Resolve(fixture.ById(u8"e")).Style->Opacity() == ComputedStyle::InitialOpacity());
+    CHECK(fixture.Resolve(fixture.ById(u8"e")).Style->Opacity() == css::computed::InitialOpacity());
 
     // Nor is what the engine's internal properties take from markup.
-    CHECK(style->UserModify() != ComputedStyle::InitialUserModify());
-    CHECK(style->UserDrag() != ComputedStyle::InitialUserDrag());
-    CHECK(style->Locale() != ComputedStyle::InitialLocale());
+    CHECK(style->UserModify() != css::computed::InitialUserModify());
+    CHECK(style->UserDrag() != css::computed::InitialUserDrag());
+    CHECK(style->Locale() != css::computed::InitialLocale());
   }
 }

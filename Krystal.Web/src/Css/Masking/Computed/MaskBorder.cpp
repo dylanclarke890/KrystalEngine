@@ -33,9 +33,9 @@
 namespace krys::web::css::computed
 {
   MaskBorder::MaskBorder() noexcept
-      : Source {ComputedStyle::InitialMaskBorderSource()}, Slice {ComputedStyle::InitialMaskBorderSlice()},
-        Width {ComputedStyle::InitialMaskBorderWidth()}, Outset {ComputedStyle::InitialMaskBorderOutset()},
-        Repeat {ComputedStyle::InitialMaskBorderRepeat()}
+      : Source {css::computed::InitialMaskBorderSource()}, Slice {css::computed::InitialMaskBorderSlice()},
+        Width {css::computed::InitialMaskBorderWidth()}, Outset {css::computed::InitialMaskBorderOutset()},
+        Repeat {css::computed::InitialMaskBorderRepeat()}
   {
   }
 

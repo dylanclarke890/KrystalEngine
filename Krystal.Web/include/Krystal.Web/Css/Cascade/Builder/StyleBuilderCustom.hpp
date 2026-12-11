@@ -207,7 +207,7 @@ namespace krys::web::css
   inline void StyleBuilderCustom::ApplyInitialZoom(StyleBuilderState &builderState) noexcept
   {
     ResetUsedZoom(builderState);
-    builderState.SetZoom(ComputedStyle::InitialZoom());
+    builderState.SetZoom(css::computed::InitialZoom());
   }
 
   inline void StyleBuilderCustom::ApplyInheritZoom(StyleBuilderState &builderState) noexcept
@@ -272,7 +272,7 @@ namespace krys::web::css
 
   inline void StyleBuilderCustom::ApplyInitialWordSpacing(StyleBuilderState &builderState) noexcept
   {
-    builderState.Style().SetWordSpacing(ComputedStyle::InitialWordSpacing());
+    builderState.Style().SetWordSpacing(css::computed::InitialWordSpacing());
     builderState.SetFontDirty();
   }
 
@@ -292,7 +292,7 @@ namespace krys::web::css
 
   inline void StyleBuilderCustom::ApplyInitialLetterSpacing(StyleBuilderState &builderState) noexcept
   {
-    builderState.Style().SetLetterSpacing(ComputedStyle::InitialLetterSpacing());
+    builderState.Style().SetLetterSpacing(css::computed::InitialLetterSpacing());
     builderState.SetFontDirty();
   }
 
@@ -690,7 +690,7 @@ namespace krys::web::css
 
   inline void StyleBuilderCustom::ApplyInitialColor(StyleBuilderState &builderState) noexcept
   {
-    builderState.Style().SetColor(ComputedStyle::InitialColor());
+    builderState.Style().SetColor(css::computed::InitialColor());
 
     builderState.Style().SetDisallowsFastPathInheritance();
     builderState.Style().SetHasExplicitlySetColor(builderState.IsAuthorOrigin());

@@ -261,7 +261,7 @@ namespace krys::web
   void RenderThemeAdwaita::AdjustMenuListStyle(RenderStyle &style, const web::Element *element) const noexcept
   {
     RenderTheme::AdjustMenuListStyle(style, element);
-    style.SetLineHeight(css::ComputedStyle::InitialLineHeight());
+    style.SetLineHeight(css::computed::InitialLineHeight());
   }
 
   void RenderThemeAdwaita::AdjustMenuListButtonStyle(RenderStyle &style,

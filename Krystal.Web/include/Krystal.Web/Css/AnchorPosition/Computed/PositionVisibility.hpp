@@ -73,3 +73,11 @@ namespace krys::web::css::traits
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionVisibility)
+
+namespace krys::web::css::computed
+{
+  KRYS_NODISCARD constexpr PositionVisibility InitialPositionVisibility() noexcept
+  {
+    return PositionVisibilityValue::AnchorsVisible;
+  }
+}

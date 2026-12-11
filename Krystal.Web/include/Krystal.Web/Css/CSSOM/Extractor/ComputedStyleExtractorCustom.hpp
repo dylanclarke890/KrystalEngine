@@ -554,7 +554,7 @@ namespace krys::web::css
     if (state.Element.get() == state.Element->NodeDocument().DocumentElement()
         && !state.Style.HasExplicitlySetDirection())
     {
-      Serialise(builder, ComputedStyle::InitialDirection(), state.Style);
+      Serialise(builder, css::computed::InitialDirection(), state.Style);
       return;
     }
     Serialise(builder, state.Style.GetWritingMode().ComputedTextDirection(), state.Style);
@@ -567,7 +567,7 @@ namespace krys::web::css
     if (state.Element.get() == state.Element->NodeDocument().DocumentElement()
         && !state.Style.HasExplicitlySetWritingMode())
     {
-      Serialise(builder, ComputedStyle::InitialWritingMode(), state.Style);
+      Serialise(builder, css::computed::InitialWritingMode(), state.Style);
       return;
     }
     Serialise(builder, state.Style.GetWritingMode().ComputedWritingMode(), state.Style);
@@ -773,28 +773,28 @@ namespace krys::web::css
                                                                          StringBuilder &builder) noexcept
   {
     auto blockStepSize = state.Style.BlockStepSize();
-    bool hasBlockStepSize = blockStepSize != ComputedStyle::InitialBlockStepSize();
+    bool hasBlockStepSize = blockStepSize != css::computed::InitialBlockStepSize();
     auto blockStepSizeValue = [&]() -> Maybe<computed::BlockStepSize>
     {
       return hasBlockStepSize ? Maybe<computed::BlockStepSize>(blockStepSize) : null;
     };
 
     auto blockStepInsert = state.Style.BlockStepInsert();
-    bool hasBlockStepInsert = blockStepInsert != ComputedStyle::InitialBlockStepInsert();
+    bool hasBlockStepInsert = blockStepInsert != css::computed::InitialBlockStepInsert();
     auto blockStepInsertValue = [&]() -> Maybe<computed::BlockStepInsert>
     {
       return hasBlockStepInsert ? Maybe<computed::BlockStepInsert>(blockStepInsert) : null;
     };
 
     auto blockStepAlign = state.Style.BlockStepAlign();
-    bool hasBlockStepAlign = blockStepAlign != ComputedStyle::InitialBlockStepAlign();
+    bool hasBlockStepAlign = blockStepAlign != css::computed::InitialBlockStepAlign();
     auto blockStepAlignValue = [&]() -> Maybe<computed::BlockStepAlign>
     {
       return hasBlockStepAlign ? Maybe<computed::BlockStepAlign>(blockStepAlign) : null;
     };
 
     auto blockStepRound = state.Style.BlockStepRound();
-    bool hasBlockStepRound = blockStepRound != ComputedStyle::InitialBlockStepRound();
+    bool hasBlockStepRound = blockStepRound != css::computed::InitialBlockStepRound();
     auto blockStepRoundValue = [&]() -> Maybe<computed::BlockStepRound>
     {
       return hasBlockStepRound ? Maybe<computed::BlockStepRound>(blockStepRound) : null;
@@ -893,8 +893,8 @@ namespace krys::web::css
     auto textBoxTrim = state.Style.TextBoxTrim();
     auto textBoxEdge = state.Style.TextBoxEdge();
 
-    auto hasDefaultTextBoxTrim = textBoxTrim == ComputedStyle::InitialTextBoxTrim();
-    auto hasDefaultTextBoxEdge = textBoxEdge == ComputedStyle::InitialTextBoxEdge();
+    auto hasDefaultTextBoxTrim = textBoxTrim == css::computed::InitialTextBoxTrim();
+    auto hasDefaultTextBoxEdge = textBoxEdge == css::computed::InitialTextBoxEdge();
 
     if (hasDefaultTextBoxTrim && hasDefaultTextBoxEdge)
     {
@@ -919,7 +919,7 @@ namespace krys::web::css
     ComputedStyleExtractorState &state, StringBuilder &builder) noexcept
   {
     auto textDecorationLine = state.Style.TextDecorationLine();
-    bool hasTextDecorationLine = textDecorationLine != ComputedStyle::InitialTextDecorationLine();
+    bool hasTextDecorationLine = textDecorationLine != css::computed::InitialTextDecorationLine();
     auto textDecorationLineValue = [&]() -> Maybe<computed::TextDecorationLine>
     {
       return hasTextDecorationLine ? Maybe<computed::TextDecorationLine>(textDecorationLine) : null;
@@ -927,7 +927,7 @@ namespace krys::web::css
 
     auto textDecorationThickness = state.Style.TextDecorationThickness();
     bool hasTextDecorationThickness =
-      state.Style.TextDecorationThickness() != ComputedStyle::InitialTextDecorationThickness();
+      state.Style.TextDecorationThickness() != css::computed::InitialTextDecorationThickness();
     auto textDecorationThicknessValue = [&]() -> Maybe<computed::TextDecorationThickness>
     {
       return hasTextDecorationThickness ? Maybe<computed::TextDecorationThickness>(textDecorationThickness)
@@ -936,7 +936,7 @@ namespace krys::web::css
 
     auto textDecorationStyle = state.Style.TextDecorationStyle();
     bool hasTextDecorationStyle =
-      state.Style.TextDecorationStyle() != ComputedStyle::InitialTextDecorationStyle();
+      state.Style.TextDecorationStyle() != css::computed::InitialTextDecorationStyle();
     auto textDecorationStyleValue = [&]() -> Maybe<computed::TextDecorationStyle>
     {
       return hasTextDecorationStyle ? Maybe<computed::TextDecorationStyle>(textDecorationStyle) : null;
@@ -970,12 +970,12 @@ namespace krys::web::css
     auto textWrapStyle = state.Style.TextWrapStyle();
 
     // Omit default longhand values.
-    if (textWrapStyle == ComputedStyle::InitialTextWrapStyle())
+    if (textWrapStyle == css::computed::InitialTextWrapStyle())
     {
       Serialise(builder, textWrapMode, state.Style);
       return;
     }
-    if (textWrapMode == ComputedStyle::InitialTextWrapMode())
+    if (textWrapMode == css::computed::InitialTextWrapMode())
     {
       Serialise(builder, textWrapStyle, state.Style);
       return;
@@ -1055,12 +1055,12 @@ namespace krys::web::css
     }
 
     // Omit default longhand values.
-    if (whiteSpaceCollapse == ComputedStyle::InitialWhiteSpaceCollapse())
+    if (whiteSpaceCollapse == css::computed::InitialWhiteSpaceCollapse())
     {
       Serialise(builder, textWrapMode, state.Style);
       return;
     }
-    if (textWrapMode == ComputedStyle::InitialTextWrapMode())
+    if (textWrapMode == css::computed::InitialTextWrapMode())
     {
       Serialise(builder, whiteSpaceCollapse, state.Style);
       return;
@@ -1992,12 +1992,12 @@ namespace krys::web::css
     ComputedStyleExtractorCustom::ExtractColumnsShorthandSerialisation(ComputedStyleExtractorState &state,
                                                                        StringBuilder &builder) noexcept
   {
-    if (state.Style.ColumnCount() == ComputedStyle::InitialColumnCount())
+    if (state.Style.ColumnCount() == css::computed::InitialColumnCount())
     {
       Serialise(builder, state.Style.ColumnWidth(), state.Style);
       return;
     }
-    if (state.Style.ColumnWidth() == ComputedStyle::InitialColumnWidth())
+    if (state.Style.ColumnWidth() == css::computed::InitialColumnWidth())
     {
       Serialise(builder, state.Style.ColumnCount(), state.Style);
       return;
@@ -2031,12 +2031,12 @@ namespace krys::web::css
     ComputedStyleExtractorCustom::ExtractFlexFlowShorthandSerialisation(ComputedStyleExtractorState &state,
                                                                         StringBuilder &builder) noexcept
   {
-    if (state.Style.FlexWrap() == ComputedStyle::InitialFlexWrap())
+    if (state.Style.FlexWrap() == css::computed::InitialFlexWrap())
     {
       Serialise(builder, state.Style.FlexDirection(), state.Style);
       return;
     }
-    if (state.Style.FlexDirection() == ComputedStyle::InitialFlexDirection())
+    if (state.Style.FlexDirection() == css::computed::InitialFlexDirection())
     {
       Serialise(builder, state.Style.FlexWrap(), state.Style);
       return;
@@ -2171,8 +2171,8 @@ namespace krys::web::css
       values.Append(position);
     }
 
-    bool nonInitialDistance = state.Style.OffsetDistance() != ComputedStyle::InitialOffsetDistance();
-    bool nonInitialRotate = state.Style.OffsetRotate() != ComputedStyle::InitialOffsetRotate();
+    bool nonInitialDistance = state.Style.OffsetDistance() != css::computed::InitialOffsetDistance();
+    bool nonInitialRotate = state.Style.OffsetRotate() != css::computed::InitialOffsetRotate();
     if (state.Style.HasOffsetPath() || nonInitialDistance || nonInitialRotate)
     {
       values.Append(state.Style.OffsetPath());
@@ -2201,7 +2201,7 @@ namespace krys::web::css
     ComputedStyleExtractorCustom::ExtractPositionTryShorthandSerialisation(ComputedStyleExtractorState &state,
                                                                            StringBuilder &builder) noexcept
   {
-    if (state.Style.PositionTryOrder() == ComputedStyle::InitialPositionTryOrder())
+    if (state.Style.PositionTryOrder() == css::computed::InitialPositionTryOrder())
     {
       ComputedStyleExtractorGenerated::ExtractValueSerialisation(state, builder,
                                                                  PropertyId::PositionTryFallbacks);

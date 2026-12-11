@@ -135,3 +135,29 @@ namespace krys::web::css
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::LineWidth)
+
+namespace krys::web::css::computed
+{
+  /// @brief The width `medium` names, which is each border width's initial value.
+  constexpr LineWidth MediumLineWidth {3.0f};
+
+  KRYS_NODISCARD constexpr LineWidth InitialBorderTopWidth() noexcept
+  {
+    return MediumLineWidth;
+  }
+
+  KRYS_NODISCARD constexpr LineWidth InitialBorderRightWidth() noexcept
+  {
+    return MediumLineWidth;
+  }
+
+  KRYS_NODISCARD constexpr LineWidth InitialBorderBottomWidth() noexcept
+  {
+    return MediumLineWidth;
+  }
+
+  KRYS_NODISCARD constexpr LineWidth InitialBorderLeftWidth() noexcept
+  {
+    return MediumLineWidth;
+  }
+}

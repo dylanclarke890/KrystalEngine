@@ -26,7 +26,7 @@ namespace krys::web::css::tests
     CHECK(pair->Height() == 2_css_px);
     CHECK(Serialised(pair) == "4px 2px");
 
-    CHECK(ComputedStyle::InitialBorderSpacing() == css::computed::BorderSpacing {0_css_px});
+    CHECK(css::computed::InitialBorderSpacing() == css::computed::BorderSpacing {0_css_px});
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style table keywords", "[Style][Values][Tables]")

@@ -20,46 +20,46 @@ namespace krys::web::tests
   TEST_CASE("Style data groups: initial values", "[Rendering][Style]")
   {
     auto box = StyleBoxData::Create();
-    CHECK(box->Width == ComputedStyle::InitialWidth());
-    CHECK(box->MaxHeight == ComputedStyle::InitialMaxHeight());
-    CHECK(box->SpecifiedZIndex == ComputedStyle::InitialSpecifiedZIndex());
+    CHECK(box->Width == css::computed::InitialWidth());
+    CHECK(box->MaxHeight == css::computed::InitialMaxHeight());
+    CHECK(box->SpecifiedZIndex == css::computed::InitialSpecifiedZIndex());
     CHECK(box->UsedZIndex == ComputedStyle::InitialUsedZIndex());
 
     auto multiCol = StyleMultiColData::Create();
-    CHECK(multiCol->ColumnCount == ComputedStyle::InitialColumnCount());
-    CHECK(multiCol->ColumnRule.Width == ComputedStyle::InitialColumnRuleWidth());
+    CHECK(multiCol->ColumnCount == css::computed::InitialColumnCount());
+    CHECK(multiCol->ColumnRule.Width == css::computed::InitialColumnRuleWidth());
     CHECK(static_cast<css::computed::BorderStyle>(multiCol->ColumnRule.Style)
-          == ComputedStyle::InitialColumnRuleStyle());
+          == css::computed::InitialColumnRuleStyle());
 
     auto transform = StyleTransformData::Create();
-    CHECK(transform->Origin.X == ComputedStyle::InitialTransformOriginX());
-    CHECK(transform->Origin.Z == ComputedStyle::InitialTransformOriginZ());
+    CHECK(transform->Origin.X == css::computed::InitialTransformOriginX());
+    CHECK(transform->Origin.Z == css::computed::InitialTransformOriginZ());
 
     auto surround = StyleSurroundData::Create();
-    CHECK(surround->Margin->Top() == ComputedStyle::InitialMarginTop());
-    CHECK(surround->Inset->Left() == ComputedStyle::InitialLeft());
-    CHECK(surround->BorderRadii.BottomRight() == ComputedStyle::InitialBorderBottomRightRadius());
+    CHECK(surround->Margin->Top() == css::computed::InitialMarginTop());
+    CHECK(surround->Inset->Left() == css::computed::InitialLeft());
+    CHECK(surround->BorderRadii.BottomRight() == css::computed::InitialBorderBottomRightRadius());
     CHECK_FALSE(surround->HasExplicitlySetBorderTopLeftRadius);
     // A border side's defaults are its properties' initial values.
     CHECK(surround->BorderTop == css::computed::BorderSide {});
-    CHECK(surround->BorderTop.Width == ComputedStyle::InitialBorderTopWidth());
-    CHECK(surround->BorderImage->BorderImage.Source == ComputedStyle::InitialBorderImageSource());
+    CHECK(surround->BorderTop.Width == css::computed::InitialBorderTopWidth());
+    CHECK(surround->BorderImage->BorderImage.Source == css::computed::InitialBorderImageSource());
 
     auto inherited = StyleInheritedData::Create();
-    CHECK(inherited->Color == ComputedStyle::InitialColor());
-    CHECK(inherited->BorderSpacing == ComputedStyle::InitialBorderSpacing());
+    CHECK(inherited->Color == css::computed::InitialColor());
+    CHECK(inherited->BorderSpacing == css::computed::InitialBorderSpacing());
 
     auto rareInherited = StyleRareInheritedData::Create();
-    CHECK(rareInherited->TabSize == ComputedStyle::InitialTabSize());
-    CHECK(rareInherited->MathDepth == ComputedStyle::InitialMathDepth());
+    CHECK(rareInherited->TabSize == css::computed::InitialTabSize());
+    CHECK(rareInherited->MathDepth == css::computed::InitialMathDepth());
 
     auto rareNonInherited = StyleRareNonInheritedData::Create();
-    CHECK(rareNonInherited->Zoom == ComputedStyle::InitialZoom());
-    CHECK(rareNonInherited->AnchorScope == ComputedStyle::InitialAnchorScope());
+    CHECK(rareNonInherited->Zoom == css::computed::InitialZoom());
+    CHECK(rareNonInherited->AnchorScope == css::computed::InitialAnchorScope());
     CHECK(rareNonInherited->ScrollTimelines.empty());
 
     auto misc = StyleMiscNonInheritedData::Create();
-    CHECK(misc->Opacity == ComputedStyle::InitialOpacity());
+    CHECK(misc->Opacity == css::computed::InitialOpacity());
   }
 
   TEST_CASE("Style data groups: copies and equality", "[Rendering][Style]")
@@ -89,7 +89,7 @@ namespace krys::web::tests
     CHECK(first.get() != second.get());
     CHECK(first->BoxData.get() != second->BoxData.get());
     CHECK(first->RareData.get() == second->RareData.get());
-    CHECK(first->BoxData->Width == ComputedStyle::InitialWidth());
+    CHECK(first->BoxData->Width == css::computed::InitialWidth());
     CHECK(second->BoxData->Width == css::computed::PreferredSize {10_css_px});
     CHECK_FALSE(first == second);
   }
@@ -121,8 +121,8 @@ namespace krys::web::tests
     CHECK(*style == *defaults);
     CHECK(style->InheritedEqual(*defaults));
     CHECK(style->NonInheritedEqual(*defaults));
-    CHECK(style->FillData->Fill == ComputedStyle::InitialFill());
-    CHECK(static_cast<WindRule>(style->InheritedFlags.ClipRule) == ComputedStyle::InitialClipRule());
+    CHECK(style->FillData->Fill == css::computed::InitialFill());
+    CHECK(static_cast<WindRule>(style->InheritedFlags.ClipRule) == css::computed::InitialClipRule());
 
     auto copy = style->Copy();
     copy->InheritedFlags.FillRule = ToUnderlying(WindRule::EvenOdd);

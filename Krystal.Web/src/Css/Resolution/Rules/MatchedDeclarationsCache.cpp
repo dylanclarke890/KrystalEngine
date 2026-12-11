@@ -70,12 +70,12 @@ namespace krys::web::css
     {
       return false;
     }
-    if (style.Zoom() != ComputedStyle::InitialZoom())
+    if (style.Zoom() != css::computed::InitialZoom())
     {
       return false;
     }
-    if (style.GetWritingMode().ComputedWritingMode() != ComputedStyle::InitialWritingMode()
-        || style.GetWritingMode().ComputedTextDirection() != ComputedStyle::InitialDirection())
+    if (style.GetWritingMode().ComputedWritingMode() != css::computed::InitialWritingMode()
+        || style.GetWritingMode().ComputedTextDirection() != css::computed::InitialDirection())
     {
       return false;
     }

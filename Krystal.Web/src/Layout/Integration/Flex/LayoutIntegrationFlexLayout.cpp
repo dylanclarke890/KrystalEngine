@@ -185,7 +185,7 @@ namespace krys::web::layout_integration
       return false;
     }
 
-    if (flexBoxStyle.MarginTrim() != css::ComputedStyle::InitialMarginTrim())
+    if (flexBoxStyle.MarginTrim() != css::computed::InitialMarginTrim())
     {
       return false;
     }
@@ -215,8 +215,8 @@ namespace krys::web::layout_integration
       return false;
     }
 
-    if (flexBoxStyle.MinHeight() != css::ComputedStyle::InitialMinHeight()
-        || flexBoxStyle.MaxHeight() != css::ComputedStyle::InitialMaxHeight())
+    if (flexBoxStyle.MinHeight() != css::computed::InitialMinHeight()
+        || flexBoxStyle.MaxHeight() != css::computed::InitialMaxHeight())
     {
       return false;
     }
@@ -269,8 +269,8 @@ namespace krys::web::layout_integration
         return false;
       }
 
-      if (flexItemStyle.MinHeight() != css::ComputedStyle::InitialMinHeight()
-          || flexItemStyle.MaxHeight() != css::ComputedStyle::InitialMaxHeight())
+      if (flexItemStyle.MinHeight() != css::computed::InitialMinHeight()
+          || flexItemStyle.MaxHeight() != css::computed::InitialMaxHeight())
       {
         return false;
       }

@@ -31,10 +31,10 @@
 namespace krys::web
 {
   StyleFlexibleBoxData::StyleFlexibleBoxData() noexcept
-      : FlexGrow(css::ComputedStyle::InitialFlexGrow()), FlexShrink(css::ComputedStyle::InitialFlexShrink()),
-        FlexBasis(css::ComputedStyle::InitialFlexBasis()),
-        FlexDirection(static_cast<unsigned>(css::ComputedStyle::InitialFlexDirection())),
-        FlexWrap(static_cast<unsigned>(css::ComputedStyle::InitialFlexWrap()))
+      : FlexGrow(css::computed::InitialFlexGrow()), FlexShrink(css::computed::InitialFlexShrink()),
+        FlexBasis(css::computed::InitialFlexBasis()),
+        FlexDirection(static_cast<unsigned>(css::computed::InitialFlexDirection())),
+        FlexWrap(static_cast<unsigned>(css::computed::InitialFlexWrap()))
   {
   }
 

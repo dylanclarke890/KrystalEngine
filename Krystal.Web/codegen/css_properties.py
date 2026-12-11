@@ -2195,13 +2195,13 @@ class GenerationContext:
 
 
 class GenerateInitialValues:
-    """Generates `InitialValues.hpp`."""
+    """Generates `Specified/InitialValues.hpp`: each longhand's initial value as it's declared."""
 
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
 
     def generate(self):
-        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/InitialValues.hpp"), "w") as output_file:
+        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/Specified/InitialValues.hpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
@@ -2213,7 +2213,7 @@ class GenerateInitialValues:
                 ],
             )
 
-            with writer.namespace(namespace="krys::web::css"):
+            with writer.namespace(namespace="krys::web::css::specified"):
                 with writer.struct_block(name="InitialNumericValue"):
                     writer.write("double Number;")
                     writer.write("UnitType Type { UnitType::Number };")
@@ -4310,7 +4310,7 @@ class GenerateStyleBuilderLonghandTraits:
             functions = ", ".join(self._custom_function(kind, property) for kind in ("Initial", "Inherit", "Value"))
             return f"CustomLonghand<{functions}>", []
 
-        initial = f"&css::ComputedStyle::{codegen.render_style_initial}"
+        initial = f"&css::computed::{codegen.render_style_initial}"
         if codegen.coordinated_value_list_property:
             base = (
                 f"CoordinatedListLonghand<css::{property.id}, {codegen.coordinated_value_list_property_item_type}, "
@@ -4852,7 +4852,7 @@ class GenerateComputedStyleStorage:
             ExtraMember(
                 "uint8",
                 "OriginalDisplay",
-                "ToUnderlying(css::ComputedStyleProperties::InitialDisplay())",
+                "ToUnderlying(css::computed::InitialDisplay())",
                 None,
                 "EnumBitWidth<css::computed::Display>",
             ),
@@ -4890,15 +4890,15 @@ class GenerateComputedStyleStorage:
             ExtraMember(
                 "WritingMode",
                 "WritingMode",
-                "css::ComputedStyleProperties::InitialWritingMode(), css::ComputedStyleProperties::InitialDirection(), "
-                "css::ComputedStyleProperties::InitialTextOrientation()",
+                "css::computed::InitialWritingMode(), css::computed::InitialDirection(), "
+                "css::computed::InitialTextOrientation()",
                 "Krystal.Web/Text/WritingMode.hpp",
             ),
             # The keyword of `cursor`, whose images are stored with the rare inherited data.
             ExtraMember(
                 "uint8",
                 "CursorType",
-                "ToUnderlying(css::ComputedStyleProperties::InitialCursor().Predefined)",
+                "ToUnderlying(css::computed::InitialCursor().Predefined)",
                 "Krystal.Web/Css/UI/Computed/CursorType.hpp",
                 "EnumBitWidth<css::computed::CursorType>",
             ),
@@ -4936,7 +4936,7 @@ class GenerateComputedStyleStorage:
             ExtraMember(
                 "float",
                 "UsedZoom",
-                "css::Evaluate<float>(css::ComputedStyle::InitialZoom())",
+                "css::Evaluate<float>(css::computed::InitialZoom())",
                 "Krystal.Web/Css/Viewport/Computed/Zoom.hpp",
             ),
             ExtraMember("float", "DeviceScaleFactor", "1.0f", "Krystal.Core/Enum.hpp"),
@@ -4944,7 +4944,7 @@ class GenerateComputedStyleStorage:
             ExtraMember(
                 "css::computed::Cursor::ImagesType",
                 "CursorImages",
-                "css::ComputedStyle::InitialCursor().Images",
+                "css::computed::InitialCursor().Images",
                 "Krystal.Web/Css/UI/Computed/Cursor.hpp",
             ),
             ExtraMember(
@@ -4953,7 +4953,7 @@ class GenerateComputedStyleStorage:
                 "css::computed::CustomPropertyMap::Create()",
                 "Krystal.Web/Css/Variables/Computed/CustomPropertyMap.hpp",
             ),
-            ExtraMember("css::computed::TouchAction", "UsedTouchAction", "css::ComputedStyle::InitialTouchAction()"),
+            ExtraMember("css::computed::TouchAction", "UsedTouchAction", "css::computed::InitialTouchAction()"),
             ExtraMember(
                 "uint8",
                 "LineBoxSizing",
@@ -5001,8 +5001,8 @@ class GenerateComputedStyleStorage:
         # A position isn't an aggregate.
         "PerspectiveOrigin": (
             "css::computed::PerspectiveOrigin",
-            "css::computed::PerspectiveOrigin {css::ComputedStyleProperties::InitialPerspectiveOriginX(), "
-            "css::ComputedStyleProperties::InitialPerspectiveOriginY()}",
+            "css::computed::PerspectiveOrigin {css::computed::InitialPerspectiveOriginX(), "
+            "css::computed::InitialPerspectiveOriginY()}",
             None,
         ),
         "ScrollMargin": ("css::computed::ScrollMarginBox", None, "Krystal.Web/Css/ScrollSnap/Computed/ScrollMargin.hpp"),
@@ -5041,6 +5041,16 @@ class GenerateComputedStyleStorage:
         "Colour": "Krystal.Colour/Colour.hpp",
         "LineCap": "Krystal.Paint/StrokeStyle.hpp",
         "LineJoin": "Krystal.Paint/StrokeStyle.hpp",
+        "text::TextDirection": "Krystal.Text/TextDirection.hpp",
+        "web::FontOpticalSizing": "Krystal.Web/Text/TextFlags.hpp",
+        "web::FontSynthesisLonghandValue": "Krystal.Web/Text/TextFlags.hpp",
+        "web::FontVariantCaps": "Krystal.Web/Text/TextFlags.hpp",
+        "web::FontVariantEmoji": "Krystal.Web/Text/TextFlags.hpp",
+        "web::FontVariantPosition": "Krystal.Web/Text/TextFlags.hpp",
+        "web::Kerning": "Krystal.Web/Text/TextFlags.hpp",
+        "web::StyleWritingMode": "Krystal.Web/Text/WritingMode.hpp",
+        "web::TextOrientation": "Krystal.Web/Text/WritingMode.hpp",
+        "web::TextRenderingMode": "Krystal.Web/Text/TextFlags.hpp",
         "web::OverflowAnchor": "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp",
         "web::OverscrollBehavior": "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp",
         "css::computed::Length": "Krystal.Web/Css/Values/Computed/Number.hpp",
@@ -5440,7 +5450,7 @@ class GenerateComputedStyleStorage:
     @staticmethod
     def _member_initial_value(property: StyleProperty):
         codegen = property.codegen_properties
-        initial = f"css::ComputedStyleProperties::{codegen.render_style_initial}()"
+        initial = f"css::computed::{codegen.render_style_initial}()"
         if codegen.render_style_storage_kind == "enum":
             return f"ToUnderlying({initial})"
         if codegen.render_style_storage_kind == "raw":
@@ -5831,18 +5841,6 @@ class GenerateStyleComputedStyleProperties:
                     annotations=setter_annotations,
                     return_type=setter_return_type,
                     argument_type=setter_argument_type,
-                )
-
-            if not property.codegen_properties.skip_render_style_initial:
-                initial_name = property.codegen_properties.render_style_initial
-                initial_annotations = property.initial_declaration_annotations
-                initial_return_type = property.initial_return_type
-
-                self._generate_initial_function_declaration(
-                    to=to,
-                    function_name=initial_name,
-                    annotations=initial_annotations,
-                    return_type=initial_return_type,
                 )
 
             if property.codegen_properties.render_style_has_explicitly_set_storage_path:
@@ -6613,7 +6611,7 @@ class GenerateStyleComputedStyleProperties:
                 self._generate_setters_inlines_property_function_definitions(to=writer)
                 self._generate_setters_inlines_logical_property_function_definitions(to=writer)
 
-    # Generate StyleComputedStyleProperties+InitialInlines.h
+    # Generate Css/Properties/Computed/InitialValues.hpp
 
     def _generate_initial_inlines_function_definition(
         self,
@@ -6625,7 +6623,7 @@ class GenerateStyleComputedStyleProperties:
         initial_expression,
         requires_using_namespace_css_literals,
     ):
-        to.write(f"{annotations}{return_type} ComputedStyleProperties::{function_name}() noexcept")
+        to.write(f"KRYS_NODISCARD {annotations}{return_type} {function_name}() noexcept")
         to.write(f"{{")
         with to.indent():
             if requires_using_namespace_css_literals:
@@ -6661,30 +6659,53 @@ class GenerateStyleComputedStyleProperties:
                     requires_using_namespace_css_literals=requires_using_namespace_css_literals,
                 )
 
+    # The header under include/ that defines a custom initial value function.
+    @staticmethod
+    def _header_defining_function(function_name: str):
+        definition = re.compile(rf"^\s*(?:KRYS_NODISCARD\s+)?(?:constexpr|inline)[^;{{]*\b{function_name}\(\)\s*noexcept\s*$", re.M)
+        css_dir = os.path.join(GenerateComputedStyleStorage.INCLUDE_DIR, "Krystal.Web", "Css")
+        matches = []
+        for directory, _, files in os.walk(css_dir):
+            for file_name in files:
+                path = os.path.join(directory, file_name)
+                with open(path, encoding="utf-8-sig") as header:
+                    if definition.search(header.read()):
+                        matches.append(os.path.relpath(path, GenerateComputedStyleStorage.INCLUDE_DIR).replace(os.sep, "/"))
+        if len(matches) != 1:
+            raise Exception(f"Expected one header defining the custom '{function_name}', found {matches}.")
+        return matches[0]
+
     def generate_style_computed_style_properties_initial_inlines_h(self):
+        properties = [
+            p
+            for p in self.style_properties.all
+            if not p.codegen_properties.skip_render_style_initial
+            and not p.codegen_properties.is_logical
+            and not p.codegen_properties.longhands
+            and not p.codegen_properties.coordinated_value_list_property
+        ]
+        storage = GenerateComputedStyleStorage(self.generation_context)
+        headers = set()
+        for property in properties:
+            if property.codegen_properties.render_style_initial_custom:
+                headers.add(self._header_defining_function(property.codegen_properties.render_style_initial))
+            elif property.initial_return_type not in ("bool", "float", "int"):
+                headers.add(storage._header_for_type(property.initial_return_type))
+
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+InitialInlines.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/Computed/InitialValues.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
-
-            writer.hpp_prelude(generator_name=GENERATOR_NAME)
-
-            writer.write_block("""\
-            #ifndef KRYS_COMPUTED_STYLE_PROPERTIES_INITIAL_INLINES_INCLUDE_TRAP
-                #error "Please do not include this file anywhere except from ComputedStyle+InitialInlines.hpp."
-            #endif
-            """)
-
-            writer.includes(
-                headers=[
-                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+InitialCustomInlines.hpp",
-                ],
+            writer.hpp_prelude(
+                generator_name=GENERATOR_NAME,
+                headers=["Krystal.Core/Attributes.hpp", "Krystal.Web/Css/Values/Units/UnitConstant.hpp"]
+                + sorted(headers),
             )
-
-            with writer.namespace(
-                namespace="krys::web::css",
-            ):
+            writer.write("// Each longhand's initial value, computed. Those that can't be generated from the declared initial")
+            writer.write("// value are defined by hand with their types, which this includes.")
+            writer.newline()
+            with writer.namespace(namespace="krys::web::css::computed"):
                 self._generate_initial_inlines_property_function_definitions(to=writer)
 
 

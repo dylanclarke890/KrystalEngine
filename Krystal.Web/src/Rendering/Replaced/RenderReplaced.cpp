@@ -1199,13 +1199,13 @@ namespace krys::web
   bool RenderReplaced::ReplacedMinLogicalHeightComputesAsNone() const noexcept
   {
     return ReplacedMinMaxLogicalHeightComputesAsNone(Style().LogicalMinHeight(),
-                                                     css::ComputedStyle::InitialMinHeight());
+                                                     css::computed::InitialMinHeight());
   }
 
   bool RenderReplaced::ReplacedMaxLogicalHeightComputesAsNone() const noexcept
   {
     return ReplacedMinMaxLogicalHeightComputesAsNone(Style().LogicalMaxHeight(),
-                                                     css::ComputedStyle::InitialMaxHeight());
+                                                     css::computed::InitialMaxHeight());
   }
 
   LayoutUnit RenderReplaced::ComputeReplacedLogicalHeightRespectingMinMaxHeight(

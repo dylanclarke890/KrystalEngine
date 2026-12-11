@@ -279,7 +279,7 @@ namespace krys::web
       WriteNameValuePair(ts, u8"transform", renderer.LocalTransform());
     }
     WriteIfNotDefault(ts, u8"image rendering", style.ImageRendering(),
-                      css::ComputedStyle::InitialImageRendering());
+                      css::computed::InitialImageRendering());
     WriteIfNotDefault(ts, u8"opacity", style.Opacity().Value.Value, 1.0f);
 
     if (auto *shape = DynamicDowncast<LegacyRenderSVGShape>(renderer))
