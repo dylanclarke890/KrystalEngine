@@ -4801,6 +4801,20 @@ class GenerateComputedStyleStorage:
     # FIXME: Generate every group, then drop this list.
     GENERATED_STORAGE_GROUPS = {
         "MultiCol": "StyleMultiColData",
+        "Transform": "StyleTransformData",
+        "BoxData": "StyleBoxData",
+    }
+
+    # Members of a group that aren't properties, by node name: (type, name, initial value). These are values the
+    # style adjuster works out, which rendering reads with the properties.
+    STORAGE_EXTRA_MEMBERS = {
+        "BoxData": [("css::computed::ZIndex", "UsedZIndex", "css::ComputedStyle::InitialUsedZIndex()")],
+    }
+
+    # The "struct" nodes stored as an existing type rather than a generated struct, by node name. The type's
+    # members are named and ordered as the node's properties' storage names.
+    STORAGE_STRUCT_TYPES = {
+        "Origin": "css::computed::TransformOrigin",
     }
 
     INCLUDE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "include")
@@ -4882,9 +4896,8 @@ class GenerateComputedStyleStorage:
         self._type_headers[type_name] = matches[0]
         return matches[0]
 
-    @staticmethod
-    def _struct_type_name(node: RenderStyleStorageTreeNode):
-        return f"{node.name}Values"
+    def _struct_type_name(self, node: RenderStyleStorageTreeNode):
+        return self.STORAGE_STRUCT_TYPES.get(node.name) or f"{node.name}Values"
 
     @staticmethod
     def _member_declaration(property: StyleProperty):
@@ -4911,7 +4924,15 @@ class GenerateComputedStyleStorage:
 
     def _generate_header(self, node: RenderStyleStorageTreeNode, type_name: str):
         headers = ["Krystal.Core/Enum.hpp", "Krystal.Core/Memory/RefCounted.hpp"]
-        headers += sorted({self._header_for_type(p.codegen_properties.render_style_type) for p in self._all_properties(node)})
+        # An existing struct type's header declares its members' types.
+        types = {p.codegen_properties.render_style_type for p in node.properties}
+        types |= {type for type, _, _ in self.STORAGE_EXTRA_MEMBERS.get(node.name, [])}
+        for child in node.children.values():
+            if child.name in self.STORAGE_STRUCT_TYPES:
+                types.add(self.STORAGE_STRUCT_TYPES[child.name])
+            else:
+                types |= {p.codegen_properties.render_style_type for p in child.properties}
+        headers += sorted({self._header_for_type(t) for t in types})
 
         with open(self.generation_context.output_hpp_path(self.header_path(type_name)), "w") as output_file:
             writer = Writer(output_file)
@@ -4924,6 +4945,8 @@ class GenerateComputedStyleStorage:
                 writer.write("public:")
                 with writer.indent():
                     for child in node.children.values():
+                        if child.name in self.STORAGE_STRUCT_TYPES:
+                            continue
                         with writer.struct_block(name=self._struct_type_name(child)):
                             for property in child.properties:
                                 writer.write(self._member_declaration(property))
@@ -4939,6 +4962,13 @@ class GenerateComputedStyleStorage:
                         writer.write(f"{self._struct_type_name(child)} {child.name};")
                     writer.newline()
 
+                    extra_members = self.STORAGE_EXTRA_MEMBERS.get(node.name, [])
+                    if extra_members:
+                        writer.write("// Not properties.")
+                        for type, name, _ in extra_members:
+                            writer.write(f"{type} {name};")
+                        writer.newline()
+
                     writer.write(f"KRYS_NODISCARD static Ref<{type_name}> Create() noexcept;")
                     writer.newline()
                     writer.write(f"KRYS_NODISCARD Ref<{type_name}> Copy() const noexcept;")
@@ -4953,9 +4983,12 @@ class GenerateComputedStyleStorage:
                 writer.write("};")
 
     def _generate_source(self, node: RenderStyleStorageTreeNode, type_name: str):
-        members = [p.codegen_properties.render_style_storage_name for p in node.properties] + [
-            child.name for child in node.children.values()
-        ]
+        extra_members = self.STORAGE_EXTRA_MEMBERS.get(node.name, [])
+        members = (
+            [p.codegen_properties.render_style_storage_name for p in node.properties]
+            + [child.name for child in node.children.values()]
+            + [name for _, name, _ in extra_members]
+        )
 
         with open(self.generation_context.output_cpp_path(self.source_path(type_name)), "w") as output_file:
             writer = Writer(output_file)
@@ -4968,8 +5001,13 @@ class GenerateComputedStyleStorage:
             with writer.namespace(namespace="krys::web"):
                 initialisers = [f"{p.codegen_properties.render_style_storage_name}({self._member_initial_value(p)})" for p in node.properties]
                 for child in node.children.values():
-                    values = ", ".join(self._member_initial_value(p) for p in child.properties)
+                    # Designated, so that members in another order than the properties don't compile.
+                    values = ", ".join(
+                        f".{p.codegen_properties.render_style_storage_name} = {self._member_initial_value(p)}"
+                        for p in child.properties
+                    )
                     initialisers.append(f"{child.name}({{{values}}})")
+                initialisers += [f"{name}({initial})" for _, name, initial in extra_members]
                 writer.write(f"{type_name}::{type_name}() noexcept")
                 writer.write(f"    : {', '.join(initialisers)}")
                 writer.write("{")

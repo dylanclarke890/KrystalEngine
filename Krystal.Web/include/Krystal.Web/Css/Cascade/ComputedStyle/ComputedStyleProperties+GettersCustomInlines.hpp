@@ -31,7 +31,9 @@
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontPalette.hpp"
@@ -59,7 +61,6 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBackgroundData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleBoxData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFilterData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFlexibleBoxData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFontData.hpp"
@@ -71,7 +72,6 @@
 #include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 
 namespace krys::web::css
@@ -81,11 +81,6 @@ namespace krys::web::css
   inline computed::Cursor ComputedStyleProperties::Cursor() const noexcept
   {
     return {_rareInheritedData->CursorImages, static_cast<computed::CursorType>(_inheritedFlags.CursorType)};
-  }
-
-  inline computed::ZIndex ComputedStyleProperties::SpecifiedZIndex() const noexcept
-  {
-    return _nonInheritedData->BoxData->SpecifiedZIndex();
   }
 
   // FIXME: Support writing mode properties.

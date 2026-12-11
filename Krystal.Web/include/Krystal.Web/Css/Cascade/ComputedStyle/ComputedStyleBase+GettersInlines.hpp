@@ -29,7 +29,9 @@
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderImage.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontPalette.hpp"
@@ -53,7 +55,6 @@
 #include "Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBackgroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBorderImageData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleBoxData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFilterData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFlexibleBoxData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFontData.hpp"
@@ -66,7 +67,6 @@
 #include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
 
 namespace krys::web::css
 {
@@ -238,7 +238,7 @@ namespace krys::web::css
 
   inline computed::ZIndex ComputedStyleBase::UsedZIndex() const noexcept
   {
-    return _nonInheritedData->BoxData->UsedZIndex();
+    return _nonInheritedData->BoxData->UsedZIndex;
   }
 
   inline Maybe<PseudoElementType> ComputedStyleBase::GetPseudoElementType() const noexcept

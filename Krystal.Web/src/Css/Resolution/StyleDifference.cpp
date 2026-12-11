@@ -234,7 +234,7 @@ namespace krys::web::css
 
     if (a.Transform.get() != b.Transform.get())
     {
-      if (a.Transform->HasTransform() != b.Transform->HasTransform())
+      if (a.Transform->Transform.IsNone() != b.Transform->Transform.IsNone())
       {
         return true;
       }
@@ -496,8 +496,8 @@ namespace krys::web::css
           return true;
         }
 
-        if (a.NonInheritedData().BoxData->HasAutoUsedZIndex
-            != b.NonInheritedData().BoxData->HasAutoUsedZIndex)
+        if (a.NonInheritedData().BoxData->UsedZIndex.IsAuto()
+            != b.NonInheritedData().BoxData->UsedZIndex.IsAuto())
         {
           return true;
         }
@@ -777,7 +777,7 @@ namespace krys::web::css
     {
       if (a.NonInheritedData().BoxData.get() != b.NonInheritedData().BoxData.get())
       {
-        if (a.NonInheritedData().BoxData->UsedZIndex() != b.NonInheritedData().BoxData->UsedZIndex())
+        if (a.NonInheritedData().BoxData->UsedZIndex != b.NonInheritedData().BoxData->UsedZIndex)
         {
           return true;
         }

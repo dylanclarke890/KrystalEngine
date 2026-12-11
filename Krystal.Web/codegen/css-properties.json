@@ -7623,11 +7623,8 @@
       "initial": "auto",
       "values": ["auto"],
       "codegen-properties": {
-        "render-style-changed-for-animation-custom": true,
         "render-style-name-for-methods": "SpecifiedZIndex",
         "render-style-initial-constexpr": true,
-        "render-style-getter-custom": true,
-        "render-style-setter-custom": true,
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::ZIndex",

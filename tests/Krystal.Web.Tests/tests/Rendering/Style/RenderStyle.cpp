@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/StyleBoxData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
 
 namespace krys::web::tests

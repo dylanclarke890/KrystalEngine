@@ -1,8 +1,10 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp"
 #include "Krystal.Web/Rendering/Style/BorderData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleBoxData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
@@ -21,6 +23,18 @@ namespace krys::web::tests
     auto box = StyleBoxData::Create();
     CHECK(box->Width == ComputedStyle::InitialWidth());
     CHECK(box->MaxHeight == ComputedStyle::InitialMaxHeight());
+    CHECK(box->SpecifiedZIndex == ComputedStyle::InitialSpecifiedZIndex());
+    CHECK(box->UsedZIndex == ComputedStyle::InitialUsedZIndex());
+
+    auto multiCol = StyleMultiColData::Create();
+    CHECK(multiCol->ColumnCount == ComputedStyle::InitialColumnCount());
+    CHECK(multiCol->ColumnRule.Width == ComputedStyle::InitialColumnRuleWidth());
+    CHECK(static_cast<css::computed::BorderStyle>(multiCol->ColumnRule.Style)
+          == ComputedStyle::InitialColumnRuleStyle());
+
+    auto transform = StyleTransformData::Create();
+    CHECK(transform->Origin.X == ComputedStyle::InitialTransformOriginX());
+    CHECK(transform->Origin.Z == ComputedStyle::InitialTransformOriginZ());
 
     auto inherited = StyleInheritedData::Create();
     CHECK(inherited->Color == ComputedStyle::InitialColor());

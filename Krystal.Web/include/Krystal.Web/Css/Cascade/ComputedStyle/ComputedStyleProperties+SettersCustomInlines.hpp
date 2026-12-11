@@ -137,14 +137,6 @@ namespace krys::web::css
     _nonInheritedFlags.EffectiveDisplay = static_cast<unsigned>(value);
   }
 
-  // FIXME: Support generating properties that have their storage spread out
-
-  inline void ComputedStyleProperties::SetSpecifiedZIndex(computed::ZIndex index) noexcept
-  {
-    KRYS_SET_NESTED_PAIR(_nonInheritedData, BoxData, HasAutoSpecifiedZIndex,
-                         static_cast<uint8>(index._isAuto), SpecifiedZIndexValue, index._value);
-  }
-
   inline void ComputedStyleProperties::SetCursor(computed::Cursor cursor) noexcept
   {
     _inheritedFlags.CursorType = static_cast<unsigned>(cursor.Predefined);

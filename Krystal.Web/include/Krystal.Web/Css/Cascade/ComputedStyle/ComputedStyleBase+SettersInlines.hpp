@@ -238,8 +238,7 @@ namespace krys::web::css
 
   inline void ComputedStyleBase::SetUsedZIndex(computed::ZIndex index) noexcept
   {
-    KRYS_SET_NESTED_PAIR(_nonInheritedData, BoxData, HasAutoUsedZIndex, static_cast<uint8>(index._isAuto),
-                         UsedZIndexValue, index._value);
+    KRYS_SET_NESTED(_nonInheritedData, BoxData, UsedZIndex, index);
   }
 
   // MARK: - Pseudo element/style
