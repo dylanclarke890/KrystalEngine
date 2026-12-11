@@ -89,7 +89,8 @@ namespace krys::web::css::tests
     using Strings = std::vector<std::string>;
   }
 
-  TEST_CASE("ElementRuleCollector: declarations in cascade order", "[Style][ElementRuleCollector]")
+  TEST_CASE("ElementRuleCollector: declarations in cascade order",
+            "[Style][ElementRuleCollector][css-cascade-5:cascade-sort]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>
@@ -174,7 +175,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("ElementRuleCollector: cascade layers and inline style", "[Style][ElementRuleCollector]")
+  TEST_CASE("ElementRuleCollector: cascade layers and inline style",
+            "[Style][ElementRuleCollector][css-cascade-5:cascade-sort]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>
@@ -212,7 +214,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("ElementRuleCollector: user agent rules", "[Style][ElementRuleCollector]")
+  TEST_CASE("ElementRuleCollector: user agent rules",
+            "[Style][ElementRuleCollector][css-cascade-5:cascading-origins]")
   {
     RunTasks();
 
@@ -259,7 +262,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("ElementRuleCollector: shadow trees", "[Style][ElementRuleCollector]")
+  TEST_CASE("ElementRuleCollector: shadow trees", "[Style][ElementRuleCollector][css-cascade-5:cascade-sort]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>

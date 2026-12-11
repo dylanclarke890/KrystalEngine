@@ -86,7 +86,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("PropertyCascade: origins and importance", "[Style][PropertyCascade]")
+  TEST_CASE("PropertyCascade: origins and importance",
+            "[Style][PropertyCascade][css-cascade-5:cascading-origins][css-cascade-5:importance]")
   {
     auto result = MatchResult::Create();
     result->UserAgentDeclarations.push_back(CascadeBlock(u8"color: red; width: 1px; height: 1px !important"));
@@ -127,7 +128,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("PropertyCascade: important declarations across layers and scopes", "[Style][PropertyCascade]")
+  TEST_CASE("PropertyCascade: important declarations across layers and scopes",
+            "[Style][PropertyCascade][css-cascade-5:cascade-sort][css-cascade-5:importance]")
   {
     auto result = MatchResult::Create();
 
@@ -397,7 +399,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("PropertyCascade: position fallback origin", "[Style][PropertyCascade]")
+  TEST_CASE("PropertyCascade: position fallback origin",
+            "[Style][PropertyCascade][css-cascade-5:cascade-sort]")
   {
     auto result = MatchResult::Create();
     result->AuthorDeclarations.push_back(CascadeBlock(u8"top: 1px; left: 2px !important; width: 3px"));
@@ -414,7 +417,8 @@ namespace krys::web::css::tests
     CHECK(Winner(rollback, PropertyId::Top) == "1px");
   }
 
-  TEST_CASE("PropertyCascade: properties applied after animations", "[Style][PropertyCascade]")
+  TEST_CASE("PropertyCascade: properties applied after animations",
+            "[Style][PropertyCascade][css-cascade-5:cascade-sort][css-cascade-5:importance]")
   {
     auto result = MatchResult::Create();
 
