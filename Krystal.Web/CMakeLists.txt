@@ -98,6 +98,13 @@ set(KRYSTAL_WEB_GENERATED_HEADERS
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackgroundData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.hpp
+  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp
+  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFillData.hpp
+  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleStrokeData.hpp
+  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleInheritedResourceData.hpp
+  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleStopData.hpp
+  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMiscData.hpp
+  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleLayoutData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersInlines.hpp
@@ -132,6 +139,13 @@ set(KRYSTAL_WEB_GENERATED_SOURCES
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleBackgroundData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.cpp
+  ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/SVGRenderStyle.cpp
+  ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleFillData.cpp
+  ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleStrokeData.cpp
+  ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleInheritedResourceData.cpp
+  ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleStopData.cpp
+  ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleMiscData.cpp
+  ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleLayoutData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleBoxData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleTransformData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Values/Interpolation/InterpolationWrapperMap.cpp
@@ -3769,8 +3783,6 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp
   include/Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp
   include/Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp
-  include/Krystal.Web/Rendering/Style/SVGRenderStyle.hpp
-  include/Krystal.Web/Rendering/Style/SVGRenderStyleDefs.hpp
   include/Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGContainer.hpp
   include/Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.hpp
   include/Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGForeignObject.hpp
@@ -4000,8 +4012,6 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Style/StyleRareInheritedData.cpp
   src/Rendering/Style/StyleRareNonInheritedData.cpp
   src/Rendering/Style/StyleSelfAlignmentData.cpp
-  src/Rendering/Style/SVGRenderStyle.cpp
-  src/Rendering/Style/SVGRenderStyleDefs.cpp
   src/Rendering/SVG/Legacy/LegacyRenderSVGContainer.cpp
   src/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.cpp
   src/Rendering/SVG/Legacy/LegacyRenderSVGForeignObject.cpp

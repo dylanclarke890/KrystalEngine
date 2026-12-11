@@ -5,12 +5,12 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 
 namespace krys::web::tests
 {
@@ -113,14 +113,16 @@ namespace krys::web::tests
 
   TEST_CASE("SVG render style", "[Rendering][Style]")
   {
-    auto defaults = SVGRenderStyle::CreateDefaultStyle();
+    auto defaults = SVGRenderStyle::Create();
     auto style = SVGRenderStyle::Create();
     // New styles share the groups of a single default style.
-    CHECK(style->FillData.get() == SVGRenderStyle::Create()->FillData.get());
-    CHECK(style->FillData.get() != defaults->FillData.get());
+    CHECK(style->FillData.get() == defaults->FillData.get());
+    CHECK(style->LayoutData.get() == defaults->LayoutData.get());
     CHECK(*style == *defaults);
     CHECK(style->InheritedEqual(*defaults));
     CHECK(style->NonInheritedEqual(*defaults));
+    CHECK(style->FillData->Fill == ComputedStyle::InitialFill());
+    CHECK(static_cast<WindRule>(style->InheritedFlags.ClipRule) == ComputedStyle::InitialClipRule());
 
     auto copy = style->Copy();
     copy->InheritedFlags.FillRule = ToUnderlying(WindRule::EvenOdd);

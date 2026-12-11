@@ -4797,20 +4797,31 @@ class GenerateStyleInterpolationWrapperMap:
 # Generates the computed style's storage groups: a ref-counted struct for each "data" node of the storage model
 # (`render-style-storage-path`) on GENERATED_STORAGE_GROUPS, with a nested plain struct for each "struct" node in it.
 class GenerateComputedStyleStorage:
-    # The data nodes generated so far, by node name, with their type names. The others are still written by hand.
+    # The data nodes generated so far, by storage path, with their type names. The others are still written by hand.
     # FIXME: Generate every group, then drop this list.
     GENERATED_STORAGE_GROUPS = {
-        "MultiCol": "StyleMultiColData",
-        "Transform": "StyleTransformData",
-        "BoxData": "StyleBoxData",
-        "BackgroundData": "StyleBackgroundData",
-        "SurroundData": "StyleSurroundData",
+        "_nonInheritedData/MiscData/MultiCol": "StyleMultiColData",
+        "_nonInheritedData/MiscData/Transform": "StyleTransformData",
+        "_nonInheritedData/BoxData": "StyleBoxData",
+        "_nonInheritedData/BackgroundData": "StyleBackgroundData",
+        "_nonInheritedData/SurroundData": "StyleSurroundData",
+        "_svgStyle": "SVGRenderStyle",
+        "_svgStyle/FillData": "StyleFillData",
+        "_svgStyle/StrokeData": "StyleStrokeData",
+        "_svgStyle/InheritedResourceData": "StyleInheritedResourceData",
+        "_svgStyle/StopData": "StyleStopData",
+        "_svgStyle/MiscData": "StyleMiscData",
+        "_svgStyle/LayoutData": "StyleLayoutData",
     }
+
+    # The groups whose children are each inherited or not, by storage path. These can compare, inherit and copy
+    # either half.
+    STORAGE_INHERITANCE_SPLIT = {"_svgStyle"}
 
     # Members of a group that aren't properties, by node name: (type, name, initial value). These are values the
     # style adjuster works out, which rendering reads with the properties.
     STORAGE_EXTRA_MEMBERS = {
-        "BoxData": [("css::computed::ZIndex", "UsedZIndex", "css::ComputedStyle::InitialUsedZIndex()")],
+        "_nonInheritedData/BoxData": [("css::computed::ZIndex", "UsedZIndex", "css::ComputedStyle::InitialUsedZIndex()")],
     }
 
     # The child nodes stored as an existing type rather than a generated struct, by node name: (type, initial
@@ -4843,8 +4854,9 @@ class GenerateComputedStyleStorage:
 
     INCLUDE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "include")
 
-    # The headers of the computed primitives, which aren't named after their types.
-    PRIMITIVE_TYPE_HEADERS = {
+    # The headers of the types that aren't found by name: the computed primitives, and types from other modules.
+    TYPE_HEADERS = {
+        "WindRule": "Krystal.Paint/WindRule.hpp",
         "css::computed::Length": "Krystal.Web/Css/Values/Computed/Number.hpp",
         "css::computed::Number": "Krystal.Web/Css/Values/Computed/Number.hpp",
         "css::computed::Percentage": "Krystal.Web/Css/Values/Computed/Number.hpp",
@@ -4871,30 +4883,42 @@ class GenerateComputedStyleStorage:
         nodes = self._find_generated_nodes(self.properties_and_descriptors.render_style_storage_model, [])
         missing = set(self.GENERATED_STORAGE_GROUPS) - set(nodes)
         if missing:
-            raise Exception(f"No storage node named {sorted(missing)}.")
+            raise Exception(f"No storage node at {sorted(missing)}.")
 
-        for name, (node, path) in nodes.items():
-            self._check_node(node)
+        for key, (node, path) in nodes.items():
+            self._check_node(node, key)
             flags = self._explicitly_set_flags(path)
-            type_name = self.GENERATED_STORAGE_GROUPS[name]
-            self._generate_header(node, type_name, flags)
-            self._generate_source(node, type_name, flags)
+            type_name = self.GENERATED_STORAGE_GROUPS[key]
+            self._generate_header(node, key, type_name, flags)
+            self._generate_source(node, key, type_name, flags)
 
     def _find_generated_nodes(self, node: RenderStyleStorageTreeNode, path: list[str]):
         found = {}
         for child in node.children.values():
             child_path = path + [child.name]
-            if child.name in self.GENERATED_STORAGE_GROUPS:
-                if child.name in found:
-                    raise Exception(f"More than one storage node is named '{child.name}'.")
-                found[child.name] = (child, child_path)
+            key = "/".join(child_path)
+            if key in self.GENERATED_STORAGE_GROUPS:
+                found[key] = (child, child_path)
             found.update(self._find_generated_nodes(child, child_path))
         return found
 
-    def _check_node(self, node: RenderStyleStorageTreeNode):
+    # The type of a child data node that's generated too, or None.
+    def _generated_child_type(self, key: str, child: RenderStyleStorageTreeNode):
+        if child.kind != "data":
+            return None
+        return self.GENERATED_STORAGE_GROUPS.get(f"{key}/{child.name}")
+
+    def _check_node(self, node: RenderStyleStorageTreeNode, key: str):
         if node.kind != "data":
             raise Exception(f"Storage node '{node.name}' is a '{node.kind}', not 'data'.")
+        if key in self.STORAGE_INHERITANCE_SPLIT:
+            if node.properties:
+                raise Exception(f"Storage node '{key}' is split by inheritance, so its properties need to be in children.")
+            for child in node.children.values():
+                self._child_is_inherited(child)
         for child in node.children.values():
+            if self._generated_child_type(key, child):
+                continue
             if child.name in self.STORAGE_NODE_TYPES:
                 _, initial, _ = self.STORAGE_NODE_TYPES[child.name]
                 if child.kind in ("opaque", "data") and initial is None:
@@ -4924,9 +4948,9 @@ class GenerateComputedStyleStorage:
         if type_name in self._type_headers:
             return self._type_headers[type_name]
 
-        primitive = self.PRIMITIVE_TYPE_HEADERS.get(type_name.split("<")[0])
-        if primitive:
-            return primitive
+        known = self.TYPE_HEADERS.get(type_name.split("<")[0])
+        if known:
+            return known
 
         prefix = "css::computed::"
         if not type_name.startswith(prefix):
@@ -4944,7 +4968,24 @@ class GenerateComputedStyleStorage:
         self._type_headers[type_name] = matches[0]
         return matches[0]
 
-    def _child_type_name(self, node: RenderStyleStorageTreeNode):
+    # Whether a child's properties are inherited, which they all have to agree on.
+    @staticmethod
+    def _child_is_inherited(child: RenderStyleStorageTreeNode):
+        properties = list(child.properties)
+        stack = list(child.children.values())
+        while stack:
+            descendant = stack.pop()
+            properties += descendant.properties
+            stack += descendant.children.values()
+        inherited = {bool(p.inherited) for p in properties}
+        if len(inherited) != 1:
+            raise Exception(f"Storage node '{child.name}' mixes inherited and non-inherited properties.")
+        return inherited.pop()
+
+    def _child_type_name(self, node: RenderStyleStorageTreeNode, key: str | None = None):
+        generated = key and self._generated_child_type(key, node)
+        if generated:
+            return f"DataRef<{generated}>"
         if node.name in self.STORAGE_NODE_TYPES:
             return self.STORAGE_NODE_TYPES[node.name][0]
         return f"{node.name}Values"
@@ -4980,13 +5021,16 @@ class GenerateComputedStyleStorage:
             return f"ToUnderlying({initial})"
         return initial
 
-    def _generate_header(self, node: RenderStyleStorageTreeNode, type_name: str, flags: list[str]):
+    def _generate_header(self, node: RenderStyleStorageTreeNode, key: str, type_name: str, flags: list[str]):
         headers = ["Krystal.Core/Enum.hpp", "Krystal.Core/Memory/RefCounted.hpp"]
         # An existing type's header declares its members' types.
         types = {p.codegen_properties.render_style_type for p in node.properties}
-        types |= {type for type, _, _ in self.STORAGE_EXTRA_MEMBERS.get(node.name, [])}
+        types |= {type for type, _, _ in self.STORAGE_EXTRA_MEMBERS.get(key, [])}
         for child in node.children.values():
-            if child.name in self.STORAGE_NODE_TYPES:
+            generated = self._generated_child_type(key, child)
+            if generated:
+                headers += ["Krystal.Core/Memory/DataRef.hpp", self.header_path(generated)]
+            elif child.name in self.STORAGE_NODE_TYPES:
                 type, _, header = self.STORAGE_NODE_TYPES[child.name]
                 if header:
                     headers.append(header)
@@ -5010,7 +5054,7 @@ class GenerateComputedStyleStorage:
                 writer.write("public:")
                 with writer.indent():
                     for child in node.children.values():
-                        if child.name in self.STORAGE_NODE_TYPES:
+                        if child.name in self.STORAGE_NODE_TYPES or self._generated_child_type(key, child):
                             continue
                         with writer.struct_block(name=self._child_type_name(child)):
                             for property in child.properties:
@@ -5030,10 +5074,10 @@ class GenerateComputedStyleStorage:
                     for property in node.properties:
                         writer.write(self._member_declaration(property))
                     for child in node.children.values():
-                        writer.write(f"{self._child_type_name(child)} {child.name};")
+                        writer.write(f"{self._child_type_name(child, key)} {child.name};")
                     writer.newline()
 
-                    extra_members = self.STORAGE_EXTRA_MEMBERS.get(node.name, [])
+                    extra_members = self.STORAGE_EXTRA_MEMBERS.get(key, [])
                     if extra_members:
                         writer.write("// Not properties.")
                         for type, name, _ in extra_members:
@@ -5045,16 +5089,45 @@ class GenerateComputedStyleStorage:
                     writer.write(f"KRYS_NODISCARD Ref<{type_name}> Copy() const noexcept;")
                     writer.newline()
                     writer.write(f"KRYS_NODISCARD bool operator==(const {type_name} &) const noexcept;")
+
+                    if key in self.STORAGE_INHERITANCE_SPLIT:
+                        writer.newline()
+                        writer.write("/// @brief Whether the inherited properties are the same.")
+                        writer.write(f"KRYS_NODISCARD bool InheritedEqual(const {type_name} &) const noexcept;")
+                        writer.newline()
+                        writer.write("/// @brief Whether the properties that aren't inherited are the same.")
+                        writer.write(f"KRYS_NODISCARD bool NonInheritedEqual(const {type_name} &) const noexcept;")
+                        writer.newline()
+                        writer.write("/// @brief Shares the inherited properties of @p other.")
+                        writer.write(f"void InheritFrom(const {type_name} &other) noexcept;")
+                        writer.newline()
+                        writer.write("/// @brief Shares the properties of @p other that aren't inherited.")
+                        writer.write(f"void CopyNonInheritedFrom(const {type_name} &other) noexcept;")
                 writer.newline()
                 writer.write("private:")
                 with writer.indent():
+                    if self._shares_defaults(node, key):
+                        writer.write("struct DefaultTag")
+                        writer.write("{")
+                        writer.write("};")
+                        writer.newline()
+                        writer.write("/// @brief The style new ones share their groups with.")
+                        writer.write(f"KRYS_NODISCARD static const {type_name} &Default() noexcept;")
+                        writer.newline()
+                        writer.write(f"explicit {type_name}(DefaultTag) noexcept;")
+                        writer.newline()
                     writer.write(f"{type_name}() noexcept;")
                     writer.newline()
                     writer.write(f"{type_name}(const {type_name} &other) noexcept;")
                 writer.write("};")
 
-    def _generate_source(self, node: RenderStyleStorageTreeNode, type_name: str, flags: list[str]):
-        extra_members = self.STORAGE_EXTRA_MEMBERS.get(node.name, [])
+    # Whether new instances share their child groups with a default one, rather than each creating its own.
+    def _shares_defaults(self, node: RenderStyleStorageTreeNode, key: str):
+        return any(self._generated_child_type(key, child) for child in node.children.values())
+
+    def _generate_source(self, node: RenderStyleStorageTreeNode, key: str, type_name: str, flags: list[str]):
+        extra_members = self.STORAGE_EXTRA_MEMBERS.get(key, [])
+        shares_defaults = self._shares_defaults(node, key)
         members = (
             flags
             + [p.codegen_properties.render_style_storage_name for p in node.properties]
@@ -5067,7 +5140,8 @@ class GenerateComputedStyleStorage:
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
                 for_header=self.header_path(type_name),
-                headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"],
+                headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"]
+                + (["Krystal.Core/Memory/NeverDestroyed.hpp"] if shares_defaults else []),
             )
 
             with writer.namespace(namespace="krys::web"):
@@ -5076,10 +5150,40 @@ class GenerateComputedStyleStorage:
                     f"{p.codegen_properties.render_style_storage_name}({self._member_initial_value(p)})"
                     for p in node.properties
                 ]
-                initialisers += [f"{child.name}({self._child_initial_value(child)})" for child in node.children.values()]
                 initialisers += [f"{name}({initial})" for _, name, initial in extra_members]
+
+                def child_initialisers(from_default: bool):
+                    result = []
+                    for child in node.children.values():
+                        generated = self._generated_child_type(key, child)
+                        if generated and from_default:
+                            result.append(f"{child.name}(Default().{child.name})")
+                        elif generated:
+                            result.append(f"{child.name}({generated}::Create())")
+                        else:
+                            result.append(f"{child.name}({self._child_initial_value(child)})")
+                    return result
+
+                # The members are initialised in their declaration order: flags, properties, children, then extras.
+                count = len(flags) + len(node.properties)
+                if shares_defaults:
+                    with writer.function_block(signature=f"const {type_name} &{type_name}::Default() noexcept"):
+                        writer.write(
+                            f"static NeverDestroyed<DataRef<{type_name}>> style {{AdoptRef(*new {type_name}(DefaultTag {{}}))}};"
+                        )
+                        writer.write("return **style;")
+                    writer.newline()
+
+                    all_initialisers = initialisers[:count] + child_initialisers(False) + initialisers[count:]
+                    writer.write(f"{type_name}::{type_name}(DefaultTag) noexcept")
+                    writer.write(f"    : {', '.join(all_initialisers)}")
+                    writer.write("{")
+                    writer.write("}")
+                    writer.newline()
+
+                all_initialisers = initialisers[:count] + child_initialisers(True) + initialisers[count:]
                 writer.write(f"{type_name}::{type_name}() noexcept")
-                writer.write(f"    : {', '.join(initialisers)}")
+                writer.write(f"    : {', '.join(all_initialisers)}")
                 writer.write("{")
                 writer.write("}")
                 writer.newline()
@@ -5100,6 +5204,19 @@ class GenerateComputedStyleStorage:
 
                 with writer.function_block(signature=f"bool {type_name}::operator==(const {type_name} &other) const noexcept"):
                     writer.write(f"return {' && '.join(f'{m} == other.{m}' for m in members)};")
+
+                if key in self.STORAGE_INHERITANCE_SPLIT:
+                    inherited = [c.name for c in node.children.values() if self._child_is_inherited(c)]
+                    non_inherited = [c.name for c in node.children.values() if not self._child_is_inherited(c)]
+                    for name, half in (("InheritedEqual", inherited), ("NonInheritedEqual", non_inherited)):
+                        writer.newline()
+                        with writer.function_block(signature=f"bool {type_name}::{name}(const {type_name} &other) const noexcept"):
+                            writer.write(f"return {' && '.join(f'{m} == other.{m}' for m in half) or 'true'};")
+                    for name, half in (("InheritFrom", inherited), ("CopyNonInheritedFrom", non_inherited)):
+                        writer.newline()
+                        with writer.function_block(signature=f"void {type_name}::{name}(const {type_name} &other) noexcept"):
+                            for m in half:
+                                writer.write(f"{m} = other.{m};")
 
 
 # Generates `StyleComputedStyleProperties.h`, `StyleComputedStyleProperties+GettersInlines.h`, `StyleComputedStyleProperties+SettersInlines.h` and `StyleComputedStyleProperties+InitialInlines.h`.
