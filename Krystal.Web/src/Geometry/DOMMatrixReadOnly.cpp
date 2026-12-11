@@ -459,7 +459,7 @@ namespace krys::web
     AbstractMatrix result;
     for (const auto &function : *parsedValue)
     {
-      function.Apply(result.Matrix, {0, 0});
+      function.Apply(result.Matrix, {0, 0}, css::ZoomFactor {1.0f, 1.0f});
       if (function.Is3DOperation())
       {
         result.Is2D = false;

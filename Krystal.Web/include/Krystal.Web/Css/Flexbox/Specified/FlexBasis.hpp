@@ -9,6 +9,6 @@ namespace krys::web::css::specified
   // <'flex-basis'> = content | <'width'>
   // https://drafts.csswg.org/css-flexbox-1/#propdef-flex-basis
   using FlexBasis =
-    NumericVariant<LengthPercentage<NonNegativeUnzoomed>, keywords::Content, keywords::Auto,
-                   keywords::MinContent, keywords::MaxContent, keywords::FitContent, keywords::Stretch>;
+    NumericVariant<LengthPercentage<NonNegative>, keywords::Content, keywords::Auto, keywords::MinContent,
+                   keywords::MaxContent, keywords::FitContent, keywords::Stretch>;
 }

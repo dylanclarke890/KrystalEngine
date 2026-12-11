@@ -25,10 +25,11 @@ namespace krys::web::css::tests
   namespace
   {
     KRYS_NODISCARD TransformationMatrix Applied(const css::computed::Transform &transform,
-                                                SizeF size = {100, 50}) noexcept
+                                                SizeF size = {100, 50},
+                                                css::ZoomFactor zoom = css::ZoomFactor {1.0f, 1.0f}) noexcept
     {
       TransformationMatrix matrix;
-      transform.Apply(matrix, size);
+      transform.Apply(matrix, size, zoom);
       return matrix;
     }
   }
@@ -52,7 +53,19 @@ namespace krys::web::css::tests
     CHECK(matrix.E() == 10);
     CHECK(matrix.F() == 10);
 
-    auto platform = ConvertToPlatform(transform, SizeF {100, 50});
+    // The lengths are used at the zoom, and the percentages of the box, which has it already.
+    auto zoomed = Applied(Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(10px, 20%)"),
+                          {100, 50}, css::ZoomFactor {2.0f, 1.0f});
+    CHECK(zoomed.E() == 20);
+    CHECK(zoomed.F() == 10);
+    auto zoomedMatrix =
+      Applied(Convert<css::computed::Transform, PropertyId::Transform>(u8"matrix(2, 0, 0, 2, 10, 20)"),
+              {100, 50}, css::ZoomFactor {2.0f, 1.0f});
+    CHECK(zoomedMatrix.A() == 2);
+    CHECK(zoomedMatrix.E() == 20);
+    CHECK(zoomedMatrix.F() == 40);
+
+    auto platform = ConvertToPlatform(transform, SizeF {100, 50}, css::ZoomFactor {1.0f, 1.0f});
     REQUIRE(platform.size() == 3);
     CHECK(platform[0].GetType() == TransformOperationType::Translate);
     TransformationMatrix platformMatrix;
@@ -156,7 +169,7 @@ namespace krys::web::css::tests
       auto translate = Convert<css::computed::Translate, PropertyId::Translate>(u8"10% 5px");
       CHECK(translate.ComputeSizeDependencies().IsWidthDependent);
       TransformationMatrix matrix;
-      translate.Apply(matrix, SizeF {200, 100});
+      translate.Apply(matrix, SizeF {200, 100}, css::ZoomFactor {1.0f, 1.0f});
       CHECK(matrix.E() == 20);
       auto blended = css::Blend(Convert<css::computed::Translate, PropertyId::Translate>(u8"0px"),
                                 Convert<css::computed::Translate, PropertyId::Translate>(u8"10px 20px"),
@@ -186,7 +199,8 @@ namespace krys::web::css::tests
       CHECK(Convert<css::computed::Perspective, PropertyId::Perspective>(u8"none").IsNone());
       auto perspective = Convert<css::computed::Perspective, PropertyId::Perspective>(u8"100px");
       CHECK(perspective.IsLength());
-      CHECK(perspective.UsedPerspective() == 100);
+      CHECK(perspective.UsedPerspective(css::ZoomFactor {1.0f, 1.0f}) == 100);
+      CHECK(perspective.UsedPerspective(css::ZoomFactor {2.0f, 1.0f}) == 200);
       CHECK(Serialised(perspective) == "100px");
       CHECK(Serialised(Convert<css::computed::Perspective, PropertyId::Perspective>(u8"2em")) == "32px");
       // Out-of-range calculations are clamped.

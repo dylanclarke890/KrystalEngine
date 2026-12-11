@@ -46,7 +46,7 @@ namespace krys::web::css
     float stdDeviation = 0;
     if (auto parameter = filter.Value)
     {
-      stdDeviation = ToComputed(*parameter, state).ResolveZoom(ZoomNeeded {});
+      stdDeviation = ToComputed(*parameter, state).UnresolvedValue();
     }
     else
     {

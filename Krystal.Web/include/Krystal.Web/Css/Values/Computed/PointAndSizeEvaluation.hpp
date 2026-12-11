@@ -39,7 +39,7 @@ namespace krys::web::css
   template <typename T, typename U>
   struct Evaluation<SpaceSeparated<T>, krys::Point<U>>
   {
-    /// @param zoom The `ZoomNeeded` or `ZoomFactor` that the point's lengths need, if any.
+    /// @param zoom The `ZoomFactor` or `ZoomFactor` that the point's lengths need, if any.
     template <typename... TZoom>
     KRYS_NODISCARD krys::Point<U> operator()(const SpaceSeparated<T> &value, krys::Size<U> referenceBox,
                                              TZoom... zoom) noexcept
@@ -54,7 +54,7 @@ namespace krys::web::css
   template <typename T, typename U>
   struct Evaluation<SpaceSeparated<T>, krys::Size<U>>
   {
-    /// @param zoom The `ZoomNeeded` or `ZoomFactor` that the size's lengths need, if any.
+    /// @param zoom The `ZoomFactor` or `ZoomFactor` that the size's lengths need, if any.
     template <typename... TZoom>
     KRYS_NODISCARD krys::Size<U> operator()(const SpaceSeparated<T> &value, krys::Size<U> referenceBox,
                                             TZoom... zoom) noexcept

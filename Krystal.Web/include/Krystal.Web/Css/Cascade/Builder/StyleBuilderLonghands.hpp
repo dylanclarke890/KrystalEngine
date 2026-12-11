@@ -18,7 +18,6 @@ namespace krys::web::css
 
   /// @brief How the style builder applies property `Id`. The generated `StyleBuilderLonghandTraits.hpp`
   /// specialises it for every property id with one of the kinds below, and may add:
-  /// - `ZoomedInitial`: the initial value is a line width in the element's zoomed pixels.
   /// - `HasExplicitlySet` and `SetHasExplicitlySet`, the style's flag that a value set the property, with
   ///   `ExplicitlySetOnlyByValues` when initial and inherit leave it alone (inherited properties).
   /// - `DisallowsFastPathInheritance`: applying the property stops descendants inheriting by the fast path.

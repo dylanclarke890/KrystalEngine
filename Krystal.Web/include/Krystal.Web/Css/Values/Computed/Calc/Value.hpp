@@ -41,7 +41,6 @@ namespace krys::web::css
 {
   enum class NumericKind : uint8;
   struct ZoomFactor;
-  struct ZoomNeeded;
 }
 
 namespace krys::web::css::computed::calc
@@ -62,7 +61,8 @@ namespace krys::web::css::computed::calc
 
     KRYS_NODISCARD double Evaluate(double percentResolutionLength, const ZoomFactor &usedZoom) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const ZoomNeeded &) const noexcept;
+    /// @brief The result of a calculation without lengths, such as an angle's.
+    KRYS_NODISCARD double Evaluate(double percentResolutionLength) const noexcept;
 
     KRYS_NODISCARD NumericKind GetKind() const noexcept
     {

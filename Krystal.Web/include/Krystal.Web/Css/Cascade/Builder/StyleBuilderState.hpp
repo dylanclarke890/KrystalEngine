@@ -193,7 +193,8 @@ namespace krys::web::css
 
     KRYS_NODISCARD inline const FontCascadeDescription &ParentFontDescription() const noexcept;
 
-    KRYS_NODISCARD float ZoomWithTextZoomFactor() const noexcept;
+    /// @brief The frame's text zoom, which the computed font size and spacing include.
+    KRYS_NODISCARD float TextZoomFactor() const noexcept;
 
     KRYS_NODISCARD bool UseSVGZoomRules() const noexcept;
 

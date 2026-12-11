@@ -57,7 +57,7 @@ namespace krys::web::css
   }
 
   web::Path PathComputation<computed::Polygon>::operator()(const computed::Polygon &value,
-                                                           const RectF &boundingBox) noexcept
+                                                           const RectF &boundingBox, ZoomFactor zoom) noexcept
   {
     auto boundingLocation = boundingBox.Location();
     auto boundingSize = boundingBox.Size();
@@ -65,7 +65,7 @@ namespace krys::web::css
     points.reserve(value.Vertices.size());
     for (const auto &vertex : value.Vertices)
     {
-      points.push_back(Evaluate<PointF>(vertex, boundingSize, ZoomNeeded {}) + boundingLocation);
+      points.push_back(Evaluate<PointF>(vertex, boundingSize, zoom) + boundingLocation);
     }
     return CachedPolygonPath(points);
   }

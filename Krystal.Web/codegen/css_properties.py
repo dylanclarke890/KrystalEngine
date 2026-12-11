@@ -560,7 +560,6 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("render-style-type", allowed_types=[str]),
         Schema.Entry("specified-type", allowed_types=[str]),
         Schema.Entry("style-builder-custom", allowed_types=[str]),
-        Schema.Entry("style-builder-initial-zoomed", allowed_types=[bool], default_value=False),
         Schema.Entry("style-extractor-custom", allowed_types=[bool], default_value=False),
     )
 
@@ -660,7 +659,6 @@ class StylePropertyCodeGenProperties:
     specified_type: str | None
 
     style_builder_custom: str | None
-    style_builder_initial_zoomed: bool
     style_extractor_custom: bool
 
     def __init__(self, property_name: PropertyName, **dictionary):
@@ -4924,8 +4922,6 @@ class GenerateStyleBuilderLonghandTraits:
             base = f"StoredLonghand<{codegen.render_style_type}, &RenderStyle::{codegen.render_style_getter}, &RenderStyle::{codegen.render_style_setter}, {initial}>"
 
         members = []
-        if codegen.style_builder_initial_zoomed:
-            members.append("constexpr static bool ZoomedInitial = true;")
         if codegen.render_style_has_explicitly_set_storage_path:
             name = codegen.render_style_name_for_methods
             members.append(f"constexpr static auto HasExplicitlySet = &RenderStyle::HasExplicitlySet{name};")

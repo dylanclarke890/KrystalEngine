@@ -636,9 +636,9 @@ namespace krys::web
     const auto &objectPosition = Style().ObjectPosition();
 
     auto xOffset = css::Evaluate<LayoutUnit>(objectPosition.X, contentRect.Width() - finalRect.Width(),
-                                             css::ZoomNeeded {});
+                                             Style().UsedZoomForLength());
     auto yOffset = css::Evaluate<LayoutUnit>(objectPosition.Y, contentRect.Height() - finalRect.Height(),
-                                             css::ZoomNeeded {});
+                                             Style().UsedZoomForLength());
 
     finalRect.Move(xOffset, yOffset);
 

@@ -202,13 +202,13 @@ namespace krys::web::layout
     {
       auto &style = inlineTextBox.Style();
       auto directionalOverride = IsOverride(style.UnicodeBidi());
-      auto run = TextRun {.Text = view,
-                          .Direction = directionalOverride ? style.GetWritingMode().BidiDirection()
-                                                           : text::TextDirection::LTR,
-                          .DirectionalOverride = directionalOverride,
-                          .XPos = contentLogicalLeft,
-                          .TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace()),
-                          .TextSpacingState = spacingState};
+      auto run = TextRun {
+        .Text = view,
+        .Direction = directionalOverride ? style.GetWritingMode().BidiDirection() : text::TextDirection::LTR,
+        .DirectionalOverride = directionalOverride,
+        .XPos = contentLogicalLeft,
+        .TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace(), style.UsedZoomForLength()),
+        .TextSpacingState = spacingState};
       width = fontCascade.Width(run);
     }
 

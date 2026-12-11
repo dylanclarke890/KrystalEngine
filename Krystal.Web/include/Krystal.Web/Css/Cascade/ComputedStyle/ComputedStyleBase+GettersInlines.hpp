@@ -277,11 +277,6 @@ namespace krys::web::css
 
   // MARK: - Zoom
 
-  inline bool ComputedStyleBase::EvaluationTimeZoomEnabled() const noexcept
-  {
-    return _rareInheritedData->EvaluationTimeZoomEnabled;
-  }
-
   inline float ComputedStyleBase::DeviceScaleFactor() const noexcept
   {
     return _rareInheritedData->DeviceScaleFactor;
@@ -299,17 +294,7 @@ namespace krys::web::css
 
   inline ZoomFactor ComputedStyleBase::UsedZoomForLength() const noexcept
   {
-    if (UseSVGZoomRulesForLength())
-    {
-      return ZoomFactor(1.0f, DeviceScaleFactor());
-    }
-
-    if (EvaluationTimeZoomEnabled())
-    {
-      return ZoomFactor(UsedZoom(), DeviceScaleFactor());
-    }
-
-    return ZoomFactor(1.0f, DeviceScaleFactor());
+    return ZoomFactor(UseSVGZoomRulesForLength() ? 1.0f : UsedZoom(), DeviceScaleFactor());
   }
 
   // MARK: - Fonts

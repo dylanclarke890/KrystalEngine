@@ -71,7 +71,7 @@ namespace krys::web::css
   template <>
   struct PathComputation<computed::Inset>
   {
-    KRYS_NODISCARD web::Path operator()(const computed::Inset &, const RectF &) noexcept;
+    KRYS_NODISCARD web::Path operator()(const computed::Inset &, const RectF &, ZoomFactor) noexcept;
   };
 }
 

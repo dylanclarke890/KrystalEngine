@@ -24,10 +24,7 @@
 
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css
 {
@@ -58,20 +55,5 @@ namespace krys::web::css
                                    const ToLengthConversionData &conversionData) noexcept
   {
     return ClampLengthToAllowedLimits(CanonicalizeLength(value, unit, conversionData));
-  }
-
-  float AdjustForZoom(float value, const RenderStyle &style) noexcept
-  {
-    return AdjustFloatForAbsoluteZoom(value, style);
-  }
-
-  bool EvaluationTimeZoomEnabled(const RenderStyle &style) noexcept
-  {
-    return style.EvaluationTimeZoomEnabled();
-  }
-
-  bool EvaluationTimeZoomEnabled(const StyleBuilderState &state) noexcept
-  {
-    return state.GetDocument().GetSettings().Values.EvaluationTimeZoomEnabled;
   }
 }

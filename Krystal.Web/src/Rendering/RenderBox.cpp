@@ -1149,7 +1149,7 @@ namespace krys::web
 
   LayoutBoxExtent RenderBox::ScrollPaddingForViewportRect(const LayoutRect &viewportRect) const noexcept
   {
-    return css::ExtentForRect(Style().GetScrollPaddingBox(), viewportRect, css::ZoomNeeded {});
+    return css::ExtentForRect(Style().GetScrollPaddingBox(), viewportRect, Style().UsedZoomForLength());
   }
 
   int32 RenderBox::ScrollLeft() const noexcept
@@ -1736,7 +1736,7 @@ namespace krys::web
   }
 
   LayoutUnit RenderBox::AdjustBorderBoxLogicalWidthForBoxSizing(
-    const css::computed::Length<css::NonNegativeUnzoomed> &logicalWidth) const noexcept
+    const css::computed::Length<css::NonNegative> &logicalWidth) const noexcept
   {
     return AdjustBorderBoxLogicalWidthForBoxSizing(
       css::Evaluate<LayoutUnit>(logicalWidth, Style().UsedZoomForLength()));
@@ -1764,7 +1764,7 @@ namespace krys::web
   }
 
   LayoutUnit RenderBox::AdjustContentBoxLogicalWidthForBoxSizing(
-    const css::computed::Length<css::NonNegativeUnzoomed> &logicalWidth) const noexcept
+    const css::computed::Length<css::NonNegative> &logicalWidth) const noexcept
   {
     return AdjustContentBoxLogicalWidthForBoxSizing(
       css::Evaluate<LayoutUnit>(logicalWidth, Style().UsedZoomForLength()));
@@ -1943,7 +1943,8 @@ namespace krys::web
       {
         heightFromAspectRatio = std::max(heightFromAspectRatio, *intrinsicContentHeight);
       }
-      logicalMinHeight = css::computed::MinimumSize::Fixed {heightFromAspectRatio.ToFloat()};
+      logicalMinHeight = css::computed::MinimumSize::Fixed {heightFromAspectRatio.ToFloat()
+                                                            / Style().UsedZoomForLength().Value};
       minimumSizeType = MinimumSizeIsAutomaticContentBased::Yes;
     }
     if (logicalMinHeight.IsMinContent() || logicalMinHeight.IsMaxContent())
@@ -3898,7 +3899,7 @@ namespace krys::web
 
     if (auto length = containIntrinsicWidth.TryLength())
     {
-      return LayoutUnit {length->ResolveZoom(css::ZoomNeeded {})};
+      return LayoutUnit {length->ResolveZoom(Style().UsedZoomForLength())};
     }
 
     krys_debug_assert(containIntrinsicWidth.IsAutoAndNone());
@@ -3931,7 +3932,7 @@ namespace krys::web
 
     if (auto length = containIntrinsicHeight.TryLength())
     {
-      return LayoutUnit {length->ResolveZoom(css::ZoomNeeded {})};
+      return LayoutUnit {length->ResolveZoom(Style().UsedZoomForLength())};
     }
 
     krys_debug_assert(containIntrinsicHeight.IsAutoAndNone());
@@ -4769,10 +4770,14 @@ namespace krys::web
       auto borderWidths = BorderWidths();
       Contract(clipRect, borderWidths);
       auto scrollMarginEdges = LayoutBoxExtent {
-        css::Evaluate<LayoutUnit>((*context.ScrollMargin)->Top(), clipRect.Height(), css::ZoomNeeded {}),
-        css::Evaluate<LayoutUnit>((*context.ScrollMargin)->Right(), clipRect.Width(), css::ZoomNeeded {}),
-        css::Evaluate<LayoutUnit>((*context.ScrollMargin)->Bottom(), clipRect.Height(), css::ZoomNeeded {}),
-        css::Evaluate<LayoutUnit>((*context.ScrollMargin)->Left(), clipRect.Width(), css::ZoomNeeded {}),
+        css::Evaluate<LayoutUnit>((*context.ScrollMargin)->Top(), clipRect.Height(),
+                                  Style().UsedZoomForLength()),
+        css::Evaluate<LayoutUnit>((*context.ScrollMargin)->Right(), clipRect.Width(),
+                                  Style().UsedZoomForLength()),
+        css::Evaluate<LayoutUnit>((*context.ScrollMargin)->Bottom(), clipRect.Height(),
+                                  Style().UsedZoomForLength()),
+        css::Evaluate<LayoutUnit>((*context.ScrollMargin)->Left(), clipRect.Width(),
+                                  Style().UsedZoomForLength()),
       };
 
       Expand(clipRect, scrollMarginEdges);
@@ -5910,7 +5915,8 @@ namespace krys::web
     if (transferredMaxSize < usedMaxWidth)
     {
       usedMaxWidth = ComputeOutOfFlowPositionedLogicalWidthUsing(
-        css::computed::MaximumSize {css::computed::MaximumSize::Fixed {transferredMaxSize.ToFloat()}},
+        css::computed::MaximumSize {css::computed::MaximumSize::Fixed {
+          transferredMaxSize.ToFloat() / styleToUse.UsedZoomForLength().Value}},
         inlineConstraints);
     }
     if (usedWidth > usedMaxWidth)
@@ -5928,7 +5934,8 @@ namespace krys::web
     if (transferredMinSize > usedMinWidth)
     {
       usedMinWidth = ComputeOutOfFlowPositionedLogicalWidthUsing(
-        css::computed::MinimumSize {css::computed::MinimumSize::Fixed {transferredMinSize.ToFloat()}},
+        css::computed::MinimumSize {css::computed::MinimumSize::Fixed {
+          transferredMinSize.ToFloat() / styleToUse.UsedZoomForLength().Value}},
         inlineConstraints);
     }
     if (usedWidth < usedMinWidth)
@@ -6165,7 +6172,8 @@ namespace krys::web
     {
       if (ShouldComputeLogicalHeightFromAspectRatio())
       {
-        logicalHeight = css::computed::MinimumSize::Fixed {computedHeight.ToFloat()};
+        logicalHeight =
+          css::computed::MinimumSize::Fixed {computedHeight.ToFloat() / Style().UsedZoomForLength().Value};
       }
       else
       {
@@ -6284,7 +6292,7 @@ namespace krys::web
       {
         if (auto clipLeft = (*rect.Value)->Left().TryLength())
         {
-          auto c = LayoutUnit {clipLeft->ResolveZoom(css::ZoomNeeded {})};
+          auto c = LayoutUnit {clipLeft->ResolveZoom(Style().UsedZoomForLength())};
           clipRect.Move(c, 0_lu);
           clipRect.Contract(c, 0_lu);
         }
@@ -6295,19 +6303,20 @@ namespace krys::web
 
         if (auto clipRight = (*rect.Value)->Right().TryLength())
         {
-          clipRect.Contract(Width() - LayoutUnit {clipRight->ResolveZoom(css::ZoomNeeded {})}, 0_lu);
+          clipRect.Contract(Width() - LayoutUnit {clipRight->ResolveZoom(Style().UsedZoomForLength())}, 0_lu);
         }
 
         if (auto clipTop = (*rect.Value)->Top().TryLength())
         {
-          auto c = LayoutUnit {clipTop->ResolveZoom(css::ZoomNeeded {})};
+          auto c = LayoutUnit {clipTop->ResolveZoom(Style().UsedZoomForLength())};
           clipRect.Move(0_lu, c);
           clipRect.Contract(0_lu, c);
         }
 
         if (auto clipBottom = (*rect.Value)->Bottom().TryLength())
         {
-          clipRect.Contract(0_lu, Height() - LayoutUnit {clipBottom->ResolveZoom(css::ZoomNeeded {})});
+          clipRect.Contract(0_lu,
+                            Height() - LayoutUnit {clipBottom->ResolveZoom(Style().UsedZoomForLength())});
         }
 
         return clipRect;
@@ -6749,7 +6758,8 @@ namespace krys::web
     if (auto basicShape = clipPath.TryBasicShape())
     {
       auto &shape = basicShape->GetShape();
-      auto path = css::ComputePath(shape, ReferenceBoxRect(basicShape->ReferenceBox()));
+      auto path =
+        css::ComputePath(shape, ReferenceBoxRect(basicShape->ReferenceBox()), Style().UsedZoomForLength());
       return path.Contains(PointF(hitTestLocationInLocalCoordinates), css::ComputeWindRule(shape));
     }
     if (auto reference = clipPath.TryReference())

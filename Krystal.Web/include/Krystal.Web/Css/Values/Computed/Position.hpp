@@ -199,7 +199,7 @@ namespace krys::web::css
   template <>
   struct Evaluation<computed::Position, PointF>
   {
-    KRYS_NODISCARD PointF operator()(const computed::Position &, SizeF, ZoomNeeded) noexcept;
+    KRYS_NODISCARD PointF operator()(const computed::Position &, SizeF, ZoomFactor) noexcept;
   };
 }
 

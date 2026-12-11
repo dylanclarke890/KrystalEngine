@@ -52,20 +52,20 @@ namespace krys::web::css
   struct Evaluation<computed::ScrollPaddingEdge, LayoutUnit>
   {
     KRYS_NODISCARD LayoutUnit operator()(const computed::ScrollPaddingEdge &, LayoutUnit referenceLength,
-                                         ZoomNeeded) noexcept;
+                                         ZoomFactor) noexcept;
   };
 
   template <>
   struct Evaluation<computed::ScrollPaddingEdge, float>
   {
     KRYS_NODISCARD float operator()(const computed::ScrollPaddingEdge &, float referenceLength,
-                                    ZoomNeeded) noexcept;
+                                    ZoomFactor) noexcept;
   };
 
   // MARK: - Extent
 
   KRYS_NODISCARD LayoutBoxExtent ExtentForRect(const computed::ScrollPaddingBox &, const LayoutRect &,
-                                               ZoomNeeded) noexcept;
+                                               ZoomFactor) noexcept;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScrollPaddingEdge)

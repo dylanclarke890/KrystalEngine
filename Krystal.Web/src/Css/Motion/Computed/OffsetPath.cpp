@@ -71,7 +71,7 @@ namespace krys::web::css::traits
           [&](const specified::BasicShape &shape) -> computed::OffsetPath
           {
             return offsetPathOf(
-              ShapePathOperation::Create(css::ToComputed<computed::BasicShape>(shape, state, null), box));
+              ShapePathOperation::Create(css::ToComputed<computed::BasicShape>(shape, state), box));
           });
       });
   }

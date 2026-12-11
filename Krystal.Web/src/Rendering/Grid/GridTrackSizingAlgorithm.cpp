@@ -171,10 +171,10 @@ namespace krys::web
       }
     }
 
-    KRYS_NODISCARD LayoutUnit EvaluateTrackLength(const auto &length,
-                                                  Maybe<LayoutUnit> availableSpace) noexcept
+    KRYS_NODISCARD LayoutUnit EvaluateTrackLength(const auto &length, Maybe<LayoutUnit> availableSpace,
+                                                  css::ZoomFactor zoom) noexcept
     {
-      return css::EvaluateMinimum<LayoutUnit>(length, availableSpace.value_or(0_lu), css::ZoomNeeded {});
+      return css::EvaluateMinimum<LayoutUnit>(length, availableSpace.value_or(0_lu), zoom);
     }
   }
 
@@ -306,7 +306,8 @@ namespace krys::web
     auto &trackLength = gridLength.Length();
     if (trackLength.IsSpecified())
     {
-      return EvaluateTrackLength(trackLength, std::max(AvailableSpace().value_or(0_lu), 0_lu));
+      return EvaluateTrackLength(trackLength, std::max(AvailableSpace().value_or(0_lu), 0_lu),
+                                 _renderGrid->Style().UsedZoomForLength());
     }
 
     krys_debug_assert(trackLength.IsMinContent() || trackLength.IsAuto() || trackLength.IsMaxContent());
@@ -325,7 +326,8 @@ namespace krys::web
     auto &trackLength = gridLength.Length();
     if (trackLength.IsSpecified())
     {
-      return EvaluateTrackLength(trackLength, std::max(AvailableSpace().value_or(0_lu), 0_lu));
+      return EvaluateTrackLength(trackLength, std::max(AvailableSpace().value_or(0_lu), 0_lu),
+                                 _renderGrid->Style().UsedZoomForLength());
     }
 
     krys_debug_assert(trackLength.IsMinContent() || trackLength.IsAuto() || trackLength.IsMaxContent());
@@ -361,7 +363,8 @@ namespace krys::web
       if (trackSize.IsFitContent())
       {
         growthLimit =
-          std::min(growthLimit, EvaluateTrackLength(trackSize.FitContentTrackLength(), AvailableSpace()));
+          std::min(growthLimit, EvaluateTrackLength(trackSize.FitContentTrackLength(), AvailableSpace(),
+                                                    _renderGrid->Style().UsedZoomForLength()));
       }
       track.SetGrowthLimit(std::max(track.GrowthLimit(), growthLimit));
     }
@@ -401,7 +404,8 @@ namespace krys::web
       if (trackSize.IsFitContent())
       {
         growthLimit =
-          std::min(growthLimit, EvaluateTrackLength(trackSize.FitContentTrackLength(), AvailableSpace()));
+          std::min(growthLimit, EvaluateTrackLength(trackSize.FitContentTrackLength(), AvailableSpace(),
+                                                    _renderGrid->Style().UsedZoomForLength()));
       }
       track.SetGrowthLimit(std::max(track.GrowthLimit(), growthLimit));
     }
@@ -1094,7 +1098,8 @@ namespace krys::web
       }
       else
       {
-        gridAreaSize += EvaluateTrackLength(maxTrackSize.Length(), availableSize);
+        gridAreaSize +=
+          EvaluateTrackLength(maxTrackSize.Length(), availableSize, _renderGrid->Style().UsedZoomForLength());
       }
     }
 
@@ -1633,7 +1638,8 @@ namespace krys::web
         }
         else if (allFixed)
         {
-          maxBreadth += EvaluateTrackLength(trackSize.MaxTrackBreadth().Length(), AvailableSpace());
+          maxBreadth += EvaluateTrackLength(trackSize.MaxTrackBreadth().Length(), AvailableSpace(),
+                                            _algorithm._renderGrid->Style().UsedZoomForLength());
         }
       }
       if (!allFixed)
@@ -2342,7 +2348,8 @@ namespace krys::web
 
       if (trackSize.IsFitContent())
       {
-        track.SetGrowthLimitCap(EvaluateTrackLength(trackSize.FitContentTrackLength(), maxSize));
+        track.SetGrowthLimitCap(EvaluateTrackLength(trackSize.FitContentTrackLength(), maxSize,
+                                                    _renderGrid->Style().UsedZoomForLength()));
       }
       if (trackSize.IsContentSized())
       {

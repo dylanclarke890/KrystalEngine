@@ -480,22 +480,24 @@ namespace krys::web
 
       if (_insets.Start().IsAuto())
       {
-        insetStart =
-          css::Evaluate<float>(scrollPadding(PaddingEdge::Start), scrollContainerSize, css::ZoomNeeded {});
+        insetStart = css::Evaluate<float>(scrollPadding(PaddingEdge::Start), scrollContainerSize,
+                                          sourceRenderer->Style().UsedZoomForLength());
       }
       else
       {
-        insetStart = css::Evaluate<float>(_insets.Start(), scrollContainerSize, css::ZoomNeeded {});
+        insetStart = css::Evaluate<float>(_insets.Start(), scrollContainerSize,
+                                          subjectRenderer->Style().UsedZoomForLength());
       }
 
       if (_insets.End().IsAuto())
       {
-        insetEnd =
-          css::Evaluate<float>(scrollPadding(PaddingEdge::End), scrollContainerSize, css::ZoomNeeded {});
+        insetEnd = css::Evaluate<float>(scrollPadding(PaddingEdge::End), scrollContainerSize,
+                                        sourceRenderer->Style().UsedZoomForLength());
       }
       else
       {
-        insetEnd = css::Evaluate<float>(_insets.End(), scrollContainerSize, css::ZoomNeeded {});
+        insetEnd = css::Evaluate<float>(_insets.End(), scrollContainerSize,
+                                        subjectRenderer->Style().UsedZoomForLength());
       }
 
       StickinessAdjustmentData stickyData;
@@ -558,6 +560,13 @@ namespace krys::web
       return ShareRefPtr(sourceRender->GetElement());
     }
     return nullptr;
+  }
+
+  css::ZoomFactor ViewTimeline::SubjectZoom() const noexcept
+  {
+    auto subject = _subject.GetStyleable();
+    const auto *renderer = subject ? subject->Renderer() : nullptr;
+    return renderer ? renderer->Style().UsedZoomForLength() : css::ZoomFactor {1.0f, 1.0f};
   }
 
   const RenderBox *ViewTimeline::SourceScrollerRenderer() const noexcept
@@ -718,13 +727,14 @@ namespace krys::web
     auto timelineRange = data.RangeEnd - data.RangeStart;
     krys_debug_assert(timelineRange);
 
+    auto zoom = SubjectZoom();
     auto offsetForSingleTimelineRange = [&](const auto &rangeToConvert) -> double
     {
       auto [conversionRangeStart, conversionRangeEnd] =
         IntervalForTimelineRangeName(data, rangeToConvert.GetName());
       auto conversionRange = conversionRangeEnd - conversionRangeStart;
-      auto convertedValue = css::Evaluate<float>(rangeToConvert.GetOffset(),
-                                                 static_cast<float>(conversionRange), css::ZoomNeeded {});
+      auto convertedValue =
+        css::Evaluate<float>(rangeToConvert.GetOffset(), static_cast<float>(conversionRange), zoom);
       auto position = conversionRangeStart + convertedValue;
       return (position - data.RangeStart) / timelineRange;
     };
@@ -744,11 +754,12 @@ namespace krys::web
       return {WebAnimationTime::FromPercentage(0), WebAnimationTime::FromPercentage(100)};
     }
 
+    auto zoom = SubjectZoom();
     auto computeTime = [&](const auto &rangeToConvert)
     {
       auto mappedOffset = MapOffsetToTimelineRange(
         data, rangeToConvert.GetName(), [&](float subjectRange) -> double
-        { return css::Evaluate<float>(rangeToConvert.GetOffset(), subjectRange, css::ZoomNeeded {}); });
+        { return css::Evaluate<float>(rangeToConvert.GetOffset(), subjectRange, zoom); });
       return WebAnimationTime::FromPercentage(mappedOffset * 100);
     };
 

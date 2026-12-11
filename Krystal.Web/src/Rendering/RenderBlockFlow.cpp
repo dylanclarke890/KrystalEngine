@@ -381,7 +381,7 @@ namespace krys::web
     LayoutUnit gapExtra = (columnCount - 1) * ColumnGap();
     if (auto columnWidthLength = style.ColumnWidth().TryLength())
     {
-      columnWidth = css::Evaluate<LayoutUnit>(*columnWidthLength, css::ZoomNeeded {});
+      columnWidth = css::Evaluate<LayoutUnit>(*columnWidthLength, style.UsedZoomForLength());
       minLogicalWidth = std::min(minLogicalWidth, columnWidth);
     }
     else
@@ -460,7 +460,7 @@ namespace krys::web
       // "1em" is recommended as the normal gap setting. Matches <p> margins.
       return LayoutUnit(Style().GetFontDescription().ComputedSize);
     }
-    return css::Evaluate<LayoutUnit>(gap, ContentBoxLogicalWidth(), css::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(gap, ContentBoxLogicalWidth(), Style().UsedZoomForLength());
   }
 
   void RenderBlockFlow::ComputeColumnCountAndWidth() noexcept
@@ -483,7 +483,8 @@ namespace krys::web
     LayoutUnit gap = ColumnGap();
     auto columnWidthLength = columnWidth.TryLength();
     LayoutUnit width = std::max(
-      1_lu, columnWidthLength ? css::Evaluate<LayoutUnit>(*columnWidthLength, css::ZoomNeeded {}) : 0_lu);
+      1_lu,
+      columnWidthLength ? css::Evaluate<LayoutUnit>(*columnWidthLength, style.UsedZoomForLength()) : 0_lu);
     auto columnCountValue = columnCount.TryValue();
     uint32 count = std::max<uint32>(1, columnCountValue ? static_cast<uint32>(columnCountValue->Value) : 1);
 
@@ -1499,7 +1500,8 @@ namespace krys::web
     if (auto blockStepSizeForChild = childStyle.BlockStepSize().TryLength();
         blockStepSizeForChild && block_step_sizing::ChildHasSupportedStyle(childStyle))
     {
-      PerformBlockStepSizing(child, LayoutUnit(blockStepSizeForChild->ResolveZoom(css::ZoomNeeded {})));
+      PerformBlockStepSizing(child,
+                             LayoutUnit(blockStepSizeForChild->ResolveZoom(childStyle.UsedZoomForLength())));
     }
 
     // Cache if we are at the top of the block right now.

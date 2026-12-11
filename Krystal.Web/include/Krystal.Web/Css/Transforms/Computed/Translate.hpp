@@ -69,7 +69,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD TransformFunctionSizeDependencies ComputeSizeDependencies() const noexcept;
 
-    void Apply(TransformationMatrix &, const SizeF &) const noexcept;
+    void Apply(TransformationMatrix &, const SizeF &, ZoomFactor) const noexcept;
 
     KRYS_NODISCARD bool IsNone() const noexcept
     {
@@ -168,7 +168,8 @@ namespace krys::web::css
   template <>
   struct ToPlatform<computed::Translate>
   {
-    KRYS_NODISCARD Maybe<TransformOperation> operator()(const computed::Translate &, const SizeF &) noexcept;
+    KRYS_NODISCARD Maybe<TransformOperation> operator()(const computed::Translate &, const SizeF &,
+                                                        ZoomFactor) noexcept;
   };
 }
 

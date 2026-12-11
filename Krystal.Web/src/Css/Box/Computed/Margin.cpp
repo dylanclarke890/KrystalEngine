@@ -39,22 +39,11 @@ namespace krys::web::css
   KRYS_NODISCARD static ToLengthConversionData MarginConversionData(const StyleBuilderState &state,
                                                                     bool isFontIndependentLength) noexcept
   {
-    if (state.UseSVGZoomRulesForLength())
+    if (isFontIndependentLength || state.UseSVGZoomRulesForLength())
     {
-      return state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f);
+      return state.CssToLengthConversionData();
     }
-
-    auto usedZoom = 1.0f;
-    if (!isFontIndependentLength)
-    {
-      usedZoom = state.ZoomWithTextZoomFactor();
-    }
-    else if (!css::EvaluationTimeZoomEnabled(state))
-    {
-      usedZoom = state.Style().UsedZoom();
-    }
-    return state.CssToLengthConversionData().CopyWithAdjustedZoom(
-      usedZoom, computed::MarginEdge::Fixed::Range.ZoomOptions);
+    return state.CssToLengthConversionData().CopyWithAdjustedZoom(state.TextZoomFactor());
   }
 }
 

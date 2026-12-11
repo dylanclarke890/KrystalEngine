@@ -52,8 +52,6 @@ namespace krys::web::css::computed
     Maybe<computed::FillRule> FillRule;
     PathData Data;
 
-    float Zoom {1};
-
     KRYS_NODISCARD bool operator==(const computed::Path &) const noexcept = default;
   };
 
@@ -70,10 +68,6 @@ namespace krys::web::css::computed
     {
       return value.Data;
     }
-    else if constexpr (I == 2)
-    {
-      return value.Zoom;
-    }
   }
 }
 
@@ -82,8 +76,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Path>
   {
-    KRYS_NODISCARD computed::Path operator()(const specified::Path &, const StyleBuilderState &,
-                                             Maybe<float> zoom = 1.0f) noexcept;
+    KRYS_NODISCARD computed::Path operator()(const specified::Path &, const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -114,7 +107,7 @@ namespace krys::web::css
   template <>
   struct PathComputation<computed::Path>
   {
-    KRYS_NODISCARD web::Path operator()(const computed::Path &, const RectF &) noexcept;
+    KRYS_NODISCARD web::Path operator()(const computed::Path &, const RectF &, ZoomFactor) noexcept;
   };
 
   template <>

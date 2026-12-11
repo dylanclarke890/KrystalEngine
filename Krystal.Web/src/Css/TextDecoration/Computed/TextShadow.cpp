@@ -49,7 +49,7 @@ namespace krys::web::css
     {
       static NeverDestroyed<const computed::SingleTextShadow> defaultShadowData {computed::SingleTextShadow {
         .Color = {Colour::transparentBlack},
-        .Location = XAndY<computed::Length<AllUnzoomed>> {{0}, {0}},
+        .Location = XAndY<computed::Length<All>> {{0}, {0}},
         .Blur = {0},
       }};
       return *defaultShadowData;
@@ -66,9 +66,8 @@ namespace krys::web::css::traits
     return {
       .Color = value.Color ? css::ToComputed<computed::Color>(*value.Color, state)
                            : computed::Color::GetCurrentColor(),
-      .Location =
-        css::ToComputed<SpaceSeparated<XAndY<computed::Length<AllUnzoomed>>>>(value.Location, state),
-      .Blur = value.Blur ? css::ToComputed(*value.Blur, state) : computed::Length<NonNegativeUnzoomed> {0},
+      .Location = css::ToComputed<SpaceSeparated<XAndY<computed::Length<All>>>>(value.Location, state),
+      .Blur = value.Blur ? css::ToComputed(*value.Blur, state) : computed::Length<NonNegative> {0},
     };
   }
 

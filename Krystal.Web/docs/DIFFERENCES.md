@@ -138,7 +138,6 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 
 - A table with a caption has one client rect, covering both, as in Chrome; CSSOM View gives the table box and the caption box a rect each.
 - An `xml-stylesheet` processing instruction after the root element, outside the prolog, still loads its sheet, and one without an `href` loads the document itself as its sheet, as in Chrome; CSSOM loads neither (`ProcessingInstruction::CheckStyleSheet`).
-- Style `Number` leaves in calc are multiplied by the used zoom like dimensions (`css::computed::calc` `Evaluate(const Number &)`).
 - A quoted generic family (`"serif"`) serialises unquoted (`SerialiseFontFamily` quotes only what isn't an identifier), so it reads back as the generic.
 - Some shorthand serialisations differ from other browsers': `background-size: 10px` is `10px auto`, `animation: none` serialises as `auto`, `outline: none` as `currentcolor`, `offset: none` as `normal`.
 - `attr()` lowercases its attribute name when parsed in an HTML document (`Parse<AttrParameters>`), so it no longer matches a camel-case attribute on an SVG element there; the specification lowercases it only to compare with the attributes of HTML elements.

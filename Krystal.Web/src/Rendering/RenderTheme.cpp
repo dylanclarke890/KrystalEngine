@@ -743,7 +743,7 @@ namespace krys::web
       style.UsedZoom(),
       style.UsedAccentColor(renderObject.StyleColorOptions()),
       style.ColorResolvingCurrentColor(css::PropertyId::Color),
-      css::Evaluate<FloatBoxExtent>(style.BorderWidth(), css::ZoomNeeded {}),
+      css::Evaluate<FloatBoxExtent>(style.BorderWidth(), style.UsedZoomForLength()),
     };
   }
 
@@ -1336,11 +1336,6 @@ namespace krys::web
     }
   }
 
-  float RenderTheme::UsedZoomForComputedStyle(const RenderStyle &renderStyle) noexcept
-  {
-    return renderStyle.EvaluationTimeZoomEnabled() ? 1.0f : renderStyle.UsedZoom();
-  }
-
   namespace
   {
     // Raises a minimum size to the theme's, as the original code did; the comparisons between fixed and
@@ -1388,7 +1383,8 @@ namespace krys::web
     auto appearance = style.UsedAppearance();
     const auto &fontCascade = style.GetFontCascade();
 
-    auto borderBox = ControlBorder(appearance, fontCascade, style.BorderWidth(), style.UsedZoom(), element);
+    // The computed border and padding widths don't include the zoom.
+    auto borderBox = ControlBorder(appearance, fontCascade, style.BorderWidth(), 1.0f, element);
 
     auto supportsVerticalWritingMode = [](css::computed::Appearance appearance)
     {
@@ -1402,8 +1398,8 @@ namespace krys::web
                                                borderBox->Bottom()};
     }
 
-    if (css::Evaluate<float>(borderBox->Top(), css::ZoomNeeded {})
-        != css::Evaluate<int32>(style.BorderTopWidth(), css::ZoomNeeded {}))
+    if (css::Evaluate<float>(borderBox->Top(), style.UsedZoomForLength())
+        != css::Evaluate<int32>(style.BorderTopWidth(), style.UsedZoomForLength()))
     {
       if (!borderBox->Top().IsZero())
       {
@@ -1414,8 +1410,8 @@ namespace krys::web
         style.ResetBorderTop();
       }
     }
-    if (css::Evaluate<float>(borderBox->Right(), css::ZoomNeeded {})
-        != css::Evaluate<int32>(style.BorderRightWidth(), css::ZoomNeeded {}))
+    if (css::Evaluate<float>(borderBox->Right(), style.UsedZoomForLength())
+        != css::Evaluate<int32>(style.BorderRightWidth(), style.UsedZoomForLength()))
     {
       if (!borderBox->Right().IsZero())
       {
@@ -1426,8 +1422,8 @@ namespace krys::web
         style.ResetBorderRight();
       }
     }
-    if (css::Evaluate<float>(borderBox->Bottom(), css::ZoomNeeded {})
-        != css::Evaluate<int32>(style.BorderBottomWidth(), css::ZoomNeeded {}))
+    if (css::Evaluate<float>(borderBox->Bottom(), style.UsedZoomForLength())
+        != css::Evaluate<int32>(style.BorderBottomWidth(), style.UsedZoomForLength()))
     {
       style.SetBorderBottomWidth(borderBox->Bottom());
       if (!borderBox->Bottom().IsZero())
@@ -1439,8 +1435,8 @@ namespace krys::web
         style.ResetBorderBottom();
       }
     }
-    if (css::Evaluate<float>(borderBox->Left(), css::ZoomNeeded {})
-        != css::Evaluate<int32>(style.BorderLeftWidth(), css::ZoomNeeded {}))
+    if (css::Evaluate<float>(borderBox->Left(), style.UsedZoomForLength())
+        != css::Evaluate<int32>(style.BorderLeftWidth(), style.UsedZoomForLength()))
     {
       style.SetBorderLeftWidth(borderBox->Left());
       if (!borderBox->Left().IsZero())
@@ -1454,7 +1450,7 @@ namespace krys::web
     }
 
     // Padding
-    auto paddingBox = ControlPadding(appearance, style.GetPaddingBox(), style.UsedZoom());
+    auto paddingBox = ControlPadding(appearance, style.GetPaddingBox(), 1.0f);
     if (paddingBox != style.GetPaddingBox())
     {
       style.SetPaddingBox(krys::move(paddingBox));
@@ -1468,9 +1464,9 @@ namespace krys::web
     }
 
     // Width / Height
-    // The width and height here are affected by the zoom.
+    // The computed width and height don't include the zoom.
     // FIXME: Check is flawed, since it doesn't take min-width/max-width into account.
-    auto zoomForDeterminingControlSize = UsedZoomForComputedStyle(style);
+    constexpr float zoomForDeterminingControlSize = 1.0f;
     auto controlSize =
       ControlSize(appearance, fontCascade, {style.Width(), style.Height()}, zoomForDeterminingControlSize);
     if (controlSize->Width() != style.Width())

@@ -77,16 +77,18 @@ namespace krys::web::css::traits
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD PointF ResolvePosition(const computed::Ellipse &value, SizeF boxSize) noexcept;
+  KRYS_NODISCARD PointF ResolvePosition(const computed::Ellipse &value, SizeF boxSize, ZoomFactor) noexcept;
 
-  KRYS_NODISCARD SizeF ResolveRadii(const computed::Ellipse &, SizeF boxSize, PointF center) noexcept;
+  KRYS_NODISCARD SizeF ResolveRadii(const computed::Ellipse &, SizeF boxSize, PointF center,
+                                    ZoomFactor) noexcept;
 
-  KRYS_NODISCARD web::Path PathForCenterCoordinate(const computed::Ellipse &, const RectF &, PointF) noexcept;
+  KRYS_NODISCARD web::Path PathForCenterCoordinate(const computed::Ellipse &, const RectF &, PointF,
+                                                   ZoomFactor) noexcept;
 
   template <>
   struct PathComputation<computed::Ellipse>
   {
-    KRYS_NODISCARD web::Path operator()(const computed::Ellipse &, const RectF &) noexcept;
+    KRYS_NODISCARD web::Path operator()(const computed::Ellipse &, const RectF &, ZoomFactor) noexcept;
   };
 }
 

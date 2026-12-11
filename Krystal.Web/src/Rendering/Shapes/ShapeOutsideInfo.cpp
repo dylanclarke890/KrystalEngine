@@ -263,9 +263,10 @@ namespace krys::web
 
     auto logicalMargin = [&]
     {
-      auto shapeMargin = css::Evaluate<LayoutUnit>(
-                           style.ShapeMargin(), containingBlock.ContentBoxLogicalWidth(), css::ZoomNeeded {})
-                           .ToFloat();
+      auto shapeMargin =
+        css::Evaluate<LayoutUnit>(style.ShapeMargin(), containingBlock.ContentBoxLogicalWidth(),
+                                  style.UsedZoomForLength())
+          .ToFloat();
       return std::isnan(shapeMargin) ? 0.0f : shapeMargin;
     }();
 
@@ -273,12 +274,14 @@ namespace krys::web
       [&](const css::computed::ShapeOutside::Shape &shape)
       {
         auto offset = LayoutPoint {LogicalLeftOffset(renderer), LogicalTopOffset(renderer)};
-        return LayoutShape::CreateShape(shape, offset, boxSize, writingMode, logicalMargin);
+        return LayoutShape::CreateShape(shape, offset, boxSize, writingMode, logicalMargin,
+                                        style.UsedZoomForLength());
       },
       [&](const css::computed::ShapeOutside::ShapeAndShapeBox &shapeAndShapeBox)
       {
         auto offset = LayoutPoint {LogicalLeftOffset(renderer), LogicalTopOffset(renderer)};
-        return LayoutShape::CreateShape(shapeAndShapeBox.Shape, offset, boxSize, writingMode, logicalMargin);
+        return LayoutShape::CreateShape(shapeAndShapeBox.Shape, offset, boxSize, writingMode, logicalMargin,
+                                        style.UsedZoomForLength());
       },
       [&](const css::computed::ShapeOutside::Image &)
       {

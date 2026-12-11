@@ -3720,7 +3720,7 @@ namespace krys::web
 
     auto availableSize =
       usesRowGap ? AvailableLogicalHeightForPercentageComputation().value_or(0_lu) : ContentBoxLogicalWidth();
-    return css::EvaluateMinimum<LayoutUnit>(gap, availableSize, css::ZoomNeeded {});
+    return css::EvaluateMinimum<LayoutUnit>(gap, availableSize, Style().UsedZoomForLength());
   }
 
   bool RenderFlexibleBox::LayoutUsingFlexFormattingContext() noexcept

@@ -223,25 +223,6 @@ namespace krys::web::css::computed::calc
   specified::calc::Child ToSpecified(const Dimension &root,
                                      const ToSpecifiedConversionOptions &options) noexcept
   {
-    switch (options.CanonicalDimension)
-    {
-      case specified::calc::Dimension::Length:
-      {
-        return specified::calc::CreateChild(specified::calc::CanonicalDimension {
-          .Value = AdjustFloatForAbsoluteZoom(static_cast<float>(root.Value), options.Style),
-          .Dimension = options.CanonicalDimension});
-      }
-
-      case specified::calc::Dimension::Angle:
-      case specified::calc::Dimension::Time:
-      case specified::calc::Dimension::Frequency:
-      case specified::calc::Dimension::Resolution:
-      case specified::calc::Dimension::Flex:
-      {
-        break;
-      }
-    }
-
     return specified::calc::CreateChild(
       specified::calc::CanonicalDimension {.Value = root.Value, .Dimension = options.CanonicalDimension});
   }

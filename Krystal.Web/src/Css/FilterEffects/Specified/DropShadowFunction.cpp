@@ -40,9 +40,9 @@ namespace krys::web::css::traits
     auto copy = tokens;
 
     Maybe<specified::Color> color;
-    Maybe<specified::Length<AllUnzoomed>> x;
-    Maybe<specified::Length<AllUnzoomed>> y;
-    Maybe<specified::Length<NonNegativeUnzoomed>> stdDeviation;
+    Maybe<specified::Length<All>> x;
+    Maybe<specified::Length<All>> y;
+    Maybe<specified::Length<NonNegative>> stdDeviation;
 
     auto consumeColor = [&] -> bool
     {
@@ -68,19 +68,19 @@ namespace krys::web::css::traits
         return false;
       }
 
-      x = css::Parse<specified::Length<AllUnzoomed>>(copy, state);
+      x = css::Parse<specified::Length<All>>(copy, state);
       if (!x)
       {
         return false;
       }
 
-      y = css::Parse<specified::Length<AllUnzoomed>>(copy, state);
+      y = css::Parse<specified::Length<All>>(copy, state);
       if (!y)
       {
         return false;
       }
 
-      stdDeviation = css::Parse<specified::Length<NonNegativeUnzoomed>>(copy, state);
+      stdDeviation = css::Parse<specified::Length<NonNegative>>(copy, state);
       return true;
     };
 

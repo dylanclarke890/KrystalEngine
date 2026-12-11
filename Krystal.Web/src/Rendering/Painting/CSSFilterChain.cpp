@@ -98,18 +98,21 @@ namespace krys::web
                                       const GraphicsContext &destinationContext) noexcept
   {
     FilterChain chain {.Geometry = geometry, .CopiesSource = true};
+    auto zoom = renderer.Style().UsedZoomForLength().Value;
     for (const auto &value : filter)
     {
       if (const auto *function = value.Function())
       {
-        chain.Steps.push_back(FilterPrimitive {.Value = FunctionPrimitive(*function)});
+        chain.Steps.push_back(
+          FilterPrimitive {.Value = FunctionPrimitive(css::ZoomedFilterFunction(*function, zoom))});
       }
       else if (const auto *shadow = value.DropShadow())
       {
-        chain.Steps.push_back(
-          FilterPrimitive {.Value = FunctionPrimitive(krys::FilterFunction::DropShadow(
-                             shadow->Location, shadow->StdDeviation,
-                             renderer.Style().ColorResolvingCurrentColor(shadow->Colour)))});
+        chain.Steps.push_back(FilterPrimitive {
+          .Value = FunctionPrimitive(css::ZoomedFilterFunction(
+            krys::FilterFunction::DropShadow(shadow->Location, shadow->StdDeviation,
+                                             renderer.Style().ColorResolvingCurrentColor(shadow->Colour)),
+            zoom))});
       }
       else if (const auto *reference = value.Reference())
       {
@@ -148,7 +151,7 @@ namespace krys::web
         }
         continue;
       }
-      outsets += value.Outsets();
+      outsets += value.Outsets(renderer.Style().UsedZoomForLength().Value);
     }
     return outsets;
   }

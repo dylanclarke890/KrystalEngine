@@ -183,9 +183,9 @@ namespace krys::web
       return css::ComputeWindRule(_shape);
     }
 
-    KRYS_NODISCARD Path PathForReferenceRect(const RectF &boundingRect) const noexcept
+    KRYS_NODISCARD Path PathForReferenceRect(const RectF &boundingRect, css::ZoomFactor zoom) const noexcept
     {
-      return css::ComputePath(_shape, boundingRect);
+      return css::ComputePath(_shape, boundingRect, zoom);
     }
 
     KRYS_NODISCARD Maybe<Path> GetPath(const TransformOperationData &) const noexcept override;

@@ -38,9 +38,10 @@ namespace krys::web::css::computed
     using Length = typename Base::Value;
     using Specified = specified::Perspective;
 
-    KRYS_NODISCARD float UsedPerspective() const noexcept
+    /// @brief The distance at @p zoom, at least 1px.
+    KRYS_NODISCARD float UsedPerspective(ZoomFactor zoom) const noexcept
     {
-      return std::max(1.0f, TryValue().value_or(1.0f).ResolveZoom(ZoomNeeded {}));
+      return std::max(1.0f, TryValue().value_or(1.0f).ResolveZoom(zoom));
     }
 
     KRYS_NODISCARD bool IsNone() const noexcept

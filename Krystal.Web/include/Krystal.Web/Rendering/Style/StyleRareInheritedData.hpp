@@ -172,7 +172,6 @@ namespace krys::web
     unsigned UsedContentVisibility : 2 {static_cast<unsigned>(css::computed::ContentVisibility::Visible)};
     unsigned AutoRevealsWhenFound : 1 {false};
     unsigned InsideSubmitButton : 1 {false};
-    unsigned EvaluationTimeZoomEnabled : 1 {false};
 
   private:
     StyleRareInheritedData() noexcept;

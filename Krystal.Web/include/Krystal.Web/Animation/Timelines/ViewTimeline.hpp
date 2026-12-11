@@ -147,6 +147,9 @@ namespace krys::web
 
     KRYS_NODISCARD const RenderBox *SourceScrollerRenderer() const noexcept;
 
+    /// @brief The zoom the subject's lengths, such as its animation range offsets, are used at.
+    KRYS_NODISCARD css::ZoomFactor SubjectZoom() const noexcept;
+
     KRYS_NODISCARD const RenderElement *StickyContainer() const noexcept;
 
     KRYS_NODISCARD RefPtr<web::Element> Source() const noexcept override;

@@ -52,12 +52,12 @@ namespace krys::web::css::cq
 
   namespace
   {
-    KRYS_NODISCARD LayoutUnit UnscaledSizeForPrincipleBox(const computed::PreferredSize &computedSize,
-                                                          LayoutUnit usedSize,
+    /// @brief The box's @p usedSize in CSS pixels, as the query's lengths are.
+    KRYS_NODISCARD LayoutUnit UnscaledSizeForPrincipleBox(LayoutUnit usedSize,
                                                           UsesSVGZoomRulesForLength usesSVGZoomRulesForLength,
                                                           float usedZoom) noexcept
     {
-      if (usesSVGZoomRulesForLength == UsesSVGZoomRulesForLength::Yes || !computedSize.IsFixed())
+      if (usesSVGZoomRulesForLength == UsesSVGZoomRulesForLength::Yes)
       {
         return usedSize;
       }
@@ -127,8 +127,8 @@ namespace krys::web::css::cq
                  const ToLengthConversionData &conversionData) const noexcept override
       {
         const auto &renderStyle = renderer.Style();
-        auto width = UnscaledSizeForPrincipleBox(renderStyle.Width(), renderer.ContentBoxWidth(),
-                                                 UsesSVGZoomRules(renderStyle), renderStyle.UsedZoom());
+        auto width = UnscaledSizeForPrincipleBox(renderer.ContentBoxWidth(), UsesSVGZoomRules(renderStyle),
+                                                 renderStyle.UsedZoom());
         return mq::EvaluateLengthFeature(feature, width, conversionData);
       }
     };
@@ -150,8 +150,8 @@ namespace krys::web::css::cq
                  const ToLengthConversionData &conversionData) const noexcept override
       {
         const auto &renderStyle = renderer.Style();
-        auto height = UnscaledSizeForPrincipleBox(renderStyle.Height(), renderer.ContentBoxHeight(),
-                                                  UsesSVGZoomRules(renderStyle), renderStyle.UsedZoom());
+        auto height = UnscaledSizeForPrincipleBox(renderer.ContentBoxHeight(), UsesSVGZoomRules(renderStyle),
+                                                  renderStyle.UsedZoom());
         return mq::EvaluateLengthFeature(feature, height, conversionData);
       }
     };
@@ -173,9 +173,8 @@ namespace krys::web::css::cq
                  const ToLengthConversionData &conversionData) const noexcept override
       {
         const auto &renderStyle = renderer.Style();
-        auto logicalWidth =
-          UnscaledSizeForPrincipleBox(renderStyle.LogicalWidth(), renderer.ContentBoxLogicalWidth(),
-                                      UsesSVGZoomRules(renderStyle), renderStyle.UsedZoom());
+        auto logicalWidth = UnscaledSizeForPrincipleBox(
+          renderer.ContentBoxLogicalWidth(), UsesSVGZoomRules(renderStyle), renderStyle.UsedZoom());
         return mq::EvaluateLengthFeature(feature, logicalWidth, conversionData);
       }
     };
@@ -197,9 +196,8 @@ namespace krys::web::css::cq
                  const ToLengthConversionData &conversionData) const noexcept override
       {
         const auto &renderStyle = renderer.Style();
-        auto logicalHeight =
-          UnscaledSizeForPrincipleBox(renderStyle.LogicalHeight(), renderer.ContentBoxLogicalHeight(),
-                                      UsesSVGZoomRules(renderStyle), renderStyle.UsedZoom());
+        auto logicalHeight = UnscaledSizeForPrincipleBox(
+          renderer.ContentBoxLogicalHeight(), UsesSVGZoomRules(renderStyle), renderStyle.UsedZoom());
         return mq::EvaluateLengthFeature(feature, logicalHeight, conversionData);
       }
     };

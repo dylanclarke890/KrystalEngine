@@ -520,7 +520,7 @@ namespace krys::web::css
   template <>
   struct PathComputation<computed::Shape>
   {
-    KRYS_NODISCARD web::Path operator()(const computed::Shape &, const RectF &) noexcept;
+    KRYS_NODISCARD web::Path operator()(const computed::Shape &, const RectF &, ZoomFactor) noexcept;
   };
 
   template <>

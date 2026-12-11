@@ -117,7 +117,7 @@ namespace krys::web
         EffectivelyTransparent(o.EffectivelyTransparent),
         IsInSubtreeWithBlendMode(o.IsInSubtreeWithBlendMode), IsForceHidden(o.IsForceHidden),
         UsedContentVisibility(o.UsedContentVisibility), AutoRevealsWhenFound(o.AutoRevealsWhenFound),
-        InsideSubmitButton(o.InsideSubmitButton), EvaluationTimeZoomEnabled(o.EvaluationTimeZoomEnabled)
+        InsideSubmitButton(o.InsideSubmitButton)
   {
     krys_debug_assert_msg(o == *this, "StyleRareInheritedData should be properly copied.");
   }
@@ -161,7 +161,6 @@ namespace krys::web
            && StrokeWidth == o.StrokeWidth && StrokeColor == o.StrokeColor
            && CustomProperties == o.CustomProperties && ListStyleImage == o.ListStyleImage
            && ListStyleType == o.ListStyleType && BlockEllipsis == o.BlockEllipsis
-           && EvaluationTimeZoomEnabled == o.EvaluationTimeZoomEnabled
            && DeviceScaleFactor == o.DeviceScaleFactor && MathDepth == o.MathDepth;
   }
 }

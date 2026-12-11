@@ -44,8 +44,8 @@ namespace krys::web::css::specified
   struct SingleTextShadow
   {
     Markable<specified::Color> Color;
-    SpaceSeparated<XAndY<Length<AllUnzoomed>>> Location;
-    Markable<Length<NonNegativeUnzoomed>> Blur;
+    SpaceSeparated<XAndY<Length<All>>> Location;
+    Markable<Length<NonNegative>> Blur;
 
     KRYS_NODISCARD bool operator==(const SingleTextShadow &) const noexcept = default;
   };

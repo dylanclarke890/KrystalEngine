@@ -267,11 +267,6 @@ namespace krys::web::css
 
   // MARK: - Zoom
 
-  inline void ComputedStyleBase::SetEvaluationTimeZoomEnabled(bool value) noexcept
-  {
-    KRYS_SET(_rareInheritedData, EvaluationTimeZoomEnabled, value);
-  }
-
   inline void ComputedStyleBase::SetDeviceScaleFactor(float value) noexcept
   {
     KRYS_SET(_rareInheritedData, DeviceScaleFactor, value);

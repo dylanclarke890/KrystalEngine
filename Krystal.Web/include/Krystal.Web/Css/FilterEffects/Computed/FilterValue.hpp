@@ -139,7 +139,8 @@ namespace krys::web::css::computed
 
     /// @brief How far past what's drawn the function draws; nothing for a reference, whose filter must be
     /// looked at.
-    KRYS_NODISCARD IntOutsets Outsets() const noexcept;
+    /// @brief How far the function draws outside the box with its lengths used at @p zoom.
+    KRYS_NODISCARD IntOutsets Outsets(float zoom) const noexcept;
 
     KRYS_NODISCARD bool operator==(const FilterValue &) const noexcept = default;
   };

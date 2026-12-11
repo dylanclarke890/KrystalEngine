@@ -40,9 +40,9 @@ namespace krys::web::css::computed
   struct SingleBoxShadow
   {
     computed::Color Color;
-    SpaceSeparated<XAndY<computed::Length<AllUnzoomed>>> Location;
-    computed::Length<NonNegativeUnzoomed> Blur;
-    computed::Length<AllUnzoomed> Spread;
+    SpaceSeparated<XAndY<computed::Length<All>>> Location;
+    computed::Length<NonNegative> Blur;
+    computed::Length<All> Spread;
     Maybe<keywords::Inset> Inset;
 
     KRYS_NODISCARD bool operator==(const SingleBoxShadow &) const noexcept = default;

@@ -226,13 +226,13 @@ namespace krys::web
       const auto &style = renderer.Style();
 
       SVGLengthContext lengthContext(&shape);
-      double dashOffset = lengthContext.ValueForLength(style.StrokeDashOffset(), css::ZoomNeeded {});
-      double strokeWidth = lengthContext.ValueForLength(style.StrokeWidth(), css::ZoomNeeded {});
+      double dashOffset = lengthContext.ValueForLength(style.StrokeDashOffset(), style.UsedZoomForLength());
+      double strokeWidth = lengthContext.ValueForLength(style.StrokeWidth(), style.UsedZoomForLength());
       auto dashArray = FixedList<float>(
-        std::from_range,
-        style.StrokeDashArray()
-          | std::views::transform([&](const auto &length) -> float
-                                  { return lengthContext.ValueForLength(length, css::ZoomNeeded {}); }));
+        std::from_range, style.StrokeDashArray()
+                           | std::views::transform(
+                             [&](const auto &length) -> float
+                             { return lengthContext.ValueForLength(length, style.UsedZoomForLength()); }));
 
       WriteIfNotDefault(ts, u8"opacity", style.StrokeOpacity().Value.Value, 1.0f);
       WriteIfNotDefault(ts, u8"stroke width", strokeWidth, 1.0);

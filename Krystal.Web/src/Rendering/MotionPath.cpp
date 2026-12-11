@@ -119,7 +119,8 @@ namespace krys::web
       {
         return MotionPathOffsetFromContainer(renderer, *container, referenceRect);
       }
-      return css::Evaluate<PointF>(*offsetPosition.TryPosition(), referenceRect.Size(), css::ZoomNeeded {});
+      return css::Evaluate<PointF>(*offsetPosition.TryPosition(), referenceRect.Size(),
+                                   renderer.Style().UsedZoomForLength());
     };
 
     MotionPathData data;
@@ -135,9 +136,10 @@ namespace krys::web
     else if (auto ray = offsetPath.TryRay())
     {
       const auto &startingPosition = ray->Ray()->Position;
-      data.UsedStartingPosition =
-        startingPosition ? css::Evaluate<PointF>(*startingPosition, referenceRect.Size(), css::ZoomNeeded {})
-                         : startingPositionForOffsetPosition(offsetPosition, referenceRect);
+      data.UsedStartingPosition = startingPosition
+                                    ? css::Evaluate<PointF>(*startingPosition, referenceRect.Size(),
+                                                            renderer.Style().UsedZoomForLength())
+                                    : startingPositionForOffsetPosition(offsetPosition, referenceRect);
     }
 
     return data;
@@ -315,12 +317,13 @@ namespace krys::web
           if (!shape->Position)
           {
             return css::PathForCenterCoordinate(*shape, containingBlockRect,
-                                                motionPathData->UsedStartingPosition);
+                                                motionPathData->UsedStartingPosition, transformData.Zoom);
           }
-          return css::ComputePath(shape, containingBlockRect);
+          return css::ComputePath(shape, containingBlockRect, transformData.Zoom);
         },
-        [&](const auto &shape) -> Maybe<Path> { return css::ComputePath(shape, containingBlockRect); });
+        [&](const auto &shape) -> Maybe<Path>
+        { return css::ComputePath(shape, containingBlockRect, transformData.Zoom); });
     }
-    return pathOperation.PathForReferenceRect(transformData.BoundingBox);
+    return pathOperation.PathForReferenceRect(transformData.BoundingBox, transformData.Zoom);
   }
 }

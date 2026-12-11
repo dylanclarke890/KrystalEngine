@@ -43,8 +43,8 @@ namespace krys::web::css::specified
   struct DropShadow
   {
     Markable<specified::Color> Color;
-    SpaceSeparated<XAndY<Length<AllUnzoomed>>> Location;
-    Markable<Length<NonNegativeUnzoomed>> StdDeviation;
+    SpaceSeparated<XAndY<Length<All>>> Location;
+    Markable<Length<NonNegative>> StdDeviation;
 
     KRYS_NODISCARD bool operator==(const DropShadow &) const noexcept = default;
   };

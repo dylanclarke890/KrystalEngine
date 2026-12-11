@@ -547,8 +547,10 @@ namespace krys::web
     };
 
     auto [marginStart, marginEnd] = IsInside() ? marginsForInsideMarker() : marginsForOutsideMarker();
-    MutableStyle().SetMarginStart(css::computed::MarginEdge::Fixed {marginStart.ToFloat()});
-    MutableStyle().SetMarginEnd(css::computed::MarginEdge::Fixed {marginEnd.ToFloat()});
+    // The computed margins don't include the zoom the layout ones have.
+    auto zoom = Style().UsedZoomForLength().Value;
+    MutableStyle().SetMarginStart(css::computed::MarginEdge::Fixed {marginStart.ToFloat() / zoom});
+    MutableStyle().SetMarginEnd(css::computed::MarginEdge::Fixed {marginEnd.ToFloat() / zoom});
   }
 
   bool RenderListMarker::IsInside() const noexcept

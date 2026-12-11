@@ -12,7 +12,7 @@ namespace krys::web::css::specified
 {
   // <'margin-top'> = <length-percentage> | auto
   // https://drafts.csswg.org/css-box/#margin-physical
-  struct MarginEdge : NumericVariant<LengthPercentage<AllUnzoomed>, keywords::Auto>
+  struct MarginEdge : NumericVariant<LengthPercentage<All>, keywords::Auto>
   {
     using NumericVariant::NumericVariant;
 

@@ -952,7 +952,7 @@ namespace krys::web
     }
     if (sectionBorder.HasVisibleStyle())
     {
-      borderWidth = css::Evaluate<float>(sectionBorder.Width, css::ZoomNeeded {});
+      borderWidth = css::Evaluate<float>(sectionBorder.Width, Style().UsedZoomForLength());
     }
 
     const auto *row = (side == BlockBorderSide::BorderBefore) ? FirstRow() : LastRow();
@@ -965,7 +965,7 @@ namespace krys::web
     }
     if (rowBorder.HasVisibleStyle())
     {
-      auto rowBorderWidth = css::Evaluate<float>(rowBorder.Width, css::ZoomNeeded {});
+      auto rowBorderWidth = css::Evaluate<float>(rowBorder.Width, rowStyle.UsedZoomForLength());
       if (rowBorderWidth > borderWidth)
       {
         borderWidth = rowBorderWidth;
@@ -1002,7 +1002,7 @@ namespace krys::web
         allHidden = false;
         if (colBorder.HasVisibleStyle())
         {
-          auto colBorderWidth = css::Evaluate<float>(colBorder.Width, css::ZoomNeeded {});
+          auto colBorderWidth = css::Evaluate<float>(colBorder.Width, colGroupStyle.UsedZoomForLength());
           if (colBorderWidth > borderWidth)
           {
             borderWidth = colBorderWidth;
@@ -1010,7 +1010,7 @@ namespace krys::web
         }
         if (cellBorder.HasVisibleStyle())
         {
-          auto cellBorderWidth = css::Evaluate<float>(cellBorder.Width, css::ZoomNeeded {});
+          auto cellBorderWidth = css::Evaluate<float>(cellBorder.Width, cellBorderStyle.UsedZoomForLength());
           if (cellBorderWidth > borderWidth)
           {
             borderWidth = cellBorderWidth;
@@ -1026,7 +1026,7 @@ namespace krys::web
         allHidden = false;
         if (cellBorder.HasVisibleStyle())
         {
-          auto cellBorderWidth = css::Evaluate<float>(cellBorder.Width, css::ZoomNeeded {});
+          auto cellBorderWidth = css::Evaluate<float>(cellBorder.Width, cellBorderStyle.UsedZoomForLength());
           if (cellBorderWidth > borderWidth)
           {
             borderWidth = cellBorderWidth;
@@ -1063,7 +1063,7 @@ namespace krys::web
     }
     if (sectionBorder.HasVisibleStyle())
     {
-      borderWidth = css::Evaluate<float>(sectionBorder.Width, css::ZoomNeeded {});
+      borderWidth = css::Evaluate<float>(sectionBorder.Width, Style().UsedZoomForLength());
     }
 
     if (auto *colGroup = Table()->ColElement(colIndex))
@@ -1077,7 +1077,7 @@ namespace krys::web
       }
       if (colBorder.HasVisibleStyle())
       {
-        auto colBorderWidth = css::Evaluate<float>(colBorder.Width, css::ZoomNeeded {});
+        auto colBorderWidth = css::Evaluate<float>(colBorder.Width, colGroupStyle.UsedZoomForLength());
         if (colBorderWidth > borderWidth)
         {
           borderWidth = colBorderWidth;
@@ -1111,7 +1111,7 @@ namespace krys::web
       allHidden = false;
       if (cellBorder.HasVisibleStyle())
       {
-        auto cellBorderWidth = css::Evaluate<float>(cellBorder.Width, css::ZoomNeeded {});
+        auto cellBorderWidth = css::Evaluate<float>(cellBorder.Width, cellBorderStyle.UsedZoomForLength());
         if (cellBorderWidth > borderWidth)
         {
           borderWidth = cellBorderWidth;
@@ -1119,7 +1119,7 @@ namespace krys::web
       }
       if (rowBorder.HasVisibleStyle())
       {
-        auto rowBorderWidth = css::Evaluate<float>(rowBorder.Width, css::ZoomNeeded {});
+        auto rowBorderWidth = css::Evaluate<float>(rowBorder.Width, rowBorderStyle.UsedZoomForLength());
         if (rowBorderWidth > borderWidth)
         {
           borderWidth = rowBorderWidth;
@@ -1847,39 +1847,41 @@ namespace krys::web
           paintInfo, antialias,
           LayoutRect {paintOffset.X() + OffsetLeftForRowGroupBorder(cell, rowGroupRect, row),
                       rowGroupRect.Y(), HorizontalRowGroupBorderWidth(cell, rowGroupRect, row, column),
-                      LayoutUnit {css::Evaluate<float>(sectionStyle.BorderTop().Width, css::ZoomNeeded {})}},
+                      LayoutUnit {css::Evaluate<float>(sectionStyle.BorderTop().Width,
+                                                       sectionStyle.UsedZoomForLength())}},
           BoxSide::Top, css::PropertyId::BorderTopColor, sectionStyle.BorderTopStyle(),
           Table()->Style().BorderTopStyle());
         break;
       case BoxSide::Bottom:
         PaintRowGroupBorder(
           paintInfo, antialias,
-          LayoutRect {
-            paintOffset.X() + OffsetLeftForRowGroupBorder(cell, rowGroupRect, row),
-            rowGroupRect.Y() + rowGroupRect.Height(),
-            HorizontalRowGroupBorderWidth(cell, rowGroupRect, row, column),
-            LayoutUnit {css::Evaluate<float>(sectionStyle.BorderBottom().Width, css::ZoomNeeded {})}},
+          LayoutRect {paintOffset.X() + OffsetLeftForRowGroupBorder(cell, rowGroupRect, row),
+                      rowGroupRect.Y() + rowGroupRect.Height(),
+                      HorizontalRowGroupBorderWidth(cell, rowGroupRect, row, column),
+                      LayoutUnit {css::Evaluate<float>(sectionStyle.BorderBottom().Width,
+                                                       sectionStyle.UsedZoomForLength())}},
           BoxSide::Bottom, css::PropertyId::BorderBottomColor, sectionStyle.BorderBottomStyle(),
           Table()->Style().BorderBottomStyle());
         break;
       case BoxSide::Left:
-        PaintRowGroupBorder(
-          paintInfo, antialias,
-          LayoutRect {rowGroupRect.X(), rowGroupRect.Y() + OffsetTopForRowGroupBorder(cell, borderSide, row),
-                      LayoutUnit {css::Evaluate<float>(sectionStyle.BorderLeft().Width, css::ZoomNeeded {})},
-                      VerticalRowGroupBorderHeight(cell, rowGroupRect, row)},
-          BoxSide::Left, css::PropertyId::BorderLeftColor, sectionStyle.BorderLeftStyle(),
-          Table()->Style().BorderLeftStyle());
+        PaintRowGroupBorder(paintInfo, antialias,
+                            LayoutRect {rowGroupRect.X(),
+                                        rowGroupRect.Y() + OffsetTopForRowGroupBorder(cell, borderSide, row),
+                                        LayoutUnit {css::Evaluate<float>(sectionStyle.BorderLeft().Width,
+                                                                         sectionStyle.UsedZoomForLength())},
+                                        VerticalRowGroupBorderHeight(cell, rowGroupRect, row)},
+                            BoxSide::Left, css::PropertyId::BorderLeftColor, sectionStyle.BorderLeftStyle(),
+                            Table()->Style().BorderLeftStyle());
         break;
       case BoxSide::Right:
-        PaintRowGroupBorder(
-          paintInfo, antialias,
-          LayoutRect {rowGroupRect.X() + rowGroupRect.Width(),
-                      rowGroupRect.Y() + OffsetTopForRowGroupBorder(cell, borderSide, row),
-                      LayoutUnit {css::Evaluate<float>(sectionStyle.BorderRight().Width, css::ZoomNeeded {})},
-                      VerticalRowGroupBorderHeight(cell, rowGroupRect, row)},
-          BoxSide::Right, css::PropertyId::BorderRightColor, sectionStyle.BorderRightStyle(),
-          Table()->Style().BorderRightStyle());
+        PaintRowGroupBorder(paintInfo, antialias,
+                            LayoutRect {rowGroupRect.X() + rowGroupRect.Width(),
+                                        rowGroupRect.Y() + OffsetTopForRowGroupBorder(cell, borderSide, row),
+                                        LayoutUnit {css::Evaluate<float>(sectionStyle.BorderRight().Width,
+                                                                         sectionStyle.UsedZoomForLength())},
+                                        VerticalRowGroupBorderHeight(cell, rowGroupRect, row)},
+                            BoxSide::Right, css::PropertyId::BorderRightColor,
+                            sectionStyle.BorderRightStyle(), Table()->Style().BorderRightStyle());
         break;
       default: break;
     }

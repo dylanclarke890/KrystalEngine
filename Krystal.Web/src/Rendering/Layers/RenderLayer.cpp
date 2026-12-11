@@ -3268,7 +3268,7 @@ namespace krys::web
     {
       return RenderLayerFilters::CalculateOutsets(Renderer(), RectF(LocalBoundingBox()));
     }
-    return Renderer().Style().Filter().Outsets();
+    return Renderer().Style().Filter().Outsets(Renderer().Style().UsedZoomForLength().Value);
   }
 
   bool RenderLayer::HasAncestorWithFilterOutsets() const noexcept
@@ -5594,7 +5594,8 @@ namespace krys::web
       auto referenceBoxRect = ReferenceBoxRectForClipPath(basicShape->ReferenceBox(), offsetFromRoot,
                                                           rootRelativeBoundsForNonBoxes);
       auto snappedReferenceBoxRect = SnapRectToDevicePixelsIfNeeded(referenceBoxRect, Renderer());
-      return {css::ComputePath(basicShape->GetShape(), snappedReferenceBoxRect),
+      return {css::ComputePath(basicShape->GetShape(), snappedReferenceBoxRect,
+                               Renderer().Style().UsedZoomForLength()),
               css::ComputeWindRule(basicShape->GetShape())};
     }
 

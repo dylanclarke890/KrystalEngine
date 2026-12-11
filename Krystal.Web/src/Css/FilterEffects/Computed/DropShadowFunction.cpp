@@ -40,27 +40,25 @@ namespace krys::web::css
   {
     return {
       .Color = ToSpecified<specified::Color>(shadow.Colour, style),
-      .Location = {ToSpecified(computed::Length<AllUnzoomed> {static_cast<float>(shadow.Location.X())},
-                               style),
-                   ToSpecified(computed::Length<AllUnzoomed> {static_cast<float>(shadow.Location.Y())},
-                               style)},
+      .Location = {ToSpecified(computed::Length<All> {static_cast<float>(shadow.Location.X())}, style),
+                   ToSpecified(computed::Length<All> {static_cast<float>(shadow.Location.Y())}, style)},
       .StdDeviation =
-        ToSpecified(computed::Length<NonNegativeUnzoomed> {static_cast<float>(shadow.StdDeviation)}, style),
+        ToSpecified(computed::Length<NonNegative> {static_cast<float>(shadow.StdDeviation)}, style),
     };
   }
 
   KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::DropShadow &filter,
                                                          const StyleBuilderState &state) noexcept
   {
-    const auto &zoomFactor = state.Style().UsedZoomForLength();
-    int x = css::RoundForImpreciseConversion<int>(
-      ToComputed(get<0>(filter.Location), state).ResolveZoom(zoomFactor));
-    int y = css::RoundForImpreciseConversion<int>(
-      ToComputed(get<1>(filter.Location), state).ResolveZoom(zoomFactor));
-    int stdDeviation = filter.StdDeviation
-                         ? css::RoundForImpreciseConversion<int>(
-                             ToComputed(*filter.StdDeviation, state).ResolveZoom(zoomFactor))
-                         : 0;
+    // The lengths are without the zoom, which `ZoomedFilterFunction` applies when they're used.
+    int x =
+      css::RoundForImpreciseConversion<int>(ToComputed(get<0>(filter.Location), state).UnresolvedValue());
+    int y =
+      css::RoundForImpreciseConversion<int>(ToComputed(get<1>(filter.Location), state).UnresolvedValue());
+    int stdDeviation =
+      filter.StdDeviation
+        ? css::RoundForImpreciseConversion<int>(ToComputed(*filter.StdDeviation, state).UnresolvedValue())
+        : 0;
     auto color =
       filter.Color ? ToComputedColor(*filter.Color, state) : computed::Color {computed::CurrentColor {}};
 

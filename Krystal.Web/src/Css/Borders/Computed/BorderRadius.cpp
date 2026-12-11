@@ -34,7 +34,7 @@ namespace krys::web::css
   using namespace literals;
 
   RoundedRect::Radii Evaluation<computed::BorderRadius, RoundedRect::Radii>::operator()(
-    const computed::BorderRadius &value, SizeF referenceSize, ZoomNeeded token) noexcept
+    const computed::BorderRadius &value, SizeF referenceSize, ZoomFactor token) noexcept
   {
     return {
       Evaluate<SizeF>(value.TopLeft(), referenceSize, token),
@@ -45,7 +45,7 @@ namespace krys::web::css
   }
 
   LayoutRoundedRect::Radii Evaluation<computed::BorderRadius, LayoutRoundedRect::Radii>::operator()(
-    const computed::BorderRadius &value, LayoutSize referenceSize, ZoomNeeded token) noexcept
+    const computed::BorderRadius &value, LayoutSize referenceSize, ZoomFactor token) noexcept
   {
     return {
       Evaluate<LayoutSize>(value.TopLeft(), referenceSize, token),

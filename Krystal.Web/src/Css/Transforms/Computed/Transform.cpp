@@ -35,12 +35,12 @@
 namespace krys::web::css
 {
   TransformOperations ToPlatform<computed::Transform>::operator()(const computed::Transform &value,
-                                                                  const SizeF &size) noexcept
+                                                                  const SizeF &size, ZoomFactor zoom) noexcept
   {
     List<TransformOperation> operations;
     for (const auto &transformFunction : value)
     {
-      operations.push_back(css::ConvertToPlatform(transformFunction, size));
+      operations.push_back(css::ConvertToPlatform(transformFunction, size, zoom));
     }
     return TransformOperations {krys::move(operations)};
   }

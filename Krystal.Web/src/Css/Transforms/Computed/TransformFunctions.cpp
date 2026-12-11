@@ -403,16 +403,16 @@ namespace krys::web::css::computed
     return {};
   }
 
-  void computed::TransformFunction::Apply(TransformationMatrix &matrix,
-                                          const SizeF &borderBoxSize) const noexcept
+  void computed::TransformFunction::Apply(TransformationMatrix &matrix, const SizeF &borderBoxSize,
+                                          ZoomFactor zoom) const noexcept
   {
     krys::SwitchOn(
       _function,
       [&](const computed::TranslateFunction &function)
       {
-        matrix.Translate3d(css::Evaluate<float>(function.X, borderBoxSize.Width(), ZoomNeeded {}),
-                           css::Evaluate<float>(function.Y, borderBoxSize.Height(), ZoomNeeded {}),
-                           css::Evaluate<float>(function.Z, ZoomNeeded {}));
+        matrix.Translate3d(css::Evaluate<float>(function.X, borderBoxSize.Width(), zoom),
+                           css::Evaluate<float>(function.Y, borderBoxSize.Height(), zoom),
+                           css::Evaluate<float>(function.Z, zoom));
       },
       [&](const computed::ScaleFunction &function)
       { matrix.Scale3d(function.X.Value.Value, function.Y.Value.Value, function.Z.Value.Value); },
@@ -429,26 +429,28 @@ namespace krys::web::css::computed
       },
       [&](const computed::SkewFunction &function)
       { matrix.Skew(function.AngleX.Value, function.AngleY.Value); },
-      [&](const computed::MatrixFunction &function) { matrix.Multiply(function.Matrix()); },
-      [&](const computed::Matrix3DFunction &function) { matrix.Multiply(function.Matrix()); },
+      [&](const computed::MatrixFunction &function) { matrix.Multiply(function.Matrix().Zoom(zoom.Value)); },
+      [&](const computed::Matrix3DFunction &function)
+      { matrix.Multiply(TransformationMatrix(function.Matrix()).Zoom(zoom.Value)); },
       [&](const computed::PerspectiveFunction &function)
       {
         if (const auto distance = function.Distance.TryValue())
         {
-          matrix.ApplyPerspective(std::max(1.0f, css::Evaluate<float>(*distance, ZoomNeeded {})));
+          matrix.ApplyPerspective(std::max(1.0f, css::Evaluate<float>(*distance, zoom)));
         }
       });
   }
 
-  TransformOperation computed::TransformFunction::ToPlatform(const SizeF &borderBoxSize) const noexcept
+  TransformOperation computed::TransformFunction::ToPlatform(const SizeF &borderBoxSize,
+                                                             ZoomFactor zoom) const noexcept
   {
     return krys::SwitchOn(
       _function,
       [&](const computed::TranslateFunction &function) -> TransformOperation
       {
-        return {TranslateOperation {css::Evaluate<float>(function.X, borderBoxSize.Width(), ZoomNeeded {}),
-                                    css::Evaluate<float>(function.Y, borderBoxSize.Height(), ZoomNeeded {}),
-                                    css::Evaluate<float>(function.Z, ZoomNeeded {})},
+        return {TranslateOperation {css::Evaluate<float>(function.X, borderBoxSize.Width(), zoom),
+                                    css::Evaluate<float>(function.Y, borderBoxSize.Height(), zoom),
+                                    css::Evaluate<float>(function.Z, zoom)},
                 _type};
       },
       [&](const computed::ScaleFunction &function) -> TransformOperation
@@ -463,19 +465,23 @@ namespace krys::web::css::computed
       },
       [&](const computed::SkewFunction &function) -> TransformOperation
       { return {SkewOperation {function.AngleX.Value, function.AngleY.Value}, _type}; },
-      [](const computed::MatrixFunction &function) -> TransformOperation
+      [&](const computed::MatrixFunction &function) -> TransformOperation
       {
         return TransformOperation(MatrixOperation {function.A.Value, function.B.Value, function.C.Value,
-                                                   function.D.Value, function.E.Value, function.F.Value});
+                                                   function.D.Value, function.E.Value * zoom.Value,
+                                                   function.F.Value * zoom.Value});
       },
-      [](const computed::Matrix3DFunction &function) -> TransformOperation
-      { return TransformOperation(function); },
-      [](const computed::PerspectiveFunction &function) -> TransformOperation
+      [&](const computed::Matrix3DFunction &function) -> TransformOperation
+      {
+        return TransformOperation(
+          Matrix3DOperation(TransformationMatrix(function.Matrix()).Zoom(zoom.Value)));
+      },
+      [&](const computed::PerspectiveFunction &function) -> TransformOperation
       {
         return TransformOperation(PerspectiveOperation {krys::SwitchOn(
           function.Distance, [](const keywords::None &) -> Maybe<float> { return null; },
-          [](const computed::Perspective::Length &length) -> Maybe<float>
-          { return css::Evaluate<float>(length, ZoomNeeded {}); })});
+          [&](const computed::Perspective::Length &length) -> Maybe<float>
+          { return css::Evaluate<float>(length, zoom); })});
       });
   }
 }

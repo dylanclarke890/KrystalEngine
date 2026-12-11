@@ -48,14 +48,13 @@ namespace krys::web::css::traits
     }
   };
 
-  // A computed length is zoomed, and its text isn't.
+  // Takes the style as the other dimensions with percentages do, though a computed length doesn't need it.
   template <auto R, typename V>
   struct Serialise<computed::Length<R, V>>
   {
-    void operator()(StringBuilder &builder, const computed::Length<R, V> &value,
-                    const RenderStyle &style) noexcept
+    void operator()(StringBuilder &builder, const computed::Length<R, V> &value, const RenderStyle &) noexcept
     {
-      css::Serialise(builder, LengthLiteral<R> {value.Unit, css::UnzoomedLength(value, style)});
+      css::Serialise(builder, LengthLiteral<R> {value.Unit, value.UnresolvedValue()});
     }
   };
 

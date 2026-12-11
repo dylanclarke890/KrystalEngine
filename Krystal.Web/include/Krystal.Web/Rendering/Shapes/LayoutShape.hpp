@@ -68,9 +68,11 @@ namespace krys::web
     float _margin {0.f};
 
   public:
-    KRYS_NODISCARD static Ref<const LayoutShape>
-      CreateShape(const css::computed::BasicShape &basicShape, const LayoutPoint &borderBoxOffset,
-                  const LayoutSize &logicalBoxSize, WritingMode writingMode, float logicalMargin) noexcept;
+    KRYS_NODISCARD static Ref<const LayoutShape> CreateShape(const css::computed::BasicShape &basicShape,
+                                                             const LayoutPoint &borderBoxOffset,
+                                                             const LayoutSize &logicalBoxSize,
+                                                             WritingMode writingMode, float logicalMargin,
+                                                             css::ZoomFactor zoom) noexcept;
 
     KRYS_NODISCARD static Ref<const LayoutShape> CreateBoxShape(const LayoutRoundedRect &roundedRect,
                                                                 WritingMode writingMode,

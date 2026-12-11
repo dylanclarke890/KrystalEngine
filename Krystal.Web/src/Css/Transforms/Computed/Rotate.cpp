@@ -37,7 +37,7 @@ namespace krys::web::css::computed
   {
     if (const auto &protectedValue = _value)
     {
-      protectedValue->Apply(transform, size);
+      protectedValue->Apply(transform, size, ZoomFactor {1.0f, 1.0f});
     }
   }
 }
@@ -51,7 +51,7 @@ namespace krys::web::css
   {
     if (const auto &function = value._value)
     {
-      return function->ToPlatform(size);
+      return function->ToPlatform(size, ZoomFactor {1.0f, 1.0f});
     }
     return null;
   }

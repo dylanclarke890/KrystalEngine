@@ -44,28 +44,13 @@ namespace krys::web::css
   template <auto R, typename V, typename Result>
   struct Evaluation<computed::Length<R, V>, Result>
   {
-    KRYS_NODISCARD constexpr Result operator()(const computed::Length<R, V> &value, ZoomNeeded token) noexcept
-    requires(R.ZoomOptions == NumericRangeZoomOptions::Default)
-    {
-      return Result(value.ResolveZoom(token));
-    }
-
     KRYS_NODISCARD constexpr Result operator()(const computed::Length<R, V> &value, ZoomFactor zoom) noexcept
-    requires(R.ZoomOptions == NumericRangeZoomOptions::Unzoomed)
     {
       return Result(value.ResolveZoom(zoom));
     }
 
     KRYS_NODISCARD constexpr Result operator()(const computed::Length<R, V> &value, Result,
-                                               ZoomNeeded token) noexcept
-    requires(R.ZoomOptions == NumericRangeZoomOptions::Default)
-    {
-      return Result(value.ResolveZoom(token));
-    }
-
-    KRYS_NODISCARD constexpr Result operator()(const computed::Length<R, V> &value, Result,
                                                ZoomFactor zoom) noexcept
-    requires(R.ZoomOptions == NumericRangeZoomOptions::Unzoomed)
     {
       return Result(value.ResolveZoom(zoom));
     }
@@ -121,29 +106,34 @@ namespace krys::web::css
       return Result(calculation->Evaluate(referenceLength, usedZoom));
     }
 
-    KRYS_NODISCARD Result operator()(const Ref<computed::calc::Value> &calculation, Result referenceLength,
-                                     ZoomNeeded token) noexcept
+    /// @brief The result of a calculation without lengths, such as an angle's.
+    KRYS_NODISCARD Result operator()(const Ref<computed::calc::Value> &calculation,
+                                     Result referenceLength) noexcept
     {
-      return Result(calculation->Evaluate(referenceLength, token));
+      return Result(calculation->Evaluate(referenceLength));
     }
   };
 
   template <computed::Calc Calculation, typename Result>
   struct Evaluation<Calculation, Result>
   {
+    /// @brief Whether the calculation's lengths need the zoom they're used at.
+    constexpr static bool HasLengths =
+      Calculation::Kind == NumericKind::Length || Calculation::Kind == NumericKind::LengthPercentage;
+
     template <typename... Rest>
-    KRYS_NODISCARD Result operator()(const Calculation &calculation, Result referenceLength, ZoomNeeded token,
+    KRYS_NODISCARD Result operator()(const Calculation &calculation, Result referenceLength,
                                      Rest &&...rest) noexcept
-    requires(Calculation::Range.ZoomOptions == NumericRangeZoomOptions::Default)
+    requires(!HasLengths)
     {
-      return Evaluate<Result>(ShareRef(calculation.Calculation()), referenceLength, token,
+      return Evaluate<Result>(ShareRef(calculation.Calculation()), referenceLength,
                               std::forward<Rest>(rest)...);
     }
 
     template <typename... Rest>
     KRYS_NODISCARD Result operator()(const Calculation &calculation, Result referenceLength,
                                      ZoomFactor usedZoom, Rest &&...rest) noexcept
-    requires(Calculation::Range.ZoomOptions == NumericRangeZoomOptions::Unzoomed)
+    requires(HasLengths)
     {
       return Evaluate<Result>(ShareRef(calculation.Calculation()), referenceLength, usedZoom,
                               std::forward<Rest>(rest)...);

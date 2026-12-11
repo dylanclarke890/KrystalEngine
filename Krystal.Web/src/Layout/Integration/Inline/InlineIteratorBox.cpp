@@ -57,14 +57,14 @@ namespace krys::web::inline_iterator
              - (VisualRectIgnoringBlockDirection().MaxX() + GetLine().ContentLogicalLeft());
     };
     auto characterScanForCodePath = IsText() && !GetRenderText().CanUseSimpleFontCodePath();
-    auto textRun =
-      TextRun {.Text = mode == TextRunMode::Editing ? OriginalText() : GetBox().GetText().RenderedContent(),
-               .Direction = Direction(),
-               .XPos = logicalLeft(),
-               .Expansion = expansion.HorizontalExpansion,
-               .ExpansionBehavior = expansion.Behavior,
-               .TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace()),
-               .CharacterScanForCodePath = characterScanForCodePath};
+    auto textRun = TextRun {
+      .Text = mode == TextRunMode::Editing ? OriginalText() : GetBox().GetText().RenderedContent(),
+      .Direction = Direction(),
+      .XPos = logicalLeft(),
+      .Expansion = expansion.HorizontalExpansion,
+      .ExpansionBehavior = expansion.Behavior,
+      .TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace(), style.UsedZoomForLength()),
+      .CharacterScanForCodePath = characterScanForCodePath};
     return textRun;
   }
 

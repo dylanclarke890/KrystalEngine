@@ -94,25 +94,31 @@ namespace krys::web::css::traits
 
 namespace krys::web::css
 {
+  /// @brief The used width of @p value at @p zoom: snapped to device pixels, and at least a device pixel
+  /// unless it's 0. A width of at least 1px stays at least 1px when it's zoomed out, so that it doesn't
+  /// vanish.
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#snap-as-a-border-width
+  KRYS_NODISCARD float UsedLineWidth(const computed::LineWidth &value, ZoomFactor zoom) noexcept;
+
   template <typename Result>
   struct Evaluation<computed::LineWidth, Result>
   {
-    KRYS_NODISCARD constexpr Result operator()(const computed::LineWidth &value, ZoomNeeded zoom) noexcept
+    KRYS_NODISCARD Result operator()(const computed::LineWidth &value, ZoomFactor zoom) noexcept
     {
-      return Result(value.Value.ResolveZoom(zoom));
+      return Result(UsedLineWidth(value, zoom));
     }
   };
 
   template <>
   struct Evaluation<computed::LineWidthBox, FloatBoxExtent>
   {
-    KRYS_NODISCARD FloatBoxExtent operator()(const computed::LineWidthBox &, ZoomNeeded) noexcept;
+    KRYS_NODISCARD FloatBoxExtent operator()(const computed::LineWidthBox &, ZoomFactor) noexcept;
   };
 
   template <>
   struct Evaluation<computed::LineWidthBox, LayoutBoxExtent>
   {
-    KRYS_NODISCARD LayoutBoxExtent operator()(const computed::LineWidthBox &, ZoomNeeded) noexcept;
+    KRYS_NODISCARD LayoutBoxExtent operator()(const computed::LineWidthBox &, ZoomFactor) noexcept;
   };
 }
 

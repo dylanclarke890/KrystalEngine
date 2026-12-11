@@ -49,7 +49,7 @@ namespace krys::web::css::traits
         if (shapeAndBox.Shape)
         {
           return clipPathOf(ShapePathOperation::Create(
-            css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape, state, null), box));
+            css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape, state), box));
         }
         return clipPathOf(BoxPathOperation::Create(box));
       });

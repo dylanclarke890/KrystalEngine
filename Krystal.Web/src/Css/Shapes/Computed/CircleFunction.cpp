@@ -60,21 +60,19 @@ namespace krys::web::css
   }
 
   // MARK: - Path Generation
-  KRYS_NODISCARD PointF ResolvePosition(const computed::Circle &value, SizeF boxSize) noexcept
+  KRYS_NODISCARD PointF ResolvePosition(const computed::Circle &value, SizeF boxSize,
+                                        ZoomFactor zoom) noexcept
   {
-    return value.Position ? Evaluate<PointF>(*value.Position, boxSize, ZoomNeeded {})
+    return value.Position ? Evaluate<PointF>(*value.Position, boxSize, zoom)
                           : PointF {boxSize.Width() / 2, boxSize.Height() / 2};
   }
 
-  KRYS_NODISCARD float ResolveRadius(const computed::Circle &value, SizeF boxSize, PointF center) noexcept
+  KRYS_NODISCARD float ResolveRadius(const computed::Circle &value, SizeF boxSize, PointF center,
+                                     ZoomFactor zoom) noexcept
   {
     return krys::SwitchOn(
-      value.Radius,
-      [&](const computed::Circle::Length &length) -> float
-      {
-        return Evaluate<float>(length, boxSize.DiagonalLength() / std::numbers::sqrt2_v<float>,
-                               ZoomNeeded {});
-      },
+      value.Radius, [&](const computed::Circle::Length &length) -> float
+      { return Evaluate<float>(length, boxSize.DiagonalLength() / std::numbers::sqrt2_v<float>, zoom); },
       [&](const computed::Circle::Extent &extent) -> float
       {
         switch (extent)
@@ -89,18 +87,19 @@ namespace krys::web::css
   }
 
   KRYS_NODISCARD web::Path PathForCenterCoordinate(const computed::Circle &value, const RectF &boundingBox,
-                                                   PointF center) noexcept
+                                                   PointF center, ZoomFactor zoom) noexcept
   {
-    auto radius = ResolveRadius(value, boundingBox.Size(), center);
+    auto radius = ResolveRadius(value, boundingBox.Size(), center, zoom);
     auto bounding = RectF {center.X() - radius + boundingBox.X(), center.Y() - radius + boundingBox.Y(),
                            radius * 2, radius * 2};
     return CachedCirclePath(bounding);
   }
 
   web::Path PathComputation<computed::Circle>::operator()(const computed::Circle &value,
-                                                          const RectF &boundingBox) noexcept
+                                                          const RectF &boundingBox, ZoomFactor zoom) noexcept
   {
-    return PathForCenterCoordinate(value, boundingBox, ResolvePosition(value, boundingBox.Size()));
+    return PathForCenterCoordinate(value, boundingBox, ResolvePosition(value, boundingBox.Size(), zoom),
+                                   zoom);
   }
 }
 

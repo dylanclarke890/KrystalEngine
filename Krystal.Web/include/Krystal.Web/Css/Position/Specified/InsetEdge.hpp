@@ -12,7 +12,7 @@ namespace krys::web::css::specified
 {
   // <'top'> = auto | <length-percentage>
   // https://drafts.csswg.org/css-position-3/#propdef-top
-  struct InsetEdge : NumericVariant<LengthPercentage<AllUnzoomed>, keywords::Auto>
+  struct InsetEdge : NumericVariant<LengthPercentage<All>, keywords::Auto>
   {
     using NumericVariant::NumericVariant;
 

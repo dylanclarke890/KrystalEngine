@@ -80,16 +80,11 @@ namespace krys::web::css
 
   StyleBuilderState::~StyleBuilderState() noexcept = default;
 
-  float StyleBuilderState::ZoomWithTextZoomFactor() const noexcept
+  float StyleBuilderState::TextZoomFactor() const noexcept
   {
-    if (auto *frame = GetDocument().Frame())
-    {
-      // `-webkit-text-zoom: reset` isn't supported, so the text zoom always applies.
-      float textZoomFactor = frame->TextZoomFactor();
-      float usedZoom = EvaluationTimeZoomEnabled(*this) ? 1.0f : Style().UsedZoom();
-      return usedZoom * textZoomFactor;
-    }
-    return CssToLengthConversionData().Zoom();
+    // `-webkit-text-zoom: reset` isn't supported, so the text zoom always applies.
+    auto *frame = GetDocument().Frame();
+    return frame ? frame->TextZoomFactor() : 1.0f;
   }
 
   // SVG handles zooming in a different way compared to CSS. The whole document is scaled instead

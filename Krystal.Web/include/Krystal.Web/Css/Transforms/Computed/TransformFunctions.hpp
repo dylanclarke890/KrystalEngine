@@ -187,11 +187,13 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD TransformFunctionSizeDependencies ComputeSizeDependencies() const noexcept;
 
-    /// @brief Multiplies @p matrix by the function's, percentages resolved against @p borderBoxSize.
-    void Apply(TransformationMatrix &matrix, const SizeF &borderBoxSize) const noexcept;
+    /// @brief Multiplies @p matrix by the function's, percentages resolved against @p borderBoxSize and
+    /// lengths used at @p zoom.
+    void Apply(TransformationMatrix &matrix, const SizeF &borderBoxSize, ZoomFactor zoom) const noexcept;
 
-    /// @brief The operation the function resolves to, percentages resolved against @p borderBoxSize.
-    KRYS_NODISCARD TransformOperation ToPlatform(const SizeF &borderBoxSize) const noexcept;
+    /// @brief The operation the function resolves to, percentages resolved against @p borderBoxSize and
+    /// lengths used at @p zoom.
+    KRYS_NODISCARD TransformOperation ToPlatform(const SizeF &borderBoxSize, ZoomFactor zoom) const noexcept;
   };
 }
 

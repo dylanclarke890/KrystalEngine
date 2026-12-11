@@ -932,7 +932,8 @@ namespace krys::web
 
     Ref textElement = ShareRef(TextElement());
     SVGLengthContext lengthContext(textElement.get());
-    strokeBoundaries.Inflate(lengthContext.ValueForLength(Style().StrokeWidth(), css::ZoomNeeded {}));
+    strokeBoundaries.Inflate(
+      lengthContext.ValueForLength(Style().StrokeWidth(), Style().UsedZoomForLength()));
     return strokeBoundaries;
   }
 

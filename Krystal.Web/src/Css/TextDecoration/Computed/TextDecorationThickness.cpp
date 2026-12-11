@@ -70,7 +70,7 @@ namespace krys::web::css::traits
                             else
                             {
                               return computed::TextDecorationThicknessLength {
-                                css::ToComputed(specified::LengthPercentage<AllUnzoomed> {value}, state)};
+                                css::ToComputed(specified::LengthPercentage<All> {value}, state)};
                             }
                           });
   }

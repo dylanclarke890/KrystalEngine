@@ -35,9 +35,30 @@
 
 namespace krys::web::css
 {
+  float UsedLineWidth(const computed::LineWidth &value, ZoomFactor zoom) noexcept
+  {
+    // The computed width is snapped already.
+    auto width = value.Value.UnresolvedValue();
+    if (zoom.Value == 1.0f)
+    {
+      return width;
+    }
+
+    auto result = width * zoom.Value;
+    if (zoom.Value < 1.0f && result < 1.0f && width >= 1.0f)
+    {
+      return 1.0f;
+    }
+    if (auto minimumLineWidth = 1.0f / zoom.DeviceScaleFactor; result > 0.0f && result < minimumLineWidth)
+    {
+      return minimumLineWidth;
+    }
+    return FloorToDevicePixel(result, zoom.DeviceScaleFactor);
+  }
+
   FloatBoxExtent
     Evaluation<computed::LineWidthBox, FloatBoxExtent>::operator()(const computed::LineWidthBox &value,
-                                                                   ZoomNeeded zoom) noexcept
+                                                                   ZoomFactor zoom) noexcept
   {
     return {
       Evaluate<float>(value->Top(), zoom),
@@ -49,7 +70,7 @@ namespace krys::web::css
 
   LayoutBoxExtent
     Evaluation<computed::LineWidthBox, LayoutBoxExtent>::operator()(const computed::LineWidthBox &value,
-                                                                    ZoomNeeded zoom) noexcept
+                                                                    ZoomFactor zoom) noexcept
   {
     return {
       Evaluate<LayoutUnit>(value->Top(), zoom),
@@ -65,11 +86,11 @@ namespace krys::web::css::traits
   computed::LineWidth ToComputed<computed::LineWidth>::operator()(const specified::LineWidth &value,
                                                                   const StyleBuilderState &state) noexcept
   {
-    auto zoom = state.Style().UsedZoom();
+    // Snapped as a border width in CSS pixels; `UsedLineWidth` snaps the zoomed width again.
     auto deviceScaleFactor = state.Style().DeviceScaleFactor();
-    auto fromKeyword = [&](float width) -> computed::LineWidth
+    auto fromKeyword = [](float width) -> computed::LineWidth
     {
-      return computed::LineWidth::Length {FloorToDevicePixel(width * zoom, deviceScaleFactor)};
+      return computed::LineWidth::Length {width};
     };
 
     return krys::SwitchOn(
@@ -78,17 +99,7 @@ namespace krys::web::css::traits
       [&](const auto &number) -> computed::LineWidth
       {
         specified::Length<NonNegative> length {number};
-        const auto &conversionData = state.CssToLengthConversionData();
-        auto result = css::ToComputed(length, conversionData).UnresolvedValue();
-
-        // Any original result that was >= 1 should not be allowed to fall below 1. This keeps border lines
-        // from vanishing.
-        if (zoom < 1.0f && result < 1.0f
-            && css::ToComputed(length, conversionData.CopyWithAdjustedZoom(1.0f)).UnresolvedValue() >= 1.0f)
-        {
-          return computed::LineWidth::Length {1.0f};
-        }
-
+        auto result = css::ToComputed(length, state.CssToLengthConversionData()).UnresolvedValue();
         if (auto minimumLineWidth = 1.0f / deviceScaleFactor; result > 0.0f && result < minimumLineWidth)
         {
           return computed::LineWidth::Length {minimumLineWidth};

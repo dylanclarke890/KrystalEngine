@@ -14,7 +14,6 @@ namespace krys::web::css::tests
     STATIC_CHECK(NonNegative == NumericRange {0, NumericRange::Inf});
     STATIC_CHECK(Positive.Min == 1);
     STATIC_CHECK(ClosedUnitRangeClampUpper.ClampOptions == NumericRangeClampOptions::ClampUpper);
-    STATIC_CHECK(NonNegativeUnzoomed.ZoomOptions == NumericRangeZoomOptions::Unzoomed);
     STATIC_CHECK(ClosedUnitRange != ClosedUnitRangeClampBoth);
   }
 

@@ -24,11 +24,12 @@ namespace krys::web::css::tests
     CHECK(Serialised(ellipse) == "10px 50%");
 
     css::computed::BorderRadius radius {ellipse, circle, circle, circle};
-    auto radii = Evaluate<RoundedRect::Radii>(radius, SizeF {100, 40}, ZoomNeeded {});
+    auto radii = Evaluate<RoundedRect::Radii>(radius, SizeF {100, 40}, ZoomFactor {1.0f, 1.0f});
     CHECK(radii.TopLeft() == SizeF {10, 20});
     CHECK(radii.TopRight() == SizeF {10, 10});
 
-    auto layoutRadii = Evaluate<LayoutRoundedRect::Radii>(radius, LayoutSize {100, 40}, ZoomNeeded {});
+    auto layoutRadii =
+      Evaluate<LayoutRoundedRect::Radii>(radius, LayoutSize {100, 40}, ZoomFactor {1.0f, 1.0f});
     CHECK(layoutRadii.TopLeft() == LayoutSize {10, 20});
   }
 

@@ -39,57 +39,6 @@
 
 namespace krys::web::css
 {
-  // Out of line to avoid inclusion of the `RenderStyle` getters.
-  KRYS_NODISCARD float AdjustForZoom(float, const RenderStyle &) noexcept;
-
-  KRYS_NODISCARD bool EvaluationTimeZoomEnabled(const RenderStyle &) noexcept;
-
-  KRYS_NODISCARD bool EvaluationTimeZoomEnabled(const StyleBuilderState &) noexcept;
-
-#pragma region Conversion Data specialization
-
-  template <typename T>
-  struct ConversionDataSpecializer
-  {
-    KRYS_NODISCARD ToLengthConversionData operator()(const StyleBuilderState &state) const noexcept
-    {
-      return state.CssToLengthConversionData();
-    }
-  };
-
-  // FIXME: This is needed for `LengthPercentageLiteral` too: with `EvaluationTimeZoomEnabled`, a `width` is
-  // zoomed both here and in layout.
-  template <auto R>
-  struct ConversionDataSpecializer<LengthLiteral<R>>
-  {
-    KRYS_NODISCARD ToLengthConversionData operator()(const StyleBuilderState &state) const noexcept
-    {
-      if constexpr (R.ZoomOptions == NumericRangeZoomOptions::Default)
-      {
-        return state.UseSVGZoomRulesForLength() ? state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f)
-                                                : state.CssToLengthConversionData();
-      }
-      else if constexpr (R.ZoomOptions == NumericRangeZoomOptions::Unzoomed)
-      {
-        if (EvaluationTimeZoomEnabled(state))
-        {
-          return state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f, R.ZoomOptions);
-        }
-
-        return state.UseSVGZoomRulesForLength() ? state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f)
-                                                : state.CssToLengthConversionData();
-      }
-    }
-  };
-
-  template <typename T>
-  KRYS_NODISCARD ToLengthConversionData ConversionData(const StyleBuilderState &state) noexcept
-  {
-    return ConversionDataSpecializer<T> {}(state);
-  }
-
-#pragma endregion
-
 #pragma region Length canonicalization
 
   KRYS_NODISCARD double CanonicalizeLength(double, LengthUnit, NoConversionDataRequiredTag) noexcept;
@@ -104,20 +53,6 @@ namespace krys::web::css
                                                   const ToLengthConversionData &) noexcept;
 
 #pragma endregion
-
-  /// @brief @p value without the zoom of the @p style it's from.
-  template <auto R, typename V>
-  KRYS_NODISCARD float UnzoomedLength(const computed::Length<R, V> &value, const RenderStyle &style) noexcept
-  {
-    if constexpr (R.ZoomOptions == NumericRangeZoomOptions::Unzoomed)
-    {
-      if (EvaluationTimeZoomEnabled(style))
-      {
-        return value.UnresolvedValue();
-      }
-    }
-    return AdjustForZoom(value.UnresolvedValue(), style);
-  }
 }
 
 namespace krys::web::css
@@ -252,7 +187,7 @@ namespace krys::web::css::traits
 
     KRYS_NODISCARD T operator()(const Specified &value, const StyleBuilderState &state) noexcept
     {
-      return (*this)(value, css::ConversionData<Literal>(state));
+      return (*this)(value, state.CssToLengthConversionData());
     }
 
     KRYS_NODISCARD T operator()(const specified::Number<> &value, const StyleBuilderState &state) noexcept
@@ -307,22 +242,21 @@ namespace krys::web::css::traits
         return krys::SwitchOn(
           value, [&](const typename TValue::Calc &calc) -> T
           { return css::ToSpecified<typename T::Calc>(calc, style); },
-          [&](const auto &numeric) -> T { return ToLiteral(numeric, style); });
+          [&](const auto &numeric) -> T { return ToLiteral(numeric); });
       }
       else
       {
-        return ToLiteral(value, style);
+        return ToLiteral(value);
       }
     }
 
   private:
     template <typename TValue>
-    KRYS_NODISCARD static typename T::Literal ToLiteral(const TValue &value,
-                                                        const RenderStyle &style) noexcept
+    KRYS_NODISCARD static typename T::Literal ToLiteral(const TValue &value) noexcept
     {
       if constexpr (TValue::CSS::Kind == NumericKind::Length)
       {
-        return {value.Unit, css::UnzoomedLength(value, style)};
+        return {value.Unit, value.UnresolvedValue()};
       }
       else
       {

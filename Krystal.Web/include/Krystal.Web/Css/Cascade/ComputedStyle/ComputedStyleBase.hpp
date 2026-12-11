@@ -336,7 +336,7 @@ namespace krys::web
     struct Zoom;
 
     using OffsetDistance = LengthPercentage<>;
-    using PaddingEdge = LengthPercentage<NonNegativeUnzoomed>;
+    using PaddingEdge = LengthPercentage<NonNegative>;
     using SVGCenterCoordinateComponent = LengthPercentage<>;
     using SVGCoordinateComponent = LengthPercentage<>;
     using SVGRadius = LengthPercentage<NonNegative>;
@@ -353,7 +353,7 @@ namespace krys::web
     using BackgroundLayers = computed::CoordinatedValueList<BackgroundLayer>;
     using BorderRadiusValue =
       SpaceSeparated<Coalescing<WidthAndHeight<computed::LengthPercentage<NonNegative>>>>;
-    using BorderSpacing = SpaceSeparated<Coalescing<WidthAndHeight<computed::Length<NonNegativeUnzoomed>>>>;
+    using BorderSpacing = SpaceSeparated<Coalescing<WidthAndHeight<computed::Length<NonNegative>>>>;
     using BoxShadow = computed::Shadows<SingleBoxShadow>;
     using FlexGrow = computed::Number<NonNegative, float>;
     using FlexShrink = computed::Number<NonNegative, float>;
@@ -615,10 +615,6 @@ namespace krys::web
 
       // MARK: - Zoom
 
-      KRYS_NODISCARD inline bool EvaluationTimeZoomEnabled() const noexcept;
-
-      inline void SetEvaluationTimeZoomEnabled(bool) noexcept;
-
       KRYS_NODISCARD inline float DeviceScaleFactor() const noexcept;
 
       inline void SetDeviceScaleFactor(float) noexcept;
@@ -631,6 +627,7 @@ namespace krys::web
 
       KRYS_NODISCARD inline bool SetUsedZoom(float) noexcept;
 
+      /// @brief The zoom the computed lengths are used at: the used zoom, or 1 under SVG's zoom rules.
       KRYS_NODISCARD inline ZoomFactor UsedZoomForLength() const noexcept;
 
       // MARK: - Fonts

@@ -78,7 +78,7 @@ namespace krys::web::css::tests
     {
       auto point = Evaluate<PointF>(css::computed::Position {css::computed::PositionX {10_css_px},
                                                              css::computed::PositionY {50_css_percentage}},
-                                    SizeF {200, 100}, ZoomNeeded {});
+                                    SizeF {200, 100}, ZoomFactor {1.0f, 1.0f});
       CHECK(point == PointF {10, 50});
     }
 

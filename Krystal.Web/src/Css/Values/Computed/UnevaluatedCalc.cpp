@@ -63,9 +63,9 @@ namespace krys::web::css::computed
     return _calc->Evaluate(percentResolutionLength, zoom);
   }
 
-  double UnevaluatedCalcBase::Evaluate(double percentResolutionLength, const ZoomNeeded &token) const noexcept
+  double UnevaluatedCalcBase::Evaluate(double percentResolutionLength) const noexcept
   {
-    return _calc->Evaluate(percentResolutionLength, token);
+    return _calc->Evaluate(percentResolutionLength);
   }
 
   bool UnevaluatedCalcBase::Equal(const UnevaluatedCalcBase &other) const noexcept

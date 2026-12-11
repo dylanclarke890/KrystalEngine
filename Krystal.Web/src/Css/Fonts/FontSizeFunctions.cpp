@@ -97,17 +97,19 @@ namespace krys::web::css
                                                      bool useSVGZoomRules, const RenderStyle *style,
                                                      const Document &document) noexcept
   {
+    // The text zoom is part of the computed font size, and the `zoom` property only of the used one.
     float zoomFactor = 1.0f;
+    float textZoomFactor = 1.0f;
     if (!useSVGZoomRules)
     {
       zoomFactor = style->UsedZoom();
       // `-webkit-text-zoom: reset` isn't supported, so the text zoom always applies.
       if (auto *frame = document.Frame())
       {
-        zoomFactor *= frame->TextZoomFactor();
+        textZoomFactor = frame->TextZoomFactor();
       }
     }
-    return {ComputedFontSizeFromSpecifiedSize(specifiedSize, isAbsoluteSize, zoomFactor,
+    return {ComputedFontSizeFromSpecifiedSize(specifiedSize, isAbsoluteSize, zoomFactor * textZoomFactor,
                                               useSVGZoomRules ? MinimumFontSizeRule::None
                                                               : MinimumFontSizeRule::AbsoluteAndRelative,
                                               document.GetSettings().Values),

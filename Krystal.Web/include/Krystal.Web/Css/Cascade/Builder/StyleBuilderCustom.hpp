@@ -69,13 +69,6 @@ namespace krys::web::css
   static void ApplyValue##property(StyleBuilderState &,                                                      \
                                    const css::PropertySpecified<css::PropertyId::property> &) noexcept
 
-  /// @brief The initial @p width, such as `medium`, in an element's zoomed pixels.
-  KRYS_NODISCARD inline computed::LineWidth ZoomedLineWidth(const computed::LineWidth &width,
-                                                            StyleBuilderState &builderState) noexcept
-  {
-    return computed::LineWidth {width.Value.UnresolvedValue() * builderState.Style().UsedZoom()};
-  }
-
   // Note that we assume the CSS parser only allows valid values.
   class StyleBuilderCustom
   {
@@ -672,8 +665,9 @@ namespace krys::web::css
       {
         builderState.SetFontDescriptionIsAbsoluteSize(parentIsAbsoluteSize
                                                       || !IsRelativeToParentFontSize(length));
+        // The font size is computed without the zoom, which the font gets when it's used.
         return Evaluate<float>(ToComputed(length, builderState.CssToLengthConversionData().CopyForFontSize()),
-                               parentSize, ZoomNeeded {});
+                               parentSize, ZoomFactor {1.0f, 1.0f});
       });
 
     if (size < 0)

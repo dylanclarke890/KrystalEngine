@@ -35,21 +35,23 @@ namespace krys::web::css
 {
   using namespace literals;
 
-  web::TabSize ToPlatform<computed::TabSize>::operator()(const computed::TabSize &value) noexcept
+  web::TabSize ToPlatform<computed::TabSize>::operator()(const computed::TabSize &value,
+                                                         ZoomFactor zoom) noexcept
   {
     return krys::SwitchOn(
       value, [](const computed::TabSize::Spaces &spaces) { return web::TabSize::Spaces(spaces.Value); },
-      [](const computed::TabSize::Length &length)
-      { return web::TabSize::Pixels(Evaluate<float>(length, ZoomNeeded {})); });
+      [&](const computed::TabSize::Length &length)
+      { return web::TabSize::Pixels(Evaluate<float>(length, zoom)); });
   }
 
-  Maybe<web::TabSize> UsedTabSize(const computed::TabSize &tabSize, bool collapseWhiteSpace) noexcept
+  Maybe<web::TabSize> UsedTabSize(const computed::TabSize &tabSize, bool collapseWhiteSpace,
+                                  ZoomFactor zoom) noexcept
   {
     if (collapseWhiteSpace)
     {
       return null;
     }
-    return ToPlatform<computed::TabSize> {}(tabSize);
+    return ToPlatform<computed::TabSize> {}(tabSize, zoom);
   }
 }
 

@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 
 namespace krys::web
@@ -39,6 +40,9 @@ namespace krys::web
     Maybe<web::MotionPathData> MotionPathData;
     bool IsSVGRenderer {false};
 
+    /// @brief The zoom the box's lengths are used at.
+    css::ZoomFactor Zoom {1.0f, 1.0f};
+
     explicit TransformOperationData(RectF boundingBox,
                                     Maybe<web::MotionPathData> motionPathData = std::nullopt,
                                     bool isSVGRenderer = false) noexcept
@@ -46,7 +50,8 @@ namespace krys::web
     {
     }
 
-    /// @brief The data for @p renderer's box, with its motion path data and whether it's an SVG renderer.
+    /// @brief The data for @p renderer's box, with its motion path data, whether it's an SVG renderer and its
+    /// zoom.
     TransformOperationData(RectF boundingBox, const RenderElement *renderer) noexcept;
   };
 }

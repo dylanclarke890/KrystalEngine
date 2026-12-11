@@ -103,7 +103,8 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool IsReferenceFilter() const noexcept;
 
     /// @brief How far past what's drawn the functions draw, one after another; references aren't counted.
-    KRYS_NODISCARD IntOutsets Outsets() const noexcept;
+    /// @brief How far the filter draws outside the box with its lengths used at @p zoom.
+    KRYS_NODISCARD IntOutsets Outsets(float zoom) const noexcept;
   };
 }
 
@@ -147,8 +148,12 @@ namespace krys::web::css::traits
 
 namespace krys::web::css
 {
-  /// @brief The filter functions @p filter applies, its shadows' colours resolved in @p style; none when it
-  /// refers to an SVG filter, which only painting applies.
+  /// @brief @p function with its lengths, a blur's or a drop shadow's, used at @p zoom.
+  KRYS_NODISCARD krys::FilterFunction ZoomedFilterFunction(const krys::FilterFunction &function,
+                                                           float zoom) noexcept;
+
+  /// @brief The filter functions @p filter applies, its shadows' colours resolved in @p style and its lengths
+  /// used at its zoom; none when it refers to an SVG filter, which only painting applies.
   KRYS_NODISCARD Maybe<List<krys::FilterFunction>> ToFilterFunctions(const computed::Filter &filter,
                                                                      const RenderStyle &style) noexcept;
 }

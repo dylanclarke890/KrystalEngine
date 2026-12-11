@@ -33,39 +33,39 @@ namespace krys::web::css
 {
   LayoutUnit
     Evaluation<computed::ScrollMarginEdge, LayoutUnit>::operator()(const computed::ScrollMarginEdge &edge,
-                                                                   LayoutUnit, ZoomNeeded token) noexcept
+                                                                   LayoutUnit, ZoomFactor token) noexcept
   {
     return Evaluate<LayoutUnit>(edge._value, token);
   }
 
   LayoutUnit
     Evaluation<computed::ScrollMarginEdge, LayoutUnit>::operator()(const computed::ScrollMarginEdge &edge,
-                                                                   ZoomNeeded token) noexcept
+                                                                   ZoomFactor token) noexcept
   {
     return Evaluate<LayoutUnit>(edge._value, token);
   }
 
   float Evaluation<computed::ScrollMarginEdge, float>::operator()(const computed::ScrollMarginEdge &edge,
-                                                                  float, ZoomNeeded token) noexcept
+                                                                  float, ZoomFactor token) noexcept
   {
     return Evaluate<float>(edge._value, token);
   }
 
   float Evaluation<computed::ScrollMarginEdge, float>::operator()(const computed::ScrollMarginEdge &edge,
-                                                                  ZoomNeeded token) noexcept
+                                                                  ZoomFactor token) noexcept
   {
     return Evaluate<float>(edge._value, token);
   }
 
   // MARK: - Extent
   KRYS_NODISCARD LayoutBoxExtent ExtentForRect(const computed::ScrollMarginBox &margin,
-                                               const LayoutRect &rect) noexcept
+                                               const LayoutRect &rect, ZoomFactor zoom) noexcept
   {
     return LayoutBoxExtent {
-      Evaluate<LayoutUnit>(margin->Top(), rect.Height(), ZoomNeeded {}),
-      Evaluate<LayoutUnit>(margin->Right(), rect.Width(), ZoomNeeded {}),
-      Evaluate<LayoutUnit>(margin->Bottom(), rect.Height(), ZoomNeeded {}),
-      Evaluate<LayoutUnit>(margin->Left(), rect.Width(), ZoomNeeded {}),
+      Evaluate<LayoutUnit>(margin->Top(), rect.Height(), zoom),
+      Evaluate<LayoutUnit>(margin->Right(), rect.Width(), zoom),
+      Evaluate<LayoutUnit>(margin->Bottom(), rect.Height(), zoom),
+      Evaluate<LayoutUnit>(margin->Left(), rect.Width(), zoom),
     };
   }
 }

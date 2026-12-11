@@ -50,9 +50,7 @@ namespace krys::web::css::traits
       },
       [&](const specified::Length<NonNegative> &length) -> Computed
       {
-        // The length isn't zoomed.
-        auto computed = Computed::Length {
-          css::ToComputed(length, state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f))};
+        auto computed = Computed::Length {css::ToComputed(length, state.CssToLengthConversionData())};
         if (specified.Auto)
         {
           return {keywords::Auto {}, computed};

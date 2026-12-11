@@ -39,14 +39,9 @@ namespace krys::web::css::traits
       const auto &data = state.CssToLengthConversionData();
       if (state.UseSVGZoomRulesForLength())
       {
-        return data.CopyWithAdjustedZoom(1.0f);
-      }
-      auto zoom = state.ZoomWithTextZoomFactor();
-      if (zoom == data.Zoom())
-      {
         return data;
       }
-      return data.CopyWithAdjustedZoom(zoom, computed::LetterSpacing::Fixed::Range.ZoomOptions);
+      return data.CopyWithAdjustedZoom(state.TextZoomFactor());
     }();
 
     return krys::SwitchOn(
@@ -54,7 +49,7 @@ namespace krys::web::css::traits
       [&](const auto &length) -> computed::LetterSpacing
       {
         return computed::LetterSpacing {
-          css::ToComputed(specified::LengthPercentage<AllUnzoomed> {length}, conversionData)};
+          css::ToComputed(specified::LengthPercentage<All> {length}, conversionData)};
       });
   }
 }

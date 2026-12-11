@@ -883,14 +883,15 @@ namespace krys::web
           return std::max({
             renderBox->BorderRight(),
             css::Evaluate<LayoutUnit>(style.BorderRadii().TopRight()->Width(), borderBoxWidth,
-                                      css::ZoomNeeded {}),
+                                      style.UsedZoomForLength()),
             css::Evaluate<LayoutUnit>(style.BorderRadii().BottomRight()->Width(), borderBoxWidth,
-                                      css::ZoomNeeded {}),
+                                      style.UsedZoomForLength()),
           });
         };
         auto outlineRightInsetExtent = [&]() -> LayoutUnit
         {
-          auto offset = css::Evaluate<LayoutUnit>(outlineStyle.OutlineOffset(), css::ZoomNeeded {});
+          auto offset =
+            css::Evaluate<LayoutUnit>(outlineStyle.OutlineOffset(), outlineStyle.UsedZoomForLength());
           return offset < 0 ? -offset : 0_lu;
         };
         auto boxShadowRightInsetExtent = [&]() -> LayoutUnit
@@ -946,14 +947,15 @@ namespace krys::web
           return std::max({
             renderBox->BorderBottom(),
             css::Evaluate<LayoutUnit>(style.BorderRadii().BottomLeft()->Height(), borderBoxHeight,
-                                      css::ZoomNeeded {}),
+                                      style.UsedZoomForLength()),
             css::Evaluate<LayoutUnit>(style.BorderRadii().BottomRight()->Height(), borderBoxHeight,
-                                      css::ZoomNeeded {}),
+                                      style.UsedZoomForLength()),
           });
         };
         auto outlineBottomInsetExtent = [&]() -> LayoutUnit
         {
-          auto offset = css::Evaluate<LayoutUnit>(outlineStyle.OutlineOffset(), css::ZoomNeeded {});
+          auto offset =
+            css::Evaluate<LayoutUnit>(outlineStyle.OutlineOffset(), outlineStyle.UsedZoomForLength());
           return offset < 0 ? -offset : 0_lu;
         };
         auto boxShadowBottomInsetExtent = [&]() -> LayoutUnit
@@ -3224,7 +3226,7 @@ namespace krys::web
     // box of the transformed border box of the target element.
     // See https://www.w3.org/TR/css-scroll-snap-1/#scroll-margin.
     auto marginRect = anchorRect;
-    Expand(marginRect, css::ExtentForRect(scrollMarginBox, anchorRect));
+    Expand(marginRect, css::ExtentForRect(scrollMarginBox, anchorRect, Style().UsedZoomForLength()));
     return {marginRect, anchorRect};
   }
 

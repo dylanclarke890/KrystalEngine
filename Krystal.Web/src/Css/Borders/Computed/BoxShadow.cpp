@@ -64,13 +64,13 @@ namespace krys::web::css
     {
       static NeverDestroyed<const computed::SingleBoxShadow> defaultShadowData {
         computed::SingleBoxShadow {.Color = {Colour::transparentBlack},
-                                   .Location = XAndY<computed::Length<AllUnzoomed>> {{0}, {0}},
+                                   .Location = XAndY<computed::Length<All>> {{0}, {0}},
                                    .Blur = {0},
                                    .Spread = {0},
                                    .Inset = null}};
       static NeverDestroyed<const computed::SingleBoxShadow> defaultInsetShadowData {
         computed::SingleBoxShadow {.Color = {Colour::transparentBlack},
-                                   .Location = XAndY<computed::Length<AllUnzoomed>> {{0}, {0}},
+                                   .Location = XAndY<computed::Length<All>> {{0}, {0}},
                                    .Blur = {0},
                                    .Spread = {0},
                                    .Inset = keywords::Inset {}}};
@@ -89,8 +89,7 @@ namespace krys::web::css::traits
     return {
       .Color = value.Color ? css::ToComputed<computed::Color>(*value.Color, state)
                            : computed::Color::GetCurrentColor(),
-      .Location =
-        css::ToComputed<SpaceSeparated<XAndY<computed::Length<AllUnzoomed>>>>(value.Location, state),
+      .Location = css::ToComputed<SpaceSeparated<XAndY<computed::Length<All>>>>(value.Location, state),
       .Blur = value.Blur ? css::ToComputed(*value.Blur, state) : 0_css_px,
       .Spread = value.Spread ? css::ToComputed(*value.Spread, state) : 0_css_px,
       .Inset = value.Inset,

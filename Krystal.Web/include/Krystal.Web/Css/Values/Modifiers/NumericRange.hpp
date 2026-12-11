@@ -55,18 +55,6 @@ namespace krys::web::css
     ClampBoth,
   };
 
-  // Options to indicate how the primitive should consider its value with regards to zoom.
-  // NOTE: This option is only meaningful for Style::Length`.
-  // FIXME: These options are temporary while `zoom` is moving from style building time to use time.
-  enum class NumericRangeZoomOptions : bool
-  {
-    // `Default` indicates the value held in the primitive has had zoom applied to it.
-    Default,
-
-    // `Unzoomed` indicates the value held in the primitive has NOT had zoom applied to it.
-    Unzoomed,
-  };
-
   /// @brief Representation for `CSS bracketed range notation`. Represents a closed range between (and
   /// including) `min` and `max`.
   /// @see https://drafts.csswg.org/css-values-4/#numeric-ranges
@@ -77,12 +65,10 @@ namespace krys::web::css
     double Min {-Inf};
     double Max {Inf};
     NumericRangeClampOptions ClampOptions {NumericRangeClampOptions::Default};
-    NumericRangeZoomOptions ZoomOptions {NumericRangeZoomOptions::Default};
 
     constexpr NumericRange(double min, double max,
-                           NumericRangeClampOptions clampOptions = NumericRangeClampOptions::Default,
-                           NumericRangeZoomOptions zoomOptions = NumericRangeZoomOptions::Default) noexcept
-        : Min(min), Max(max), ClampOptions(clampOptions), ZoomOptions(zoomOptions)
+                           NumericRangeClampOptions clampOptions = NumericRangeClampOptions::Default) noexcept
+        : Min(min), Max(max), ClampOptions(clampOptions)
     {
     }
 
@@ -91,14 +77,9 @@ namespace krys::web::css
 
   /// @brief Constant value for `[−∞,∞]`.
   constexpr auto All = NumericRange {-NumericRange::Inf, NumericRange::Inf};
-  constexpr auto AllUnzoomed =
-    NumericRange {-NumericRange::Inf, NumericRange::Inf, NumericRangeClampOptions::Default,
-                  NumericRangeZoomOptions::Unzoomed};
 
   /// @brief Constant value for `[0,∞]`.
   constexpr auto NonNegative = NumericRange {0, NumericRange::Inf};
-  constexpr auto NonNegativeUnzoomed =
-    NumericRange {0, NumericRange::Inf, NumericRangeClampOptions::Default, NumericRangeZoomOptions::Unzoomed};
 
   /// @brief Constant value for `[1,∞]`.
   constexpr auto Positive = NumericRange {1, NumericRange::Inf};

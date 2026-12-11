@@ -34,7 +34,7 @@ namespace krys::web::css
   using namespace literals;
 
   PointF Evaluation<computed::Position, PointF>::operator()(const computed::Position &position,
-                                                            SizeF referenceBox, ZoomNeeded token) noexcept
+                                                            SizeF referenceBox, ZoomFactor token) noexcept
   {
     return {Evaluate<float>(position.X, referenceBox.Width(), token),
             Evaluate<float>(position.Y, referenceBox.Height(), token)};

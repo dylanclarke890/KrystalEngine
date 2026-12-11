@@ -11,5 +11,5 @@ namespace krys::web::css::specified
 {
   // <'letter-spacing'> = normal | <length-percentage>, and the same for word-spacing.
   // https://drafts.csswg.org/css-text-4/#propdef-letter-spacing
-  using TextSpacing = NumericVariant<LengthPercentage<AllUnzoomed>, keywords::Normal>;
+  using TextSpacing = NumericVariant<LengthPercentage<All>, keywords::Normal>;
 }

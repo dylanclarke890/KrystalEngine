@@ -110,7 +110,7 @@ namespace krys::web
   Ref<const LayoutShape> LayoutShape::CreateShape(const css::computed::BasicShape &basicShape,
                                                   const LayoutPoint &borderBoxOffset,
                                                   const LayoutSize &logicalBoxSize, WritingMode writingMode,
-                                                  float logicalMargin) noexcept
+                                                  float logicalMargin, css::ZoomFactor zoom) noexcept
   {
     bool horizontalWritingMode = writingMode.IsHorizontal();
     float boxWidth =
@@ -124,8 +124,8 @@ namespace krys::web
       [&](const css::computed::CircleFunction &circle) -> Ref<LayoutShape>
       {
         auto boxSize = SizeF {boxWidth, boxHeight};
-        auto center = css::ResolvePosition(*circle, boxSize);
-        auto radius = css::ResolveRadius(*circle, boxSize, center);
+        auto center = css::ResolvePosition(*circle, boxSize, zoom);
+        auto radius = css::ResolveRadius(*circle, boxSize, center, zoom);
 
         auto logicalCenter = PhysicalPointToLogical(center, logicalBoxSize.Height().ToFloat(), writingMode);
         logicalCenter.MoveBy(borderBoxOffsetPoint);
@@ -135,8 +135,8 @@ namespace krys::web
       [&](const css::computed::EllipseFunction &ellipse) -> Ref<LayoutShape>
       {
         auto boxSize = SizeF {boxWidth, boxHeight};
-        auto center = css::ResolvePosition(*ellipse, boxSize);
-        auto radii = css::ResolveRadii(*ellipse, boxSize, center);
+        auto center = css::ResolvePosition(*ellipse, boxSize, zoom);
+        auto radii = css::ResolveRadii(*ellipse, boxSize, center, zoom);
 
         auto logicalCenter = PhysicalPointToLogical(center, logicalBoxSize.Height().ToFloat(), writingMode);
         logicalCenter.MoveBy(borderBoxOffsetPoint);
@@ -149,15 +149,13 @@ namespace krys::web
       },
       [&](const css::computed::InsetFunction &inset) -> Ref<LayoutShape>
       {
-        auto left = css::Evaluate<float>(inset->Insets->Left(), boxWidth, css::ZoomNeeded {});
-        auto top = css::Evaluate<float>(inset->Insets->Top(), boxHeight, css::ZoomNeeded {});
+        auto left = css::Evaluate<float>(inset->Insets->Left(), boxWidth, zoom);
+        auto top = css::Evaluate<float>(inset->Insets->Top(), boxHeight, zoom);
 
         RectF rect {
           left, top,
-          std::max<float>(
-            boxWidth - left - css::Evaluate<float>(inset->Insets->Right(), boxWidth, css::ZoomNeeded {}), 0),
-          std::max<float>(boxHeight - top
-                            - css::Evaluate<float>(inset->Insets->Bottom(), boxHeight, css::ZoomNeeded {}),
+          std::max<float>(boxWidth - left - css::Evaluate<float>(inset->Insets->Right(), boxWidth, zoom), 0),
+          std::max<float>(boxHeight - top - css::Evaluate<float>(inset->Insets->Bottom(), boxHeight, zoom),
                           0)};
 
         auto logicalRect = PhysicalRectToLogical(rect, logicalBoxSize.Height().ToFloat(), writingMode);
@@ -167,27 +165,26 @@ namespace krys::web
         auto isBlockLeftToRight = writingMode.IsBlockLeftToRight();
         const auto &radii = inset->Radii;
         auto topLeftRadius = PhysicalSizeToLogical(
-          css::Evaluate<SizeF>(horizontalWritingMode || isBlockLeftToRight ? radii.TopLeft()
-                                                                           : radii.TopRight(),
-                               boxSize, css::ZoomNeeded {}),
+          css::Evaluate<SizeF>(
+            horizontalWritingMode || isBlockLeftToRight ? radii.TopLeft() : radii.TopRight(), boxSize, zoom),
           writingMode);
         auto topRightRadius =
           PhysicalSizeToLogical(css::Evaluate<SizeF>(horizontalWritingMode ? radii.TopRight()
                                                      : isBlockLeftToRight  ? radii.BottomLeft()
                                                                            : radii.BottomRight(),
-                                                     boxSize, css::ZoomNeeded {}),
+                                                     boxSize, zoom),
                                 writingMode);
         auto bottomLeftRadius =
           PhysicalSizeToLogical(css::Evaluate<SizeF>(horizontalWritingMode ? radii.BottomLeft()
                                                      : isBlockLeftToRight  ? radii.TopRight()
                                                                            : radii.TopLeft(),
-                                                     boxSize, css::ZoomNeeded {}),
+                                                     boxSize, zoom),
                                 writingMode);
         auto bottomRightRadius =
           PhysicalSizeToLogical(css::Evaluate<SizeF>(horizontalWritingMode ? radii.BottomRight()
                                                      : isBlockLeftToRight  ? radii.BottomRight()
                                                                            : radii.BottomLeft(),
-                                                     boxSize, css::ZoomNeeded {}),
+                                                     boxSize, zoom),
                                 writingMode);
         auto cornerRadii =
           RoundedRect::Radii(topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius);
@@ -209,7 +206,7 @@ namespace krys::web
         for (const auto &vertex : polygon->Vertices)
         {
           vertices.push_back(
-            PhysicalPointToLogical(css::Evaluate<PointF>(vertex, boxSize, css::ZoomNeeded {})
+            PhysicalPointToLogical(css::Evaluate<PointF>(vertex, boxSize, zoom)
                                      + SizeF(borderBoxOffsetPoint.X(), borderBoxOffsetPoint.Y()),
                                    logicalBoxSize.Height().ToFloat(), writingMode));
         }

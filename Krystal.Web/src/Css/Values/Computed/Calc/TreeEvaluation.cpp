@@ -190,7 +190,7 @@ namespace krys::web::css::computed::calc
     return Evaluate(tree.Root, percentResolutionLength, zoomFactor);
   }
 
-  double Evaluate(const Tree &tree, double percentResolutionLength, const ZoomNeeded &) noexcept
+  double Evaluate(const Tree &tree, double percentResolutionLength) noexcept
   {
     return Evaluate(tree.Root, percentResolutionLength, ZoomFactor {1.0f, 1.0f});
   }

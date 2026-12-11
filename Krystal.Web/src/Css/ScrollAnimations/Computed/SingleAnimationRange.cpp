@@ -46,7 +46,7 @@ namespace krys::web::css
     }
     return offset.IsPercent()
              ? RefPtr<CSSNumericValue> {CSSNumericFactory::Percent(offset.TryPercentage()->Value)}
-             : RefPtr<CSSNumericValue> {CSSNumericFactory::Px(offset.TryFixed()->ResolveZoom(ZoomNeeded {}))};
+             : RefPtr<CSSNumericValue> {CSSNumericFactory::Px(offset.TryFixed()->UnresolvedValue())};
   }
 
   /// @brief The edge @p range names, its offset through @p offsetOf.

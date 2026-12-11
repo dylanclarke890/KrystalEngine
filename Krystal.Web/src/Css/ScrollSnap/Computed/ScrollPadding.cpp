@@ -30,7 +30,7 @@
 namespace krys::web::css
 {
   LayoutUnit Evaluation<computed::ScrollPaddingEdge, LayoutUnit>::operator()(
-    const computed::ScrollPaddingEdge &edge, LayoutUnit referenceLength, ZoomNeeded token) noexcept
+    const computed::ScrollPaddingEdge &edge, LayoutUnit referenceLength, ZoomFactor token) noexcept
   {
     return krys::SwitchOn(
       edge,
@@ -44,7 +44,7 @@ namespace krys::web::css
 
   float Evaluation<computed::ScrollPaddingEdge, float>::operator()(const computed::ScrollPaddingEdge &edge,
                                                                    float referenceLength,
-                                                                   ZoomNeeded token) noexcept
+                                                                   ZoomFactor token) noexcept
   {
     return krys::SwitchOn(
       edge, [&](const computed::ScrollPaddingEdge::Fixed &fixed) { return Evaluate<float>(fixed, token); },
@@ -56,7 +56,7 @@ namespace krys::web::css
   }
 
   KRYS_NODISCARD LayoutBoxExtent ExtentForRect(const computed::ScrollPaddingBox &padding,
-                                               const LayoutRect &rect, ZoomNeeded token) noexcept
+                                               const LayoutRect &rect, ZoomFactor token) noexcept
   {
     return LayoutBoxExtent {
       Evaluate<LayoutUnit>(padding->Top(), rect.Height(), token),

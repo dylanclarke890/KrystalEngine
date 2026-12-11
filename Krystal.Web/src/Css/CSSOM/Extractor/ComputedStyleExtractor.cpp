@@ -314,9 +314,8 @@ namespace krys::web::css
       return CSSOMString(ToString(sizeIdentifier));
     }
 
-    return css::FormatCSSNumberValue(SerialisableNumber {
-      .Value = AdjustFloatForAbsoluteZoom(style->GetFontDescription().ComputedSize, *style),
-      .Suffix = u8"px"});
+    return css::FormatCSSNumberValue(
+      SerialisableNumber {.Value = style->GetFontDescription().UnzoomedComputedSize(), .Suffix = u8"px"});
   }
 
   bool ComputedStyleExtractor::UseFixedFontDefaultSize() const noexcept

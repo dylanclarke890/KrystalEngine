@@ -114,24 +114,24 @@ namespace krys::web::css
   struct Evaluation<computed::ScrollMarginEdge, LayoutUnit>
   {
     KRYS_NODISCARD LayoutUnit operator()(const computed::ScrollMarginEdge &, LayoutUnit referenceLength,
-                                         ZoomNeeded) noexcept;
+                                         ZoomFactor) noexcept;
 
-    KRYS_NODISCARD LayoutUnit operator()(const computed::ScrollMarginEdge &, ZoomNeeded) noexcept;
+    KRYS_NODISCARD LayoutUnit operator()(const computed::ScrollMarginEdge &, ZoomFactor) noexcept;
   };
 
   template <>
   struct Evaluation<computed::ScrollMarginEdge, float>
   {
     KRYS_NODISCARD float operator()(const computed::ScrollMarginEdge &, float referenceLength,
-                                    ZoomNeeded) noexcept;
+                                    ZoomFactor) noexcept;
 
-    KRYS_NODISCARD float operator()(const computed::ScrollMarginEdge &, ZoomNeeded) noexcept;
+    KRYS_NODISCARD float operator()(const computed::ScrollMarginEdge &, ZoomFactor) noexcept;
   };
 
   // MARK: - Extent
 
-  KRYS_NODISCARD LayoutBoxExtent ExtentForRect(const computed::ScrollMarginBox &,
-                                               const LayoutRect &) noexcept;
+  KRYS_NODISCARD LayoutBoxExtent ExtentForRect(const computed::ScrollMarginBox &, const LayoutRect &,
+                                               ZoomFactor) noexcept;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScrollMarginEdge)

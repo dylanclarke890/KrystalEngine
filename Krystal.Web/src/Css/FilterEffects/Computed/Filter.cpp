@@ -56,19 +56,35 @@ namespace krys::web::css
     }
   }
 
+  krys::FilterFunction ZoomedFilterFunction(const krys::FilterFunction &function, float zoom) noexcept
+  {
+    using Kind = krys::FilterFunction::Kind;
+    switch (function.Type)
+    {
+      case Kind::Blur: return krys::FilterFunction::Blur(function.Amount * zoom);
+      case Kind::DropShadow:
+        return krys::FilterFunction::DropShadow(
+          {RoundToInt(static_cast<float>(function.Offset.X()) * zoom),
+           RoundToInt(static_cast<float>(function.Offset.Y()) * zoom)},
+          RoundToInt(static_cast<float>(function.ShadowStandardDeviation()) * zoom), function.ShadowColour);
+      default: return function;
+    }
+  }
+
   Maybe<List<krys::FilterFunction>> ToFilterFunctions(const computed::Filter &filter,
                                                       const RenderStyle &style) noexcept
   {
+    auto zoom = style.UsedZoomForLength().Value;
     List<krys::FilterFunction> functions;
     for (const auto &value : filter)
     {
       if (const auto *function = value.Function())
       {
-        functions.push_back(*function);
+        functions.push_back(ZoomedFilterFunction(*function, zoom));
       }
       else if (const auto *shadow = value.DropShadow())
       {
-        functions.push_back(shadow->Resolved(style.Color()));
+        functions.push_back(ZoomedFilterFunction(shadow->Resolved(style.Color()), zoom));
       }
       else
       {
@@ -116,11 +132,12 @@ namespace krys::web::css::computed
     return !function || krys::MovesPixels(*function);
   }
 
-  IntOutsets FilterValue::Outsets() const noexcept
+  IntOutsets FilterValue::Outsets(float zoom) const noexcept
   {
     return krys::SwitchOn(
-      Value, [](const krys::FilterFunction &function) { return web::Outsets(function); },
-      [](const DropShadowFilter &shadow) { return web::Outsets(css::ShadowFunctionOf(shadow)); },
+      Value, [&](const krys::FilterFunction &function)
+      { return web::Outsets(css::ZoomedFilterFunction(function, zoom)); }, [&](const DropShadowFilter &shadow)
+      { return web::Outsets(css::ZoomedFilterFunction(css::ShadowFunctionOf(shadow), zoom)); },
       [](const FilterReference &) { return IntOutsets {}; });
   }
 
@@ -161,12 +178,12 @@ namespace krys::web::css::computed
     return HasReferenceFilter();
   }
 
-  IntOutsets Filter::Outsets() const noexcept
+  IntOutsets Filter::Outsets(float zoom) const noexcept
   {
     IntOutsets outsets;
     for (const auto &value : *this)
     {
-      outsets += value.Outsets();
+      outsets += value.Outsets(zoom);
     }
     return outsets;
   }

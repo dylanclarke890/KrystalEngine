@@ -168,8 +168,9 @@ namespace krys::web::layout
     auto rowTrackSizingFunctionsList = ComputeTrackSizingFunctions(rowsCount, gridTemplateRowsTrackSizes);
 
     // 3. Given the resulting grid container size, run the Grid Sizing Algorithm to size the grid.
-    auto usedTrackSizes = PerformGridSizingAlgorithm(placedGridItems, columnTrackSizingFunctionsList,
-                                                     rowTrackSizingFunctionsList);
+    auto usedTrackSizes =
+      PerformGridSizingAlgorithm(placedGridItems, columnTrackSizingFunctionsList, rowTrackSizingFunctionsList,
+                                 FormattingContext().Root().Style().UsedZoomForLength());
 
     // 4. Lay out the grid items into their respective containing blocks. Each grid area’s
     // width and height are considered definite for this purpose.
@@ -345,13 +346,14 @@ namespace krys::web::layout
   // https://www.w3.org/TR/css-grid-1/#algo-grid-sizing
   UsedTrackSizes GridLayout::PerformGridSizingAlgorithm(
     const PlacedGridItems &placedGridItems, const TrackSizingFunctionsList &columnTrackSizingFunctionsList,
-    const TrackSizingFunctionsList &rowTrackSizingFunctionsList) noexcept
+    const TrackSizingFunctionsList &rowTrackSizingFunctionsList, const css::ZoomFactor &zoom) noexcept
   {
     // 1. First, the track sizing algorithm is used to resolve the sizes of the grid columns.
-    auto columnSizes = TrackSizingAlgorithm::SizeTracks(placedGridItems, columnTrackSizingFunctionsList);
+    auto columnSizes =
+      TrackSizingAlgorithm::SizeTracks(placedGridItems, columnTrackSizingFunctionsList, zoom);
 
     // 2. Next, the track sizing algorithm resolves the sizes of the grid rows.
-    auto rowSizes = TrackSizingAlgorithm::SizeTracks(placedGridItems, rowTrackSizingFunctionsList);
+    auto rowSizes = TrackSizingAlgorithm::SizeTracks(placedGridItems, rowTrackSizingFunctionsList, zoom);
 
     // FIXME: 3. Then, if the min-content contribution of any grid item has changed based on the
     // row sizes and alignment calculated in step 2, re-resolve the sizes of the grid
@@ -407,7 +409,9 @@ namespace krys::web::layout
 
     const auto &formattingContext = FormattingContext();
     const auto &integrationUtils = formattingContext.GetIntegrationUtils();
-    auto columnsGap = grid_layout_utils::ComputeGapValue(formattingContext.Root().Style().ColumnGap());
+    const auto &gridStyle = formattingContext.Root().Style();
+    auto columnsGap =
+      grid_layout_utils::ComputeGapValue(gridStyle.ColumnGap(), gridStyle.UsedZoomForLength());
     for (const auto &gridItem : placedGridItems)
     {
       const auto &gridItemBoxGeometry = formattingContext.GeometryForGridItem(gridItem.LayoutBox());

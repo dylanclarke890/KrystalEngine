@@ -60,10 +60,9 @@ namespace krys::web::css
     const RenderStyle *_parentStyle {nullptr};
     const web::RenderView *_renderView {nullptr};
     RefPtr<const Element> _elementForContainerUnitResolution;
-    Maybe<float> _zoom;
+    float _zoom {1.f};
     Maybe<PropertyId> _propertyToCompute;
     CheckedPtr<css::StyleBuilderState> _styleBuilderState;
-    NumericRangeZoomOptions _rangeZoomOption {NumericRangeZoomOptions::Default};
     /// @brief Whether the style being built is the root element's own.
     bool _isRootElement {false};
 
@@ -78,10 +77,9 @@ namespace krys::web::css
 
     ToLengthConversionData &operator=(ToLengthConversionData &&) noexcept;
 
-    /// @brief This is used during style building. The 'zoom' property is taken into account.
+    /// @brief This is used during style building.
     ToLengthConversionData(const RenderStyle &, css::StyleBuilderState &) noexcept;
 
-    /// @brief This constructor ignores the `zoom` property.
     ToLengthConversionData(const RenderStyle &, const RenderStyle *rootStyle, const RenderStyle *parentStyle,
                            const web::RenderView *,
                            const Element *elementForContainerUnitResolution = nullptr) noexcept;
@@ -108,11 +106,11 @@ namespace krys::web::css
       return _parentStyle;
     }
 
-    KRYS_NODISCARD float Zoom() const noexcept;
-
-    KRYS_NODISCARD NumericRangeZoomOptions RangeZoomOption() const noexcept
+    /// @brief The factor absolute lengths are scaled by: the text zoom for the properties it applies to, and
+    /// otherwise 1. The `zoom` property applies when the computed values are used.
+    KRYS_NODISCARD float Zoom() const noexcept
     {
-      return _rangeZoomOption;
+      return _zoom;
     }
 
     KRYS_NODISCARD bool ComputingFontSize() const noexcept
@@ -129,8 +127,6 @@ namespace krys::web::css
     {
       return _propertyToCompute.value_or(PropertyId::Invalid);
     }
-
-    KRYS_NODISCARD bool EvaluationTimeZoomEnabled() const noexcept;
 
     KRYS_NODISCARD const web::RenderView *GetRenderView() const noexcept
     {
@@ -171,12 +167,10 @@ namespace krys::web::css
       return copy;
     }
 
-    KRYS_NODISCARD ToLengthConversionData CopyWithAdjustedZoom(
-      float zoom, NumericRangeZoomOptions rangeZoomOption = NumericRangeZoomOptions::Default) const noexcept
+    KRYS_NODISCARD ToLengthConversionData CopyWithAdjustedZoom(float zoom) const noexcept
     {
       ToLengthConversionData copy(*this);
       copy._zoom = zoom;
-      copy._rangeZoomOption = rangeZoomOption;
       return copy;
     }
 
@@ -185,7 +179,6 @@ namespace krys::web::css
       ToLengthConversionData copy(*this);
       copy._zoom = zoom;
       copy._propertyToCompute = PropertyId::LineHeight;
-      copy._rangeZoomOption = NumericRangeZoomOptions::Unzoomed;
       return copy;
     }
 

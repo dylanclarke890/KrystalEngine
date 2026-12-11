@@ -143,12 +143,13 @@ namespace krys::web::css
   template <>
   struct ToPlatform<computed::TabSize>
   {
-    KRYS_NODISCARD web::TabSize operator()(const computed::TabSize &) noexcept;
+    KRYS_NODISCARD web::TabSize operator()(const computed::TabSize &, ZoomFactor) noexcept;
   };
 
-  /// @brief The tab size text is measured with: null where white space collapses, as tabs do with it.
-  KRYS_NODISCARD Maybe<web::TabSize> UsedTabSize(const computed::TabSize &tabSize,
-                                                 bool collapseWhiteSpace) noexcept;
+  /// @brief The tab size text is measured with at @p zoom: null where white space collapses, as tabs do
+  /// with it.
+  KRYS_NODISCARD Maybe<web::TabSize> UsedTabSize(const computed::TabSize &tabSize, bool collapseWhiteSpace,
+                                                 ZoomFactor zoom) noexcept;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TabSize);

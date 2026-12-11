@@ -44,11 +44,11 @@ namespace krys::web::css::tests
   TEST_CASE("Style PrimitiveNumeric: lengths and zoom", "[Style][PrimitiveNumeric]")
   {
     constexpr css::computed::Length<> zoomed {10.0f};
-    STATIC_CHECK(zoomed.ResolveZoom(ZoomNeeded {}) == 10.0f);
+    STATIC_CHECK(zoomed.ResolveZoom(ZoomFactor {1.0f, 1.0f}) == 10.0f);
     STATIC_CHECK(zoomed.UnresolvedValue() == 10.0f);
     STATIC_CHECK(css::computed::Length<> {5_css_px}.UnresolvedValue() == 5.0f);
 
-    constexpr css::computed::Length<css::AllUnzoomed> unzoomed {10.0f};
+    constexpr css::computed::Length<css::All> unzoomed {10.0f};
     STATIC_CHECK(unzoomed.ResolveZoom(ZoomFactor {2.0f, 1.0f}) == 20.0f);
     STATIC_CHECK(unzoomed.UnresolvedValue() == 10.0f);
     STATIC_CHECK(css::computed::Length<> {0.0f}.IsZero());

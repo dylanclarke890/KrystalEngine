@@ -44,11 +44,12 @@ namespace krys::web::css::computed
     return {};
   }
 
-  void computed::Translate::Apply(TransformationMatrix &transform, const SizeF &size) const noexcept
+  void computed::Translate::Apply(TransformationMatrix &transform, const SizeF &size,
+                                  ZoomFactor zoom) const noexcept
   {
     if (const auto &protectedValue = _value)
     {
-      protectedValue->Apply(transform, size);
+      protectedValue->Apply(transform, size, zoom);
     }
   }
 }
@@ -58,11 +59,12 @@ namespace krys::web::css
   using namespace literals;
 
   Maybe<TransformOperation> ToPlatform<computed::Translate>::operator()(const computed::Translate &value,
-                                                                        const SizeF &size) noexcept
+                                                                        const SizeF &size,
+                                                                        ZoomFactor zoom) noexcept
   {
     if (const auto &function = value._value)
     {
-      return function->ToPlatform(size);
+      return function->ToPlatform(size, zoom);
     }
     return null;
   }

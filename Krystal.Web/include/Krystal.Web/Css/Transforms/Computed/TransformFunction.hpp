@@ -86,6 +86,7 @@ namespace krys::web::css
   template <>
   struct ToPlatform<computed::TransformFunction>
   {
-    KRYS_NODISCARD TransformOperation operator()(const computed::TransformFunction &, const SizeF &) noexcept;
+    KRYS_NODISCARD TransformOperation operator()(const computed::TransformFunction &, const SizeF &,
+                                                 ZoomFactor) noexcept;
   };
 }

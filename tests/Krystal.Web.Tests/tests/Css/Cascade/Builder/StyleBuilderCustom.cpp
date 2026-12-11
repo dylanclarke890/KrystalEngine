@@ -145,7 +145,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderCustomFixture, "StyleBuilderCustom: line widths use the zoom",
+  TEST_CASE_METHOD(BuilderCustomFixture, "StyleBuilderCustom: line widths are zoomed when they're used",
                    "[Style][StyleBuilderCustom]")
   {
     // Widths are zero without a style.
@@ -153,9 +153,11 @@ namespace krys::web::css::tests
     Apply(PropertyId::OutlineStyle, u8"solid");
     std::ignore = Style.SetUsedZoom(2);
     ApplyInitial(PropertyId::BorderTopWidth);
-    CHECK(Style.BorderTopWidth().Value.UnresolvedValue() == 6);
+    CHECK(Style.BorderTopWidth().Value.UnresolvedValue() == 3);
+    CHECK(css::Evaluate<float>(Style.BorderTopWidth(), Style.UsedZoomForLength()) == 6);
     ApplyInitial(PropertyId::OutlineWidth);
-    CHECK(Style.OutlineWidth().Value.UnresolvedValue() == 6);
+    CHECK(Style.OutlineWidth().Value.UnresolvedValue() == 3);
+    CHECK(css::Evaluate<float>(Style.OutlineWidth(), Style.UsedZoomForLength()) == 6);
   }
 
   TEST_CASE_METHOD(BuilderCustomFixture, "StyleBuilderCustom: counters", "[Style][StyleBuilderCustom]")

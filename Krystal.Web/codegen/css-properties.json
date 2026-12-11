@@ -2636,7 +2636,6 @@
           "resolver": "bottom"
         },
         "accepts-quirky-length": true,
-        "style-builder-initial-zoomed": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
@@ -3150,7 +3149,6 @@
           "resolver": "left"
         },
         "accepts-quirky-length": true,
-        "style-builder-initial-zoomed": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
@@ -3272,7 +3270,6 @@
           "resolver": "right"
         },
         "accepts-quirky-length": true,
-        "style-builder-initial-zoomed": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
@@ -3501,7 +3498,6 @@
           "resolver": "top"
         },
         "accepts-quirky-length": true,
-        "style-builder-initial-zoomed": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
@@ -6174,7 +6170,6 @@
       "initial": "medium",
       "values": ["thin", "medium", "thick"],
       "codegen-properties": {
-        "style-builder-initial-zoomed": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
         "render-style-getter-custom": true,
@@ -8280,7 +8275,6 @@
       "initial": "medium",
       "values": ["thin", "medium", "thick"],
       "codegen-properties": {
-        "style-builder-initial-zoomed": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
         "render-style-getter-custom": true,

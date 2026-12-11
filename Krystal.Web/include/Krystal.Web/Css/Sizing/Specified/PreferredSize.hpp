@@ -13,9 +13,8 @@ namespace krys::web::css::specified
   // <'width'> = auto | min-content | max-content | fit-content | stretch | <length-percentage [0,∞]>
   // https://drafts.csswg.org/css-sizing-3/#preferred-size-properties
   // FIXME: Support contain, fit-content() and calc-size().
-  struct PreferredSize
-      : NumericVariant<LengthPercentage<NonNegativeUnzoomed>, keywords::Auto, keywords::MinContent,
-                       keywords::MaxContent, keywords::FitContent, keywords::Stretch>
+  struct PreferredSize : NumericVariant<LengthPercentage<NonNegative>, keywords::Auto, keywords::MinContent,
+                                        keywords::MaxContent, keywords::FitContent, keywords::Stretch>
   {
     using NumericVariant::NumericVariant;
 

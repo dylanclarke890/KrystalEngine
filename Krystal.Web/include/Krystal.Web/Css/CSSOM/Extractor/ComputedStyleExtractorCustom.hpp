@@ -156,6 +156,20 @@ namespace krys::web::css
 
   // MARK: - Shared functions
 
+  /// @brief @p value, a used length of @p style's element such as a layout one, in its CSS pixels: without
+  /// the zoom it's used at.
+  KRYS_NODISCARD inline computed::Length<> UsedLengthInCSSPixels(float value,
+                                                                 const RenderStyle &style) noexcept
+  {
+    return computed::Length<> {value / style.UsedZoomForLength().Value};
+  }
+
+  KRYS_NODISCARD inline computed::Length<> UsedLengthInCSSPixels(LayoutUnit value,
+                                                                 const RenderStyle &style) noexcept
+  {
+    return UsedLengthInCSSPixels(value.ToFloat(), style);
+  }
+
   /// @brief Serialises an inset @p value: its used value if the element has a box, or else its computed
   /// value.
   inline void SerialiseInsetEdge(ComputedStyleExtractorState &state, StringBuilder &builder,
@@ -163,7 +177,7 @@ namespace krys::web::css
   {
     auto serialise = [&](LayoutUnit length)
     {
-      Serialise(builder, computed::Length<> {length}, state.Style);
+      Serialise(builder, UsedLengthInCSSPixels(length, state.Style), state.Style);
     };
 
     // If the element is not displayed; return the "computed value".
@@ -205,8 +219,7 @@ namespace krys::web::css
       {
         containingBlockSize = box->ContainingBlockLogicalWidthForContent();
       }
-      serialise(
-        Evaluate<LayoutUnit>(value, containingBlockSize, containingBlock->Style().UsedZoomForLength()));
+      serialise(Evaluate<LayoutUnit>(value, containingBlockSize, state.Style.UsedZoomForLength()));
       return;
     }
 
@@ -332,14 +345,16 @@ namespace krys::web::css
       // and the right-edge of the containing box, when display == Display::Block. Let's calculate the
       // absolute value of the specified margin-right % instead of relying on RenderBox's marginRight()
       // value.
-      Serialise(builder,
-                computed::Length<> {EvaluateMinimum<float>(
-                  value, box->ContainingBlockLogicalWidthForContent(), state.Style.UsedZoomForLength())},
-                state.Style);
+      Serialise(
+        builder,
+        UsedLengthInCSSPixels(EvaluateMinimum<float>(value, box->ContainingBlockLogicalWidthForContent(),
+                                                     state.Style.UsedZoomForLength()),
+                              state.Style),
+        state.Style);
       return;
     }
 
-    Serialise(builder, computed::Length<> {box->MarginRight()}, state.Style);
+    Serialise(builder, UsedLengthInCSSPixels(box->MarginRight(), state.Style), state.Style);
   }
 
   inline void SerialisePreferredSize(ComputedStyleExtractorState &state, StringBuilder &builder,
@@ -361,7 +376,8 @@ namespace krys::web::css
       rect = box->Style().BoxSizing() == computed::BoxSizing::BorderBox ? box->BorderBoxRect()
                                                                         : box->ComputedCSSContentBoxRect();
     }
-    Serialise(builder, computed::Length<> {axis == BoxAxis::Vertical ? rect.Height() : rect.Width()},
+    Serialise(builder,
+              UsedLengthInCSSPixels(axis == BoxAxis::Vertical ? rect.Height() : rect.Width(), state.Style),
               state.Style);
   }
 
@@ -410,7 +426,7 @@ namespace krys::web::css
       Serialise(builder, state.Style.MarginTop(), state.Style);
       return;
     }
-    Serialise(builder, computed::Length<> {box->MarginTop()}, state.Style);
+    Serialise(builder, UsedLengthInCSSPixels(box->MarginTop(), state.Style), state.Style);
   }
 
   inline void
@@ -423,7 +439,7 @@ namespace krys::web::css
       Serialise(builder, state.Style.MarginBottom(), state.Style);
       return;
     }
-    Serialise(builder, computed::Length<> {box->MarginBottom()}, state.Style);
+    Serialise(builder, UsedLengthInCSSPixels(box->MarginBottom(), state.Style), state.Style);
   }
 
   inline void ComputedStyleExtractorCustom::ExtractMarginLeftSerialisation(ComputedStyleExtractorState &state,
@@ -435,7 +451,7 @@ namespace krys::web::css
       Serialise(builder, state.Style.MarginLeft(), state.Style);
       return;
     }
-    Serialise(builder, computed::Length<> {box->MarginLeft()}, state.Style);
+    Serialise(builder, UsedLengthInCSSPixels(box->MarginLeft(), state.Style), state.Style);
   }
 
   inline void ComputedStyleExtractorCustom::ExtractPaddingTopSerialisation(ComputedStyleExtractorState &state,
@@ -447,7 +463,7 @@ namespace krys::web::css
       Serialise(builder, state.Style.PaddingTop(), state.Style);
       return;
     }
-    Serialise(builder, computed::Length<> {box->ComputedCSSPaddingTop()}, state.Style);
+    Serialise(builder, UsedLengthInCSSPixels(box->ComputedCSSPaddingTop(), state.Style), state.Style);
   }
 
   inline void
@@ -460,7 +476,7 @@ namespace krys::web::css
       Serialise(builder, state.Style.PaddingRight(), state.Style);
       return;
     }
-    Serialise(builder, computed::Length<> {box->ComputedCSSPaddingRight()}, state.Style);
+    Serialise(builder, UsedLengthInCSSPixels(box->ComputedCSSPaddingRight(), state.Style), state.Style);
   }
 
   inline void
@@ -473,7 +489,7 @@ namespace krys::web::css
       Serialise(builder, state.Style.PaddingBottom(), state.Style);
       return;
     }
-    Serialise(builder, computed::Length<> {box->ComputedCSSPaddingBottom()}, state.Style);
+    Serialise(builder, UsedLengthInCSSPixels(box->ComputedCSSPaddingBottom(), state.Style), state.Style);
   }
 
   inline void
@@ -486,7 +502,7 @@ namespace krys::web::css
       Serialise(builder, state.Style.PaddingLeft(), state.Style);
       return;
     }
-    Serialise(builder, computed::Length<> {box->ComputedCSSPaddingLeft()}, state.Style);
+    Serialise(builder, UsedLengthInCSSPixels(box->ComputedCSSPaddingLeft(), state.Style), state.Style);
   }
 
   inline void ComputedStyleExtractorCustom::ExtractHeightSerialisation(ComputedStyleExtractorState &state,
@@ -625,8 +641,8 @@ namespace krys::web::css
         // On the other hand, since font-size doesn't include the zoom factor, we really can't do
         // that here either.
         Serialise(builder,
-                  computed::Length<NonNegative> {percentage.Value
-                                                 * state.Style.GetFontDescription().ComputedSize / 100},
+                  computed::Length<NonNegative> {
+                    percentage.Value * state.Style.GetFontDescription().UnzoomedComputedSize() / 100},
                   state.Style);
       },
       [&](const computed::LineHeight::Calc &calc)
@@ -642,7 +658,8 @@ namespace krys::web::css
   inline void ComputedStyleExtractorCustom::ExtractFontSizeSerialisation(ComputedStyleExtractorState &state,
                                                                          StringBuilder &builder) noexcept
   {
-    Serialise(builder, computed::Length<NonNegative> {state.Style.GetFontDescription().ComputedSize},
+    Serialise(builder,
+              computed::Length<NonNegative> {state.Style.GetFontDescription().UnzoomedComputedSize()},
               state.Style);
   }
 
@@ -852,10 +869,12 @@ namespace krys::web::css
     {
       auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
 
-      auto perspectiveOriginX =
-        computed::Length<> {Evaluate<float>(state.Style.PerspectiveOriginX(), box.Width(), ZoomNeeded {})};
-      auto perspectiveOriginY =
-        computed::Length<> {Evaluate<float>(state.Style.PerspectiveOriginY(), box.Height(), ZoomNeeded {})};
+      auto perspectiveOriginX = UsedLengthInCSSPixels(
+        Evaluate<float>(state.Style.PerspectiveOriginX(), box.Width(), state.Style.UsedZoomForLength()),
+        state.Style);
+      auto perspectiveOriginY = UsedLengthInCSSPixels(
+        Evaluate<float>(state.Style.PerspectiveOriginY(), box.Height(), state.Style.UsedZoomForLength()),
+        state.Style);
 
       Serialise(builder, css::CreateSpaceSeparated(perspectiveOriginX, perspectiveOriginY), state.Style);
       return;
@@ -971,10 +990,12 @@ namespace krys::web::css
     {
       auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
 
-      auto transformOriginX =
-        computed::Length<> {Evaluate<float>(state.Style.TransformOriginX(), box.Width(), ZoomNeeded {})};
-      auto transformOriginY =
-        computed::Length<> {Evaluate<float>(state.Style.TransformOriginY(), box.Height(), ZoomNeeded {})};
+      auto transformOriginX = UsedLengthInCSSPixels(
+        Evaluate<float>(state.Style.TransformOriginX(), box.Width(), state.Style.UsedZoomForLength()),
+        state.Style);
+      auto transformOriginY = UsedLengthInCSSPixels(
+        Evaluate<float>(state.Style.TransformOriginY(), box.Height(), state.Style.UsedZoomForLength()),
+        state.Style);
 
       if (auto transformOriginZ = state.Style.TransformOriginZ(); !transformOriginZ.IsZero())
       {
@@ -1210,7 +1231,8 @@ namespace krys::web::css
         {
           addValuesForNamedGridLinesAtIndex(collector, i + offset, false);
         }
-        append(computed::Length<NonNegative> {computedTrackSizes[i]});
+        append(computed::Length<NonNegative> {
+          UsedLengthInCSSPixels(computedTrackSizes[i], state.Style).UnresolvedValue()});
       }
       if (end + offset >= 0)
       {
@@ -2071,7 +2093,7 @@ namespace krys::web::css
       parts.AppendText(css::ToString(*fontWidth));
     }
 
-    parts.Append(computed::Length<> {description.ComputedSize});
+    parts.Append(computed::Length<> {description.UnzoomedComputedSize()});
     if (auto lineHeight = ExtractText(state, PropertyId::LineHeight); lineHeight != u8"normal")
     {
       builder.Append(u8" / ", lineHeight);

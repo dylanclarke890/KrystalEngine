@@ -39,8 +39,8 @@ namespace krys::web::css::computed
   struct SingleTextShadow
   {
     computed::Color Color;
-    SpaceSeparated<XAndY<computed::Length<AllUnzoomed>>> Location;
-    computed::Length<NonNegativeUnzoomed> Blur;
+    SpaceSeparated<XAndY<computed::Length<All>>> Location;
+    computed::Length<NonNegative> Blur;
 
     KRYS_NODISCARD bool operator==(const SingleTextShadow &) const noexcept = default;
   };

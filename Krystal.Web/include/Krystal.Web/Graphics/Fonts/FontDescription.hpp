@@ -5,7 +5,6 @@
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Text/Script.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontPalette.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
@@ -82,10 +81,11 @@ namespace krys::web
   /// specified size are `FontCascadeDescription`'s.
   struct FontDescription
   {
-    /// @brief The size in pixels, after the minimum font size and zoom.
+    /// @brief The size the font is drawn at in pixels, after the text zoom, the minimum font size and the
+    /// `zoom` property.
     float ComputedSize {0};
 
-    /// @brief The zoom `ComputedSize` includes.
+    /// @brief The `zoom` property's factor `ComputedSize` includes, which the computed `font-size` doesn't.
     float UsedZoomFactor {1};
 
     /// @brief The `font-weight`, `font-width` and `font-style` faces are selected by.
@@ -132,10 +132,6 @@ namespace krys::web
     /// @brief Whether ligatures are off because `letter-spacing` isn't zero.
     bool DisableLigaturesForSpacing {false};
 
-    /// @brief Whether zoom is applied when values are evaluated rather than when they're computed, so
-    /// unzoomed sizes can be asked for.
-    bool EvaluationTimeZoomEnabled {false};
-
     KRYS_NODISCARD bool operator==(const FontDescription &) const noexcept = default;
 
     void SetComputedSize(float size, float zoom = 1) noexcept
@@ -144,17 +140,10 @@ namespace krys::web
       UsedZoomFactor = zoom;
     }
 
+    /// @brief The computed `font-size`: `ComputedSize` without the `zoom` property's factor.
     KRYS_NODISCARD float UnzoomedComputedSize() const noexcept
     {
       return ComputedSize / UsedZoomFactor;
-    }
-
-    /// @brief The computed size, unzoomed if @p option asks for it and zoom is applied at evaluation.
-    KRYS_NODISCARD float ComputedSizeForRangeZoomOption(css::NumericRangeZoomOptions option) const noexcept
-    {
-      return EvaluationTimeZoomEnabled && option == css::NumericRangeZoomOptions::Unzoomed
-               ? UnzoomedComputedSize()
-               : ComputedSize;
     }
 
     /// @brief The computed size scaled by an `@font-face` rule's `size-adjust`, @p fontFaceSizeAdjust. With

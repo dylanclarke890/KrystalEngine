@@ -50,7 +50,7 @@ namespace krys::web::css::parse_property
     // https://drafts.csswg.org/css-flexbox/#propdef-flex
 
     using specified::FlexBasis;
-    using BasisLength = specified::LengthPercentage<NonNegativeUnzoomed>;
+    using BasisLength = specified::LengthPercentage<NonNegative>;
 
     using Factor = specified::Number<NonNegative>;
 

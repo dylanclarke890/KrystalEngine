@@ -29,7 +29,6 @@
 namespace krys::web::css
 {
   struct ZoomFactor;
-  struct ZoomNeeded;
 }
 
 namespace krys::web::css::computed::calc
@@ -38,5 +37,6 @@ namespace krys::web::css::computed::calc
 
   KRYS_NODISCARD double Evaluate(const Tree &, double percentResolutionLength, const ZoomFactor &) noexcept;
 
-  KRYS_NODISCARD double Evaluate(const Tree &, double percentResolutionLength, const ZoomNeeded &) noexcept;
+  /// @brief The result of a tree without lengths, such as an angle's.
+  KRYS_NODISCARD double Evaluate(const Tree &, double percentResolutionLength) noexcept;
 }

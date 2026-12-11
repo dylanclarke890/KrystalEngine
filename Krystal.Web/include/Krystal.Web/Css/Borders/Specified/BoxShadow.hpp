@@ -44,9 +44,9 @@ namespace krys::web::css::specified
   struct SingleBoxShadow
   {
     Markable<specified::Color> Color;
-    SpaceSeparated<XAndY<Length<AllUnzoomed>>> Location;
-    Markable<Length<NonNegativeUnzoomed>> Blur;
-    Markable<Length<AllUnzoomed>> Spread;
+    SpaceSeparated<XAndY<Length<All>>> Location;
+    Markable<Length<NonNegative>> Blur;
+    Markable<Length<All>> Spread;
     Maybe<keywords::Inset> Inset;
 
     KRYS_NODISCARD bool operator==(const SingleBoxShadow &) const noexcept = default;

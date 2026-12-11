@@ -75,16 +75,18 @@ namespace krys::web::css::traits
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD PointF ResolvePosition(const computed::Circle &value, SizeF boxSize) noexcept;
+  KRYS_NODISCARD PointF ResolvePosition(const computed::Circle &value, SizeF boxSize, ZoomFactor) noexcept;
 
-  KRYS_NODISCARD float ResolveRadius(const computed::Circle &value, SizeF boxSize, PointF center) noexcept;
+  KRYS_NODISCARD float ResolveRadius(const computed::Circle &value, SizeF boxSize, PointF center,
+                                     ZoomFactor) noexcept;
 
-  KRYS_NODISCARD web::Path PathForCenterCoordinate(const computed::Circle &, const RectF &, PointF) noexcept;
+  KRYS_NODISCARD web::Path PathForCenterCoordinate(const computed::Circle &, const RectF &, PointF,
+                                                   ZoomFactor) noexcept;
 
   template <>
   struct PathComputation<computed::Circle>
   {
-    KRYS_NODISCARD web::Path operator()(const computed::Circle &, const RectF &) noexcept;
+    KRYS_NODISCARD web::Path operator()(const computed::Circle &, const RectF &, ZoomFactor) noexcept;
   };
 }
 

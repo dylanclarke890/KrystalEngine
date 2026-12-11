@@ -1372,7 +1372,7 @@ namespace krys::web
     }
     if (tableStartBorder.HasVisibleStyle())
     {
-      borderWidth = css::Evaluate<float>(tableStartBorder.Width, css::ZoomNeeded {});
+      borderWidth = css::Evaluate<float>(tableStartBorder.Width, Style().UsedZoomForLength());
     }
 
     if (auto *column = ColElement(0))
@@ -1385,8 +1385,8 @@ namespace krys::web
       }
       if (columnAdjoiningBorder.HasVisibleStyle())
       {
-        borderWidth =
-          std::max(borderWidth, css::Evaluate<float>(columnAdjoiningBorder.Width, css::ZoomNeeded {}));
+        borderWidth = std::max(borderWidth, css::Evaluate<float>(columnAdjoiningBorder.Width,
+                                                                 column->Style().UsedZoomForLength()));
       }
       // FIXME: This logic doesn't properly account for the first column in the first column-group case.
     }
@@ -1402,7 +1402,8 @@ namespace krys::web
       if (sectionAdjoiningBorder.HasVisibleStyle())
       {
         borderWidth =
-          std::max(borderWidth, css::Evaluate<float>(sectionAdjoiningBorder.Width, css::ZoomNeeded {}));
+          std::max(borderWidth, css::Evaluate<float>(sectionAdjoiningBorder.Width,
+                                                     topNonEmptySection->Style().UsedZoomForLength()));
       }
 
       if (const auto *adjoiningStartCell = topNonEmptySection->CellAt(0, 0).PrimaryCell())
@@ -1423,12 +1424,14 @@ namespace krys::web
         if (startCellAdjoiningBorder.HasVisibleStyle())
         {
           borderWidth =
-            std::max(borderWidth, css::Evaluate<float>(startCellAdjoiningBorder.Width, css::ZoomNeeded {}));
+            std::max(borderWidth, css::Evaluate<float>(startCellAdjoiningBorder.Width,
+                                                       adjoiningStartCell->Style().UsedZoomForLength()));
         }
         if (firstRowAdjoiningBorder.HasVisibleStyle())
         {
-          borderWidth =
-            std::max(borderWidth, css::Evaluate<float>(firstRowAdjoiningBorder.Width, css::ZoomNeeded {}));
+          borderWidth = std::max(
+            borderWidth, css::Evaluate<float>(firstRowAdjoiningBorder.Width,
+                                              adjoiningStartCell->Row()->Style().UsedZoomForLength()));
         }
       }
     }
@@ -1458,7 +1461,7 @@ namespace krys::web
     }
     if (tableEndBorder.HasVisibleStyle())
     {
-      borderWidth = css::Evaluate<float>(tableEndBorder.Width, css::ZoomNeeded {});
+      borderWidth = css::Evaluate<float>(tableEndBorder.Width, Style().UsedZoomForLength());
     }
 
     auto endColumn = NumEffCols() - 1;
@@ -1472,8 +1475,8 @@ namespace krys::web
       }
       if (columnAdjoiningBorder.HasVisibleStyle())
       {
-        borderWidth =
-          std::max(borderWidth, css::Evaluate<float>(columnAdjoiningBorder.Width, css::ZoomNeeded {}));
+        borderWidth = std::max(borderWidth, css::Evaluate<float>(columnAdjoiningBorder.Width,
+                                                                 column->Style().UsedZoomForLength()));
       }
       // FIXME: This logic doesn't properly account for the last column in the last column-group case.
     }
@@ -1489,7 +1492,8 @@ namespace krys::web
       if (sectionAdjoiningBorder.HasVisibleStyle())
       {
         borderWidth =
-          std::max(borderWidth, css::Evaluate<float>(sectionAdjoiningBorder.Width, css::ZoomNeeded {}));
+          std::max(borderWidth, css::Evaluate<float>(sectionAdjoiningBorder.Width,
+                                                     topNonEmptySection->Style().UsedZoomForLength()));
       }
 
       if (const auto *adjoiningEndCell = topNonEmptySection->CellAt(0, LastColumnIndex()).PrimaryCell())
@@ -1510,12 +1514,14 @@ namespace krys::web
         if (endCellAdjoiningBorder.HasVisibleStyle())
         {
           borderWidth =
-            std::max(borderWidth, css::Evaluate<float>(endCellAdjoiningBorder.Width, css::ZoomNeeded {}));
+            std::max(borderWidth, css::Evaluate<float>(endCellAdjoiningBorder.Width,
+                                                       adjoiningEndCell->Style().UsedZoomForLength()));
         }
         if (firstRowAdjoiningBorder.HasVisibleStyle())
         {
           borderWidth =
-            std::max(borderWidth, css::Evaluate<float>(firstRowAdjoiningBorder.Width, css::ZoomNeeded {}));
+            std::max(borderWidth, css::Evaluate<float>(firstRowAdjoiningBorder.Width,
+                                                       adjoiningEndCell->Row()->Style().UsedZoomForLength()));
         }
       }
     }
@@ -1704,7 +1710,7 @@ namespace krys::web
     if (tb.HasVisibleStyle())
     {
       auto collapsedBorderWidth =
-        std::max(borderWidth, LayoutUnit(css::Evaluate<float>(tb.Width, css::ZoomNeeded {}) / 2));
+        std::max(borderWidth, LayoutUnit(css::Evaluate<float>(tb.Width, Style().UsedZoomForLength()) / 2));
       borderWidth = FloorToDevicePixel(collapsedBorderWidth, GetDocument().DeviceScaleFactor());
     }
     return borderWidth;
@@ -1736,7 +1742,8 @@ namespace krys::web
       auto deviceScaleFactor = GetDocument().DeviceScaleFactor();
       auto collapsedBorderWidth = std::max(
         borderWidth,
-        LayoutUnit((css::Evaluate<float>(tb.Width, css::ZoomNeeded {}) + (1 / deviceScaleFactor)) / 2));
+        LayoutUnit((css::Evaluate<float>(tb.Width, Style().UsedZoomForLength()) + (1 / deviceScaleFactor))
+                   / 2));
       borderWidth = FloorToDevicePixel(collapsedBorderWidth, deviceScaleFactor);
     }
     return borderWidth;
@@ -1759,7 +1766,7 @@ namespace krys::web
     if (tb.HasVisibleStyle())
     {
       return CollapsedBorderValue::AdjustedCollapsedBorderWidth(
-        css::Evaluate<float>(tb.Width, css::ZoomNeeded {}), GetDocument().DeviceScaleFactor(),
+        css::Evaluate<float>(tb.Width, Style().UsedZoomForLength()), GetDocument().DeviceScaleFactor(),
         GetWritingMode().IsInlineFlipped());
     }
 
@@ -1799,7 +1806,7 @@ namespace krys::web
     if (tb.HasVisibleStyle())
     {
       return CollapsedBorderValue::AdjustedCollapsedBorderWidth(
-        css::Evaluate<float>(tb.Width, css::ZoomNeeded {}), GetDocument().DeviceScaleFactor(),
+        css::Evaluate<float>(tb.Width, Style().UsedZoomForLength()), GetDocument().DeviceScaleFactor(),
         !GetWritingMode().IsInlineFlipped());
     }
 

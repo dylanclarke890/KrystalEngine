@@ -216,14 +216,14 @@ namespace krys::web::css
 
               // FIXME: Passing null for the RenderView parameter means that vw and vh units will evaluate to
               //        zero and vmin and vmax units will evaluate as if they were px units.
-              return {.Size = static_cast<float>(ComputeUnzoomedNonCalcLengthDouble(
-                        literal->Value, lengthUnit, PropertyId::FontSize, &fontCascade,
-                        NumericRangeZoomOptions::Default, document.GetRenderView())),
-                      .Keyword = ValueId::Invalid};
+              return {
+                .Size = static_cast<float>(ComputeUnzoomedNonCalcLengthDouble(
+                  literal->Value, lengthUnit, PropertyId::FontSize, &fontCascade, document.GetRenderView())),
+                .Keyword = ValueId::Invalid};
             });
         }
         return {.Size = Evaluate<float>(ToComputed(lengthPercentage, NoConversionDataRequiredTag {}),
-                                        parentSize, ZoomNeeded {}),
+                                        parentSize, ZoomFactor {1.0f, 1.0f}),
                 .Keyword = ValueId::Invalid};
       });
   }

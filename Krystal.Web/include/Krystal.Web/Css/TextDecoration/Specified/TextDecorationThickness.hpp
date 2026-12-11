@@ -11,6 +11,5 @@ namespace krys::web::css::specified
 {
   // <'text-decoration-thickness'> = auto | from-font | <length-percentage>
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-thickness
-  using TextDecorationThickness =
-    NumericVariant<LengthPercentage<AllUnzoomed>, keywords::Auto, keywords::FromFont>;
+  using TextDecorationThickness = NumericVariant<LengthPercentage<All>, keywords::Auto, keywords::FromFont>;
 }

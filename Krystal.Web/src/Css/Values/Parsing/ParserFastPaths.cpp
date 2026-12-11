@@ -923,7 +923,7 @@ namespace krys::web::css
         case PropertyId::PaddingRight:
         case PropertyId::PaddingTop:
         {
-          return create(std::type_identity<specified::LengthPercentage<NonNegativeUnzoomed>> {});
+          return create(std::type_identity<specified::LengthPercentage<NonNegative>> {});
         }
         case PropertyId::BlockSize:
         case PropertyId::Height:

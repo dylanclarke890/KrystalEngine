@@ -63,20 +63,22 @@ namespace krys::web::css
   }
 
   // MARK: - Path Generation
-  KRYS_NODISCARD PointF ResolvePosition(const computed::Ellipse &value, SizeF boxSize) noexcept
+  KRYS_NODISCARD PointF ResolvePosition(const computed::Ellipse &value, SizeF boxSize,
+                                        ZoomFactor zoom) noexcept
   {
-    return value.Position ? Evaluate<PointF>(*value.Position, boxSize, ZoomNeeded {})
+    return value.Position ? Evaluate<PointF>(*value.Position, boxSize, zoom)
                           : PointF {boxSize.Width() / 2, boxSize.Height() / 2};
   }
 
-  KRYS_NODISCARD SizeF ResolveRadii(const computed::Ellipse &value, SizeF boxSize, PointF center) noexcept
+  KRYS_NODISCARD SizeF ResolveRadii(const computed::Ellipse &value, SizeF boxSize, PointF center,
+                                    ZoomFactor zoom) noexcept
   {
     auto sizeForAxis =
       [&](const computed::Ellipse::RadialSize &radius, float centerValue, float dimensionSize)
     {
       return krys::SwitchOn(
         radius, [&](const computed::Ellipse::Length &length) -> float
-        { return Evaluate<float>(length, std::abs(dimensionSize), ZoomNeeded {}); },
+        { return Evaluate<float>(length, std::abs(dimensionSize), zoom); },
         [&](const computed::Ellipse::Extent &extent) -> float
         {
           switch (extent)
@@ -97,9 +99,9 @@ namespace krys::web::css
   }
 
   KRYS_NODISCARD web::Path PathForCenterCoordinate(const computed::Ellipse &value, const RectF &boundingBox,
-                                                   PointF center) noexcept
+                                                   PointF center, ZoomFactor zoom) noexcept
   {
-    auto radii = ResolveRadii(value, boundingBox.Size(), center);
+    auto radii = ResolveRadii(value, boundingBox.Size(), center, zoom);
     auto bounding =
       RectF {center.X() - radii.Width() + boundingBox.X(), center.Y() - radii.Height() + boundingBox.Y(),
              radii.Width() * 2, radii.Height() * 2};
@@ -107,9 +109,10 @@ namespace krys::web::css
   }
 
   web::Path PathComputation<computed::Ellipse>::operator()(const computed::Ellipse &value,
-                                                           const RectF &boundingBox) noexcept
+                                                           const RectF &boundingBox, ZoomFactor zoom) noexcept
   {
-    return PathForCenterCoordinate(value, boundingBox, ResolvePosition(value, boundingBox.Size()));
+    return PathForCenterCoordinate(value, boundingBox, ResolvePosition(value, boundingBox.Size(), zoom),
+                                   zoom);
   }
 }
 

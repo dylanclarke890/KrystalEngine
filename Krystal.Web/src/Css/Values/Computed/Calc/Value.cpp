@@ -33,6 +33,7 @@
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/TreeCopy.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 #include <algorithm>
 #include <cmath>
@@ -61,9 +62,10 @@ namespace krys::web::css::computed::calc
     return std::clamp(result, _range.Min, _range.Max);
   }
 
-  double Value::Evaluate(double percentResolutionLength, const ZoomNeeded &zoomNeeded) const noexcept
+  double Value::Evaluate(double percentResolutionLength) const noexcept
   {
-    auto result = calc::Evaluate(_tree, percentResolutionLength, zoomNeeded);
+    krys_debug_assert(_kind != NumericKind::Length && _kind != NumericKind::LengthPercentage);
+    auto result = calc::Evaluate(_tree, percentResolutionLength);
     if (std::isnan(result))
     {
       return 0;

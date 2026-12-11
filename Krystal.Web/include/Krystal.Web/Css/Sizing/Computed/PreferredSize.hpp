@@ -60,7 +60,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-sizing-3/#preferred-size-properties
   // https://drafts.csswg.org/css-sizing-4/#sizing-values (additional values added)
   struct PreferredSize
-      : computed::LengthPercentageOrKeyword<NonNegativeUnzoomed, keywords::Auto, keywords::MinContent,
+      : computed::LengthPercentageOrKeyword<NonNegative, keywords::Auto, keywords::MinContent,
                                             keywords::MaxContent, keywords::FitContent, keywords::Stretch>
   {
     using Base::Base;

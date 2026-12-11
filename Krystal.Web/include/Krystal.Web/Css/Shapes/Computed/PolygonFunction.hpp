@@ -83,7 +83,7 @@ namespace krys::web::css
   template <>
   struct PathComputation<computed::Polygon>
   {
-    KRYS_NODISCARD web::Path operator()(const computed::Polygon &, const RectF &) noexcept;
+    KRYS_NODISCARD web::Path operator()(const computed::Polygon &, const RectF &, ZoomFactor) noexcept;
   };
 
   template <>

@@ -14,7 +14,7 @@
 
 namespace krys::web::css::specified
 {
-  using TextIndentLength = LengthPercentage<AllUnzoomed>;
+  using TextIndentLength = LengthPercentage<All>;
 
   // <'text-indent'> = <length-percentage> && hanging? && each-line?
   // https://drafts.csswg.org/css-text-3/#propdef-text-indent

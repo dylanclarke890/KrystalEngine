@@ -43,8 +43,8 @@ namespace krys::web::css
     }
     if (static_cast<computed::OutlineStyle>(outline.OutlineStyle) == computed::OutlineStyle::Auto)
     {
-      return computed::LineWidth {std::max(Evaluate<float>(outline.OutlineWidth, ZoomNeeded {}),
-                                           RenderTheme::PlatformFocusRingWidth())};
+      return computed::LineWidth {
+        std::max(outline.OutlineWidth.Value.UnresolvedValue(), RenderTheme::PlatformFocusRingWidth())};
     }
     return outline.OutlineWidth;
   }
@@ -55,8 +55,8 @@ namespace krys::web::css
     if (static_cast<computed::OutlineStyle>(outline.OutlineStyle) == computed::OutlineStyle::Auto)
     {
       return computed::Length<> {
-        Evaluate<float>(outline.OutlineOffset, ZoomNeeded {})
-        + RenderTheme::PlatformFocusRingOffset(Evaluate<float>(outline.OutlineWidth, ZoomNeeded {}))};
+        outline.OutlineOffset.UnresolvedValue()
+        + RenderTheme::PlatformFocusRingOffset(outline.OutlineWidth.Value.UnresolvedValue())};
     }
     return outline.OutlineOffset;
   }

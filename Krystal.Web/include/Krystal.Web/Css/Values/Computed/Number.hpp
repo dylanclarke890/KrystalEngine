@@ -186,8 +186,9 @@ namespace krys::web::css::computed
     using SingleValueNumeric<U, R, V>::SingleValueNumeric;
   };
 
-  /// @brief A length. Its value is only for `ResolveZoom` and `UnresolvedValue`, so that reading one takes
-  /// the zoom into account.
+  /// @brief A length, without the `zoom` property's effect: that's applied to the used value. Its value is
+  /// only for `ResolveZoom` and `UnresolvedValue`, so that using one takes the zoom into account.
+  /// @see https://drafts.csswg.org/css-viewport-1/#zoom-property
   template <NumericRange R, typename V>
   struct PrimitiveNumeric<LengthUnit, R, V> : SingleValueNumeric<LengthUnit, R, V>
   {
@@ -198,14 +199,8 @@ namespace krys::web::css::computed
   public:
     using Base::Base;
 
-    KRYS_NODISCARD constexpr auto ResolveZoom(ZoomNeeded) const noexcept
-    requires(R.ZoomOptions == NumericRangeZoomOptions::Default)
-    {
-      return Value;
-    }
-
+    /// @brief The used length at @p zoom.
     KRYS_NODISCARD constexpr auto ResolveZoom(ZoomFactor zoom) const noexcept
-    requires(R.ZoomOptions == NumericRangeZoomOptions::Unzoomed)
     {
       return Value * zoom.Value;
     }

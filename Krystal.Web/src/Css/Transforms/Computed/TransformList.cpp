@@ -33,12 +33,12 @@
 
 namespace krys::web::css::computed
 {
-  void computed::TransformList::Apply(TransformationMatrix &matrix, const SizeF &size,
+  void computed::TransformList::Apply(TransformationMatrix &matrix, const SizeF &size, ZoomFactor zoom,
                                       size_t start) const noexcept
   {
     for (size_t i = start; i < _value.size(); ++i)
     {
-      _value[i].Apply(matrix, size);
+      _value[i].Apply(matrix, size, zoom);
     }
   }
 
@@ -59,8 +59,9 @@ namespace krys::web::css::computed
 
   bool computed::TransformList::IsInvertible(const LayoutSize &size) const noexcept
   {
+    // The zoom doesn't change whether the transform is invertible.
     TransformationMatrix transform;
-    Apply(transform, size);
+    Apply(transform, size, ZoomFactor {1.0f, 1.0f});
     return transform.IsInvertible();
   }
 
@@ -162,10 +163,10 @@ namespace krys::web::css::traits
     auto createBlendedMatrixFunctionFromOperationsSuffix = [&](size_t i) -> computed::TransformFunction
     {
       TransformationMatrix fromTransform;
-      from.Apply(fromTransform, boxSize, i);
+      from.Apply(fromTransform, boxSize, ZoomFactor {1.0f, 1.0f}, i);
 
       TransformationMatrix toTransform;
-      to.Apply(toTransform, boxSize, i);
+      to.Apply(toTransform, boxSize, ZoomFactor {1.0f, 1.0f}, i);
 
       auto progress = context.Progress;
       auto compositeOperation = context.CompositeOperation;

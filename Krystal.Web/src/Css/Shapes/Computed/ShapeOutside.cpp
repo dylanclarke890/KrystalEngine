@@ -67,7 +67,7 @@ namespace krys::web::css::traits
         {
           return computed::ShapeOutside::ShapeBox {box};
         }
-        auto shape = css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape, state, 1.0f);
+        auto shape = css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape, state);
         if (box == CSSBoxType::BoxMissing)
         {
           return computed::ShapeOutside::Shape {krys::move(shape)};

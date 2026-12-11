@@ -26,6 +26,7 @@
 
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 
 namespace krys::web::css
@@ -34,8 +35,10 @@ namespace krys::web::css
   // function:
   //
   //    template<> struct krys::web::css::PathComputation<StyleType> {
-  //        web::Path operator()(const StyleType&, const RectF&);
+  //        web::Path operator()(const StyleType&, const RectF&, ZoomFactor);
   //    };
+  //
+  // The zoom is the one the shape's lengths are used at.
 
   template <typename StyleType>
   struct PathComputation;
@@ -43,9 +46,10 @@ namespace krys::web::css
   struct PathComputationInvoker
   {
     template <typename StyleType, typename Reference>
-    KRYS_NODISCARD web::Path operator()(const StyleType &value, const Reference &reference) const noexcept
+    KRYS_NODISCARD web::Path operator()(const StyleType &value, const Reference &reference,
+                                        ZoomFactor zoom) const noexcept
     {
-      return PathComputation<StyleType> {}(value, reference);
+      return PathComputation<StyleType> {}(value, reference, zoom);
     }
   };
 
@@ -57,9 +61,9 @@ namespace krys::web::css
   {
     template <typename Reference>
     KRYS_NODISCARD web::Path operator()(const FunctionNotation<Name, StyleType> &value,
-                                        const Reference &reference) noexcept
+                                        const Reference &reference, ZoomFactor zoom) noexcept
     {
-      return krys::web::css::ComputePath(value.Parameters, reference);
+      return krys::web::css::ComputePath(value.Parameters, reference, zoom);
     }
   };
 }

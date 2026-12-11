@@ -113,7 +113,7 @@ namespace krys::web::css::computed
     template <TransformFunctionType>
     KRYS_NODISCARD bool HasTransformOfType() const noexcept;
 
-    void Apply(TransformationMatrix &, const SizeF &, size_t start = 0) const noexcept;
+    void Apply(TransformationMatrix &, const SizeF &, ZoomFactor, size_t start = 0) const noexcept;
 
     // Return true if any of the operation types are 3D operation types (even if the
     // values describe affine transforms)

@@ -36,7 +36,7 @@ namespace krys::web::css::tests
       CHECK_FALSE(State->GetElement());
       CHECK(State->CssToLengthConversionData().Style() == &Style);
       CHECK(State->CssToLengthConversionData().ParentStyle() == &ParentStyle);
-      CHECK(State->ZoomWithTextZoomFactor() == 1.f);
+      CHECK(State->TextZoomFactor() == 1.f);
     }
 
     SECTION("Without a current property")

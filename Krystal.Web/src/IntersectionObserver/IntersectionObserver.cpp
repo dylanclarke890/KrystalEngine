@@ -152,8 +152,7 @@ namespace krys::web
         }
         else
         {
-          stringBuilder.Append(static_cast<int>(edge.TryFixed()->ResolveZoom(css::ZoomNeeded {})), u8"px",
-                               separator);
+          stringBuilder.Append(static_cast<int>(edge.TryFixed()->UnresolvedValue()), u8"px", separator);
         }
       }
       return krys::move(stringBuilder).ToString();
@@ -169,7 +168,7 @@ namespace krys::web
         {
           return css::Evaluate<float>(*percentage, maximumValue);
         }
-        return css::Evaluate<float>(*edge.TryFixed(), css::ZoomNeeded {}) * zoomFactor;
+        return css::Evaluate<float>(*edge.TryFixed(), css::ZoomFactor {zoomFactor, 1.0f});
       };
 
       auto rootMarginEdges = FloatBoxExtent {

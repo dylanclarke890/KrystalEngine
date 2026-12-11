@@ -129,14 +129,15 @@ namespace krys::web::layout
   class TrackSizingAlgorithm
   {
   public:
-    KRYS_NODISCARD static TrackSizes
-      SizeTracks(const PlacedGridItems &placedGridItems,
-                 const TrackSizingFunctionsList &trackSizingFunctions) noexcept;
+    KRYS_NODISCARD static TrackSizes SizeTracks(const PlacedGridItems &placedGridItems,
+                                                const TrackSizingFunctionsList &trackSizingFunctions,
+                                                const css::ZoomFactor &zoom) noexcept;
   };
 
   namespace grid_layout_utils
   {
-    KRYS_NODISCARD LayoutUnit ComputeGapValue(const css::computed::GapGutter &gap) noexcept;
+    KRYS_NODISCARD LayoutUnit ComputeGapValue(const css::computed::GapGutter &gap,
+                                              const css::ZoomFactor &zoom) noexcept;
 
     KRYS_NODISCARD LayoutUnit UsedInlineSizeForGridItem(const PlacedGridItem &placedGridItem,
                                                         LayoutUnit borderAndPadding,
@@ -195,10 +196,9 @@ namespace krys::web::layout
       ComputeTrackSizingFunctions(size_t implicitGridTracksCount,
                                   const List<css::computed::GridTrackSize> &gridTemplateTrackSizes) noexcept;
 
-    KRYS_NODISCARD static UsedTrackSizes
-      PerformGridSizingAlgorithm(const PlacedGridItems &placedGridItems,
-                                 const TrackSizingFunctionsList &columnTrackSizingFunctionsList,
-                                 const TrackSizingFunctionsList &rowTrackSizingFunctionsList) noexcept;
+    KRYS_NODISCARD static UsedTrackSizes PerformGridSizingAlgorithm(
+      const PlacedGridItems &placedGridItems, const TrackSizingFunctionsList &columnTrackSizingFunctionsList,
+      const TrackSizingFunctionsList &rowTrackSizingFunctionsList, const css::ZoomFactor &zoom) noexcept;
 
     KRYS_NODISCARD Pair<UsedInlineSizes, UsedBlockSizes>
       LayoutGridItems(const PlacedGridItems &placedGridItems,
