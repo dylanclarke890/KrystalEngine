@@ -184,7 +184,7 @@ namespace krys::web::css
   bool MutableStyleProperties::SetProperty(PropertyId property, CSSOMStringView value, ParserContext context,
                                            IsImportant important, bool *didFailParsing) noexcept
   {
-    if (!IsExposed(property, &context.PropertySettings) && !IsInternal(property))
+    if (!IsExposed(property) && !IsInternal(property))
     {
       // Allow internal properties as we use them to handle certain DOM-exposed values.
       return false;

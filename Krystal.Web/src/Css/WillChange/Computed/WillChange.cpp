@@ -181,7 +181,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   computed::WillChange ToComputed<computed::WillChange>::operator()(const specified::WillChange &value,
-                                                                    const StyleBuilderState &state) noexcept
+                                                                    const StyleBuilderState &) noexcept
   {
     // FIXME: This should also be storing <custom-ident> values that aren't valid PropertyIds for
     // computed value serialization.
@@ -193,8 +193,6 @@ namespace krys::web::css::traits
       return keywords::Auto {};
     }
 
-    // The document's property settings stand in for its settings.
-    const auto &settings = state.GetDocument().CssParserContext().PropertySettings;
     auto result = computed::WillChangeAnimatableFeatures {};
     for (const auto &feature : *features)
     {
@@ -203,7 +201,7 @@ namespace krys::web::css::traits
         [&](keywords::Contents) { result.AddFeature(Feature::Contents); },
         [&](const PropertyIdentifier &property)
         {
-          if (IsExposed(property.Value, &settings))
+          if (IsExposed(property.Value))
           {
             result.AddFeature(Feature::Property, property.Value);
           }

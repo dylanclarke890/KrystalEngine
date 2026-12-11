@@ -1088,8 +1088,7 @@ namespace krys::web::css
           styleable.GetKeyframeEffectStack()->PropertiesAnimatedOnlyByTransitions(),
           *resolvedStyle.MatchResult, element, resolutionContext);
         styleable.GetKeyframeEffectStack()->CascadeDidOverrideProperties(
-          AnimatableCSSPropertySet(overriddenAnimatedProperties.begin(), overriddenAnimatedProperties.end()),
-          *_document);
+          AnimatableCSSPropertySet(overriddenAnimatedProperties.begin(), overriddenAnimatedProperties.end()));
         styleable.SetHasPropertiesOverridenAfterAnimation(!overriddenAnimatedProperties.empty());
       }
 

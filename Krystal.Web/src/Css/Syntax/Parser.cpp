@@ -1920,8 +1920,7 @@ namespace krys::web::css
     };
 
     // Internal properties are only for the user agent's style sheets.
-    if (!IsExposed(property, &_context.PropertySettings)
-        && !(IsInternal(property) && IsUASheetBehavior(_context.Mode)))
+    if (!IsExposed(property) && !(IsInternal(property) && IsUASheetBehavior(_context.Mode)))
     {
       property = PropertyId::Invalid;
     }

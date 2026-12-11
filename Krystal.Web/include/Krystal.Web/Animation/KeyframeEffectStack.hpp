@@ -123,8 +123,7 @@ namespace krys::web
     void LastStyleChangeEventStyleDidChange(const RenderStyle *previousStyle,
                                             const RenderStyle *currentStyle) noexcept;
 
-    void CascadeDidOverrideProperties(const AnimatableCSSPropertySet &overriddenProperties,
-                                      const Document &document) noexcept;
+    void CascadeDidOverrideProperties(const AnimatableCSSPropertySet &overriddenProperties) noexcept;
 
     KRYS_NODISCARD const AnimatableCSSPropertySet &AcceleratedPropertiesOverriddenByCascade() const noexcept
     {

@@ -132,7 +132,7 @@ namespace krys::web::css
                                     const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier,
                                     PropertyId propertyID, UniquePtr<RenderStyle> &ownedStyle) noexcept
     {
-      if (lerp::IsAccelerated(propertyID, element.NodeDocument().GetSettings()))
+      if (lerp::IsAccelerated(propertyID))
       {
         Styleable styleable(element, pseudoElementIdentifier);
         if (styleable.Renderer() && styleable.IsRunningAcceleratedAnimationOfProperty(propertyID))
@@ -440,7 +440,7 @@ namespace krys::web::css
       return nullptr;
     }
 
-    if (!css::IsExposed(propertyID, element->NodeDocument().CssParserContext().PropertySettings))
+    if (!css::IsExposed(propertyID))
     {
       // Exit quickly, and avoid us ever having to update layout in this case.
       return nullptr;
@@ -551,8 +551,7 @@ namespace krys::web::css
     const RenderStyle &style, PropertyId propertyID, const RenderElement *renderer,
     ComputedStyleExtractorState::PropertyValueType valueType) const noexcept
   {
-    krys_debug_assert(
-      css::IsExposed(propertyID, _element->NodeDocument().CssParserContext().PropertySettings));
+    krys_debug_assert(css::IsExposed(propertyID));
 
     StringBuilder builder;
 

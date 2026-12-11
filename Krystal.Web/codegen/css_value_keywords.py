@@ -33,7 +33,7 @@ GENERATOR_NAME = "codegen/css_value_keywords.py"
 
 
 def generate(args: argparse.Namespace):
-    parsing_context = ParsingContext(defines_string=args.defines, parsing_for_codegen=True, verbose=args.verbose)
+    parsing_context = ParsingContext(verbose=args.verbose)
 
     parsed_values: list[Value] = []
     for value_file_path in args.values:
@@ -72,9 +72,7 @@ def extract_values_from_file(parsing_context, parsed_values, values_file):
         if not line:
             continue
 
-            # Parse the line into its constituent parts. A "value" and set of
-            # attributes (currently only two attributes, "enable-if" and "id"
-            # are supported).
+            # Parse the line into its constituent parts: a "value", then optionally an "id" attribute.
         parts = line.split(" ")
 
         # The first part will always be the name.
@@ -82,55 +80,30 @@ def extract_values_from_file(parsing_context, parsed_values, values_file):
 
         # There may additionally be attributes of the form "foo=bar" after
         # the name.
-        conditional = None
         id = None
 
         for attribute_string in parts[1:]:
-            conditional = attribute_from_attribute_string(conditional, "enable-if", attribute_string, name)
+            if attribute_string.partition("=")[0] != "id":
+                raise Exception(f"Unknown attribute '{attribute_string}' for value '{name}'.")
             id = attribute_from_attribute_string(id, "id", attribute_string, name)
 
-        if conditional and not parsing_context.is_enabled(conditional=conditional):
-            if parsing_context.verbose:
-                print(
-                    f"SKIPPED value {name} due to failing to satisfy 'enable-if' condition, '{conditional}', with active macro set"
-                )
-            continue
-
-        parsed_values.append(Value(name, id, conditional))
+        parsed_values.append(Value(name, id))
 
 
 class ParsingContext:
-    def __init__(self, *, defines_string: str, parsing_for_codegen: bool, verbose: bool):
-        if defines_string:
-            self.conditionals = frozenset(define for define in re.split(r"[,\s]+", defines_string) if define)
-        else:
-            self.conditionals = frozenset()
-        self.parsing_for_codegen = parsing_for_codegen
+    def __init__(self, *, verbose: bool):
         self.verbose = verbose
-
-    def is_enabled(self, *, conditional: str) -> bool:
-        if "|" in conditional:
-            return any([self.is_enabled(conditional=c) for c in conditional.split("|")])
-        if "&" in conditional:
-            return all([self.is_enabled(conditional=c) for c in conditional.split("&")])
-        if conditional[0] == "!":
-            return conditional[1:] not in self.conditionals
-        return conditional in self.conditionals
 
 
 class Value:
     name: str
     id_without_prefix: str
-    conditional: str | None
 
-    def __init__(self, name: str, id_without_prefix: str | None, conditional: str | None):
+    def __init__(self, name: str, id_without_prefix: str | None):
         self.name = name
         self.id_without_prefix = id_without_prefix or Value.convert_name_to_id(name)
-        self.conditional = conditional
 
     def __str__(self):
-        if self.conditional:
-            return f"Value [{self.name}, id={self.id_without_prefix}, conditional={self.conditional}]"
         return f"Value [{self.name}, id={self.id_without_prefix}]"
 
     def __repr__(self):

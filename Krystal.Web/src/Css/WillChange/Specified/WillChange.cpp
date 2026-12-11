@@ -67,7 +67,7 @@ namespace krys::web::css
       return null;
     }
 
-    if (propertyId != PropertyId::Invalid && IsExposed(propertyId, &state.Context.PropertySettings))
+    if (propertyId != PropertyId::Invalid && IsExposed(propertyId))
     {
       tokens.DiscardIncludingWhitespace();
       return PropertyIdentifier {propertyId};

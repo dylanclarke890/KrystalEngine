@@ -5096,21 +5096,13 @@ namespace krys::web
   {
     if (!_exposedComputedCSSPropertyIds.has_value())
     {
-      auto &settings = CssParserContext().PropertySettings;
       List<css::PropertyId> exposed;
       for (auto property : css::ComputedPropertyIds)
       {
-        if (!css::IsExposed(property, settings))
+        if (css::IsExposed(property))
         {
-          continue;
+          exposed.push_back(property);
         }
-        // An alias isn't listed when its standard property is.
-        if (auto standard = css::CascadeAliasProperty(property);
-            standard != property && css::IsExposed(standard, settings))
-        {
-          continue;
-        }
-        exposed.push_back(property);
       }
       auto &ids = _exposedComputedCSSPropertyIds.emplace(exposed.size());
       std::ranges::copy(exposed, ids.begin());

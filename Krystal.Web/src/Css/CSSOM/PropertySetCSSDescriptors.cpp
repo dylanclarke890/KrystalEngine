@@ -192,7 +192,7 @@ namespace krys::web
     }
 
     auto parserContext = CssParserContext();
-    return css::IsExposed(property, &parserContext.PropertySettings);
+    return css::IsExposed(property);
   }
 
   void PropertySetCSSDescriptors::Reattach(css::MutableStyleProperties &propertySet) noexcept

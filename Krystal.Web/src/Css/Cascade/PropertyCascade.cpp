@@ -278,7 +278,7 @@ namespace krys::web::css
         continue;
       }
 
-      auto propertyId = css::CascadeAliasProperty(current.Id());
+      auto propertyId = current.Id();
 
       auto shouldIncludeProperty = [&]
       {

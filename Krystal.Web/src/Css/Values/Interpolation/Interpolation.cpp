@@ -150,10 +150,10 @@ namespace krys::web::css::lerp
       property);
   }
 
-  bool IsAccelerated(const AnimatableCSSProperty &property, const Settings &settings) noexcept
+  bool IsAccelerated(const AnimatableCSSProperty &property) noexcept
   {
-    return std::visit(krys::CreateVisitor([&](PropertyId propertyId)
-                                          { return css::AnimationIsAccelerated(propertyId, settings); },
+    return std::visit(krys::CreateVisitor([](PropertyId propertyId)
+                                          { return css::AnimationIsAccelerated(propertyId); },
                                           [](const CSSOMStringAtom &) { return false; }),
                       property);
   }

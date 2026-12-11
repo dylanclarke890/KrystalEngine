@@ -107,13 +107,11 @@ namespace krys::web
       return current;
     }
 
-    /// @brief The property @p property names, if it's one that's exposed in @p document.
-    KRYS_NODISCARD css::PropertyId ExposedPropertyId(web::Document &document,
-                                                     CSSOMStringView property) noexcept
+    /// @brief The property @p property names, if it's exposed.
+    KRYS_NODISCARD css::PropertyId ExposedPropertyId(CSSOMStringView property) noexcept
     {
       auto propertyId = css::PropertyIdFromName(text::ToASCIILower(property));
-      if (propertyId == css::PropertyId::Invalid
-          || !IsExposed(propertyId, css::ParserContext(document).PropertySettings))
+      if (propertyId == css::PropertyId::Invalid || !IsExposed(propertyId))
       {
         return css::PropertyId::Invalid;
       }
@@ -150,7 +148,7 @@ namespace krys::web
       return {};
     }
 
-    auto propertyId = ExposedPropertyId(*document, property);
+    auto propertyId = ExposedPropertyId(property);
     if (propertyId == css::PropertyId::Invalid)
     {
       return Exception {ExceptionCode::TypeError};
@@ -223,7 +221,7 @@ namespace krys::web
     {
       return Exception {ExceptionCode::TypeError};
     }
-    auto propertyId = ExposedPropertyId(*document, property);
+    auto propertyId = ExposedPropertyId(property);
     if (propertyId == css::PropertyId::Invalid || !css::IsListValuedProperty(propertyId))
     {
       return Exception {ExceptionCode::TypeError};
@@ -261,8 +259,8 @@ namespace krys::web
     }
 
     auto *document = Document();
-    auto propertyId = document ? ExposedPropertyId(*document, property)
-                               : css::PropertyIdFromName(text::ToASCIILower(property));
+    auto propertyId =
+      document ? ExposedPropertyId(property) : css::PropertyIdFromName(text::ToASCIILower(property));
     if (propertyId == css::PropertyId::Invalid)
     {
       return Exception {ExceptionCode::TypeError};

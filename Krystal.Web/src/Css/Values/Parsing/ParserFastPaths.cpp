@@ -1431,7 +1431,7 @@ namespace krys::web::css
       case PropertyId::CaretColor:
       case PropertyId::AccentColor:
       {
-        if (IsExposed(property, &state.Context.PropertySettings))
+        if (IsExposed(property))
         {
           return ParseColorWithAuto(property, string, state.Context);
         }

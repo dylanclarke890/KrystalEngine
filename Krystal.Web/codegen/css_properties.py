@@ -43,11 +43,7 @@ def generate(args: argparse.Namespace):
     with open(args.properties, "r", encoding="utf-8-sig") as properties_file:
         properties_json = json.load(properties_file)
 
-    parsing_context = ParsingContext(
-        properties_json,
-        defines_string=args.defines,
-        verbose=args.verbose,
-    )
+    parsing_context = ParsingContext(properties_json, verbose=args.verbose)
 
     parsing_context.parse_properties_and_descriptors()
     assert parsing_context.parsed_properties_and_descriptors is not None
@@ -172,50 +168,16 @@ class Schema:
             )
 
 
-class Status:
-    """Represents the status of a CSS style property or descriptor."""
-
-    schema = Schema(
-        Schema.Entry("status", allowed_types=[str]),
-    )
-
-    status: str | None
-    comment: str | None
-
-    def __init__(self, **dictionary):
-        Status.schema.set_attributes_from_dictionary(dictionary, instance=self)
-
-    def __str__(self):
-        return f"Status {vars(self)}"
-
-    def __repr__(self):
-        return self.__str__()
-
-    @staticmethod
-    def from_json(parsing_context: ParsingContext, key_path: str, json_value: str | dict):
-        if type(json_value) is str:
-            return Status(status=json_value)
-
-        assert type(json_value) is dict
-        Status.schema.validate_dictionary(parsing_context, f"{key_path}.status", json_value, label=f"Status")
-
-        return Status(**json_value)
-
-
 class Specification:
     """Represents the specification information for a CSS style property or descriptor."""
 
     schema = Schema(
         Schema.Entry("module", allowed_types=[str], required=True),
         Schema.Entry("url", allowed_types=[str], required=True),
-        Schema.Entry("description", allowed_types=[str]),
-        Schema.Entry("documentation-url", allowed_types=[str]),
     )
 
     module: str
     url: str
-    description: str | None
-    documentation_url: str | None
     comment: str | None
 
     def __init__(self, **dictionary):
@@ -244,16 +206,12 @@ class Value:
 
     schema = Schema(
         Schema.Entry("value", allowed_types=[str], required=True),
-        Schema.Entry("enable-if", allowed_types=[str]),
-        Schema.Entry("settings-flag", allowed_types=[str]),
-        Schema.Entry("status", allowed_types=[dict, str], convert_to=Status),
+        Schema.Entry("status", allowed_types=[str]),
         Schema.Entry("url", allowed_types=[str]),
     )
 
     value: str
-    enable_if: str | None
-    settings_flag: str | None
-    status: Status | None
+    status: str | None
     url: str | None
     comment: str | None
 
@@ -270,7 +228,7 @@ class Value:
     def __eq__(self, other: object):
         if not isinstance(other, Value):
             return NotImplemented
-        return self.value == other.value and self.settings_flag == other.settings_flag
+        return self.value == other.value
 
     def __lt__(self, other: Value):
         return self.value < other.value
@@ -283,25 +241,14 @@ class Value:
         assert type(json_value) is dict
         Value.schema.validate_dictionary(parsing_context, f"{key_path}.values", json_value, label=f"Value")
 
-        if "enable-if" in json_value and not parsing_context.is_enabled(conditional=json_value["enable-if"]):
+        if json_value.get("status") == "unimplemented":
             if parsing_context.verbose:
                 print(
-                    f"SKIPPED: value {json_value['value']} in {key_path} - 'enable-if' condition evaluated to false, '{json_value['enable-if']}', with active macro set"
+                    f"SKIPPED: value {json_value['value']} in {key_path} - 'status' designated as {json_value['status']}."
                 )
             return None
 
-        if "status" in json_value and (
-            json_value["status"].status == "unimplemented"
-            or json_value["status"].status == "removed"
-            or json_value["status"].status == "not considering"
-        ):
-            if parsing_context.verbose:
-                print(
-                    f"SKIPPED: value {json_value['value']} in {key_path} - 'status' designated as {json_value['status'].status}."
-                )
-            return None
-
-        if json_value.get("status", None) is None or json_value["status"].status != "internal":
+        if json_value.get("status") != "internal":
             if json_value["value"].startswith("-internal-"):
                 raise Exception(
                     f'Value "{json_value}" starts with "-internal-" but does not have "status": "internal" set.'
@@ -311,12 +258,12 @@ class Value:
 
     @property
     def is_internal(self):
-        return self.status is not None and self.status.status == "internal"
+        return self.status == "internal"
 
     # Whether it depends on the parser's state, and not only on the property.
     @property
     def requires_state(self):
-        return self.settings_flag is not None or self.is_internal
+        return self.is_internal
 
     @property
     def id_without_prefix(self):
@@ -405,11 +352,9 @@ class LogicalPropertyGroup:
 class Longhand:
     schema = Schema(
         Schema.Entry("value", allowed_types=[str], required=True),
-        Schema.Entry("enable-if", allowed_types=[str]),
     )
 
     value: str
-    enable_if: str | None
 
     def __init__(self, **dictionary):
         Longhand.schema.set_attributes_from_dictionary(dictionary, instance=self)
@@ -421,21 +366,10 @@ class Longhand:
         return self.__str__()
 
     @staticmethod
-    def from_json(parsing_context: ParsingContext, key_path: str, json_value: dict):
-        if type(json_value) is str:
-            return Longhand.from_json(parsing_context, key_path, {"value": json_value})
-
-        assert type(json_value) is dict
-        Longhand.schema.validate_dictionary(parsing_context, f"{key_path}.longhands", json_value, label=f"Longhand")
-
-        if "enable-if" in json_value and not parsing_context.is_enabled(conditional=json_value["enable-if"]):
-            if parsing_context.verbose:
-                print(
-                    f"SKIPPED: longhand {json_value['value']} in {key_path} - 'enable-if' condition evaluated to false, '{json_value['enable-if']}', with active macro set"
-                )
-            return None
-
-        return Longhand(**json_value)
+    def from_json(parsing_context: ParsingContext, key_path: str, json_value: str):
+        if type(json_value) is not str:
+            raise Exception(f"{key_path}.longhands must list longhand names.")
+        return Longhand(value=json_value)
 
 
 class StylePropertyCodeGenProperties:
@@ -443,13 +377,7 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("longhands", allowed_types=[list]),
         Schema.Entry("separator", allowed_types=[str]),
         Schema.Entry("parser-shorthand", allowed_types=[str]),
-        Schema.Entry("enable-if", allowed_types=[str]),
-        Schema.Entry("settings-flag", allowed_types=[str]),
         Schema.Entry("logical-property-group", allowed_types=[dict]),
-        Schema.Entry("aliases", allowed_types=[list], default_value=[]),
-        Schema.Entry("cascade-alias", allowed_types=[str]),
-        Schema.Entry("status", allowed_types=[str, dict]),
-        Schema.Entry("url", allowed_types=[str]),
         Schema.Entry("internal-only", allowed_types=[bool], default_value=False),
         # Whether the `all` shorthand resets it: every CSS property but direction and unicode-bidi, and none of the
         # internal properties that hold what markup sets (https://drafts.csswg.org/css-cascade-5/#all-shorthand).
@@ -474,8 +402,6 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("medium-priority", allowed_types=[bool], default_value=False),
         Schema.Entry("sink-priority", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-parser", allowed_types=[bool], default_value=False),
-        Schema.Entry("skip-codegen", allowed_types=[bool], default_value=False),
-        Schema.Entry("skip-render-style", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-render-style-getter", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-render-style-initial", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-render-style-setter", allowed_types=[bool], default_value=False),
@@ -483,19 +409,10 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("skip-style-extractor", allowed_types=[bool], default_value=False),
         Schema.Entry("accepts-quirky-color", allowed_types=[bool], default_value=False),
         Schema.Entry("accepts-quirky-length", allowed_types=[bool], default_value=False),
-        Schema.Entry("coordinated-value-list-property-getter", allowed_types=[str]),
-        Schema.Entry("coordinated-value-list-property-initial", allowed_types=[str]),
         Schema.Entry("coordinated-value-list-property-item-type", allowed_types=[str]),
-        Schema.Entry("coordinated-value-list-property-name-for-methods", allowed_types=[str]),
-        Schema.Entry("coordinated-value-list-property-setter", allowed_types=[str]),
         Schema.Entry("coordinated-value-list-property", allowed_types=[bool], default_value=False),
         Schema.Entry("animation-wrapper", allowed_types=[str]),
         Schema.Entry("animation-wrapper-acceleration", allowed_types=[str]),
-        Schema.Entry(
-            "animation-wrapper-requires-additional-parameters",
-            allowed_types=[list],
-            default_value=[],
-        ),
         Schema.Entry("animation-wrapper-requires-getter", allowed_types=[str]),
         Schema.Entry(
             "animation-wrapper-requires-non-additive-or-cumulative-interpolation",
@@ -509,8 +426,6 @@ class StylePropertyCodeGenProperties:
         ),
         Schema.Entry("animation-wrapper-requires-override-parameters", allowed_types=[list]),
         Schema.Entry("animation-wrapper-requires-setter", allowed_types=[str]),
-        Schema.Entry("font-description-getter", allowed_types=[str]),
-        Schema.Entry("font-description-initial", allowed_types=[str]),
         Schema.Entry("font-description-name-for-methods", allowed_types=[str]),
         Schema.Entry("font-description-setter", allowed_types=[str]),
         Schema.Entry(
@@ -524,16 +439,6 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("render-style-getter-exported", allowed_types=[bool], default_value=False),
         Schema.Entry("render-style-getter-inline", allowed_types=[bool], default_value=True),
         Schema.Entry(
-            "render-style-has-explicitly-set-getter-custom",
-            allowed_types=[bool],
-            default_value=False,
-        ),
-        Schema.Entry(
-            "render-style-has-explicitly-set-setter-custom",
-            allowed_types=[bool],
-            default_value=False,
-        ),
-        Schema.Entry(
             "render-style-has-explicitly-set-storage-container",
             allowed_types=[str],
             default_value="data",
@@ -543,14 +448,9 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("render-style-initial", allowed_types=[str]),
         Schema.Entry("render-style-initial-constexpr", allowed_types=[bool], default_value=False),
         Schema.Entry("render-style-initial-custom", allowed_types=[bool], default_value=False),
-        Schema.Entry("render-style-initial-exported", allowed_types=[bool], default_value=False),
-        Schema.Entry("render-style-initial-inline", allowed_types=[bool], default_value=True),
         Schema.Entry("render-style-name-for-methods", allowed_types=[str]),
         Schema.Entry("render-style-setter", allowed_types=[str]),
-        Schema.Entry("render-style-setter-constexpr", allowed_types=[bool], default_value=False),
         Schema.Entry("render-style-setter-custom", allowed_types=[bool], default_value=False),
-        Schema.Entry("render-style-setter-exported", allowed_types=[bool], default_value=False),
-        Schema.Entry("render-style-setter-inline", allowed_types=[bool], default_value=True),
         Schema.Entry(
             "render-style-setter-returns-if-changed",
             allowed_types=[bool],
@@ -569,13 +469,7 @@ class StylePropertyCodeGenProperties:
     longhands: list[Longhand] | list[StyleProperty] | None
     separator: str | None
     parser_shorthand: str | None
-    enable_if: str | None
-    settings_flag: str | None
     logical_property_group: LogicalPropertyGroup | None
-    aliases: list[str]
-    cascade_alias: str | StyleProperty | None
-    status: Status | None
-    url: str | None
 
     internal_only: bool
     affected_by_all: bool
@@ -599,8 +493,6 @@ class StylePropertyCodeGenProperties:
     sink_priority: bool
 
     skip_parser: bool
-    skip_codegen: bool
-    skip_render_style: bool
     skip_render_style_getter: bool
     skip_render_style_initial: bool
     skip_render_style_setter: bool
@@ -610,24 +502,17 @@ class StylePropertyCodeGenProperties:
     accepts_quirky_color: bool
     accepts_quirky_length: bool
 
-    coordinated_value_list_property_getter: str | None
-    coordinated_value_list_property_initial: str | None
     coordinated_value_list_property_item_type: str | None
-    coordinated_value_list_property_name_for_methods: str | None
-    coordinated_value_list_property_setter: str | None
     coordinated_value_list_property: bool
 
     animations_wrapper: str | None
     animation_wrapper_acceleration: str | None
-    animation_wrapper_requires_additional_parameters: list[str]
     animation_wrapper_requires_getter: str | None
     animation_wrapper_requires_non_additive_or_cumulative_interpolation: bool
     animation_wrapper_requires_non_normalized_discrete_interpolation: bool
     animation_wrapper_requires_override_parameters: list[str]
     animation_wrapper_requires_setter: str | None
 
-    font_description_getter: str | None
-    font_description_initial: str | None
     font_description_name_for_methods: str | None
     font_description_setter: str | None
 
@@ -637,22 +522,15 @@ class StylePropertyCodeGenProperties:
     render_style_getter_custom: bool
     render_style_getter_exported: bool
     render_style_getter_inline: bool
-    render_style_has_explicitly_set_getter_custom: bool
-    render_style_has_explicitly_set_setter_custom: bool
     render_style_has_explicitly_set_storage_container: str
     render_style_has_explicitly_set_storage_name: str | None
     render_style_has_explicitly_set_storage_path: list | None
     render_style_initial: str | None
     render_style_initial_constexpr: bool
     render_style_initial_custom: bool
-    render_style_initial_exported: bool
-    render_style_initial_inline: bool
     render_style_name_for_methods: str | None
     render_style_setter: str | None
-    render_style_setter_constexpr: bool
     render_style_setter_custom: bool
-    render_style_setter_exported: bool
-    render_style_setter_inline: bool
     render_style_setter_returns_if_changed: bool
     render_style_storage_container: str
     render_style_storage_kind: str | None
@@ -690,17 +568,8 @@ class StylePropertyCodeGenProperties:
             StylePropertyCodeGenProperties._complete_render_style_name_family(json_value)
             return
 
-        if f"{family_name}-getter" not in json_value:
-            json_value[f"{family_name}-getter"] = (
-                json_value[f"{family_name}-name-for-methods"][0].lower()
-                + json_value[f"{family_name}-name-for-methods"][1:]
-            )
-
         if f"{family_name}-setter" not in json_value:
             json_value[f"{family_name}-setter"] = "set" + json_value[f"{family_name}-name-for-methods"]
-
-        if f"{family_name}-initial" not in json_value:
-            json_value[f"{family_name}-initial"] = f"initial" + json_value[f"{family_name}-name-for-methods"]
 
     @staticmethod
     def _complete_render_style_name_family(json_value: dict):
@@ -722,9 +591,6 @@ class StylePropertyCodeGenProperties:
 
     @staticmethod
     def from_json(parsing_context: ParsingContext, key_path: str, name: str, json_value: dict):
-        if type(json_value) is list:
-            json_value = parsing_context.select_enabled_variant(json_value, label=f"{key_path}.codegen-properties")
-
         assert type(json_value) is dict
         StylePropertyCodeGenProperties.schema.validate_dictionary(
             parsing_context,
@@ -754,17 +620,6 @@ class StylePropertyCodeGenProperties:
                 parsing_context,
                 f"{key_path}.codegen-properties",
                 json_value["logical-property-group"],
-            )
-
-        if "cascade-alias" in json_value:
-            if json_value["cascade-alias"] == name:
-                raise Exception(f"{key_path} can't have itself as a cascade alias property.")
-            if "longhands" in json_value:
-                raise Exception(f"{key_path} can't be both a cascade alias and a shorthand.")
-
-        if "status" in json_value:
-            json_value["status"] = Status.from_json(
-                parsing_context, f"{key_path}.codegen-properties", json_value["status"]
             )
 
         if "parser-function" in json_value:
@@ -811,35 +666,14 @@ class StylePropertyCodeGenProperties:
             if "longhands" in json_value:
                 raise Exception(f"{key_path} is a shorthand, but has sink priority.")
 
-        if "skip-render-style" in json_value:
-            if "skip-render-style-getter" not in json_value:
-                json_value["skip-render-style-getter"] = True
-            if "skip-render-style-initial" not in json_value:
-                json_value["skip-render-style-initial"] = True
-            if "skip-render-style-setter" not in json_value:
-                json_value["skip-render-style-setter"] = True
-
         StylePropertyCodeGenProperties._complete_name_family(json_value, "render-style", property_name)
 
         if "font-property" in json_value:
             StylePropertyCodeGenProperties._complete_name_family(json_value, "font-description", property_name)
 
-        if "coordinated-value-list-property" in json_value:
-            StylePropertyCodeGenProperties._complete_name_family(
-                json_value, "coordinated-value-list-property", property_name
-            )
-
         if "animation-wrapper-acceleration" in json_value:
-            if json_value["animation-wrapper-acceleration"] not in [
-                "always",
-                "threaded-only",
-            ]:
-                raise Exception(f"{key_path} must be either 'always' or 'threaded-only'.")
-
-            if json_value["animation-wrapper-acceleration"] == "threaded-only" and not parsing_context.is_enabled(
-                conditional="KRYS_ENABLE_THREADED_ANIMATIONS"
-            ):
-                json_value["animation-wrapper-acceleration"] = None
+            if json_value["animation-wrapper-acceleration"] != "always":
+                raise Exception(f"{key_path} must be 'always'.")
 
         if "render-style-storage-kind" in json_value:
             valid_kinds = ["reference", "value", "enum", "raw"]
@@ -864,10 +698,6 @@ class StylePropertyCodeGenProperties:
             valid_containers = ["data", "struct", "physical-group", "wrapped-physical-group", "opaque"]
             if json_value["render-style-has-explicitly-set-storage-container"] not in valid_containers:
                 raise Exception(f"{key_path} must be one of {valid_containers}.")
-
-            if json_value["render-style-has-explicitly-set-storage-container"] == "opaque":
-                json_value["render-style-has-explicitly-set-getter-custom"] = True
-                json_value["render-style-has-explicitly-set-setter-custom"] = True
 
         if "render-style-has-explicitly-set-storage-name" not in json_value:
             json_value["render-style-has-explicitly-set-storage-name"] = (
@@ -902,8 +732,7 @@ class StyleProperty:
         Schema.Entry("inherited", allowed_types=[bool], default_value=False),
         Schema.Entry("animation-type", allowed_types=[str]),
         Schema.Entry("values", allowed_types=[list]),
-        Schema.Entry("status", allowed_types=[dict, str], convert_to=Status),
-        Schema.Entry("codegen-properties", allowed_types=[dict, list]),
+        Schema.Entry("codegen-properties", allowed_types=[dict]),
         Schema.Entry("specification", allowed_types=[dict], convert_to=Specification),
     )
 
@@ -911,7 +740,6 @@ class StyleProperty:
     inherited: bool
     animation_type: str | None
     values: list[Value] | None
-    status: Status | None
     internal_only: bool
     codegen_properties: StylePropertyCodeGenProperties
     specification: Specification | None
@@ -939,20 +767,6 @@ class StyleProperty:
         )
         json_value["codegen-properties"] = codegen_properties
 
-        if codegen_properties.enable_if is not None and not parsing_context.is_enabled(
-            conditional=codegen_properties.enable_if
-        ):
-            if parsing_context.verbose:
-                print(
-                    f"SKIPPED: property {name} - 'enable-if' condition evaluated to false, '{json_value['codegen-properties'].enable_if}', with active macro set"
-                )
-            return None
-
-        if codegen_properties.skip_codegen is not None and codegen_properties.skip_codegen:
-            if parsing_context.verbose:
-                print(f"SKIPPED: {name} - 'skip-codegen' is set to true.")
-            return None
-
         if "animation-type" in json_value:
             VALID_ANIMATION_TYPES = [
                 "discrete",
@@ -978,7 +792,6 @@ class StyleProperty:
             if not (
                 codegen_properties.is_logical
                 or codegen_properties.longhands
-                or codegen_properties.cascade_alias
                 or codegen_properties.skip_style_builder
             ):
                 raise Exception(f"'{name}' must specify 'initial'.")
@@ -1016,19 +829,6 @@ class StyleProperty:
                 all_properties.all_by_name[longhand.value] for longhand in self.codegen_properties.longhands  # type: ignore
             ]
 
-    def _perform_fixups_for_cascade_alias_properties(self, all_properties: StyleProperties):
-        if self.codegen_properties.cascade_alias:
-            if self.codegen_properties.cascade_alias not in all_properties.all_by_name:
-                raise Exception(
-                    f"Property {self.name} is a cascade alias for an unknown property: {self.codegen_properties.cascade_alias}."
-                )
-
-            if not self.codegen_properties.skip_style_builder:
-                raise Exception(f"Property {self.name} is a cascade alias and should also set 'skip-style-builder'.")
-
-            assert type(self.codegen_properties.cascade_alias) is str
-            self.codegen_properties.cascade_alias = all_properties.all_by_name[self.codegen_properties.cascade_alias]
-
     def _perform_fixups_for_logical_property_groups(self, all_properties: StyleProperties):
         if self.codegen_properties.logical_property_group:
             group_name = self.codegen_properties.logical_property_group.name
@@ -1058,7 +858,6 @@ class StyleProperty:
 
     def perform_fixups(self, all_properties: StyleProperties):
         self._perform_fixups_for_longhands(all_properties)
-        self._perform_fixups_for_cascade_alias_properties(all_properties)
         self._perform_fixups_for_logical_property_groups(all_properties)
 
     @property
@@ -1073,13 +872,6 @@ class StyleProperty:
     def id(self):
         return self.property_name.id
 
-    @property
-    def id_or_cascade_alias_id(self):
-        if self.codegen_properties.cascade_alias:
-            assert type(self.codegen_properties.cascade_alias) is StyleProperty
-            return self.codegen_properties.cascade_alias.id
-        return self.id
-
     # Used for parsing and consume methods. It is prefixed with a 'kind' for descriptors, and left un-prefixed for style properties.
     # Examples:
     #       style property 'column-width' would generate a consume method called `ConsumeColumnWidth`
@@ -1093,10 +885,6 @@ class StyleProperty:
         return self.property_name.name
 
     @property
-    def aliases(self):
-        return self.codegen_properties.aliases
-
-    @property
     def is_skipped_from_computed_style(self):
         if self.codegen_properties.internal_only:
             return True
@@ -1104,11 +892,7 @@ class StyleProperty:
         if self.codegen_properties.skip_style_extractor:
             return True
 
-        if (
-            self.codegen_properties.skip_style_builder
-            and not self.codegen_properties.is_logical
-            and not self.codegen_properties.cascade_alias
-        ):
+        if self.codegen_properties.skip_style_builder and not self.codegen_properties.is_logical:
             return True
 
         if self.codegen_properties.longhands is not None:
@@ -1153,30 +937,6 @@ class StyleProperty:
             return "BackgroundLayers"
         if "mask-" in self.name:
             return "MaskLayers"
-        raise Exception(f"Unrecognized coordinated list value property name: '{self.name}")
-
-    @property
-    def method_name_for_set_coordinated_value_list(self):
-        if "animation-" in self.name:
-            return "SetAnimations"
-        if "transition-" in self.name:
-            return "SetTransitions"
-        if "background-" in self.name:
-            return "SetBackgroundLayers"
-        if "mask-" in self.name:
-            return "SetMaskLayers"
-        raise Exception(f"Unrecognized coordinated list value property name: '{self.name}")
-
-    @property
-    def method_name_for_initial_coordinated_value_list(self):
-        if "animation-" in self.name:
-            return "InitialAnimations"
-        if "transition-" in self.name:
-            return "InitialTransitions"
-        if "background-" in self.name:
-            return "InitialBackgroundLayers"
-        if "mask-" in self.name:
-            return "InitialMaskLayers"
         raise Exception(f"Unrecognized coordinated list value property name: '{self.name}")
 
     @property
@@ -1240,46 +1000,22 @@ class StyleProperty:
     # Computes the annotations, if any, of the setter's declaration.
     @property
     def setter_declaration_annotations(self):
-        annotations = []
-        if self.codegen_properties.render_style_setter_constexpr:
-            annotations += ["constexpr"]
-        elif self.codegen_properties.render_style_setter_inline:
-            annotations += ["inline"]
-        elif self.codegen_properties.render_style_setter_exported:
-            pass  # Exported functions need no annotation: Krystal.Web is a static library.
-        return " ".join(annotations) + " " if annotations else ""
+        return "inline "
 
     # Computes the annotations, if any, of the setter's definition.
     @property
     def setter_definition_annotations(self):
-        annotations = []
-        if self.codegen_properties.render_style_setter_constexpr:
-            annotations += ["constexpr"]
-        elif self.codegen_properties.render_style_setter_inline:
-            annotations += ["inline"]
-        return " ".join(annotations) + " " if annotations else ""
+        return "inline "
 
     # Computes the annotations, if any, of the initial's declaration.
     @property
     def initial_declaration_annotations(self):
-        annotations = []
-        if self.codegen_properties.render_style_initial_constexpr:
-            annotations += ["constexpr"]
-        elif self.codegen_properties.render_style_initial_inline:
-            annotations += ["inline"]
-        elif self.codegen_properties.render_style_initial_exported:
-            pass  # Exported functions need no annotation: Krystal.Web is a static library.
-        return " ".join(annotations) + " " if annotations else ""
+        return "constexpr " if self.codegen_properties.render_style_initial_constexpr else "inline "
 
     # Computes the annotations, if any, of the initial's definition.
     @property
     def initial_definition_annotations(self):
-        annotations = []
-        if self.codegen_properties.render_style_initial_constexpr:
-            annotations += ["constexpr"]
-        elif self.codegen_properties.render_style_initial_inline:
-            annotations += ["inline"]
-        return " ".join(annotations) + " " if annotations else ""
+        return "constexpr " if self.codegen_properties.render_style_initial_constexpr else "inline "
 
 
 class StyleProperties:
@@ -1290,7 +1026,6 @@ class StyleProperties:
 
     _all: list[StyleProperty] | None
     _all_computed: list[StyleProperty] | None
-    _settings_flags: dict[str, bool] | None
 
     def __init__(self, properties: list[StyleProperty]):
         self.properties = properties
@@ -1298,7 +1033,6 @@ class StyleProperties:
         self.logical_property_groups = {}
         self._all = None
         self._all_computed = None
-        self._settings_flags = None
 
         self._perform_fixups()
 
@@ -1382,13 +1116,6 @@ class StyleProperties:
     @property
     def all_non_shorthands(self):
         return (property for property in self.all if not property.codegen_properties.longhands)
-
-    # Returns a generator for the set of properties that are direction-aware (aka flow-sensitive). Sorted first by property group name and then by property name.
-    @property
-    def all_direction_aware_properties(self):
-        for group_name, property_group in sorted(self.logical_property_groups.items(), key=lambda x: x[0]):
-            for resolver, property in sorted(property_group["logical"].items(), key=lambda x: x[1].name):
-                yield property
 
     # Returns a generator for the set of properties that are in a logical property group, either logical or physical. Sorted first by property group name, then logical/physical, and then property name.
     @property
@@ -1491,45 +1218,24 @@ class StyleProperties:
 
 class DescriptorCodeGenProperties:
     schema = Schema(
-        Schema.Entry("longhands", allowed_types=[list]),
-        Schema.Entry("aliases", allowed_types=[list], default_value=[]),
-        Schema.Entry("enable-if", allowed_types=[str]),
-        Schema.Entry("settings-flag", allowed_types=[str]),
-        Schema.Entry("internal-only", allowed_types=[bool], default_value=False),
-        Schema.Entry("parser-function", allowed_types=[str]),
-        Schema.Entry(
-            "parser-function-allows-number-or-integer-input",
-            allowed_types=[bool],
-            default_value=False,
-        ),
-        Schema.Entry("parser-exported", allowed_types=[bool]),
-        Schema.Entry("skip-codegen", allowed_types=[bool], default_value=False),
-        Schema.Entry("skip-parser", allowed_types=[bool], default_value=False),
-        Schema.Entry("accepts-quirky-color", allowed_types=[bool], default_value=False),
-        Schema.Entry("accepts-quirky-length", allowed_types=[bool], default_value=False),
+        Schema.Entry("parser-function", allowed_types=[str], required=True),
     )
 
     descriptor_name: PropertyName
-
-    longhands: list[Longhand] | list[Descriptor] | None
-    aliases: list[str]
-    enable_if: str | None
-    settings_flag: str | None
-    internal_only: bool
-
-    parser_function: str | None
-    parser_function_allows_number_or_integer_input: bool
-    parser_exported: bool | None
-
-    skip_codegen: bool
-    skip_parser: bool
-
-    accepts_quirky_color: bool
-    accepts_quirky_length: bool
+    parser_function: str
 
     def __init__(self, descriptor_name: PropertyName, **dictionary):
         DescriptorCodeGenProperties.schema.set_attributes_from_dictionary(dictionary, instance=self)
         self.descriptor_name = descriptor_name
+
+        # The code shared with style properties reads these, which no descriptor sets.
+        self.longhands = None
+        self.internal_only = False
+        self.parser_function_allows_number_or_integer_input = False
+        self.parser_exported = None
+        self.skip_parser = False
+        self.accepts_quirky_color = False
+        self.accepts_quirky_length = False
 
         # By defining these to None, we can utilize the shared sorting method, StyleProperties._sort_by_descending_priority_and_name.
         self.top_priority = None
@@ -1546,9 +1252,6 @@ class DescriptorCodeGenProperties:
 
     @staticmethod
     def from_json(parsing_context: ParsingContext, key_path: str, name: str, json_value: dict):
-        if type(json_value) is list:
-            json_value = parsing_context.select_enabled_variant(json_value, label=f"{key_path}.codegen-properties")
-
         assert type(json_value) is dict
         DescriptorCodeGenProperties.schema.validate_dictionary(
             parsing_context,
@@ -1556,32 +1259,13 @@ class DescriptorCodeGenProperties:
             json_value,
             label=f"DescriptorCodeGenProperties",
         )
-
-        descriptor_name = PropertyName(name)
-
-        if "longhands" in json_value:
-            json_value["longhands"] = list(
-                compact_map(
-                    lambda value: Longhand.from_json(parsing_context, f"{key_path}.codegen-properties", value),
-                    json_value["longhands"],
-                )
-            )
-            if not json_value["longhands"]:
-                del json_value["longhands"]
-
-        if "parser-function" in json_value:
-            for entry_name in ["skip-parser", "longhands"]:
-                if entry_name in json_value:
-                    raise Exception(f"{key_path} can't have both 'parser-function' and '{entry_name}'.")
-
-        return DescriptorCodeGenProperties(descriptor_name, **json_value)
+        return DescriptorCodeGenProperties(PropertyName(name), **json_value)
 
 
 class Descriptor:
     schema = Schema(
         Schema.Entry("values", allowed_types=[list]),
-        Schema.Entry("codegen-properties", allowed_types=[dict, list]),
-        Schema.Entry("status", allowed_types=[dict, str], convert_to=Status),
+        Schema.Entry("codegen-properties", allowed_types=[dict]),
         Schema.Entry("specification", allowed_types=[dict], convert_to=Specification),
     )
 
@@ -1590,7 +1274,6 @@ class Descriptor:
 
     values: list[Value] | None
     codegen_properties: DescriptorCodeGenProperties
-    status: Status | None
     specification: Specification | None
 
     def __init__(self, descriptor_set_name: str, **dictionary):
@@ -1623,30 +1306,7 @@ class Descriptor:
         )
         json_value["codegen-properties"] = codegen_properties
 
-        if codegen_properties.enable_if is not None and not parsing_context.is_enabled(
-            conditional=codegen_properties.enable_if
-        ):
-            if parsing_context.verbose:
-                print(
-                    f"SKIPPED {name} due to failing to satisfy 'enable-if' condition, '{json_value['codegen-properties'].enable_if}', with active macro set"
-                )
-            return None
-
-        if codegen_properties.skip_codegen is not None and codegen_properties.skip_codegen:
-            if parsing_context.verbose:
-                print(f"SKIPPED {name} due to 'skip-codegen'")
-            return None
-
         if "values" in json_value:
-            if not (
-                codegen_properties.skip_parser
-                or codegen_properties.parser_function
-                or codegen_properties.longhands
-            ):
-                raise Exception(
-                    f"'{name}' must specify a 'skip-parser', 'parser-function' or 'longhands' when specifying a 'values' array."
-                )
-
             json_value["values"] = list(
                 filter(
                     lambda value: value is not None,
@@ -1658,17 +1318,6 @@ class Descriptor:
             )
 
         return Descriptor(descriptor_set_name, **json_value)
-
-    def _perform_fixups_for_longhands(self, all_descriptors: DescriptorSet):
-        # If 'longhands' was specified, replace the names with references to the Descriptor objects.
-        if self.codegen_properties.longhands:
-            assert type(self.codegen_properties.longhands) is list[Longhand]
-            self.codegen_properties.longhands = [
-                all_descriptors.all_by_name[longhand.value] for longhand in self.codegen_properties.longhands  # type: ignore
-            ]
-
-    def perform_fixups(self, all_descriptors: DescriptorSet):
-        self._perform_fixups_for_longhands(all_descriptors)
 
     # The name of its member in the struct of its at-rule's descriptors.
     @property
@@ -1687,10 +1336,6 @@ class Descriptor:
     def name(self):
         return self.descriptor_name.name
 
-    @property
-    def aliases(self):
-        return self.codegen_properties.aliases
-
 
 # Provides access to each descriptor in a grouped set of descriptor (e.g. @font-face, @counter-styles, etc.) There is
 # one of these per rule type, e.g. @font-face, @counter-styles, etc.
@@ -1708,8 +1353,6 @@ class DescriptorSet:
 
         self._all = None
 
-        self._perform_fixups()
-
     @staticmethod
     def from_json(parsing_context: ParsingContext, key_path: str, name: str, json_value: dict):
         return DescriptorSet(
@@ -1721,10 +1364,6 @@ class DescriptorSet:
                 )
             ),
         )
-
-    def _perform_fixups(self):
-        for descriptor in self.descriptors:
-            descriptor.perform_fixups(self)
 
     @property
     def rule_type(self):
@@ -1824,13 +1463,11 @@ class PropertiesAndDescriptors:
     style_properties: StyleProperties
     descriptors: Descriptors
 
-    _settings_flags: list[str] | None
     _render_style_storage_model: RenderStyleStorageTreeNode | None
 
     def __init__(self, style_properties: StyleProperties, descriptors: Descriptors):
         self.style_properties = style_properties
         self.descriptors = descriptors
-        self._settings_flags = None
         self._render_style_storage_model = None
 
     def __str__(self):
@@ -1855,13 +1492,9 @@ class PropertiesAndDescriptors:
         root = RenderStyleStorageTreeNode("RenderStyle")
 
         for property in self.style_properties.all:
-            if property.codegen_properties.skip_render_style:
-                continue
             if property.codegen_properties.is_logical:
                 continue
             if property.codegen_properties.longhands:
-                continue
-            if property.codegen_properties.cascade_alias:
                 continue
 
             if not property.codegen_properties.render_style_storage_path:
@@ -1888,32 +1521,10 @@ class PropertiesAndDescriptors:
 
         return root
 
-    # Returns a generator for the set of all properties and descriptors.
-    @property
-    def all_properties_and_descriptors(self):
-        return itertools.chain(self.style_properties.all, self.descriptors.all)
-
     # Returns a list of all the property or descriptor sets (e.g. 'style', '@counter-style', '@font-face', etc.).
     @property
     def all_sets(self):
         return [self.style_properties] + self.descriptors.descriptor_sets
-
-    # Returns the set of settings-flags used by any property. Uniqued and sorted lexically.
-    @property
-    def settings_flags(self):
-        if not self._settings_flags:
-            self._settings_flags = sorted(
-                list(
-                    set(
-                        [
-                            property.codegen_properties.settings_flag
-                            for property in self.style_properties.all
-                            if property.codegen_properties.settings_flag
-                        ]
-                    )
-                )
-            )
-        return self._settings_flags
 
     # Returns a tree representing the storage structure underlying RenderStyle.
     @property
@@ -2203,8 +1814,8 @@ class KeywordFastPathGenerator:
     def generate_definition(self, *, to: Writer):
         with to.function_block(signature=f"KRYS_NODISCARD static {self.signature.definition_string}"):
             # Build up a list of pairs of (value, return-expression-to-use-for-value), taking
-            # into account settings flags and mode checks for internal values. Leave the return
-            # expression as an empty array for the default return expression "return true;".
+            # into account mode checks for internal values. Leave the return expression as an
+            # empty array for the default return expression "return true;".
 
             ValueReturnExpression = collections.namedtuple(
                 "ValueReturnExpression", ["value", "return_expression"]
@@ -2213,11 +1824,6 @@ class KeywordFastPathGenerator:
 
             for value in self.values:
                 return_expression: list[str] = []
-                if value.settings_flag:
-                    if value.settings_flag.startswith("DeprecatedGlobalSettings::"):
-                        return_expression.append(value.settings_flag)
-                    else:
-                        return_expression.append(f"state.Context.{value.settings_flag}")
                 if value.is_internal:
                     return_expression.append("IsUASheetBehavior(state.Context.Mode)")
 
@@ -2478,20 +2084,12 @@ class ParsingContext:
             Schema.Entry("instructions", allowed_types=[list], required=True),
             Schema.Entry("properties", allowed_types=[dict], required=True),
             Schema.Entry("descriptors", allowed_types=[dict], required=True),
-            Schema.Entry("categories", allowed_types=[dict], required=True),
         )
 
-    def __init__(
-        self,
-        json_value: dict,
-        *,
-        defines_string: str | None,
-        verbose: bool,
-    ):
+    def __init__(self, json_value: dict, *, verbose: bool):
         ParsingContext.TopLevelObject.schema.validate_dictionary(self, "$", json_value, label="top level object")
 
         self.json_value = json_value
-        self.conditionals = frozenset(define for define in re.split(r"[,\s]+", defines_string or "") if define)
         self.verbose = verbose
         self.parsed_properties_and_descriptors = None
 
@@ -2500,23 +2098,6 @@ class ParsingContext:
             self,
             properties_json_value=self.json_value["properties"],
             descriptors_json_value=self.json_value["descriptors"],
-        )
-
-    def is_enabled(self, *, conditional: str):
-        if conditional[0] == "!":
-            return conditional[1:] not in self.conditionals
-        return conditional in self.conditionals
-
-    def select_enabled_variant(self, variants: list[dict], *, label: str):
-        for variant in variants:
-            if "enable-if" not in variant:
-                raise Exception(f"Invalid conditional definition for '{label}'. No 'enable-if' property found.")
-
-            if self.is_enabled(conditional=variant["enable-if"]):
-                return variant
-
-        raise Exception(
-            f"Invalid conditional definition for '{label}'. No 'enable-if' property matched the active set."
         )
 
 
@@ -2733,8 +2314,6 @@ class GeneratePropertyId:
 
             with writer.namespace(namespace="krys::web"):
                 writer.write("class WritingMode;")
-                writer.newline()
-                writer.write("struct Settings;")
             writer.newline()
 
             with writer.namespace(namespace="krys::web::css"):
@@ -2807,7 +2386,7 @@ class GeneratePropertyId:
                     KRYS_NODISCARD bool AnimationUsesNonNormalizedDiscreteInterpolation(PropertyId id) noexcept;
 
                     /// @brief Whether animations of @p id can run off the main thread.
-                    KRYS_NODISCARD bool AnimationIsAccelerated(PropertyId id, const Settings &settings) noexcept;
+                    KRYS_NODISCARD bool AnimationIsAccelerated(PropertyId id) noexcept;
 
                     /// @brief The physical properties logical properties resolve to, which depend on the writing mode.
                     KRYS_NODISCARD Span<const PropertyId> PhysicalProperties() noexcept;""")
@@ -2821,7 +2400,6 @@ class GeneratePropertyId:
                 headers=[
                     "Krystal.Web/Css/Syntax/ParserContext.hpp",
                     "Krystal.Web/Graphics/Geometry/BoxSides.hpp",
-                    "Krystal.Web/Page/Settings.hpp",
                     "Krystal.Web/Text/WritingMode.hpp",
                 ],
                 system_headers=["algorithm"],
@@ -2959,13 +2537,8 @@ class GeneratePropertyId:
                 ],
             )
 
-            with writer.namespace(namespace="krys::web"):
-                writer.write("struct Settings;")
-            writer.newline()
-
             with writer.namespace(namespace="krys::web::css"):
                 self._generate_property_id_hpp_property_constants(to=writer)
-                self._generate_property_id_hpp_property_settings(to=writer)
                 self._generate_property_id_hpp_declarations(to=writer)
                 writer.newline()
                 writer.write("consteval PropertyId MaxEnumValue(PropertyId) noexcept")
@@ -3113,30 +2686,12 @@ class GeneratePropertyId:
             to.write(f"constexpr bool operator==(PropertyId other) const noexcept {{ return value == other; }}")
         to.newline()
 
-    def _generate_property_id_hpp_property_settings(self, *, to: Writer):
-        settings_variable_declarations = (
-            f"bool {flag} : 1 {{false}};" for flag in self.properties_and_descriptors.settings_flags
-        )
-
-        with to.struct_block(name="PropertySettings"):
-            to.write_lines(settings_variable_declarations)
-            to.newline()
-            to.write(f"PropertySettings() noexcept = default;")
-            to.write(f"explicit PropertySettings(const Settings &settings) noexcept;")
-            to.newline()
-            to.write(f"KRYS_NODISCARD size_t Hash() const noexcept;")
-        to.newline()
-
-        to.write(f"KRYS_NODISCARD bool operator==(const PropertySettings &, const PropertySettings &) noexcept;")
-        to.newline()
-
     def _generate_property_id_hpp_declarations(self, *, to: Writer):
         to.write_block("""\
             KRYS_NODISCARD bool IsInternal(PropertyId id) noexcept;
 
-            KRYS_NODISCARD bool IsExposed(PropertyId id, const PropertySettings *) noexcept;
-            
-            KRYS_NODISCARD bool IsExposed(PropertyId id, const PropertySettings &) noexcept;
+            /// @brief Whether @p id is a property style sheets and the CSSOM can use: valid and not internal.
+            KRYS_NODISCARD bool IsExposed(PropertyId id) noexcept;
 
             KRYS_NODISCARD PropertyId FindProperty(CSSOMStringView characters) noexcept;
 
@@ -3145,8 +2700,6 @@ class GeneratePropertyId:
             /// @brief The property's name as an IDL attribute: camel-cased (`backgroundColor`), with a leading
             /// dash dropped (`webkitLineClamp`).
             KRYS_NODISCARD CSSOMString NameForIDL(PropertyId id) noexcept;
-
-            KRYS_NODISCARD PropertyId CascadeAliasProperty(PropertyId id) noexcept;
 
             template<PropertyId First, PropertyId Last>
             struct PropertiesRange
@@ -3251,21 +2804,7 @@ class GeneratePropertyId:
             )
 
             self._generate_is_exposed_functions(to=writer)
-            self.generation_context.generate_property_id_switch_function(
-                to=writer,
-                signature="PropertyId CascadeAliasProperty(PropertyId id) noexcept",
-                iterable=(
-                    p
-                    for p in self.properties_and_descriptors.style_properties.all
-                    if p.codegen_properties.cascade_alias
-                ),
-                mapping=lambda p: f"return {p.codegen_properties.cascade_alias.id};",
-                default="return id;",
-            )
 
-            self._generate_css_property_settings_constructor(to=writer)
-            self._generate_css_property_settings_operator_equal(to=writer)
-            self._generate_css_property_settings_hash(to=writer)
 
             writer.write("}")  # closes namespace krys::web
 
@@ -3277,7 +2816,6 @@ class GeneratePropertyId:
                 headers=[
                     "Krystal.Web/Css/Syntax/ParserContext.hpp",
                     "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
-                    "Krystal.Web/Page/Settings.hpp",
                     "Krystal.Core/Strings/ASCII.hpp",
                     "Krystal.Core/Containers/SmallList.hpp",
                     "Krystal.Core/Strings/String.hpp",
@@ -3332,24 +2870,14 @@ class GeneratePropertyId:
             %enum""")
 
     def _generate_gperf_keywords(self, *, to: Writer):
-        # Use a set to automatically deduplicate entries that would cause gperf hash collisions.
-        # This handles cases where the same alias (like "font-stretch") is defined multiple times.
-        all_entries_set: set[str] = set()
-
-        # Add property names.
-        for property in self.properties_and_descriptors.style_properties.all:
-            all_entries_set.add(f"{property.name}, static_cast<uint16>({property.id})")
-
-        # Add aliases.
-        for property in self.properties_and_descriptors.style_properties.all:
-            for alias in property.aliases:
-                all_entries_set.add(f"{alias}, static_cast<uint16>({property.id})")
-
-        # Sort for consistent output.
-        all_property_names_and_aliases_with_ids = sorted(all_entries_set)
+        # Sorted for consistent output.
+        all_property_names_with_ids = sorted(
+            f"{property.name}, static_cast<uint16>({property.id})"
+            for property in self.properties_and_descriptors.style_properties.all
+        )
 
         to.write("%%")
-        to.write_lines(all_property_names_and_aliases_with_ids)
+        to.write_lines(all_property_names_with_ids)
         to.write("%%")
         to.write("// NOLINTEND")
 
@@ -3435,39 +2963,10 @@ class GeneratePropertyId:
         to.newline()
 
     def _generate_is_exposed_functions(self, *, to: Writer):
-        with to.namespace(namespace=""):
-            self.generation_context.generate_property_id_switch_function(
-                to=to,
-                signature="KRYS_NODISCARD bool IsExposedNotInvalidAndNotInternal(KRYS_MAYBE_UNUSED PropertyId id, KRYS_MAYBE_UNUSED const PropertySettings &settings) noexcept",
-                iterable=(p for p in self.properties_and_descriptors.style_properties.all if p.codegen_properties.settings_flag),
-                mapping=lambda p: f"return settings.{p.codegen_properties.settings_flag};",
-                default="return true;",
-            )
-
         to.write_block("""\
-                KRYS_NODISCARD bool IsExposed(PropertyId id, const PropertySettings *settings) noexcept
+                bool IsExposed(PropertyId id) noexcept
                 {
-                  if (id == PropertyId::Invalid || IsInternal(id))
-                  {
-                    return false;
-                  }
-
-                  if (!settings)
-                  {
-                    return true;
-                  }
-
-                  return IsExposedNotInvalidAndNotInternal(id, *settings);
-                }
-
-                KRYS_NODISCARD bool IsExposed(PropertyId id, const PropertySettings &settings) noexcept
-                {
-                  if (id == PropertyId::Invalid || IsInternal(id))
-                  {
-                    return false;
-                  }
-
-                  return IsExposedNotInvalidAndNotInternal(id, settings);
+                  return id != PropertyId::Invalid && !IsInternal(id);
                 }""")
         to.newline()
 
@@ -3549,13 +3048,13 @@ class GeneratePropertyId:
 
         self.generation_context.generate_property_id_switch_function(
             to=to,
-            signature="bool AnimationIsAccelerated(PropertyId id, KRYS_MAYBE_UNUSED const Settings &settings) noexcept",
+            signature="bool AnimationIsAccelerated(PropertyId id) noexcept",
             iterable=(
                 p
                 for p in self.properties_and_descriptors.style_properties.all
                 if p.codegen_properties.animation_wrapper_acceleration
             ),
-            mapping=lambda p: f"return {self._property_is_accelerated_return_clause(p)};",
+            mapping=lambda p: "return true;",
             default="return false;",
         )
 
@@ -3583,96 +3082,6 @@ class GeneratePropertyId:
             "Span<const PropertyId> PhysicalProperties() noexcept",
             sorted(list(set(physical_properties)), key=lambda x: x.id),
         )
-
-    def _unused_all_accelerated_animation_properties(self, *, to: Writer):
-        # FIXME: The accelerated animation properties, once there are accelerated animations.
-        with to.function_block(
-            signature="Span<const PropertyId> AllAcceleratedAnimationProperties(KRYS_MAYBE_UNUSED const Settings &settings) noexcept",
-        ):
-            to.write("constexpr static Array propertiesExcludingThreadedOnly {")
-            with to.indent():
-                has_threaded_acceleration = False
-                for property in self.properties_and_descriptors.style_properties.all:
-                    if property.codegen_properties.animation_wrapper_acceleration is None:
-                        continue
-                    if property.codegen_properties.animation_wrapper_acceleration == "threaded-only":
-                        has_threaded_acceleration = True
-                        continue
-                    to.write(f"{property.id},")
-            to.write("};")
-            to.newline()
-
-            if has_threaded_acceleration:
-                to.write("constexpr static Array PropertiesIncludingThreadedOnly {")
-                with to.indent():
-                    for property in self.properties_and_descriptors.style_properties.all:
-                        if property.codegen_properties.animation_wrapper_acceleration is None:
-                            continue
-                        to.write(f"{property.id},")
-                to.write("};")
-
-                to.write(
-                    f"if (settings.ThreadedScrollDrivenAnimationsEnabled() || settings.ThreadedTimeBasedAnimationsEnabled())"
-                )
-                with to.block():
-                    to.write("return Span<const PropertyId> {PropertiesIncludingThreadedOnly};")
-                to.newline()
-
-            to.write("return Span<const PropertyId> {PropertiesExcludingThreadedOnly};")
-
-    def _generate_css_property_settings_constructor(self, *, to: Writer):
-        # `Settings` names its members in PascalCase: `useSystemAppearance` is `Settings::UseSystemAppearance`.
-        settings_initializers = [
-            f"{flag}(settings.{flag[0].upper()}{flag[1:]})" for flag in self.properties_and_descriptors.settings_flags
-        ]
-
-        to.write(f"PropertySettings::PropertySettings(KRYS_MAYBE_UNUSED const Settings &settings) noexcept")
-        with to.indent():
-            if settings_initializers:
-                first_settings_initializer, *remaining_settings_initializers = settings_initializers
-                to.write(f": {first_settings_initializer}")
-                to.write_lines((f", {initializer}" for initializer in remaining_settings_initializers))
-
-        to.write("{")
-        to.write("}")
-        to.newline()
-
-    def _generate_css_property_settings_operator_equal(self, *, to: Writer):
-        expressions = [f"a.{flag} == b.{flag}" for flag in self.properties_and_descriptors.settings_flags]
-
-        with to.function_block(signature="bool operator==(KRYS_MAYBE_UNUSED const PropertySettings &a, KRYS_MAYBE_UNUSED const PropertySettings &b) noexcept"):
-            if not expressions:
-                to.write("return true;")
-            else:
-                first, *rest = expressions
-                to.write(f"return {first}" + ("" if rest else ";"))
-                with to.indent():
-                    for i, expression in enumerate(rest):
-                        to.write(f"&& {expression}" + (";" if i == len(rest) - 1 else ""))
-        to.newline()
-
-    def _generate_css_property_settings_hash(self, *, to: Writer):
-        expressions = [
-            f"static_cast<uint64>({flag}) << {i}"
-            for (i, flag) in enumerate(self.properties_and_descriptors.settings_flags)
-        ]
-
-        with to.function_block(signature="size_t PropertySettings::Hash() const noexcept"):
-            if not expressions:
-                to.write("return 0;")
-            else:
-                first, *rest = expressions
-                to.write(f"uint64 bits = {first}" + ("" if rest else ";"))
-                with to.indent():
-                    for i, expression in enumerate(rest):
-                        to.write(f"| {expression}" + (";" if i == len(rest) - 1 else ""))
-                to.write(f"return FastHash<uint64> {{}}(bits);")
-        to.newline()
-
-    def _property_is_accelerated_return_clause(self, p):
-        if p.codegen_properties.animation_wrapper_acceleration == "threaded-only":
-            return "settings.ThreadedScrollDrivenAnimationsEnabled() || settings.ThreadedTimeBasedAnimationsEnabled()"
-        return "true"
 
 
 # The parsers of the properties, and the specified types they return.
@@ -4378,7 +3787,7 @@ class GeneratePropertyParsing:
         with to.function_block(
             signature=f"Maybe<Property> PropertyParsing::Parse{parsing_collection.id}{'Longhand' if parsing_collection.supports_shorthands else ''}(TokenRange &range, PropertyId id, PropertyParserState &state) noexcept"
         ):
-            to.write(f"if (!IsExposed(id, state.Context.PropertySettings) && !IsInternal(id))")
+            to.write(f"if (!IsExposed(id) && !IsInternal(id))")
             with to.block():
                 to.write(
                     f"// Allow internal properties as we use them to parse several internal-only-shorthands (e.g. background-repeat),"
@@ -4458,17 +3867,6 @@ class GeneratePropertyParsing:
                         continue
 
                     with to.case_block(case=consumer.property.id):
-                        if (
-                            consumer.property.codegen_properties.settings_flag
-                            and not consumer.property.codegen_properties.internal_only
-                        ):
-                            to.write(
-                                f"if (!state.Context.PropertySettings.{consumer.property.codegen_properties.settings_flag})"
-                            )
-                            with to.block():
-                                to.write(f"krys_debug_assert(false);")
-                                to.write(f"return false;")
-
                         if consumer.property.codegen_properties.parser_function:
                             to.write(
                                 f"return {consumer.property.codegen_properties.parser_function}(range, state, {consumer.property.codegen_properties.parser_shorthand}(), result);"
@@ -4914,7 +4312,7 @@ class GenerateStyleBuilderLonghandTraits:
         initial = f"&css::ComputedStyle::{codegen.render_style_initial}"
         if codegen.coordinated_value_list_property:
             base = (
-                f"CoordinatedListLonghand<css::{property.id_or_cascade_alias_id}, {codegen.coordinated_value_list_property_item_type}, "
+                f"CoordinatedListLonghand<css::{property.id}, {codegen.coordinated_value_list_property_item_type}, "
                 f"{property.type_name_for_coordinated_value_list}, &RenderStyle::{property.method_name_for_ensure_coordinated_value_list}, "
                 f"&RenderStyle::{property.method_name_for_get_coordinated_value_list}>"
             )
@@ -4979,7 +4377,7 @@ class GenerateStyleExtractorGenerated:
             to.write(f"{GenerateStyleExtractorGenerated.wrap_in_serialiser(property, 'value')};")
         to.write("};")
         to.write(
-            f"ExtractCoordinatedValueListSerialisation<css::{property.id_or_cascade_alias_id}>(extractorState, builder, extractorState.Style.{property.method_name_for_get_coordinated_value_list}(), mapper);"
+            f"ExtractCoordinatedValueListSerialisation<css::{property.id}>(extractorState, builder, extractorState.Style.{property.method_name_for_get_coordinated_value_list}(), mapper);"
         )
 
     # All other property value getters.
@@ -5299,13 +4697,6 @@ class GenerateStyleInterpolationWrapperMap:
                 else:
                     property_wrapper_parameters += [f"&{style_type}::{setter}"]
 
-                # Add property type specific parameters
-
-                # Add additional specified parameters
-                if property.codegen_properties.animation_wrapper_requires_additional_parameters is not None:
-                    property_wrapper_parameters += (
-                        property.codegen_properties.animation_wrapper_requires_additional_parameters
-                    )
 
         return f"new {property_wrapper_type}({', '.join(property_wrapper_parameters)})"
 
@@ -5525,13 +4916,9 @@ class GenerateStyleComputedStyleProperties:
 
     def _generate_property_function_declarations(self, *, to: Writer):
         for property in self.style_properties.all:
-            if property.codegen_properties.skip_render_style:
-                continue
             if property.codegen_properties.is_logical:
                 continue
             if property.codegen_properties.longhands:
-                continue
-            if property.codegen_properties.cascade_alias:
                 continue
             if property.codegen_properties.coordinated_value_list_property:
                 continue
@@ -5717,15 +5104,11 @@ class GenerateStyleComputedStyleProperties:
 
     def _generate_getters_inlines_property_function_definitions(self, *, to: Writer):
         for property in self.style_properties.all:
-            if property.codegen_properties.skip_render_style:
-                continue
             if property.codegen_properties.skip_render_style_getter:
                 continue
             if property.codegen_properties.is_logical:
                 continue
             if property.codegen_properties.longhands:
-                continue
-            if property.codegen_properties.cascade_alias:
                 continue
             if property.codegen_properties.coordinated_value_list_property:
                 continue
@@ -6035,15 +5418,11 @@ class GenerateStyleComputedStyleProperties:
 
     def _generate_setters_inlines_property_function_definitions(self, *, to):
         for property in self.style_properties.all:
-            if property.codegen_properties.skip_render_style:
-                continue
             if property.codegen_properties.skip_render_style_setter:
                 continue
             if property.codegen_properties.is_logical:
                 continue
             if property.codegen_properties.longhands:
-                continue
-            if property.codegen_properties.cascade_alias:
                 continue
             if property.codegen_properties.coordinated_value_list_property:
                 continue
@@ -6369,15 +5748,11 @@ class GenerateStyleComputedStyleProperties:
 
     def _generate_initial_inlines_property_function_definitions(self, *, to: Writer):
         for property in self.style_properties.all:
-            if property.codegen_properties.skip_render_style:
-                continue
             if property.codegen_properties.skip_render_style_initial:
                 continue
             if property.codegen_properties.is_logical:
                 continue
             if property.codegen_properties.longhands:
-                continue
-            if property.codegen_properties.cascade_alias:
                 continue
             if property.codegen_properties.coordinated_value_list_property:
                 continue

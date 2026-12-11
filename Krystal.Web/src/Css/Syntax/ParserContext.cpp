@@ -27,7 +27,6 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
-#include "Krystal.Web/Page/Settings.hpp"
 
 namespace krys::web::css
 {
@@ -72,8 +71,6 @@ namespace krys::web::css
     Charset = charset;
     Mode = document.InQuirksMode() ? ParserMode::HTMLQuirks : ParserMode::HTMLStandard;
     IsHTMLDocument = Is<HTMLDocument>(document);
-
-    PropertySettings = css::PropertySettings(document.GetSettings());
     // FIXME: The media text track display quirk, once documents have quirks.
   }
 
@@ -88,6 +85,6 @@ namespace krys::web::css
     uint32 bits = static_cast<uint32>(IsHTMLDocument) << 0
                   | static_cast<uint32>(cssInternalAutoBaseParsingEnabled) << 1
                   | static_cast<uint32>(webkitMediaTextTrackDisplayQuirkEnabled) << 2;
-    return krys::CombineFastHashes(BaseUrl, Charset, PropertySettings, Mode, bits);
+    return krys::CombineFastHashes(BaseUrl, Charset, Mode, bits);
   }
 }
