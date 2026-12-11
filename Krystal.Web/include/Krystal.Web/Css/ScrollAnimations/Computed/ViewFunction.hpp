@@ -60,7 +60,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::ViewFunctionParameters>
   {
-    void operator()(StringBuilder &, const computed::ViewFunctionParameters &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::ViewFunctionParameters &) noexcept;
   };
 }
 

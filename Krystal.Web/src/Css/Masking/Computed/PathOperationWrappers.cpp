@@ -87,17 +87,16 @@ namespace krys::web::css::traits
 {
   void Serialise<computed::BasicShapePath>::operator()(StringBuilder &builder,
                                                        const computed::BasicShapePath &shape,
-                                                       const RenderStyle &style,
                                                        computed::PathConversion conversion) noexcept
   {
     if (shape.ReferenceBox() == CSSBoxType::BoxMissing)
     {
-      css::Serialise(builder, shape.GetShape(), style, conversion);
+      css::Serialise(builder, shape.GetShape(), conversion);
       return;
     }
 
-    css::Serialise(builder, shape.GetShape(), style, conversion);
+    css::Serialise(builder, shape.GetShape(), conversion);
     builder.Append(u8' ');
-    css::Serialise(builder, shape.ReferenceBox(), style);
+    css::Serialise(builder, shape.ReferenceBox());
   }
 }

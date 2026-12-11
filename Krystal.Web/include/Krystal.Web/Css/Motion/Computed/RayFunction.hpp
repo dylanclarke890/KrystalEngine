@@ -79,7 +79,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::Ray>
   {
-    void operator()(StringBuilder &, const computed::Ray &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::Ray &) noexcept;
   };
 }
 

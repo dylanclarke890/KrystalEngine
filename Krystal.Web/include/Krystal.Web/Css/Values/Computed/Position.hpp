@@ -130,7 +130,7 @@ namespace krys::web::css::traits
   struct ToSpecified<specified::TwoComponentPositionHorizontal>
   {
     KRYS_NODISCARD specified::TwoComponentPositionHorizontal
-      operator()(const computed::TwoComponentPositionHorizontal &, const RenderStyle &) noexcept;
+      operator()(const computed::TwoComponentPositionHorizontal &) noexcept;
   };
 
   template <>
@@ -144,7 +144,7 @@ namespace krys::web::css::traits
   struct ToSpecified<specified::TwoComponentPositionVertical>
   {
     KRYS_NODISCARD specified::TwoComponentPositionVertical
-      operator()(const computed::TwoComponentPositionVertical &, const RenderStyle &) noexcept;
+      operator()(const computed::TwoComponentPositionVertical &) noexcept;
   };
 
   template <>
@@ -157,7 +157,7 @@ namespace krys::web::css::traits
   template <>
   struct ToSpecified<specified::Position>
   {
-    KRYS_NODISCARD specified::Position operator()(const computed::Position &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD specified::Position operator()(const computed::Position &) noexcept;
   };
 
   template <>
@@ -170,7 +170,7 @@ namespace krys::web::css::traits
   template <>
   struct ToSpecified<specified::PositionX>
   {
-    KRYS_NODISCARD specified::PositionX operator()(const computed::PositionX &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD specified::PositionX operator()(const computed::PositionX &) noexcept;
   };
 
   template <>
@@ -183,7 +183,7 @@ namespace krys::web::css::traits
   template <>
   struct ToSpecified<specified::PositionY>
   {
-    KRYS_NODISCARD specified::PositionY operator()(const computed::PositionY &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD specified::PositionY operator()(const computed::PositionY &) noexcept;
   };
 
   template <>

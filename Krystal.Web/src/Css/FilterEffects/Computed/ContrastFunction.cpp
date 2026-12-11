@@ -34,11 +34,9 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD specified::Contrast ToSpecifiedContrast(const krys::FilterFunction &function,
-                                                         const RenderStyle &style) noexcept
+  KRYS_NODISCARD specified::Contrast ToSpecifiedContrast(const krys::FilterFunction &function) noexcept
   {
-    return {
-      specified::Contrast::Parameter {ToSpecified(computed::Number<NonNegative> {function.Amount}, style)}};
+    return {specified::Contrast::Parameter {ToSpecified(computed::Number<NonNegative> {function.Amount})}};
   }
 
   KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Contrast &filter,

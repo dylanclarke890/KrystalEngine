@@ -40,10 +40,9 @@ namespace krys::web::css
   {
     return {
       .Color = ToSpecified<specified::Color>(shadow.Colour, style),
-      .Location = {ToSpecified(computed::Length<All> {static_cast<float>(shadow.Location.X())}, style),
-                   ToSpecified(computed::Length<All> {static_cast<float>(shadow.Location.Y())}, style)},
-      .StdDeviation =
-        ToSpecified(computed::Length<NonNegative> {static_cast<float>(shadow.StdDeviation)}, style),
+      .Location = {ToSpecified(computed::Length<All> {static_cast<float>(shadow.Location.X())}),
+                   ToSpecified(computed::Length<All> {static_cast<float>(shadow.Location.Y())})},
+      .StdDeviation = ToSpecified(computed::Length<NonNegative> {static_cast<float>(shadow.StdDeviation)}),
     };
   }
 

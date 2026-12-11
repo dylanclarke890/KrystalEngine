@@ -75,12 +75,11 @@ namespace krys::web::css::traits
   }
 
   void Serialise<computed::BasicShape>::operator()(StringBuilder &builder, const computed::BasicShape &value,
-                                                   const RenderStyle &style,
                                                    computed::PathConversion conversion) noexcept
   {
     krys::SwitchOn(
-      value, [&](const computed::PathFunction &path) { css::Serialise(builder, path, style, conversion); },
-      [&](const auto &shape) { css::Serialise(builder, shape, style); });
+      value, [&](const computed::PathFunction &path) { css::Serialise(builder, path, conversion); },
+      [&](const auto &shape) { css::Serialise(builder, shape); });
   }
 
   bool Blend<computed::BasicShape>::CanBlend(const computed::BasicShape &a,

@@ -46,8 +46,7 @@ namespace krys::web::css
   struct FilterValue;
   class StyleBuilderState;
 
-  KRYS_NODISCARD specified::Contrast ToSpecifiedContrast(const krys::FilterFunction &,
-                                                         const RenderStyle &) noexcept;
+  KRYS_NODISCARD specified::Contrast ToSpecifiedContrast(const krys::FilterFunction &) noexcept;
 
   KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Contrast &,
                                                          const StyleBuilderState &) noexcept;

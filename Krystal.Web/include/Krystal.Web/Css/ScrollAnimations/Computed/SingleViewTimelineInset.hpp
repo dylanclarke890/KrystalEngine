@@ -107,9 +107,6 @@ namespace krys::web::css
   KRYS_NODISCARD computed::SingleViewTimelineInset
     ToComputedInsetItem(const specified::SingleViewTimelineInset &item,
                         const StyleBuilderState &state) noexcept;
-
-  KRYS_NODISCARD specified::SingleViewTimelineInset
-    ToSpecifiedInsetItem(const computed::SingleViewTimelineInset &item, const RenderStyle &style) noexcept;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleViewTimelineInset::Length)

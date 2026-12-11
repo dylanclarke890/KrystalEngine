@@ -248,30 +248,24 @@ namespace krys::web::css::traits
         switch (function.Type)
         {
           case Kind::Grayscale:
-            return specified::FilterData {
-              specified::GrayscaleFunction {css::ToSpecifiedGrayscale(function, style)}};
+            return specified::FilterData {specified::GrayscaleFunction {css::ToSpecifiedGrayscale(function)}};
           case Kind::Sepia:
-            return specified::FilterData {specified::SepiaFunction {css::ToSpecifiedSepia(function, style)}};
+            return specified::FilterData {specified::SepiaFunction {css::ToSpecifiedSepia(function)}};
           case Kind::Saturate:
-            return specified::FilterData {
-              specified::SaturateFunction {css::ToSpecifiedSaturate(function, style)}};
+            return specified::FilterData {specified::SaturateFunction {css::ToSpecifiedSaturate(function)}};
           case Kind::HueRotate:
-            return specified::FilterData {
-              specified::HueRotateFunction {css::ToSpecifiedHueRotate(function, style)}};
+            return specified::FilterData {specified::HueRotateFunction {css::ToSpecifiedHueRotate(function)}};
           case Kind::Invert:
-            return specified::FilterData {
-              specified::InvertFunction {css::ToSpecifiedInvert(function, style)}};
+            return specified::FilterData {specified::InvertFunction {css::ToSpecifiedInvert(function)}};
           case Kind::Opacity:
-            return specified::FilterData {
-              specified::OpacityFunction {css::ToSpecifiedOpacity(function, style)}};
+            return specified::FilterData {specified::OpacityFunction {css::ToSpecifiedOpacity(function)}};
           case Kind::Brightness:
             return specified::FilterData {
-              specified::BrightnessFunction {css::ToSpecifiedBrightness(function, style)}};
+              specified::BrightnessFunction {css::ToSpecifiedBrightness(function)}};
           case Kind::Contrast:
-            return specified::FilterData {
-              specified::ContrastFunction {css::ToSpecifiedContrast(function, style)}};
+            return specified::FilterData {specified::ContrastFunction {css::ToSpecifiedContrast(function)}};
           case Kind::Blur:
-            return specified::FilterData {specified::BlurFunction {css::ToSpecifiedBlur(function, style)}};
+            return specified::FilterData {specified::BlurFunction {css::ToSpecifiedBlur(function)}};
           case Kind::DropShadow: break;
         }
         krys_unreachable();

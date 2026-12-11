@@ -34,11 +34,10 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD specified::Grayscale ToSpecifiedGrayscale(const krys::FilterFunction &function,
-                                                           const RenderStyle &style) noexcept
+  KRYS_NODISCARD specified::Grayscale ToSpecifiedGrayscale(const krys::FilterFunction &function) noexcept
   {
     return {specified::Grayscale::Parameter {
-      ToSpecified(computed::Number<ClosedUnitRangeClampUpper> {function.Amount}, style)}};
+      ToSpecified(computed::Number<ClosedUnitRangeClampUpper> {function.Amount})}};
   }
 
   KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Grayscale &filter,

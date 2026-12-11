@@ -118,7 +118,6 @@ namespace krys::web::css::traits
   }
 
   void Serialise<computed::Path>::operator()(StringBuilder &builder, const computed::Path &value,
-                                             const RenderStyle &,
                                              computed::PathConversion conversion) noexcept
   {
     const bool isEvenOdd = css::ComputeWindRule(value) == WindRule::EvenOdd;

@@ -43,7 +43,7 @@
 
 namespace krys::web::css::specified::calc
 {
-  Ref<Value> Value::Create(const computed::calc::Value &value, const RenderStyle &style) noexcept
+  Ref<Value> Value::Create(const computed::calc::Value &value) noexcept
   {
     auto kind = value.GetKind();
     auto range = value.GetRange();
@@ -51,7 +51,6 @@ namespace krys::web::css::specified::calc
     auto toSpecifiedOptions = computed::calc::ToSpecifiedOptions {
       .Kind = kind,
       .Range = range,
-      .Style = style,
     };
     return Value::Create(kind, range, computed::calc::ToSpecified(value.GetTree(), toSpecifiedOptions));
   }

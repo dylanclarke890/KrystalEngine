@@ -46,8 +46,7 @@ namespace krys::web::css
   struct FilterValue;
   class StyleBuilderState;
 
-  KRYS_NODISCARD specified::Sepia ToSpecifiedSepia(const krys::FilterFunction &,
-                                                   const RenderStyle &) noexcept;
+  KRYS_NODISCARD specified::Sepia ToSpecifiedSepia(const krys::FilterFunction &) noexcept;
 
   KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Sepia &,
                                                          const StyleBuilderState &) noexcept;

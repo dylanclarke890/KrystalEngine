@@ -47,14 +47,13 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
-  void Serialise<computed::ViewFunctionParameters>::operator()(StringBuilder &builder,
-                                                               const computed::ViewFunctionParameters &value,
-                                                               const RenderStyle &style) noexcept
+  void Serialise<computed::ViewFunctionParameters>::operator()(
+    StringBuilder &builder, const computed::ViewFunctionParameters &value) noexcept
   {
     bool needsSpace = false;
     if (value.Axis != ScrollAxis::Block)
     {
-      css::Serialise(builder, value.Axis, style);
+      css::Serialise(builder, value.Axis);
       needsSpace = true;
     }
 
@@ -69,7 +68,7 @@ namespace krys::web::css::traits
       {
         builder.Append(u8' ');
       }
-      css::Serialise(builder, value.Insets.Start(), style);
+      css::Serialise(builder, value.Insets.Start());
     }
     else
     {
@@ -78,9 +77,9 @@ namespace krys::web::css::traits
         builder.Append(u8' ');
       }
 
-      css::Serialise(builder, value.Insets.Start(), style);
+      css::Serialise(builder, value.Insets.Start());
       builder.Append(u8' ');
-      css::Serialise(builder, value.Insets.End(), style);
+      css::Serialise(builder, value.Insets.End());
     }
   }
 }

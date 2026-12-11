@@ -38,11 +38,6 @@
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 
-namespace krys::web
-{
-  class RenderStyle;
-}
-
 namespace krys::web::css::computed::calc
 {
   class Value;
@@ -79,7 +74,7 @@ namespace krys::web::css::specified::calc
     KRYS_NODISCARD static RefPtr<Value> Parse(TokenRange &, PropertyParserState &, NumericKind, NumericRange,
                                               AllowedSymbols, NumberParsingOptions) noexcept;
 
-    KRYS_NODISCARD static Ref<Value> Create(const computed::calc::Value &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD static Ref<Value> Create(const computed::calc::Value &) noexcept;
 
     KRYS_NODISCARD static Ref<Value> Create(NumericKind, NumericRange, calc::Tree &&) noexcept;
 

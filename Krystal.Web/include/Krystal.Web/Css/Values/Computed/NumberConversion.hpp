@@ -224,9 +224,9 @@ namespace krys::web::css::traits
   {
     template <computed::Calc TValue>
     requires SameType<typename TValue::CSS::Calc, T>
-    KRYS_NODISCARD T operator()(const TValue &value, const RenderStyle &style) noexcept
+    KRYS_NODISCARD T operator()(const TValue &value) noexcept
     {
-      return T {specified::calc::Value::Create(value.Calculation(), style)};
+      return T {specified::calc::Value::Create(value.Calculation())};
     }
   };
 
@@ -235,13 +235,13 @@ namespace krys::web::css::traits
   {
     template <computed::Numeric TValue>
     requires SameType<typename TValue::CSS, T>
-    KRYS_NODISCARD T operator()(const TValue &value, const RenderStyle &style) noexcept
+    KRYS_NODISCARD T operator()(const TValue &value) noexcept
     {
       if constexpr (computed::DimensionPercentageNumeric<TValue>)
       {
         return krys::SwitchOn(
-          value, [&](const typename TValue::Calc &calc) -> T
-          { return css::ToSpecified<typename T::Calc>(calc, style); },
+          value,
+          [&](const typename TValue::Calc &calc) -> T { return css::ToSpecified<typename T::Calc>(calc); },
           [&](const auto &numeric) -> T { return ToLiteral(numeric); });
       }
       else

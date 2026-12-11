@@ -301,9 +301,9 @@ namespace krys::web::css
 
   /// @brief The specified number for the computed @p value.
   template <computed::Numeric TValue>
-  KRYS_NODISCARD auto ToSpecified(const TValue &value, const RenderStyle &style) noexcept
+  KRYS_NODISCARD auto ToSpecified(const TValue &value) noexcept
   {
-    return ToSpecified<typename TValue::CSS>(value, style);
+    return ToSpecified<typename TValue::CSS>(value);
   }
 
   // NOLINTEND(cppcoreguidelines-missing-std-forward)

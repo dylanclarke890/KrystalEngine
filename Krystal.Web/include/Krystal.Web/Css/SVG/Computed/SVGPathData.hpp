@@ -99,7 +99,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::SVGPathData>
   {
-    void operator()(StringBuilder &, const computed::SVGPathData &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::SVGPathData &) noexcept;
   };
 
   template <>

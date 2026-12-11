@@ -81,7 +81,7 @@ namespace krys::web::css::traits
   {
     return krys::SwitchOn(
       value, [&](const computed::BasicShapePath &path)
-      { css::Serialise(builder, path, style, computed::PathConversion::ForceAbsolute); },
+      { css::Serialise(builder, path, computed::PathConversion::ForceAbsolute); },
       [&](const auto &path) { css::Serialise(builder, path, style); });
   }
 

@@ -48,15 +48,14 @@ namespace krys::web::css::traits
   }
 
   void Serialise<computed::SVGPathData>::operator()(StringBuilder &builder,
-                                                    const computed::SVGPathData &value,
-                                                    const RenderStyle &style) noexcept
+                                                    const computed::SVGPathData &value) noexcept
   {
     if (value.IsNone())
     {
-      css::Serialise(builder, keywords::None {}, style);
+      css::Serialise(builder, keywords::None {});
       return;
     }
-    css::Serialise(builder, *value.TryPath(), style, computed::PathConversion::ForceAbsolute);
+    css::Serialise(builder, *value.TryPath(), computed::PathConversion::ForceAbsolute);
   }
 
   bool Blend<computed::SVGPathData>::CanBlend(const computed::SVGPathData &a,

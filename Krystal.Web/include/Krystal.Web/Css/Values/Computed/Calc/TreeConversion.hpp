@@ -30,11 +30,6 @@
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 
-namespace krys::web
-{
-  class RenderStyle;
-}
-
 namespace krys::web::css
 {
   enum class NumericKind : uint8;
@@ -56,9 +51,6 @@ namespace krys::web::css::computed::calc
 
     /// @brief The allowed numeric range for the calculated result.
     NumericRange Range;
-
-    /// @brief The RenderStyle the Tree is from, for zoom calculations.
-    const RenderStyle &Style;
   };
 
   struct ToComputedOptions

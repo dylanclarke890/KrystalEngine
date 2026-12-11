@@ -54,17 +54,6 @@ namespace krys::web::css
         [&](const css::specified::LengthPercentage<> &lengthPercentage)
           -> computed::SingleViewTimelineInset::Length { return {ToComputed(lengthPercentage, state)}; });
     }
-
-    KRYS_NODISCARD css::specified::SingleViewTimelineInset::Inset
-      SpecifiedViewTimelineInset(const computed::SingleViewTimelineInset::Length &inset,
-                                 const RenderStyle &style) noexcept
-    {
-      if (auto lengthPercentage = inset.TryLengthPercentage())
-      {
-        return ToSpecified(*lengthPercentage, style);
-      }
-      return keywords::Auto {};
-    }
   }
 
   computed::SingleViewTimelineInset ToComputedInsetItem(const css::specified::SingleViewTimelineInset &item,
@@ -76,18 +65,6 @@ namespace krys::web::css
       return start;
     }
     return {krys::move(start), ComputedViewTimelineInset(*item.End, state)};
-  }
-
-  css::specified::SingleViewTimelineInset ToSpecifiedInsetItem(const computed::SingleViewTimelineInset &item,
-                                                               const RenderStyle &style) noexcept
-  {
-    css::specified::SingleViewTimelineInset specified {.Start =
-                                                         SpecifiedViewTimelineInset(item.Start(), style)};
-    if (item.End() != item.Start())
-    {
-      specified.End = SpecifiedViewTimelineInset(item.End(), style);
-    }
-    return specified;
   }
 }
 

@@ -35,7 +35,6 @@
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp"
 #include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css::computed::calc
 {
@@ -43,7 +42,6 @@ namespace krys::web::css::computed::calc
   {
     specified::calc::Dimension CanonicalDimension;
     specified::calc::SimplificationOptions Simplification;
-    const RenderStyle &Style;
   };
 
   struct ToComputedConversionOptions
@@ -451,7 +449,6 @@ namespace krys::web::css::computed::calc
           .SymbolTable = {},
           .AllowZeroValueLengthRemovalFromSum = true,
         },
-      .Style = toSpecifiedOptions.Style,
     };
 
     auto root = ToSpecified(tree.Root, conversionOptions);

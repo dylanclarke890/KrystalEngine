@@ -163,7 +163,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::BackgroundSize>
   {
-    void operator()(StringBuilder &, const computed::BackgroundSize &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::BackgroundSize &) noexcept;
   };
 
   template <>
