@@ -3783,8 +3783,8 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Style/StyleInvalidImage.hpp
   include/Krystal.Web/Rendering/Style/StyleMaskBorderData.hpp
   include/Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp
-  include/Krystal.Web/Rendering/Style/StyleMultiImage.hpp
   include/Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp
+  include/Krystal.Web/Rendering/Style/StyleSelectingImage.hpp
   include/Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp
   include/Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGContainer.hpp
   include/Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.hpp
@@ -4009,8 +4009,8 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Style/StyleInvalidImage.cpp
   src/Rendering/Style/StyleMaskBorderData.cpp
   src/Rendering/Style/StyleMiscNonInheritedData.cpp
-  src/Rendering/Style/StyleMultiImage.cpp
   src/Rendering/Style/StyleNonInheritedData.cpp
+  src/Rendering/Style/StyleSelectingImage.cpp
   src/Rendering/Style/StyleSelfAlignmentData.cpp
   src/Rendering/SVG/Legacy/LegacyRenderSVGContainer.cpp
   src/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.cpp

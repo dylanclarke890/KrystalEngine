@@ -33,7 +33,7 @@
 namespace krys::web
 {
   StyleGradientImage::StyleGradientImage(css::computed::Gradient &&gradient) noexcept
-      : StyleGeneratedImage {Type::GradientImage, StyleGradientImage::IsFixedSize},
+      : StyleGeneratedImage {Kind::Gradient, StyleGradientImage::IsFixedSize},
         _gradient {krys::move(gradient)}, _knownCacheableBarringFilter {css::StopsAreCacheable(_gradient)}
   {
   }

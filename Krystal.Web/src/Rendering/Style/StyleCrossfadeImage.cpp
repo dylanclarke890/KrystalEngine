@@ -38,8 +38,8 @@ namespace krys::web
 {
   StyleCrossfadeImage::StyleCrossfadeImage(RefPtr<StyleImage> &&from, RefPtr<StyleImage> &&to,
                                            double percentage) noexcept
-      : StyleGeneratedImage {Type::CrossfadeImage, StyleCrossfadeImage::IsFixedSize},
-        _from {krys::move(from)}, _to {krys::move(to)}, _percentage {percentage}
+      : StyleGeneratedImage {Kind::Crossfade, StyleCrossfadeImage::IsFixedSize}, _from {krys::move(from)},
+        _to {krys::move(to)}, _percentage {percentage}
   {
   }
 

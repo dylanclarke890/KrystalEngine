@@ -129,7 +129,7 @@ namespace krys::web::css::tests
       CHECK(image->SelectedImage() == nullptr);
 
       // The lowest resolution at or above the device scale factor (1) wins.
-      auto best = Downcast<StyleImageSet>(*image).SelectBestFitImage(*Document);
+      auto best = Downcast<StyleImageSet>(*image).ChooseImage(*Document);
       CHECK(best.ScaleFactor == 1);
       CHECK(best.Image->Url().Resolved.String() == u8"https://example.com/a.png");
 
@@ -137,7 +137,7 @@ namespace krys::web::css::tests
       auto unsupported = ImageOf(Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(
         u8"image-set(url(https://example.com/a.png) 1x type(\"image/unknown\"), "
         u8"url(https://example.com/b.png) 3x)"));
-      auto bestSupported = Downcast<StyleImageSet>(*unsupported).SelectBestFitImage(*Document);
+      auto bestSupported = Downcast<StyleImageSet>(*unsupported).ChooseImage(*Document);
       CHECK(bestSupported.ScaleFactor == 3);
     }
 
@@ -292,11 +292,15 @@ namespace krys::web::css::tests
     CHECK(imageFor(u8"fixed", SizeF(20, 10)) == first);
     CHECK(imageFor(u8"fixed", SizeF(30, 10)) != first);
 
-    // Each use keeps it for another three seconds.
+    // Sweeps three seconds apart drop the images that weren't used since the one before, so each use keeps an
+    // image for at least three seconds more, and an unused one goes by the second sweep after its last use.
     advance(2s);
     CHECK(imageFor(u8"fixed", SizeF(20, 10)) == first);
     advance(2s);
     CHECK(imageFor(u8"fixed", SizeF(20, 10)) == first);
+    advance(3s);
+    CHECK(imageFor(u8"fixed", SizeF(20, 10)) == first);
+    advance(3s);
     advance(3s);
     CHECK(imageFor(u8"fixed", SizeF(20, 10)) != first);
 

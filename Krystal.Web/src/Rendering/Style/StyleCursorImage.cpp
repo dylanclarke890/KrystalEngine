@@ -1,28 +1,4 @@
-﻿/*
- * Copyright (C) 2000 Lars Knoll (knoll@kde.org)
- *           (C) 2000 Antti Koivisto (koivisto@kde.org)
- *           (C) 2000 Dirk Mueller (mueller@kde.org)
- * Copyright (C) 2003, 2005-2008, 2016 Apple Inc. All rights reserved.
- * Copyright (C) 2020 Noam Rosenthal (noam@webkit.org)
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
+﻿#include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
@@ -32,28 +8,16 @@
 
 namespace krys::web
 {
-  Ref<StyleCursorImage> StyleCursorImage::Create(const Ref<StyleImage> &image, Maybe<PointI> hotSpot,
-                                                 const css::computed::Url &originalUrl) noexcept
+  Ref<StyleCursorImage> StyleCursorImage::Create(Ref<StyleImage> image, Maybe<PointI> hotSpot,
+                                                 css::computed::Url url) noexcept
   {
-    return AdoptRef(*new StyleCursorImage(image, hotSpot, originalUrl));
+    return AdoptRef(*new StyleCursorImage(krys::move(image), hotSpot, krys::move(url)));
   }
 
-  Ref<StyleCursorImage> StyleCursorImage::Create(Ref<StyleImage> &&image, Maybe<PointI> hotSpot,
-                                                 css::computed::Url &&originalUrl) noexcept
-  {
-    return AdoptRef(*new StyleCursorImage(krys::move(image), hotSpot, krys::move(originalUrl)));
-  }
-
-  StyleCursorImage::StyleCursorImage(const Ref<StyleImage> &image, Maybe<PointI> hotSpot,
-                                     const css::computed::Url &originalUrl) noexcept
-      : StyleMultiImage {Type::CursorImage}, _image {image}, _hotSpot {hotSpot}, _originalUrl {originalUrl}
-  {
-  }
-
-  StyleCursorImage::StyleCursorImage(Ref<StyleImage> &&image, Maybe<PointI> hotSpot,
-                                     css::computed::Url &&originalUrl) noexcept
-      : StyleMultiImage {Type::CursorImage}, _image {krys::move(image)}, _hotSpot {hotSpot},
-        _originalUrl {krys::move(originalUrl)}
+  StyleCursorImage::StyleCursorImage(Ref<StyleImage> image, Maybe<PointI> hotSpot,
+                                     css::computed::Url url) noexcept
+      : StyleSelectingImage {Kind::Cursor}, _image {krys::move(image)}, _hotSpot {hotSpot},
+        _url {krys::move(url)}
   {
   }
 
@@ -61,13 +25,13 @@ namespace krys::web
 
   bool StyleCursorImage::Equals(const StyleImage &other) const noexcept
   {
-    const auto *otherCursorImage = DynamicDowncast<StyleCursorImage>(other);
-    return otherCursorImage && Equals(*otherCursorImage);
+    const auto *cursor = DynamicDowncast<StyleCursorImage>(other);
+    return cursor && Equals(*cursor);
   }
 
   bool StyleCursorImage::Equals(const StyleCursorImage &other) const noexcept
   {
-    return EqualInputImages(other) && StyleMultiImage::Equals(other);
+    return EqualInputImages(other) && ChoseEqualImages(other);
   }
 
   bool StyleCursorImage::EqualInputImages(const StyleCursorImage &other) const noexcept
@@ -83,28 +47,28 @@ namespace krys::web
   css::specified::CursorImage
     StyleCursorImage::ToSpecifiedCursorImage(const RenderStyle &style) const noexcept
   {
-    Maybe<css::SpaceSeparated<Array<css::specified::Number<>, 2>>> hotSpot;
+    using HotSpotNumbers = css::SpaceSeparated<Array<css::specified::Number<>, 2>>;
+    Maybe<HotSpotNumbers> hotSpot;
     if (_hotSpot)
     {
-      hotSpot = css::SpaceSeparated<Array<css::specified::Number<>, 2>> {
-        css::specified::Number<> {static_cast<double>(_hotSpot->X())},
-        css::specified::Number<> {static_cast<double>(_hotSpot->Y())}};
+      hotSpot = HotSpotNumbers {css::specified::Number<> {static_cast<double>(_hotSpot->X())},
+                                css::specified::Number<> {static_cast<double>(_hotSpot->Y())}};
     }
-    return css::specified::CursorImage {.Source = _image->ToSpecified(style), .HotSpot = krys::move(hotSpot)};
-  }
-
-  ImageWithScale StyleCursorImage::SelectBestFitImage(const Document &document) noexcept
-  {
-    if (auto *imageSet = DynamicDowncast<StyleImageSet>(_image.get()))
-    {
-      return imageSet->SelectBestFitImage(document);
-    }
-
-    return {RefPtr<StyleImage> {_image}, 1, std::nullopt};
+    return {.Source = _image->ToSpecified(style), .HotSpot = krys::move(hotSpot)};
   }
 
   bool StyleCursorImage::UsesDataProtocol() const noexcept
   {
-    return _originalUrl.Resolved.ProtocolIsData();
+    return _url.Resolved.ProtocolIsData();
+  }
+
+  ImageCandidate StyleCursorImage::ChooseImage(const Document &document) noexcept
+  {
+    // An image set chooses for the device; a single image is used at its own resolution.
+    if (auto *set = DynamicDowncast<StyleImageSet>(_image.get()))
+    {
+      return set->ChooseImage(document);
+    }
+    return {.Image = _image};
   }
 }

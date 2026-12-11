@@ -35,8 +35,7 @@ namespace krys::web
 
   StyleInvalidImage::~StyleInvalidImage() noexcept = default;
 
-  StyleInvalidImage::StyleInvalidImage() noexcept
-      : StyleGeneratedImage(StyleImage::Type::InvalidImage, IsFixedSize)
+  StyleInvalidImage::StyleInvalidImage() noexcept : StyleGeneratedImage(Kind::Invalid, IsFixedSize)
   {
   }
 

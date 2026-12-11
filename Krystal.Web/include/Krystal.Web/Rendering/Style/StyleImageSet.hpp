@@ -1,65 +1,43 @@
-﻿/*
- * Copyright (C) 2000 Lars Knoll (knoll@kde.org)
- *           (C) 2000 Antti Koivisto (koivisto@kde.org)
- *           (C) 2000 Dirk Mueller (mueller@kde.org)
- * Copyright (C) 2003, 2005, 2006, 2007, 2008 Apple Inc. All rights reserved.
- * Copyright (C) 2020 Noam Rosenthal (noam@webkit.org)
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Rendering/Style/StyleMultiImage.hpp"
+#include "Krystal.Web/Rendering/Style/StyleSelectingImage.hpp"
 
 namespace krys::web
 {
-  /// @brief An `image-set()`: candidates at several resolutions, the best of which is used.
-  class StyleImageSet final : public StyleMultiImage
+  /// @brief An `image-set()`: images at several resolutions, of which the one suiting the device is used.
+  // https://drafts.csswg.org/css-images-4/#image-set-notation
+  class StyleImageSet final : public StyleSelectingImage
   {
   private:
-    bool _accessedBestFitImage {false};
-    ImageWithScale _bestFitImage;
-    float _deviceScaleFactor {1};
-    List<ImageWithScale> _images;
-    List<size_t> _sortedIndices;
+    /// @brief In the order written, for serialising.
+    List<ImageCandidate> _candidates;
+    /// @brief Indices into `_candidates`, from the lowest resolution to the highest.
+    List<size_t> _byResolution;
+    /// @brief The last choice, and the device scale factor it was made for.
+    Maybe<ImageCandidate> _choice;
+    float _choiceDeviceScaleFactor {0};
 
   public:
-    /// @param sortedIndices The indices of `images` from the lowest resolution to the highest.
-    KRYS_NODISCARD static Ref<StyleImageSet> Create(List<ImageWithScale> &&images,
-                                                    List<size_t> &&sortedIndices) noexcept;
+    /// @param byResolution The indices of @p candidates from the lowest resolution to the highest, in the
+    /// order written among equal ones.
+    KRYS_NODISCARD static Ref<StyleImageSet> Create(List<ImageCandidate> &&candidates,
+                                                    List<size_t> &&byResolution) noexcept;
 
     ~StyleImageSet() noexcept override;
 
-    KRYS_NODISCARD bool Equals(const StyleImage &other) const noexcept final;
+    KRYS_NODISCARD bool Equals(const StyleImage &) const noexcept final;
 
     KRYS_NODISCARD bool Equals(const StyleImageSet &) const noexcept;
 
-    KRYS_NODISCARD ImageWithScale SelectBestFitImage(const Document &) noexcept final;
-
-  private:
-    StyleImageSet(List<ImageWithScale> &&, List<size_t> &&) noexcept;
-
     KRYS_NODISCARD css::specified::Image ToSpecified(const RenderStyle &) const noexcept final;
 
-    KRYS_NODISCARD ImageWithScale BestImageForScaleFactor() noexcept;
+    /// @brief The candidate for @p document's device scale factor: the lowest resolution that's at least as
+    /// high, or else the highest; the invalid image if no candidate's type can be decoded.
+    KRYS_NODISCARD ImageCandidate ChooseImage(const Document &document) noexcept final;
 
-    void UpdateDeviceScaleFactor(const Document &) noexcept;
+  private:
+    StyleImageSet(List<ImageCandidate> &&, List<size_t> &&) noexcept;
   };
 }
 

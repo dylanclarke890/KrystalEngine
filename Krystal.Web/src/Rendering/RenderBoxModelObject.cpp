@@ -1205,12 +1205,8 @@ namespace krys::web
       return LayoutSize(positioningAreaSize.Width(), positioningAreaSize.Height());
     }
 
-    float intrinsicWidth = 0;
-    float intrinsicHeight = 0;
-    SizeF intrinsicRatio;
-    image->ComputeIntrinsicDimensions(this, intrinsicWidth, intrinsicHeight, intrinsicRatio);
-
-    LayoutSize resolvedSize {LayoutUnit(intrinsicWidth), LayoutUnit(intrinsicHeight)};
+    auto natural = image->NaturalDimensions(this);
+    LayoutSize resolvedSize {LayoutUnit(natural.Width), LayoutUnit(natural.Height)};
     LayoutSize minimumSize(resolvedSize.Width() > 0 ? 1 : 0, resolvedSize.Height() > 0 ? 1 : 0);
 
     if (scaleByUsedZoom == ScaleByUsedZoom::Yes)
@@ -1232,16 +1228,16 @@ namespace krys::web
     //   establishes the coordinate system for the 'background-position' property.
     if (resolvedSize.Width() > 0 || resolvedSize.Height() > 0)
     {
-      return ResolveAgainstIntrinsicWidthOrHeightAndRatio(positioningAreaSize, LayoutSize(intrinsicRatio),
+      return ResolveAgainstIntrinsicWidthOrHeightAndRatio(positioningAreaSize, LayoutSize(natural.Ratio),
                                                           resolvedSize.Width(), resolvedSize.Height());
     }
 
     // If the image has no intrinsic dimensions and has an intrinsic ratio the dimensions must be assumed to
     // be the largest dimensions at that ratio such that neither dimension exceeds the dimensions of the
     // rectangle that establishes the coordinate system for the 'background-position' property.
-    if (!intrinsicRatio.IsEmpty())
+    if (!natural.Ratio.IsEmpty())
     {
-      return ResolveAgainstIntrinsicRatio(positioningAreaSize, LayoutSize(intrinsicRatio));
+      return ResolveAgainstIntrinsicRatio(positioningAreaSize, LayoutSize(natural.Ratio));
     }
 
     // If the image has no intrinsic ratio either, then the dimensions must be assumed to be the rectangle

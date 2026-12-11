@@ -1,28 +1,4 @@
-﻿/*
- * Copyright (C) 2000 Lars Knoll (knoll@kde.org)
- *           (C) 2000 Antti Koivisto (koivisto@kde.org)
- *           (C) 2000 Dirk Mueller (mueller@kde.org)
- * Copyright (C) 2003-2021 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#include "Krystal.Web/Rendering/Style/StyleGeneratedImage.hpp"
-#include "Krystal.Core/Time/Timer.hpp"
+﻿#include "Krystal.Web/Rendering/Style/StyleGeneratedImage.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Images/GeneratedImage.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
@@ -33,110 +9,30 @@ namespace krys::web
 {
   namespace
   {
-    constexpr auto TimeToKeepCachedGeneratedImages = std::chrono::seconds(3);
+    // A drawn image is dropped one to two of these after it was last asked for.
+    constexpr auto DrawnImageSweepInterval = std::chrono::seconds(3);
   }
 
-  /// @brief A generated image kept for its size, until it hasn't been asked for in a few seconds.
-  class StyleGeneratedImage::CachedGeneratedImage
-  {
-    KRYS_NON_COPY_MOVABLE(CachedGeneratedImage);
-
-  private:
-    StyleGeneratedImage &_owner;
-    const SizeF _size;
-    const Ref<GeneratedImage> _image;
-    Timer _evictionTimer;
-
-  public:
-    CachedGeneratedImage(StyleGeneratedImage &owner, SizeF size, GeneratedImage &image) noexcept
-        : _owner(owner), _size(size), _image(ShareRef(image)),
-          _evictionTimer(*this, &CachedGeneratedImage::EvictionTimerFired)
-    {
-      PuntEvictionTimer();
-    }
-
-    KRYS_NODISCARD SizeF Size() const noexcept
-    {
-      return _size;
-    }
-
-    KRYS_NODISCARD GeneratedImage &Image() const noexcept
-    {
-      return *_image;
-    }
-
-    void PuntEvictionTimer() noexcept
-    {
-      _evictionTimer.StartOneShot(TimeToKeepCachedGeneratedImages);
-    }
-
-  private:
-    void EvictionTimerFired() noexcept
-    {
-      // This destroys this entry.
-      _owner.EvictCachedGeneratedImage(*this);
-    }
-  };
-
-  GeneratedImage *StyleGeneratedImage::CachedImageForSize(SizeF size) noexcept
-  {
-    if (size.IsEmpty())
-    {
-      return nullptr;
-    }
-
-    auto it = std::ranges::find_if(_images, [&](auto &entry) { return entry->Size() == size; });
-    if (it == _images.end())
-    {
-      return nullptr;
-    }
-    (*it)->PuntEvictionTimer();
-    return &(*it)->Image();
-  }
-
-  void StyleGeneratedImage::SaveCachedImageForSize(SizeF size, GeneratedImage &image) noexcept
-  {
-    krys_debug_assert(std::ranges::none_of(_images, [&](auto &entry) { return entry->Size() == size; }));
-    _images.push_back(CreateUnique<CachedGeneratedImage>(*this, size, image));
-  }
-
-  void StyleGeneratedImage::EvictCachedGeneratedImage(const CachedGeneratedImage &entry) noexcept
-  {
-    auto it = std::ranges::find_if(_images, [&](auto &cached) { return cached.get() == &entry; });
-    krys_debug_assert(it != _images.end());
-    _images.erase(it);
-  }
-
-  StyleGeneratedImage::StyleGeneratedImage(StyleImage::Type type, bool fixedSize) noexcept
-      : StyleImage {type}, _fixedSize {fixedSize}
+  StyleGeneratedImage::StyleGeneratedImage(Kind kind, bool fixedSize) noexcept
+      : StyleImage {kind}, _fixedSize {fixedSize}, _sweepTimer {*this, &StyleGeneratedImage::SweepDrawnImages}
   {
   }
 
   StyleGeneratedImage::~StyleGeneratedImage() noexcept = default;
 
-  // MARK: Client support.
-
   void StyleGeneratedImage::AddClient(RenderElement &renderer) noexcept
   {
-    ++_clients[&renderer];
-
-    DidAddClient(renderer);
+    _clients[&renderer]++;
   }
 
   void StyleGeneratedImage::RemoveClient(RenderElement &renderer) noexcept
   {
-    auto found = _clients.find(&renderer);
-    krys_debug_assert(found != _clients.end());
-    if (found == _clients.end())
+    auto client = _clients.find(&renderer);
+    krys_debug_assert_msg(client != _clients.end(), "Removing a renderer that isn't a client.");
+    if (client != _clients.end() && --client->second == 0)
     {
-      return;
+      _clients.erase(client);
     }
-    if (!--found->second)
-    {
-      _clients.erase(found);
-    }
-
-    DidRemoveClient(renderer);
   }
 
   bool StyleGeneratedImage::HasClient(RenderElement &renderer) const noexcept
@@ -150,43 +46,70 @@ namespace krys::web
     {
       return _containerSize;
     }
-
     if (!renderer)
     {
       return {};
     }
 
-    SizeF fixedSize = FixedSize(*renderer);
-    if (multiplier == 1.0f)
+    auto size = FixedSize(*renderer);
+    if (multiplier == 1)
     {
-      return fixedSize;
+      return size;
     }
 
-    float width = fixedSize.Width() * multiplier;
-    float height = fixedSize.Height() * multiplier;
-
-    // Don't let images that have a width/height >= 1 shrink below 1 device pixel when zoomed.
-    float deviceScaleFactor = renderer->GetDocument().DeviceScaleFactor();
-    if (fixedSize.Width() > 0)
+    // Zooming out doesn't shrink a side that has a size below a device pixel.
+    float devicePixel = 1 / renderer->GetDocument().DeviceScaleFactor();
+    auto zoomed = [&](float side)
     {
-      width = std::max<float>(1 / deviceScaleFactor, width);
-    }
-    if (fixedSize.Height() > 0)
-    {
-      height = std::max<float>(1 / deviceScaleFactor, height);
-    }
-
-    return {width, height};
+      return side > 0 ? std::max(side * multiplier, devicePixel) : side * multiplier;
+    };
+    return {zoomed(size.Width()), zoomed(size.Height())};
   }
 
-  void StyleGeneratedImage::ComputeIntrinsicDimensions(const RenderElement *renderer, float &intrinsicWidth,
-                                                       float &intrinsicHeight, SizeF &intrinsicRatio) noexcept
+  ImageNaturalDimensions StyleGeneratedImage::NaturalDimensions(const RenderElement *renderer) const noexcept
   {
-    // At a zoom level of 1 the image is guaranteed to have a device pixel size.
-    SizeF size = FloorSizeToDevicePixels(LayoutSize(ImageSize(renderer, 1)),
-                                         renderer ? renderer->GetDocument().DeviceScaleFactor() : 1);
-    intrinsicWidth = size.Width();
-    intrinsicHeight = size.Height();
-    intrinsicRatio = size;
+    // Unzoomed, the image is a whole number of device pixels.
+    float deviceScaleFactor = renderer ? renderer->GetDocument().DeviceScaleFactor() : 1;
+    SizeF size = FloorSizeToDevicePixels(LayoutSize(ImageSize(renderer, 1)), deviceScaleFactor);
+    return {.Width = size.Width(), .Height = size.Height(), .Ratio = size};
+  }
+
+  GeneratedImage *StyleGeneratedImage::CachedImageForSize(SizeF size) noexcept
+  {
+    if (size.IsEmpty())
+    {
+      return nullptr;
+    }
+    auto drawn = std::ranges::find(_drawnImages, size, &DrawnImage::Size);
+    if (drawn == _drawnImages.end())
+    {
+      return nullptr;
+    }
+    drawn->Used = true;
+    return drawn->Image.get();
+  }
+
+  void StyleGeneratedImage::SaveCachedImageForSize(SizeF size, GeneratedImage &image) noexcept
+  {
+    krys_debug_assert_msg(!std::ranges::contains(_drawnImages, size, &DrawnImage::Size),
+                          "An image of this size is already kept.");
+    _drawnImages.push_back({.Size = size, .Image = ShareRef(image)});
+    if (!_sweepTimer.IsActive())
+    {
+      _sweepTimer.StartRepeating(DrawnImageSweepInterval);
+    }
+  }
+
+  void StyleGeneratedImage::SweepDrawnImages() noexcept
+  {
+    std::erase_if(_drawnImages, [](const DrawnImage &drawn) { return !drawn.Used; });
+    for (auto &drawn : _drawnImages)
+    {
+      drawn.Used = false;
+    }
+    if (_drawnImages.empty())
+    {
+      _sweepTimer.Stop();
+    }
   }
 }

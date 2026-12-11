@@ -429,7 +429,7 @@ namespace krys::web::tests
     {
       return Downcast<StyleImageSet>(*fixture.Rendered(u8"set").ListStyleImage().TryStyleImage());
     };
-    CHECK(imageSet().SelectBestFitImage(document).ScaleFactor == 1);
+    CHECK(imageSet().ChooseImage(document).ScaleFactor == 1);
 
     auto hiDPI = document.Window()->MatchMedia(u8"(resolution: 2x)");
     CHECK_FALSE(hiDPI->Matches());
@@ -444,7 +444,7 @@ namespace krys::web::tests
     CHECK(document.DeviceScaleFactor() == 2);
     CHECK(document.RenderViewStyle().DeviceScaleFactor() == 2);
     // An image set picks the image for the device scale factor.
-    CHECK(imageSet().SelectBestFitImage(document).ScaleFactor == 2);
+    CHECK(imageSet().ChooseImage(document).ScaleFactor == 2);
 
     document.EvaluateMediaQueriesAndReportChanges();
     CHECK(hiDPI->Matches());

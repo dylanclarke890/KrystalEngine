@@ -136,7 +136,7 @@ namespace krys::web::css
       [&](const Indirect<specified::ImageSetFunction> &imageSet) -> RefPtr<StyleImage>
       {
         const auto &options = (*imageSet)->Options;
-        List<ImageWithScale> images;
+        List<ImageCandidate> images;
         images.reserve(options.size());
         for (const auto &option : options)
         {
@@ -145,7 +145,7 @@ namespace krys::web::css
           {
             type = option.Type->Parameters;
           }
-          images.push_back(ImageWithScale {CreateStyleImage(option.Source),
+          images.push_back(ImageCandidate {CreateStyleImage(option.Source),
                                            static_cast<float>(ToComputed(option.Density, *this).Value),
                                            krys::move(type)});
         }
