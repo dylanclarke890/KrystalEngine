@@ -802,6 +802,7 @@ namespace krys::web::css
       // as their values can depend on the element context. This is fast and saves memory by reusing the style
       // data structures.
       style.CopyNonInheritedFrom(*cacheEntry.RenderStyle);
+      krys_debug_assert(style.Zoom() == RenderStyle::InitialZoom());
 
       bool hasExplicitlyInherited = cacheEntry.RenderStyle->HasExplicitlyInheritedProperties();
       bool explicitlyInheritedEqual =

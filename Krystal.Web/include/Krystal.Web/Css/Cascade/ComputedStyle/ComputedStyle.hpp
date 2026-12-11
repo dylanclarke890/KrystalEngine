@@ -1,91 +1,69 @@
-﻿/*
- * Copyright (C) 2000 Lars Knoll (knoll@kde.org)
- *           (C) 2000 Antti Koivisto (koivisto@kde.org)
- *           (C) 2000 Dirk Mueller (mueller@kde.org)
- * Copyright (C) 2003-2023 Apple Inc. All rights reserved.
- * Copyright (C) 2014-2021 Google Inc. All rights reserved.
- * Copyright (C) 2006 Graham Dennis (graham.dennis@gmail.com)
- * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties.hpp"
 
 namespace krys::web::css
 {
+  /// @brief A computed style: the generated property accessors and operations on the whole style, plus the
+  /// operations the cascade and the style adjuster use on parts of it.
   class ComputedStyle : public ComputedStyleProperties
   {
   public:
-    void InheritFrom(const ComputedStyle &) noexcept;
+#pragma region Inheriting and copying parts
 
-    void InheritIgnoringCustomPropertiesFrom(const ComputedStyle &) noexcept;
+    /// @brief Inherits from @p parent like `InheritFrom`, but keeps the inherited custom properties.
+    void InheritIgnoringCustomPropertiesFrom(const ComputedStyle &parent) noexcept;
 
-    void InheritUnicodeBidiFrom(const ComputedStyle &) noexcept;
+    /// @brief Takes @p parent's `unicode-bidi`, which isn't inherited, for an anonymous box.
+    void InheritUnicodeBidiFrom(const ComputedStyle &parent) noexcept;
 
-    inline void InheritColumnPropertiesFrom(const ComputedStyle &) noexcept;
+    /// @brief Shares @p parent's multi-column properties, which aren't inherited, for an anonymous box.
+    inline void InheritColumnPropertiesFrom(const ComputedStyle &parent) noexcept;
 
-    void FastPathInheritFrom(const ComputedStyle &) noexcept;
+    /// @brief Takes @p other's `content` when it has content to generate.
+    void CopyContentFrom(const ComputedStyle &other) noexcept;
 
-    void CopyNonInheritedFrom(const ComputedStyle &) noexcept;
+    /// @brief Takes the record of which pseudo-elements @p other has styles for.
+    void CopyPseudoElementBitsFrom(const ComputedStyle &other) noexcept;
 
-    void CopyContentFrom(const ComputedStyle &) noexcept;
+#pragma endregion
 
-    void CopyPseudoElementBitsFrom(const ComputedStyle &) noexcept;
+#pragma region Comparing parts
 
-    // MARK: - Comparisons
+    /// @brief Whether the properties that aren't inherited but that descendants' used values depend on
+    /// (`align-items`, `justify-items` and the used appearance) are the same.
+    KRYS_NODISCARD bool
+      DescendantAffectingNonInheritedPropertiesEqual(const ComputedStyle &other) const noexcept;
 
-    bool operator==(const ComputedStyle &) const noexcept;
+    KRYS_NODISCARD bool BorderAndBackgroundEqual(const ComputedStyle &other) const noexcept;
 
-    KRYS_NODISCARD bool InheritedEqual(const ComputedStyle &) const noexcept;
+    KRYS_NODISCARD inline bool ContainerTypeAndNamesEqual(const ComputedStyle &other) const noexcept;
 
-    KRYS_NODISCARD bool NonInheritedEqual(const ComputedStyle &) const noexcept;
+    KRYS_NODISCARD inline bool ColumnSpanEqual(const ComputedStyle &other) const noexcept;
 
-    KRYS_NODISCARD bool FastPathInheritedEqual(const ComputedStyle &) const noexcept;
+    KRYS_NODISCARD inline bool ScrollPaddingEqual(const ComputedStyle &other) const noexcept;
 
-    KRYS_NODISCARD bool NonFastPathInheritedEqual(const ComputedStyle &) const noexcept;
+    KRYS_NODISCARD inline bool FontCascadeEqual(const ComputedStyle &other) const noexcept;
 
-    KRYS_NODISCARD bool DescendantAffectingNonInheritedPropertiesEqual(const ComputedStyle &) const noexcept;
+#pragma endregion
 
-    KRYS_NODISCARD bool BorderAndBackgroundEqual(const ComputedStyle &) const noexcept;
+#pragma region Adjusting
 
-    KRYS_NODISCARD inline bool ContainerTypeAndNamesEqual(const ComputedStyle &) const noexcept;
+    /// @brief Scales the style by @p scale about its top left corner, for the page scale.
+    void SetPageScaleTransform(float scale) noexcept;
 
-    KRYS_NODISCARD inline bool ColumnSpanEqual(const ComputedStyle &) const noexcept;
+    /// @brief Adds @p line to the text decorations in effect, which descendants inherit.
+    inline void AddToTextDecorationLineInEffect(computed::TextDecorationLine line) noexcept;
 
-    KRYS_NODISCARD inline bool ScrollPaddingEqual(const ComputedStyle &) const noexcept;
-
-    KRYS_NODISCARD inline bool FontCascadeEqual(const ComputedStyle &) const noexcept;
-
-    KRYS_NODISCARD bool ScrollSnapDataEquivalent(const ComputedStyle &) const noexcept;
-
-    // MARK: - Style adjustment utilities
-
-    void SetPageScaleTransform(float) noexcept;
-
-    inline void AddToTextDecorationLineInEffect(computed::TextDecorationLine) noexcept;
-
+    /// @brief Adds `auto` to `contain-intrinsic-width`, as `content-visibility: auto` does.
     inline void ContainIntrinsicWidthAddAuto() noexcept;
 
+    /// @brief Adds `auto` to `contain-intrinsic-height`, as `content-visibility: auto` does.
     inline void ContainIntrinsicHeightAddAuto() noexcept;
 
-    inline void SetGridAutoFlowDirection(computed::GridAutoFlow::Direction) noexcept;
+    inline void SetGridAutoFlowDirection(computed::GridAutoFlow::Direction direction) noexcept;
+
+    // These prepare each coordinated value list for use: its lists repeated to the length of its base list.
 
     void AdjustAnimations() noexcept;
 
@@ -95,47 +73,36 @@ namespace krys::web::css
 
     void AdjustMaskLayers() noexcept;
 
+    /// @brief Creates the scroll timelines `scroll-timeline-name` and `scroll-timeline-axis` describe.
     void AdjustScrollTimelines() noexcept;
 
+    /// @brief Creates the view timelines the `view-timeline-*` properties describe.
     void AdjustViewTimelines() noexcept;
 
-    inline void ResetBorder() noexcept;
+#pragma endregion
 
-    inline void ResetBorderExceptRadius() noexcept;
+#pragma region Line height
 
-    inline void ResetBorderTop() noexcept;
-
-    inline void ResetBorderRight() noexcept;
-
-    inline void ResetBorderBottom() noexcept;
-
-    inline void ResetBorderLeft() noexcept;
-
-    inline void ResetBorderRadius() noexcept;
-
-    inline void ResetMargin() noexcept;
-
-    inline void ResetPadding() noexcept;
-
-    // MARK: - Derived Values
-
+    /// @brief The used line height, in pixels.
     KRYS_NODISCARD float ComputedLineHeight() const noexcept;
 
-    KRYS_NODISCARD float ComputeLineHeight(const computed::LineHeight &) const noexcept;
+    /// @brief The line height @p lineHeight gives with this style's font, in pixels.
+    KRYS_NODISCARD float ComputeLineHeight(const computed::LineHeight &lineHeight) const noexcept;
 
-    // MARK: - Non-property initial values.
+#pragma endregion
 
+    /// @brief The used `z-index` a style starts with.
     KRYS_NODISCARD constexpr static computed::ZIndex InitialUsedZIndex() noexcept;
 
   protected:
+    explicit ComputedStyle(CreateDefaultStyleTag tag) noexcept;
+
+    ComputedStyle(const ComputedStyle &other, CloneTag tag) noexcept;
+
+    ComputedStyle(ComputedStyle &a, ComputedStyle &&b) noexcept;
+
     ComputedStyle(ComputedStyle &&) noexcept;
 
     ComputedStyle &operator=(ComputedStyle &&) noexcept;
-
-    ComputedStyle(CreateDefaultStyleTag) noexcept;
-
-    ComputedStyle(const ComputedStyle &, CloneTag) noexcept;
-
-    ComputedStyle(ComputedStyle &, ComputedStyle &&) noexcept;
   };
 }

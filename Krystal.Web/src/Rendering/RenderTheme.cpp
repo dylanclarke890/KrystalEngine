@@ -1409,7 +1409,7 @@ namespace krys::web
       }
       else
       {
-        style.ResetBorderTop();
+        style.SetBorderTop(css::computed::BorderSide {});
       }
     }
     if (css::Evaluate<float>(borderBox->Right(), style.UsedZoomForLength())
@@ -1421,7 +1421,7 @@ namespace krys::web
       }
       else
       {
-        style.ResetBorderRight();
+        style.SetBorderRight(css::computed::BorderSide {});
       }
     }
     if (css::Evaluate<float>(borderBox->Bottom(), style.UsedZoomForLength())
@@ -1434,7 +1434,7 @@ namespace krys::web
       }
       else
       {
-        style.ResetBorderBottom();
+        style.SetBorderBottom(css::computed::BorderSide {});
       }
     }
     if (css::Evaluate<float>(borderBox->Left(), style.UsedZoomForLength())
@@ -1447,7 +1447,7 @@ namespace krys::web
       }
       else
       {
-        style.ResetBorderLeft();
+        style.SetBorderLeft(css::computed::BorderSide {});
       }
     }
 

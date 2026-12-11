@@ -5085,6 +5085,147 @@ class GenerateComputedStyleStorage:
                 raise Exception(f"Storage node '{key}' isn't a struct of properties.")
             self._generate_flags(node, key, type_name, self._explicitly_set_flags([key]))
 
+        self._generate_whole_style_operations(root)
+
+    # The source of the operations on a whole style, which ComputedStyleProperties declares
+    # (WHOLE_STYLE_OPERATIONS), from its root groups.
+    WHOLE_STYLE_SOURCE_PATH = "Css/Cascade/ComputedStyle/ComputedStyleProperties.cpp"
+
+    WHOLE_STYLE_OPERATIONS = [
+        ("/// @brief Whether every property and stored used value is the same, though the pseudo-element styles kept "
+         "with the styles may differ.",
+         "KRYS_NODISCARD bool operator==(const ComputedStyleProperties &other) const noexcept;"),
+        ("/// @brief Shares the inherited properties of @p parent.",
+         "void InheritFrom(const ComputedStyleProperties &parent) noexcept;"),
+        ("/// @brief Shares the properties of @p other that aren't inherited, leaving the state of the element.",
+         "void CopyNonInheritedFrom(const ComputedStyleProperties &other) noexcept;"),
+        ("/// @brief Copies the properties inherited through the fast path (`fast-path-inherited`) from @p parent, "
+         "for when they're the only inherited ones that changed.",
+         "void FastPathInheritFrom(const ComputedStyleProperties &parent) noexcept;"),
+        ("/// @brief Whether the inherited properties are the same.",
+         "KRYS_NODISCARD bool InheritedEqual(const ComputedStyleProperties &other) const noexcept;"),
+        ("/// @brief Whether the properties that aren't inherited are the same.",
+         "KRYS_NODISCARD bool NonInheritedEqual(const ComputedStyleProperties &other) const noexcept;"),
+        ("/// @brief Whether the properties inherited through the fast path are the same.",
+         "KRYS_NODISCARD bool FastPathInheritedEqual(const ComputedStyleProperties &other) const noexcept;"),
+        ("/// @brief Whether the other inherited properties are the same.",
+         "KRYS_NODISCARD bool NonFastPathInheritedEqual(const ComputedStyleProperties &other) const noexcept;"),
+    ]
+
+    # The members of a flags struct, with whether each is inherited through the fast path.
+    def _flag_struct_members(self, node: RenderStyleStorageTreeNode, key: str):
+        members = []
+        for property in node.properties:
+            if property.name in self.CUSTOM_STORED_PROPERTIES:
+                continue
+            members.append((property.codegen_properties.render_style_storage_name,
+                            bool(property.codegen_properties.fast_path_inherited)))
+        for property in self.properties_and_descriptors.style_properties.all:
+            codegen = property.codegen_properties
+            if codegen.render_style_has_explicitly_set_storage_path == [key]:
+                members.append((codegen.render_style_has_explicitly_set_storage_name, bool(codegen.fast_path_inherited)))
+        members += [(member.name, False) for member in self.STORAGE_EXTRA_MEMBERS.get(key, [])]
+        return members
+
+    def _generate_whole_style_operations(self, root: RenderStyleStorageTreeNode):
+        # Each root member: (name, kind, inherited), kind being "split", "struct" or "data".
+        roots = []
+        for child in root.children.values():
+            if child.name in self.STORAGE_INHERITANCE_SPLIT:
+                roots.append((child, "split", None))
+            elif child.kind == "struct":
+                roots.append((child, "struct", self._child_is_inherited(child)))
+            elif child.kind == "data":
+                roots.append((child, "data", self._child_is_inherited(child)))
+            else:
+                raise Exception(f"Root storage node '{child.name}' is a '{child.kind}'.")
+
+        def same(name):
+            return f"{name}.get() == other.{name}.get()"
+
+        def conjunction(terms):
+            return " && ".join(f"({t})" if " || " in t else t for t in terms) or "true"
+
+        signature = "ComputedStyleProperties::{}(const ComputedStyleProperties &other) {}noexcept"
+        with open(self.generation_context.output_cpp_path(self.WHOLE_STYLE_SOURCE_PATH), "w") as output_file:
+            writer = Writer(output_file)
+            writer.cpp_prelude(
+                generator_name=GENERATOR_NAME,
+                for_header="Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties.hpp",
+                headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp"],
+            )
+            with writer.namespace(namespace="krys::web::css"):
+                with writer.function_block(signature="bool " + signature.format("operator==", "const ")):
+                    writer.write(f"return {conjunction([f'{n.name} == other.{n.name}' for n, _, _ in roots])};")
+
+                for function, wanted in (("InheritFrom", True), ("CopyNonInheritedFrom", False)):
+                    writer.newline()
+                    with writer.function_block(signature="void " + signature.format(function, "")):
+                        for node, kind, inherited in roots:
+                            name = node.name
+                            if kind == "split":
+                                writer.write(f"if ({name}.get() != other.{name}.get())")
+                                writer.write("{")
+                                writer.write(f"  {name}.Access().{function}(*other.{name});")
+                                writer.write("}")
+                            elif inherited == wanted and kind == "struct" and not wanted:
+                                writer.write(f"{name}.CopyNonInheritedFrom(other.{name});")
+                            elif inherited == wanted:
+                                writer.write(f"{name} = other.{name};")
+
+                for function, wanted, half in (("InheritedEqual", True, "InheritedEqual"),
+                                               ("NonInheritedEqual", False, "NonInheritedEqual")):
+                    terms = []
+                    for node, kind, inherited in roots:
+                        if kind == "split":
+                            terms.append(f"{same(node.name)} || {node.name}->{half}(*other.{node.name})")
+                        elif inherited == wanted:
+                            terms.append(f"{node.name} == other.{node.name}")
+                    writer.newline()
+                    with writer.function_block(signature="bool " + signature.format(function, "const ")):
+                        writer.write(f"return {conjunction(terms)};")
+
+                fast_terms, rest_terms = [], []
+                writer.newline()
+                with writer.function_block(signature="void " + signature.format("FastPathInheritFrom", "")):
+                    writer.write("krys_debug_assert(!_nonInheritedFlags.DisallowsFastPathInheritance);")
+                    for node, kind, inherited in roots:
+                        name = node.name
+                        if kind == "split" or not inherited:
+                            if kind == "split":
+                                rest_terms.append(f"{same(name)} || {name}->InheritedEqual(*other.{name})")
+                            continue
+                        if kind == "struct":
+                            for member, fast in self._flag_struct_members(node, name):
+                                term = f"{name}.{member} == other.{name}.{member}"
+                                if fast:
+                                    writer.write(f"{name}.{member} = other.{name}.{member};")
+                                    fast_terms.append(term)
+                                else:
+                                    rest_terms.append(term)
+                        elif name in self.STORAGE_FAST_PATH:
+                            writer.write(f"if ({name}.get() != other.{name}.get())")
+                            writer.write("{")
+                            writer.write("  // Sharing the parent's group saves memory when the rest of it is the same.")
+                            writer.write(f"  if ({name}->NonFastPathInheritedEqual(*other.{name}))")
+                            writer.write("  {")
+                            writer.write(f"    {name} = other.{name};")
+                            writer.write("  }")
+                            writer.write("  else")
+                            writer.write("  {")
+                            writer.write(f"    {name}.Access().FastPathInheritFrom(*other.{name});")
+                            writer.write("  }")
+                            writer.write("}")
+                            fast_terms.append(f"{same(name)} || {name}->FastPathInheritedEqual(*other.{name})")
+                            rest_terms.append(f"{same(name)} || {name}->NonFastPathInheritedEqual(*other.{name})")
+                        else:
+                            rest_terms.append(f"{name} == other.{name}")
+
+                for function, terms in (("FastPathInheritedEqual", fast_terms), ("NonFastPathInheritedEqual", rest_terms)):
+                    writer.newline()
+                    with writer.function_block(signature="bool " + signature.format(function, "const ")):
+                        writer.write(f"return {conjunction(terms)};")
+
     # A struct of the style itself: the properties, the flags recording which were set explicitly, then the extras.
     def _generate_flags(self, node: RenderStyleStorageTreeNode, key: str, type_name: str, flags: list[str]):
         properties = [p for p in node.properties if p.name not in self.CUSTOM_STORED_PROPERTIES]
@@ -5808,6 +5949,12 @@ class GenerateStyleComputedStyleProperties:
                 with writer.indent():
                     self._generate_property_function_declarations(to=writer)
                     self._generate_logical_property_function_declarations(to=writer)
+                    writer.newline()
+                    writer.write("// Operations on the whole style.")
+                    for comment, declaration in GenerateComputedStyleStorage.WHOLE_STYLE_OPERATIONS:
+                        writer.newline()
+                        writer.write(comment)
+                        writer.write(declaration)
 
                 writer.write(f"protected:")
 
