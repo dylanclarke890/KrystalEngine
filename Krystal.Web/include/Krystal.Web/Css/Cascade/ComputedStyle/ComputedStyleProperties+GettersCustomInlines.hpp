@@ -31,6 +31,7 @@
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontPalette.hpp"
@@ -66,7 +67,6 @@
 #include "Krystal.Web/Rendering/Style/StyleGridItemData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleMultiColData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
@@ -130,7 +130,13 @@ namespace krys::web::css
 
   inline computed::LineWidth ComputedStyleProperties::ColumnRuleWidth() const noexcept
   {
-    return _nonInheritedData->MiscData->MultiCol->ColumnRuleWidth();
+    // Computed value: 0 if `column-rule-style` is `none` or `hidden`.
+    // https://drafts.csswg.org/css-multicol-1/#crw
+    if (ColumnRuleStyle() <= computed::BorderStyle::Hidden)
+    {
+      return computed::LineWidth {0_css_px};
+    }
+    return _nonInheritedData->MiscData->MultiCol->ColumnRule.Width;
   }
 
   // FIXME: Support font properties.

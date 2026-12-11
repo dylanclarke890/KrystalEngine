@@ -91,7 +91,9 @@ namespace krys::web
 
   inline bool RenderStyle::ColumnRuleIsTransparent() const noexcept
   {
-    return ColumnRule().IsTransparent();
+    const auto &color = ColumnRuleColor();
+    return color.IsResolvedColor() && color.GetResolvedColor().IsValid()
+           && !color.GetResolvedColor().IsVisible();
   }
 
   inline bool RenderStyle::HasExplicitlySetBorderRadius() const noexcept

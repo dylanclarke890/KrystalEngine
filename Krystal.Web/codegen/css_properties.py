@@ -73,6 +73,7 @@ def generate(args: argparse.Namespace):
             GeneratePropertyShorthandFunctions,
             GenerateStyleBuilderLonghandTraits,
             GenerateStyleChangedAnimatablePropertiesGenerated,
+            GenerateComputedStyleStorage,
             GenerateStyleComputedStyleProperties,
             GenerateStyleExtractorGenerated,
             GenerateStyleInterpolationWrapperMap,
@@ -4791,6 +4792,206 @@ class GenerateStyleInterpolationWrapperMap:
 
         to.write("}")
         to.newline()
+
+
+# Generates the computed style's storage groups: a ref-counted struct for each "data" node of the storage model
+# (`render-style-storage-path`) on GENERATED_STORAGE_GROUPS, with a nested plain struct for each "struct" node in it.
+class GenerateComputedStyleStorage:
+    # The data nodes generated so far, by node name, with their type names. The others are still written by hand.
+    # FIXME: Generate every group, then drop this list.
+    GENERATED_STORAGE_GROUPS = {
+        "MultiCol": "StyleMultiColData",
+    }
+
+    INCLUDE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "include")
+
+    def __init__(self, generation_context: GenerationContext):
+        self.generation_context = generation_context
+        self._type_headers: dict[str, str] = {}
+
+    @property
+    def properties_and_descriptors(self):
+        return self.generation_context.properties_and_descriptors
+
+    @staticmethod
+    def header_path(type_name: str):
+        return f"Krystal.Web/Css/Cascade/ComputedStyle/Storage/{type_name}.hpp"
+
+    @staticmethod
+    def source_path(type_name: str):
+        return f"Css/Cascade/ComputedStyle/Storage/{type_name}.cpp"
+
+    def generate(self):
+        nodes = self._find_generated_nodes(self.properties_and_descriptors.render_style_storage_model)
+        missing = set(self.GENERATED_STORAGE_GROUPS) - set(nodes)
+        if missing:
+            raise Exception(f"No storage node named {sorted(missing)}.")
+
+        for name, node in nodes.items():
+            self._check_node(node)
+            type_name = self.GENERATED_STORAGE_GROUPS[name]
+            self._generate_header(node, type_name)
+            self._generate_source(node, type_name)
+
+    def _find_generated_nodes(self, node: RenderStyleStorageTreeNode) -> dict[str, RenderStyleStorageTreeNode]:
+        found = {}
+        for child in node.children.values():
+            if child.name in self.GENERATED_STORAGE_GROUPS:
+                if child.name in found:
+                    raise Exception(f"More than one storage node is named '{child.name}'.")
+                found[child.name] = child
+            found.update(self._find_generated_nodes(child))
+        return found
+
+    def _check_node(self, node: RenderStyleStorageTreeNode):
+        if node.kind != "data":
+            raise Exception(f"Storage node '{node.name}' is a '{node.kind}', not 'data'.")
+        for child in node.children.values():
+            if child.kind != "struct":
+                raise Exception(f"Storage node '{node.name}': only 'struct' children can be generated, not '{child.kind}'.")
+            if child.children:
+                raise Exception(f"Storage node '{node.name}.{child.name}': nested structs can't be generated yet.")
+
+        flagged = [
+            p.name
+            for p in self.properties_and_descriptors.style_properties.all
+            if p.codegen_properties.render_style_has_explicitly_set_storage_path
+            and node.name in p.codegen_properties.render_style_has_explicitly_set_storage_path
+        ]
+        if flagged:
+            raise Exception(f"Storage node '{node.name}' would hold the explicitly-set flags of {flagged}, which can't be generated yet.")
+
+    # The header that declares a computed type, found by its name under include/.
+    def _header_for_type(self, type_name: str) -> str:
+        if type_name in self._type_headers:
+            return self._type_headers[type_name]
+
+        prefix = "css::computed::"
+        if not type_name.startswith(prefix):
+            raise Exception(f"Can't find the header for '{type_name}': only css::computed types are looked up.")
+        file_name = type_name[len(prefix):] + ".hpp"
+
+        matches = []
+        css_dir = os.path.join(self.INCLUDE_DIR, "Krystal.Web", "Css")
+        for directory, _, files in os.walk(css_dir):
+            if os.path.basename(directory) == "Computed" and file_name in files:
+                matches.append(os.path.relpath(os.path.join(directory, file_name), self.INCLUDE_DIR).replace(os.sep, "/"))
+        if len(matches) != 1:
+            raise Exception(f"Expected one header for '{type_name}' in Css/*/Computed/, found {matches}.")
+
+        self._type_headers[type_name] = matches[0]
+        return matches[0]
+
+    @staticmethod
+    def _struct_type_name(node: RenderStyleStorageTreeNode):
+        return f"{node.name}Values"
+
+    @staticmethod
+    def _member_declaration(property: StyleProperty):
+        codegen = property.codegen_properties
+        name = codegen.render_style_storage_name
+        if codegen.render_style_storage_kind == "enum":
+            return f"uint8 {name} : EnumBitWidth<{codegen.render_style_type}>;"
+        if codegen.render_style_storage_kind in ("value", "reference"):
+            return f"{codegen.render_style_type} {name};"
+        raise Exception(f"{property.name}: storage kind '{codegen.render_style_storage_kind}' can't be generated yet.")
+
+    @staticmethod
+    def _member_initial_value(property: StyleProperty):
+        codegen = property.codegen_properties
+        initial = f"css::ComputedStyleProperties::{codegen.render_style_initial}()"
+        if codegen.render_style_storage_kind == "enum":
+            return f"ToUnderlying({initial})"
+        return initial
+
+    def _all_properties(self, node: RenderStyleStorageTreeNode):
+        yield from node.properties
+        for child in node.children.values():
+            yield from child.properties
+
+    def _generate_header(self, node: RenderStyleStorageTreeNode, type_name: str):
+        headers = ["Krystal.Core/Enum.hpp", "Krystal.Core/Memory/RefCounted.hpp"]
+        headers += sorted({self._header_for_type(p.codegen_properties.render_style_type) for p in self._all_properties(node)})
+
+        with open(self.generation_context.output_hpp_path(self.header_path(type_name)), "w") as output_file:
+            writer = Writer(output_file)
+            writer.hpp_prelude(generator_name=GENERATOR_NAME, headers=headers)
+
+            with writer.namespace(namespace="krys::web"):
+                writer.write(f"/// @brief Computed style storage, shared until written (`DataRef`).")
+                writer.write(f"class {type_name} final : public RefCounted<{type_name}>")
+                writer.write("{")
+                writer.write("public:")
+                with writer.indent():
+                    for child in node.children.values():
+                        with writer.struct_block(name=self._struct_type_name(child)):
+                            for property in child.properties:
+                                writer.write(self._member_declaration(property))
+                            writer.newline()
+                            writer.write(
+                                f"KRYS_NODISCARD bool operator==(const {self._struct_type_name(child)} &) const noexcept = default;"
+                            )
+                        writer.newline()
+
+                    for property in node.properties:
+                        writer.write(self._member_declaration(property))
+                    for child in node.children.values():
+                        writer.write(f"{self._struct_type_name(child)} {child.name};")
+                    writer.newline()
+
+                    writer.write(f"KRYS_NODISCARD static Ref<{type_name}> Create() noexcept;")
+                    writer.newline()
+                    writer.write(f"KRYS_NODISCARD Ref<{type_name}> Copy() const noexcept;")
+                    writer.newline()
+                    writer.write(f"KRYS_NODISCARD bool operator==(const {type_name} &) const noexcept;")
+                writer.newline()
+                writer.write("private:")
+                with writer.indent():
+                    writer.write(f"{type_name}() noexcept;")
+                    writer.newline()
+                    writer.write(f"{type_name}(const {type_name} &other) noexcept;")
+                writer.write("};")
+
+    def _generate_source(self, node: RenderStyleStorageTreeNode, type_name: str):
+        members = [p.codegen_properties.render_style_storage_name for p in node.properties] + [
+            child.name for child in node.children.values()
+        ]
+
+        with open(self.generation_context.output_cpp_path(self.source_path(type_name)), "w") as output_file:
+            writer = Writer(output_file)
+            writer.cpp_prelude(
+                generator_name=GENERATOR_NAME,
+                for_header=self.header_path(type_name),
+                headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"],
+            )
+
+            with writer.namespace(namespace="krys::web"):
+                initialisers = [f"{p.codegen_properties.render_style_storage_name}({self._member_initial_value(p)})" for p in node.properties]
+                for child in node.children.values():
+                    values = ", ".join(self._member_initial_value(p) for p in child.properties)
+                    initialisers.append(f"{child.name}({{{values}}})")
+                writer.write(f"{type_name}::{type_name}() noexcept")
+                writer.write(f"    : {', '.join(initialisers)}")
+                writer.write("{")
+                writer.write("}")
+                writer.newline()
+
+                writer.write(f"{type_name}::{type_name}(const {type_name} &other) noexcept")
+                writer.write(f"    : RefCounted(), {', '.join(f'{m}(other.{m})' for m in members)}")
+                writer.write("{")
+                writer.write("}")
+                writer.newline()
+
+                with writer.function_block(signature=f"Ref<{type_name}> {type_name}::Create() noexcept"):
+                    writer.write(f"return AdoptRef(*new {type_name});")
+                writer.newline()
+
+                with writer.function_block(signature=f"Ref<{type_name}> {type_name}::Copy() const noexcept"):
+                    writer.write(f"return AdoptRef(*new {type_name}(*this));")
+                writer.newline()
+
+                with writer.function_block(signature=f"bool {type_name}::operator==(const {type_name} &other) const noexcept"):
+                    writer.write(f"return {' && '.join(f'{m} == other.{m}' for m in members)};")
 
 
 # Generates `StyleComputedStyleProperties.h`, `StyleComputedStyleProperties+GettersInlines.h`, `StyleComputedStyleProperties+SettersInlines.h` and `StyleComputedStyleProperties+InitialInlines.h`.

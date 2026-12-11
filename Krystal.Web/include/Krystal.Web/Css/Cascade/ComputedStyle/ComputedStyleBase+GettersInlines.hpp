@@ -29,6 +29,7 @@
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderImage.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontPalette.hpp"
@@ -61,7 +62,6 @@
 #include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleMaskBorderData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleMultiColData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
@@ -434,11 +434,6 @@ namespace krys::web::css
   inline const BorderValue &ComputedStyleBase::BorderTop() const noexcept
   {
     return Border().Top();
-  }
-
-  inline const BorderValue &ComputedStyleBase::ColumnRule() const noexcept
-  {
-    return _nonInheritedData->MiscData->MultiCol->ColumnRule;
   }
 
   // MARK: - Properties/descriptors that are not yet generated

@@ -712,8 +712,6 @@ namespace krys::web
 
       inline const BorderValue &BorderTop() const noexcept;
 
-      inline const BorderValue &ColumnRule() const noexcept;
-
       inline const OutlineValue &Outline() const noexcept;
 
       inline const computed::Animations &Animations() const noexcept;
