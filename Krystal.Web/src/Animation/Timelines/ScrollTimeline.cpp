@@ -28,6 +28,7 @@
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ScrollFunction.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -81,7 +82,7 @@ namespace krys::web
     return AdoptRef(*new ScrollTimeline(name, axis));
   }
 
-  Ref<ScrollTimeline> ScrollTimeline::Create(Scroller scroller, ScrollAxis axis) noexcept
+  Ref<ScrollTimeline> ScrollTimeline::Create(css::computed::Scroller scroller, ScrollAxis axis) noexcept
   {
     return AdoptRef(*new ScrollTimeline(scroller, axis));
   }
@@ -108,7 +109,8 @@ namespace krys::web
     _name = name;
   }
 
-  ScrollTimeline::ScrollTimeline(Scroller scroller, ScrollAxis axis) noexcept : ScrollTimeline()
+  ScrollTimeline::ScrollTimeline(css::computed::Scroller scroller, ScrollAxis axis) noexcept
+      : ScrollTimeline()
   {
     _axis = axis;
     _scroller = scroller;
@@ -129,7 +131,7 @@ namespace krys::web
 
     switch (_scroller)
     {
-      case Scroller::Nearest:
+      case css::computed::Scroller::Nearest:
       {
         if (auto *subjectRenderer = source->Renderer())
         {
@@ -153,8 +155,8 @@ namespace krys::web
         }
         return nullptr;
       }
-      case Scroller::Root: return source->Element.NodeDocument().ScrollingElement();
-      case Scroller::Self: return ShareRefPtr(&source->Element);
+      case css::computed::Scroller::Root: return source->Element.NodeDocument().ScrollingElement();
+      case css::computed::Scroller::Self: return ShareRefPtr(&source->Element);
     }
 
     krys_unreachable();

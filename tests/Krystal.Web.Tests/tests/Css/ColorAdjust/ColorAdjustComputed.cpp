@@ -13,11 +13,13 @@ namespace krys::web::css::tests
     CHECK(Convert<css::computed::ColorScheme, PropertyId::ColorScheme>(u8"normal").IsNormal());
     auto scheme = Convert<css::computed::ColorScheme, PropertyId::ColorScheme>(u8"light dark");
     CHECK(scheme.GetColorScheme()
-          == EnumSet<web::ColorScheme> {web::ColorScheme::Light, web::ColorScheme::Dark});
+          == EnumSet<css::computed::ColorSchemeValue> {css::computed::ColorSchemeValue::Light,
+                                                       css::computed::ColorSchemeValue::Dark});
     CHECK(Serialised(scheme) == "light dark");
     auto only = Convert<css::computed::ColorScheme, PropertyId::ColorScheme>(u8"dark only");
     CHECK(only.Only);
-    CHECK(only.GetColorScheme() == EnumSet<web::ColorScheme> {web::ColorScheme::Dark});
+    CHECK(only.GetColorScheme()
+          == EnumSet<css::computed::ColorSchemeValue> {css::computed::ColorSchemeValue::Dark});
     CHECK(Serialised(only) == "dark only");
     CHECK(Serialised(css::computed::ColorScheme {css::keywords::Normal {}}) == "normal");
   }

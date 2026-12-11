@@ -25,7 +25,10 @@
 
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Masking/Computed/ClipPath.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
@@ -2631,10 +2634,10 @@ namespace krys::web
     if (!Style().AlignSelf().IsAuto())
     {
       return Style().AlignSelf().Resolve(StyleSelfAlignmentData {normalBehavior}).Position()
-             == ItemPosition::Stretch;
+             == css::computed::ItemPosition::Stretch;
     }
     return parentStyle.AlignItems().Resolve(StyleSelfAlignmentData {normalBehavior}).Position()
-           == ItemPosition::Stretch;
+           == css::computed::ItemPosition::Stretch;
   }
 
   bool RenderBox::IsStretchingColumnFlexItem() const noexcept
@@ -2677,13 +2680,13 @@ namespace krys::web
       if (!style.JustifySelf().IsAuto())
       {
         return style.JustifySelf().Resolve(StyleSelfAlignmentData {normalBehavior}).Position()
-               == ItemPosition::Stretch;
+               == css::computed::ItemPosition::Stretch;
       }
       return containingBlock->Style()
                .JustifyItems()
                .Resolve(StyleSelfAlignmentData {normalBehavior})
                .Position()
-             == ItemPosition::Stretch;
+             == css::computed::ItemPosition::Stretch;
     }
     if (auto *grid = DynamicDowncast<RenderGrid>(*this);
         grid && grid->IsSubgridInParentDirection(css::GridTrackSizingDirection::Rows))
@@ -2695,10 +2698,10 @@ namespace krys::web
     if (!style.AlignSelf().IsAuto())
     {
       return style.AlignSelf().Resolve(StyleSelfAlignmentData {normalBehavior}).Position()
-             == ItemPosition::Stretch;
+             == css::computed::ItemPosition::Stretch;
     }
     return containingBlock->Style().AlignItems().Resolve(StyleSelfAlignmentData {normalBehavior}).Position()
-           == ItemPosition::Stretch;
+           == css::computed::ItemPosition::Stretch;
   }
 
   // FIXME: Can/Should we move this inside specific layout classes (flex. grid)? Can we refactor
@@ -2720,7 +2723,7 @@ namespace krys::web
     }
     auto normalItemPosition = stretchingMode == StretchingMode::Any
                                 ? containingBlock->SelfAlignmentNormalBehavior(this)
-                                : ItemPosition::Normal;
+                                : css::computed::ItemPosition::Normal;
     if (containingBlock->IsHorizontalWritingMode() != IsHorizontalWritingMode())
     {
       if (auto *grid = DynamicDowncast<RenderGrid>(*this);
@@ -2732,13 +2735,13 @@ namespace krys::web
       if (!style.AlignSelf().IsAuto())
       {
         return style.AlignSelf().Resolve(StyleSelfAlignmentData {normalItemPosition}).Position()
-               == ItemPosition::Stretch;
+               == css::computed::ItemPosition::Stretch;
       }
       return containingBlock->Style()
                .AlignItems()
                .Resolve(StyleSelfAlignmentData {normalItemPosition})
                .Position()
-             == ItemPosition::Stretch;
+             == css::computed::ItemPosition::Stretch;
     }
     if (auto *grid = DynamicDowncast<RenderGrid>(*this);
         grid && grid->IsSubgridInParentDirection(css::GridTrackSizingDirection::Columns))
@@ -2749,13 +2752,13 @@ namespace krys::web
     if (!style.JustifySelf().IsAuto())
     {
       return style.JustifySelf().Resolve(StyleSelfAlignmentData {normalItemPosition}).Position()
-             == ItemPosition::Stretch;
+             == css::computed::ItemPosition::Stretch;
     }
     return containingBlock->Style()
              .JustifyItems()
              .Resolve(StyleSelfAlignmentData {normalItemPosition})
              .Position()
-           == ItemPosition::Stretch;
+           == css::computed::ItemPosition::Stretch;
   }
 
   bool RenderBox::SizesPreferredLogicalWidthToFitContent() const noexcept
@@ -5576,7 +5579,7 @@ namespace krys::web
     return IsBlockLevelReplacedOrAtomicInline()
            || (Is<HTMLFormControlElement>(GetElement()) && !Is<HTMLFieldSetElement>(GetElement()))
            || HasUnsplittableScrollingOverflow() || (Parent() && IsWritingModeRoot())
-           || (IsFloating() && Style().GetPseudoElementType() == PseudoElementType::FirstLetter
+           || (IsFloating() && Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter
                && Style().InitialLetter().Drop() > 0)
            || ShouldApplySizeContainment();
   }
@@ -5979,7 +5982,7 @@ namespace krys::web
     auto fallback = [&]() -> LayoutUnit
     {
       bool shrinkToFit = inlineConstraints.InsetFitsContent()
-                         || !inlineConstraints.AlignmentAppliesStretch(ItemPosition::Stretch);
+                         || !inlineConstraints.AlignmentAppliesStretch(css::computed::ItemPosition::Stretch);
       if (shrinkToFit)
       {
         auto preferredWidth = MaxPreferredLogicalWidth() - inlineConstraints.BordersPlusPadding();
@@ -6143,8 +6146,8 @@ namespace krys::web
         logicalHeight, blockConstraints.ContainingSize(), Style().UsedZoomForLength()));
     }
 
-    bool shrinkToFit =
-      blockConstraints.InsetFitsContent() || !blockConstraints.AlignmentAppliesStretch(ItemPosition::Stretch);
+    bool shrinkToFit = blockConstraints.InsetFitsContent()
+                       || !blockConstraints.AlignmentAppliesStretch(css::computed::ItemPosition::Stretch);
     if (!shrinkToFit)
     {
       return std::max<LayoutUnit>(0_lu, blockConstraints.AvailableContentSpace());
@@ -6227,19 +6230,19 @@ namespace krys::web
     css::TransformResolver::ApplyTransform(t, style, TransformOperationData(boundingBox, this), options);
   }
 
-  RectF RenderBox::ReferenceBoxRect(CSSBoxType boxType) const noexcept
+  RectF RenderBox::ReferenceBoxRect(css::computed::GeometryBox boxType) const noexcept
   {
     switch (boxType)
     {
-      case CSSBoxType::ContentBox:
-      case CSSBoxType::FillBox:    return RectF(ContentBoxRect());
-      case CSSBoxType::PaddingBox: return RectF(PaddingBoxRect());
-      case CSSBoxType::MarginBox:  return RectF(MarginBoxRect());
+      case css::computed::GeometryBox::ContentBox:
+      case css::computed::GeometryBox::FillBox:    return RectF(ContentBoxRect());
+      case css::computed::GeometryBox::PaddingBox: return RectF(PaddingBoxRect());
+      case css::computed::GeometryBox::MarginBox:  return RectF(MarginBoxRect());
       // stroke-box, view-box compute to border-box for HTML elements.
-      case CSSBoxType::StrokeBox:
-      case CSSBoxType::ViewBox:
-      case CSSBoxType::BorderBox:
-      case CSSBoxType::BoxMissing: return RectF(BorderBoxRect());
+      case css::computed::GeometryBox::StrokeBox:
+      case css::computed::GeometryBox::ViewBox:
+      case css::computed::GeometryBox::BorderBox:
+      case css::computed::GeometryBox::BoxMissing: return RectF(BorderBoxRect());
     }
 
     krys_debug_assert(false);
@@ -7026,7 +7029,7 @@ namespace krys::web
 
     repaintForBackgroundAndMask(Style());
 
-    if (auto *firstLineStyle = Style().GetCachedPseudoStyle({PseudoElementType::FirstLine}))
+    if (auto *firstLineStyle = Style().GetCachedPseudoStyle({css::PseudoElementType::FirstLine}))
     {
       repaintForBackgroundAndMask(*firstLineStyle);
     }

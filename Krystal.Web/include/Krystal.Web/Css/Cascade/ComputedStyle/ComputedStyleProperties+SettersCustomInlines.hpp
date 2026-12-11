@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase+SettersInlines.hpp"
+#include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 
 #define KRYS_SET_STYLE_PROPERTY_BASE(read, value, write)                                                     \
   do                                                                                                         \
@@ -167,7 +168,7 @@ namespace krys::web::css
     }
     else
     {
-      size = std::min(MaximumAllowedFontSize, size);
+      size = std::min(css::MaximumAllowedFontSize, size);
     }
 
     UpdateFontDescription(

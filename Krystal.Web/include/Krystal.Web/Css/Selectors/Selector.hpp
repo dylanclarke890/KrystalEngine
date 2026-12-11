@@ -10,9 +10,9 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
 #include "Krystal.Web/Dom/Types/QualifiedName.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css
 {
@@ -314,7 +314,7 @@ namespace krys::web::css
 
     /// @brief The style's pseudo-element type for @p pseudoElement, if it has one. Element-backed
     /// pseudo-elements, which are styled as the elements they are, don't.
-    KRYS_NODISCARD static Maybe<PseudoElementType>
+    KRYS_NODISCARD static Maybe<css::PseudoElementType>
       StylePseudoElementTypeFor(SelectorPseudoElement pseudoElement) noexcept;
 
     KRYS_NODISCARD static inline bool IsPseudoClassEnabled(SelectorPseudoClass type,

@@ -5,6 +5,7 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
@@ -406,7 +407,7 @@ namespace krys::web::tests
     constexpr auto styles = u8"<!DOCTYPE html><style>@keyframes "
                             u8"hold{from,to{opacity:.25}}select,::picker(select){appearance:base-select}";
     auto generated = [](AnimationPageFixture &fixture, utf8_stringview id,
-                        PseudoElementType type) -> RenderElement *
+                        css::PseudoElementType type) -> RenderElement *
     {
       (void)fixture.Document->UpdateLayout();
       auto *host = fixture.ById(id).Renderer();
@@ -428,7 +429,7 @@ namespace krys::web::tests
                                       u8"<select id=s><option>a</select>"};
       fixture.StartAnimations();
       fixture.Frame(50ms);
-      auto *icon = generated(fixture, u8"s", PseudoElementType::PickerIcon);
+      auto *icon = generated(fixture, u8"s", css::PseudoElementType::PickerIcon);
       REQUIRE(icon);
       CHECK(icon->Style().Opacity().Value.Value == Catch::Approx(0.25f));
       CHECK(fixture.Document->GetAnimations().size() == 1);
@@ -439,13 +440,13 @@ namespace krys::web::tests
       AnimationPageFixture fixture {utf8_string(styles)
                                     + u8"select::picker-icon{opacity:0;transition:opacity 1s linear}"
                                       u8".on::picker-icon{opacity:1}</style><select id=s><option>a</select>"};
-      auto *icon = generated(fixture, u8"s", PseudoElementType::PickerIcon);
+      auto *icon = generated(fixture, u8"s", css::PseudoElementType::PickerIcon);
       REQUIRE(icon);
       REQUIRE_FALSE(fixture.ById(u8"s").SetAttribute(u8"class", u8"on").HasException());
       fixture.Frame();
       fixture.StartAnimations();
       fixture.Frame(250ms);
-      icon = generated(fixture, u8"s", PseudoElementType::PickerIcon);
+      icon = generated(fixture, u8"s", css::PseudoElementType::PickerIcon);
       REQUIRE(icon);
       CHECK(icon->Style().Opacity().Value.Value == Catch::Approx(0.25f));
     }
@@ -465,7 +466,7 @@ namespace krys::web::tests
       REQUIRE(select.IsPickerOpen());
       fixture.StartAnimations();
       fixture.Frame(50ms);
-      auto *checkmark = generated(fixture, u8"a", PseudoElementType::Checkmark);
+      auto *checkmark = generated(fixture, u8"a", css::PseudoElementType::Checkmark);
       REQUIRE(checkmark);
       CHECK(checkmark->Style().Opacity().Value.Value == Catch::Approx(0.25f));
       CHECK(fixture.Document->GetAnimations().size() == 1);

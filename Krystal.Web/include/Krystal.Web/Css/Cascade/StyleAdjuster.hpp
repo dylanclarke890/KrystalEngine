@@ -31,7 +31,6 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web
 {
@@ -71,9 +70,6 @@ namespace krys::web::css
 
     static void AdjustSVGElementStyle(RenderStyle &style, const SVGElement &svgElement) noexcept;
 
-    static bool AdjustEventListenerRegionTypesForRootStyle(RenderStyle &rootStyle,
-                                                           const Document &document) noexcept;
-
     /// @brief Propagates the writing mode and direction of the document element (or `<body>`) to the initial
     /// containing block and the document element's used style.
     static void PropagateToDocumentElementAndInitialContainingBlock(StyleUpdate &update,
@@ -88,10 +84,5 @@ namespace krys::web::css
     void AdjustDisplayContentsStyle(RenderStyle &style) const noexcept;
 
     void AdjustThemeStyle(RenderStyle &style, const RenderStyle &parentStyle) const noexcept;
-
-    KRYS_NODISCARD static EnumSet<EventListenerRegionType>
-      ComputeEventListenerRegionTypes(const Document &document, const RenderStyle &style,
-                                      const EventTarget &eventTarget,
-                                      EnumSet<EventListenerRegionType> parentTypes) noexcept;
   };
 }

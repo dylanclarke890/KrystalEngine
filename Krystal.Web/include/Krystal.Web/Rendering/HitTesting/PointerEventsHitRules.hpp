@@ -22,7 +22,6 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/SVG/Computed/PointerEvents.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web
 {

@@ -7,6 +7,7 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleChange.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
@@ -423,18 +424,18 @@ namespace krys::web::css::tests
                    "[Style][StyleAdjuster]")
   {
     auto firstLetter = Build(u8"display: block; float: left");
-    firstLetter->SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::FirstLetter});
+    firstLetter->SetPseudoElementIdentifier(PseudoElementIdentifier {css::PseudoElementType::FirstLetter});
     StyleAdjuster::AdjustFirstLetterStyle(*firstLetter);
     CHECK(firstLetter->Display() == css::computed::Display::Block);
     firstLetter = Build(u8"display: block");
-    firstLetter->SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::FirstLetter});
+    firstLetter->SetPseudoElementIdentifier(PseudoElementIdentifier {css::PseudoElementType::FirstLetter});
     StyleAdjuster::AdjustFirstLetterStyle(*firstLetter);
     CHECK(firstLetter->Display() == css::computed::Display::Inline);
 
     auto firstLine = Build(u8"display: block");
     StyleAdjuster::AdjustFirstLineStyle(*firstLine);
     CHECK(firstLine->Display() == css::computed::Display::Block);
-    firstLine->SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::FirstLine});
+    firstLine->SetPseudoElementIdentifier(PseudoElementIdentifier {css::PseudoElementType::FirstLine});
     StyleAdjuster::AdjustFirstLineStyle(*firstLine);
     CHECK(firstLine->Display() == css::computed::Display::Inline);
 
@@ -451,10 +452,6 @@ namespace krys::web::css::tests
             ->GetWritingMode()
             .ComputedWritingMode()
           == StyleWritingMode::VerticalRl);
-
-    auto root = Build(u8"");
-    CHECK_FALSE(StyleAdjuster::AdjustEventListenerRegionTypesForRootStyle(*root, *Document));
-    CHECK(root->EventListenerRegionTypes().empty());
   }
 
   TEST_CASE_METHOD(AdjusterFixture, "StyleChange: determining changes", "[Style][StyleChange]")

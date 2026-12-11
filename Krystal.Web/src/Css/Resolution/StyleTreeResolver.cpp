@@ -34,6 +34,7 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/StyleAdjuster.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Rules/MatchResultCache.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleRelations.hpp"
@@ -483,7 +484,7 @@ namespace krys::web::css
           return {};
         }
         // If ::first-letter goes aways rebuild the renderers.
-        if (pseudoElementIdentifier.Type == PseudoElementType::FirstLetter)
+        if (pseudoElementIdentifier.Type == css::PseudoElementType::FirstLetter)
         {
           return {StyleChange::Renderer};
         }
@@ -502,23 +503,23 @@ namespace krys::web::css
       return pseudoElementUpdate->Changes;
     };
 
-    if (!resolveAndAddPseudoElementStyle({PseudoElementType::FirstLine}).empty())
+    if (!resolveAndAddPseudoElementStyle({css::PseudoElementType::FirstLine}).empty())
     {
       descendantsToResolve = DescendantsToResolve::All;
     }
-    if (!resolveAndAddPseudoElementStyle({PseudoElementType::FirstLetter}).empty())
+    if (!resolveAndAddPseudoElementStyle({css::PseudoElementType::FirstLetter}).empty())
     {
       descendantsToResolve = DescendantsToResolve::All;
     }
 
-    (void)resolveAndAddPseudoElementStyle({PseudoElementType::Marker});
-    (void)resolveAndAddPseudoElementStyle({PseudoElementType::Before});
-    (void)resolveAndAddPseudoElementStyle({PseudoElementType::After});
-    (void)resolveAndAddPseudoElementStyle({PseudoElementType::Backdrop});
-    (void)resolveAndAddPseudoElementStyle({PseudoElementType::Checkmark});
+    (void)resolveAndAddPseudoElementStyle({css::PseudoElementType::Marker});
+    (void)resolveAndAddPseudoElementStyle({css::PseudoElementType::Before});
+    (void)resolveAndAddPseudoElementStyle({css::PseudoElementType::After});
+    (void)resolveAndAddPseudoElementStyle({css::PseudoElementType::Backdrop});
+    (void)resolveAndAddPseudoElementStyle({css::PseudoElementType::Checkmark});
     if (Is<HTMLSelectElement>(element))
     {
-      (void)resolveAndAddPseudoElementStyle({PseudoElementType::PickerIcon});
+      (void)resolveAndAddPseudoElementStyle({css::PseudoElementType::PickerIcon});
     }
 
     return {krys::move(update), descendantsToResolve};
@@ -534,11 +535,11 @@ namespace krys::web::css
       return null;
     }
 
-    if (pseudoElementIdentifier.Type == PseudoElementType::Backdrop && !element.IsInTopLayer())
+    if (pseudoElementIdentifier.Type == css::PseudoElementType::Backdrop && !element.IsInTopLayer())
     {
       return null;
     }
-    if (pseudoElementIdentifier.Type == PseudoElementType::Marker
+    if (pseudoElementIdentifier.Type == css::PseudoElementType::Marker
         && elementUpdate.Style->Display() != computed::Display::ListItem)
     {
       return null;
@@ -553,7 +554,7 @@ namespace krys::web::css
       return nullptr;
     };
 
-    if (pseudoElementIdentifier.Type == PseudoElementType::FirstLine
+    if (pseudoElementIdentifier.Type == css::PseudoElementType::FirstLine
         && !GetScope().Resolver->UsesFirstLineRules())
     {
       // For user-agent shadow tree elements, also check the enclosing (document) scope
@@ -566,7 +567,7 @@ namespace krys::web::css
       }
     }
 
-    if (pseudoElementIdentifier.Type == PseudoElementType::FirstLetter
+    if (pseudoElementIdentifier.Type == css::PseudoElementType::FirstLetter
         && !GetScope().Resolver->UsesFirstLetterRules())
     {
       auto *resolver = userAgentShadowTreeEnclosingResolver();
@@ -581,8 +582,8 @@ namespace krys::web::css
       return ResolveAncestorPseudoElement(element, pseudoElementIdentifier, elementUpdate);
     }
 
-    if ((pseudoElementIdentifier.Type == PseudoElementType::FirstLine
-         || pseudoElementIdentifier.Type == PseudoElementType::FirstLetter)
+    if ((pseudoElementIdentifier.Type == css::PseudoElementType::FirstLine
+         || pseudoElementIdentifier.Type == css::PseudoElementType::FirstLetter)
         && !SupportsFirstLineAndLetterPseudoElement(*elementUpdate.Style))
     {
       return null;
@@ -590,9 +591,9 @@ namespace krys::web::css
 
     auto resolutionContext = MakeResolutionContextForPseudoElement(elementUpdate, pseudoElementIdentifier);
 
-    bool pseudoSupportsPositionTry = pseudoElementIdentifier.Type == PseudoElementType::Before
-                                     || pseudoElementIdentifier.Type == PseudoElementType::After
-                                     || pseudoElementIdentifier.Type == PseudoElementType::Backdrop;
+    bool pseudoSupportsPositionTry = pseudoElementIdentifier.Type == css::PseudoElementType::Before
+                                     || pseudoElementIdentifier.Type == css::PseudoElementType::After
+                                     || pseudoElementIdentifier.Type == css::PseudoElementType::Backdrop;
 
     Styleable styleable {element, pseudoElementIdentifier};
 
@@ -632,8 +633,8 @@ namespace krys::web::css
     auto animatedUpdate = CreateAnimatedElementUpdate(
       krys::move(*resolvedStyle), styleable, elementUpdate.Changes, resolutionContext, isInDisplayNoneTree);
 
-    if (pseudoElementIdentifier.Type == PseudoElementType::Before
-        || pseudoElementIdentifier.Type == PseudoElementType::After)
+    if (pseudoElementIdentifier.Type == css::PseudoElementType::Before
+        || pseudoElementIdentifier.Type == css::PseudoElementType::After)
     {
       if (GetScope().Resolver->UsesFirstLineRules())
       {
@@ -644,14 +645,14 @@ namespace krys::web::css
           auto firstLineStyle = GetScope().Resolver->StyleForPseudoElement(
             element, PseudoElementRequest(pseudoElementIdentifier), *firstLineContext);
           firstLineStyle->Style->SetPseudoElementIdentifier(
-            PseudoElementIdentifier {PseudoElementType::FirstLine});
+            PseudoElementIdentifier {css::PseudoElementType::FirstLine});
           animatedUpdate.Style->AddCachedPseudoStyle(krys::move(firstLineStyle->Style));
         }
       }
       if (GetScope().Resolver->UsesFirstLetterRules())
       {
         auto beforeAfterContext =
-          MakeResolutionContextForPseudoElement(animatedUpdate, {PseudoElementType::FirstLetter});
+          MakeResolutionContextForPseudoElement(animatedUpdate, {css::PseudoElementType::FirstLetter});
         if (auto firstLetterStyle =
               ResolveAncestorFirstLetterPseudoElement(element, elementUpdate, beforeAfterContext))
         {
@@ -674,14 +675,14 @@ namespace krys::web::css
     {
       // ::first-line and ::first-letter defined on an ancestor element may need to be resolved for the
       // current element.
-      if (pseudoElementIdentifier.Type == PseudoElementType::FirstLine)
+      if (pseudoElementIdentifier.Type == css::PseudoElementType::FirstLine)
       {
         return ResolveAncestorFirstLinePseudoElement(element, elementUpdate);
       }
-      if (pseudoElementIdentifier.Type == PseudoElementType::FirstLetter)
+      if (pseudoElementIdentifier.Type == css::PseudoElementType::FirstLetter)
       {
         auto resolutionContext =
-          MakeResolutionContextForPseudoElement(elementUpdate, {PseudoElementType::FirstLetter});
+          MakeResolutionContextForPseudoElement(elementUpdate, {css::PseudoElementType::FirstLetter});
         return ResolveAncestorFirstLetterPseudoElement(element, elementUpdate, resolutionContext);
       }
       return null;
@@ -742,7 +743,8 @@ namespace krys::web::css
       }
 
       auto elementStyle = GetScope().Resolver->StyleForElement(element, *resolutionContext);
-      elementStyle.Style->SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::FirstLine});
+      elementStyle.Style->SetPseudoElementIdentifier(
+        PseudoElementIdentifier {css::PseudoElementType::FirstLine});
 
       return elementStyle;
     }
@@ -770,7 +772,7 @@ namespace krys::web::css
         {
           return nullptr;
         }
-        if (parent.Style.HasPseudoStyle(PseudoElementType::FirstLine))
+        if (parent.Style.HasPseudoStyle(css::PseudoElementType::FirstLine))
         {
           return parent.Element;
         }
@@ -789,12 +791,12 @@ namespace krys::web::css
     }
 
     auto resolutionContext =
-      MakeResolutionContextForPseudoElement(elementUpdate, {PseudoElementType::FirstLine});
+      MakeResolutionContextForPseudoElement(elementUpdate, {css::PseudoElementType::FirstLine});
     // Can't use the cached state since the element being resolved is not the current one.
     resolutionContext.SelectorMatchingState = nullptr;
 
     return GetScope().Resolver->StyleForPseudoElement(
-      *firstLineElement, PseudoElementRequest(PseudoElementType::FirstLine), resolutionContext);
+      *firstLineElement, PseudoElementRequest(css::PseudoElementType::FirstLine), resolutionContext);
   }
 
   Maybe<ResolvedStyle> StyleTreeResolver::ResolveAncestorFirstLetterPseudoElement(
@@ -803,7 +805,7 @@ namespace krys::web::css
   {
     auto findFirstLetterElement = [&]() -> web::Element *
     {
-      if (elementUpdate.Style->HasPseudoStyle(PseudoElementType::FirstLetter)
+      if (elementUpdate.Style->HasPseudoStyle(css::PseudoElementType::FirstLetter)
           && SupportsFirstLineAndLetterPseudoElement(*elementUpdate.Style))
       {
         return &element;
@@ -837,7 +839,7 @@ namespace krys::web::css
         {
           return nullptr;
         }
-        if (parent.Style.HasPseudoStyle(PseudoElementType::FirstLetter))
+        if (parent.Style.HasPseudoStyle(css::PseudoElementType::FirstLetter))
         {
           return parent.Element;
         }
@@ -859,7 +861,7 @@ namespace krys::web::css
     resolutionContext.SelectorMatchingState = nullptr;
 
     return GetScope().Resolver->StyleForPseudoElement(
-      *firstLetterElement, PseudoElementRequest(PseudoElementType::FirstLetter), resolutionContext);
+      *firstLetterElement, PseudoElementRequest(css::PseudoElementType::FirstLetter), resolutionContext);
   }
 
   StyleResolutionContext StyleTreeResolver::MakeResolutionContext() noexcept
@@ -873,7 +875,7 @@ namespace krys::web::css
   {
     auto parentStyle = [&]() -> const RenderStyle *
     {
-      if (auto parentPseudoId = ParentPseudoElement(pseudoElementIdentifier.Type))
+      if (auto parentPseudoId = css::ParentPseudoElement(pseudoElementIdentifier.Type))
       {
         if (auto *parentPseudoStyle =
               elementUpdate.Style->GetCachedPseudoStyle(PseudoElementIdentifier {*parentPseudoId}))
@@ -892,7 +894,7 @@ namespace krys::web::css
     StyleTreeResolver::MakeResolutionContextForInheritedFirstLine(const ElementStyleUpdate &elementUpdate,
                                                                   const RenderStyle &inheritStyle) noexcept
   {
-    auto *parentFirstLineStyle = inheritStyle.GetCachedPseudoStyle({PseudoElementType::FirstLine});
+    auto *parentFirstLineStyle = inheritStyle.GetCachedPseudoStyle({css::PseudoElementType::FirstLine});
     if (!parentFirstLineStyle)
     {
       return null;
@@ -2006,8 +2008,8 @@ namespace krys::web::css
     };
 
     update(style);
-    update(style->GetCachedPseudoStyle({PseudoElementType::Before}));
-    update(style->GetCachedPseudoStyle({PseudoElementType::After}));
+    update(style->GetCachedPseudoStyle({css::PseudoElementType::Before}));
+    update(style->GetCachedPseudoStyle({css::PseudoElementType::After}));
 
     auto needsInterleavedLayout = HasUnresolvedAnchorPosition({element, null});
     if (needsInterleavedLayout)

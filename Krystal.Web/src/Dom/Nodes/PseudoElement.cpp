@@ -28,6 +28,7 @@
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -40,13 +41,13 @@ namespace krys::web
     return name;
   }
 
-  PseudoElement::PseudoElement(Element &host, PseudoElementType pseudoElementType) noexcept
+  PseudoElement::PseudoElement(Element &host, css::PseudoElementType pseudoElementType) noexcept
       : Element(host.NodeDocument(), dom::PseudoElementTagName(), dom::NodeFlag::IsPseudoElement),
         _hostElement(CreateWeakPtr(&host)), _pseudoElementType(pseudoElementType)
   {
     _nodeFlags.Add(dom::NodeFlag::IsConnected);
-    krys_debug_assert(pseudoElementType == PseudoElementType::Before
-                      || pseudoElementType == PseudoElementType::After);
+    krys_debug_assert(pseudoElementType == css::PseudoElementType::Before
+                      || pseudoElementType == css::PseudoElementType::After);
   }
 
   PseudoElement::~PseudoElement() noexcept
@@ -54,7 +55,7 @@ namespace krys::web
     krys_debug_assert(!_hostElement);
   }
 
-  Ref<PseudoElement> PseudoElement::Create(Element &host, PseudoElementType pseudoElementType) noexcept
+  Ref<PseudoElement> PseudoElement::Create(Element &host, css::PseudoElementType pseudoElementType) noexcept
   {
     return CreateRef<PseudoElement>(host, pseudoElementType);
   }

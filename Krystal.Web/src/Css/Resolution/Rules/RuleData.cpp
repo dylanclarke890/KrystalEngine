@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Resolution/Rules/RuleData.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Enum.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Selectors/Selector.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorList.hpp"
@@ -105,7 +106,7 @@ namespace krys::web::css
         if (component->Match() == SelectorMatch::PseudoElement
             && component->PseudoElement() == SelectorPseudoElement::Marker)
         {
-          return PropertyAllowlistForPseudoElement(PseudoElementType::Marker);
+          return PropertyAllowlistForPseudoElement(css::PseudoElementType::Marker);
         }
 
         if (const auto *selectorList = selector->SubSelectors())

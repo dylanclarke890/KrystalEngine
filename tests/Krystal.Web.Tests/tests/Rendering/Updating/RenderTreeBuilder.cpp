@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
@@ -30,7 +31,8 @@ namespace krys::web::tests
       }
       if (auto *pseudoElement = DynamicDowncast<PseudoElement>(*element))
       {
-        return pseudoElement->GetPseudoElementType() == PseudoElementType::Before ? "::before" : "::after";
+        return pseudoElement->GetPseudoElementType() == css::PseudoElementType::Before ? "::before"
+                                                                                       : "::after";
       }
       return css::tests::ToNarrow(element->GetAttribute(u8"id").value_or(u8""));
     }

@@ -30,11 +30,11 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLine.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineTypes.hpp"
 #include "Krystal.Web/Layout/LayoutUnits.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::layout
 {
@@ -52,7 +52,7 @@ namespace krys::web::layout
     {
       PlacedFloatList PlacedFloats;
       SuspendedFloatList SuspendedFloats;
-      EnumSet<UsedFloat> HasIntrusiveFloat;
+      EnumSet<css::computed::UsedFloat> HasIntrusiveFloat;
     };
 
     FloatContent Floats {};

@@ -51,6 +51,7 @@
 #include "Krystal.Web/Css/Fonts/Computed/FontWidth.hpp"
 #include "Krystal.Web/Css/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Css/Masking/Computed/MaskBorder.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Text/Computed/ContentLanguage.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextAlign.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextAutospace.hpp"
@@ -73,10 +74,10 @@ namespace krys::web::css
   // MARK: - ComputedStyleBase::NonInheritedFlags
 
   inline bool
-    ComputedStyleBase::NonInheritedFlags::HasPseudoStyle(web::PseudoElementType pseudo) const noexcept
+    ComputedStyleBase::NonInheritedFlags::HasPseudoStyle(css::PseudoElementType pseudo) const noexcept
   {
-    krys_debug_assert(AllPublicPseudoElementTypes.contains(pseudo));
-    return EnumSet<web::PseudoElementType>::FromRaw(PseudoBits).contains(pseudo);
+    krys_debug_assert(css::AllPublicPseudoElementTypes.contains(pseudo));
+    return EnumSet<css::PseudoElementType>::FromRaw(PseudoBits).contains(pseudo);
   }
 
   inline bool ComputedStyleBase::NonInheritedFlags::HasAnyPublicPseudoStyles() const noexcept
@@ -196,11 +197,6 @@ namespace krys::web::css
     return _nonInheritedData->RareData->NativeAppearanceDisabled;
   }
 
-  inline EnumSet<EventListenerRegionType> ComputedStyleBase::EventListenerRegionTypes() const noexcept
-  {
-    return _rareInheritedData->EventListenerRegionTypes;
-  }
-
   inline bool ComputedStyleBase::HasAttrContent() const noexcept
   {
     return _nonInheritedData->MiscData->HasAttrContent;
@@ -241,10 +237,10 @@ namespace krys::web::css
     return _nonInheritedData->BoxData->UsedZIndex;
   }
 
-  inline Maybe<PseudoElementType> ComputedStyleBase::GetPseudoElementType() const noexcept
+  inline Maybe<css::PseudoElementType> ComputedStyleBase::GetPseudoElementType() const noexcept
   {
     return _nonInheritedFlags.PseudoElementType
-             ? Maybe(static_cast<web::PseudoElementType>(_nonInheritedFlags.PseudoElementType - 1))
+             ? Maybe(static_cast<css::PseudoElementType>(_nonInheritedFlags.PseudoElementType - 1))
              : null;
   }
 
@@ -253,7 +249,7 @@ namespace krys::web::css
     return _nonInheritedData->RareData->PseudoElementNameArgument;
   }
 
-  inline bool ComputedStyleBase::HasPseudoStyle(PseudoElementType pseudo) const noexcept
+  inline bool ComputedStyleBase::HasPseudoStyle(css::PseudoElementType pseudo) const noexcept
   {
     return _nonInheritedFlags.HasPseudoStyle(pseudo);
   }

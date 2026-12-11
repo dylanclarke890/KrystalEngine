@@ -25,12 +25,12 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Borders/Computed/BorderImageRepeat.hpp"
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css::specified
 {
@@ -43,45 +43,51 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-repeat
   struct MaskBorderRepeat
   {
-    SpaceSeparated<Coalescing<WidthAndHeight<NinePieceImageRule>>> Values {NinePieceImageRule::Stretch,
-                                                                           NinePieceImageRule::Stretch};
+    SpaceSeparated<Coalescing<WidthAndHeight<css::computed::NinePieceImageRule>>> Values {
+      css::computed::NinePieceImageRule::Stretch, css::computed::NinePieceImageRule::Stretch};
 
-    constexpr MaskBorderRepeat(SpaceSeparated<Coalescing<WidthAndHeight<NinePieceImageRule>>> values) noexcept
+    constexpr MaskBorderRepeat(
+      SpaceSeparated<Coalescing<WidthAndHeight<css::computed::NinePieceImageRule>>> values) noexcept
         : Values {values}
     {
     }
 
-    constexpr MaskBorderRepeat(NinePieceImageRule horizontalRule, NinePieceImageRule verticalRule) noexcept
+    constexpr MaskBorderRepeat(css::computed::NinePieceImageRule horizontalRule,
+                               css::computed::NinePieceImageRule verticalRule) noexcept
         : Values {horizontalRule, verticalRule}
     {
     }
 
-    constexpr MaskBorderRepeat(NinePieceImageRule rule) noexcept : Values {rule, rule}
+    constexpr MaskBorderRepeat(css::computed::NinePieceImageRule rule) noexcept : Values {rule, rule}
     {
     }
 
-    constexpr MaskBorderRepeat(keywords::Stretch) noexcept : MaskBorderRepeat {NinePieceImageRule::Stretch}
+    constexpr MaskBorderRepeat(keywords::Stretch) noexcept
+        : MaskBorderRepeat {css::computed::NinePieceImageRule::Stretch}
     {
     }
 
-    constexpr MaskBorderRepeat(keywords::Repeat) noexcept : MaskBorderRepeat {NinePieceImageRule::Repeat}
+    constexpr MaskBorderRepeat(keywords::Repeat) noexcept
+        : MaskBorderRepeat {css::computed::NinePieceImageRule::Repeat}
     {
     }
 
-    constexpr MaskBorderRepeat(keywords::Round) noexcept : MaskBorderRepeat {NinePieceImageRule::Round}
+    constexpr MaskBorderRepeat(keywords::Round) noexcept
+        : MaskBorderRepeat {css::computed::NinePieceImageRule::Round}
     {
     }
 
-    constexpr MaskBorderRepeat(keywords::Space) noexcept : MaskBorderRepeat {NinePieceImageRule::Space}
+    constexpr MaskBorderRepeat(keywords::Space) noexcept
+        : MaskBorderRepeat {css::computed::NinePieceImageRule::Space}
     {
     }
 
-    KRYS_NODISCARD constexpr NinePieceImageRule HorizontalRule() const noexcept
+    KRYS_NODISCARD constexpr css::computed::NinePieceImageRule HorizontalRule() const noexcept
     {
       return Values->Width();
     }
 
-    KRYS_NODISCARD constexpr NinePieceImageRule VerticalRule() const noexcept
+    KRYS_NODISCARD constexpr css::computed::NinePieceImageRule VerticalRule() const noexcept
     {
       return Values->Height();
     }

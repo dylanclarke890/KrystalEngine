@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Invalidation/InlineInvalidation.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineSoftLineBreakItem.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineTextItem.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextBreakingPositionContext.hpp"
@@ -481,8 +482,8 @@ namespace krys::web::layout
         return true;
       }
 
-      auto *newFirstLineStyle = newStyle.GetCachedPseudoStyle({PseudoElementType::FirstLine});
-      auto *oldFirstLineStyle = oldStyle.GetCachedPseudoStyle({PseudoElementType::FirstLine});
+      auto *newFirstLineStyle = newStyle.GetCachedPseudoStyle({css::PseudoElementType::FirstLine});
+      auto *oldFirstLineStyle = oldStyle.GetCachedPseudoStyle({css::PseudoElementType::FirstLine});
       if (newFirstLineStyle && oldFirstLineStyle && !oldFirstLineStyle->FontCascadeEqual(*newFirstLineStyle))
       {
         return true;

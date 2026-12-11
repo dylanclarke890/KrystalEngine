@@ -31,6 +31,7 @@
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Pseudo/PropertyAllowlist.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Rules/RuleSet.hpp"
 #include "Krystal.Web/Css/Resolution/StyleRelations.hpp"
 #include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
@@ -103,7 +104,7 @@ namespace krys::web::css
     List<RefPtr<const StyleRule>> _matchedRuleList;
     Ref<MatchResult> _result;
     StyleRelationList _styleRelations;
-    EnumSet<PseudoElementType> _matchedPseudoElements;
+    EnumSet<css::PseudoElementType> _matchedPseudoElements;
 
   public:
     ElementRuleCollector(const web::Element &element, const ScopeRuleSets &ruleSets,
@@ -146,7 +147,7 @@ namespace krys::web::css
 
     void ClearMatchedRules() noexcept;
 
-    KRYS_NODISCARD EnumSet<PseudoElementType> MatchedPseudoElements() const noexcept
+    KRYS_NODISCARD EnumSet<css::PseudoElementType> MatchedPseudoElements() const noexcept
     {
       return _matchedPseudoElements;
     }

@@ -32,6 +32,7 @@
 #include "Krystal.Web/Css/Align/Specified/PositionWithOverflow.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
@@ -736,8 +737,8 @@ namespace krys::web::css
 
       // FIXME: Support remaining box generating pseudo-elements (like ::marker).
       auto pseudoElement = style.GetPseudoElementType();
-      if (pseudoElement && *pseudoElement != PseudoElementType::Before
-          && *pseudoElement != PseudoElementType::After)
+      if (pseudoElement && *pseudoElement != css::PseudoElementType::Before
+          && *pseudoElement != css::PseudoElementType::After)
       {
         return false;
       }
@@ -2063,7 +2064,7 @@ namespace krys::web::css
 
     // "The implicit anchor element of a pseudo-element is its originating element, unless otherwise
     // specified." https://drafts.csswg.org/css-anchor-position-1/#implicit
-    auto isImplicitAnchorForPseudoElement = [&](PseudoElementType pseudoElementType)
+    auto isImplicitAnchorForPseudoElement = [&](css::PseudoElementType pseudoElementType)
     {
       const auto *pseudoElementStyle = style.GetCachedPseudoStyle({pseudoElementType});
       if (!pseudoElementStyle)
@@ -2078,8 +2079,8 @@ namespace krys::web::css
 
       return pseudoElementStyle->UsesAnchorFunctions() || IsLayoutTimeAnchorPositioned(*pseudoElementStyle);
     };
-    return isImplicitAnchorForPseudoElement(PseudoElementType::Before)
-           || isImplicitAnchorForPseudoElement(PseudoElementType::After);
+    return isImplicitAnchorForPseudoElement(css::PseudoElementType::Before)
+           || isImplicitAnchorForPseudoElement(css::PseudoElementType::After);
   }
 
   computed::ScopedName AnchorPositionEvaluator::DefaultAnchorName(const RenderStyle &style) noexcept

@@ -33,7 +33,6 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingUtils.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineItem.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineTypes.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include <limits>
 
 namespace krys::web::layout

@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Resolution/StyleChange.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css
@@ -72,8 +73,8 @@ namespace krys::web::css
       {
         return true;
       }
-      if (s1.HasPseudoStyle(PseudoElementType::FirstLetter)
-          != s2.HasPseudoStyle(PseudoElementType::FirstLetter))
+      if (s1.HasPseudoStyle(css::PseudoElementType::FirstLetter)
+          != s2.HasPseudoStyle(css::PseudoElementType::FirstLetter))
       {
         return true;
       }

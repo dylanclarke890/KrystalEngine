@@ -51,8 +51,10 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleAttributeMutationScope.hpp"
 #include "Krystal.Web/Css/Masking/Computed/ClipPath.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/BasicShape.hpp"
@@ -3156,7 +3158,7 @@ namespace krys::web
     }
     if (auto pseudoElementType = Renderer().Style().GetPseudoElementType())
     {
-      auto parentPseudoId = ParentPseudoElement(*pseudoElementType);
+      auto parentPseudoId = css::ParentPseudoElement(*pseudoElementType);
       return parentPseudoId && *parentPseudoId == ancestor->Renderer().Style().GetPseudoElementType();
     }
     return false;
@@ -5277,7 +5279,8 @@ namespace krys::web
            || paintFlags.contains(PaintLayerFlag::CollectingEventRegion);
   }
 
-  RectF RenderLayer::ReferenceBoxRectForClipPath(CSSBoxType boxType, const LayoutSize &offsetFromRoot,
+  RectF RenderLayer::ReferenceBoxRectForClipPath(css::computed::GeometryBox boxType,
+                                                 const LayoutSize &offsetFromRoot,
                                                  const LayoutRect &rootRelativeBounds) const noexcept
   {
     bool isReferenceBox = Renderer().IsRenderBox();
@@ -5649,8 +5652,8 @@ namespace krys::web
       // Use the border box as the reference box, even though this is not clearly specified:
       // https://github.com/w3c/csswg-drafts/issues/5786. clippedContentBounds is used as the reference box
       // for inlines, which is also poorly specified: https://github.com/w3c/csswg-drafts/issues/6383.
-      auto referenceBox =
-        ReferenceBoxRectForClipPath(CSSBoxType::BorderBox, offsetFromRoot, clippedContentBounds);
+      auto referenceBox = ReferenceBoxRectForClipPath(css::computed::GeometryBox::BorderBox, offsetFromRoot,
+                                                      clippedContentBounds);
       auto snappedReferenceBox = SnapRectToDevicePixelsIfNeeded(referenceBox, Renderer());
       auto offset = snappedReferenceBox.Location();
 

@@ -28,6 +28,7 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
@@ -96,7 +97,7 @@ namespace krys::web
       case MarkedText::Type::Highlight:
       {
         auto renderStyle = renderer.Parent()->GetUncachedPseudoStyle(
-          css::PseudoElementRequest(PseudoElementType::Highlight, markedText.HighlightName),
+          css::PseudoElementRequest(css::PseudoElementType::Highlight, markedText.HighlightName),
           &renderer.Style());
         ComputeStyleForPseudoElementStyle(style, renderStyle.get(), paintInfo);
         break;

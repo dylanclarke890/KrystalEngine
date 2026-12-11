@@ -30,10 +30,12 @@
 #include "Krystal.Web/Css/SVG/Computed/PaintOrder.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web
 {
+  /// @brief The initial `stroke-miterlimit`.
+  constexpr float DefaultMiterLimit = 4;
+
   class GraphicsContext;
   struct PaintInfo;
   class RenderStyle;

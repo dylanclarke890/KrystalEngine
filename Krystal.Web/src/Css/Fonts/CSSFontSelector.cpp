@@ -34,6 +34,7 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/Css/CSSOM/Rule.hpp"
+#include "Krystal.Web/Css/Fonts/Computed/FontDisplay.hpp"
 #include "Krystal.Web/Css/Fonts/FontFaceSet.hpp"
 #include "Krystal.Web/Css/Fonts/FontFaceSource.hpp"
 #include "Krystal.Web/Css/Fonts/FontSelectionValueInlines.hpp"
@@ -295,7 +296,7 @@ namespace krys::web::css
     }
     if (descriptors.FontDisplay)
     {
-      fontFace->SetDisplay(ToComputed<FontLoadingBehavior>(*descriptors.FontDisplay));
+      fontFace->SetDisplay(ToComputed<css::computed::FontDisplay>(*descriptors.FontDisplay));
     }
     if (descriptors.SizeAdjust)
     {

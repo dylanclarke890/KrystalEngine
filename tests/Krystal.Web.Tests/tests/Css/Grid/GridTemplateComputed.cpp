@@ -83,7 +83,7 @@ namespace krys::web::css::tests
     {
       auto list = Convert<css::computed::GridTemplateList, PropertyId::GridTemplateRows>(
         u8"20px repeat(auto-fill, [x] 5px)");
-      CHECK(list.AutoRepeatType == AutoRepeatType::Fill);
+      CHECK(list.AutoRepeatType == css::computed::AutoRepeatType::Fill);
       CHECK(list.AutoRepeatSizes.size() == 1);
       CHECK(list.AutoRepeatInsertionPoint == 1);
       CHECK(list.AutoRepeatNamedLines.Map.at(u8"x") == List<uint32> {0});

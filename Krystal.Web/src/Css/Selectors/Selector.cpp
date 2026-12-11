@@ -3,6 +3,7 @@
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorInlines.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorList.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorPseudoTypeMap.hpp"
@@ -241,23 +242,24 @@ namespace krys::web::css
 
 #pragma region Pseudo-elements
 
-  Maybe<PseudoElementType> Selector::StylePseudoElementTypeFor(SelectorPseudoElement pseudoElement) noexcept
+  Maybe<css::PseudoElementType>
+    Selector::StylePseudoElementTypeFor(SelectorPseudoElement pseudoElement) noexcept
   {
     switch (pseudoElement)
     {
-      case SelectorPseudoElement::FirstLine:     return PseudoElementType::FirstLine;
-      case SelectorPseudoElement::FirstLetter:   return PseudoElementType::FirstLetter;
-      case SelectorPseudoElement::GrammarError:  return PseudoElementType::GrammarError;
-      case SelectorPseudoElement::SpellingError: return PseudoElementType::SpellingError;
-      case SelectorPseudoElement::Selection:     return PseudoElementType::Selection;
-      case SelectorPseudoElement::TargetText:    return PseudoElementType::TargetText;
-      case SelectorPseudoElement::Highlight:     return PseudoElementType::Highlight;
-      case SelectorPseudoElement::Marker:        return PseudoElementType::Marker;
-      case SelectorPseudoElement::Backdrop:      return PseudoElementType::Backdrop;
-      case SelectorPseudoElement::Before:        return PseudoElementType::Before;
-      case SelectorPseudoElement::After:         return PseudoElementType::After;
-      case SelectorPseudoElement::Checkmark:     return PseudoElementType::Checkmark;
-      case SelectorPseudoElement::PickerIcon:    return PseudoElementType::PickerIcon;
+      case SelectorPseudoElement::FirstLine:     return css::PseudoElementType::FirstLine;
+      case SelectorPseudoElement::FirstLetter:   return css::PseudoElementType::FirstLetter;
+      case SelectorPseudoElement::GrammarError:  return css::PseudoElementType::GrammarError;
+      case SelectorPseudoElement::SpellingError: return css::PseudoElementType::SpellingError;
+      case SelectorPseudoElement::Selection:     return css::PseudoElementType::Selection;
+      case SelectorPseudoElement::TargetText:    return css::PseudoElementType::TargetText;
+      case SelectorPseudoElement::Highlight:     return css::PseudoElementType::Highlight;
+      case SelectorPseudoElement::Marker:        return css::PseudoElementType::Marker;
+      case SelectorPseudoElement::Backdrop:      return css::PseudoElementType::Backdrop;
+      case SelectorPseudoElement::Before:        return css::PseudoElementType::Before;
+      case SelectorPseudoElement::After:         return css::PseudoElementType::After;
+      case SelectorPseudoElement::Checkmark:     return css::PseudoElementType::Checkmark;
+      case SelectorPseudoElement::PickerIcon:    return css::PseudoElementType::PickerIcon;
       case SelectorPseudoElement::Cue:
       case SelectorPseudoElement::Slotted:
       case SelectorPseudoElement::Part:

@@ -28,6 +28,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
@@ -62,9 +63,10 @@ namespace krys::web::css
     }
   }
 
-  KRYS_NODISCARD static ItemPosition Flip(ItemPosition alignment) noexcept
+  KRYS_NODISCARD static css::computed::ItemPosition Flip(css::computed::ItemPosition alignment) noexcept
   {
-    return ItemPosition::Start == alignment ? ItemPosition::End : ItemPosition::Start;
+    return css::computed::ItemPosition::Start == alignment ? css::computed::ItemPosition::End
+                                                           : css::computed::ItemPosition::Start;
   }
 
   KRYS_NODISCARD static ValueId KeywordForPositionAreaSpan(computed::PositionAreaSpan span) noexcept
@@ -238,21 +240,21 @@ namespace krys::web::css::computed
     return shouldFlip ? FlipPositionAreaTrack(track) : track;
   }
 
-  ItemPosition PositionAreaValue::DefaultAlignmentForAxis(BoxAxis physicalAxis,
-                                                          WritingMode containerWritingMode,
-                                                          WritingMode selfWritingMode) const noexcept
+  css::computed::ItemPosition
+    PositionAreaValue::DefaultAlignmentForAxis(BoxAxis physicalAxis, WritingMode containerWritingMode,
+                                               WritingMode selfWritingMode) const noexcept
   {
     auto relevantSpan = SpanForAxis(physicalAxis, containerWritingMode, selfWritingMode);
 
-    ItemPosition alignment {ItemPosition::Start};
+    css::computed::ItemPosition alignment {css::computed::ItemPosition::Start};
     switch (relevantSpan.Track())
     {
       case PositionAreaTrack::Start:
-      case PositionAreaTrack::SpanStart: alignment = ItemPosition::End; break;
+      case PositionAreaTrack::SpanStart: alignment = css::computed::ItemPosition::End; break;
       case PositionAreaTrack::End:
-      case PositionAreaTrack::SpanEnd:   alignment = ItemPosition::Start; break;
-      case PositionAreaTrack::Center:    return ItemPosition::Center;
-      case PositionAreaTrack::SpanAll:   return ItemPosition::AnchorCenter;
+      case PositionAreaTrack::SpanEnd:   alignment = css::computed::ItemPosition::Start; break;
+      case PositionAreaTrack::Center:    return css::computed::ItemPosition::Center;
+      case PositionAreaTrack::SpanAll:   return css::computed::ItemPosition::AnchorCenter;
     }
 
     // Remap for self alignment.

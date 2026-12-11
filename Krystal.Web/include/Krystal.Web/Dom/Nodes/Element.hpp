@@ -13,6 +13,7 @@
 #include "Krystal.Web/Animation/GetAnimationsOptions.hpp"
 #include "Krystal.Web/Animation/Keyframes/KeyframeInput.hpp"
 #include "Krystal.Web/Css/Contain/ContentRelevancy.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Collections/NamedNodeMap.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/Dom/Types/NodeOrString.hpp"
@@ -165,8 +166,6 @@ namespace krys::web
   struct IntersectionObserverData;
   struct KeyframeAnimationOptions;
   struct ResizeObserverData;
-
-  enum class PseudoElementType : uint8;
 
   /// @brief A node with a qualified name and attributes.
   /// @see https://dom.spec.whatwg.org/#interface-element
@@ -1196,7 +1195,7 @@ namespace krys::web
     KRYS_NODISCARD PseudoElement *AfterPseudoElement() const noexcept;
 
     /// @brief The element's `::before` or `::after` pseudo-element (@p type), created if it doesn't exist.
-    PseudoElement &EnsurePseudoElement(PseudoElementType type) noexcept;
+    PseudoElement &EnsurePseudoElement(css::PseudoElementType type) noexcept;
 
     /// @brief The pseudo-element @p pseudoElementIdentifier if it's a `::before` or `::after` that exists.
     KRYS_NODISCARD RefPtr<PseudoElement>

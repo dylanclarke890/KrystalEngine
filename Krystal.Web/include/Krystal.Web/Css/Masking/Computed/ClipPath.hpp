@@ -27,6 +27,7 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Masking/Computed/PathOperationWrappers.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
@@ -137,7 +138,7 @@ namespace krys::web::css::computed
   private:
     friend struct traits::Blend<ClipPath>;
 
-    friend CSSBoxType ReferenceBox(const ClipPath &) noexcept;
+    friend css::computed::GeometryBox ReferenceBox(const ClipPath &) noexcept;
 
     friend Maybe<web::Path> TryPath(const ClipPath &, const TransformOperationData &) noexcept;
 

@@ -21,6 +21,7 @@
  */
 
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderAncestorIterator.hpp"
@@ -127,7 +128,7 @@ namespace krys::web
       {
         break;
       }
-      if (block.Style().HasPseudoStyle(PseudoElementType::FirstLetter) && block.CanHaveChildren())
+      if (block.Style().HasPseudoStyle(css::PseudoElementType::FirstLetter) && block.CanHaveChildren())
       {
         return &block;
       }

@@ -8,6 +8,7 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/ChildChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/StyleInvalidator.hpp"
@@ -587,7 +588,7 @@ namespace krys::web
     // Elements in the top layer are rendered there while their overlay is auto.
     // https://drafts.csswg.org/css-position-4/#rendered-in-the-top-layer
     return (element && element->IsInTopLayer() && style.Overlay() == css::computed::Overlay::Auto)
-           || style.GetPseudoElementType() == PseudoElementType::Backdrop;
+           || style.GetPseudoElementType() == css::PseudoElementType::Backdrop;
   }
 
   namespace
@@ -2825,9 +2826,9 @@ namespace krys::web
     return GetElementRareData() ? GetElementRareData()->AfterPseudoElement() : nullptr;
   }
 
-  PseudoElement &Element::EnsurePseudoElement(PseudoElementType type) noexcept
+  PseudoElement &Element::EnsurePseudoElement(css::PseudoElementType type) noexcept
   {
-    if (type == PseudoElementType::Before)
+    if (type == css::PseudoElementType::Before)
     {
       if (!BeforePseudoElement())
       {
@@ -2836,7 +2837,7 @@ namespace krys::web
       return *BeforePseudoElement();
     }
 
-    krys_debug_assert(type == PseudoElementType::After);
+    krys_debug_assert(type == css::PseudoElementType::After);
     if (!AfterPseudoElement())
     {
       EnsureElementRareData().SetAfterPseudoElement(PseudoElement::Create(*this, type));
@@ -2847,11 +2848,11 @@ namespace krys::web
   RefPtr<PseudoElement>
     Element::PseudoElementIfExists(const css::PseudoElementIdentifier &pseudoElementIdentifier) noexcept
   {
-    if (pseudoElementIdentifier.Type == PseudoElementType::Before)
+    if (pseudoElementIdentifier.Type == css::PseudoElementType::Before)
     {
       return ShareRefPtr(BeforePseudoElement());
     }
-    if (pseudoElementIdentifier.Type == PseudoElementType::After)
+    if (pseudoElementIdentifier.Type == css::PseudoElementType::After)
     {
       return ShareRefPtr(AfterPseudoElement());
     }

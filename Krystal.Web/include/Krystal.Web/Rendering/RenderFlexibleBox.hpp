@@ -37,6 +37,8 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
 #include "Krystal.Web/Rendering/Iterators/OrderIterator.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 
@@ -387,9 +389,10 @@ namespace krys::web
 
     void AdjustAlignmentForFlexItem(RenderBox &flexItem, LayoutUnit delta) noexcept;
 
-    KRYS_NODISCARD ItemPosition AlignmentForFlexItem(const RenderBox &flexItem) const noexcept;
+    KRYS_NODISCARD css::computed::ItemPosition AlignmentForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD OverflowAlignment OverflowAlignmentForFlexItem(const RenderBox &flexItem) const noexcept;
+    KRYS_NODISCARD css::computed::OverflowAlignment
+      OverflowAlignmentForFlexItem(const RenderBox &flexItem) const noexcept;
 
     template <typename TSize>
     KRYS_NODISCARD bool

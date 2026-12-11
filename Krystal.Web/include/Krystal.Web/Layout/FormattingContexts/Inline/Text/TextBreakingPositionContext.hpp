@@ -28,7 +28,6 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
 namespace krys::web

@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Rendering/Grid/GridLayoutFunctions.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridTrackSize.hpp"
 #include "Krystal.Web/Rendering/Grid/AncestorSubgridIterator.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
@@ -193,7 +194,7 @@ namespace krys::web::grid_layout_functions
 
   bool IsGridItemInlineSizeDependentOnBlockConstraints(const RenderBox &gridItem,
                                                        const RenderGrid &parentGrid,
-                                                       ItemPosition gridItemAlignSelf) noexcept
+                                                       css::computed::ItemPosition gridItemAlignSelf) noexcept
   {
     krys_debug_assert(gridItem.Parent() == &parentGrid);
 
@@ -222,7 +223,7 @@ namespace krys::web::grid_layout_functions
     }
 
     // Stretch alignment allows the grid item content to resolve against the stretched size.
-    if (gridItemAlignSelf != ItemPosition::Stretch)
+    if (gridItemAlignSelf != css::computed::ItemPosition::Stretch)
     {
       return false;
     }
@@ -284,10 +285,12 @@ namespace krys::web::grid_layout_functions
     return IsFlippedDirection(grid, outerDirection) != IsFlippedDirection(subgrid, subgridDirection);
   }
 
-  uint32 AlignmentContextForBaselineAlignment(const GridSpan &span, const ItemPosition &alignment) noexcept
+  uint32 AlignmentContextForBaselineAlignment(const GridSpan &span,
+                                              const css::computed::ItemPosition &alignment) noexcept
   {
-    krys_debug_assert(alignment == ItemPosition::Baseline || alignment == ItemPosition::LastBaseline);
-    if (alignment == ItemPosition::Baseline)
+    krys_debug_assert(alignment == css::computed::ItemPosition::Baseline
+                      || alignment == css::computed::ItemPosition::LastBaseline);
+    if (alignment == css::computed::ItemPosition::Baseline)
     {
       return span.StartLine();
     }
@@ -398,17 +401,19 @@ namespace krys::web::grid_layout_functions
                                             : gridItem.Style().Height().IsAuto();
   }
 
-  bool AllowedToStretchGridItemAlongColumnAxis(const RenderBox &gridItem, ItemPosition alignSelf,
+  bool AllowedToStretchGridItemAlongColumnAxis(const RenderBox &gridItem,
+                                               css::computed::ItemPosition alignSelf,
                                                WritingMode writingMode) noexcept
   {
-    return alignSelf == ItemPosition::Stretch && HasAutoSizeInColumnAxis(gridItem, writingMode)
+    return alignSelf == css::computed::ItemPosition::Stretch && HasAutoSizeInColumnAxis(gridItem, writingMode)
            && !HasAutoMarginsInColumnAxis(gridItem, writingMode);
   }
 
-  bool AllowedToStretchGridItemAlongRowAxis(const RenderBox &gridItem, ItemPosition justifySelf,
+  bool AllowedToStretchGridItemAlongRowAxis(const RenderBox &gridItem,
+                                            css::computed::ItemPosition justifySelf,
                                             WritingMode writingMode) noexcept
   {
-    return justifySelf == ItemPosition::Stretch && HasAutoSizeInRowAxis(gridItem, writingMode)
+    return justifySelf == css::computed::ItemPosition::Stretch && HasAutoSizeInRowAxis(gridItem, writingMode)
            && !HasAutoMarginsInRowAxis(gridItem, writingMode);
   }
 

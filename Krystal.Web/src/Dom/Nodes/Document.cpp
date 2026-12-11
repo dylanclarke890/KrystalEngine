@@ -24,6 +24,7 @@
 #include "Krystal.Web/Css/Fonts/DocumentFontLoader.hpp"
 #include "Krystal.Web/Css/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Resolution/ResolveForDocument.hpp"
@@ -4805,7 +4806,7 @@ namespace krys::web
     if (pseudoElementIdentifier)
     {
       auto type = pseudoElementIdentifier->Type;
-      if ((type == PseudoElementType::FirstLetter || type == PseudoElementType::FirstLine)
+      if ((type == css::PseudoElementType::FirstLetter || type == css::PseudoElementType::FirstLine)
           && elementStyle.Style && !css::SupportsFirstLineAndLetterPseudoElement(*elementStyle.Style))
       {
         return {};
@@ -5129,7 +5130,8 @@ namespace krys::web
     _activeLinkColor = {};
   }
 
-  EnumSet<web::ColorScheme> Document::ResolvedColorScheme(const RenderStyle *style) const noexcept
+  EnumSet<css::computed::ColorSchemeValue>
+    Document::ResolvedColorScheme(const RenderStyle *style) const noexcept
   {
     bool isNormal = !style || style->ColorScheme().IsNormal();
     return isNormal ? _colorScheme : style->ColorScheme().GetColorScheme();
@@ -5139,7 +5141,8 @@ namespace krys::web
   {
     auto colorScheme = ResolvedColorScheme(style);
 
-    if (colorScheme.contains(web::ColorScheme::Dark) && !colorScheme.contains(web::ColorScheme::Light))
+    if (colorScheme.contains(css::computed::ColorSchemeValue::Dark)
+        && !colorScheme.contains(css::computed::ColorSchemeValue::Light))
     {
       return true;
     }
@@ -5155,7 +5158,7 @@ namespace krys::web
       return pageUsesDarkAppearance;
     }
 
-    if (colorScheme.contains(web::ColorScheme::Dark))
+    if (colorScheme.contains(css::computed::ColorSchemeValue::Dark))
     {
       return pageUsesDarkAppearance;
     }
@@ -5179,7 +5182,7 @@ namespace krys::web
 
   void Document::ProcessColorScheme(DOMStringView colorSchemeString) noexcept
   {
-    EnumSet<web::ColorScheme> colorScheme;
+    EnumSet<css::computed::ColorSchemeValue> colorScheme;
     bool allowsTransformations = true;
     bool autoEncountered = false;
 
@@ -5201,11 +5204,11 @@ namespace krys::web
 
                                if (text::IsASCIICaselessEqual(key, u8"light"))
                                {
-                                 colorScheme.Add(web::ColorScheme::Light);
+                                 colorScheme.Add(css::computed::ColorSchemeValue::Light);
                                }
                                else if (text::IsASCIICaselessEqual(key, u8"dark"))
                                {
-                                 colorScheme.Add(web::ColorScheme::Dark);
+                                 colorScheme.Add(css::computed::ColorSchemeValue::Dark);
                                }
                                else if (text::IsASCIICaselessEqual(key, u8"only"))
                                {
@@ -5216,7 +5219,7 @@ namespace krys::web
     // A lone `only` is taken as `only light`.
     if (colorScheme.empty() && !allowsTransformations)
     {
-      colorScheme.Add(web::ColorScheme::Light);
+      colorScheme.Add(css::computed::ColorSchemeValue::Light);
     }
 
     _colorScheme = colorScheme;

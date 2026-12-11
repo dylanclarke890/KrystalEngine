@@ -1,5 +1,6 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
@@ -70,9 +71,10 @@ namespace krys::web::css::tests
                         StyleWritingMode::SidewaysLr}));
       CHECK(RoundTrips({text::TextDirection::LTR, text::TextDirection::RTL}));
       CHECK(RoundTrips({WindRule::NonZero, WindRule::EvenOdd}));
-      CHECK(RoundTrips({CSSBoxType::MarginBox, CSSBoxType::BorderBox, CSSBoxType::PaddingBox,
-                        CSSBoxType::ContentBox, CSSBoxType::FillBox, CSSBoxType::StrokeBox,
-                        CSSBoxType::ViewBox}));
+      CHECK(RoundTrips({css::computed::GeometryBox::MarginBox, css::computed::GeometryBox::BorderBox,
+                        css::computed::GeometryBox::PaddingBox, css::computed::GeometryBox::ContentBox,
+                        css::computed::GeometryBox::FillBox, css::computed::GeometryBox::StrokeBox,
+                        css::computed::GeometryBox::ViewBox}));
       CHECK(RoundTrips({css::computed::ImageRendering::Auto, css::computed::ImageRendering::CrispEdges,
                         css::computed::ImageRendering::Pixelated}));
       CHECK(RoundTrips({Kerning::Auto, Kerning::Normal, Kerning::NoShift}));

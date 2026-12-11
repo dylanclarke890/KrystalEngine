@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Selectors/Selector.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/SelectorTestUtils.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
 
 namespace krys::web::css::tests
@@ -39,7 +40,7 @@ namespace krys::web::css::tests
   {
     STATIC_CHECK((ToUnderlying(MaxEnumValue(SelectorMatch {})) + 1uz) == 17uz);
     STATIC_CHECK((ToUnderlying(MaxEnumValue(SelectorRelation {})) + 1uz) == 8uz);
-    STATIC_CHECK((ToUnderlying(MaxEnumValue(PseudoElementType {})) + 1uz) == 13uz);
+    STATIC_CHECK((ToUnderlying(MaxEnumValue(css::PseudoElementType {})) + 1uz) == 13uz);
     STATIC_CHECK(ToUnderlying(SelectorMatch::ForgivingUnknownNestContaining) == 16u);
     STATIC_CHECK(ToUnderlying(SelectorRelation::ShadowSlotted) == 7u);
   }
@@ -414,11 +415,12 @@ namespace krys::web::css::tests
 
   TEST_CASE("Selector::StylePseudoElementTypeFor", "[CSS][Selectors][Selector]")
   {
-    CHECK(Selector::StylePseudoElementTypeFor(SelectorPseudoElement::Before) == PseudoElementType::Before);
+    CHECK(Selector::StylePseudoElementTypeFor(SelectorPseudoElement::Before)
+          == css::PseudoElementType::Before);
     CHECK(Selector::StylePseudoElementTypeFor(SelectorPseudoElement::FirstLetter)
-          == PseudoElementType::FirstLetter);
+          == css::PseudoElementType::FirstLetter);
     CHECK(Selector::StylePseudoElementTypeFor(SelectorPseudoElement::Checkmark)
-          == PseudoElementType::Checkmark);
+          == css::PseudoElementType::Checkmark);
     CHECK(!Selector::StylePseudoElementTypeFor(SelectorPseudoElement::Part));
     CHECK(!Selector::StylePseudoElementTypeFor(SelectorPseudoElement::UserAgentPart));
     CHECK(!Selector::StylePseudoElementTypeFor(SelectorPseudoElement::Cue));

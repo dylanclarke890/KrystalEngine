@@ -37,6 +37,7 @@
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Text/Computed/ContentLanguage.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
@@ -48,11 +49,11 @@
 
 namespace krys::web::css
 {
-  static_assert(PublicPseudoIDBits == AllPublicPseudoElementTypes.size());
+  static_assert(PublicPseudoIDBits == css::AllPublicPseudoElementTypes.size());
   static_assert(!(static_cast<unsigned>(computed::maxTextTransformValue) >> TextTransformBits));
 
   // Value zero is used to indicate no pseudo-element.
-  static_assert(!((ToUnderlying(web::PseudoElementType::HighestEnumValue) + 1) >> PseudoElementTypeBits));
+  static_assert(!((ToUnderlying(MaxEnumValue(css::PseudoElementType {})) + 1) >> PseudoElementTypeBits));
 
   ComputedStyleBase::~ComputedStyleBase() noexcept
   {

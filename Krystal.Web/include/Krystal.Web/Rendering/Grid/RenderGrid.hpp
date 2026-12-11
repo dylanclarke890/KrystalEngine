@@ -33,6 +33,8 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRange.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineTypes.hpp"
@@ -302,11 +304,12 @@ namespace krys::web
     // grid is determined by the lines/grid areas which come from track sizing.
     KRYS_NODISCARD bool IsExtrinsicallySized() const noexcept;
 
-    KRYS_NODISCARD ItemPosition
+    KRYS_NODISCARD css::computed::ItemPosition
       SelfAlignmentNormalBehavior(const RenderBox *gridItem = nullptr) const noexcept override
     {
       krys_debug_assert(gridItem);
-      return gridItem->IsRenderReplaced() ? ItemPosition::Start : ItemPosition::Stretch;
+      return gridItem->IsRenderReplaced() ? css::computed::ItemPosition::Start
+                                          : css::computed::ItemPosition::Stretch;
     }
 
   protected:
@@ -463,7 +466,7 @@ namespace krys::web
 
     KRYS_NODISCARD Maybe<LayoutUnit> LastLineBaseline() const noexcept final;
 
-    KRYS_NODISCARD const RenderBox *BaselineGridItem(ItemPosition alignment) const noexcept;
+    KRYS_NODISCARD const RenderBox *BaselineGridItem(css::computed::ItemPosition alignment) const noexcept;
 
     KRYS_NODISCARD LayoutUnit ColumnAxisBaselineOffsetForGridItem(const RenderBox &gridItem) const noexcept;
 
@@ -492,7 +495,8 @@ namespace krys::web
                                                   bool &startIsAuto, int &endLine,
                                                   bool &endIsAuto) const noexcept;
 
-    KRYS_NODISCARD AutoRepeatType GetAutoRepeatType(css::GridTrackSizingDirection direction) const noexcept;
+    KRYS_NODISCARD css::computed::AutoRepeatType
+      GetAutoRepeatType(css::GridTrackSizingDirection direction) const noexcept;
 
     KRYS_NODISCARD List<LayoutUnit> &MutablePositions(css::GridTrackSizingDirection direction) noexcept
     {

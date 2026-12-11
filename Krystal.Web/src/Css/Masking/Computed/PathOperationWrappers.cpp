@@ -26,6 +26,7 @@
 #include "Krystal.Web/Css/Masking/Computed/PathOperationWrappers.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
@@ -36,28 +37,30 @@
 
 namespace krys::web::css
 {
-  CSSBoxType ToCSSBoxType(const specified::GeometryBox &box) noexcept
+  css::computed::GeometryBox ToCSSBoxType(const specified::GeometryBox &box) noexcept
   {
     return krys::SwitchOn(
-      box, [](keywords::ContentBox) { return CSSBoxType::ContentBox; }, [](keywords::PaddingBox)
-      { return CSSBoxType::PaddingBox; }, [](keywords::BorderBox) { return CSSBoxType::BorderBox; },
-      [](keywords::MarginBox) { return CSSBoxType::MarginBox; }, [](keywords::FillBox)
-      { return CSSBoxType::FillBox; }, [](keywords::StrokeBox) { return CSSBoxType::StrokeBox; },
-      [](keywords::ViewBox) { return CSSBoxType::ViewBox; });
+      box, [](keywords::ContentBox) { return css::computed::GeometryBox::ContentBox; },
+      [](keywords::PaddingBox) { return css::computed::GeometryBox::PaddingBox; },
+      [](keywords::BorderBox) { return css::computed::GeometryBox::BorderBox; },
+      [](keywords::MarginBox) { return css::computed::GeometryBox::MarginBox; },
+      [](keywords::FillBox) { return css::computed::GeometryBox::FillBox; },
+      [](keywords::StrokeBox) { return css::computed::GeometryBox::StrokeBox; },
+      [](keywords::ViewBox) { return css::computed::GeometryBox::ViewBox; });
   }
 
-  Maybe<specified::GeometryBox> ToGeometryBox(CSSBoxType box) noexcept
+  Maybe<specified::GeometryBox> ToGeometryBox(css::computed::GeometryBox box) noexcept
   {
     switch (box)
     {
-      case CSSBoxType::BoxMissing: return null;
-      case CSSBoxType::ContentBox: return specified::GeometryBox {keywords::ContentBox {}};
-      case CSSBoxType::PaddingBox: return specified::GeometryBox {keywords::PaddingBox {}};
-      case CSSBoxType::BorderBox:  return specified::GeometryBox {keywords::BorderBox {}};
-      case CSSBoxType::MarginBox:  return specified::GeometryBox {keywords::MarginBox {}};
-      case CSSBoxType::FillBox:    return specified::GeometryBox {keywords::FillBox {}};
-      case CSSBoxType::StrokeBox:  return specified::GeometryBox {keywords::StrokeBox {}};
-      case CSSBoxType::ViewBox:    return specified::GeometryBox {keywords::ViewBox {}};
+      case css::computed::GeometryBox::BoxMissing: return null;
+      case css::computed::GeometryBox::ContentBox: return specified::GeometryBox {keywords::ContentBox {}};
+      case css::computed::GeometryBox::PaddingBox: return specified::GeometryBox {keywords::PaddingBox {}};
+      case css::computed::GeometryBox::BorderBox:  return specified::GeometryBox {keywords::BorderBox {}};
+      case css::computed::GeometryBox::MarginBox:  return specified::GeometryBox {keywords::MarginBox {}};
+      case css::computed::GeometryBox::FillBox:    return specified::GeometryBox {keywords::FillBox {}};
+      case css::computed::GeometryBox::StrokeBox:  return specified::GeometryBox {keywords::StrokeBox {}};
+      case css::computed::GeometryBox::ViewBox:    return specified::GeometryBox {keywords::ViewBox {}};
     }
     krys_unreachable();
   }
@@ -89,7 +92,7 @@ namespace krys::web::css::traits
                                                        const computed::BasicShapePath &shape,
                                                        computed::PathConversion conversion) noexcept
   {
-    if (shape.ReferenceBox() == CSSBoxType::BoxMissing)
+    if (shape.ReferenceBox() == css::computed::GeometryBox::BoxMissing)
     {
       css::Serialise(builder, shape.GetShape(), conversion);
       return;

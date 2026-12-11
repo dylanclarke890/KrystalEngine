@@ -40,6 +40,7 @@
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorState.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Fonts/FontSelectionValueInlines.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/OrderedNamedLinesCollector.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp"
@@ -1276,7 +1277,7 @@ namespace krys::web::css
         { appendRepeat(computed::Integer<Positive, uint32> {repeat.Repeats}, repeat.Tracks); },
         [&](const computed::GridTrackEntryAutoRepeat &repeat)
         {
-          if (repeat.Type == AutoRepeatType::Fill)
+          if (repeat.Type == css::computed::AutoRepeatType::Fill)
           {
             appendRepeat(keywords::AutoFill {}, repeat.Tracks);
           }

@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/CDATASection.hpp"
@@ -159,7 +160,8 @@ namespace krys::web::dom
 
   Text *TreeTraversal::NextExclusiveTextNode(const Node &current, const Node *stayWithin) noexcept
   {
-    for (Node *next = TreeQueries::Next(current, stayWithin); next; next = TreeQueries::Next(*next, stayWithin))
+    for (Node *next = TreeQueries::Next(current, stayWithin); next;
+         next = TreeQueries::Next(*next, stayWithin))
     {
       if (TreeQueries::IsExclusiveTextNode(*next))
       {
@@ -224,7 +226,7 @@ namespace krys::web::dom
       return pseudoElement ? pseudoElement->HostElement() : node.ParentElement();
     }
 
-    KRYS_NODISCARD bool IsPseudoElementOfType(const Node &node, PseudoElementType type) noexcept
+    KRYS_NODISCARD bool IsPseudoElementOfType(const Node &node, css::PseudoElementType type) noexcept
     {
       auto *pseudoElement = DynamicDowncast<PseudoElement>(node);
       return pseudoElement && pseudoElement->GetPseudoElementType() == type;
@@ -242,11 +244,11 @@ namespace krys::web::dom
     auto *parentOrHost = ParentOrHostOfPseudo(node);
     if (parentOrHost && !node.PreviousSibling())
     {
-      if (IsPseudoElementOfType(node, PseudoElementType::After) && parentOrHost->LastChild())
+      if (IsPseudoElementOfType(node, css::PseudoElementType::After) && parentOrHost->LastChild())
       {
         return parentOrHost->LastChild();
       }
-      if (!IsPseudoElementOfType(node, PseudoElementType::Before))
+      if (!IsPseudoElementOfType(node, css::PseudoElementType::Before))
       {
         return parentOrHost->BeforePseudoElement();
       }
@@ -259,11 +261,11 @@ namespace krys::web::dom
     auto *parentOrHost = ParentOrHostOfPseudo(node);
     if (parentOrHost && !node.NextSibling())
     {
-      if (IsPseudoElementOfType(node, PseudoElementType::Before) && parentOrHost->FirstChild())
+      if (IsPseudoElementOfType(node, css::PseudoElementType::Before) && parentOrHost->FirstChild())
       {
         return parentOrHost->FirstChild();
       }
-      if (!IsPseudoElementOfType(node, PseudoElementType::After))
+      if (!IsPseudoElementOfType(node, css::PseudoElementType::After))
       {
         return parentOrHost->AfterPseudoElement();
       }
@@ -335,7 +337,8 @@ namespace krys::web::dom
     return NextIncludingPseudoSkippingChildren(current, stayWithin);
   }
 
-  Node *TreeTraversal::NextIncludingPseudoSkippingChildren(const Node &current, const Node *stayWithin) noexcept
+  Node *TreeTraversal::NextIncludingPseudoSkippingChildren(const Node &current,
+                                                           const Node *stayWithin) noexcept
   {
     if (&current == stayWithin)
     {
@@ -386,7 +389,7 @@ namespace krys::web::dom
   }
 
   Element *TreeTraversal::NextElementIncludingPseudoSkippingChildren(const Node &current,
-                                                                   const Node *stayWithin) noexcept
+                                                                     const Node *stayWithin) noexcept
   {
     for (auto *node = NextIncludingPseudoSkippingChildren(current, stayWithin); node;
          node = NextIncludingPseudoSkippingChildren(*node, stayWithin))

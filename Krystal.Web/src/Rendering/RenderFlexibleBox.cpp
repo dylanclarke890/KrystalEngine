@@ -31,6 +31,10 @@
 
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Align/Computed/ContentDistribution.hpp"
+#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
@@ -211,8 +215,8 @@ namespace krys::web
       // flexing in the main axis is controlled by flex, stretch behaves as
       // flex-start (ignoring the specified fallback alignment, if any).
       // https://drafts.csswg.org/css-align/#distribution-flex
-      static const StyleContentAlignmentData normalBehavior = {ContentPosition::Normal,
-                                                               ContentDistribution::Stretch};
+      static const StyleContentAlignmentData normalBehavior = {css::computed::ContentPosition::Normal,
+                                                               css::computed::ContentDistribution::Stretch};
       return normalBehavior;
     }
 
@@ -282,16 +286,18 @@ namespace krys::web
       }
     };
 
-    KRYS_NODISCARD inline ContentPosition ResolveLeftRightAlignment(ContentPosition position,
-                                                                    StyleContentAlignmentData justifyContent,
-                                                                    const RenderStyle &style,
-                                                                    bool isReversed) noexcept
+    KRYS_NODISCARD inline css::computed::ContentPosition
+      ResolveLeftRightAlignment(css::computed::ContentPosition position,
+                                StyleContentAlignmentData justifyContent, const RenderStyle &style,
+                                bool isReversed) noexcept
     {
-      if (position == ContentPosition::Left || position == ContentPosition::Right)
+      if (position == css::computed::ContentPosition::Left
+          || position == css::computed::ContentPosition::Right)
       {
         auto leftRightAxisDirection = RenderFlexibleBox::LeftRightAxisDirectionFromStyle(style);
-        position = justifyContent.IsEndward(leftRightAxisDirection, isReversed) ? ContentPosition::End
-                                                                                : ContentPosition::Start;
+        position = justifyContent.IsEndward(leftRightAxisDirection, isReversed)
+                     ? css::computed::ContentPosition::End
+                     : css::computed::ContentPosition::Start;
       }
       return position;
     }
@@ -304,10 +310,11 @@ namespace krys::web
       auto justifyContentPosition = resolvedJustifyContent.Position();
       auto justifyContentDistribution = resolvedJustifyContent.Distribution();
 
-      if (availableFreeSpace < 0 && resolvedJustifyContent.Overflow() == OverflowAlignment::Safe)
+      if (availableFreeSpace < 0
+          && resolvedJustifyContent.Overflow() == css::computed::OverflowAlignment::Safe)
       {
-        krys_debug_assert(justifyContentPosition != ContentPosition::Normal);
-        justifyContentPosition = ContentPosition::Start;
+        krys_debug_assert(justifyContentPosition != css::computed::ContentPosition::Normal);
+        justifyContentPosition = css::computed::ContentPosition::Start;
       }
       else
       {
@@ -319,20 +326,20 @@ namespace krys::web
           ResolveLeftRightAlignment(justifyContentPosition, resolvedJustifyContent, style, isReversed);
       }
 
-      krys_debug_assert(justifyContentPosition != ContentPosition::Left);
-      krys_debug_assert(justifyContentPosition != ContentPosition::Right);
+      krys_debug_assert(justifyContentPosition != css::computed::ContentPosition::Left);
+      krys_debug_assert(justifyContentPosition != css::computed::ContentPosition::Right);
 
-      if (justifyContentPosition == ContentPosition::FlexEnd
-          || (justifyContentPosition == ContentPosition::End && !isReversed)
-          || (justifyContentPosition == ContentPosition::Start && isReversed))
+      if (justifyContentPosition == css::computed::ContentPosition::FlexEnd
+          || (justifyContentPosition == css::computed::ContentPosition::End && !isReversed)
+          || (justifyContentPosition == css::computed::ContentPosition::Start && isReversed))
       {
         return availableFreeSpace;
       }
-      if (justifyContentPosition == ContentPosition::Center)
+      if (justifyContentPosition == css::computed::ContentPosition::Center)
       {
         return availableFreeSpace / 2;
       }
-      if (justifyContentDistribution == ContentDistribution::SpaceAround)
+      if (justifyContentDistribution == css::computed::ContentDistribution::SpaceAround)
       {
         if (!numberOfFlexItems)
         {
@@ -344,7 +351,7 @@ namespace krys::web
         }
         return {};
       }
-      if (justifyContentDistribution == ContentDistribution::SpaceEvenly)
+      if (justifyContentDistribution == css::computed::ContentDistribution::SpaceEvenly)
       {
         if (!numberOfFlexItems)
         {
@@ -360,20 +367,20 @@ namespace krys::web
     }
 
     KRYS_NODISCARD LayoutUnit JustifyContentSpaceBetweenFlexItems(
-      LayoutUnit availableFreeSpace, ContentDistribution justifyContentDistribution,
+      LayoutUnit availableFreeSpace, css::computed::ContentDistribution justifyContentDistribution,
       uint32 numberOfFlexItems) noexcept
     {
       if (availableFreeSpace > 0 && numberOfFlexItems > 1)
       {
-        if (justifyContentDistribution == ContentDistribution::SpaceBetween)
+        if (justifyContentDistribution == css::computed::ContentDistribution::SpaceBetween)
         {
           return availableFreeSpace / (numberOfFlexItems - 1);
         }
-        if (justifyContentDistribution == ContentDistribution::SpaceAround)
+        if (justifyContentDistribution == css::computed::ContentDistribution::SpaceAround)
         {
           return availableFreeSpace / numberOfFlexItems;
         }
-        if (justifyContentDistribution == ContentDistribution::SpaceEvenly)
+        if (justifyContentDistribution == css::computed::ContentDistribution::SpaceEvenly)
         {
           return availableFreeSpace / (numberOfFlexItems + 1);
         }
@@ -381,28 +388,28 @@ namespace krys::web
       return 0_lu;
     }
 
-    KRYS_NODISCARD LayoutUnit AlignmentOffset(LayoutUnit availableFreeSpace, ItemPosition position,
-                                              Maybe<LayoutUnit> ascent, Maybe<LayoutUnit> maxAscent,
-                                              bool isWrapReverse) noexcept
+    KRYS_NODISCARD LayoutUnit AlignmentOffset(LayoutUnit availableFreeSpace,
+                                              css::computed::ItemPosition position, Maybe<LayoutUnit> ascent,
+                                              Maybe<LayoutUnit> maxAscent, bool isWrapReverse) noexcept
     {
       switch (position)
       {
         // NOLINTNEXTLINE(bugprone-branch-clone): the note applies to the second group only.
         // NOLINTNEXTLINE(bugprone-branch-clone): the note applies to the second group only.
         // NOLINTNEXTLINE(bugprone-branch-clone): the note applies to the second group only.
-        case ItemPosition::Legacy:
-        case ItemPosition::Auto:
-        case ItemPosition::Normal: krys_debug_assert(false); break;
-        case ItemPosition::Start:
-        case ItemPosition::End:
-        case ItemPosition::SelfStart:
-        case ItemPosition::SelfEnd:
-        case ItemPosition::Left:
-        case ItemPosition::Right:
+        case css::computed::ItemPosition::Legacy:
+        case css::computed::ItemPosition::Auto:
+        case css::computed::ItemPosition::Normal: krys_debug_assert(false); break;
+        case css::computed::ItemPosition::Start:
+        case css::computed::ItemPosition::End:
+        case css::computed::ItemPosition::SelfStart:
+        case css::computed::ItemPosition::SelfEnd:
+        case css::computed::ItemPosition::Left:
+        case css::computed::ItemPosition::Right:
           // AlignmentForFlexItem should have transformed this position value to something we handle below.
           krys_debug_assert(false);
           break;
-        case ItemPosition::Stretch:
+        case css::computed::ItemPosition::Stretch:
           // Actual stretching must be handled by the caller. Since wrap-reverse
           // flips cross start and cross end, stretch children should be aligned
           // with the cross end. This matters because applyStretchAlignment
@@ -414,72 +421,74 @@ namespace krys::web
             return availableFreeSpace;
           }
           break;
-        case ItemPosition::FlexStart:    break;
-        case ItemPosition::FlexEnd:      return availableFreeSpace;
-        case ItemPosition::Center:
-        case ItemPosition::AnchorCenter: return availableFreeSpace / 2;
-        case ItemPosition::Baseline:
-        case ItemPosition::LastBaseline: return maxAscent.value_or(0_lu) - ascent.value_or(0_lu);
+        case css::computed::ItemPosition::FlexStart:    break;
+        case css::computed::ItemPosition::FlexEnd:      return availableFreeSpace;
+        case css::computed::ItemPosition::Center:
+        case css::computed::ItemPosition::AnchorCenter: return availableFreeSpace / 2;
+        case css::computed::ItemPosition::Baseline:
+        case css::computed::ItemPosition::LastBaseline:
+          return maxAscent.value_or(0_lu) - ascent.value_or(0_lu);
       }
       return 0_lu;
     }
 
     KRYS_NODISCARD LayoutUnit ContentAlignmentStartOverflow(LayoutUnit availableFreeSpace,
-                                                            ContentPosition position,
-                                                            ContentDistribution distribution,
-                                                            OverflowAlignment safety, bool isReverse) noexcept
+                                                            css::computed::ContentPosition position,
+                                                            css::computed::ContentDistribution distribution,
+                                                            css::computed::OverflowAlignment safety,
+                                                            bool isReverse) noexcept
     {
-      if (availableFreeSpace >= 0 || safety == OverflowAlignment::Safe)
+      if (availableFreeSpace >= 0 || safety == css::computed::OverflowAlignment::Safe)
       {
         return 0_lu;
       }
 
-      if (distribution == ContentDistribution::SpaceAround
-          || distribution == ContentDistribution::SpaceEvenly)
+      if (distribution == css::computed::ContentDistribution::SpaceAround
+          || distribution == css::computed::ContentDistribution::SpaceEvenly)
       {
         return -availableFreeSpace / 2;
       }
 
       switch (position)
       {
-        case ContentPosition::Start:
-        case ContentPosition::Baseline:
-        case ContentPosition::LastBaseline: return 0_lu;
-        case ContentPosition::FlexStart:    return isReverse ? -availableFreeSpace : 0_lu;
-        case ContentPosition::Center:       return -availableFreeSpace / 2;
-        case ContentPosition::End:          return -availableFreeSpace;
-        case ContentPosition::FlexEnd:      return isReverse ? 0_lu : -availableFreeSpace;
+        case css::computed::ContentPosition::Start:
+        case css::computed::ContentPosition::Baseline:
+        case css::computed::ContentPosition::LastBaseline: return 0_lu;
+        case css::computed::ContentPosition::FlexStart:    return isReverse ? -availableFreeSpace : 0_lu;
+        case css::computed::ContentPosition::Center:       return -availableFreeSpace / 2;
+        case css::computed::ContentPosition::End:          return -availableFreeSpace;
+        case css::computed::ContentPosition::FlexEnd:      return isReverse ? 0_lu : -availableFreeSpace;
         default:
-          krys_debug_assert((distribution == ContentDistribution::Default
-                             && position == ContentPosition::Normal) // Normal alignment.
-                            || distribution == ContentDistribution::Stretch
-                            || distribution == ContentDistribution::SpaceBetween);
+          krys_debug_assert((distribution == css::computed::ContentDistribution::Default
+                             && position == css::computed::ContentPosition::Normal) // Normal alignment.
+                            || distribution == css::computed::ContentDistribution::Stretch
+                            || distribution == css::computed::ContentDistribution::SpaceBetween);
           return isReverse ? -availableFreeSpace : 0_lu;
       }
     }
 
-    KRYS_NODISCARD LayoutUnit InitialAlignContentOffset(LayoutUnit availableFreeSpace,
-                                                        ContentPosition alignContent,
-                                                        ContentDistribution alignContentDistribution,
-                                                        OverflowAlignment safety, uint32 numberOfLines,
-                                                        bool isReversed) noexcept
+    KRYS_NODISCARD LayoutUnit InitialAlignContentOffset(
+      LayoutUnit availableFreeSpace, css::computed::ContentPosition alignContent,
+      css::computed::ContentDistribution alignContentDistribution, css::computed::OverflowAlignment safety,
+      uint32 numberOfLines, bool isReversed) noexcept
     {
-      if (availableFreeSpace < 0 && safety == OverflowAlignment::Safe)
+      if (availableFreeSpace < 0 && safety == css::computed::OverflowAlignment::Safe)
       {
-        krys_debug_assert(alignContent != ContentPosition::Normal);
-        alignContent = ContentPosition::Start;
+        krys_debug_assert(alignContent != css::computed::ContentPosition::Normal);
+        alignContent = css::computed::ContentPosition::Start;
       }
 
-      if (alignContent == ContentPosition::FlexEnd || (alignContent == ContentPosition::End && !isReversed)
-          || (alignContent == ContentPosition::Start && isReversed))
+      if (alignContent == css::computed::ContentPosition::FlexEnd
+          || (alignContent == css::computed::ContentPosition::End && !isReversed)
+          || (alignContent == css::computed::ContentPosition::Start && isReversed))
       {
         return availableFreeSpace;
       }
-      if (alignContent == ContentPosition::Center)
+      if (alignContent == css::computed::ContentPosition::Center)
       {
         return availableFreeSpace / 2;
       }
-      if (alignContentDistribution == ContentDistribution::SpaceAround)
+      if (alignContentDistribution == css::computed::ContentDistribution::SpaceAround)
       {
         if (availableFreeSpace > 0 && numberOfLines)
         {
@@ -490,7 +499,7 @@ namespace krys::web
           return std::max(0_lu, availableFreeSpace / 2);
         }
       }
-      if (alignContentDistribution == ContentDistribution::SpaceEvenly)
+      if (alignContentDistribution == css::computed::ContentDistribution::SpaceEvenly)
       {
         if (availableFreeSpace > 0)
         {
@@ -502,22 +511,22 @@ namespace krys::web
       return 0_lu;
     }
 
-    KRYS_NODISCARD LayoutUnit AlignContentSpaceBetweenFlexItems(LayoutUnit availableFreeSpace,
-                                                                ContentDistribution alignContentDistribution,
-                                                                uint32 numberOfLines) noexcept
+    KRYS_NODISCARD LayoutUnit AlignContentSpaceBetweenFlexItems(
+      LayoutUnit availableFreeSpace, css::computed::ContentDistribution alignContentDistribution,
+      uint32 numberOfLines) noexcept
     {
       if (availableFreeSpace > 0 && numberOfLines > 1)
       {
-        if (alignContentDistribution == ContentDistribution::SpaceBetween)
+        if (alignContentDistribution == css::computed::ContentDistribution::SpaceBetween)
         {
           return availableFreeSpace / (numberOfLines - 1);
         }
-        if (alignContentDistribution == ContentDistribution::SpaceAround
-            || alignContentDistribution == ContentDistribution::Stretch)
+        if (alignContentDistribution == css::computed::ContentDistribution::SpaceAround
+            || alignContentDistribution == css::computed::ContentDistribution::Stretch)
         {
           return availableFreeSpace / numberOfLines;
         }
-        if (alignContentDistribution == ContentDistribution::SpaceEvenly)
+        if (alignContentDistribution == css::computed::ContentDistribution::SpaceEvenly)
         {
           return availableFreeSpace / (numberOfLines + 1);
         }
@@ -761,7 +770,8 @@ namespace krys::web
     }
 
     auto oldStyleAlignItemsIsStretch =
-      oldStyle->AlignItems().Resolve(SelfAlignmentNormalBehavior()).Position() == ItemPosition::Stretch;
+      oldStyle->AlignItems().Resolve(SelfAlignmentNormalBehavior()).Position()
+      == css::computed::ItemPosition::Stretch;
     for (auto &flexItem : ChildrenOfType<RenderBox>(*this))
     {
       // Flex items that were previously stretching need to be relayed out so we
@@ -789,7 +799,7 @@ namespace krys::web
           return Style().AlignItems().Resolve(normalBehavior).Position();
         }();
 
-        if (previousAlignment == ItemPosition::Stretch && previousAlignment != newAlignment)
+        if (previousAlignment == css::computed::ItemPosition::Stretch && previousAlignment != newAlignment)
         {
           flexItem.SetChildNeedsLayout(RenderObjectMarkingBehavior::MarkOnlyThis);
         }
@@ -1817,7 +1827,7 @@ namespace krys::web
     // 1. If a single-line flex container has a definite cross size, the automatic preferred outer cross size
     // of any stretched flex items is the flex container's inner cross size (clamped to the flex item's min
     // and max cross size) and is considered definite.
-    if (!IsMultiline() && AlignmentForFlexItem(flexItem) == ItemPosition::Stretch
+    if (!IsMultiline() && AlignmentForFlexItem(flexItem) == css::computed::ItemPosition::Stretch
         && !HasAutoMarginsInCrossAxis(flexItem) && PreferredCrossSizeLengthForFlexItem(flexItem).IsAuto())
     {
       if (IsColumnFlow())
@@ -2330,8 +2340,9 @@ namespace krys::web
                writingModeForSynthesis, direction, BaselineSynthesisEdge::BorderBox)
              + FlowAwareMarginBeforeForFlexItem(flexItem);
     }
-    auto ascent = AlignmentForFlexItem(flexItem) == ItemPosition::LastBaseline ? flexItem.LastLineBaseline()
-                                                                               : flexItem.FirstLineBaseline();
+    auto ascent = AlignmentForFlexItem(flexItem) == css::computed::ItemPosition::LastBaseline
+                    ? flexItem.LastLineBaseline()
+                    : flexItem.FirstLineBaseline();
     if (!ascent)
     {
       auto flexboxWritingMode = Style().GetWritingMode();
@@ -2533,7 +2544,7 @@ namespace krys::web
     {
       if (MainAxisIsFlexItemInlineAxis(flexItem))
       {
-        return AlignmentForFlexItem(flexItem) == ItemPosition::Stretch;
+        return AlignmentForFlexItem(flexItem) == css::computed::ItemPosition::Stretch;
       }
 
       if (flexItem.Style().FlexGrow() == css::ComputedStyle::InitialFlexGrow()
@@ -2807,9 +2818,9 @@ namespace krys::web
     auto availableSpace = AvailableAlignmentSpaceForFlexItem(CrossAxisContentExtent(), flexItem);
     auto safety = OverflowAlignmentForFlexItem(flexItem);
     auto align = AlignmentForFlexItem(flexItem);
-    if (availableSpace < 0 && safety == OverflowAlignment::Safe)
+    if (availableSpace < 0 && safety == css::computed::OverflowAlignment::Safe)
     {
-      align = ItemPosition::FlexStart;
+      align = css::computed::ItemPosition::FlexStart;
     }
     return AlignmentOffset(availableSpace, align, {}, {}, IsWrapReverse());
   }
@@ -2926,7 +2937,8 @@ namespace krys::web
     }
   }
 
-  OverflowAlignment RenderFlexibleBox::OverflowAlignmentForFlexItem(const RenderBox &flexItem) const noexcept
+  css::computed::OverflowAlignment
+    RenderFlexibleBox::OverflowAlignmentForFlexItem(const RenderBox &flexItem) const noexcept
   {
     auto normalBehavior = SelfAlignmentNormalBehavior();
     if (!flexItem.Style().AlignSelf().IsAuto())
@@ -2936,7 +2948,8 @@ namespace krys::web
     return Style().AlignItems().Resolve(normalBehavior).Overflow();
   }
 
-  ItemPosition RenderFlexibleBox::AlignmentForFlexItem(const RenderBox &flexItem) const noexcept
+  css::computed::ItemPosition
+    RenderFlexibleBox::AlignmentForFlexItem(const RenderBox &flexItem) const noexcept
   {
     auto align = [&]
     {
@@ -2948,42 +2961,45 @@ namespace krys::web
       return Style().AlignItems().Resolve(normalBehavior).Position();
     }();
 
-    krys_debug_assert(align != ItemPosition::Auto && align != ItemPosition::Normal);
+    krys_debug_assert(align != css::computed::ItemPosition::Auto
+                      && align != css::computed::ItemPosition::Normal);
     // Left and Right are only for justify-*.
-    krys_debug_assert(align != ItemPosition::Left && align != ItemPosition::Right);
+    krys_debug_assert(align != css::computed::ItemPosition::Left
+                      && align != css::computed::ItemPosition::Right);
 
     // We can safely return here because start/end are not affected by a reversed flex-wrap because the
     // alignment container is the flex line, and in a wrap reversed flex container the start and end within
     // a flex line are still the same. Contrary to this flex-start/flex-end depend on the flex container
     // start/end edges which are flipped in the case of wrap-reverse.
-    if (align == ItemPosition::Start)
+    if (align == css::computed::ItemPosition::Start)
     {
-      return ItemPosition::FlexStart;
+      return css::computed::ItemPosition::FlexStart;
     }
-    if (align == ItemPosition::End)
+    if (align == css::computed::ItemPosition::End)
     {
-      return ItemPosition::FlexEnd;
+      return css::computed::ItemPosition::FlexEnd;
     }
 
-    if (align == ItemPosition::SelfStart || align == ItemPosition::SelfEnd)
+    if (align == css::computed::ItemPosition::SelfStart || align == css::computed::ItemPosition::SelfEnd)
     {
       bool hasSameDirection =
         IsHorizontalFlow()
           ? GetWritingMode().IsAnyTopToBottom() == flexItem.GetWritingMode().IsAnyTopToBottom()
           : GetWritingMode().IsAnyLeftToRight() == flexItem.GetWritingMode().IsAnyLeftToRight();
-      return hasSameDirection == (align == ItemPosition::SelfStart) ? ItemPosition::FlexStart
-                                                                    : ItemPosition::FlexEnd;
+      return hasSameDirection == (align == css::computed::ItemPosition::SelfStart)
+               ? css::computed::ItemPosition::FlexStart
+               : css::computed::ItemPosition::FlexEnd;
     }
 
     if (IsWrapReverse())
     {
-      if (align == ItemPosition::FlexStart)
+      if (align == css::computed::ItemPosition::FlexStart)
       {
-        align = ItemPosition::FlexEnd;
+        align = css::computed::ItemPosition::FlexEnd;
       }
-      else if (align == ItemPosition::FlexEnd)
+      else if (align == css::computed::ItemPosition::FlexEnd)
       {
-        align = ItemPosition::FlexStart;
+        align = css::computed::ItemPosition::FlexStart;
       }
     }
 
@@ -3029,7 +3045,7 @@ namespace krys::web
     // - We are horizontal and the child is in vertical writing mode
     // - We are vertical and the child is in horizontal writing mode
     // Otherwise, we need to stretch if the cross axis size is auto.
-    if (AlignmentForFlexItem(flexItem) != ItemPosition::Stretch)
+    if (AlignmentForFlexItem(flexItem) != css::computed::ItemPosition::Stretch)
     {
       return false;
     }
@@ -3249,7 +3265,8 @@ namespace krys::web
       LayoutUnit flexItemCrossAxisMarginBoxExtent;
 
       auto alignment = AlignmentForFlexItem(flexItem);
-      if ((alignment == ItemPosition::Baseline || alignment == ItemPosition::LastBaseline)
+      if ((alignment == css::computed::ItemPosition::Baseline
+           || alignment == css::computed::ItemPosition::LastBaseline)
           && !HasAutoMarginsInCrossAxis(flexItem))
       {
         LayoutUnit ascent = MarginBoxAscentForFlexItem(flexItem);
@@ -3269,7 +3286,7 @@ namespace krys::web
           baselineAlignmentState->UpdateSharedGroup(flexItem, alignment, ascent);
         }
 
-        if (alignment == ItemPosition::Baseline)
+        if (alignment == css::computed::ItemPosition::Baseline)
         {
           maxAscent = std::max(maxAscent, ascent);
           flexItemCrossAxisMarginBoxExtent = maxAscent + maxDescent;
@@ -3387,8 +3404,8 @@ namespace krys::web
 
     bool isWrapReverse = IsWrapReverse();
 
-    if (position == ContentPosition::FlexStart && !gapBetweenLines && safety != OverflowAlignment::Safe
-        && !isWrapReverse)
+    if (position == css::computed::ContentPosition::FlexStart && !gapBetweenLines
+        && safety != css::computed::OverflowAlignment::Safe && !isWrapReverse)
     {
       return;
     }
@@ -3413,7 +3430,7 @@ namespace krys::web
         AdjustAlignmentForFlexItem(*flexLayoutItem.Renderer, lineOffset);
       }
 
-      if (distribution == ContentDistribution::Stretch && availableCrossAxisSpace > 0)
+      if (distribution == css::computed::ContentDistribution::Stretch && availableCrossAxisSpace > 0)
       {
         lineState.CrossAxisExtent += availableCrossAxisSpace / static_cast<uint32>(numLines);
       }
@@ -3451,19 +3468,21 @@ namespace krys::web
         auto position = AlignmentForFlexItem(flexItem);
         if (UpdateAutoMarginsInCrossAxis(
               flexItem, std::max(0_lu, AvailableAlignmentSpaceForFlexItem(lineCrossAxisExtent, flexItem)))
-            || position == ItemPosition::Baseline || position == ItemPosition::LastBaseline)
+            || position == css::computed::ItemPosition::Baseline
+            || position == css::computed::ItemPosition::LastBaseline)
         {
           continue;
         }
 
-        if (position == ItemPosition::Stretch)
+        if (position == css::computed::ItemPosition::Stretch)
         {
           ApplyStretchAlignmentToFlexItem(flexItem, lineCrossAxisExtent);
         }
         LayoutUnit availableSpace = AvailableAlignmentSpaceForFlexItem(lineCrossAxisExtent, flexItem);
-        if (availableSpace < 0 && safety == OverflowAlignment::Safe)
+        if (availableSpace < 0 && safety == css::computed::OverflowAlignment::Safe)
         {
-          position = ItemPosition::FlexStart; // See Start == FlexStart assumption in alignmentForFlexItem().
+          position = css::computed::ItemPosition::FlexStart; // See Start == FlexStart assumption in
+                                                             // alignmentForFlexItem().
         }
         LayoutUnit offset = AlignmentOffset(availableSpace, position, {}, {}, IsWrapReverse());
         AdjustAlignmentForFlexItem(flexItem, offset);
@@ -3492,9 +3511,10 @@ namespace krys::web
     };
 
     auto shouldAdjustItemTowardsCrossAxisEnd =
-      [&](FlowDirection flexItemBlockFlowDirection, ItemPosition alignment)
+      [&](FlowDirection flexItemBlockFlowDirection, css::computed::ItemPosition alignment)
     {
-      krys_debug_assert(alignment == ItemPosition::Baseline || alignment == ItemPosition::LastBaseline);
+      krys_debug_assert(alignment == css::computed::ItemPosition::Baseline
+                        || alignment == css::computed::ItemPosition::LastBaseline);
 
       // For first baseline aligned items, if its block direction is the opposite of
       // the cross axis direction, then that means its fallback alignment (safe self-start)
@@ -3503,7 +3523,7 @@ namespace krys::web
       // For last baseline aligned items, if its block direction is in the same direction as
       // the cross axis direction, then that means its fallback alignment (safe self-end) is
       // in the direction of the end of the cross axis
-      if (alignment == ItemPosition::Baseline)
+      if (alignment == css::computed::ItemPosition::Baseline)
       {
         return CrossAxisDirection() != flexItemBlockFlowDirection;
       }
@@ -3518,7 +3538,8 @@ namespace krys::web
       {
         auto &flexItem = const_cast<RenderBox &>(*constFlexItem);
         auto position = AlignmentForFlexItem(flexItem);
-        krys_debug_assert(position == ItemPosition::Baseline || position == ItemPosition::LastBaseline);
+        krys_debug_assert(position == css::computed::ItemPosition::Baseline
+                          || position == css::computed::ItemPosition::LastBaseline);
         auto offset = AlignmentOffset(AvailableAlignmentSpaceForFlexItem(lineCrossAxisExtent, flexItem),
                                       position, MarginBoxAscentForFlexItem(flexItem),
                                       baselineSharingGroup.MaxAscent(), containerHasWrapReverse);
@@ -3762,7 +3783,8 @@ namespace krys::web
         continue;
       }
       auto flexItemPosition = AlignmentForFlexItem(*flexItem);
-      if ((flexItemPosition == ItemPosition::Baseline || flexItemPosition == ItemPosition::LastBaseline)
+      if ((flexItemPosition == css::computed::ItemPosition::Baseline
+           || flexItemPosition == css::computed::ItemPosition::LastBaseline)
           && MainAxisIsFlexItemInlineAxis(*flexItem) && !HasAutoMarginsInCrossAxis(*flexItem))
       {
         return flexItem;
@@ -3793,7 +3815,8 @@ namespace krys::web
         continue;
       }
       auto flexItemPosition = AlignmentForFlexItem(*flexItem);
-      if ((flexItemPosition == ItemPosition::Baseline || flexItemPosition == ItemPosition::LastBaseline)
+      if ((flexItemPosition == css::computed::ItemPosition::Baseline
+           || flexItemPosition == css::computed::ItemPosition::LastBaseline)
           && MainAxisIsFlexItemInlineAxis(*flexItem) && !HasAutoMarginsInCrossAxis(*flexItem))
       {
         baselineFlexItem = flexItem;

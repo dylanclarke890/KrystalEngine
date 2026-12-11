@@ -24,9 +24,11 @@
 
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Contain/ContentVisibilityDocumentState.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/PendingResources.hpp"
 #include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
@@ -1173,7 +1175,7 @@ namespace krys::web
     RenderElement::GetCachedPseudoStyle(const css::PseudoElementIdentifier &pseudoElementIdentifier,
                                         const RenderStyle *parentStyle) const noexcept
   {
-    if (AllPublicPseudoElementTypes.contains(pseudoElementIdentifier.Type)
+    if (css::AllPublicPseudoElementTypes.contains(pseudoElementIdentifier.Type)
         && !Style().HasPseudoStyle(pseudoElementIdentifier.Type))
     {
       return nullptr;
@@ -1198,7 +1200,7 @@ namespace krys::web
                                           const RenderStyle *parentStyle,
                                           const RenderStyle *ownStyle) const noexcept
   {
-    if (AllPublicPseudoElementTypes.contains(pseudoElementRequest.GetType()) && !ownStyle
+    if (css::AllPublicPseudoElementTypes.contains(pseudoElementRequest.GetType()) && !ownStyle
         && !Style().HasPseudoStyle(pseudoElementRequest.GetType()))
     {
       return nullptr;
@@ -1368,8 +1370,8 @@ namespace krys::web
     registerImages(&Style(), oldStyle);
 
     // Are there other pseudo-elements that need the resources to be registered?
-    registerImages(Style().GetCachedPseudoStyle({PseudoElementType::FirstLine}),
-                   oldStyle ? oldStyle->GetCachedPseudoStyle({PseudoElementType::FirstLine}) : nullptr);
+    registerImages(Style().GetCachedPseudoStyle({css::PseudoElementType::FirstLine}),
+                   oldStyle ? oldStyle->GetCachedPseudoStyle({css::PseudoElementType::FirstLine}) : nullptr);
 
     SVGRenderSupport::StyleChanged(*this, oldStyle);
 
@@ -1512,7 +1514,8 @@ namespace krys::web
     {
       if (!PreviousInFlowSibling())
       {
-        if (auto *firstLineStyle = Parent()->Style().GetCachedPseudoStyle({PseudoElementType::FirstLine}))
+        if (auto *firstLineStyle =
+              Parent()->Style().GetCachedPseudoStyle({css::PseudoElementType::FirstLine}))
         {
           return *firstLineStyle;
         }
@@ -1520,7 +1523,7 @@ namespace krys::web
       return Style();
     }
 
-    if (auto *firstLineStyle = Style().GetCachedPseudoStyle({PseudoElementType::FirstLine}))
+    if (auto *firstLineStyle = Style().GetCachedPseudoStyle({css::PseudoElementType::FirstLine}))
     {
       return *firstLineStyle;
     }
@@ -1698,7 +1701,7 @@ namespace krys::web
     // Text nodes don't have their own styles, so ignore the style on a text node.
     // if (isRenderText())
     //     return false;
-    if (Style().GetPseudoElementType() != PseudoElementType::Before)
+    if (Style().GetPseudoElementType() != css::PseudoElementType::Before)
     {
       return false;
     }
@@ -1710,7 +1713,7 @@ namespace krys::web
     // Text nodes don't have their own styles, so ignore the style on a text node.
     // if (isRenderText())
     //     return false;
-    if (Style().GetPseudoElementType() != PseudoElementType::After)
+    if (Style().GetPseudoElementType() != css::PseudoElementType::After)
     {
       return false;
     }
@@ -1826,7 +1829,8 @@ namespace krys::web
       return nullptr;
     }
 
-    if (auto selectionStyle = GetUncachedPseudoStyle(css::PseudoElementRequest(PseudoElementType::Selection)))
+    if (auto selectionStyle =
+          GetUncachedPseudoStyle(css::PseudoElementRequest(css::PseudoElementType::Selection)))
     {
       // We intentionally return the pseudo selection style here if it exists before ascending to
       // the shadow host element. This allows us to apply selection pseudo styles in user agent
@@ -1836,13 +1840,14 @@ namespace krys::web
 
     if (auto *renderer = RendererForPseudoStyleAcrossShadowBoundary())
     {
-      return renderer->GetUncachedPseudoStyle(css::PseudoElementRequest(PseudoElementType::Selection));
+      return renderer->GetUncachedPseudoStyle(css::PseudoElementRequest(css::PseudoElementType::Selection));
     }
 
     return nullptr;
   }
 
-  const RenderStyle *RenderElement::TextSegmentPseudoStyle(PseudoElementType pseudoElementType) const noexcept
+  const RenderStyle *
+    RenderElement::TextSegmentPseudoStyle(css::PseudoElementType pseudoElementType) const noexcept
   {
     if (IsAnonymous())
     {
@@ -1867,7 +1872,7 @@ namespace krys::web
 
   const RenderStyle *RenderElement::TargetTextPseudoStyle() const noexcept
   {
-    return TextSegmentPseudoStyle(PseudoElementType::TargetText);
+    return TextSegmentPseudoStyle(css::PseudoElementType::TargetText);
   }
 
   Colour RenderElement::SelectionForegroundColor() const noexcept
@@ -2344,10 +2349,10 @@ namespace krys::web
 
   RectF RenderElement::TransformReferenceBoxRect(const RenderStyle &style) const noexcept
   {
-    return ReferenceBoxRect(TransformBoxToCSSBoxType(style.TransformBox()));
+    return ReferenceBoxRect(css::computed::ToGeometryBox(style.TransformBox()));
   }
 
-  RectF RenderElement::ReferenceBoxRect(CSSBoxType boxType) const noexcept
+  RectF RenderElement::ReferenceBoxRect(css::computed::GeometryBox boxType) const noexcept
   {
     // CSS box model code is implemented in RenderBox::referenceBoxRect().
     if (GetElement() && !Is<SVGElement>(GetElement()))
@@ -2365,20 +2370,20 @@ namespace krys::web
 
     switch (boxType)
     {
-      case CSSBoxType::ContentBox:
-      case CSSBoxType::PaddingBox:
-      case CSSBoxType::FillBox:
+      case css::computed::GeometryBox::ContentBox:
+      case css::computed::GeometryBox::PaddingBox:
+      case css::computed::GeometryBox::FillBox:
       {
         return ObjectBoundingBox();
       }
-      case CSSBoxType::BoxMissing:
-      case CSSBoxType::BorderBox:
-      case CSSBoxType::MarginBox:
-      case CSSBoxType::StrokeBox:
+      case css::computed::GeometryBox::BoxMissing:
+      case css::computed::GeometryBox::BorderBox:
+      case css::computed::GeometryBox::MarginBox:
+      case css::computed::GeometryBox::StrokeBox:
       {
         return StrokeBoundingBox();
       }
-      case CSSBoxType::ViewBox:
+      case css::computed::GeometryBox::ViewBox:
       {
         return determineSVGViewport();
       }
@@ -2808,7 +2813,7 @@ namespace krys::web
     {
       unregisterImages(_style);
 
-      if (auto *firstLineStyle = Style().GetCachedPseudoStyle({PseudoElementType::FirstLine}))
+      if (auto *firstLineStyle = Style().GetCachedPseudoStyle({css::PseudoElementType::FirstLine}))
       {
         unregisterImages(*firstLineStyle);
       }

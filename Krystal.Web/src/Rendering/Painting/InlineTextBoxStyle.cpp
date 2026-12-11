@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Inline/Computed/TextEdge.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAnchorElement.hpp"
 #include "Krystal.Web/Infra/TagName.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
@@ -444,13 +445,13 @@ namespace krys::web
     auto &fontMetrics = style.MetricsOfPrimaryFont();
     switch (textEdge->Over)
     {
-      case TextEdgeOver::Text: return 0.f;
-      case TextEdgeOver::Cap:
+      case css::computed::TextEdgeOver::Text: return 0.f;
+      case css::computed::TextEdgeOver::Cap:
         return static_cast<float>(fontMetrics.RoundedAscent() - fontMetrics.RoundedCapHeight());
-      case TextEdgeOver::Ex: return std::round(fontMetrics.XHeight.value_or(0.f));
-      case TextEdgeOver::Ideographic:
+      case css::computed::TextEdgeOver::Ex: return std::round(fontMetrics.XHeight.value_or(0.f));
+      case css::computed::TextEdgeOver::Ideographic:
         return static_cast<float>(fontMetrics.RoundedAscent(FontBaseline::Ideographic));
-      case TextEdgeOver::IdeographicInk:
+      case css::computed::TextEdgeOver::IdeographicInk:
         // FIXME: Not implemented yet.
         return 0.f;
     }

@@ -399,7 +399,7 @@ namespace krys::web::css
         if (font.Size >= 0)
         {
           builderState.SetFontDescriptionFontSize(
-            std::min(MaximumAllowedFontSize, static_cast<float>(font.Size)));
+            std::min(css::MaximumAllowedFontSize, static_cast<float>(font.Size)));
         }
         return true;
       case PropertyId::FontWeight: builderState.SetFontDescriptionWeight(font.Weight); return true;
@@ -674,7 +674,7 @@ namespace krys::web::css
       return;
     }
 
-    builderState.SetFontDescriptionFontSize(std::min(MaximumAllowedFontSize, size));
+    builderState.SetFontDescriptionFontSize(std::min(css::MaximumAllowedFontSize, size));
   }
 
   // For the color property, "currentcolor" is actually the inherited computed color.

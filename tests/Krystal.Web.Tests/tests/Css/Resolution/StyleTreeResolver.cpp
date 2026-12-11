@@ -5,6 +5,7 @@
 #include "Krystal.Web.Tests/Css/StyleTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web/Css/Conditional/ContainerQueryEvaluator.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
@@ -201,7 +202,7 @@ namespace krys::web::css::tests
     auto padding = [&]
     {
       fixture.Document->UpdateStyleIfNeeded();
-      auto *before = Rendered(root).GetCachedPseudoStyle({PseudoElementType::Before});
+      auto *before = Rendered(root).GetCachedPseudoStyle({css::PseudoElementType::Before});
       REQUIRE(before);
       return ResolverFixture::Serialised(*before, before->PaddingLeft());
     };
@@ -235,18 +236,18 @@ namespace krys::web::css::tests
     CHECK(Rendered(fixture.ById(u8"e")).EmptyState());
 
     auto &q = Rendered(fixture.ById(u8"q"));
-    auto *before = q.GetCachedPseudoStyle({PseudoElementType::Before});
+    auto *before = q.GetCachedPseudoStyle({css::PseudoElementType::Before});
     REQUIRE(before);
     CHECK(before->Color() == Red);
-    auto *firstLine = q.GetCachedPseudoStyle({PseudoElementType::FirstLine});
+    auto *firstLine = q.GetCachedPseudoStyle({css::PseudoElementType::FirstLine});
     REQUIRE(firstLine);
     CHECK(firstLine->Color() == Blue);
     // ::before has a pseudo-element, whose own style is its computed style.
     auto *beforeElement = fixture.ById(u8"q").BeforePseudoElement();
     REQUIRE(beforeElement);
-    CHECK(fixture.ById(u8"q").ComputedStyle(PseudoElementIdentifier {PseudoElementType::Before})
+    CHECK(fixture.ById(u8"q").ComputedStyle(PseudoElementIdentifier {css::PseudoElementType::Before})
           == beforeElement->GetRenderStyle());
-    CHECK(fixture.ById(u8"q").ComputedStyle(PseudoElementIdentifier {PseudoElementType::Before})->Color()
+    CHECK(fixture.ById(u8"q").ComputedStyle(PseudoElementIdentifier {css::PseudoElementType::Before})->Color()
           == Red);
   }
 

@@ -25,6 +25,11 @@
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/EditingBehavior.hpp"
@@ -1049,9 +1054,10 @@ namespace krys::web
     LayoutUnit space = computedLogicalHeight - intrinsicLogicalHeight;
     if (space <= 0)
     {
-      bool overflowIsSafe = (alignment.Overflow() == OverflowAlignment::Default && !IsScrollContainerY())
-                            || alignment.Overflow() == OverflowAlignment::Safe
-                            || alignment.Position() == ContentPosition::Normal;
+      bool overflowIsSafe =
+        (alignment.Overflow() == css::computed::OverflowAlignment::Default && !IsScrollContainerY())
+        || alignment.Overflow() == css::computed::OverflowAlignment::Safe
+        || alignment.Position() == css::computed::ContentPosition::Normal;
       if (overflowIsSafe)
       {
         return 0_lu; // Floored at zero; we're done
@@ -1918,7 +1924,7 @@ namespace krys::web
       return null;
     }
 
-    if (RenderStyle::GetUsedClear(*candidateBlockFlow) == UsedClear::None || !ContainsFloats())
+    if (RenderStyle::GetUsedClear(*candidateBlockFlow) == css::computed::UsedClear::None || !ContainsFloats())
     {
       return null;
     }
@@ -2252,7 +2258,7 @@ namespace krys::web
     // If we have a 'clear' value but also have a margin we may not actually require clearance to move past
     // any floats. If that's the case we want to be sure we estimate the correct position including margins
     // after any floats rather than use 'clearance' later which could give us the wrong position.
-    if (RenderStyle::GetUsedClear(*grandchildBox) != UsedClear::None
+    if (RenderStyle::GetUsedClear(*grandchildBox) != css::computed::UsedClear::None
         && !childBlock->MarginBeforeForChild(*grandchildBox))
     {
       return;
@@ -2774,7 +2780,7 @@ namespace krys::web
 
     LayoutUnit floatLogicalLeft;
 
-    bool isInitialLetter = childBox.Style().GetPseudoElementType() == PseudoElementType::FirstLetter
+    bool isInitialLetter = childBox.Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter
                            && childBox.Style().InitialLetter().Drop() > 0;
 
     if (isInitialLetter)
@@ -2790,7 +2796,7 @@ namespace krys::web
       }
     }
 
-    if (RenderStyle::GetUsedFloat(childBox) == UsedFloat::Left)
+    if (RenderStyle::GetUsedFloat(childBox) == css::computed::UsedFloat::Left)
     {
       LayoutUnit heightRemainingLeft = 1_lu;
       LayoutUnit heightRemainingRight = 1_lu;
@@ -2950,11 +2956,13 @@ namespace krys::web
 
       LayoutRect oldRect = childBox.FrameRect();
       auto childBoxUsedClear = RenderStyle::GetUsedClear(childBox);
-      if (childBoxUsedClear == UsedClear::Left || childBoxUsedClear == UsedClear::Both)
+      if (childBoxUsedClear == css::computed::UsedClear::Left
+          || childBoxUsedClear == css::computed::UsedClear::Both)
       {
         logicalTop = std::max(LowestFloatLogicalBottom(FloatingObject::FloatLeft), logicalTop);
       }
-      if (childBoxUsedClear == UsedClear::Right || childBoxUsedClear == UsedClear::Both)
+      if (childBoxUsedClear == css::computed::UsedClear::Right
+          || childBoxUsedClear == css::computed::UsedClear::Both)
       {
         logicalTop = std::max(LowestFloatLogicalBottom(FloatingObject::FloatRight), logicalTop);
       }
@@ -3052,17 +3060,19 @@ namespace krys::web
     }
   }
 
-  void RenderBlockFlow::ClearFloats(UsedClear usedClear) noexcept
+  void RenderBlockFlow::ClearFloats(css::computed::UsedClear usedClear) noexcept
   {
     PositionNewFloats();
     // set y position
     LayoutUnit newY;
     switch (usedClear)
     {
-      case UsedClear::Left:  newY = LowestFloatLogicalBottom(FloatingObject::FloatLeft); break;
-      case UsedClear::Right: newY = LowestFloatLogicalBottom(FloatingObject::FloatRight); break;
-      case UsedClear::Both:  newY = LowestFloatLogicalBottom(); break;
-      case UsedClear::None:  break;
+      case css::computed::UsedClear::Left: newY = LowestFloatLogicalBottom(FloatingObject::FloatLeft); break;
+      case css::computed::UsedClear::Right:
+        newY = LowestFloatLogicalBottom(FloatingObject::FloatRight);
+        break;
+      case css::computed::UsedClear::Both: newY = LowestFloatLogicalBottom(); break;
+      case css::computed::UsedClear::None: break;
     }
     // FIXME: The float search tree has floored float box position (see
     // FloatingObjects::intervalForFloatingObject).
@@ -3146,7 +3156,7 @@ namespace krys::web
         continue;
       }
       if (floatingObject->IsPlaced()
-          && floatingObject->Renderer()->Style().GetPseudoElementType() == PseudoElementType::FirstLetter
+          && floatingObject->Renderer()->Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter
           && floatingObject->Renderer()->Style().InitialLetter().Drop() > 0)
       {
         lowestFloatBottom =
@@ -3467,15 +3477,19 @@ namespace krys::web
     }
 
     // At least one float is present. We need to perform the clearance computation.
-    UsedClear usedClear = RenderStyle::GetUsedClear(child);
-    bool clearSet = usedClear != UsedClear::None;
+    css::computed::UsedClear usedClear = RenderStyle::GetUsedClear(child);
+    bool clearSet = usedClear != css::computed::UsedClear::None;
     LayoutUnit logicalBottom;
     switch (usedClear)
     {
-      case UsedClear::None:  break;
-      case UsedClear::Left:  logicalBottom = LowestFloatLogicalBottom(FloatingObject::FloatLeft); break;
-      case UsedClear::Right: logicalBottom = LowestFloatLogicalBottom(FloatingObject::FloatRight); break;
-      case UsedClear::Both:  logicalBottom = LowestFloatLogicalBottom(); break;
+      case css::computed::UsedClear::None: break;
+      case css::computed::UsedClear::Left:
+        logicalBottom = LowestFloatLogicalBottom(FloatingObject::FloatLeft);
+        break;
+      case css::computed::UsedClear::Right:
+        logicalBottom = LowestFloatLogicalBottom(FloatingObject::FloatRight);
+        break;
+      case css::computed::UsedClear::Both: logicalBottom = LowestFloatLogicalBottom(); break;
     }
 
     // We also clear floats if we are too big to sit on the same line as a float (and wish to avoid floats by
@@ -4794,11 +4808,12 @@ namespace krys::web
           if (previousFloat)
           {
             auto previousFloatValue = RenderStyle::GetUsedFloat(*previousFloat);
-            clearPreviousFloat =
-              (previousFloatValue == UsedFloat::Left
-               && (childClearValue == UsedClear::Left || childClearValue == UsedClear::Both))
-              || (previousFloatValue == UsedFloat::Right
-                  && (childClearValue == UsedClear::Right || childClearValue == UsedClear::Both));
+            clearPreviousFloat = (previousFloatValue == css::computed::UsedFloat::Left
+                                  && (childClearValue == css::computed::UsedClear::Left
+                                      || childClearValue == css::computed::UsedClear::Both))
+                                 || (previousFloatValue == css::computed::UsedFloat::Right
+                                     && (childClearValue == css::computed::UsedClear::Right
+                                         || childClearValue == css::computed::UsedClear::Both));
           }
           previousFloat = box;
         }
@@ -5314,7 +5329,7 @@ namespace krys::web
       }
       auto result = logicalOffset + remainingLogicalHeight;
       bool isInitialLetter = child.IsFloating()
-                             && child.Style().GetPseudoElementType() == PseudoElementType::FirstLetter
+                             && child.Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter
                              && child.Style().InitialLetter().Drop() > 0;
       if (isInitialLetter)
       {

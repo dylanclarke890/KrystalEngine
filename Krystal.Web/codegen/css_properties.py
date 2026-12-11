@@ -4888,12 +4888,6 @@ class GenerateComputedStyleStorage:
                 "css::CustomPropertyData::Create()",
                 "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp",
             ),
-            ExtraMember(
-                "EnumSet<EventListenerRegionType>",
-                "EventListenerRegionTypes",
-                "",
-                "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp",
-            ),
             ExtraMember("css::computed::TouchAction", "UsedTouchAction", "css::ComputedStyle::InitialTouchAction()"),
             ExtraMember(
                 "uint8",

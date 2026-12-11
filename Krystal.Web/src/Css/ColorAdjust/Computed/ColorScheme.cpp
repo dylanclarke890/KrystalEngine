@@ -30,18 +30,18 @@
 
 namespace krys::web::css::computed
 {
-  EnumSet<web::ColorScheme> ColorScheme::GetColorScheme() const noexcept
+  EnumSet<css::computed::ColorSchemeValue> ColorScheme::GetColorScheme() const noexcept
   {
-    EnumSet<web::ColorScheme> result;
+    EnumSet<css::computed::ColorSchemeValue> result;
     for (const auto &scheme : Schemes)
     {
       if (text::IsASCIICaselessEqual(scheme.Value.View(), CSSOMStringView {u8"light"}))
       {
-        result.Add(web::ColorScheme::Light);
+        result.Add(css::computed::ColorSchemeValue::Light);
       }
       else if (text::IsASCIICaselessEqual(scheme.Value.View(), CSSOMStringView {u8"dark"}))
       {
-        result.Add(web::ColorScheme::Dark);
+        result.Add(css::computed::ColorSchemeValue::Dark);
       }
     }
     return result;

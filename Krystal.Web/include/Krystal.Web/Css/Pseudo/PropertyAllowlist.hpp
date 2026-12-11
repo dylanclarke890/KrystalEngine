@@ -28,7 +28,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 
 namespace krys::web::css
 {
@@ -42,7 +42,7 @@ namespace krys::web::css
     CueBackground,
   };
 
-  KRYS_NODISCARD PropertyAllowlist PropertyAllowlistForPseudoElement(PseudoElementType type) noexcept;
+  KRYS_NODISCARD PropertyAllowlist PropertyAllowlistForPseudoElement(css::PseudoElementType type) noexcept;
 
   KRYS_NODISCARD bool IsValidMarkerStyleProperty(PropertyId id) noexcept;
 

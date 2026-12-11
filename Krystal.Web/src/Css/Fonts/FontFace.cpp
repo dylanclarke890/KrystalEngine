@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/Fonts/FontFace.hpp"
 #include "Krystal.Web/Css/CSSOM/Rule.hpp"
+#include "Krystal.Web/Css/Fonts/Computed/FontDisplay.hpp"
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Fonts/FontFaceSource.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -156,7 +157,7 @@ namespace krys::web::css
     IterateClients([&](CSSFontFaceClient &client) { client.FontPropertyChanged(*this); });
   }
 
-  void CSSFontFace::SetDisplay(FontLoadingBehavior loadingBehavior) noexcept
+  void CSSFontFace::SetDisplay(css::computed::FontDisplay loadingBehavior) noexcept
   {
     if (_loadingBehavior == loadingBehavior)
     {
@@ -253,11 +254,11 @@ namespace krys::web::css
 
     switch (_loadingBehavior)
     {
-      case FontLoadingBehavior::Auto:
-      case FontLoadingBehavior::Block:    return {3s, InfinitePeriod};
-      case FontLoadingBehavior::Swap:     return {0s, InfinitePeriod};
-      case FontLoadingBehavior::Fallback: return {100ms, 3s};
-      case FontLoadingBehavior::Optional: return {100ms, 0s};
+      case css::computed::FontDisplay::Auto:
+      case css::computed::FontDisplay::Block:    return {3s, InfinitePeriod};
+      case css::computed::FontDisplay::Swap:     return {0s, InfinitePeriod};
+      case css::computed::FontDisplay::Fallback: return {100ms, 3s};
+      case css::computed::FontDisplay::Optional: return {100ms, 0s};
     }
     krys_assert_msg(false, "Not reached");
     return {3s, InfinitePeriod};

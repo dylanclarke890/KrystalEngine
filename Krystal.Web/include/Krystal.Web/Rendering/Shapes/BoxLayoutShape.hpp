@@ -30,16 +30,16 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Rendering/Shapes/LayoutShape.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web
 {
   class RenderBox;
 
   /// @brief The rounded rect of @p renderer's @p box, for a box shape.
-  KRYS_NODISCARD LayoutRoundedRect ComputeRoundedRectForBoxShape(CSSBoxType box,
+  KRYS_NODISCARD LayoutRoundedRect ComputeRoundedRectForBoxShape(css::computed::GeometryBox box,
                                                                  const RenderBox &renderer) noexcept;
 
   /// @brief A rounded rect shape: an `inset()`, or a reference box.

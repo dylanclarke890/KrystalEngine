@@ -34,9 +34,9 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Core/Time/Timer.hpp"
+#include "Krystal.Web/Css/Fonts/Computed/FontDisplay.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
 namespace krys::web
@@ -102,7 +102,7 @@ namespace krys::web::css
     List<UnicodeRange> _ranges;
 
     FontFeatureSettings _featureSettings;
-    FontLoadingBehavior _loadingBehavior {FontLoadingBehavior::Auto};
+    css::computed::FontDisplay _loadingBehavior {css::computed::FontDisplay::Auto};
 
     float _sizeAdjust {1.0f};
 
@@ -140,7 +140,7 @@ namespace krys::web::css
 
     void SetSizeAdjust(float sizeAdjust) noexcept;
 
-    void SetDisplay(FontLoadingBehavior loadingBehavior) noexcept;
+    void SetDisplay(css::computed::FontDisplay loadingBehavior) noexcept;
 
     KRYS_NODISCARD Span<const UnicodeRange> Ranges() const noexcept KRYS_LIFETIME_BOUND
     {

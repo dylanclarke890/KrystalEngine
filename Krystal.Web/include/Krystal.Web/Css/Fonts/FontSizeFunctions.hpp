@@ -39,6 +39,9 @@ namespace krys::web
 
 namespace krys::web::css
 {
+  /// @brief The largest font size used, which keeps platforms from failing on larger ones.
+  constexpr float MaximumAllowedFontSize = 1000000.0f;
+
   enum class MinimumFontSizeRule : uint8
   {
     None,

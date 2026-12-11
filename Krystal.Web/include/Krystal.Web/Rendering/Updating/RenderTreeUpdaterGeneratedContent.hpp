@@ -28,11 +28,11 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdater.hpp"
 
 namespace krys::web
 {
-  enum class PseudoElementType : uint8;
   class RenderElement;
   class RenderQuote;
 
@@ -55,7 +55,7 @@ namespace krys::web
     explicit GeneratedContent(RenderTreeUpdater &updater) noexcept;
 
     void UpdateBeforeOrAfterPseudoElement(Element &current, const css::ElementStyleUpdate &elementUpdate,
-                                          PseudoElementType pseudoElementType) noexcept;
+                                          css::PseudoElementType pseudoElementType) noexcept;
 
     void UpdateRemainingQuotes() noexcept;
 

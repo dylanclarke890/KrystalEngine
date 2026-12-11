@@ -25,6 +25,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/Css/Content/Computed/Content.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 
 namespace krys::web
@@ -38,14 +39,14 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderQuote);
 
   private:
-    const QuoteType _type;
+    const css::computed::QuoteType _type;
     int32 _depth {-1};
     utf8_string _text;
 
     bool _needsTextUpdate {false};
 
   public:
-    RenderQuote(Document &document, RenderStyle &&style, QuoteType quote) noexcept;
+    RenderQuote(Document &document, RenderStyle &&style, css::computed::QuoteType quote) noexcept;
 
     ~RenderQuote() noexcept override;
 

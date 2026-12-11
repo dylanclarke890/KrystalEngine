@@ -24,10 +24,10 @@
 
 #include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css
 {
@@ -674,20 +674,20 @@ namespace krys::web::css
       return true;
     }
 
-    bool aHasFirstLineStyle = a.HasPseudoStyle(PseudoElementType::FirstLine);
-    if (aHasFirstLineStyle != b.HasPseudoStyle(PseudoElementType::FirstLine))
+    bool aHasFirstLineStyle = a.HasPseudoStyle(css::PseudoElementType::FirstLine);
+    if (aHasFirstLineStyle != b.HasPseudoStyle(css::PseudoElementType::FirstLine))
     {
       return true;
     }
 
     if (aHasFirstLineStyle)
     {
-      auto *aFirstLineStyle = a.GetCachedPseudoStyle({PseudoElementType::FirstLine});
+      auto *aFirstLineStyle = a.GetCachedPseudoStyle({css::PseudoElementType::FirstLine});
       if (!aFirstLineStyle)
       {
         return true;
       }
-      auto *bFirstLineStyle = b.GetCachedPseudoStyle({PseudoElementType::FirstLine});
+      auto *bFirstLineStyle = b.GetCachedPseudoStyle({css::PseudoElementType::FirstLine});
       if (!bFirstLineStyle)
       {
         return true;

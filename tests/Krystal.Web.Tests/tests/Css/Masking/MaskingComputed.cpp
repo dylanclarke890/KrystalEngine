@@ -1,6 +1,8 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Backgrounds/Computed/RepeatStyle.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/Masking/Computed/Clip.hpp"
 #include "Krystal.Web/Css/Masking/Computed/ClipPath.hpp"
@@ -65,7 +67,7 @@ namespace krys::web::css::tests
     CHECK(box.IsBox());
     CHECK(Serialised(box) == "padding-box");
     REQUIRE(box.TryBox());
-    CHECK(box.TryBox()->ReferenceBox() == CSSBoxType::PaddingBox);
+    CHECK(box.TryBox()->ReferenceBox() == css::computed::GeometryBox::PaddingBox);
 
     auto shape =
       Convert<css::computed::ClipPath, PropertyId::ClipPath>(u8"circle(10px at 20px 30px) content-box");
@@ -151,7 +153,7 @@ namespace krys::web::css::tests
     CHECK(layer.GetClip() == css::computed::FillBox::BorderBox);
     CHECK(layer.GetComposite() == css::computed::MaskComposite::Add);
     CHECK(layer.GetMaskMode() == css::computed::MaskMode::MatchSource);
-    CHECK(layer.GetRepeat() == FillRepeat::Repeat);
+    CHECK(layer.GetRepeat() == css::computed::FillRepeat::Repeat);
     CHECK(layer.GetSize() == css::computed::MaskLayer::InitialSize());
     CHECK(css::computed::MaskLayer::GetAttachment() == css::computed::FillAttachment::ScrollBackground);
     CHECK(css::computed::MaskLayer::GetBlendMode() == BlendMode::Normal);

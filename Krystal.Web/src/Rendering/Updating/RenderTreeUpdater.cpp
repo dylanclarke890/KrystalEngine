@@ -26,6 +26,7 @@
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdater.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
@@ -424,7 +425,8 @@ namespace krys::web
   {
     if (update)
     {
-      GetGeneratedContent().UpdateBeforeOrAfterPseudoElement(element, *update, PseudoElementType::Before);
+      GetGeneratedContent().UpdateBeforeOrAfterPseudoElement(element, *update,
+                                                             css::PseudoElementType::Before);
     }
 
     if (auto *before = element.BeforePseudoElement())
@@ -438,7 +440,7 @@ namespace krys::web
   {
     if (update)
     {
-      GetGeneratedContent().UpdateBeforeOrAfterPseudoElement(element, *update, PseudoElementType::After);
+      GetGeneratedContent().UpdateBeforeOrAfterPseudoElement(element, *update, css::PseudoElementType::After);
     }
 
     auto *renderer = element.Renderer();
@@ -1099,19 +1101,19 @@ namespace krys::web
           {
             if (renderListItem->MarkerRenderer())
             {
-              css::Styleable(element, css::PseudoElementIdentifier {PseudoElementType::Marker})
+              css::Styleable(element, css::PseudoElementIdentifier {css::PseudoElementType::Marker})
                 .CancelStyleOriginatedAnimations();
             }
           }
           // Nor can they have a ::checkmark or ::picker-icon.
           if (Is<HTMLOptionElement>(element))
           {
-            css::Styleable(element, css::PseudoElementIdentifier {PseudoElementType::Checkmark})
+            css::Styleable(element, css::PseudoElementIdentifier {css::PseudoElementType::Checkmark})
               .CancelStyleOriginatedAnimations();
           }
           else if (Is<HTMLSelectElement>(element))
           {
-            css::Styleable(element, css::PseudoElementIdentifier {PseudoElementType::PickerIcon})
+            css::Styleable(element, css::PseudoElementIdentifier {css::PseudoElementType::PickerIcon})
               .CancelStyleOriginatedAnimations();
           }
         }

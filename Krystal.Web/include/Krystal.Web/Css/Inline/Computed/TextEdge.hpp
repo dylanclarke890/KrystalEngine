@@ -25,13 +25,54 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css::computed
 {
+  /// @brief The over edge of a `<text-edge>`.
+  // https://drafts.csswg.org/css-inline-3/#typedef-text-edge
+  enum class TextEdgeOver : uint8
+  {
+    Text,
+    Ideographic,
+    IdeographicInk,
+    Cap,
+    Ex,
+  };
+
+  consteval auto EnumKeywords(TextEdgeOver) noexcept
+  {
+    return KeywordTable<TextEdgeOver>({
+      {TextEdgeOver::Text, ValueId::Text},
+      {TextEdgeOver::Ideographic, ValueId::Ideographic},
+      {TextEdgeOver::IdeographicInk, ValueId::IdeographicInk},
+      {TextEdgeOver::Cap, ValueId::Cap},
+      {TextEdgeOver::Ex, ValueId::Ex},
+    });
+  }
+
+  /// @brief The under edge of a `<text-edge>`.
+  enum class TextEdgeUnder : uint8
+  {
+    Text,
+    Ideographic,
+    IdeographicInk,
+    Alphabetic,
+  };
+
+  consteval auto EnumKeywords(TextEdgeUnder) noexcept
+  {
+    return KeywordTable<TextEdgeUnder>({
+      {TextEdgeUnder::Text, ValueId::Text},
+      {TextEdgeUnder::Ideographic, ValueId::Ideographic},
+      {TextEdgeUnder::IdeographicInk, ValueId::IdeographicInk},
+      {TextEdgeUnder::Alphabetic, ValueId::Alphabetic},
+    });
+  }
+
   // <text-edge> = [ text | cap | ex | ideographic | ideographic-ink ]
   //               [ text | alphabetic | ideographic | ideographic-ink ]?
   // https://drafts.csswg.org/css-inline-3/#typedef-text-edge

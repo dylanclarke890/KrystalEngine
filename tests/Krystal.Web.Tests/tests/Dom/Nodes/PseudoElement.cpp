@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
@@ -36,26 +37,27 @@ namespace krys::web::dom::tests
       REQUIRE(before);
       CHECK(Is<PseudoElement>(*before));
       CHECK_FALSE(Is<PseudoElement>(a));
-      CHECK(before->GetPseudoElementType() == PseudoElementType::Before);
+      CHECK(before->GetPseudoElementType() == css::PseudoElementType::Before);
       CHECK(before->HostElement() == &a);
       CHECK(before->LocalName() == u8"<pseudo>");
       CHECK(&before->NodeDocument() == &document);
       CHECK(before->IsConnected());
       CHECK_FALSE(before->ParentNode());
       CHECK(before->ParentElementInComposedTree() == &a);
-      CHECK(a.PseudoElementIfExists({PseudoElementType::Before}).get() == before);
-      CHECK_FALSE(a.PseudoElementIfExists({PseudoElementType::FirstLine}));
+      CHECK(a.PseudoElementIfExists({css::PseudoElementType::Before}).get() == before);
+      CHECK_FALSE(a.PseudoElementIfExists({css::PseudoElementType::FirstLine}));
 
       auto *renderer = before->Renderer();
       REQUIRE(renderer);
       CHECK(renderer->GetElement() == before);
       CHECK(renderer->GetType() == RenderObject::Type::Inline);
       CHECK(renderer->Style().Color() == Blue);
-      CHECK(a.ComputedStyle(css::PseudoElementIdentifier {PseudoElementType::Before}) == &renderer->Style());
+      CHECK(a.ComputedStyle(css::PseudoElementIdentifier {css::PseudoElementType::Before})
+            == &renderer->Style());
 
       auto *after = a.AfterPseudoElement();
       REQUIRE(after);
-      CHECK(after->GetPseudoElementType() == PseudoElementType::After);
+      CHECK(after->GetPseudoElementType() == css::PseudoElementType::After);
       REQUIRE(after->Renderer());
       CHECK(after->Renderer()->GetType() == RenderObject::Type::BlockFlow);
     }

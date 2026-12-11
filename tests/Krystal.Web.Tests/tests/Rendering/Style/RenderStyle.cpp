@@ -1,5 +1,6 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
@@ -184,20 +185,21 @@ namespace krys::web::tests
     CHECK_FALSE(style.HasCachedPseudoStyles());
 
     auto before = RenderStyle::CreatePtr();
-    before->SetPseudoElementIdentifier(css::PseudoElementIdentifier {PseudoElementType::Before});
+    before->SetPseudoElementIdentifier(css::PseudoElementIdentifier {css::PseudoElementType::Before});
     before->SetColor(Colour {Blue});
     auto *cached = style.AddCachedPseudoStyle(krys::move(before));
     REQUIRE(cached);
     CHECK(style.HasCachedPseudoStyles());
-    CHECK(style.GetCachedPseudoStyle(css::PseudoElementIdentifier {PseudoElementType::Before}) == cached);
-    CHECK_FALSE(style.GetCachedPseudoStyle(css::PseudoElementIdentifier {PseudoElementType::After}));
-    CHECK(cached->GetPseudoElementType() == PseudoElementType::Before);
+    CHECK(style.GetCachedPseudoStyle(css::PseudoElementIdentifier {css::PseudoElementType::Before})
+          == cached);
+    CHECK_FALSE(style.GetCachedPseudoStyle(css::PseudoElementIdentifier {css::PseudoElementType::After}));
+    CHECK(cached->GetPseudoElementType() == css::PseudoElementType::Before);
 
     // Cloning includes the pseudo-element styles only when asked.
     CHECK_FALSE(RenderStyle::Clone(style).HasCachedPseudoStyles());
     auto clone = RenderStyle::CloneIncludingPseudoElements(style);
     const auto *clonedBefore =
-      clone.GetCachedPseudoStyle(css::PseudoElementIdentifier {PseudoElementType::Before});
+      clone.GetCachedPseudoStyle(css::PseudoElementIdentifier {css::PseudoElementType::Before});
     REQUIRE(clonedBefore);
     CHECK(clonedBefore != cached);
     CHECK(clonedBefore->Color() == Blue);

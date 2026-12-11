@@ -33,10 +33,13 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleInheritedData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp"
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
@@ -120,8 +123,8 @@ namespace krys::web
 
   RenderStyle RenderStyle::CreateStyleInheritingFromPseudoStyle(const RenderStyle &pseudoStyle) noexcept
   {
-    krys_debug_assert(pseudoStyle.GetPseudoElementType() == PseudoElementType::Before
-                      || pseudoStyle.GetPseudoElementType() == PseudoElementType::After);
+    krys_debug_assert(pseudoStyle.GetPseudoElementType() == css::PseudoElementType::Before
+                      || pseudoStyle.GetPseudoElementType() == css::PseudoElementType::After);
 
     auto style = Create();
     style.InheritFrom(pseudoStyle);
@@ -532,42 +535,50 @@ namespace krys::web
     return writingMode.IsInlineTopToBottom() ? BorderBottom() : BorderTop();
   }
 
-  UsedClear RenderStyle::GetUsedClear(const RenderElement &renderer) noexcept
+  css::computed::UsedClear RenderStyle::GetUsedClear(const RenderElement &renderer) noexcept
   {
     auto computedClear = renderer.Style().Clear();
     auto writingMode = renderer.ContainingBlock()->Style().GetWritingMode();
     switch (computedClear)
     {
-      case css::computed::Clear::None: return UsedClear::None;
-      case css::computed::Clear::Both: return UsedClear::Both;
+      case css::computed::Clear::None: return css::computed::UsedClear::None;
+      case css::computed::Clear::Both: return css::computed::UsedClear::Both;
       case css::computed::Clear::Left:
-        return writingMode.IsLogicalLeftLineLeft() ? UsedClear::Left : UsedClear::Right;
+        return writingMode.IsLogicalLeftLineLeft() ? css::computed::UsedClear::Left
+                                                   : css::computed::UsedClear::Right;
       case css::computed::Clear::Right:
-        return writingMode.IsLogicalLeftLineLeft() ? UsedClear::Right : UsedClear::Left;
+        return writingMode.IsLogicalLeftLineLeft() ? css::computed::UsedClear::Right
+                                                   : css::computed::UsedClear::Left;
       case css::computed::Clear::InlineStart:
-        return writingMode.IsLogicalLeftInlineStart() ? UsedClear::Left : UsedClear::Right;
+        return writingMode.IsLogicalLeftInlineStart() ? css::computed::UsedClear::Left
+                                                      : css::computed::UsedClear::Right;
       case css::computed::Clear::InlineEnd:
-        return writingMode.IsLogicalLeftInlineStart() ? UsedClear::Right : UsedClear::Left;
+        return writingMode.IsLogicalLeftInlineStart() ? css::computed::UsedClear::Right
+                                                      : css::computed::UsedClear::Left;
     }
 
     krys_unreachable();
   }
 
-  UsedFloat RenderStyle::GetUsedFloat(const RenderElement &renderer) noexcept
+  css::computed::UsedFloat RenderStyle::GetUsedFloat(const RenderElement &renderer) noexcept
   {
     auto computedFloat = renderer.Style().Floating();
     auto writingMode = renderer.ContainingBlock()->Style().GetWritingMode();
     switch (computedFloat)
     {
-      case css::computed::Float::None: return UsedFloat::None;
+      case css::computed::Float::None: return css::computed::UsedFloat::None;
       case css::computed::Float::Left:
-        return writingMode.IsLogicalLeftLineLeft() ? UsedFloat::Left : UsedFloat::Right;
+        return writingMode.IsLogicalLeftLineLeft() ? css::computed::UsedFloat::Left
+                                                   : css::computed::UsedFloat::Right;
       case css::computed::Float::Right:
-        return writingMode.IsLogicalLeftLineLeft() ? UsedFloat::Right : UsedFloat::Left;
+        return writingMode.IsLogicalLeftLineLeft() ? css::computed::UsedFloat::Right
+                                                   : css::computed::UsedFloat::Left;
       case css::computed::Float::InlineStart:
-        return writingMode.IsLogicalLeftInlineStart() ? UsedFloat::Left : UsedFloat::Right;
+        return writingMode.IsLogicalLeftInlineStart() ? css::computed::UsedFloat::Left
+                                                      : css::computed::UsedFloat::Right;
       case css::computed::Float::InlineEnd:
-        return writingMode.IsLogicalLeftInlineStart() ? UsedFloat::Right : UsedFloat::Left;
+        return writingMode.IsLogicalLeftInlineStart() ? css::computed::UsedFloat::Right
+                                                      : css::computed::UsedFloat::Left;
     }
 
     krys_unreachable();

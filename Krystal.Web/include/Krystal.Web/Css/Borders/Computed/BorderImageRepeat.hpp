@@ -26,11 +26,11 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css::specified
 {
@@ -39,6 +39,26 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
+  /// @brief How a border or mask border image's edges and middle fill their areas.
+  // https://drafts.csswg.org/css-backgrounds-3/#border-image-repeat
+  enum class NinePieceImageRule : uint8
+  {
+    Stretch,
+    Round,
+    Space,
+    Repeat,
+  };
+
+  consteval auto EnumKeywords(NinePieceImageRule) noexcept
+  {
+    return KeywordTable<NinePieceImageRule>({
+      {NinePieceImageRule::Stretch, ValueId::Stretch},
+      {NinePieceImageRule::Round, ValueId::Round},
+      {NinePieceImageRule::Space, ValueId::Space},
+      {NinePieceImageRule::Repeat, ValueId::Repeat},
+    });
+  }
+
   // <'border-image-repeat'> = [ stretch | repeat | round | space ]{1,2}
   // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-repeat
   struct BorderImageRepeat

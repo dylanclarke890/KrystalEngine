@@ -24,12 +24,14 @@
  */
 
 #include "Krystal.Web/Rendering/BaselineAlignment.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
-  BaselineGroup::BaselineGroup(FlowDirection blockFlow, ItemPosition alignmentSubjectPreference) noexcept
+  BaselineGroup::BaselineGroup(FlowDirection blockFlow,
+                               css::computed::ItemPosition alignmentSubjectPreference) noexcept
       : _blockFlow(blockFlow), _preference(alignmentSubjectPreference), _maxAscent(0)
   {
   }
@@ -65,7 +67,7 @@ namespace krys::web
   }
 
   bool BaselineGroup::IsCompatible(FlowDirection alignmentSubjectBlockFlow,
-                                   ItemPosition alignmentSubjectPreference) const noexcept
+                                   css::computed::ItemPosition alignmentSubjectPreference) const noexcept
   {
     krys_debug_assert(IsBaselinePosition(alignmentSubjectPreference));
     krys_debug_assert(ComputeSize() > 0);
@@ -74,8 +76,9 @@ namespace krys::web
            || (IsOppositeBlockFlow(alignmentSubjectBlockFlow) && _preference != alignmentSubjectPreference);
   }
 
-  BaselineAlignmentState::BaselineAlignmentState(const RenderBox &alignmentSubject, ItemPosition preference,
-                                                 LayoutUnit ascent, LogicalBoxAxis alignmentContextAxis,
+  BaselineAlignmentState::BaselineAlignmentState(const RenderBox &alignmentSubject,
+                                                 css::computed::ItemPosition preference, LayoutUnit ascent,
+                                                 LogicalBoxAxis alignmentContextAxis,
                                                  WritingMode alignmentContainerWritingMode) noexcept
       : _alignmentContainerWritingMode(alignmentContainerWritingMode),
         _alignmentContextAxis(alignmentContextAxis)
@@ -84,15 +87,17 @@ namespace krys::web
     UpdateSharedGroup(alignmentSubject, preference, ascent);
   }
 
-  const BaselineGroup &BaselineAlignmentState::SharedGroup(const RenderBox &alignmentSubject,
-                                                           ItemPosition preference) const noexcept
+  const BaselineGroup &
+    BaselineAlignmentState::SharedGroup(const RenderBox &alignmentSubject,
+                                        css::computed::ItemPosition preference) const noexcept
   {
     krys_debug_assert(IsBaselinePosition(preference));
     return const_cast<BaselineAlignmentState *>(this)->FindCompatibleSharedGroup(alignmentSubject,
                                                                                  preference);
   }
 
-  void BaselineAlignmentState::UpdateSharedGroup(const RenderBox &alignmentSubject, ItemPosition preference,
+  void BaselineAlignmentState::UpdateSharedGroup(const RenderBox &alignmentSubject,
+                                                 css::computed::ItemPosition preference,
                                                  LayoutUnit ascent) noexcept
   {
     krys_debug_assert(IsBaselinePosition(preference));
@@ -183,8 +188,9 @@ namespace krys::web
     return {styleWritingMode, text::TextDirection::LTR, TextOrientation::Mixed};
   }
 
-  BaselineGroup &BaselineAlignmentState::FindCompatibleSharedGroup(const RenderBox &alignmentSubject,
-                                                                   ItemPosition preference) noexcept
+  BaselineGroup &
+    BaselineAlignmentState::FindCompatibleSharedGroup(const RenderBox &alignmentSubject,
+                                                      css::computed::ItemPosition preference) noexcept
   {
     auto usedWritingModeForBaselineAlignment = UsedWritingModeForBaselineAlignment(
       _alignmentContextAxis, _alignmentContainerWritingMode, alignmentSubject.GetWritingMode());

@@ -5,10 +5,22 @@
 #include "Krystal.Web/Css/Borders/Computed/BorderSide.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web
 {
+  /// @brief The box a collapsed border comes from, from the lowest priority to the highest.
+  // https://drafts.csswg.org/css-tables-3/#border-conflict-resolution-algorithm
+  enum class BorderPrecedence : uint8
+  {
+    Off,
+    Table,
+    ColumnGroup,
+    Column,
+    RowGroup,
+    Row,
+    Cell,
+  };
+
   /// @brief The border that wins at an edge in the collapsing border model, and the box it comes from.
   /// @note A default-constructed one is no border: it doesn't exist.
   // https://drafts.csswg.org/css-tables-3/#border-conflict-resolution-algorithm

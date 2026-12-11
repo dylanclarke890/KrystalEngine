@@ -39,7 +39,6 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Web/Layout/LayoutUnits.hpp"
 #include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::layout
 {

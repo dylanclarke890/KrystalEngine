@@ -138,6 +138,20 @@ namespace krys::web
       return ts;
     }
 
+    // As SVG's `image-rendering` attribute writes it.
+    TextStream &operator<<(TextStream &ts, css::computed::ImageRendering imageRendering) noexcept
+    {
+      switch (imageRendering)
+      {
+        case css::computed::ImageRendering::Auto:            return ts << u8"auto";
+        case css::computed::ImageRendering::OptimizeSpeed:   return ts << u8"optimizeSpeed";
+        case css::computed::ImageRendering::OptimizeQuality: return ts << u8"optimizeQuality";
+        case css::computed::ImageRendering::CrispEdges:      return ts << u8"crispEdges";
+        case css::computed::ImageRendering::Pixelated:       return ts << u8"pixelated";
+      }
+      return ts;
+    }
+
     TextStream &operator<<(TextStream &ts, const SVGSpreadMethodType &type) noexcept
     {
       ts << text::ToASCIIUpper(SVGPropertyTraits<SVGSpreadMethodType>::ToString(type));

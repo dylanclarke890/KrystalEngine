@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
@@ -562,8 +563,8 @@ namespace krys::web
   {
     return Content().IsNone()
            || (Content().IsNormal()
-               && (GetPseudoElementType() == PseudoElementType::Before
-                   || GetPseudoElementType() == PseudoElementType::After));
+               && (GetPseudoElementType() == css::PseudoElementType::Before
+                   || GetPseudoElementType() == css::PseudoElementType::After));
   }
 
   inline bool RenderStyle::HasViewportConstrainedPosition() const noexcept

@@ -53,36 +53,36 @@ namespace krys::web::css
     {
       auto pick = [&](const CSSOMStringAtom &filled, const CSSOMStringAtom &open) -> const CSSOMStringAtom &
       {
-        return markShape.Fill == TextEmphasisFill::Filled ? filled : open;
+        return markShape.Fill == css::computed::TextEmphasisFill::Filled ? filled : open;
       };
 
       switch (markShape.Mark)
       {
-        case TextEmphasisMark::Dot:
+        case css::computed::TextEmphasisMark::Dot:
         {
           static const CSSOMStringAtom filledDotString {Bullet};
           static const CSSOMStringAtom openDotString {WhiteBullet};
           return pick(filledDotString, openDotString);
         }
-        case TextEmphasisMark::Circle:
+        case css::computed::TextEmphasisMark::Circle:
         {
           static const CSSOMStringAtom filledCircleString {BlackCircle};
           static const CSSOMStringAtom openCircleString {WhiteCircle};
           return pick(filledCircleString, openCircleString);
         }
-        case TextEmphasisMark::DoubleCircle:
+        case css::computed::TextEmphasisMark::DoubleCircle:
         {
           static const CSSOMStringAtom filledDoubleCircleString {Fisheye};
           static const CSSOMStringAtom openDoubleCircleString {Bullseye};
           return pick(filledDoubleCircleString, openDoubleCircleString);
         }
-        case TextEmphasisMark::Triangle:
+        case css::computed::TextEmphasisMark::Triangle:
         {
           static const CSSOMStringAtom filledTriangleString {BlackUpPointingTriangle};
           static const CSSOMStringAtom openTriangleString {WhiteUpPointingTriangle};
           return pick(filledTriangleString, openTriangleString);
         }
-        case TextEmphasisMark::Sesame:
+        case css::computed::TextEmphasisMark::Sesame:
         {
           static const CSSOMStringAtom filledSesameString {SesameDot};
           static const CSSOMStringAtom openSesameString {WhiteSesameDot};
@@ -109,17 +109,18 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD static TextEmphasisMark DefaultTextEmphasisMark(WritingMode mode) noexcept
+  KRYS_NODISCARD static css::computed::TextEmphasisMark DefaultTextEmphasisMark(WritingMode mode) noexcept
   {
     // "If only filled or open is specified, the shape keyword computes to circle in horizontal typographic
     // modes and sesame in vertical typographic modes." -
     // https://drafts.csswg.org/css-text-decor/#propdef-text-emphasis-style
 
-    return mode.IsVerticalTypographic() ? TextEmphasisMark::Sesame : TextEmphasisMark::Circle;
+    return mode.IsVerticalTypographic() ? css::computed::TextEmphasisMark::Sesame
+                                        : css::computed::TextEmphasisMark::Circle;
   }
 
   KRYS_NODISCARD static computed::TextEmphasisStyle::Shape
-    DefaultTextEmphasisShape(WritingMode writingMode, TextEmphasisFill fill) noexcept
+    DefaultTextEmphasisShape(WritingMode writingMode, css::computed::TextEmphasisFill fill) noexcept
   {
     return {.Fill = fill, .Mark = DefaultTextEmphasisMark(writingMode)};
   }
@@ -138,15 +139,15 @@ namespace krys::web::css::traits
       [&](const specified::TextEmphasisFill &fill) -> Computed
       {
         return DefaultTextEmphasisShape(state.Style().GetWritingMode(),
-                                        css::ToComputed<TextEmphasisFill>(fill));
+                                        css::ToComputed<css::computed::TextEmphasisFill>(fill));
       },
       [&](const specified::TextEmphasisMark &mark) -> Computed
-      { return Computed::Shape {.Mark = css::ToComputed<TextEmphasisMark>(mark)}; },
+      { return Computed::Shape {.Mark = css::ToComputed<css::computed::TextEmphasisMark>(mark)}; },
       [&](const SpaceSeparated<std::tuple<specified::TextEmphasisFill, specified::TextEmphasisMark>> &shape)
         -> Computed
       {
-        return Computed::Shape {.Fill = css::ToComputed<TextEmphasisFill>(get<0>(shape)),
-                                .Mark = css::ToComputed<TextEmphasisMark>(get<1>(shape))};
+        return Computed::Shape {.Fill = css::ToComputed<css::computed::TextEmphasisFill>(get<0>(shape)),
+                                .Mark = css::ToComputed<css::computed::TextEmphasisMark>(get<1>(shape))};
       },
       [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }

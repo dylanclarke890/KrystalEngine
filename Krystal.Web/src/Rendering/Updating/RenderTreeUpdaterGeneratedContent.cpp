@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdaterGeneratedContent.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleChange.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
@@ -141,7 +142,8 @@ namespace krys::web
   }
 
   static KeyframeEffectStack *
-    KeyframeEffectStackForPseudoElement(const Element &element, PseudoElementType pseudoElementType) noexcept
+    KeyframeEffectStackForPseudoElement(const Element &element,
+                                        css::PseudoElementType pseudoElementType) noexcept
   {
     if (!element.MayHaveKeyframeEffects())
     {
@@ -152,7 +154,7 @@ namespace krys::web
   }
 
   static bool NeedsPseudoElementForAnimation(const Element &element,
-                                             PseudoElementType pseudoElementType) noexcept
+                                             css::PseudoElementType pseudoElementType) noexcept
   {
     auto *stack = KeyframeEffectStackForPseudoElement(element, pseudoElementType);
     if (!stack)
@@ -203,13 +205,13 @@ namespace krys::web
 
   void RenderTreeUpdater::GeneratedContent::UpdateBeforeOrAfterPseudoElement(
     Element &current, const css::ElementStyleUpdate &elementUpdate,
-    PseudoElementType pseudoElementType) noexcept
+    css::PseudoElementType pseudoElementType) noexcept
   {
-    krys_debug_assert(pseudoElementType == PseudoElementType::Before
-                      || pseudoElementType == PseudoElementType::After);
+    krys_debug_assert(pseudoElementType == css::PseudoElementType::Before
+                      || pseudoElementType == css::PseudoElementType::After);
 
-    auto *pseudoElement = pseudoElementType == PseudoElementType::Before ? current.BeforePseudoElement()
-                                                                         : current.AfterPseudoElement();
+    auto *pseudoElement = pseudoElementType == css::PseudoElementType::Before ? current.BeforePseudoElement()
+                                                                              : current.AfterPseudoElement();
 
     if (auto *renderer = pseudoElement ? pseudoElement->Renderer() : nullptr)
     {
@@ -233,7 +235,7 @@ namespace krys::web
     {
       if (pseudoElement)
       {
-        if (pseudoElementType == PseudoElementType::Before)
+        if (pseudoElementType == css::PseudoElementType::Before)
         {
           RemoveBeforePseudoElement(current, *_updater._builder);
         }
@@ -340,7 +342,7 @@ namespace krys::web
       return;
     }
 
-    const auto *style = renderer.GetCachedPseudoStyle({PseudoElementType::Backdrop}, &renderer.Style());
+    const auto *style = renderer.GetCachedPseudoStyle({css::PseudoElementType::Backdrop}, &renderer.Style());
     if (!style || style->Display() == css::computed::Display::None)
     {
       destroyBackdropIfNeeded();

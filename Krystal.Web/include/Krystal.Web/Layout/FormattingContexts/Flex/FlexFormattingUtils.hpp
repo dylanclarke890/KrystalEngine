@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::layout
 {
@@ -59,9 +59,9 @@ namespace krys::web::layout
     KRYS_NODISCARD static LayoutUnit CrossAxisGapValue(const ElementBox &flexContainer,
                                                        LayoutUnit flexContainerContentBoxHeight) noexcept;
 
-    KRYS_NODISCARD static ContentPosition
+    KRYS_NODISCARD static css::computed::ContentPosition
       LogicalJustifyContentPosition(const ElementBox &flexContainer,
-                                    ContentPosition justifyContentPosition) noexcept;
+                                    css::computed::ContentPosition justifyContentPosition) noexcept;
 
     KRYS_NODISCARD LayoutUnit UsedMinimumSizeInMainAxis(const LogicalFlexItem &flexItem) const noexcept;
 

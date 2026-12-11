@@ -29,13 +29,13 @@
 #include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 
+#include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include <array>
 #include <cmath>
 #include <limits>
@@ -90,7 +90,7 @@ namespace krys::web::css
 
     // Also clamp to a reasonable maximum to prevent insane font sizes from causing crashes on various
     // platforms. (I'm looking at you, Windows.)
-    return std::min(MaximumAllowedFontSize, zoomedSize);
+    return std::min(css::MaximumAllowedFontSize, zoomedSize);
   }
 
   ComputedFontSize ComputedFontSizeFromSpecifiedSize(float specifiedSize, bool isAbsoluteSize,

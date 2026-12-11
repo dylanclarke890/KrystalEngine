@@ -70,6 +70,7 @@
 #include "Krystal.Web/Css/Position/Computed/Overlay.hpp"
 #include "Krystal.Web/Css/Position/Computed/PositionType.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Rhythm/Computed/BlockStepAlign.hpp"
 #include "Krystal.Web/Css/Rhythm/Computed/BlockStepInsert.hpp"
 #include "Krystal.Web/Css/Rhythm/Computed/BlockStepRound.hpp"
@@ -125,7 +126,6 @@
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
@@ -497,10 +497,6 @@ namespace krys::web
 
       inline void SetInsideSubmitButton(bool) noexcept;
 
-      KRYS_NODISCARD inline EnumSet<EventListenerRegionType> EventListenerRegionTypes() const noexcept;
-
-      inline void SetEventListenerRegionTypes(EnumSet<EventListenerRegionType>) noexcept;
-
       // No setter. Set via `ComputedStyleProperties::setBlendMode()`.
       KRYS_NODISCARD inline bool IsInSubtreeWithBlendMode() const noexcept;
 
@@ -561,7 +557,7 @@ namespace krys::web
 
       // MARK: - Pseudo element/style
 
-      KRYS_NODISCARD inline Maybe<PseudoElementType> GetPseudoElementType() const noexcept;
+      KRYS_NODISCARD inline Maybe<css::PseudoElementType> GetPseudoElementType() const noexcept;
 
       const CSSOMStringAtom &PseudoElementNameArgument() const noexcept;
 
@@ -571,9 +567,9 @@ namespace krys::web
 
       KRYS_NODISCARD inline bool HasAnyPublicPseudoStyles() const noexcept;
 
-      KRYS_NODISCARD inline bool HasPseudoStyle(PseudoElementType) const noexcept;
+      KRYS_NODISCARD inline bool HasPseudoStyle(css::PseudoElementType) const noexcept;
 
-      inline void SetHasPseudoStyles(EnumSet<PseudoElementType>) noexcept;
+      inline void SetHasPseudoStyles(EnumSet<css::PseudoElementType>) noexcept;
 
       KRYS_NODISCARD RenderStyle *GetCachedPseudoStyle(const PseudoElementIdentifier &) const noexcept;
 
@@ -791,9 +787,9 @@ namespace krys::web
 
         KRYS_NODISCARD inline bool HasAnyPublicPseudoStyles() const noexcept;
 
-        KRYS_NODISCARD bool HasPseudoStyle(web::PseudoElementType) const noexcept;
+        KRYS_NODISCARD bool HasPseudoStyle(css::PseudoElementType) const noexcept;
 
-        void SetHasPseudoStyles(EnumSet<web::PseudoElementType>) noexcept;
+        void SetHasPseudoStyles(EnumSet<css::PseudoElementType>) noexcept;
 
         unsigned EffectiveDisplay : 5;
         unsigned OriginalDisplay : 5;

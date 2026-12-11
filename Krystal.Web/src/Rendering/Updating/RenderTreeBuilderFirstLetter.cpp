@@ -27,6 +27,7 @@
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleChange.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
@@ -47,7 +48,7 @@ namespace krys::web
       const auto &styleContainer = firstLetterContainer.IsAnonymous()
                                      ? *firstLetterContainer.FirstNonAnonymousAncestor()
                                      : firstLetterContainer;
-      auto *style = styleContainer.Style().GetCachedPseudoStyle({PseudoElementType::FirstLetter});
+      auto *style = styleContainer.Style().GetCachedPseudoStyle({css::PseudoElementType::FirstLetter});
       if (!style)
       {
         return null;
@@ -110,7 +111,7 @@ namespace krys::web
       }
 
       firstLetterStyle.SetPseudoElementIdentifier(
-        css::PseudoElementIdentifier {PseudoElementType::FirstLetter});
+        css::PseudoElementIdentifier {css::PseudoElementType::FirstLetter});
       // Force inline display (except for floating first-letters).
       firstLetterStyle.SetDisplay(firstLetterStyle.IsFloating() ? css::computed::Display::Block
                                                                 : css::computed::Display::Inline);
@@ -168,7 +169,7 @@ namespace krys::web
 
   void RenderTreeBuilder::FirstLetter::UpdateAfterDescendants(RenderBlock &block) noexcept
   {
-    if (!block.Style().HasPseudoStyle(PseudoElementType::FirstLetter))
+    if (!block.Style().HasPseudoStyle(css::PseudoElementType::FirstLetter))
     {
       return;
     }
@@ -193,7 +194,7 @@ namespace krys::web
 
     // If the child already has style, then it has already been created, so we just want
     // to update it.
-    if (firstLetter->Parent()->Style().GetPseudoElementType() == PseudoElementType::FirstLetter)
+    if (firstLetter->Parent()->Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter)
     {
       UpdateStyle(block, *firstLetter);
       return;

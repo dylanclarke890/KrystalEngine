@@ -57,8 +57,6 @@ namespace krys::web::css
     documentStyle.SetUserModify(document.InDesignMode() ? computed::UserModify::ReadWrite
                                                         : computed::UserModify::ReadOnly);
 
-    StyleAdjuster::AdjustEventListenerRegionTypesForRootStyle(documentStyle, document);
-
     auto fontDescription = [&]()
     {
       FontCascadeDescription fontDescription;

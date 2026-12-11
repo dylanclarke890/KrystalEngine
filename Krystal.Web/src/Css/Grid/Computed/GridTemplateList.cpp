@@ -235,13 +235,13 @@ namespace krys::web::css::traits
               get<0>(repeat.Parameters),
               [&](keywords::AutoFill)
               {
-                trackList.emplace_back(computed::GridTrackEntryAutoRepeat {.Type = AutoRepeatType::Fill,
-                                                                           .Tracks = krys::move(tracks)});
+                trackList.emplace_back(computed::GridTrackEntryAutoRepeat {
+                  .Type = css::computed::AutoRepeatType::Fill, .Tracks = krys::move(tracks)});
               },
               [&](keywords::AutoFit)
               {
-                trackList.emplace_back(computed::GridTrackEntryAutoRepeat {.Type = AutoRepeatType::Fit,
-                                                                           .Tracks = krys::move(tracks)});
+                trackList.emplace_back(computed::GridTrackEntryAutoRepeat {
+                  .Type = css::computed::AutoRepeatType::Fit, .Tracks = krys::move(tracks)});
               },
               [&](const auto &count)
               {

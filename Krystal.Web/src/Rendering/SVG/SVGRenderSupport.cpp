@@ -29,6 +29,7 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Shapes/WindRuleComputation.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -537,21 +538,22 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD RectF ClipPathReferenceBox(const RenderElement &renderer, CSSBoxType boxType) noexcept
+    KRYS_NODISCARD RectF ClipPathReferenceBox(const RenderElement &renderer,
+                                              css::computed::GeometryBox boxType) noexcept
     {
       RectF referenceBox;
       switch (boxType)
       {
-        case CSSBoxType::BorderBox:
-        case CSSBoxType::MarginBox:
-        case CSSBoxType::StrokeBox:
-        case CSSBoxType::BoxMissing:
+        case css::computed::GeometryBox::BorderBox:
+        case css::computed::GeometryBox::MarginBox:
+        case css::computed::GeometryBox::StrokeBox:
+        case css::computed::GeometryBox::BoxMissing:
         {
           // FIXME: strokeBoundingBox() takes dasharray into account but shouldn't.
           referenceBox = renderer.StrokeBoundingBox();
           break;
         }
-        case CSSBoxType::ViewBox:
+        case css::computed::GeometryBox::ViewBox:
         {
           if (renderer.GetElement())
           {
@@ -564,9 +566,9 @@ namespace krys::web
           }
           [[fallthrough]];
         }
-        case CSSBoxType::ContentBox:
-        case CSSBoxType::FillBox:
-        case CSSBoxType::PaddingBox:
+        case css::computed::GeometryBox::ContentBox:
+        case css::computed::GeometryBox::FillBox:
+        case css::computed::GeometryBox::PaddingBox:
         {
           referenceBox = renderer.ObjectBoundingBox();
           break;

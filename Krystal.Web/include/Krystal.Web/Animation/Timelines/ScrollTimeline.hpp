@@ -33,7 +33,7 @@
 #include "Krystal.Web/Animation/Timelines/ScrollTimelineOptions.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ScrollFunction.hpp"
 
 namespace krys::web
 {
@@ -72,7 +72,7 @@ namespace krys::web
     css::WeakStyleable _source;
     ScrollAxis _axis {ScrollAxis::Block};
     CSSOMStringAtom _name {null};
-    Scroller _scroller {Scroller::Self};
+    css::computed::Scroller _scroller {css::computed::Scroller::Self};
     WeakPtr<web::Element> _timelineScopeElement;
     CurrentTimeData _cachedCurrentTimeData {};
     bool _isInactiveStyleOriginatedTimeline {false};
@@ -84,7 +84,8 @@ namespace krys::web
 
     KRYS_NODISCARD static Ref<ScrollTimeline> Create(const CSSOMStringAtom &name, ScrollAxis axis) noexcept;
 
-    KRYS_NODISCARD static Ref<ScrollTimeline> Create(Scroller scroller, ScrollAxis axis) noexcept;
+    KRYS_NODISCARD static Ref<ScrollTimeline> Create(css::computed::Scroller scroller,
+                                                     ScrollAxis axis) noexcept;
 
     KRYS_NODISCARD static Ref<ScrollTimeline>
       CreateInactiveStyleOriginatedTimeline(const CSSOMStringAtom &name) noexcept;
@@ -174,7 +175,7 @@ namespace krys::web
   private:
     ScrollTimeline() noexcept;
 
-    ScrollTimeline(Scroller scroller, ScrollAxis axis) noexcept;
+    ScrollTimeline(css::computed::Scroller scroller, ScrollAxis axis) noexcept;
 
     KRYS_NODISCARD bool IsScrollTimeline() const noexcept final
     {

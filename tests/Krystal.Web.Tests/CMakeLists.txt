@@ -309,6 +309,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Overflow/OverflowComputed.cpp
   tests/Css/PointerEvents/PointerEventsComputed.cpp
   tests/Css/Position/PositionComputed.cpp
+  tests/Css/Pseudo/PseudoElementType.cpp
   tests/Css/PropertiesValuesApi/CSSPropertyRule.cpp
   tests/Css/PropertiesValuesApi/CustomPropertyParsing.cpp
   tests/Css/PropertiesValuesApi/CustomPropertyRegistry.cpp
@@ -432,6 +433,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Viewport/ViewportComputed.cpp
   tests/Css/WillChange/WillChangeComputed.cpp
   tests/Css/WillChange/WillChangeSpecified.cpp
+  tests/Css/WritingModes/WritingModesComputed.cpp
   tests/Geometry/DOMMatrix.cpp
   tests/Geometry/DOMPoint.cpp
   tests/Geometry/DOMQuad.cpp
@@ -840,7 +842,6 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/Shapes/ShapeOutsideInfo.cpp
   tests/Rendering/Style/GridSpan.cpp
   tests/Rendering/Style/RenderStyle.cpp
-  tests/Rendering/Style/RenderStyleConstants.cpp
   tests/Rendering/Style/StyleCrossfadeImage.cpp
   tests/Rendering/Style/StyleDataGroups.cpp
   tests/Rendering/Style/StyleFilterImage.cpp
@@ -942,6 +943,7 @@ set(KRYSTAL_WEB_TESTS_SVG_SOURCES
 set(KRYSTAL_WEB_TESTS_TEXT_SOURCES
   tests/Text/TextFlags.cpp
   tests/Text/TextSpacing.cpp
+  tests/Text/WritingMode.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_XML_SOURCES

@@ -28,7 +28,9 @@
  */
 
 #include "Krystal.Web/Css/Cascade/StyleAdjuster.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -338,29 +340,6 @@ namespace krys::web::css
   {
   }
 
-  bool StyleAdjuster::AdjustEventListenerRegionTypesForRootStyle(RenderStyle &rootStyle,
-                                                                 const Document &document) noexcept
-  {
-    auto regionTypes = ComputeEventListenerRegionTypes(document, rootStyle, document, {});
-    if (auto *window = document.Window())
-    {
-      regionTypes.Add(ComputeEventListenerRegionTypes(document, rootStyle, *window, {}));
-    }
-
-    bool changed = regionTypes != rootStyle.EventListenerRegionTypes();
-    rootStyle.SetEventListenerRegionTypes(regionTypes);
-    return changed;
-  }
-
-  EnumSet<EventListenerRegionType>
-    StyleAdjuster::ComputeEventListenerRegionTypes(const Document &, const RenderStyle &, const EventTarget &,
-                                                   EnumSet<EventListenerRegionType> parentTypes) noexcept
-  {
-    // Event listener regions (wheel, touch and interaction regions) are platform features that aren't
-    // enabled, so the types are the parent's.
-    return parentTypes;
-  }
-
   void StyleAdjuster::AdjustFromBuilder(RenderStyle &style) noexcept
   {
     // Do some adjustments that don't depend on element or parent style and are safe to cache.
@@ -391,7 +370,7 @@ namespace krys::web::css
 
   void StyleAdjuster::AdjustFirstLetterStyle(RenderStyle &style) noexcept
   {
-    if (style.GetPseudoElementType() != PseudoElementType::FirstLetter)
+    if (style.GetPseudoElementType() != css::PseudoElementType::FirstLetter)
     {
       return;
     }
@@ -402,7 +381,7 @@ namespace krys::web::css
 
   void StyleAdjuster::AdjustFirstLineStyle(RenderStyle &style) noexcept
   {
-    if (style.GetPseudoElementType() != PseudoElementType::FirstLine)
+    if (style.GetPseudoElementType() != css::PseudoElementType::FirstLine)
     {
       return;
     }
@@ -786,8 +765,8 @@ namespace krys::web::css
 
     // If the inherited value of justify-items includes the 'legacy' keyword (plus 'left', 'right' or
     // 'center'), 'legacy' computes to the the inherited value. Otherwise, 'auto' computes to 'normal'.
-    if (_parentBoxStyle.JustifyItems().Resolve().PositionType() == ItemPositionType::Legacy
-        && style.JustifyItems().Resolve().Position() == ItemPosition::Legacy)
+    if (_parentBoxStyle.JustifyItems().Resolve().PositionType() == css::computed::ItemPositionType::Legacy
+        && style.JustifyItems().Resolve().Position() == css::computed::ItemPosition::Legacy)
     {
       style.SetJustifyItems(_parentBoxStyle.JustifyItems());
     }
@@ -828,9 +807,6 @@ namespace krys::web::css
       {
         style.SetEffectiveInert(false);
       }
-
-      style.SetEventListenerRegionTypes(ComputeEventListenerRegionTypes(
-        *_document, style, *element, _parentStyle.EventListenerRegionTypes()));
     }
 
     if (_parentStyle.ContentVisibility() != computed::ContentVisibility::Hidden)
@@ -856,8 +832,8 @@ namespace krys::web::css
       return;
     }
 
-    if (!_element && style.GetPseudoElementType() != PseudoElementType::Before
-        && style.GetPseudoElementType() != PseudoElementType::After)
+    if (!_element && style.GetPseudoElementType() != css::PseudoElementType::Before
+        && style.GetPseudoElementType() != css::PseudoElementType::After)
     {
       style.SetEffectiveDisplay(computed::Display::None);
       return;

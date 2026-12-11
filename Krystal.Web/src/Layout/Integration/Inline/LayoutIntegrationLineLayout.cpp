@@ -25,6 +25,8 @@
 
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockFormattingState.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp"
@@ -167,7 +169,7 @@ namespace krys::web::layout_integration
       {
         // FIXME: RenderTreeUpdater::updateTextRenderer produces odd values for offset/length when
         // first-letter is present webkit.org/b/263343
-        if (rootBlockContainer.Style().HasPseudoStyle(PseudoElementType::FirstLetter))
+        if (rootBlockContainer.Style().HasPseudoStyle(css::PseudoElementType::FirstLetter))
         {
           return true;
         }
@@ -175,7 +177,7 @@ namespace krys::web::layout_integration
         {
           return rootBlockContainer.ContainingBlock()
                  && rootBlockContainer.ContainingBlock()->Style().HasPseudoStyle(
-                   PseudoElementType::FirstLetter);
+                   css::PseudoElementType::FirstLetter);
         }
         return false;
       };
@@ -1182,7 +1184,8 @@ namespace krys::web::layout_integration
       if (layoutBox.IsFloatingPositioned())
       {
         // FIXME: Find out what to do with discarded (see line-clamp) floats in render tree.
-        auto isInitialLetter = layoutBox.Style().GetPseudoElementType() == PseudoElementType::FirstLetter;
+        auto isInitialLetter =
+          layoutBox.Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter;
         auto &floatingObject = Flow().InsertFloatingBox(renderer);
         auto [marginBoxVisualRect, borderBoxVisualRect] =
           layout::IntegrationUtils::ToMarginAndBorderBoxVisualRect(
@@ -1356,7 +1359,7 @@ namespace krys::web::layout_integration
       auto &visualRect = floatingObject->FrameRect();
 
       auto usedPosition = RenderStyle::GetUsedFloat(*floatingObject->Renderer());
-      auto logicalPosition = (usedPosition == UsedFloat::Left) == placedFloatsIsLeftToRight
+      auto logicalPosition = (usedPosition == css::computed::UsedFloat::Left) == placedFloatsIsLeftToRight
                                ? layout::PlacedFloats::Item::Position::Start
                                : layout::PlacedFloats::Item::Position::End;
 

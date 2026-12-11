@@ -3,6 +3,7 @@
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Motion/Computed/OffsetAnchor.hpp"
 #include "Krystal.Web/Css/Motion/Computed/OffsetDistance.hpp"
 #include "Krystal.Web/Css/Motion/Computed/OffsetPath.hpp"
@@ -138,10 +139,10 @@ namespace krys::web::css::tests
 
   TEST_CASE("Path operations", "[Rendering][PathOperation]")
   {
-    auto box = BoxPathOperation::Create(CSSBoxType::ContentBox);
+    auto box = BoxPathOperation::Create(css::computed::GeometryBox::ContentBox);
     CHECK(box->GetType() == PathOperation::Type::Box);
     CHECK(*box == *box->Clone());
-    CHECK_FALSE(*box == *BoxPathOperation::Create(CSSBoxType::BorderBox));
+    CHECK_FALSE(*box == *BoxPathOperation::Create(css::computed::GeometryBox::BorderBox));
     auto operation = box->Clone();
     CHECK(Is<BoxPathOperation>(*operation));
     CHECK_FALSE(Is<RayPathOperation>(*operation));

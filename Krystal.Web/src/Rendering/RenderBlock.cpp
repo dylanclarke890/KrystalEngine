@@ -22,6 +22,9 @@
  */
 
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
@@ -715,7 +718,7 @@ namespace krys::web
       while (true)
       {
         bool canHaveFirstLetterRenderer =
-          firstLetterBlock->Style().HasPseudoStyle(PseudoElementType::FirstLetter)
+          firstLetterBlock->Style().HasPseudoStyle(css::PseudoElementType::FirstLetter)
           && firstLetterBlock->CanHaveGeneratedChildren()
           && IsRenderBlockFlowOrRenderButton(*firstLetterBlock);
         if (canHaveFirstLetterRenderer)
@@ -741,7 +744,7 @@ namespace krys::web
     RenderBlock::FirstLetterAndContainer(RenderObject *skipThisAsFirstLetter) noexcept
   {
     // Don't recur
-    if (Style().GetPseudoElementType() == PseudoElementType::FirstLetter)
+    if (Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter)
     {
       return {};
     }
@@ -775,7 +778,7 @@ namespace krys::web
       }
       else if (current.IsFloatingOrOutOfFlowPositioned())
       {
-        if (current.Style().GetPseudoElementType() == PseudoElementType::FirstLetter)
+        if (current.Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter)
         {
           firstLetter = current.FirstChild();
           break;
@@ -791,7 +794,7 @@ namespace krys::web
       {
         return {};
       }
-      else if (current.Style().HasPseudoStyle(PseudoElementType::FirstLetter)
+      else if (current.Style().HasPseudoStyle(css::PseudoElementType::FirstLetter)
                && current.CanHaveGeneratedChildren())
       {
         // We found a lower-level node with first-letter, which supersedes the higher-level style
@@ -2195,12 +2198,14 @@ namespace krys::web
       {
         LayoutUnit floatTotalWidth = floatLeftWidth + floatRightWidth;
         auto childUsedClear = RenderStyle::GetUsedClear(childBox);
-        if (childUsedClear == UsedClear::Left || childUsedClear == UsedClear::Both)
+        if (childUsedClear == css::computed::UsedClear::Left
+            || childUsedClear == css::computed::UsedClear::Both)
         {
           maxLogicalWidth = std::max(floatTotalWidth, maxLogicalWidth);
           floatLeftWidth = 0_lu;
         }
-        if (childUsedClear == UsedClear::Right || childUsedClear == UsedClear::Both)
+        if (childUsedClear == css::computed::UsedClear::Right
+            || childUsedClear == css::computed::UsedClear::Both)
         {
           maxLogicalWidth = std::max(floatTotalWidth, maxLogicalWidth);
           floatRightWidth = 0_lu;
@@ -2266,7 +2271,7 @@ namespace krys::web
 
       if (childBox.IsFloating())
       {
-        if (RenderStyle::GetUsedFloat(childBox) == UsedFloat::Left)
+        if (RenderStyle::GetUsedFloat(childBox) == css::computed::UsedFloat::Left)
         {
           floatLeftWidth += logicalWidth;
         }
@@ -2826,7 +2831,7 @@ namespace krys::web
     {
       switch (*type)
       {
-        case PseudoElementType::Backdrop:
+        case css::PseudoElementType::Backdrop:
           // If we're a ::backdrop pseudo-element, we should hit-test to the element that generated it.
           // This matches the behavior that other browsers have.
           for (auto &element : GetDocument().TopLayerElements())

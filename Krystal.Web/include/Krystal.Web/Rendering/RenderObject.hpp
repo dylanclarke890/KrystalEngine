@@ -48,7 +48,6 @@
 #include "Krystal.Web/Loader/Cache/CachedImageClient.hpp"
 #include "Krystal.Web/Rendering/RepaintRectCalculation.hpp"
 #include "Krystal.Web/Rendering/Selection/RenderObjectHighlightState.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/VisibleRectContext.hpp"
 
 namespace krys

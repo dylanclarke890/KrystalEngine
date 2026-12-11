@@ -26,6 +26,8 @@
  */
 
 #include "Krystal.Web/Rendering/Grid/GridTrackSizingAlgorithm.hpp"
+#include "Krystal.Web/Css/Align/Computed/ContentDistribution.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/GridPositionsResolver.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Rendering/Grid/AncestorSubgridIterator.hpp"
@@ -273,7 +275,7 @@ namespace krys::web
 
     auto rangeToIgnore = layout::IndexRange {};
     if (_renderGrid->ShouldCheckExplicitIntrinsicInnerLogicalSize(_direction)
-        && _renderGrid->GetAutoRepeatType(_direction) == AutoRepeatType::Fit)
+        && _renderGrid->GetAutoRepeatType(_direction) == css::computed::AutoRepeatType::Fit)
     {
       rangeToIgnore = _renderGrid->AutoRepeatTracksRange(_direction);
     }
@@ -1370,7 +1372,8 @@ namespace krys::web
 
     _minContentSize = _maxContentSize = 0_lu;
 
-    bool hasAutoRepeatFitTracks = _renderGrid->GetAutoRepeatType(_direction) == AutoRepeatType::Fit;
+    bool hasAutoRepeatFitTracks =
+      _renderGrid->GetAutoRepeatType(_direction) == css::computed::AutoRepeatType::Fit;
     auto autoRepeatTracksRange = _renderGrid->AutoRepeatTracksRange(_direction);
     auto &allTracks = GetTracks(_direction);
     for (size_t trackIndex = 0; trackIndex < allTracks.size(); ++trackIndex)
@@ -2785,7 +2788,8 @@ namespace krys::web
   {
     auto currentFreeSpace = _strategy->FreeSpaceForStretchAutoTracksStep();
     if (_autoSizedTracksForStretchIndex.empty() || currentFreeSpace <= 0
-        || (_renderGrid->ContentAlignment(_direction).Distribution() != ContentDistribution::Stretch))
+        || (_renderGrid->ContentAlignment(_direction).Distribution()
+            != css::computed::ContentDistribution::Stretch))
     {
       return;
     }

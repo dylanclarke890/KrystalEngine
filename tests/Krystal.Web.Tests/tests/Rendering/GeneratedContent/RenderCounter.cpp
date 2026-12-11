@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Rendering/GeneratedContent/RenderCounter.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderQuote.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderDescendantIterator.hpp"
@@ -15,10 +16,10 @@ namespace krys::web::tests
   namespace
   {
     /// @brief The text of the generated content of @p element's @p type pseudo-element.
-    KRYS_NODISCARD utf8_string GeneratedText(Element &element, PseudoElementType type)
+    KRYS_NODISCARD utf8_string GeneratedText(Element &element, css::PseudoElementType type)
     {
       auto *pseudoElement =
-        type == PseudoElementType::Before ? element.BeforePseudoElement() : element.AfterPseudoElement();
+        type == css::PseudoElementType::Before ? element.BeforePseudoElement() : element.AfterPseudoElement();
       if (!pseudoElement || !pseudoElement->Renderer())
       {
         return u8"(none)";
@@ -33,7 +34,7 @@ namespace krys::web::tests
 
     KRYS_NODISCARD std::string Before(ResolverFixture &fixture, DOMStringView id)
     {
-      return ToNarrow(GeneratedText(fixture.ById(id), PseudoElementType::Before));
+      return ToNarrow(GeneratedText(fixture.ById(id), css::PseudoElementType::Before));
     }
   }
 
@@ -86,7 +87,7 @@ namespace krys::web::tests
       REQUIRE_FALSE(inserted->SetAttribute(u8"class", u8"x").HasException());
       REQUIRE_FALSE(fixture.ById(u8"root").InsertBefore(*inserted, &fixture.ById(u8"a")).HasException());
       document.UpdateStyleIfNeeded();
-      CHECK(ToNarrow(GeneratedText(*inserted, PseudoElementType::Before)) == "1 ");
+      CHECK(ToNarrow(GeneratedText(*inserted, css::PseudoElementType::Before)) == "1 ");
       CHECK(Before(fixture, u8"a") == "2 ");
       CHECK(Before(fixture, u8"b") == "3 ");
       CHECK(Before(fixture, u8"c") == "3.1 ");
@@ -118,17 +119,17 @@ namespace krys::web::tests
     auto &document = *fixture.Document;
     document.UpdateStyleIfNeeded();
 
-    auto quote = [&](DOMStringView id, PseudoElementType type)
+    auto quote = [&](DOMStringView id, css::PseudoElementType type)
     {
       return GeneratedText(fixture.ById(id), type);
     };
 
     SECTION("Quotes nest, with the default quotes")
     {
-      CHECK(quote(u8"q1", PseudoElementType::Before) == u8"\"");
-      CHECK(quote(u8"q2", PseudoElementType::Before) == u8"'");
-      CHECK(quote(u8"q2", PseudoElementType::After) == u8"'");
-      CHECK(quote(u8"q1", PseudoElementType::After) == u8"\"");
+      CHECK(quote(u8"q1", css::PseudoElementType::Before) == u8"\"");
+      CHECK(quote(u8"q2", css::PseudoElementType::Before) == u8"'");
+      CHECK(quote(u8"q2", css::PseudoElementType::After) == u8"'");
+      CHECK(quote(u8"q1", css::PseudoElementType::After) == u8"\"");
       auto *renderer = fixture.ById(u8"q1").BeforePseudoElement()->Renderer();
       REQUIRE(Is<RenderQuote>(renderer->FirstChild()));
       CHECK(Downcast<RenderQuote>(*renderer->FirstChild()).RenderName() == u8"RenderQuote");
@@ -136,19 +137,19 @@ namespace krys::web::tests
 
     SECTION("Quotes for the language, and from the quotes property")
     {
-      CHECK(quote(u8"fr", PseudoElementType::Before) == u8"«");
-      CHECK(quote(u8"fr", PseudoElementType::After) == u8"»");
-      CHECK(quote(u8"c1", PseudoElementType::Before) == u8"<");
-      CHECK(quote(u8"c2", PseudoElementType::Before) == u8"{");
-      CHECK(quote(u8"c2", PseudoElementType::After) == u8"}");
-      CHECK(quote(u8"c1", PseudoElementType::After) == u8">");
+      CHECK(quote(u8"fr", css::PseudoElementType::Before) == u8"«");
+      CHECK(quote(u8"fr", css::PseudoElementType::After) == u8"»");
+      CHECK(quote(u8"c1", css::PseudoElementType::Before) == u8"<");
+      CHECK(quote(u8"c2", css::PseudoElementType::Before) == u8"{");
+      CHECK(quote(u8"c2", css::PseudoElementType::After) == u8"}");
+      CHECK(quote(u8"c1", css::PseudoElementType::After) == u8">");
     }
 
     SECTION("no-open-quote shows nothing but still nests")
     {
-      CHECK(quote(u8"none", PseudoElementType::Before).empty());
+      CHECK(quote(u8"none", css::PseudoElementType::Before).empty());
       // The close quote closes the no-open-quote.
-      CHECK(quote(u8"none", PseudoElementType::After) == u8"\"");
+      CHECK(quote(u8"none", css::PseudoElementType::After) == u8"\"");
     }
 
     SECTION("Removing a quote updates the depth of the following ones")
@@ -157,8 +158,8 @@ namespace krys::web::tests
       auto q2 = ShareRef(fixture.ById(u8"q2"));
       REQUIRE_FALSE(q1.ParentNode()->InsertBefore(*q2, &q1).HasException());
       document.UpdateStyleIfNeeded();
-      CHECK(quote(u8"q2", PseudoElementType::Before) == u8"\"");
-      CHECK(quote(u8"q1", PseudoElementType::Before) == u8"\"");
+      CHECK(quote(u8"q2", css::PseudoElementType::Before) == u8"\"");
+      CHECK(quote(u8"q1", css::PseudoElementType::Before) == u8"\"");
     }
   }
 }

@@ -3,6 +3,7 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -56,11 +57,11 @@ namespace krys::web::css::tests
       State->RegisterContentAttribute(u8"title");
       CHECK(State->RegisteredContentAttributes().empty());
 
-      Style.SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::Before});
+      Style.SetPseudoElementIdentifier(PseudoElementIdentifier {css::PseudoElementType::Before});
       State->RegisterContentAttribute(u8"title");
-      Style.SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::Marker});
+      Style.SetPseudoElementIdentifier(PseudoElementIdentifier {css::PseudoElementType::Marker});
       State->RegisterContentAttribute(u8"alt");
-      Style.SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::After});
+      Style.SetPseudoElementIdentifier(PseudoElementIdentifier {css::PseudoElementType::After});
       State->RegisterContentAttribute(u8"lang");
 
       REQUIRE(State->RegisteredContentAttributes().size() == 2);

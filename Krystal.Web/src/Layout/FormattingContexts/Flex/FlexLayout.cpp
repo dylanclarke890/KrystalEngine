@@ -25,6 +25,10 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexLayout.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
+#include "Krystal.Web/Css/Align/Computed/ContentDistribution.hpp"
+#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingUtils.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -684,7 +688,8 @@ namespace krys::web::layout
         // its cross-axis margins are auto, the used outer cross size is the used cross size of its flex line,
         // clamped according to the item's used min and max cross sizes. Otherwise, the used cross size is the
         // item's hypothetical cross size.
-        if ((alignValue == ItemPosition::Stretch || alignValue == ItemPosition::Normal)
+        if ((alignValue == css::computed::ItemPosition::Stretch
+             || alignValue == css::computed::ItemPosition::Normal)
             && crossAxis.HasSizeAuto && crossAxis.HasNonAutoMargins())
         {
           auto stretchedInnerCrossSize = [&]
@@ -796,19 +801,22 @@ namespace krys::web::layout
 
         switch (justifyContentDistribution)
         {
-          case ContentDistribution::SpaceBetween:
-            justifyContentPosition = hasOverflow ? ContentPosition::Start : ContentPosition::FlexStart;
+          case css::computed::ContentDistribution::SpaceBetween:
+            justifyContentPosition =
+              hasOverflow ? css::computed::ContentPosition::Start : css::computed::ContentPosition::FlexStart;
             break;
-          case ContentDistribution::SpaceEvenly:
-          case ContentDistribution::SpaceAround:
-            justifyContentPosition = hasOverflow ? ContentPosition::Start : ContentPosition::Center;
+          case css::computed::ContentDistribution::SpaceEvenly:
+          case css::computed::ContentDistribution::SpaceAround:
+            justifyContentPosition =
+              hasOverflow ? css::computed::ContentPosition::Start : css::computed::ContentPosition::Center;
             break;
           default: break;
         }
-        justifyContentPosition = justifyContentValue.Overflow() == OverflowAlignment::Safe && hasOverflow
-                                   ? ContentPosition::Start
-                                   : justifyContentPosition;
-        justifyContentDistribution = ContentDistribution::Default;
+        justifyContentPosition =
+          justifyContentValue.Overflow() == css::computed::OverflowAlignment::Safe && hasOverflow
+            ? css::computed::ContentPosition::Start
+            : justifyContentPosition;
+        justifyContentDistribution = css::computed::ContentDistribution::Default;
       };
       setFallbackValuesIfApplicable();
 
@@ -817,15 +825,15 @@ namespace krys::web::layout
         // 2. Align the items along the main-axis per justify-content.
         auto initialOffset = [&]
         {
-          // ContentDistribution::Default handles fallback to justifyContentPosition
-          if (justifyContentDistribution != ContentDistribution::Default)
+          // css::computed::ContentDistribution::Default handles fallback to justifyContentPosition
+          if (justifyContentDistribution != css::computed::ContentDistribution::Default)
           {
             switch (justifyContentDistribution)
             {
-              case ContentDistribution::SpaceBetween: return LayoutUnit {};
-              case ContentDistribution::SpaceAround:
+              case css::computed::ContentDistribution::SpaceBetween: return LayoutUnit {};
+              case css::computed::ContentDistribution::SpaceAround:
                 return (availableMainSpaceForLineContent - lineContentOuterMainSize) / itemCount / 2;
-              case ContentDistribution::SpaceEvenly:
+              case css::computed::ContentDistribution::SpaceEvenly:
                 return (availableMainSpaceForLineContent - lineContentOuterMainSize) / (itemCount + 1);
               default:
                 // FIXME: Not implemented yet.
@@ -836,18 +844,19 @@ namespace krys::web::layout
 
           switch (FlexFormattingUtils::LogicalJustifyContentPosition(FlexContainer(), justifyContentPosition))
           {
-            case ContentPosition::Normal:
-            case ContentPosition::FlexStart: return LayoutUnit {};
-            case ContentPosition::FlexEnd:   return availableMainSpaceForLineContent - lineContentOuterMainSize;
-            case ContentPosition::Center:
+            case css::computed::ContentPosition::Normal:
+            case css::computed::ContentPosition::FlexStart: return LayoutUnit {};
+            case css::computed::ContentPosition::FlexEnd:
+              return availableMainSpaceForLineContent - lineContentOuterMainSize;
+            case css::computed::ContentPosition::Center:
               return availableMainSpaceForLineContent / 2 - lineContentOuterMainSize / 2;
-            case ContentPosition::Start:
+            case css::computed::ContentPosition::Start:
               if (FlexFormattingUtils::IsMainReversedToContentDirection(FlexContainer()))
               {
                 return availableMainSpaceForLineContent - lineContentOuterMainSize;
               }
               return LayoutUnit {};
-            case ContentPosition::End:
+            case css::computed::ContentPosition::End:
               if (FlexFormattingUtils::IsMainReversedToContentDirection(FlexContainer()))
               {
                 return LayoutUnit {};
@@ -865,13 +874,13 @@ namespace krys::web::layout
         {
           switch (justifyContentDistribution)
           {
-            case ContentDistribution::Default: return LayoutUnit {};
-            case ContentDistribution::SpaceBetween:
+            case css::computed::ContentDistribution::Default: return LayoutUnit {};
+            case css::computed::ContentDistribution::SpaceBetween:
               return std::max(0_lu, availableMainSpaceForLineContent - lineContentOuterMainSize)
                      / (itemCount - 1);
-            case ContentDistribution::SpaceAround:
+            case css::computed::ContentDistribution::SpaceAround:
               return std::max(0_lu, availableMainSpaceForLineContent - lineContentOuterMainSize) / itemCount;
-            case ContentDistribution::SpaceEvenly:
+            case css::computed::ContentDistribution::SpaceEvenly:
               return std::max(0_lu, availableMainSpaceForLineContent - lineContentOuterMainSize)
                      / (itemCount + 1);
             default:
@@ -992,29 +1001,29 @@ namespace krys::web::layout
           auto setFallbackValuesIfApplicable = [&]
           {
             if (flexItemOuterCrossSize > flexLinesCrossSizeList[lineIndex]
-                && flexItemAlign.Overflow() == OverflowAlignment::Safe)
+                && flexItemAlign.Overflow() == css::computed::OverflowAlignment::Safe)
             {
-              alignSelfPosition = ItemPosition::FlexStart;
+              alignSelfPosition = css::computed::ItemPosition::FlexStart;
             }
           };
           setFallbackValuesIfApplicable();
 
           switch (alignSelfPosition)
           {
-            case ItemPosition::Stretch:
-            case ItemPosition::Normal:
+            case css::computed::ItemPosition::Stretch:
+            case css::computed::ItemPosition::Normal:
               // This is taken care of at 9.4.11 see computeCrossSizeForFlexItems.
               flexItemOuterCrossPosition = LayoutUnit {};
               break;
-            case ItemPosition::Center:
+            case css::computed::ItemPosition::Center:
               flexItemOuterCrossPosition = flexLinesCrossSizeList[lineIndex] / 2 - flexItemOuterCrossSize / 2;
               break;
-            case ItemPosition::Start:
-            case ItemPosition::SelfStart:
-            case ItemPosition::FlexStart: flexItemOuterCrossPosition = LayoutUnit {}; break;
-            case ItemPosition::End:
-            case ItemPosition::SelfEnd:
-            case ItemPosition::FlexEnd:
+            case css::computed::ItemPosition::Start:
+            case css::computed::ItemPosition::SelfStart:
+            case css::computed::ItemPosition::FlexStart: flexItemOuterCrossPosition = LayoutUnit {}; break;
+            case css::computed::ItemPosition::End:
+            case css::computed::ItemPosition::SelfEnd:
+            case css::computed::ItemPosition::FlexEnd:
               flexItemOuterCrossPosition = flexLinesCrossSizeList[lineIndex] - flexItemOuterCrossSize;
               break;
             default:
@@ -1069,50 +1078,60 @@ namespace krys::web::layout
         }
         switch (alignContentDistribution)
         {
-          case ContentDistribution::SpaceBetween:
-            alignContentPosition = hasOverflow ? ContentPosition::Start : ContentPosition::FlexStart;
+          case css::computed::ContentDistribution::SpaceBetween:
+            alignContentPosition =
+              hasOverflow ? css::computed::ContentPosition::Start : css::computed::ContentPosition::FlexStart;
             break;
-          case ContentDistribution::SpaceEvenly:
-          case ContentDistribution::SpaceAround:
-            alignContentPosition = hasOverflow ? ContentPosition::Start : ContentPosition::Center;
+          case css::computed::ContentDistribution::SpaceEvenly:
+          case css::computed::ContentDistribution::SpaceAround:
+            alignContentPosition =
+              hasOverflow ? css::computed::ContentPosition::Start : css::computed::ContentPosition::Center;
             break;
-          case ContentDistribution::Stretch: alignContentPosition = ContentPosition::FlexStart; break;
-          default:                           break;
+          case css::computed::ContentDistribution::Stretch:
+            alignContentPosition = css::computed::ContentPosition::FlexStart;
+            break;
+          default: break;
         }
-        alignContentPosition = alignContentValue.Overflow() == OverflowAlignment::Safe && hasOverflow
-                                 ? ContentPosition::Start
-                                 : alignContentPosition;
-        alignContentDistribution = ContentDistribution::Default;
+        alignContentPosition =
+          alignContentValue.Overflow() == css::computed::OverflowAlignment::Safe && hasOverflow
+            ? css::computed::ContentPosition::Start
+            : alignContentPosition;
+        alignContentDistribution = css::computed::ContentDistribution::Default;
       };
       setFallbackValuesIfApplicable();
 
       auto flipStartEndContentPositionIfApplicable = [&]
       {
         auto isWrapReversed = FlexFormattingUtils::AreFlexLinesReversedInCrossAxis(FlexContainer());
-        if (alignContentPosition == ContentPosition::Start)
+        if (alignContentPosition == css::computed::ContentPosition::Start)
         {
-          alignContentPosition = isWrapReversed ? ContentPosition::FlexEnd : ContentPosition::FlexStart;
+          alignContentPosition = isWrapReversed ? css::computed::ContentPosition::FlexEnd
+                                                : css::computed::ContentPosition::FlexStart;
         }
-        else if (alignContentPosition == ContentPosition::End)
+        else if (alignContentPosition == css::computed::ContentPosition::End)
         {
-          alignContentPosition = isWrapReversed ? ContentPosition::FlexStart : ContentPosition::FlexEnd;
+          alignContentPosition = isWrapReversed ? css::computed::ContentPosition::FlexStart
+                                                : css::computed::ContentPosition::FlexEnd;
         }
       };
       flipStartEndContentPositionIfApplicable();
 
       switch (alignContentPosition)
       {
-        case ContentPosition::FlexStart: return {};
-        case ContentPosition::Center:    return flexContainerUsedCrossSize / 2 - flexLinesCrossSize / 2;
-        case ContentPosition::FlexEnd:   return flexContainerUsedCrossSize - flexLinesCrossSize;
+        case css::computed::ContentPosition::FlexStart: return {};
+        case css::computed::ContentPosition::Center:
+          return flexContainerUsedCrossSize / 2 - flexLinesCrossSize / 2;
+        case css::computed::ContentPosition::FlexEnd: return flexContainerUsedCrossSize - flexLinesCrossSize;
         default:
           switch (alignContentDistribution)
           {
-            case ContentDistribution::Default:
-            case ContentDistribution::SpaceBetween:
-            case ContentDistribution::Stretch:      return {};
-            case ContentDistribution::SpaceAround:  return distributableCrossSpace / numberOfLines / 2;
-            case ContentDistribution::SpaceEvenly:  return distributableCrossSpace / (numberOfLines + 1);
+            case css::computed::ContentDistribution::Default:
+            case css::computed::ContentDistribution::SpaceBetween:
+            case css::computed::ContentDistribution::Stretch:      return {};
+            case css::computed::ContentDistribution::SpaceAround:
+              return distributableCrossSpace / numberOfLines / 2;
+            case css::computed::ContentDistribution::SpaceEvenly:
+              return distributableCrossSpace / (numberOfLines + 1);
           }
           krys_debug_assert(false);
           return {};

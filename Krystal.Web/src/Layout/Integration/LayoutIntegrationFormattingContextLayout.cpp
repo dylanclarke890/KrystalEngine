@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationFormattingContextLayout.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLayoutState.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxGeometryUpdater.hpp"
@@ -127,9 +128,10 @@ namespace krys::web::layout_integration
         auto *shapeOutsideInfo = floatingObject->Renderer()->GetShapeOutsideInfo();
         auto shape = shapeOutsideInfo ? ShareRefPtr(&shapeOutsideInfo->ComputedShape()) : nullptr;
 
-        auto usedPosition = RenderStyle::GetUsedFloat(*floatingObject->Renderer()) == UsedFloat::Left
-                              ? layout::PlacedFloats::Item::Position::Start
-                              : layout::PlacedFloats::Item::Position::End;
+        auto usedPosition =
+          RenderStyle::GetUsedFloat(*floatingObject->Renderer()) == css::computed::UsedFloat::Left
+            ? layout::PlacedFloats::Item::Position::Start
+            : layout::PlacedFloats::Item::Position::End;
         placedFloats.Add({usedPosition, boxGeometry, floatRect.Location(), krys::move(shape)});
       }
     }

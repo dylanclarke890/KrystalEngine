@@ -24,85 +24,89 @@
  */
 
 #include "Krystal.Web/Rendering/Style/StyleContentAlignmentData.hpp"
+#include "Krystal.Web/Css/Align/Computed/ContentDistribution.hpp"
+#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
 
 namespace krys::web
 {
   bool StyleContentAlignmentData::IsStartward(Maybe<text::TextDirection> leftRightAxisDirection,
                                               bool isFlexReverse) const noexcept
   {
-    switch (static_cast<ContentPosition>(_position))
+    switch (static_cast<css::computed::ContentPosition>(_position))
     {
-      case ContentPosition::Normal:
-        switch (static_cast<ContentDistribution>(_distribution))
+      case css::computed::ContentPosition::Normal:
+        switch (static_cast<css::computed::ContentDistribution>(_distribution))
         {
-          case ContentDistribution::Default:
-          case ContentDistribution::Stretch:
-          case ContentDistribution::SpaceBetween: return !isFlexReverse;
-          default:                                return false;
+          case css::computed::ContentDistribution::Default:
+          case css::computed::ContentDistribution::Stretch:
+          case css::computed::ContentDistribution::SpaceBetween: return !isFlexReverse;
+          default:                                               return false;
         }
-      case ContentPosition::Start:
-      case ContentPosition::Baseline:     return true;
-      case ContentPosition::End:
-      case ContentPosition::LastBaseline:
-      case ContentPosition::Center:       return false;
-      case ContentPosition::FlexStart:    return !isFlexReverse;
-      case ContentPosition::FlexEnd:      return isFlexReverse;
-      case ContentPosition::Left:
+      case css::computed::ContentPosition::Start:
+      case css::computed::ContentPosition::Baseline:     return true;
+      case css::computed::ContentPosition::End:
+      case css::computed::ContentPosition::LastBaseline:
+      case css::computed::ContentPosition::Center:       return false;
+      case css::computed::ContentPosition::FlexStart:    return !isFlexReverse;
+      case css::computed::ContentPosition::FlexEnd:      return isFlexReverse;
+      case css::computed::ContentPosition::Left:
         if (leftRightAxisDirection)
         {
           return leftRightAxisDirection == text::TextDirection::LTR;
         }
         return true;
-      case ContentPosition::Right:
+      case css::computed::ContentPosition::Right:
         if (leftRightAxisDirection)
         {
           return leftRightAxisDirection == text::TextDirection::RTL;
         }
         return true;
-      default: krys_debug_assert("Invalid ContentPosition"); return true;
+      default: krys_debug_assert("Invalid css::computed::ContentPosition"); return true;
     }
   }
 
   bool StyleContentAlignmentData::IsEndward(Maybe<text::TextDirection> leftRightAxisDirection,
                                             bool isFlexReverse) const noexcept
   {
-    switch (static_cast<ContentPosition>(_position))
+    switch (static_cast<css::computed::ContentPosition>(_position))
     {
-      case ContentPosition::Normal:
-        switch (static_cast<ContentDistribution>(_distribution))
+      case css::computed::ContentPosition::Normal:
+        switch (static_cast<css::computed::ContentDistribution>(_distribution))
         {
-          case ContentDistribution::Default:
-          case ContentDistribution::Stretch:
-          case ContentDistribution::SpaceBetween: return isFlexReverse;
-          default:                                return false;
+          case css::computed::ContentDistribution::Default:
+          case css::computed::ContentDistribution::Stretch:
+          case css::computed::ContentDistribution::SpaceBetween: return isFlexReverse;
+          default:                                               return false;
         }
-      case ContentPosition::Start:
-      case ContentPosition::Baseline:
-      case ContentPosition::Center:       return false;
-      case ContentPosition::End:
-      case ContentPosition::LastBaseline: return true;
-      case ContentPosition::FlexStart:    return isFlexReverse;
-      case ContentPosition::FlexEnd:      return !isFlexReverse;
-      case ContentPosition::Left:
+      case css::computed::ContentPosition::Start:
+      case css::computed::ContentPosition::Baseline:
+      case css::computed::ContentPosition::Center:       return false;
+      case css::computed::ContentPosition::End:
+      case css::computed::ContentPosition::LastBaseline: return true;
+      case css::computed::ContentPosition::FlexStart:    return isFlexReverse;
+      case css::computed::ContentPosition::FlexEnd:      return !isFlexReverse;
+      case css::computed::ContentPosition::Left:
         if (leftRightAxisDirection)
         {
           return leftRightAxisDirection == text::TextDirection::RTL;
         }
         return false;
-      case ContentPosition::Right:
+      case css::computed::ContentPosition::Right:
         if (leftRightAxisDirection)
         {
           return leftRightAxisDirection == text::TextDirection::LTR;
         }
         return false;
-      default: krys_debug_assert("Invalid ContentPosition"); return false;
+      default: krys_debug_assert("Invalid css::computed::ContentPosition"); return false;
     }
   }
 
   bool StyleContentAlignmentData::IsCentered() const noexcept
   {
-    return static_cast<ContentPosition>(_position) == ContentPosition::Center
-           || static_cast<ContentDistribution>(_distribution) == ContentDistribution::SpaceAround
-           || static_cast<ContentDistribution>(_distribution) == ContentDistribution::SpaceEvenly;
+    return static_cast<css::computed::ContentPosition>(_position) == css::computed::ContentPosition::Center
+           || static_cast<css::computed::ContentDistribution>(_distribution)
+                == css::computed::ContentDistribution::SpaceAround
+           || static_cast<css::computed::ContentDistribution>(_distribution)
+                == css::computed::ContentDistribution::SpaceEvenly;
   }
 }

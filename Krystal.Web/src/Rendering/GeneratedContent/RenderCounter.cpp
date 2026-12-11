@@ -28,6 +28,7 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
@@ -264,9 +265,9 @@ namespace krys::web
       {
         switch (*pseudoElementType)
         {
-          case PseudoElementType::Before:
-          case PseudoElementType::After:  break;
-          default:                        return null; // Counters are forbidden from all other pseudo elements.
+          case css::PseudoElementType::Before:
+          case css::PseudoElementType::After:  break;
+          default:                             return null; // Counters are forbidden from all other pseudo elements.
         }
       }
       else
@@ -675,7 +676,8 @@ namespace krys::web
           return;
         }
         auto containerStyle = beforeAfterContainer->Style().GetPseudoElementType();
-        if (containerStyle == PseudoElementType::Before || containerStyle == PseudoElementType::After)
+        if (containerStyle == css::PseudoElementType::Before
+            || containerStyle == css::PseudoElementType::After)
         {
           break;
         }

@@ -30,6 +30,8 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Css/Flexbox/Computed/FlexBasis.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
@@ -1150,7 +1152,7 @@ namespace krys::web
 
     using RenderLayerModelObject::ApplyTransform;
 
-    KRYS_NODISCARD RectF ReferenceBoxRect(CSSBoxType boxType) const noexcept override;
+    KRYS_NODISCARD RectF ReferenceBoxRect(css::computed::GeometryBox boxType) const noexcept override;
 
     KRYS_NODISCARD virtual LayoutRect OverflowClipRect(
       const LayoutPoint &location,
@@ -1424,10 +1426,10 @@ namespace krys::web
 
     KRYS_NODISCARD bool ShouldComputePreferredLogicalWidthsFromStyle() const noexcept;
 
-    KRYS_NODISCARD virtual ItemPosition
+    KRYS_NODISCARD virtual css::computed::ItemPosition
       SelfAlignmentNormalBehavior(const RenderBox * = nullptr) const noexcept
     {
-      return ItemPosition::Stretch;
+      return css::computed::ItemPosition::Stretch;
     }
 
     virtual void ComputeIntrinsicKeywordLogicalWidths(LayoutUnit &minLogicalWidth,

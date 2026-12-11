@@ -28,6 +28,7 @@
 
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 
 #define KRYS_SET_STYLE_PROPERTY_BASE(read, value, write)                                                     \
   do                                                                                                         \
@@ -85,10 +86,10 @@ namespace krys::web::css
   // MARK: - ComputedStyleBase::NonInheritedFlags
 
   inline void ComputedStyleBase::NonInheritedFlags::SetHasPseudoStyles(
-    EnumSet<web::PseudoElementType> pseudoElementSet) noexcept
+    EnumSet<css::PseudoElementType> pseudoElementSet) noexcept
   {
     krys_debug_assert(pseudoElementSet);
-    krys_debug_assert(pseudoElementSet.ContainsOnly(AllPublicPseudoElementTypes));
+    krys_debug_assert(pseudoElementSet.ContainsOnly(css::AllPublicPseudoElementTypes));
     PseudoBits = pseudoElementSet.ToRaw();
   }
 
@@ -147,12 +148,6 @@ namespace krys::web::css
   inline void ComputedStyleBase::SetIsEffectivelyTransparent(bool effectivelyTransparent) noexcept
   {
     KRYS_SET(_rareInheritedData, EffectivelyTransparent, effectivelyTransparent);
-  }
-
-  inline void ComputedStyleBase::SetEventListenerRegionTypes(
-    EnumSet<EventListenerRegionType> eventListenerTypes) noexcept
-  {
-    KRYS_SET(_rareInheritedData, EventListenerRegionTypes, eventListenerTypes);
   }
 
   inline void ComputedStyleBase::SetHasAttrContent() noexcept
@@ -243,7 +238,7 @@ namespace krys::web::css
 
   // MARK: - Pseudo element/style
 
-  inline void ComputedStyleBase::SetHasPseudoStyles(EnumSet<PseudoElementType> set) noexcept
+  inline void ComputedStyleBase::SetHasPseudoStyles(EnumSet<css::PseudoElementType> set) noexcept
   {
     _nonInheritedFlags.SetHasPseudoStyles(set);
   }

@@ -29,6 +29,8 @@
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Color/ColorOptions.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 
@@ -80,10 +82,10 @@ namespace krys::web
       CreateStyleInheritingFromPseudoStyle(const RenderStyle &pseudoStyle) noexcept;
 
     /// @return The logical left/right float of the renderer (block-relative).
-    KRYS_NODISCARD static UsedFloat GetUsedFloat(const RenderElement &renderer) noexcept;
+    KRYS_NODISCARD static css::computed::UsedFloat GetUsedFloat(const RenderElement &renderer) noexcept;
 
     /// @return The logical left/right clear of the renderer (block-relative).
-    KRYS_NODISCARD static UsedClear GetUsedClear(const RenderElement &renderer) noexcept;
+    KRYS_NODISCARD static css::computed::UsedClear GetUsedClear(const RenderElement &renderer) noexcept;
 
     void CopyPseudoElementsFrom(const RenderStyle &) noexcept;
 

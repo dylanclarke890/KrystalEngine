@@ -28,14 +28,14 @@
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 
 namespace krys::web::css
 {
   /// @brief Identifies a pseudo-element that has its own style.
   struct PseudoElementIdentifier
   {
-    PseudoElementType Type;
+    css::PseudoElementType Type;
 
     /// @brief The highlight name, for `::highlight`.
     CSSOMStringAtom NameArgument {null};

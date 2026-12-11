@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Resolution/PendingResources.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
@@ -87,7 +88,7 @@ namespace krys::web::css
     }
 
     // Are there other pseudo-elements that need resource loading?
-    if (auto *firstLineStyle = style.GetCachedPseudoStyle({PseudoElementType::FirstLine}))
+    if (auto *firstLineStyle = style.GetCachedPseudoStyle({css::PseudoElementType::FirstLine}))
     {
       LoadPendingResources(*firstLineStyle, document);
     }

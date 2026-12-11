@@ -30,10 +30,19 @@
 #include "Krystal.Web/Css/Grid/Computed/GridOrderedNamedLinesMap.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridTrackSize.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css::computed
 {
+  /// @brief The kind of a track list's automatic repetition: `repeat(auto-fill, ...)` or `repeat(auto-fit,
+  /// ...)`.
+  // https://drafts.csswg.org/css-grid-2/#typedef-auto-repeat
+  enum class AutoRepeatType : uint8
+  {
+    None,
+    Fill,
+    Fit,
+  };
+
   using RepeatEntry = Variant<GridTrackSize, List<CSSOMString>>;
   using RepeatTrackList = List<RepeatEntry>;
 
@@ -78,7 +87,7 @@ namespace krys::web::css::computed
     GridOrderedNamedLinesMap AutoRepeatOrderedNamedLines {};
 
     uint32 AutoRepeatInsertionPoint {0};
-    web::AutoRepeatType AutoRepeatType {web::AutoRepeatType::None};
+    css::computed::AutoRepeatType AutoRepeatType {css::computed::AutoRepeatType::None};
 
     bool Subgrid {false};
 

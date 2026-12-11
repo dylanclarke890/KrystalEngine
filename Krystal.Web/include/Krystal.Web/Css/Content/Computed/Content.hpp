@@ -31,13 +31,13 @@
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include <tuple>
 
 namespace krys::web::css
@@ -52,6 +52,26 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
+  /// @brief A `<quote>` in `content`.
+  // https://drafts.csswg.org/css-content-3/#typedef-quote
+  enum class QuoteType : uint8
+  {
+    OpenQuote,
+    CloseQuote,
+    NoOpenQuote,
+    NoCloseQuote,
+  };
+
+  consteval auto EnumKeywords(QuoteType) noexcept
+  {
+    return KeywordTable<QuoteType>({
+      {QuoteType::OpenQuote, ValueId::OpenQuote},
+      {QuoteType::CloseQuote, ValueId::CloseQuote},
+      {QuoteType::NoOpenQuote, ValueId::NoOpenQuote},
+      {QuoteType::NoCloseQuote, ValueId::NoCloseQuote},
+    });
+  }
+
   // <leader()>            = leader( <leader-type> )
   // <target>              = <target-counter()> | <target-counters()> | <target-text()>
   // <counter>             = <counter()> | <counters()>

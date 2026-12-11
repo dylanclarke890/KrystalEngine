@@ -7,10 +7,10 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleRelations.hpp"
 #include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
 #include "Krystal.Web/Css/Selectors/Selector.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web
 {
@@ -125,7 +125,7 @@ namespace krys::web::css
       /// @brief How the element's style depends on other elements', recorded when resolving style.
       StyleRelationList StyleRelations;
       /// @brief The pseudo-elements a match against the element found, which style resolution then resolves.
-      EnumSet<PseudoElementType> PublicPseudoElements;
+      EnumSet<css::PseudoElementType> PublicPseudoElements;
       /// @brief Whether a `:has()` anchor was reached.
       bool MatchedInsideScope {false};
       /// @brief Whether `:has()` must fail, as it does inside another `:has()`'s arguments.
@@ -180,7 +180,7 @@ namespace krys::web::css
     /// @param collectedPseudoElements Gains the pseudo-elements the rightmost compound matched.
     KRYS_NODISCARD MatchResult
       MatchRecursively(CheckingContext &checkingContext, LocalContext &context,
-                       EnumSet<PseudoElementType> &collectedPseudoElements) const noexcept;
+                       EnumSet<css::PseudoElementType> &collectedPseudoElements) const noexcept;
 
     /// @brief Whether @p context's simple selector matches its element.
     /// @param matchType Set to pseudo-element-only if the selector only matched a pseudo-element.

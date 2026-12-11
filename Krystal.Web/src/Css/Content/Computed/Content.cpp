@@ -95,11 +95,14 @@ namespace krys::web::css::traits
           return Computed::Counter {get<0>(counters.Parameters).Value, get<1>(counters.Parameters),
                                     computedStyle(get<2>(counters.Parameters))};
         },
-        [](keywords::OpenQuote) -> Computed::ListItem { return Computed::Quote {QuoteType::OpenQuote}; },
-        [](keywords::CloseQuote) -> Computed::ListItem { return Computed::Quote {QuoteType::CloseQuote}; },
-        [](keywords::NoOpenQuote) -> Computed::ListItem { return Computed::Quote {QuoteType::NoOpenQuote}; },
+        [](keywords::OpenQuote) -> Computed::ListItem
+        { return Computed::Quote {css::computed::QuoteType::OpenQuote}; },
+        [](keywords::CloseQuote) -> Computed::ListItem
+        { return Computed::Quote {css::computed::QuoteType::CloseQuote}; },
+        [](keywords::NoOpenQuote) -> Computed::ListItem
+        { return Computed::Quote {css::computed::QuoteType::NoOpenQuote}; },
         [](keywords::NoCloseQuote) -> Computed::ListItem
-        { return Computed::Quote {QuoteType::NoCloseQuote}; });
+        { return Computed::Quote {css::computed::QuoteType::NoCloseQuote}; });
     };
 
     return krys::SwitchOn(

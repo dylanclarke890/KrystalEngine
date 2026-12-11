@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextBoxPainter.hpp"
 #include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
@@ -214,7 +215,7 @@ namespace krys::web
     if (hasSelection && shouldPaintSelectionHighlight)
     {
       selectionStyle =
-        parentRenderer.GetCachedPseudoStyle(css::PseudoElementIdentifier {PseudoElementType::Selection});
+        parentRenderer.GetCachedPseudoStyle(css::PseudoElementIdentifier {css::PseudoElementType::Selection});
       if (selectionStyle)
       {
         if (!hasFill)

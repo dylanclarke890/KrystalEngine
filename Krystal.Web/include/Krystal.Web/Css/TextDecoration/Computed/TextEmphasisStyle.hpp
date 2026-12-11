@@ -26,10 +26,10 @@
 
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css
 {
@@ -38,6 +38,43 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
+  /// @brief Whether emphasis marks are filled.
+  // https://drafts.csswg.org/css-text-decor-4/#text-emphasis-style-property
+  enum class TextEmphasisFill : bool
+  {
+    Filled,
+    Open,
+  };
+
+  consteval auto EnumKeywords(TextEmphasisFill) noexcept
+  {
+    return KeywordTable<TextEmphasisFill>({
+      {TextEmphasisFill::Filled, ValueId::Filled},
+      {TextEmphasisFill::Open, ValueId::Open},
+    });
+  }
+
+  /// @brief The shape of emphasis marks.
+  enum class TextEmphasisMark : uint8
+  {
+    Dot,
+    Circle,
+    DoubleCircle,
+    Triangle,
+    Sesame,
+  };
+
+  consteval auto EnumKeywords(TextEmphasisMark) noexcept
+  {
+    return KeywordTable<TextEmphasisMark>({
+      {TextEmphasisMark::Dot, ValueId::Dot},
+      {TextEmphasisMark::Circle, ValueId::Circle},
+      {TextEmphasisMark::DoubleCircle, ValueId::DoubleCircle},
+      {TextEmphasisMark::Triangle, ValueId::Triangle},
+      {TextEmphasisMark::Sesame, ValueId::Sesame},
+    });
+  }
+
   // <'text-emphasis-style'> = none | [ [ filled | open ] || [ dot | circle | double-circle | triangle |
   // sesame ] ] | <string> https://drafts.csswg.org/css-text-decor/#propdef-text-emphasis-style
   struct TextEmphasisStyle

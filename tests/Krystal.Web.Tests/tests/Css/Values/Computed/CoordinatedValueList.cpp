@@ -1,6 +1,5 @@
 ﻿#include "Krystal.Web/Css/Values/Computed/CoordinatedValueList.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 // A test layer with a base property, a reference property and an enum property. Its properties are keyed by
 // ids that never form coordinated lists (`color`, `z-index`, `visibility`), so the accessor specialisations

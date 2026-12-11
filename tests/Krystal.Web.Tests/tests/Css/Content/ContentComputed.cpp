@@ -22,7 +22,7 @@ namespace krys::web::css::tests
     const auto &data = *content.TryData();
     REQUIRE(data.List.size() == 5);
     CHECK(std::get<css::computed::Content::Text>(data.List[0]).Value == u8"a");
-    CHECK(std::get<css::computed::Content::Quote>(data.List[1]).Value == QuoteType::OpenQuote);
+    CHECK(std::get<css::computed::Content::Quote>(data.List[1]).Value == css::computed::QuoteType::OpenQuote);
     CHECK(std::holds_alternative<css::computed::Content::Counter>(data.List[2]));
     CHECK(std::holds_alternative<css::computed::Content::Image>(data.List[4]));
     CHECK(data.AltText == u8"alt");

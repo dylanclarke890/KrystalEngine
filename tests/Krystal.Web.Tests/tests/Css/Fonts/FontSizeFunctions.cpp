@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
@@ -8,7 +9,6 @@
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css::tests
 {
@@ -100,12 +100,12 @@ namespace krys::web::css::tests
 
     SECTION("Sizes are clamped")
     {
-      CHECK(ComputedFontSizeFromSpecifiedSize(MaximumAllowedFontSize, false, 2, MinimumFontSizeRule::None,
-                                              settings)
-            == MaximumAllowedFontSize);
-      CHECK(ComputedFontSizeFromSpecifiedSize(MaximumAllowedFontSize, false, 2, MinimumFontSizeRule::Absolute,
-                                              settings)
-            == MaximumAllowedFontSize);
+      CHECK(ComputedFontSizeFromSpecifiedSize(css::MaximumAllowedFontSize, false, 2,
+                                              MinimumFontSizeRule::None, settings)
+            == css::MaximumAllowedFontSize);
+      CHECK(ComputedFontSizeFromSpecifiedSize(css::MaximumAllowedFontSize, false, 2,
+                                              MinimumFontSizeRule::Absolute, settings)
+            == css::MaximumAllowedFontSize);
     }
 
     SECTION("From a style and document")

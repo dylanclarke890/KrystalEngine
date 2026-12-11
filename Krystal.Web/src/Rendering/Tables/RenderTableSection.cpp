@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -1193,7 +1194,7 @@ namespace krys::web
       return _rowPos.front() + firstLineBaseline;
     }
 
-    return BaselineFromCellContentEdges(ItemPosition::Baseline);
+    return BaselineFromCellContentEdges(css::computed::ItemPosition::Baseline);
   }
 
   Maybe<LayoutUnit> RenderTableSection::LastLineBaseline() const noexcept
@@ -1208,13 +1209,16 @@ namespace krys::web
       return _rowPos[_grid.size() - 1] + lastLineBaseline;
     }
 
-    return BaselineFromCellContentEdges(ItemPosition::LastBaseline);
+    return BaselineFromCellContentEdges(css::computed::ItemPosition::LastBaseline);
   }
 
-  Maybe<LayoutUnit> RenderTableSection::BaselineFromCellContentEdges(ItemPosition alignment) const noexcept
+  Maybe<LayoutUnit>
+    RenderTableSection::BaselineFromCellContentEdges(css::computed::ItemPosition alignment) const noexcept
   {
-    krys_debug_assert(alignment == ItemPosition::Baseline || alignment == ItemPosition::LastBaseline);
-    const auto &row = alignment == ItemPosition::Baseline ? _grid.front().Row : _grid.back().Row;
+    krys_debug_assert(alignment == css::computed::ItemPosition::Baseline
+                      || alignment == css::computed::ItemPosition::LastBaseline);
+    const auto &row =
+      alignment == css::computed::ItemPosition::Baseline ? _grid.front().Row : _grid.back().Row;
     Maybe<LayoutUnit> result;
     for (const auto &cs : row)
     {

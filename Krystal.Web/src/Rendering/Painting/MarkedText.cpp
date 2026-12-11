@@ -29,6 +29,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
 #include "Krystal.Web/Dom/Ranges/StaticRange.hpp"
@@ -167,7 +168,7 @@ namespace krys::web
       for (auto &highlightName : highlightRegistry->HighlightNames())
       {
         auto renderStyle = parentRenderer.GetUncachedPseudoStyle(
-          css::PseudoElementRequest(PseudoElementType::Highlight, highlightName), &parentStyle);
+          css::PseudoElementRequest(css::PseudoElementType::Highlight, highlightName), &parentStyle);
         if (!renderStyle)
         {
           continue;

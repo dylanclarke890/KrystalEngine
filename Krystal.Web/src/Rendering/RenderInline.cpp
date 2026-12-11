@@ -23,6 +23,7 @@
  */
 
 #include "Krystal.Web/Rendering/RenderInline.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
@@ -564,7 +565,7 @@ namespace krys::web
       return false;
     };
     krys_debug_assert(!View().FrameView().LayoutContext().IsPaintOffsetCacheEnabled()
-                      || Style().GetPseudoElementType() == PseudoElementType::FirstLetter
+                      || Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter
                       || insideSelfPaintingInlineBox());
 #endif
 

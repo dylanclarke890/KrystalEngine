@@ -60,6 +60,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
@@ -71,7 +72,6 @@
 #include "Krystal.Web/Rendering/Layers/LayerFragment.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys
 {
@@ -1283,7 +1283,8 @@ namespace krys::web
     KRYS_NODISCARD bool ShouldApplyClipPath(EnumSet<PaintBehavior>, EnumSet<PaintLayerFlag>) const noexcept;
 
     /// @brief The reference box a `clip-path` resolves against, relative to the painting root.
-    KRYS_NODISCARD RectF ReferenceBoxRectForClipPath(CSSBoxType boxType, const LayoutSize &offsetFromRoot,
+    KRYS_NODISCARD RectF ReferenceBoxRectForClipPath(css::computed::GeometryBox boxType,
+                                                     const LayoutSize &offsetFromRoot,
                                                      const LayoutRect &rootRelativeBounds) const noexcept;
 
 #pragma endregion

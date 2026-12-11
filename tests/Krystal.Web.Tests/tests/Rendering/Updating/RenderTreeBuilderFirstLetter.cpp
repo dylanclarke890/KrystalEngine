@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Rendering/Updating/RenderTreeBuilderFirstLetter.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
@@ -36,7 +37,7 @@ namespace krys::web::tests
       REQUIRE(firstLetter);
       CHECK(firstLetter->IsFirstLetter());
       CHECK(firstLetter->IsAnonymous());
-      CHECK(firstLetter->Style().GetPseudoElementType() == PseudoElementType::FirstLetter);
+      CHECK(firstLetter->Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter);
       CHECK(firstLetter->Style().Color() == LetterRed);
 
       auto *letter = DynamicDowncast<RenderTextFragment>(firstLetter->FirstChild());

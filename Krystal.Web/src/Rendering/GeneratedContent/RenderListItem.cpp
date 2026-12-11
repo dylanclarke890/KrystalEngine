@@ -23,6 +23,7 @@
 
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOListElement.hpp"
@@ -187,7 +188,7 @@ namespace krys::web
   {
     if (!Is<PseudoElement>(GetElement()))
     {
-      if (auto *markerStyle = GetCachedPseudoStyle({PseudoElementType::Marker}, &Style()))
+      if (auto *markerStyle = GetCachedPseudoStyle({css::PseudoElementType::Marker}, &Style()))
       {
         return RenderStyle::Clone(*markerStyle);
       }

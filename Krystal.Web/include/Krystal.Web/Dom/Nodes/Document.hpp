@@ -20,6 +20,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Css/Color/ColorOptions.hpp"
+#include "Krystal.Web/Css/ColorAdjust/Computed/ColorScheme.hpp"
 #include "Krystal.Web/Css/Contain/ContentRelevancy.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Layout/LayoutOptions.hpp"
 #include "Krystal.Web/Page/RenderingUpdateStep.hpp"
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css
 {
@@ -491,7 +491,7 @@ namespace krys::web
     Colour _linkColor;
     Colour _activeLinkColor;
     // The colour schemes from the document's `<meta name="color-scheme">`.
-    EnumSet<web::ColorScheme> _colorScheme;
+    EnumSet<css::computed::ColorSchemeValue> _colorScheme;
     /// @brief The nodes that refer to this document (all of them but the document itself): it lives while any
     /// do, even with no references left.
     uint32 _referencingNodeCount {0};
@@ -2308,7 +2308,8 @@ namespace krys::web
 
     /// @brief The colour schemes @p style uses: its `color-scheme`, or the document's (from
     /// `<meta name="color-scheme">`) when that's `normal`.
-    KRYS_NODISCARD EnumSet<web::ColorScheme> ResolvedColorScheme(const RenderStyle *style) const noexcept;
+    KRYS_NODISCARD EnumSet<css::computed::ColorSchemeValue>
+      ResolvedColorScheme(const RenderStyle *style) const noexcept;
 
     /// @brief Whether @p style is drawn with the dark appearance: when its colour schemes are dark only, or
     /// include dark and the page is dark.

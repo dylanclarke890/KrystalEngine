@@ -28,6 +28,7 @@
  */
 
 #include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -76,12 +77,13 @@ namespace krys::web
     }
   }
 
-  LayoutRoundedRect ComputeRoundedRectForBoxShape(CSSBoxType box, const RenderBox &renderer) noexcept
+  LayoutRoundedRect ComputeRoundedRectForBoxShape(css::computed::GeometryBox box,
+                                                  const RenderBox &renderer) noexcept
   {
     const RenderStyle &style = renderer.Style();
     switch (box)
     {
-      case CSSBoxType::MarginBox:
+      case css::computed::GeometryBox::MarginBox:
       {
         if (!style.HasBorderRadius())
         {
@@ -94,20 +96,20 @@ namespace krys::web
         radii.Scale(CalcBorderRadiiConstraintScaleFor(marginBox, radii));
         return LayoutRoundedRect(marginBox, radii);
       }
-      case CSSBoxType::PaddingBox:
+      case css::computed::GeometryBox::PaddingBox:
         return BorderShape::ShapeForBorderRect(style, renderer.BorderBoxRect()).DeprecatedInnerRoundedRect();
       // fill-box compute to content-box for HTML elements.
-      case CSSBoxType::FillBox:
-      case CSSBoxType::ContentBox:
+      case css::computed::GeometryBox::FillBox:
+      case css::computed::GeometryBox::ContentBox:
       {
         auto borderShape = renderer.BorderShapeForContentClipping(renderer.BorderBoxRect());
         return borderShape.DeprecatedInnerRoundedRect();
       }
       // stroke-box, view-box compute to border-box for HTML elements.
-      case CSSBoxType::BorderBox:
-      case CSSBoxType::StrokeBox:
-      case CSSBoxType::ViewBox:
-      case CSSBoxType::BoxMissing:
+      case css::computed::GeometryBox::BorderBox:
+      case css::computed::GeometryBox::StrokeBox:
+      case css::computed::GeometryBox::ViewBox:
+      case css::computed::GeometryBox::BoxMissing:
         return BorderShape::ShapeForBorderRect(style, renderer.BorderBoxRect()).DeprecatedRoundedRect();
     }
 

@@ -44,6 +44,7 @@
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Pseudo/PropertyAllowlist.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/PendingResources.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
@@ -2011,7 +2012,7 @@ namespace krys::web
       return false;
     }
 
-    if (_pseudoElementIdentifier && _pseudoElementIdentifier->Type == PseudoElementType::Marker
+    if (_pseudoElementIdentifier && _pseudoElementIdentifier->Type == css::PseudoElementType::Marker
         && !css::IsValidMarkerStyleProperty(property))
     {
       return false;

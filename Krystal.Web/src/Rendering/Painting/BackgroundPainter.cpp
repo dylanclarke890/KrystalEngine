@@ -26,6 +26,7 @@
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Web/Css/Backgrounds/Computed/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -829,10 +830,11 @@ namespace krys::web
     LayoutSize phase;
     auto computedXPosition = css::Evaluate<LayoutUnit>(fillLayer.GetPositionX(), availableWidth,
                                                        renderer.Style().UsedZoomForLength());
-    if (backgroundRepeatX == FillRepeat::Round && positioningAreaSize.Width() > 0 && tileSize.Width() > 0)
+    if (backgroundRepeatX == css::computed::FillRepeat::Round && positioningAreaSize.Width() > 0
+        && tileSize.Width() > 0)
     {
       int32 numTiles = std::max(1, RoundToInt(positioningAreaSize.Width() / tileSize.Width()));
-      if (!fillLayer.GetSize().SpecifiedHeight() && backgroundRepeatY != FillRepeat::Round)
+      if (!fillLayer.GetSize().SpecifiedHeight() && backgroundRepeatY != css::computed::FillRepeat::Round)
       {
         tileSize.SetHeight(tileSize.Height() * positioningAreaSize.Width() / (numTiles * tileSize.Width()));
       }
@@ -846,10 +848,11 @@ namespace krys::web
 
     auto computedYPosition = css::Evaluate<LayoutUnit>(fillLayer.GetPositionY(), availableHeight,
                                                        renderer.Style().UsedZoomForLength());
-    if (backgroundRepeatY == FillRepeat::Round && positioningAreaSize.Height() > 0 && tileSize.Height() > 0)
+    if (backgroundRepeatY == css::computed::FillRepeat::Round && positioningAreaSize.Height() > 0
+        && tileSize.Height() > 0)
     {
       int32 numTiles = std::max(1, RoundToInt(positioningAreaSize.Height() / tileSize.Height()));
-      if (!fillLayer.GetSize().SpecifiedWidth() && backgroundRepeatX != FillRepeat::Round)
+      if (!fillLayer.GetSize().SpecifiedWidth() && backgroundRepeatX != css::computed::FillRepeat::Round)
       {
         tileSize.SetWidth(tileSize.Width() * positioningAreaSize.Height() / (numTiles * tileSize.Height()));
       }
@@ -861,7 +864,7 @@ namespace krys::web
           : 0));
     }
 
-    if (backgroundRepeatX == FillRepeat::Repeat)
+    if (backgroundRepeatX == css::computed::FillRepeat::Repeat)
     {
       phase.SetWidth(LayoutUnit(
         tileSize.Width()
@@ -869,7 +872,7 @@ namespace krys::web
           : 0));
       spaceSize.SetWidth(0);
     }
-    else if (backgroundRepeatX == FillRepeat::Space && tileSize.Width() > 0)
+    else if (backgroundRepeatX == css::computed::FillRepeat::Space && tileSize.Width() > 0)
     {
       if (auto space = GetSpace(positioningAreaSize.Width(), tileSize.Width()))
       {
@@ -883,11 +886,11 @@ namespace krys::web
       }
       else
       {
-        backgroundRepeatX = FillRepeat::NoRepeat;
+        backgroundRepeatX = css::computed::FillRepeat::NoRepeat;
       }
     }
 
-    if (backgroundRepeatX == FillRepeat::NoRepeat)
+    if (backgroundRepeatX == css::computed::FillRepeat::NoRepeat)
     {
       LayoutUnit xOffset = left + computedXPosition;
       if (xOffset > 0)
@@ -900,7 +903,7 @@ namespace krys::web
       spaceSize.SetWidth(0);
     }
 
-    if (backgroundRepeatY == FillRepeat::Repeat)
+    if (backgroundRepeatY == css::computed::FillRepeat::Repeat)
     {
       phase.SetHeight(LayoutUnit(
         tileSize.Height()
@@ -908,7 +911,7 @@ namespace krys::web
           : 0));
       spaceSize.SetHeight(0);
     }
-    else if (backgroundRepeatY == FillRepeat::Space && tileSize.Height() > 0)
+    else if (backgroundRepeatY == css::computed::FillRepeat::Space && tileSize.Height() > 0)
     {
       if (auto space = GetSpace(positioningAreaSize.Height(), tileSize.Height()))
       {
@@ -922,11 +925,11 @@ namespace krys::web
       }
       else
       {
-        backgroundRepeatY = FillRepeat::NoRepeat;
+        backgroundRepeatY = css::computed::FillRepeat::NoRepeat;
       }
     }
 
-    if (backgroundRepeatY == FillRepeat::NoRepeat)
+    if (backgroundRepeatY == css::computed::FillRepeat::NoRepeat)
     {
       LayoutUnit yOffset = top + computedYPosition;
       if (yOffset > 0)

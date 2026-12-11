@@ -1,5 +1,6 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Loader/LoadTestUtils.hpp"
+#include "Krystal.Web/Css/ColorAdjust/Computed/ColorScheme.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
@@ -92,12 +93,12 @@ namespace krys::web::tests
   {
     ColorSchemeFixture fixture;
     auto &document = fixture.Document();
-    using enum web::ColorScheme;
+    using enum css::computed::ColorSchemeValue;
 
     SECTION("light dark follows the host")
     {
       auto meta = fixture.AddMeta(u8"color-scheme", u8"light dark");
-      CHECK(document.ResolvedColorScheme(nullptr) == EnumSet<web::ColorScheme> {Light, Dark});
+      CHECK(document.ResolvedColorScheme(nullptr) == EnumSet<css::computed::ColorSchemeValue> {Light, Dark});
       CHECK(fixture.ColorOf(u8"normal") == Red);
       fixture.SetHostDark(true);
       CHECK(fixture.ColorOf(u8"normal") == Blue);
@@ -128,10 +129,10 @@ namespace krys::web::tests
       auto invalid = fixture.AddMeta(u8"color-scheme", u8"light, dark");
       auto valid = fixture.AddMeta(u8"color-scheme", u8"dark");
       auto later = fixture.AddMeta(u8"color-scheme", u8"light");
-      CHECK(document.ResolvedColorScheme(nullptr) == EnumSet<web::ColorScheme> {Dark});
+      CHECK(document.ResolvedColorScheme(nullptr) == EnumSet<css::computed::ColorSchemeValue> {Dark});
       REQUIRE_FALSE(valid->SetAttribute(u8"content", u8"only").HasException());
       // An element whose content doesn't parse is skipped.
-      CHECK(document.ResolvedColorScheme(nullptr) == EnumSet<web::ColorScheme> {Light});
+      CHECK(document.ResolvedColorScheme(nullptr) == EnumSet<css::computed::ColorSchemeValue> {Light});
     }
   }
 }

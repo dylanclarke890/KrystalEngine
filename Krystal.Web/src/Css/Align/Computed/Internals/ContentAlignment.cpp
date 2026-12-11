@@ -24,35 +24,42 @@
 
 #include "Krystal.Web/Css/Align/Computed/Internals/ContentAlignment.hpp"
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Align/Computed/ContentDistribution.hpp"
+#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
 
 namespace krys::web::css::computed
 {
   StyleContentAlignmentData ResolveContentAlignment(const AlignmentParts &parts,
                                                     Maybe<StyleContentAlignmentData> valueForNormal) noexcept
   {
-    auto positioned = [&](ContentPosition position) -> StyleContentAlignmentData
+    auto positioned = [&](css::computed::ContentPosition position) -> StyleContentAlignmentData
     {
-      return {position, ContentDistribution::Default, ToOverflowAlignment(parts.Overflow)};
+      return {position, css::computed::ContentDistribution::Default, ToOverflowAlignment(parts.Overflow)};
     };
 
     switch (parts.Keyword)
     {
-      case ValueId::Normal: return valueForNormal.value_or(ContentPosition::Normal);
+      case ValueId::Normal: return valueForNormal.value_or(css::computed::ContentPosition::Normal);
       case ValueId::Baseline:
-        return {parts.Baseline == BaselineAlignmentPreferenceKind::Last ? ContentPosition::LastBaseline
-                                                                        : ContentPosition::Baseline};
-      case ValueId::SpaceBetween: return {ContentPosition::Normal, ContentDistribution::SpaceBetween};
-      case ValueId::SpaceAround:  return {ContentPosition::Normal, ContentDistribution::SpaceAround};
-      case ValueId::SpaceEvenly:  return {ContentPosition::Normal, ContentDistribution::SpaceEvenly};
-      case ValueId::Stretch:      return {ContentPosition::Normal, ContentDistribution::Stretch};
-      case ValueId::Center:       return positioned(ContentPosition::Center);
-      case ValueId::Start:        return positioned(ContentPosition::Start);
-      case ValueId::End:          return positioned(ContentPosition::End);
-      case ValueId::FlexStart:    return positioned(ContentPosition::FlexStart);
-      case ValueId::FlexEnd:      return positioned(ContentPosition::FlexEnd);
-      case ValueId::Left:         return positioned(ContentPosition::Left);
-      case ValueId::Right:        return positioned(ContentPosition::Right);
-      default:                    break;
+        return {parts.Baseline == BaselineAlignmentPreferenceKind::Last
+                  ? css::computed::ContentPosition::LastBaseline
+                  : css::computed::ContentPosition::Baseline};
+      case ValueId::SpaceBetween:
+        return {css::computed::ContentPosition::Normal, css::computed::ContentDistribution::SpaceBetween};
+      case ValueId::SpaceAround:
+        return {css::computed::ContentPosition::Normal, css::computed::ContentDistribution::SpaceAround};
+      case ValueId::SpaceEvenly:
+        return {css::computed::ContentPosition::Normal, css::computed::ContentDistribution::SpaceEvenly};
+      case ValueId::Stretch:
+        return {css::computed::ContentPosition::Normal, css::computed::ContentDistribution::Stretch};
+      case ValueId::Center:    return positioned(css::computed::ContentPosition::Center);
+      case ValueId::Start:     return positioned(css::computed::ContentPosition::Start);
+      case ValueId::End:       return positioned(css::computed::ContentPosition::End);
+      case ValueId::FlexStart: return positioned(css::computed::ContentPosition::FlexStart);
+      case ValueId::FlexEnd:   return positioned(css::computed::ContentPosition::FlexEnd);
+      case ValueId::Left:      return positioned(css::computed::ContentPosition::Left);
+      case ValueId::Right:     return positioned(css::computed::ContentPosition::Right);
+      default:                 break;
     }
     krys_unreachable();
   }

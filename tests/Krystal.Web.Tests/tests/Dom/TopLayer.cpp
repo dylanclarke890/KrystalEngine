@@ -1,6 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Animation/AnimationTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
@@ -97,7 +98,8 @@ namespace krys::web::tests
     auto styleable = css::Styleable::FromRenderer(*backdrop);
     REQUIRE(styleable);
     CHECK(&styleable->Element == &top);
-    CHECK(styleable->PseudoElementIdentifier == css::PseudoElementIdentifier {PseudoElementType::Backdrop});
+    CHECK(styleable->PseudoElementIdentifier
+          == css::PseudoElementIdentifier {css::PseudoElementType::Backdrop});
 
     // The backdrop and the element are the view's last layers, above the z-index.
     REQUIRE(LayerOf(renderer));

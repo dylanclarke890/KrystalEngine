@@ -37,10 +37,10 @@ namespace krys::web::css::traits
     auto convert = [](const specified::BorderImageRepeatRule &rule)
     {
       return krys::SwitchOn(
-        rule, [](const keywords::Stretch &) { return NinePieceImageRule::Stretch; },
-        [](const keywords::Repeat &) { return NinePieceImageRule::Repeat; },
-        [](const keywords::Round &) { return NinePieceImageRule::Round; },
-        [](const keywords::Space &) { return NinePieceImageRule::Space; });
+        rule, [](const keywords::Stretch &) { return css::computed::NinePieceImageRule::Stretch; },
+        [](const keywords::Repeat &) { return css::computed::NinePieceImageRule::Repeat; },
+        [](const keywords::Round &) { return css::computed::NinePieceImageRule::Round; },
+        [](const keywords::Space &) { return css::computed::NinePieceImageRule::Space; });
     };
     return computed::BorderImageRepeat {convert(repeat.Values->Width()), convert(repeat.Values->Height())};
   }

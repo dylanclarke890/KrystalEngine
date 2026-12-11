@@ -35,10 +35,21 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css::computed
 {
+  /// @brief A colour scheme an element can be drawn in.
+  enum class ColorSchemeValue : uint8
+  {
+    Light,
+    Dark,
+  };
+
+  consteval ColorSchemeValue MaxEnumValue(ColorSchemeValue) noexcept
+  {
+    return ColorSchemeValue::Dark;
+  }
+
   /// @brief A computed `color-scheme`.
   struct ColorScheme
   {
@@ -61,7 +72,7 @@ namespace krys::web::css::computed
       return Schemes.empty();
     }
 
-    KRYS_NODISCARD EnumSet<web::ColorScheme> GetColorScheme() const noexcept;
+    KRYS_NODISCARD EnumSet<ColorSchemeValue> GetColorScheme() const noexcept;
 
     KRYS_NODISCARD bool operator==(const ColorScheme &) const noexcept = default;
   };

@@ -64,6 +64,7 @@
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include <algorithm>
 #include <numeric>
 
@@ -216,8 +217,8 @@ namespace krys::web::css
 
   void StyleBuilderState::RegisterContentAttribute(const CSSOMStringAtom &attributeLocalName) noexcept
   {
-    if (Style().GetPseudoElementType() == PseudoElementType::Before
-        || Style().GetPseudoElementType() == PseudoElementType::After)
+    if (Style().GetPseudoElementType() == css::PseudoElementType::Before
+        || Style().GetPseudoElementType() == css::PseudoElementType::After)
     {
       _registeredContentAttributes.push_back(attributeLocalName);
     }

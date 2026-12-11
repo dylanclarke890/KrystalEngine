@@ -28,6 +28,7 @@
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Paint/PathMeasure.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Motion/Computed/OffsetPath.hpp"
 #include "Krystal.Web/Css/Motion/Computed/OffsetPosition.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
@@ -64,9 +65,9 @@ namespace krys::web
         return borderShape.DeprecatedPixelSnappedRoundedRect(container.GetDocument().DeviceScaleFactor());
       }
 
-      auto referenceBox =
-        offsetPath.SwitchOn([](const css::keywords::None &) { return CSSBoxType::BoxMissing; },
-                            [](const auto &path) { return path.ReferenceBox(); });
+      auto referenceBox = offsetPath.SwitchOn([](const css::keywords::None &)
+                                              { return css::computed::GeometryBox::BoxMissing; },
+                                              [](const auto &path) { return path.ReferenceBox(); });
       return RoundedRect {SnapRectToDevicePixelsIfNeeded(container.ReferenceBoxRect(referenceBox),
                                                          Downcast<RenderLayerModelObject>(renderer))};
     }

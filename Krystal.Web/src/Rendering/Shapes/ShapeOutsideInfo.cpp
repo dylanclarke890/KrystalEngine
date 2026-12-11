@@ -28,6 +28,7 @@
  */
 
 #include "Krystal.Web/Rendering/Shapes/ShapeOutsideInfo.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
@@ -77,7 +78,7 @@ namespace krys::web
       auto size = isHorizontalWritingMode ? renderer.Size() : renderer.Size().TransposedSize();
       switch (shapeOutside.EffectiveCSSBox())
       {
-        case CSSBoxType::MarginBox:
+        case css::computed::GeometryBox::MarginBox:
           if (isHorizontalWritingMode)
           {
             size.Expand(renderer.HorizontalMarginExtent(), renderer.VerticalMarginExtent());
@@ -87,8 +88,8 @@ namespace krys::web
             size.Expand(renderer.VerticalMarginExtent(), renderer.HorizontalMarginExtent());
           }
           break;
-        case CSSBoxType::BorderBox: break;
-        case CSSBoxType::PaddingBox:
+        case css::computed::GeometryBox::BorderBox: break;
+        case css::computed::GeometryBox::PaddingBox:
           if (isHorizontalWritingMode)
           {
             size.Contract(renderer.HorizontalBorderExtent(), renderer.VerticalBorderExtent());
@@ -98,7 +99,7 @@ namespace krys::web
             size.Contract(renderer.VerticalBorderExtent(), renderer.HorizontalBorderExtent());
           }
           break;
-        case CSSBoxType::ContentBox:
+        case css::computed::GeometryBox::ContentBox:
           if (isHorizontalWritingMode)
           {
             size.Contract(renderer.HorizontalBorderAndPaddingExtent(),
@@ -110,10 +111,10 @@ namespace krys::web
                           renderer.HorizontalBorderAndPaddingExtent());
           }
           break;
-        case CSSBoxType::FillBox:
-        case CSSBoxType::StrokeBox:
-        case CSSBoxType::ViewBox:
-        case CSSBoxType::BoxMissing: krys_debug_assert(false); break;
+        case css::computed::GeometryBox::FillBox:
+        case css::computed::GeometryBox::StrokeBox:
+        case css::computed::GeometryBox::ViewBox:
+        case css::computed::GeometryBox::BoxMissing: krys_debug_assert(false); break;
       }
       return size;
     }
@@ -152,18 +153,18 @@ namespace krys::web
     {
       switch (renderer.Style().ShapeOutside().EffectiveCSSBox())
       {
-        case CSSBoxType::MarginBox:
+        case css::computed::GeometryBox::MarginBox:
           return -renderer.MarginBefore(renderer.ContainingBlock()->Style().GetWritingMode());
-        case CSSBoxType::BorderBox: return 0_lu;
-        case CSSBoxType::PaddingBox:
+        case css::computed::GeometryBox::BorderBox: return 0_lu;
+        case css::computed::GeometryBox::PaddingBox:
           return BorderBeforeInWritingMode(renderer, renderer.ContainingBlock()->Style().GetWritingMode());
-        case CSSBoxType::ContentBox:
+        case css::computed::GeometryBox::ContentBox:
           return BorderAndPaddingBeforeInWritingMode(renderer,
                                                      renderer.ContainingBlock()->Style().GetWritingMode());
-        case CSSBoxType::FillBox:
-        case CSSBoxType::StrokeBox:
-        case CSSBoxType::ViewBox:
-        case CSSBoxType::BoxMissing: break;
+        case css::computed::GeometryBox::FillBox:
+        case css::computed::GeometryBox::StrokeBox:
+        case css::computed::GeometryBox::ViewBox:
+        case css::computed::GeometryBox::BoxMissing: break;
       }
 
       krys_debug_assert(false);
@@ -219,19 +220,19 @@ namespace krys::web
 
       switch (renderer.Style().ShapeOutside().EffectiveCSSBox())
       {
-        case CSSBoxType::MarginBox:
+        case css::computed::GeometryBox::MarginBox:
           return -renderer.MarginStart(renderer.ContainingBlock()->Style().GetWritingMode());
-        case CSSBoxType::BorderBox: return 0_lu;
-        case CSSBoxType::PaddingBox:
+        case css::computed::GeometryBox::BorderBox: return 0_lu;
+        case css::computed::GeometryBox::PaddingBox:
           return BorderStartWithStyleForWritingMode(renderer,
                                                     renderer.ContainingBlock()->Style().GetWritingMode());
-        case CSSBoxType::ContentBox:
+        case css::computed::GeometryBox::ContentBox:
           return BorderAndPaddingStartWithStyleForWritingMode(
             renderer, renderer.ContainingBlock()->Style().GetWritingMode());
-        case CSSBoxType::FillBox:
-        case CSSBoxType::StrokeBox:
-        case CSSBoxType::ViewBox:
-        case CSSBoxType::BoxMissing: break;
+        case css::computed::GeometryBox::FillBox:
+        case css::computed::GeometryBox::StrokeBox:
+        case css::computed::GeometryBox::ViewBox:
+        case css::computed::GeometryBox::BoxMissing: break;
       }
 
       krys_debug_assert(false);

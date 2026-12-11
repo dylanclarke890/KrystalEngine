@@ -6,6 +6,7 @@
 #include "Krystal.Web/Animation/KeyframeAnimationOptions.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ScrollFunction.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
 
@@ -70,13 +71,13 @@ namespace krys::web::tests
     CHECK(rootTimeline->Source() == fixture.Document->ScrollingElement());
 
     // From style, the source is relative to an element.
-    auto nearest = ScrollTimeline::Create(Scroller::Nearest, ScrollAxis::Block);
+    auto nearest = ScrollTimeline::Create(css::computed::Scroller::Nearest, ScrollAxis::Block);
     nearest->SetSource(css::Styleable::FromElement(box));
     CHECK(nearest->Source().get() == &fixture.ById(u8"scroller"));
-    auto root = ScrollTimeline::Create(Scroller::Root, ScrollAxis::Block);
+    auto root = ScrollTimeline::Create(css::computed::Scroller::Root, ScrollAxis::Block);
     root->SetSource(css::Styleable::FromElement(box));
     CHECK(root->Source() == fixture.Document->ScrollingElement());
-    auto self = ScrollTimeline::Create(Scroller::Self, ScrollAxis::Block);
+    auto self = ScrollTimeline::Create(css::computed::Scroller::Self, ScrollAxis::Block);
     self->SetSource(css::Styleable::FromElement(box));
     CHECK(self->Source().get() == &box);
 

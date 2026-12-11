@@ -30,6 +30,8 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Image/ImageOrientation.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
@@ -406,7 +408,7 @@ namespace krys::web
     /// @brief The style of a pseudo-element of text segments (`::target-text`, `::spelling-error`,
     /// `::grammar-error`) of @p pseudoElementType, or its shadow host's.
     KRYS_NODISCARD const RenderStyle *
-      TextSegmentPseudoStyle(PseudoElementType pseudoElementType) const noexcept;
+      TextSegmentPseudoStyle(css::PseudoElementType pseudoElementType) const noexcept;
 
     /// @brief The renderer of the shadow host (or its nearest ancestor that isn't `display: contents`) of a
     /// user agent shadow tree the element is in, whose pseudo-element styles apply; null outside one.
@@ -487,7 +489,7 @@ namespace krys::web
 
     KRYS_NODISCARD RectF TransformReferenceBoxRect(const RenderStyle &style) const noexcept;
 
-    KRYS_NODISCARD virtual RectF ReferenceBoxRect(CSSBoxType boxType) const noexcept;
+    KRYS_NODISCARD virtual RectF ReferenceBoxRect(css::computed::GeometryBox boxType) const noexcept;
 
     KRYS_NODISCARD RenderLayer *LayerParent() const noexcept;
 
