@@ -32,6 +32,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackgroundData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleRareInheritedData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleRareNonInheritedData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp"
@@ -66,7 +67,6 @@
 #include "Krystal.Web/Rendering/Style/StyleMaskBorderData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
 
 namespace krys::web::css
 {

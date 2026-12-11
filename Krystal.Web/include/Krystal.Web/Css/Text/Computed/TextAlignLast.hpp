@@ -50,6 +50,11 @@ namespace krys::web::css::computed
     Justify,
   };
 
+  consteval TextAlignLast MaxEnumValue(TextAlignLast) noexcept
+  {
+    return TextAlignLast::Justify;
+  }
+
   consteval auto EnumKeywords(TextAlignLast) noexcept
   {
     return KeywordTable<TextAlignLast>({

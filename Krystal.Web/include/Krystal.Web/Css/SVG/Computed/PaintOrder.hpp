@@ -50,6 +50,9 @@ namespace krys::web::css::computed
   // values is relevant to the interpretation and serialization.
   struct PaintOrder
   {
+    /// @brief What `ToRaw` gives and `FromRaw` takes.
+    using RawType = uint8;
+
     using value_type = std::span<const PaintType, 3>::value_type;
     using iterator = std::span<const PaintType, 3>::iterator;
 

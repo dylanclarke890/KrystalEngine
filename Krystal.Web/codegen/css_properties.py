@@ -4806,6 +4806,7 @@ class GenerateComputedStyleStorage:
         "_nonInheritedData/BackgroundData": "StyleBackgroundData",
         "_nonInheritedData/SurroundData": "StyleSurroundData",
         "_nonInheritedData/RareData": "StyleRareNonInheritedData",
+        "_rareInheritedData": "StyleRareInheritedData",
         "_svgStyle": "SVGRenderStyle",
         "_svgStyle/FillData": "StyleFillData",
         "_svgStyle/StrokeData": "StyleStrokeData",
@@ -4826,7 +4827,7 @@ class GenerateComputedStyleStorage:
         name: str
         initial: str
         header: str | None = None
-        bits: int | None = None
+        bits: int | str | None = None
 
     # The members of groups that aren't properties, by storage path: values the style adjuster or the cascade works
     # out, which rendering reads with the properties.
@@ -4860,6 +4861,55 @@ class GenerateComputedStyleStorage:
             ExtraMember("bool", "UsesTreeCountingFunctions", "false", "Krystal.Core/Enum.hpp", 1),
             ExtraMember("bool", "IsPopoverInvoker", "false", "Krystal.Core/Enum.hpp", 1),
             ExtraMember("bool", "UseSVGZoomRulesForLength", "false", "Krystal.Core/Enum.hpp", 1),
+        ],
+        "_rareInheritedData": [
+            ExtraMember(
+                "float",
+                "UsedZoom",
+                "css::Evaluate<float>(css::ComputedStyle::InitialZoom())",
+                "Krystal.Web/Css/Viewport/Computed/Zoom.hpp",
+            ),
+            ExtraMember("float", "DeviceScaleFactor", "1.0f", "Krystal.Core/Enum.hpp"),
+            # The images of `cursor`, whose keyword is stored with the inherited flags.
+            ExtraMember(
+                "css::computed::Cursor::ImagesType",
+                "CursorImages",
+                "css::ComputedStyle::InitialCursor().Images",
+                "Krystal.Web/Css/UI/Computed/Cursor.hpp",
+            ),
+            ExtraMember(
+                "DataRef<css::CustomPropertyData>",
+                "CustomProperties",
+                "css::CustomPropertyData::Create()",
+                "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp",
+            ),
+            ExtraMember(
+                "EnumSet<EventListenerRegionType>",
+                "EventListenerRegionTypes",
+                "",
+                "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp",
+            ),
+            ExtraMember("css::computed::TouchAction", "UsedTouchAction", "css::ComputedStyle::InitialTouchAction()"),
+            ExtraMember(
+                "uint8",
+                "LineBoxSizing",
+                "ToUnderlying(web::LineBoxSizing::Normal)",
+                "Krystal.Web/Rendering/Style/LineBoxSizing.hpp",
+                "EnumBitWidth<web::LineBoxSizing>",
+            ),
+            ExtraMember(
+                "uint8",
+                "UsedContentVisibility",
+                "ToUnderlying(css::computed::ContentVisibility::Visible)",
+                "Krystal.Web/Css/Contain/Computed/ContentVisibility.hpp",
+                "EnumBitWidth<css::computed::ContentVisibility>",
+            ),
+            ExtraMember("bool", "EffectiveInert", "false", "Krystal.Core/Enum.hpp", 1),
+            ExtraMember("bool", "EffectivelyTransparent", "false", "Krystal.Core/Enum.hpp", 1),
+            ExtraMember("bool", "IsInSubtreeWithBlendMode", "false", "Krystal.Core/Enum.hpp", 1),
+            ExtraMember("bool", "IsForceHidden", "false", "Krystal.Core/Enum.hpp", 1),
+            ExtraMember("bool", "AutoRevealsWhenFound", "false", "Krystal.Core/Enum.hpp", 1),
+            ExtraMember("bool", "InsideSubmitButton", "false", "Krystal.Core/Enum.hpp", 1),
         ],
     }
 
@@ -4923,6 +4973,8 @@ class GenerateComputedStyleStorage:
     TYPE_HEADERS = {
         "WindRule": "Krystal.Paint/WindRule.hpp",
         "krys::BlendMode": "Krystal.Paint/BlendMode.hpp",
+        "LineCap": "Krystal.Paint/StrokeStyle.hpp",
+        "LineJoin": "Krystal.Paint/StrokeStyle.hpp",
         "web::OverflowAnchor": "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp",
         "web::OverscrollBehavior": "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp",
         "css::computed::Length": "Krystal.Web/Css/Values/Computed/Number.hpp",

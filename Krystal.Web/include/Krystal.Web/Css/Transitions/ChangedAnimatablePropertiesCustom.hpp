@@ -27,8 +27,8 @@
 
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleRareInheritedData.hpp"
 #include "Krystal.Web/Css/Transitions/ChangedAnimatablePropertiesGenerated.hpp"
-#include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
 
 namespace krys::web::css
 {

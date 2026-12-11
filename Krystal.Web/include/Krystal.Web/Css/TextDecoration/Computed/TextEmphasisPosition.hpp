@@ -65,6 +65,8 @@ namespace krys::web::css::computed
   struct TextEmphasisPosition
   {
     using Set = EnumSet<TextEmphasisPositionValue>;
+    /// @brief What `ToRaw` gives and `FromRaw` takes.
+    using RawType = Set::StorageType;
     using value_type = TextEmphasisPositionValueEnumSet::value_type;
 
     constexpr TextEmphasisPosition(TextEmphasisPositionValueEnumSet &&set) noexcept : _value {krys::move(set)}

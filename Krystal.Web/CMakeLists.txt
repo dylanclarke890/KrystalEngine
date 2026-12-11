@@ -99,6 +99,7 @@ set(KRYSTAL_WEB_GENERATED_HEADERS
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackgroundData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleRareNonInheritedData.hpp
+  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleRareInheritedData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFillData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleStrokeData.hpp
@@ -141,6 +142,7 @@ set(KRYSTAL_WEB_GENERATED_SOURCES
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleBackgroundData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleRareNonInheritedData.cpp
+  ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleRareInheritedData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/SVGRenderStyle.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleFillData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleStrokeData.cpp
@@ -3782,7 +3784,6 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp
   include/Krystal.Web/Rendering/Style/StyleMultiImage.hpp
   include/Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp
-  include/Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp
   include/Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp
   include/Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGContainer.hpp
   include/Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.hpp
@@ -4010,7 +4011,6 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Style/StyleMiscNonInheritedData.cpp
   src/Rendering/Style/StyleMultiImage.cpp
   src/Rendering/Style/StyleNonInheritedData.cpp
-  src/Rendering/Style/StyleRareInheritedData.cpp
   src/Rendering/Style/StyleSelfAlignmentData.cpp
   src/Rendering/SVG/Legacy/LegacyRenderSVGContainer.cpp
   src/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.cpp
