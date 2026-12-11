@@ -34,7 +34,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp"
+#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 
 namespace krys::web
@@ -114,7 +114,7 @@ namespace krys::web
     };
 
   private:
-    using CachedCollapsedBorders = Array<Maybe<CollapsedBorderValue>, 4>;
+    using CachedCollapsedBorders = Array<Maybe<CollapsedBorder>, 4>;
 
     List<RowStruct> _grid;
     List<LayoutUnit> _rowPos;
@@ -280,10 +280,10 @@ namespace krys::web
     void RemoveCachedCollapsedBorders(const RenderTableCell &cell) noexcept;
 
     void SetCachedCollapsedBorder(const RenderTableCell &cell, CollapsedBorderSide side,
-                                  const CollapsedBorderValue &border) noexcept;
+                                  const CollapsedBorder &border) noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue CachedCollapsedBorder(const RenderTableCell &cell,
-                                                              CollapsedBorderSide side) const noexcept;
+    KRYS_NODISCARD CollapsedBorder CachedCollapsedBorder(const RenderTableCell &cell,
+                                                         CollapsedBorderSide side) const noexcept;
 
     /// @return The *consumed* extra logical height.
     KRYS_NODISCARD bool HasOverflowingCell() const noexcept

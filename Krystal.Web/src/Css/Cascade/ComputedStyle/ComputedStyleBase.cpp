@@ -382,13 +382,13 @@ namespace krys::web::css
 
   // MARK: - Properties/descriptors that are not yet generated
 
-  const CounterDirectiveLists &ComputedStyleBase::GetCounterDirectives() const noexcept
+  const computed::Counters &ComputedStyleBase::GetCounters() const noexcept
   {
-    return _nonInheritedData->RareData->CounterDirectives;
+    return _nonInheritedData->RareData->Counters;
   }
 
-  CounterDirectiveLists &ComputedStyleBase::AccessCounterDirectives() noexcept
+  computed::Counters &ComputedStyleBase::AccessCounters() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().CounterDirectives;
+    return _nonInheritedData.Access().RareData.Access().Counters;
   }
 }

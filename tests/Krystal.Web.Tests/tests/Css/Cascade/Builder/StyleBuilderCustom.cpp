@@ -48,9 +48,9 @@ namespace krys::web::css::tests
         builder.ApplyAllProperties();
       }
 
-      KRYS_NODISCARD CounterDirectives Counter(utf8_stringview name) const noexcept
+      KRYS_NODISCARD css::computed::CounterEffects Counter(utf8_stringview name) const noexcept
       {
-        return Style.GetCounterDirectives().DirectivesFor(name);
+        return Style.GetCounters().EffectsOn(name);
       }
     };
   }
@@ -165,22 +165,22 @@ namespace krys::web::css::tests
     SECTION("Increments add up")
     {
       Apply(PropertyId::CounterIncrement, u8"a 2 a 3 b");
-      CHECK(Counter(u8"a").IncrementValue == 5);
-      CHECK(Counter(u8"b").IncrementValue == 1);
-      CHECK_FALSE(Counter(u8"a").ResetValue);
+      CHECK(Counter(u8"a").Increment == 5);
+      CHECK(Counter(u8"b").Increment == 1);
+      CHECK_FALSE(Counter(u8"a").Reset);
     }
 
     SECTION("A new value replaces the previous one")
     {
       Apply(PropertyId::CounterReset, u8"a 2");
       Apply(PropertyId::CounterReset, u8"b");
-      CHECK_FALSE(Counter(u8"a").ResetValue);
-      CHECK(Counter(u8"b").ResetValue == 0);
+      CHECK_FALSE(Counter(u8"a").Reset);
+      CHECK(Counter(u8"b").Reset == 0);
       Apply(PropertyId::CounterReset, u8"none");
-      CHECK_FALSE(Counter(u8"b").ResetValue);
+      CHECK_FALSE(Counter(u8"b").Reset);
       Apply(PropertyId::CounterSet, u8"c 3");
       ApplyInitial(PropertyId::CounterSet);
-      CHECK_FALSE(Counter(u8"c").SetValue);
+      CHECK_FALSE(Counter(u8"c").Set);
     }
 
     SECTION("Each property keeps its own value")
@@ -188,19 +188,19 @@ namespace krys::web::css::tests
       Apply(PropertyId::CounterReset, u8"a 2");
       Apply(PropertyId::CounterSet, u8"a 7");
       Apply(PropertyId::CounterIncrement, u8"none");
-      CHECK(Counter(u8"a").ResetValue == 2);
-      CHECK(Counter(u8"a").SetValue == 7);
-      CHECK_FALSE(Counter(u8"a").IncrementValue);
+      CHECK(Counter(u8"a").Reset == 2);
+      CHECK(Counter(u8"a").Set == 7);
+      CHECK_FALSE(Counter(u8"a").Increment);
     }
 
     SECTION("Inherited")
     {
-      auto &parentDirectives = ParentStyle.AccessCounterDirectives();
+      auto &parentDirectives = ParentStyle.AccessCounters();
       parentDirectives.Reset = {{.Name = CSSOMStringAtom {u8"c"}, .Value = 1}};
       parentDirectives.Set = {{.Name = CSSOMStringAtom {u8"c"}, .Value = 4}};
       ApplyInherit(PropertyId::CounterSet);
-      CHECK(Counter(u8"c").SetValue == 4);
-      CHECK_FALSE(Counter(u8"c").ResetValue);
+      CHECK(Counter(u8"c").Set == 4);
+      CHECK_FALSE(Counter(u8"c").Reset);
     }
   }
 

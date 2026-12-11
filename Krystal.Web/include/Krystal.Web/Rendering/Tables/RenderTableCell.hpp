@@ -32,7 +32,7 @@
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
-#include "Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp"
+#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 
 namespace krys::web
 {
@@ -253,16 +253,16 @@ namespace krys::web
       return _isComputingPreferredSize;
     }
 
-    KRYS_NODISCARD CollapsedBorderValue
+    KRYS_NODISCARD CollapsedBorder
       CollapsedStartBorder(IncludeBorderColor includeColor = IncludeBorderColor::Yes) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue
+    KRYS_NODISCARD CollapsedBorder
       CollapsedEndBorder(IncludeBorderColor includeColor = IncludeBorderColor::Yes) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue
+    KRYS_NODISCARD CollapsedBorder
       CollapsedBeforeBorder(IncludeBorderColor includeColor = IncludeBorderColor::Yes) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue
+    KRYS_NODISCARD CollapsedBorder
       CollapsedAfterBorder(IncludeBorderColor includeColor = IncludeBorderColor::Yes) const noexcept;
 
     KRYS_NODISCARD utf8_stringview RenderName() const noexcept override
@@ -283,10 +283,10 @@ namespace krys::web
     void PaintBoxDecorations(PaintInfo &, const LayoutPoint &) noexcept override;
 
     /// @brief Adds the cell's collapsed borders not yet in @p borderValues.
-    void CollectBorderValues(List<CollapsedBorderValue> &borderValues) const noexcept;
+    void CollectBorderValues(List<CollapsedBorder> &borderValues) const noexcept;
 
     /// @brief Sorts @p borderValues from the lowest precedence to the highest.
-    static void SortBorderValues(List<CollapsedBorderValue> &borderValues) noexcept;
+    static void SortBorderValues(List<CollapsedBorder> &borderValues) noexcept;
 
     KRYS_NODISCARD Maybe<RepaintRects>
       ComputeVisibleRectsInContainer(const RepaintRects &rects, const RenderLayerModelObject *container,
@@ -344,31 +344,30 @@ namespace krys::web
 
     KRYS_NODISCARD bool HasEndBorderAdjoiningTable() const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue
+    KRYS_NODISCARD CollapsedBorder
       ComputeCollapsedStartBorder(IncludeBorderColor includeColor) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue
-      ComputeCollapsedEndBorder(IncludeBorderColor includeColor) const noexcept;
+    KRYS_NODISCARD CollapsedBorder ComputeCollapsedEndBorder(IncludeBorderColor includeColor) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue
+    KRYS_NODISCARD CollapsedBorder
       ComputeCollapsedBeforeBorder(IncludeBorderColor includeColor) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue
+    KRYS_NODISCARD CollapsedBorder
       ComputeCollapsedAfterBorder(IncludeBorderColor includeColor) const noexcept;
 
     KRYS_NODISCARD css::computed::PreferredSize
       LogicalWidthFromColumns(RenderTableCol *firstColForThisCell,
                               const css::computed::PreferredSize &widthFromStyle) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue EmptyBorder() const noexcept;
+    KRYS_NODISCARD CollapsedBorder EmptyBorder() const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue CachedCollapsedLeftBorder(WritingMode writingMode) const noexcept;
+    KRYS_NODISCARD CollapsedBorder CachedCollapsedLeftBorder(WritingMode writingMode) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue CachedCollapsedRightBorder(WritingMode writingMode) const noexcept;
+    KRYS_NODISCARD CollapsedBorder CachedCollapsedRightBorder(WritingMode writingMode) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue CachedCollapsedTopBorder(WritingMode writingMode) const noexcept;
+    KRYS_NODISCARD CollapsedBorder CachedCollapsedTopBorder(WritingMode writingMode) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue CachedCollapsedBottomBorder(WritingMode writingMode) const noexcept;
+    KRYS_NODISCARD CollapsedBorder CachedCollapsedBottomBorder(WritingMode writingMode) const noexcept;
 
     KRYS_NODISCARD const HTMLTableCellElement *TableCellElement() const noexcept;
 

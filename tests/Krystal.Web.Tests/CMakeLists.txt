@@ -838,7 +838,6 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/Replaced/RenderImage.cpp
   tests/Rendering/Selection/RenderSelection.cpp
   tests/Rendering/Shapes/ShapeOutsideInfo.cpp
-  tests/Rendering/Style/BorderValues.cpp
   tests/Rendering/Style/GridSpan.cpp
   tests/Rendering/Style/RenderStyle.cpp
   tests/Rendering/Style/RenderStyleConstants.cpp
@@ -857,6 +856,7 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/SVG/RenderSVGText.cpp
   tests/Rendering/SVG/SVGMarkerData.cpp
   tests/Rendering/SVG/SVGRenderingContext.cpp
+  tests/Rendering/Tables/CollapsedBorder.cpp
   tests/Rendering/Tables/RenderTable.cpp
   tests/Rendering/Updating/RenderTreeBuilder.cpp
   tests/Rendering/Updating/RenderTreeBuilderFirstLetter.cpp

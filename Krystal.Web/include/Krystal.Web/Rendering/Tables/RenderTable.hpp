@@ -33,7 +33,7 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
-#include "Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp"
+#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 #include "Krystal.Web/Rendering/Tables/TableLayout.hpp"
 
 namespace krys::web
@@ -79,9 +79,9 @@ namespace krys::web
 
     /// @brief The distinct collapsed borders, from the lowest precedence to the highest, painted in that
     /// order.
-    List<CollapsedBorderValue> _collapsedBorders;
+    List<CollapsedBorder> _collapsedBorders;
     /// @brief The collapsed border being painted, during the collapsed borders phase.
-    const CollapsedBorderValue *_currentBorder {nullptr};
+    const CollapsedBorder *_currentBorder {nullptr};
     bool _collapsedBordersValid : 1 {false};
     bool _collapsedEmptyBorderIsPresent : 1 {false};
     mutable bool _hasColElements : 1 {false};
@@ -332,7 +332,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool HasSections() const noexcept;
 
-    using CollapsedBorderValues = List<CollapsedBorderValue>;
+    using CollapsedBorderValues = List<CollapsedBorder>;
 
     void Paint(PaintInfo &, const LayoutPoint &) noexcept override;
 
@@ -349,7 +349,7 @@ namespace krys::web
     void AdjustBorderBoxRectForPainting(LayoutRect &) noexcept override;
 
     /// @brief The collapsed border cells paint in the current pass of the collapsed borders phase.
-    KRYS_NODISCARD const CollapsedBorderValue *CurrentBorderValue() const noexcept
+    KRYS_NODISCARD const CollapsedBorder *CurrentBorderValue() const noexcept
     {
       return _currentBorder;
     }

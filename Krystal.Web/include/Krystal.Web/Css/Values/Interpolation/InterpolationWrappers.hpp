@@ -35,6 +35,7 @@
 #endif
 
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Web/Css/Lists/Computed/Counters.hpp"
 #include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationWrapperBase.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
@@ -251,10 +251,10 @@ namespace krys::web::css::lerp
   class CounterWrapper final : public WrapperBase
   {
   private:
-    List<CounterDirective> CounterDirectiveLists::*_list;
+    computed::CounterDirectives computed::Counters::*_list;
 
   public:
-    CounterWrapper(PropertyId property, List<CounterDirective> CounterDirectiveLists::*list) noexcept
+    CounterWrapper(PropertyId property, computed::CounterDirectives computed::Counters::*list) noexcept
         : WrapperBase(property), _list(list)
     {
     }
@@ -267,7 +267,7 @@ namespace krys::web::css::lerp
 
     KRYS_NODISCARD bool Equals(const RenderStyle &a, const RenderStyle &b) const noexcept final
     {
-      return a.GetCounterDirectives().*_list == b.GetCounterDirectives().*_list;
+      return a.GetCounters().*_list == b.GetCounters().*_list;
     }
 
     void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
@@ -276,8 +276,8 @@ namespace krys::web::css::lerp
       krys_debug_assert(context.IsDiscrete);
       krys_debug_assert(!context.Progress || context.Progress == 1);
 
-      auto list = (context.Progress ? to : from).GetCounterDirectives().*_list;
-      destination.AccessCounterDirectives().*_list = krys::move(list);
+      auto list = (context.Progress ? to : from).GetCounters().*_list;
+      destination.AccessCounters().*_list = krys::move(list);
     }
   };
 

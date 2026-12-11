@@ -36,7 +36,7 @@ namespace krys::web
         Clip(css::ComputedStyle::InitialClip())
         // ScrollMargin
         // ScrollPadding
-        // CounterDirectives
+        // Counters
         ,
         WillChange(css::ComputedStyle::InitialWillChange()),
         ShapeOutside(css::ComputedStyle::InitialShapeOutside()),
@@ -118,9 +118,9 @@ namespace krys::web
       : ContainIntrinsicWidth(o.ContainIntrinsicWidth), ContainIntrinsicHeight(o.ContainIntrinsicHeight),
         Zoom(o.Zoom), MaxLines(o.MaxLines), TouchAction(o.TouchAction), InitialLetter(o.InitialLetter),
         BackdropFilter(o.BackdropFilter), Grid(o.Grid), GridItem(o.GridItem), MaskBorder(o.MaskBorder),
-        Clip(o.Clip), ScrollMargin(o.ScrollMargin), ScrollPadding(o.ScrollPadding),
-        CounterDirectives(o.CounterDirectives), WillChange(o.WillChange), ShapeOutside(o.ShapeOutside),
-        ShapeMargin(o.ShapeMargin), ShapeImageThreshold(o.ShapeImageThreshold), Perspective(o.Perspective),
+        Clip(o.Clip), ScrollMargin(o.ScrollMargin), ScrollPadding(o.ScrollPadding), Counters(o.Counters),
+        WillChange(o.WillChange), ShapeOutside(o.ShapeOutside), ShapeMargin(o.ShapeMargin),
+        ShapeImageThreshold(o.ShapeImageThreshold), Perspective(o.Perspective),
         PerspectiveOrigin(o.PerspectiveOrigin), ClipPath(o.ClipPath), CustomProperties(o.CustomProperties),
         CustomPaintWatchedProperties(o.CustomPaintWatchedProperties), Rotate(o.Rotate), Scale(o.Scale),
         Translate(o.Translate), ContainerNames(o.ContainerNames), ColumnGap(o.ColumnGap), RowGap(o.RowGap),
@@ -170,8 +170,8 @@ namespace krys::web
            && TouchAction == o.TouchAction && InitialLetter == o.InitialLetter
            && BackdropFilter == o.BackdropFilter && Grid == o.Grid && GridItem == o.GridItem
            && MaskBorder == o.MaskBorder && Clip == o.Clip && ScrollMargin == o.ScrollMargin
-           && ScrollPadding == o.ScrollPadding && CounterDirectives == o.CounterDirectives
-           && WillChange == o.WillChange && ShapeOutside == o.ShapeOutside && ShapeMargin == o.ShapeMargin
+           && ScrollPadding == o.ScrollPadding && Counters == o.Counters && WillChange == o.WillChange
+           && ShapeOutside == o.ShapeOutside && ShapeMargin == o.ShapeMargin
            && ShapeImageThreshold == o.ShapeImageThreshold && Perspective == o.Perspective
            && PerspectiveOrigin == o.PerspectiveOrigin && ClipPath == o.ClipPath
            && TextDecorationColor == o.TextDecorationColor && CustomProperties == o.CustomProperties

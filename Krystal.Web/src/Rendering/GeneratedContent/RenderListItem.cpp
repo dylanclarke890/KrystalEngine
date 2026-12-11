@@ -36,9 +36,9 @@ namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD CounterDirectives ListItemDirectives(const RenderStyle &style) noexcept
+    KRYS_NODISCARD css::computed::CounterEffects ListItemDirectives(const RenderStyle &style) noexcept
     {
-      return style.GetCounterDirectives().DirectivesFor(u8"list-item");
+      return style.GetCounters().EffectsOn(u8"list-item");
     }
 
     KRYS_NODISCARD HTMLOListElement *AsOrderedList(Element *element) noexcept
@@ -259,16 +259,16 @@ namespace krys::web
     }
 
     int32 defaultIncrement = orderedList && orderedList->IsReversed() ? -1 : 1;
-    auto valueForItem = [&](int32 previousValue, const CounterDirectives &directives)
+    auto valueForItem = [&](int32 previousValue, const css::computed::CounterEffects &directives)
     {
-      if (directives.SetValue)
+      if (directives.Set)
       {
-        return *directives.SetValue;
+        return *directives.Set;
       }
-      int32 increment = directives.IncrementValue.value_or(defaultIncrement);
-      if (directives.ResetValue)
+      int32 increment = directives.Increment.value_or(defaultIncrement);
+      if (directives.Reset)
       {
-        return *directives.ResetValue + increment;
+        return *directives.Reset + increment;
       }
       return previousValue + increment;
     };
@@ -281,9 +281,9 @@ namespace krys::web
       if (list && list->Renderer())
       {
         auto listDirectives = ListItemDirectives(list->Renderer()->Style());
-        if (listDirectives.ResetValue)
+        if (listDirectives.Reset)
         {
-          startValue = *listDirectives.ResetValue;
+          startValue = *listDirectives.Reset;
         }
         else
         {
@@ -302,7 +302,7 @@ namespace krys::web
       auto directives = ListItemDirectives(item->Style());
       item->_value = valueForItem(value, directives);
       // counter-reset creates a new nested counter, so it should not be counted towards the current counter.
-      if (!directives.ResetValue)
+      if (!directives.Reset)
       {
         value = *item->_value;
       }

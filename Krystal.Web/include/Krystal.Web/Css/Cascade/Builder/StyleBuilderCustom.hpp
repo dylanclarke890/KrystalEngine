@@ -34,6 +34,7 @@
 #include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontSize.hpp"
+#include "Krystal.Web/Css/Lists/Computed/Counters.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterIncrement.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterReset.hpp"
@@ -54,7 +55,6 @@
 #include "Krystal.Web/Css/WritingModes/Specified/WritingMode.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
@@ -100,7 +100,7 @@ namespace krys::web::css
 
     static void SetFontFamilies(StyleBuilderState &, computed::FontFamily) noexcept;
 
-    using CounterList = List<CounterDirective> CounterDirectiveLists::*;
+    using CounterList = computed::CounterDirectives computed::Counters::*;
 
     static void ApplyInitialCounter(StyleBuilderState &, CounterList) noexcept;
 
@@ -410,17 +410,16 @@ namespace krys::web::css
   inline void StyleBuilderCustom::ApplyInitialCounter(StyleBuilderState &builderState,
                                                       CounterList list) noexcept
   {
-    if (!(builderState.Style().GetCounterDirectives().*list).empty())
+    if (!(builderState.Style().GetCounters().*list).empty())
     {
-      (builderState.Style().AccessCounterDirectives().*list).clear();
+      (builderState.Style().AccessCounters().*list).clear();
     }
   }
 
   inline void StyleBuilderCustom::ApplyInheritCounter(StyleBuilderState &builderState,
                                                       CounterList list) noexcept
   {
-    builderState.Style().AccessCounterDirectives().*list =
-      builderState.ParentStyle().GetCounterDirectives().*list;
+    builderState.Style().AccessCounters().*list = builderState.ParentStyle().GetCounters().*list;
   }
 
   inline void StyleBuilderCustom::ApplyValueCounter(StyleBuilderState &builderState, CounterList list,
@@ -433,17 +432,17 @@ namespace krys::web::css
       return;
     }
 
-    List<CounterDirective> directives;
+    computed::CounterDirectives directives;
     for (const auto &directive : *specified)
     {
       const auto &name = directive.Name.Value;
       auto counterValue = static_cast<int32>(ToComputed(directive.Value, builderState).Value);
-      auto existing = std::ranges::find(directives, name, &CounterDirective::Name);
+      auto existing = std::ranges::find(directives, name, &computed::CounterDirective::Name);
       if (existing == directives.end())
       {
         directives.push_back({.Name = name, .Value = counterValue});
       }
-      else if (list == &CounterDirectiveLists::Increment)
+      else if (list == &computed::Counters::Increment)
       {
         existing->Value = SaturatedSum(existing->Value, counterValue);
       }
@@ -454,56 +453,56 @@ namespace krys::web::css
         existing->Value = counterValue;
       }
     }
-    builderState.Style().AccessCounterDirectives().*list = krys::move(directives);
+    builderState.Style().AccessCounters().*list = krys::move(directives);
   }
 
   inline void StyleBuilderCustom::ApplyInitialCounterIncrement(StyleBuilderState &builderState) noexcept
   {
-    ApplyInitialCounter(builderState, &CounterDirectiveLists::Increment);
+    ApplyInitialCounter(builderState, &computed::Counters::Increment);
   }
 
   inline void StyleBuilderCustom::ApplyInheritCounterIncrement(StyleBuilderState &builderState) noexcept
   {
-    ApplyInheritCounter(builderState, &CounterDirectiveLists::Increment);
+    ApplyInheritCounter(builderState, &computed::Counters::Increment);
   }
 
   inline void
     StyleBuilderCustom::ApplyValueCounterIncrement(StyleBuilderState &builderState,
                                                    const specified::CounterIncrement &value) noexcept
   {
-    ApplyValueCounter(builderState, &CounterDirectiveLists::Increment, value.Value);
+    ApplyValueCounter(builderState, &computed::Counters::Increment, value.Value);
   }
 
   inline void StyleBuilderCustom::ApplyInitialCounterReset(StyleBuilderState &builderState) noexcept
   {
-    ApplyInitialCounter(builderState, &CounterDirectiveLists::Reset);
+    ApplyInitialCounter(builderState, &computed::Counters::Reset);
   }
 
   inline void StyleBuilderCustom::ApplyInheritCounterReset(StyleBuilderState &builderState) noexcept
   {
-    ApplyInheritCounter(builderState, &CounterDirectiveLists::Reset);
+    ApplyInheritCounter(builderState, &computed::Counters::Reset);
   }
 
   inline void StyleBuilderCustom::ApplyValueCounterReset(StyleBuilderState &builderState,
                                                          const specified::CounterReset &value) noexcept
   {
-    ApplyValueCounter(builderState, &CounterDirectiveLists::Reset, value.Value);
+    ApplyValueCounter(builderState, &computed::Counters::Reset, value.Value);
   }
 
   inline void StyleBuilderCustom::ApplyInitialCounterSet(StyleBuilderState &builderState) noexcept
   {
-    ApplyInitialCounter(builderState, &CounterDirectiveLists::Set);
+    ApplyInitialCounter(builderState, &computed::Counters::Set);
   }
 
   inline void StyleBuilderCustom::ApplyInheritCounterSet(StyleBuilderState &builderState) noexcept
   {
-    ApplyInheritCounter(builderState, &CounterDirectiveLists::Set);
+    ApplyInheritCounter(builderState, &computed::Counters::Set);
   }
 
   inline void StyleBuilderCustom::ApplyValueCounterSet(StyleBuilderState &builderState,
                                                        const specified::CounterSet &value) noexcept
   {
-    ApplyValueCounter(builderState, &CounterDirectiveLists::Set, value.Value);
+    ApplyValueCounter(builderState, &computed::Counters::Set, value.Value);
   }
 
   inline void StyleBuilderCustom::ApplyInitialFontSize(StyleBuilderState &builderState) noexcept

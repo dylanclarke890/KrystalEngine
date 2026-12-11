@@ -1435,8 +1435,8 @@ namespace krys::web
         }
       }
     }
-    return CollapsedBorderValue::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
-                                                              GetWritingMode().IsInlineFlipped());
+    return CollapsedBorder::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
+                                                         GetWritingMode().IsInlineFlipped());
   }
 
   LayoutUnit RenderTable::CalcBorderEnd() const noexcept
@@ -1525,8 +1525,8 @@ namespace krys::web
         }
       }
     }
-    return CollapsedBorderValue::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
-                                                              !GetWritingMode().IsInlineFlipped());
+    return CollapsedBorder::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
+                                                         !GetWritingMode().IsInlineFlipped());
   }
 
   // The row-direction borders are computed when they're asked for rather than cached at layout: a flex or
@@ -1765,7 +1765,7 @@ namespace krys::web
     }
     if (tb.HasVisibleStyle())
     {
-      return CollapsedBorderValue::AdjustedCollapsedBorderWidth(
+      return CollapsedBorder::AdjustedCollapsedBorderWidth(
         css::Evaluate<float>(tb.Width, Style().UsedZoomForLength()), GetDocument().DeviceScaleFactor(),
         GetWritingMode().IsInlineFlipped());
     }
@@ -1805,7 +1805,7 @@ namespace krys::web
     }
     if (tb.HasVisibleStyle())
     {
-      return CollapsedBorderValue::AdjustedCollapsedBorderWidth(
+      return CollapsedBorder::AdjustedCollapsedBorderWidth(
         css::Evaluate<float>(tb.Width, Style().UsedZoomForLength()), GetDocument().DeviceScaleFactor(),
         !GetWritingMode().IsInlineFlipped());
     }

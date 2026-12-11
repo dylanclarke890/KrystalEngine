@@ -291,7 +291,7 @@ namespace krys::web::css
 
     // If the counter directives change, trigger a relayout to re-calculate counter values and rebuild the
     // counter node tree.
-    if (a.CounterDirectives != b.CounterDirectives)
+    if (a.Counters != b.Counters)
     {
       return true;
     }

@@ -1039,8 +1039,8 @@ namespace krys::web
       return -1_lu;
     }
 
-    return CollapsedBorderValue::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
-                                                              side == BlockBorderSide::BorderAfter);
+    return CollapsedBorder::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
+                                                         side == BlockBorderSide::BorderAfter);
   }
 
   LayoutUnit RenderTableSection::CalcInlineDirectionOuterBorder(InlineBorderSide side) const noexcept
@@ -1131,10 +1131,10 @@ namespace krys::web
       return -1_lu;
     }
 
-    return CollapsedBorderValue::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
-                                                              (side == InlineBorderSide::BorderStart)
-                                                                ? writingMode.IsInlineFlipped()
-                                                                : !writingMode.IsInlineFlipped());
+    return CollapsedBorder::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
+                                                         (side == InlineBorderSide::BorderStart)
+                                                           ? writingMode.IsInlineFlipped()
+                                                           : !writingMode.IsInlineFlipped());
   }
 
   void RenderTableSection::RecalcOuterBorder() noexcept
@@ -1423,15 +1423,15 @@ namespace krys::web
   }
 
   void RenderTableSection::SetCachedCollapsedBorder(const RenderTableCell &cell, CollapsedBorderSide side,
-                                                    const CollapsedBorderValue &border) noexcept
+                                                    const CollapsedBorder &border) noexcept
   {
     krys_debug_assert(Table()->CollapseBorders());
     krys_debug_assert(border.Width());
     _cellsCollapsedBorders[&cell][static_cast<size_t>(side)] = border;
   }
 
-  CollapsedBorderValue RenderTableSection::CachedCollapsedBorder(const RenderTableCell &cell,
-                                                                 CollapsedBorderSide side) const noexcept
+  CollapsedBorder RenderTableSection::CachedCollapsedBorder(const RenderTableCell &cell,
+                                                            CollapsedBorderSide side) const noexcept
   {
     krys_debug_assert(Table()->CollapseBorders() && Table()->CollapsedBordersAreValid());
 
@@ -1443,8 +1443,8 @@ namespace krys::web
         return *border;
       }
     }
-    return CollapsedBorderValue(css::computed::BorderSide(), Colour(), BorderPrecedence::Cell,
-                                cell.Style().UsedZoomForLength());
+    return CollapsedBorder(css::computed::BorderSide(), Colour(), BorderPrecedence::Cell,
+                           cell.Style().UsedZoomForLength());
   }
 
   void RenderTableSection::SetLogicalPositionForCell(RenderTableCell *cell,

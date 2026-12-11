@@ -6,6 +6,7 @@
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionAnchor.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbacks.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionVisibility.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
@@ -117,5 +118,20 @@ namespace krys::web::css::tests
     Build(PropertyId::JustifySelf, u8"left");
     CHECK(Serialised(Style.AlignSelf()) == "self-start");
     CHECK(Serialised(Style.JustifySelf()) == "right");
+  }
+
+  TEST_CASE("Position try order axes", "[Rendering][Style]")
+  {
+    WritingMode horizontal {StyleWritingMode::HorizontalTb, text::TextDirection::LTR, TextOrientation::Mixed};
+    WritingMode vertical {StyleWritingMode::VerticalLr, text::TextDirection::LTR, TextOrientation::Mixed};
+
+    using css::computed::PositionTryOrder;
+    CHECK(css::BoxAxisForPositionTryOrder(PositionTryOrder::MostWidth, horizontal) == LogicalBoxAxis::Inline);
+    CHECK(css::BoxAxisForPositionTryOrder(PositionTryOrder::MostWidth, vertical) == LogicalBoxAxis::Block);
+    CHECK(css::BoxAxisForPositionTryOrder(PositionTryOrder::MostHeight, horizontal) == LogicalBoxAxis::Block);
+    CHECK(css::BoxAxisForPositionTryOrder(PositionTryOrder::MostBlockSize, vertical)
+          == LogicalBoxAxis::Block);
+    CHECK(css::BoxAxisForPositionTryOrder(PositionTryOrder::MostInlineSize, vertical)
+          == LogicalBoxAxis::Inline);
   }
 }

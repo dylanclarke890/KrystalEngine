@@ -155,7 +155,6 @@ namespace krys::web
   class ViewTimeline;
 
   struct CSSPropertiesBitSet;
-  struct CounterDirectiveLists;
   struct GridTrackList;
   struct TransformOperationData;
 
@@ -195,6 +194,7 @@ namespace krys::web
     struct BlockStepSize;
     struct BorderImage;
     struct BorderSide;
+    struct Counters;
     struct BorderImageOutset;
     struct BorderImageRepeat;
     struct BorderImageSlice;
@@ -779,9 +779,9 @@ namespace krys::web
       KRYS_NODISCARD inline computed::CursorType GetCursorType() const noexcept;
 
       // `counter-*`
-      KRYS_NODISCARD const CounterDirectiveLists &GetCounterDirectives() const noexcept;
+      KRYS_NODISCARD const computed::Counters &GetCounters() const noexcept;
 
-      KRYS_NODISCARD CounterDirectiveLists &AccessCounterDirectives() noexcept;
+      KRYS_NODISCARD computed::Counters &AccessCounters() noexcept;
 
       struct NonInheritedFlags
       {

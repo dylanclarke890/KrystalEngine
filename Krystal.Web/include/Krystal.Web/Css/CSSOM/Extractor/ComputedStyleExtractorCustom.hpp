@@ -1115,7 +1115,7 @@ namespace krys::web::css
   }
 
   inline void ExtractCounterSerialisation(ComputedStyleExtractorState &state, StringBuilder &builder,
-                                          const List<CounterDirective> &directives) noexcept
+                                          const computed::CounterDirectives &directives) noexcept
   {
     if (directives.empty())
     {
@@ -1724,7 +1724,7 @@ namespace krys::web::css
     ComputedStyleExtractorCustom::ExtractCounterIncrementSerialisation(ComputedStyleExtractorState &state,
                                                                        StringBuilder &builder) noexcept
   {
-    ExtractCounterSerialisation(state, builder, state.Style.GetCounterDirectives().Increment);
+    ExtractCounterSerialisation(state, builder, state.Style.GetCounters().Increment);
   }
 
   inline void ComputedStyleExtractorCustom::ExtractCaretColorSerialisation(ComputedStyleExtractorState &state,
@@ -1739,13 +1739,13 @@ namespace krys::web::css
     ComputedStyleExtractorCustom::ExtractCounterResetSerialisation(ComputedStyleExtractorState &state,
                                                                    StringBuilder &builder) noexcept
   {
-    ExtractCounterSerialisation(state, builder, state.Style.GetCounterDirectives().Reset);
+    ExtractCounterSerialisation(state, builder, state.Style.GetCounters().Reset);
   }
 
   inline void ComputedStyleExtractorCustom::ExtractCounterSetSerialisation(ComputedStyleExtractorState &state,
                                                                            StringBuilder &builder) noexcept
   {
-    ExtractCounterSerialisation(state, builder, state.Style.GetCounterDirectives().Set);
+    ExtractCounterSerialisation(state, builder, state.Style.GetCounters().Set);
   }
 
   inline void

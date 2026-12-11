@@ -3,6 +3,7 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderImage.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BorderSide.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BoxShadow.hpp"
 #include "Krystal.Web/Css/Borders/Computed/CornerShapeValue.hpp"
 #include "Krystal.Web/Css/Borders/Computed/LineWidth.hpp"
@@ -167,5 +168,40 @@ namespace krys::web::css::tests
       CHECK(css::UsedLineWidth(width(1.3f), css::ZoomFactor {1.0f, 2.0f}) == 1);
       CHECK(css::UsedLineWidth(width(0.1f), css::ZoomFactor {1.0f, 2.0f}) == 0.5f);
     }
+  }
+
+  TEST_CASE("Border sides", "[Rendering][Style]")
+  {
+    css::computed::BorderSide initial;
+    CHECK(initial.Color == css::computed::Color::GetCurrentColor());
+    CHECK(static_cast<css::computed::BorderStyle>(initial.Style) == css::computed::BorderStyle::None);
+    // A `none` border has no width to paint.
+    CHECK_FALSE(initial.NonZero());
+    CHECK_FALSE(initial.IsVisible());
+    CHECK_FALSE(initial.HasVisibleStyle());
+    CHECK(initial.ComputedWidth() == css::computed::LineWidth {0.0f});
+
+    css::computed::BorderSide solid;
+    solid.Style = static_cast<uint8>(css::computed::BorderStyle::Solid);
+    solid.Color = css::computed::Color {Colour {Colour::black}};
+    CHECK(solid.NonZero());
+    CHECK(solid.HasVisibleStyle());
+    CHECK(solid.IsVisible());
+    CHECK(solid.ComputedWidth() == solid.Width);
+    CHECK_FALSE(solid == initial);
+
+    // Transparent and hidden borders aren't visible.
+    auto transparent = solid;
+    transparent.Color = css::computed::Color {Colour {Colour::transparentBlack}};
+    CHECK(transparent.IsTransparent());
+    CHECK_FALSE(transparent.IsVisible());
+
+    auto hidden = solid;
+    hidden.Style = static_cast<uint8>(css::computed::BorderStyle::Hidden);
+    CHECK(hidden.HasHiddenStyle());
+    CHECK_FALSE(hidden.IsVisible());
+
+    // An unresolved (current) colour isn't known to be transparent.
+    CHECK_FALSE(initial.IsTransparent());
   }
 }

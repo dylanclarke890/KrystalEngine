@@ -928,6 +928,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Inline/Specified/InitialLetter.hpp
   include/Krystal.Web/Css/Inline/Specified/LineHeight.hpp
   include/Krystal.Web/Css/Inline/Specified/VerticalAlign.hpp
+  include/Krystal.Web/Css/Lists/Computed/Counters.hpp
   include/Krystal.Web/Css/Lists/Computed/ListStylePosition.hpp
   include/Krystal.Web/Css/Lists/Computed/ListStyleType.hpp
   include/Krystal.Web/Css/Lists/Generic/ListStylePosition.hpp
@@ -1900,6 +1901,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Inline/Computed/VerticalAlign.cpp
   src/Css/Inline/Computed/InitialLetter.cpp
   src/Css/Inline/InlineParsing.cpp
+  src/Css/Lists/Computed/Counters.cpp
   src/Css/Lists/Computed/ListStyleType.cpp
   src/Css/Lists/ListsParsing.cpp
   src/Css/Lists/Specified/CounterDirectives.cpp
@@ -3747,8 +3749,6 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Shapes/RectangleLayoutShape.hpp
   include/Krystal.Web/Rendering/Shapes/ShapeInterval.hpp
   include/Krystal.Web/Rendering/Shapes/ShapeOutsideInfo.hpp
-  include/Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp
-  include/Krystal.Web/Rendering/Style/CounterDirectives.hpp
   include/Krystal.Web/Rendering/Style/GridArea.hpp
   include/Krystal.Web/Rendering/Style/GridSpan.hpp
   include/Krystal.Web/Rendering/Style/LineBoxSizing.hpp
@@ -3837,6 +3837,7 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/SVG/SVGTextQuery.hpp
   include/Krystal.Web/Rendering/SVG/SVGVisitedRendererTracking.hpp
   include/Krystal.Web/Rendering/Tables/AutoTableLayout.hpp
+  include/Krystal.Web/Rendering/Tables/CollapsedBorder.hpp
   include/Krystal.Web/Rendering/Tables/FixedTableLayout.hpp
   include/Krystal.Web/Rendering/Tables/RenderTable.hpp
   include/Krystal.Web/Rendering/Tables/RenderTableCaption.hpp
@@ -3981,7 +3982,6 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Shapes/PolygonLayoutShape.cpp
   src/Rendering/Shapes/RectangleLayoutShape.cpp
   src/Rendering/Shapes/ShapeOutsideInfo.cpp
-  src/Rendering/Style/CounterDirectives.cpp
   src/Rendering/Style/GridSpan.cpp
   src/Css/AnchorPosition/Computed/PositionTryOrder.cpp
   src/Css/AnchorPosition/Computed/PositionVisibility.cpp

@@ -3860,7 +3860,7 @@
         "animation-wrapper": "CounterWrapper",
         "animation-wrapper-requires-override-parameters": [
           "css::PropertyId::CounterIncrement",
-          "&CounterDirectiveLists::Increment"
+          "&css::computed::Counters::Increment"
         ],
         "style-builder-custom": "All",
         "style-extractor-custom": true,
@@ -3871,7 +3871,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "RareData",
-          "CounterDirectives"
+          "Counters"
         ],
         "parser-function": "Parse<css::specified::CounterIncrement>"
       },
@@ -3888,7 +3888,7 @@
         "animation-wrapper": "CounterWrapper",
         "animation-wrapper-requires-override-parameters": [
           "css::PropertyId::CounterReset",
-          "&CounterDirectiveLists::Reset"
+          "&css::computed::Counters::Reset"
         ],
         "style-builder-custom": "All",
         "style-extractor-custom": true,
@@ -3899,7 +3899,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "RareData",
-          "CounterDirectives"
+          "Counters"
         ],
         "parser-function": "Parse<css::specified::CounterReset>",
         "parser-function-comment": "Current spec grammar is '[ <counter-name> <integer>? | <reversed-counter-name> <integer>? ]+ | none'"
@@ -3917,7 +3917,7 @@
         "animation-wrapper": "CounterWrapper",
         "animation-wrapper-requires-override-parameters": [
           "css::PropertyId::CounterSet",
-          "&CounterDirectiveLists::Set"
+          "&css::computed::Counters::Set"
         ],
         "style-builder-custom": "All",
         "style-extractor-custom": true,
@@ -3928,7 +3928,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "RareData",
-          "CounterDirectives"
+          "Counters"
         ],
         "parser-function": "Parse<css::specified::CounterSet>"
       },

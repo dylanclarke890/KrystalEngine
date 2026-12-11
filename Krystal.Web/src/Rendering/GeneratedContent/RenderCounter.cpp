@@ -209,14 +209,14 @@ namespace krys::web
       return next ? next->Renderer() : nullptr;
     }
 
-    KRYS_NODISCARD CounterDirectives ListItemCounterDirectives(RenderElement &renderer) noexcept
+    KRYS_NODISCARD css::computed::CounterEffects ListItemCounterEffects(RenderElement &renderer) noexcept
     {
       if (auto *item = DynamicDowncast<RenderListItem>(renderer))
       {
         return {
-          .ResetValue = null,
-          .IncrementValue = item->IsInReversedOrderedList() ? -1 : 1,
-          .SetValue = null,
+          .Reset = null,
+          .Increment = item->IsInReversedOrderedList() ? -1 : 1,
+          .Set = null,
         };
       }
       if (auto *element = renderer.GetElement())
@@ -225,17 +225,17 @@ namespace krys::web
         if (auto *list = htmlElement ? DynamicDowncast<HTMLOListElement>(*htmlElement) : nullptr)
         {
           return {
-            .ResetValue = list->StartValue(),
-            .IncrementValue = list->IsReversed() ? 1 : -1,
-            .SetValue = null,
+            .Reset = list->StartValue(),
+            .Increment = list->IsReversed() ? 1 : -1,
+            .Set = null,
           };
         }
         if (IsHTMLListElement(*element))
         {
           return {
-            .ResetValue = 0,
-            .IncrementValue = null,
-            .SetValue = null,
+            .Reset = 0,
+            .Increment = null,
+            .Set = null,
           };
         }
       }
@@ -279,52 +279,51 @@ namespace krys::web
         }
       }
 
-      auto directives = style.GetCounterDirectives().DirectivesFor(identifier.View());
+      auto directives = style.GetCounters().EffectsOn(identifier.View());
 
       if (identifier == u8"list-item")
       {
-        auto itemDirectives = ListItemCounterDirectives(renderer);
-        if (!directives.ResetValue)
+        auto itemDirectives = ListItemCounterEffects(renderer);
+        if (!directives.Reset)
         {
-          directives.ResetValue = itemDirectives.ResetValue;
+          directives.Reset = itemDirectives.Reset;
         }
-        if (!directives.IncrementValue)
+        if (!directives.Increment)
         {
-          directives.IncrementValue = itemDirectives.IncrementValue;
+          directives.Increment = itemDirectives.Increment;
         }
-        if (!directives.SetValue)
+        if (!directives.Set)
         {
-          directives.SetValue = itemDirectives.SetValue;
+          directives.Set = itemDirectives.Set;
         }
       }
 
       EnumSet<CounterNode::Type> type;
 
-      if (directives.SetValue)
+      if (directives.Set)
       {
         type.Add(CounterNode::Type::Set);
       }
-      if (directives.ResetValue)
+      if (directives.Reset)
       {
         type.Add(CounterNode::Type::Reset);
       }
-      if (directives.IncrementValue)
+      if (directives.Increment)
       {
         type.Add(CounterNode::Type::Increment);
       }
 
-      if (directives.SetValue)
+      if (directives.Set)
       {
-        return CounterPlan {type, *directives.SetValue};
+        return CounterPlan {type, *directives.Set};
       }
-      if (directives.ResetValue)
+      if (directives.Reset)
       {
-        return CounterPlan {
-          type, SaturatedSum<int32>(*directives.ResetValue, directives.IncrementValue.value_or(0))};
+        return CounterPlan {type, SaturatedSum<int32>(*directives.Reset, directives.Increment.value_or(0))};
       }
-      if (directives.IncrementValue)
+      if (directives.Increment)
       {
-        return CounterPlan {type, *directives.IncrementValue};
+        return CounterPlan {type, *directives.Increment};
       }
       return null;
     }
@@ -372,7 +371,7 @@ namespace krys::web
         RenderElement *current = currentRenderer;
         while (current && !current->HasCounterNodeMap())
         {
-          if (!current->Style().GetCounterDirectives().IsEmpty())
+          if (!current->Style().GetCounters().IsEmpty())
           {
             previousRenderers.push_back(current);
           }
@@ -729,8 +728,7 @@ namespace krys::web
   void RenderCounter::RendererStyleChanged(RenderElement &renderer, const RenderStyle *oldStyle,
                                            const RenderStyle &newStyle) noexcept
   {
-    if ((!oldStyle || oldStyle->GetCounterDirectives().IsEmpty())
-        && newStyle.GetCounterDirectives().IsEmpty())
+    if ((!oldStyle || oldStyle->GetCounters().IsEmpty()) && newStyle.GetCounters().IsEmpty())
     {
       return;
     }
@@ -747,14 +745,14 @@ namespace krys::web
       return; // cannot have generated content or if it can have, it will be handled during attaching
     }
 
-    const auto &newDirectives = newStyle.GetCounterDirectives();
-    if (!oldStyle || oldStyle->GetCounterDirectives().IsEmpty() || newDirectives.IsEmpty())
+    const auto &newDirectives = newStyle.GetCounters();
+    if (!oldStyle || oldStyle->GetCounters().IsEmpty() || newDirectives.IsEmpty())
     {
       if (renderer.HasCounterNodeMap())
       {
         RenderCounter::DestroyCounterNodes(renderer);
       }
-      for (const auto &name : newDirectives.CounterNames())
+      for (const auto &name : newDirectives.Names())
       {
         // We must create this node here, because the added node may be a node with no display such as
         // as those created by the increment or reset directives and the re-layout that will happen will
@@ -764,14 +762,14 @@ namespace krys::web
       return;
     }
 
-    const auto &oldDirectives = oldStyle->GetCounterDirectives();
-    const auto oldNames = oldDirectives.CounterNames();
-    const auto newNames = newDirectives.CounterNames();
+    const auto &oldDirectives = oldStyle->GetCounters();
+    const auto oldNames = oldDirectives.Names();
+    const auto newNames = newDirectives.Names();
     for (const auto &name : newNames)
     {
       if (std::ranges::contains(oldNames, name))
       {
-        if (oldDirectives.DirectivesFor(name.View()) == newDirectives.DirectivesFor(name.View()))
+        if (oldDirectives.EffectsOn(name.View()) == newDirectives.EffectsOn(name.View()))
         {
           continue;
         }

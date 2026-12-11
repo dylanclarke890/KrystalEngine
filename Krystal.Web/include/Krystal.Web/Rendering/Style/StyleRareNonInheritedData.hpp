@@ -40,6 +40,7 @@
 #include "Krystal.Web/Css/Contain/Computed/ContainerName.hpp"
 #include "Krystal.Web/Css/Grid/Computed/ItemTolerance.hpp"
 #include "Krystal.Web/Css/Inline/Computed/InitialLetter.hpp"
+#include "Krystal.Web/Css/Lists/Computed/Counters.hpp"
 #include "Krystal.Web/Css/Masking/Computed/Clip.hpp"
 #include "Krystal.Web/Css/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/Css/Masking/Computed/MaskBorder.hpp"
@@ -79,7 +80,6 @@
 #include "Krystal.Web/Css/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/Css/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
-#include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
 #include <memory>
 
 namespace krys::web
@@ -141,7 +141,7 @@ namespace krys::web
     css::computed::ScrollMarginBox ScrollMargin {0_css_px};
     css::computed::ScrollPaddingBox ScrollPadding {css::keywords::Auto {}};
 
-    CounterDirectiveLists CounterDirectives;
+    css::computed::Counters Counters;
 
     css::computed::WillChange WillChange;
 

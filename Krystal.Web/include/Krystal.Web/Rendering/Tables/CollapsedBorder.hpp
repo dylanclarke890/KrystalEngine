@@ -1,0 +1,84 @@
+﻿#pragma once
+
+#include "Krystal.Core/Enum.hpp"
+#include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BorderSide.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
+#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
+
+namespace krys::web
+{
+  /// @brief The border that wins at an edge in the collapsing border model, and the box it comes from.
+  /// @note A default-constructed one is no border: it doesn't exist.
+  // https://drafts.csswg.org/css-tables-3/#border-conflict-resolution-algorithm
+  class CollapsedBorder
+  {
+  private:
+    Colour _colour;
+    // Whether the border's colour is transparent, which `_colour` (resolved by the caller) doesn't keep.
+    bool _transparent {false};
+    css::computed::BorderStyle _style {css::computed::BorderStyle::None};
+    BorderPrecedence _precedence {BorderPrecedence::Off};
+    // The width when the style draws a line; see `Width()`.
+    LayoutUnit _width;
+
+  public:
+    CollapsedBorder() noexcept = default;
+
+    /// @brief The border that @p side gives, drawn in @p colour, from a box of @p precedence.
+    CollapsedBorder(const css::computed::BorderSide &side, Colour colour, BorderPrecedence precedence,
+                    css::ZoomFactor zoom) noexcept
+        : _colour(krys::move(colour)), _transparent(side.IsTransparent()), _style(side.GetStyle()),
+          _precedence(precedence), _width(side.NonZero() ? css::Evaluate<LayoutUnit>(side.Width, zoom) : 0_lu)
+    {
+    }
+
+    /// @brief Whether a box gave this border; the default doesn't.
+    KRYS_NODISCARD bool Exists() const noexcept
+    {
+      return _precedence != BorderPrecedence::Off;
+    }
+
+    /// @brief The width the border takes: 0 for `none` and `hidden`.
+    KRYS_NODISCARD LayoutUnit Width() const noexcept
+    {
+      return _style > css::computed::BorderStyle::Hidden ? _width : 0_lu;
+    }
+
+    KRYS_NODISCARD css::computed::BorderStyle Style() const noexcept
+    {
+      return _style;
+    }
+
+    KRYS_NODISCARD const Colour &GetColor() const noexcept
+    {
+      return _colour;
+    }
+
+    KRYS_NODISCARD bool IsTransparent() const noexcept
+    {
+      return _transparent;
+    }
+
+    KRYS_NODISCARD BorderPrecedence Precedence() const noexcept
+    {
+      return _precedence;
+    }
+
+    /// @brief Whether the two borders differ at most in colour.
+    KRYS_NODISCARD bool IsSameIgnoringColor(const CollapsedBorder &other) const noexcept
+    {
+      return Width() == other.Width() && _style == other._style && _precedence == other._precedence;
+    }
+
+    /// @brief The part of a collapsed border of @p borderWidth that lies on one side of the grid line: half,
+    /// floored to device pixels, with the odd device pixel going to the side that @p roundUp is set for.
+    KRYS_NODISCARD static LayoutUnit AdjustedCollapsedBorderWidth(float borderWidth, float deviceScaleFactor,
+                                                                  bool roundUp) noexcept
+    {
+      float onePixel = 1 / deviceScaleFactor;
+      return LayoutUnit {FloorToDevicePixel((borderWidth + (roundUp ? onePixel : 0)) / 2, deviceScaleFactor)};
+    }
+  };
+}
