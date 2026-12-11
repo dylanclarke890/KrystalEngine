@@ -51,7 +51,6 @@
 #include "Krystal.Web/Css/Values/Parsing/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Css/Values/Traits/NoConversionDataRequiredTag.hpp"

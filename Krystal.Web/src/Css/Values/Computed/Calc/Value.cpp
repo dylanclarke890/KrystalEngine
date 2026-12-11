@@ -31,7 +31,6 @@
  */
 
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/Computed/Calc/TreeCopy.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
@@ -75,7 +74,7 @@ namespace krys::web::css::computed::calc
 
   calc::Tree Value::CopyTree() const noexcept
   {
-    return calc::Copy(_tree);
+    return _tree;
   }
 
   Child Value::CopyRoot() const noexcept

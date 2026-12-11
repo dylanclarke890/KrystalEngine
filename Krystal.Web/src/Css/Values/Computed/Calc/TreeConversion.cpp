@@ -28,10 +28,9 @@
 #include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Executor.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKey.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/TreeMappings.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp"
 #include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
@@ -261,7 +260,7 @@ namespace krys::web::css::computed::calc
   specified::calc::Child ToSpecified(const IndirectNode<CalculationOp> &root,
                                      const ToSpecifiedConversionOptions &options) noexcept
   {
-    using CalcOp = specified::calc::ToCalcTreeOp<CalculationOp>;
+    using CalcOp = typename CalculationOp::Specified;
 
     auto op = krys::apply([&](const auto &...x) { return CalcOp {ToSpecified(x, options)...}; }, *root);
 
@@ -429,7 +428,7 @@ namespace krys::web::css::computed::calc
   Child ToComputed(const specified::calc::IndirectNode<Op> &root,
                    const ToComputedConversionOptions &options) noexcept
   {
-    using CalculationOp = specified::calc::ToCalculationTreeOp<Op>;
+    using CalculationOp = typename Op::Computed;
 
     return CreateChild(
       krys::apply([&](const auto &...x) { return CalculationOp {ToComputed(x, options)...}; }, *root));

@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Values/Computed/Calc/TreeCopy.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/TreeTraversal.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
@@ -56,16 +55,20 @@ namespace krys::web::css::computed::calc::tests
     CHECK(children == 3);
   }
 
-  TEST_CASE("Style calc Tree(Copy)", "[Style][Calc][Tree]")
+  TEST_CASE("Style calc Tree(copying)", "[Style][Calc][Tree]")
   {
     auto tree =
       Tree {.Root = Add(CreateDimension(1.0),
                         CreateChild(Min {.Children = ChildList(CreatePercentage(10.0), CreateNumber(2.0))}))};
-    auto copy = calc::Copy(tree);
+    auto copy = tree;
     CHECK(copy == tree);
+    // The copy owns its own nodes.
+    CHECK(std::get<IndirectNode<Sum>>(copy.Root.Value).Op.get()
+          != std::get<IndirectNode<Sum>>(tree.Root.Value).Op.get());
 
     auto blend = Tree {.Root = BlendChildren(CreateDimension(0.0), CreateDimension(10.0), 0.5)};
-    CHECK(calc::Copy(blend) == blend);
+    auto blendCopy = blend;
+    CHECK(blendCopy == blend);
   }
 
   TEST_CASE("Style calc Tree(Evaluate)", "[Style][Calc][Tree]")

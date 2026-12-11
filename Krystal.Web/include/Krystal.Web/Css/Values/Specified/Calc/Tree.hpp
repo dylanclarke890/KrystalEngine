@@ -34,8 +34,47 @@
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/CalcType.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/Operator.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
+
+namespace krys::web::css
+{
+  struct ComputedStyleDependencies;
+}
+
+namespace krys::web::css::computed::calc
+{
+  struct Abs;
+  struct Acos;
+  struct Asin;
+  struct Atan;
+  struct Atan2;
+  struct Clamp;
+  struct Cos;
+  struct Exp;
+  struct Hypot;
+  struct Invert;
+  struct Log;
+  struct Max;
+  struct Min;
+  struct Mod;
+  struct Negate;
+  struct Pow;
+  struct Product;
+  struct Progress;
+  struct Random;
+  struct Rem;
+  struct RoundDown;
+  struct RoundNearest;
+  struct RoundToZero;
+  struct RoundUp;
+  struct Sign;
+  struct Sin;
+  struct Sqrt;
+  struct Sum;
+  struct Tan;
+}
 
 namespace krys::web::css::specified
 {
@@ -189,6 +228,28 @@ namespace krys::web::css::specified::calc
     calc::Type Type;
     UniquePtr<Operation> Op;
 
+    IndirectNode(calc::Type type, UniquePtr<Operation> op) noexcept : Type {type}, Op {krys::move(op)}
+    {
+    }
+
+    // Copies are deep: a tree owns its nodes.
+    IndirectNode(const IndirectNode &other) noexcept
+        : Type {other.Type}, Op {CreateUnique<Operation>(*other.Op)}
+    {
+    }
+
+    IndirectNode(IndirectNode &&) noexcept = default;
+
+    IndirectNode &operator=(const IndirectNode &other) noexcept
+    {
+      auto op = CreateUnique<Operation>(*other.Op);
+      Type = other.Type;
+      Op = krys::move(op);
+      return *this;
+    }
+
+    IndirectNode &operator=(IndirectNode &&) noexcept = default;
+
     KRYS_NODISCARD const Operation &operator*() const noexcept
     {
       return *Op;
@@ -272,9 +333,13 @@ namespace krys::web::css::specified::calc
 
     List<Child> Value;
 
+    Children(const Children &) noexcept;
+
     Children(Children &&) noexcept;
 
     Children(List<Child> &&) noexcept;
+
+    Children &operator=(const Children &) noexcept;
 
     Children &operator=(Children &&) noexcept;
 
@@ -327,6 +392,9 @@ namespace krys::web::css::specified::calc
 
   struct Sum
   {
+    constexpr static auto Op = Operator::Sum;
+    using Computed = computed::calc::Sum;
+
     calc::Children Children;
 
     bool operator==(const Sum &) const noexcept = default;
@@ -334,6 +402,9 @@ namespace krys::web::css::specified::calc
 
   struct Product
   {
+    constexpr static auto Op = Operator::Product;
+    using Computed = computed::calc::Product;
+
     calc::Children Children;
 
     bool operator==(const Product &) const noexcept = default;
@@ -341,6 +412,9 @@ namespace krys::web::css::specified::calc
 
   struct Negate
   {
+    constexpr static auto Op = Operator::Negate;
+    using Computed = computed::calc::Negate;
+
     Child A;
 
     bool operator==(const Negate &) const noexcept = default;
@@ -348,6 +422,9 @@ namespace krys::web::css::specified::calc
 
   struct Invert
   {
+    constexpr static auto Op = Operator::Invert;
+    using Computed = computed::calc::Invert;
+
     Child A;
 
     bool operator==(const Invert &) const noexcept = default;
@@ -358,6 +435,9 @@ namespace krys::web::css::specified::calc
   // Comparison Functions - https://drafts.csswg.org/css-values-4/#comp-func
   struct Min
   {
+    constexpr static auto Op = Operator::Min;
+    using Computed = computed::calc::Min;
+
     constexpr static auto Id = ValueId::Min;
 
     // <min()>   = min( <calc-sum># )
@@ -374,6 +454,9 @@ namespace krys::web::css::specified::calc
 
   struct Max
   {
+    constexpr static auto Op = Operator::Max;
+    using Computed = computed::calc::Max;
+
     constexpr static auto Id = ValueId::Max;
 
     // <max()>   = max( <calc-sum># )
@@ -390,6 +473,9 @@ namespace krys::web::css::specified::calc
 
   struct Clamp
   {
+    constexpr static auto Op = Operator::Clamp;
+    using Computed = computed::calc::Clamp;
+
     constexpr static auto Id = ValueId::Clamp;
 
     // <clamp()> = clamp( [ <calc-sum> | none ], <calc-sum>, [ <calc-sum> | none ] )
@@ -409,6 +495,9 @@ namespace krys::web::css::specified::calc
   // Stepped Value Functions - https://drafts.csswg.org/css-values-4/#round-func
   struct RoundNearest
   {
+    constexpr static auto Op = Operator::RoundNearest;
+    using Computed = computed::calc::RoundNearest;
+
     constexpr static auto Id = ValueId::Nearest;
 
     // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
@@ -434,6 +523,9 @@ namespace krys::web::css::specified::calc
 
   struct RoundUp
   {
+    constexpr static auto Op = Operator::RoundUp;
+    using Computed = computed::calc::RoundUp;
+
     constexpr static auto Id = ValueId::Up;
 
     // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
@@ -459,6 +551,9 @@ namespace krys::web::css::specified::calc
 
   struct RoundDown
   {
+    constexpr static auto Op = Operator::RoundDown;
+    using Computed = computed::calc::RoundDown;
+
     constexpr static auto Id = ValueId::Down;
 
     // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
@@ -484,6 +579,9 @@ namespace krys::web::css::specified::calc
 
   struct RoundToZero
   {
+    constexpr static auto Op = Operator::RoundToZero;
+    using Computed = computed::calc::RoundToZero;
+
     constexpr static auto Id = ValueId::ToZero;
 
     // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
@@ -509,6 +607,9 @@ namespace krys::web::css::specified::calc
 
   struct Mod
   {
+    constexpr static auto Op = Operator::Mod;
+    using Computed = computed::calc::Mod;
+
     constexpr static auto Id = ValueId::Mod;
 
     // <mod()>   = mod( <calc-sum>, <calc-sum> )
@@ -527,6 +628,9 @@ namespace krys::web::css::specified::calc
 
   struct Rem
   {
+    constexpr static auto Op = Operator::Rem;
+    using Computed = computed::calc::Rem;
+
     constexpr static auto Id = ValueId::Rem;
 
     // <rem()>   = rem( <calc-sum>, <calc-sum> )
@@ -546,6 +650,9 @@ namespace krys::web::css::specified::calc
   // Trigonometric Functions - https://drafts.csswg.org/css-values-4/#trig-funcs
   struct Sin
   {
+    constexpr static auto Op = Operator::Sin;
+    using Computed = computed::calc::Sin;
+
     constexpr static auto Id = ValueId::Sin;
 
     // <sin()>   = sin( <calc-sum> )
@@ -561,6 +668,9 @@ namespace krys::web::css::specified::calc
 
   struct Cos
   {
+    constexpr static auto Op = Operator::Cos;
+    using Computed = computed::calc::Cos;
+
     constexpr static auto Id = ValueId::Cos;
 
     // <cos()>   = cos( <calc-sum> )
@@ -576,6 +686,9 @@ namespace krys::web::css::specified::calc
 
   struct Tan
   {
+    constexpr static auto Op = Operator::Tan;
+    using Computed = computed::calc::Tan;
+
     constexpr static auto Id = ValueId::Tan;
 
     // <tan()>   = tan( <calc-sum> )
@@ -591,6 +704,9 @@ namespace krys::web::css::specified::calc
 
   struct Asin
   {
+    constexpr static auto Op = Operator::Asin;
+    using Computed = computed::calc::Asin;
+
     constexpr static auto Id = ValueId::Asin;
 
     // <asin()>  = asin( <calc-sum> )
@@ -606,6 +722,9 @@ namespace krys::web::css::specified::calc
 
   struct Acos
   {
+    constexpr static auto Op = Operator::Acos;
+    using Computed = computed::calc::Acos;
+
     constexpr static auto Id = ValueId::Acos;
 
     // <acos()>  = acos( <calc-sum> )
@@ -621,6 +740,9 @@ namespace krys::web::css::specified::calc
 
   struct Atan
   {
+    constexpr static auto Op = Operator::Atan;
+    using Computed = computed::calc::Atan;
+
     constexpr static auto Id = ValueId::Atan;
 
     // <atan()>  = atan( <calc-sum> )
@@ -636,6 +758,9 @@ namespace krys::web::css::specified::calc
 
   struct Atan2
   {
+    constexpr static auto Op = Operator::Atan2;
+    using Computed = computed::calc::Atan2;
+
     constexpr static auto Id = ValueId::Atan2;
 
     // <atan2()> = atan2( <calc-sum>, <calc-sum> )
@@ -654,6 +779,9 @@ namespace krys::web::css::specified::calc
   // Exponential Functions - https://drafts.csswg.org/css-values-4/#exponent-funcs
   struct Pow
   {
+    constexpr static auto Op = Operator::Pow;
+    using Computed = computed::calc::Pow;
+
     constexpr static auto Id = ValueId::Pow;
 
     // <pow()>   = pow( <calc-sum>, <calc-sum> )
@@ -671,6 +799,9 @@ namespace krys::web::css::specified::calc
 
   struct Sqrt
   {
+    constexpr static auto Op = Operator::Sqrt;
+    using Computed = computed::calc::Sqrt;
+
     constexpr static auto Id = ValueId::Sqrt;
 
     // <sqrt()>  = sqrt( <calc-sum> )
@@ -686,6 +817,9 @@ namespace krys::web::css::specified::calc
 
   struct Hypot
   {
+    constexpr static auto Op = Operator::Hypot;
+    using Computed = computed::calc::Hypot;
+
     constexpr static auto Id = ValueId::Hypot;
 
     // <hypot()> = hypot( <calc-sum># )
@@ -702,6 +836,9 @@ namespace krys::web::css::specified::calc
 
   struct Log
   {
+    constexpr static auto Op = Operator::Log;
+    using Computed = computed::calc::Log;
+
     constexpr static auto Id = ValueId::Log;
 
     // <log()>   = log( <calc-sum>, <calc-sum>? )
@@ -719,6 +856,9 @@ namespace krys::web::css::specified::calc
 
   struct Exp
   {
+    constexpr static auto Op = Operator::Exp;
+    using Computed = computed::calc::Exp;
+
     constexpr static auto Id = ValueId::Exp;
 
     // <exp()>   = exp( <calc-sum> )
@@ -735,6 +875,9 @@ namespace krys::web::css::specified::calc
   // Sign-Related Functions - https://drafts.csswg.org/css-values-4/#sign-funcs
   struct Abs
   {
+    constexpr static auto Op = Operator::Abs;
+    using Computed = computed::calc::Abs;
+
     constexpr static auto Id = ValueId::Abs;
 
     // <abs()>   = abs( <calc-sum> )
@@ -750,6 +893,9 @@ namespace krys::web::css::specified::calc
 
   struct Sign
   {
+    constexpr static auto Op = Operator::Sign;
+    using Computed = computed::calc::Sign;
+
     constexpr static auto Id = ValueId::Sign;
 
     // <sign()>  = sign( <calc-sum> )
@@ -766,6 +912,9 @@ namespace krys::web::css::specified::calc
   // Random Function - https://drafts.csswg.org/css-values-5/#random
   struct Random
   {
+    constexpr static auto Op = Operator::Random;
+    using Computed = computed::calc::Random;
+
     constexpr static auto Id = ValueId::Random;
 
     // <random-value-sharing> = [ [ auto | <dashed-ident> ] || element-shared ] | fixed <number [0,1]>
@@ -812,6 +961,9 @@ namespace krys::web::css::specified::calc
   // Progress-Related Functions - https://drafts.csswg.org/css-values-5/#progress
   struct Progress
   {
+    constexpr static auto Op = Operator::Progress;
+    using Computed = computed::calc::Progress;
+
     constexpr static auto Id = ValueId::Progress;
 
     // <progress()> = progress( <calc-sum>, <calc-sum>, <calc-sum> )
@@ -1101,6 +1253,12 @@ namespace krys::web::css::specified::calc
   {
     return CreateChild(NonCanonicalDimension {.Value = value, .Unit = a.Unit});
   }
+
+  // MARK: Dependencies
+
+  /// @brief Adds what evaluating @p tree depends on, such as font-relative units or anchors, to @p
+  /// dependencies.
+  void CollectDependencies(const Tree &tree, ComputedStyleDependencies &dependencies) noexcept;
 
   // MARK: Tuple Conformance
 
@@ -1417,6 +1575,16 @@ namespace krys::web::css::specified::calc
   }
 
   // MARK: Children Definition
+
+  inline Children::Children(const Children &other) noexcept : Value(other.Value)
+  {
+  }
+
+  inline Children &Children::operator=(const Children &other) noexcept
+  {
+    Value = other.Value;
+    return *this;
+  }
 
   inline Children::Children(Children &&other) noexcept : Value(krys::move(other.Value))
   {

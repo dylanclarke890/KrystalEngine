@@ -3,9 +3,6 @@
 #include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/TreeComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/TreeCopy.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/TreeNumericIdentity.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
@@ -125,7 +122,7 @@ namespace krys::web::css::specified::calc::tests
     CHECK(a == b);
     CHECK_FALSE(a == c);
 
-    auto copy = Copy(a);
+    auto copy = a;
     CHECK(copy == a);
     // The copy owns its own nodes.
     CHECK(std::get<IndirectNode<Sum>>(copy.Root.Value).Op.get()
@@ -135,10 +132,8 @@ namespace krys::web::css::specified::calc::tests
       CreateChild(Anchor {.ElementName = u8"--a", .Side = AnchorSide {ValueId::Top}, .Fallback = Px(4.0)},
                   Type::CreateLength()),
       Type::CreateLength());
-    CHECK(Copy(anchor) == anchor);
-
-    auto side = Copy(AnchorSide {Percent(10.0)});
-    CHECK(krys::HoldsAlternative<Child>(side));
+    auto anchorCopy = anchor;
+    CHECK(anchorCopy == anchor);
   }
 
   TEST_CASE("Tree(destructuring)", "[CSS][Calc][Tree]")
@@ -175,20 +170,6 @@ namespace krys::web::css::specified::calc::tests
     ForAllChildNodes(CreateChild(Add(Px(1.0), Px(2.0)), Type::CreateLength()),
                      [&](const Child &) { ++count; });
     CHECK(count == 2);
-  }
-
-  TEST_CASE("Tree(numeric identity)", "[CSS][Calc][Tree]")
-  {
-    STATIC_CHECK(NumberOfNumericIdentityTypes == 64);
-    CHECK(ToNumericIdentity(Number {.Value = 1.0}) == NumericIdentity::Number);
-    CHECK(ToNumericIdentity(std::get<CanonicalDimension>(Px(1.0).Value)) == NumericIdentity::PX);
-    CHECK(ToNumericIdentity(std::get<NonCanonicalDimension>(Em(1.0).Value)) == NumericIdentity::EM);
-    CHECK(ToNumericIdentity(std::get<NonCanonicalDimension>(CreateNumeric(1.0, UnitType::in).Value))
-          == NumericIdentity::INCH);
-    CHECK(IsLength(NumericIdentity::PX));
-    CHECK(IsLength(NumericIdentity::CQMAX));
-    CHECK_FALSE(IsLength(NumericIdentity::DEG));
-    CHECK_FALSE(IsLength(NumericIdentity::Percentage));
   }
 
   TEST_CASE("Tree(computed style dependencies)", "[CSS][Calc][Tree]")

@@ -28,10 +28,9 @@
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Executor.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKey.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/TreeMappings.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp"
 #include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
 
@@ -95,7 +94,7 @@ namespace krys::web::css::specified::calc
       return null;
     }
 
-    return ExecuteOperation<ToCalculationTreeOp<Op>::Op>(args.value()...);
+    return ExecuteOperation<Op::Op>(args.value()...);
   }
 
   template <typename Op>
@@ -103,16 +102,16 @@ namespace krys::web::css::specified::calc
                                                                    const EvaluationOptions &options) noexcept
   {
     bool failure = false;
-    auto result = ExecuteOperation<ToCalculationTreeOp<Op>::Op>(op->Children.Value,
-                                                                [&](const auto &child) -> double
-                                                                {
-                                                                  if (auto value = Evaluate(child, options))
-                                                                  {
-                                                                    return *value;
-                                                                  }
-                                                                  failure = true;
-                                                                  return Limits<double>::quiet_NaN();
-                                                                });
+    auto result = ExecuteOperation<Op::Op>(op->Children.Value,
+                                           [&](const auto &child) -> double
+                                           {
+                                             if (auto value = Evaluate(child, options))
+                                             {
+                                               return *value;
+                                             }
+                                             failure = true;
+                                             return Limits<double>::quiet_NaN();
+                                           });
 
     if (failure)
     {
@@ -295,7 +294,7 @@ namespace krys::web::css::specified::calc
       return null;
     }
 
-    return ExecuteOperation<ToCalculationTreeOp<Random>::Op>(*randomBaseValue, *min, *max, *step);
+    return ExecuteOperation<Random::Op>(*randomBaseValue, *min, *max, *step);
   }
 
   Maybe<double> Evaluate(const IndirectNode<Anchor> &anchor, const EvaluationOptions &options) noexcept
@@ -371,7 +370,7 @@ namespace krys::web::css::specified::calc
     {
       argument = deg2rad(*argument);
     }
-    return ExecuteOperation<ToCalculationTreeOp<Op>::Op>(*argument);
+    return ExecuteOperation<Op::Op>(*argument);
   }
 
   Maybe<double> Evaluate(const IndirectNode<Sin> &root, const EvaluationOptions &options) noexcept

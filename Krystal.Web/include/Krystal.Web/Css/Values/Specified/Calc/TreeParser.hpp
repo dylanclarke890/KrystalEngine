@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 
 namespace krys::web::css
 {
