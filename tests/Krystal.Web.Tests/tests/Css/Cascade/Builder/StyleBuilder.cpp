@@ -22,6 +22,7 @@ namespace krys::web::css::tests
     struct BlockOptions
     {
       ScopeOrdinal StyleScopeOrdinal {ScopeOrdinal::Element};
+      css::FromStyleAttribute FromStyleAttribute {css::FromStyleAttribute::No};
       CascadeLayerPriority CascadeLayerPriority {RuleSet::CascadeLayerPriorityForUnlayered};
     };
 
@@ -29,6 +30,7 @@ namespace krys::web::css::tests
     {
       return MatchedProperties {.Properties = ImmutableDeclarations(css),
                                 .StyleScopeOrdinal = options.StyleScopeOrdinal,
+                                .FromStyleAttribute = options.FromStyleAttribute,
                                 .CascadeLayerPriority = options.CascadeLayerPriority};
     }
 
@@ -83,7 +85,10 @@ namespace krys::web::css::tests
     };
   }
 
-  TEST_CASE_METHOD(BuilderTestFixture, "StyleBuilder: the cascade", "[Style][StyleBuilder]")
+  TEST_CASE_METHOD(
+    BuilderTestFixture, "StyleBuilder: the cascade",
+    "[Style][StyleBuilder][css-cascade-5:initial-values][css-cascade-5:initial][css-cascade-5:inherit]"
+    "[css-cascade-5:inherit-initial]")
   {
     SECTION("The winning declaration of each property is applied")
     {
@@ -149,7 +154,9 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderTestFixture, "StyleBuilder: revert and revert-layer", "[Style][StyleBuilder]")
+  TEST_CASE_METHOD(BuilderTestFixture, "StyleBuilder: revert and revert-layer",
+                   "[Style][StyleBuilder][css-cascade-5:defaulting-keywords][css-cascade-5:default]"
+                   "[css-cascade-5:revert-layer]")
   {
     SECTION("revert rolls back to the user agent origin")
     {
@@ -181,6 +188,74 @@ namespace krys::web::css::tests
       Matched->AuthorDeclarations.push_back(Block(u8"--x: revert"));
       Build();
       CHECK(Custom(u8"--x") == "ua");
+    }
+
+    SECTION("revert in the user agent origin is unset")
+    {
+      ParentStyle.SetOpacity(css::computed::Opacity {0.75f});
+      Matched->UserAgentDeclarations.push_back(Block(u8"opacity: 0.5; opacity: revert"));
+      Build();
+      CHECK(Style.Opacity() == ComputedStyle::InitialOpacity());
+    }
+
+    SECTION("revert in the user origin rolls back to the user agent origin")
+    {
+      Matched->UserAgentDeclarations.push_back(Block(u8"opacity: 0.5"));
+      Matched->UserDeclarations.push_back(Block(u8"opacity: 0.25; opacity: revert"));
+      Build();
+      CHECK(Style.Opacity() == css::computed::Opacity {0.5f});
+    }
+
+    SECTION("revert rolls back presentational hints with the author origin")
+    {
+      Matched->UserAgentDeclarations.push_back(Block(u8"opacity: 0.5"));
+      Matched->AuthorDeclarations.push_back(Block(
+        u8"opacity: 0.25", {.CascadeLayerPriority = RuleSet::CascadeLayerPriorityForPresentationalHints}));
+      Matched->AuthorDeclarations.push_back(Block(u8"opacity: revert"));
+      Build();
+      CHECK(Style.Opacity() == css::computed::Opacity {0.5f});
+    }
+
+    SECTION("revert-layer in the lowest layer rolls back to presentational hints, then the previous origin")
+    {
+      Matched->UserAgentDeclarations.push_back(Block(u8"opacity: 0.5; width: 1px"));
+      Matched->AuthorDeclarations.push_back(Block(
+        u8"opacity: 0.25", {.CascadeLayerPriority = RuleSet::CascadeLayerPriorityForPresentationalHints}));
+      Matched->AuthorDeclarations.push_back(
+        Block(u8"opacity: revert-layer; width: revert-layer", {.CascadeLayerPriority = 1}));
+      Build();
+      CHECK(Style.Opacity() == css::computed::Opacity {0.25f});
+      CHECK(Serialised(Style.Width()) == "1px");
+    }
+
+    SECTION(
+      "An important revert-layer rolls back past the declarations between its normal and important levels")
+    {
+      Matched->AuthorDeclarations.push_back(Block(u8"opacity: 0.25", {.CascadeLayerPriority = 1}));
+      Matched->AuthorDeclarations.push_back(
+        Block(u8"opacity: revert-layer !important", {.CascadeLayerPriority = 2}));
+      Matched->AuthorDeclarations.push_back(Block(u8"opacity: 0.5 !important", {.CascadeLayerPriority = 3}));
+      Matched->AuthorDeclarations.push_back(Block(u8"opacity: 0.75"));
+      Build();
+      CHECK(Style.Opacity() == css::computed::Opacity {0.25f});
+    }
+
+    SECTION("An important revert-layer in the style attribute keeps the important author rules")
+    {
+      Matched->AuthorDeclarations.push_back(Block(u8"opacity: 0.25 !important", {.CascadeLayerPriority = 1}));
+      Matched->AuthorDeclarations.push_back(
+        Block(u8"opacity: revert-layer !important", {.FromStyleAttribute = css::FromStyleAttribute::Yes}));
+      Build();
+      CHECK(Style.Opacity() == css::computed::Opacity {0.25f});
+    }
+
+    SECTION("revert-layer on one of a logical pair reverts the other")
+    {
+      Matched->AuthorDeclarations.push_back(Block(u8"height: 100px", {.CascadeLayerPriority = 1}));
+      Matched->AuthorDeclarations.push_back(Block(u8"height: 200px", {.CascadeLayerPriority = 2}));
+      Matched->AuthorDeclarations.push_back(Block(u8"block-size: revert-layer", {.CascadeLayerPriority = 2}));
+      Build();
+      CHECK(Serialised(Style.Height()) == "100px");
     }
   }
 

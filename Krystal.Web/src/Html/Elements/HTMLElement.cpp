@@ -1190,8 +1190,8 @@ namespace krys::web
   {
     if (namespaceURI == null)
     {
-      if (localName == u8"align" || localName == u8"contenteditable" || localName == u8"hidden"
-          || localName == u8"lang" || localName == u8"draggable")
+      if (localName == u8"align" || localName == u8"contenteditable" || localName == u8"lang"
+          || localName == u8"draggable")
       {
         return true;
       }
@@ -1259,19 +1259,6 @@ namespace krys::web
         }
       }
       AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalUserModify, userModifyValue);
-    }
-    else if (localName == u8"hidden")
-    {
-      // The hiddenUntilFoundEnabled setting is on by default.
-      if (html::EnumeratedAttribute<"hidden", HTMLElement>::ResolveState(value)
-          == html::HiddenAttributeState::UntilFound)
-      {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::ContentVisibility, css::ValueId::Hidden);
-      }
-      else
-      {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::Display, css::ValueId::None);
-      }
     }
     else if (localName == u8"draggable")
     {

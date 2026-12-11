@@ -250,7 +250,7 @@ namespace krys::web::css::tests
           == Red);
   }
 
-  TEST_CASE("StyleTreeResolver: shadow trees", "[Style][StyleTreeResolver]")
+  TEST_CASE("StyleTreeResolver: shadow trees", "[Style][StyleTreeResolver][css-cascade-5:inheriting]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><div id=host style="color: rgb(255, 0, 0)"><span id=light></span></div>)html"};

@@ -69,11 +69,6 @@ namespace krys::web
     {
       return true;
     }
-
-  protected:
-    void CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
-                                                const DOMStringAtom &namespaceURI, DOMStringView value,
-                                                css::MutableStyleProperties &style) noexcept override;
   };
 }
 

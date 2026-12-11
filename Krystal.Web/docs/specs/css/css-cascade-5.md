@@ -181,56 +181,66 @@ Status: reviewed (2026-12-11)
 
 ### [6.5. Precedence of Non-CSS Presentational Hints](https://drafts.csswg.org/css-cascade-5/#preshint)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: hints are author-origin declarations below every author layer (RuleSet::CascadeLayerPriorityForPresentationalHints), added first by ElementRuleCollector::MatchAllRules: above user declarations, rolled back by revert like author ones, and kept by revert-layer. HTML's user agent style sheet rules (dir, hidden) are in html.css, not hints.
 <!-- definitions: author-presentational-hint-origin -->
 
 ## [7. Defaulting](https://drafts.csswg.org/css-cascade-5/#defaulting)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: StyleBuilder applies each winning declaration; properties without one keep the initial or inherited value their style starts with (StyleResolver).
 
 ### [7.1. Initial Values](https://drafts.csswg.org/css-cascade-5/#initial-values)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: the generated ComputedStyle::Initial* values and PropertyInitialValues.
 <!-- definitions: initial-value -->
 
 ### [7.2. Inheritance](https://drafts.csswg.org/css-cascade-5/#inheriting)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: StyleTreeResolver resolves each element against its flat tree parent's style (slotted elements inherit from their slot); the root inherits from Document::InitialContainingBlockStyle().
 <!-- definitions: css-inheritance inherited-value inherited-property -->
 
 ### [7.3. Explicit Defaulting](https://drafts.csswg.org/css-cascade-5/#defaulting-keywords)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: StyleBuilder::ValueTypeFor and ApplyProperty (css::GlobalKeyword).
 <!-- definitions: cascade-dependent-keyword -->
 
 #### [7.3.1. Resetting a Property: the initial keyword](https://drafts.csswg.org/css-cascade-5/#initial)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: StyleBuilder::ValueTypeFor.
 <!-- definitions: valdef-all-initial -->
 
 #### [7.3.2. Explicit Inheritance: the inherit keyword](https://drafts.csswg.org/css-cascade-5/#inherit)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: StyleBuilder::ValueTypeFor.
 <!-- definitions: valdef-all-inherit -->
 
 #### [7.3.3. Erasing All Declarations: the unset keyword](https://drafts.csswg.org/css-cascade-5/#inherit-initial)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: StyleBuilder::ValueTypeFor.
 <!-- definitions: valdef-all-unset -->
 
 #### [7.3.4. Rolling Back Cascade Origins: the revert keyword](https://drafts.csswg.org/css-cascade-5/#default)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: StyleBuilder::EnsureRollbackCascadeForRevert; in the user agent origin it's unset. Keyframes collect the user agent and user rules to roll back to (StyleResolver::StyleForKeyframe).
 <!-- definitions: valdef-all-revert -->
 
 #### [7.3.5. Rolling Back Cascade Layers: the revert-layer keyword](https://drafts.csswg.org/css-cascade-5/#revert-layer)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: StyleBuilder::EnsureRollbackCascadeForRevertLayer and PropertyCascade's rollback filter (AddMatch); in keyframes the base style's value is kept.
 <!-- definitions: valdef-all-revert-layer -->
 
 #### [7.3.6. Rolling Back Rules: the revert-rule keyword](https://drafts.csswg.org/css-cascade-5/#revert-rule-keyword)
 
-Status: unreviewed
+Status: n/a (not implemented: FIXME in Css/Values/Keywords/GlobalKeyword.hpp)
 <!-- definitions: valdef-all-revert-rule -->
 
 ## [8. Layer APIs](https://drafts.csswg.org/css-cascade-5/#layer-apis)
