@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Rendering/Style/StyleMaskBorderData.hpp"
 
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 
 namespace krys::web
 {

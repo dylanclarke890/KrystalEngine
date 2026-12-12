@@ -113,7 +113,6 @@ namespace krys::web::css
 namespace krys
 {
   class Colour;
-  class TransformationMatrix;
 }
 
 namespace krys::web::css::computed
@@ -129,26 +128,13 @@ namespace krys::web
   class FontCascade;
   struct FontCascadeDescription;
   struct FontMetrics;
-  class FontSelectionValue;
-  class LayoutUnit;
-  class RenderElement;
   class SVGRenderStyle;
-  class ScrollTimeline;
   class StyleInheritedData;
   class StyleNonInheritedData;
   class StyleRareInheritedData;
-  class ViewTimeline;
-
-  struct CSSPropertiesBitSet;
-  struct GridTrackList;
-  struct TransformOperationData;
 
   template <typename>
   class RectEdges;
-  template <typename>
-  class RectCorners;
-
-  using IntOutsets = RectEdges<int>;
 
   namespace css
   {
@@ -173,7 +159,6 @@ namespace krys::web
     struct Animation;
     struct AspectRatio;
     struct BackgroundLayer;
-    struct BackgroundSize;
     struct BaselineShift;
     struct BlockEllipsis;
     struct BlockStepSize;
@@ -269,10 +254,8 @@ namespace krys::web
     struct ProgressTimelineAxes;
     struct ProgressTimelineNames;
     struct Quotes;
-    struct RepeatStyle;
     struct Rotate;
     struct Scale;
-    struct ScopedName;
     struct ScrollbarColor;
     struct ScrollbarGutter;
     struct ScrollMarginEdge;
@@ -355,7 +338,6 @@ namespace krys::web
     using ShapeImageThreshold = computed::Number<ClosedUnitRangeClampBoth, float>;
     using TextShadow = computed::Shadows<SingleTextShadow>;
     using TransformOriginX = computed::PositionX;
-    using TransformOriginXY = computed::Position;
     using TransformOriginY = computed::PositionY;
     using TransformOriginZ = computed::Length<>;
     using Transitions = computed::CoordinatedValueList<Transition>;
@@ -364,12 +346,8 @@ namespace krys::web
   namespace css
   {
     class ChangedAnimatablePropertiesFunctions;
-    class CustomPropertyRegistry;
 
     struct ZoomFactor;
-
-    enum class GridTrackSizingDirection : bool;
-    enum class StyleChange : uint8;
 
     /// @brief The pseudo-element styles resolved for an element, kept with its style.
     struct PseudoStyleCache

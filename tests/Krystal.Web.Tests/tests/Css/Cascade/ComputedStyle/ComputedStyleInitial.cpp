@@ -1,6 +1,6 @@
 ﻿#include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 
 namespace krys::web::css::tests
 {

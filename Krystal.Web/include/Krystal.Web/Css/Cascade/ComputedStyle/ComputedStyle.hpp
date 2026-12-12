@@ -4,6 +4,10 @@
 
 namespace krys::web::css
 {
+  class CustomPropertyRegistry;
+
+  enum class GridTrackSizingDirection : bool;
+
   /// @brief A computed style: the generated property accessors and operations on the whole style, plus the
   /// operations the cascade and the style adjuster use on parts of it.
   class ComputedStyle final : public ComputedStyleProperties
@@ -184,9 +188,6 @@ namespace krys::web::css
     KRYS_NODISCARD float ComputeLineHeight(const computed::LineHeight &lineHeight) const noexcept;
 
 #pragma endregion
-
-    /// @brief The used `z-index` a style starts with.
-    KRYS_NODISCARD constexpr static computed::ZIndex InitialUsedZIndex() noexcept;
 
   private:
     // Replaces @p a's data with @p b's, for `Replace`.

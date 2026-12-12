@@ -4268,7 +4268,7 @@ class GenerateStyleBuilderLonghandTraits:
                     "Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghands.hpp",
                     "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp",
                     "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp",
-                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp",
+                    "Krystal.Web/Css/Properties/Computed/InitialValues.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp",
                     "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp",
@@ -4904,7 +4904,7 @@ class GenerateComputedStyleStorage:
             ),
         ],
         "_nonInheritedData/BoxData": [
-            ExtraMember("css::computed::ZIndex", "UsedZIndex", "css::ComputedStyle::InitialUsedZIndex()"),
+            ExtraMember("css::computed::ZIndex", "UsedZIndex", "css::used::InitialZIndex()"),
         ],
         "_nonInheritedData/RareData": [
             ExtraMember(
@@ -5315,7 +5315,7 @@ class GenerateComputedStyleStorage:
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
                 for_header=self.header_path(type_name),
-                headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"],
+                headers=["Krystal.Web/Css/CSS2/Used/ZIndex.hpp", "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"],
             )
             with writer.namespace(namespace="krys::web"):
                 initialisers = [
@@ -5619,7 +5619,7 @@ class GenerateComputedStyleStorage:
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
                 for_header=self.header_path(type_name),
-                headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"]
+                headers=["Krystal.Web/Css/CSS2/Used/ZIndex.hpp", "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"]
                 + (["Krystal.Core/Memory/NeverDestroyed.hpp"] if shares_defaults else []),
             )
 

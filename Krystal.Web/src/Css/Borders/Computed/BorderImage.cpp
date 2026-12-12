@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Borders/Computed/BorderImage.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 
 namespace krys::web::css::computed

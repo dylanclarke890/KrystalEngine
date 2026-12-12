@@ -658,7 +658,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp
   include/Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp
   include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp
-  include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp
   include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp
   include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp
   include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase+ConstructionInlines.hpp
@@ -761,6 +760,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/CSS2/Specified/ZIndex.hpp
   include/Krystal.Web/Css/CSS2/Used/Clear.hpp
   include/Krystal.Web/Css/CSS2/Used/Float.hpp
+  include/Krystal.Web/Css/CSS2/Used/ZIndex.hpp
   include/Krystal.Web/Css/CSSOM/CSSComputedStyleDeclaration.hpp
   include/Krystal.Web/Css/CSSOM/CSSGroupingRule.hpp
   include/Krystal.Web/Css/CSSOM/CSSImportRule.hpp

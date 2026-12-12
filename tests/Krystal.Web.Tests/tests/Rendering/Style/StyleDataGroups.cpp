@@ -1,5 +1,4 @@
 ﻿#include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleInheritedData.hpp"
@@ -9,6 +8,8 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp"
+#include "Krystal.Web/Css/CSS2/Used/ZIndex.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
 
@@ -23,7 +24,7 @@ namespace krys::web::tests
     CHECK(box->Width == css::computed::InitialWidth());
     CHECK(box->MaxHeight == css::computed::InitialMaxHeight());
     CHECK(box->SpecifiedZIndex == css::computed::InitialSpecifiedZIndex());
-    CHECK(box->UsedZIndex == css::ComputedStyle::InitialUsedZIndex());
+    CHECK(box->UsedZIndex == css::used::InitialZIndex());
 
     auto multiCol = StyleMultiColData::Create();
     CHECK(multiCol->ColumnCount == css::computed::InitialColumnCount());
