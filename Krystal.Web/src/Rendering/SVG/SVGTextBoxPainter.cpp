@@ -25,7 +25,9 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextBoxPainter.hpp"
 #include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/Css/UI/Computed/UIQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
@@ -116,7 +118,7 @@ namespace krys::web
     krys_debug_assert(_paintInfo.Phase == PaintPhase::Foreground
                       || _paintInfo.Phase == PaintPhase::Selection);
 
-    if (Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible)
+    if (css::used::Visibility(Renderer().Style()) != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -182,7 +184,7 @@ namespace krys::web
     krys_debug_assert(_paintInfo.Phase == PaintPhase::Foreground
                       || _paintInfo.Phase == PaintPhase::Selection);
 
-    if (Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible)
+    if (css::used::Visibility(Renderer().Style()) != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -208,8 +210,8 @@ namespace krys::web
 
     auto &style = parentRenderer.Style();
 
-    bool hasFill = style.HasFill();
-    bool hasVisibleStroke = style.HasStroke() && style.StrokeWidth().IsPossiblyPositive();
+    bool hasFill = !style.Fill().IsNone();
+    bool hasVisibleStroke = !style.Stroke().IsNone() && style.StrokeWidth().IsPossiblyPositive();
 
     const RenderStyle *selectionStyle = &style;
     if (hasSelection && shouldPaintSelectionHighlight)
@@ -220,12 +222,12 @@ namespace krys::web
       {
         if (!hasFill)
         {
-          hasFill = selectionStyle->HasFill();
+          hasFill = !selectionStyle->Fill().IsNone();
         }
         if (!hasVisibleStroke)
         {
           hasVisibleStroke =
-            selectionStyle->HasStroke() && selectionStyle->StrokeWidth().IsPossiblyPositive();
+            !selectionStyle->Stroke().IsNone() && selectionStyle->StrokeWidth().IsPossiblyPositive();
         }
       }
       else
@@ -302,7 +304,7 @@ namespace krys::web
     }
 
     // Finally, paint the outline if any.
-    if (Renderer().Style().HasOutline())
+    if (css::computed::HasOutline(Renderer().Style()))
     {
       if (auto *renderInline = DynamicDowncast<RenderInline>(parentRenderer))
       {
@@ -492,7 +494,7 @@ namespace krys::web
 
     const RenderStyle &decorationStyle = decorationRenderer->Style();
 
-    if (decorationStyle.UsedVisibility() == css::computed::Visibility::Hidden)
+    if (css::used::Visibility(decorationStyle) == css::computed::Visibility::Hidden)
     {
       return;
     }
@@ -502,14 +504,14 @@ namespace krys::web
       switch (type)
       {
         case css::computed::PaintType::Fill:
-          if (decorationStyle.HasFill())
+          if (!decorationStyle.Fill().IsNone())
           {
             _paintingResourceMode = RenderSVGResourceMode::ApplyToFill;
             PaintDecorationWithStyle(decoration, fragment, *decorationRenderer);
           }
           break;
         case css::computed::PaintType::Stroke:
-          if (decorationStyle.HasStroke() && decorationStyle.StrokeWidth().IsPossiblyPositive())
+          if (!decorationStyle.Stroke().IsNone() && decorationStyle.StrokeWidth().IsPossiblyPositive())
           {
             _paintingResourceMode = RenderSVGResourceMode::ApplyToStroke;
             PaintDecorationWithStyle(decoration, fragment, *decorationRenderer);

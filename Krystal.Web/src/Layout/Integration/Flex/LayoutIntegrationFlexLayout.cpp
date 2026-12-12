@@ -25,6 +25,8 @@
 
 #include "Krystal.Web/Layout/Integration/Flex/LayoutIntegrationFlexLayout.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingConstraints.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp"
@@ -46,7 +48,7 @@ namespace krys::web::layout_integration
   {
     KRYS_NODISCARD inline bool MayHaveScrollbarOrScrollableOverflow(const RenderStyle &style) noexcept
     {
-      return !style.IsOverflowVisible() || !style.ScrollbarGutter().IsAuto();
+      return !css::computed::IsOverflowVisible(style) || !style.ScrollbarGutter().IsAuto();
     }
 
     KRYS_NODISCARD inline layout::ConstraintsForFlexContent
@@ -275,7 +277,7 @@ namespace krys::web::layout_integration
         return false;
       }
 
-      if (flexItemStyle.UsedContain().contains(css::computed::ContainValue::Size))
+      if (css::used::Contain(flexItemStyle).contains(css::computed::ContainValue::Size))
       {
         return false;
       }
@@ -286,7 +288,7 @@ namespace krys::web::layout_integration
       }
 
       auto *flexItemBox = DynamicDowncast<RenderBox>(flexItem);
-      if ((flexItemBox && flexItemBox->HasIntrinsicAspectRatio()) || flexItemStyle.HasAspectRatio())
+      if ((flexItemBox && flexItemBox->HasIntrinsicAspectRatio()) || flexItemStyle.AspectRatio().HasRatio())
       {
         return false;
       }

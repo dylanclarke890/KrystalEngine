@@ -57,7 +57,8 @@ namespace krys::web
       auto firstLetterStyle = RenderStyle::Clone(*style);
 
       // If we have an initial letter drop that is >= 1, then we need to force floating to be on.
-      if (firstLetterStyle.InitialLetter().Drop() >= 1 && !firstLetterStyle.IsFloating())
+      if (firstLetterStyle.InitialLetter().Drop() >= 1
+          && firstLetterStyle.Floating() == css::computed::Float::None)
       {
         firstLetterStyle.SetFloating(firstLetterStyle.GetWritingMode().IsBidiLTR()
                                        ? css::computed::Float::Left
@@ -113,8 +114,9 @@ namespace krys::web
       firstLetterStyle.SetPseudoElementIdentifier(
         css::PseudoElementIdentifier {css::PseudoElementType::FirstLetter});
       // Force inline display (except for floating first-letters).
-      firstLetterStyle.SetDisplay(firstLetterStyle.IsFloating() ? css::computed::Display::Block
-                                                                : css::computed::Display::Inline);
+      firstLetterStyle.SetDisplay(firstLetterStyle.Floating() != css::computed::Float::None
+                                    ? css::computed::Display::Block
+                                    : css::computed::Display::Inline);
       // CSS2 says first-letter can't be positioned.
       firstLetterStyle.SetPosition(css::computed::PositionType::Static);
 

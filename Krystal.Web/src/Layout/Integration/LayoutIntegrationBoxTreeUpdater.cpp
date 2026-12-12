@@ -242,7 +242,7 @@ namespace krys::web::layout_integration
         if (renderer.IsRenderTextControl() || renderer.IsRenderMathMLMath())
         {
           // Something like <input style="appearance:none; display:table-header-group"> confuses IFC.
-          if (styleToAdjust.IsInternalTableBox()
+          if (css::computed::IsInternalTableBox(styleToAdjust.Display())
               || styleToAdjust.Display() == css::computed::Display::TableCaption)
           {
             styleToAdjust.SetDisplay(css::computed::Display::Block);
@@ -265,7 +265,7 @@ namespace krys::web::layout_integration
           {
             return display == css::computed::Display::Inline;
           }
-          return styleToAdjust.IsDisplayInlineType();
+          return css::computed::IsInlineType(styleToAdjust.Display());
         };
 
         if (!isSupportedInlineDisplay())
@@ -277,7 +277,7 @@ namespace krys::web::layout_integration
 
       if (auto *renderLineBreak = DynamicDowncast<RenderLineBreak>(renderer))
       {
-        if (!styleToAdjust.HasOutOfFlowPosition())
+        if (!css::IsOutOfFlow(styleToAdjust.Position()))
         {
           // Force in-flow display value to inline (see webkit.org/b/223151).
           styleToAdjust.SetDisplay(css::computed::Display::Inline);
@@ -322,7 +322,8 @@ namespace krys::web::layout_integration
         canUseSimplifiedTextMeasuring =
           canUseSimpleFontCodePath
           && layout::TextUtil::CanUseSimplifiedTextMeasuring(
-            text, style.GetFontCascade(), style.CollapseWhiteSpace(), firstLineStyle.get());
+            text, style.GetFontCascade(), css::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+            firstLineStyle.get());
         textRenderer->SetCanUseSimplifiedTextMeasuring(*canUseSimplifiedTextMeasuring);
       }
 
@@ -486,8 +487,8 @@ namespace krys::web::layout_integration
 
       if (inlineTextBox.CanUseSimpleFontCodePath()
           && layout::TextUtil::CanUseSimplifiedTextMeasuring(
-            inlineTextBox.Content(), rendererStyle.GetFontCascade(), rendererStyle.CollapseWhiteSpace(),
-            &rendererText.FirstLineStyle()))
+            inlineTextBox.Content(), rendererStyle.GetFontCascade(),
+            css::CollapsesWhiteSpace(rendererStyle.WhiteSpaceCollapse()), &rendererText.FirstLineStyle()))
       {
         contentCharacteristic.Add(ContentCharacteristic::CanUseSimplifiedContentMeasuring);
       }
@@ -563,7 +564,8 @@ namespace krys::web::layout_integration
     }
     if (textRenderer.CanUseSimpleFontCodePath()
         && layout::TextUtil::CanUseSimplifiedTextMeasuring(
-          text, style.GetFontCascade(), style.CollapseWhiteSpace(), &inlineTextBox.FirstLineStyle()))
+          text, style.GetFontCascade(), css::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+          &inlineTextBox.FirstLineStyle()))
     {
       contentCharacteristic.Add(ContentCharacteristic::CanUseSimplifiedContentMeasuring);
     }

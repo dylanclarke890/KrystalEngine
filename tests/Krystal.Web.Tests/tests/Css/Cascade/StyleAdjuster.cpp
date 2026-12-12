@@ -6,6 +6,7 @@
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
+#include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleChange.hpp"
@@ -13,7 +14,6 @@
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
@@ -387,7 +387,7 @@ namespace krys::web::css::tests
 
     auto hidden = Adjusted(u8"display: block; content-visibility: hidden", &div);
     CHECK(hidden->UsedContentVisibility() == css::computed::ContentVisibility::Hidden);
-    CHECK(IsSkippedContentRoot(*hidden, div));
+    CHECK(css::used::IsSkippedContentRoot(*hidden, div));
     // Its descendants aren't skipped content roots themselves.
     CHECK(
       Adjusted(u8"display: block; content-visibility: hidden", &div, hidden.get())->UsedContentVisibility()
@@ -396,12 +396,13 @@ namespace krys::web::css::tests
     // Size containment, and so skipping, doesn't apply to non-atomic inline boxes...
     auto &span = ById(u8"span");
     auto inlineHidden = Adjusted(u8"display: inline; content-visibility: hidden", &span);
-    CHECK_FALSE(IsSkippedContentRoot(*inlineHidden, span));
+    CHECK_FALSE(css::used::IsSkippedContentRoot(*inlineHidden, span));
     CHECK(inlineHidden->UsedContentVisibility() == css::computed::ContentVisibility::Visible);
     // ... but does to replaced ones.
     auto &img = ById(u8"img");
     CHECK(img.IsReplaced());
-    CHECK(IsSkippedContentRoot(*Adjusted(u8"display: inline; content-visibility: hidden", &img), img));
+    CHECK(
+      css::used::IsSkippedContentRoot(*Adjusted(u8"display: inline; content-visibility: hidden", &img), img));
     CHECK_FALSE(div.IsReplaced());
     CHECK(DynamicDowncast<SVGElement>(ById(u8"svg"))->IsReplaced());
     CHECK_FALSE(ById(u8"inner").IsReplaced());
@@ -412,12 +413,17 @@ namespace krys::web::css::tests
     CHECK(autoVisibility->ContainIntrinsicWidth().HasAuto());
     CHECK(autoVisibility->ContainIntrinsicHeight().HasAuto());
 
-    CHECK(ShouldApplyLayoutContainment(*Adjusted(u8"display: block; contain: layout", &div), div));
-    CHECK_FALSE(ShouldApplyLayoutContainment(*Adjusted(u8"contain: layout; display: table-row", &div), div));
-    CHECK(ShouldApplyPaintContainment(*Adjusted(u8"contain: paint; display: table-cell", &div), div));
-    CHECK(ShouldApplyStyleContainment(*Adjusted(u8"display: block; content-visibility: auto", &div), div));
-    CHECK(ShouldApplyInlineSizeContainment(*Adjusted(u8"display: block; contain: inline-size", &div), div));
-    CHECK_FALSE(ShouldApplySizeContainment(*Adjusted(u8"contain: size; display: table", &div), div));
+    CHECK(css::used::ShouldApplyLayoutContainment(*Adjusted(u8"display: block; contain: layout", &div), div));
+    CHECK_FALSE(
+      css::used::ShouldApplyLayoutContainment(*Adjusted(u8"contain: layout; display: table-row", &div), div));
+    CHECK(
+      css::used::ShouldApplyPaintContainment(*Adjusted(u8"contain: paint; display: table-cell", &div), div));
+    CHECK(css::used::ShouldApplyStyleContainment(
+      *Adjusted(u8"display: block; content-visibility: auto", &div), div));
+    CHECK(css::used::ShouldApplyInlineSizeContainment(
+      *Adjusted(u8"display: block; contain: inline-size", &div), div));
+    CHECK_FALSE(
+      css::used::ShouldApplySizeContainment(*Adjusted(u8"contain: size; display: table", &div), div));
   }
 
   TEST_CASE_METHOD(AdjusterFixture, "StyleAdjuster: first-letter, first-line and the document element",

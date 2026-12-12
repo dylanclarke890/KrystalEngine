@@ -27,9 +27,16 @@
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
 #include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
+#include "Krystal.Web/Css/CSS2/Used/Clear.hpp"
+#include "Krystal.Web/Css/CSS2/Used/Float.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
+#include "Krystal.Web/Css/Multicol/Computed/MulticolQueries.hpp"
+#include "Krystal.Web/Css/Position/Computed/PositionQueries.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/EditingBehavior.hpp"
@@ -69,7 +76,6 @@
 #include "Krystal.Web/Rendering/Selection/CaretRectComputation.hpp"
 #include "Krystal.Web/Rendering/Selection/LogicalSelectionOffsetCachesInlines.hpp"
 #include "Krystal.Web/Rendering/Shapes/ShapeOutsideInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/Rendering/TextBoxTrimmer.hpp"
@@ -83,7 +89,8 @@ namespace krys::web
     KRYS_NODISCARD bool IsSkippedContentRootOrSkippedContent(const RenderBlockFlow &blockFlow) noexcept
     {
       auto *element = blockFlow.GetElement();
-      return (element && IsSkippedContentRoot(blockFlow.Style(), *element)) || blockFlow.IsSkippedContent();
+      return (element && css::used::IsSkippedContentRoot(blockFlow.Style(), *element))
+             || blockFlow.IsSkippedContent();
     }
   }
 
@@ -131,7 +138,7 @@ namespace krys::web
 
     // Columns always progress in the inline direction, so any non-auto column-width or column-count makes
     // a multi-column container.
-    return Style().SpecifiesColumns();
+    return css::computed::SpecifiesColumns(Style());
   }
 
   // Our MarginInfo state used when laying out block children.
@@ -244,7 +251,7 @@ namespace krys::web
 
     auto mayHaveStaleFloatingObjects = [&]
     {
-      if (Style().IsSkippedRootOrSkippedContent())
+      if (Style().UsedContentVisibility() != css::computed::ContentVisibility::Visible)
       {
         return true;
       }
@@ -941,7 +948,7 @@ namespace krys::web
     // Repaint with our new bounds if they are different from our old bounds.
     bool didFullRepaint = repainter.RepaintAfterLayout();
     if (!didFullRepaint && repaintLogicalTop != repaintLogicalBottom
-        && (styleToUse.UsedVisibility() == css::computed::Visibility::Visible
+        && (css::used::Visibility(styleToUse) == css::computed::Visibility::Visible
             || EnclosingLayer()->HasVisibleContent()))
     {
       // FIXME: We could tighten up the left and right invalidation points if we let layoutInlineChildren fill
@@ -1028,7 +1035,7 @@ namespace krys::web
           // ratio), then we have to dirty preferred widths, since even enclosing blocks can become dirty as a
           // result. (A horizontal flexbox that contains an inline image wrapped in an anonymous block for
           // example.)
-          if (renderBox->HasIntrinsicAspectRatio() || renderBox->Style().HasAspectRatio())
+          if (renderBox->HasIntrinsicAspectRatio() || renderBox->Style().AspectRatio().HasRatio())
           {
             renderBox->SetNeedsPreferredWidthsUpdate();
           }
@@ -1079,7 +1086,7 @@ namespace krys::web
       {
         SetLogicalTopForChild(*child, LogicalTopForChild(*child) + space);
         if (child->IsOutOfFlowPositioned()
-            && child->Style().HasStaticBlockPosition(IsHorizontalWritingMode()))
+            && css::computed::HasStaticBlockPosition(child->Style(), IsHorizontalWritingMode()))
         {
           krys_debug_assert(child->Layer());
           child->Layer()->SetStaticBlockPosition(child->Layer()->StaticBlockPosition() + space);
@@ -1631,7 +1638,7 @@ namespace krys::web
   void RenderBlockFlow::AdjustOutOfFlowBlock(RenderBox &child, const MarginInfo &marginInfo) noexcept
   {
     bool isHorizontal = IsHorizontalWritingMode();
-    bool hasStaticBlockPosition = child.Style().HasStaticBlockPosition(isHorizontal);
+    bool hasStaticBlockPosition = css::computed::HasStaticBlockPosition(child.Style(), isHorizontal);
 
     LayoutUnit logicalTop = LogicalHeight();
     UpdateStaticInlinePositionForChild(child, logicalTop);
@@ -1658,7 +1665,7 @@ namespace krys::web
 
   void RenderBlockFlow::UpdateStaticInlinePositionForChild(RenderBox &child, LayoutUnit logicalTop) noexcept
   {
-    if (child.Style().IsOriginalDisplayInlineType())
+    if (css::computed::IsInlineType(child.Style().OriginalDisplay()))
     {
       SetStaticInlinePositionForChild(child, StaticInlinePositionForOriginalDisplayInline(logicalTop));
     }
@@ -1726,7 +1733,8 @@ namespace krys::web
     auto verticalScrollbarWidthClampedToContentBox = std::min<LayoutUnit>(
       LayoutUnit(VerticalScrollbarWidth()), std::max(0_lu, LogicalWidth() - BorderAndPaddingLogicalWidth()));
     auto writingMode = Style().GetWritingMode();
-    if ((Style().ShouldPlaceVerticalScrollbarOnLeft() || Style().ScrollbarGutter().IsStableBothEdges())
+    if ((css::computed::ShouldPlaceVerticalScrollbarOnLeft(Style())
+         || Style().ScrollbarGutter().IsStableBothEdges())
         && IsHorizontalWritingMode())
     {
       startPosition +=
@@ -1924,7 +1932,7 @@ namespace krys::web
       return null;
     }
 
-    if (RenderStyle::GetUsedClear(*candidateBlockFlow) == css::computed::UsedClear::None || !ContainsFloats())
+    if (css::used::Clear(*candidateBlockFlow) == css::used::ClearSide::None || !ContainsFloats())
     {
       return null;
     }
@@ -2103,7 +2111,7 @@ namespace krys::web
                                                      const RenderBox &child) const noexcept
   {
     krys_debug_assert(Style().MarginTrim().contains(marginTrimSide));
-    if (!child.Style().IsDisplayBlockLevel())
+    if (!css::computed::IsBlockType(child.Style().Display()))
     {
       return false;
     }
@@ -2258,7 +2266,7 @@ namespace krys::web
     // If we have a 'clear' value but also have a margin we may not actually require clearance to move past
     // any floats. If that's the case we want to be sure we estimate the correct position including margins
     // after any floats rather than use 'clearance' later which could give us the wrong position.
-    if (RenderStyle::GetUsedClear(*grandchildBox) != css::computed::UsedClear::None
+    if (css::used::Clear(*grandchildBox) != css::used::ClearSide::None
         && !childBlock->MarginBeforeForChild(*grandchildBox))
     {
       return;
@@ -2510,7 +2518,8 @@ namespace krys::web
 
       if (Parent() && diff == css::StyleDifferenceResult::Layout && oldPosition != newPosition)
       {
-        if (ContainsFloats() && !IsFloating() && !IsOutOfFlowPositioned() && newStyle.HasOutOfFlowPosition())
+        if (ContainsFloats() && !IsFloating() && !IsOutOfFlowPositioned()
+            && css::IsOutOfFlow(newStyle.Position()))
         {
           MarkAllDescendantsWithFloatsForLayout();
         }
@@ -2796,7 +2805,7 @@ namespace krys::web
       }
     }
 
-    if (RenderStyle::GetUsedFloat(childBox) == css::computed::UsedFloat::Left)
+    if (css::used::Float(childBox) == css::used::FloatSide::Left)
     {
       LayoutUnit heightRemainingLeft = 1_lu;
       LayoutUnit heightRemainingRight = 1_lu;
@@ -2955,14 +2964,12 @@ namespace krys::web
       }
 
       LayoutRect oldRect = childBox.FrameRect();
-      auto childBoxUsedClear = RenderStyle::GetUsedClear(childBox);
-      if (childBoxUsedClear == css::computed::UsedClear::Left
-          || childBoxUsedClear == css::computed::UsedClear::Both)
+      auto childBoxUsedClear = css::used::Clear(childBox);
+      if (childBoxUsedClear == css::used::ClearSide::Left || childBoxUsedClear == css::used::ClearSide::Both)
       {
         logicalTop = std::max(LowestFloatLogicalBottom(FloatingObject::FloatLeft), logicalTop);
       }
-      if (childBoxUsedClear == css::computed::UsedClear::Right
-          || childBoxUsedClear == css::computed::UsedClear::Both)
+      if (childBoxUsedClear == css::used::ClearSide::Right || childBoxUsedClear == css::used::ClearSide::Both)
       {
         logicalTop = std::max(LowestFloatLogicalBottom(FloatingObject::FloatRight), logicalTop);
       }
@@ -3060,19 +3067,17 @@ namespace krys::web
     }
   }
 
-  void RenderBlockFlow::ClearFloats(css::computed::UsedClear usedClear) noexcept
+  void RenderBlockFlow::ClearFloats(css::used::ClearSide usedClear) noexcept
   {
     PositionNewFloats();
     // set y position
     LayoutUnit newY;
     switch (usedClear)
     {
-      case css::computed::UsedClear::Left: newY = LowestFloatLogicalBottom(FloatingObject::FloatLeft); break;
-      case css::computed::UsedClear::Right:
-        newY = LowestFloatLogicalBottom(FloatingObject::FloatRight);
-        break;
-      case css::computed::UsedClear::Both: newY = LowestFloatLogicalBottom(); break;
-      case css::computed::UsedClear::None: break;
+      case css::used::ClearSide::Left:  newY = LowestFloatLogicalBottom(FloatingObject::FloatLeft); break;
+      case css::used::ClearSide::Right: newY = LowestFloatLogicalBottom(FloatingObject::FloatRight); break;
+      case css::used::ClearSide::Both:  newY = LowestFloatLogicalBottom(); break;
+      case css::used::ClearSide::None:  break;
     }
     // FIXME: The float search tree has floored float box position (see
     // FloatingObjects::intervalForFloatingObject).
@@ -3477,19 +3482,19 @@ namespace krys::web
     }
 
     // At least one float is present. We need to perform the clearance computation.
-    css::computed::UsedClear usedClear = RenderStyle::GetUsedClear(child);
-    bool clearSet = usedClear != css::computed::UsedClear::None;
+    css::used::ClearSide usedClear = css::used::Clear(child);
+    bool clearSet = usedClear != css::used::ClearSide::None;
     LayoutUnit logicalBottom;
     switch (usedClear)
     {
-      case css::computed::UsedClear::None: break;
-      case css::computed::UsedClear::Left:
+      case css::used::ClearSide::None: break;
+      case css::used::ClearSide::Left:
         logicalBottom = LowestFloatLogicalBottom(FloatingObject::FloatLeft);
         break;
-      case css::computed::UsedClear::Right:
+      case css::used::ClearSide::Right:
         logicalBottom = LowestFloatLogicalBottom(FloatingObject::FloatRight);
         break;
-      case css::computed::UsedClear::Both: logicalBottom = LowestFloatLogicalBottom(); break;
+      case css::used::ClearSide::Both: logicalBottom = LowestFloatLogicalBottom(); break;
     }
 
     // We also clear floats if we are too big to sit on the same line as a float (and wish to avoid floats by
@@ -4005,18 +4010,18 @@ namespace krys::web
         auto &style = Downcast<RenderElement>(renderer).Style();
         auto hasParentRelativeHeightOrTop = [&]
         {
-          if (style.LogicalHeight().IsPercentOrCalculated() || style.LogicalTop().IsPercentOrCalculated())
+          if (style.LogicalHeight().IsPercentOrCalculated() || style.InsetBefore().IsPercentOrCalculated())
           {
             return true;
           }
-          return !style.LogicalBottom().IsAuto();
+          return !style.InsetAfter().IsAuto();
         }();
         if (hasParentRelativeHeightOrTop)
         {
           hasSimpleOutOfFlowContentOnly = false;
         }
 
-        if (hasSimpleOutOfFlowContentOnly && style.IsOriginalDisplayInlineType())
+        if (hasSimpleOutOfFlowContentOnly && css::computed::IsInlineType(style.OriginalDisplay()))
         {
           hasSimpleOutOfFlowContentOnly = hasSimpleStaticPositionForInlineLevelOutOfFlowContentByStyle;
         }
@@ -4199,7 +4204,7 @@ namespace krys::web
     krys_debug_assert(!HasLineIfEmpty());
     for (auto walker = InlineWalker(*this); !walker.AtEnd(); walker.Advance())
     {
-      if (walker.Current()->Style().IsDisplayInlineType())
+      if (css::computed::IsInlineType(walker.Current()->Style().Display()))
       {
         krys_debug_assert(HasSimpleStaticPositionForInlineLevelOutOfFlowChildrenByStyle(Style()));
         break;
@@ -4220,7 +4225,8 @@ namespace krys::web
 
       auto previousStaticPosition = LayoutPoint {layer.StaticInlinePosition(), layer.StaticBlockPosition()};
       auto delta = staticPosition - previousStaticPosition;
-      auto hasStaticInlinePositioning = renderer.Style().HasStaticInlinePosition(IsHorizontalWritingMode());
+      auto hasStaticInlinePositioning =
+        css::computed::HasStaticInlinePosition(renderer.Style(), IsHorizontalWritingMode());
 
       layer.SetStaticInlinePosition(staticPosition.X());
       layer.SetStaticBlockPosition(staticPosition.Y());
@@ -4318,7 +4324,7 @@ namespace krys::web
             break;
           }
 
-          if (candidate->Style().IsDisplayBlockLevel())
+          if (css::computed::IsBlockType(candidate->Style().Display()))
           {
             break;
           }
@@ -4461,7 +4467,7 @@ namespace krys::web
     KRYS_NODISCARD inline bool HasTrailingSoftWrapOpportunity(const RenderInline &rubyBase,
                                                               const RenderBlockFlow &blockContainer) noexcept
     {
-      if (!rubyBase.Parent()->Style().AutoWrap())
+      if (rubyBase.Parent()->Style().TextWrapMode() == css::computed::TextWrapMode::NoWrap)
       {
         return false;
       }
@@ -4536,7 +4542,7 @@ namespace krys::web
     bool allowImagesToBreak =
       !GetDocument().InQuirksMode() || !IsRenderTableCell() || !styleToUse.LogicalWidth().IsIntrinsicOrAuto();
 
-    bool oldAutoWrap = styleToUse.AutoWrap();
+    bool oldAutoWrap = styleToUse.TextWrapMode() != css::computed::TextWrapMode::NoWrap;
 
     InlineMinMaxIterator childIterator(*this);
 
@@ -4574,7 +4580,7 @@ namespace krys::web
         {
           auto &style = renderBlock->Style();
           return style.Display() == css::computed::Display::RubyAnnotation
-                 && (!style.IsInterCharacterRubyPosition()
+                 && (style.RubyPosition() != css::computed::RubyPosition::InterCharacter
                      || styleToUse.GetWritingMode().IsVerticalTypographic());
         }
         return false;
@@ -4618,7 +4624,7 @@ namespace krys::web
 
       auto resetLineForForcedLineBreak = [&]
       {
-        if (styleToUse.CollapseWhiteSpace())
+        if (css::CollapsesWhiteSpace(styleToUse.WhiteSpaceCollapse()))
         {
           StripTrailingSpace(inlineMax, inlineMin, trailingSpaceChild);
         }
@@ -4633,7 +4639,7 @@ namespace krys::web
         remainingNegativeTextIndent = null;
         addedStartPunctuationHang = true;
         isPrevChildInlineFlow = false;
-        oldAutoWrap = child->Parent()->Style().AutoWrap();
+        oldAutoWrap = child->Parent()->Style().TextWrapMode() != css::computed::TextWrapMode::NoWrap;
       };
 
       if (child->IsBR())
@@ -4642,7 +4648,8 @@ namespace krys::web
         continue;
       }
 
-      if (child->Style().IsDisplayBlockLevel() && !child->IsFloating() && Is<RenderBox>(*child))
+      if (css::computed::IsBlockType(child->Style().Display()) && !child->IsFloating()
+          && Is<RenderBox>(*child))
       {
         resetLineForForcedLineBreak();
 
@@ -4701,8 +4708,8 @@ namespace krys::web
       // the width of the last non-breakable run and use that to start a new line
       // (unless we end in whitespace).
       auto autoWrap = child->IsBlockLevelReplacedOrAtomicInline() || Is<RenderText>(*child)
-                        ? child->Parent()->Style().AutoWrap()
-                        : child->Style().AutoWrap();
+                        ? (child->Parent()->Style().TextWrapMode() != css::computed::TextWrapMode::NoWrap)
+                        : (child->Style().TextWrapMode() != css::computed::TextWrapMode::NoWrap);
       auto childMin = 0.f;
       auto childMax = 0.f;
 
@@ -4804,16 +4811,16 @@ namespace krys::web
         bool clearPreviousFloat = false;
         if (box->IsFloating())
         {
-          auto childClearValue = RenderStyle::GetUsedClear(*box);
+          auto childClearValue = css::used::Clear(*box);
           if (previousFloat)
           {
-            auto previousFloatValue = RenderStyle::GetUsedFloat(*previousFloat);
-            clearPreviousFloat = (previousFloatValue == css::computed::UsedFloat::Left
-                                  && (childClearValue == css::computed::UsedClear::Left
-                                      || childClearValue == css::computed::UsedClear::Both))
-                                 || (previousFloatValue == css::computed::UsedFloat::Right
-                                     && (childClearValue == css::computed::UsedClear::Right
-                                         || childClearValue == css::computed::UsedClear::Both));
+            auto previousFloatValue = css::used::Float(*previousFloat);
+            clearPreviousFloat = (previousFloatValue == css::used::FloatSide::Left
+                                  && (childClearValue == css::used::ClearSide::Left
+                                      || childClearValue == css::used::ClearSide::Both))
+                                 || (previousFloatValue == css::used::FloatSide::Right
+                                     && (childClearValue == css::used::ClearSide::Right
+                                         || childClearValue == css::used::ClearSide::Both));
           }
           previousFloat = box;
         }
@@ -5040,7 +5047,7 @@ namespace krys::web
       oldAutoWrap = autoWrap;
     }
 
-    if (styleToUse.CollapseWhiteSpace())
+    if (css::CollapsesWhiteSpace(styleToUse.WhiteSpaceCollapse()))
     {
       StripTrailingSpace(inlineMax, inlineMin, trailingSpaceChild);
     }
@@ -6330,7 +6337,8 @@ namespace krys::web
             if (isPreviousBoxSelected && gapRect.Width() > 0 && gapRect.Height() > 0)
             {
               if (paintInfo
-                  && box->Renderer().Parent()->Style().UsedVisibility() == css::computed::Visibility::Visible)
+                  && css::used::Visibility(box->Renderer().Parent()->Style())
+                       == css::computed::Visibility::Visible)
               {
                 paintInfo->Context().FillRect(RectF(gapRect),
                                               box->Renderer().Parent()->SelectionBackgroundColor());

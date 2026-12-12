@@ -21,6 +21,7 @@
  */
 
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -428,5 +429,11 @@ namespace krys::web
       return element;
     }
     return node->ParentElement();
+  }
+
+  bool IsVisibleToHitTesting(const RenderStyle &style, const HitTestRequest &request) noexcept
+  {
+    auto visibility = request.UserTriggered() ? css::used::Visibility(style) : style.Visibility();
+    return visibility == css::computed::Visibility::Visible;
   }
 }

@@ -60,16 +60,16 @@ namespace krys::web
 
     return {constructBorderEdge(style, style.BorderTopWidth(), inflation.Height().ToFloat(),
                                 css::PropertyId::BorderTopColor, style.BorderTopStyle(),
-                                style.BorderTopIsTransparent(), closedEdges.Top()),
+                                style.BorderTop().IsTransparent(), closedEdges.Top()),
             constructBorderEdge(style, style.BorderRightWidth(), inflation.Width().ToFloat(),
                                 css::PropertyId::BorderRightColor, style.BorderRightStyle(),
-                                style.BorderRightIsTransparent(), closedEdges.Right()),
+                                style.BorderRight().IsTransparent(), closedEdges.Right()),
             constructBorderEdge(style, style.BorderBottomWidth(), inflation.Height().ToFloat(),
                                 css::PropertyId::BorderBottomColor, style.BorderBottomStyle(),
-                                style.BorderBottomIsTransparent(), closedEdges.Bottom()),
+                                style.BorderBottom().IsTransparent(), closedEdges.Bottom()),
             constructBorderEdge(style, style.BorderLeftWidth(), inflation.Width().ToFloat(),
                                 css::PropertyId::BorderLeftColor, style.BorderLeftStyle(),
-                                style.BorderLeftIsTransparent(), closedEdges.Left())};
+                                style.BorderLeft().IsTransparent(), closedEdges.Left())};
   }
 
   BorderEdges GetBorderEdgesForOutline(const RenderStyle &style, css::computed::BorderStyle borderStyle,

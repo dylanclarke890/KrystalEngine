@@ -29,6 +29,7 @@
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderImage.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -287,8 +288,9 @@ namespace krys::web
     bool innerEdgeIsRectangular = shape.InnerShapeIsRectangular();
 
     PaintSides(shape, {
-                        style.HasBorderRadius() ? Maybe<css::computed::BorderRadius>(style.BorderRadii())
-                                                : std::nullopt,
+                        css::computed::HasBorderRadius(style)
+                          ? Maybe<css::computed::BorderRadius>(style.BorderRadii())
+                          : std::nullopt,
                         edges,
                         DecorationHasAllSolidEdges(edges),
                         outerEdgeIsRectangular,

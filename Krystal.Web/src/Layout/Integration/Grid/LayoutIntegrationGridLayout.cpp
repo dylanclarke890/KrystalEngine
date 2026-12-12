@@ -25,6 +25,9 @@
 
 #include "Krystal.Web/Layout/Integration/Grid/LayoutIntegrationGridLayout.hpp"
 #include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridFormattingContext.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxGeometryUpdater.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxTreeUpdater.hpp"
@@ -163,7 +166,7 @@ namespace krys::web::layout_integration
       return false;
     }
 
-    if (!renderGridStyle.IsOverflowVisible())
+    if (!css::computed::IsOverflowVisible(renderGridStyle))
     {
       return false;
     }
@@ -205,7 +208,7 @@ namespace krys::web::layout_integration
       return false;
     }
 
-    if (renderGridStyle.UsedContain().contains(css::computed::ContainValue::Size))
+    if (css::used::Contain(renderGridStyle).contains(css::computed::ContainValue::Size))
     {
       return false;
     }
@@ -248,7 +251,7 @@ namespace krys::web::layout_integration
         return false;
       }
 
-      if (gridItemStyle.HasBorder())
+      if (css::computed::HasBorder(gridItemStyle))
       {
         return false;
       }
@@ -304,17 +307,17 @@ namespace krys::web::layout_integration
         return false;
       }
 
-      if (gridItemStyle.HasAspectRatio())
+      if (gridItemStyle.AspectRatio().HasRatio())
       {
         return false;
       }
 
-      if (!gridItemStyle.IsOverflowVisible())
+      if (!css::computed::IsOverflowVisible(gridItemStyle))
       {
         return false;
       }
 
-      if (gridItemStyle.UsedContain().contains(css::computed::ContainValue::Size))
+      if (css::used::Contain(gridItemStyle).contains(css::computed::ContainValue::Size))
       {
         return false;
       }

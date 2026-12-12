@@ -920,7 +920,7 @@ namespace krys::web
     }
 
     auto *textNode = DynamicDowncast<Text>(*position.AnchorNode());
-    if (!textNode || !textNode->Renderer()->Style().PreserveNewline())
+    if (!textNode || !css::PreservesNewlines(textNode->Renderer()->Style().WhiteSpaceCollapse()))
     {
       return false;
     }

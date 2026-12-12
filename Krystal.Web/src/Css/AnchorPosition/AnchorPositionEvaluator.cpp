@@ -23,6 +23,8 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
@@ -541,7 +543,7 @@ namespace krys::web::css
 
     if (const auto *containingBox = DynamicDowncast<RenderBox>(containingBlock))
     {
-      if (containingBox->Style().ShouldPlaceVerticalScrollbarOnLeft())
+      if (css::computed::ShouldPlaceVerticalScrollbarOnLeft(containingBox->Style()))
       {
         anchorLocation.Move(-containingBox->VerticalScrollbarWidth(), 0);
       }
@@ -850,7 +852,7 @@ namespace krys::web::css
       }
 
       // ...on an absolutely-positioned element.
-      if (!style.HasOutOfFlowPosition())
+      if (!css::IsOutOfFlow(style.Position()))
       {
         return false;
       }
@@ -991,7 +993,7 @@ namespace krys::web::css
       }
 
       // ...on an absolutely-positioned element.
-      if (!style.HasOutOfFlowPosition())
+      if (!css::IsOutOfFlow(style.Position()))
       {
         return false;
       }
@@ -1639,7 +1641,7 @@ namespace krys::web::css
     // `position-visibility: no-overflow` should also work for non-anchor positioned out-of-flow boxes. Create
     // an empty anchor positioning state for it so we perform the required layout interleaving.
     auto hasPositionVisibilityNoOverflow =
-      GeneratesBox(style) && style.HasOutOfFlowPosition()
+      css::computed::GeneratesBox(style.Display()) && css::IsOutOfFlow(style.Position())
       && style.PositionVisibility().contains(computed::PositionVisibilityValue::NoOverflow);
 
     if (!shouldResolveDefaultAnchor && !hasPositionVisibilityNoOverflow)
@@ -1699,7 +1701,7 @@ namespace krys::web::css
 
   bool AnchorPositionEvaluator::IsStyleTimeAnchorPositioned(const RenderStyle &style) noexcept
   {
-    if (!GeneratesBox(style) || !style.HasOutOfFlowPosition())
+    if (!css::computed::GeneratesBox(style.Display()) || !css::IsOutOfFlow(style.Position()))
     {
       return false;
     }
@@ -1709,7 +1711,7 @@ namespace krys::web::css
 
   bool AnchorPositionEvaluator::IsLayoutTimeAnchorPositioned(const RenderStyle &style) noexcept
   {
-    if (!GeneratesBox(style) || !style.HasOutOfFlowPosition())
+    if (!css::computed::GeneratesBox(style.Display()) || !css::IsOutOfFlow(style.Position()))
     {
       return false;
     }
@@ -1961,7 +1963,7 @@ namespace krys::web::css
       return false;
     }
 
-    if (defaultAnchor->Style().UsedVisibility() == computed::Visibility::Hidden)
+    if (css::used::Visibility(defaultAnchor->Style()) == computed::Visibility::Hidden)
     {
       return true;
     }

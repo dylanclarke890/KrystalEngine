@@ -103,7 +103,7 @@ namespace krys::web
         return true;
       }
 
-      if (style.IsFloating())
+      if (style.Floating() != css::computed::Float::None)
       {
         return true;
       }
@@ -1034,7 +1034,8 @@ namespace krys::web
     {
       if (auto *textNode = DynamicDowncast<Text>(*_leadingWhitespace.DeprecatedNode()))
       {
-        krys_debug_assert(!textNode->Renderer() || textNode->Renderer()->Style().CollapseWhiteSpace());
+        krys_debug_assert(!textNode->Renderer()
+                          || css::CollapsesWhiteSpace(textNode->Renderer()->Style().WhiteSpaceCollapse()));
         replaceWithNonBreakingSpace(*textNode,
                                     static_cast<uint32>(_leadingWhitespace.DeprecatedEditingOffset()));
       }
@@ -1043,7 +1044,8 @@ namespace krys::web
     {
       if (auto *textNode = DynamicDowncast<Text>(*_trailingWhitespace.DeprecatedNode()))
       {
-        krys_debug_assert(!textNode->Renderer() || textNode->Renderer()->Style().CollapseWhiteSpace());
+        krys_debug_assert(!textNode->Renderer()
+                          || css::CollapsesWhiteSpace(textNode->Renderer()->Style().WhiteSpaceCollapse()));
         replaceWithNonBreakingSpace(*textNode,
                                     static_cast<uint32>(_trailingWhitespace.DeprecatedEditingOffset()));
       }

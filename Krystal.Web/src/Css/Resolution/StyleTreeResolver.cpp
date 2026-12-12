@@ -39,6 +39,7 @@
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleRelations.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ScrollAnimationsQueries.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/CSSTimelineUpdates.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/StyleOriginatedTimelinesController.hpp"
 #include "Krystal.Web/Css/Transitions/CSSTransitionUpdates.hpp"
@@ -709,7 +710,7 @@ namespace krys::web::css
     {
       return false;
     }
-    if (style.HasOutOfFlowPosition())
+    if (css::IsOutOfFlow(style.Position()))
     {
       return false;
     }
@@ -971,7 +972,7 @@ namespace krys::web::css
         return styleBefore;
       }
 
-      if (resolvedStyle.Style->HasTransitions())
+      if (!resolvedStyle.Style->Transitions().IsInitial())
       {
         // https://drafts.csswg.org/css-transitions-2/#at-ruledef-starting-style
         // "If an element does not have a before-change style for a given style change event, the starting
@@ -995,17 +996,20 @@ namespace krys::web::css
         return;
       }
 
-      if (oldStyle && (oldStyle->HasTransitions() || resolvedStyle.Style->HasTransitions()))
+      if (oldStyle
+          && (!oldStyle->Transitions().IsInitial() || !resolvedStyle.Style->Transitions().IsInitial()))
       {
         UpdateCSSTransitions(styleable, *oldStyle, *resolvedStyle.Style, newStyleOriginatedAnimations);
       }
 
-      if ((oldStyle && oldStyle->HasScrollTimelines()) || resolvedStyle.Style->HasScrollTimelines())
+      if ((oldStyle && css::computed::HasScrollTimelines(*oldStyle))
+          || css::computed::HasScrollTimelines(*resolvedStyle.Style))
       {
         UpdateCSSScrollTimelines(styleable, oldStyle, *resolvedStyle.Style);
       }
 
-      if ((oldStyle && oldStyle->HasViewTimelines()) || resolvedStyle.Style->HasViewTimelines())
+      if ((oldStyle && css::computed::HasViewTimelines(*oldStyle))
+          || css::computed::HasViewTimelines(*resolvedStyle.Style))
       {
         UpdateCSSViewTimelines(styleable, oldStyle, *resolvedStyle.Style);
       }
@@ -1023,7 +1027,7 @@ namespace krys::web::css
       // define the after-change style to use CSS Animations as defined in the previous style change event. As
       // such, we update CSS Animations after CSS Transitions such that when CSS Transitions are updated the
       // CSS Animations data is the same as during the previous style change event.
-      if ((oldStyle && oldStyle->HasAnimations()) || resolvedStyle.Style->HasAnimations())
+      if ((oldStyle && !oldStyle->Animations().IsInitial()) || !resolvedStyle.Style->Animations().IsInitial())
       {
         UpdateCSSAnimations(styleable, oldStyle, *resolvedStyle.Style, resolutionContext,
                             newStyleOriginatedAnimations, isInDisplayNoneTree);
@@ -1044,7 +1048,7 @@ namespace krys::web::css
         // we manually patch display to be the old value if:
         // 1. the old style's display is not none, and
         // 2. the new style has display: none and specifies a transition on display.
-        if (oldStyle && oldStyle->HasTransitions() && oldStyle->Display() != computed::Display::None
+        if (oldStyle && !oldStyle->Transitions().IsInitial() && oldStyle->Display() != computed::Display::None
             && StyleHasDisplayTransition(*newStyle) && newStyle->Display() == computed::Display::None)
         {
           newStyle->SetDisplay(oldStyle->Display());
@@ -1582,7 +1586,8 @@ namespace krys::web::css
           {
             return true;
           }
-          if (!text->Renderer() && containsOnlyASCIIWhitespace && parent.Style.PreserveNewline())
+          if (!text->Renderer() && containsOnlyASCIIWhitespace
+              && css::PreservesNewlines(parent.Style.WhiteSpaceCollapse()))
           {
             // FIXME: This really needs to be done only when parent.style.preserveNewline() changes value.
             return true;
@@ -1701,7 +1706,7 @@ namespace krys::web::css
           HasLoadingStylesheet(_document->StyleScope(), element, !shouldIterateChildren);
       }
 
-      if (!parent.ResolvedFirstLineAndLetterChild && style && GeneratesBox(*style)
+      if (!parent.ResolvedFirstLineAndLetterChild && style && css::computed::GeneratesBox(style->Display())
           && SupportsFirstLineAndLetterPseudoElement(*style))
       {
         parent.ResolvedFirstLineAndLetterChild = true;
@@ -2052,7 +2057,7 @@ namespace krys::web::css
       return;
     }
 
-    if (!resolvedStyle.Style->HasOutOfFlowPosition())
+    if (!css::IsOutOfFlow(resolvedStyle.Style->Position()))
     {
       return;
     }

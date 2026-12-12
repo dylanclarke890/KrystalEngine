@@ -21,6 +21,7 @@
 
 #include "Krystal.Web/Svg/Elements/SVGGraphicsElement.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
@@ -78,11 +79,11 @@ namespace krys::web
 
     auto *renderer = Renderer();
     const auto *style = renderer ? &renderer->Style() : nullptr;
-    bool hasSpecifiedTransform = style && style->HasTransform();
+    bool hasSpecifiedTransform = style && css::computed::HasTransform(*style);
 
     // Honor any of the transform-related CSS properties if set.
     if (hasSpecifiedTransform
-        || (style && (style->HasTranslate() || style->HasScale() || style->HasRotate())))
+        || (style && (!style->Translate().IsNone() || !style->Scale().IsNone() || !style->Rotate().IsNone())))
     {
       // Note: objectBoundingBox is an emptyRect for elements like pattern or clipPath.
       // See the "Object bounding box units" section of http://dev.w3.org/csswg/css3-transforms/

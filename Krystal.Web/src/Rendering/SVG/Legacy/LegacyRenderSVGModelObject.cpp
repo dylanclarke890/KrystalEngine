@@ -32,6 +32,9 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
+#include "Krystal.Web/Css/SVG/Used/PointerEvents.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
+#include "Krystal.Web/Css/UI/Used/Outline.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -100,13 +103,13 @@ namespace krys::web
                                        const css::ZoomFactor &zoomFactor) noexcept
     {
       auto shadowRect = rect;
-      if (renderer.Style().HasBoxShadow())
+      if (!renderer.Style().BoxShadow().IsNone())
       {
         css::computed::AdjustRectForShadow(shadowRect, renderer.Style().BoxShadow(), zoomFactor);
       }
 
       auto outlineRect = rect;
-      auto outlineSize = LayoutUnit {renderer.OutlineStyleForRepaint().OutlineSize()};
+      auto outlineSize = LayoutUnit {css::used::OutlineSize(renderer.OutlineStyleForRepaint())};
       if (outlineSize)
       {
         outlineRect.Inflate(outlineSize);
@@ -156,7 +159,8 @@ namespace krys::web
     if (diff == css::StyleDifferenceResult::Layout)
     {
       InvalidateCachedBoundaries();
-      if (Style().AffectsTransform() || (oldStyle && oldStyle->AffectsTransform()))
+      if (css::computed::AffectsTransform(Style())
+          || (oldStyle && css::computed::AffectsTransform(*oldStyle)))
       {
         SetNeedsTransformUpdate();
       }
@@ -231,7 +235,7 @@ namespace krys::web
 
   bool LegacyRenderSVGModelObject::CheckIntersection(RenderElement *renderer, const RectF &rect) noexcept
   {
-    if (!renderer || renderer->Style().UsedPointerEvents() == css::computed::PointerEvents::None)
+    if (!renderer || css::used::PointerEvents(renderer->Style()) == css::computed::PointerEvents::None)
     {
       return false;
     }
@@ -251,7 +255,7 @@ namespace krys::web
 
   bool LegacyRenderSVGModelObject::CheckEnclosure(RenderElement *renderer, const RectF &rect) noexcept
   {
-    if (!renderer || renderer->Style().UsedPointerEvents() == css::computed::PointerEvents::None)
+    if (!renderer || css::used::PointerEvents(renderer->Style()) == css::computed::PointerEvents::None)
     {
       return false;
     }

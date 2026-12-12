@@ -26,7 +26,10 @@
 
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
+#include "Krystal.Web/Css/Tables/Computed/TablesQueries.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
@@ -163,7 +166,7 @@ namespace krys::web
     RenderBlock::StyleDidChange(diff, oldStyle);
     PropagateStyleToAnonymousChildren(StylePropagationType::AllChildren);
 
-    auto oldFixedTableLayout = oldStyle ? oldStyle->IsFixedTableLayout() : false;
+    auto oldFixedTableLayout = oldStyle ? css::computed::IsFixedTableLayout(*oldStyle) : false;
 
     // In the collapsed border model, there is no cell spacing.
     auto usedZoom = Style().UsedZoomForLength();
@@ -174,11 +177,11 @@ namespace krys::web
     krys_debug_assert(_hSpacing >= 0);
     krys_debug_assert(_vSpacing >= 0);
 
-    if (!_tableLayout || Style().IsFixedTableLayout() != oldFixedTableLayout)
+    if (!_tableLayout || css::computed::IsFixedTableLayout(Style()) != oldFixedTableLayout)
     {
       // According to the CSS2 spec, you only use fixed table layout if an explicit width is specified on the
       // table. Auto width implies auto table layout.
-      if (Style().IsFixedTableLayout())
+      if (css::computed::IsFixedTableLayout(Style()))
       {
         _tableLayout = CreateUnique<FixedTableLayout>(this);
       }
@@ -2155,7 +2158,7 @@ namespace krys::web
       // not always get propagated properly and we may end up here with a dirty (skipped) table.
       if (auto *containingBlock = ContainingBlock();
           containingBlock && containingBlock->IsAnonymousBlock()
-          && !containingBlock->Style().IsSkippedRootOrSkippedContent())
+          && containingBlock->Style().UsedContentVisibility() == css::computed::ContentVisibility::Visible)
       {
         return true;
       }
@@ -2191,7 +2194,8 @@ namespace krys::web
 
   void RenderTable::PaintMask(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
-    if (Style().UsedVisibility() != css::computed::Visibility::Visible || paintInfo.Phase != PaintPhase::Mask)
+    if (css::used::Visibility(Style()) != css::computed::Visibility::Visible
+        || paintInfo.Phase != PaintPhase::Mask)
     {
       return;
     }
@@ -2206,7 +2210,7 @@ namespace krys::web
   {
     PaintPhase paintPhase = paintInfo.Phase;
     if ((paintPhase == PaintPhase::BlockBackground || paintPhase == PaintPhase::ChildBlockBackground)
-        && HasVisibleBoxDecorations() && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && HasVisibleBoxDecorations() && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       PaintBoxDecorations(paintInfo, paintOffset);
     }
@@ -2243,7 +2247,7 @@ namespace krys::web
     }
 
     if (CollapseBorders() && paintPhase == PaintPhase::ChildBlockBackground
-        && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       RecalcCollapsedBorders();
       // Using our cached sorted styles, we then do individual passes,
@@ -2264,7 +2268,7 @@ namespace krys::web
 
     // Paint outline.
     if ((paintPhase == PaintPhase::Outline || paintPhase == PaintPhase::SelfOutline) && HasOutline()
-        && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       PaintOutline(paintInfo, LayoutRect(paintOffset, Size()));
     }
@@ -2337,7 +2341,7 @@ namespace krys::web
     backgroundPainter.PaintBackground(rect, bleedAvoidance);
     backgroundPainter.PaintBoxShadow(rect, Style(), css::computed::ShadowStyle::Inset);
 
-    if (Style().HasVisibleBorderDecoration() && !CollapseBorders())
+    if (css::computed::HasVisibleBorderDecoration(Style()) && !CollapseBorders())
     {
       BorderPainter {*this, paintInfo}.PaintBorder(rect, Style());
     }

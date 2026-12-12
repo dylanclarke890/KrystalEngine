@@ -26,6 +26,7 @@
 #include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
 #include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -100,14 +101,14 @@ namespace krys::web
       selectionShadow = paintInfo.ForceTextColor() ? css::computed::TextShadow {css::keywords::None {}}
                                                    : pseudoStyle->TextShadow();
       auto viewportSize = renderer.View().FrameView().Size();
-      float strokeWidth = pseudoStyle->UsedStrokeWidth(viewportSize);
+      float strokeWidth = css::used::StrokeWidth(*pseudoStyle, viewportSize);
       if (strokeWidth != selectionPaintStyle.StrokeWidth)
       {
         selectionPaintStyle.StrokeWidth = strokeWidth;
       }
 
       Colour stroke =
-        paintInfo.ForceTextColor() ? paintInfo.ForcedTextColor() : pseudoStyle->UsedStrokeColor();
+        paintInfo.ForceTextColor() ? paintInfo.ForcedTextColor() : css::used::StrokeColor(*pseudoStyle);
       if (stroke != selectionPaintStyle.StrokeColor)
       {
         selectionPaintStyle.StrokeColor = stroke;
@@ -127,7 +128,7 @@ namespace krys::web
     TextPaintStyle paintStyle;
 
     auto viewportSize = renderer.View().FrameView().Size();
-    paintStyle.StrokeWidth = lineStyle.UsedStrokeWidth(viewportSize);
+    paintStyle.StrokeWidth = css::used::StrokeWidth(lineStyle, viewportSize);
     paintStyle.PaintOrder = lineStyle.PaintOrder();
     paintStyle.Join = lineStyle.JoinStyle();
     paintStyle.Cap = lineStyle.CapStyle();
@@ -172,7 +173,7 @@ namespace krys::web
       paintStyle.FillColor = AdjustColorForVisibilityOnBackground(paintStyle.FillColor, Colour::white);
     }
 
-    paintStyle.StrokeColor = lineStyle.UsedStrokeColor();
+    paintStyle.StrokeColor = css::used::StrokeColor(lineStyle);
 
     // Make the text stroke color legible against a white background
     if (forceBackgroundToWhite)

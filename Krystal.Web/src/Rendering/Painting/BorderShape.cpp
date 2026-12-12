@@ -30,6 +30,7 @@
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
@@ -88,7 +89,7 @@ namespace krys::web
       LayoutUnit(closedEdges.Left() ? overrideBorderWidths.Left() : 0_lu),
     };
 
-    if (style.HasBorderRadius())
+    if (css::computed::HasBorderRadius(style))
     {
       auto radii = css::Evaluate<LayoutRoundedRectRadii>(style.BorderRadii(), borderRect.Size(),
                                                          style.UsedZoomForLength());
@@ -120,7 +121,7 @@ namespace krys::web
       LayoutUnit(closedEdges.Left() ? outlineWidths.Left() : 0_lu),
     };
 
-    if (style.HasBorderRadius())
+    if (css::computed::HasBorderRadius(style))
     {
       auto radii = css::Evaluate<LayoutRoundedRectRadii>(style.BorderRadii(), borderRect.Size(),
                                                          style.UsedZoomForLength());
@@ -148,7 +149,7 @@ namespace krys::web
   BorderShape BorderShape::ShapeForInsetRect(const RenderStyle &style, const LayoutRect &borderRect,
                                              const LayoutRect &insetRect) noexcept
   {
-    if (style.HasBorderRadius())
+    if (css::computed::HasBorderRadius(style))
     {
       auto radii = css::Evaluate<LayoutRoundedRectRadii>(style.BorderRadii(), borderRect.Size(),
                                                          style.UsedZoomForLength());

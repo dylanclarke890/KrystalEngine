@@ -521,7 +521,8 @@ namespace krys::web
           *this, {{css::SelectorPseudoClass::Disabled, newDisabled},
                   {css::SelectorPseudoClass::Enabled, !newDisabled}});
         _disabled = newDisabled;
-        if (auto *renderer = Renderer(); renderer && renderer->Style().HasUsedAppearance())
+        if (auto *renderer = Renderer();
+            renderer && css::IsNativeAppearance(renderer->Style().UsedAppearance()))
         {
           renderer->Repaint();
         }

@@ -30,6 +30,7 @@
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Content/Computed/ContentQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -840,7 +841,7 @@ namespace krys::web
     // We check for null and not empty because we don't want to override empty-string
     // alt text provided by either of the above branches.
     _altTextIsFromAttribute = altText.has_value();
-    _altText = altText ? krys::move(*altText) : utf8_string(Style().AltFromContent());
+    _altText = altText ? krys::move(*altText) : utf8_string(css::computed::AltFromContent(Style()));
   }
 
   void RenderImage::Layout() noexcept

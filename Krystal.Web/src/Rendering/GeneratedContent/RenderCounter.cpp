@@ -26,6 +26,7 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
@@ -78,7 +79,7 @@ namespace krys::web
       {
         if (auto *style = ancestor->ExistingComputedStyle())
         {
-          if (style->UsedContain().contains(css::computed::ContainValue::Style))
+          if (css::used::Contain(*style).contains(css::computed::ContainValue::Style))
           {
             break;
           }
@@ -166,7 +167,7 @@ namespace krys::web
         parent = PreviousSiblingOrParentElement(*parent);
       }
       if (parent && parent->Renderer()
-          && parent->Renderer()->Style().UsedContain().contains(css::computed::ContainValue::Style))
+          && css::used::Contain(parent->Renderer()->Style()).contains(css::computed::ContainValue::Style))
       {
         return nullptr;
       }

@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSet.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Multicol/Computed/MulticolQueries.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
@@ -683,7 +684,7 @@ namespace krys::web
 
     const auto &blockStyle = Parent()->Style();
     auto ruleColor = blockStyle.ColorResolvingCurrentColor(css::PropertyId::ColumnRuleColor);
-    bool ruleTransparent = blockStyle.ColumnRuleIsTransparent();
+    bool ruleTransparent = css::computed::ColumnRuleIsTransparent(blockStyle);
     auto ruleStyle = CollapsedBorderStyle(blockStyle.ColumnRuleStyle());
     auto ruleThickness =
       css::Evaluate<LayoutUnit>(blockStyle.ColumnRuleWidth(), blockStyle.UsedZoomForLength());

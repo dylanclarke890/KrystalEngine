@@ -1,0 +1,16 @@
+﻿#pragma once
+
+#include "Krystal.Core/Attributes.hpp"
+
+namespace krys::web
+{
+  class RenderStyle;
+}
+
+namespace krys::web::css::computed
+{
+  /// @brief Whether a table uses the fixed table layout: `table-layout: fixed` with a width that isn't
+  /// `auto`.
+  // https://drafts.csswg.org/css-tables-3/#fixed-table-layout
+  KRYS_NODISCARD bool IsFixedTableLayout(const RenderStyle &style) noexcept;
+}

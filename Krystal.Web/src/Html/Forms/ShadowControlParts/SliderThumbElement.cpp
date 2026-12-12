@@ -33,6 +33,7 @@
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
@@ -550,7 +551,7 @@ namespace krys::web::html
       return true;
     }
     // A transformed slider may lie in any direction: it takes moves in all of them.
-    if (input->Renderer()->Style().HasTransformRelatedProperty())
+    if (css::computed::HasTransformRelatedProperty(input->Renderer()->Style()))
     {
       return true;
     }

@@ -1,6 +1,9 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
+#include "Krystal.Web/Css/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
@@ -67,7 +70,7 @@ namespace krys::web::tests
           == css::computed::BorderStyle::Solid);
     CHECK(style.BorderTopColor() == css::computed::Color {Colour {Blue}});
     CHECK(style.BorderTop().Color == css::computed::Color {Colour {Blue}});
-    CHECK(style.HasBorder());
+    CHECK(css::computed::HasBorder(style));
 
     // Flags that aren't properties.
     style.SetUsesViewportUnits();
@@ -79,10 +82,10 @@ namespace krys::web::tests
   TEST_CASE("RenderStyle: borders", "[Rendering][Style][RenderStyle]")
   {
     auto style = RenderStyle::Create();
-    CHECK_FALSE(style.HasBorder());
-    CHECK_FALSE(style.HasVisibleBorder());
-    CHECK_FALSE(style.HasBorderImage());
-    CHECK_FALSE(style.HasBorderRadius());
+    CHECK_FALSE(css::computed::HasBorder(style));
+    CHECK_FALSE(css::computed::HasVisibleBorder(style));
+    CHECK(style.BorderImageSource().IsNone());
+    CHECK_FALSE(css::computed::HasBorderRadius(style));
     // A `none` border's width computes to 0, though its own width is kept.
     CHECK(style.BorderTopWidth() == css::computed::LineWidth {0_css_px});
     CHECK(style.BorderTop().Width == css::computed::InitialBorderTopWidth());
@@ -91,15 +94,15 @@ namespace krys::web::tests
     CHECK(style.BorderEqual(other));
 
     style.SetBorderTopStyle(css::computed::BorderStyle::Solid);
-    CHECK(style.HasBorder());
-    CHECK(style.HasVisibleBorder());
+    CHECK(css::computed::HasBorder(style));
+    CHECK(css::computed::HasVisibleBorder(style));
     CHECK(style.BorderTopWidth() == style.BorderTop().Width);
     CHECK(style.BorderWidth()->Top() == style.BorderTop().Width);
     CHECK(style.BorderBottomWidth() == css::computed::LineWidth {0_css_px});
     CHECK_FALSE(style.BorderEqual(other));
 
     style.SetBorderTopLeftRadius(css::computed::BorderRadiusValue {4_css_px, 4_css_px});
-    CHECK(style.HasBorderRadius());
+    CHECK(css::computed::HasBorderRadius(style));
     CHECK(style.BorderRadii().TopLeft() == css::computed::BorderRadiusValue {4_css_px, 4_css_px});
   }
 
@@ -219,8 +222,8 @@ namespace krys::web::tests
     CHECK(style.ColorResolvingCurrentColor(css::PropertyId::Color) == Red);
 
     // Without an explicit stroke colour the stroke uses `color`.
-    CHECK(style.UsedStrokeColor() == Red);
-    CHECK(style.UsedStrokeWidth(SizeI {100, 100}) == 0);
+    CHECK(css::used::StrokeColor(style) == Red);
+    CHECK(css::used::StrokeWidth(style, SizeI {100, 100}) == 0);
 
     style.SetBorderTopColor(css::computed::Color {Colour {Blue}});
     CHECK(style.ColorResolvingCurrentColor(css::PropertyId::BorderTopColor) == Blue);
@@ -231,11 +234,11 @@ namespace krys::web::tests
   TEST_CASE("RenderStyle: zoom adjustment", "[Rendering][Style][RenderStyle]")
   {
     auto style = RenderStyle::Create();
-    CHECK(AdjustFloatForAbsoluteZoom(10, style) == 10);
-    CHECK(ApplyZoom(10, style) == 10);
+    CHECK(css::used::AdjustFloatForAbsoluteZoom(10, style) == 10);
+    CHECK(css::used::ApplyZoom(10, style) == 10);
     std::ignore = style.SetUsedZoom(2);
-    CHECK(AdjustFloatForAbsoluteZoom(10, style) == 5);
-    CHECK(AdjustForAbsoluteZoom(10, style) == 5);
-    CHECK(ApplyZoom(10, style) == 20);
+    CHECK(css::used::AdjustFloatForAbsoluteZoom(10, style) == 5);
+    CHECK(css::used::AdjustForAbsoluteZoom(10, style) == 5);
+    CHECK(css::used::ApplyZoom(10, style) == 20);
   }
 }

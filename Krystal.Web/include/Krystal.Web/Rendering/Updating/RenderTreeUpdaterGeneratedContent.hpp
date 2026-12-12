@@ -73,4 +73,8 @@ namespace krys::web
 
     KRYS_NODISCARD bool NeedsPseudoElement(const RenderStyle *style) noexcept;
   };
+
+  /// @brief Whether a `::before` or `::after` with @p style needs a renderer: it has a style, generates a box
+  /// and has content.
+  KRYS_NODISCARD bool PseudoElementRendererIsNeeded(const RenderStyle *style) noexcept;
 }

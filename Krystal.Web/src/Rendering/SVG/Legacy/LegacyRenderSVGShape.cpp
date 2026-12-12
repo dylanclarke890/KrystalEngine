@@ -29,6 +29,8 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGShape.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
+#include "Krystal.Web/Css/SVG/Used/PointerEvents.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
@@ -286,7 +288,7 @@ namespace krys::web
 
   void LegacyRenderSVGShape::StrokeShape(const RenderStyle &style, GraphicsContext &context) noexcept
   {
-    if (!style.HasStroke() || !style.StrokeWidth().IsPossiblyPositive())
+    if (style.Stroke().IsNone() || !style.StrokeWidth().IsPossiblyPositive())
     {
       return;
     }
@@ -318,7 +320,7 @@ namespace krys::web
 
   void LegacyRenderSVGShape::Paint(PaintInfo &paintInfo, const LayoutPoint &) noexcept
   {
-    if (Style().UsedVisibility() == css::computed::Visibility::Hidden || IsEmpty())
+    if (css::used::Visibility(Style()) == css::computed::Visibility::Hidden || IsEmpty())
     {
       return;
     }
@@ -386,7 +388,7 @@ namespace krys::web
 
   bool LegacyRenderSVGShape::IsPointInStroke(const PointF &point) noexcept
   {
-    if (!Style().HasStroke())
+    if (Style().Stroke().IsNone())
     {
       return false;
     }
@@ -431,7 +433,7 @@ namespace krys::web
     SVGVisitedRendererTracking::Scope recursionScope(recursionTracking, *this);
 
     PointerEventsHitRules hitRules(PointerEventsHitRules::HitTestingTargetType::SVGPath, request,
-                                   Style().UsedPointerEvents());
+                                   css::used::PointerEvents(Style()));
     if (VisibleToHitTesting(&request) || !hitRules.RequireVisible)
     {
       WindRule fillRule = Style().FillRule();
@@ -439,9 +441,9 @@ namespace krys::web
       {
         fillRule = Style().ClipRule();
       }
-      if ((hitRules.CanHitStroke && (Style().HasStroke() || !hitRules.RequireStroke)
+      if ((hitRules.CanHitStroke && (!Style().Stroke().IsNone() || !hitRules.RequireStroke)
            && StrokeContains(localPoint, hitRules.RequireStroke))
-          || (hitRules.CanHitFill && (Style().HasFill() || !hitRules.RequireFill)
+          || (hitRules.CanHitFill && (!Style().Fill().IsNone() || !hitRules.RequireFill)
               && FillContains(localPoint, hitRules.RequireFill, fillRule))
           || (hitRules.CanHitBoundingBox && ObjectBoundingBox().Contains(localPoint)))
       {
@@ -478,7 +480,7 @@ namespace krys::web
     krys_debug_assert(_path);
     RectF strokeBoundingBox = _fillBoundingBox;
 
-    if (Style().HasStroke())
+    if (!Style().Stroke().IsNone())
     {
       auto strokeStyleApplier = [this](GraphicsContext &context)
       {

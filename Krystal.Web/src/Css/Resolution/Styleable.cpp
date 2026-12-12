@@ -28,6 +28,7 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
+#include "Krystal.Web/Css/Content/Computed/ContentQueries.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
@@ -229,7 +230,7 @@ namespace krys::web::css
         if (auto *renderListItem = DynamicDowncast<RenderListItem>(Element.Renderer()))
         {
           auto *markerRenderer = renderListItem->MarkerRenderer();
-          if (markerRenderer && !markerRenderer->Style().HasUsedContentNone())
+          if (markerRenderer && !css::computed::HasUsedContentNone(markerRenderer->Style()))
           {
             return markerRenderer;
           }

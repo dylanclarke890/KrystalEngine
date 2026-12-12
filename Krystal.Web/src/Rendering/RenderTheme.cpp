@@ -25,8 +25,10 @@
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Color/Specified/ContrastColorResolver.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
+#include "Krystal.Web/Css/UI/Used/AccentColor.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
@@ -103,7 +105,7 @@ namespace krys::web
     if ((autoAppearance == css::computed::Appearance::ColorWellSwatch
          || autoAppearance == css::computed::Appearance::ColorWellSwatchOverlay
          || autoAppearance == css::computed::Appearance::ColorWellSwatchWrapper)
-        && (parentStyle.UsedAppearance() == css::computed::Appearance::None))
+        && parentStyle.UsedAppearance() == css::computed::Appearance::None)
     {
       style.SetUsedAppearance(css::computed::Appearance::None);
       return css::computed::Appearance::None;
@@ -253,7 +255,7 @@ namespace krys::web
       style.SetUsedAppearance(css::computed::Appearance::None);
     }
 
-    if (!style.HasUsedAppearance())
+    if (!css::IsNativeAppearance(style.UsedAppearance()))
     {
       return;
     }
@@ -743,7 +745,7 @@ namespace krys::web
       ExtractControlStyleStatesForRendererInternal(*renderer),
       style.ComputedFontSize(),
       style.UsedZoom(),
-      style.UsedAccentColor(renderObject.StyleColorOptions()),
+      css::used::AccentColor(style, renderObject.StyleColorOptions()),
       style.ColorResolvingCurrentColor(css::PropertyId::Color),
       css::Evaluate<FloatBoxExtent>(style.BorderWidth(), style.UsedZoomForLength()),
     };
@@ -1139,7 +1141,8 @@ namespace krys::web
 
   bool RenderTheme::SupportsFocusRing(const RenderElement &, const RenderStyle &style) const noexcept
   {
-    return style.HasUsedAppearance() && style.UsedAppearance() != css::computed::Appearance::TextField
+    return css::IsNativeAppearance(style.UsedAppearance())
+           && style.UsedAppearance() != css::computed::Appearance::TextField
            && style.UsedAppearance() != css::computed::Appearance::TextArea
            && style.UsedAppearance() != css::computed::Appearance::MenulistButton
            && style.UsedAppearance() != css::computed::Appearance::Listbox;
@@ -1554,7 +1557,7 @@ namespace krys::web
     // FIXME: The platform image (textAreaResizeCorner), and its 2x version, once the theme has images.
     constexpr float cornerResizerSize = 8;
     auto origin = PointF(resizerCornerRect.MaxXMaxYCorner()) - SizeF(cornerResizerSize, cornerResizerSize);
-    bool flip = renderer.Style().ShouldPlaceVerticalScrollbarOnLeft();
+    bool flip = css::computed::ShouldPlaceVerticalScrollbarOnLeft(renderer.Style());
     if (flip)
     {
       origin =

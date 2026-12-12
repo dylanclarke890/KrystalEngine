@@ -58,4 +58,10 @@ namespace krys::web::css::computed
       {Overflow::Auto, ValueId::Auto},
     });
   }
+
+  /// @brief Whether @p overflow clips the box's content: `hidden`, `scroll` or `clip`.
+  KRYS_NODISCARD constexpr bool IsNonVisibleOverflow(Overflow overflow) noexcept
+  {
+    return overflow == Overflow::Hidden || overflow == Overflow::Scroll || overflow == Overflow::Clip;
+  }
 }

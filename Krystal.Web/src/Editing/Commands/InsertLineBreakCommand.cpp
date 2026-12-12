@@ -59,7 +59,8 @@ namespace krys::web
     // the input element, and in that case we need to check the input element's
     // parent's renderer.
     auto *node = position.ParentAnchoredEquivalent().DeprecatedNode();
-    return node && node->Renderer() && !node->Renderer()->Style().PreserveNewline();
+    return node && node->Renderer()
+           && !css::PreservesNewlines(node->Renderer()->Style().WhiteSpaceCollapse());
   }
 
   void InsertLineBreakCommand::DoApply() noexcept
@@ -160,7 +161,8 @@ namespace krys::web
         Position positionBeforeTextNode(PositionInParentBeforeNode(textNode.get()));
         // Clear out all whitespace and insert one non-breaking space
         DeleteInsignificantTextDownstream(endingPosition);
-        krys_debug_assert(!textNode->Renderer() || textNode->Renderer()->Style().CollapseWhiteSpace());
+        krys_debug_assert(!textNode->Renderer()
+                          || css::CollapsesWhiteSpace(textNode->Renderer()->Style().WhiteSpaceCollapse()));
         // Deleting insignificant whitespace will remove textNode if it contains nothing but insignificant
         // whitespace.
         if (textNode->IsConnected())

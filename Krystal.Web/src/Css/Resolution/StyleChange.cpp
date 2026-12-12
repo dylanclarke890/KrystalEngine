@@ -64,7 +64,8 @@ namespace krys::web::css
         return false;
       }
       // Spanning in ignored for floating and out-of-flow boxes.
-      return s1.IsFloating() != s2.IsFloating() || s1.HasOutOfFlowPosition() != s2.HasOutOfFlowPosition();
+      return (s1.Floating() != css::computed::Float::None) != (s2.Floating() != css::computed::Float::None)
+             || css::IsOutOfFlow(s1.Position()) != css::IsOutOfFlow(s2.Position());
     };
 
     auto needsRendererUpdate = [&]
@@ -84,7 +85,8 @@ namespace krys::web::css
       }
       // When text-combine is on, we use RenderCombineText, otherwise RenderText.
       // https://bugs.webkit.org/show_bug.cgi?id=55069
-      if (s1.HasTextCombine() != s2.HasTextCombine())
+      if ((s1.TextCombine() != css::computed::TextCombineUpright::None)
+          != (s2.TextCombine() != css::computed::TextCombineUpright::None))
       {
         return true;
       }

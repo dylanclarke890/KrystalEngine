@@ -28,6 +28,7 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Web/Css/MediaQueries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQuery.hpp"
+#include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -382,7 +383,7 @@ namespace krys::web::css::mq::features
         auto height = ViewOf(context).LayoutHeight();
         if (auto *renderView = context.Document->GetRenderView())
         {
-          height = AdjustForAbsoluteZoom(height, renderView->Style());
+          height = css::used::AdjustForAbsoluteZoom(height, renderView->Style());
         }
         return LayoutUnit {height};
       }};
@@ -521,7 +522,7 @@ namespace krys::web::css::mq::features
         auto width = ViewOf(context).LayoutWidth();
         if (auto *renderView = context.Document->GetRenderView())
         {
-          width = AdjustForAbsoluteZoom(width, renderView->Style());
+          width = css::used::AdjustForAbsoluteZoom(width, renderView->Style());
         }
         return LayoutUnit {width};
       }};

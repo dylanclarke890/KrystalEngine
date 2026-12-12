@@ -72,7 +72,7 @@ namespace krys::web
   {
     if (IsPositioned())
     {
-      if (Style().HasViewportConstrainedPosition())
+      if (css::IsViewportConstrained(Style().Position()))
       {
         View().FrameView().RemoveViewportConstrainedObject(*this);
       }
@@ -155,9 +155,12 @@ namespace krys::web
     // Position changes and other types of display changes are handled elsewhere.
     if ((oldStyle && IsOutOfFlowPositioned() && Parent() && (Parent() != ContainingBlock()))
         && (Style().Position() == oldStyle->Position())
-        && (Style().IsOriginalDisplayInlineType() != oldStyle->IsOriginalDisplayInlineType())
-        && ((Style().IsOriginalDisplayBlockType()) || (Style().IsOriginalDisplayInlineType()))
-        && ((oldStyle->IsOriginalDisplayBlockType()) || (oldStyle->IsOriginalDisplayInlineType())))
+        && (css::computed::IsInlineType(Style().OriginalDisplay())
+            != css::computed::IsInlineType(oldStyle->OriginalDisplay()))
+        && (css::computed::IsBlockType(Style().OriginalDisplay())
+            || css::computed::IsInlineType(Style().OriginalDisplay()))
+        && (css::computed::IsBlockType(oldStyle->OriginalDisplay())
+            || css::computed::IsInlineType(oldStyle->OriginalDisplay())))
     {
       Parent()->SetChildNeedsLayout();
     }
@@ -184,7 +187,7 @@ namespace krys::web
     }
     else if (Layer() && Layer()->Parent())
     {
-      if (oldStyle && oldStyle->HasBlendMode())
+      if (oldStyle && oldStyle->BlendMode() != krys::BlendMode::Normal)
       {
         Layer()->WillRemoveChildWithBlendMode();
       }
@@ -219,8 +222,8 @@ namespace krys::web
       }
     }
 
-    bool newStyleIsViewportConstrained = Style().HasViewportConstrainedPosition();
-    bool oldStyleIsViewportConstrained = oldStyle && oldStyle->HasViewportConstrainedPosition();
+    bool newStyleIsViewportConstrained = css::IsViewportConstrained(Style().Position());
+    bool oldStyleIsViewportConstrained = oldStyle && css::IsViewportConstrained(oldStyle->Position());
     if (newStyleIsViewportConstrained != oldStyleIsViewportConstrained)
     {
       if (newStyleIsViewportConstrained && Layer())

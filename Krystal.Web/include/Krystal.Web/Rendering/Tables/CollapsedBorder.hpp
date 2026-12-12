@@ -93,4 +93,17 @@ namespace krys::web
       return LayoutUnit {FloorToDevicePixel((borderWidth + (roundUp ? onePixel : 0)) / 2, deviceScaleFactor)};
     }
   };
+
+  /// @brief The style a collapsed border is drawn in: `outset` and `inset` draw as `groove` and `ridge`.
+  // https://drafts.csswg.org/css-tables-3/#collapsing-borders
+  KRYS_NODISCARD constexpr css::computed::BorderStyle
+    CollapsedBorderStyle(css::computed::BorderStyle style) noexcept
+  {
+    switch (style)
+    {
+      case css::computed::BorderStyle::Outset: return css::computed::BorderStyle::Groove;
+      case css::computed::BorderStyle::Inset:  return css::computed::BorderStyle::Ridge;
+      default:                                 return style;
+    }
+  }
 }

@@ -28,13 +28,18 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
+#include "Krystal.Web/Css/Backgrounds/Computed/BackgroundsQueries.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Rotate.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Scale.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Transform.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Translate.hpp"
 #include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
+#include "Krystal.Web/Css/Transforms/Used/TransformStyle.hpp"
+#include "Krystal.Web/Css/UI/Computed/UIQueries.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
@@ -605,7 +610,7 @@ namespace krys::web
       }
     };
 
-    if (!Renderer().Style().HasPerspective())
+    if (Renderer().Style().Perspective().IsNone())
     {
       removeChildrenTransformFromLayers();
       return;
@@ -679,7 +684,7 @@ namespace krys::web
     }
 
     RoundedRect backdropFiltersRect;
-    if (renderBox->Style().HasBorderRadius() && !renderBox->HasClip())
+    if (css::computed::HasBorderRadius(renderBox->Style()) && !renderBox->HasClip())
     {
       auto borderShape = BorderShape::ShapeForBorderRect(renderBox->Style(), renderBox->BorderBoxRect());
       auto roundedBoxRect = borderShape.DeprecatedRoundedRect();
@@ -874,7 +879,7 @@ namespace krys::web
     // need to ensure that the compositing layer has non-zero size so that we can apply the transform-origin
     // via the GraphicsLayer anchorPoint (which is expressed as a fractional value).
     if (layerBounds.IsEmpty()
-        && (HasNonZeroTransformOrigin(Renderer()) || Renderer().Style().HasPerspective()))
+        && (HasNonZeroTransformOrigin(Renderer()) || !Renderer().Style().Perspective().IsNone()))
     {
       layerBounds.SetWidth(1);
       layerBounds.SetHeight(1);
@@ -1352,7 +1357,7 @@ namespace krys::web
 
     auto primaryLayerPosition = PointF(primaryGraphicsLayerRect.Location());
 
-    bool preserves3D = style.Preserves3D();
+    bool preserves3D = css::used::Preserves3D(style);
 
     if (_viewportAnchorLayer)
     {
@@ -1447,7 +1452,7 @@ namespace krys::web
 
       auto computeMasksToBoundsRect = [&]
       {
-        if (Renderer().Style().HasClipPath() || Renderer().Style().HasBorderRadius())
+        if (!Renderer().Style().ClipPath().IsNone() || css::computed::HasBorderRadius(Renderer().Style()))
         {
           auto borderShape =
             BorderShape::ShapeForBorderRect(Renderer().Style(), _owningLayer.RendererBorderBoxRect());
@@ -1671,7 +1676,7 @@ namespace krys::web
                                        || HasVisibleNonCompositedDescendants());
     if (_scrollContainerLayer)
     {
-      _scrollContainerLayer->SetContentsVisible(Renderer().Style().UsedVisibility()
+      _scrollContainerLayer->SetContentsVisible(css::used::Visibility(Renderer().Style())
                                                 == css::computed::Visibility::Visible);
     }
   }
@@ -2523,8 +2528,9 @@ namespace krys::web
     // decoration here.
     KRYS_NODISCARD bool HasVisibleBoxDecorations(const RenderStyle &style) noexcept
     {
-      return style.HasVisibleBorder() || style.HasBorderRadius() || style.HasOutline()
-             || style.HasUsedAppearance() || style.HasBoxShadow() || style.HasFilter();
+      return css::computed::HasVisibleBorder(style) || css::computed::HasBorderRadius(style)
+             || css::computed::HasOutline(style) || css::IsNativeAppearance(style.UsedAppearance())
+             || !style.BoxShadow().IsNone() || !style.Filter().IsNone();
     }
 
     KRYS_NODISCARD bool CanDirectlyCompositeBackgroundBackgroundImage(const RenderElement &renderer) noexcept
@@ -2585,7 +2591,7 @@ namespace krys::web
         return true;
       }
 
-      if (!style.HasBackgroundImage())
+      if (!css::computed::HasBackgroundImage(style))
       {
         return false;
       }
@@ -2595,7 +2601,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool HasPerspectiveOrPreserves3D(const RenderStyle &style) noexcept
     {
-      return style.HasPerspective() || style.Preserves3D();
+      return !style.Perspective().IsNone() || css::used::Preserves3D(style);
     }
   }
 
@@ -2664,7 +2670,7 @@ namespace krys::web
     }
 
     const auto &style = Renderer().Style();
-    if (!contentsInfo.IsSimpleContainer() || !style.HasBackgroundImage())
+    if (!contentsInfo.IsSimpleContainer() || !css::computed::HasBackgroundImage(style))
     {
       _graphicsLayer->SetContentsToImage(nullptr);
       return;

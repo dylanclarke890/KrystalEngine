@@ -10,7 +10,9 @@
 #include "Krystal.Web/Css/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQuery.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarWidth.hpp"
+#include "Krystal.Web/Css/Scrollbars/Used/ScrollbarColor.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
@@ -341,7 +343,7 @@ namespace krys::web
     Region regionToUpdate;
     for (const auto *renderer : _viewportConstrainedObjects)
     {
-      if (!renderer->Style().HasViewportConstrainedPosition())
+      if (!css::IsViewportConstrained(renderer->Style().Position()))
       {
         continue;
       }
@@ -1284,7 +1286,7 @@ namespace krys::web
     auto *scrollingObject = documentElement ? documentElement->Renderer() : nullptr;
     if (scrollingObject && GetRenderView())
     {
-      return scrollingObject->Style().UsedScrollbarColor();
+      return css::used::ScrollbarColor(scrollingObject->Style());
     }
     return null;
   }
@@ -2921,7 +2923,7 @@ namespace krys::web
   bool FrameView::ShouldPlaceVerticalScrollbarOnLeft() const noexcept
   {
     auto *renderView = GetRenderView();
-    return renderView && renderView->Style().ShouldPlaceVerticalScrollbarOnLeft();
+    return renderView && css::computed::ShouldPlaceVerticalScrollbarOnLeft(renderView->Style());
   }
 
   PointI FrameView::ViewToContents(const PointI &point) const noexcept

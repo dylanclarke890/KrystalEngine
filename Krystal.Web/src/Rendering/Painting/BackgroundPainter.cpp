@@ -28,6 +28,7 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Css/Backgrounds/Computed/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -285,7 +286,7 @@ namespace krys::web
     auto layerClip = _overrideClip.value_or(layer.Layer.GetClip());
 
     bool hasRoundedBorder =
-      style.HasBorderRadius()
+      css::computed::HasBorderRadius(style)
       && (closedEdges.Start(style.GetWritingMode()) || closedEdges.End(style.GetWritingMode()));
     bool clippedWithLocalScrolling =
       _renderer.HasNonVisibleOverflow()
@@ -1071,14 +1072,14 @@ namespace krys::web
   {
     // FIXME: Deal with border-image. Would be great to use border-image as a mask.
     GraphicsContext &context = _paintInfo.Context();
-    if (context.PaintingDisabled() || !style.HasBoxShadow())
+    if (context.PaintingDisabled() || style.BoxShadow().IsNone())
     {
       return;
     }
 
     const auto borderShape = BorderShape::ShapeForBorderRect(style, paintRect, closedEdges);
 
-    bool hasBorderRadius = style.HasBorderRadius();
+    bool hasBorderRadius = css::computed::HasBorderRadius(style);
     float deviceScaleFactor = Document().DeviceScaleFactor();
 
     bool hasOpaqueBackground = style.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor).IsOpaque();
@@ -1322,7 +1323,7 @@ namespace krys::web
 
     const auto &style = renderer.Style();
 
-    if (style.HasUsedAppearance())
+    if (css::IsNativeAppearance(style.UsedAppearance()))
     {
       return false;
     }
@@ -1366,7 +1367,7 @@ namespace krys::web
     }
 
     auto image = lastBackgroundLayer.GetImage().TryStyleImage();
-    if (image && style.HasBorderRadius())
+    if (image && css::computed::HasBorderRadius(style))
     {
       return false;
     }
@@ -1385,7 +1386,7 @@ namespace krys::web
       }
       const auto &renderer = inlineBox->Renderer();
       bool hasFillImage = image && image->CanRender(&renderer, renderer.Style().UsedZoom());
-      return !hasFillImage && !renderer.Style().HasBorderRadius();
+      return !hasFillImage && !css::computed::HasBorderRadius(renderer.Style());
     };
 
     if (inlineBox && !applyToInlineBox())

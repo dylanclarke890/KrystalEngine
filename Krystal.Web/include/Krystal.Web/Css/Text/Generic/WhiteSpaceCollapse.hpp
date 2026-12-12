@@ -55,4 +55,17 @@ namespace krys::web::css
       {WhiteSpaceCollapse::BreakSpaces, ValueId::BreakSpaces},
     });
   }
+
+  /// @brief Whether @p collapse keeps segment breaks.
+  KRYS_NODISCARD constexpr bool PreservesNewlines(WhiteSpaceCollapse collapse) noexcept
+  {
+    return collapse == WhiteSpaceCollapse::Preserve || collapse == WhiteSpaceCollapse::PreserveBreaks
+           || collapse == WhiteSpaceCollapse::BreakSpaces;
+  }
+
+  /// @brief Whether @p collapse collapses spaces and tabs.
+  KRYS_NODISCARD constexpr bool CollapsesWhiteSpace(WhiteSpaceCollapse collapse) noexcept
+  {
+    return collapse == WhiteSpaceCollapse::Collapse || collapse == WhiteSpaceCollapse::PreserveBreaks;
+  }
 }

@@ -35,7 +35,7 @@ namespace krys::web
   utf8_string ConvertHTMLTextToInterchangeFormat(utf8_stringview in, const Text *node) noexcept
   {
     // Assume all the text comes from node.
-    if (node->Renderer() && node->Renderer()->Style().PreserveNewline())
+    if (node->Renderer() && css::PreservesNewlines(node->Renderer()->Style().WhiteSpaceCollapse()))
     {
       return utf8_string(in);
     }

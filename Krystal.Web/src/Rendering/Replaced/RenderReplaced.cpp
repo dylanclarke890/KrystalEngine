@@ -23,7 +23,10 @@
  */
 
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Contain/Used/Containment.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/TextAffinity.hpp"
@@ -40,7 +43,6 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderHTMLCanvas.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 
@@ -271,7 +273,7 @@ namespace krys::web
     }
 
     if (paintInfo.Phase == PaintPhase::ClippingMask
-        && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       PaintClippingMask(paintInfo, adjustedPaintOffset);
       return;
@@ -310,7 +312,7 @@ namespace krys::web
     }
 
     bool completelyClippedOut = false;
-    if (Style().HasBorderRadius())
+    if (css::computed::HasBorderRadius(Style()))
     {
       completelyClippedOut = Size().IsEmpty();
       if (!completelyClippedOut)
@@ -329,7 +331,7 @@ namespace krys::web
         PaintReplaced(paintInfo, adjustedPaintOffset);
       }
 
-      if (Style().HasBorderRadius())
+      if (css::computed::HasBorderRadius(Style()))
       {
         paintInfo.Context().Restore();
       }
@@ -376,7 +378,7 @@ namespace krys::web
     }
 
     // if we're invisible or haven't received a layout yet, then just bail.
-    if (Style().UsedVisibility() != css::computed::Visibility::Visible)
+    if (css::used::Visibility(Style()) != css::computed::Visibility::Visible)
     {
       return false;
     }
@@ -429,7 +431,7 @@ namespace krys::web
 
     if (Style().LogicalHeight().IsIntrinsic())
     {
-      return !Style().HasAspectRatio();
+      return !Style().AspectRatio().HasRatio();
     }
 
     return false;
@@ -668,7 +670,7 @@ namespace krys::web
     auto intrinsicSize = SizeF(IntrinsicLogicalWidth().ToFloat(), IntrinsicLogicalHeight().ToFloat());
     SizeF preferredAspectRatio;
 
-    if (Style().HasAspectRatio())
+    if (Style().AspectRatio().HasRatio())
     {
       preferredAspectRatio = SizeF::NarrowPrecision(Style().AspectRatioLogicalWidth().Value,
                                                     Style().AspectRatioLogicalHeight().Value);
@@ -861,8 +863,8 @@ namespace krys::web
           }();
 
           LayoutUnit logicalHeight = ComputeReplacedLogicalHeight(Maybe<LayoutUnit>(estimatedUsedWidth));
-          auto boxSizing =
-            style.HasAspectRatio() ? style.BoxSizingForAspectRatio() : css::computed::BoxSizing::ContentBox;
+          auto boxSizing = style.AspectRatio().HasRatio() ? style.BoxSizingForAspectRatio()
+                                                          : css::computed::BoxSizing::ContentBox;
           return ComputeReplacedLogicalWidthRespectingMinMaxWidth(
             ResolveWidthForRatio(BorderAndPaddingLogicalHeight(), BorderAndPaddingLogicalWidth(),
                                  logicalHeight, intrinsicRatio.AspectRatioDouble(), boxSizing),
@@ -966,7 +968,7 @@ namespace krys::web
     {
       LayoutUnit usedWidth = estimatedUsedWidth ? *estimatedUsedWidth : ContentBoxLogicalWidth();
       css::computed::BoxSizing boxSizing = css::computed::BoxSizing::ContentBox;
-      if (Style().HasAspectRatio())
+      if (Style().AspectRatio().HasRatio())
       {
         boxSizing = Style().BoxSizingForAspectRatio();
       }

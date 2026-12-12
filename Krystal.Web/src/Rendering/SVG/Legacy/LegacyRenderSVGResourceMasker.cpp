@@ -20,6 +20,7 @@
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMasker.hpp"
 #include "Krystal.Colour/DestinationColourSpace.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -174,7 +175,7 @@ namespace krys::web
       }
       const auto &style = renderer->Style();
       if (style.Display() == css::computed::Display::None
-          || style.UsedVisibility() != css::computed::Visibility::Visible)
+          || css::used::Visibility(style) != css::computed::Visibility::Visible)
       {
         continue;
       }
@@ -218,7 +219,7 @@ namespace krys::web
       }
       const auto &style = renderer->Style();
       if (style.Display() == css::computed::Display::None
-          || style.UsedVisibility() != css::computed::Visibility::Visible)
+          || css::used::Visibility(style) != css::computed::Visibility::Visible)
       {
         continue;
       }

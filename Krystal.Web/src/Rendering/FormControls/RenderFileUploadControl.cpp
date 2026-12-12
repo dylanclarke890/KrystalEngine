@@ -19,6 +19,7 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderFileUploadControl.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
@@ -94,7 +95,7 @@ namespace krys::web
 
   void RenderFileUploadControl::PaintObject(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
-    if (Style().UsedVisibility() != css::computed::Visibility::Visible)
+    if (css::used::Visibility(Style()) != css::computed::Visibility::Visible)
     {
       return;
     }

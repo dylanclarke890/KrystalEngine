@@ -1273,7 +1273,7 @@ namespace krys::web::layout
 
   bool Line::Run::HasTextCombine() const noexcept
   {
-    return _style->HasTextCombine();
+    return _style->TextCombine() != css::computed::TextCombineUpright::None;
   }
 
   InlineLayoutUnit Line::Run::LetterSpacing() const noexcept

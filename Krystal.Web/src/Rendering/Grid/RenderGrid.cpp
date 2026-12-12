@@ -33,6 +33,7 @@
 #include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/GridPositionsResolver.hpp"
+#include "Krystal.Web/Css/Position/Computed/PositionQueries.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Layout/Integration/Grid/LayoutIntegrationGridLayout.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -100,7 +101,7 @@ namespace krys::web
 
     if (!gridStyle.LogicalWidth().IsAuto() || !participatesInBlockLayout()
         || !gridStyle.LogicalHeight().IsFixed() || !allTracksAreExtrinsicallySized()
-        || gridStyle.HasAspectRatio() || IsSubgrid() || IsMasonry())
+        || gridStyle.AspectRatio().HasRatio() || IsSubgrid() || IsMasonry())
     {
       return false;
     }
@@ -2207,8 +2208,8 @@ namespace krys::web
                                                 GridTrackSizingDirection direction) const noexcept
   {
     return direction == GridTrackSizingDirection::Columns
-             ? gridItem.Style().HasStaticInlinePosition(IsHorizontalWritingMode())
-             : gridItem.Style().HasStaticBlockPosition(IsHorizontalWritingMode());
+             ? css::computed::HasStaticInlinePosition(gridItem.Style(), IsHorizontalWritingMode())
+             : css::computed::HasStaticBlockPosition(gridItem.Style(), IsHorizontalWritingMode());
   }
 
   void RenderGrid::LayoutOutOfFlowBox(RenderBox &gridItem, RelayoutChildren relayoutChildren,
@@ -2393,7 +2394,7 @@ namespace krys::web
 
   bool RenderGrid::AspectRatioPrefersInline(const RenderBox &gridItem, bool blockFlowIsColumnAxis) noexcept
   {
-    if (!gridItem.Style().HasAspectRatio())
+    if (!gridItem.Style().AspectRatio().HasRatio())
     {
       return false;
     }

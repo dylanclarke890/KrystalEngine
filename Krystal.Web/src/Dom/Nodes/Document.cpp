@@ -23,6 +23,7 @@
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Fonts/DocumentFontLoader.hpp"
 #include "Krystal.Web/Css/HighlightApi/HighlightRegistry.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
@@ -35,8 +36,10 @@
 #include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/StyleOriginatedTimelinesController.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/SizingQueries.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
+#include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
 #include "Krystal.Web/Dom/Collections/LiveNodeList.hpp"
@@ -208,20 +211,20 @@ namespace krys::web
           continue;
         }
         krys_debug_assert(!IsSkippedContentRoot(*box));
-        krys_debug_assert(box->Style().HasAutoLengthContainIntrinsicSize());
+        krys_debug_assert(css::computed::HasAutoLengthContainIntrinsicSize(box->Style()));
 
         auto &contentBoxSize = entry->ContentBoxSize().front();
         if (box->Style().LogicalContainIntrinsicWidth().HasAuto())
         {
           auto adjustedWidth =
-            LayoutUnit {ApplyZoom(static_cast<float>(contentBoxSize->InlineSize()), box->Style())};
+            LayoutUnit {css::used::ApplyZoom(static_cast<float>(contentBoxSize->InlineSize()), box->Style())};
           target->SetLastRememberedLogicalWidth(adjustedWidth);
         }
 
         if (box->Style().LogicalContainIntrinsicHeight().HasAuto())
         {
           auto adjustedHeight =
-            LayoutUnit {ApplyZoom(static_cast<float>(contentBoxSize->BlockSize()), box->Style())};
+            LayoutUnit {css::used::ApplyZoom(static_cast<float>(contentBoxSize->BlockSize()), box->Style())};
           target->SetLastRememberedLogicalHeight(adjustedHeight);
         }
       }
@@ -631,12 +634,12 @@ namespace krys::web
         return false;
       }
       auto *documentElementStyle = documentElement->ComputedStyle(null);
-      if (!documentElementStyle || documentElementStyle->IsOverflowVisible())
+      if (!documentElementStyle || css::computed::IsOverflowVisible(*documentElementStyle))
       {
         return false;
       }
       auto *bodyStyle = body.ComputedStyle(null);
-      return bodyStyle && !bodyStyle->IsOverflowVisible();
+      return bodyStyle && !css::computed::IsOverflowVisible(*bodyStyle);
     }
 
     KRYS_NODISCARD float ZoomForClient(const RenderStyle &style) noexcept
@@ -3539,7 +3542,9 @@ namespace krys::web
         }
 
         if (context
-            && (!context->Renderer() || !context->Renderer()->Style().IsSkippedRootOrSkippedContent()))
+            && (!context->Renderer()
+                || !(context->Renderer()->Style().UsedContentVisibility()
+                     != css::computed::ContentVisibility::Visible)))
         {
           return false;
         }

@@ -410,4 +410,9 @@ namespace krys::web
   {
     GeneratedContent::CreateContentRenderers(builder, pseudoRenderer, style);
   }
+
+  bool PseudoElementRendererIsNeeded(const RenderStyle *style) noexcept
+  {
+    return style && style->Display() != css::computed::Display::None && style->Content().IsData();
+  }
 }

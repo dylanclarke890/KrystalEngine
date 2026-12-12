@@ -28,6 +28,7 @@
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
+#include "Krystal.Web/Css/CSS2/Used/Float.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
@@ -1675,7 +1676,7 @@ namespace krys::web::layout
       return {logicalRect, {}};
     }
 
-    auto constrainedSideSet = EnumSet<css::computed::UsedFloat> {};
+    auto constrainedSideSet = EnumSet<css::used::FloatSide> {};
     // text-indent acts as (start)margin on the line. When looking for intrusive floats we need to check
     // against the line's _margin_ box.
     auto marginBoxRect = InlineRect {logicalRect.Top(), logicalRect.Left() - lineMarginStart,
@@ -1684,12 +1685,12 @@ namespace krys::web::layout
     if (constraints.Start && constraints.Start->X.ToFloat() > marginBoxRect.Left())
     {
       marginBoxRect.ShiftLeftTo(constraints.Start->X.ToFloat());
-      constrainedSideSet.Add(css::computed::UsedFloat::Left);
+      constrainedSideSet.Add(css::used::FloatSide::Left);
     }
     if (constraints.End && constraints.End->X.ToFloat() < marginBoxRect.Right())
     {
       marginBoxRect.SetRight(std::max<InlineLayoutUnit>(marginBoxRect.Left(), constraints.End->X.ToFloat()));
-      constrainedSideSet.Add(css::computed::UsedFloat::Right);
+      constrainedSideSet.Add(css::used::FloatSide::Right);
     }
 
     auto lineLogicalRect = InlineRect {marginBoxRect.Top(), marginBoxRect.Left() + lineMarginStart,

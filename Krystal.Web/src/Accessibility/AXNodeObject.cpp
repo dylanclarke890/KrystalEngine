@@ -35,6 +35,7 @@
 #include "Krystal.Web/Accessibility/AXTableColumn.hpp"
 #include "Krystal.Web/Accessibility/AXTableHeaderContainer.hpp"
 #include "Krystal.Web/Accessibility/AXTableHelpers.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
@@ -305,7 +306,7 @@ namespace krys::web
         }
         if (const auto *style =
               element->Renderer() ? &element->Renderer()->Style() : element->ExistingComputedStyle();
-            style && style->UsedVisibility() != css::computed::Visibility::Visible)
+            style && css::used::Visibility(*style) != css::computed::Visibility::Visible)
         {
           return true;
         }
@@ -1434,7 +1435,7 @@ namespace krys::web
     const auto *style = Style();
     return style
            && (style->EffectiveDisplay() == css::computed::Display::None
-               || style->UsedVisibility() != css::computed::Visibility::Visible);
+               || css::used::Visibility(*style) != css::computed::Visibility::Visible);
   }
 
   bool AXNodeObject::IsValidTree() const noexcept

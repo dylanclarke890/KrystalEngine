@@ -27,8 +27,11 @@
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/UI/Used/Outline.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
@@ -245,7 +248,7 @@ namespace krys::web
     }
 
     bool flippedInline = TableWritingMode().IsInlineFlipped();
-    LayoutUnit outlineSize {Style().OutlineSize()};
+    LayoutUnit outlineSize {css::used::OutlineSize(Style())};
     LayoutUnit left = std::max(BorderHalfLeft(true), outlineSize);
     LayoutUnit right = std::max(BorderHalfRight(true), outlineSize);
     LayoutUnit top = std::max(BorderHalfTop(true), outlineSize);
@@ -488,7 +491,8 @@ namespace krys::web
       SetOverridingBorderBoxLogicalHeight(*overridingLogicalHeight);
     }
 
-    if (!GetElement() || !Style().AutoWrap() || !GetElement()->HasAttribute(u8"nowrap"))
+    if (!GetElement() || Style().TextWrapMode() == css::computed::TextWrapMode::NoWrap
+        || !GetElement()->HasAttribute(u8"nowrap"))
     {
       return;
     }
@@ -2022,7 +2026,7 @@ namespace krys::web
     krys_debug_assert(paintInfo.Phase == PaintPhase::CollapsedTableBorders);
 
     if (!paintInfo.ShouldPaintWithinRoot(*this)
-        || Style().UsedVisibility() != css::computed::Visibility::Visible)
+        || css::used::Visibility(Style()) != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -2173,7 +2177,7 @@ namespace krys::web
       return;
     }
 
-    if (Style().UsedVisibility() != css::computed::Visibility::Visible)
+    if (css::used::Visibility(Style()) != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -2274,7 +2278,7 @@ namespace krys::web
 
     backgroundPainter.PaintBoxShadow(paintRect, Style(), css::computed::ShadowStyle::Inset);
 
-    if (!Style().HasBorder() || table->CollapseBorders())
+    if (!css::computed::HasBorder(Style()) || table->CollapseBorders())
     {
       return;
     }

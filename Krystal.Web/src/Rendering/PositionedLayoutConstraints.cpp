@@ -27,6 +27,7 @@
 #include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
@@ -170,15 +171,15 @@ namespace krys::web
     {
       _marginBefore = isHorizontal ? _style.MarginLeft() : _style.MarginTop();
       _marginAfter = isHorizontal ? _style.MarginRight() : _style.MarginBottom();
-      _insetBefore = _style.LogicalLeft();
-      _insetAfter = _style.LogicalRight();
+      _insetBefore = _style.InsetLogicalLeft();
+      _insetAfter = _style.InsetLogicalRight();
     }
     else
     {
       _marginBefore = _style.MarginBefore();
       _marginAfter = _style.MarginAfter();
-      _insetBefore = _style.LogicalTop();
-      _insetAfter = _style.LogicalBottom();
+      _insetBefore = _style.InsetBefore();
+      _insetAfter = _style.InsetAfter();
     }
 
     if (_defaultAnchorBox)
@@ -1040,7 +1041,7 @@ namespace krys::web
     if (_writingMode.IsHorizontal())
     {
       const auto *containingBox = DynamicDowncast<RenderBox>(&Container());
-      if (containingBox && containingBox->Style().ShouldPlaceVerticalScrollbarOnLeft())
+      if (containingBox && css::computed::ShouldPlaceVerticalScrollbarOnLeft(containingBox->Style()))
       {
         computedValues.Position += LayoutUnit(containingBox->VerticalScrollbarWidth());
       }

@@ -35,6 +35,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/Css/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
@@ -746,7 +747,7 @@ namespace krys::web
     // FIXME: We want to use SVGResourcesCache to determine which resources are present, instead of quering
     // the resource <-> id cache. For now leave the DRT output as is, but later on we should change this so
     // cycles are properly ignored in the DRT output.
-    if (style.HasPositionedMask())
+    if (css::computed::HasPositionedMask(style))
     {
       if (auto maskImage = style.MaskLayers().UsedFirst().GetImage().TryStyleImage())
       {
@@ -776,7 +777,7 @@ namespace krys::web
         ts << ' ' << clipper->ResourceBoundingBox(renderer, RepaintRectCalculation::Accurate) << '\n';
       }
     }
-    if (style.HasFilter())
+    if (!style.Filter().IsNone())
     {
       const auto &filterValues = style.Filter();
       if (filterValues.size() == 1)

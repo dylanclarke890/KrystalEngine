@@ -31,6 +31,7 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
+#include "Krystal.Web/Css/CSS2/Used/Clear.hpp"
 #include "Krystal.Web/Rendering/FloatingObjects.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 
@@ -955,7 +956,7 @@ namespace krys::web
     // Returns true if and only if it has positioned any floats.
     bool PositionNewFloats() noexcept;
 
-    void ClearFloats(css::computed::UsedClear usedClear) noexcept;
+    void ClearFloats(css::used::ClearSide usedClear) noexcept;
 
     KRYS_NODISCARD LayoutUnit LogicalRightOffsetForPositioningFloat(
       LayoutUnit logicalTop, LayoutUnit fixedOffset, LayoutUnit *heightRemaining) const noexcept;

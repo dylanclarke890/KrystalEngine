@@ -90,7 +90,7 @@ namespace krys::web
             boundingBoxSize);
 
     auto strokeBoundingBox = _fillBoundingBox;
-    if (style.HasStroke())
+    if (!style.Stroke().IsNone())
     {
       strokeBoundingBox.Inflate(StrokeWidth() / 2);
     }
@@ -111,7 +111,7 @@ namespace krys::web
 
   void LegacyRenderSVGRect::StrokeShape(GraphicsContext &context) const noexcept
   {
-    if (!Style().HasStroke() || !Style().StrokeWidth().IsPossiblyPositive())
+    if (Style().Stroke().IsNone() || !Style().StrokeWidth().IsPossiblyPositive())
     {
       return;
     }

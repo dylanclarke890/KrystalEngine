@@ -27,6 +27,7 @@
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
+#include "Krystal.Web/Css/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
@@ -49,8 +50,8 @@ namespace krys::web
     }
 
     style.BackgroundColor = pseudoElementStyle->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
-    style.TextStyles.FillColor = pseudoElementStyle->UsedStrokeColor();
-    style.TextStyles.StrokeColor = pseudoElementStyle->UsedStrokeColor();
+    style.TextStyles.FillColor = css::used::StrokeColor(*pseudoElementStyle);
+    style.TextStyles.StrokeColor = css::used::StrokeColor(*pseudoElementStyle);
     style.TextStyles.HasExplicitlySetFillColor = pseudoElementStyle->HasExplicitlySetColor();
 
     auto color = TextDecorationPainter::DecorationColor(*pseudoElementStyle, paintInfo.PaintBehavior);

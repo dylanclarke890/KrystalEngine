@@ -117,10 +117,6 @@ namespace krys::web::css::computed
       return visitor(_value);
     }
   };
-
-  /// @brief The containment a box gets: @p contain's, plus what @p containerType applies.
-  // https://drafts.csswg.org/css-contain-3/#valdef-container-type-size
-  KRYS_NODISCARD Contain UsedContain(Contain contain, ContainerType containerType) noexcept;
 }
 
 namespace krys::web::css::traits

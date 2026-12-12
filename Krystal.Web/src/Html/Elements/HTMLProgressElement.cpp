@@ -110,7 +110,7 @@ namespace krys::web
 
   RenderPtr<RenderElement> HTMLProgressElement::CreateElementRenderer(RenderStyle &&style) noexcept
   {
-    if (!style.HasUsedAppearance())
+    if (!css::IsNativeAppearance(style.UsedAppearance()))
     {
       return RenderElement::CreateFor(*this, krys::move(style));
     }

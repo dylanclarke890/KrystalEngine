@@ -554,7 +554,7 @@ namespace krys::web::css
 
   inline float StyleBuilderCustom::DetermineRubyTextSizeMultiplier(StyleBuilderState &builderState) noexcept
   {
-    if (!builderState.Style().IsInterCharacterRubyPosition())
+    if (builderState.Style().RubyPosition() != css::computed::RubyPosition::InterCharacter)
     {
       return 0.5f;
     }

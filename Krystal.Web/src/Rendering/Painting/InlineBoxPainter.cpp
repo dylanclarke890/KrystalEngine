@@ -24,6 +24,8 @@
 
 #include "Krystal.Web/Rendering/Painting/InlineBoxPainter.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
@@ -60,7 +62,7 @@ namespace krys::web
   {
     if (_paintInfo.Phase == PaintPhase::Outline || _paintInfo.Phase == PaintPhase::SelfOutline)
     {
-      if (Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible
+      if (css::used::Visibility(Renderer().Style()) != css::computed::Visibility::Visible
           || !Renderer().HasOutline() || _isRootInlineBox)
       {
         return;
@@ -128,7 +130,7 @@ namespace krys::web
   void InlineBoxPainter::PaintDecorations() noexcept
   {
     if (!_paintInfo.ShouldPaintWithinRoot(Renderer())
-        || Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible
+        || css::used::Visibility(Renderer().Style()) != css::computed::Visibility::Visible
         || _paintInfo.Phase != PaintPhase::Foreground)
     {
       return;
@@ -167,7 +169,7 @@ namespace krys::web
 
     // :first-line cannot be used to put borders on a line. Always paint borders with our
     // non-first-line style.
-    if (_isRootInlineBox || !Renderer().Style().HasVisibleBorderDecoration())
+    if (_isRootInlineBox || !css::computed::HasVisibleBorderDecoration(Renderer().Style()))
     {
       return;
     }
@@ -223,7 +225,7 @@ namespace krys::web
   void InlineBoxPainter::PaintMask() noexcept
   {
     if (!_paintInfo.ShouldPaintWithinRoot(Renderer())
-        || Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible
+        || css::used::Visibility(Renderer().Style()) != css::computed::Visibility::Visible
         || _paintInfo.Phase != PaintPhase::Mask)
     {
       return;
@@ -332,7 +334,7 @@ namespace krys::web
   {
     RefPtr image = fillLayer.Layer.GetImage().TryStyleImage();
     bool hasFillImage = image && image->CanRender(&Renderer(), Renderer().Style().UsedZoom());
-    bool hasFillImageOrBorderRadius = hasFillImage || Renderer().Style().HasBorderRadius();
+    bool hasFillImageOrBorderRadius = hasFillImage || css::computed::HasBorderRadius(Renderer().Style());
 
     BackgroundPainter backgroundPainter {Renderer(), _paintInfo};
 

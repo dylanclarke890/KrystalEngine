@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Page/Scrolling/ScrollAnchoringController.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
@@ -292,7 +293,7 @@ namespace krys::web
         || renderer->IsFixedPositioned() || renderer->IsPseudoElement() || renderer->IsAnonymousBlock()
         || (renderer->IsAbsolutelyPositioned()
             && AbsolutePositionedElementOutsideScroller(*renderer, _owningScrollableArea))
-        || (!intersects && style.UsedContain().contains(css::computed::ContainValue::Paint)))
+        || (!intersects && css::used::Contain(style).contains(css::computed::ContainValue::Paint)))
     {
       return CandidateExaminationResult::Exclude;
     }

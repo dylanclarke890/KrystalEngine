@@ -45,6 +45,7 @@
 #include "Krystal.Web/Accessibility/AXTableHeaderContainer.hpp"
 #include "Krystal.Web/Accessibility/AXTableHelpers.hpp"
 #include "Krystal.Web/Css/Color/Computed/Opacity.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -814,7 +815,8 @@ namespace krys::web
       return false;
     }
     if (auto *layer = renderer->EnclosingLayer();
-        style.UsedVisibility() != css::computed::Visibility::Visible && layer && !layer->HasVisibleContent())
+        css::used::Visibility(style) != css::computed::Visibility::Visible && layer
+        && !layer->HasVisibleContent())
     {
       return false;
     }
@@ -2695,8 +2697,8 @@ namespace krys::web
         ChildrenChanged(object);
       }
     }
-    else if ((oldStyle->UsedVisibility() == css::computed::Visibility::Visible)
-             != (newStyle->UsedVisibility() == css::computed::Visibility::Visible))
+    else if ((css::used::Visibility(*oldStyle) == css::computed::Visibility::Visible)
+             != (css::used::Visibility(*newStyle) == css::computed::Visibility::Visible))
     {
       // A rendered element would hear of it from the render tree.
       ChildrenChanged(object);

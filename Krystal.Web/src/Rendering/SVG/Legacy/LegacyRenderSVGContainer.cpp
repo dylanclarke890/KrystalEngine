@@ -25,6 +25,7 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
@@ -196,7 +197,7 @@ namespace krys::web
     // SVG outlines are painted in the foreground phase (LegacyRenderSVGRoot skips the outline phases).
     if (paintInfo.Phase == PaintPhase::Foreground
         && css::Evaluate<float>(Style().OutlineWidth(), Style().UsedZoomForLength())
-        && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       RectI paintRectInParent = EnclosingRectI(LocalToParentTransform().MapRect(repaintRect));
       PaintOutline(paintInfo, paintRectInParent);

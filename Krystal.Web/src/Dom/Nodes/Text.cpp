@@ -88,7 +88,7 @@ namespace krys::web
     }
 
     // Text in a `text-combine-upright` box is squeezed into one character's space.
-    if (style.HasTextCombine())
+    if (style.TextCombine() != css::computed::TextCombineUpright::None)
     {
       return CreateRenderer<RenderCombineText>(*this, Data());
     }

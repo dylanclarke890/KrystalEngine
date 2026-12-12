@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
+#include "Krystal.Web/Css/UI/Used/UserModify.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
@@ -1144,10 +1145,10 @@ namespace krys::web
 
     // We can skip matching the style if the selection is plain text.
     if ((selection.Start().DeprecatedNode()->Renderer()
-         && selection.Start().DeprecatedNode()->Renderer()->Style().UsedUserModify()
+         && css::used::UserModify(selection.Start().DeprecatedNode()->Renderer()->Style())
               == css::computed::UserModify::ReadWritePlaintextOnly)
         && (selection.End().DeprecatedNode()->Renderer()
-            && selection.End().DeprecatedNode()->Renderer()->Style().UsedUserModify()
+            && css::used::UserModify(selection.End().DeprecatedNode()->Renderer()->Style())
                  == css::computed::UserModify::ReadWritePlaintextOnly))
     {
       _matchStyle = false;
@@ -1749,7 +1750,8 @@ namespace krys::web
                                                                    false);
     if (needsTrailingSpace && endNode)
     {
-      bool collapseWhiteSpace = !endNode->Renderer() || endNode->Renderer()->Style().CollapseWhiteSpace();
+      bool collapseWhiteSpace =
+        !endNode->Renderer() || css::CollapsesWhiteSpace(endNode->Renderer()->Style().WhiteSpaceCollapse());
       if (auto *text = DynamicDowncast<Text>(*endNode))
       {
         InsertTextIntoNode(*text, endOffset,
@@ -1786,7 +1788,9 @@ namespace krys::web
                                startOfInsertedContent.Previous().CharacterAfter(), true);
     if (needsLeadingSpace && startNode)
     {
-      bool collapseWhiteSpace = !startNode->Renderer() || startNode->Renderer()->Style().CollapseWhiteSpace();
+      bool collapseWhiteSpace =
+        !startNode->Renderer()
+        || css::CollapsesWhiteSpace(startNode->Renderer()->Style().WhiteSpaceCollapse());
       if (auto *text = DynamicDowncast<Text>(*startNode))
       {
         InsertTextIntoNode(*text, startOffset,

@@ -65,8 +65,9 @@ namespace krys::web::layout
       }
       // inter-character: If the writing mode of the enclosing ruby container is vertical, this value has the
       // same effect as over.
-      return rubyBaseLayoutBox.Style().IsInterCharacterRubyPosition() ? css::computed::RubyPosition::Over
-                                                                      : computedRubyPosition;
+      return rubyBaseLayoutBox.Style().RubyPosition() == css::computed::RubyPosition::InterCharacter
+               ? css::computed::RubyPosition::Over
+               : computedRubyPosition;
     }
 
     KRYS_NODISCARD inline InlineRect
@@ -697,7 +698,7 @@ namespace krys::web::layout
 
     if (auto *annotationBox = rubyBaseLayoutBox.AssociatedRubyAnnotationBox())
     {
-      return annotationBox->Style().IsInterCharacterRubyPosition();
+      return annotationBox->Style().RubyPosition() == css::computed::RubyPosition::InterCharacter;
     }
     return false;
   }

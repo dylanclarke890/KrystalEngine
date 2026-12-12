@@ -23,6 +23,11 @@
 
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Colour/ColourBlending.hpp"
+#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
+#include "Krystal.Web/Css/CSS2/Used/Clear.hpp"
+#include "Krystal.Web/Css/CSS2/Used/Float.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/FillStrokeQueries.hpp"
+#include "Krystal.Web/Css/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
@@ -154,79 +159,6 @@ namespace krys::web
     }
   }
 
-  // MARK: - Specific style change queries
-
-  bool RenderStyle::ScrollAnchoringSuppressionStyleDidChange(const RenderStyle *other) const noexcept
-  {
-    // https://drafts.csswg.org/css-scroll-anchoring/#suppression-triggers
-    // Determine if there are any style changes that should result in an scroll anchoring suppression
-    if (!other)
-    {
-      return false;
-    }
-
-    if (_nonInheritedData->BoxData.get() != other->_nonInheritedData->BoxData.get())
-    {
-      if (_nonInheritedData->BoxData->Width != other->_nonInheritedData->BoxData->Width
-          || _nonInheritedData->BoxData->MinWidth != other->_nonInheritedData->BoxData->MinWidth
-          || _nonInheritedData->BoxData->MaxWidth != other->_nonInheritedData->BoxData->MaxWidth
-          || _nonInheritedData->BoxData->Height != other->_nonInheritedData->BoxData->Height
-          || _nonInheritedData->BoxData->MinHeight != other->_nonInheritedData->BoxData->MinHeight
-          || _nonInheritedData->BoxData->MaxHeight != other->_nonInheritedData->BoxData->MaxHeight)
-      {
-        return true;
-      }
-    }
-
-    if (OverflowAnchor() != other->OverflowAnchor() && OverflowAnchor() == OverflowAnchor::None)
-    {
-      return true;
-    }
-
-    if (Position() != other->Position())
-    {
-      return true;
-    }
-
-    if (_nonInheritedData->SurroundData.get() && other->_nonInheritedData->SurroundData.get()
-        && _nonInheritedData->SurroundData != other->_nonInheritedData->SurroundData)
-    {
-      if (_nonInheritedData->SurroundData->Margin != other->_nonInheritedData->SurroundData->Margin)
-      {
-        return true;
-      }
-
-      if (_nonInheritedData->SurroundData->Padding != other->_nonInheritedData->SurroundData->Padding)
-      {
-        return true;
-      }
-    }
-
-    if (Position() != css::computed::PositionType::Static)
-    {
-      if (_nonInheritedData->SurroundData->Inset != other->_nonInheritedData->SurroundData->Inset)
-      {
-        return true;
-      }
-    }
-
-    if (HasTransformRelatedProperty() != other->HasTransformRelatedProperty()
-        || Transform() != other->Transform())
-    {
-      return true;
-    }
-
-    return false;
-  }
-
-  bool RenderStyle::OutOfFlowPositionStyleDidChange(const RenderStyle *other) const noexcept
-  {
-    // https://drafts.csswg.org/css-scroll-anchoring/#suppression-triggers
-    // Determine if there is a style change that causes an element to become or stop
-    // being absolutely or fixed positioned
-    return other && HasOutOfFlowPosition() != other->HasOutOfFlowPosition();
-  }
-
   // MARK: - Color
 
   const css::computed::Color &
@@ -276,10 +208,10 @@ namespace krys::web
     {
       if (colorProperty == css::PropertyId::TextDecorationColor)
       {
-        if (HasPositiveStrokeWidth())
+        if (css::computed::HasPositiveStrokeWidth(*this))
         {
           // Prefer stroke color if possible but not if it's fully transparent.
-          auto strokeColor = ColorResolvingCurrentColor(UsedStrokeColorProperty());
+          auto strokeColor = ColorResolvingCurrentColor(css::used::StrokeColorProperty(*this));
           if (strokeColor.IsVisible())
           {
             return strokeColor;
@@ -296,147 +228,6 @@ namespace krys::web
   Colour RenderStyle::ColorResolvingCurrentColor(const css::computed::Color &color) const noexcept
   {
     return color.ResolveColor(Color());
-  }
-
-  // MARK: - Used Values
-
-  float RenderStyle::OutlineSize() const noexcept
-  {
-    return std::max(0.0f, css::Evaluate<float>(OutlineWidth(), UsedZoomForLength())
-                            + css::Evaluate<float>(OutlineOffset(), UsedZoomForLength()));
-  }
-
-  CSSOMString RenderStyle::AltFromContent() const noexcept
-  {
-    if (auto *contentData = Content().TryData())
-    {
-      return contentData->AltText.value_or(CSSOMString {});
-    }
-    return {};
-  }
-
-  const CSSOMStringAtom &RenderStyle::HyphenString() const noexcept
-  {
-    krys_debug_assert(Hyphens() != css::computed::Hyphens::None);
-
-    return krys::SwitchOn(
-      HyphenateCharacter(),
-      [&](const css::keywords::Auto &) -> const CSSOMStringAtom &
-      {
-        // U+2010 HYPHEN when the primary font has a glyph for it, as Chrome and WebKit hyphenate; otherwise
-        // the hyphen-minus.
-        // FIXME: This should depend on locale.
-        static const NeverDestroyed<const CSSOMStringAtom> hyphenMinusString {u8"-"};
-        static const NeverDestroyed<const CSSOMStringAtom> hyphenString {u8"\u2010"};
-        return GetFontCascade().PrimaryFont()->GlyphForCharacter(U'\u2010') ? *hyphenString
-                                                                            : *hyphenMinusString;
-      },
-      [](const CSSOMStringAtom &string) -> const CSSOMStringAtom & { return string; });
-  }
-
-  float RenderStyle::UsedStrokeWidth(const SizeI &viewportSize) const noexcept
-  {
-    // Use the stroke-width and stroke-color value combination only if stroke-color has been explicitly
-    // specified. Since there will be no visible stroke when stroke-color is not specified (transparent by
-    // default), we fall back to the legacy text stroke combination in that case, whose initial width is 0.
-    if (!HasExplicitlySetStrokeColor())
-    {
-      return 0;
-    }
-
-    return krys::SwitchOn(
-      StrokeWidth(), [&](const css::computed::StrokeWidth::Fixed &fixedStrokeWidth) -> float
-      { return css::Evaluate<float>(fixedStrokeWidth, UsedZoomForLength()); },
-      [&](const css::computed::StrokeWidth::Percentage &percentageStrokeWidth) -> float
-      {
-        // According to the spec, https://drafts.csswg.org/fill-stroke-3/#stroke-width, the percentage is relative to
-        // the scaled viewport size. The scaled viewport size is the geometric mean of the viewport width and
-        // height.
-        return percentageStrokeWidth.Value * (viewportSize.Width() + viewportSize.Height()) / 200.0f;
-      },
-      [&](const css::computed::StrokeWidth::Calc &calcStrokeWidth) -> float
-      {
-        // FIXME: It is almost certainly wrong that calc and percentage are being handled differently -
-        // https://bugs.webkit.org/show_bug.cgi?id=296482
-        return css::Evaluate<float>(calcStrokeWidth, static_cast<float>(viewportSize.Width()),
-                                    UsedZoomForLength());
-      });
-  }
-
-  Colour RenderStyle::UsedStrokeColor() const noexcept
-  {
-    return ColorResolvingCurrentColor(UsedStrokeColorProperty());
-  }
-
-  css::PropertyId RenderStyle::UsedStrokeColorProperty() const noexcept
-  {
-    // The legacy text stroke colour's initial value is `currentcolor`.
-    return HasExplicitlySetStrokeColor() ? css::PropertyId::StrokeColor : css::PropertyId::Color;
-  }
-
-  css::computed::Contain RenderStyle::UsedContain() const noexcept
-  {
-    return css::computed::UsedContain(Contain(), ContainerType());
-  }
-
-  css::computed::UserSelect RenderStyle::UsedUserSelect() const noexcept
-  {
-    if (EffectiveInert())
-    {
-      return css::computed::UserSelect::None;
-    }
-
-    auto value = UserSelect();
-    if (UserModify() != css::computed::UserModify::ReadOnly && UserDrag() != css::computed::UserDrag::Element)
-    {
-      return value == css::computed::UserSelect::None ? css::computed::UserSelect::Text : value;
-    }
-
-    return value;
-  }
-
-  Colour RenderStyle::UsedScrollbarThumbColor() const noexcept
-  {
-    return krys::SwitchOn(
-      ScrollbarColor(), [&](const css::keywords::Auto &) -> Colour { return {}; },
-      [&](const auto &parts) -> Colour { return ColorResolvingCurrentColor(parts.Thumb); });
-  }
-
-  Colour RenderStyle::UsedScrollbarTrackColor() const noexcept
-  {
-    return krys::SwitchOn(
-      ScrollbarColor(), [&](const css::keywords::Auto &) -> Colour { return {}; },
-      [&](const auto &parts) -> Colour { return ColorResolvingCurrentColor(parts.Track); });
-  }
-
-  Maybe<ScrollbarColor> RenderStyle::UsedScrollbarColor() const noexcept
-  {
-    return krys::SwitchOn(
-      ScrollbarColor(), [](const css::keywords::Auto &) -> Maybe<web::ScrollbarColor> { return null; },
-      [&](const auto &parts) -> Maybe<web::ScrollbarColor>
-      {
-        return web::ScrollbarColor {.ThumbColor = ColorResolvingCurrentColor(parts.Thumb),
-                                    .TrackColor = ColorResolvingCurrentColor(parts.Track)};
-      });
-  }
-
-  Colour RenderStyle::UsedAccentColor(css::ColorOptions styleColorOptions) const noexcept
-  {
-    return krys::SwitchOn(
-      AccentColor(), [](const css::keywords::Auto &) -> Colour { return {}; },
-      [&](const css::computed::Color &color) -> Colour
-      {
-        auto resolvedAccentColor = ColorResolvingCurrentColor(color);
-
-        if (!resolvedAccentColor.IsOpaque())
-        {
-          auto computedCanvasColor =
-            css::specified::ColorFromKeyword(css::ValueId::Canvas, styleColorOptions);
-          resolvedAccentColor = BlendSourceOver(computedCanvasColor, resolvedAccentColor);
-        }
-
-        return resolvedAccentColor;
-      });
   }
 
   // MARK: - Derived Values
@@ -477,16 +268,6 @@ namespace krys::web
       ComputeOutset(image.Outset.Values->Left(),
                     css::Evaluate<LayoutUnit>(BorderLeftWidth(), UsedZoomForLength()), UsedZoomForLength()),
     };
-  }
-
-  LayoutBoxExtent RenderStyle::BorderImageOutsets() const noexcept
-  {
-    return ImageOutsets(BorderImage());
-  }
-
-  LayoutBoxExtent RenderStyle::MaskBorderOutsets() const noexcept
-  {
-    return ImageOutsets(MaskBorder());
   }
 
   // MARK: - Logical
@@ -533,54 +314,5 @@ namespace krys::web
       return writingMode.IsInlineLeftToRight() ? BorderRight() : BorderLeft();
     }
     return writingMode.IsInlineTopToBottom() ? BorderBottom() : BorderTop();
-  }
-
-  css::computed::UsedClear RenderStyle::GetUsedClear(const RenderElement &renderer) noexcept
-  {
-    auto computedClear = renderer.Style().Clear();
-    auto writingMode = renderer.ContainingBlock()->Style().GetWritingMode();
-    switch (computedClear)
-    {
-      case css::computed::Clear::None: return css::computed::UsedClear::None;
-      case css::computed::Clear::Both: return css::computed::UsedClear::Both;
-      case css::computed::Clear::Left:
-        return writingMode.IsLogicalLeftLineLeft() ? css::computed::UsedClear::Left
-                                                   : css::computed::UsedClear::Right;
-      case css::computed::Clear::Right:
-        return writingMode.IsLogicalLeftLineLeft() ? css::computed::UsedClear::Right
-                                                   : css::computed::UsedClear::Left;
-      case css::computed::Clear::InlineStart:
-        return writingMode.IsLogicalLeftInlineStart() ? css::computed::UsedClear::Left
-                                                      : css::computed::UsedClear::Right;
-      case css::computed::Clear::InlineEnd:
-        return writingMode.IsLogicalLeftInlineStart() ? css::computed::UsedClear::Right
-                                                      : css::computed::UsedClear::Left;
-    }
-
-    krys_unreachable();
-  }
-
-  css::computed::UsedFloat RenderStyle::GetUsedFloat(const RenderElement &renderer) noexcept
-  {
-    auto computedFloat = renderer.Style().Floating();
-    auto writingMode = renderer.ContainingBlock()->Style().GetWritingMode();
-    switch (computedFloat)
-    {
-      case css::computed::Float::None: return css::computed::UsedFloat::None;
-      case css::computed::Float::Left:
-        return writingMode.IsLogicalLeftLineLeft() ? css::computed::UsedFloat::Left
-                                                   : css::computed::UsedFloat::Right;
-      case css::computed::Float::Right:
-        return writingMode.IsLogicalLeftLineLeft() ? css::computed::UsedFloat::Right
-                                                   : css::computed::UsedFloat::Left;
-      case css::computed::Float::InlineStart:
-        return writingMode.IsLogicalLeftInlineStart() ? css::computed::UsedFloat::Left
-                                                      : css::computed::UsedFloat::Right;
-      case css::computed::Float::InlineEnd:
-        return writingMode.IsLogicalLeftInlineStart() ? css::computed::UsedFloat::Right
-                                                      : css::computed::UsedFloat::Left;
-    }
-
-    krys_unreachable();
   }
 }

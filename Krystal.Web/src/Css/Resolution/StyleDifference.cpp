@@ -23,8 +23,13 @@
  */
 
 #include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
+#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
+#include "Krystal.Web/Css/Transforms/Used/TransformStyle.hpp"
+#include "Krystal.Web/Css/UI/Used/Outline.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -84,11 +89,11 @@ namespace krys::web::css
 
       if (a.NonInheritedData().BackgroundData.get() != b.NonInheritedData().BackgroundData.get())
       {
-        auto aHasOutlineInVisualOverflow = a.HasOutlineInVisualOverflow();
-        auto bHasOutlineInVisualOverflow = b.HasOutlineInVisualOverflow();
+        auto aHasOutlineInVisualOverflow = css::used::HasOutlineInVisualOverflow(a);
+        auto bHasOutlineInVisualOverflow = css::used::HasOutlineInVisualOverflow(b);
         if (aHasOutlineInVisualOverflow != bHasOutlineInVisualOverflow
             || (aHasOutlineInVisualOverflow && bHasOutlineInVisualOverflow
-                && a.OutlineSize() != b.OutlineSize()))
+                && css::used::OutlineSize(a) != css::used::OutlineSize(b)))
         {
           return true;
         }
@@ -347,10 +352,10 @@ namespace krys::web::css
       return true;
     }
 
-    auto usedContainA = computed::UsedContain(computed::Contain::FromRaw(a.Contain),
-                                              static_cast<computed::ContainerType>(a.ContainerType));
-    auto usedContainB = computed::UsedContain(computed::Contain::FromRaw(b.Contain),
-                                              static_cast<computed::ContainerType>(b.ContainerType));
+    auto usedContainA = css::used::Contain(computed::Contain::FromRaw(a.Contain),
+                                           static_cast<computed::ContainerType>(a.ContainerType));
+    auto usedContainB = css::used::Contain(computed::Contain::FromRaw(b.Contain),
+                                           static_cast<computed::ContainerType>(b.ContainerType));
     if (usedContainA.contains(computed::ContainValue::Size)
           != usedContainB.contains(computed::ContainValue::Size)
         || usedContainA.contains(computed::ContainValue::InlineSize)
@@ -668,8 +673,8 @@ namespace krys::web::css
       return true;
     }
 
-    if ((a.UsedVisibility() == computed::Visibility::Collapse)
-        != (b.UsedVisibility() == computed::Visibility::Collapse))
+    if ((css::used::Visibility(a) == computed::Visibility::Collapse)
+        != (css::used::Visibility(b) == computed::Visibility::Collapse))
     {
       return true;
     }
@@ -839,7 +844,7 @@ namespace krys::web::css
 
   static bool RequiresPainting(const RenderStyle &style) noexcept
   {
-    if (style.UsedVisibility() == computed::Visibility::Hidden)
+    if (css::used::Visibility(style) == computed::Visibility::Hidden)
     {
       return false;
     }
@@ -1110,7 +1115,7 @@ namespace krys::web::css
       return false;
     }
 
-    if (a.UsedVisibility() != b.UsedVisibility()
+    if (css::used::Visibility(a) != css::used::Visibility(b)
         || a.GetInheritedFlags().PrintColorAdjust != b.GetInheritedFlags().PrintColorAdjust)
     {
       return true;
@@ -1218,7 +1223,7 @@ namespace krys::web::css
     if (&a.NonInheritedData() != &b.NonInheritedData()
         && a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
     {
-      if (a.UsedTransformStyle3D() != b.UsedTransformStyle3D()
+      if (css::used::TransformStyle(a) != css::used::TransformStyle(b)
           || a.NonInheritedData().RareData->BackfaceVisibility
                != b.NonInheritedData().RareData->BackfaceVisibility
           || a.NonInheritedData().RareData->Perspective != b.NonInheritedData().RareData->Perspective
@@ -1319,5 +1324,48 @@ namespace krys::web::css
     }
 
     return BorderIsEquivalentForPainting(a, b, colorDiffers);
+  }
+
+  bool ScrollAnchoringSuppressionStyleDidChange(const RenderStyle &after, const RenderStyle *before) noexcept
+  {
+    if (!before)
+    {
+      return false;
+    }
+    const auto &box = after.NonInheritedData().BoxData;
+    const auto &beforeBox = before->NonInheritedData().BoxData;
+    if (box.get() != beforeBox.get()
+        && (box->Width != beforeBox->Width || box->MinWidth != beforeBox->MinWidth
+            || box->MaxWidth != beforeBox->MaxWidth || box->Height != beforeBox->Height
+            || box->MinHeight != beforeBox->MinHeight || box->MaxHeight != beforeBox->MaxHeight))
+    {
+      return true;
+    }
+    if (after.OverflowAnchor() != before->OverflowAnchor() && after.OverflowAnchor() == OverflowAnchor::None)
+    {
+      return true;
+    }
+    if (after.Position() != before->Position())
+    {
+      return true;
+    }
+    const auto &surround = after.NonInheritedData().SurroundData;
+    const auto &beforeSurround = before->NonInheritedData().SurroundData;
+    if (surround.get() != beforeSurround.get()
+        && (surround->Margin != beforeSurround->Margin || surround->Padding != beforeSurround->Padding))
+    {
+      return true;
+    }
+    if (after.Position() != computed::PositionType::Static && surround->Inset != beforeSurround->Inset)
+    {
+      return true;
+    }
+    return computed::HasTransformRelatedProperty(after) != computed::HasTransformRelatedProperty(*before)
+           || after.Transform() != before->Transform();
+  }
+
+  bool OutOfFlowPositionStyleDidChange(const RenderStyle &after, const RenderStyle *before) noexcept
+  {
+    return before && IsOutOfFlow(after.Position()) != IsOutOfFlow(before->Position());
   }
 }

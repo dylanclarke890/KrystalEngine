@@ -101,4 +101,11 @@ namespace krys::web::css
   constexpr int AppearanceBitWidth = 7;
 
   TextStream &operator<<(TextStream &ts, Appearance appearance) noexcept;
+
+  /// @brief Whether @p appearance draws a native widget: it isn't `none` or a `base` appearance.
+  KRYS_NODISCARD constexpr bool IsNativeAppearance(Appearance appearance) noexcept
+  {
+    return appearance != Appearance::None && appearance != Appearance::Base
+           && appearance != Appearance::BaseSelect;
+  }
 }

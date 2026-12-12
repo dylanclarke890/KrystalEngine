@@ -30,6 +30,7 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/Css/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Shapes/WindRuleComputation.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -482,7 +483,7 @@ namespace krys::web
     // viewport size.
     krys_debug_assert(!renderer.IsDocumentElementRenderer());
 
-    return IsNonVisibleOverflow(renderer.Style().OverflowX());
+    return css::computed::IsNonVisibleOverflow(renderer.Style().OverflowX());
   }
 
   void SVGRenderSupport::IntersectRepaintRectWithResources(
@@ -658,7 +659,9 @@ namespace krys::web
   void SVGRenderSupport::StyleChanged(RenderElement &renderer, const RenderStyle *oldStyle) noexcept
   {
     if (renderer.GetElement() && Is<SVGElement>(*renderer.GetElement())
-        && (!oldStyle || renderer.Style().HasBlendMode() != oldStyle->HasBlendMode()))
+        && (!oldStyle
+            || (renderer.Style().BlendMode() != krys::BlendMode::Normal)
+                 != (oldStyle->BlendMode() != krys::BlendMode::Normal)))
     {
       SVGRenderSupport::UpdateMaskedAncestorShouldIsolateBlending(renderer);
     }
@@ -666,7 +669,8 @@ namespace krys::web
 
   bool SVGRenderSupport::IsolatesBlending(const RenderStyle &style) noexcept
   {
-    return style.HasPositionedMask() || style.HasFilter() || style.HasBlendMode() || style.HasOpacity();
+    return css::computed::HasPositionedMask(style) || !style.Filter().IsNone()
+           || style.BlendMode() != krys::BlendMode::Normal || !style.Opacity().IsOpaque();
   }
 
   void SVGRenderSupport::UpdateMaskedAncestorShouldIsolateBlending(const RenderElement &renderer) noexcept
@@ -689,9 +693,9 @@ namespace krys::web
       {
         continue;
       }
-      if (style->HasPositionedMask())
+      if (css::computed::HasPositionedMask(*style))
       {
-        ancestor->SetShouldIsolateBlending(renderer.Style().HasBlendMode());
+        ancestor->SetShouldIsolateBlending(renderer.Style().BlendMode() != krys::BlendMode::Normal);
       }
       return;
     }
@@ -775,7 +779,7 @@ namespace krys::web
       // https://drafts.csswg.org/css-masking-1/#compute-stroke-bounding-box
       // except that we ignore whether the stroke is none.
 
-      krys_debug_assert(shape.Style().HasStroke());
+      krys_debug_assert(!shape.Style().Stroke().IsNone());
 
       auto strokeBoundingBox = fillBoundingBox;
       const float strokeWidth = shape.StrokeWidth();
@@ -829,7 +833,7 @@ namespace krys::web
                                                                RectF fillBoundingBox) -> RectF
     {
       krys_debug_assert(shape.HasPath());
-      krys_debug_assert(shape.Style().HasStroke());
+      krys_debug_assert(!shape.Style().Stroke().IsNone());
       krys_debug_assert(shape.HasNonScalingStroke());
 
       auto strokeBoundingBox = fillBoundingBox;
@@ -850,7 +854,7 @@ namespace krys::web
 
     auto calculate = [&](const LegacyRenderSVGShape &shape)
     {
-      if (!shape.Style().HasStroke())
+      if (shape.Style().Stroke().IsNone())
       {
         return shape.ObjectBoundingBox();
       }

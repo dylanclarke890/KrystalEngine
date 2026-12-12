@@ -582,7 +582,7 @@ namespace krys::web
     }
 
     newChild->SetNeedsLayoutAndPreferredWidthsUpdate();
-    auto isOutOfFlowBox = newChild->Style().HasOutOfFlowPosition();
+    auto isOutOfFlowBox = css::IsOutOfFlow(newChild->Style().Position());
     if (!isOutOfFlowBox)
     {
       parent.SetNeedsPreferredWidthsUpdate();
@@ -786,10 +786,10 @@ namespace krys::web
       return;
     }
 
-    bool wasFloating = oldStyle.IsFloating();
-    bool wasOutOfFlowPositioned = oldStyle.HasOutOfFlowPosition();
-    bool isFloating = renderer.Style().IsFloating();
-    bool isOutOfFlowPositioned = renderer.Style().HasOutOfFlowPosition();
+    bool wasFloating = oldStyle.Floating() != css::computed::Float::None;
+    bool wasOutOfFlowPositioned = css::IsOutOfFlow(oldStyle.Position());
+    bool isFloating = renderer.Style().Floating() != css::computed::Float::None;
+    bool isOutOfFlowPositioned = css::IsOutOfFlow(renderer.Style().Position());
     bool startsAffectingParent = false;
     bool noLongerAffectsParent = false;
     auto handleFragmentedFlowStateChange = [&]
@@ -1071,7 +1071,8 @@ namespace krys::web
     Maybe<bool> shouldAllChildrenBeInline;
     for (auto *current = blockParent->FirstChild(); current; current = current->NextSibling())
     {
-      if (current->Style().IsFloating() || current->Style().HasOutOfFlowPosition())
+      if (current->Style().Floating() != css::computed::Float::None
+          || css::IsOutOfFlow(current->Style().Position()))
       {
         continue;
       }

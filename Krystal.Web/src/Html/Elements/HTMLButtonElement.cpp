@@ -312,7 +312,7 @@ namespace krys::web
   {
     // A flex or grid button lays its contents out as such; otherwise it's a button box.
     // https://html.spec.whatwg.org/multipage/rendering.html#button-layout
-    if (style.IsDisplayFlexibleOrGridFormattingContextBox())
+    if (css::computed::IsFlexOrGridContainer(style.Display()))
     {
       return HTMLFormControlElement::CreateElementRenderer(krys::move(style));
     }

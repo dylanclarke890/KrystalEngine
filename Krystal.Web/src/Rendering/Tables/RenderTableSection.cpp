@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
 #include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -1518,7 +1519,7 @@ namespace krys::web
     }
 
     if ((phase == PaintPhase::Outline || phase == PaintPhase::SelfOutline)
-        && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       PaintOutline(paintInfo, LayoutRect(adjustedPaintOffset, Size()));
     }

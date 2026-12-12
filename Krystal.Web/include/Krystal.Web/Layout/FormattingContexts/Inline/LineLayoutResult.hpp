@@ -31,6 +31,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
+#include "Krystal.Web/Css/CSS2/Used/Float.hpp"
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLine.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineTypes.hpp"
@@ -52,7 +53,7 @@ namespace krys::web::layout
     {
       PlacedFloatList PlacedFloats;
       SuspendedFloatList SuspendedFloats;
-      EnumSet<css::computed::UsedFloat> HasIntrusiveFloat;
+      EnumSet<css::used::FloatSide> HasIntrusiveFloat;
     };
 
     FloatContent Floats {};

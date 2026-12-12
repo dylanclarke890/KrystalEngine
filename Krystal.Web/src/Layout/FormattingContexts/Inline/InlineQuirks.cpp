@@ -101,7 +101,7 @@ namespace krys::web::layout
       // while other browsers do. The side effect of having no marker is that in quirks mode we have to
       // specifically check for list-item and make sure it is treated as if it had content and stretched the
       // line.
-      return inlineLevelBox.LayoutBox().Style().IsOriginalDisplayListItemType();
+      return inlineLevelBox.LayoutBox().Style().OriginalDisplay() == css::computed::Display::ListItem;
     }
     // Non-root inline boxes (e.g. <span>).
     auto &boxGeometry = GetFormattingContext().GeometryForBox(inlineLevelBox.LayoutBox());

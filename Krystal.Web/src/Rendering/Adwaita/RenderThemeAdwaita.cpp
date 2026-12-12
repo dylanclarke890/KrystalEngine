@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/Rendering/Adwaita/RenderThemeAdwaita.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/UserAgentStyleSheets.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -241,7 +242,7 @@ namespace krys::web
 
   void RenderThemeAdwaita::AdjustTextFieldStyle(RenderStyle &style, const web::Element *) const noexcept
   {
-    if (!style.HasExplicitlySetBorderRadius())
+    if (!css::computed::HasExplicitlySetBorderRadius(style))
     {
       style.SetBorderRadius(css::computed::BorderRadiusValue {5_css_px, 5_css_px});
     }

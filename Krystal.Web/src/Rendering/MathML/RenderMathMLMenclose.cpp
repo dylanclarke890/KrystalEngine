@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLMenclose.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
@@ -247,7 +248,7 @@ namespace krys::web
     RenderMathMLRow::Paint(info, paintOffset);
 
     if (info.Context().PaintingDisabled() || info.Phase != PaintPhase::Foreground
-        || Style().UsedVisibility() != css::computed::Visibility::Visible)
+        || css::used::Visibility(Style()) != css::computed::Visibility::Visible)
     {
       return;
     }

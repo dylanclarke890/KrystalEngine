@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/SizingQueries.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeAncestorIterator.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -501,7 +502,7 @@ namespace krys::web
     bool shouldTearDownRenderers = [&]
     {
       if (element.IsInTopLayer() && elementUpdate.Changes.contains(css::StyleChange::Inherited)
-          && elementUpdate.Style->IsSkippedRootOrSkippedContent())
+          && elementUpdate.Style->UsedContentVisibility() != css::computed::ContentVisibility::Visible)
       {
         return true;
       }
@@ -560,7 +561,8 @@ namespace krys::web
         if (!hasDisplayContentsOrNone)
         {
           auto *box = element.GetRenderBox();
-          if (box && box->Style().HasAutoLengthContainIntrinsicSize() && !IsSkippedContentRoot(*box))
+          if (box && css::computed::HasAutoLengthContainIntrinsicSize(box->Style())
+              && !IsSkippedContentRoot(*box))
           {
             _document->ObserveForContainIntrinsicSize(element);
           }
@@ -571,10 +573,10 @@ namespace krys::web
         }
       });
 
-    bool shouldCreateNewRenderer =
-      !element.Renderer() && !hasDisplayContentsOrNone
-      && !(element.IsInTopLayer()
-           && GetRenderTreePosition().Parent().Style().IsSkippedRootOrSkippedContent());
+    bool shouldCreateNewRenderer = !element.Renderer() && !hasDisplayContentsOrNone
+                                   && !(element.IsInTopLayer()
+                                        && (GetRenderTreePosition().Parent().Style().UsedContentVisibility()
+                                            != css::computed::ContentVisibility::Visible));
     if (shouldCreateNewRenderer)
     {
       element.WillAttachRenderers();
@@ -684,7 +686,8 @@ namespace krys::web
     {
       return false;
     }
-    if (parentRenderer.Style().PreserveNewline()) // pre/pre-wrap/pre-line always make renderers.
+    if (css::PreservesNewlines(
+          parentRenderer.Style().WhiteSpaceCollapse())) // pre/pre-wrap/pre-line always make renderers.
     {
       return true;
     }

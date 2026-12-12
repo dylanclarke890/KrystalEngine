@@ -29,6 +29,7 @@
 #include "Krystal.Core/Strings/HexNumber.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
+#include "Krystal.Web/Css/Text/Used/HyphenateCharacter.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
@@ -496,7 +497,7 @@ namespace krys::web
         if (textRun.HasHyphen())
         {
           ts << " + hyphen string "
-             << QuoteAndEscapeNonPrintables(textRenderer.Style().HyphenString().View());
+             << QuoteAndEscapeNonPrintables(css::used::HyphenateCharacter(textRenderer.Style()).View());
         }
         ts << '\n';
       };

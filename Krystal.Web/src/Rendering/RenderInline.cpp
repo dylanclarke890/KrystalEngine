@@ -23,7 +23,9 @@
  */
 
 #include "Krystal.Web/Rendering/RenderInline.hpp"
+#include "Krystal.Web/Css/Position/Computed/PositionQueries.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/Css/UI/Used/Outline.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
@@ -364,14 +366,14 @@ namespace krys::web
     LayoutSize logicalOffset;
     const auto &childStyle = child->Style();
     auto isHorizontal = GetWritingMode().IsHorizontal();
-    if (!childStyle.HasStaticInlinePosition(isHorizontal) || !childStyle.PositionArea().IsNone()
-        || childStyle.JustifySelf().IsAnchorCenter())
+    if (!css::computed::HasStaticInlinePosition(childStyle, isHorizontal)
+        || !childStyle.PositionArea().IsNone() || childStyle.JustifySelf().IsAnchorCenter())
     {
       logicalOffset.SetWidth(inlinePosition);
     }
 
-    if (!childStyle.HasStaticBlockPosition(isHorizontal) || !childStyle.PositionArea().IsNone()
-        || childStyle.AlignSelf().IsAnchorCenter())
+    if (!css::computed::HasStaticBlockPosition(childStyle, isHorizontal)
+        || !childStyle.PositionArea().IsNone() || childStyle.AlignSelf().IsAnchorCenter())
     {
       logicalOffset.SetHeight(blockPosition);
     }
@@ -434,7 +436,7 @@ namespace krys::web
     {
       auto *layoutState = View().FrameView().LayoutContext().LayoutState();
       auto offset = layoutState->PaintOffset();
-      if (Style().HasInFlowPosition() && Layer())
+      if (css::IsInFlowPositioned(Style().Position()) && Layer())
       {
         offset += Layer()->OffsetForInFlowPosition();
       }
@@ -592,13 +594,13 @@ namespace krys::web
         hitRepaintContainer = true;
         break;
       }
-      if (inlineFlow->Style().HasInFlowPosition() && inlineFlow->HasLayer())
+      if (css::IsInFlowPositioned(inlineFlow->Style().Position()) && inlineFlow->HasLayer())
       {
         repaintRect.Move(renderInline->Layer()->OffsetForInFlowPosition());
       }
     }
 
-    LayoutUnit outlineSize {Style().OutlineSize()};
+    LayoutUnit outlineSize {css::used::OutlineSize(Style())};
     repaintRect.Inflate(outlineSize);
 
     if (hitRepaintContainer || !containingBlock)
@@ -650,7 +652,7 @@ namespace krys::web
   {
     auto adjustedRects = rects;
     auto *layoutState = View().FrameView().LayoutContext().LayoutState();
-    if (Style().HasInFlowPosition() && Layer())
+    if (css::IsInFlowPositioned(Style().Position()) && Layer())
     {
       adjustedRects.Move(Layer()->OffsetForInFlowPosition());
     }
@@ -687,7 +689,7 @@ namespace krys::web
     }
 
     auto adjustedRects = rects;
-    if (Style().HasInFlowPosition() && Layer())
+    if (css::IsInFlowPositioned(Style().Position()) && Layer())
     {
       // Apply the in-flow position offset when invalidating a rectangle. The layer
       // is translated, but the render box isn't, so we need to do this to get the

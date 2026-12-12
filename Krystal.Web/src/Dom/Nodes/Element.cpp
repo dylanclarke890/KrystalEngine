@@ -17,10 +17,12 @@
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/TypedOM/ComputedStylePropertyMapReadOnly.hpp"
 #include "Krystal.Web/Css/TypedOM/StylePropertyMap.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Dom/Collections/DOMStringMap.hpp"
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
@@ -1037,8 +1039,8 @@ namespace krys::web
     }
 
     auto scrollToOptions = NormalizeNonFiniteCoordinatesOrFallBackTo(
-      options, AdjustForAbsoluteZoom(renderer->ScrollLeft(), renderer->Style()),
-      AdjustForAbsoluteZoom(renderer->ScrollTop(), renderer->Style()));
+      options, css::used::AdjustForAbsoluteZoom(renderer->ScrollLeft(), renderer->Style()),
+      css::used::AdjustForAbsoluteZoom(renderer->ScrollTop(), renderer->Style()));
     PointI scrollPosition(ClampToInteger(*scrollToOptions.Left * renderer->Style().UsedZoom()),
                           ClampToInteger(*scrollToOptions.Top * renderer->Style().UsedZoom()));
 
@@ -1086,7 +1088,7 @@ namespace krys::web
 
     if (auto *renderer = RenderBoxOf(*this))
     {
-      return AdjustForAbsoluteZoom(renderer->ScrollTop(), renderer->Style());
+      return css::used::AdjustForAbsoluteZoom(renderer->ScrollTop(), renderer->Style());
     }
     return 0;
   }
@@ -1143,7 +1145,7 @@ namespace krys::web
 
     if (auto *renderer = RenderBoxOf(*this))
     {
-      return AdjustForAbsoluteZoom(renderer->ScrollLeft(), renderer->Style());
+      return css::used::AdjustForAbsoluteZoom(renderer->ScrollLeft(), renderer->Style());
     }
     return 0;
   }
@@ -1200,7 +1202,7 @@ namespace krys::web
 
     if (auto *renderer = RenderBoxOf(*this))
     {
-      return AdjustForAbsoluteZoom(renderer->ScrollWidth(), renderer->Style());
+      return css::used::AdjustForAbsoluteZoom(renderer->ScrollWidth(), renderer->Style());
     }
     return 0;
   }
@@ -1224,7 +1226,7 @@ namespace krys::web
 
     if (auto *renderer = RenderBoxOf(*this))
     {
-      return AdjustForAbsoluteZoom(renderer->ScrollHeight(), renderer->Style());
+      return css::used::AdjustForAbsoluteZoom(renderer->ScrollHeight(), renderer->Style());
     }
     return 0;
   }
@@ -1244,7 +1246,7 @@ namespace krys::web
         clientTop -= IntrinsicBorderForFieldsetOf(*renderer);
       }
       return ConvertToNonSubpixelValue(
-        AdjustLayoutUnitForAbsoluteZoom(clientTop, renderer->Style()).ToDouble());
+        css::used::AdjustLayoutUnitForAbsoluteZoom(clientTop, renderer->Style()).ToDouble());
     }
     return 0;
   }
@@ -1264,12 +1266,12 @@ namespace krys::web
       {
         clientLeft -= IntrinsicBorderForFieldsetOf(*renderer);
       }
-      if (renderer->Style().ShouldPlaceVerticalScrollbarOnLeft())
+      if (css::computed::ShouldPlaceVerticalScrollbarOnLeft(renderer->Style()))
       {
         clientLeft += renderer->VerticalScrollbarWidth();
       }
       return ConvertToNonSubpixelValue(
-        AdjustLayoutUnitForAbsoluteZoom(clientLeft, renderer->Style()).ToDouble());
+        css::used::AdjustLayoutUnitForAbsoluteZoom(clientLeft, renderer->Style()).ToDouble());
     }
     return 0;
   }
@@ -1296,7 +1298,7 @@ namespace krys::web
     if ((!inQuirksMode && document.DocumentElement() == this)
         || (inQuirksMode && IsHTMLElement() && document.BodyOrFrameset() == this))
     {
-      return AdjustForAbsoluteZoom(renderView.FrameView().LayoutWidth(), renderView.Style());
+      return css::used::AdjustForAbsoluteZoom(renderView.FrameView().LayoutWidth(), renderView.Style());
     }
 
     if (auto *renderer = RenderBoxOf(*this))
@@ -1318,7 +1320,7 @@ namespace krys::web
         clientWidth += renderer->BorderLeft() + renderer->BorderRight();
       }
       return ConvertToNonSubpixelValue(
-        AdjustLayoutUnitForAbsoluteZoom(clientWidth, renderer->Style()).ToDouble());
+        css::used::AdjustLayoutUnitForAbsoluteZoom(clientWidth, renderer->Style()).ToDouble());
     }
     return 0;
   }
@@ -1345,7 +1347,7 @@ namespace krys::web
     if ((!inQuirksMode && document.DocumentElement() == this)
         || (inQuirksMode && IsHTMLElement() && document.BodyOrFrameset() == this))
     {
-      return AdjustForAbsoluteZoom(renderView.FrameView().LayoutHeight(), renderView.Style());
+      return css::used::AdjustForAbsoluteZoom(renderView.FrameView().LayoutHeight(), renderView.Style());
     }
 
     if (auto *renderer = RenderBoxOf(*this))
@@ -1365,7 +1367,7 @@ namespace krys::web
         clientHeight += renderer->BorderTop() + renderer->BorderBottom();
       }
       return ConvertToNonSubpixelValue(
-        AdjustLayoutUnitForAbsoluteZoom(clientHeight, renderer->Style()).ToDouble());
+        css::used::AdjustLayoutUnitForAbsoluteZoom(clientHeight, renderer->Style()).ToDouble());
     }
     return 0;
   }
@@ -2113,7 +2115,7 @@ namespace krys::web
     {
       auto offsetWidth = LayoutUnit(RoundToInt(renderer->OffsetWidth()));
       return ConvertToNonSubpixelValue(
-        AdjustLayoutUnitForAbsoluteZoom(offsetWidth, renderer->Style()).ToDouble());
+        css::used::AdjustLayoutUnitForAbsoluteZoom(offsetWidth, renderer->Style()).ToDouble());
     }
     return 0;
   }
@@ -2128,7 +2130,7 @@ namespace krys::web
     {
       auto offsetHeight = LayoutUnit(RoundToInt(renderer->OffsetHeight()));
       return ConvertToNonSubpixelValue(
-        AdjustLayoutUnitForAbsoluteZoom(offsetHeight, renderer->Style()).ToDouble());
+        css::used::AdjustLayoutUnitForAbsoluteZoom(offsetHeight, renderer->Style()).ToDouble());
     }
     return 0;
   }
@@ -4213,7 +4215,7 @@ namespace krys::web
       return;
     }
 
-    if (!IsDisabledFormControl() && renderer->Style().HasUsedAppearance())
+    if (!IsDisabledFormControl() && css::IsNativeAppearance(renderer->Style().UsedAppearance()))
     {
       renderer->Repaint();
     }
@@ -4231,7 +4233,7 @@ namespace krys::web
       NodeDocument().UserActionElements().SetHovered(*this, value);
     }
 
-    if (const auto *style = GetRenderStyle(); style && style->HasUsedAppearance())
+    if (const auto *style = GetRenderStyle(); style && css::IsNativeAppearance(style->UsedAppearance()))
     {
       if (auto *renderer = Renderer(); renderer && RenderTheme::Singleton().SupportsHover())
       {

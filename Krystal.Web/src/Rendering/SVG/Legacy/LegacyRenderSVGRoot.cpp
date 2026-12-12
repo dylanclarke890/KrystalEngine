@@ -259,8 +259,8 @@ namespace krys::web
     // the outermost svg is clipped if auto, and svg document roots are always clipped
     // When the svg is stand-alone (isDocumentElement() == true) the viewport clipping should always
     // be applied, noting that the window scrollbars should be hidden if overflow=hidden.
-    return IsNonVisibleOverflow(EffectiveOverflowX()) || Style().OverflowX() == css::computed::Overflow::Auto
-           || this->IsDocumentElementRenderer();
+    return css::computed::IsNonVisibleOverflow(EffectiveOverflowX())
+           || Style().OverflowX() == css::computed::Overflow::Auto || this->IsDocumentElementRenderer();
   }
 
   void LegacyRenderSVGRoot::PaintReplaced(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept

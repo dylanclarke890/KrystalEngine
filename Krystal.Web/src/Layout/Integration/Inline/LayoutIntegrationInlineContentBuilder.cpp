@@ -26,6 +26,7 @@
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationInlineContentBuilder.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/Bidi.hpp"
+#include "Krystal.Web/Css/UI/Computed/UIQueries.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Invalidation/InlineDamage.hpp"
@@ -306,8 +307,8 @@ namespace krys::web::layout_integration
           }
           if (line.HasBlockLevelBox())
           {
-            if (hasSelfPaintingLayer || box.LayoutBox().Style().HasOpacity()
-                || box.LayoutBox().Style().HasOutline())
+            if (hasSelfPaintingLayer || !box.LayoutBox().Style().Opacity().IsOpaque()
+                || css::computed::HasOutline(box.LayoutBox().Style()))
             {
               // See if the inline box has properties that affect block-in-inline painting.
               inlineContent.SetHasPaintedInlineLevelBoxes();

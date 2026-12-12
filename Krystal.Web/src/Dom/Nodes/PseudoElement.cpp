@@ -32,6 +32,7 @@
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Rendering/Updating/RenderTreeUpdaterGeneratedContent.hpp"
 
 namespace krys::web
 {

@@ -479,7 +479,7 @@ namespace krys::web::css
 
     // In case &styleable element is newly getting a "display: none" we need to cancel all of its transitions
     // and disregard new ones, unless it will transition the "display" property itself.
-    if (currentStyle.HasTransitions() && currentStyle.Display() != computed::Display::None
+    if (!currentStyle.Transitions().IsInitial() && currentStyle.Display() != computed::Display::None
         && newStyle.Display() == computed::Display::None && !StyleHasDisplayTransition(newStyle))
     {
       if (styleable.HasRunningTransitions())

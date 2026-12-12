@@ -25,6 +25,8 @@
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGImage.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
+#include "Krystal.Web/Css/SVG/Used/PointerEvents.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
@@ -219,7 +221,8 @@ namespace krys::web
   void LegacyRenderSVGImage::Paint(PaintInfo &paintInfo, const LayoutPoint &) noexcept
   {
     if (paintInfo.Context().PaintingDisabled() || paintInfo.Phase != PaintPhase::Foreground
-        || Style().UsedVisibility() == css::computed::Visibility::Hidden || !ImageResource().GetCachedImage())
+        || css::used::Visibility(Style()) == css::computed::Visibility::Hidden
+        || !ImageResource().GetCachedImage())
     {
       return;
     }
@@ -285,7 +288,7 @@ namespace krys::web
     }
 
     PointerEventsHitRules hitRules(PointerEventsHitRules::HitTestingTargetType::SVGImage, request,
-                                   Style().UsedPointerEvents());
+                                   css::used::PointerEvents(Style()));
     if (VisibleToHitTesting(&request) || !hitRules.RequireVisible)
     {
       static SVGVisitedRendererTracking::VisitedSet visitedSet;

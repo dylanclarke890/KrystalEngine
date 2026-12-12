@@ -41,6 +41,7 @@
 #include "Krystal.Web/Css/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontWeight.hpp"
+#include "Krystal.Web/Css/Motion/Computed/MotionQueries.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Pseudo/PropertyAllowlist.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
@@ -2441,7 +2442,7 @@ namespace krys::web
     {
       if (const auto *lastStyleChangeEventStyle = target->LastStyleChangeEventStyle())
       {
-        if (lastStyleChangeEventStyle->HasOffsetPath())
+        if (css::computed::HasOffsetPath(*lastStyleChangeEventStyle))
         {
           return true;
         }
@@ -3596,7 +3597,7 @@ namespace krys::web
   {
     auto hasMotionPath = [](const RenderStyle *style)
     {
-      return style && style->HasOffsetPath();
+      return style && css::computed::HasOffsetPath(*style);
     };
 
     if (hasMotionPath(previousStyle) != hasMotionPath(currentStyle))

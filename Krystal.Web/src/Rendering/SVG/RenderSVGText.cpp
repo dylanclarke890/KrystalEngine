@@ -28,6 +28,8 @@
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
+#include "Krystal.Web/Css/SVG/Used/PointerEvents.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
@@ -667,11 +669,11 @@ namespace krys::web
                                    const PointF &pointInParent, HitTestAction hitTestAction) noexcept
   {
     PointerEventsHitRules hitRules(PointerEventsHitRules::HitTestingTargetType::SVGText, request,
-                                   Style().UsedPointerEvents());
+                                   css::used::PointerEvents(Style()));
     if (IsVisibleToHitTesting(Style(), request) || !hitRules.RequireVisible)
     {
-      if ((hitRules.CanHitStroke && (Style().HasStroke() || !hitRules.RequireStroke))
-          || (hitRules.CanHitFill && (Style().HasFill() || !hitRules.RequireFill)))
+      if ((hitRules.CanHitStroke && (!Style().Stroke().IsNone() || !hitRules.RequireStroke))
+          || (hitRules.CanHitFill && (!Style().Fill().IsNone() || !hitRules.RequireFill)))
       {
         static SVGVisitedRendererTracking::VisitedSet visitedSet;
 
@@ -713,7 +715,7 @@ namespace krys::web
         }
 
         PointerEventsHitRules hitRules(PointerEventsHitRules::HitTestingTargetType::SVGText, request,
-                                       Style().UsedPointerEvents());
+                                       css::used::PointerEvents(Style()));
 
         auto &renderer = textBox->Renderer();
         if (!IsVisibleToHitTesting(renderer.Style(), request) && hitRules.RequireVisible)
@@ -721,8 +723,9 @@ namespace krys::web
           continue;
         }
 
-        bool hitsStroke = hitRules.CanHitStroke && (renderer.Style().HasStroke() || !hitRules.RequireStroke);
-        bool hitsFill = hitRules.CanHitFill && (renderer.Style().HasFill() || !hitRules.RequireFill);
+        bool hitsStroke =
+          hitRules.CanHitStroke && (!renderer.Style().Stroke().IsNone() || !hitRules.RequireStroke);
+        bool hitsFill = hitRules.CanHitFill && (!renderer.Style().Fill().IsNone() || !hitRules.RequireFill);
         if (!hitsStroke && !hitsFill)
         {
           continue;
@@ -925,7 +928,7 @@ namespace krys::web
   RectF RenderSVGText::StrokeBoundingBox() const noexcept
   {
     RectF strokeBoundaries = ObjectBoundingBox();
-    if (!Style().HasStroke())
+    if (Style().Stroke().IsNone())
     {
       return strokeBoundaries;
     }
@@ -979,10 +982,10 @@ namespace krys::web
       auto &newStyle = Style();
       if (!oldStyle)
       {
-        return newStyle.AffectsTransform();
+        return css::computed::AffectsTransform(newStyle);
       }
 
-      return (oldStyle->AffectsTransform() != newStyle.AffectsTransform()
+      return (css::computed::AffectsTransform(*oldStyle) != css::computed::AffectsTransform(newStyle)
               || oldStyle->Transform() != newStyle.Transform()
               || oldStyle->Translate() != newStyle.Translate() || oldStyle->Scale() != newStyle.Scale()
               || oldStyle->Rotate() != newStyle.Rotate() || oldStyle->OffsetPath() != newStyle.OffsetPath());

@@ -57,6 +57,7 @@
 #include "Krystal.Web/Accessibility/AXObject.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
@@ -715,7 +716,7 @@ namespace krys::web
       {
         return AXObjectInclusion::IgnoreObject;
       }
-      if (style->UsedVisibility() != css::computed::Visibility::Visible)
+      if (css::used::Visibility(*style) != css::computed::Visibility::Visible)
       {
         return AXObjectInclusion::IgnoreObject;
       }

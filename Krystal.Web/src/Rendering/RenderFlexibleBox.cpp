@@ -36,6 +36,7 @@
 #include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/Css/Position/Computed/PositionQueries.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Layout/Integration/Flex/LayoutIntegrationFlexLayout.hpp"
@@ -233,7 +234,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool FlexItemHasAspectRatio(const RenderBox &flexItem) noexcept
     {
-      return flexItem.HasIntrinsicAspectRatio() || flexItem.Style().HasAspectRatio()
+      return flexItem.HasIntrinsicAspectRatio() || flexItem.Style().AspectRatio().HasRatio()
              || IsSVGRootWithIntrinsicAspectRatio(flexItem);
     }
 
@@ -969,7 +970,7 @@ namespace krys::web
 
   bool RenderFlexibleBox::IsColumnFlow() const noexcept
   {
-    return Style().IsColumnFlexDirection();
+    return css::IsColumnDirection(Style().FlexDirection());
   }
 
   bool RenderFlexibleBox::IsColumnOrRowReverse() const noexcept
@@ -1005,8 +1006,9 @@ namespace krys::web
 
   RenderFlexibleBox::Direction RenderFlexibleBox::CrossAxisDirection() const noexcept
   {
-    auto crossAxisDirection =
-      Style().IsRowFlexDirection() ? GetWritingMode().BlockDirection() : GetWritingMode().InlineDirection();
+    auto crossAxisDirection = css::IsRowDirection(Style().FlexDirection())
+                                ? GetWritingMode().BlockDirection()
+                                : GetWritingMode().InlineDirection();
     switch (crossAxisDirection)
     {
       case FlowDirection::TopToBottom:
@@ -1808,7 +1810,7 @@ namespace krys::web
     {
       return false;
     }
-    return flexItem.IntrinsicSize().Height() || flexItem.Style().HasAspectRatio()
+    return flexItem.IntrinsicSize().Height() || flexItem.Style().AspectRatio().HasRatio()
            || IsSVGRootWithIntrinsicAspectRatio(flexItem);
   }
 
@@ -2332,7 +2334,7 @@ namespace krys::web
     {
       auto flexboxWritingMode = Style().GetWritingMode();
       auto alignmentContextAxis =
-        Style().IsRowFlexDirection() ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block;
+        css::IsRowDirection(Style().FlexDirection()) ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block;
       auto writingModeForSynthesis = BaselineAlignmentState::UsedWritingModeForBaselineAlignment(
         alignmentContextAxis, flexboxWritingMode, flexItem.GetWritingMode());
       return BaselineAlignmentState::SynthesizedBaseline(
@@ -2843,7 +2845,7 @@ namespace krys::web
   {
     bool positionChanged = false;
     auto *layer = flexItem.Layer();
-    if (flexItem.Style().HasStaticInlinePosition(GetWritingMode().IsHorizontal()))
+    if (css::computed::HasStaticInlinePosition(flexItem.Style(), GetWritingMode().IsHorizontal()))
     {
       LayoutUnit inlinePosition = StaticInlinePositionForPositionedFlexItem(flexItem);
       if (layer->StaticInlinePosition() != inlinePosition)
@@ -2852,7 +2854,7 @@ namespace krys::web
         positionChanged = true;
       }
     }
-    if (flexItem.Style().HasStaticBlockPosition(GetWritingMode().IsHorizontal()))
+    if (css::computed::HasStaticBlockPosition(flexItem.Style(), GetWritingMode().IsHorizontal()))
     {
       LayoutUnit blockPosition = StaticBlockPositionForPositionedFlexItem(flexItem);
       if (layer->StaticBlockPosition() != blockPosition)
@@ -2920,7 +2922,7 @@ namespace krys::web
     if (layer->StaticInlinePosition() != staticInlinePosition)
     {
       layer->SetStaticInlinePosition(staticInlinePosition);
-      if (flexItem.Style().HasStaticInlinePosition(GetWritingMode().IsHorizontal()))
+      if (css::computed::HasStaticInlinePosition(flexItem.Style(), GetWritingMode().IsHorizontal()))
       {
         flexItem.SetChildNeedsLayout(RenderObjectMarkingBehavior::MarkOnlyThis);
       }
@@ -2930,7 +2932,7 @@ namespace krys::web
     if (layer->StaticBlockPosition() != staticBlockPosition)
     {
       layer->SetStaticBlockPosition(staticBlockPosition);
-      if (flexItem.Style().HasStaticBlockPosition(GetWritingMode().IsHorizontal()))
+      if (css::computed::HasStaticBlockPosition(flexItem.Style(), GetWritingMode().IsHorizontal()))
       {
         flexItem.SetChildNeedsLayout(RenderObjectMarkingBehavior::MarkOnlyThis);
       }
@@ -3277,7 +3279,7 @@ namespace krys::web
         if (!baselineAlignmentState)
         {
           auto alignmentContextAxis =
-            Style().IsRowFlexDirection() ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block;
+            css::IsRowDirection(Style().FlexDirection()) ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block;
           baselineAlignmentState.emplace(flexItem, alignment, ascent, alignmentContextAxis,
                                          Style().GetWritingMode());
         }
@@ -3505,7 +3507,7 @@ namespace krys::web
       }
 
       auto alignmentContextAxis =
-        Style().IsRowFlexDirection() ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block;
+        css::IsRowDirection(Style().FlexDirection()) ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block;
       return BaselineAlignmentState::UsedWritingModeForBaselineAlignment(
         alignmentContextAxis, GetWritingMode(), flexItem.GetWritingMode());
     };
@@ -3682,7 +3684,7 @@ namespace krys::web
   Maybe<text::TextDirection>
     RenderFlexibleBox::LeftRightAxisDirectionFromStyle(const RenderStyle &style) noexcept
   {
-    if (!style.IsColumnFlexDirection()) // Prioritize text direction.
+    if (!css::IsColumnDirection(style.FlexDirection())) // Prioritize text direction.
     {
       return style.GetWritingMode().BidiDirection();
     }
@@ -3700,7 +3702,7 @@ namespace krys::web
   {
     LayoutOptionalOutsets allowance = RenderBox::AllowedLayoutOverflow();
 
-    bool isColumnar = Style().IsColumnFlexDirection();
+    bool isColumnar = css::IsColumnDirection(Style().FlexDirection());
     if (IsHorizontalWritingMode())
     {
       allowance.Top() = isColumnar ? _justifyContentStartOverflow : _alignContentStartOverflow;

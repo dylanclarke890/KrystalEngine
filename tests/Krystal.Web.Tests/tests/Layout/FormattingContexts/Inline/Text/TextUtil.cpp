@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
+#include "Krystal.Web/Css/Text/Used/HyphenateCharacter.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineItemsBuilder.hpp"
@@ -149,7 +150,8 @@ namespace krys::web::tests
     SECTION("Hyphens")
     {
       auto &style = TextBoxOf(fixture, u8"text").Style();
-      CHECK(TextUtil::HyphenWidth(style) == style.GetFontCascade().Width(style.HyphenString().View()));
+      CHECK(TextUtil::HyphenWidth(style)
+            == style.GetFontCascade().Width(css::used::HyphenateCharacter(style).View()));
       CHECK(TextUtil::HyphenWidth(style) > 0.f);
     }
   }
@@ -166,9 +168,10 @@ namespace krys::web::tests
     // auto is U+2010 HYPHEN, when the primary font has a glyph for it, as Ahem does.
     auto &autoStyle = TextBoxOf(fixture, u8"auto").Style();
     REQUIRE(autoStyle.GetFontCascade().PrimaryFont()->GlyphForCharacter(U'\u2010'));
-    CHECK(autoStyle.HyphenString().View() == utf8_stringview(u8"\u2010"));
+    CHECK(css::used::HyphenateCharacter(autoStyle).View() == utf8_stringview(u8"\u2010"));
     // A string is used as it is.
-    CHECK(TextBoxOf(fixture, u8"custom").Style().HyphenString().View() == utf8_stringview(u8"="));
+    CHECK(css::used::HyphenateCharacter(TextBoxOf(fixture, u8"custom").Style()).View()
+          == utf8_stringview(u8"="));
   }
 
   TEST_CASE("TextUtil: breaking", "[Layout][Inline][TextUtil]")

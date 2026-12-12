@@ -402,7 +402,7 @@ namespace krys::web
 
   bool StyleHasDisplayTransition(const RenderStyle &style) noexcept
   {
-    if (!style.HasTransitions())
+    if (style.Transitions().IsInitial())
     {
       return false;
     }

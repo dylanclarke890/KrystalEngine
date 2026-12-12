@@ -32,6 +32,7 @@
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
 #include "Krystal.Web/Css/Text/Computed/TabSize.hpp"
+#include "Krystal.Web/Css/Text/Used/HyphenateCharacter.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
@@ -207,7 +208,8 @@ namespace krys::web::layout
         .Direction = directionalOverride ? style.GetWritingMode().BidiDirection() : text::TextDirection::LTR,
         .DirectionalOverride = directionalOverride,
         .XPos = contentLogicalLeft,
-        .TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace(), style.UsedZoomForLength()),
+        .TabSize = css::UsedTabSize(style.TabSize(), css::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+                                    style.UsedZoomForLength()),
         .TextSpacingState = spacingState};
       width = fontCascade.Width(run);
     }
@@ -291,8 +293,8 @@ namespace krys::web::layout
 
     if (includeHyphen == IncludeHyphen::Yes)
     {
-      collectFallbackFonts(
-        TextRun {.Text = style.HyphenString().View(), .Direction = style.GetWritingMode().BidiDirection()});
+      collectFallbackFonts(TextRun {.Text = css::used::HyphenateCharacter(style).View(),
+                                    .Direction = style.GetWritingMode().BidiDirection()});
     }
     collectFallbackFonts(TextRun {.Text = textContent, .Direction = style.GetWritingMode().BidiDirection()});
     return fallbackFonts;
@@ -722,7 +724,7 @@ namespace krys::web::layout
 
   InlineLayoutUnit TextUtil::HyphenWidth(const RenderStyle &style) noexcept
   {
-    return std::max(0.f, style.GetFontCascade().Width(style.HyphenString().View()));
+    return std::max(0.f, style.GetFontCascade().Width(css::used::HyphenateCharacter(style).View()));
   }
 
   bool TextUtil::HasHangablePunctuationStart(const InlineTextItem &inlineTextItem,

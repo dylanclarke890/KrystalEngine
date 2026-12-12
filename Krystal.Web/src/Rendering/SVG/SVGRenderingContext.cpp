@@ -27,6 +27,7 @@
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Web/Css/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
@@ -137,11 +138,11 @@ namespace krys::web
     bool isRenderingMask = IsRenderingMaskImage(*_renderer);
     // RenderLayer takes care of root opacity.
     float opacity = (renderer.IsLegacyRenderSVGRoot() || isRenderingMask) ? 1 : style.Opacity().Value.Value;
-    bool hasBlendMode = style.HasBlendMode();
-    bool hasIsolation = style.HasIsolation();
+    bool hasBlendMode = style.BlendMode() != krys::BlendMode::Normal;
+    bool hasIsolation = style.Isolation() != css::computed::Isolation::Auto;
     bool isolateMaskForBlending = false;
 
-    if (style.HasPositionedMask())
+    if (css::computed::HasPositionedMask(style))
     {
       if (auto *graphicsElement =
             DynamicDowncast<SVGGraphicsElement>(Downcast<SVGElement>(*renderer.GetElement())))
@@ -264,7 +265,7 @@ namespace krys::web
   {
     // The root's filter is its layer's.
     const auto &style = renderer.Style();
-    if (!style.HasFilter() || style.Filter().IsReferenceFilter() || renderer.IsLegacyRenderSVGRoot())
+    if (style.Filter().IsNone() || style.Filter().IsReferenceFilter() || renderer.IsLegacyRenderSVGRoot())
     {
       return {};
     }
@@ -279,7 +280,7 @@ namespace krys::web
     // box and the stroke bounding box, past which the functions draw by their outsets, as the source.
     auto &renderer = *_renderer;
     const auto &style = renderer.Style();
-    if (!style.HasFilter() || style.Filter().IsReferenceFilter() || renderer.IsLegacyRenderSVGRoot()
+    if (style.Filter().IsNone() || style.Filter().IsReferenceFilter() || renderer.IsLegacyRenderSVGRoot()
         || IsIdentityFilter(renderer, style.Filter()))
     {
       return;

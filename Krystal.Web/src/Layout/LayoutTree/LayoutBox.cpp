@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
+#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
@@ -355,7 +356,8 @@ namespace krys::web::layout
       }
       return true;
     };
-    return _style.UsedContain().contains(css::computed::ContainValue::Layout) && supportsLayoutContainment();
+    return css::used::Contain(_style).contains(css::computed::ContainValue::Layout)
+           && supportsLayoutContainment();
   }
 
   bool Box::IsRubyAnnotationBox() const noexcept
@@ -365,7 +367,7 @@ namespace krys::web::layout
 
   bool Box::IsInterlinearRubyAnnotationBox() const noexcept
   {
-    return IsRubyAnnotationBox() && !_style.IsInterCharacterRubyPosition();
+    return IsRubyAnnotationBox() && _style.RubyPosition() != css::computed::RubyPosition::InterCharacter;
   }
 
   bool Box::IsInternalRubyBox() const noexcept
@@ -395,7 +397,8 @@ namespace krys::web::layout
       }
       return true;
     };
-    return _style.UsedContain().contains(css::computed::ContainValue::Size) && supportsSizeContainment();
+    return css::used::Contain(_style).contains(css::computed::ContainValue::Size)
+           && supportsSizeContainment();
   }
 
   bool Box::IsInternalTableBox() const noexcept

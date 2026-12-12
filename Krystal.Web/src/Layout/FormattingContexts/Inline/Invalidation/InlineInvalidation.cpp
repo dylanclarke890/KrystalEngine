@@ -536,9 +536,11 @@ namespace krys::web::layout
     {
       auto &oldStyle = layoutBox.Style();
 
-      auto hasInlineItemTypeChanged = oldStyle.HasOutOfFlowPosition() != newStyle.HasOutOfFlowPosition()
-                                      || oldStyle.IsFloating() != newStyle.IsFloating()
-                                      || oldStyle.Display() != newStyle.Display();
+      auto hasInlineItemTypeChanged =
+        css::IsOutOfFlow(oldStyle.Position()) != css::IsOutOfFlow(newStyle.Position())
+        || (oldStyle.Floating() != css::computed::Float::None)
+             != (newStyle.Floating() != css::computed::Float::None)
+        || oldStyle.Display() != newStyle.Display();
       if (hasInlineItemTypeChanged)
       {
         return true;

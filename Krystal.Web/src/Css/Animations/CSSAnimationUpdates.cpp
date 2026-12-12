@@ -102,7 +102,8 @@ namespace krys::web::css
     const auto &currentAnimationList = afterChangeStyle.Animations();
     const auto &previousAnimationList = keyframeEffectStack.CSSAnimationList();
     if (!styleable.Element.HasPendingKeyframesUpdate(styleable.PseudoElementIdentifier)
-        && previousAnimationList && !previousAnimationList->IsInitial() && afterChangeStyle.HasAnimations()
+        && previousAnimationList && !previousAnimationList->IsInitial()
+        && !afterChangeStyle.Animations().IsInitial()
         && *previousAnimationList == afterChangeStyle.Animations()
         && !AnimationListContainsNewlyValidAnimation(styleable, afterChangeStyle.Animations()))
     {

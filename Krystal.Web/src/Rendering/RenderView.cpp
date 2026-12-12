@@ -22,8 +22,11 @@
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Region.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
@@ -196,13 +199,13 @@ namespace krys::web
     KRYS_NODISCARD bool RendererObscuresBackground(const RenderElement &rootElement) noexcept
     {
       const auto &style = rootElement.Style();
-      if (style.UsedVisibility() != css::computed::Visibility::Visible || !style.Opacity().IsOpaque()
-          || style.HasTransform())
+      if (css::used::Visibility(style) != css::computed::Visibility::Visible || !style.Opacity().IsOpaque()
+          || css::computed::HasTransform(style))
       {
         return false;
       }
 
-      if (style.HasBorderRadius())
+      if (css::computed::HasBorderRadius(style))
       {
         return false;
       }

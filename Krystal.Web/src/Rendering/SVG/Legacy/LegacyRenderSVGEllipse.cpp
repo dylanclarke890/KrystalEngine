@@ -79,7 +79,7 @@ namespace krys::web
     _fillBoundingBox = RectF(_center.X() - _radii.Width(), _center.Y() - _radii.Height(), 2 * _radii.Width(),
                              2 * _radii.Height());
     auto strokeBoundingBox = _fillBoundingBox;
-    if (Style().HasStroke())
+    if (!Style().Stroke().IsNone())
     {
       strokeBoundingBox.Inflate(StrokeWidth() / 2);
     }
@@ -130,7 +130,7 @@ namespace krys::web
 
   void LegacyRenderSVGEllipse::StrokeShape(GraphicsContext &context) const noexcept
   {
-    if (!Style().HasStroke() || !Style().StrokeWidth().IsPossiblyPositive())
+    if (Style().Stroke().IsNone() || !Style().StrokeWidth().IsPossiblyPositive())
     {
       return;
     }

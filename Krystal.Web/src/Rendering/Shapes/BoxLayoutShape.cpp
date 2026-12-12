@@ -28,6 +28,7 @@
  */
 
 #include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
@@ -85,7 +86,7 @@ namespace krys::web
     {
       case css::computed::GeometryBox::MarginBox:
       {
-        if (!style.HasBorderRadius())
+        if (!css::computed::HasBorderRadius(style))
         {
           return LayoutRoundedRect(renderer.MarginBoxRect(), LayoutRoundedRect::Radii());
         }

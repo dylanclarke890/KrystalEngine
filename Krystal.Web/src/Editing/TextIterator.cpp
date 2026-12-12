@@ -27,6 +27,9 @@
 
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
+#include "Krystal.Web/Css/Contain/Used/Containment.hpp"
+#include "Krystal.Web/Css/Text/Computed/TextQueries.hpp"
+#include "Krystal.Web/Css/UI/Used/UserSelect.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
@@ -45,7 +48,6 @@
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
@@ -414,7 +416,7 @@ namespace krys::web
       }
 
       auto &style = renderer->Style();
-      if (style.UsedUserSelect() == css::computed::UserSelect::None
+      if (css::used::UserSelect(style) == css::computed::UserSelect::None
           && behaviors.contains(TextIteratorBehavior::IgnoresUserSelectNone))
       {
         return false;
@@ -636,7 +638,7 @@ namespace krys::web
     auto rendererText = RendererTextForBehavior(renderer);
 
     // handle pre-formatted text
-    if (!renderer.Style().CollapseWhiteSpace())
+    if (!css::CollapsesWhiteSpace(renderer.Style().WhiteSpaceCollapse()))
     {
       int32 runStart = _offset;
       if (_lastTextNodeEndedWithCollapsedSpace && HasVisibleTextNode(renderer))
@@ -734,14 +736,15 @@ namespace krys::web
         || (_textRun == firstTextRun && textRunStart == runStart && runStart);
       auto shouldEmitWhitespace =
         !isAfterRangeEnd && hasPrecedingCollapsedWhitespace && _lastCharacter
-        && !renderer.Style().IsCollapsibleWhiteSpace(static_cast<char16_t>(_lastCharacter));
+        && !css::computed::IsCollapsibleWhiteSpace(renderer.Style(), static_cast<char16_t>(_lastCharacter));
       if (shouldEmitWhitespace)
       {
         if (_lastTextNode.get() == textNode.get() && runStart
-            && renderer.Style().IsCollapsibleWhiteSpace(rendererText[runStart - 1]))
+            && css::computed::IsCollapsibleWhiteSpace(renderer.Style(), rendererText[runStart - 1]))
         {
           uint32 spaceRunStart = runStart - 1;
-          while (spaceRunStart && renderer.Style().IsCollapsibleWhiteSpace(rendererText[spaceRunStart - 1]))
+          while (spaceRunStart
+                 && css::computed::IsCollapsibleWhiteSpace(renderer.Style(), rendererText[spaceRunStart - 1]))
           {
             --spaceRunStart;
           }
@@ -1133,7 +1136,7 @@ namespace krys::web
       uint32 length = static_cast<uint32>(text.size());
       for (uint32 i = static_cast<uint32>(textEnd); i < length; ++i)
       {
-        if (!renderer.Style().IsCollapsibleWhiteSpace(text[i]))
+        if (!css::computed::IsCollapsibleWhiteSpace(renderer.Style(), text[i]))
         {
           return static_cast<int32>(i) - textEnd;
         }

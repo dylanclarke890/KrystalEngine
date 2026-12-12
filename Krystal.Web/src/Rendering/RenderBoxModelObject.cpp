@@ -27,6 +27,8 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Backgrounds/Computed/BackgroundsQueries.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/ImageObserver.hpp"
@@ -166,8 +168,8 @@ namespace krys::web
 
   bool RenderBoxModelObject::HasVisibleBoxDecorationStyle() const noexcept
   {
-    return Style().HasBackground() || Style().HasVisibleBorderDecoration() || Style().HasUsedAppearance()
-           || Style().HasBoxShadow();
+    return css::computed::HasBackground(Style()) || css::computed::HasVisibleBorderDecoration(Style())
+           || css::IsNativeAppearance(Style().UsedAppearance()) || !Style().BoxShadow().IsNone();
   }
 
   void RenderBoxModelObject::UpdateFromStyle() noexcept
@@ -178,7 +180,7 @@ namespace krys::web
     // we only check for bits that could possibly be set to true.
     const auto &styleToUse = Style();
     SetHasVisibleBoxDecorations(HasVisibleBoxDecorationStyle());
-    SetInline(styleToUse.IsDisplayInlineType());
+    SetInline(css::computed::IsInlineType(styleToUse.Display()));
     SetPositionState(styleToUse.Position());
     SetHorizontalWritingMode(styleToUse.GetWritingMode().IsHorizontal());
     SetPaintContainmentApplies(ShouldApplyPaintContainment());
@@ -1393,7 +1395,7 @@ namespace krys::web
 
   bool RenderBoxModelObject::BorderObscuresBackground() const noexcept
   {
-    if (!Style().HasBorder())
+    if (!css::computed::HasBorder(Style()))
     {
       return false;
     }

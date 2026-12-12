@@ -57,4 +57,22 @@ namespace krys::web::css
       {PositionType::Fixed, ValueId::Fixed},
     });
   }
+
+  /// @brief Whether @p position takes the box out of flow: `absolute` or `fixed`.
+  KRYS_NODISCARD constexpr bool IsOutOfFlow(PositionType position) noexcept
+  {
+    return position == PositionType::Absolute || position == PositionType::Fixed;
+  }
+
+  /// @brief Whether @p position offsets the box from its place in flow: `relative` or `sticky`.
+  KRYS_NODISCARD constexpr bool IsInFlowPositioned(PositionType position) noexcept
+  {
+    return position == PositionType::Relative || position == PositionType::Sticky;
+  }
+
+  /// @brief Whether @p position places the box relative to the viewport or a scroller: `fixed` or `sticky`.
+  KRYS_NODISCARD constexpr bool IsViewportConstrained(PositionType position) noexcept
+  {
+    return position == PositionType::Fixed || position == PositionType::Sticky;
+  }
 }

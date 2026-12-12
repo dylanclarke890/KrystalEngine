@@ -25,6 +25,8 @@
 
 #include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
 #include "Krystal.Maths/Geometry/PointGraph.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/UI/Computed/UIQueries.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -125,7 +127,7 @@ namespace krys::web
       return;
     }
 
-    auto hasBorderRadius = styleToUse.HasBorderRadius();
+    auto hasBorderRadius = css::computed::HasBorderRadius(styleToUse);
     auto closedEdges = RectEdges<bool> {true};
 
     auto outlineEdgeWidths = RectEdges<LayoutUnit> {outlineWidth};
@@ -166,7 +168,7 @@ namespace krys::web
       return;
     }
 
-    if (_paintInfo.Context().PaintingDisabled() || !styleToUse.HasOutline())
+    if (_paintInfo.Context().PaintingDisabled() || !css::computed::HasOutline(styleToUse))
     {
       return;
     }
@@ -293,7 +295,7 @@ namespace krys::web
       pixelSnappedFocusRingRects.push_back(SnapRectToDevicePixels(rect, deviceScaleFactor));
     }
     auto focusRingColor = style.ColorResolvingCurrentColor(css::PropertyId::OutlineColor);
-    if (style.HasBorderRadius())
+    if (css::computed::HasBorderRadius(style))
     {
       auto path =
         PathWithShrinkWrappedRects(pixelSnappedFocusRingRects, style.BorderRadii(), outlineOffset,

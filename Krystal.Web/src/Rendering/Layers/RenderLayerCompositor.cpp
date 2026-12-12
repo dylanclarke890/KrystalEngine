@@ -30,8 +30,13 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
+#include "Krystal.Web/Css/SVG/Used/PointerEvents.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
+#include "Krystal.Web/Css/Transforms/Used/TransformStyle.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
@@ -1832,7 +1837,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool StyleAffectsLayerGeometry(const RenderStyle &style) noexcept
     {
-      return style.HasClip() || style.HasClipPath() || style.HasBorderRadius();
+      return !style.Clip().IsAuto() || !style.ClipPath().IsNone() || css::computed::HasBorderRadius(style);
     }
 
     KRYS_NODISCARD bool RecompositeChangeRequiresGeometryUpdate(const RenderStyle &oldStyle,
@@ -1844,7 +1849,7 @@ namespace krys::web
              || oldStyle.TransformOriginX() != newStyle.TransformOriginX()
              || oldStyle.TransformOriginY() != newStyle.TransformOriginY()
              || oldStyle.TransformOriginZ() != newStyle.TransformOriginZ()
-             || oldStyle.UsedTransformStyle3D() != newStyle.UsedTransformStyle3D()
+             || css::used::TransformStyle(oldStyle) != css::used::TransformStyle(newStyle)
              || oldStyle.Perspective() != newStyle.Perspective()
              || oldStyle.PerspectiveOrigin() != newStyle.PerspectiveOrigin()
              || oldStyle.BackfaceVisibility() != newStyle.BackfaceVisibility()
@@ -1861,8 +1866,8 @@ namespace krys::web
     KRYS_NODISCARD bool RecompositeChangeRequiresChildrenGeometryUpdate(const RenderStyle &oldStyle,
                                                                         const RenderStyle &newStyle) noexcept
     {
-      return oldStyle.HasPerspective() != newStyle.HasPerspective()
-             || oldStyle.UsedTransformStyle3D() != newStyle.UsedTransformStyle3D();
+      return !oldStyle.Perspective().IsNone() != !newStyle.Perspective().IsNone()
+             || css::used::TransformStyle(oldStyle) != css::used::TransformStyle(newStyle);
     }
   }
 
@@ -1949,7 +1954,8 @@ namespace krys::web
             return false;
           }
 
-          return oldStyle->HasViewportConstrainedPosition() != newStyle.HasViewportConstrainedPosition();
+          return css::IsViewportConstrained(oldStyle->Position())
+                 != css::IsViewportConstrained(newStyle.Position());
         };
 
         if (styleChangeAffectsAnchorLayer(oldStyle, newStyle))
@@ -1994,7 +2000,7 @@ namespace krys::web
     if (diff >= css::StyleDifferenceResult::Repaint)
     {
       // Visibility change may affect geometry of the enclosing composited layer.
-      if (oldStyle && oldStyle->UsedVisibility() != newStyle.UsedVisibility())
+      if (oldStyle && css::used::Visibility(*oldStyle) != css::used::Visibility(newStyle))
       {
         layer.SetNeedsCompositingGeometryUpdate();
       }
@@ -2021,7 +2027,7 @@ namespace krys::web
       if (layer.IsComposited())
       {
         bool hitTestingStateChanged =
-          oldStyle && (oldStyle->UsedPointerEvents() != newStyle.UsedPointerEvents());
+          oldStyle && (css::used::PointerEvents(*oldStyle) != css::used::PointerEvents(newStyle));
         if (hitTestingStateChanged)
         {
           layer.SetNeedsCompositingConfigurationUpdate();
@@ -3275,7 +3281,7 @@ namespace krys::web
                                                                   clipRoundedRect, true});
             currentClippedLayer = &ancestorLayer;
           }
-          else if (box->HasNonVisibleOverflow() && box->Style().HasBorderRadius())
+          else if (box->HasNonVisibleOverflow() && css::computed::HasBorderRadius(box->Style()))
           {
             if (haveNonScrollableClippingIntermediateLayer)
             {
@@ -3431,7 +3437,7 @@ namespace krys::web
 
     // FIXME: workaround for webkit.org/b/132801
     auto *stackingContext = renderer.Layer()->StackingContext();
-    if (stackingContext && stackingContext->Renderer().Style().Preserves3D())
+    if (stackingContext && css::used::Preserves3D(stackingContext->Renderer().Style()))
     {
       return true;
     }
@@ -3581,12 +3587,12 @@ namespace krys::web
     // will be affected by the preserve-3d or perspective.
     if (has3DTransformedDescendants)
     {
-      if (renderer.Style().Preserves3D())
+      if (css::used::Preserves3D(renderer.Style()))
       {
         return IndirectCompositingReason::Preserve3D;
       }
 
-      if (renderer.Style().HasPerspective())
+      if (!renderer.Style().Perspective().IsNone())
       {
         return IndirectCompositingReason::Perspective;
       }
@@ -3626,15 +3632,15 @@ namespace krys::web
     {
       return true;
     }
-    if (newStyle.HasTransform() != oldStyle.HasTransform())
+    if (css::computed::HasTransform(newStyle) != css::computed::HasTransform(oldStyle))
     {
       return true;
     }
-    if (newStyle.UsedTransformStyle3D() != oldStyle.UsedTransformStyle3D())
+    if (css::used::TransformStyle(newStyle) != css::used::TransformStyle(oldStyle))
     {
       return true;
     }
-    if (newStyle.HasPerspective() != oldStyle.HasPerspective())
+    if (!newStyle.Perspective().IsNone() != !oldStyle.Perspective().IsNone())
     {
       return true;
     }
@@ -4392,7 +4398,7 @@ namespace krys::web
       }
 
       scrollableRect = LayoutRoundedRect {box->PaddingBoxRect()};
-      if (box->Style().HasBorderRadius())
+      if (css::computed::HasBorderRadius(box->Style()))
       {
         auto borderShape = BorderShape::ShapeForBorderRect(box->Style(), box->BorderBoxRect());
         scrollableRect = borderShape.DeprecatedInnerRoundedRect();

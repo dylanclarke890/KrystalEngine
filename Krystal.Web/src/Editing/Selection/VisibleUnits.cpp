@@ -1558,7 +1558,7 @@ namespace krys::web
       {
         krys_debug_assert(Is<Text>(*n));
         type = Position::AnchorType::PositionIsOffsetInAnchor;
-        if (style.PreserveNewline())
+        if (css::PreservesNewlines(style.WhiteSpaceCollapse()))
         {
           const auto &text = renderText->Text();
           int32 i = static_cast<int32>(text.size());
@@ -1646,7 +1646,7 @@ namespace krys::web
       {
         krys_debug_assert(Is<Text>(*n));
         type = Position::AnchorType::PositionIsOffsetInAnchor;
-        if (style.PreserveNewline())
+        if (css::PreservesNewlines(style.WhiteSpaceCollapse()))
         {
           const auto &text = renderText->Text();
           int32 o = n == startNode ? offset : 0;

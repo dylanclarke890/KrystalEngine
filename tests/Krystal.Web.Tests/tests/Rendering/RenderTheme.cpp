@@ -3,6 +3,7 @@
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
@@ -142,7 +143,7 @@ namespace krys::web::tests
     CHECK(check->Height() == 12);
     CHECK(check->BorderLeft() == 0);
     CHECK(check->PaddingLeft() == 0);
-    CHECK(StyleOf(fixture, u8"field").HasBorderRadius());
+    CHECK(css::computed::HasBorderRadius(StyleOf(fixture, u8"field")));
   }
 
   TEST_CASE("RenderTheme: a page's styles turn native appearance off", "[Rendering][RenderTheme]")

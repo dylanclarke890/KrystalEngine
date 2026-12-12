@@ -130,7 +130,7 @@ namespace krys::web
       }
     }
 
-    if (style.HasFilter())
+    if (!style.Filter().IsNone())
     {
       const auto &filter = style.Filter();
       for (const auto &value : filter)

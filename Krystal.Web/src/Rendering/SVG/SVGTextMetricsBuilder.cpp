@@ -149,7 +149,7 @@ namespace krys::web
         // firstLineStyle. When supporting first-line, we also need to update firstLineStyle's FontCascade to
         // be aligned with scaledFont in RenderSVGInlineText.
         _canUseSimplifiedTextMeasuring = layout::TextUtil::CanUseSimplifiedTextMeasuring(
-          _run.Text, scaledFont, text.Style().CollapseWhiteSpace(), nullptr);
+          _run.Text, scaledFont, css::CollapsesWhiteSpace(text.Style().WhiteSpaceCollapse()), nullptr);
         text.SetCanUseSimplifiedTextMeasuring(_canUseSimplifiedTextMeasuring);
       }
     }

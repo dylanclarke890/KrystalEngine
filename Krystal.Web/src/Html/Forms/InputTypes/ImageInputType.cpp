@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Html/Forms/InputTypes/ImageInputType.hpp"
+#include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFormElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
@@ -42,9 +43,9 @@ namespace krys::web::html
       if (auto *box = DynamicDowncast<RenderBox>(element.Renderer()))
       {
         auto contentRect = box->ContentBoxRect();
-        return static_cast<uint32>(
-          AdjustLayoutUnitForAbsoluteZoom(height ? contentRect.Height() : contentRect.Width(), box->Style())
-            .Round());
+        return static_cast<uint32>(css::used::AdjustLayoutUnitForAbsoluteZoom(
+                                     height ? contentRect.Height() : contentRect.Width(), box->Style())
+                                     .Round());
       }
 
       // 2. Let width and height be 0.

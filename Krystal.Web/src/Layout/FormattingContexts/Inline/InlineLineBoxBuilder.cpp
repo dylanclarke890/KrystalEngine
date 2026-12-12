@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBoxBuilder.hpp"
 #include "Krystal.Web/Css/Inline/Computed/TextEdge.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBoxVerticalAligner.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Ruby/RubyFormattingContext.hpp"
@@ -533,8 +534,8 @@ namespace krys::web::layout
           // The baseline of an 'inline-block' is the baseline of its last line box in the normal flow, unless
           // it has either no in-flow line boxes or if its 'overflow' property has a computed value other than
           // 'visible', in which case the baseline is the bottom margin edge.
-          auto synthesizeBaseline =
-            !layoutBox.EstablishesInlineFormattingContext() || !layoutBox.Style().IsOverflowVisible();
+          auto synthesizeBaseline = !layoutBox.EstablishesInlineFormattingContext()
+                                    || !css::computed::IsOverflowVisible(layoutBox.Style());
           if (synthesizeBaseline)
           {
             return marginBoxHeight.ToFloat();

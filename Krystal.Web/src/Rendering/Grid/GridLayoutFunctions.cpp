@@ -188,7 +188,7 @@ namespace krys::web::grid_layout_functions
 
   bool IsAspectRatioBlockSizeDependentGridItem(const RenderBox &gridItem) noexcept
   {
-    return (gridItem.Style().HasAspectRatio() || gridItem.HasIntrinsicAspectRatio())
+    return (gridItem.Style().AspectRatio().HasRatio() || gridItem.HasIntrinsicAspectRatio())
            && (gridItem.HasRelativeLogicalHeight() || gridItem.HasStretchedLogicalHeight());
   }
 
@@ -205,7 +205,7 @@ namespace krys::web::grid_layout_functions
 
     auto &gridItemStyle = gridItem.Style();
     auto gridItemFlexWrap = gridItemStyle.FlexWrap();
-    if (gridItem.IsRenderFlexibleBox() && gridItem.Style().IsColumnFlexDirection()
+    if (gridItem.IsRenderFlexibleBox() && css::IsColumnDirection(gridItem.Style().FlexDirection())
         && (gridItemFlexWrap == css::computed::FlexWrap::Wrap
             || gridItemFlexWrap == css::computed::FlexWrap::Reverse))
     {
@@ -231,7 +231,8 @@ namespace krys::web::grid_layout_functions
     auto hasAspectRatioAndInlineSizeDependsOnBlockSize = [](auto &renderer)
     {
       auto &rendererStyle = renderer.Style();
-      bool rendererHasAspectRatio = renderer.HasIntrinsicAspectRatio() || rendererStyle.HasAspectRatio();
+      bool rendererHasAspectRatio =
+        renderer.HasIntrinsicAspectRatio() || rendererStyle.AspectRatio().HasRatio();
 
       return rendererHasAspectRatio && rendererStyle.LogicalWidth().IsAuto()
              && !rendererStyle.LogicalHeight().IsIntrinsicOrAuto();
@@ -344,7 +345,7 @@ namespace krys::web::grid_layout_functions
 
   bool HasAutoSizeInColumnAxis(const RenderBox &gridItem, WritingMode parentWritingMode) noexcept
   {
-    if (gridItem.Style().HasAspectRatio())
+    if (gridItem.Style().AspectRatio().HasRatio())
     {
       // FIXME: should align-items + align-self: auto/justify-items + justify-self: auto be taken into
       // account?
@@ -374,7 +375,7 @@ namespace krys::web::grid_layout_functions
 
   bool HasAutoSizeInRowAxis(const RenderBox &gridItem, WritingMode parentWritingMode) noexcept
   {
-    if (gridItem.Style().HasAspectRatio())
+    if (gridItem.Style().AspectRatio().HasRatio())
     {
       // FIXME: should align-items + align-self: auto/justify-items + justify-self: auto be taken into
       // account?

@@ -69,12 +69,13 @@ namespace krys::web::layout
     // (https://drafts.csswg.org/css-align/#positional-values) Currently, the only case where the property's
     // axis is not parallel with either left<->right axis is in a column flexbox.
     // https://drafts.csswg.org/css-align/#positional-values
-    if (flexContainerStyle.IsColumnFlexDirection() && flexContainerStyle.GetWritingMode().IsHorizontal())
+    if (css::IsColumnDirection(flexContainerStyle.FlexDirection())
+        && flexContainerStyle.GetWritingMode().IsHorizontal())
     {
       return css::computed::ContentPosition::Start;
     }
 
-    auto isLeftToRightInAxisDirection = flexContainerStyle.IsRowFlexDirection()
+    auto isLeftToRightInAxisDirection = css::IsRowDirection(flexContainerStyle.FlexDirection())
                                           ? flexContainerStyle.GetWritingMode().IsLogicalLeftInlineStart()
                                           : flexContainerStyle.GetWritingMode().IsBlockLeftToRight();
     if (justifyContentPosition == css::computed::ContentPosition::Left)

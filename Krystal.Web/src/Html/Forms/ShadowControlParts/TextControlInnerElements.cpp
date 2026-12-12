@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -324,7 +325,7 @@ namespace krys::web::html
   {
     auto elementStyle = ResolveStyle(resolutionContext);
     auto &inputElement = Downcast<HTMLInputElement>(*dom::TreeTraversal::ShadowHost(*this));
-    elementStyle.Style->SetVisibility(elementStyle.Style->UsedVisibility()
+    elementStyle.Style->SetVisibility(css::used::Visibility(*elementStyle.Style)
                                             == css::computed::Visibility::Hidden
                                           || inputElement.Value().empty()
                                         ? css::computed::Visibility::Hidden

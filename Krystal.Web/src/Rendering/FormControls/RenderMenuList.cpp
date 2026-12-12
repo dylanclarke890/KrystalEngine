@@ -26,6 +26,7 @@
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -621,9 +622,10 @@ namespace krys::web
     return PopupMenuStyle(
       styleToUse.ColorResolvingCurrentColor(css::PropertyId::Color),
       styleToUse.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor), styleToUse.GetFontCascade(),
-      {}, styleToUse.UsedVisibility() == css::computed::Visibility::Visible,
+      {}, css::used::Visibility(styleToUse) == css::computed::Visibility::Visible,
       styleToUse.Display() == css::computed::Display::None,
-      Style().HasUsedAppearance() && Style().UsedAppearance() == css::computed::Appearance::Menulist,
+      css::IsNativeAppearance(Style().UsedAppearance())
+        && Style().UsedAppearance() == css::computed::Appearance::Menulist,
       Style().GetWritingMode().BidiDirection(), IsOverride(Style().UnicodeBidi()),
       PopupMenuStyle::BackgroundColorType::DefaultBackgroundColor, PopupMenuStyle::PopupMenuType::SelectPopup,
       RenderTheme::Singleton().PopupMenuSize(styleToUse, absBounds));

@@ -22,6 +22,7 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -113,7 +114,7 @@ namespace krys::web
                                                         float usedZoom) noexcept -> EnumSet<ApplyResult>
   {
     // If the current clip-path gets clipped itself, we have to fall back to masking.
-    if (Style().HasClipPath())
+    if (!Style().ClipPath().IsNone())
     {
       return {};
     }
@@ -130,12 +131,12 @@ namespace krys::web
       }
       auto &style = renderer.Style();
       if (style.Display() == css::computed::Display::None
-          || style.UsedVisibility() != css::computed::Visibility::Visible)
+          || css::used::Visibility(style) != css::computed::Visibility::Visible)
       {
         return false;
       }
       // Current shape in clip-path gets clipped too. Fall back to masking.
-      if (style.HasClipPath())
+      if (!style.ClipPath().IsNone())
       {
         return true;
       }
@@ -375,7 +376,7 @@ namespace krys::web
       }
       const RenderStyle &style = renderer->Style();
       if (style.Display() == css::computed::Display::None
-          || style.UsedVisibility() != css::computed::Visibility::Visible)
+          || css::used::Visibility(style) != css::computed::Visibility::Visible)
       {
         continue;
       }
@@ -434,7 +435,7 @@ namespace krys::web
       }
       const RenderStyle &style = renderer->Style();
       if (style.Display() == css::computed::Display::None
-          || style.UsedVisibility() != css::computed::Visibility::Visible)
+          || css::used::Visibility(style) != css::computed::Visibility::Visible)
       {
         continue;
       }

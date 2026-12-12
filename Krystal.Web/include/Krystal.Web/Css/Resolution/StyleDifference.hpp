@@ -126,4 +126,13 @@ namespace krys::web::css
 
   /// @brief Whether the borders of @p a and @p b paint the same.
   KRYS_NODISCARD bool BorderIsEquivalentForPainting(const RenderStyle &a, const RenderStyle &b) noexcept;
+
+  /// @brief Whether a change from @p before to @p after suppresses scroll anchoring.
+  // https://drafts.csswg.org/css-scroll-anchoring/#suppression-triggers
+  KRYS_NODISCARD bool ScrollAnchoringSuppressionStyleDidChange(const RenderStyle &after,
+                                                               const RenderStyle *before) noexcept;
+
+  /// @brief Whether a change from @p before to @p after takes the box out of flow or puts it back.
+  KRYS_NODISCARD bool OutOfFlowPositionStyleDidChange(const RenderStyle &after,
+                                                      const RenderStyle *before) noexcept;
 }

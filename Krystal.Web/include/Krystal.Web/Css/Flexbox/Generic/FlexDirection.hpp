@@ -55,4 +55,22 @@ namespace krys::web::css
       {FlexDirection::ColumnReverse, ValueId::ColumnReverse},
     });
   }
+
+  /// @brief Whether @p direction lays items out in a column.
+  KRYS_NODISCARD constexpr bool IsColumnDirection(FlexDirection direction) noexcept
+  {
+    return direction == FlexDirection::Column || direction == FlexDirection::ColumnReverse;
+  }
+
+  /// @brief Whether @p direction lays items out in a row.
+  KRYS_NODISCARD constexpr bool IsRowDirection(FlexDirection direction) noexcept
+  {
+    return direction == FlexDirection::Row || direction == FlexDirection::RowReverse;
+  }
+
+  /// @brief Whether @p direction lays items out in reverse.
+  KRYS_NODISCARD constexpr bool IsReverseDirection(FlexDirection direction) noexcept
+  {
+    return direction == FlexDirection::RowReverse || direction == FlexDirection::ColumnReverse;
+  }
 }

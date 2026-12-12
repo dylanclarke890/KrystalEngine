@@ -36,6 +36,7 @@
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Content/Computed/ContentQueries.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorState.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
@@ -44,7 +45,9 @@
 #include "Krystal.Web/Css/Grid/OrderedNamedLinesCollector.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp"
+#include "Krystal.Web/Css/Motion/Computed/MotionQueries.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
@@ -576,7 +579,7 @@ namespace krys::web::css
   inline void ComputedStyleExtractorCustom::ExtractFloatSerialisation(ComputedStyleExtractorState &state,
                                                                       StringBuilder &builder) noexcept
   {
-    if (state.Style.HasOutOfFlowPosition())
+    if (css::IsOutOfFlow(state.Style.Position()))
     {
       Serialise(builder, keywords::None {}, state.Style);
       return;
@@ -587,7 +590,7 @@ namespace krys::web::css
   inline void ComputedStyleExtractorCustom::ExtractContentSerialisation(ComputedStyleExtractorState &state,
                                                                         StringBuilder &builder) noexcept
   {
-    if (state.Style.HasUsedContentNone())
+    if (css::computed::HasUsedContentNone(state.Style))
     {
       Serialise(builder, keywords::None {}, state.Style);
       return;
@@ -1759,7 +1762,7 @@ namespace krys::web::css
   inline void ComputedStyleExtractorCustom::ExtractTransformSerialisation(ComputedStyleExtractorState &state,
                                                                           StringBuilder &builder) noexcept
   {
-    if (!state.Style.HasTransform())
+    if (!css::computed::HasTransform(state.Style))
     {
       Serialise(builder, keywords::None {}, state.Style);
       return;
@@ -2173,7 +2176,7 @@ namespace krys::web::css
 
     bool nonInitialDistance = state.Style.OffsetDistance() != css::computed::InitialOffsetDistance();
     bool nonInitialRotate = state.Style.OffsetRotate() != css::computed::InitialOffsetRotate();
-    if (state.Style.HasOffsetPath() || nonInitialDistance || nonInitialRotate)
+    if (css::computed::HasOffsetPath(state.Style) || nonInitialDistance || nonInitialRotate)
     {
       values.Append(state.Style.OffsetPath());
     }

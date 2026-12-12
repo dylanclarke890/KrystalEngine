@@ -2,6 +2,8 @@
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
+#include "Krystal.Web/Css/UI/Used/UserModify.hpp"
+#include "Krystal.Web/Css/UI/Used/UserSelect.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeAncestorIterator.hpp"
@@ -644,12 +646,12 @@ namespace krys::web
     {
       // `user-select: all` content is selected as one unit, so editing treats it as read-only.
       if (treatment == Node::UserSelectAllTreatment::NotEditable
-          && style.UsedUserSelect() == css::computed::UserSelect::All)
+          && css::used::UserSelect(style) == css::computed::UserSelect::All)
       {
         return Node::Editability::ReadOnly;
       }
 
-      switch (style.UsedUserModify())
+      switch (css::used::UserModify(style))
       {
         case css::computed::UserModify::ReadOnly:               return Node::Editability::ReadOnly;
         case css::computed::UserModify::ReadWrite:              return Node::Editability::CanEditRichly;
@@ -754,7 +756,7 @@ namespace krys::web
 
       // A selection can start in `user-select: none` content, but on a draggable element, dragging wins.
       if (style.UserDrag() == css::computed::UserDrag::Element
-          && style.UsedUserSelect() == css::computed::UserSelect::None)
+          && css::used::UserSelect(style) == css::computed::UserSelect::None)
       {
         return false;
       }

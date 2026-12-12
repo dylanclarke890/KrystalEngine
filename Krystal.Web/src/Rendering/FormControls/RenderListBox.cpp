@@ -30,6 +30,7 @@
 
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -501,7 +502,7 @@ namespace krys::web
 
   void RenderListBox::PaintObject(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
-    if (Style().UsedVisibility() != css::computed::Visibility::Visible)
+    if (css::used::Visibility(Style()) != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -568,7 +569,7 @@ namespace krys::web
       return;
     }
 
-    if (itemStyle->UsedVisibility() == css::computed::Visibility::Hidden)
+    if (css::used::Visibility(*itemStyle) == css::computed::Visibility::Hidden)
     {
       return;
     }
@@ -675,7 +676,7 @@ namespace krys::web
     }
 
     // Draw the background for this list box item
-    if (itemStyle->UsedVisibility() == css::computed::Visibility::Hidden)
+    if (css::used::Visibility(*itemStyle) == css::computed::Visibility::Hidden)
     {
       return;
     }

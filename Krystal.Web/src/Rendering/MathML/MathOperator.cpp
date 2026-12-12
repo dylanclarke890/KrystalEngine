@@ -29,6 +29,7 @@
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Text/Glyph.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
@@ -855,7 +856,7 @@ namespace krys::web
                            float deviceScaleFactor) noexcept
   {
     if (info.Context().PaintingDisabled() || info.Phase != PaintPhase::Foreground
-        || style.UsedVisibility() != css::computed::Visibility::Visible)
+        || css::used::Visibility(style) != css::computed::Visibility::Visible)
     {
       return;
     }

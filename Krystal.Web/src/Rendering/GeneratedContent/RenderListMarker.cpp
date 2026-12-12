@@ -29,6 +29,7 @@
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -56,9 +57,10 @@ namespace krys::web
       }
       // FIXME: Preferably we do this at RenderStyle::changeRequiresLayout but checking against
       // pseudo(::marker) is not sufficient.
-      auto needsLayout = oldStyle.ListStylePosition() != newStyle.ListStylePosition()
-                         || oldStyle.ListStyleType() != newStyle.ListStyleType()
-                         || oldStyle.IsDisplayInlineType() != newStyle.IsDisplayInlineType();
+      auto needsLayout =
+        oldStyle.ListStylePosition() != newStyle.ListStylePosition()
+        || oldStyle.ListStyleType() != newStyle.ListStyleType()
+        || css::computed::IsInlineType(oldStyle.Display()) != css::computed::IsInlineType(newStyle.Display());
       return needsLayout ? css::StyleDifference {css::StyleDifferenceResult::Layout} : diff;
     }
 
@@ -208,7 +210,7 @@ namespace krys::web
       return;
     }
 
-    if (Style().UsedVisibility() != css::computed::Visibility::Visible)
+    if (css::used::Visibility(Style()) != css::computed::Visibility::Visible)
     {
       return;
     }
