@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Align/Specified/Types/OverflowPosition.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
@@ -27,9 +28,7 @@ namespace krys::web::css::specified
     }
   };
 
+  /// @brief Whether @p T is a `PositionalAlignment`, or a strong type derived from one.
   template <typename T>
-  constexpr inline bool IsPositionalAlignment = false;
-
-  template <typename P>
-  constexpr inline bool IsPositionalAlignment<PositionalAlignment<P>> = true;
+  constexpr inline bool IsPositionalAlignment = DerivedFromSpecializationOf<T, PositionalAlignment>;
 }

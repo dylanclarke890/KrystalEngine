@@ -9,8 +9,11 @@
 namespace krys::web::css::specified
 {
   // <overflow-position>? [ normal | <self-position> | left | right ]
-  using JustifySelfPosition =
-    PositionalAlignment<OneOf<keywords::Normal, SelfPosition, keywords::Left, keywords::Right>>;
+  struct JustifySelfPosition
+      : PositionalAlignment<OneOf<keywords::Normal, SelfPosition, keywords::Left, keywords::Right>>
+  {
+    using PositionalAlignment::PositionalAlignment;
+  };
 
   /// @brief How a box is aligned in its container, in the inline axis.
   // <'justify-self'> = auto | <overflow-position>? [ normal | <self-position> | left | right ]

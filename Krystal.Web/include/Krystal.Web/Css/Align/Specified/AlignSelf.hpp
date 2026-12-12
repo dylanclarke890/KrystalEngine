@@ -9,7 +9,10 @@
 namespace krys::web::css::specified
 {
   // <overflow-position>? [ normal | <self-position> ]
-  using AlignSelfPosition = PositionalAlignment<OneOf<keywords::Normal, SelfPosition>>;
+  struct AlignSelfPosition : PositionalAlignment<OneOf<keywords::Normal, SelfPosition>>
+  {
+    using PositionalAlignment::PositionalAlignment;
+  };
 
   /// @brief How a box is aligned in its container, in the block axis.
   // <'align-self'> = auto | <overflow-position>? [ normal | <self-position> ] | stretch | <baseline-position>
