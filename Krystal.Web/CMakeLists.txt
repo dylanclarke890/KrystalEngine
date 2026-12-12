@@ -387,6 +387,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Computed/Internals/ContentAlignment.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/PackedAlignment.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/SelfAlignment.hpp
+  include/Krystal.Web/Css/Align/Computed/Internals/StyleContentAlignmentData.hpp
+  include/Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp
   include/Krystal.Web/Css/Align/Generic/LegacyPosition.hpp
   include/Krystal.Web/Css/Align/Generic/OverflowPosition.hpp
   include/Krystal.Web/Css/Align/Specified/AlignContent.hpp
@@ -666,6 +668,16 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase.hpp
   include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustomInlines.hpp
   include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+SettersCustomInlines.hpp
+  include/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackdropFilterData.hpp
+  include/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBorderImageData.hpp
+  include/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFilterData.hpp
+  include/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFlexibleBoxData.hpp
+  include/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFontData.hpp
+  include/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleGridData.hpp
+  include/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleGridItemData.hpp
+  include/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMaskBorderData.hpp
+  include/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMiscNonInheritedData.hpp
+  include/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleNonInheritedData.hpp
   include/Krystal.Web/Css/Cascade/CSSLayerBlockRule.hpp
   include/Krystal.Web/Css/Cascade/CSSLayerStatementRule.hpp
   include/Krystal.Web/Css/Cascade/CSSScopeRule.hpp
@@ -1659,6 +1671,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
 set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Align/Computed/Internals/ContentAlignment.cpp
   src/Css/Align/Computed/Internals/SelfAlignment.cpp
+  src/Css/Align/Computed/Internals/StyleContentAlignmentData.cpp
+  src/Css/Align/Computed/Internals/StyleSelfAlignmentData.cpp
   src/Css/Align/Specified/BaselinePosition.cpp
   src/Css/Align/Specified/JustifyItems.cpp
   src/Css/AnchorPosition/Specified/PositionAreaKeywords.cpp
@@ -1795,6 +1809,16 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Cascade/ComputedStyle/ComputedStyle.cpp
   src/Css/Cascade/ComputedStyle/ComputedStyleBase.cpp
   src/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustom.cpp
+  src/Css/Cascade/ComputedStyle/Storage/StyleBackdropFilterData.cpp
+  src/Css/Cascade/ComputedStyle/Storage/StyleBorderImageData.cpp
+  src/Css/Cascade/ComputedStyle/Storage/StyleFilterData.cpp
+  src/Css/Cascade/ComputedStyle/Storage/StyleFlexibleBoxData.cpp
+  src/Css/Cascade/ComputedStyle/Storage/StyleFontData.cpp
+  src/Css/Cascade/ComputedStyle/Storage/StyleGridData.cpp
+  src/Css/Cascade/ComputedStyle/Storage/StyleGridItemData.cpp
+  src/Css/Cascade/ComputedStyle/Storage/StyleMaskBorderData.cpp
+  src/Css/Cascade/ComputedStyle/Storage/StyleMiscNonInheritedData.cpp
+  src/Css/Cascade/ComputedStyle/Storage/StyleNonInheritedData.cpp
   src/Css/Cascade/CSSLayerBlockRule.cpp
   src/Css/Cascade/CSSLayerStatementRule.cpp
   src/Css/Cascade/CSSScopeRule.cpp
@@ -3842,28 +3866,16 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Style/GridArea.hpp
   include/Krystal.Web/Rendering/Style/GridSpan.hpp
   include/Krystal.Web/Rendering/Style/LineBoxSizing.hpp
-  include/Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp
-  include/Krystal.Web/Rendering/Style/StyleBorderImageData.hpp
   include/Krystal.Web/Rendering/Style/StyleCachedImage.hpp
-  include/Krystal.Web/Rendering/Style/StyleContentAlignmentData.hpp
   include/Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp
   include/Krystal.Web/Rendering/Style/StyleCursorImage.hpp
-  include/Krystal.Web/Rendering/Style/StyleFilterData.hpp
   include/Krystal.Web/Rendering/Style/StyleFilterImage.hpp
-  include/Krystal.Web/Rendering/Style/StyleFlexibleBoxData.hpp
-  include/Krystal.Web/Rendering/Style/StyleFontData.hpp
   include/Krystal.Web/Rendering/Style/StyleGeneratedImage.hpp
   include/Krystal.Web/Rendering/Style/StyleGradientImage.hpp
-  include/Krystal.Web/Rendering/Style/StyleGridData.hpp
-  include/Krystal.Web/Rendering/Style/StyleGridItemData.hpp
   include/Krystal.Web/Rendering/Style/StyleImage.hpp
   include/Krystal.Web/Rendering/Style/StyleImageSet.hpp
   include/Krystal.Web/Rendering/Style/StyleInvalidImage.hpp
-  include/Krystal.Web/Rendering/Style/StyleMaskBorderData.hpp
-  include/Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp
-  include/Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp
   include/Krystal.Web/Rendering/Style/StyleSelectingImage.hpp
-  include/Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp
   include/Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGContainer.hpp
   include/Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.hpp
   include/Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGForeignObject.hpp
@@ -4067,27 +4079,15 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Style/GridSpan.cpp
   src/Css/AnchorPosition/Computed/PositionTryOrder.cpp
   src/Css/AnchorPosition/Computed/PositionVisibility.cpp
-  src/Rendering/Style/StyleBackdropFilterData.cpp
-  src/Rendering/Style/StyleBorderImageData.cpp
   src/Rendering/Style/StyleCachedImage.cpp
-  src/Rendering/Style/StyleContentAlignmentData.cpp
   src/Rendering/Style/StyleCrossfadeImage.cpp
   src/Rendering/Style/StyleCursorImage.cpp
-  src/Rendering/Style/StyleFilterData.cpp
   src/Rendering/Style/StyleFilterImage.cpp
-  src/Rendering/Style/StyleFlexibleBoxData.cpp
-  src/Rendering/Style/StyleFontData.cpp
   src/Rendering/Style/StyleGeneratedImage.cpp
   src/Rendering/Style/StyleGradientImage.cpp
-  src/Rendering/Style/StyleGridData.cpp
-  src/Rendering/Style/StyleGridItemData.cpp
   src/Rendering/Style/StyleImageSet.cpp
   src/Rendering/Style/StyleInvalidImage.cpp
-  src/Rendering/Style/StyleMaskBorderData.cpp
-  src/Rendering/Style/StyleMiscNonInheritedData.cpp
-  src/Rendering/Style/StyleNonInheritedData.cpp
   src/Rendering/Style/StyleSelectingImage.cpp
-  src/Rendering/Style/StyleSelfAlignmentData.cpp
   src/Rendering/SVG/Legacy/LegacyRenderSVGContainer.cpp
   src/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.cpp
   src/Rendering/SVG/Legacy/LegacyRenderSVGForeignObject.cpp

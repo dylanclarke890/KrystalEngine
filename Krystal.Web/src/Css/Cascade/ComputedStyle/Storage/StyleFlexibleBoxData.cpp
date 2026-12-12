@@ -1,5 +1,6 @@
 ﻿/*
  * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,38 +24,34 @@
  *
  */
 
-#include "Krystal.Web/Rendering/Style/StyleGridData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFlexibleBoxData.hpp"
 
 #include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 
 namespace krys::web
 {
-  StyleGridData::StyleGridData() noexcept
-      : GridAutoFlow(css::computed::InitialGridAutoFlow()),
-        GridAutoColumns(css::computed::InitialGridAutoColumns()),
-        GridAutoRows(css::computed::InitialGridAutoRows()),
-        GridTemplateAreas(css::computed::InitialGridTemplateAreas()),
-        GridTemplateColumns(css::computed::InitialGridTemplateColumns()),
-        GridTemplateRows(css::computed::InitialGridTemplateRows())
+  StyleFlexibleBoxData::StyleFlexibleBoxData() noexcept
+      : FlexGrow(css::computed::InitialFlexGrow()), FlexShrink(css::computed::InitialFlexShrink()),
+        FlexBasis(css::computed::InitialFlexBasis()),
+        FlexDirection(static_cast<unsigned>(css::computed::InitialFlexDirection())),
+        FlexWrap(static_cast<unsigned>(css::computed::InitialFlexWrap()))
   {
   }
 
-  inline StyleGridData::StyleGridData(const StyleGridData &o) noexcept
-      : GridAutoFlow(o.GridAutoFlow), GridAutoColumns(o.GridAutoColumns), GridAutoRows(o.GridAutoRows),
-        GridTemplateAreas(o.GridTemplateAreas), GridTemplateColumns(o.GridTemplateColumns),
-        GridTemplateRows(o.GridTemplateRows)
+  inline StyleFlexibleBoxData::StyleFlexibleBoxData(const StyleFlexibleBoxData &other) noexcept
+      : FlexGrow(other.FlexGrow), FlexShrink(other.FlexShrink), FlexBasis(other.FlexBasis),
+        FlexDirection(other.FlexDirection), FlexWrap(other.FlexWrap)
   {
   }
 
-  bool StyleGridData::operator==(const StyleGridData &o) const noexcept
+  Ref<StyleFlexibleBoxData> StyleFlexibleBoxData::Copy() const noexcept
   {
-    return GridAutoFlow == o.GridAutoFlow && GridAutoColumns == o.GridAutoColumns
-           && GridAutoRows == o.GridAutoRows && GridTemplateAreas == o.GridTemplateAreas
-           && GridTemplateColumns == o.GridTemplateColumns && GridTemplateRows == o.GridTemplateRows;
+    return AdoptRef(*new StyleFlexibleBoxData(*this));
   }
 
-  Ref<StyleGridData> StyleGridData::Copy() const noexcept
+  bool StyleFlexibleBoxData::operator==(const StyleFlexibleBoxData &other) const noexcept
   {
-    return AdoptRef(*new StyleGridData(*this));
+    return FlexGrow == other.FlexGrow && FlexShrink == other.FlexShrink && FlexBasis == other.FlexBasis
+           && FlexDirection == other.FlexDirection && FlexWrap == other.FlexWrap;
   }
 }

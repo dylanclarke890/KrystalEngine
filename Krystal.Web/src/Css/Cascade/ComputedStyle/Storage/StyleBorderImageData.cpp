@@ -1,5 +1,4 @@
 ﻿/*
- * Copyright (C) 2011 Apple Inc. All rights reserved.
  * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -24,27 +23,31 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Rendering/Style/StyleFilterData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBorderImageData.hpp"
 
 #include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 
 namespace krys::web
 {
-  StyleFilterData::StyleFilterData() noexcept : Filter(css::computed::InitialFilter())
+  Ref<StyleBorderImageData> StyleBorderImageData::Copy() const noexcept
+  {
+    return AdoptRef(*new StyleBorderImageData(*this));
+  }
+
+  StyleBorderImageData::StyleBorderImageData() noexcept
+      : BorderImage {css::computed::InitialBorderImageSource(), css::computed::InitialBorderImageSlice(),
+                     css::computed::InitialBorderImageWidth(), css::computed::InitialBorderImageOutset(),
+                     css::computed::InitialBorderImageRepeat()}
   {
   }
 
-  StyleFilterData::StyleFilterData(const StyleFilterData &other) noexcept : Filter(other.Filter)
+  inline StyleBorderImageData::StyleBorderImageData(const StyleBorderImageData &other) noexcept
+      : BorderImage {other.BorderImage}
   {
   }
 
-  Ref<StyleFilterData> StyleFilterData::Copy() const noexcept
+  bool StyleBorderImageData::operator==(const StyleBorderImageData &other) const noexcept
   {
-    return AdoptRef(*new StyleFilterData(*this));
-  }
-
-  bool StyleFilterData::operator==(const StyleFilterData &other) const noexcept
-  {
-    return Filter == other.Filter;
+    return BorderImage == other.BorderImage;
   }
 }

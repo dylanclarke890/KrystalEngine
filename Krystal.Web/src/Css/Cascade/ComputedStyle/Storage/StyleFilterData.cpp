@@ -1,5 +1,6 @@
 ﻿/*
- * Copyright (C) 2024 Apple Inc. All rights reserved.
+ * Copyright (C) 2011 Apple Inc. All rights reserved.
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,29 +24,27 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Rendering/Style/StyleFontData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFilterData.hpp"
 
 #include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 
 namespace krys::web
 {
-  StyleFontData::StyleFontData() noexcept
-      : LetterSpacing(css::computed::InitialLetterSpacing()), WordSpacing(css::computed::InitialWordSpacing())
+  StyleFilterData::StyleFilterData() noexcept : Filter(css::computed::InitialFilter())
   {
   }
 
-  StyleFontData::StyleFontData(const StyleFontData &o) noexcept
-      : LetterSpacing(o.LetterSpacing), WordSpacing(o.WordSpacing), FontCascade(o.FontCascade)
+  StyleFilterData::StyleFilterData(const StyleFilterData &other) noexcept : Filter(other.Filter)
   {
   }
 
-  Ref<StyleFontData> StyleFontData::Copy() const noexcept
+  Ref<StyleFilterData> StyleFilterData::Copy() const noexcept
   {
-    return AdoptRef(*new StyleFontData(*this));
+    return AdoptRef(*new StyleFilterData(*this));
   }
 
-  bool StyleFontData::operator==(const StyleFontData &o) const noexcept
+  bool StyleFilterData::operator==(const StyleFilterData &other) const noexcept
   {
-    return LetterSpacing == o.LetterSpacing && WordSpacing == o.WordSpacing && FontCascade == o.FontCascade;
+    return Filter == other.Filter;
   }
 }

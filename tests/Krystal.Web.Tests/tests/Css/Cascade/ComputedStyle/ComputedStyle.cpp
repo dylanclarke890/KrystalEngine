@@ -3,12 +3,12 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleNonInheritedData.hpp"
 #include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Rendering/AnonymousStyle.hpp"
-#include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
 
 namespace krys::web::tests
 {

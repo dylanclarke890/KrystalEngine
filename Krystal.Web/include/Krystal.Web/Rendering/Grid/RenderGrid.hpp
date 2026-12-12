@@ -33,6 +33,8 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/StyleContentAlignmentData.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/GridTrackSizingDirection.hpp"
@@ -42,8 +44,6 @@
 #include "Krystal.Web/Rendering/Grid/GridMasonryLayout.hpp"
 #include "Krystal.Web/Rendering/Grid/GridTrackSizingAlgorithm.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
-#include "Krystal.Web/Rendering/Style/StyleContentAlignmentData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 #include <functional>
 
 namespace krys::web

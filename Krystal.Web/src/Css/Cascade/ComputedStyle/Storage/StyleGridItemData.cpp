@@ -28,7 +28,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Rendering/Style/StyleGridItemData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleGridItemData.hpp"
 
 #include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 

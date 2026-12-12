@@ -23,12 +23,12 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMiscNonInheritedData.hpp"
 
-#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFilterData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFlexibleBoxData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleFilterData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleFlexibleBoxData.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp"
 

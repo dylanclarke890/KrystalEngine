@@ -1,6 +1,5 @@
 ﻿/*
- * Copyright (C) 2011 Apple Inc. All rights reserved.
- * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
+ * Copyright (C) 2024 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -24,29 +23,29 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFontData.hpp"
 
 #include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 
 namespace krys::web
 {
-  StyleBackdropFilterData::StyleBackdropFilterData() noexcept
-      : BackdropFilter(css::computed::InitialBackdropFilter())
+  StyleFontData::StyleFontData() noexcept
+      : LetterSpacing(css::computed::InitialLetterSpacing()), WordSpacing(css::computed::InitialWordSpacing())
   {
   }
 
-  StyleBackdropFilterData::StyleBackdropFilterData(const StyleBackdropFilterData &other) noexcept
-      : BackdropFilter(other.BackdropFilter)
+  StyleFontData::StyleFontData(const StyleFontData &o) noexcept
+      : LetterSpacing(o.LetterSpacing), WordSpacing(o.WordSpacing), FontCascade(o.FontCascade)
   {
   }
 
-  Ref<StyleBackdropFilterData> StyleBackdropFilterData::Copy() const noexcept
+  Ref<StyleFontData> StyleFontData::Copy() const noexcept
   {
-    return AdoptRef(*new StyleBackdropFilterData(*this));
+    return AdoptRef(*new StyleFontData(*this));
   }
 
-  bool StyleBackdropFilterData::operator==(const StyleBackdropFilterData &other) const noexcept
+  bool StyleFontData::operator==(const StyleFontData &o) const noexcept
   {
-    return BackdropFilter == other.BackdropFilter;
+    return LetterSpacing == o.LetterSpacing && WordSpacing == o.WordSpacing && FontCascade == o.FontCascade;
   }
 }

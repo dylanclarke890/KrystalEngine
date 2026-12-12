@@ -23,31 +23,31 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Rendering/Style/StyleBorderImageData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMaskBorderData.hpp"
 
 #include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 
 namespace krys::web
 {
-  Ref<StyleBorderImageData> StyleBorderImageData::Copy() const noexcept
+  Ref<StyleMaskBorderData> StyleMaskBorderData::Copy() const noexcept
   {
-    return AdoptRef(*new StyleBorderImageData(*this));
+    return AdoptRef(*new StyleMaskBorderData(*this));
   }
 
-  StyleBorderImageData::StyleBorderImageData() noexcept
-      : BorderImage {css::computed::InitialBorderImageSource(), css::computed::InitialBorderImageSlice(),
-                     css::computed::InitialBorderImageWidth(), css::computed::InitialBorderImageOutset(),
-                     css::computed::InitialBorderImageRepeat()}
-  {
-  }
-
-  inline StyleBorderImageData::StyleBorderImageData(const StyleBorderImageData &other) noexcept
-      : BorderImage {other.BorderImage}
+  StyleMaskBorderData::StyleMaskBorderData() noexcept
+      : MaskBorder {css::computed::InitialMaskBorderSource(), css::computed::InitialMaskBorderSlice(),
+                    css::computed::InitialMaskBorderWidth(), css::computed::InitialMaskBorderOutset(),
+                    css::computed::InitialMaskBorderRepeat()}
   {
   }
 
-  bool StyleBorderImageData::operator==(const StyleBorderImageData &other) const noexcept
+  inline StyleMaskBorderData::StyleMaskBorderData(const StyleMaskBorderData &other) noexcept
+      : MaskBorder {other.MaskBorder}
   {
-    return BorderImage == other.BorderImage;
+  }
+
+  bool StyleMaskBorderData::operator==(const StyleMaskBorderData &other) const noexcept
+  {
+    return MaskBorder == other.MaskBorder;
   }
 }

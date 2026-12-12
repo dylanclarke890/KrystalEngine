@@ -5011,24 +5011,24 @@ class GenerateComputedStyleStorage:
         "BackdropFilter": (
             "DataRef<StyleBackdropFilterData>",
             "StyleBackdropFilterData::Create()",
-            "Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp",
+            "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackdropFilterData.hpp",
         ),
-        "FontData": ("DataRef<StyleFontData>", "StyleFontData::Create()", "Krystal.Web/Rendering/Style/StyleFontData.hpp"),
-        "Grid": ("DataRef<StyleGridData>", "StyleGridData::Create()", "Krystal.Web/Rendering/Style/StyleGridData.hpp"),
+        "FontData": ("DataRef<StyleFontData>", "StyleFontData::Create()", "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFontData.hpp"),
+        "Grid": ("DataRef<StyleGridData>", "StyleGridData::Create()", "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleGridData.hpp"),
         "GridItem": (
             "DataRef<StyleGridItemData>",
             "StyleGridItemData::Create()",
-            "Krystal.Web/Rendering/Style/StyleGridItemData.hpp",
+            "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleGridItemData.hpp",
         ),
         "MaskBorder": (
             "DataRef<StyleMaskBorderData>",
             "StyleMaskBorderData::Create()",
-            "Krystal.Web/Rendering/Style/StyleMaskBorderData.hpp",
+            "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMaskBorderData.hpp",
         ),
         "BorderImage": (
             "DataRef<StyleBorderImageData>",
             "StyleBorderImageData::Create()",
-            "Krystal.Web/Rendering/Style/StyleBorderImageData.hpp",
+            "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBorderImageData.hpp",
         ),
     }
 

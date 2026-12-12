@@ -1,4 +1,5 @@
 ﻿/*
+ * Copyright (C) 2011 Apple Inc. All rights reserved.
  * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -23,31 +24,29 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Rendering/Style/StyleMaskBorderData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackdropFilterData.hpp"
 
 #include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 
 namespace krys::web
 {
-  Ref<StyleMaskBorderData> StyleMaskBorderData::Copy() const noexcept
-  {
-    return AdoptRef(*new StyleMaskBorderData(*this));
-  }
-
-  StyleMaskBorderData::StyleMaskBorderData() noexcept
-      : MaskBorder {css::computed::InitialMaskBorderSource(), css::computed::InitialMaskBorderSlice(),
-                    css::computed::InitialMaskBorderWidth(), css::computed::InitialMaskBorderOutset(),
-                    css::computed::InitialMaskBorderRepeat()}
+  StyleBackdropFilterData::StyleBackdropFilterData() noexcept
+      : BackdropFilter(css::computed::InitialBackdropFilter())
   {
   }
 
-  inline StyleMaskBorderData::StyleMaskBorderData(const StyleMaskBorderData &other) noexcept
-      : MaskBorder {other.MaskBorder}
+  StyleBackdropFilterData::StyleBackdropFilterData(const StyleBackdropFilterData &other) noexcept
+      : BackdropFilter(other.BackdropFilter)
   {
   }
 
-  bool StyleMaskBorderData::operator==(const StyleMaskBorderData &other) const noexcept
+  Ref<StyleBackdropFilterData> StyleBackdropFilterData::Copy() const noexcept
   {
-    return MaskBorder == other.MaskBorder;
+    return AdoptRef(*new StyleBackdropFilterData(*this));
+  }
+
+  bool StyleBackdropFilterData::operator==(const StyleBackdropFilterData &other) const noexcept
+  {
+    return BackdropFilter == other.BackdropFilter;
   }
 }

@@ -212,6 +212,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Cascade/Builder/StyleBuilderState.cpp
   tests/Css/Cascade/ComputedStyle/ComputedStyle.cpp
   tests/Css/Cascade/ComputedStyle/ComputedStyleInitial.cpp
+  tests/Css/Cascade/ComputedStyle/Storage/StyleDataGroups.cpp
   tests/Css/Cascade/CSSLayerBlockRule.cpp
   tests/Css/Cascade/CSSLayerStatementRule.cpp
   tests/Css/Cascade/CSSScopeRule.cpp
@@ -843,7 +844,6 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/Shapes/ShapeOutsideInfo.cpp
   tests/Rendering/Style/GridSpan.cpp
   tests/Rendering/Style/StyleCrossfadeImage.cpp
-  tests/Rendering/Style/StyleDataGroups.cpp
   tests/Rendering/Style/StyleFilterImage.cpp
   tests/Rendering/SVG/Legacy/LegacyRenderSVGContainer.cpp
   tests/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.cpp

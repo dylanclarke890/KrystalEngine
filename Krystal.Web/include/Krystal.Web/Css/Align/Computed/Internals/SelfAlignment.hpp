@@ -27,7 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Align/Computed/Internals/PackedAlignment.hpp"
-#include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
 
 namespace krys::web::css::computed
 {
