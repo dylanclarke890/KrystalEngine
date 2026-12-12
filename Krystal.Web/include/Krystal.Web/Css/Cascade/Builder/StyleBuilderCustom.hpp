@@ -654,7 +654,7 @@ namespace krys::web::css
       [&](keywords::Math) { return relativeToParent(DetermineMathDepthScale(builderState) * parentSize); },
       [&](keywords::InternalRubyText)
       { return relativeToParent(DetermineRubyTextSizeMultiplier(builderState) * parentSize); },
-      [&]<KeywordId C>(KeywordValueConstant<C>)
+      [&]<KeywordId C>(Keyword<C>)
       {
         builderState.SetFontDescriptionIsAbsoluteSize(false);
         builderState.SetFontDescriptionKeywordSizeFromIdentifier(C);

@@ -71,7 +71,7 @@ namespace krys::web::css
     /// @brief The set of the values @p keywords name in @p TEnum's `EnumKeywords`.
     template <KeywordId... C>
     requires(sizeof...(C) > 0)
-    constexpr EnumSetOrKeyword(KeywordValueConstant<C>... keywords) noexcept
+    constexpr EnumSetOrKeyword(css::Keyword<C>... keywords) noexcept
         : EnumSetOrKeyword {{FromKeyword<TEnum>(keywords)...}}
     {
     }

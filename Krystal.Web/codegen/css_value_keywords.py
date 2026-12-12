@@ -163,7 +163,7 @@ class GenerationContext:
                 headers=[
                     "Krystal.Web/Css/Syntax/ParserContext.hpp",
                     "Krystal.Web/Css/CSSOM/CSSOMString.hpp",
-                    "Krystal.Web/Css/Values/Keywords/KeywordValueConstant.hpp",
+                    "Krystal.Web/Css/Values/Keywords/Keyword.hpp",
                 ],
             )
 
@@ -201,7 +201,7 @@ class GenerationContext:
     def _generate_hpp_constant_aliases(self, *, to: Writer):
         with to.namespace(namespace="keywords"):
             for value in self.values:
-                to.write(f"using {value.id_without_prefix} = KeywordValueConstant<{value.id}>;")
+                to.write(f"using {value.id_without_prefix} = Keyword<{value.id}>;")
             to.newline()
 
     def generate_keyword_id_gperf(self):

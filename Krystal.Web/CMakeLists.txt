@@ -1533,7 +1533,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Interpolation/InterpolationWrappers.hpp
   include/Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp
   include/Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp
-  include/Krystal.Web/Css/Values/Keywords/KeywordValueConstant.hpp
+  include/Krystal.Web/Css/Values/Keywords/Keyword.hpp
   include/Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp
   include/Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp
   include/Krystal.Web/Css/Values/Modifiers/Coalescing.hpp
@@ -2212,7 +2212,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Generic/PropertyIdentifier.cpp
   src/Css/Values/Generic/String.cpp
   src/Css/Values/Interpolation/Interpolation.cpp
-  src/Css/Values/Keywords/KeywordValueConstant.cpp
+  src/Css/Values/Keywords/Keyword.cpp
   src/Css/Values/Modifiers/ParseParts.cpp
   src/Css/Values/Parsing/Primitives.cpp
   src/Css/Values/Parsing/PropertyParser.cpp

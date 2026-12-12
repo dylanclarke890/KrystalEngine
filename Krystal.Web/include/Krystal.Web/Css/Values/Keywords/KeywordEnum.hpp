@@ -165,7 +165,7 @@ namespace krys::web::css
 
   /// @brief The @p T that a keyword known from its type stands for, which must be in the enum's table.
   template <IsEnum T, KeywordId C>
-  KRYS_NODISCARD constexpr T FromKeyword(KeywordValueConstant<C>) noexcept
+  KRYS_NODISCARD constexpr T FromKeyword(Keyword<C>) noexcept
   {
     constexpr auto Value = FromKeywordId<T>(C);
     static_assert(Value.has_value(), "The enum's EnumKeywords doesn't have this keyword");
@@ -231,7 +231,7 @@ namespace krys::web::css::traits
   struct ToComputed<T>
   {
     template <KeywordId C>
-    KRYS_NODISCARD T operator()(const KeywordValueConstant<C> &keyword) noexcept
+    KRYS_NODISCARD T operator()(const Keyword<C> &keyword) noexcept
     {
       return FromKeyword<T>(keyword);
     }

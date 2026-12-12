@@ -86,7 +86,7 @@ namespace krys::web::css::computed
     /// @brief The position @p keywords name, such as `over right`.
     template <KeywordId... C>
     requires(sizeof...(C) > 0)
-    constexpr TextEmphasisPosition(KeywordValueConstant<C>... keywords) noexcept
+    constexpr TextEmphasisPosition(Keyword<C>... keywords) noexcept
         : TextEmphasisPosition {{FromKeyword<TextEmphasisPositionValue>(keywords)...}}
     {
     }

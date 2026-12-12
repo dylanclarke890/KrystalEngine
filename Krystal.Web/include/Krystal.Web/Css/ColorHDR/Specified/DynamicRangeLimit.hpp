@@ -82,8 +82,7 @@ namespace krys::web::css::specified
     using ResultType = decltype(visitor(std::declval<keywords::Standard>()));
 
     return krys::SwitchOn(
-      _value,
-      [&]<KeywordId Id>(const KeywordValueConstant<Id> &keyword) -> ResultType { return visitor(keyword); },
+      _value, [&]<KeywordId Id>(const Keyword<Id> &keyword) -> ResultType { return visitor(keyword); },
       [&](const UniquePtr<DynamicRangeLimitMixFunction> &mix) -> ResultType { return visitor(*mix); });
   }
 }

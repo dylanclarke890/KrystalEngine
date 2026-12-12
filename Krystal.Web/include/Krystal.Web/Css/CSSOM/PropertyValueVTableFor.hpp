@@ -25,7 +25,7 @@ namespace krys::web::css
   namespace detail
   {
     template <KeywordId C>
-    KRYS_NODISCARD constexpr KeywordId TypedKeyword(const KeywordValueConstant<C> &) noexcept
+    KRYS_NODISCARD constexpr KeywordId TypedKeyword(const Keyword<C> &) noexcept
     {
       return C;
     }

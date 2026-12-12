@@ -4,7 +4,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordValueConstant.hpp"
+#include "Krystal.Web/Css/Values/Keywords/Keyword.hpp"
 #include <cstddef>
 #include <utility>
 
@@ -15,7 +15,7 @@ namespace krys::web::css
   constexpr inline bool IsKeywordVariant = false;
 
   template <KeywordId... Cs>
-  constexpr inline bool IsKeywordVariant<Variant<KeywordValueConstant<Cs>...>> = true;
+  constexpr inline bool IsKeywordVariant<Variant<Keyword<Cs>...>> = true;
 
   /// @brief The alternative of the keyword variant @p V that is @p keyword, if it has one.
   template <typename V>

@@ -43,11 +43,11 @@ namespace krys::web::css
 
   /// @brief The keyword @p C, as a type. Each has an alias in `keywords`.
   template <KeywordId C>
-  struct KeywordValueConstant
+  struct Keyword
   {
     constexpr static auto Value = C;
 
-    KRYS_NODISCARD constexpr bool operator==(const KeywordValueConstant &) const noexcept = default;
+    KRYS_NODISCARD constexpr bool operator==(const Keyword &) const noexcept = default;
 
     KRYS_NODISCARD constexpr bool operator==(KeywordId other) const noexcept
     {
@@ -67,38 +67,36 @@ namespace krys::web::css
 namespace krys::web::css::traits
 {
   template <KeywordId C>
-  struct Parse<KeywordValueConstant<C>>
+  struct Parse<Keyword<C>>
   {
-    KRYS_NODISCARD Maybe<KeywordValueConstant<C>> operator()(TokenRange &tokens, PropertyParserState &,
-                                                             const NumberParsingOptions &) noexcept
+    KRYS_NODISCARD Maybe<Keyword<C>> operator()(TokenRange &tokens, PropertyParserState &,
+                                                const NumberParsingOptions &) noexcept
     {
-      return detail::ConsumeKeyword(tokens, C) ? Maybe<KeywordValueConstant<C>> {KeywordValueConstant<C> {}}
-                                               : null;
+      return detail::ConsumeKeyword(tokens, C) ? Maybe<Keyword<C>> {Keyword<C> {}} : null;
     }
   };
 
   template <KeywordId C>
-  struct Serialise<KeywordValueConstant<C>>
+  struct Serialise<Keyword<C>>
   {
-    void operator()(StringBuilder &builder, const KeywordValueConstant<C> &) noexcept
+    void operator()(StringBuilder &builder, const Keyword<C> &) noexcept
     {
       detail::SerialiseKeyword(builder, C);
     }
   };
 
   template <KeywordId C>
-  struct CollectDependencies<KeywordValueConstant<C>>
+  struct CollectDependencies<Keyword<C>>
   {
-    constexpr void operator()(ComputedStyleDependencies &, const KeywordValueConstant<C> &) noexcept
+    constexpr void operator()(ComputedStyleDependencies &, const Keyword<C> &) noexcept
     {
     }
   };
 
   template <KeywordId C>
-  struct Blend<KeywordValueConstant<C>>
+  struct Blend<Keyword<C>>
   {
-    KRYS_NODISCARD KeywordValueConstant<C> operator()(KeywordValueConstant<C>, KeywordValueConstant<C>,
-                                                      const BlendingContext &) noexcept
+    KRYS_NODISCARD Keyword<C> operator()(Keyword<C>, Keyword<C>, const BlendingContext &) noexcept
     {
       return {};
     }

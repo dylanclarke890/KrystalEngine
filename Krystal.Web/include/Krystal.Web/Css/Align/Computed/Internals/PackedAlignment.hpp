@@ -216,13 +216,13 @@ namespace krys::web::css::computed
   public:
     template <KeywordId C>
     requires IsAlignmentKeyword<C, Cs...>
-    constexpr PackedAlignment(KeywordValueConstant<C>) noexcept : _keyword {IndexOf(C)}
+    constexpr PackedAlignment(css::Keyword<C>) noexcept : _keyword {IndexOf(C)}
     {
     }
 
     template <KeywordId C>
     requires(IsAlignmentKeyword<C, Cs...> && ModifierOfAlignment(C) == AlignmentModifier::OverflowPosition)
-    constexpr PackedAlignment(KeywordValueConstant<C>, Maybe<OverflowPosition> overflow) noexcept
+    constexpr PackedAlignment(css::Keyword<C>, Maybe<OverflowPosition> overflow) noexcept
         : _keyword {IndexOf(C)}, _modifier {static_cast<uint8>(ComputeKind(overflow))}
     {
     }
@@ -346,19 +346,19 @@ namespace krys::web::css::computed
       constexpr auto Modifier = ModifierOfAlignment(C);
       if constexpr (Modifier == AlignmentModifier::BaselinePreference)
       {
-        return VisitBaselineAlignmentPreference(KeywordValueConstant<C> {}, Parts().Baseline, visitor);
+        return VisitBaselineAlignmentPreference(css::Keyword<C> {}, Parts().Baseline, visitor);
       }
       else if constexpr (Modifier == AlignmentModifier::OverflowPosition)
       {
-        return VisitOverflowPosition(KeywordValueConstant<C> {}, Parts().Overflow, visitor);
+        return VisitOverflowPosition(css::Keyword<C> {}, Parts().Overflow, visitor);
       }
       else if constexpr (Modifier == AlignmentModifier::LegacyPosition)
       {
-        return VisitLegacyPosition(KeywordValueConstant<C> {}, Parts().Legacy, visitor);
+        return VisitLegacyPosition(css::Keyword<C> {}, Parts().Legacy, visitor);
       }
       else
       {
-        return visitor(KeywordValueConstant<C> {});
+        return visitor(css::Keyword<C> {});
       }
     }
   };

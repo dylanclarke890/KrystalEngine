@@ -48,7 +48,7 @@ namespace krys::web::css::traits
           families.push_back(name.Value);
           return Kind::Specified;
         },
-        [&]<KeywordId Id>(KeywordValueConstant<Id>)
+        [&]<KeywordId Id>(Keyword<Id>)
         {
           families.push_back(parse_property::GenericFontFamily(Id));
           // FIXME: Treat system-ui like the other generic families.

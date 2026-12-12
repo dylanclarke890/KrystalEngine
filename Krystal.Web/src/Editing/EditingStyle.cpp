@@ -807,8 +807,8 @@ namespace krys::web
 
   namespace
   {
-    template <typename Keyword>
-    void ApplyTextDecorationChange(Maybe<Keyword> &line, TextDecorationChange change) noexcept
+    template <typename TKeyword>
+    void ApplyTextDecorationChange(Maybe<TKeyword> &line, TextDecorationChange change) noexcept
     {
       switch (change)
       {
