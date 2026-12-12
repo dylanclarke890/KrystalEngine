@@ -29,10 +29,11 @@
 
 namespace krys::web::css::computed
 {
-  StyleContentAlignmentData ResolveContentAlignment(const AlignmentParts &parts,
-                                                    Maybe<StyleContentAlignmentData> valueForNormal) noexcept
+  css::used::ContentAlignment
+    ResolveContentAlignment(const AlignmentParts &parts,
+                            Maybe<css::used::ContentAlignment> valueForNormal) noexcept
   {
-    auto positioned = [&](css::used::ContentPosition position) -> StyleContentAlignmentData
+    auto positioned = [&](css::used::ContentPosition position) -> css::used::ContentAlignment
     {
       return {position, css::used::ContentDistribution::Default, ToOverflowAlignment(parts.Overflow)};
     };

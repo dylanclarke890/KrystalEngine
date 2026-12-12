@@ -31,12 +31,12 @@
 
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/StyleContentAlignmentData.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Position/Computed/PositionQueries.hpp"
@@ -210,14 +210,14 @@ namespace krys::web
       }
     }
 
-    KRYS_NODISCARD const StyleContentAlignmentData &ContentAlignmentNormalBehavior() noexcept
+    KRYS_NODISCARD const css::used::ContentAlignment &ContentAlignmentNormalBehavior() noexcept
     {
       // The justify-content property applies along the main axis, but since
       // flexing in the main axis is controlled by flex, stretch behaves as
       // flex-start (ignoring the specified fallback alignment, if any).
       // https://drafts.csswg.org/css-align/#distribution-flex
-      static const StyleContentAlignmentData normalBehavior = {css::used::ContentPosition::Normal,
-                                                               css::used::ContentDistribution::Stretch};
+      static const css::used::ContentAlignment normalBehavior = {css::used::ContentPosition::Normal,
+                                                                 css::used::ContentDistribution::Stretch};
       return normalBehavior;
     }
 
@@ -288,8 +288,9 @@ namespace krys::web
     };
 
     KRYS_NODISCARD inline css::used::ContentPosition
-      ResolveLeftRightAlignment(css::used::ContentPosition position, StyleContentAlignmentData justifyContent,
-                                const css::ComputedStyle &style, bool isReversed) noexcept
+      ResolveLeftRightAlignment(css::used::ContentPosition position,
+                                css::used::ContentAlignment justifyContent, const css::ComputedStyle &style,
+                                bool isReversed) noexcept
     {
       if (position == css::used::ContentPosition::Left || position == css::used::ContentPosition::Right)
       {

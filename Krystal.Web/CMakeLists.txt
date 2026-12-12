@@ -386,8 +386,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Computed/Internals/ContentAlignment.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/PackedAlignment.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/SelfAlignment.hpp
-  include/Krystal.Web/Css/Align/Computed/Internals/StyleContentAlignmentData.hpp
-  include/Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp
   include/Krystal.Web/Css/Align/Specified/AlignContent.hpp
   include/Krystal.Web/Css/Align/Specified/AlignItems.hpp
   include/Krystal.Web/Css/Align/Specified/AlignSelf.hpp
@@ -560,10 +558,12 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Computed/JustifyContent.hpp
   include/Krystal.Web/Css/Align/Computed/JustifyItems.hpp
   include/Krystal.Web/Css/Align/Computed/JustifySelf.hpp
+  include/Krystal.Web/Css/Align/Used/ContentAlignment.hpp
   include/Krystal.Web/Css/Align/Used/ContentDistribution.hpp
   include/Krystal.Web/Css/Align/Used/ContentPosition.hpp
   include/Krystal.Web/Css/Align/Used/ItemPosition.hpp
   include/Krystal.Web/Css/Align/Used/OverflowAlignment.hpp
+  include/Krystal.Web/Css/Align/Used/SelfAlignment.hpp
   include/Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp
   include/Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/NameScope.hpp
@@ -1678,8 +1678,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
 set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Align/Computed/Internals/ContentAlignment.cpp
   src/Css/Align/Computed/Internals/SelfAlignment.cpp
-  src/Css/Align/Computed/Internals/StyleContentAlignmentData.cpp
-  src/Css/Align/Computed/Internals/StyleSelfAlignmentData.cpp
   src/Css/AnchorPosition/Specified/PositionAreaKeywords.cpp
   src/Css/AnchorPosition/Specified/PositionTryFallback.cpp
   src/Css/Animations/Specified/SingleAnimationName.cpp
@@ -1762,6 +1760,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Align/Computed/JustifyContent.cpp
   src/Css/Align/Computed/JustifyItems.cpp
   src/Css/Align/Computed/JustifySelf.cpp
+  src/Css/Align/Used/ContentAlignment.cpp
+  src/Css/Align/Used/SelfAlignment.cpp
   src/Css/AnchorPosition/AnchorPositionEvaluator.cpp
   src/Css/AnchorPosition/AnchorPositionParsing.cpp
   src/Css/AnchorPosition/Computed/AnchorName.cpp

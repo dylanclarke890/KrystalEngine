@@ -362,9 +362,10 @@ namespace krys::web
       {
         if (!itemStyle.AlignSelf().IsAuto())
         {
-          return itemStyle.AlignSelf().Resolve(StyleSelfAlignmentData {css::used::ItemPosition::Start});
+          return itemStyle.AlignSelf().Resolve(css::used::SelfAlignment {css::used::ItemPosition::Start});
         }
-        return parent->Style().AlignItems().Resolve(StyleSelfAlignmentData {css::used::ItemPosition::Start});
+        return parent->Style().AlignItems().Resolve(
+          css::used::SelfAlignment {css::used::ItemPosition::Start});
       }();
 
       switch (itemResolvedAlignSelf.Position())
@@ -583,7 +584,7 @@ namespace krys::web
     }
     else
     {
-      auto alignmentSpace = StyleSelfAlignmentData::AdjustmentFromStartEdge(
+      auto alignmentSpace = css::used::SelfAlignment::AdjustmentFromStartEdge(
         unusedSpace, resolvedAlignment, _containingAxis, _containingWritingMode, _writingMode);
       shift = startIsBefore ? alignmentSpace : unusedSpace - alignmentSpace;
     }
@@ -658,10 +659,12 @@ namespace krys::web
 
       if (!parentStyle || !_style.AlignSelf().IsAuto())
       {
-        return _style.AlignSelf().Resolve(StyleSelfAlignmentData {css::used::ItemPosition::Start}).Position();
+        return _style.AlignSelf()
+          .Resolve(css::used::SelfAlignment {css::used::ItemPosition::Start})
+          .Position();
       }
       return parentStyle->AlignItems()
-        .Resolve(StyleSelfAlignmentData {css::used::ItemPosition::Start})
+        .Resolve(css::used::SelfAlignment {css::used::ItemPosition::Start})
         .Position();
     }
 

@@ -82,42 +82,43 @@ namespace krys::web::css::tests
 
     SECTION("self and default alignments")
     {
-      StyleSelfAlignmentData fallback {css::used::ItemPosition::End};
+      css::used::SelfAlignment fallback {css::used::ItemPosition::End};
       CHECK(computed::AlignSelf {keywords::Auto {}}.Resolve()
-            == StyleSelfAlignmentData {css::used::ItemPosition::Auto});
+            == css::used::SelfAlignment {css::used::ItemPosition::Auto});
       CHECK(computed::AlignSelf {keywords::Auto {}}.Resolve(fallback) == fallback);
       CHECK(computed::AlignItems {keywords::Normal {}}.Resolve(fallback) == fallback);
       CHECK(computed::AlignItems {keywords::Stretch {}}.Resolve(fallback)
-            == StyleSelfAlignmentData {css::used::ItemPosition::Stretch});
+            == css::used::SelfAlignment {css::used::ItemPosition::Stretch});
       CHECK(computed::AlignItems {keywords::Baseline {}}.Resolve()
-            == StyleSelfAlignmentData {css::used::ItemPosition::Baseline});
+            == css::used::SelfAlignment {css::used::ItemPosition::Baseline});
       CHECK(computed::AlignItems {keywords::Baseline {}, keywords::Last {}}.Resolve()
-            == StyleSelfAlignmentData {css::used::ItemPosition::LastBaseline});
+            == css::used::SelfAlignment {css::used::ItemPosition::LastBaseline});
       CHECK(computed::JustifySelf {keywords::Right {}, keywords::Safe {}}.Resolve()
-            == StyleSelfAlignmentData {css::used::ItemPosition::Right, css::used::OverflowAlignment::Safe});
+            == css::used::SelfAlignment {css::used::ItemPosition::Right, css::used::OverflowAlignment::Safe});
       CHECK(computed::AlignSelf {keywords::Normal {}, keywords::Safe {}}.Resolve(fallback)
-            == StyleSelfAlignmentData {fallback.Position(), css::used::OverflowAlignment::Safe});
+            == css::used::SelfAlignment {fallback.Position(), css::used::OverflowAlignment::Safe});
       CHECK(computed::JustifyItems {keywords::Legacy {}}.Resolve(fallback) == fallback);
       CHECK(computed::JustifyItems {keywords::Legacy {}}.Resolve()
-            == StyleSelfAlignmentData {css::used::ItemPosition::Legacy});
+            == css::used::SelfAlignment {css::used::ItemPosition::Legacy});
       CHECK(computed::JustifyItems {keywords::Legacy {}, keywords::Center {}}.Resolve(fallback)
-            == StyleSelfAlignmentData {css::used::ItemPosition::Center, css::used::OverflowAlignment::Default,
-                                       css::used::ItemPositionType::Legacy});
+            == css::used::SelfAlignment {css::used::ItemPosition::Center,
+                                         css::used::OverflowAlignment::Default,
+                                         css::used::ItemPositionType::Legacy});
     }
 
     SECTION("content alignments")
     {
-      StyleContentAlignmentData fallback {css::used::ContentPosition::End};
+      css::used::ContentAlignment fallback {css::used::ContentPosition::End};
       CHECK(computed::AlignContent {keywords::Normal {}}.Resolve(fallback) == fallback);
       CHECK(computed::AlignContent {keywords::Baseline {}, keywords::Last {}}.Resolve()
-            == StyleContentAlignmentData {css::used::ContentPosition::LastBaseline});
+            == css::used::ContentAlignment {css::used::ContentPosition::LastBaseline});
       CHECK(computed::JustifyContent {keywords::SpaceEvenly {}}.Resolve(fallback)
-            == StyleContentAlignmentData {css::used::ContentPosition::Normal,
-                                          css::used::ContentDistribution::SpaceEvenly});
+            == css::used::ContentAlignment {css::used::ContentPosition::Normal,
+                                            css::used::ContentDistribution::SpaceEvenly});
       CHECK(computed::JustifyContent {keywords::Left {}, keywords::Unsafe {}}.Resolve()
-            == StyleContentAlignmentData {css::used::ContentPosition::Left,
-                                          css::used::ContentDistribution::Default,
-                                          css::used::OverflowAlignment::Unsafe});
+            == css::used::ContentAlignment {css::used::ContentPosition::Left,
+                                            css::used::ContentDistribution::Default,
+                                            css::used::OverflowAlignment::Unsafe});
     }
 
     SECTION("what goes with the keyword is compared")

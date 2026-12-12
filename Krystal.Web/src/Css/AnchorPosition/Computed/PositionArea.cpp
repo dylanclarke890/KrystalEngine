@@ -28,8 +28,8 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"

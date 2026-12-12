@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Box/Computed/Margin.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/MaximumSize.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/MinimumSize.hpp"
@@ -56,16 +56,16 @@ namespace krys::web::layout
     const ElementBox *_layoutBox;
     ComputedSizes _inlineAxisSizes;
     ComputedSizes _blockAxisSizes;
-    StyleSelfAlignmentData _inlineAxisAlignment;
-    StyleSelfAlignmentData _blockAxisAlignment;
+    css::used::SelfAlignment _inlineAxisAlignment;
+    css::used::SelfAlignment _blockAxisAlignment;
     css::ZoomFactor _usedZoom {1.0f, 1.0f};
     GridAreaLines _gridAreaLines;
 
   public:
     PlacedGridItem(const UnplacedGridItem &unplacedGridItem, GridAreaLines gridAreaLines,
                    ComputedSizes inlineAxisSizes, ComputedSizes blockAxisSizes,
-                   const StyleSelfAlignmentData &inlineAxisAlignment,
-                   const StyleSelfAlignmentData &blockAxisAlignment,
+                   const css::used::SelfAlignment &inlineAxisAlignment,
+                   const css::used::SelfAlignment &blockAxisAlignment,
                    const css::ZoomFactor &usedZoom) noexcept;
 
     KRYS_NODISCARD const ComputedSizes &InlineAxisSizes() const noexcept
@@ -103,12 +103,12 @@ namespace krys::web::layout
       return *_layoutBox;
     }
 
-    KRYS_NODISCARD const StyleSelfAlignmentData &InlineAxisAlignment() const noexcept
+    KRYS_NODISCARD const css::used::SelfAlignment &InlineAxisAlignment() const noexcept
     {
       return _inlineAxisAlignment;
     }
 
-    KRYS_NODISCARD const StyleSelfAlignmentData &BlockAxisAlignment() const noexcept
+    KRYS_NODISCARD const css::used::SelfAlignment &BlockAxisAlignment() const noexcept
     {
       return _blockAxisAlignment;
     }

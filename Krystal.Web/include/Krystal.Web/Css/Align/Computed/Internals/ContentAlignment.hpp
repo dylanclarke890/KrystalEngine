@@ -27,12 +27,13 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Align/Computed/Internals/PackedAlignment.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/StyleContentAlignmentData.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
 
 namespace krys::web::css::computed
 {
-  KRYS_NODISCARD StyleContentAlignmentData ResolveContentAlignment(
-    const AlignmentParts &parts, Maybe<StyleContentAlignmentData> valueForNormal) noexcept;
+  KRYS_NODISCARD css::used::ContentAlignment
+    ResolveContentAlignment(const AlignmentParts &parts,
+                            Maybe<css::used::ContentAlignment> valueForNormal) noexcept;
 
   /// @brief The base of `align-content` and `justify-content`.
   template <KeywordId... Cs>
@@ -43,8 +44,8 @@ namespace krys::web::css::computed
 
     /// @brief The alignment for layout.
     /// @param valueForNormal What `normal` resolves to, if not itself.
-    KRYS_NODISCARD StyleContentAlignmentData
-      Resolve(Maybe<StyleContentAlignmentData> valueForNormal = null) const noexcept
+    KRYS_NODISCARD css::used::ContentAlignment
+      Resolve(Maybe<css::used::ContentAlignment> valueForNormal = null) const noexcept
     {
       return ResolveContentAlignment(this->Parts(), valueForNormal);
     }

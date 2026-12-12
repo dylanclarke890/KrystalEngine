@@ -119,7 +119,7 @@ namespace krys::web
     return true;
   }
 
-  StyleSelfAlignmentData
+  css::used::SelfAlignment
     RenderGrid::SelfAlignmentForGridItem(GridTrackSizingDirection alignmentContextType,
                                          const RenderBox &gridItem,
                                          const css::ComputedStyle *gridStyle) const noexcept
@@ -2020,10 +2020,10 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD const StyleContentAlignmentData &ContentAlignmentNormalBehaviorGrid() noexcept
+    KRYS_NODISCARD const css::used::ContentAlignment &ContentAlignmentNormalBehaviorGrid() noexcept
     {
-      static const StyleContentAlignmentData normalBehavior = {css::used::ContentPosition::Normal,
-                                                               css::used::ContentDistribution::Stretch};
+      static const css::used::ContentAlignment normalBehavior = {css::used::ContentPosition::Normal,
+                                                                 css::used::ContentDistribution::Stretch};
       return normalBehavior;
     }
 
@@ -2345,9 +2345,9 @@ namespace krys::web
     }
   }
 
-  StyleSelfAlignmentData RenderGrid::AlignSelfForGridItem(const RenderBox &gridItem,
-                                                          StretchingMode stretchingMode,
-                                                          const css::ComputedStyle *gridStyle) const noexcept
+  css::used::SelfAlignment
+    RenderGrid::AlignSelfForGridItem(const RenderBox &gridItem, StretchingMode stretchingMode,
+                                     const css::ComputedStyle *gridStyle) const noexcept
   {
     auto *renderGrid = DynamicDowncast<RenderGrid>(gridItem);
     if (renderGrid && renderGrid->IsSubgridInParentDirection(GridTrackSizingDirection::Rows))
@@ -2370,7 +2370,7 @@ namespace krys::web
     return gridStyle->AlignItems().Resolve(normalBehavior);
   }
 
-  StyleSelfAlignmentData
+  css::used::SelfAlignment
     RenderGrid::JustifySelfForGridItem(const RenderBox &gridItem, StretchingMode stretchingMode,
                                        const css::ComputedStyle *gridStyle) const noexcept
   {
@@ -3076,7 +3076,7 @@ namespace krys::web
     return {start, end};
   }
 
-  StyleContentAlignmentData RenderGrid::ContentAlignment(GridTrackSizingDirection direction) const noexcept
+  css::used::ContentAlignment RenderGrid::ContentAlignment(GridTrackSizingDirection direction) const noexcept
   {
     return direction == GridTrackSizingDirection::Columns
              ? Style().JustifyContent().Resolve(ContentAlignmentNormalBehaviorGrid())

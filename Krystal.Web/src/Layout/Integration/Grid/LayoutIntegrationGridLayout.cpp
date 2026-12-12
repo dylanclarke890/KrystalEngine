@@ -95,7 +95,7 @@ namespace krys::web::layout_integration
     }
 
     // Items have a fixed size in both axes, so these all place the item at the start of its grid area.
-    KRYS_NODISCARD bool IsSupportedSelfAlignment(const StyleSelfAlignmentData &alignment) noexcept
+    KRYS_NODISCARD bool IsSupportedSelfAlignment(const css::used::SelfAlignment &alignment) noexcept
     {
       switch (alignment.Position())
       {
@@ -269,7 +269,7 @@ namespace krys::web::layout_integration
       }
 
       // Normal and legacy (justify-items' initial value) behave as normal for grid items.
-      auto normal = StyleSelfAlignmentData {css::used::ItemPosition::Normal};
+      auto normal = css::used::SelfAlignment {css::used::ItemPosition::Normal};
       auto usedJustifySelf = !gridItemStyle.JustifySelf().IsAuto()
                                ? gridItemStyle.JustifySelf().Resolve(normal)
                                : renderGridStyle.JustifyItems().Resolve(normal);

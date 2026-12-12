@@ -31,8 +31,8 @@ namespace krys::web::layout
 {
   PlacedGridItem::PlacedGridItem(const UnplacedGridItem &unplacedGridItem, GridAreaLines gridAreaLines,
                                  ComputedSizes inlineAxisSizes, ComputedSizes blockAxisSizes,
-                                 const StyleSelfAlignmentData &inlineAxisAlignment,
-                                 const StyleSelfAlignmentData &blockAxisAlignment,
+                                 const css::used::SelfAlignment &inlineAxisAlignment,
+                                 const css::used::SelfAlignment &blockAxisAlignment,
                                  const css::ZoomFactor &usedZoom) noexcept
       : _layoutBox(unplacedGridItem._layoutBox), _inlineAxisSizes(krys::move(inlineAxisSizes)),
         _blockAxisSizes(krys::move(blockAxisSizes)), _inlineAxisAlignment(inlineAxisAlignment),

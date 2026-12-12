@@ -27,12 +27,13 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Align/Computed/Internals/PackedAlignment.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 
 namespace krys::web::css::computed
 {
-  KRYS_NODISCARD StyleSelfAlignmentData
-    ResolveSelfAlignment(const AlignmentParts &parts, Maybe<StyleSelfAlignmentData> valueForDefault) noexcept;
+  KRYS_NODISCARD css::used::SelfAlignment
+    ResolveSelfAlignment(const AlignmentParts &parts,
+                         Maybe<css::used::SelfAlignment> valueForDefault) noexcept;
 
   /// @brief The base of `align-self`, `justify-self`, `align-items` and `justify-items`.
   template <KeywordId... Cs>
@@ -43,8 +44,8 @@ namespace krys::web::css::computed
 
     /// @brief The alignment for layout.
     /// @param valueForDefault What `auto`, `normal` and `legacy` on its own resolve to, if not themselves.
-    KRYS_NODISCARD StyleSelfAlignmentData
-      Resolve(Maybe<StyleSelfAlignmentData> valueForDefault = null) const noexcept
+    KRYS_NODISCARD css::used::SelfAlignment
+      Resolve(Maybe<css::used::SelfAlignment> valueForDefault = null) const noexcept
     {
       return ResolveSelfAlignment(this->Parts(), valueForDefault);
     }

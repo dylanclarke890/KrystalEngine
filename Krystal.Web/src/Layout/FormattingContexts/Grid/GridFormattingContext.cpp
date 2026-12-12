@@ -139,7 +139,7 @@ namespace krys::web::layout
       const auto &gridItemStyle = unplacedGridItem.LayoutBox().Style();
 
       // Normal and legacy (justify-items' initial value) behave as normal for grid items.
-      auto normal = StyleSelfAlignmentData {css::used::ItemPosition::Normal};
+      auto normal = css::used::SelfAlignment {css::used::ItemPosition::Normal};
       auto usedJustifySelf = [&]
       {
         if (const auto &gridItemJustifySelf = gridItemStyle.JustifySelf(); !gridItemJustifySelf.IsAuto())

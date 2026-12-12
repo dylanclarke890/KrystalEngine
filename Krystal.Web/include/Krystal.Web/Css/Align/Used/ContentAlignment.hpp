@@ -30,59 +30,57 @@
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
-namespace krys::web
+namespace krys::web::css::used
 {
-  class StyleContentAlignmentData
+  class ContentAlignment
   {
   public:
-    constexpr StyleContentAlignmentData() noexcept = default;
+    constexpr ContentAlignment() noexcept = default;
 
     // Style data for Content-Distribution properties: align-content, justify-content.
     // <content-distribution> || [ <overflow-position>? && <content-position> ]
-    constexpr StyleContentAlignmentData(
-      css::used::ContentPosition position,
-      css::used::ContentDistribution distribution = css::used::ContentDistribution::Default,
-      css::used::OverflowAlignment overflow = css::used::OverflowAlignment::Default) noexcept
+    constexpr ContentAlignment(ContentPosition position,
+                               ContentDistribution distribution = ContentDistribution::Default,
+                               OverflowAlignment overflow = OverflowAlignment::Default) noexcept
         : _position(ToUnderlying(position)), _distribution(ToUnderlying(distribution)),
           _overflow(ToUnderlying(overflow))
     {
     }
 
-    void SetPosition(css::used::ContentPosition position) noexcept
+    void SetPosition(ContentPosition position) noexcept
     {
       _position = ToUnderlying(position);
     }
 
-    void SetDistribution(css::used::ContentDistribution distribution) noexcept
+    void SetDistribution(ContentDistribution distribution) noexcept
     {
       _distribution = ToUnderlying(distribution);
     }
 
-    void SetOverflow(css::used::OverflowAlignment overflow) noexcept
+    void SetOverflow(OverflowAlignment overflow) noexcept
     {
       _overflow = ToUnderlying(overflow);
     }
 
-    KRYS_NODISCARD css::used::ContentPosition Position() const noexcept
+    KRYS_NODISCARD ContentPosition Position() const noexcept
     {
-      return static_cast<css::used::ContentPosition>(_position);
+      return static_cast<ContentPosition>(_position);
     }
 
-    KRYS_NODISCARD css::used::ContentDistribution Distribution() const noexcept
+    KRYS_NODISCARD ContentDistribution Distribution() const noexcept
     {
-      return static_cast<css::used::ContentDistribution>(_distribution);
+      return static_cast<ContentDistribution>(_distribution);
     }
 
-    KRYS_NODISCARD css::used::OverflowAlignment Overflow() const noexcept
+    KRYS_NODISCARD OverflowAlignment Overflow() const noexcept
     {
-      return static_cast<css::used::OverflowAlignment>(_overflow);
+      return static_cast<OverflowAlignment>(_overflow);
     }
 
     KRYS_NODISCARD bool IsNormal() const noexcept
     {
-      return css::used::ContentPosition::Normal == static_cast<css::used::ContentPosition>(_position)
-             && css::used::ContentDistribution::Default
-                  == static_cast<css::used::ContentDistribution>(_distribution);
+      return ContentPosition::Normal == static_cast<ContentPosition>(_position)
+             && ContentDistribution::Default == static_cast<ContentDistribution>(_distribution);
     }
 
     KRYS_NODISCARD bool IsStartward(Maybe<text::TextDirection> leftRightAxisDirection = null,
@@ -96,11 +94,11 @@ namespace krys::web
     // (e.g. in flexbox).
     KRYS_NODISCARD bool IsCentered() const noexcept;
 
-    KRYS_NODISCARD bool operator==(const StyleContentAlignmentData &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const ContentAlignment &) const noexcept = default;
 
   private:
-    uint16 _position : 4 {0};     // css::used::ContentPosition
-    uint16 _distribution : 3 {0}; // css::used::ContentDistribution
-    uint16 _overflow : 2 {0};     // css::used::OverflowAlignment
+    uint16 _position : 4 {0};     // ContentPosition
+    uint16 _distribution : 3 {0}; // ContentDistribution
+    uint16 _overflow : 2 {0};     // OverflowAlignment
   };
 }

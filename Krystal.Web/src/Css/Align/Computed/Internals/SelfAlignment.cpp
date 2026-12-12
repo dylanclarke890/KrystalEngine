@@ -29,10 +29,10 @@
 
 namespace krys::web::css::computed
 {
-  StyleSelfAlignmentData ResolveSelfAlignment(const AlignmentParts &parts,
-                                              Maybe<StyleSelfAlignmentData> valueForDefault) noexcept
+  css::used::SelfAlignment ResolveSelfAlignment(const AlignmentParts &parts,
+                                                Maybe<css::used::SelfAlignment> valueForDefault) noexcept
   {
-    auto positioned = [&](css::used::ItemPosition position) -> StyleSelfAlignmentData
+    auto positioned = [&](css::used::ItemPosition position) -> css::used::SelfAlignment
     {
       return {position, ToOverflowAlignment(parts.Overflow)};
     };

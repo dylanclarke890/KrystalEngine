@@ -23,64 +23,63 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/SelfAlignment.hpp"
 
 #include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
-namespace krys::web
+namespace krys::web::css::used
 {
-  LayoutUnit StyleSelfAlignmentData::AdjustmentFromStartEdge(LayoutUnit extraSpace,
-                                                             css::used::ItemPosition alignmentPosition,
-                                                             LogicalBoxAxis containerAxis,
-                                                             WritingMode containerWritingMode,
-                                                             WritingMode selfWritingMode) noexcept
+  LayoutUnit SelfAlignment::AdjustmentFromStartEdge(LayoutUnit extraSpace, ItemPosition alignmentPosition,
+                                                    LogicalBoxAxis containerAxis,
+                                                    WritingMode containerWritingMode,
+                                                    WritingMode selfWritingMode) noexcept
   {
-    krys_debug_assert(css::used::ItemPosition::Auto != alignmentPosition);
+    krys_debug_assert(ItemPosition::Auto != alignmentPosition);
 
     switch (alignmentPosition)
     {
-      case css::used::ItemPosition::Normal:
-      case css::used::ItemPosition::Stretch:
-      case css::used::ItemPosition::Start:
-      case css::used::ItemPosition::FlowStart:    return 0_lu;
+      case ItemPosition::Normal:
+      case ItemPosition::Stretch:
+      case ItemPosition::Start:
+      case ItemPosition::FlowStart:    return 0_lu;
 
-      case css::used::ItemPosition::Center:
-      case css::used::ItemPosition::AnchorCenter: return extraSpace / 2;
+      case ItemPosition::Center:
+      case ItemPosition::AnchorCenter: return extraSpace / 2;
 
-      case css::used::ItemPosition::End:
-      case css::used::ItemPosition::FlowEnd:      return extraSpace;
+      case ItemPosition::End:
+      case ItemPosition::FlowEnd:      return extraSpace;
 
-      case css::used::ItemPosition::SelfStart:
+      case ItemPosition::SelfStart:
         if (LogicalBoxAxis::Inline == containerAxis)
         {
           return containerWritingMode.IsInlineMatchingAny(selfWritingMode) ? 0_lu : extraSpace;
         }
         return containerWritingMode.IsBlockMatchingAny(selfWritingMode) ? 0_lu : extraSpace;
-      case css::used::ItemPosition::SelfEnd:
+      case ItemPosition::SelfEnd:
         if (LogicalBoxAxis::Inline == containerAxis)
         {
           return containerWritingMode.IsInlineMatchingAny(selfWritingMode) ? extraSpace : 0_lu;
         }
         return containerWritingMode.IsBlockMatchingAny(selfWritingMode) ? extraSpace : 0_lu;
 
-      case css::used::ItemPosition::Left:
+      case ItemPosition::Left:
         if (LogicalBoxAxis::Inline == containerAxis)
         {
           return containerWritingMode.IsBidiLTR() ? 0_lu : extraSpace;
         }
         return containerWritingMode.IsBlockLeftToRight() ? 0_lu : extraSpace;
 
-      case css::used::ItemPosition::Right:
+      case ItemPosition::Right:
         if (LogicalBoxAxis::Inline == containerAxis)
         {
           return containerWritingMode.IsBidiLTR() ? extraSpace : 0_lu;
         }
         return containerWritingMode.IsBlockLeftToRight() ? extraSpace : 0_lu;
 
-      case css::used::ItemPosition::Baseline:
+      case ItemPosition::Baseline:
         // Self-start if self block axis; else fall back to start.
         if (!selfWritingMode.IsOrthogonal(containerWritingMode))
         {
@@ -96,7 +95,7 @@ namespace krys::web
         }
         return 0_lu;
 
-      case css::used::ItemPosition::LastBaseline:
+      case ItemPosition::LastBaseline:
         // Self-end if self block axis; else fall back to end.
         if (!selfWritingMode.IsOrthogonal(containerWritingMode))
         {

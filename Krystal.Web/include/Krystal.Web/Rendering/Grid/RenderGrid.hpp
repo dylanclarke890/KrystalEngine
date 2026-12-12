@@ -33,9 +33,9 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/StyleContentAlignmentData.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRange.hpp"
@@ -217,11 +217,11 @@ namespace krys::web
       IsBaselineAlignmentForGridItem(const RenderBox &gridItem,
                                      css::GridTrackSizingDirection alignmentContext) const noexcept;
 
-    KRYS_NODISCARD StyleSelfAlignmentData
+    KRYS_NODISCARD css::used::SelfAlignment
       SelfAlignmentForGridItem(css::GridTrackSizingDirection alignmentContext, const RenderBox &gridItem,
                                const css::ComputedStyle *gridStyle = nullptr) const noexcept;
 
-    KRYS_NODISCARD StyleContentAlignmentData
+    KRYS_NODISCARD css::used::ContentAlignment
       ContentAlignment(css::GridTrackSizingDirection direction) const noexcept;
 
     // These functions handle the actual implementation of layoutBlock based on if
@@ -446,11 +446,11 @@ namespace krys::web
     void ComputeOverflow(LayoutUnit oldClientAfterEdge,
                          EnumSet<ComputeOverflowOptions> options = {}) noexcept override;
 
-    KRYS_NODISCARD StyleSelfAlignmentData
+    KRYS_NODISCARD css::used::SelfAlignment
       JustifySelfForGridItem(const RenderBox &gridItem, StretchingMode stretchingMode = StretchingMode::Any,
                              const css::ComputedStyle *gridStyle = nullptr) const noexcept;
 
-    KRYS_NODISCARD StyleSelfAlignmentData
+    KRYS_NODISCARD css::used::SelfAlignment
       AlignSelfForGridItem(const RenderBox &gridItem, StretchingMode stretchingMode = StretchingMode::Any,
                            const css::ComputedStyle *gridStyle = nullptr) const noexcept;
 

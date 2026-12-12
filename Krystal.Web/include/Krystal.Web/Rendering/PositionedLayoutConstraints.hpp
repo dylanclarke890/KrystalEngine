@@ -28,8 +28,8 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Box/Computed/Margin.hpp"
 #include "Krystal.Web/Css/Position/Computed/Inset.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
@@ -52,7 +52,7 @@ namespace krys::web
     const LogicalBoxAxis _containingAxis;
     const BoxAxis _physicalAxis;
     const css::ComputedStyle &_style;
-    StyleSelfAlignmentData _alignment;
+    css::used::SelfAlignment _alignment;
     const RenderBoxModelObject *const _defaultAnchorBox {nullptr}; // Only set if needed.
 
     LayoutRange _anchorArea; // Only valid if defaultAnchor exists.
@@ -135,7 +135,7 @@ namespace krys::web
       return _defaultAnchorBox;
     }
 
-    KRYS_NODISCARD const StyleSelfAlignmentData &Alignment() const noexcept
+    KRYS_NODISCARD const css::used::SelfAlignment &Alignment() const noexcept
     {
       return _alignment;
     }
