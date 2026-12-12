@@ -46,7 +46,8 @@ namespace krys::web::css::computed
       }
       else if constexpr (SameType<A, specified::LegacyAlignment>)
       {
-        return {keywords::Legacy {}, Maybe<specified::LegacyPosition> {value.Position}};
+        return {keywords::Legacy {},
+                Maybe<specified::LegacyPosition> {value.template Get<specified::LegacyPosition>()}};
       }
       else if constexpr (specified::IsPositionalAlignment<A>)
       {

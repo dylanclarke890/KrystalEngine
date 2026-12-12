@@ -1,45 +1,13 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Align/Specified/Types/LegacyPosition.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include <cstddef>
+#include "Krystal.Web/Css/Values/Specified/Combinators/AllOf.hpp"
 
 namespace krys::web::css::specified
 {
-  /// @brief `justify-items` with the position its descendants inherit. Serialises `legacy` first.
+  /// @brief `justify-items` with the position its descendants inherit.
   // legacy && [ left | right | center ]
   // https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
-  struct LegacyAlignment
-  {
-    keywords::Legacy Legacy;
-    LegacyPosition Position;
-
-    KRYS_NODISCARD bool operator==(const LegacyAlignment &) const noexcept = default;
-  };
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Shape<specified::LegacyAlignment>
-      : TupleShape<&specified::LegacyAlignment::Legacy, &specified::LegacyAlignment::Position>
-  {
-  };
-
-  template <>
-  struct Parse<specified::LegacyAlignment>
-  {
-    KRYS_NODISCARD Maybe<specified::LegacyAlignment> operator()(TokenRange &, PropertyParserState &,
-                                                                const NumberParsingOptions &) noexcept;
-  };
-
-  template <>
-  struct Serialise<specified::LegacyAlignment> : SerialiseSeparated<ValueSeparator::Space>
-  {
-  };
+  using LegacyAlignment = AllOf<keywords::Legacy, LegacyPosition>;
 }

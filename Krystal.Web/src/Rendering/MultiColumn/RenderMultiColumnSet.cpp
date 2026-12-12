@@ -32,6 +32,7 @@
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
+#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 #include <cmath>
 
 namespace krys::web

@@ -1579,6 +1579,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/Value.hpp
+  include/Krystal.Web/Css/Values/Specified/Combinators/AllOf.hpp
+  include/Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp
   include/Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp
   include/Krystal.Web/Css/Values/Specified/Concepts.hpp
   include/Krystal.Web/Css/Values/Specified/ListItem.hpp
@@ -1752,7 +1754,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Resolution/StyleUpdate.cpp
   src/Css/Align/AlignParsing.cpp
   src/Css/Align/Specified/Types/BaselinePosition.cpp
-  src/Css/Align/Specified/Types/LegacyAlignment.cpp
   src/Css/Align/Computed/AlignContent.cpp
   src/Css/Align/Computed/AlignItems.cpp
   src/Css/Align/Computed/AlignSelf.cpp
