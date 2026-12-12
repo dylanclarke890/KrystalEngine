@@ -22,22 +22,15 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const LegacyAlignment &) const noexcept = default;
   };
 
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const LegacyAlignment &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Legacy;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Position;
-    }
-  }
 }
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Shape<specified::LegacyAlignment> : TupleShape<&specified::LegacyAlignment::Legacy, &specified::LegacyAlignment::Position>
+  {
+  };
+
   template <>
   struct Parse<specified::LegacyAlignment>
   {
@@ -50,5 +43,3 @@ namespace krys::web::css::traits
   {
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::LegacyAlignment, 2)

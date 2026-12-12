@@ -25,19 +25,6 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const PositionalAlignment &) const noexcept = default;
   };
 
-  template <size_t I, typename P>
-  KRYS_NODISCARD const auto &get(const PositionalAlignment<P> &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Overflow;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Position;
-    }
-  }
-
   template <typename T>
   constexpr inline bool IsPositionalAlignment = false;
 
@@ -45,28 +32,14 @@ namespace krys::web::css::specified
   constexpr inline bool IsPositionalAlignment<PositionalAlignment<P>> = true;
 }
 
-namespace krys::web::css
-{
-  template <typename P>
-  constexpr inline bool TreatAsTupleLike<specified::PositionalAlignment<P>> = true;
-}
-
-namespace std
-{
-  template <typename P>
-  struct tuple_size<krys::web::css::specified::PositionalAlignment<P>> : integral_constant<size_t, 2uz>
-  {
-  };
-
-  template <size_t I, typename P>
-  struct tuple_element<I, krys::web::css::specified::PositionalAlignment<P>>
-  {
-    using type = conditional_t<I == 0uz, krys::Maybe<krys::web::css::specified::OverflowPosition>, P>;
-  };
-}
-
 namespace krys::web::css::traits
 {
+  template <typename P>
+  struct Shape<specified::PositionalAlignment<P>>
+      : TupleShape<&specified::PositionalAlignment<P>::Overflow, &specified::PositionalAlignment<P>::Position>
+  {
+  };
+
   template <typename P>
   struct Parse<specified::PositionalAlignment<P>> : ParseParts<specified::PositionalAlignment<P>>
   {

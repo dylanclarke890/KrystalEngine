@@ -30,6 +30,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
@@ -54,7 +55,7 @@ namespace krys::web::css
   constexpr bool TreatAsVariantLike = false;
 
   template <typename T>
-  concept VariantLike = TreatAsVariantLike<T>;
+  concept VariantLike = TreatAsVariantLike<T> || ShapeOf<T> == ShapeKind::Variant;
 
   template <typename... Ts>
   constexpr inline bool TreatAsVariantLike<Variant<Ts...>> = true;

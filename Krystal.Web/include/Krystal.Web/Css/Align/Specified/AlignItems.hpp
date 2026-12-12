@@ -21,16 +21,17 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD bool operator==(const AlignItems &) const noexcept = default;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(AlignItems, Value);
 }
 
 namespace krys::web::css::traits
 {
   template <>
+  struct Shape<specified::AlignItems> : SingleValueTuple<&specified::AlignItems::Value>
+  {
+  };
+
+  template <>
   struct Parse<specified::AlignItems> : ParseParts<specified::AlignItems>
   {
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::AlignItems);

@@ -253,10 +253,10 @@ namespace krys::web::css::traits
     }
 
     template <TupleLike TValue>
-    requires(std::tuple_size_v<TValue> == 1uz)
+    requires(PartCount<TValue> == 1uz)
     KRYS_NODISCARD T operator()(const TValue &value) noexcept
     {
-      return (*this)(get<0>(value));
+      return (*this)(GetPart<0>(value));
     }
   };
 }

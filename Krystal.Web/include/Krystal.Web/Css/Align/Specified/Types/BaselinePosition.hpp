@@ -25,22 +25,15 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const BaselinePosition &) const noexcept = default;
   };
 
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const BaselinePosition &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Preference;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Baseline;
-    }
-  }
 }
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Shape<specified::BaselinePosition> : TupleShape<&specified::BaselinePosition::Preference, &specified::BaselinePosition::Baseline>
+  {
+  };
+
   template <>
   struct Parse<specified::BaselinePosition>
   {
@@ -54,5 +47,3 @@ namespace krys::web::css::traits
     void operator()(StringBuilder &builder, const specified::BaselinePosition &value) noexcept;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BaselinePosition, 2)

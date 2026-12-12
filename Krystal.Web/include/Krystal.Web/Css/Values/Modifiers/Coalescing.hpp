@@ -45,9 +45,9 @@ namespace krys::web::css
 
     /// @brief All the parts are @p all.
     template <typename U>
-    requires(!OneOf<U, T, Coalescing<T>> && ConvertibleTo<const U &, std::tuple_element_t<0uz, T>>)
+    requires(!OneOf<U, T, Coalescing<T>> && ConvertibleTo<const U &, PartType<0uz, T>>)
     constexpr Coalescing(const U &all) noexcept
-        : detail::WrappedTuple<T>(Fill(std::make_index_sequence<std::tuple_size_v<T>> {}, all))
+        : detail::WrappedTuple<T>(Fill(std::make_index_sequence<PartCount<T>> {}, all))
     {
     }
 
@@ -57,15 +57,14 @@ namespace krys::web::css
     template <size_t... I, typename U>
     KRYS_NODISCARD constexpr static T Fill(std::index_sequence<I...>, const U &all) noexcept
     {
-      return T {static_cast<std::tuple_element_t<I, T>>(all)...};
+      return T {static_cast<PartType<I, T>>(all)...};
     }
   };
 
   template <size_t I, typename T>
   KRYS_NODISCARD constexpr const auto &get(const Coalescing<T> &value) noexcept
   {
-    using std::get;
-    return get<I>(*value);
+    return GetPart<I>(*value);
   }
 
   template <typename T>
@@ -76,13 +75,14 @@ namespace std
 {
   template <typename T>
   requires krys::web::css::TupleLike<T>
-  struct tuple_size<krys::web::css::Coalescing<T>> : tuple_size<T>
+  struct tuple_size<krys::web::css::Coalescing<T>> : integral_constant<size_t, krys::web::css::PartCount<T>>
   {
   };
 
   template <size_t I, typename T>
   requires krys::web::css::TupleLike<T>
-  struct tuple_element<I, krys::web::css::Coalescing<T>> : tuple_element<I, T>
+  struct tuple_element<I, krys::web::css::Coalescing<T>>
   {
+    using type = krys::web::css::PartType<I, T>;
   };
 }

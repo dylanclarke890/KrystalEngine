@@ -54,10 +54,14 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
+  struct Shape<computed::JustifyContent> : VariantShape
+  {
+  };
+
+  template <>
   struct ToComputed<computed::JustifyContent>
   {
     KRYS_NODISCARD computed::JustifyContent operator()(const specified::JustifyContent &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::JustifyContent)

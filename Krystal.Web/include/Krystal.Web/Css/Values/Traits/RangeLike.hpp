@@ -26,6 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
@@ -64,7 +65,7 @@ namespace krys::web::css
   constexpr bool TreatAsRangeLike = false;
 
   template <typename T>
-  concept RangeLike = TreatAsRangeLike<T>;
+  concept RangeLike = TreatAsRangeLike<T> || ShapeOf<T> == ShapeKind::Range;
 
   template <typename T, unsigned N>
   constexpr inline bool TreatAsRangeLike<SmallList<T, N>> = true;

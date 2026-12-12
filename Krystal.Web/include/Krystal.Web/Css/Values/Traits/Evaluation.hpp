@@ -106,13 +106,13 @@ namespace krys::web::css
 
   // Specialization for `css::TupleLike` (wrapper).
   template <TupleLike StyleType, typename Result>
-  requires(std::tuple_size_v<StyleType> == 1)
+  requires(PartCount<StyleType> == 1)
   struct Evaluation<StyleType, Result>
   {
     template <typename... Rest>
     KRYS_NODISCARD Result operator()(const StyleType &value, Rest &&...rest) noexcept
     {
-      return Evaluate<Result>(get<0>(value), std::forward<Rest>(rest)...);
+      return Evaluate<Result>(GetPart<0>(value), std::forward<Rest>(rest)...);
     }
   };
 }

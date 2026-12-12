@@ -55,10 +55,14 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
+  struct Shape<computed::AlignSelf> : VariantShape
+  {
+  };
+
+  template <>
   struct ToComputed<computed::AlignSelf>
   {
     KRYS_NODISCARD computed::AlignSelf operator()(const specified::AlignSelf &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::AlignSelf)

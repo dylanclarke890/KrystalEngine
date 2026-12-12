@@ -61,7 +61,7 @@ namespace krys::web::css::traits
     KRYS_NODISCARD Maybe<T> operator()(TokenRange &tokens, PropertyParserState &state,
                                        const NumberParsingOptions &options) noexcept
     {
-      return ParseAll(tokens, state, options, std::make_index_sequence<std::tuple_size_v<T>> {});
+      return ParseAll(tokens, state, options, std::make_index_sequence<PartCount<T>> {});
     }
 
   private:
@@ -71,7 +71,7 @@ namespace krys::web::css::traits
                                             std::index_sequence<I...>) noexcept
     {
       auto rangeCopy = tokens;
-      std::tuple<Maybe<remove_cvref_t<std::tuple_element_t<I, T>>>...> parts;
+      std::tuple<Maybe<remove_cvref_t<PartType<I, T>>>...> parts;
       if (!(ParsePart(std::get<I>(parts), rangeCopy, state, options, I == 0uz) && ...))
       {
         return null;
