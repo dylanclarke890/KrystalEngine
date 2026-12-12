@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Align/Computed/Internals/SelfAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 
 #include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"

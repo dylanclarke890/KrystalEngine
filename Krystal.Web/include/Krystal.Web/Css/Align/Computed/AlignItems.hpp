@@ -24,10 +24,18 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Align/Computed/Internals/SelfAlignment.hpp"
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/TypeTraits.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentEncoding.hpp"
+#include "Krystal.Web/Css/Align/Computed/Types/BaselinePreference.hpp"
+#include "Krystal.Web/Css/Align/Computed/Types/OverflowPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -36,14 +44,166 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  /// @brief The `align-self` of a box's children that don't set their own.
+  /// @brief The `align-self` of a box's children whose own is `auto`. In a byte.
   // <'align-items'> = normal | stretch | <baseline-position> | <overflow-position>? <self-position>
   // https://drafts.csswg.org/css-align/#propdef-align-items
-  struct AlignItems : SelfAlignment<KeywordId::Normal, KeywordId::Stretch, KeywordId::Baseline,
-                                    KeywordId::Center, KeywordId::Start, KeywordId::End, KeywordId::SelfStart,
-                                    KeywordId::SelfEnd, KeywordId::FlowStart, KeywordId::FlowEnd>
+  struct AlignItems
   {
-    using Base::Base;
+    /// @brief Which of the grammar's alternatives it is.
+    enum class Kind : uint8
+    {
+      Positioned,
+      Normal,
+      Stretch,
+      Baseline,
+    };
+
+    friend consteval Kind MaxEnumValue(Kind) noexcept
+    {
+      return Kind::Baseline;
+    }
+
+    /// @brief What `<overflow-position>? <self-position>` positions by.
+    enum class Position : uint8
+    {
+      Center,
+      Start,
+      End,
+      SelfStart,
+      SelfEnd,
+      FlowStart,
+      FlowEnd,
+    };
+
+    friend consteval Position MaxEnumValue(Position) noexcept
+    {
+      return Position::FlowEnd;
+    }
+
+    friend consteval auto EnumKeywords(Position) noexcept
+    {
+      return KeywordTable<Position>({
+        {Position::Center, KeywordId::Center},
+        {Position::Start, KeywordId::Start},
+        {Position::End, KeywordId::End},
+        {Position::SelfStart, KeywordId::SelfStart},
+        {Position::SelfEnd, KeywordId::SelfEnd},
+        {Position::FlowStart, KeywordId::FlowStart},
+        {Position::FlowEnd, KeywordId::FlowEnd},
+        // Legacy value aliases.
+        {Position::FlowStart, KeywordId::FlexStart},
+        {Position::FlowEnd, KeywordId::FlexEnd},
+      });
+    }
+
+  private:
+    using Encoding = detail::AlignmentEncoding<Kind, Position>;
+
+    /// @brief The alternative, and the position if it's positioned (see `AlignmentEncoding`).
+    uint8 _value : 4;
+    /// @brief The overflow position if it's positioned or the `BaselinePreference` if it's a baseline.
+    uint8 _modifier : 2 {0};
+
+  public:
+    constexpr AlignItems(keywords::Normal) noexcept : _value {Encoding::Encode(Kind::Normal)}
+    {
+    }
+
+    constexpr AlignItems(keywords::Stretch) noexcept : _value {Encoding::Encode(Kind::Stretch)}
+    {
+    }
+
+    constexpr AlignItems(Position position, Maybe<OverflowPosition> overflow = null) noexcept
+        : _value {Encoding::Encode(position)}, _modifier {detail::EncodeOptional(overflow)}
+    {
+    }
+
+    template <KeywordId C>
+    requires detail::IsKeywordOf<Position, C>
+    constexpr AlignItems(Keyword<C> position) noexcept : AlignItems(FromKeyword<Position>(position))
+    {
+    }
+
+    template <KeywordId C, KeywordId O>
+    requires(detail::IsKeywordOf<Position, C> && detail::IsKeywordOf<OverflowPosition, O>)
+    constexpr AlignItems(Keyword<C> position, Keyword<O> overflow) noexcept
+        : AlignItems(FromKeyword<Position>(position), FromKeyword<OverflowPosition>(overflow))
+    {
+    }
+
+    constexpr AlignItems(keywords::Baseline,
+                         BaselinePreference preference = BaselinePreference::First) noexcept
+        : _value {Encoding::Encode(Kind::Baseline)}, _modifier {ToUnderlying(preference)}
+    {
+    }
+
+    template <KeywordId P>
+    requires detail::IsKeywordOf<BaselinePreference, P>
+    constexpr AlignItems(keywords::Baseline baseline, Keyword<P> preference) noexcept
+        : AlignItems(baseline, FromKeyword<BaselinePreference>(preference))
+    {
+    }
+
+    /// @brief Which of the grammar's alternatives it is.
+    KRYS_NODISCARD constexpr Kind Alternative() const noexcept
+    {
+      return Encoding::KindOf(_value);
+    }
+
+    /// @brief What it's positioned by, if it's positioned.
+    KRYS_NODISCARD constexpr Maybe<Position> Positioned() const noexcept
+    {
+      return Encoding::PositionOf(_value);
+    }
+
+    /// @brief The overflow position, if it's positioned with one.
+    KRYS_NODISCARD constexpr Maybe<OverflowPosition> Overflow() const noexcept
+    {
+      return Alternative() == Kind::Positioned ? detail::DecodeOptional<OverflowPosition>(_modifier) : null;
+    }
+
+    /// @brief The baseline it aligns by, if it's a baseline.
+    KRYS_NODISCARD constexpr Maybe<BaselinePreference> Baseline() const noexcept
+    {
+      if (Alternative() != Kind::Baseline)
+      {
+        return null;
+      }
+      return static_cast<BaselinePreference>(_modifier);
+    }
+
+    KRYS_NODISCARD constexpr bool IsNormal() const noexcept
+    {
+      return Alternative() == Kind::Normal;
+    }
+
+    KRYS_NODISCARD constexpr bool IsStretch() const noexcept
+    {
+      return Alternative() == Kind::Stretch;
+    }
+
+    KRYS_NODISCARD constexpr bool IsBaseline() const noexcept
+    {
+      return Alternative() == Kind::Baseline;
+    }
+
+    KRYS_NODISCARD constexpr bool IsFirstBaseline() const noexcept
+    {
+      return Baseline() == BaselinePreference::First;
+    }
+
+    KRYS_NODISCARD constexpr bool IsCenter() const noexcept
+    {
+      return Positioned() == Position::Center;
+    }
+
+    /// @brief The alignment for layout.
+    /// @param valueForDefault What `auto`, `normal` and `legacy` on its own resolve to, if not themselves.
+    // FIXME: Replace with traits::ToUsed, which resolves every keyword.
+    KRYS_NODISCARD used::SelfAlignment
+      Resolve(Maybe<used::SelfAlignment> valueForDefault = null) const noexcept;
+
+    KRYS_NODISCARD constexpr bool operator==(const AlignItems &) const noexcept = default;
   };
 
   static_assert(sizeof(AlignItems) == 1uz);
@@ -52,13 +212,14 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
-  struct Shape<computed::AlignItems> : VariantShape
-  {
-  };
-
-  template <>
   struct ToComputed<computed::AlignItems>
   {
     KRYS_NODISCARD computed::AlignItems operator()(const specified::AlignItems &) noexcept;
+  };
+
+  template <>
+  struct Serialise<computed::AlignItems>
+  {
+    void operator()(StringBuilder &builder, const computed::AlignItems &value) noexcept;
   };
 }

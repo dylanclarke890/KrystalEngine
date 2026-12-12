@@ -24,10 +24,19 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Align/Computed/Internals/ContentAlignment.hpp"
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/TypeTraits.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentEncoding.hpp"
+#include "Krystal.Web/Css/Align/Computed/Types/BaselinePreference.hpp"
+#include "Krystal.Web/Css/Align/Computed/Types/ContentDistribution.hpp"
+#include "Krystal.Web/Css/Align/Computed/Types/OverflowPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -36,16 +45,172 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  /// @brief How a box's content is aligned in the block axis.
+  /// @brief How a box's content is aligned in it, in the block axis. In a byte.
   // <'align-content'> = normal | <baseline-position> | <content-distribution>
   //                     | <overflow-position>? <content-position>
   // https://drafts.csswg.org/css-align/#propdef-align-content
-  struct AlignContent : ContentAlignment<KeywordId::Normal, KeywordId::Baseline, KeywordId::SpaceBetween,
-                                         KeywordId::SpaceAround, KeywordId::SpaceEvenly, KeywordId::Stretch,
-                                         KeywordId::Center, KeywordId::Start, KeywordId::End,
-                                         KeywordId::FlowStart, KeywordId::FlowEnd>
+  struct AlignContent
   {
-    using Base::Base;
+    /// @brief Which of the grammar's alternatives it is.
+    enum class Kind : uint8
+    {
+      Positioned,
+      Normal,
+      Baseline,
+      Distribution,
+    };
+
+    friend consteval Kind MaxEnumValue(Kind) noexcept
+    {
+      return Kind::Distribution;
+    }
+
+    /// @brief What `<overflow-position>? <content-position>` positions by.
+    enum class Position : uint8
+    {
+      Center,
+      Start,
+      End,
+      FlowStart,
+      FlowEnd,
+    };
+
+    friend consteval Position MaxEnumValue(Position) noexcept
+    {
+      return Position::FlowEnd;
+    }
+
+    friend consteval auto EnumKeywords(Position) noexcept
+    {
+      return KeywordTable<Position>({
+        {Position::Center, KeywordId::Center},
+        {Position::Start, KeywordId::Start},
+        {Position::End, KeywordId::End},
+        {Position::FlowStart, KeywordId::FlowStart},
+        {Position::FlowEnd, KeywordId::FlowEnd},
+        // Legacy value aliases.
+        {Position::FlowStart, KeywordId::FlexStart},
+        {Position::FlowEnd, KeywordId::FlexEnd},
+      });
+    }
+
+  private:
+    using Encoding = detail::AlignmentEncoding<Kind, Position>;
+
+    /// @brief The alternative, and the position if it's positioned (see `AlignmentEncoding`).
+    uint8 _value : 4;
+    /// @brief The overflow position if it's positioned, the `BaselinePreference` if it's a baseline or the
+    /// `ContentDistribution` if it's distributed.
+    uint8 _modifier : 2 {0};
+
+  public:
+    constexpr AlignContent(keywords::Normal) noexcept : _value {Encoding::Encode(Kind::Normal)}
+    {
+    }
+
+    constexpr AlignContent(Position position, Maybe<OverflowPosition> overflow = null) noexcept
+        : _value {Encoding::Encode(position)}, _modifier {detail::EncodeOptional(overflow)}
+    {
+    }
+
+    template <KeywordId C>
+    requires detail::IsKeywordOf<Position, C>
+    constexpr AlignContent(Keyword<C> position) noexcept : AlignContent(FromKeyword<Position>(position))
+    {
+    }
+
+    template <KeywordId C, KeywordId O>
+    requires(detail::IsKeywordOf<Position, C> && detail::IsKeywordOf<OverflowPosition, O>)
+    constexpr AlignContent(Keyword<C> position, Keyword<O> overflow) noexcept
+        : AlignContent(FromKeyword<Position>(position), FromKeyword<OverflowPosition>(overflow))
+    {
+    }
+
+    constexpr AlignContent(keywords::Baseline,
+                           BaselinePreference preference = BaselinePreference::First) noexcept
+        : _value {Encoding::Encode(Kind::Baseline)}, _modifier {ToUnderlying(preference)}
+    {
+    }
+
+    template <KeywordId P>
+    requires detail::IsKeywordOf<BaselinePreference, P>
+    constexpr AlignContent(keywords::Baseline baseline, Keyword<P> preference) noexcept
+        : AlignContent(baseline, FromKeyword<BaselinePreference>(preference))
+    {
+    }
+
+    constexpr AlignContent(ContentDistribution distribution) noexcept
+        : _value {Encoding::Encode(Kind::Distribution)}, _modifier {ToUnderlying(distribution)}
+    {
+    }
+
+    template <KeywordId C>
+    requires detail::IsKeywordOf<ContentDistribution, C>
+    constexpr AlignContent(Keyword<C> distribution) noexcept
+        : AlignContent(FromKeyword<ContentDistribution>(distribution))
+    {
+    }
+
+    /// @brief Which of the grammar's alternatives it is.
+    KRYS_NODISCARD constexpr Kind Alternative() const noexcept
+    {
+      return Encoding::KindOf(_value);
+    }
+
+    /// @brief What it's positioned by, if it's positioned.
+    KRYS_NODISCARD constexpr Maybe<Position> Positioned() const noexcept
+    {
+      return Encoding::PositionOf(_value);
+    }
+
+    /// @brief The overflow position, if it's positioned with one.
+    KRYS_NODISCARD constexpr Maybe<OverflowPosition> Overflow() const noexcept
+    {
+      return Alternative() == Kind::Positioned ? detail::DecodeOptional<OverflowPosition>(_modifier) : null;
+    }
+
+    /// @brief The baseline it aligns by, if it's a baseline.
+    KRYS_NODISCARD constexpr Maybe<BaselinePreference> Baseline() const noexcept
+    {
+      if (Alternative() != Kind::Baseline)
+      {
+        return null;
+      }
+      return static_cast<BaselinePreference>(_modifier);
+    }
+
+    /// @brief How the space is distributed, if it's distributed.
+    KRYS_NODISCARD constexpr Maybe<ContentDistribution> Distribution() const noexcept
+    {
+      if (Alternative() != Kind::Distribution)
+      {
+        return null;
+      }
+      return static_cast<ContentDistribution>(_modifier);
+    }
+
+    KRYS_NODISCARD constexpr bool IsNormal() const noexcept
+    {
+      return Alternative() == Kind::Normal;
+    }
+
+    KRYS_NODISCARD constexpr bool IsBaseline() const noexcept
+    {
+      return Alternative() == Kind::Baseline;
+    }
+
+    KRYS_NODISCARD constexpr bool IsFirstBaseline() const noexcept
+    {
+      return Baseline() == BaselinePreference::First;
+    }
+
+    /// @brief The alignment for layout.
+    /// @param valueForNormal What `normal` resolves to, if not itself.
+    // FIXME: Replace with traits::ToUsed, which resolves every keyword.
+    KRYS_NODISCARD used::ContentAlignment
+      Resolve(Maybe<used::ContentAlignment> valueForNormal = null) const noexcept;
+
+    KRYS_NODISCARD constexpr bool operator==(const AlignContent &) const noexcept = default;
   };
 
   static_assert(sizeof(AlignContent) == 1uz);
@@ -54,13 +219,14 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
-  struct Shape<computed::AlignContent> : VariantShape
-  {
-  };
-
-  template <>
   struct ToComputed<computed::AlignContent>
   {
     KRYS_NODISCARD computed::AlignContent operator()(const specified::AlignContent &) noexcept;
+  };
+
+  template <>
+  struct Serialise<computed::AlignContent>
+  {
+    void operator()(StringBuilder &builder, const computed::AlignContent &value) noexcept;
   };
 }

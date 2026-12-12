@@ -25,14 +25,52 @@
 
 #include "Krystal.Web/Css/Align/Computed/JustifyContent.hpp"
 
+#include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifyContent.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+
+namespace krys::web::css::computed
+{
+  used::ContentAlignment JustifyContent::Resolve(Maybe<used::ContentAlignment> valueForNormal) const noexcept
+  {
+    switch (Alternative())
+    {
+      case Kind::Positioned:   return detail::UsedContentAlignment(*Positioned(), Overflow());
+      case Kind::Normal:       return valueForNormal.value_or(used::ContentPosition::Normal);
+      case Kind::Distribution: return detail::UsedContentAlignment(*Distribution());
+    }
+    krys_unreachable();
+  }
+}
 
 namespace krys::web::css::traits
 {
   computed::JustifyContent
     ToComputed<computed::JustifyContent>::operator()(const specified::JustifyContent &value) noexcept
   {
-    return computed::ComputedAlignment<computed::JustifyContent>(value);
+    using computed::JustifyContent;
+    return krys::SwitchOn(
+      value, [](keywords::Normal keyword) -> JustifyContent { return keyword; },
+      [](const specified::ContentDistribution &value) -> JustifyContent
+      { return css::ToComputed<computed::ContentDistribution>(value); },
+      [](const specified::PositionalAlignment<
+         specified::OneOf<specified::ContentPosition, keywords::Left, keywords::Right>> &value)
+        -> JustifyContent { return computed::detail::ComputedPositioned<JustifyContent>(value); });
+  }
+
+  void Serialise<computed::JustifyContent>::operator()(StringBuilder &builder,
+                                                       const computed::JustifyContent &value) noexcept
+  {
+    using Kind = computed::JustifyContent::Kind;
+    switch (value.Alternative())
+    {
+      case Kind::Positioned:
+        computed::detail::SerialisePositioned(builder, *value.Positioned(), value.Overflow());
+        return;
+      case Kind::Normal:       builder.Append(u8"normal"); return;
+      case Kind::Distribution: css::Serialise(builder, *value.Distribution()); return;
+    }
   }
 }

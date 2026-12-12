@@ -3,6 +3,7 @@
 #include "Krystal.Web/Css/Align/Computed/AlignContent.hpp"
 #include "Krystal.Web/Css/Align/Computed/AlignItems.hpp"
 #include "Krystal.Web/Css/Align/Computed/AlignSelf.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignData.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifyContent.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifyItems.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifySelf.hpp"
@@ -108,6 +109,47 @@ namespace krys::web::css::tests
           == "unsafe self-end");
     CHECK(RoundTripAlignment<AlignSelf, PropertyId::AlignSelf>(*this, u8"flex-end") == "flow-end");
     CHECK(RoundTripAlignment<AlignSelf, PropertyId::AlignSelf>(*this, u8"anchor-center") == "anchor-center");
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "The other alignment properties hold only their computed values",
+                   "[Style][Values][Align]")
+  {
+    STATIC_REQUIRE(sizeof(computed::AlignData) == 6uz);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<computed::AlignItems, keywords::Normal, keywords::Safe>);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<computed::AlignItems, keywords::Left>);
+    STATIC_REQUIRE(ConstructibleFrom<computed::JustifyItems, keywords::Left, keywords::Safe>);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<computed::JustifyItems, keywords::Legacy, keywords::Start>);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<computed::JustifyContent, keywords::Baseline>);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<computed::AlignContent, keywords::SpaceBetween, keywords::Safe>);
+
+    auto justifySelf = Convert<computed::JustifySelf, PropertyId::JustifySelf>(u8"safe flex-end");
+    CHECK(justifySelf.Positioned() == computed::JustifySelf::Position::FlowEnd);
+    CHECK(justifySelf.Overflow() == computed::OverflowPosition::Safe);
+    CHECK(Convert<computed::JustifySelf, PropertyId::JustifySelf>(u8"unsafe right")
+          == computed::JustifySelf {keywords::Right {}, keywords::Unsafe {}});
+
+    CHECK(Convert<computed::AlignItems, PropertyId::AlignItems>(u8"flex-start")
+          == computed::AlignItems {keywords::FlowStart {}});
+    CHECK(Convert<computed::AlignItems, PropertyId::AlignItems>(u8"last baseline").Baseline()
+          == computed::BaselinePreference::Last);
+
+    auto legacyRight = Convert<computed::JustifyItems, PropertyId::JustifyItems>(u8"right legacy");
+    CHECK(legacyRight.Legacy() == computed::LegacyPosition::Right);
+    CHECK_FALSE(legacyRight.IsLegacyNone());
+    CHECK(computed::JustifyItems {keywords::Legacy {}}.IsLegacyNone());
+    CHECK(Serialised(computed::JustifyItems {keywords::Legacy {}}) == "normal");
+    CHECK(RoundTripAlignment<computed::JustifyItems, PropertyId::JustifyItems>(*this, u8"right legacy")
+          == "legacy right");
+
+    auto spaceAround = Convert<computed::AlignContent, PropertyId::AlignContent>(u8"space-around");
+    CHECK(spaceAround.Distribution() == computed::ContentDistribution::SpaceAround);
+    CHECK_FALSE(spaceAround.Positioned().has_value());
+    CHECK(RoundTripAlignment<computed::AlignContent, PropertyId::AlignContent>(*this, u8"safe flex-end")
+          == "safe flow-end");
+    CHECK(RoundTripAlignment<computed::JustifyContent, PropertyId::JustifyContent>(*this, u8"stretch")
+          == "stretch");
+    CHECK(RoundTripAlignment<computed::JustifyContent, PropertyId::JustifyContent>(*this, u8"unsafe left")
+          == "unsafe left");
   }
 
   TEST_CASE("Computed alignments resolve for layout", "[Style][Values][Align]")

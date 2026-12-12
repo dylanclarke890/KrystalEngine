@@ -25,14 +25,80 @@
 
 #include "Krystal.Web/Css/Align/Computed/JustifyItems.hpp"
 
+#include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifyItems.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/LegacyPosition.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+
+namespace krys::web::css::computed
+{
+  used::SelfAlignment JustifyItems::Resolve(Maybe<used::SelfAlignment> valueForDefault) const noexcept
+  {
+    switch (Alternative())
+    {
+      case Kind::Positioned: return detail::UsedSelfAlignment(*Positioned(), Overflow(), valueForDefault);
+      case Kind::Normal:     return valueForDefault.value_or(used::ItemPosition::Normal);
+      case Kind::Stretch:    return {used::ItemPosition::Stretch};
+      case Kind::Baseline:   return detail::UsedSelfAlignment(*Baseline());
+      case Kind::Legacy:
+        if (auto position = Legacy())
+        {
+          return {*FromKeywordId<used::ItemPosition>(ToKeywordId(*position)),
+                  used::OverflowAlignment::Default, used::ItemPositionType::Legacy};
+        }
+        return valueForDefault.value_or(used::ItemPosition::Legacy);
+    }
+    krys_unreachable();
+  }
+}
 
 namespace krys::web::css::traits
 {
   computed::JustifyItems
     ToComputed<computed::JustifyItems>::operator()(const specified::JustifyItems &value) noexcept
   {
-    return computed::ComputedAlignment<computed::JustifyItems>(value);
+    using computed::JustifyItems;
+    return krys::SwitchOn(
+      value, [](keywords::Normal keyword) -> JustifyItems { return keyword; },
+      [](keywords::Stretch keyword) -> JustifyItems { return keyword; },
+      [](const specified::BaselinePosition &value) -> JustifyItems
+      { return {keywords::Baseline {}, computed::detail::ComputedBaselinePreference(value)}; },
+      [](const specified::LegacyAlignment &value) -> JustifyItems
+      {
+        return {keywords::Legacy {},
+                css::ToComputed<computed::LegacyPosition>(value.Get<specified::LegacyPosition>())};
+      },
+      [](keywords::Legacy keyword) -> JustifyItems { return keyword; },
+      [](const specified::PositionalAlignment<
+         specified::OneOf<specified::SelfPosition, keywords::Left, keywords::Right>> &value) -> JustifyItems
+      { return computed::detail::ComputedPositioned<JustifyItems>(value); });
+  }
+
+  void Serialise<computed::JustifyItems>::operator()(StringBuilder &builder,
+                                                     const computed::JustifyItems &value) noexcept
+  {
+    using Kind = computed::JustifyItems::Kind;
+    switch (value.Alternative())
+    {
+      case Kind::Positioned:
+        computed::detail::SerialisePositioned(builder, *value.Positioned(), value.Overflow());
+        return;
+      case Kind::Normal:   builder.Append(u8"normal"); return;
+      case Kind::Stretch:  builder.Append(u8"stretch"); return;
+      case Kind::Baseline: computed::detail::SerialiseBaseline(builder, *value.Baseline()); return;
+      case Kind::Legacy:
+        // `legacy` on its own behaves as `normal` unless the parent's is `legacy` with a position.
+        // https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
+        if (auto position = value.Legacy())
+        {
+          builder.Append(u8"legacy ");
+          css::Serialise(builder, *position);
+          return;
+        }
+        builder.Append(u8"normal");
+        return;
+    }
   }
 }

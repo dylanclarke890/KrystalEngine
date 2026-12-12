@@ -25,14 +25,54 @@
 
 #include "Krystal.Web/Css/Align/Computed/AlignItems.hpp"
 
+#include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
 #include "Krystal.Web/Css/Align/Specified/AlignItems.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+
+namespace krys::web::css::computed
+{
+  used::SelfAlignment AlignItems::Resolve(Maybe<used::SelfAlignment> valueForDefault) const noexcept
+  {
+    switch (Alternative())
+    {
+      case Kind::Positioned: return detail::UsedSelfAlignment(*Positioned(), Overflow(), valueForDefault);
+      case Kind::Normal:     return valueForDefault.value_or(used::ItemPosition::Normal);
+      case Kind::Stretch:    return {used::ItemPosition::Stretch};
+      case Kind::Baseline:   return detail::UsedSelfAlignment(*Baseline());
+    }
+    krys_unreachable();
+  }
+}
 
 namespace krys::web::css::traits
 {
   computed::AlignItems
     ToComputed<computed::AlignItems>::operator()(const specified::AlignItems &value) noexcept
   {
-    return computed::ComputedAlignment<computed::AlignItems>(value);
+    using computed::AlignItems;
+    return krys::SwitchOn(
+      value, [](keywords::Normal keyword) -> AlignItems { return keyword; },
+      [](keywords::Stretch keyword) -> AlignItems { return keyword; },
+      [](const specified::BaselinePosition &value) -> AlignItems
+      { return {keywords::Baseline {}, computed::detail::ComputedBaselinePreference(value)}; },
+      [](const specified::PositionalAlignment<specified::SelfPosition> &value) -> AlignItems
+      { return computed::detail::ComputedPositioned<AlignItems>(value); });
+  }
+
+  void Serialise<computed::AlignItems>::operator()(StringBuilder &builder,
+                                                   const computed::AlignItems &value) noexcept
+  {
+    using Kind = computed::AlignItems::Kind;
+    switch (value.Alternative())
+    {
+      case Kind::Positioned:
+        computed::detail::SerialisePositioned(builder, *value.Positioned(), value.Overflow());
+        return;
+      case Kind::Normal:   builder.Append(u8"normal"); return;
+      case Kind::Stretch:  builder.Append(u8"stretch"); return;
+      case Kind::Baseline: computed::detail::SerialiseBaseline(builder, *value.Baseline()); return;
+    }
   }
 }

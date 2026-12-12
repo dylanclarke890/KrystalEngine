@@ -24,7 +24,9 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexLayout.hpp"
+#include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
+#include "Krystal.Web/Css/Align/Computed/Types/ContentDistribution.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
@@ -628,7 +630,8 @@ namespace krys::web::layout
     auto linesMayStretch = [&]
     {
       auto alignContent = FlexContainerStyle().AlignContent();
-      return alignContent.IsStretch() || alignContent.IsNormal();
+      return alignContent.Distribution() == css::computed::ContentDistribution::Stretch
+             || alignContent.IsNormal();
     };
     if (!linesMayStretch() || !crossAxisAvailableSpace)
     {
@@ -1150,12 +1153,17 @@ namespace krys::web::layout
       {
         return {};
       }
-      return FlexContainerStyle().AlignContent().SwitchOn(
-        [&](const css::keywords::SpaceBetween &) -> LayoutUnit
-        { return distributableCrossSpace / (numberOfLines - 1); },
-        [&](const css::keywords::SpaceAround &) -> LayoutUnit
-        { return distributableCrossSpace / numberOfLines; },
-        [&](const css::keywords::Stretch &) -> LayoutUnit
+      auto distribution = FlexContainerStyle().AlignContent().Distribution();
+      if (!distribution)
+      {
+        return {};
+      }
+      switch (*distribution)
+      {
+        case css::computed::ContentDistribution::SpaceBetween:
+          return distributableCrossSpace / (numberOfLines - 1);
+        case css::computed::ContentDistribution::SpaceAround: return distributableCrossSpace / numberOfLines;
+        case css::computed::ContentDistribution::Stretch:
         {
           // Lines stretch to take up the remaining space. If the leftover free-space is negative,
           // this value is identical to flex-start. Otherwise, the free-space is split equally between all of
@@ -1167,10 +1175,11 @@ namespace krys::web::layout
             lineCrossSize += extraCrossSpaceForEachLine;
           }
           return {};
-        },
-        [&](const css::keywords::SpaceEvenly &) -> LayoutUnit
-        { return distributableCrossSpace / (numberOfLines + 1); },
-        [](const auto &) -> LayoutUnit { return {}; });
+        }
+        case css::computed::ContentDistribution::SpaceEvenly:
+          return distributableCrossSpace / (numberOfLines + 1);
+      }
+      krys_unreachable();
     }();
     for (size_t lineIndex = 1; lineIndex < lineRanges.size(); ++lineIndex)
     {

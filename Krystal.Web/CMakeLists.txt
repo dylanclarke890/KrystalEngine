@@ -383,10 +383,10 @@ set(KRYSTAL_WEB_CLIPBOARDAPI_SOURCES
 set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Computed/Internals/AlignData.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp
-  include/Krystal.Web/Css/Align/Computed/Internals/ContentAlignment.hpp
-  include/Krystal.Web/Css/Align/Computed/Internals/PackedAlignment.hpp
-  include/Krystal.Web/Css/Align/Computed/Internals/SelfAlignment.hpp
+  include/Krystal.Web/Css/Align/Computed/Internals/AlignmentEncoding.hpp
   include/Krystal.Web/Css/Align/Computed/Types/BaselinePreference.hpp
+  include/Krystal.Web/Css/Align/Computed/Types/ContentDistribution.hpp
+  include/Krystal.Web/Css/Align/Computed/Types/LegacyPosition.hpp
   include/Krystal.Web/Css/Align/Computed/Types/OverflowPosition.hpp
   include/Krystal.Web/Css/Align/Specified/AlignContent.hpp
   include/Krystal.Web/Css/Align/Specified/AlignItems.hpp
@@ -1680,8 +1680,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
 )
 
 set(KRYSTAL_WEB_CSS_SOURCES
-  src/Css/Align/Computed/Internals/ContentAlignment.cpp
-  src/Css/Align/Computed/Internals/SelfAlignment.cpp
   src/Css/AnchorPosition/Specified/PositionAreaKeywords.cpp
   src/Css/AnchorPosition/Specified/PositionTryFallback.cpp
   src/Css/Animations/Specified/SingleAnimationName.cpp

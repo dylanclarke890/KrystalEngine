@@ -24,18 +24,58 @@
  */
 
 #include "Krystal.Web/Css/Align/Computed/JustifySelf.hpp"
-#include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
+#include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifySelf.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+
+namespace krys::web::css::computed
+{
+  used::SelfAlignment JustifySelf::Resolve(Maybe<used::SelfAlignment> valueForDefault) const noexcept
+  {
+    switch (Alternative())
+    {
+      case Kind::Positioned:   return detail::UsedSelfAlignment(*Positioned(), Overflow(), valueForDefault);
+      case Kind::Auto:         return valueForDefault.value_or(used::ItemPosition::Auto);
+      case Kind::Stretch:      return {used::ItemPosition::Stretch};
+      case Kind::Baseline:     return detail::UsedSelfAlignment(*Baseline());
+      case Kind::AnchorCenter: return {used::ItemPosition::AnchorCenter};
+    }
+    krys_unreachable();
+  }
+}
 
 namespace krys::web::css::traits
 {
   computed::JustifySelf
     ToComputed<computed::JustifySelf>::operator()(const specified::JustifySelf &value) noexcept
   {
-    return computed::ComputedAlignment<computed::JustifySelf>(value);
+    using computed::JustifySelf;
+    return krys::SwitchOn(
+      value, [](keywords::Auto keyword) -> JustifySelf { return keyword; },
+      [](const specified::JustifySelfPosition &value) -> JustifySelf
+      { return computed::detail::ComputedPositioned<JustifySelf>(value); },
+      [](keywords::Stretch keyword) -> JustifySelf { return keyword; },
+      [](const specified::BaselinePosition &value) -> JustifySelf
+      { return {keywords::Baseline {}, computed::detail::ComputedBaselinePreference(value)}; },
+      [](keywords::AnchorCenter keyword) -> JustifySelf { return keyword; });
+  }
+
+  void Serialise<computed::JustifySelf>::operator()(StringBuilder &builder,
+                                                    const computed::JustifySelf &value) noexcept
+  {
+    using Kind = computed::JustifySelf::Kind;
+    switch (value.Alternative())
+    {
+      case Kind::Positioned:
+        computed::detail::SerialisePositioned(builder, *value.Positioned(), value.Overflow());
+        return;
+      case Kind::Auto:         builder.Append(u8"auto"); return;
+      case Kind::Stretch:      builder.Append(u8"stretch"); return;
+      case Kind::Baseline:     computed::detail::SerialiseBaseline(builder, *value.Baseline()); return;
+      case Kind::AnchorCenter: builder.Append(u8"anchor-center"); return;
+    }
   }
 }
