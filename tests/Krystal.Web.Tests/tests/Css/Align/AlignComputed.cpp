@@ -75,6 +75,41 @@ namespace krys::web::css::tests
     }
   }
 
+  TEST_CASE_METHOD(BuilderFixture, "align-self holds only its computed values", "[Style][Values][Align]")
+  {
+    using computed::AlignSelf;
+    STATIC_REQUIRE(sizeof(AlignSelf) == 1uz);
+    // An overflow position only goes with a position.
+    STATIC_REQUIRE(ConstructibleFrom<AlignSelf, keywords::Center, keywords::Safe>);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<AlignSelf, keywords::Stretch, keywords::Safe>);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<AlignSelf, keywords::Baseline, keywords::Safe>);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<AlignSelf, keywords::Left>);
+
+    auto safeFlexStart = Convert<AlignSelf, PropertyId::AlignSelf>(u8"safe flex-start");
+    CHECK(safeFlexStart.Alternative() == AlignSelf::Kind::Positioned);
+    CHECK(safeFlexStart.Positioned() == AlignSelf::Position::FlowStart);
+    CHECK(safeFlexStart.Overflow() == computed::OverflowPosition::Safe);
+    CHECK(safeFlexStart == AlignSelf {keywords::FlowStart {}, keywords::Safe {}});
+
+    auto lastBaseline = Convert<AlignSelf, PropertyId::AlignSelf>(u8"last baseline");
+    CHECK(lastBaseline.Baseline() == computed::BaselinePreference::Last);
+    CHECK_FALSE(lastBaseline.Positioned().has_value());
+    CHECK_FALSE(lastBaseline.Overflow().has_value());
+
+    CHECK(Convert<AlignSelf, PropertyId::AlignSelf>(u8"auto").IsAuto());
+    CHECK(Convert<AlignSelf, PropertyId::AlignSelf>(u8"normal").IsNormal());
+    CHECK(Convert<AlignSelf, PropertyId::AlignSelf>(u8"stretch").IsStretch());
+    CHECK(Convert<AlignSelf, PropertyId::AlignSelf>(u8"anchor-center").IsAnchorCenter());
+    CHECK_FALSE(AlignSelf {keywords::Center {}}.Overflow().has_value());
+    CHECK_FALSE(AlignSelf {keywords::Stretch {}}.Baseline().has_value());
+
+    CHECK(RoundTripAlignment<AlignSelf, PropertyId::AlignSelf>(*this, u8"first baseline") == "baseline");
+    CHECK(RoundTripAlignment<AlignSelf, PropertyId::AlignSelf>(*this, u8"unsafe self-end")
+          == "unsafe self-end");
+    CHECK(RoundTripAlignment<AlignSelf, PropertyId::AlignSelf>(*this, u8"flex-end") == "flow-end");
+    CHECK(RoundTripAlignment<AlignSelf, PropertyId::AlignSelf>(*this, u8"anchor-center") == "anchor-center");
+  }
+
   TEST_CASE("Computed alignments resolve for layout", "[Style][Values][Align]")
   {
     namespace computed = css::computed;

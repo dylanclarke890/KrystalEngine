@@ -386,6 +386,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Computed/Internals/ContentAlignment.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/PackedAlignment.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/SelfAlignment.hpp
+  include/Krystal.Web/Css/Align/Computed/Types/BaselinePreference.hpp
+  include/Krystal.Web/Css/Align/Computed/Types/OverflowPosition.hpp
   include/Krystal.Web/Css/Align/Specified/AlignContent.hpp
   include/Krystal.Web/Css/Align/Specified/AlignItems.hpp
   include/Krystal.Web/Css/Align/Specified/AlignSelf.hpp
