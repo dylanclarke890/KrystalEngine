@@ -42,7 +42,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Contrast &) const noexcept = default;
   };
 
-  using ContrastFunction = FunctionNotation<ValueId::Contrast, Contrast>;
+  using ContrastFunction = FunctionNotation<KeywordId::Contrast, Contrast>;
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(Contrast, Value)
 }

@@ -39,27 +39,27 @@ namespace krys::web::css::computed
 
     switch (parts.Keyword)
     {
-      case ValueId::Normal: return valueForNormal.value_or(css::computed::ContentPosition::Normal);
-      case ValueId::Baseline:
+      case KeywordId::Normal: return valueForNormal.value_or(css::computed::ContentPosition::Normal);
+      case KeywordId::Baseline:
         return {parts.Baseline == BaselineAlignmentPreferenceKind::Last
                   ? css::computed::ContentPosition::LastBaseline
                   : css::computed::ContentPosition::Baseline};
-      case ValueId::SpaceBetween:
+      case KeywordId::SpaceBetween:
         return {css::computed::ContentPosition::Normal, css::computed::ContentDistribution::SpaceBetween};
-      case ValueId::SpaceAround:
+      case KeywordId::SpaceAround:
         return {css::computed::ContentPosition::Normal, css::computed::ContentDistribution::SpaceAround};
-      case ValueId::SpaceEvenly:
+      case KeywordId::SpaceEvenly:
         return {css::computed::ContentPosition::Normal, css::computed::ContentDistribution::SpaceEvenly};
-      case ValueId::Stretch:
+      case KeywordId::Stretch:
         return {css::computed::ContentPosition::Normal, css::computed::ContentDistribution::Stretch};
-      case ValueId::Center:    return positioned(css::computed::ContentPosition::Center);
-      case ValueId::Start:     return positioned(css::computed::ContentPosition::Start);
-      case ValueId::End:       return positioned(css::computed::ContentPosition::End);
-      case ValueId::FlexStart: return positioned(css::computed::ContentPosition::FlexStart);
-      case ValueId::FlexEnd:   return positioned(css::computed::ContentPosition::FlexEnd);
-      case ValueId::Left:      return positioned(css::computed::ContentPosition::Left);
-      case ValueId::Right:     return positioned(css::computed::ContentPosition::Right);
-      default:                 break;
+      case KeywordId::Center:    return positioned(css::computed::ContentPosition::Center);
+      case KeywordId::Start:     return positioned(css::computed::ContentPosition::Start);
+      case KeywordId::End:       return positioned(css::computed::ContentPosition::End);
+      case KeywordId::FlexStart: return positioned(css::computed::ContentPosition::FlexStart);
+      case KeywordId::FlexEnd:   return positioned(css::computed::ContentPosition::FlexEnd);
+      case KeywordId::Left:      return positioned(css::computed::ContentPosition::Left);
+      case KeywordId::Right:     return positioned(css::computed::ContentPosition::Right);
+      default:                   break;
     }
     krys_unreachable();
   }

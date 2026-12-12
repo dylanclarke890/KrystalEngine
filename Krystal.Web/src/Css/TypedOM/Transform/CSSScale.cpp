@@ -75,7 +75,7 @@ namespace krys::web
     };
     switch (css::specified::TransformFunctionName(function))
     {
-      case css::ValueId::ScaleX:
+      case css::KeywordId::ScaleX:
       {
         if (count == 1)
         {
@@ -83,7 +83,7 @@ namespace krys::web
         }
         break;
       }
-      case css::ValueId::ScaleY:
+      case css::KeywordId::ScaleY:
       {
         if (count == 1)
         {
@@ -91,7 +91,7 @@ namespace krys::web
         }
         break;
       }
-      case css::ValueId::ScaleZ:
+      case css::KeywordId::ScaleZ:
       {
         if (count == 1)
         {
@@ -99,7 +99,7 @@ namespace krys::web
         }
         break;
       }
-      case css::ValueId::Scale:
+      case css::KeywordId::Scale:
       {
         if (count == 1 || count == 2)
         {
@@ -107,7 +107,7 @@ namespace krys::web
         }
         break;
       }
-      case css::ValueId::Scale3d:
+      case css::KeywordId::Scale3d:
       {
         if (count == 3)
         {

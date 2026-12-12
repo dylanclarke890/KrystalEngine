@@ -22,9 +22,9 @@ namespace krys::web::css
   consteval auto EnumKeywords(UserModify) noexcept
   {
     return KeywordTable<UserModify>({
-      {UserModify::ReadOnly, ValueId::ReadOnly},
-      {UserModify::ReadWrite, ValueId::ReadWrite},
-      {UserModify::ReadWritePlaintextOnly, ValueId::ReadWritePlaintextOnly},
+      {UserModify::ReadOnly, KeywordId::ReadOnly},
+      {UserModify::ReadWrite, KeywordId::ReadWrite},
+      {UserModify::ReadWritePlaintextOnly, KeywordId::ReadWritePlaintextOnly},
     });
   }
 }

@@ -42,7 +42,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Invert &) const noexcept = default;
   };
 
-  using InvertFunction = FunctionNotation<ValueId::Invert, Invert>;
+  using InvertFunction = FunctionNotation<KeywordId::Invert, Invert>;
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(Invert, Value)
 }

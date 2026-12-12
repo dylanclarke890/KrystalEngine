@@ -422,7 +422,7 @@ namespace krys::web::css
           blendingKeyframe.AddProperty(resolvedProperty);
         }
       }
-      if (property.ValueId() == ValueId::Revert)
+      if (property.KeywordId() == KeywordId::Revert)
       {
         hasRevert = true;
       }
@@ -565,7 +565,7 @@ namespace krys::web::css
           Ref<KeyframeRule> existingStyleRuleKeyframe = existing->second;
           existingStyleRuleKeyframe->MutableProperties().MergeAndOverrideOnConflict(
             originalKeyframe->Properties());
-          if (existingStyleRuleKeyframe->Keys()[0].RangeName == ValueId::Normal)
+          if (existingStyleRuleKeyframe->Keys()[0].RangeName == KeywordId::Normal)
           {
             continue;
           }
@@ -607,7 +607,7 @@ namespace krys::web::css
       for (const auto &key : keyframeRule->Keys())
       {
         BlendingKeyframe blendingKeyframe(
-          {ConvertValueIdToSingleAnimationRangeName(key.RangeName), key.Offset}, nullptr);
+          {ConvertKeywordIdToSingleAnimationRangeName(key.RangeName), key.Offset}, nullptr);
         blendingKeyframe.SetStyle(
           StyleForKeyframe(element, elementStyle, context, *keyframeRule, blendingKeyframe));
         if (auto timingFunctionProperty =
@@ -713,9 +713,9 @@ namespace krys::web::css
 
     FontCascadeDescription fontDescription;
     fontDescription.Families[0] = generic_font_family_names::StandardFamily();
-    fontDescription.SetKeywordSizeFromIdentifier(ValueId::Medium);
+    fontDescription.SetKeywordSizeFromIdentifier(KeywordId::Medium);
 
-    auto size = FontSizeForKeyword(static_cast<uint32>(ValueId::Medium), false, document);
+    auto size = FontSizeForKeyword(static_cast<uint32>(KeywordId::Medium), false, document);
     fontDescription.SpecifiedSize = size;
     auto computedFontSize = ComputedFontSizeFromSpecifiedSize(
       size, fontDescription.IsAbsoluteSize, element && Is<SVGElement>(*element), style.get(), document);

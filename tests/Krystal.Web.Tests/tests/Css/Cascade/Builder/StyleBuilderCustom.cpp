@@ -234,11 +234,11 @@ namespace krys::web::css::tests
     {
       Apply(PropertyId::FontSize, u8"x-large");
       CHECK(specifiedSize() == 24);
-      CHECK(State->GetFontDescription().KeywordSizeAsIdentifier() == css::ValueId::XLarge);
+      CHECK(State->GetFontDescription().KeywordSizeAsIdentifier() == css::KeywordId::XLarge);
 
       ApplyInitial(PropertyId::FontSize);
       CHECK(specifiedSize() == 16);
-      CHECK(State->GetFontDescription().KeywordSizeAsIdentifier() == css::ValueId::Medium);
+      CHECK(State->GetFontDescription().KeywordSizeAsIdentifier() == css::KeywordId::Medium);
     }
 
     SECTION("Inherited")

@@ -66,8 +66,8 @@ namespace krys::web::css::traits
 
     auto computedStyle = [](const Maybe<CustomIdentifier> &style)
     {
-      return computed::CounterStyle {style ? *style
-                                           : CustomIdentifier {CSSOMStringAtom {ToString(ValueId::Decimal)}}};
+      return computed::CounterStyle {
+        style ? *style : CustomIdentifier {CSSOMStringAtom {ToString(KeywordId::Decimal)}}};
     };
 
     auto computedItem = [&](const specified::ContentItem &item) -> Computed::ListItem

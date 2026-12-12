@@ -1637,7 +1637,7 @@ namespace krys::web
     {
       return _linkColor;
     }
-    return css::specified::ColorFromKeyword(css::ValueId::WebkitLink, StyleColorOptions(&style));
+    return css::specified::ColorFromKeyword(css::KeywordId::WebkitLink, StyleColorOptions(&style));
   }
 
   DOMString Document::VlinkColor() const noexcept
@@ -5124,7 +5124,7 @@ namespace krys::web
     {
       return _activeLinkColor;
     }
-    return css::specified::ColorFromKeyword(css::ValueId::WebkitActivelink, StyleColorOptions(&style));
+    return css::specified::ColorFromKeyword(css::KeywordId::WebkitActivelink, StyleColorOptions(&style));
   }
 
   void Document::ResetLinkColor() noexcept

@@ -179,15 +179,15 @@ namespace krys::web::css
     }
 
     return SwitchOn(
-      specified::InitialValueForLonghand(longhand), [&](ValueId initialValue)
-      { return property.ValueId() == initialValue; }, [&](specified::InitialNumericValue initialValue)
+      specified::InitialValueForLonghand(longhand), [&](KeywordId initialValue)
+      { return property.KeywordId() == initialValue; }, [&](specified::InitialNumericValue initialValue)
       { return IsNumber(property, initialValue.Number, initialValue.Type); });
   }
 
   CSSOMStringView InitialValueTextForLonghand(PropertyId longhand) noexcept
   {
     return SwitchOn(
-      specified::InitialValueForLonghand(longhand), [](ValueId value) { return ToString(value); },
+      specified::InitialValueForLonghand(longhand), [](KeywordId value) { return ToString(value); },
       [](specified::InitialNumericValue initialValue) -> CSSOMStringView
       {
         switch (initialValue.Type)
@@ -268,10 +268,10 @@ namespace krys::web::css
       });
   }
 
-  ValueId InitialValueIdForLonghand(PropertyId longhand) noexcept
+  KeywordId InitialKeywordIdForLonghand(PropertyId longhand) noexcept
   {
     return SwitchOn(
-      specified::InitialValueForLonghand(longhand), [](ValueId value) { return value; },
-      [](specified::InitialNumericValue) { return ValueId::Invalid; });
+      specified::InitialValueForLonghand(longhand), [](KeywordId value) { return value; },
+      [](specified::InitialNumericValue) { return KeywordId::Invalid; });
   }
 }

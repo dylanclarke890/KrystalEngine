@@ -39,7 +39,7 @@ namespace krys::web::css::traits
   {
     using specified::ListStyleType;
 
-    if (parse_property::ConsumeIdent<ValueId::None>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::None>(tokens))
     {
       return ListStyleType {keywords::None {}};
     }

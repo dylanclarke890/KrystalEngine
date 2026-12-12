@@ -11,7 +11,7 @@ namespace krys::web::tests
     auto &root = fixture.ById(u8"e");
     fixture.Select(fixture.TextIn(u8"e"), 1, 2);
 
-    auto apply = [&](css::PropertyId property, css::ValueId value, EditAction action)
+    auto apply = [&](css::PropertyId property, css::KeywordId value, EditAction action)
     {
       auto style = EditingStyle::Create(property, value);
       ApplyStyleCommand::Create(*fixture.Document, style.get(), action)->Apply();
@@ -26,21 +26,21 @@ namespace krys::web::tests
 
     SECTION("Bold is a b element")
     {
-      apply(css::PropertyId::FontWeight, css::ValueId::Bold, EditAction::Bold);
+      apply(css::PropertyId::FontWeight, css::KeywordId::Bold, EditAction::Bold);
       CHECK(Narrow(fixture.InnerHTML(root)) == "a<b>b</b>c");
       CHECK(Narrow(fixture.GetEditor().SelectedText()) == "b");
     }
 
     SECTION("Italic is an i element")
     {
-      apply(css::PropertyId::FontStyle, css::ValueId::Italic, EditAction::Italics);
+      apply(css::PropertyId::FontStyle, css::KeywordId::Italic, EditAction::Italics);
       CHECK(Narrow(fixture.InnerHTML(root)) == "a<i>b</i>c");
     }
 
     SECTION("Removing bold unwraps the b element")
     {
-      apply(css::PropertyId::FontWeight, css::ValueId::Bold, EditAction::Bold);
-      apply(css::PropertyId::FontWeight, css::ValueId::Normal, EditAction::Bold);
+      apply(css::PropertyId::FontWeight, css::KeywordId::Bold, EditAction::Bold);
+      apply(css::PropertyId::FontWeight, css::KeywordId::Normal, EditAction::Bold);
       CHECK(Narrow(fixture.InnerHTML(root)) == "abc");
     }
 
@@ -59,7 +59,7 @@ namespace krys::web::tests
 
     SECTION("Styling is undone as one step")
     {
-      apply(css::PropertyId::FontWeight, css::ValueId::Bold, EditAction::Bold);
+      apply(css::PropertyId::FontWeight, css::KeywordId::Bold, EditAction::Bold);
       CHECK(fixture.Client->UndoStack.size() == 1);
       CHECK(fixture.Run(u8"Undo"));
       CHECK(Narrow(fixture.InnerHTML(root)) == "abc");

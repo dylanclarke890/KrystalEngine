@@ -49,10 +49,10 @@ namespace krys::web::css
   consteval auto EnumKeywords(BreakInside) noexcept
   {
     return KeywordTable<BreakInside>({
-      {BreakInside::Auto, ValueId::Auto},
-      {BreakInside::Avoid, ValueId::Avoid},
-      {BreakInside::AvoidColumn, ValueId::AvoidColumn},
-      {BreakInside::AvoidPage, ValueId::AvoidPage},
+      {BreakInside::Auto, KeywordId::Auto},
+      {BreakInside::Avoid, KeywordId::Avoid},
+      {BreakInside::AvoidColumn, KeywordId::AvoidColumn},
+      {BreakInside::AvoidPage, KeywordId::AvoidPage},
     });
   }
 }

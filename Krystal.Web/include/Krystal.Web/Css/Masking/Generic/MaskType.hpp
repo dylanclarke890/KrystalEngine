@@ -46,8 +46,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(MaskType) noexcept
   {
     return KeywordTable<MaskType>({
-      {MaskType::Luminance, ValueId::Luminance},
-      {MaskType::Alpha, ValueId::Alpha},
+      {MaskType::Luminance, KeywordId::Luminance},
+      {MaskType::Alpha, KeywordId::Alpha},
     });
   }
 }

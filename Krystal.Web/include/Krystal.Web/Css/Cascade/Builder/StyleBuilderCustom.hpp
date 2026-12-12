@@ -31,7 +31,6 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
@@ -41,6 +40,7 @@
 #include "Krystal.Web/Css/Lists/Specified/CounterIncrement.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterReset.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterSet.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Properties/PropertySpecified.hpp"
 #include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
@@ -93,7 +93,8 @@ namespace krys::web::css
 
     /// @brief Applies what the system font @p keyword, set by a `font` shorthand such as `font: caption`,
     /// sets the longhand @p id to; returns false for the longhands it leaves at their initial value.
-    KRYS_NODISCARD static bool ApplySystemFont(PropertyId id, StyleBuilderState &, ValueId keyword) noexcept;
+    KRYS_NODISCARD static bool ApplySystemFont(PropertyId id, StyleBuilderState &,
+                                               KeywordId keyword) noexcept;
 
   private:
     static void ResetUsedZoom(StyleBuilderState &) noexcept;
@@ -325,8 +326,8 @@ namespace krys::web::css
     // We need to adjust the size to account for the generic family change from monospace to non-monospace.
     if (fontDescription.UseFixedDefaultSize())
     {
-      if (ValueId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
-          sizeIdentifier != ValueId::Invalid)
+      if (KeywordId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
+          sizeIdentifier != KeywordId::Invalid)
       {
         builderState.SetFontDescriptionFontSize(
           css::FontSizeForKeyword(static_cast<uint32>(sizeIdentifier), false, builderState.GetDocument()));
@@ -357,8 +358,8 @@ namespace krys::web::css
 
     if (fontDescription.UseFixedDefaultSize() != oldFamilyUsedFixedDefaultSize)
     {
-      if (ValueId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
-          sizeIdentifier != ValueId::Invalid)
+      if (KeywordId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
+          sizeIdentifier != KeywordId::Invalid)
       {
         builderState.SetFontDescriptionFontSize(css::FontSizeForKeyword(
           static_cast<uint32>(sizeIdentifier), !oldFamilyUsedFixedDefaultSize, builderState.GetDocument()));
@@ -373,7 +374,7 @@ namespace krys::web::css
   }
 
   inline bool StyleBuilderCustom::ApplySystemFont(PropertyId id, StyleBuilderState &builderState,
-                                                  ValueId keyword) noexcept
+                                                  KeywordId keyword) noexcept
   {
     krys_debug_assert(parse_property::IsSystemFontShorthand(keyword));
     const auto &font = builderState.GetDocument()
@@ -394,7 +395,7 @@ namespace krys::web::css
         }
         return true;
       case PropertyId::FontSize:
-        builderState.SetFontDescriptionKeywordSizeFromIdentifier(ValueId::Invalid);
+        builderState.SetFontDescriptionKeywordSizeFromIdentifier(KeywordId::Invalid);
         builderState.SetFontDescriptionIsAbsoluteSize(true);
         if (font.Size >= 0)
         {
@@ -508,7 +509,7 @@ namespace krys::web::css
   inline void StyleBuilderCustom::ApplyInitialFontSize(StyleBuilderState &builderState) noexcept
   {
     auto fontDescription = builderState.GetFontDescription();
-    float size = css::FontSizeForKeyword(static_cast<uint32>(ValueId::Medium),
+    float size = css::FontSizeForKeyword(static_cast<uint32>(KeywordId::Medium),
                                          fontDescription.UseFixedDefaultSize(), builderState.GetDocument());
 
     if (size < 0)
@@ -516,7 +517,7 @@ namespace krys::web::css
       return;
     }
 
-    fontDescription.SetKeywordSizeFromIdentifier(ValueId::Medium);
+    fontDescription.SetKeywordSizeFromIdentifier(KeywordId::Medium);
     builderState.SetFontSize(fontDescription, size);
     builderState.SetFontDescription(krys::move(fontDescription));
   }
@@ -637,7 +638,7 @@ namespace krys::web::css
                                                      const specified::FontSize &value) noexcept
   {
     auto &fontDescription = builderState.GetFontDescription();
-    builderState.SetFontDescriptionKeywordSizeFromIdentifier(ValueId::Invalid);
+    builderState.SetFontDescriptionKeywordSizeFromIdentifier(KeywordId::Invalid);
 
     float parentSize = builderState.ParentStyle().GetFontDescription().SpecifiedSize;
     bool parentIsAbsoluteSize = builderState.ParentStyle().GetFontDescription().IsAbsoluteSize;
@@ -653,7 +654,7 @@ namespace krys::web::css
       [&](keywords::Math) { return relativeToParent(DetermineMathDepthScale(builderState) * parentSize); },
       [&](keywords::InternalRubyText)
       { return relativeToParent(DetermineRubyTextSizeMultiplier(builderState) * parentSize); },
-      [&]<ValueId C>(KeywordValueConstant<C>)
+      [&]<KeywordId C>(KeywordValueConstant<C>)
       {
         builderState.SetFontDescriptionIsAbsoluteSize(false);
         builderState.SetFontDescriptionKeywordSizeFromIdentifier(C);

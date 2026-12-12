@@ -46,11 +46,11 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(TextEdgeOver) noexcept
   {
     return KeywordTable<TextEdgeOver>({
-      {TextEdgeOver::Text, ValueId::Text},
-      {TextEdgeOver::Ideographic, ValueId::Ideographic},
-      {TextEdgeOver::IdeographicInk, ValueId::IdeographicInk},
-      {TextEdgeOver::Cap, ValueId::Cap},
-      {TextEdgeOver::Ex, ValueId::Ex},
+      {TextEdgeOver::Text, KeywordId::Text},
+      {TextEdgeOver::Ideographic, KeywordId::Ideographic},
+      {TextEdgeOver::IdeographicInk, KeywordId::IdeographicInk},
+      {TextEdgeOver::Cap, KeywordId::Cap},
+      {TextEdgeOver::Ex, KeywordId::Ex},
     });
   }
 
@@ -66,10 +66,10 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(TextEdgeUnder) noexcept
   {
     return KeywordTable<TextEdgeUnder>({
-      {TextEdgeUnder::Text, ValueId::Text},
-      {TextEdgeUnder::Ideographic, ValueId::Ideographic},
-      {TextEdgeUnder::IdeographicInk, ValueId::IdeographicInk},
-      {TextEdgeUnder::Alphabetic, ValueId::Alphabetic},
+      {TextEdgeUnder::Text, KeywordId::Text},
+      {TextEdgeUnder::Ideographic, KeywordId::Ideographic},
+      {TextEdgeUnder::IdeographicInk, KeywordId::IdeographicInk},
+      {TextEdgeUnder::Alphabetic, KeywordId::Alphabetic},
     });
   }
 

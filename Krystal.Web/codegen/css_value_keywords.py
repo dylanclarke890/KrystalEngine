@@ -46,13 +46,13 @@ def generate(args: argparse.Namespace):
     output_hpp_dir = args.output_headers_dir
 
     generation_context = GenerationContext(parsed_values, verbose=args.verbose, gperf_executable=args.gperf_executable, output_hpp_dir=output_hpp_dir)
-    generation_context.generate_css_value_id_hpp()
-    generation_context.generate_css_value_id_gperf()
+    generation_context.generate_keyword_id_hpp()
+    generation_context.generate_keyword_id_gperf()
 
     output_cpp_dir = args.output_sources_dir
     run_gperf(
         gperf_executable=args.gperf_executable,
-        filename="ValueId",
+        filename="KeywordId",
         output_cpp_dir=os.path.join(output_cpp_dir, "Css/Values/Keywords"),
         remove_gperf_file=True,
     )
@@ -119,7 +119,7 @@ class Value:
 
     @property
     def id(self):
-        return f"ValueId::{self.id_without_prefix}"
+        return f"KeywordId::{self.id_without_prefix}"
 
 
 def attribute_from_attribute_string(
@@ -153,8 +153,8 @@ class GenerationContext:
 
     number_of_predefined_values = 1
 
-    def generate_css_value_id_hpp(self):
-        output_path = os.path.join(self.output_hpp_dir, "Krystal.Web/Css/Values/Keywords/ValueId.hpp")
+    def generate_keyword_id_hpp(self):
+        output_path = os.path.join(self.output_hpp_dir, "Krystal.Web/Css/Values/Keywords/KeywordId.hpp")
         os.makedirs(os.path.dirname(output_path), exist_ok=True)
         with open(output_path, "w") as output_file:
             writer = Writer(output_file)
@@ -173,7 +173,7 @@ class GenerationContext:
                 self._generate_hpp_constant_aliases(to=writer)
 
     def _generate_hpp_property_constants(self, *, to: Writer):
-        with to.enum_class_block(name="ValueId", underlying_type="uint16"):
+        with to.enum_class_block(name="KeywordId", underlying_type="uint16"):
             to.enum_member(name="Invalid", value=0)
             count = GenerationContext.number_of_predefined_values
             max_length = 0
@@ -189,13 +189,13 @@ class GenerationContext:
 
     def _generate_hpp_forward_declarations(self, *, to: Writer):
         to.write_block("""\
-            KRYS_NODISCARD ValueId FindValueKeyword(CSSOMStringView characters) noexcept;
+            KRYS_NODISCARD KeywordId FindValueKeyword(CSSOMStringView characters) noexcept;
 
-            KRYS_NODISCARD CSSOMStringView ToString(ValueId id) noexcept;
+            KRYS_NODISCARD CSSOMStringView ToString(KeywordId id) noexcept;
             
             /// @brief When serializing a CSS keyword, it should be converted to ASCII lowercase.
             /// @see https://drafts.csswg.org/cssom/#serialize-a-css-component-value
-            KRYS_NODISCARD CSSOMStringView ToLower(ValueId id) noexcept;
+            KRYS_NODISCARD CSSOMStringView ToLower(KeywordId id) noexcept;
             """)
 
     def _generate_hpp_constant_aliases(self, *, to: Writer):
@@ -204,8 +204,8 @@ class GenerationContext:
                 to.write(f"using {value.id_without_prefix} = KeywordValueConstant<{value.id}>;")
             to.newline()
 
-    def generate_css_value_id_gperf(self):
-        with open("ValueId.gperf", "w") as output_file:
+    def generate_keyword_id_gperf(self):
+        with open("KeywordId.gperf", "w") as output_file:
             writer = Writer(output_file)
 
             self._generate_gperf_prelude(to=writer)
@@ -217,7 +217,7 @@ class GenerationContext:
     def _generate_gperf_prelude(self, *, to: Writer):
         with to.block(block_start="%{", block_end="%}", indent=False):
             to.cpp_prelude(
-                for_header="Krystal.Web/Css/Values/Keywords/ValueId.hpp",
+                for_header="Krystal.Web/Css/Values/Keywords/KeywordId.hpp",
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Core/Containers/SmallList.hpp",
@@ -275,13 +275,13 @@ class GenerationContext:
 
     def _generate_lookup_functions(self, *, to: Writer):
         to.write(textwrap.dedent("""
-            ValueId FindValueKeyword(CSSOMStringView characters) noexcept
+            KeywordId FindValueKeyword(CSSOMStringView characters) noexcept
             {
                 auto* value = ValueKeywordsHash::in_word_set(reinterpret_cast<const char*>(characters.data()), characters.size());
-                return value ? static_cast<ValueId>(value->id) : ValueId::Invalid;
+                return value ? static_cast<KeywordId>(value->id) : KeywordId::Invalid;
             }
 
-            CSSOMStringView ToString(ValueId id) noexcept
+            CSSOMStringView ToString(KeywordId id) noexcept
             {
                 if (static_cast<uint16>(id) >= TotalValueKeywords)
                 {
@@ -291,7 +291,7 @@ class GenerationContext:
                 return KeywordNamesList[static_cast<uint16>(id)];
             }
 
-            CSSOMStringView ToLower(ValueId id) noexcept
+            CSSOMStringView ToLower(KeywordId id) noexcept
             {
                 if (static_cast<uint16>(id) >= TotalValueKeywords)
                 {

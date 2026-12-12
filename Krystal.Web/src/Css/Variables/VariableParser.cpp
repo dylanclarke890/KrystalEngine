@@ -138,7 +138,7 @@ namespace krys::web::css
             result.HasEmptyTopLevelBraceBlock = true;
           }
 
-          if (token.FunctionId() == ValueId::Var)
+          if (token.FunctionId() == KeywordId::Var)
           {
             if (!IsValidVariableReference(block, parserContext))
             {
@@ -147,7 +147,7 @@ namespace krys::web::css
             result.HasReferences = true;
             continue;
           }
-          if (token.FunctionId() == ValueId::Env)
+          if (token.FunctionId() == KeywordId::Env)
           {
             if (!IsValidConstantReference(block, parserContext))
             {
@@ -298,8 +298,8 @@ namespace krys::web::css
       if (range.Peek().Type() == TokenType::Ident)
       {
         auto rangeCopy = range;
-        auto id = range.ConsumeIncludingWhitespace().ValueId();
-        if (auto keyword = FromValueId<GlobalKeyword>(id); range.IsAtEnd() && keyword)
+        auto id = range.ConsumeIncludingWhitespace().KeywordId();
+        if (auto keyword = FromKeywordId<GlobalKeyword>(id); range.IsAtEnd() && keyword)
         {
           return VariableType {.Keyword = *keyword};
         }

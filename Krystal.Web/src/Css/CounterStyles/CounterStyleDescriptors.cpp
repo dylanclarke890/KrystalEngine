@@ -66,64 +66,64 @@ namespace krys::web::css
   CounterStyleSystem ToCounterStyleSystem(const specified::CounterStyleSystemDescriptor &system) noexcept
   {
     auto systemKeyword = krys::SwitchOn(
-      system.Value, [](const specified::FixedCounterStyleSystem &) { return ValueId::Fixed; },
-      [](const specified::ExtendsCounterStyleSystem &) { return ValueId::Extends; },
+      system.Value, [](const specified::FixedCounterStyleSystem &) { return KeywordId::Fixed; },
+      [](const specified::ExtendsCounterStyleSystem &) { return KeywordId::Extends; },
       [](auto keyword) { return keyword.Value; });
     switch (systemKeyword)
     {
-      case ValueId::Cyclic:
+      case KeywordId::Cyclic:
       {
         return CounterStyleSystem::Cyclic;
       }
-      case ValueId::Fixed:
+      case KeywordId::Fixed:
       {
         return CounterStyleSystem::Fixed;
       }
-      case ValueId::Symbolic:
+      case KeywordId::Symbolic:
       {
         return CounterStyleSystem::Symbolic;
       }
-      case ValueId::Alphabetic:
+      case KeywordId::Alphabetic:
       {
         return CounterStyleSystem::Alphabetic;
       }
-      case ValueId::Numeric:
+      case KeywordId::Numeric:
       {
         return CounterStyleSystem::Numeric;
       }
-      case ValueId::Additive:
+      case KeywordId::Additive:
       {
         return CounterStyleSystem::Additive;
       }
-      case ValueId::InternalDisclosureClosed:
+      case KeywordId::InternalDisclosureClosed:
       {
         return CounterStyleSystem::DisclosureClosed;
       }
-      case ValueId::InternalDisclosureOpen:
+      case KeywordId::InternalDisclosureOpen:
       {
         return CounterStyleSystem::DisclosureOpen;
       }
-      case ValueId::InternalSimplifiedChineseInformal:
+      case KeywordId::InternalSimplifiedChineseInformal:
       {
         return CounterStyleSystem::SimplifiedChineseInformal;
       }
-      case ValueId::InternalSimplifiedChineseFormal:
+      case KeywordId::InternalSimplifiedChineseFormal:
       {
         return CounterStyleSystem::SimplifiedChineseFormal;
       }
-      case ValueId::InternalTraditionalChineseInformal:
+      case KeywordId::InternalTraditionalChineseInformal:
       {
         return CounterStyleSystem::TraditionalChineseInformal;
       }
-      case ValueId::InternalTraditionalChineseFormal:
+      case KeywordId::InternalTraditionalChineseFormal:
       {
         return CounterStyleSystem::TraditionalChineseFormal;
       }
-      case ValueId::InternalEthiopicNumeric:
+      case KeywordId::InternalEthiopicNumeric:
       {
         return CounterStyleSystem::EthiopicNumeric;
       }
-      case ValueId::Extends:
+      case KeywordId::Extends:
       {
         return CounterStyleSystem::Extends;
       }

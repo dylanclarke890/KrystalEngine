@@ -40,8 +40,8 @@
 #include "Krystal.Web/Css/Syntax/NumericValue.hpp"
 #include "Krystal.Web/Css/Syntax/TokenSerialisationMode.hpp"
 #include "Krystal.Web/Css/Syntax/TokenType.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
 namespace krys::web::css
 {
@@ -49,11 +49,11 @@ namespace krys::web::css
   class Token
   {
   private:
-    using ValueIdStorage = std::underlying_type_t<css::ValueId>;
+    using KeywordIdStorage = std::underlying_type_t<css::KeywordId>;
 
-    /// @brief Marks `_valueId` as not looked up yet.
-    constexpr static ValueIdStorage UncachedValueId = std::numeric_limits<ValueIdStorage>::max();
-    static_assert(TotalValueKeywords < UncachedValueId);
+    /// @brief Marks `_keywordId` as not looked up yet.
+    constexpr static KeywordIdStorage UncachedKeywordId = std::numeric_limits<KeywordIdStorage>::max();
+    static_assert(TotalValueKeywords < UncachedKeywordId);
 
     TokenType _type : EnumBitWidth<TokenType> {TokenType::Uninitialized};
     BlockTokenType _blockType : EnumBitWidth<BlockTokenType> {BlockTokenType::None};
@@ -65,7 +65,7 @@ namespace krys::web::css
     char32 _delimiter {0};
     char32 _unicodeRangeStart {0};
     char32 _unicodeRangeEnd {0};
-    mutable ValueIdStorage _valueId {UncachedValueId};
+    mutable KeywordIdStorage _keywordId {UncachedKeywordId};
     // For numeric and whitespace tokens, the original text is stored first and a dimension's unit after it.
     uint32 _originalTextLength {0};
     SmallList<char8, 32uz> _codePoints;
@@ -157,21 +157,21 @@ namespace krys::web::css
       return _delimiter;
     }
 
-    KRYS_NODISCARD css::ValueId ValueId() const noexcept
+    KRYS_NODISCARD css::KeywordId KeywordId() const noexcept
     {
       if (_type != TokenType::Ident)
       {
-        return css::ValueId::Invalid;
+        return css::KeywordId::Invalid;
       }
 
       return IdentOrFunctionId();
     }
 
-    KRYS_NODISCARD css::ValueId FunctionId() const noexcept
+    KRYS_NODISCARD css::KeywordId FunctionId() const noexcept
     {
       if (_type != TokenType::Function)
       {
-        return css::ValueId::Invalid;
+        return css::KeywordId::Invalid;
       }
 
       return IdentOrFunctionId();
@@ -284,21 +284,21 @@ namespace krys::web::css
                    TokenSerialisationMode mode = TokenSerialisationMode::Normal) const noexcept;
 
   private:
-    KRYS_NODISCARD css::ValueId IdentOrFunctionId() const noexcept
+    KRYS_NODISCARD css::KeywordId IdentOrFunctionId() const noexcept
     {
       krys_debug_assert(_type == TokenType::Ident || _type == TokenType::Function);
 
-      if (_valueId == UncachedValueId)
+      if (_keywordId == UncachedKeywordId)
       {
-        _valueId = static_cast<ValueIdStorage>(ValueIdFromName(IdentCodePoints()));
+        _keywordId = static_cast<KeywordIdStorage>(KeywordIdFromName(IdentCodePoints()));
       }
 
-      return static_cast<css::ValueId>(_valueId);
+      return static_cast<css::KeywordId>(_keywordId);
     }
 
     void AppendDataInternal(utf32_stringview codePoints) noexcept
     {
-      _valueId = UncachedValueId;
+      _keywordId = UncachedKeywordId;
       _codePoints.clear();
       AppendEncoded(codePoints);
     }

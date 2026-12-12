@@ -22,8 +22,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(CommandAffinity) noexcept
   {
     return KeywordTable<CommandAffinity>({
-      {CommandAffinity::By, ValueId::By},
-      {CommandAffinity::To, ValueId::To},
+      {CommandAffinity::By, KeywordId::By},
+      {CommandAffinity::To, KeywordId::To},
     });
   }
 
@@ -42,8 +42,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(ArcSweep) noexcept
   {
     return KeywordTable<ArcSweep>({
-      {ArcSweep::Cw, ValueId::Cw},
-      {ArcSweep::Ccw, ValueId::Ccw},
+      {ArcSweep::Cw, KeywordId::Cw},
+      {ArcSweep::Ccw, KeywordId::Ccw},
     });
   }
 
@@ -62,8 +62,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(ArcSize) noexcept
   {
     return KeywordTable<ArcSize>({
-      {ArcSize::Large, ValueId::Large},
-      {ArcSize::Small, ValueId::Small},
+      {ArcSize::Large, KeywordId::Large},
+      {ArcSize::Small, KeywordId::Small},
     });
   }
 
@@ -83,9 +83,9 @@ namespace krys::web::css
   consteval auto EnumKeywords(ControlPointAnchor) noexcept
   {
     return KeywordTable<ControlPointAnchor>({
-      {ControlPointAnchor::Start, ValueId::Start},
-      {ControlPointAnchor::End, ValueId::End},
-      {ControlPointAnchor::Origin, ValueId::Origin},
+      {ControlPointAnchor::Start, KeywordId::Start},
+      {ControlPointAnchor::End, KeywordId::End},
+      {ControlPointAnchor::Origin, KeywordId::Origin},
     });
   }
 }

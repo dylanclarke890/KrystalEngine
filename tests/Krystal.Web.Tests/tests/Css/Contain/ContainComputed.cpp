@@ -28,7 +28,7 @@ namespace krys::web::css::tests
     auto list = Convert<Contain, PropertyId::Contain>(u8"inline-size layout");
     CHECK(list == Contain {ContainValue::InlineSize, ContainValue::Layout});
     CHECK(Serialised(list) == "inline-size layout");
-    CHECK(css::FromValueId<ContainValue>(css::ToValueId(ContainValue::Paint)) == ContainValue::Paint);
+    CHECK(css::FromKeywordId<ContainValue>(css::ToKeywordId(ContainValue::Paint)) == ContainValue::Paint);
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style container queries' keywords", "[Style][Values][Contain]")
@@ -37,8 +37,8 @@ namespace krys::web::css::tests
 
     auto containRoundTrips = []<typename T>(std::initializer_list<T> values)
     {
-      return std::ranges::all_of(values,
-                                 [](T value) { return css::FromValueId<T>(css::ToValueId(value)) == value; });
+      return std::ranges::all_of(values, [](T value)
+                                 { return css::FromKeywordId<T>(css::ToKeywordId(value)) == value; });
     };
 
     SECTION("container-name")

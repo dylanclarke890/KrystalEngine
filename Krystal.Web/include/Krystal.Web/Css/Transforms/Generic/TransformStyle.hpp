@@ -46,8 +46,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(TransformStyle) noexcept
   {
     return KeywordTable<TransformStyle>({
-      {TransformStyle::Flat, ValueId::Flat},
-      {TransformStyle::Preserve3D, ValueId::Preserve3d},
+      {TransformStyle::Flat, KeywordId::Flat},
+      {TransformStyle::Preserve3D, KeywordId::Preserve3d},
     });
   }
 }

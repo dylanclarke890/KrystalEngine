@@ -62,7 +62,7 @@ namespace krys::web
       {
         if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"all"))
         {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::Clear, css::ValueId::Both);
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::Clear, css::KeywordId::Both);
         }
         else
         {

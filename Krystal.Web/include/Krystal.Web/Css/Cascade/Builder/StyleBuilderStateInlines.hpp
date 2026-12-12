@@ -97,7 +97,7 @@ namespace krys::web::css
     ((fontCascade.*updates)(), ...);
   }
 
-  inline void StyleBuilderState::SetFontDescriptionKeywordSizeFromIdentifier(ValueId identifier) noexcept
+  inline void StyleBuilderState::SetFontDescriptionKeywordSizeFromIdentifier(KeywordId identifier) noexcept
   {
     if (_style.GetFontDescription().KeywordSizeAsIdentifier() == identifier)
     {

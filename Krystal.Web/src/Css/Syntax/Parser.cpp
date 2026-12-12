@@ -664,7 +664,7 @@ namespace krys::web::css
         // "The CSS-wide keywords are reserved for future use, and cause the rule to be invalid at parse time
         // if
         // used as an <ident> in the <layer-name>." https://drafts.csswg.org/css-cascade-5/#layer-names
-        if (IsGlobalKeyword(nameToken.ValueId()))
+        if (IsGlobalKeyword(nameToken.KeywordId()))
         {
           return null;
         }
@@ -1066,7 +1066,7 @@ namespace krys::web::css
       // According to the CSS Values specification, identifier-based keyframe names
       // are not allowed to be CSS wide keywords or "default". And CSS Animations
       // additionally excludes the "none" keyword.
-      if (!IsValidCustomIdentifier(nameToken.ValueId()) || nameToken.ValueId() == ValueId::None)
+      if (!IsValidCustomIdentifier(nameToken.KeywordId()) || nameToken.KeywordId() == KeywordId::None)
       {
         return nullptr;
       }
@@ -1513,7 +1513,7 @@ namespace krys::web::css
 
     auto declarations = ConsumeDeclarationListInNewNestingContext(block, RuleType::Keyframe);
 
-    return KeyframeRule::Create(Span<const Pair<ValueId, double>>(keyList.data(), keyList.size()),
+    return KeyframeRule::Create(Span<const Pair<KeywordId, double>>(keyList.data(), keyList.size()),
                                 CreateStyleProperties(declarations, _context.Mode));
   }
 

@@ -23,7 +23,7 @@ namespace krys::web
     KRYS_NODISCARD Ref<css::KeyframeRule> EmptyKeyframeRule(double key) noexcept
     {
       auto keyframe = css::KeyframeRule::Create(css::MutableStyleProperties::Create());
-      keyframe->SetKey({css::ValueId::Invalid, key});
+      keyframe->SetKey({css::KeywordId::Invalid, key});
       return keyframe;
     }
 
@@ -62,12 +62,12 @@ namespace krys::web
     {
       return null;
     }
-    switch (composition->ValueId())
+    switch (composition->KeywordId())
     {
-      case css::ValueId::Add:        return CompositeOperation::Add;
-      case css::ValueId::Accumulate: return CompositeOperation::Accumulate;
-      case css::ValueId::Replace:    return CompositeOperation::Replace;
-      default:                       return null;
+      case css::KeywordId::Add:        return CompositeOperation::Add;
+      case css::KeywordId::Accumulate: return CompositeOperation::Accumulate;
+      case css::KeywordId::Replace:    return CompositeOperation::Replace;
+      default:                         return null;
     }
   }
 
@@ -422,17 +422,17 @@ namespace krys::web
       else
       {
         auto propertyId = property.Id();
-        auto valueId = property.ValueId();
-        if (valueId == css::ValueId::Inherit)
+        auto keywordId = property.KeywordId();
+        if (keywordId == css::KeywordId::Inherit)
         {
           _propertiesSetToInherit.insert(propertyId);
         }
-        else if (valueId == css::ValueId::Currentcolor)
+        else if (keywordId == css::KeywordId::Currentcolor)
         {
           _propertiesSetToCurrentColor.insert(propertyId);
         }
         else if (!_usesRelativeFontWeight && propertyId == css::PropertyId::FontWeight
-                 && (valueId == css::ValueId::Bolder || valueId == css::ValueId::Lighter))
+                 && (keywordId == css::KeywordId::Bolder || keywordId == css::KeywordId::Lighter))
         {
           _usesRelativeFontWeight = true;
         }

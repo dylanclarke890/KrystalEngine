@@ -76,7 +76,7 @@ namespace krys::web::css
   }
 
   auto VariableReference::ResolveVariableFallback(const CSSOMStringAtom &variableName, TokenRange range,
-                                                  ValueId functionId, StyleBuilder &builder) const noexcept
+                                                  KeywordId functionId, StyleBuilder &builder) const noexcept
     -> Pair<FallbackResult, List<Token>>
   {
     krys_debug_assert(range.IsAtEnd() || range.Peek().Type() == TokenType::Comma);
@@ -90,7 +90,7 @@ namespace krys::web::css
 
     auto tokens = ResolveTokenRange(range, builder);
 
-    if (functionId == ValueId::Var)
+    if (functionId == KeywordId::Var)
     {
       const auto *registered =
         builder.State().GetDocument().StyleScope().GetCustomPropertyRegistry().Get(variableName);
@@ -119,10 +119,10 @@ namespace krys::web::css
   namespace
   {
     KRYS_NODISCARD const computed::CustomProperty *
-      PropertyValueForVariableName(const CSSOMStringAtom &variableName, ValueId functionId,
+      PropertyValueForVariableName(const CSSOMStringAtom &variableName, KeywordId functionId,
                                    StyleBuilder &builder) noexcept
     {
-      if (functionId == ValueId::Env)
+      if (functionId == KeywordId::Env)
       {
         // FIXME: The document's constant properties (`ConstantPropertyMap`: the safe area and fullscreen
         // insets) come with the page.
@@ -136,10 +136,10 @@ namespace krys::web::css
     }
   }
 
-  bool VariableReference::ResolveVariableReference(TokenRange range, ValueId functionId, List<Token> &tokens,
-                                                   StyleBuilder &builder) const noexcept
+  bool VariableReference::ResolveVariableReference(TokenRange range, KeywordId functionId,
+                                                   List<Token> &tokens, StyleBuilder &builder) const noexcept
   {
-    krys_debug_assert(functionId == ValueId::Var || functionId == ValueId::Env);
+    krys_debug_assert(functionId == KeywordId::Var || functionId == KeywordId::Env);
 
     range.DiscardWhitespace();
     krys_debug_assert(range.Peek().Type() == TokenType::Ident);
@@ -187,7 +187,7 @@ namespace krys::web::css
     while (!range.IsAtEnd())
     {
       auto functionId = range.Peek().FunctionId();
-      if (functionId == ValueId::Var || functionId == ValueId::Env)
+      if (functionId == KeywordId::Var || functionId == KeywordId::Env)
       {
         if (!ResolveVariableReference(range.ConsumeBlock(), functionId, tokens, builder))
         {
@@ -212,7 +212,7 @@ namespace krys::web::css
     auto range = _data->TokenRange();
 
     auto functionId = range.Peek().FunctionId();
-    if (functionId != ValueId::Var && functionId != ValueId::Env)
+    if (functionId != KeywordId::Var && functionId != KeywordId::Env)
     {
       return;
     }

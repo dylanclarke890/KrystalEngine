@@ -42,7 +42,7 @@ namespace krys::web::css::tests
     CHECK(TableKeywordToText<PropertyId::TableLayout>(u8"fixed") == "fixed");
 
     Property property {PropertyId::CaptionSide, specified::CaptionSide::Bottom};
-    CHECK(property.ValueId() == ValueId::Bottom);
+    CHECK(property.KeywordId() == KeywordId::Bottom);
     REQUIRE(property.TryGet<specified::CaptionSide>());
     CHECK(*property.TryGet<specified::CaptionSide>() == specified::CaptionSide::Bottom);
     CHECK_FALSE(property.TryGet<specified::EmptyCells>());

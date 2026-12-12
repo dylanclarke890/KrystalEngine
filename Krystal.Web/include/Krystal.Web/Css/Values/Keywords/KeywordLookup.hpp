@@ -3,7 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 namespace krys::web::css
 {
@@ -13,9 +13,9 @@ namespace krys::web::css
   KRYS_NODISCARD PropertyId PropertyIdFromName(CSSOMStringView name) noexcept;
 
   /// @brief Looks up a value keyword by name, ignoring ASCII case.
-  /// @return The keyword, or ValueId::Invalid if the name is empty, too long, contains non-ASCII characters
+  /// @return The keyword, or KeywordId::Invalid if the name is empty, too long, contains non-ASCII characters
   /// or isn't a known keyword.
-  KRYS_NODISCARD ValueId ValueIdFromName(CSSOMStringView name) noexcept;
+  KRYS_NODISCARD KeywordId KeywordIdFromName(CSSOMStringView name) noexcept;
 
   /// @brief Whether `propertyName` is a custom property name (`--` followed by at least one character).
   KRYS_NODISCARD bool IsCustomPropertyName(CSSOMStringView propertyName) noexcept;

@@ -65,7 +65,7 @@ namespace krys::web::css::mq
   {
     struct State
     {
-      Maybe<ValueId> InFunctionId;
+      Maybe<KeywordId> InFunctionId;
     };
 
     KRYS_NODISCARD static Maybe<Condition> ConsumeCondition(TokenRange &tokens,
@@ -80,7 +80,7 @@ namespace krys::web::css::mq
     {
       if (tokens.Peek().Type() == TokenType::Ident)
       {
-        if (tokens.Peek().ValueId() == ValueId::Not)
+        if (tokens.Peek().KeywordId() == KeywordId::Not)
         {
           tokens.DiscardIncludingWhitespace();
           auto query = ConsumeQueryInParens(tokens, context, state);
@@ -102,11 +102,11 @@ namespace krys::web::css::mq
         {
           return {};
         }
-        if (operatorToken.ValueId() == ValueId::And)
+        if (operatorToken.KeywordId() == KeywordId::And)
         {
           return LogicalOperator::And;
         }
-        if (operatorToken.ValueId() == ValueId::Or)
+        if (operatorToken.KeywordId() == KeywordId::Or)
         {
           return LogicalOperator::Or;
         }
@@ -144,7 +144,7 @@ namespace krys::web::css::mq
     KRYS_NODISCARD static Maybe<QueryInParens>
       ConsumeQueryInParens(TokenRange &tokens, const ParserContext &context, State &state) noexcept
     {
-      Maybe<ValueId> functionId;
+      Maybe<KeywordId> functionId;
 
       if (tokens.Peek().Type() == TokenType::Function)
       {
@@ -219,7 +219,7 @@ namespace krys::web::css::mq
       return feature;
     }
 
-    KRYS_NODISCARD static bool IsValidFunctionId(ValueId) noexcept
+    KRYS_NODISCARD static bool IsValidFunctionId(KeywordId) noexcept
     {
       return false;
     }

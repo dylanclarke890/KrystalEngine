@@ -299,7 +299,8 @@ namespace krys::web::css
     // multiplying by our scale factor.
     float size = [&]
     {
-      if (ValueId sizeIdentifier = childFont.KeywordSizeAsIdentifier(); sizeIdentifier != ValueId::Invalid)
+      if (KeywordId sizeIdentifier = childFont.KeywordSizeAsIdentifier();
+          sizeIdentifier != KeywordId::Invalid)
       {
         return css::FontSizeForKeyword(static_cast<uint32>(sizeIdentifier), childFont.UseFixedDefaultSize(),
                                        GetDocument());

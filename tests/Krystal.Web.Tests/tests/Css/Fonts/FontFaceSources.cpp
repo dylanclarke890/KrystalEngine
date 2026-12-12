@@ -7,17 +7,17 @@ namespace krys::web::css::tests
 {
   TEST_CASE("FontTechnology", "[CSS][Fonts][FontFaceSources]")
   {
-    CHECK(ToLower(ToValueId(FontTechnology::ColorColrv0)) == u8"color-colrv0");
-    CHECK(ToLower(ToValueId(FontTechnology::ColorColrv1)) == u8"color-colrv1");
-    CHECK(ToLower(ToValueId(FontTechnology::ColorCbdt)) == u8"color-cbdt");
-    CHECK(ToLower(ToValueId(FontTechnology::ColorSbix)) == u8"color-sbix");
-    CHECK(ToLower(ToValueId(FontTechnology::ColorSvg)) == u8"color-svg");
-    CHECK(ToLower(ToValueId(FontTechnology::FeaturesAat)) == u8"features-aat");
-    CHECK(ToLower(ToValueId(FontTechnology::FeaturesGraphite)) == u8"features-graphite");
-    CHECK(ToLower(ToValueId(FontTechnology::FeaturesOpentype)) == u8"features-opentype");
-    CHECK(ToLower(ToValueId(FontTechnology::Incremental)) == u8"incremental");
-    CHECK(ToLower(ToValueId(FontTechnology::Palettes)) == u8"palettes");
-    CHECK(ToLower(ToValueId(FontTechnology::Variations)) == u8"variations");
+    CHECK(ToLower(ToKeywordId(FontTechnology::ColorColrv0)) == u8"color-colrv0");
+    CHECK(ToLower(ToKeywordId(FontTechnology::ColorColrv1)) == u8"color-colrv1");
+    CHECK(ToLower(ToKeywordId(FontTechnology::ColorCbdt)) == u8"color-cbdt");
+    CHECK(ToLower(ToKeywordId(FontTechnology::ColorSbix)) == u8"color-sbix");
+    CHECK(ToLower(ToKeywordId(FontTechnology::ColorSvg)) == u8"color-svg");
+    CHECK(ToLower(ToKeywordId(FontTechnology::FeaturesAat)) == u8"features-aat");
+    CHECK(ToLower(ToKeywordId(FontTechnology::FeaturesGraphite)) == u8"features-graphite");
+    CHECK(ToLower(ToKeywordId(FontTechnology::FeaturesOpentype)) == u8"features-opentype");
+    CHECK(ToLower(ToKeywordId(FontTechnology::Incremental)) == u8"incremental");
+    CHECK(ToLower(ToKeywordId(FontTechnology::Palettes)) == u8"palettes");
+    CHECK(ToLower(ToKeywordId(FontTechnology::Variations)) == u8"variations");
   }
 
   namespace

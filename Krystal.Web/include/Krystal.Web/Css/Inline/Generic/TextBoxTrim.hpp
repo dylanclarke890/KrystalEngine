@@ -48,10 +48,10 @@ namespace krys::web::css
   consteval auto EnumKeywords(TextBoxTrim) noexcept
   {
     return KeywordTable<TextBoxTrim>({
-      {TextBoxTrim::None, ValueId::None},
-      {TextBoxTrim::TrimStart, ValueId::TrimStart},
-      {TextBoxTrim::TrimEnd, ValueId::TrimEnd},
-      {TextBoxTrim::TrimBoth, ValueId::TrimBoth},
+      {TextBoxTrim::None, KeywordId::None},
+      {TextBoxTrim::TrimStart, KeywordId::TrimStart},
+      {TextBoxTrim::TrimEnd, KeywordId::TrimEnd},
+      {TextBoxTrim::TrimBoth, KeywordId::TrimBoth},
     });
   }
 }

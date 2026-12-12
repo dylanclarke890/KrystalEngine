@@ -54,7 +54,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Ellipse &) const noexcept = default;
   };
 
-  using EllipseFunction = FunctionNotation<ValueId::Ellipse, Ellipse>;
+  using EllipseFunction = FunctionNotation<KeywordId::Ellipse, Ellipse>;
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const Ellipse &value) noexcept

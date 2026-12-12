@@ -47,8 +47,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(InputSecurity) noexcept
   {
     return KeywordTable<InputSecurity>({
-      {InputSecurity::Auto, ValueId::Auto},
-      {InputSecurity::None, ValueId::None},
+      {InputSecurity::Auto, KeywordId::Auto},
+      {InputSecurity::None, KeywordId::None},
     });
   }
 }

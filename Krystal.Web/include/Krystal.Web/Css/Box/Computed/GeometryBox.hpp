@@ -23,13 +23,13 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(GeometryBox) noexcept
   {
     return KeywordTable<GeometryBox>({
-      {GeometryBox::MarginBox, ValueId::MarginBox},
-      {GeometryBox::BorderBox, ValueId::BorderBox},
-      {GeometryBox::PaddingBox, ValueId::PaddingBox},
-      {GeometryBox::ContentBox, ValueId::ContentBox},
-      {GeometryBox::FillBox, ValueId::FillBox},
-      {GeometryBox::StrokeBox, ValueId::StrokeBox},
-      {GeometryBox::ViewBox, ValueId::ViewBox},
+      {GeometryBox::MarginBox, KeywordId::MarginBox},
+      {GeometryBox::BorderBox, KeywordId::BorderBox},
+      {GeometryBox::PaddingBox, KeywordId::PaddingBox},
+      {GeometryBox::ContentBox, KeywordId::ContentBox},
+      {GeometryBox::FillBox, KeywordId::FillBox},
+      {GeometryBox::StrokeBox, KeywordId::StrokeBox},
+      {GeometryBox::ViewBox, KeywordId::ViewBox},
     });
   }
 

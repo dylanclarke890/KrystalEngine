@@ -110,9 +110,9 @@ namespace krys::web::css::cq
     }
   }
 
-  bool ContainerQueryParser::IsValidFunctionId(ValueId functionId) noexcept
+  bool ContainerQueryParser::IsValidFunctionId(KeywordId functionId) noexcept
   {
-    return functionId == ValueId::Style;
+    return functionId == KeywordId::Style;
   }
 
   // https://drafts.csswg.org/css-conditional-5/#typedef-style-range
@@ -120,7 +120,7 @@ namespace krys::web::css::cq
                                                                 const ParserContext &context,
                                                                 State &state) noexcept
   {
-    if (state.InFunctionId != ValueId::Style)
+    if (state.InFunctionId != KeywordId::Style)
     {
       return {};
     }
@@ -226,7 +226,7 @@ namespace krys::web::css::cq
                                                                       const ParserContext &context,
                                                                       State &state) noexcept
   {
-    if (state.InFunctionId == ValueId::Style)
+    if (state.InFunctionId == KeywordId::Style)
     {
       return &features::Style();
     }

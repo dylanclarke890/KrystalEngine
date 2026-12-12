@@ -55,7 +55,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const computed::Path &) const noexcept = default;
   };
 
-  using PathFunction = FunctionNotation<ValueId::Path, computed::Path>;
+  using PathFunction = FunctionNotation<KeywordId::Path, computed::Path>;
 
   template <size_t I>
   const auto &get(const computed::Path &value)

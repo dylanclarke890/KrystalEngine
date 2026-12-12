@@ -39,7 +39,7 @@ namespace krys::web::css::traits
   {
     auto copy = tokens;
     Maybe<keywords::Fill> fill;
-    if (parse_property::ConsumeIdent<ValueId::Fill>(copy))
+    if (parse_property::ConsumeIdent<KeywordId::Fill>(copy))
     {
       fill = keywords::Fill {};
     }
@@ -50,7 +50,7 @@ namespace krys::web::css::traits
       return null;
     }
 
-    if (parse_property::ConsumeIdent<ValueId::Fill>(copy))
+    if (parse_property::ConsumeIdent<KeywordId::Fill>(copy))
     {
       if (fill)
       {

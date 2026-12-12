@@ -40,7 +40,7 @@ namespace krys::web::css::traits
     auto copy = tokens;
     auto radius = css::Parse<specified::Circle::RadialSize>(copy, state, options);
     Maybe<specified::Position> position;
-    if (parse_property::ConsumeIdent<ValueId::At>(copy))
+    if (parse_property::ConsumeIdent<KeywordId::At>(copy))
     {
       position = css::Parse<specified::Position>(copy, state, options);
       if (!position)

@@ -51,10 +51,10 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(SpeakAsValue) noexcept
   {
     return KeywordTable<SpeakAsValue>({
-      {SpeakAsValue::SpellOut, ValueId::SpellOut},
-      {SpeakAsValue::Digits, ValueId::Digits},
-      {SpeakAsValue::LiteralPunctuation, ValueId::LiteralPunctuation},
-      {SpeakAsValue::NoPunctuation, ValueId::NoPunctuation},
+      {SpeakAsValue::SpellOut, KeywordId::SpellOut},
+      {SpeakAsValue::Digits, KeywordId::Digits},
+      {SpeakAsValue::LiteralPunctuation, KeywordId::LiteralPunctuation},
+      {SpeakAsValue::NoPunctuation, KeywordId::NoPunctuation},
     });
   }
 

@@ -359,24 +359,24 @@ namespace krys::web::css
   // Physical sides (left/right/top/bottom) can only be used in certain inset properties. "For example, left
   // is usable in left, right, or the logical inset properties that refer to the horizontal axis." See:
   // https://drafts.csswg.org/css-anchor-position-1/#typedef-anchor-side
-  static bool AnchorSideMatchesInsetProperty(ValueId anchorSideID, BoxAxis physicalAxis) noexcept
+  static bool AnchorSideMatchesInsetProperty(KeywordId anchorSideID, BoxAxis physicalAxis) noexcept
   {
     switch (anchorSideID)
     {
-      case ValueId::Inside:
-      case ValueId::Outside:
-      case ValueId::Start:
-      case ValueId::End:
-      case ValueId::SelfStart:
-      case ValueId::SelfEnd:
-      case ValueId::Center:
-      case ValueId::Invalid: // percentage
+      case KeywordId::Inside:
+      case KeywordId::Outside:
+      case KeywordId::Start:
+      case KeywordId::End:
+      case KeywordId::SelfStart:
+      case KeywordId::SelfEnd:
+      case KeywordId::Center:
+      case KeywordId::Invalid: // percentage
         return true;
-      case ValueId::Top:
-      case ValueId::Bottom: return BoxAxis::Vertical == physicalAxis;
-      case ValueId::Left:
-      case ValueId::Right:  return BoxAxis::Horizontal == physicalAxis;
-      default:              krys_debug_assert(false); return false;
+      case KeywordId::Top:
+      case KeywordId::Bottom: return BoxAxis::Vertical == physicalAxis;
+      case KeywordId::Left:
+      case KeywordId::Right:  return BoxAxis::Horizontal == physicalAxis;
+      default:                krys_debug_assert(false); return false;
     }
   }
 
@@ -675,24 +675,24 @@ namespace krys::web::css
 
     auto anchorPercentage = [&]() -> double
     {
-      if (const auto *anchorSideID = std::get_if<ValueId>(&anchorSide))
+      if (const auto *anchorSideID = std::get_if<KeywordId>(&anchorSide))
       {
         switch (*anchorSideID)
         {
-          case ValueId::Center:    return 0.5;
-          case ValueId::Start:     return 0;
-          case ValueId::End:       return 1;
-          case ValueId::SelfStart: return constraints.IsOpposing() ? 1 : 0;
-          case ValueId::SelfEnd:   return constraints.IsOpposing() ? 0 : 1;
+          case KeywordId::Center:    return 0.5;
+          case KeywordId::Start:     return 0;
+          case KeywordId::End:       return 1;
+          case KeywordId::SelfStart: return constraints.IsOpposing() ? 1 : 0;
+          case KeywordId::SelfEnd:   return constraints.IsOpposing() ? 0 : 1;
 
-          case ValueId::Top:       return constraints.ContainingWritingMode().IsAnyTopToBottom() ? 0 : 1;
-          case ValueId::Bottom:    return constraints.ContainingWritingMode().IsAnyTopToBottom() ? 1 : 0;
-          case ValueId::Left:      return constraints.ContainingWritingMode().IsAnyLeftToRight() ? 0 : 1;
-          case ValueId::Right:     return constraints.ContainingWritingMode().IsAnyLeftToRight() ? 1 : 0;
+          case KeywordId::Top:       return constraints.ContainingWritingMode().IsAnyTopToBottom() ? 0 : 1;
+          case KeywordId::Bottom:    return constraints.ContainingWritingMode().IsAnyTopToBottom() ? 1 : 0;
+          case KeywordId::Left:      return constraints.ContainingWritingMode().IsAnyLeftToRight() ? 0 : 1;
+          case KeywordId::Right:     return constraints.ContainingWritingMode().IsAnyLeftToRight() ? 1 : 0;
 
-          case ValueId::Inside:
+          case KeywordId::Inside:
             return IsInsetPropertyContainerStartSide(insetPropertyID, constraints) != isFlipped ? 0 : 1;
-          case ValueId::Outside:
+          case KeywordId::Outside:
             return IsInsetPropertyContainerStartSide(insetPropertyID, constraints) != isFlipped ? 1 : 0;
 
           default: krys_debug_assert(false); return 0;
@@ -860,7 +860,7 @@ namespace krys::web::css
       // If its <anchor-side> specifies a physical keyword, it’s being used in an inset property in that axis.
       // (For example, left can only be used in left, right, or a logical inset property in the horizontal
       // axis.)
-      if (const auto *sideID = std::get_if<ValueId>(&side);
+      if (const auto *sideID = std::get_if<KeywordId>(&side);
           sideID
           && !AnchorSideMatchesInsetProperty(
             *sideID, MapInsetPropertyToPhysicalAxis(propertyID, style.GetWritingMode())))
@@ -1803,8 +1803,8 @@ namespace krys::web::css
     return propertyID;
   }
 
-  KRYS_NODISCARD static ValueId
-    ResolvePositionTryFallbackValueForSelfPosition(PropertyId propertyID, ValueId position,
+  KRYS_NODISCARD static KeywordId
+    ResolvePositionTryFallbackValueForSelfPosition(PropertyId propertyID, KeywordId position,
                                                    WritingMode writingMode,
                                                    const StyleBuilderPositionTryFallback &fallback) noexcept
   {
@@ -1813,25 +1813,25 @@ namespace krys::web::css
 
     krys_debug_assert(propertyID == PropertyId::AlignSelf || propertyID == PropertyId::JustifySelf);
 
-    auto flipSidedPosition = [](ValueId position) -> ValueId
+    auto flipSidedPosition = [](KeywordId position) -> KeywordId
     {
       // Swap to the "opposite" position if the current position is "sided".
       // If there is no opposite value, nothing is changed.
       switch (position)
       {
-        case ValueId::Start:     return ValueId::End;
-        case ValueId::End:       return ValueId::Start;
-        case ValueId::SelfStart: return ValueId::SelfEnd;
-        case ValueId::SelfEnd:   return ValueId::SelfStart;
-        case ValueId::FlexStart: return ValueId::FlexEnd;
-        case ValueId::FlexEnd:   return ValueId::FlexStart;
-        case ValueId::Left:      return ValueId::Right;
-        case ValueId::Right:     return ValueId::Left;
-        default:                 return position;
+        case KeywordId::Start:     return KeywordId::End;
+        case KeywordId::End:       return KeywordId::Start;
+        case KeywordId::SelfStart: return KeywordId::SelfEnd;
+        case KeywordId::SelfEnd:   return KeywordId::SelfStart;
+        case KeywordId::FlexStart: return KeywordId::FlexEnd;
+        case KeywordId::FlexEnd:   return KeywordId::FlexStart;
+        case KeywordId::Left:      return KeywordId::Right;
+        case KeywordId::Right:     return KeywordId::Left;
+        default:                   return position;
       }
     };
 
-    auto flipStart = [](WritingMode writingMode, ValueId position) -> ValueId
+    auto flipStart = [](WritingMode writingMode, KeywordId position) -> KeywordId
     {
       // `justify-self` additionally takes `left`/`right`, `align-self` doesn't. When applying `flip-start`,
       // `justify-self` gets swapped with `align-self`. So if we're resolving `justify-self` (which later gets
@@ -1839,9 +1839,9 @@ namespace krys::web::css
       // `self-start`/`self-end`.
       switch (position)
       {
-        case ValueId::Left:  return writingMode.IsBidiLTR() ? ValueId::SelfStart : ValueId::SelfEnd;
-        case ValueId::Right: return writingMode.IsBidiLTR() ? ValueId::SelfEnd : ValueId::SelfStart;
-        default:             return position;
+        case KeywordId::Left:  return writingMode.IsBidiLTR() ? KeywordId::SelfStart : KeywordId::SelfEnd;
+        case KeywordId::Right: return writingMode.IsBidiLTR() ? KeywordId::SelfEnd : KeywordId::SelfStart;
+        default:               return position;
       }
     };
 
@@ -1899,7 +1899,7 @@ namespace krys::web::css
         using A = remove_cvref_t<decltype(alternative)>;
         if constexpr (specified::IsPositionWithOverflow<A>)
         {
-          auto position = css::FromValueId<Position>(flip(css::ToValueId(alternative.Position)));
+          auto position = css::FromKeywordId<Position>(flip(css::ToKeywordId(alternative.Position)));
           if (!position)
           {
             return null;
@@ -1917,7 +1917,7 @@ namespace krys::web::css
     PropertyId declared, PropertyId applied, const Property &property, WritingMode writingMode,
     const StyleBuilderPositionTryFallback &fallback) noexcept
   {
-    auto flip = [&](ValueId position)
+    auto flip = [&](KeywordId position)
     {
       return ResolvePositionTryFallbackValueForSelfPosition(declared, position, writingMode, fallback);
     };

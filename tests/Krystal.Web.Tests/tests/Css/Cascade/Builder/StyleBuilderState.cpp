@@ -127,7 +127,7 @@ namespace krys::web::css::tests
 
     SECTION("Setting a value that's already set leaves the font clean")
     {
-      State->SetFontDescriptionKeywordSizeFromIdentifier(css::ValueId::Medium);
+      State->SetFontDescriptionKeywordSizeFromIdentifier(css::KeywordId::Medium);
       State->SetFontDescriptionIsAbsoluteSize(false);
       State->SetFontDescriptionFontSize(16);
       CHECK_FALSE(State->FontDirty());
@@ -158,9 +158,9 @@ namespace krys::web::css::tests
 
     SECTION("Keyword sizes")
     {
-      State->SetFontDescriptionKeywordSizeFromIdentifier(css::ValueId::Large);
+      State->SetFontDescriptionKeywordSizeFromIdentifier(css::KeywordId::Large);
       CHECK(State->FontDirty());
-      CHECK(Style.GetFontDescription().KeywordSizeAsIdentifier() == css::ValueId::Large);
+      CHECK(Style.GetFontDescription().KeywordSizeAsIdentifier() == css::KeywordId::Large);
     }
 
     SECTION("Variant groups set each of their parts")

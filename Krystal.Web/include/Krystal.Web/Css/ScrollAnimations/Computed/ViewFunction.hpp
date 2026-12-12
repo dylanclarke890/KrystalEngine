@@ -48,7 +48,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const ViewFunctionParameters &) const noexcept = default;
   };
 
-  using ViewFunction = FunctionNotation<ValueId::View, ViewFunctionParameters>;
+  using ViewFunction = FunctionNotation<KeywordId::View, ViewFunctionParameters>;
 }
 
 namespace krys::web::css::traits

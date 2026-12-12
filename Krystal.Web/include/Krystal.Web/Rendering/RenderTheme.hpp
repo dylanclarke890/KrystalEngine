@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Sizing/Computed/MinimumSize.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Platform/Choosers/PopupMenuStyle.hpp"
@@ -313,7 +313,7 @@ namespace krys::web
     }
 
     // System fonts and colors for CSS.
-    KRYS_NODISCARD virtual Colour SystemColor(css::ValueId, css::ColorOptions) const noexcept;
+    KRYS_NODISCARD virtual Colour SystemColor(css::KeywordId, css::ColorOptions) const noexcept;
 
     KRYS_NODISCARD virtual int32 MinimumMenuListSize(const css::ComputedStyle &) const noexcept
     {

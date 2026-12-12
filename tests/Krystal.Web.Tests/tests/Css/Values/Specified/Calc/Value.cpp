@@ -42,10 +42,10 @@ namespace krys::web::css::specified::calc::tests
     auto em = Create(css::NumericKind::Length, All, Num(2.0, UnitType::em), Type::CreateLength(), true);
     CHECK(em->DoubleValue(NoConversionDataRequiredTag {}) == 0.0);
 
-    SymbolTable symbols {{ValueId::Alpha, UnitType::Number, 0.25}};
+    SymbolTable symbols {{KeywordId::Alpha, UnitType::Number, 0.25}};
     auto symbol =
       Create(css::NumericKind::Number, All,
-             CreateChild(Symbol {.Id = ValueId::Alpha, .Unit = UnitType::Number}), Type::CreateNumber());
+             CreateChild(Symbol {.Id = KeywordId::Alpha, .Unit = UnitType::Number}), Type::CreateNumber());
     CHECK(symbol->DoubleValue(NoConversionDataRequiredTag {}, symbols) == 0.25);
   }
 
@@ -73,10 +73,10 @@ namespace krys::web::css::specified::calc::tests
     CHECK(again.get() == simplified.get());
 
     // Symbols are substituted during simplification.
-    SymbolTable symbols {{ValueId::Alpha, UnitType::Number, 0.25}};
+    SymbolTable symbols {{KeywordId::Alpha, UnitType::Number, 0.25}};
     auto symbol =
       Create(css::NumericKind::Number, All,
-             CreateChild(Symbol {.Id = ValueId::Alpha, .Unit = UnitType::Number}), Type::CreateNumber());
+             CreateChild(Symbol {.Id = KeywordId::Alpha, .Unit = UnitType::Number}), Type::CreateNumber());
     CHECK(symbol->CopySimplified(NoConversionDataRequiredTag {}, symbols)->CssText() == u8"calc(0.25)");
   }
 

@@ -49,8 +49,8 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(TextEmphasisFill) noexcept
   {
     return KeywordTable<TextEmphasisFill>({
-      {TextEmphasisFill::Filled, ValueId::Filled},
-      {TextEmphasisFill::Open, ValueId::Open},
+      {TextEmphasisFill::Filled, KeywordId::Filled},
+      {TextEmphasisFill::Open, KeywordId::Open},
     });
   }
 
@@ -67,11 +67,11 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(TextEmphasisMark) noexcept
   {
     return KeywordTable<TextEmphasisMark>({
-      {TextEmphasisMark::Dot, ValueId::Dot},
-      {TextEmphasisMark::Circle, ValueId::Circle},
-      {TextEmphasisMark::DoubleCircle, ValueId::DoubleCircle},
-      {TextEmphasisMark::Triangle, ValueId::Triangle},
-      {TextEmphasisMark::Sesame, ValueId::Sesame},
+      {TextEmphasisMark::Dot, KeywordId::Dot},
+      {TextEmphasisMark::Circle, KeywordId::Circle},
+      {TextEmphasisMark::DoubleCircle, KeywordId::DoubleCircle},
+      {TextEmphasisMark::Triangle, KeywordId::Triangle},
+      {TextEmphasisMark::Sesame, KeywordId::Sesame},
     });
   }
 

@@ -45,8 +45,8 @@ namespace krys::web
     }
     if (localName == u8"wrap")
     {
-      style.SetProperty(css::PropertyId::WhiteSpaceCollapse, css::ValueId::Preserve);
-      style.SetProperty(css::PropertyId::TextWrapMode, css::ValueId::Wrap);
+      style.SetProperty(css::PropertyId::WhiteSpaceCollapse, css::KeywordId::Preserve);
+      style.SetProperty(css::PropertyId::TextWrapMode, css::KeywordId::Wrap);
       return;
     }
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);

@@ -420,7 +420,7 @@ namespace krys::web::css::parse_property
                                             const specified::GradientColorStopList<TStop> &stops) noexcept
   {
     // We detect whether stops use legacy vs. non-legacy CSS color syntax using the following rules:
-    //  - A ValueId is always considered legacy since all keyword based colors are considered legacy by the
+    //  - A KeywordId is always considered legacy since all keyword based colors are considered legacy by the
     //    spec.
     //  - An actual Color value is considered legacy if it is stored as 8-bit sRGB.
     //
@@ -469,15 +469,15 @@ namespace krys::web::css::parse_property
     Ellipse,
   };
 
-  KRYS_NODISCARD static Maybe<ShapeKeyword> ShapeKeywordFromValueId(ValueId id) noexcept
+  KRYS_NODISCARD static Maybe<ShapeKeyword> ShapeKeywordFromKeywordId(KeywordId id) noexcept
   {
     switch (id)
     {
-      case ValueId::Circle:
+      case KeywordId::Circle:
       {
         return ShapeKeyword::Circle;
       }
-      case ValueId::Ellipse:
+      case KeywordId::Ellipse:
       {
         return ShapeKeyword::Ellipse;
       }
@@ -508,7 +508,7 @@ namespace krys::web::css::traits
     {
       Maybe<specified::HorizontalSide> horizontal;
       Maybe<specified::VerticalSide> vertical;
-      if (!parse_property::ConsumeIdent<ValueId::To>(tokens)
+      if (!parse_property::ConsumeIdent<KeywordId::To>(tokens)
           || !parse_property::ConsumeAnyOrder(tokens, state, horizontal, vertical))
       {
         return null;
@@ -523,7 +523,7 @@ namespace krys::web::css::traits
 
     Maybe<ColourInterpolationMethod> colorInterpolationMethod;
 
-    if (copy.Peek().ValueId() == ValueId::In)
+    if (copy.Peek().KeywordId() == KeywordId::In)
     {
       colorInterpolationMethod = parse_property::ConsumeColorInterpolationMethod(copy, state);
       if (!colorInterpolationMethod)
@@ -541,7 +541,7 @@ namespace krys::web::css::traits
     {
       gradientLine = GradientLine {krys::move(*angle)};
     }
-    else if (copy.Peek().ValueId() == ValueId::To)
+    else if (copy.Peek().KeywordId() == KeywordId::To)
     {
       auto keywordGradientLine = consumeKeywordGradientLine(copy);
       if (!keywordGradientLine)
@@ -551,7 +551,7 @@ namespace krys::web::css::traits
       gradientLine = krys::move(*keywordGradientLine);
     }
 
-    if (gradientLine && !colorInterpolationMethod && copy.Peek().ValueId() == ValueId::In)
+    if (gradientLine && !colorInterpolationMethod && copy.Peek().KeywordId() == KeywordId::In)
     {
       colorInterpolationMethod = parse_property::ConsumeColorInterpolationMethod(copy, state);
       if (!colorInterpolationMethod)
@@ -599,7 +599,7 @@ namespace krys::web::css::traits
 
     Maybe<ColourInterpolationMethod> colorInterpolationMethod;
 
-    if (copy.Peek().ValueId() == ValueId::In)
+    if (copy.Peek().KeywordId() == KeywordId::In)
     {
       colorInterpolationMethod = parse_property::ConsumeColorInterpolationMethod(copy, state);
       if (!colorInterpolationMethod)
@@ -625,7 +625,7 @@ namespace krys::web::css::traits
     {
       if (copy.Peek().Type() == TokenType::Ident)
       {
-        if (auto peekedShape = parse_property::ShapeKeywordFromValueId(copy.Peek().ValueId()))
+        if (auto peekedShape = parse_property::ShapeKeywordFromKeywordId(copy.Peek().KeywordId()))
         {
           if (shape)
           {
@@ -634,7 +634,8 @@ namespace krys::web::css::traits
           shape = *peekedShape;
           copy.DiscardIncludingWhitespace();
         }
-        else if (auto peekedExtent = FromValueId<specified::RadialGradient::Extent>(copy.Peek().ValueId()))
+        else if (auto peekedExtent =
+                   FromKeywordId<specified::RadialGradient::Extent>(copy.Peek().KeywordId()))
         {
           if (size)
           {
@@ -688,7 +689,7 @@ namespace krys::web::css::traits
     }
 
     Maybe<specified::Position> position;
-    if (parse_property::ConsumeIdent<ValueId::At>(copy))
+    if (parse_property::ConsumeIdent<KeywordId::At>(copy))
     {
       position = css::Parse<specified::Position>(copy, state);
       if (!position)
@@ -697,7 +698,7 @@ namespace krys::web::css::traits
       }
     }
 
-    if ((shape || size || position) && !colorInterpolationMethod && copy.Peek().ValueId() == ValueId::In)
+    if ((shape || size || position) && !colorInterpolationMethod && copy.Peek().KeywordId() == KeywordId::In)
     {
       colorInterpolationMethod = parse_property::ConsumeColorInterpolationMethod(copy, state);
       if (!colorInterpolationMethod)
@@ -860,7 +861,7 @@ namespace krys::web::css::traits
 
     Maybe<ColourInterpolationMethod> colorInterpolationMethod;
 
-    if (copy.Peek().ValueId() == ValueId::In)
+    if (copy.Peek().KeywordId() == KeywordId::In)
     {
       colorInterpolationMethod = parse_property::ConsumeColorInterpolationMethod(copy, state);
       if (!colorInterpolationMethod)
@@ -873,7 +874,7 @@ namespace krys::web::css::traits
     // https://drafts.csswg.org/css-images-4/#typedef-conic-gradient-syntax
 
     Maybe<specified::Angle<>> angle;
-    if (parse_property::ConsumeIdent<ValueId::From>(copy))
+    if (parse_property::ConsumeIdent<KeywordId::From>(copy))
     {
       angle = css::Parse<specified::Angle<>>(copy, state, {.AllowUnitlessZeroAngle = true});
       if (!angle)
@@ -883,7 +884,7 @@ namespace krys::web::css::traits
     }
 
     Maybe<specified::Position> position;
-    if (parse_property::ConsumeIdent<ValueId::At>(copy))
+    if (parse_property::ConsumeIdent<KeywordId::At>(copy))
     {
       position = css::Parse<specified::Position>(copy, state);
       if (!position)
@@ -892,7 +893,7 @@ namespace krys::web::css::traits
       }
     }
 
-    if ((angle || position) && !colorInterpolationMethod && copy.Peek().ValueId() == ValueId::In)
+    if ((angle || position) && !colorInterpolationMethod && copy.Peek().KeywordId() == KeywordId::In)
     {
       colorInterpolationMethod = parse_property::ConsumeColorInterpolationMethod(copy, state);
       if (!colorInterpolationMethod)

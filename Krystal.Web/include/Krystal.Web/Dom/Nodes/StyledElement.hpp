@@ -13,7 +13,7 @@ namespace krys::web::css
   class Property;
   enum class PropertyId : uint16;
   enum class UnitType : uint8;
-  enum class ValueId : uint16;
+  enum class KeywordId : uint16;
 }
 
 namespace krys::web
@@ -79,7 +79,7 @@ namespace krys::web
 
     /// @brief Sets @p property to the keyword @p identifier.
     /// @return true.
-    bool SetInlineStyleProperty(css::PropertyId property, css::ValueId identifier,
+    bool SetInlineStyleProperty(css::PropertyId property, css::KeywordId identifier,
                                 css::IsImportant important = css::IsImportant::No) noexcept;
 
     /// @brief Sets @p property to @p value in @p unit.
@@ -156,7 +156,7 @@ namespace krys::web
     /// @brief Adds the hint @p property: @p identifier to @p style.
     static void AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style,
                                                      css::PropertyId property,
-                                                     css::ValueId identifier) noexcept;
+                                                     css::KeywordId identifier) noexcept;
 
     /// @brief Adds the hint @p property: @p value in @p unit to @p style.
     static void AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style,

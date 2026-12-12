@@ -342,8 +342,8 @@ namespace krys::web::css::tests
     auto &colorScheme = mq::features::PrefersColorScheme();
     CHECK(colorScheme.FeatureType == mq::FeatureSchema::Type::Discrete);
     CHECK(colorScheme.Dependencies == mq::MediaQueryDynamicDependency::Appearance);
-    CHECK(std::ranges::contains(colorScheme.ValueIdentifiers, ValueId::Dark));
-    CHECK_FALSE(std::ranges::contains(colorScheme.ValueIdentifiers, ValueId::None));
+    CHECK(std::ranges::contains(colorScheme.KeywordIds, KeywordId::Dark));
+    CHECK_FALSE(std::ranges::contains(colorScheme.KeywordIds, KeywordId::None));
   }
 
   TEST_CASE("MediaQuery: TraverseFeatures", "[CSS][Queries][MediaQuery]")

@@ -346,10 +346,10 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(TextDecorationLine::Flag) noexcept
   {
     return KeywordTable<TextDecorationLine::Flag>({
-      {TextDecorationLine::Flag::Underline, ValueId::Underline},
-      {TextDecorationLine::Flag::Overline, ValueId::Overline},
-      {TextDecorationLine::Flag::LineThrough, ValueId::LineThrough},
-      {TextDecorationLine::Flag::Blink, ValueId::Blink},
+      {TextDecorationLine::Flag::Underline, KeywordId::Underline},
+      {TextDecorationLine::Flag::Overline, KeywordId::Overline},
+      {TextDecorationLine::Flag::LineThrough, KeywordId::LineThrough},
+      {TextDecorationLine::Flag::Blink, KeywordId::Blink},
     });
   }
 }

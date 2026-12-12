@@ -41,34 +41,34 @@ namespace krys::web::css::parse_property
   bool ConsumeOverflowShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                 ShorthandResult &result) noexcept
   {
-    ValueId xValueId = tokens.Consume().ValueId();
+    KeywordId xKeywordId = tokens.Consume().KeywordId();
     tokens.DiscardWhitespace();
 
-    if (!PropertyParsing::IsKeywordValidForStyleProperty(PropertyId::OverflowY, xValueId, state))
+    if (!PropertyParsing::IsKeywordValidForStyleProperty(PropertyId::OverflowY, xKeywordId, state))
     {
       return false;
     }
 
-    ValueId yValueId;
+    KeywordId yKeywordId;
     if (tokens.IsAtEnd())
     {
-      yValueId = xValueId;
+      yKeywordId = xKeywordId;
     }
     else
     {
-      yValueId = tokens.Consume().ValueId();
+      yKeywordId = tokens.Consume().KeywordId();
       tokens.DiscardWhitespace();
     }
 
-    if (!PropertyParsing::IsKeywordValidForStyleProperty(PropertyId::OverflowY, yValueId, state))
+    if (!PropertyParsing::IsKeywordValidForStyleProperty(PropertyId::OverflowY, yKeywordId, state))
     {
       return false;
     }
 
     result.Add(PropertyId::OverflowX,
-               PropertyParsing::CreateKeywordProperty(PropertyId::OverflowX, xValueId));
+               PropertyParsing::CreateKeywordProperty(PropertyId::OverflowX, xKeywordId));
     result.Add(PropertyId::OverflowY,
-               PropertyParsing::CreateKeywordProperty(PropertyId::OverflowY, yValueId));
+               PropertyParsing::CreateKeywordProperty(PropertyId::OverflowY, yKeywordId));
 
     return true;
   }
@@ -76,12 +76,12 @@ namespace krys::web::css::parse_property
   bool ConsumeLineClampShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                  ShorthandResult &result) noexcept
   {
-    if (tokens.Peek().ValueId() == ValueId::None)
+    if (tokens.Peek().KeywordId() == KeywordId::None)
     {
       // Sets max-lines to none, continue to auto, and block-ellipsis to none.
       result.Add(PropertyId::MaxLines, specified::MaxLines {keywords::None {}});
       result.Add(PropertyId::Continue,
-                 PropertyParsing::CreateKeywordProperty(PropertyId::Continue, ValueId::Auto));
+                 PropertyParsing::CreateKeywordProperty(PropertyId::Continue, KeywordId::Auto));
       result.Add(PropertyId::BlockEllipsis, specified::BlockEllipsis {keywords::None {}});
 
       DiscardIdent(tokens);
@@ -120,7 +120,7 @@ namespace krys::web::css::parse_property
 
     result.Add(PropertyId::MaxLines, krys::move(maxLines));
     result.Add(PropertyId::Continue,
-               PropertyParsing::CreateKeywordProperty(PropertyId::Continue, ValueId::Discard));
+               PropertyParsing::CreateKeywordProperty(PropertyId::Continue, KeywordId::Discard));
     result.Add(PropertyId::BlockEllipsis, krys::move(blockEllipsis));
     return true;
   }

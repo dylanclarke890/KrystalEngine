@@ -189,11 +189,11 @@ namespace krys::web::css::tests
     CHECK(absolute.Evaluate(NumericKind::Length, NoConversionDataRequiredTag {}) == 100.0);
 
     // Symbols are resolved from the table.
-    SymbolTable symbols {{ValueId::R, UnitType::Number, 128.0}};
+    SymbolTable symbols {{KeywordId::R, UnitType::Number, 128.0}};
     auto symbol = css::specified::Number<>::Calc {css::specified::calc::Value::Create(
       NumericKind::Number, All,
       css::specified::calc::Tree {.Root = css::specified::calc::CreateChild(css::specified::calc::Symbol {
-                                    .Id = ValueId::R, .Unit = UnitType::Number}),
+                                    .Id = KeywordId::R, .Unit = UnitType::Number}),
                                   .Type = css::specified::calc::Type::CreateNumber(),
                                   .Stage = css::specified::calc::Stage::Specified})};
     CHECK(symbol.Evaluate(NumericKind::Number, NoConversionDataRequiredTag {}, symbols) == 128.0);

@@ -278,14 +278,14 @@ namespace krys::web::css::tests
 
   TEST_CASE("A specified value's keyword", "[CSS][Values][CSSOM]")
   {
-    CHECK(ParseTypedProperty(PropertyId::TextEmphasisStyle, u8"dot")->ValueId() == ValueId::Dot);
-    CHECK(ParseTypedProperty(PropertyId::Display, u8"inline flow")->ValueId() == ValueId::Inline);
-    CHECK(ParseTypedProperty(PropertyId::CaretColor, u8"auto")->ValueId() == ValueId::Auto);
+    CHECK(ParseTypedProperty(PropertyId::TextEmphasisStyle, u8"dot")->KeywordId() == KeywordId::Dot);
+    CHECK(ParseTypedProperty(PropertyId::Display, u8"inline flow")->KeywordId() == KeywordId::Inline);
+    CHECK(ParseTypedProperty(PropertyId::CaretColor, u8"auto")->KeywordId() == KeywordId::Auto);
 
     // A function isn't the keyword it's given.
     auto superellipse = ParseTypedProperty(PropertyId::CornerTopLeftShape, u8"superellipse(infinity)");
     REQUIRE(superellipse);
-    CHECK_FALSE(superellipse->IsValueId());
+    CHECK_FALSE(superellipse->IsKeywordId());
   }
 
   TEST_CASE("The fast paths make the parser's values", "[CSS][Parser][CSSOM]")

@@ -92,7 +92,7 @@ namespace krys::web
     while (!tokens.IsAtEnd())
     {
       const auto &token = tokens.Consume();
-      if (token.Type() == css::TokenType::Function && token.FunctionId() == css::ValueId::Var
+      if (token.Type() == css::TokenType::Function && token.FunctionId() == css::KeywordId::Var
           && StartsReifiableVariableReference(tokens))
       {
         flushBuilder();

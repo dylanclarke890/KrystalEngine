@@ -48,9 +48,9 @@ namespace krys::web::css
   consteval auto EnumKeywords(TextDecorationSkipInk) noexcept
   {
     return KeywordTable<TextDecorationSkipInk>({
-      {TextDecorationSkipInk::None, ValueId::None},
-      {TextDecorationSkipInk::Auto, ValueId::Auto},
-      {TextDecorationSkipInk::All, ValueId::All},
+      {TextDecorationSkipInk::None, KeywordId::None},
+      {TextDecorationSkipInk::Auto, KeywordId::Auto},
+      {TextDecorationSkipInk::All, KeywordId::All},
     });
   }
 }

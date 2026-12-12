@@ -23,9 +23,9 @@ namespace krys::web::css
   consteval auto EnumKeywords(RubyPosition) noexcept
   {
     return KeywordTable<RubyPosition>({
-      {RubyPosition::Over, ValueId::Over},
-      {RubyPosition::Under, ValueId::Under},
-      {RubyPosition::InterCharacter, ValueId::InterCharacter},
+      {RubyPosition::Over, KeywordId::Over},
+      {RubyPosition::Under, KeywordId::Under},
+      {RubyPosition::InterCharacter, KeywordId::InterCharacter},
     });
   }
 }

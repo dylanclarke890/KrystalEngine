@@ -34,7 +34,7 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 /// @see https://drafts.csswg.org/cssom/#common-parsing-idioms
 namespace krys::web::css
@@ -73,22 +73,22 @@ namespace krys::web::css
     return IsNameStartCodePoint(c) || krys::text::IsASCIIDigit(c) || c == '-';
   }
 
-  KRYS_NODISCARD constexpr bool IsValidCustomIdentifier(ValueId valueId) noexcept
+  KRYS_NODISCARD constexpr bool IsValidCustomIdentifier(KeywordId keywordId) noexcept
   {
     // "default" is obsolete as a CSS-wide keyword but is still not allowed as a custom identifier.
-    return !IsGlobalKeyword(valueId) && valueId != ValueId::Default;
+    return !IsGlobalKeyword(keywordId) && keywordId != KeywordId::Default;
   }
 
   /// @see https://drafts.csswg.org/css-conditional-5/#propdef-container-name
-  KRYS_NODISCARD constexpr bool IsValidContainerNameIdentifier(ValueId valueId) noexcept
+  KRYS_NODISCARD constexpr bool IsValidContainerNameIdentifier(KeywordId keywordId) noexcept
   {
-    switch (valueId)
+    switch (keywordId)
     {
-      case ValueId::None:
-      case ValueId::And:
-      case ValueId::Or:
-      case ValueId::Not:  return false;
-      default:            return IsValidCustomIdentifier(valueId);
+      case KeywordId::None:
+      case KeywordId::And:
+      case KeywordId::Or:
+      case KeywordId::Not:  return false;
+      default:              return IsValidCustomIdentifier(keywordId);
     }
   }
 }

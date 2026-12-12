@@ -40,7 +40,7 @@ namespace krys::web::css::parse_property
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
-      if (tokens.Peek().ValueId() == ValueId::Auto)
+      if (tokens.Peek().KeywordId() == KeywordId::Auto)
       {
         // 'auto' is a valid value for any of the two longhands, and at this point
         // we don't know which one(s) it is meant for. We need to see if there are other values first.

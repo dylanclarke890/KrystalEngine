@@ -29,7 +29,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <algorithm>
 #include <initializer_list>
@@ -40,7 +40,7 @@ namespace krys::web::css
   /// @brief The symbols a calc() may reference, and the unit each one resolves to.
   class AllowedSymbols
   {
-    using AllowedSymbolsList = SmallList<std::tuple<ValueId, UnitType>, 4uz>;
+    using AllowedSymbolsList = SmallList<std::tuple<KeywordId, UnitType>, 4uz>;
 
   private:
     AllowedSymbolsList _table;
@@ -60,7 +60,7 @@ namespace krys::web::css
 
     AllowedSymbols(AllowedSymbols &&) noexcept = default;
 
-    KRYS_NODISCARD Maybe<UnitType> Get(ValueId id) const noexcept
+    KRYS_NODISCARD Maybe<UnitType> Get(KeywordId id) const noexcept
     {
       auto it = std::ranges::find_if(_table, [id](const auto &pair) { return std::get<0>(pair) == id; });
       if (it != _table.end())
@@ -71,7 +71,7 @@ namespace krys::web::css
       return null;
     }
 
-    KRYS_NODISCARD bool Contains(ValueId id) const noexcept
+    KRYS_NODISCARD bool Contains(KeywordId id) const noexcept
     {
       return Get(id).has_value();
     }
@@ -89,12 +89,12 @@ namespace krys::web::css
 
   private:
     // A relative colour has at most four channel keywords, so a linear search is enough.
-    SmallList<std::tuple<ValueId, Entry>, 4uz> _table;
+    SmallList<std::tuple<KeywordId, Entry>, 4uz> _table;
 
   public:
     SymbolTable() noexcept = default;
 
-    SymbolTable(std::initializer_list<std::tuple<ValueId, UnitType, double>> initializer)
+    SymbolTable(std::initializer_list<std::tuple<KeywordId, UnitType, double>> initializer)
     {
       for (const auto &[id, unit, value] : initializer)
       {
@@ -102,7 +102,7 @@ namespace krys::web::css
       }
     }
 
-    KRYS_NODISCARD Maybe<Entry> Get(ValueId id) const noexcept
+    KRYS_NODISCARD Maybe<Entry> Get(KeywordId id) const noexcept
     {
       auto it = std::ranges::find_if(_table, [id](const auto &pair) { return std::get<0>(pair) == id; });
       if (it != _table.end())
@@ -113,7 +113,7 @@ namespace krys::web::css
       return null;
     }
 
-    KRYS_NODISCARD bool Contains(ValueId id) const noexcept
+    KRYS_NODISCARD bool Contains(KeywordId id) const noexcept
     {
       return Get(id).has_value();
     }

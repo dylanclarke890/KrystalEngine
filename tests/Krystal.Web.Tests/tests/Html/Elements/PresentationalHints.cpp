@@ -265,7 +265,7 @@ namespace krys::web::html::tests
       CHECK(document->ActiveLinkColor(style) == Colour(SRGBA<uint8> {0, 255, 0}));
 
       document->Body()->RemoveAttribute(u8"link");
-      CHECK(document->LinkColor(style) == css::specified::ColorFromKeyword(css::ValueId::WebkitLink, {}));
+      CHECK(document->LinkColor(style) == css::specified::ColorFromKeyword(css::KeywordId::WebkitLink, {}));
     }
   }
 

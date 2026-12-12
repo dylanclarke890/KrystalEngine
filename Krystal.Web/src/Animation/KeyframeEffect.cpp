@@ -192,8 +192,8 @@ namespace krys::web
         return null;
       }
 
-      auto [rangeValueId, value] = offsets[0];
-      auto rangeName = css::ConvertValueIdToSingleAnimationRangeName(rangeValueId);
+      auto [rangeKeywordId, value] = offsets[0];
+      auto rangeName = css::ConvertKeywordIdToSingleAnimationRangeName(rangeKeywordId);
       if (rangeName == css::computed::SingleAnimationRangeName::Normal)
       {
         return Variant<double, TimelineRangeOffset> {value};
@@ -1166,7 +1166,7 @@ namespace krys::web
       };
 
       const auto &specifiedOffset = keyframe.SpecifiedOffset();
-      css::KeyframeRule::Key key {css::ConvertSingleAnimationRangeNameToValueId(specifiedOffset.Name),
+      css::KeyframeRule::Key key {css::ConvertSingleAnimationRangeNameToKeywordId(specifiedOffset.Name),
                                   specifiedOffset.Value};
 
       for (const auto &keyframeRule : keyframeRules)

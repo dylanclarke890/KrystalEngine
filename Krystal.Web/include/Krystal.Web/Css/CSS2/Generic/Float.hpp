@@ -25,11 +25,11 @@ namespace krys::web::css
   consteval auto EnumKeywords(Float) noexcept
   {
     return KeywordTable<Float>({
-      {Float::None, ValueId::None},
-      {Float::Left, ValueId::Left},
-      {Float::Right, ValueId::Right},
-      {Float::InlineStart, ValueId::InlineStart},
-      {Float::InlineEnd, ValueId::InlineEnd},
+      {Float::None, KeywordId::None},
+      {Float::Left, KeywordId::Left},
+      {Float::Right, KeywordId::Right},
+      {Float::InlineStart, KeywordId::InlineStart},
+      {Float::InlineEnd, KeywordId::InlineEnd},
     });
   }
 }

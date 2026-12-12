@@ -84,14 +84,14 @@ namespace krys::web::css::parse_property::tests
 
   TEST_CASE("GenericFontFamily: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(GenericFontFamily(ValueId::Serif) == generic_font_family_names::SerifFamily());
-    CHECK(GenericFontFamily(ValueId::SansSerif).View() == u8"-internal-sans-serif");
-    CHECK(GenericFontFamily(ValueId::Math).View() == u8"-internal-math");
-    CHECK(GenericFontFamily(ValueId::Bold) == null);
+    CHECK(GenericFontFamily(KeywordId::Serif) == generic_font_family_names::SerifFamily());
+    CHECK(GenericFontFamily(KeywordId::SansSerif).View() == u8"-internal-sans-serif");
+    CHECK(GenericFontFamily(KeywordId::Math).View() == u8"-internal-math");
+    CHECK(GenericFontFamily(KeywordId::Bold) == null);
 
-    CHECK(GenericFontFamilyIndex(ValueId::Monospace)
+    CHECK(GenericFontFamilyIndex(KeywordId::Monospace)
           == generic_font_family_names::FamilyNamesIndex::MonospaceFamily);
-    CHECK(GenericFontFamilyIndex(ValueId::SystemUi)
+    CHECK(GenericFontFamilyIndex(KeywordId::SystemUi)
           == generic_font_family_names::FamilyNamesIndex::SystemUiFamily);
     CHECK(generic_font_family_names::FamilyName(generic_font_family_names::FamilyNamesIndex::StandardFamily)
             .View()
@@ -150,14 +150,14 @@ namespace krys::web::css::parse_property::tests
     {
       auto font = ConsumeFont(u8"12px serif");
       REQUIRE(font);
-      CHECK(font->Style == UnresolvedFontStyle {ValueId::Normal});
-      CHECK(font->VariantCaps == ValueId::Normal);
-      CHECK(font->Weight == UnresolvedFontWeight {ValueId::Normal});
-      CHECK(font->Width == UnresolvedFontWidth {ValueId::Normal});
+      CHECK(font->Style == UnresolvedFontStyle {KeywordId::Normal});
+      CHECK(font->VariantCaps == KeywordId::Normal);
+      CHECK(font->Weight == UnresolvedFontWeight {KeywordId::Normal});
+      CHECK(font->Width == UnresolvedFontWidth {KeywordId::Normal});
       CHECK(std::holds_alternative<css::specified::LengthPercentage<NonNegative>>(font->Size));
-      CHECK(font->LineHeight == UnresolvedFontLineHeight {ValueId::Normal});
+      CHECK(font->LineHeight == UnresolvedFontLineHeight {KeywordId::Normal});
       REQUIRE(font->Family.size() == 1);
-      CHECK(font->Family[0] == UnresolvedFontFamilyName {ValueId::Serif});
+      CHECK(font->Family[0] == UnresolvedFontFamilyName {KeywordId::Serif});
     }
 
     SECTION("Every component")
@@ -166,16 +166,16 @@ namespace krys::web::css::parse_property::tests
         ConsumeFont(u8"italic small-caps bold condensed larger/1.5 \"Helvetica Neue\", Times New Roman, "
                     u8"sans-serif");
       REQUIRE(font);
-      CHECK(font->Style == UnresolvedFontStyle {ValueId::Italic});
-      CHECK(font->VariantCaps == ValueId::SmallCaps);
-      CHECK(font->Weight == UnresolvedFontWeight {ValueId::Bold});
-      CHECK(font->Width == UnresolvedFontWidth {ValueId::Condensed});
-      CHECK(font->Size == UnresolvedFontSize {ValueId::Larger});
+      CHECK(font->Style == UnresolvedFontStyle {KeywordId::Italic});
+      CHECK(font->VariantCaps == KeywordId::SmallCaps);
+      CHECK(font->Weight == UnresolvedFontWeight {KeywordId::Bold});
+      CHECK(font->Width == UnresolvedFontWidth {KeywordId::Condensed});
+      CHECK(font->Size == UnresolvedFontSize {KeywordId::Larger});
       CHECK(std::holds_alternative<css::specified::Number<NonNegative>>(font->LineHeight));
       REQUIRE(font->Family.size() == 3);
       CHECK(font->Family[0] == UnresolvedFontFamilyName {CSSOMStringAtom {u8"Helvetica Neue"}});
       CHECK(font->Family[1] == UnresolvedFontFamilyName {CSSOMStringAtom {u8"Times New Roman"}});
-      CHECK(font->Family[2] == UnresolvedFontFamilyName {ValueId::SansSerif});
+      CHECK(font->Family[2] == UnresolvedFontFamilyName {KeywordId::SansSerif});
     }
 
     SECTION("Optional components in any order, with `normal` placeholders")
@@ -195,11 +195,11 @@ namespace krys::web::css::parse_property::tests
     {
       auto font = ConsumeFont(u8"xxx-large a");
       REQUIRE(font);
-      CHECK(font->Size == UnresolvedFontSize {ValueId::XxxLarge});
+      CHECK(font->Size == UnresolvedFontSize {KeywordId::XxxLarge});
 
       font = ConsumeFont(u8"math a");
       REQUIRE(font);
-      CHECK(font->Size == UnresolvedFontSize {ValueId::Math});
+      CHECK(font->Size == UnresolvedFontSize {KeywordId::Math});
     }
 
     SECTION("Invalid")
@@ -362,9 +362,9 @@ namespace krys::web::css::parse_property::tests
 
   TEST_CASE("IsSystemFontShorthand: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(IsSystemFontShorthand(ValueId::Caption));
-    CHECK(IsSystemFontShorthand(ValueId::StatusBar));
-    CHECK_FALSE(IsSystemFontShorthand(ValueId::Serif));
+    CHECK(IsSystemFontShorthand(KeywordId::Caption));
+    CHECK(IsSystemFontShorthand(KeywordId::StatusBar));
+    CHECK_FALSE(IsSystemFontShorthand(KeywordId::Serif));
   }
 
   TEST_CASE("font-variant-alternates: parsing", "[CSS][Properties][Consumers]")

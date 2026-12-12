@@ -258,7 +258,7 @@ namespace krys::web::css
 
     void SetFontSize(FontCascadeDescription &, float size) noexcept;
 
-    inline void SetFontDescriptionKeywordSizeFromIdentifier(ValueId) noexcept;
+    inline void SetFontDescriptionKeywordSizeFromIdentifier(KeywordId) noexcept;
 
     inline void SetFontDescriptionIsAbsoluteSize(bool) noexcept;
 

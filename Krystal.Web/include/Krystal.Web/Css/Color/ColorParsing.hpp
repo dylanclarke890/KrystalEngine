@@ -30,7 +30,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/ColorType.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 namespace krys
 {
@@ -60,7 +60,7 @@ namespace krys::web::css
     };
 
     // MARK: Mode specific color settings.
-    KRYS_NODISCARD bool IsColorKeywordAllowed(ValueId id, const ParserContext &context) noexcept;
+    KRYS_NODISCARD bool IsColorKeywordAllowed(KeywordId id, const ParserContext &context) noexcept;
 
     /// @brief A `<color>` of the kinds that @p options allows. `Parse<specified::Color>` allows every kind.
     KRYS_NODISCARD Maybe<specified::Color> ConsumeColor(TokenRange &tokens, PropertyParserState &state,

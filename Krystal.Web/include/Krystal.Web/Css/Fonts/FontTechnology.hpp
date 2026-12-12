@@ -50,17 +50,17 @@ namespace krys::web::css
   consteval auto EnumKeywords(FontTechnology) noexcept
   {
     return KeywordTable<FontTechnology>({
-      {FontTechnology::ColorColrv0, ValueId::ColorColrv0},
-      {FontTechnology::ColorColrv1, ValueId::ColorColrv1},
-      {FontTechnology::ColorCbdt, ValueId::ColorCbdt},
-      {FontTechnology::ColorSbix, ValueId::ColorSbix},
-      {FontTechnology::ColorSvg, ValueId::ColorSvg},
-      {FontTechnology::FeaturesAat, ValueId::FeaturesAat},
-      {FontTechnology::FeaturesGraphite, ValueId::FeaturesGraphite},
-      {FontTechnology::FeaturesOpentype, ValueId::FeaturesOpentype},
-      {FontTechnology::Incremental, ValueId::Incremental},
-      {FontTechnology::Palettes, ValueId::Palettes},
-      {FontTechnology::Variations, ValueId::Variations},
+      {FontTechnology::ColorColrv0, KeywordId::ColorColrv0},
+      {FontTechnology::ColorColrv1, KeywordId::ColorColrv1},
+      {FontTechnology::ColorCbdt, KeywordId::ColorCbdt},
+      {FontTechnology::ColorSbix, KeywordId::ColorSbix},
+      {FontTechnology::ColorSvg, KeywordId::ColorSvg},
+      {FontTechnology::FeaturesAat, KeywordId::FeaturesAat},
+      {FontTechnology::FeaturesGraphite, KeywordId::FeaturesGraphite},
+      {FontTechnology::FeaturesOpentype, KeywordId::FeaturesOpentype},
+      {FontTechnology::Incremental, KeywordId::Incremental},
+      {FontTechnology::Palettes, KeywordId::Palettes},
+      {FontTechnology::Variations, KeywordId::Variations},
     });
   }
 }

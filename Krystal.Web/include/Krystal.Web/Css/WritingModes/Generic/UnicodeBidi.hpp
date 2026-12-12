@@ -52,12 +52,12 @@ namespace krys::web::css
   consteval auto EnumKeywords(UnicodeBidi) noexcept
   {
     return KeywordTable<UnicodeBidi>({
-      {UnicodeBidi::Normal, ValueId::Normal},
-      {UnicodeBidi::Embed, ValueId::Embed},
-      {UnicodeBidi::Override, ValueId::BidiOverride},
-      {UnicodeBidi::Isolate, ValueId::Isolate},
-      {UnicodeBidi::Plaintext, ValueId::Plaintext},
-      {UnicodeBidi::IsolateOverride, ValueId::IsolateOverride},
+      {UnicodeBidi::Normal, KeywordId::Normal},
+      {UnicodeBidi::Embed, KeywordId::Embed},
+      {UnicodeBidi::Override, KeywordId::BidiOverride},
+      {UnicodeBidi::Isolate, KeywordId::Isolate},
+      {UnicodeBidi::Plaintext, KeywordId::Plaintext},
+      {UnicodeBidi::IsolateOverride, KeywordId::IsolateOverride},
     });
   }
 

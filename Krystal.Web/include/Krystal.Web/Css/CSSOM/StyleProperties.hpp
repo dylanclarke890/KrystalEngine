@@ -23,7 +23,7 @@ namespace krys::web::css
   class MutableStyleProperties;
 
   enum class ParserMode : uint8;
-  enum class ValueId : uint16;
+  enum class KeywordId : uint16;
 
   /// @brief A declaration block: an ordered list of longhand and custom property declarations. It's either
   /// mutable (`MutableStyleProperties`) or a compact immutable copy that rules share
@@ -67,7 +67,7 @@ namespace krys::web::css
     KRYS_NODISCARD Maybe<Colour> PropertyAsColor(PropertyId property) const noexcept;
 
     /// @brief Longhand @p property's value as a keyword, its initial one if set implicitly.
-    KRYS_NODISCARD Maybe<ValueId> PropertyAsValueId(PropertyId property) const noexcept;
+    KRYS_NODISCARD Maybe<KeywordId> PropertyAsKeywordId(PropertyId property) const noexcept;
 
     /// @brief Whether @p property is declared `!important`; a shorthand is when all its longhands are.
     KRYS_NODISCARD bool PropertyIsImportant(PropertyId property) const noexcept;

@@ -4,7 +4,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
@@ -18,7 +18,7 @@ namespace krys::web::css::specified
   /// @brief One of `<position-area>`'s keywords.
   struct PositionAreaKeyword
   {
-    ValueId Value;
+    KeywordId Value;
 
     KRYS_NODISCARD bool operator==(const PositionAreaKeyword &) const noexcept = default;
   };
@@ -67,7 +67,7 @@ namespace krys::web::css::specified
   // Returns null if the keywords aren't valid/compatible. Otherwise, one keyword or two depending on if
   // the keywords can be collapsed.
   KRYS_NODISCARD Maybe<PositionAreaKeywords>
-    MinimalPositionAreaKeywords(ValueId dimension1, ValueId dimension2,
+    MinimalPositionAreaKeywords(KeywordId dimension1, KeywordId dimension2,
                                 PositionAreaValueType context) noexcept;
 }
 

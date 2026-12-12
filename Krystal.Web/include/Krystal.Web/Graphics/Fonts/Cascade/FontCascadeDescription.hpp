@@ -4,7 +4,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
 
 namespace krys::web
@@ -46,10 +46,10 @@ namespace krys::web
     KRYS_NODISCARD bool UseFixedDefaultSize() const noexcept;
 
     /// @brief `KeywordSize` as its keyword, or `Invalid` without one.
-    KRYS_NODISCARD css::ValueId KeywordSizeAsIdentifier() const noexcept;
+    KRYS_NODISCARD css::KeywordId KeywordSizeAsIdentifier() const noexcept;
 
     /// @brief Sets `KeywordSize` from a `font-size` keyword, or to 0 for `Invalid`.
-    void SetKeywordSizeFromIdentifier(css::ValueId identifier) noexcept;
+    void SetKeywordSizeFromIdentifier(css::KeywordId identifier) noexcept;
 
     /// @brief The weight `font-weight: lighter` gives under this one.
     KRYS_NODISCARD FontSelectionValue LighterWeight() const noexcept

@@ -35,7 +35,7 @@
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD inline Maybe<ValueId> ConsumeIdent(TokenRange &tokens) noexcept
+  KRYS_NODISCARD inline Maybe<KeywordId> ConsumeIdent(TokenRange &tokens) noexcept
   {
     if (tokens.Peek().Type() != TokenType::Ident)
     {
@@ -44,7 +44,7 @@ namespace krys::web::css::parse_property
 
     const auto &token = tokens.ConsumeIncludingWhitespace();
 
-    return token.ValueId();
+    return token.KeywordId();
   }
 
   inline void DiscardIdent(TokenRange &tokens) noexcept
@@ -55,29 +55,30 @@ namespace krys::web::css::parse_property
     }
   }
 
-  template <ValueId... Names>
-  KRYS_NODISCARD constexpr bool IdentMatches(ValueId valueId) noexcept
+  template <KeywordId... Names>
+  KRYS_NODISCARD constexpr bool IdentMatches(KeywordId keywordId) noexcept
   {
-    return ((valueId == Names) || ...);
+    return ((keywordId == Names) || ...);
   }
 
-  template <ValueId... Names>
-  KRYS_NODISCARD Maybe<ValueId> ConsumeIdent(TokenRange &tokens) noexcept
+  template <KeywordId... Names>
+  KRYS_NODISCARD Maybe<KeywordId> ConsumeIdent(TokenRange &tokens) noexcept
   {
-    if (tokens.Peek().Type() != TokenType::Ident || !IdentMatches<Names...>(tokens.Peek().ValueId()))
+    if (tokens.Peek().Type() != TokenType::Ident || !IdentMatches<Names...>(tokens.Peek().KeywordId()))
     {
       return null;
     }
 
     const auto &token = tokens.ConsumeIncludingWhitespace();
 
-    return token.ValueId();
+    return token.KeywordId();
   }
 
   template <typename Predicate, typename... Args>
-  KRYS_NODISCARD Maybe<ValueId> ConsumeIdent(TokenRange &tokens, Predicate predicate, Args &&...args) noexcept
+  KRYS_NODISCARD Maybe<KeywordId> ConsumeIdent(TokenRange &tokens, Predicate predicate,
+                                               Args &&...args) noexcept
   {
-    if (auto keyword = tokens.Peek().ValueId(); predicate(keyword, std::forward<Args>(args)...))
+    if (auto keyword = tokens.Peek().KeywordId(); predicate(keyword, std::forward<Args>(args)...))
     {
       tokens.DiscardIncludingWhitespace();
 

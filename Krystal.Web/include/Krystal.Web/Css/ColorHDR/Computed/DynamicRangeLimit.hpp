@@ -142,14 +142,14 @@ namespace krys::web::css::computed
 
     return krys::SwitchOn(
       _value,
-      [&]<ValueId Id>(const KeywordValueConstant<Id> &keyword) -> ResultType { return visitor(keyword); },
+      [&]<KeywordId Id>(const KeywordValueConstant<Id> &keyword) -> ResultType { return visitor(keyword); },
       [&](const UniquePtr<DynamicRangeLimitMixFunction> &mix) -> ResultType { return visitor(*mix); });
   }
 
   inline DynamicRangeLimit::Kind DynamicRangeLimit::CopyKind(const Kind &other) noexcept
   {
     return krys::SwitchOn(
-      other, []<ValueId Id>(const KeywordValueConstant<Id> &keyword) { return Kind {keyword}; },
+      other, []<KeywordId Id>(const KeywordValueConstant<Id> &keyword) { return Kind {keyword}; },
       [](const UniquePtr<DynamicRangeLimitMixFunction> &mix)
       { return Kind {CreateUnique<DynamicRangeLimitMixFunction>(*mix)}; });
   }

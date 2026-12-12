@@ -54,15 +54,15 @@ namespace krys::web::css
   consteval auto EnumKeywords(AlignmentBaseline) noexcept
   {
     return KeywordTable<AlignmentBaseline>({
-      {AlignmentBaseline::Baseline, ValueId::Baseline},
-      {AlignmentBaseline::TextTop, ValueId::TextTop},
-      {AlignmentBaseline::Middle, ValueId::Middle},
-      {AlignmentBaseline::Central, ValueId::Central},
-      {AlignmentBaseline::TextBottom, ValueId::TextBottom},
-      {AlignmentBaseline::Ideographic, ValueId::Ideographic},
-      {AlignmentBaseline::Alphabetic, ValueId::Alphabetic},
-      {AlignmentBaseline::Hanging, ValueId::Hanging},
-      {AlignmentBaseline::Mathematical, ValueId::Mathematical},
+      {AlignmentBaseline::Baseline, KeywordId::Baseline},
+      {AlignmentBaseline::TextTop, KeywordId::TextTop},
+      {AlignmentBaseline::Middle, KeywordId::Middle},
+      {AlignmentBaseline::Central, KeywordId::Central},
+      {AlignmentBaseline::TextBottom, KeywordId::TextBottom},
+      {AlignmentBaseline::Ideographic, KeywordId::Ideographic},
+      {AlignmentBaseline::Alphabetic, KeywordId::Alphabetic},
+      {AlignmentBaseline::Hanging, KeywordId::Hanging},
+      {AlignmentBaseline::Mathematical, KeywordId::Mathematical},
     });
   }
 }

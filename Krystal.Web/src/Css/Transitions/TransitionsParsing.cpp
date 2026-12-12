@@ -51,7 +51,7 @@ namespace krys::web::css::parse_property
     // <single-transition-or-none> = [ none | <single-transition-property> ]
     // https://drafts.csswg.org/css-transitions/#single-transition-property
 
-    if (ConsumeIdent<ValueId::None>(tokens))
+    if (ConsumeIdent<KeywordId::None>(tokens))
     {
       return specified::SingleTransitionProperty {keywords::None {}};
     }
@@ -64,7 +64,7 @@ namespace krys::web::css::parse_property
   {
     // <'transition-property'> = none | <single-transition-property>#
     // https://drafts.csswg.org/css-transitions-1/#propdef-transition-property
-    if (ConsumeIdent<ValueId::None>(tokens))
+    if (ConsumeIdent<KeywordId::None>(tokens))
     {
       return CommaSeparated<SmallList<specified::SingleTransitionProperty, 0>> {
         {specified::SingleTransitionProperty {keywords::None {}}}};
@@ -81,7 +81,7 @@ namespace krys::web::css::parse_property
     {
       return properties.Id() != PropertyId::TransitionProperty || properties.ItemCount() < 2uz
              || std::ranges::none_of(
-               properties.Items(), [](const Property &item) { return item.ValueId() == ValueId::None; });
+               properties.Items(), [](const Property &item) { return item.KeywordId() == KeywordId::None; });
     };
 
     auto ConsumeTransitionValueForShorthand = [&](PropertyId property) -> Maybe<Property>

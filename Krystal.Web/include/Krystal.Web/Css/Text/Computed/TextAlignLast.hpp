@@ -58,13 +58,13 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(TextAlignLast) noexcept
   {
     return KeywordTable<TextAlignLast>({
-      {TextAlignLast::Auto, ValueId::Auto},
-      {TextAlignLast::Start, ValueId::Start},
-      {TextAlignLast::End, ValueId::End},
-      {TextAlignLast::Left, ValueId::Left},
-      {TextAlignLast::Right, ValueId::Right},
-      {TextAlignLast::Center, ValueId::Center},
-      {TextAlignLast::Justify, ValueId::Justify},
+      {TextAlignLast::Auto, KeywordId::Auto},
+      {TextAlignLast::Start, KeywordId::Start},
+      {TextAlignLast::End, KeywordId::End},
+      {TextAlignLast::Left, KeywordId::Left},
+      {TextAlignLast::Right, KeywordId::Right},
+      {TextAlignLast::Center, KeywordId::Center},
+      {TextAlignLast::Justify, KeywordId::Justify},
     });
   }
 }

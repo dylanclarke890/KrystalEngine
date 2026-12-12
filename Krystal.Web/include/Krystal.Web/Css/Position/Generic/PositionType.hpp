@@ -50,11 +50,11 @@ namespace krys::web::css
   consteval auto EnumKeywords(PositionType) noexcept
   {
     return KeywordTable<PositionType>({
-      {PositionType::Static, ValueId::Static},
-      {PositionType::Relative, ValueId::Relative},
-      {PositionType::Absolute, ValueId::Absolute},
-      {PositionType::Sticky, ValueId::Sticky},
-      {PositionType::Fixed, ValueId::Fixed},
+      {PositionType::Static, KeywordId::Static},
+      {PositionType::Relative, KeywordId::Relative},
+      {PositionType::Absolute, KeywordId::Absolute},
+      {PositionType::Sticky, KeywordId::Sticky},
+      {PositionType::Fixed, KeywordId::Fixed},
     });
   }
 

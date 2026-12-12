@@ -46,9 +46,9 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(PositionVisibilityValue) noexcept
   {
     return KeywordTable<PositionVisibilityValue>({
-      {PositionVisibilityValue::AnchorsValid, ValueId::AnchorsValid},
-      {PositionVisibilityValue::AnchorsVisible, ValueId::AnchorsVisible},
-      {PositionVisibilityValue::NoOverflow, ValueId::NoOverflow},
+      {PositionVisibilityValue::AnchorsValid, KeywordId::AnchorsValid},
+      {PositionVisibilityValue::AnchorsVisible, KeywordId::AnchorsVisible},
+      {PositionVisibilityValue::NoOverflow, KeywordId::NoOverflow},
     });
   }
 

@@ -46,8 +46,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(TextWrapMode) noexcept
   {
     return KeywordTable<TextWrapMode>({
-      {TextWrapMode::Wrap, ValueId::Wrap},
-      {TextWrapMode::NoWrap, ValueId::Nowrap},
+      {TextWrapMode::Wrap, KeywordId::Wrap},
+      {TextWrapMode::NoWrap, KeywordId::Nowrap},
     });
   }
 }

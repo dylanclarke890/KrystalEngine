@@ -57,9 +57,9 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(TouchActionValue) noexcept
   {
     return KeywordTable<TouchActionValue>({
-      {TouchActionValue::PanX, ValueId::PanX},
-      {TouchActionValue::PanY, ValueId::PanY},
-      {TouchActionValue::PinchZoom, ValueId::PinchZoom},
+      {TouchActionValue::PanX, KeywordId::PanX},
+      {TouchActionValue::PanY, KeywordId::PanY},
+      {TouchActionValue::PinchZoom, KeywordId::PinchZoom},
     });
   }
 

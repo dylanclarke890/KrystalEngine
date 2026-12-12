@@ -140,12 +140,12 @@ namespace krys::web::css::mq
         return {};
       }
 
-      if (tokens.Peek().ValueId() == ValueId::Not)
+      if (tokens.Peek().KeywordId() == KeywordId::Not)
       {
         tokens.DiscardIncludingWhitespace();
         return Prefix::Not;
       }
-      if (tokens.Peek().ValueId() == ValueId::Only)
+      if (tokens.Peek().KeywordId() == KeywordId::Only)
       {
         // 'only' doesn't do anything. It exists to hide the rule from legacy agents.
         tokens.DiscardIncludingWhitespace();
@@ -161,9 +161,9 @@ namespace krys::web::css::mq
         return null;
       }
 
-      auto identifier = tokens.Peek().ValueId();
-      if (identifier == ValueId::Only || identifier == ValueId::Not || identifier == ValueId::And
-          || identifier == ValueId::Or)
+      auto identifier = tokens.Peek().KeywordId();
+      if (identifier == KeywordId::Only || identifier == KeywordId::Not || identifier == KeywordId::And
+          || identifier == KeywordId::Or)
       {
         return null;
       }
@@ -190,7 +190,7 @@ namespace krys::web::css::mq
       return MediaQuery {prefix, mediaType, {}};
     }
 
-    if (tokens.Peek().Type() != TokenType::Ident || tokens.Peek().ValueId() != ValueId::And)
+    if (tokens.Peek().Type() != TokenType::Ident || tokens.Peek().KeywordId() != KeywordId::And)
     {
       return {};
     }

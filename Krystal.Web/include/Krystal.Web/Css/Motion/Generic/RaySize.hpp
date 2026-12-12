@@ -24,11 +24,11 @@ namespace krys::web::css
   consteval auto EnumKeywords(RaySize) noexcept
   {
     return KeywordTable<RaySize>({
-      {RaySize::ClosestCorner, ValueId::ClosestCorner},
-      {RaySize::ClosestSide, ValueId::ClosestSide},
-      {RaySize::FarthestCorner, ValueId::FarthestCorner},
-      {RaySize::FarthestSide, ValueId::FarthestSide},
-      {RaySize::Sides, ValueId::Sides},
+      {RaySize::ClosestCorner, KeywordId::ClosestCorner},
+      {RaySize::ClosestSide, KeywordId::ClosestSide},
+      {RaySize::FarthestCorner, KeywordId::FarthestCorner},
+      {RaySize::FarthestSide, KeywordId::FarthestSide},
+      {RaySize::Sides, KeywordId::Sides},
     });
   }
 }

@@ -291,7 +291,7 @@ namespace krys::web::css
     return true;
   }
 
-  bool MutableStyleProperties::SetProperty(PropertyId property, ValueId identifier,
+  bool MutableStyleProperties::SetProperty(PropertyId property, KeywordId identifier,
                                            IsImportant important) noexcept
   {
     if (IsShorthand(property))

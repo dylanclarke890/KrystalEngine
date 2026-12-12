@@ -50,8 +50,8 @@
 
 namespace krys::web::css::parse_property
 {
-  SmallList<Pair<ValueId, double>> ConsumeKeyframeKeyList(TokenRange &tokens,
-                                                          PropertyParserState &state) noexcept
+  SmallList<Pair<KeywordId, double>> ConsumeKeyframeKeyList(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept
   {
     // <keyframe-selector> = from | to | <percentage [0,100]> | <timeline-range-name> <percentage>
     // https://drafts.csswg.org/css-animations-1/#typedef-keyframe-selector
@@ -84,13 +84,13 @@ namespace krys::web::css::parse_property
       return {};
     };
 
-    auto TimelineRange = [&](TokenRange &tokens, ValueId id) -> Maybe<Pair<ValueId, double>>
+    auto TimelineRange = [&](TokenRange &tokens, KeywordId id) -> Maybe<Pair<KeywordId, double>>
     {
       if (IsAnimationRangeKeyword(id))
       {
         // "normal" will be considered valid by isAnimationRangeKeyword() but is not valid for a @keyframes
         // rule.
-        if (id == ValueId::Normal)
+        if (id == KeywordId::Normal)
         {
           return {};
         }
@@ -105,23 +105,23 @@ namespace krys::web::css::parse_property
       return {};
     };
 
-    SmallList<Pair<ValueId, double>> result;
+    SmallList<Pair<KeywordId, double>> result;
     while (true)
     {
       tokens.DiscardWhitespace();
 
       if (auto identifier = ConsumeIdent(tokens))
       {
-        auto valueId = *identifier;
-        if (valueId == ValueId::From)
+        auto keywordId = *identifier;
+        if (keywordId == KeywordId::From)
         {
-          result.push_back({ValueId::Normal, 0});
+          result.push_back({KeywordId::Normal, 0});
         }
-        else if (valueId == ValueId::To)
+        else if (keywordId == KeywordId::To)
         {
-          result.push_back({ValueId::Normal, 1});
+          result.push_back({KeywordId::Normal, 1});
         }
-        else if (auto pair = TimelineRange(tokens, valueId))
+        else if (auto pair = TimelineRange(tokens, keywordId))
         {
           result.push_back(*pair);
         }
@@ -133,7 +133,7 @@ namespace krys::web::css::parse_property
       else if (auto convertedPercentage =
                  ConsumeAndConvertPercentage(tokens, RestrictedToZeroToHundredRange::Yes))
       {
-        result.push_back({ValueId::Normal, *convertedPercentage});
+        result.push_back({KeywordId::Normal, *convertedPercentage});
       }
       else
       {
@@ -152,8 +152,8 @@ namespace krys::web::css::parse_property
     }
   }
 
-  SmallList<Pair<ValueId, double>> ParseKeyframeKeyList(const CSSOMString &string,
-                                                        const ParserContext &context) noexcept
+  SmallList<Pair<KeywordId, double>> ParseKeyframeKeyList(const CSSOMString &string,
+                                                          const ParserContext &context) noexcept
   {
     auto inputStream = InputStream(string);
     auto tokenizer = Tokenizer(inputStream);

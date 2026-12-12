@@ -65,7 +65,7 @@ namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD Ref<CSSStyleValue> ReifyKeyword(css::ValueId keyword) noexcept
+    KRYS_NODISCARD Ref<CSSStyleValue> ReifyKeyword(css::KeywordId keyword) noexcept
     {
       return CSSKeywordValue::RectifyKeywordish(CSSOMString(ToString(keyword)));
     }
@@ -282,7 +282,7 @@ namespace krys::web
     auto text = property.CssText();
 
     // https://drafts.css-houdini.org/css-typed-om/#reify-ident
-    if (property.IsValueId())
+    if (property.IsKeywordId())
     {
       return Ref<CSSStyleValue>(CSSKeywordValue::RectifyKeywordish(krys::move(text)));
     }
@@ -306,7 +306,7 @@ namespace krys::web
         customProperty->Value,
         [&](const Ref<css::VariableReference> &reference) { return unparsed(reference->Data()); },
         [&](const Ref<css::VariableData> &data) { return unparsed(*data); },
-        [](css::GlobalKeyword keyword) { return ReifyKeyword(css::ToValueId(keyword)); });
+        [](css::GlobalKeyword keyword) { return ReifyKeyword(css::ToKeywordId(keyword)); });
     }
 
     if (auto number = property.Number())

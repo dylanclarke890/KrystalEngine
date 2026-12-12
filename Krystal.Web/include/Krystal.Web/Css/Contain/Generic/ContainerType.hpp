@@ -23,9 +23,9 @@ namespace krys::web::css
   consteval auto EnumKeywords(ContainerType) noexcept
   {
     return KeywordTable<ContainerType>({
-      {ContainerType::Normal, ValueId::Normal},
-      {ContainerType::Size, ValueId::Size},
-      {ContainerType::InlineSize, ValueId::InlineSize},
+      {ContainerType::Normal, KeywordId::Normal},
+      {ContainerType::Size, KeywordId::Size},
+      {ContainerType::InlineSize, KeywordId::InlineSize},
     });
   }
 }

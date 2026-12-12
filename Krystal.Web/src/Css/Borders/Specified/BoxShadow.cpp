@@ -62,7 +62,7 @@ namespace krys::web::css::traits
         break;
       }
 
-      if (nextToken.ValueId() == ValueId::Inset)
+      if (nextToken.KeywordId() == KeywordId::Inset)
       {
         if (inset)
         {

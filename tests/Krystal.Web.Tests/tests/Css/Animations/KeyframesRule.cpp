@@ -27,18 +27,18 @@ namespace krys::web::css::tests
 
     SECTION("Keys")
     {
-      Pair<ValueId, double> keys[] = {
-        {ValueId::Invalid, 0.0}, {ValueId::Cover, 0.5}, {ValueId::ExitCrossing, 1.0}};
+      Pair<KeywordId, double> keys[] = {
+        {KeywordId::Invalid, 0.0}, {KeywordId::Cover, 0.5}, {KeywordId::ExitCrossing, 1.0}};
       auto keyframe = KeyframeRule::Create(keys, ImmutableDeclarations(u8"color: red"));
       REQUIRE(keyframe->Keys().size() == 3);
-      CHECK(keyframe->Keys()[1] == KeyframeRule::Key {ValueId::Cover, 0.5});
+      CHECK(keyframe->Keys()[1] == KeyframeRule::Key {KeywordId::Cover, 0.5});
       CHECK(ToNarrow(keyframe->KeyText()) == "0%,cover 50%,exit-crossing 100%");
     }
 
     SECTION("SetKey")
     {
       auto keyframe = KeyframeRule::Create(ImmutableDeclarations(u8"color: red"));
-      keyframe->SetKey({ValueId::Invalid, 0.125});
+      keyframe->SetKey({KeywordId::Invalid, 0.125});
       CHECK(ToNarrow(keyframe->KeyText()) == "12.5%");
     }
 

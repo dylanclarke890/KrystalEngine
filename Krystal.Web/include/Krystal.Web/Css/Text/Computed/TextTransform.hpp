@@ -54,12 +54,12 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(TextTransformValue) noexcept
   {
     return KeywordTable<TextTransformValue>({
-      {TextTransformValue::Capitalize, ValueId::Capitalize},
-      {TextTransformValue::Uppercase, ValueId::Uppercase},
-      {TextTransformValue::Lowercase, ValueId::Lowercase},
-      {TextTransformValue::FullWidth, ValueId::FullWidth},
-      {TextTransformValue::FullSizeKana, ValueId::FullSizeKana},
-      {TextTransformValue::MathAuto, ValueId::MathAuto},
+      {TextTransformValue::Capitalize, KeywordId::Capitalize},
+      {TextTransformValue::Uppercase, KeywordId::Uppercase},
+      {TextTransformValue::Lowercase, KeywordId::Lowercase},
+      {TextTransformValue::FullWidth, KeywordId::FullWidth},
+      {TextTransformValue::FullSizeKana, KeywordId::FullSizeKana},
+      {TextTransformValue::MathAuto, KeywordId::MathAuto},
     });
   }
 

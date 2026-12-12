@@ -39,17 +39,17 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  enum class ValueId : uint16;
+  enum class KeywordId : uint16;
 
   /// @brief The keyword @p C, as a type. Each has an alias in `keywords`.
-  template <ValueId C>
+  template <KeywordId C>
   struct KeywordValueConstant
   {
     constexpr static auto Value = C;
 
     KRYS_NODISCARD constexpr bool operator==(const KeywordValueConstant &) const noexcept = default;
 
-    KRYS_NODISCARD constexpr bool operator==(ValueId other) const noexcept
+    KRYS_NODISCARD constexpr bool operator==(KeywordId other) const noexcept
     {
       return Value == other;
     }
@@ -58,15 +58,15 @@ namespace krys::web::css
   namespace detail
   {
     /// @return Whether the next token was @p keyword.
-    KRYS_NODISCARD bool ConsumeKeyword(TokenRange &tokens, ValueId keyword) noexcept;
+    KRYS_NODISCARD bool ConsumeKeyword(TokenRange &tokens, KeywordId keyword) noexcept;
 
-    void SerialiseKeyword(StringBuilder &builder, ValueId keyword) noexcept;
+    void SerialiseKeyword(StringBuilder &builder, KeywordId keyword) noexcept;
   }
 }
 
 namespace krys::web::css::traits
 {
-  template <ValueId C>
+  template <KeywordId C>
   struct Parse<KeywordValueConstant<C>>
   {
     KRYS_NODISCARD Maybe<KeywordValueConstant<C>> operator()(TokenRange &tokens, PropertyParserState &,
@@ -77,7 +77,7 @@ namespace krys::web::css::traits
     }
   };
 
-  template <ValueId C>
+  template <KeywordId C>
   struct Serialise<KeywordValueConstant<C>>
   {
     void operator()(StringBuilder &builder, const KeywordValueConstant<C> &) noexcept
@@ -86,7 +86,7 @@ namespace krys::web::css::traits
     }
   };
 
-  template <ValueId C>
+  template <KeywordId C>
   struct CollectDependencies<KeywordValueConstant<C>>
   {
     constexpr void operator()(ComputedStyleDependencies &, const KeywordValueConstant<C> &) noexcept
@@ -94,7 +94,7 @@ namespace krys::web::css::traits
     }
   };
 
-  template <ValueId C>
+  template <KeywordId C>
   struct Blend<KeywordValueConstant<C>>
   {
     KRYS_NODISCARD KeywordValueConstant<C> operator()(KeywordValueConstant<C>, KeywordValueConstant<C>,

@@ -26,7 +26,7 @@
 
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/MediaQueries/GenericMediaQueryTypes.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 
@@ -51,7 +51,7 @@ namespace krys::web::css::mq
     const Feature &feature, float, const ToLengthConversionData &conversionData) noexcept;
 
   KRYS_NODISCARD EvaluationResult EvaluateIdentifierFeature(
-    const Feature &feature, ValueId currentValue, const ToLengthConversionData &conversionData) noexcept;
+    const Feature &feature, KeywordId currentValue, const ToLengthConversionData &conversionData) noexcept;
 
   template <typename ConcreteEvaluator>
   class GenericMediaQueryEvaluator

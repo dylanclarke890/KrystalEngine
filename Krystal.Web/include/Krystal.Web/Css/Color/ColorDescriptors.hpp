@@ -33,7 +33,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
 
@@ -58,7 +58,7 @@ namespace krys::web::css
     using Result = ApplyTypeList<ResultTypeList, VariantOrSingle>;
 
     /// @brief Symbol used to represent component for relative color form.
-    ValueId Symbol;
+    KeywordId Symbol;
 
     /// @brief The range parsed <number> and <percentage> values are clamped to after a multiplier has been
     /// applied.
@@ -227,10 +227,10 @@ namespace krys::web::css
 
   constexpr auto AlphaComponent =
     ColorComponent<specified::Percentage<>, specified::Number<>, keywords::None> {
-      .Symbol = ValueId::Alpha, .Min = 0.0, .Max = 1.0};
+      .Symbol = KeywordId::Alpha, .Min = 0.0, .Max = 1.0};
 
   constexpr auto AlphaLegacyComponent = ColorComponent<specified::Percentage<>, specified::Number<>> {
-    .Symbol = ValueId::Alpha, .Min = 0.0, .Max = 1.0};
+    .Symbol = KeywordId::Alpha, .Min = 0.0, .Max = 1.0};
 
   // MARK: - Color Function Descriptors
 
@@ -251,19 +251,19 @@ namespace krys::web::css
     using G = ColorComponent<specified::Percentage<>, specified::Number<>, keywords::None>;
     using B = ColorComponent<specified::Percentage<>, specified::Number<>, keywords::None>;
 
-    constexpr static auto Components = std::make_tuple(R {.Symbol = ValueId::R,
+    constexpr static auto Components = std::make_tuple(R {.Symbol = KeywordId::R,
                                                           .Min = 0.0,
                                                           .Max = 255.0,
                                                           .NumberMultiplier = 1.0 / 255.0,
                                                           .PercentMultiplier = 255.0 / 100.0,
                                                           .SymbolMultiplier = 255.0},
-                                                       G {.Symbol = ValueId::G,
+                                                       G {.Symbol = KeywordId::G,
                                                           .Min = 0.0,
                                                           .Max = 255.0,
                                                           .NumberMultiplier = 1.0 / 255.0,
                                                           .PercentMultiplier = 255.0 / 100.0,
                                                           .SymbolMultiplier = 255.0},
-                                                       B {.Symbol = ValueId::B,
+                                                       B {.Symbol = KeywordId::B,
                                                           .Min = 0.0,
                                                           .Max = 255.0,
                                                           .NumberMultiplier = 1.0 / 255.0,
@@ -294,19 +294,19 @@ namespace krys::web::css
     using G = ColorComponent<Component>;
     using B = ColorComponent<Component>;
 
-    constexpr static auto Components = std::make_tuple(R {.Symbol = ValueId::R,
+    constexpr static auto Components = std::make_tuple(R {.Symbol = KeywordId::R,
                                                           .Min = 0.0,
                                                           .Max = 255.0,
                                                           .NumberMultiplier = 1.0 / 255.0,
                                                           .PercentMultiplier = 255.0 / 100.0,
                                                           .SymbolMultiplier = 255.0},
-                                                       G {.Symbol = ValueId::G,
+                                                       G {.Symbol = KeywordId::G,
                                                           .Min = 0.0,
                                                           .Max = 255.0,
                                                           .NumberMultiplier = 1.0 / 255.0,
                                                           .PercentMultiplier = 255.0 / 100.0,
                                                           .SymbolMultiplier = 255.0},
-                                                       B {.Symbol = ValueId::B,
+                                                       B {.Symbol = KeywordId::B,
                                                           .Min = 0.0,
                                                           .Max = 255.0,
                                                           .NumberMultiplier = 1.0 / 255.0,
@@ -334,15 +334,15 @@ namespace krys::web::css
     using G = ColorComponent<specified::Percentage<>, specified::Number<>, keywords::None>;
     using B = ColorComponent<specified::Percentage<>, specified::Number<>, keywords::None>;
 
-    constexpr static auto Components = std::make_tuple(R {.Symbol = ValueId::R,
+    constexpr static auto Components = std::make_tuple(R {.Symbol = KeywordId::R,
                                                           .NumberMultiplier = 1.0 / 255.0,
                                                           .PercentMultiplier = 255.0 / 100.0,
                                                           .SymbolMultiplier = 255.0},
-                                                       G {.Symbol = ValueId::G,
+                                                       G {.Symbol = KeywordId::G,
                                                           .NumberMultiplier = 1.0 / 255.0,
                                                           .PercentMultiplier = 255.0 / 100.0,
                                                           .SymbolMultiplier = 255.0},
-                                                       B {.Symbol = ValueId::B,
+                                                       B {.Symbol = KeywordId::B,
                                                           .NumberMultiplier = 1.0 / 255.0,
                                                           .PercentMultiplier = 255.0 / 100.0,
                                                           .SymbolMultiplier = 255.0},
@@ -370,9 +370,9 @@ namespace krys::web::css
     using L = ColorComponent<specified::Percentage<>, specified::Number<>, keywords::None>;
 
     constexpr static auto Components =
-      std::make_tuple(H {.Symbol = ValueId::H, .Type = ColourComponentType::Angle},
-                      S {.Symbol = ValueId::S, .Min = 0.0, .PercentMultiplier = 1.0},
-                      L {.Symbol = ValueId::L, .PercentMultiplier = 1.0}, AlphaComponent);
+      std::make_tuple(H {.Symbol = KeywordId::H, .Type = ColourComponentType::Angle},
+                      S {.Symbol = KeywordId::S, .Min = 0.0, .PercentMultiplier = 1.0},
+                      L {.Symbol = KeywordId::L, .PercentMultiplier = 1.0}, AlphaComponent);
   };
 
   // <legacy-hsl-syntax>  =  hsl( <hue>, <percentage>, <percentage>, <alpha-value>? )
@@ -393,9 +393,9 @@ namespace krys::web::css
     using L = ColorComponent<specified::Percentage<>>;
 
     constexpr static auto Components =
-      std::make_tuple(H {.Symbol = ValueId::H, .Type = ColourComponentType::Angle},
-                      S {.Symbol = ValueId::S, .Min = 0.0, .PercentMultiplier = 1.0},
-                      L {.Symbol = ValueId::L, .PercentMultiplier = 1.0}, AlphaLegacyComponent);
+      std::make_tuple(H {.Symbol = KeywordId::H, .Type = ColourComponentType::Angle},
+                      S {.Symbol = KeywordId::S, .Min = 0.0, .PercentMultiplier = 1.0},
+                      L {.Symbol = KeywordId::L, .PercentMultiplier = 1.0}, AlphaLegacyComponent);
   };
 
   // hwb() = hwb( [from <color>]? [<hue> | none] [<percentage> | <number> | none]{2} [ / [<alpha-value> |
@@ -417,9 +417,9 @@ namespace krys::web::css
     using B = ColorComponent<specified::Percentage<>, specified::Number<>, keywords::None>;
 
     constexpr static auto Components =
-      std::make_tuple(H {.Symbol = ValueId::H, .Type = ColourComponentType::Angle},
-                      W {.Symbol = ValueId::W, .PercentMultiplier = 1.0},
-                      B {.Symbol = ValueId::B, .PercentMultiplier = 1.0}, AlphaComponent);
+      std::make_tuple(H {.Symbol = KeywordId::H, .Type = ColourComponentType::Angle},
+                      W {.Symbol = KeywordId::W, .PercentMultiplier = 1.0},
+                      B {.Symbol = KeywordId::B, .PercentMultiplier = 1.0}, AlphaComponent);
   };
 
   // lab() = lab( [from <color>]? [<percentage> | <number> | none]{3} [ / [<alpha-value> | none] ]? )
@@ -440,9 +440,9 @@ namespace krys::web::css
     using B = ColorComponent<specified::Percentage<>, specified::Number<>, keywords::None>;
 
     constexpr static auto Components =
-      std::make_tuple(L {.Symbol = ValueId::L, .Min = 0.0, .Max = 100.0, .PercentMultiplier = 1.0},
-                      A {.Symbol = ValueId::A, .PercentMultiplier = 125.0 / 100.0},
-                      B {.Symbol = ValueId::B, .PercentMultiplier = 125.0 / 100.0}, AlphaComponent);
+      std::make_tuple(L {.Symbol = KeywordId::L, .Min = 0.0, .Max = 100.0, .PercentMultiplier = 1.0},
+                      A {.Symbol = KeywordId::A, .PercentMultiplier = 125.0 / 100.0},
+                      B {.Symbol = KeywordId::B, .PercentMultiplier = 125.0 / 100.0}, AlphaComponent);
   };
 
   // lch() = lch( [from <color>]? [<percentage> | <number> | none]{2} [<hue> | none] [ / [<alpha-value> |
@@ -464,9 +464,9 @@ namespace krys::web::css
     using H = ColorComponent<specified::Angle<>, specified::Number<>, keywords::None>;
 
     constexpr static auto Components =
-      std::make_tuple(L {.Symbol = ValueId::L, .Min = 0.0, .Max = 100.0, .PercentMultiplier = 1.0},
-                      C {.Symbol = ValueId::C, .Min = 0.0, .PercentMultiplier = 150.0 / 100.0},
-                      H {.Symbol = ValueId::H, .Type = ColourComponentType::Angle}, AlphaComponent);
+      std::make_tuple(L {.Symbol = KeywordId::L, .Min = 0.0, .Max = 100.0, .PercentMultiplier = 1.0},
+                      C {.Symbol = KeywordId::C, .Min = 0.0, .PercentMultiplier = 150.0 / 100.0},
+                      H {.Symbol = KeywordId::H, .Type = ColourComponentType::Angle}, AlphaComponent);
   };
 
   // oklab() = oklab( [from <color>]? [<percentage> | <number> | none]{3} [ / [<alpha-value> | none] ]? )
@@ -487,9 +487,9 @@ namespace krys::web::css
     using B = ColorComponent<specified::Percentage<>, specified::Number<>, keywords::None>;
 
     constexpr static auto Components =
-      std::make_tuple(L {.Symbol = ValueId::L, .Min = 0.0, .Max = 1.0},
-                      A {.Symbol = ValueId::A, .PercentMultiplier = 0.4 / 100.0},
-                      B {.Symbol = ValueId::B, .PercentMultiplier = 0.4 / 100.0}, AlphaComponent);
+      std::make_tuple(L {.Symbol = KeywordId::L, .Min = 0.0, .Max = 1.0},
+                      A {.Symbol = KeywordId::A, .PercentMultiplier = 0.4 / 100.0},
+                      B {.Symbol = KeywordId::B, .PercentMultiplier = 0.4 / 100.0}, AlphaComponent);
   };
 
   // oklch() = oklch( [from <color>]? [<percentage> | <number> | none]{2} [<hue> | none] [ / [<alpha-value> |
@@ -511,9 +511,9 @@ namespace krys::web::css
     using H = ColorComponent<specified::Angle<>, specified::Number<>, keywords::None>;
 
     constexpr static auto Components =
-      std::make_tuple(L {.Symbol = ValueId::L, .Min = 0.0, .Max = 1.0},
-                      C {.Symbol = ValueId::C, .Min = 0.0, .PercentMultiplier = 0.4 / 100.0},
-                      H {.Symbol = ValueId::H, .Type = ColourComponentType::Angle}, AlphaComponent);
+      std::make_tuple(L {.Symbol = KeywordId::L, .Min = 0.0, .Max = 1.0},
+                      C {.Symbol = KeywordId::C, .Min = 0.0, .PercentMultiplier = 0.4 / 100.0},
+                      H {.Symbol = KeywordId::H, .Type = ColourComponentType::Angle}, AlphaComponent);
   };
 
   // color() = color( [from <color>]? <rgb-params> [ / [ <alpha-value> | none ] ]? )
@@ -536,8 +536,8 @@ namespace krys::web::css
     using G = ColorComponent<specified::Percentage<>, specified::Number<>, keywords::None>;
     using B = ColorComponent<specified::Percentage<>, specified::Number<>, keywords::None>;
 
-    constexpr static auto Components = std::make_tuple(R {.Symbol = ValueId::R}, G {.Symbol = ValueId::G},
-                                                       B {.Symbol = ValueId::B}, AlphaComponent);
+    constexpr static auto Components = std::make_tuple(R {.Symbol = KeywordId::R}, G {.Symbol = KeywordId::G},
+                                                       B {.Symbol = KeywordId::B}, AlphaComponent);
   };
 
   // color() = color( [from <color>]? <xyz-params> [ / [ <alpha-value> | none ] ]? )
@@ -560,7 +560,7 @@ namespace krys::web::css
     using Y = ColorComponent<specified::Percentage<>, specified::Number<>, keywords::None>;
     using Z = ColorComponent<specified::Percentage<>, specified::Number<>, keywords::None>;
 
-    constexpr static auto Components = std::make_tuple(X {.Symbol = ValueId::X}, Y {.Symbol = ValueId::Y},
-                                                       Z {.Symbol = ValueId::Z}, AlphaComponent);
+    constexpr static auto Components = std::make_tuple(X {.Symbol = KeywordId::X}, Y {.Symbol = KeywordId::Y},
+                                                       Z {.Symbol = KeywordId::Z}, AlphaComponent);
   };
 }

@@ -148,7 +148,7 @@ namespace krys::web::css
 
       auto range = tokenizer.Tokens();
       range.DiscardWhitespace();
-      if (range.Peek().Type() != TokenType::Ident || !IsValidCustomIdentifier(range.Peek().ValueId()))
+      if (range.Peek().Type() != TokenType::Ident || !IsValidCustomIdentifier(range.Peek().KeywordId()))
       {
         return null;
       }
@@ -220,7 +220,7 @@ namespace krys::web::css
     if (tokens.Peek().Type() == TokenType::Function)
     {
       // <type()> = type( <syntax> )
-      if (tokens.Peek().FunctionId() != ValueId::Type)
+      if (tokens.Peek().FunctionId() != KeywordId::Type)
       {
         return {};
       }

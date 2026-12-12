@@ -135,7 +135,7 @@ namespace krys::web::css::parse_property
     }
     do
     {
-      if (tokens.Peek().FunctionId() == ValueId::Repeat)
+      if (tokens.Peek().FunctionId() == KeywordId::Repeat)
       {
         auto repeat = ConsumeGridRepeatFunction(tokens, state, false, list);
         if (!repeat)
@@ -179,18 +179,18 @@ namespace krys::web::css::traits
       return specified::GridTemplateList {krys::move(value)};
     };
 
-    if (parse_property::ConsumeIdent<ValueId::None>(copy))
+    if (parse_property::ConsumeIdent<KeywordId::None>(copy))
     {
       return create(keywords::None {});
     }
 
-    if (parse_property::ConsumeIdent<ValueId::Subgrid>(copy))
+    if (parse_property::ConsumeIdent<KeywordId::Subgrid>(copy))
     {
       specified::GridTrackList lines;
       parse_property::GridTrackListState list;
       while (!copy.IsAtEnd() && copy.Peek().Type() != TokenType::Delim)
       {
-        if (copy.Peek().FunctionId() == ValueId::Repeat)
+        if (copy.Peek().FunctionId() == KeywordId::Repeat)
         {
           auto repeat = parse_property::ConsumeGridRepeatFunction(copy, state, true, list);
           if (!repeat)

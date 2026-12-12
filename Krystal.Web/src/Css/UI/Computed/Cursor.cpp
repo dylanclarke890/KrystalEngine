@@ -54,7 +54,7 @@ namespace krys::web::css::traits
   computed::Cursor ToComputed<computed::Cursor>::operator()(const specified::Cursor &cursor,
                                                             StyleBuilderState &state) noexcept
   {
-    auto predefined = *FromValueId<computed::CursorType>(cursor.Predefined.Value);
+    auto predefined = *FromKeywordId<computed::CursorType>(cursor.Predefined.Value);
     if (cursor.Images.empty())
     {
       return computed::Cursor {predefined};

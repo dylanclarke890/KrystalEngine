@@ -15,7 +15,7 @@ namespace krys::web::css::tests
     {
       for (auto value : values)
       {
-        if (FromValueId<T>(ToValueId(value)) != value)
+        if (FromKeywordId<T>(ToKeywordId(value)) != value)
         {
           return false;
         }
@@ -28,9 +28,9 @@ namespace krys::web::css::tests
   {
     SECTION("Enumerators named as their keywords")
     {
-      CHECK(ToValueId(css::computed::ColumnFill::Balance) == ValueId::Balance);
-      CHECK(ToValueId(css::computed::OverflowWrap::Anywhere) == ValueId::Anywhere);
-      CHECK(FromValueId<css::computed::ColumnFill>(ValueId::Auto) == css::computed::ColumnFill::Auto);
+      CHECK(ToKeywordId(css::computed::ColumnFill::Balance) == KeywordId::Balance);
+      CHECK(ToKeywordId(css::computed::OverflowWrap::Anywhere) == KeywordId::Anywhere);
+      CHECK(FromKeywordId<css::computed::ColumnFill>(KeywordId::Auto) == css::computed::ColumnFill::Auto);
       CHECK(RoundTrips({css::computed::ColumnSpan::All, css::computed::ColumnSpan::None}));
       CHECK(RoundTrips({css::computed::Visibility::Visible, css::computed::Visibility::Hidden,
                         css::computed::Visibility::Collapse}));
@@ -83,11 +83,12 @@ namespace krys::web::css::tests
                         FontVariantCaps::Titling}));
 
       // Aliases map to their canonical value.
-      CHECK(FromValueId<Kerning>(ValueId::None) == Kerning::NoShift);
-      CHECK(FromValueId<css::computed::BreakBetween>(ValueId::Left) == css::computed::BreakBetween::LeftPage);
+      CHECK(FromKeywordId<Kerning>(KeywordId::None) == Kerning::NoShift);
+      CHECK(FromKeywordId<css::computed::BreakBetween>(KeywordId::Left)
+            == css::computed::BreakBetween::LeftPage);
 
-      CHECK(FromValueId<css::FontTechnology>(ValueId::Palettes) == css::FontTechnology::Palettes);
-      CHECK_FALSE(FromValueId<css::FontTechnology>(ValueId::Auto));
+      CHECK(FromKeywordId<css::FontTechnology>(KeywordId::Palettes) == css::FontTechnology::Palettes);
+      CHECK_FALSE(FromKeywordId<css::FontTechnology>(KeywordId::Auto));
     }
   }
 }

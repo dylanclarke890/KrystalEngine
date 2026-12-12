@@ -52,7 +52,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Circle &) const noexcept = default;
   };
 
-  using CircleFunction = FunctionNotation<ValueId::Circle, Circle>;
+  using CircleFunction = FunctionNotation<KeywordId::Circle, Circle>;
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const Circle &value) noexcept

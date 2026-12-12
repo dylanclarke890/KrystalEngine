@@ -52,7 +52,7 @@ namespace krys::web::css::computed
   };
 
   using DynamicRangeLimitMixFunction =
-    FunctionNotation<ValueId::DynamicRangeLimitMix, DynamicRangeLimitMixParameters>;
+    FunctionNotation<KeywordId::DynamicRangeLimitMix, DynamicRangeLimitMixParameters>;
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const DynamicRangeLimitMixParameters &value) noexcept

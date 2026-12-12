@@ -28,8 +28,8 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(CSSOMString {u8"say \"hi\""}) == u8"\"say \\\"hi\\\"\"");
     CHECK(SerialiseForTest(CSSOMStringAtom {u8"atom"}) == u8"\"atom\"");
     CHECK(SerialiseForTest(keywords::Auto {}) == u8"auto");
-    CHECK(SerialiseForTest(css::specified::ChannelKeyword {ValueId::Pi}) == u8"pi");
-    CHECK(SerialiseForTest(css::specified::ChannelKeyword {ValueId::E}) == u8"e");
+    CHECK(SerialiseForTest(css::specified::ChannelKeyword {KeywordId::Pi}) == u8"pi");
+    CHECK(SerialiseForTest(css::specified::ChannelKeyword {KeywordId::E}) == u8"e");
 
     StringBuilder builder;
     builder.Append(u8"x: ");
@@ -65,11 +65,13 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(Alternatives {Ident(u8"a")}) == u8"a");
 
     // Function notation.
-    CHECK(SerialiseForTest(FunctionNotation<ValueId::Calc, CustomIdentifier> {Ident(u8"x")}) == u8"calc(x)");
-    CHECK(SerialiseForTest(
-            FunctionNotation<ValueId::Calc, SpaceSeparated<std::tuple<CustomIdentifier, CustomIdentifier>>> {
-              {Ident(u8"x"), Ident(u8"y")}})
-          == u8"calc(x y)");
+    CHECK(SerialiseForTest(FunctionNotation<KeywordId::Calc, CustomIdentifier> {Ident(u8"x")})
+          == u8"calc(x)");
+    CHECK(
+      SerialiseForTest(
+        FunctionNotation<KeywordId::Calc, SpaceSeparated<std::tuple<CustomIdentifier, CustomIdentifier>>> {
+          {Ident(u8"x"), Ident(u8"y")}})
+      == u8"calc(x y)");
   }
 
   TEST_CASE("Serialise: coalescing tuples", "[CSS][Types]")

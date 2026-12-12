@@ -56,7 +56,7 @@ namespace krys::web::css
   constexpr inline PathComputationInvoker ComputePath {};
 
   // Specialization for `css::FunctionNotation`.
-  template <ValueId Name, typename StyleType>
+  template <KeywordId Name, typename StyleType>
   struct PathComputation<FunctionNotation<Name, StyleType>>
   {
     template <typename Reference>

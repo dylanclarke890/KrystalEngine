@@ -129,23 +129,27 @@ namespace krys::web
     {
       if (value == u8"a")
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType, css::ValueId::LowerAlpha);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType,
+                                             css::KeywordId::LowerAlpha);
       }
       else if (value == u8"A")
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType, css::ValueId::UpperAlpha);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType,
+                                             css::KeywordId::UpperAlpha);
       }
       else if (value == u8"i")
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType, css::ValueId::LowerRoman);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType,
+                                             css::KeywordId::LowerRoman);
       }
       else if (value == u8"I")
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType, css::ValueId::UpperRoman);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType,
+                                             css::KeywordId::UpperRoman);
       }
       else if (value == u8"1")
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType, css::ValueId::Decimal);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType, css::KeywordId::Decimal);
       }
       return;
     }

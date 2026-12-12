@@ -12,7 +12,7 @@ namespace krys::web::css::traits
   {
     using specified::ContainerName;
 
-    if (parse_property::ConsumeIdent<ValueId::None>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::None>(tokens))
     {
       return ContainerName {keywords::None {}};
     }

@@ -22,8 +22,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(TextCombineUpright) noexcept
   {
     return KeywordTable<TextCombineUpright>({
-      {TextCombineUpright::None, ValueId::None},
-      {TextCombineUpright::All, ValueId::All},
+      {TextCombineUpright::None, KeywordId::None},
+      {TextCombineUpright::All, KeywordId::All},
     });
   }
 }

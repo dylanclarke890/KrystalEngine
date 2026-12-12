@@ -43,8 +43,8 @@ namespace krys::web::css::parse_property
     }
     // <family-name> can't contain unquoted generic families
     if (!addedSpace
-        && (!IsValidCustomIdentifier(firstToken.ValueId())
-            || GenericFontFamily(firstToken.ValueId()) != null))
+        && (!IsValidCustomIdentifier(firstToken.KeywordId())
+            || GenericFontFamily(firstToken.KeywordId()) != null))
     {
       return null;
     }

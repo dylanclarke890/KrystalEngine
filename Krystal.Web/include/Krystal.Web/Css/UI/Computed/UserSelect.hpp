@@ -48,11 +48,11 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(UserSelect) noexcept
   {
     return KeywordTable<UserSelect>({
-      {UserSelect::None, ValueId::None},
-      {UserSelect::Text, ValueId::Text},
-      {UserSelect::All, ValueId::All},
+      {UserSelect::None, KeywordId::None},
+      {UserSelect::Text, KeywordId::Text},
+      {UserSelect::All, KeywordId::All},
       // Also accepted, but not how it's written out.
-      {UserSelect::Text, ValueId::Auto},
+      {UserSelect::Text, KeywordId::Auto},
     });
   }
 }

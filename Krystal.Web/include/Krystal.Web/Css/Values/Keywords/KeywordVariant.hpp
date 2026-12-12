@@ -14,13 +14,13 @@ namespace krys::web::css
   template <typename T>
   constexpr inline bool IsKeywordVariant = false;
 
-  template <ValueId... Cs>
+  template <KeywordId... Cs>
   constexpr inline bool IsKeywordVariant<Variant<KeywordValueConstant<Cs>...>> = true;
 
   /// @brief The alternative of the keyword variant @p V that is @p keyword, if it has one.
   template <typename V>
   requires IsKeywordVariant<V>
-  KRYS_NODISCARD constexpr Maybe<V> FromValueId(ValueId keyword) noexcept
+  KRYS_NODISCARD constexpr Maybe<V> FromKeywordId(KeywordId keyword) noexcept
   {
     Maybe<V> result;
     [&]<size_t... I>(std::index_sequence<I...>)
@@ -36,7 +36,7 @@ namespace krys::web::css
   /// @brief The keyword @p value holds.
   template <typename V>
   requires IsKeywordVariant<V>
-  KRYS_NODISCARD constexpr ValueId ToValueId(const V &value) noexcept
+  KRYS_NODISCARD constexpr KeywordId ToKeywordId(const V &value) noexcept
   {
     return krys::SwitchOn(value, [](auto keyword) { return keyword.Value; });
   }

@@ -108,7 +108,7 @@ namespace krys::web::css::mq
   static void SerialiseFeatureValue(StringBuilder &builder, const FeatureValue &value) noexcept
   {
     krys::SwitchOn(
-      value, [&](ValueId keyword) { builder.Append(ToString(keyword)); },
+      value, [&](KeywordId keyword) { builder.Append(ToString(keyword)); },
       [&](const auto &other) { css::Serialise(builder, other); });
   }
 

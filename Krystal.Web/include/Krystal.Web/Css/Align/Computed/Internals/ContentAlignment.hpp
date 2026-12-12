@@ -35,7 +35,7 @@ namespace krys::web::css::computed
     const AlignmentParts &parts, Maybe<StyleContentAlignmentData> valueForNormal) noexcept;
 
   /// @brief The base of `align-content` and `justify-content`.
-  template <ValueId... Cs>
+  template <KeywordId... Cs>
   struct ContentAlignment : PackedAlignment<Cs...>
   {
     using Base = ContentAlignment;

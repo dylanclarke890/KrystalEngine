@@ -47,9 +47,9 @@ namespace krys::web::css
   consteval auto EnumKeywords(BlockStepInsert) noexcept
   {
     return KeywordTable<BlockStepInsert>({
-      {BlockStepInsert::MarginBox, ValueId::MarginBox},
-      {BlockStepInsert::PaddingBox, ValueId::PaddingBox},
-      {BlockStepInsert::ContentBox, ValueId::ContentBox},
+      {BlockStepInsert::MarginBox, KeywordId::MarginBox},
+      {BlockStepInsert::PaddingBox, KeywordId::PaddingBox},
+      {BlockStepInsert::ContentBox, KeywordId::ContentBox},
     });
   }
 }

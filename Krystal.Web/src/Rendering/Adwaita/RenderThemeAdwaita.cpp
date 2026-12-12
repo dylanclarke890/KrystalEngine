@@ -43,7 +43,7 @@ namespace krys::web
   using namespace css::literals;
 
   using namespace adwaita;
-  using css::ValueId;
+  using css::KeywordId;
 
   RenderTheme &RenderTheme::Singleton() noexcept
   {
@@ -174,57 +174,57 @@ namespace krys::web
     return css::ThemeAdwaitaUserAgentStyleSheet;
   }
 
-  Colour RenderThemeAdwaita::SystemColor(ValueId cssValueID, css::ColorOptions options) const noexcept
+  Colour RenderThemeAdwaita::SystemColor(KeywordId keywordId, css::ColorOptions options) const noexcept
   {
     const bool useDarkAppearance = options.contains(css::ColorOption::UseDarkAppearance);
 
-    switch (cssValueID)
+    switch (keywordId)
     {
-      case ValueId::Activebuttontext:
-      case ValueId::Buttontext:
+      case KeywordId::Activebuttontext:
+      case KeywordId::Buttontext:
         if (useDarkAppearance)
         {
           return {ButtonTextColorDark, ColourFlag::Semantic};
         }
         return {ButtonTextColorLight, ColourFlag::Semantic};
 
-      case ValueId::Graytext:
+      case KeywordId::Graytext:
         if (useDarkAppearance)
         {
           return {ButtonTextDisabledColorDark, ColourFlag::Semantic};
         }
         return {ButtonTextDisabledColorLight, ColourFlag::Semantic};
 
-      case ValueId::Canvas:
+      case KeywordId::Canvas:
         if (useDarkAppearance)
         {
           return {SRGBA<uint8> {30, 30, 30}, ColourFlag::Semantic};
         }
         return {Colour::white, ColourFlag::Semantic};
 
-      case ValueId::Field:
+      case KeywordId::Field:
         if (useDarkAppearance)
         {
           return {TextFieldBackgroundColorDark, ColourFlag::Semantic};
         }
         return {TextFieldBackgroundColorLight, ColourFlag::Semantic};
 
-      case ValueId::Canvastext:
-      case ValueId::Fieldtext:
-      case ValueId::Text:
+      case KeywordId::Canvastext:
+      case KeywordId::Fieldtext:
+      case KeywordId::Text:
         if (useDarkAppearance)
         {
           return {Colour::white, ColourFlag::Semantic};
         }
         return {Colour::black, ColourFlag::Semantic};
 
-      case ValueId::Highlight:
+      case KeywordId::Highlight:
         // Hardcoded to avoid exposing a user appearance preference to the web for fingerprinting.
         return {SRGBA<uint8> {52, 132, 228}, ColourFlag::Semantic};
 
-      case ValueId::Highlighttext: return {Colour::white, ColourFlag::Semantic};
+      case KeywordId::Highlighttext: return {Colour::white, ColourFlag::Semantic};
 
-      default:                     return RenderTheme::SystemColor(cssValueID, options);
+      default:                       return RenderTheme::SystemColor(keywordId, options);
     }
   }
 

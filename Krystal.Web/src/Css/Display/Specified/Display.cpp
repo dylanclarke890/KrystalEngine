@@ -39,9 +39,9 @@ namespace krys::web::css::traits
 
     // Parse single keyword values
     auto copy = tokens;
-    auto DisplayOf = [&](ValueId value) -> Maybe<specified::Display>
+    auto DisplayOf = [&](KeywordId value) -> Maybe<specified::Display>
     {
-      auto keyword = FromValueId<specified::DisplayKeyword>(value);
+      auto keyword = FromKeywordId<specified::DisplayKeyword>(value);
       if (!keyword)
       {
         return null;
@@ -52,21 +52,21 @@ namespace krys::web::css::traits
 
     auto singleKeyword = parse_property::ConsumeIdent<
       // <display-box>
-      ValueId::Contents, ValueId::None,
+      KeywordId::Contents, KeywordId::None,
       // <display-internal>
-      ValueId::TableCaption, ValueId::TableCell, ValueId::TableColumnGroup, ValueId::TableColumn,
-      ValueId::TableHeaderGroup, ValueId::TableFooterGroup, ValueId::TableRow, ValueId::TableRowGroup,
-      ValueId::RubyBase, ValueId::RubyText,
+      KeywordId::TableCaption, KeywordId::TableCell, KeywordId::TableColumnGroup, KeywordId::TableColumn,
+      KeywordId::TableHeaderGroup, KeywordId::TableFooterGroup, KeywordId::TableRow, KeywordId::TableRowGroup,
+      KeywordId::RubyBase, KeywordId::RubyText,
       // <display-legacy>
-      ValueId::InlineBlock, ValueId::InlineFlex, ValueId::InlineGrid, ValueId::InlineGridLanes,
-      ValueId::InlineTable,
+      KeywordId::InlineBlock, KeywordId::InlineFlex, KeywordId::InlineGrid, KeywordId::InlineGridLanes,
+      KeywordId::InlineTable,
       // No layout support for the full <display-listitem> syntax, so treat it as <display-legacy>
-      ValueId::ListItem>(copy);
+      KeywordId::ListItem>(copy);
 
-    auto AllowsValue = [&](ValueId value)
+    auto AllowsValue = [&](KeywordId value)
     {
-      bool isRuby = value == ValueId::RubyBase || value == ValueId::RubyText || value == ValueId::BlockRuby
-                    || value == ValueId::Ruby;
+      bool isRuby = value == KeywordId::RubyBase || value == KeywordId::RubyText
+                    || value == KeywordId::BlockRuby || value == KeywordId::Ruby;
       return !isRuby || IsUASheetBehavior(state.Context.Mode);
     };
 
@@ -81,46 +81,46 @@ namespace krys::web::css::traits
       return null;
     }
 
-    ValueId nextValueId = copy.Peek().ValueId();
+    KeywordId nextKeywordId = copy.Peek().KeywordId();
 
     // Parse [ <display-outside> || <display-inside> ]
-    Maybe<ValueId> parsedDisplayOutside;
-    Maybe<ValueId> parsedDisplayInside;
+    Maybe<KeywordId> parsedDisplayOutside;
+    Maybe<KeywordId> parsedDisplayInside;
     while (!copy.IsAtEnd())
     {
-      nextValueId = copy.Peek().ValueId();
-      switch (nextValueId)
+      nextKeywordId = copy.Peek().KeywordId();
+      switch (nextKeywordId)
       {
         // <display-outside>
-        case ValueId::Block:
-        case ValueId::Inline:
+        case KeywordId::Block:
+        case KeywordId::Inline:
         {
           if (parsedDisplayOutside)
           {
             return null;
           }
 
-          parsedDisplayOutside = nextValueId;
+          parsedDisplayOutside = nextKeywordId;
           break;
         }
         // <display-inside>
-        case ValueId::GridLanes:
+        case KeywordId::GridLanes:
         {
           KRYS_FALLTHROUGH;
         }
-        case ValueId::Flex:
-        case ValueId::Flow:
-        case ValueId::FlowRoot:
-        case ValueId::Grid:
-        case ValueId::Table:
-        case ValueId::Ruby:
+        case KeywordId::Flex:
+        case KeywordId::Flow:
+        case KeywordId::FlowRoot:
+        case KeywordId::Grid:
+        case KeywordId::Table:
+        case KeywordId::Ruby:
         {
           if (parsedDisplayInside)
           {
             return null;
           }
 
-          parsedDisplayInside = nextValueId;
+          parsedDisplayInside = nextKeywordId;
           break;
         }
         default:
@@ -133,29 +133,29 @@ namespace krys::web::css::traits
     }
 
     // Set defaults when one of the two values are unspecified
-    ValueId displayInside = parsedDisplayInside.value_or(ValueId::Flow);
+    KeywordId displayInside = parsedDisplayInside.value_or(KeywordId::Flow);
 
-    auto SelectShortValue = [&]() -> ValueId
+    auto SelectShortValue = [&]() -> KeywordId
     {
-      if (!parsedDisplayOutside || *parsedDisplayOutside == ValueId::Inline)
+      if (!parsedDisplayOutside || *parsedDisplayOutside == KeywordId::Inline)
       {
-        if (displayInside == ValueId::Ruby)
+        if (displayInside == KeywordId::Ruby)
         {
-          return ValueId::Ruby;
+          return KeywordId::Ruby;
         }
       }
 
-      if (!parsedDisplayOutside || *parsedDisplayOutside == ValueId::Block)
+      if (!parsedDisplayOutside || *parsedDisplayOutside == KeywordId::Block)
       {
         // Alias display: flow to display: block
-        if (displayInside == ValueId::Flow)
+        if (displayInside == KeywordId::Flow)
         {
-          return ValueId::Block;
+          return KeywordId::Block;
         }
 
-        if (displayInside == ValueId::Ruby)
+        if (displayInside == KeywordId::Ruby)
         {
-          return ValueId::BlockRuby;
+          return KeywordId::BlockRuby;
         }
 
         return displayInside;
@@ -164,34 +164,34 @@ namespace krys::web::css::traits
       // Convert `display: inline <display-inside>` to the equivalent short value
       switch (displayInside)
       {
-        case ValueId::Flex:
+        case KeywordId::Flex:
         {
-          return ValueId::InlineFlex;
+          return KeywordId::InlineFlex;
         }
-        case ValueId::Flow:
+        case KeywordId::Flow:
         {
-          return ValueId::Inline;
+          return KeywordId::Inline;
         }
-        case ValueId::FlowRoot:
+        case KeywordId::FlowRoot:
         {
-          return ValueId::InlineBlock;
+          return KeywordId::InlineBlock;
         }
-        case ValueId::Grid:
+        case KeywordId::Grid:
         {
-          return ValueId::InlineGrid;
+          return KeywordId::InlineGrid;
         }
-        case ValueId::GridLanes:
+        case KeywordId::GridLanes:
         {
-          return ValueId::InlineGridLanes;
+          return KeywordId::InlineGridLanes;
         }
-        case ValueId::Table:
+        case KeywordId::Table:
         {
-          return ValueId::InlineTable;
+          return KeywordId::InlineTable;
         }
         default:
         {
           krys_debug_assert(false);
-          return ValueId::Inline;
+          return KeywordId::Inline;
         }
       }
     };

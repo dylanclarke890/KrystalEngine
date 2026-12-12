@@ -46,8 +46,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(ScrollBehavior) noexcept
   {
     return KeywordTable<ScrollBehavior>({
-      {ScrollBehavior::Auto, ValueId::Auto},
-      {ScrollBehavior::Smooth, ValueId::Smooth},
+      {ScrollBehavior::Auto, KeywordId::Auto},
+      {ScrollBehavior::Smooth, KeywordId::Smooth},
     });
   }
 }

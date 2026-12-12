@@ -78,7 +78,7 @@ namespace krys::web
     auto count = arguments.size();
     switch (css::specified::TransformFunctionName(function))
     {
-      case css::ValueId::TranslateX:
+      case css::KeywordId::TranslateX:
       {
         if (count == 1)
         {
@@ -86,7 +86,7 @@ namespace krys::web
         }
         break;
       }
-      case css::ValueId::TranslateY:
+      case css::KeywordId::TranslateY:
       {
         if (count == 1)
         {
@@ -94,7 +94,7 @@ namespace krys::web
         }
         break;
       }
-      case css::ValueId::TranslateZ:
+      case css::KeywordId::TranslateZ:
       {
         if (count == 1)
         {
@@ -102,7 +102,7 @@ namespace krys::web
         }
         break;
       }
-      case css::ValueId::Translate:
+      case css::KeywordId::Translate:
       {
         if (count == 1)
         {
@@ -114,7 +114,7 @@ namespace krys::web
         }
         break;
       }
-      case css::ValueId::Translate3d:
+      case css::KeywordId::Translate3d:
       {
         if (count == 3)
         {

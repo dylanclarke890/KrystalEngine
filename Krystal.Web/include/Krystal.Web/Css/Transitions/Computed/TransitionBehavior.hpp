@@ -46,8 +46,8 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(TransitionBehavior) noexcept
   {
     return KeywordTable<TransitionBehavior>({
-      {TransitionBehavior::Normal, ValueId::Normal},
-      {TransitionBehavior::AllowDiscrete, ValueId::AllowDiscrete},
+      {TransitionBehavior::Normal, KeywordId::Normal},
+      {TransitionBehavior::AllowDiscrete, KeywordId::AllowDiscrete},
     });
   }
 }

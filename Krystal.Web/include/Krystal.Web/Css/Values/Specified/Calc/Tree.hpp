@@ -31,7 +31,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/CalcType.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Operator.hpp"
@@ -190,7 +190,7 @@ namespace krys::web::css::specified::calc
   {
     constexpr static bool IsLeaf = true;
 
-    ValueId Id;
+    KeywordId Id;
     UnitType Unit;
 
     bool operator==(const Symbol &) const noexcept = default;
@@ -202,7 +202,7 @@ namespace krys::web::css::specified::calc
   struct SiblingCount
   {
     constexpr static bool IsLeaf = true;
-    constexpr static auto Id = ValueId::SiblingCount;
+    constexpr static auto Id = KeywordId::SiblingCount;
 
     // <sibling-count()> = sibling-count()
     //     - INPUT: none
@@ -214,7 +214,7 @@ namespace krys::web::css::specified::calc
   struct SiblingIndex
   {
     constexpr static bool IsLeaf = true;
-    constexpr static auto Id = ValueId::SiblingIndex;
+    constexpr static auto Id = KeywordId::SiblingIndex;
 
     // <sibling-index()> = sibling-index()
     //     - INPUT: none
@@ -417,7 +417,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Min;
     using Computed = computed::calc::Min;
 
-    constexpr static auto Id = ValueId::Min;
+    constexpr static auto Id = KeywordId::Min;
 
     // <min()>   = min( <calc-sum># )
     //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -442,7 +442,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Max;
     using Computed = computed::calc::Max;
 
-    constexpr static auto Id = ValueId::Max;
+    constexpr static auto Id = KeywordId::Max;
 
     // <max()>   = max( <calc-sum># )
     //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -467,7 +467,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Clamp;
     using Computed = computed::calc::Clamp;
 
-    constexpr static auto Id = ValueId::Clamp;
+    constexpr static auto Id = KeywordId::Clamp;
 
     // <clamp()> = clamp( [ <calc-sum> | none ], <calc-sum>, [ <calc-sum> | none ] )
     //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -495,7 +495,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::RoundNearest;
     using Computed = computed::calc::RoundNearest;
 
-    constexpr static auto Id = ValueId::Nearest;
+    constexpr static auto Id = KeywordId::Nearest;
 
     // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
     //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -529,7 +529,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::RoundUp;
     using Computed = computed::calc::RoundUp;
 
-    constexpr static auto Id = ValueId::Up;
+    constexpr static auto Id = KeywordId::Up;
 
     // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
     //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -563,7 +563,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::RoundDown;
     using Computed = computed::calc::RoundDown;
 
-    constexpr static auto Id = ValueId::Down;
+    constexpr static auto Id = KeywordId::Down;
 
     // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
     //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -597,7 +597,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::RoundToZero;
     using Computed = computed::calc::RoundToZero;
 
-    constexpr static auto Id = ValueId::ToZero;
+    constexpr static auto Id = KeywordId::ToZero;
 
     // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
     //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -631,7 +631,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Mod;
     using Computed = computed::calc::Mod;
 
-    constexpr static auto Id = ValueId::Mod;
+    constexpr static auto Id = KeywordId::Mod;
 
     // <mod()>   = mod( <calc-sum>, <calc-sum> )
     //     - INPUT: "same" <number>, <dimension>, or <percentage>
@@ -658,7 +658,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Rem;
     using Computed = computed::calc::Rem;
 
-    constexpr static auto Id = ValueId::Rem;
+    constexpr static auto Id = KeywordId::Rem;
 
     // <rem()>   = rem( <calc-sum>, <calc-sum> )
     //     - INPUT: "same" <number>, <dimension>, or <percentage>
@@ -686,7 +686,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Sin;
     using Computed = computed::calc::Sin;
 
-    constexpr static auto Id = ValueId::Sin;
+    constexpr static auto Id = KeywordId::Sin;
 
     // <sin()>   = sin( <calc-sum> )
     //     - INPUT: <number> or <angle>
@@ -710,7 +710,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Cos;
     using Computed = computed::calc::Cos;
 
-    constexpr static auto Id = ValueId::Cos;
+    constexpr static auto Id = KeywordId::Cos;
 
     // <cos()>   = cos( <calc-sum> )
     //     - INPUT: <number> or <angle>
@@ -734,7 +734,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Tan;
     using Computed = computed::calc::Tan;
 
-    constexpr static auto Id = ValueId::Tan;
+    constexpr static auto Id = KeywordId::Tan;
 
     // <tan()>   = tan( <calc-sum> )
     //     - INPUT: <number> or <angle>
@@ -758,7 +758,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Asin;
     using Computed = computed::calc::Asin;
 
-    constexpr static auto Id = ValueId::Asin;
+    constexpr static auto Id = KeywordId::Asin;
 
     // <asin()>  = asin( <calc-sum> )
     //     - INPUT: <number>
@@ -782,7 +782,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Acos;
     using Computed = computed::calc::Acos;
 
-    constexpr static auto Id = ValueId::Acos;
+    constexpr static auto Id = KeywordId::Acos;
 
     // <acos()>  = acos( <calc-sum> )
     //     - INPUT: <number>
@@ -806,7 +806,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Atan;
     using Computed = computed::calc::Atan;
 
-    constexpr static auto Id = ValueId::Atan;
+    constexpr static auto Id = KeywordId::Atan;
 
     // <atan()>  = atan( <calc-sum> )
     //     - INPUT: <number>
@@ -830,7 +830,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Atan2;
     using Computed = computed::calc::Atan2;
 
-    constexpr static auto Id = ValueId::Atan2;
+    constexpr static auto Id = KeywordId::Atan2;
 
     // <atan2()> = atan2( <calc-sum>, <calc-sum> )
     //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -857,7 +857,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Pow;
     using Computed = computed::calc::Pow;
 
-    constexpr static auto Id = ValueId::Pow;
+    constexpr static auto Id = KeywordId::Pow;
 
     // <pow()>   = pow( <calc-sum>, <calc-sum> )
     //     - INPUT: "consistent" <number>
@@ -883,7 +883,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Sqrt;
     using Computed = computed::calc::Sqrt;
 
-    constexpr static auto Id = ValueId::Sqrt;
+    constexpr static auto Id = KeywordId::Sqrt;
 
     // <sqrt()>  = sqrt( <calc-sum> )
     //     - INPUT: <number>
@@ -907,7 +907,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Hypot;
     using Computed = computed::calc::Hypot;
 
-    constexpr static auto Id = ValueId::Hypot;
+    constexpr static auto Id = KeywordId::Hypot;
 
     // <hypot()> = hypot( <calc-sum># )
     //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -932,7 +932,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Log;
     using Computed = computed::calc::Log;
 
-    constexpr static auto Id = ValueId::Log;
+    constexpr static auto Id = KeywordId::Log;
 
     // <log()>   = log( <calc-sum>, <calc-sum>? )
     //     - INPUT: <number>
@@ -958,7 +958,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Exp;
     using Computed = computed::calc::Exp;
 
-    constexpr static auto Id = ValueId::Exp;
+    constexpr static auto Id = KeywordId::Exp;
 
     // <exp()>   = exp( <calc-sum> )
     //     - INPUT: <number>
@@ -983,7 +983,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Abs;
     using Computed = computed::calc::Abs;
 
-    constexpr static auto Id = ValueId::Abs;
+    constexpr static auto Id = KeywordId::Abs;
 
     // <abs()>   = abs( <calc-sum> )
     //     - INPUT: any
@@ -1007,7 +1007,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Sign;
     using Computed = computed::calc::Sign;
 
-    constexpr static auto Id = ValueId::Sign;
+    constexpr static auto Id = KeywordId::Sign;
 
     // <sign()>  = sign( <calc-sum> )
     //     - INPUT: any
@@ -1032,7 +1032,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Random;
     using Computed = computed::calc::Random;
 
-    constexpr static auto Id = ValueId::Random;
+    constexpr static auto Id = KeywordId::Random;
 
     // <random-value-sharing> = [ [ auto | <dashed-ident> ] || element-shared ] | fixed <number [0,1]>
     struct SharingOptions
@@ -1087,7 +1087,7 @@ namespace krys::web::css::specified::calc
     constexpr static auto Op = Operator::Progress;
     using Computed = computed::calc::Progress;
 
-    constexpr static auto Id = ValueId::Progress;
+    constexpr static auto Id = KeywordId::Progress;
 
     // <progress()> = progress( <calc-sum>, <calc-sum>, <calc-sum> )
     //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -1115,9 +1115,9 @@ namespace krys::web::css::specified::calc
   {
     // <anchor-side> = inside | outside | top | left | right | bottom | start | end | self-start | self-end
     // | <percentage> | center
-    Variant<ValueId, Child> Value;
+    Variant<KeywordId, Child> Value;
 
-    AnchorSide(ValueId) noexcept;
+    AnchorSide(KeywordId) noexcept;
 
     AnchorSide(Child &&) noexcept;
 
@@ -1128,7 +1128,7 @@ namespace krys::web::css::specified::calc
 
   struct Anchor
   {
-    constexpr static auto Id = ValueId::Anchor;
+    constexpr static auto Id = KeywordId::Anchor;
 
     // <anchor()> = anchor( <anchor-element>? && <anchor-side>, <length-percentage>? )
 
@@ -1150,7 +1150,7 @@ namespace krys::web::css::specified::calc
 
   struct AnchorSize
   {
-    constexpr static auto Id = ValueId::AnchorSize;
+    constexpr static auto Id = KeywordId::AnchorSize;
 
     // anchor-size() = anchor-size( [ <anchor-element> || <anchor-size> ]? , <length-percentage>? )
     // <anchor-element> = <dashed-ident>
@@ -1423,7 +1423,7 @@ namespace krys::web::css::specified::calc
 
   // AnchorSize
 
-  inline AnchorSide::AnchorSide(ValueId valueId) noexcept : Value(valueId)
+  inline AnchorSide::AnchorSide(KeywordId keywordId) noexcept : Value(keywordId)
   {
   }
 

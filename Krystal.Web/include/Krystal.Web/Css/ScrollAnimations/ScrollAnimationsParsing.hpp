@@ -48,11 +48,11 @@ namespace krys::web::css
   struct ShorthandResult;
   class TokenRange;
 
-  enum class ValueId : uint16;
+  enum class KeywordId : uint16;
 
   namespace parse_property
   {
-    KRYS_NODISCARD bool IsAnimationRangeKeyword(ValueId id) noexcept;
+    KRYS_NODISCARD bool IsAnimationRangeKeyword(KeywordId id) noexcept;
 
     KRYS_NODISCARD Maybe<specified::SingleViewTimelineInset>
       ParseSingleViewTimelineInsetItem(const CSSOMString &input, const ParserContext &context) noexcept;

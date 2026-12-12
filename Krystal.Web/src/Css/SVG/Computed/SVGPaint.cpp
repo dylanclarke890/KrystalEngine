@@ -50,7 +50,7 @@ namespace krys::web::css::traits
   {
     auto toColor = [&](const specified::Color &color) -> computed::Color
     {
-      if (color.Keyword() == specified::KeywordColor {ValueId::Currentcolor})
+      if (color.Keyword() == specified::KeywordColor {KeywordId::Currentcolor})
       {
         state.Style().SetDisallowsInheritanceFastPath();
         return computed::Color::GetCurrentColor();

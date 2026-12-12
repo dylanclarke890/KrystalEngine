@@ -57,9 +57,9 @@ namespace krys::web::css::specified
   struct FilterImage;
   struct ImageSet;
 
-  using CrossFadeFunction = FunctionNotation<ValueId::CrossFade, CrossFade>;
-  using FilterImageFunction = FunctionNotation<ValueId::Filter, FilterImage>;
-  using ImageSetFunction = FunctionNotation<ValueId::ImageSet, ImageSet>;
+  using CrossFadeFunction = FunctionNotation<KeywordId::CrossFade, CrossFade>;
+  using FilterImageFunction = FunctionNotation<KeywordId::Filter, FilterImage>;
+  using ImageSetFunction = FunctionNotation<KeywordId::ImageSet, ImageSet>;
 
   // <image> = <url> | <image()> | <image-set()> | <cross-fade()> | <element()> | <gradient>
   // https://drafts.csswg.org/css-images-4/#image-values
@@ -76,7 +76,7 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(Image, Value);
 
   // type(<string>)
-  using ImageSetTypeFunction = FunctionNotation<ValueId::Type, CSSOMString>;
+  using ImageSetTypeFunction = FunctionNotation<KeywordId::Type, CSSOMString>;
 
   // <image-set-option> = [ <image> | <string> ] [ <resolution> || type(<string>) ]?
   // https://drafts.csswg.org/css-images-4/#typedef-image-set-option

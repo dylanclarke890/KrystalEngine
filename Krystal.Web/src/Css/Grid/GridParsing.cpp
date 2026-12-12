@@ -49,7 +49,7 @@ namespace krys::web::css::parse_property
 {
   Maybe<CustomIdentifier> ConsumeGridLineName(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    if (tokens.Peek().ValueId() == ValueId::Auto || tokens.Peek().ValueId() == ValueId::Span)
+    if (tokens.Peek().KeywordId() == KeywordId::Auto || tokens.Peek().KeywordId() == KeywordId::Span)
     {
       return null;
     }
@@ -165,11 +165,11 @@ namespace krys::web::css::parse_property
   }
 
   /// @brief A `grid-auto-flow` value in @p direction, dense or not, as the `grid` shorthand gives it.
-  KRYS_NODISCARD static specified::GridAutoFlow CreateGridShorthandAutoFlow(ValueId direction,
+  KRYS_NODISCARD static specified::GridAutoFlow CreateGridShorthandAutoFlow(KeywordId direction,
                                                                             bool dense) noexcept
   {
     specified::GridAutoFlowKeywords flow;
-    if (direction == ValueId::Column)
+    if (direction == KeywordId::Column)
     {
       flow.Direction = keywords::Column {};
     }
@@ -228,7 +228,7 @@ namespace krys::web::css::parse_property
                                     ShorthandResult &result) noexcept
   {
     TokenRange rangeCopy = tokens;
-    bool rowsAreNone = tokens.Peek().ValueId() == ValueId::None;
+    bool rowsAreNone = tokens.Peek().KeywordId() == KeywordId::None;
     auto rowsValue = Parse<specified::GridTemplateList>(tokens, state);
 
     // 1- 'none' case.
@@ -350,12 +350,12 @@ namespace krys::web::css::parse_property
     krys_debug_assert(shorthand.Size() == 6);
 
     auto ConsumeImplicitGridAutoFlow = [](TokenRange &tokens,
-                                          ValueId flowDirection) -> Maybe<specified::GridAutoFlow>
+                                          KeywordId flowDirection) -> Maybe<specified::GridAutoFlow>
     {
       // [ auto-flow && dense? ]
-      bool autoFlow = ConsumeIdent<ValueId::AutoFlow>(tokens).has_value();
-      bool dense = ConsumeIdent<ValueId::Dense>(tokens).has_value();
-      if (!autoFlow && (!dense || !ConsumeIdent<ValueId::AutoFlow>(tokens)))
+      bool autoFlow = ConsumeIdent<KeywordId::AutoFlow>(tokens).has_value();
+      bool dense = ConsumeIdent<KeywordId::Dense>(tokens).has_value();
+      if (!autoFlow && (!dense || !ConsumeIdent<KeywordId::AutoFlow>(tokens)))
       {
         return null;
       }
@@ -371,7 +371,7 @@ namespace krys::web::css::parse_property
       // It can only be specified the explicit or the implicit grid properties in a single grid
       // declaration .
       // The sub-properties not specified are set to their initial value, as normal for shorthands.
-      result.Add(PropertyId::GridAutoFlow, CreateGridShorthandAutoFlow(ValueId::Row, false));
+      result.Add(PropertyId::GridAutoFlow, CreateGridShorthandAutoFlow(KeywordId::Row, false));
       result.Add(PropertyId::GridAutoColumns, CreateGridAutoTracksAuto());
       result.Add(PropertyId::GridAutoRows, CreateGridAutoTracksAuto());
 
@@ -386,10 +386,10 @@ namespace krys::web::css::parse_property
     Maybe<specified::GridTemplateList> templateColumns;
     Maybe<specified::GridAutoFlow> gridAutoFlow;
 
-    if (tokens.Peek().ValueId() == ValueId::AutoFlow || tokens.Peek().ValueId() == ValueId::Dense)
+    if (tokens.Peek().KeywordId() == KeywordId::AutoFlow || tokens.Peek().KeywordId() == KeywordId::Dense)
     {
       // 2- [ auto-flow && dense? ] <grid-auto-rows>? / <grid-template-columns>
-      gridAutoFlow = ConsumeImplicitGridAutoFlow(tokens, ValueId::Row);
+      gridAutoFlow = ConsumeImplicitGridAutoFlow(tokens, KeywordId::Row);
       if (!gridAutoFlow || tokens.IsAtEnd())
       {
         return false;
@@ -441,7 +441,7 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      gridAutoFlow = ConsumeImplicitGridAutoFlow(tokens, ValueId::Column);
+      gridAutoFlow = ConsumeImplicitGridAutoFlow(tokens, KeywordId::Column);
       if (!gridAutoFlow)
       {
         return false;

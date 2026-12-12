@@ -34,22 +34,23 @@ namespace krys::web::css::tests
 
     css::specified::GradientLinearColorStopList RedBlue()
     {
-      return {css::specified::GradientLinearColorStop {.Color = ColorKeyword(ValueId::Red), .Position = {}},
-              css::specified::GradientLinearColorStop {.Color = ColorKeyword(ValueId::Blue), .Position = {}}};
+      return {
+        css::specified::GradientLinearColorStop {.Color = ColorKeyword(KeywordId::Red), .Position = {}},
+        css::specified::GradientLinearColorStop {.Color = ColorKeyword(KeywordId::Blue), .Position = {}}};
     }
 
     css::specified::GradientAngularColorStopList AngularRedBlue()
     {
       return {
-        css::specified::GradientAngularColorStop {.Color = ColorKeyword(ValueId::Red), .Position = {}},
-        css::specified::GradientAngularColorStop {.Color = ColorKeyword(ValueId::Blue), .Position = {}}};
+        css::specified::GradientAngularColorStop {.Color = ColorKeyword(KeywordId::Red), .Position = {}},
+        css::specified::GradientAngularColorStop {.Color = ColorKeyword(KeywordId::Blue), .Position = {}}};
     }
 
     css::specified::Gradient Linear(css::specified::LinearGradient::GradientLineType line,
                                     Method method = Standard(),
                                     css::specified::GradientLinearColorStopList stops = RedBlue())
     {
-      return FunctionNotation<ValueId::LinearGradient, css::specified::LinearGradient> {
+      return FunctionNotation<KeywordId::LinearGradient, css::specified::LinearGradient> {
         css::specified::LinearGradient {
           .ColourInterpolationMethod = method, .GradientLine = krys::move(line), .Stops = krys::move(stops)}};
     }
@@ -57,7 +58,7 @@ namespace krys::web::css::tests
     css::specified::Gradient Radial(css::specified::RadialGradient::GradientBoxType box,
                                     Method method = Standard())
     {
-      return FunctionNotation<ValueId::RadialGradient, css::specified::RadialGradient> {
+      return FunctionNotation<KeywordId::RadialGradient, css::specified::RadialGradient> {
         css::specified::RadialGradient {
           .ColourInterpolationMethod = method, .GradientBox = krys::move(box), .Stops = RedBlue()}};
     }
@@ -65,7 +66,7 @@ namespace krys::web::css::tests
     css::specified::Gradient Conic(css::specified::ConicGradient::GradientBoxType box,
                                    Method method = Standard())
     {
-      return FunctionNotation<ValueId::ConicGradient, css::specified::ConicGradient> {
+      return FunctionNotation<KeywordId::ConicGradient, css::specified::ConicGradient> {
         css::specified::ConicGradient {
           .ColourInterpolationMethod = method, .GradientBox = krys::move(box), .Stops = AngularRedBlue()}};
     }
@@ -105,16 +106,17 @@ namespace krys::web::css::tests
           == u8"linear-gradient(in oklab, red, blue)");
 
     // Stops: colour and position, colour only, and a position-only colour hint.
-    CHECK(SerialiseForTest(Linear(
-            css::specified::VerticalSide::Bottom, Standard(),
-            {css::specified::GradientLinearColorStop {.Color = ColorKeyword(ValueId::Red),
-                                                      .Position = LP {10_css_percentage}},
-             css::specified::GradientLinearColorStop {.Color = {}, .Position = LP {50_css_percentage}},
-             css::specified::GradientLinearColorStop {.Color = ColorKeyword(ValueId::Blue), .Position = {}}}))
-          == u8"linear-gradient(red 10%, 50%, blue)");
+    CHECK(
+      SerialiseForTest(Linear(
+        css::specified::VerticalSide::Bottom, Standard(),
+        {css::specified::GradientLinearColorStop {.Color = ColorKeyword(KeywordId::Red),
+                                                  .Position = LP {10_css_percentage}},
+         css::specified::GradientLinearColorStop {.Color = {}, .Position = LP {50_css_percentage}},
+         css::specified::GradientLinearColorStop {.Color = ColorKeyword(KeywordId::Blue), .Position = {}}}))
+      == u8"linear-gradient(red 10%, 50%, blue)");
 
     CHECK(SerialiseForTest(css::specified::Gradient {
-            FunctionNotation<ValueId::RepeatingLinearGradient, css::specified::LinearGradient> {
+            FunctionNotation<KeywordId::RepeatingLinearGradient, css::specified::LinearGradient> {
               css::specified::LinearGradient {.ColourInterpolationMethod = Standard(),
                                               .GradientLine = css::specified::Angle<> {45_css_deg},
                                               .Stops = RedBlue()}}})
@@ -177,15 +179,15 @@ namespace krys::web::css::tests
           == u8"conic-gradient(from 90deg in srgb, red, blue)");
 
     CHECK(SerialiseForTest(css::specified::Gradient {
-            FunctionNotation<ValueId::RepeatingConicGradient, css::specified::ConicGradient> {
+            FunctionNotation<KeywordId::RepeatingConicGradient, css::specified::ConicGradient> {
               css::specified::ConicGradient {
                 .ColourInterpolationMethod = Standard(),
                 .GradientBox = {},
                 .Stops = {css::specified::GradientAngularColorStop {
-                            .Color = ColorKeyword(ValueId::Red),
+                            .Color = ColorKeyword(KeywordId::Red),
                             .Position = css::specified::AnglePercentage<> {10_css_deg}},
                           css::specified::GradientAngularColorStop {
-                            .Color = ColorKeyword(ValueId::Blue),
+                            .Color = ColorKeyword(KeywordId::Blue),
                             .Position = css::specified::AnglePercentage<> {50_css_percentage}}}}}})
           == u8"repeating-conic-gradient(red 10deg, blue 50%)");
   }
@@ -199,7 +201,7 @@ namespace krys::web::css::tests
     // Same parameters, different function.
     CHECK(Linear(css::specified::Angle<> {90_css_deg})
           != css::specified::Gradient {
-            FunctionNotation<ValueId::RepeatingLinearGradient, css::specified::LinearGradient> {
+            FunctionNotation<KeywordId::RepeatingLinearGradient, css::specified::LinearGradient> {
               css::specified::LinearGradient {.ColourInterpolationMethod = Standard(),
                                               .GradientLine = css::specified::Angle<> {90_css_deg},
                                               .Stops = RedBlue()}}});
@@ -211,9 +213,9 @@ namespace krys::web::css::tests
     CHECK(CollectDependencies(Linear(css::specified::Angle<> {90_css_deg})).Properties.empty());
     CHECK(CollectDependencies(Linear(css::specified::VerticalSide::Bottom, Standard(),
                                      {css::specified::GradientLinearColorStop {
-                                        .Color = ColorKeyword(ValueId::Red), .Position = LP {1_css_em}},
+                                        .Color = ColorKeyword(KeywordId::Red), .Position = LP {1_css_em}},
                                       css::specified::GradientLinearColorStop {
-                                        .Color = ColorKeyword(ValueId::Blue), .Position = {}}}))
+                                        .Color = ColorKeyword(KeywordId::Blue), .Position = {}}}))
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
     CHECK(CollectDependencies(Radial(css::specified::RadialGradient::Circle {

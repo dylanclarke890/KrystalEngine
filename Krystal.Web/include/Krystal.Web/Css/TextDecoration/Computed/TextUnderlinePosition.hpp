@@ -51,10 +51,10 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(TextUnderlinePositionValue) noexcept
   {
     return KeywordTable<TextUnderlinePositionValue>({
-      {TextUnderlinePositionValue::FromFont, ValueId::FromFont},
-      {TextUnderlinePositionValue::Under, ValueId::Under},
-      {TextUnderlinePositionValue::Left, ValueId::Left},
-      {TextUnderlinePositionValue::Right, ValueId::Right},
+      {TextUnderlinePositionValue::FromFont, KeywordId::FromFont},
+      {TextUnderlinePositionValue::Under, KeywordId::Under},
+      {TextUnderlinePositionValue::Left, KeywordId::Left},
+      {TextUnderlinePositionValue::Right, KeywordId::Right},
     });
   }
 

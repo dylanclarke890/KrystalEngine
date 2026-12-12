@@ -52,10 +52,10 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(TextEmphasisPositionValue) noexcept
   {
     return KeywordTable<TextEmphasisPositionValue>({
-      {TextEmphasisPositionValue::Over, ValueId::Over},
-      {TextEmphasisPositionValue::Under, ValueId::Under},
-      {TextEmphasisPositionValue::Left, ValueId::Left},
-      {TextEmphasisPositionValue::Right, ValueId::Right},
+      {TextEmphasisPositionValue::Over, KeywordId::Over},
+      {TextEmphasisPositionValue::Under, KeywordId::Under},
+      {TextEmphasisPositionValue::Left, KeywordId::Left},
+      {TextEmphasisPositionValue::Right, KeywordId::Right},
     });
   }
 
@@ -84,7 +84,7 @@ namespace krys::web::css::computed
     }
 
     /// @brief The position @p keywords name, such as `over right`.
-    template <ValueId... C>
+    template <KeywordId... C>
     requires(sizeof...(C) > 0)
     constexpr TextEmphasisPosition(KeywordValueConstant<C>... keywords) noexcept
         : TextEmphasisPosition {{FromKeyword<TextEmphasisPositionValue>(keywords)...}}

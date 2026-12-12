@@ -123,8 +123,8 @@ namespace krys::web
                                                     utf8_stringview) noexcept
     {
       auto style = css::MutableStyleProperties::Create();
-      (void)style->SetProperty(css::PropertyId::UnicodeBidi, css::ValueId::Embed);
-      (void)style->SetProperty(css::PropertyId::Direction, css::ValueId::Ltr);
+      (void)style->SetProperty(css::PropertyId::UnicodeBidi, css::KeywordId::Embed);
+      (void)style->SetProperty(css::PropertyId::Direction, css::KeywordId::Ltr);
       frame.Document()->GetEditor().ApplyStyle(style.get(), EditAction::SetInlineWritingDirection);
       return true;
     }
@@ -133,7 +133,7 @@ namespace krys::web
                                                 utf8_stringview) noexcept
     {
       auto style = css::MutableStyleProperties::Create();
-      (void)style->SetProperty(css::PropertyId::UnicodeBidi, css::ValueId::Normal);
+      (void)style->SetProperty(css::PropertyId::UnicodeBidi, css::KeywordId::Normal);
       frame.Document()->GetEditor().ApplyStyle(style.get(), EditAction::SetInlineWritingDirection);
       return true;
     }
@@ -142,8 +142,8 @@ namespace krys::web
                                                     utf8_stringview) noexcept
     {
       auto style = css::MutableStyleProperties::Create();
-      (void)style->SetProperty(css::PropertyId::UnicodeBidi, css::ValueId::Embed);
-      (void)style->SetProperty(css::PropertyId::Direction, css::ValueId::Rtl);
+      (void)style->SetProperty(css::PropertyId::UnicodeBidi, css::KeywordId::Embed);
+      (void)style->SetProperty(css::PropertyId::Direction, css::KeywordId::Rtl);
       frame.Document()->GetEditor().ApplyStyle(style.get(), EditAction::SetInlineWritingDirection);
       return true;
     }

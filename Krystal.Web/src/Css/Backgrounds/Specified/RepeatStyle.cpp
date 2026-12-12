@@ -40,12 +40,12 @@ namespace krys::web::css::traits
     using specified::RepeatStyle;
     using specified::Repetition;
 
-    if (parse_property::ConsumeIdent<ValueId::RepeatX>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::RepeatX>(tokens))
     {
       return RepeatStyle {.Values {Repetition {keywords::Repeat {}}, Repetition {keywords::NoRepeat {}}}};
     }
 
-    if (parse_property::ConsumeIdent<ValueId::RepeatY>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::RepeatY>(tokens))
     {
       return RepeatStyle {.Values {Repetition {keywords::NoRepeat {}}, Repetition {keywords::Repeat {}}}};
     }

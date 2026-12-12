@@ -46,8 +46,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(MathStyle) noexcept
   {
     return KeywordTable<MathStyle>({
-      {MathStyle::Normal, ValueId::Normal},
-      {MathStyle::Compact, ValueId::Compact},
+      {MathStyle::Normal, KeywordId::Normal},
+      {MathStyle::Compact, KeywordId::Compact},
     });
   }
 }

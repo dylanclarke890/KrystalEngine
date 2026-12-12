@@ -29,14 +29,14 @@ namespace krys::web::css::parse_property::tests
 
     auto keys = ParseKeyframeKeyList(CSSOMString(u8" from, 50%, to "), context);
     REQUIRE(keys.size() == 3uz);
-    CHECK(keys[0] == Pair<ValueId, double> {ValueId::Normal, 0.0});
-    CHECK(keys[1] == Pair<ValueId, double> {ValueId::Normal, 0.5});
-    CHECK(keys[2] == Pair<ValueId, double> {ValueId::Normal, 1.0});
+    CHECK(keys[0] == Pair<KeywordId, double> {KeywordId::Normal, 0.0});
+    CHECK(keys[1] == Pair<KeywordId, double> {KeywordId::Normal, 0.5});
+    CHECK(keys[2] == Pair<KeywordId, double> {KeywordId::Normal, 1.0});
 
     // A timeline range name with an offset.
     keys = ParseKeyframeKeyList(CSSOMString(u8"cover 25%"), context);
     REQUIRE(keys.size() == 1uz);
-    CHECK(keys[0] == Pair<ValueId, double> {ValueId::Cover, 0.25});
+    CHECK(keys[0] == Pair<KeywordId, double> {KeywordId::Cover, 0.25});
 
     CHECK(ParseKeyframeKeyList(CSSOMString(u8"150%"), context).empty());
     CHECK(ParseKeyframeKeyList(CSSOMString(u8"from to"), context).empty());

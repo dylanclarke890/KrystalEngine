@@ -48,8 +48,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(BoxDecorationBreak) noexcept
   {
     return KeywordTable<BoxDecorationBreak>({
-      {BoxDecorationBreak::Slice, ValueId::Slice},
-      {BoxDecorationBreak::Clone, ValueId::Clone},
+      {BoxDecorationBreak::Slice, KeywordId::Slice},
+      {BoxDecorationBreak::Clone, KeywordId::Clone},
     });
   }
 }

@@ -27,40 +27,40 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 namespace krys::web::css
 {
-  computed::SingleAnimationRangeName ConvertValueIdToSingleAnimationRangeName(ValueId valueID) noexcept
+  computed::SingleAnimationRangeName ConvertKeywordIdToSingleAnimationRangeName(KeywordId keywordId) noexcept
   {
-    switch (valueID)
+    switch (keywordId)
     {
-      case ValueId::Normal:        return computed::SingleAnimationRangeName::Normal;
-      case ValueId::Cover:         return computed::SingleAnimationRangeName::Cover;
-      case ValueId::Contain:       return computed::SingleAnimationRangeName::Contain;
-      case ValueId::Entry:         return computed::SingleAnimationRangeName::Entry;
-      case ValueId::Exit:          return computed::SingleAnimationRangeName::Exit;
-      case ValueId::EntryCrossing: return computed::SingleAnimationRangeName::EntryCrossing;
-      case ValueId::ExitCrossing:  return computed::SingleAnimationRangeName::ExitCrossing;
-      default:                     krys_debug_assert_msg(false, "Unreachable"); return computed::SingleAnimationRangeName::Normal;
+      case KeywordId::Normal:        return computed::SingleAnimationRangeName::Normal;
+      case KeywordId::Cover:         return computed::SingleAnimationRangeName::Cover;
+      case KeywordId::Contain:       return computed::SingleAnimationRangeName::Contain;
+      case KeywordId::Entry:         return computed::SingleAnimationRangeName::Entry;
+      case KeywordId::Exit:          return computed::SingleAnimationRangeName::Exit;
+      case KeywordId::EntryCrossing: return computed::SingleAnimationRangeName::EntryCrossing;
+      case KeywordId::ExitCrossing:  return computed::SingleAnimationRangeName::ExitCrossing;
+      default:                       krys_debug_assert_msg(false, "Unreachable"); return computed::SingleAnimationRangeName::Normal;
     }
   }
 
-  ValueId ConvertSingleAnimationRangeNameToValueId(computed::SingleAnimationRangeName range) noexcept
+  KeywordId ConvertSingleAnimationRangeNameToKeywordId(computed::SingleAnimationRangeName range) noexcept
   {
     switch (range)
     {
-      case computed::SingleAnimationRangeName::Normal:        return ValueId::Normal;
-      case computed::SingleAnimationRangeName::Cover:         return ValueId::Cover;
-      case computed::SingleAnimationRangeName::Contain:       return ValueId::Contain;
-      case computed::SingleAnimationRangeName::Entry:         return ValueId::Entry;
-      case computed::SingleAnimationRangeName::Exit:          return ValueId::Exit;
-      case computed::SingleAnimationRangeName::EntryCrossing: return ValueId::EntryCrossing;
-      case computed::SingleAnimationRangeName::ExitCrossing:  return ValueId::ExitCrossing;
-      case computed::SingleAnimationRangeName::Omitted:       return ValueId::Invalid;
+      case computed::SingleAnimationRangeName::Normal:        return KeywordId::Normal;
+      case computed::SingleAnimationRangeName::Cover:         return KeywordId::Cover;
+      case computed::SingleAnimationRangeName::Contain:       return KeywordId::Contain;
+      case computed::SingleAnimationRangeName::Entry:         return KeywordId::Entry;
+      case computed::SingleAnimationRangeName::Exit:          return KeywordId::Exit;
+      case computed::SingleAnimationRangeName::EntryCrossing: return KeywordId::EntryCrossing;
+      case computed::SingleAnimationRangeName::ExitCrossing:  return KeywordId::ExitCrossing;
+      case computed::SingleAnimationRangeName::Omitted:       return KeywordId::Invalid;
     }
     krys_debug_assert_msg(false, "Unreachable");
-    return ValueId::Normal;
+    return KeywordId::Normal;
   }
 
   CSSOMString

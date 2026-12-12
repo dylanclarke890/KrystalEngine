@@ -7,17 +7,17 @@ namespace krys::web::css::tests
   TEST_CASE("SymbolTable", "[CSS][Calc][SymbolTable]")
   {
     SymbolTable empty;
-    CHECK_FALSE(empty.Contains(ValueId::R));
-    CHECK_FALSE(empty.Get(ValueId::R));
+    CHECK_FALSE(empty.Contains(KeywordId::R));
+    CHECK_FALSE(empty.Get(KeywordId::R));
 
     SymbolTable table {
-      {ValueId::R, UnitType::Number, 255.0},
-      {ValueId::Alpha, UnitType::Percentage, 50.0},
+      {KeywordId::R, UnitType::Number, 255.0},
+      {KeywordId::Alpha, UnitType::Percentage, 50.0},
     };
-    CHECK(table.Contains(ValueId::R));
-    CHECK_FALSE(table.Contains(ValueId::G));
+    CHECK(table.Contains(KeywordId::R));
+    CHECK_FALSE(table.Contains(KeywordId::G));
 
-    auto alpha = table.Get(ValueId::Alpha);
+    auto alpha = table.Get(KeywordId::Alpha);
     REQUIRE(alpha);
     CHECK(alpha->Unit == UnitType::Percentage);
     CHECK(alpha->Value == 50.0);
@@ -26,20 +26,20 @@ namespace krys::web::css::tests
   TEST_CASE("AllowedSymbols", "[CSS][Calc][SymbolTable]")
   {
     AllowedSymbols empty;
-    CHECK_FALSE(empty.Contains(ValueId::R));
+    CHECK_FALSE(empty.Contains(KeywordId::R));
 
     AllowedSymbols allowed {{
-      {ValueId::R, UnitType::Number},
-      {ValueId::G, UnitType::Number},
-      {ValueId::B, UnitType::Number},
-      {ValueId::Alpha, UnitType::Percentage},
+      {KeywordId::R, UnitType::Number},
+      {KeywordId::G, UnitType::Number},
+      {KeywordId::B, UnitType::Number},
+      {KeywordId::Alpha, UnitType::Percentage},
     }};
-    CHECK(allowed.Contains(ValueId::B));
-    CHECK_FALSE(allowed.Contains(ValueId::Pi));
-    CHECK(allowed.Get(ValueId::Alpha) == UnitType::Percentage);
-    CHECK_FALSE(allowed.Get(ValueId::Infinity));
+    CHECK(allowed.Contains(KeywordId::B));
+    CHECK_FALSE(allowed.Contains(KeywordId::Pi));
+    CHECK(allowed.Get(KeywordId::Alpha) == UnitType::Percentage);
+    CHECK_FALSE(allowed.Get(KeywordId::Infinity));
 
     AllowedSymbols copy = allowed;
-    CHECK(copy.Get(ValueId::R) == UnitType::Number);
+    CHECK(copy.Get(KeywordId::R) == UnitType::Number);
   }
 }

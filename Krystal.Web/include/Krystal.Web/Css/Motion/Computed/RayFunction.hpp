@@ -50,7 +50,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const Ray &) const noexcept = default;
   };
 
-  using RayFunction = FunctionNotation<ValueId::Ray, Ray>;
+  using RayFunction = FunctionNotation<KeywordId::Ray, Ray>;
 
   template <size_t I>
   const auto &get(const Ray &value)

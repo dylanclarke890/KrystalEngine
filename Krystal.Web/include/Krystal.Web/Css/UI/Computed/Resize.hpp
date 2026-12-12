@@ -57,12 +57,12 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(Resize) noexcept
   {
     return KeywordTable<Resize>({
-      {Resize::None, ValueId::None},
-      {Resize::Both, ValueId::Both},
-      {Resize::Horizontal, ValueId::Horizontal},
-      {Resize::Vertical, ValueId::Vertical},
-      {Resize::Block, ValueId::Block},
-      {Resize::Inline, ValueId::Inline},
+      {Resize::None, KeywordId::None},
+      {Resize::Both, KeywordId::Both},
+      {Resize::Horizontal, KeywordId::Horizontal},
+      {Resize::Vertical, KeywordId::Vertical},
+      {Resize::Block, KeywordId::Block},
+      {Resize::Inline, KeywordId::Inline},
     });
   }
 }

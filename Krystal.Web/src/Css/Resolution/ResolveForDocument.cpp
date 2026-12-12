@@ -63,9 +63,9 @@ namespace krys::web::css
       fontDescription.Locale = FontLocale {StringAtom(document.ContentLanguage())};
       fontDescription.Families[0] = generic_font_family_names::StandardFamily();
 
-      fontDescription.SetKeywordSizeFromIdentifier(ValueId::Medium);
+      fontDescription.SetKeywordSizeFromIdentifier(KeywordId::Medium);
       int32 size =
-        static_cast<int32>(FontSizeForKeyword(static_cast<uint32>(ValueId::Medium), false, document));
+        static_cast<int32>(FontSizeForKeyword(static_cast<uint32>(KeywordId::Medium), false, document));
       fontDescription.SpecifiedSize = static_cast<float>(size);
       bool useSVGZoomRules = Is<SVGDocument>(document);
       auto computedFontSize = ComputedFontSizeFromSpecifiedSize(

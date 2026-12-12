@@ -5,7 +5,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
@@ -22,7 +22,7 @@ namespace krys::web::css::specified
   /// @brief The keyword, one the parser accepts.
   struct CursorPredefined
   {
-    ValueId Value;
+    KeywordId Value;
 
     KRYS_NODISCARD bool operator==(const CursorPredefined &) const noexcept = default;
   };

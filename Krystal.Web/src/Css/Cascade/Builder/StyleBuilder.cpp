@@ -34,11 +34,11 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghands.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Cascade/StyleAdjuster.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
@@ -397,7 +397,7 @@ namespace krys::web::css
       }
     }
 
-    auto keyword = toApply->IsGlobalKeyword() ? FromValueId<GlobalKeyword>(toApply->ValueId()) : null;
+    auto keyword = toApply->IsGlobalKeyword() ? FromKeywordId<GlobalKeyword>(toApply->KeywordId()) : null;
     bool isInherited = css::IsInheritedProperty(id);
     auto valueType = ValueTypeFor(keyword, isInherited, [&](const PropertyCascade &rollbackCascade)
                                   { return ApplyRollbackCascadeProperty(rollbackCascade, id); });

@@ -35,8 +35,8 @@ namespace krys::web::css::tests
 
     auto roundTrips = []<typename T>(std::initializer_list<T> values)
     {
-      return std::ranges::all_of(values,
-                                 [](T value) { return css::FromValueId<T>(css::ToValueId(value)) == value; });
+      return std::ranges::all_of(values, [](T value)
+                                 { return css::FromKeywordId<T>(css::ToKeywordId(value)) == value; });
     };
 
     SECTION("border-collapse")

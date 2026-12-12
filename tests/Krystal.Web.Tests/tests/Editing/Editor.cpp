@@ -405,7 +405,7 @@ namespace krys::web::tests
     SECTION("Restyling it changes only the property applied")
     {
       fixture.Select(fixture.TextIn(u8"s"), 0, 6);
-      auto normal = EditingStyle::Create(css::PropertyId::FontWeight, css::ValueId::Normal);
+      auto normal = EditingStyle::Create(css::PropertyId::FontWeight, css::KeywordId::Normal);
       ApplyStyleCommand::Create(*fixture.Document, normal.get(), EditAction::Bold)->Apply();
       auto &root = fixture.ById(u8"e");
       (void)root;

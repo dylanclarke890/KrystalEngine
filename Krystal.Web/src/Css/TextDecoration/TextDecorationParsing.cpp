@@ -37,21 +37,23 @@ namespace krys::web::css::parse_property
   bool ConsumeTextDecorationSkipShorthand(TokenRange &tokens, PropertyParserState &,
                                           const PropertyShorthand &, ShorthandResult &result) noexcept
   {
-    if (auto skip = ConsumeIdent<ValueId::None, ValueId::Auto, ValueId::Ink>(tokens))
+    if (auto skip = ConsumeIdent<KeywordId::None, KeywordId::Auto, KeywordId::Ink>(tokens))
     {
       switch (*skip)
       {
-        case ValueId::None:
+        case KeywordId::None:
         {
-          result.Add(PropertyId::TextDecorationSkipInk, PropertyParsing::CreateKeywordProperty(
-                                                          PropertyId::TextDecorationSkipInk, ValueId::None));
+          result.Add(
+            PropertyId::TextDecorationSkipInk,
+            PropertyParsing::CreateKeywordProperty(PropertyId::TextDecorationSkipInk, KeywordId::None));
           return true;
         }
-        case ValueId::Auto:
-        case ValueId::Ink:
+        case KeywordId::Auto:
+        case KeywordId::Ink:
         {
-          result.Add(PropertyId::TextDecorationSkipInk, PropertyParsing::CreateKeywordProperty(
-                                                          PropertyId::TextDecorationSkipInk, ValueId::Auto));
+          result.Add(
+            PropertyId::TextDecorationSkipInk,
+            PropertyParsing::CreateKeywordProperty(PropertyId::TextDecorationSkipInk, KeywordId::Auto));
           return true;
         }
         default:

@@ -31,22 +31,22 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(ItemPosition) noexcept
   {
     return KeywordTable<ItemPosition>({
-      {ItemPosition::Legacy, ValueId::Legacy},
-      {ItemPosition::Auto, ValueId::Auto},
-      {ItemPosition::Normal, ValueId::Normal},
-      {ItemPosition::Stretch, ValueId::Stretch},
-      {ItemPosition::Baseline, ValueId::Baseline},
-      {ItemPosition::LastBaseline, ValueId::LastBaseline},
-      {ItemPosition::Center, ValueId::Center},
-      {ItemPosition::Start, ValueId::Start},
-      {ItemPosition::End, ValueId::End},
-      {ItemPosition::SelfStart, ValueId::SelfStart},
-      {ItemPosition::SelfEnd, ValueId::SelfEnd},
-      {ItemPosition::FlexStart, ValueId::FlexStart},
-      {ItemPosition::FlexEnd, ValueId::FlexEnd},
-      {ItemPosition::Left, ValueId::Left},
-      {ItemPosition::Right, ValueId::Right},
-      {ItemPosition::AnchorCenter, ValueId::AnchorCenter},
+      {ItemPosition::Legacy, KeywordId::Legacy},
+      {ItemPosition::Auto, KeywordId::Auto},
+      {ItemPosition::Normal, KeywordId::Normal},
+      {ItemPosition::Stretch, KeywordId::Stretch},
+      {ItemPosition::Baseline, KeywordId::Baseline},
+      {ItemPosition::LastBaseline, KeywordId::LastBaseline},
+      {ItemPosition::Center, KeywordId::Center},
+      {ItemPosition::Start, KeywordId::Start},
+      {ItemPosition::End, KeywordId::End},
+      {ItemPosition::SelfStart, KeywordId::SelfStart},
+      {ItemPosition::SelfEnd, KeywordId::SelfEnd},
+      {ItemPosition::FlexStart, KeywordId::FlexStart},
+      {ItemPosition::FlexEnd, KeywordId::FlexEnd},
+      {ItemPosition::Left, KeywordId::Left},
+      {ItemPosition::Right, KeywordId::Right},
+      {ItemPosition::AnchorCenter, KeywordId::AnchorCenter},
     });
   }
 

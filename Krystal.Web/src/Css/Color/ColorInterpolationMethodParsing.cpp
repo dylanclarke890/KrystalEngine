@@ -26,7 +26,7 @@
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 
 namespace krys::web::css::parse_property
@@ -38,21 +38,21 @@ namespace krys::web::css::parse_property
   {
     auto method = [&]() -> Maybe<HueInterpolationMethod>
     {
-      switch (tokens.Peek().ValueId())
+      switch (tokens.Peek().KeywordId())
       {
-        case ValueId::Shorter:
+        case KeywordId::Shorter:
         {
           return HueInterpolationMethod::Shorter;
         }
-        case ValueId::Longer:
+        case KeywordId::Longer:
         {
           return HueInterpolationMethod::Longer;
         }
-        case ValueId::Increasing:
+        case KeywordId::Increasing:
         {
           return HueInterpolationMethod::Increasing;
         }
-        case ValueId::Decreasing:
+        case KeywordId::Decreasing:
         {
           return HueInterpolationMethod::Decreasing;
         }
@@ -81,7 +81,7 @@ namespace krys::web::css::parse_property
     // <color-interpolation-method> = in [ <rectangular-color-space> | <polar-color-space>
     // <hue-interpolation-method>? ]
 
-    krys_debug_assert(tokens.Peek().ValueId() == ValueId::In);
+    krys_debug_assert(tokens.Peek().KeywordId() == KeywordId::In);
     tokens.DiscardIncludingWhitespace();
 
     auto consumePolarColorSpace = [](TokenRange &tokens,
@@ -99,7 +99,7 @@ namespace krys::web::css::parse_property
       }
 
       // If the hue-interpolation-method was provided it must be followed immediately by the 'hue' identifier.
-      if (!ConsumeIdent<ValueId::Hue>(tokens))
+      if (!ConsumeIdent<KeywordId::Hue>(tokens))
       {
         return null;
       }
@@ -118,66 +118,66 @@ namespace krys::web::css::parse_property
       return ColourInterpolationMethod {colorInterpolationMethod, AlphaPremultiplication::Premultiplied};
     };
 
-    switch (tokens.Peek().ValueId())
+    switch (tokens.Peek().KeywordId())
     {
-      case ValueId::Hsl:
+      case KeywordId::Hsl:
       {
         return consumePolarColorSpace(tokens, ColourInterpolationMethod::HSL {});
       }
-      case ValueId::Hwb:
+      case KeywordId::Hwb:
       {
         return consumePolarColorSpace(tokens, ColourInterpolationMethod::HWB {});
       }
-      case ValueId::Lch:
+      case KeywordId::Lch:
       {
         return consumePolarColorSpace(tokens, ColourInterpolationMethod::LCH {});
       }
-      case ValueId::Lab:
+      case KeywordId::Lab:
       {
         return consumeRectangularColorSpace(tokens, ColourInterpolationMethod::Lab {});
       }
-      case ValueId::Oklch:
+      case KeywordId::Oklch:
       {
         return consumePolarColorSpace(tokens, ColourInterpolationMethod::OKLCH {});
       }
-      case ValueId::Oklab:
+      case KeywordId::Oklab:
       {
         return consumeRectangularColorSpace(tokens, ColourInterpolationMethod::OKLab {});
       }
-      case ValueId::SRGB:
+      case KeywordId::SRGB:
       {
         return consumeRectangularColorSpace(tokens, ColourInterpolationMethod::SRGB {});
       }
-      case ValueId::SrgbLinear:
+      case KeywordId::SrgbLinear:
       {
         return consumeRectangularColorSpace(tokens, ColourInterpolationMethod::SRGBLinear {});
       }
-      case ValueId::DisplayP3:
+      case KeywordId::DisplayP3:
       {
         return consumeRectangularColorSpace(tokens, ColourInterpolationMethod::DisplayP3 {});
       }
-      case ValueId::DisplayP3Linear:
+      case KeywordId::DisplayP3Linear:
       {
         return consumeRectangularColorSpace(tokens, ColourInterpolationMethod::DisplayP3Linear {});
       }
-      case ValueId::A98Rgb:
+      case KeywordId::A98Rgb:
       {
         return consumeRectangularColorSpace(tokens, ColourInterpolationMethod::A98RGB {});
       }
-      case ValueId::ProphotoRgb:
+      case KeywordId::ProphotoRgb:
       {
         return consumeRectangularColorSpace(tokens, ColourInterpolationMethod::ProPhotoRGB {});
       }
-      case ValueId::Rec2020:
+      case KeywordId::Rec2020:
       {
         return consumeRectangularColorSpace(tokens, ColourInterpolationMethod::Rec2020 {});
       }
-      case ValueId::XyzD50:
+      case KeywordId::XyzD50:
       {
         return consumeRectangularColorSpace(tokens, ColourInterpolationMethod::XYZD50 {});
       }
-      case ValueId::Xyz:
-      case ValueId::XyzD65:
+      case KeywordId::Xyz:
+      case KeywordId::XyzD65:
       {
         return consumeRectangularColorSpace(tokens, ColourInterpolationMethod::XYZD65 {});
       }

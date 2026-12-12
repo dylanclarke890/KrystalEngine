@@ -22,8 +22,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(BorderCollapse) noexcept
   {
     return KeywordTable<BorderCollapse>({
-      {BorderCollapse::Separate, ValueId::Separate},
-      {BorderCollapse::Collapse, ValueId::Collapse},
+      {BorderCollapse::Separate, KeywordId::Separate},
+      {BorderCollapse::Collapse, KeywordId::Collapse},
     });
   }
 }

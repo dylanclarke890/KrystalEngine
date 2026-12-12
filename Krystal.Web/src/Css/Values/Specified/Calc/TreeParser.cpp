@@ -50,16 +50,16 @@ namespace krys::web::css::specified::calc
 
   constexpr static int MaxExpressionDepth = 100;
 
-  KRYS_NODISCARD static Maybe<Number> LookupConstantNumber(ValueId symbol) noexcept
+  KRYS_NODISCARD static Maybe<Number> LookupConstantNumber(KeywordId symbol) noexcept
   {
     switch (symbol)
     {
-      case ValueId::E:                return Number {.Value = std::numbers::e};
-      case ValueId::Pi:               return Number {.Value = std::numbers::pi};
-      case ValueId::Infinity:         return Number {.Value = std::numeric_limits<double>::infinity()};
-      case ValueId::NegativeInfinity: return Number {.Value = -1 * std::numeric_limits<double>::infinity()};
-      case ValueId::NaN:              return Number {.Value = std::numeric_limits<double>::quiet_NaN()};
-      default:                        return null;
+      case KeywordId::E:                return Number {.Value = std::numbers::e};
+      case KeywordId::Pi:               return Number {.Value = std::numbers::pi};
+      case KeywordId::Infinity:         return Number {.Value = std::numeric_limits<double>::infinity()};
+      case KeywordId::NegativeInfinity: return Number {.Value = -1 * std::numeric_limits<double>::infinity()};
+      case KeywordId::NaN:              return Number {.Value = std::numeric_limits<double>::quiet_NaN()};
+      default:                          return null;
     }
   }
 
@@ -108,7 +108,7 @@ namespace krys::web::css::specified::calc
 
   // MARK: - Parser
 
-  KRYS_NODISCARD static Maybe<TypedChild> ParseCalcFunction(TokenRange &, ValueId functionId, int depth,
+  KRYS_NODISCARD static Maybe<TypedChild> ParseCalcFunction(TokenRange &, KeywordId functionId, int depth,
                                                             ParserState &) noexcept;
 
   KRYS_NODISCARD static Maybe<TypedChild> ParseCalcSum(TokenRange &, int depth, ParserState &) noexcept;
@@ -417,7 +417,7 @@ namespace krys::web::css::specified::calc
 
     auto parseCalcSumOrNone = [](TokenRange &tokens, int depth, ParserState &state) -> Maybe<TypedChildOrNone>
     {
-      if (tokens.Peek().ValueId() == ValueId::None)
+      if (tokens.Peek().KeywordId() == KeywordId::None)
       {
         tokens.Discard();
         return TypedChildOrNone {ChildOrNone {keywords::None {}}, Type {}};
@@ -567,7 +567,8 @@ namespace krys::web::css::specified::calc
     // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum>? )
 
     auto roundingStrategy =
-      parse_property::ConsumeIdent<ValueId::Nearest, ValueId::ToZero, ValueId::Up, ValueId::Down>(tokens);
+      parse_property::ConsumeIdent<KeywordId::Nearest, KeywordId::ToZero, KeywordId::Up, KeywordId::Down>(
+        tokens);
     if (!roundingStrategy)
     {
       return ConsumeRoundArguments<RoundNearest>(tokens, depth, state);
@@ -580,11 +581,11 @@ namespace krys::web::css::specified::calc
 
     switch (*roundingStrategy)
     {
-      case ValueId::Nearest: return ConsumeRoundArguments<RoundNearest>(tokens, depth, state);
-      case ValueId::ToZero:  return ConsumeRoundArguments<RoundToZero>(tokens, depth, state);
-      case ValueId::Up:      return ConsumeRoundArguments<RoundUp>(tokens, depth, state);
-      case ValueId::Down:    return ConsumeRoundArguments<RoundDown>(tokens, depth, state);
-      default:               break;
+      case KeywordId::Nearest: return ConsumeRoundArguments<RoundNearest>(tokens, depth, state);
+      case KeywordId::ToZero:  return ConsumeRoundArguments<RoundToZero>(tokens, depth, state);
+      case KeywordId::Up:      return ConsumeRoundArguments<RoundUp>(tokens, depth, state);
+      case KeywordId::Down:    return ConsumeRoundArguments<RoundDown>(tokens, depth, state);
+      default:                 break;
     }
 
     return null;
@@ -595,7 +596,7 @@ namespace krys::web::css::specified::calc
   {
     // <random-value-sharing-fixed> = fixed <number [0,1]>
 
-    krys_debug_assert(tokens.Peek().ValueId() == ValueId::Fixed);
+    krys_debug_assert(tokens.Peek().KeywordId() == KeywordId::Fixed);
 
     TokenRangeGuard guard {tokens};
 
@@ -642,14 +643,14 @@ namespace krys::web::css::specified::calc
         return false;
       }
 
-      if (tokens.Peek().ValueId() == ValueId::Auto)
+      if (tokens.Peek().KeywordId() == KeywordId::Auto)
       {
         tokens.DiscardIncludingWhitespace();
         identifier = CreateRandomSharingAuto(state);
         return true;
       }
 
-      if (tokens.Peek().Type() == TokenType::Ident && IsValidCustomIdentifier(tokens.Peek().ValueId())
+      if (tokens.Peek().Type() == TokenType::Ident && IsValidCustomIdentifier(tokens.Peek().KeywordId())
           && tokens.Peek().IdentCodePoints().starts_with(u8"--"))
       {
         identifier = CSSOMStringAtom {tokens.ConsumeIncludingWhitespace().IdentCodePoints()};
@@ -666,7 +667,7 @@ namespace krys::web::css::specified::calc
         return false;
       }
 
-      if (tokens.Peek().ValueId() == ValueId::ElementShared)
+      if (tokens.Peek().KeywordId() == KeywordId::ElementShared)
       {
         tokens.DiscardIncludingWhitespace();
         elementShared = keywords::ElementShared {};
@@ -704,7 +705,7 @@ namespace krys::web::css::specified::calc
   {
     // <random-value-sharing> = [ [ auto | <dashed-ident> ] || element-shared ] | fixed <number [0,1]>
 
-    if (tokens.Peek().ValueId() == ValueId::Fixed)
+    if (tokens.Peek().KeywordId() == KeywordId::Fixed)
     {
       if (auto fixed = ConsumeOptionalRandomSharingFixed(tokens, state))
       {
@@ -960,7 +961,7 @@ namespace krys::web::css::specified::calc
       return null;
     }
 
-    auto isFunction = tokens.Peek().FunctionId() != ValueId::Invalid;
+    auto isFunction = tokens.Peek().FunctionId() != KeywordId::Invalid;
 
     auto typedValue = ParseCalcValue(tokens, depth, state);
     if (!typedValue)
@@ -1000,9 +1001,9 @@ namespace krys::web::css::specified::calc
     auto anchorSide = [&]() -> Maybe<AnchorSide>
     {
       auto sideIdent =
-        parse_property::ConsumeIdent<ValueId::Inside, ValueId::Outside, ValueId::Top, ValueId::Left,
-                                     ValueId::Right, ValueId::Bottom, ValueId::Start, ValueId::End,
-                                     ValueId::SelfStart, ValueId::SelfEnd, ValueId::Center>(tokens);
+        parse_property::ConsumeIdent<KeywordId::Inside, KeywordId::Outside, KeywordId::Top, KeywordId::Left,
+                                     KeywordId::Right, KeywordId::Bottom, KeywordId::Start, KeywordId::End,
+                                     KeywordId::SelfStart, KeywordId::SelfEnd, KeywordId::Center>(tokens);
       if (sideIdent)
       {
         return AnchorSide {*sideIdent};
@@ -1082,17 +1083,17 @@ namespace krys::web::css::specified::calc
     return TypedChild {CreateChild(krys::move(anchor), type), type};
   }
 
-  KRYS_NODISCARD static Maybe<specified::AnchorSizeDimension> ToAnchorSizeDimension(ValueId value) noexcept
+  KRYS_NODISCARD static Maybe<specified::AnchorSizeDimension> ToAnchorSizeDimension(KeywordId value) noexcept
   {
     switch (value)
     {
-      case ValueId::Width:      return specified::AnchorSizeDimension::Width;
-      case ValueId::Height:     return specified::AnchorSizeDimension::Height;
-      case ValueId::Block:      return specified::AnchorSizeDimension::Block;
-      case ValueId::Inline:     return specified::AnchorSizeDimension::Inline;
-      case ValueId::SelfBlock:  return specified::AnchorSizeDimension::SelfBlock;
-      case ValueId::SelfInline: return specified::AnchorSizeDimension::SelfInline;
-      default:                  return null;
+      case KeywordId::Width:      return specified::AnchorSizeDimension::Width;
+      case KeywordId::Height:     return specified::AnchorSizeDimension::Height;
+      case KeywordId::Block:      return specified::AnchorSizeDimension::Block;
+      case KeywordId::Inline:     return specified::AnchorSizeDimension::Inline;
+      case KeywordId::SelfBlock:  return specified::AnchorSizeDimension::SelfBlock;
+      case KeywordId::SelfInline: return specified::AnchorSizeDimension::SelfInline;
+      default:                    return null;
     }
   }
 
@@ -1113,8 +1114,8 @@ namespace krys::web::css::specified::calc
 
     // then parse <anchor-size>
     auto maybeAnchorSize =
-      parse_property::ConsumeIdent<ValueId::Width, ValueId::Height, ValueId::Block, ValueId::Inline,
-                                   ValueId::SelfBlock, ValueId::SelfInline>(tokens);
+      parse_property::ConsumeIdent<KeywordId::Width, KeywordId::Height, KeywordId::Block, KeywordId::Inline,
+                                   KeywordId::SelfBlock, KeywordId::SelfInline>(tokens);
 
     // if we could parse <anchor-size> but not <anchor-element>, it's possible <anchor-element> is specified
     // after <anchor-size>, so re-parse <anchor-element>
@@ -1187,7 +1188,7 @@ namespace krys::web::css::specified::calc
     };
   }
 
-  Maybe<TypedChild> ParseCalcFunction(TokenRange &tokens, ValueId functionId, int depth,
+  Maybe<TypedChild> ParseCalcFunction(TokenRange &tokens, KeywordId functionId, int depth,
                                       ParserState &state) noexcept
   {
     if (CheckDepth(depth) != ParseStatus::Ok)
@@ -1197,13 +1198,13 @@ namespace krys::web::css::specified::calc
 
     switch (functionId)
     {
-      case ValueId::Calc:
+      case KeywordId::Calc:
       {
         // <calc()>  = calc( <calc-sum> )
         return ParseCalcSum(tokens, depth, state);
       }
 
-      case ValueId::Min:
+      case KeywordId::Min:
       {
         // <min()>   = min( <calc-sum># )
         //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -1211,7 +1212,7 @@ namespace krys::web::css::specified::calc
         return ConsumeOneOrMoreArguments<Min>(tokens, depth, state);
       }
 
-      case ValueId::Max:
+      case KeywordId::Max:
       {
         // <max()>   = max( <calc-sum># )
         //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -1219,7 +1220,7 @@ namespace krys::web::css::specified::calc
         return ConsumeOneOrMoreArguments<Max>(tokens, depth, state);
       }
 
-      case ValueId::Clamp:
+      case KeywordId::Clamp:
       {
         // <clamp()> = clamp( [ <calc-sum> | none ], <calc-sum>, [ <calc-sum> | none ] )
         //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -1227,7 +1228,7 @@ namespace krys::web::css::specified::calc
         return ConsumeClamp(tokens, depth, state);
       }
 
-      case ValueId::Round:
+      case KeywordId::Round:
       {
         // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum>? )
         //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -1235,7 +1236,7 @@ namespace krys::web::css::specified::calc
         return ConsumeRound(tokens, depth, state);
       }
 
-      case ValueId::Mod:
+      case KeywordId::Mod:
       {
         // <mod()>   = mod( <calc-sum>, <calc-sum> )
         //     - INPUT: "same" <number>, <dimension>, or <percentage>
@@ -1243,7 +1244,7 @@ namespace krys::web::css::specified::calc
         return ConsumeExactlyTwoArguments<Mod>(tokens, depth, state);
       }
 
-      case ValueId::Rem:
+      case KeywordId::Rem:
       {
         // <rem()>   = rem( <calc-sum>, <calc-sum> )
         //     - INPUT: "same" <number>, <dimension>, or <percentage>
@@ -1251,7 +1252,7 @@ namespace krys::web::css::specified::calc
         return ConsumeExactlyTwoArguments<Rem>(tokens, depth, state);
       }
 
-      case ValueId::Sin:
+      case KeywordId::Sin:
       {
         // <sin()>   = sin( <calc-sum> )
         //     - INPUT: <number> or <angle>
@@ -1259,7 +1260,7 @@ namespace krys::web::css::specified::calc
         return ConsumeExactlyOneArgument<Sin>(tokens, depth, state);
       }
 
-      case ValueId::Cos:
+      case KeywordId::Cos:
       {
         // <cos()>   = cos( <calc-sum> )
         //     - INPUT: <number> or <angle>
@@ -1267,7 +1268,7 @@ namespace krys::web::css::specified::calc
         return ConsumeExactlyOneArgument<Cos>(tokens, depth, state);
       }
 
-      case ValueId::Tan:
+      case KeywordId::Tan:
       {
         // <tan()>   = tan( <calc-sum> )
         //     - INPUT: <number> or <angle>
@@ -1275,7 +1276,7 @@ namespace krys::web::css::specified::calc
         return ConsumeExactlyOneArgument<Tan>(tokens, depth, state);
       }
 
-      case ValueId::Asin:
+      case KeywordId::Asin:
       {
         // <asin()>  = asin( <calc-sum> )
         //     - INPUT: <number>
@@ -1283,7 +1284,7 @@ namespace krys::web::css::specified::calc
         return ConsumeExactlyOneArgument<Asin>(tokens, depth, state);
       }
 
-      case ValueId::Acos:
+      case KeywordId::Acos:
       {
         // <acos()>  = acos( <calc-sum> )
         //     - INPUT: <number>
@@ -1291,7 +1292,7 @@ namespace krys::web::css::specified::calc
         return ConsumeExactlyOneArgument<Acos>(tokens, depth, state);
       }
 
-      case ValueId::Atan:
+      case KeywordId::Atan:
       {
         // <atan()>  = atan( <calc-sum> )
         //     - INPUT: <number>
@@ -1299,7 +1300,7 @@ namespace krys::web::css::specified::calc
         return ConsumeExactlyOneArgument<Atan>(tokens, depth, state);
       }
 
-      case ValueId::Atan2:
+      case KeywordId::Atan2:
       {
         // <atan2()> = atan2( <calc-sum>, <calc-sum> )
         //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -1307,7 +1308,7 @@ namespace krys::web::css::specified::calc
         return ConsumeExactlyTwoArguments<Atan2>(tokens, depth, state);
       }
 
-      case ValueId::Pow:
+      case KeywordId::Pow:
       {
         // <pow()>   = pow( <calc-sum>, <calc-sum> )
         //     - INPUT: "consistent" <number>
@@ -1315,7 +1316,7 @@ namespace krys::web::css::specified::calc
         return ConsumeExactlyTwoArguments<Pow>(tokens, depth, state);
       }
 
-      case ValueId::Sqrt:
+      case KeywordId::Sqrt:
       {
         // <sqrt()>  = sqrt( <calc-sum> )
         //     - INPUT: <number>
@@ -1323,7 +1324,7 @@ namespace krys::web::css::specified::calc
         return ConsumeExactlyOneArgument<Sqrt>(tokens, depth, state);
       }
 
-      case ValueId::Hypot:
+      case KeywordId::Hypot:
       {
         // <hypot()> = hypot( <calc-sum># )
         //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -1331,7 +1332,7 @@ namespace krys::web::css::specified::calc
         return ConsumeOneOrMoreArguments<Hypot>(tokens, depth, state);
       }
 
-      case ValueId::Log:
+      case KeywordId::Log:
       {
         // <log()>   = log( <calc-sum>, <calc-sum>? )
         //     - INPUT: <number>
@@ -1339,7 +1340,7 @@ namespace krys::web::css::specified::calc
         return ConsumeOneOrTwoArguments<Log>(tokens, depth, state);
       }
 
-      case ValueId::Exp:
+      case KeywordId::Exp:
       {
         // <exp()>   = exp( <calc-sum> )
         //     - INPUT: <number>
@@ -1347,7 +1348,7 @@ namespace krys::web::css::specified::calc
         return ConsumeExactlyOneArgument<Exp>(tokens, depth, state);
       }
 
-      case ValueId::Abs:
+      case KeywordId::Abs:
       {
         // <abs()>   = abs( <calc-sum> )
         //     - INPUT: any
@@ -1355,7 +1356,7 @@ namespace krys::web::css::specified::calc
         return ConsumeExactlyOneArgument<Abs>(tokens, depth, state);
       }
 
-      case ValueId::Sign:
+      case KeywordId::Sign:
       {
         // <sign()>  = sign( <calc-sum> )
         //     - INPUT: any
@@ -1363,7 +1364,7 @@ namespace krys::web::css::specified::calc
         return ConsumeExactlyOneArgument<Sign>(tokens, depth, state);
       }
 
-      case ValueId::Random:
+      case KeywordId::Random:
       {
         // <random()> = random( <random-value-sharing>? , <calc-sum>, <calc-sum>, <calc-sum>? )
         //     - INPUT: "same" <number>, <dimension>, or <percentage>
@@ -1371,7 +1372,7 @@ namespace krys::web::css::specified::calc
         return ConsumeRandom(tokens, depth, state);
       }
 
-      case ValueId::Progress:
+      case KeywordId::Progress:
       {
         // <progress()> = progress( <calc-sum>, <calc-sum>, <calc-sum> )
         //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
@@ -1379,7 +1380,7 @@ namespace krys::web::css::specified::calc
         return ConsumeProgress(tokens, depth, state);
       }
 
-      case ValueId::SiblingCount:
+      case KeywordId::SiblingCount:
       {
         // <sibling-count()> = sibling-count()
         //     - INPUT: none
@@ -1398,7 +1399,7 @@ namespace krys::web::css::specified::calc
         return ConsumeZeroArguments<SiblingCount>(tokens, depth, state);
       }
 
-      case ValueId::SiblingIndex:
+      case KeywordId::SiblingIndex:
       {
         // <sibling-index()> = sibling-index()
         //     - INPUT: none
@@ -1417,12 +1418,12 @@ namespace krys::web::css::specified::calc
         return ConsumeZeroArguments<SiblingIndex>(tokens, depth, state);
       }
 
-      case ValueId::Anchor:
+      case KeywordId::Anchor:
       {
         return ConsumeAnchor(tokens, depth, state);
       }
 
-      case ValueId::AnchorSize:
+      case KeywordId::AnchorSize:
       {
         return ConsumeAnchorSize(tokens, depth, state);
       }
@@ -1594,13 +1595,13 @@ namespace krys::web::css::specified::calc
       return null;
     }
 
-    auto findBlock = [](const TokenRange &tokens) -> Maybe<ValueId>
+    auto findBlock = [](const TokenRange &tokens) -> Maybe<KeywordId>
     {
       if (tokens.Peek().Type() == TokenType::OpenParen)
       {
         // Simple blocks (e.g. parenthesis around additional expressions) can be treated just like a nested
         // calc().
-        return ValueId::Calc;
+        return KeywordId::Calc;
       }
 
       if (auto functionId = tokens.Peek().FunctionId(); IsCalcFunction(functionId))
@@ -1647,9 +1648,9 @@ namespace krys::web::css::specified::calc
 
   Maybe<TypedChild> ParseCalcKeyword(const Token &token, ParserState &state) noexcept
   {
-    if (auto unit = state.ParserOptions.AllowedSymbols.Get(token.ValueId()))
+    if (auto unit = state.ParserOptions.AllowedSymbols.Get(token.KeywordId()))
     {
-      auto child = Symbol {token.ValueId(), *unit};
+      auto child = Symbol {token.KeywordId(), *unit};
       auto type = Type::DetermineType(*unit);
 
       if (ConversionToCanonicalUnitRequiresConversionData(*unit))
@@ -1668,7 +1669,7 @@ namespace krys::web::css::specified::calc
       return TypedChild {CreateChild(krys::move(child)), type};
     }
 
-    if (auto constant = LookupConstantNumber(token.ValueId()))
+    if (auto constant = LookupConstantNumber(token.KeywordId()))
     {
       return TypedChild {CreateChild(krys::move(*constant)), Type {}};
     }

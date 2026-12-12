@@ -65,10 +65,10 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(QuoteType) noexcept
   {
     return KeywordTable<QuoteType>({
-      {QuoteType::OpenQuote, ValueId::OpenQuote},
-      {QuoteType::CloseQuote, ValueId::CloseQuote},
-      {QuoteType::NoOpenQuote, ValueId::NoOpenQuote},
-      {QuoteType::NoCloseQuote, ValueId::NoCloseQuote},
+      {QuoteType::OpenQuote, KeywordId::OpenQuote},
+      {QuoteType::CloseQuote, KeywordId::CloseQuote},
+      {QuoteType::NoOpenQuote, KeywordId::NoOpenQuote},
+      {QuoteType::NoCloseQuote, KeywordId::NoCloseQuote},
     });
   }
 
@@ -207,24 +207,24 @@ namespace krys::web::css::computed
     auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
 
     using CounterFunction =
-      FunctionNotation<ValueId::Counter,
+      FunctionNotation<KeywordId::Counter,
                        CommaSeparated<std::tuple<CustomIdentifier, Maybe<computed::CounterStyle>>>>;
     using CountersFunction = FunctionNotation<
-      ValueId::Counters,
+      KeywordId::Counters,
       CommaSeparated<std::tuple<CustomIdentifier, CSSOMStringAtom, Maybe<computed::CounterStyle>>>>;
 
     if (Separator.View().empty())
     {
       return visitor(CounterFunction {
         .Parameters = {CustomIdentifier {Identifier},
-                       Style != CustomIdentifier {CSSOMStringAtom {css::ToString(ValueId::Decimal)}}
+                       Style != CustomIdentifier {CSSOMStringAtom {css::ToString(KeywordId::Decimal)}}
                          ? Maybe<computed::CounterStyle> {Style}
                          : null}});
     }
 
     return visitor(CountersFunction {
       .Parameters = {CustomIdentifier {Identifier}, Separator,
-                     Style != CustomIdentifier {CSSOMStringAtom {css::ToString(ValueId::Decimal)}}
+                     Style != CustomIdentifier {CSSOMStringAtom {css::ToString(KeywordId::Decimal)}}
                        ? Maybe<computed::CounterStyle> {Style}
                        : null}});
   }

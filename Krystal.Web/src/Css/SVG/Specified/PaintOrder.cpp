@@ -36,17 +36,17 @@ namespace krys::web::css::traits
                                                                         const NumberParsingOptions &) noexcept
   {
     using specified::PaintOrder;
-    if (parse_property::ConsumeIdent<ValueId::Normal>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::Normal>(tokens))
     {
       return PaintOrder {keywords::Normal {}};
     }
 
     auto copy = tokens;
     // The order matters, so the keywords are kept as given.
-    SmallList<ValueId, 3uz> order;
+    SmallList<KeywordId, 3uz> order;
     while (!copy.IsAtEnd())
     {
-      auto id = parse_property::ConsumeIdent<ValueId::Fill, ValueId::Stroke, ValueId::Markers>(copy);
+      auto id = parse_property::ConsumeIdent<KeywordId::Fill, KeywordId::Stroke, KeywordId::Markers>(copy);
       if (!id)
       {
         return null;
@@ -65,20 +65,20 @@ namespace krys::web::css::traits
       return null;
     }
 
-    auto keyword = [](ValueId id) -> specified::PaintOrderKeyword
+    auto keyword = [](KeywordId id) -> specified::PaintOrderKeyword
     {
       switch (id)
       {
-        case ValueId::Fill:   return keywords::Fill {};
-        case ValueId::Stroke: return keywords::Stroke {};
-        default:              return keywords::Markers {};
+        case KeywordId::Fill:   return keywords::Fill {};
+        case KeywordId::Stroke: return keywords::Stroke {};
+        default:                return keywords::Markers {};
       }
     };
 
     // The second is kept only when it isn't the one that follows the first by default.
     specified::PaintOrderKeywords paintOrder {.First = keyword(order[0])};
     if (order.size() > 1uz
-        && (order[0] == ValueId::Markers ? order[1] == ValueId::Stroke : order[1] == ValueId::Markers))
+        && (order[0] == KeywordId::Markers ? order[1] == KeywordId::Stroke : order[1] == KeywordId::Markers))
     {
       paintOrder.Second = keyword(order[1]);
     }

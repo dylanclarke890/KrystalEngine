@@ -47,9 +47,9 @@ namespace krys::web::css
   consteval auto EnumKeywords(Hyphens) noexcept
   {
     return KeywordTable<Hyphens>({
-      {Hyphens::None, ValueId::None},
-      {Hyphens::Manual, ValueId::Manual},
-      {Hyphens::Auto, ValueId::Auto},
+      {Hyphens::None, KeywordId::None},
+      {Hyphens::Manual, KeywordId::Manual},
+      {Hyphens::Auto, KeywordId::Auto},
     });
   }
 }

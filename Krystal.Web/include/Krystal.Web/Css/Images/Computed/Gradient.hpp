@@ -260,16 +260,16 @@ namespace krys::web::css::computed
 
   using Gradient = Variant<
     // Linear
-    FunctionNotation<ValueId::LinearGradient, LinearGradient>,
-    FunctionNotation<ValueId::RepeatingLinearGradient, LinearGradient>,
+    FunctionNotation<KeywordId::LinearGradient, LinearGradient>,
+    FunctionNotation<KeywordId::RepeatingLinearGradient, LinearGradient>,
 
     // Radial
-    FunctionNotation<ValueId::RadialGradient, RadialGradient>,
-    FunctionNotation<ValueId::RepeatingRadialGradient, RadialGradient>,
+    FunctionNotation<KeywordId::RadialGradient, RadialGradient>,
+    FunctionNotation<KeywordId::RepeatingRadialGradient, RadialGradient>,
 
     // Conic
-    FunctionNotation<ValueId::ConicGradient, ConicGradient>,
-    FunctionNotation<ValueId::RepeatingConicGradient, ConicGradient>>;
+    FunctionNotation<KeywordId::ConicGradient, ConicGradient>,
+    FunctionNotation<KeywordId::RepeatingConicGradient, ConicGradient>>;
 }
 
 namespace krys::web::css

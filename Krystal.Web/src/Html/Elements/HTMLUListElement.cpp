@@ -59,19 +59,19 @@ namespace krys::web
         auto valueLowerCase = text::ToASCIILower(value);
         if (valueLowerCase == u8"disc")
         {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType, css::ValueId::Disc);
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType, css::KeywordId::Disc);
         }
         else if (valueLowerCase == u8"circle")
         {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType, css::ValueId::Circle);
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType, css::KeywordId::Circle);
         }
         else if (valueLowerCase == u8"square")
         {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType, css::ValueId::Square);
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType, css::KeywordId::Square);
         }
         else if (valueLowerCase == u8"none")
         {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType, css::ValueId::None);
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::ListStyleType, css::KeywordId::None);
         }
       }
       return;

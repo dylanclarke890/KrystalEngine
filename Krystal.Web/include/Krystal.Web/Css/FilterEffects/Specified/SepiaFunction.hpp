@@ -42,7 +42,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Sepia &) const noexcept = default;
   };
 
-  using SepiaFunction = FunctionNotation<ValueId::Sepia, Sepia>;
+  using SepiaFunction = FunctionNotation<KeywordId::Sepia, Sepia>;
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(Sepia, Value)
 }

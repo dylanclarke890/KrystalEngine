@@ -49,7 +49,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const DropShadow &) const noexcept = default;
   };
 
-  using DropShadowFunction = FunctionNotation<ValueId::DropShadow, DropShadow>;
+  using DropShadowFunction = FunctionNotation<KeywordId::DropShadow, DropShadow>;
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const DropShadow &value) noexcept

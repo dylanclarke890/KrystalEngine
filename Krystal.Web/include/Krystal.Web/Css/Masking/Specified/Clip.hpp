@@ -4,7 +4,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -20,7 +20,7 @@ namespace krys::web::css::specified
   // rect() = rect( [ <length> | auto ]#{4} | [ <length> | auto ]{4} )
   // https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
   /// @brief Serialised with commas, whichever separation it was written with.
-  using ClipRect = FunctionNotation<ValueId::Rect, CommaSeparated<RectEdges<ClipEdge>>>;
+  using ClipRect = FunctionNotation<KeywordId::Rect, CommaSeparated<RectEdges<ClipEdge>>>;
 
   // <'clip'> = <rect()> | auto
   // https://drafts.csswg.org/css-masking-1/#propdef-clip

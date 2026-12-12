@@ -51,7 +51,8 @@ namespace krys::web::css::traits
     // assumed as the missing value."
     auto overKeyword = krys::SwitchOn(edge.Over, [](auto keyword) { return keyword.Value; });
     auto underKeyword = krys::SwitchOn(*under, [](auto keyword) { return keyword.Value; });
-    auto implied = overKeyword == ValueId::Cap || overKeyword == ValueId::Ex ? ValueId::Text : overKeyword;
+    auto implied =
+      overKeyword == KeywordId::Cap || overKeyword == KeywordId::Ex ? KeywordId::Text : overKeyword;
     if (underKeyword != implied)
     {
       edge.Under = krys::move(*under);

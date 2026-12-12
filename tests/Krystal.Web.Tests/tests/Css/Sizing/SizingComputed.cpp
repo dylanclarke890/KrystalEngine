@@ -132,7 +132,7 @@ namespace krys::web::css::tests
     using css::computed::BoxSizing;
 
     CHECK(Convert<BoxSizing, PropertyId::BoxSizing>(u8"border-box") == BoxSizing::BorderBox);
-    CHECK(css::FromValueId<BoxSizing>(css::ToValueId(BoxSizing::ContentBox)) == BoxSizing::ContentBox);
+    CHECK(css::FromKeywordId<BoxSizing>(css::ToKeywordId(BoxSizing::ContentBox)) == BoxSizing::ContentBox);
     CHECK(Serialised(BoxSizing::BorderBox) == "border-box");
   }
 }

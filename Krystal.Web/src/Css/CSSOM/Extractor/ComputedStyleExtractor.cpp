@@ -308,7 +308,7 @@ namespace krys::web::css
     }
 
     if (auto sizeIdentifier = style->GetFontDescription().KeywordSizeAsIdentifier();
-        sizeIdentifier != ValueId::Invalid)
+        sizeIdentifier != KeywordId::Invalid)
     {
       return CSSOMString(ToString(sizeIdentifier));
     }
@@ -573,11 +573,11 @@ namespace krys::web::css
     {
       return false;
     }
-    if (property.Id() == PropertyId::FontSize && property.IsValueId())
+    if (property.Id() == PropertyId::FontSize && property.IsKeywordId())
     {
       _element->NodeDocument().UpdateLayoutIgnorePendingStylesheets();
       const auto *style = _element->ComputedStyle(_pseudoElementIdentifier);
-      if (style && style->GetFontDescription().KeywordSizeAsIdentifier() == property.ValueId())
+      if (style && style->GetFontDescription().KeywordSizeAsIdentifier() == property.KeywordId())
       {
         return true;
       }

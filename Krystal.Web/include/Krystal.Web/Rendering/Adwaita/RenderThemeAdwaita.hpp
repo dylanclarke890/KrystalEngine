@@ -92,7 +92,7 @@ namespace krys::web
 
     KRYS_NODISCARD Colour PlatformFocusRingColor(css::ColorOptions) const noexcept final;
 
-    KRYS_NODISCARD Colour SystemColor(css::ValueId, css::ColorOptions) const noexcept final;
+    KRYS_NODISCARD Colour SystemColor(css::KeywordId, css::ColorOptions) const noexcept final;
 
     void AdjustTextFieldStyle(css::ComputedStyle &, const web::Element *) const noexcept final;
 

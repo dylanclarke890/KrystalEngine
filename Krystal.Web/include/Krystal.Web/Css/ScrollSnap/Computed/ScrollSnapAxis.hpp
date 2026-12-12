@@ -49,11 +49,11 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(ScrollSnapAxis) noexcept
   {
     return KeywordTable<ScrollSnapAxis>({
-      {ScrollSnapAxis::XAxis, ValueId::X},
-      {ScrollSnapAxis::YAxis, ValueId::Y},
-      {ScrollSnapAxis::Block, ValueId::Block},
-      {ScrollSnapAxis::Inline, ValueId::Inline},
-      {ScrollSnapAxis::Both, ValueId::Both},
+      {ScrollSnapAxis::XAxis, KeywordId::X},
+      {ScrollSnapAxis::YAxis, KeywordId::Y},
+      {ScrollSnapAxis::Block, KeywordId::Block},
+      {ScrollSnapAxis::Inline, KeywordId::Inline},
+      {ScrollSnapAxis::Both, KeywordId::Both},
     });
   }
 }

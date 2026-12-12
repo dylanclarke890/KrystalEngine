@@ -63,19 +63,19 @@ namespace krys::web
     {
       if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"top"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, css::ValueId::Top);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, css::KeywordId::Top);
       }
       else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"middle"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, css::ValueId::Middle);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, css::KeywordId::Middle);
       }
       else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"bottom"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, css::ValueId::Bottom);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, css::KeywordId::Bottom);
       }
       else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"baseline"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, css::ValueId::Baseline);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, css::KeywordId::Baseline);
       }
       else
       {
@@ -88,19 +88,21 @@ namespace krys::web
       if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"middle")
           || infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"center"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, css::ValueId::InternalCenter);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign,
+                                             css::KeywordId::InternalCenter);
       }
       else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"absmiddle"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, css::ValueId::Center);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, css::KeywordId::Center);
       }
       else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"left"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, css::ValueId::InternalLeft);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, css::KeywordId::InternalLeft);
       }
       else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"right"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, css::ValueId::InternalRight);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign,
+                                             css::KeywordId::InternalRight);
       }
       else
       {

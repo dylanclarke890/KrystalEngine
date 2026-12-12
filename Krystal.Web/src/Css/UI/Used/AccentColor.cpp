@@ -15,7 +15,7 @@ namespace krys::web::css::used
         auto accent = style.ColorResolvingCurrentColor(color);
         if (!accent.IsOpaque())
         {
-          accent = BlendSourceOver(specified::ColorFromKeyword(ValueId::Canvas, options), accent);
+          accent = BlendSourceOver(specified::ColorFromKeyword(KeywordId::Canvas, options), accent);
         }
         return accent;
       });

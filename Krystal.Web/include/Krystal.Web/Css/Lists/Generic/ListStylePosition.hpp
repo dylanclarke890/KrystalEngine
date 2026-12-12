@@ -48,8 +48,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(ListStylePosition) noexcept
   {
     return KeywordTable<ListStylePosition>({
-      {ListStylePosition::Outside, ValueId::Outside},
-      {ListStylePosition::Inside, ValueId::Inside},
+      {ListStylePosition::Outside, KeywordId::Outside},
+      {ListStylePosition::Inside, KeywordId::Inside},
     });
   }
 }

@@ -36,8 +36,8 @@ namespace krys::web::css::specified::calc::tests
     CHECK_FALSE(Evaluate(Num(1.0, UnitType::em)));
     CHECK_FALSE(Evaluate(Num(1.0, UnitType::vw)));
 
-    SymbolTable symbols {{ValueId::R, UnitType::Percentage, 25.0}};
-    CHECK(Evaluate(CreateChild(Symbol {.Id = ValueId::R, .Unit = UnitType::Percentage}), symbols) == 25.0);
+    SymbolTable symbols {{KeywordId::R, UnitType::Percentage, 25.0}};
+    CHECK(Evaluate(CreateChild(Symbol {.Id = KeywordId::R, .Unit = UnitType::Percentage}), symbols) == 25.0);
 
     // Tree-counting functions need a style builder.
     CHECK_FALSE(Evaluate(CreateChild(SiblingCount {})));

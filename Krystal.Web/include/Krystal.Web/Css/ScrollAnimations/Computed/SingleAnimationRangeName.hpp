@@ -32,7 +32,7 @@ namespace krys::web
 {
   namespace css
   {
-    enum class ValueId : uint16;
+    enum class KeywordId : uint16;
   }
 }
 
@@ -62,10 +62,10 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   KRYS_NODISCARD
-  ValueId ConvertSingleAnimationRangeNameToValueId(computed::SingleAnimationRangeName) noexcept;
+  KeywordId ConvertSingleAnimationRangeNameToKeywordId(computed::SingleAnimationRangeName) noexcept;
 
   KRYS_NODISCARD computed::SingleAnimationRangeName
-    ConvertValueIdToSingleAnimationRangeName(ValueId) noexcept;
+    ConvertKeywordIdToSingleAnimationRangeName(KeywordId) noexcept;
 
   KRYS_NODISCARD
   CSSOMString ConvertSingleAnimationRangeNameToRangeString(computed::SingleAnimationRangeName) noexcept;

@@ -29,7 +29,7 @@
 #include "Krystal.Net/ResourceResponse.hpp"
 #include "Krystal.Net/UrlParser.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/ElementFactory.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
@@ -243,7 +243,7 @@ namespace krys::web
     imageElement->Width(static_cast<uint32>(imageSize.Width().ToFloat() * scale));
     imageElement->Height(static_cast<uint32>(imageSize.Height().ToFloat() * scale));
 
-    (void)imageElement->SetInlineStyleProperty(css::PropertyId::Cursor, css::ValueId::ZoomIn);
+    (void)imageElement->SetInlineStyleProperty(css::PropertyId::Cursor, css::KeywordId::ZoomIn);
   }
 
   void ImageDocument::RestoreImageSize() noexcept
@@ -269,7 +269,7 @@ namespace krys::web
     }
     else
     {
-      (void)imageElement->SetInlineStyleProperty(css::PropertyId::Cursor, css::ValueId::ZoomOut);
+      (void)imageElement->SetInlineStyleProperty(css::PropertyId::Cursor, css::KeywordId::ZoomOut);
     }
 
     _didShrinkImage = false;
@@ -318,7 +318,7 @@ namespace krys::web
       }
       else
       {
-        (void)imageElement->SetInlineStyleProperty(css::PropertyId::Cursor, css::ValueId::ZoomOut);
+        (void)imageElement->SetInlineStyleProperty(css::PropertyId::Cursor, css::KeywordId::ZoomOut);
       }
       return;
     }

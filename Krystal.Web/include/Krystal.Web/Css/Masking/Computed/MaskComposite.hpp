@@ -24,10 +24,10 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(MaskComposite) noexcept
   {
     return KeywordTable<MaskComposite>({
-      {MaskComposite::Add, ValueId::Add},
-      {MaskComposite::Subtract, ValueId::Subtract},
-      {MaskComposite::Intersect, ValueId::Intersect},
-      {MaskComposite::Exclude, ValueId::Exclude},
+      {MaskComposite::Add, KeywordId::Add},
+      {MaskComposite::Subtract, KeywordId::Subtract},
+      {MaskComposite::Intersect, KeywordId::Intersect},
+      {MaskComposite::Exclude, KeywordId::Exclude},
     });
   }
 }

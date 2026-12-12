@@ -52,10 +52,10 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(NinePieceImageRule) noexcept
   {
     return KeywordTable<NinePieceImageRule>({
-      {NinePieceImageRule::Stretch, ValueId::Stretch},
-      {NinePieceImageRule::Round, ValueId::Round},
-      {NinePieceImageRule::Space, ValueId::Space},
-      {NinePieceImageRule::Repeat, ValueId::Repeat},
+      {NinePieceImageRule::Stretch, KeywordId::Stretch},
+      {NinePieceImageRule::Round, KeywordId::Round},
+      {NinePieceImageRule::Space, KeywordId::Space},
+      {NinePieceImageRule::Repeat, KeywordId::Repeat},
     });
   }
 

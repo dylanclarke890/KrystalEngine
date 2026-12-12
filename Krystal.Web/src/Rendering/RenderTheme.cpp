@@ -81,7 +81,7 @@ namespace krys::web
 {
   using namespace css::literals;
 
-  using css::ValueId;
+  using css::KeywordId;
 
   RenderTheme::RenderTheme() noexcept = default;
 
@@ -1662,209 +1662,209 @@ namespace krys::web
     }
   }
 
-  Colour RenderTheme::SystemColor(ValueId cssValueId, css::ColorOptions options) const noexcept
+  Colour RenderTheme::SystemColor(KeywordId keywordId, css::ColorOptions options) const noexcept
   {
     auto useDarkAppearance = options.contains(css::ColorOption::UseDarkAppearance);
 
     // NOLINTBEGIN(bugprone-branch-clone): one documented case per system colour.
     // NOLINTBEGIN(bugprone-branch-clone): one documented case per system colour.
     // NOLINTBEGIN(bugprone-branch-clone): one documented case per system colour.
-    switch (cssValueId)
+    switch (keywordId)
     {
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-canvas
       // Background of application content or documents.
-      case ValueId::Canvas:      return Colour::white;
+      case KeywordId::Canvas:      return Colour::white;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-canvastext
       // Text in application content or documents.
-      case ValueId::Canvastext:  return Colour::black;
+      case KeywordId::Canvastext:  return Colour::black;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-linktext
       // Text in non-active, non-visited links. For light backgrounds, traditionally blue.
-      case ValueId::Linktext:    return DefaultLinkColor(useDarkAppearance);
+      case KeywordId::Linktext:    return DefaultLinkColor(useDarkAppearance);
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-visitedtext
       // Text in visited links. For light backgrounds, traditionally purple.
-      case ValueId::Visitedtext: return DefaultVisitedLinkColor(useDarkAppearance);
+      case KeywordId::Visitedtext: return DefaultVisitedLinkColor(useDarkAppearance);
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-activetext
       // Text in active links. For light backgrounds, traditionally red.
-      case ValueId::Activetext:
-      case ValueId::WebkitActivelink: // Non-standard addition.
+      case KeywordId::Activetext:
+      case KeywordId::WebkitActivelink: // Non-standard addition.
         return useDarkAppearance ? SRGBA<uint8> {255, 158, 158} : Colour::red;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-buttonface
       // The face background color for push buttons.
-      case ValueId::Buttonface:          return Colour::lightGray;
+      case KeywordId::Buttonface:          return Colour::lightGray;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-buttontext
       // Text on push buttons.
-      case ValueId::Buttontext:          return Colour::black;
+      case KeywordId::Buttontext:          return Colour::black;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-buttonborder
       // The base border color for push buttons.
-      case ValueId::Buttonborder:        return Colour::white;
+      case KeywordId::Buttonborder:        return Colour::white;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-field
       // Background of input fields.
-      case ValueId::Field:               return Colour::white;
+      case KeywordId::Field:               return Colour::white;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-fieldtext
       // Text in input fields.
-      case ValueId::Fieldtext:           return Colour::black;
+      case KeywordId::Fieldtext:           return Colour::black;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-highlight
       // Background of selected text, for example from ::selection.
-      case ValueId::Highlight:           return SRGBA<uint8> {181, 213, 255};
+      case KeywordId::Highlight:           return SRGBA<uint8> {181, 213, 255};
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-highlighttext
       // Text of selected text.
-      case ValueId::Highlighttext:       return Colour::black;
+      case KeywordId::Highlighttext:       return Colour::black;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-selecteditem
       // Background of selected items, for example a selected checkbox.
-      case ValueId::Selecteditem:        return Colour::lightGray;
+      case KeywordId::Selecteditem:        return Colour::lightGray;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-selecteditemtext
       // Text of selected items.
-      case ValueId::Selecteditemtext:    return Colour::black;
+      case KeywordId::Selecteditemtext:    return Colour::black;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-mark
       // Background of text that has been specially marked (such as by the HTML mark element).
-      case ValueId::Mark:                return Colour::yellow;
+      case KeywordId::Mark:                return Colour::yellow;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-marktext
       // Text that has been specially marked (such as by the HTML mark element).
-      case ValueId::Marktext:            return Colour::black;
+      case KeywordId::Marktext:            return Colour::black;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-graytext
       // Disabled text. (Often, but not necessarily, gray.)
-      case ValueId::Graytext:            return Colour::darkGray;
+      case KeywordId::Graytext:            return Colour::darkGray;
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-accentcolor
       // Background of accented user interface controls.
-      case ValueId::Accentcolor:         return SRGBA<uint8> {0, 122, 255};
+      case KeywordId::Accentcolor:         return SRGBA<uint8> {0, 122, 255};
 
       // https://drafts.csswg.org/css-color-4/#valdef-system-color-accentcolortext
       // Text of accented user interface controls.
-      case ValueId::Accentcolortext:     return Colour::black;
+      case KeywordId::Accentcolortext:     return Colour::black;
 
       // Non-standard addition.
-      case ValueId::Activebuttontext:    return Colour::black;
+      case KeywordId::Activebuttontext:    return Colour::black;
 
       // Non-standard addition.
-      case ValueId::Text:                return Colour::black;
+      case KeywordId::Text:                return Colour::black;
 
       // Non-standard addition.
-      case ValueId::WebkitLink:          return DefaultLinkColor(useDarkAppearance);
+      case KeywordId::WebkitLink:          return DefaultLinkColor(useDarkAppearance);
 
       // Deprecated system-colors:
       // https://drafts.csswg.org/css-color-4/#deprecated-system-colors
 
       // https://drafts.csswg.org/css-color-4/#activeborder
       // DEPRECATED: Active window border.
-      case ValueId::Activeborder:        return SystemColor(ValueId::Buttonborder, options);
+      case KeywordId::Activeborder:        return SystemColor(KeywordId::Buttonborder, options);
 
       // https://drafts.csswg.org/css-color-4/#activecaption
       // DEPRECATED: Active window caption.
-      case ValueId::Activecaption:       return SystemColor(ValueId::Canvastext, options);
+      case KeywordId::Activecaption:       return SystemColor(KeywordId::Canvastext, options);
 
       // https://drafts.csswg.org/css-color-4/#appworkspace
       // DEPRECATED: Background color of multiple document interface.
-      case ValueId::Appworkspace:        return SystemColor(ValueId::Canvas, options);
+      case KeywordId::Appworkspace:        return SystemColor(KeywordId::Canvas, options);
 
       // https://drafts.csswg.org/css-color-4/#background
       // DEPRECATED: Desktop background.
-      case ValueId::Background:          return SystemColor(ValueId::Canvas, options);
+      case KeywordId::Background:          return SystemColor(KeywordId::Canvas, options);
 
       // https://drafts.csswg.org/css-color-4/#buttonhighlight
       // DEPRECATED: The color of the border facing the light source for 3-D elements that
       // appear 3-D due to one layer of surrounding border.
-      case ValueId::Buttonhighlight:     return SystemColor(ValueId::Buttonface, options);
+      case KeywordId::Buttonhighlight:     return SystemColor(KeywordId::Buttonface, options);
 
       // https://drafts.csswg.org/css-color-4/#buttonshadow
       // DEPRECATED: The color of the border away from the light source for 3-D elements that
       // appear 3-D due to one layer of surrounding border.
-      case ValueId::Buttonshadow:        return SystemColor(ValueId::Buttonface, options);
+      case KeywordId::Buttonshadow:        return SystemColor(KeywordId::Buttonface, options);
 
       // https://drafts.csswg.org/css-color-4/#captiontext
       // DEPRECATED: Text in caption, size box, and scrollbar arrow box.
-      case ValueId::Captiontext:         return SystemColor(ValueId::Canvastext, options);
+      case KeywordId::Captiontext:         return SystemColor(KeywordId::Canvastext, options);
 
       // https://drafts.csswg.org/css-color-4/#inactiveborder
       // DEPRECATED: Inactive window border.
-      case ValueId::Inactiveborder:      return SystemColor(ValueId::Buttonborder, options);
+      case KeywordId::Inactiveborder:      return SystemColor(KeywordId::Buttonborder, options);
 
       // https://drafts.csswg.org/css-color-4/#inactivecaption
       // DEPRECATED: Inactive window caption.
-      case ValueId::Inactivecaption:     return SystemColor(ValueId::Canvas, options);
+      case KeywordId::Inactivecaption:     return SystemColor(KeywordId::Canvas, options);
 
       // https://drafts.csswg.org/css-color-4/#inactivecaptiontext
       // DEPRECATED: Color of text in an inactive caption.
-      case ValueId::Inactivecaptiontext: return SystemColor(ValueId::Graytext, options);
+      case KeywordId::Inactivecaptiontext: return SystemColor(KeywordId::Graytext, options);
 
       // https://drafts.csswg.org/css-color-4/#infobackground
       // DEPRECATED: Background color for tooltip controls.
-      case ValueId::Infobackground:      return SystemColor(ValueId::Canvas, options);
+      case KeywordId::Infobackground:      return SystemColor(KeywordId::Canvas, options);
 
       // https://drafts.csswg.org/css-color-4/#infotext
       // DEPRECATED: Text color for tooltip controls.
-      case ValueId::Infotext:            return SystemColor(ValueId::Canvastext, options);
+      case KeywordId::Infotext:            return SystemColor(KeywordId::Canvastext, options);
 
       // https://drafts.csswg.org/css-color-4/#menu
       // DEPRECATED: Menu background.
-      case ValueId::Menu:                return SystemColor(ValueId::Canvas, options);
+      case KeywordId::Menu:                return SystemColor(KeywordId::Canvas, options);
 
       // https://drafts.csswg.org/css-color-4/#menutext
       // DEPRECATED: Text in menus.
-      case ValueId::Menutext:            return SystemColor(ValueId::Canvastext, options);
+      case KeywordId::Menutext:            return SystemColor(KeywordId::Canvastext, options);
 
       // https://drafts.csswg.org/css-color-4/#scrollbar
       // DEPRECATED: Scroll bar gray area.
-      case ValueId::Scrollbar:           return SystemColor(ValueId::Canvas, options);
+      case KeywordId::Scrollbar:           return SystemColor(KeywordId::Canvas, options);
 
       // https://drafts.csswg.org/css-color-4/#threeddarkshadow
       // DEPRECATED: The color of the darker (generally outer) of the two borders away from
       // thelight source for 3-D elements that appear 3-D due to two concentric layers of
       // surrounding border.
-      case ValueId::Threeddarkshadow:    return SystemColor(ValueId::Buttonborder, options);
+      case KeywordId::Threeddarkshadow:    return SystemColor(KeywordId::Buttonborder, options);
 
       // https://drafts.csswg.org/css-color-4/#threedface
       // DEPRECATED: The face background color for 3-D elements that appear 3-D due to two
       // concentric layers of surrounding border
-      case ValueId::Threedface:          return SystemColor(ValueId::Buttonface, options);
+      case KeywordId::Threedface:          return SystemColor(KeywordId::Buttonface, options);
 
       // https://drafts.csswg.org/css-color-4/#threedhighlight
       // DEPRECATED: The color of the lighter (generally outer) of the two borders facing
       // the light source for 3-D elements that appear 3-D due to two concentric layers of
       // surrounding border.
-      case ValueId::Threedhighlight:     return SystemColor(ValueId::Buttonborder, options);
+      case KeywordId::Threedhighlight:     return SystemColor(KeywordId::Buttonborder, options);
 
       // https://drafts.csswg.org/css-color-4/#threedlightshadow
       // DEPRECATED: The color of the darker (generally inner) of the two borders facing
       // the light source for 3-D elements that appear 3-D due to two concentric layers of
       // surrounding border
-      case ValueId::Threedlightshadow:   return SystemColor(ValueId::Buttonborder, options);
+      case KeywordId::Threedlightshadow:   return SystemColor(KeywordId::Buttonborder, options);
 
       // https://drafts.csswg.org/css-color-4/#threedshadow
       // DEPRECATED: The color of the lighter (generally inner) of the two borders away
       // from the light source for 3-D elements that appear 3-D due to two concentric layers
       // of surrounding border.
-      case ValueId::Threedshadow:        return SystemColor(ValueId::Buttonborder, options);
+      case KeywordId::Threedshadow:        return SystemColor(KeywordId::Buttonborder, options);
 
       // https://drafts.csswg.org/css-color-4/#window
       // DEPRECATED: Window background.
-      case ValueId::Window:              return SystemColor(ValueId::Canvas, options);
+      case KeywordId::Window:              return SystemColor(KeywordId::Canvas, options);
 
       // https://drafts.csswg.org/css-color-4/#windowframe
       // DEPRECATED: Window frame.
-      case ValueId::Windowframe:         return SystemColor(ValueId::Buttonborder, options);
+      case KeywordId::Windowframe:         return SystemColor(KeywordId::Buttonborder, options);
 
       // https://drafts.csswg.org/css-color-4/#windowtext
       // DEPRECATED: Text in windows.
-      case ValueId::Windowtext:          return SystemColor(ValueId::Canvastext, options);
+      case KeywordId::Windowtext:          return SystemColor(KeywordId::Canvastext, options);
 
-      default:                           return {};
+      default:                             return {};
     }
     // NOLINTEND(bugprone-branch-clone)
     // NOLINTEND(bugprone-branch-clone)

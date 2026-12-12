@@ -213,6 +213,6 @@ namespace krys::web::css::tests
 
     // A failed function leaves the range untouched.
     CHECK_FALSE(Parse<specified::EasingFunction>(range, state));
-    CHECK(range.Peek().FunctionId() == ValueId::CubicBezier);
+    CHECK(range.Peek().FunctionId() == KeywordId::CubicBezier);
   }
 }

@@ -1009,15 +1009,15 @@ namespace krys::web::css
     {
       krys_debug_assert(!string.empty());
 
-      auto valueId = ValueIdFromName(string);
-      if (specified::IsColorKeyword(valueId))
+      auto keywordId = KeywordIdFromName(string);
+      if (specified::IsColorKeyword(keywordId))
       {
-        if (!parse_property::IsColorKeywordAllowed(valueId, context))
+        if (!parse_property::IsColorKeywordAllowed(keywordId, context))
         {
           return null;
         }
 
-        return specified::Color {specified::KeywordColor {valueId}};
+        return specified::Color {specified::KeywordColor {keywordId}};
       }
 
       if (auto color = ParseNumericColor(string, context))
@@ -1068,21 +1068,21 @@ namespace krys::web::css
         }
       }
 
-      auto valueId = ValueIdFromName(string);
-      if (valueId == ValueId::Invalid)
+      auto keywordId = KeywordIdFromName(string);
+      if (keywordId == KeywordId::Invalid)
       {
         return null;
       }
 
-      if (auto keyword = FromValueId<GlobalKeyword>(valueId))
+      if (auto keyword = FromKeywordId<GlobalKeyword>(keywordId))
       {
         return Property(property, *keyword);
       }
 
-      if (PropertyParsing::IsKeywordValidForStyleProperty(property, valueId, state))
+      if (PropertyParsing::IsKeywordValidForStyleProperty(property, keywordId, state))
       {
         // Null for a property whose keywords mix with other values, which is left to its parser.
-        return PropertyParsing::CreateKeywordProperty(property, valueId);
+        return PropertyParsing::CreateKeywordProperty(property, keywordId);
       }
 
       return null;
@@ -1328,42 +1328,42 @@ namespace krys::web::css
     {
       krys_debug_assert(!string.empty());
 
-      auto valueId = ValueIdFromName(string);
-      switch (valueId)
+      auto keywordId = KeywordIdFromName(string);
+      switch (keywordId)
       {
-        case ValueId::None:
+        case KeywordId::None:
         // <display-outside>
-        case ValueId::Block:
-        case ValueId::Inline:
-        // <display-inside> (except for ValueId::Flow since it becomes "block")
-        case ValueId::Flex:
-        case ValueId::FlowRoot:
-        case ValueId::Grid:
-        case ValueId::Table:
+        case KeywordId::Block:
+        case KeywordId::Inline:
+        // <display-inside> (except for KeywordId::Flow since it becomes "block")
+        case KeywordId::Flex:
+        case KeywordId::FlowRoot:
+        case KeywordId::Grid:
+        case KeywordId::Table:
         // <display-internal>
-        case ValueId::TableCaption:
-        case ValueId::TableCell:
-        case ValueId::TableColumnGroup:
-        case ValueId::TableColumn:
-        case ValueId::TableHeaderGroup:
-        case ValueId::TableFooterGroup:
-        case ValueId::TableRow:
-        case ValueId::TableRowGroup:
+        case KeywordId::TableCaption:
+        case KeywordId::TableCell:
+        case KeywordId::TableColumnGroup:
+        case KeywordId::TableColumn:
+        case KeywordId::TableHeaderGroup:
+        case KeywordId::TableFooterGroup:
+        case KeywordId::TableRow:
+        case KeywordId::TableRowGroup:
         // <display-legacy>
-        case ValueId::InlineBlock:
-        case ValueId::InlineFlex:
-        case ValueId::InlineGrid:
-        case ValueId::InlineTable:
+        case KeywordId::InlineBlock:
+        case KeywordId::InlineFlex:
+        case KeywordId::InlineGrid:
+        case KeywordId::InlineTable:
         // No layout support for the full <display-listitem> syntax, so treat it as <display-legacy>
-        case ValueId::ListItem:
+        case KeywordId::ListItem:
         {
-          auto keyword = FromValueId<specified::DisplayKeyword>(valueId);
+          auto keyword = FromKeywordId<specified::DisplayKeyword>(keywordId);
           return keyword ? Maybe<Property> {Property(PropertyId::Display, specified::Display {*keyword})}
                          : null;
         }
         default:
         {
-          if (auto keyword = FromValueId<GlobalKeyword>(valueId))
+          if (auto keyword = FromKeywordId<GlobalKeyword>(keywordId))
           {
             return Property(PropertyId::Display, *keyword);
           }
@@ -1390,7 +1390,7 @@ namespace krys::web::css
     {
       krys_debug_assert(!string.empty());
 
-      if (ValueIdFromName(string) == ValueId::Auto)
+      if (KeywordIdFromName(string) == KeywordId::Auto)
       {
         return Property(property, specified::ColorOrAuto {keywords::Auto {}});
       }

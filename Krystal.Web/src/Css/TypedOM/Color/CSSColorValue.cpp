@@ -244,7 +244,7 @@ namespace krys::web
     }
 
     /// @brief A colour function reified as its colour value, or null if its components don't fit one.
-    KRYS_NODISCARD RefPtr<CSSStyleValue> ReifyColorFunction(Document &document, css::ValueId function,
+    KRYS_NODISCARD RefPtr<CSSStyleValue> ReifyColorFunction(Document &document, css::KeywordId function,
                                                             css::TokenRange arguments) noexcept
     {
       auto split = SplitColorFunctionArguments(arguments);
@@ -275,23 +275,23 @@ namespace krys::web
       switch (function)
       {
         // 1. If value is a hex color, rgb() function, or rgba() function: return a new CSSRGB.
-        case css::ValueId::Rgb:
-        case css::ValueId::Rgba:
+        case css::KeywordId::Rgb:
+        case css::KeywordId::Rgba:
           if (auto c = ReifyColorComponents(document, split, {rgb, rgb, rgb}))
           {
             return Made(CSSRGB::Create(take(*c, 0), take(*c, 1), take(*c, 2), take(*c, 3)));
           }
           return nullptr;
         // 2. If value is an hsl() or hsla() function: return a new CSSHSL.
-        case css::ValueId::Hsl:
-        case css::ValueId::Hsla:
+        case css::KeywordId::Hsl:
+        case css::KeywordId::Hsla:
           if (auto c = ReifyColorComponents(document, split, {angle, percent(100), percent(100)}))
           {
             return Made(CSSHSL::Create(take(*c, 0), take(*c, 1), take(*c, 2), take(*c, 3)));
           }
           return nullptr;
         // 3. If value is an hwb() function: return a new CSSHWB.
-        case css::ValueId::Hwb:
+        case css::KeywordId::Hwb:
           if (auto c = ReifyColorComponents(document, split, {angle, percent(100), percent(100)}))
           {
             // Its components are numeric values, without `none`.
@@ -319,28 +319,28 @@ namespace krys::web
           }
           return nullptr;
         // 4. If value is an lch() function: return a new CSSLCH.
-        case css::ValueId::Lch:
+        case css::KeywordId::Lch:
           if (auto c = ReifyColorComponents(document, split, {percent(100), percent(150), angle}))
           {
             return Made(CSSLCH::Create(take(*c, 0), take(*c, 1), take(*c, 2), take(*c, 3)));
           }
           return nullptr;
         // 5. If value is an lab() function: return a new CSSLab.
-        case css::ValueId::Lab:
+        case css::KeywordId::Lab:
           if (auto c = ReifyColorComponents(document, split, {percent(100), number(125), number(125)}))
           {
             return Made(CSSLab::Create(take(*c, 0), take(*c, 1), take(*c, 2), take(*c, 3)));
           }
           return nullptr;
         // 6. If value is an oklch() function: return a new CSSOKLCH.
-        case css::ValueId::Oklch:
+        case css::KeywordId::Oklch:
           if (auto c = ReifyColorComponents(document, split, {percent(1), percent(0.4), angle}))
           {
             return Made(CSSOKLCH::Create(take(*c, 0), take(*c, 1), take(*c, 2), take(*c, 3)));
           }
           return nullptr;
         // 7. If value is an oklab() function: return a new CSSOKLab.
-        case css::ValueId::Oklab:
+        case css::KeywordId::Oklab:
           if (auto c = ReifyColorComponents(document, split, {percent(1), number(0.4), number(0.4)}))
           {
             return Made(CSSOKLab::Create(take(*c, 0), take(*c, 1), take(*c, 2), take(*c, 3)));
@@ -348,7 +348,7 @@ namespace krys::web
           return nullptr;
         // 8. If value is a color() function: return a new CSSColor, its colorSpace the colour space's
         //    identifier reified, its channels the components other than alpha, and its alpha.
-        case css::ValueId::Color:
+        case css::KeywordId::Color:
         {
           if (split.Components.empty() || split.Components.front().Peek().Type() != css::TokenType::Ident)
           {
@@ -430,7 +430,7 @@ namespace krys::web
     else if (first.Type() == css::TokenType::Ident)
     {
       // 9. If value is a named color or the transparent keyword, return a new CSSRGB with its color.
-      if (css::specified::IsAbsoluteColorKeyword(first.ValueId()))
+      if (css::specified::IsAbsoluteColorKeyword(first.KeywordId()))
       {
         if (auto reified = ReifySRGBColor(css::parse_property::ParseColorRaw(cssText, parserContext)))
         {

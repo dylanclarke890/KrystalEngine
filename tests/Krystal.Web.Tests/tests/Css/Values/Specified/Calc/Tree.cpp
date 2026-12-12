@@ -57,7 +57,7 @@ namespace krys::web::css::specified::calc::tests
     CHECK(std::get<CanonicalDimension>(CreateNumeric(1.0, UnitType::fr).Value).Dimension == Dimension::Flex);
 
     CHECK(IsNumeric(Px(1.0)));
-    CHECK_FALSE(IsNumeric(Child {Symbol {.Id = ValueId::R, .Unit = UnitType::Number}}));
+    CHECK_FALSE(IsNumeric(Child {Symbol {.Id = KeywordId::R, .Unit = UnitType::Number}}));
 
     CHECK(ToUnit(Dimension::Angle) == UnitType::deg);
     CHECK(ToUnit(std::get<NonCanonicalDimension>(Em(1.0).Value)) == UnitType::em);
@@ -72,7 +72,7 @@ namespace krys::web::css::specified::calc::tests
     CHECK(GetType(Px(1.0)) == Type::CreateLength());
     CHECK(GetType(Em(1.0)) == Type::CreateLength());
     CHECK(GetType(Percent(1.0)) == Type::CreatePercent());
-    CHECK(GetType(Child {Symbol {.Id = ValueId::R, .Unit = UnitType::deg}}) == Type::CreateAngle());
+    CHECK(GetType(Child {Symbol {.Id = KeywordId::R, .Unit = UnitType::deg}}) == Type::CreateAngle());
     CHECK(GetType(Child {SiblingIndex {}}) == Type::CreateNumber());
 
     // px + % -> length with a length percent hint.
@@ -129,7 +129,7 @@ namespace krys::web::css::specified::calc::tests
           != std::get<IndirectNode<Sum>>(a.Root.Value).Op.get());
 
     auto anchor = CreateTree(
-      CreateChild(Anchor {.ElementName = u8"--a", .Side = AnchorSide {ValueId::Top}, .Fallback = Px(4.0)},
+      CreateChild(Anchor {.ElementName = u8"--a", .Side = AnchorSide {KeywordId::Top}, .Fallback = Px(4.0)},
                   Type::CreateLength()),
       Type::CreateLength());
     auto anchorCopy = anchor;
@@ -187,7 +187,7 @@ namespace krys::web::css::specified::calc::tests
 
     ComputedStyleDependencies symbolDependencies;
     CollectDependencies(
-      CreateTree(Child {Symbol {.Id = ValueId::R, .Unit = UnitType::vw}}, Type::CreateLength()),
+      CreateTree(Child {Symbol {.Id = KeywordId::R, .Unit = UnitType::vw}}, Type::CreateLength()),
       symbolDependencies);
     CHECK(symbolDependencies.ViewportDimensions);
 

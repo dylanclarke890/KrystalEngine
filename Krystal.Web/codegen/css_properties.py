@@ -1614,7 +1614,7 @@ class ValueKeywordName(Name):
 
     @property
     def id(self):
-        return f"ValueId::{self.id_without_prefix}"
+        return f"KeywordId::{self.id_without_prefix}"
 
     def cpp_enum_literal(self, base: str):
         override_id = ValueKeywordName.special_case_name_to_enum.get(base.split("::")[-1], {}).get(self.id_without_prefix)
@@ -1788,7 +1788,7 @@ class KeywordFastPathGenerator:
 
     @staticmethod
     def _build_parameters(requires_state):
-        parameters = [FunctionParameter("ValueId", "keyword")]
+        parameters = [FunctionParameter("KeywordId", "keyword")]
         if requires_state:
             parameters += [FunctionParameter("PropertyParserState &", "state")]
         return parameters
@@ -2208,7 +2208,7 @@ class GenerateInitialValues:
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Values/Units/UnitType.hpp",
-                    "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
+                    "Krystal.Web/Css/Values/Keywords/KeywordId.hpp",
                     "Krystal.Core/Types/Variant.hpp",
                 ],
             )
@@ -2219,7 +2219,7 @@ class GenerateInitialValues:
                     writer.write("UnitType Type { UnitType::Number };")
 
                 writer.newline()
-                writer.write(f"using InitialValue = Variant<ValueId, InitialNumericValue>;")
+                writer.write(f"using InitialValue = Variant<KeywordId, InitialNumericValue>;")
 
                 writer.newline()
                 self._generate_property_initial_values_generated_inlines_hpp_initial_value_for_longhand(to=writer)
@@ -2306,7 +2306,7 @@ class GeneratePropertyId:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
+                    "Krystal.Web/Css/Values/Keywords/KeywordId.hpp",
                     "Krystal.Web/Css/Values/Modifiers/ValueSeparator.hpp",
                     "Krystal.Core/Containers/Span.hpp",
                     "Krystal.Core/Types/Maybe.hpp",
@@ -2816,7 +2816,7 @@ class GeneratePropertyId:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/Syntax/ParserContext.hpp",
-                    "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
+                    "Krystal.Web/Css/Values/Keywords/KeywordId.hpp",
                     "Krystal.Core/Strings/ASCII.hpp",
                     "Krystal.Core/Containers/SmallList.hpp",
                     "Krystal.Core/Strings/String.hpp",
@@ -3496,7 +3496,7 @@ class GeneratePropertyParsing:
 
             with writer.namespace(namespace="krys::web::css"):
                 with writer.function_block(
-                    signature="Maybe<Property> PropertyParsing::CreateKeywordProperty(PropertyId id, Maybe<ValueId> keyword) noexcept"
+                    signature="Maybe<Property> PropertyParsing::CreateKeywordProperty(PropertyId id, Maybe<KeywordId> keyword) noexcept"
                 ):
                     writer.write("if (!keyword)")
                     writer.write("{")
@@ -3508,7 +3508,7 @@ class GeneratePropertyParsing:
                     with writer.switch_block(expr="id"):
                         for specified_type, cases in ids.items():
                             with writer.multi_case_block(cases=cases):
-                                writer.write(f"return Property::Create(id, FromValueId<{specified_type}>(*keyword));")
+                                writer.write(f"return Property::Create(id, FromKeywordId<{specified_type}>(*keyword));")
                         with writer.default_case_block():
                             writer.write("return null;")
 
@@ -3601,7 +3601,7 @@ class GeneratePropertyParsing:
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/CSSOM/Property.hpp",
-                    "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
+                    "Krystal.Web/Css/Values/Keywords/KeywordId.hpp",
                     "Krystal.Core/Types/Maybe.hpp",
                 ],
             )
@@ -3640,7 +3640,7 @@ class GeneratePropertyParsing:
 
                         writer.write(f"/// @brief Fast path bare-keyword support.")
                         writer.write(
-                            f"KRYS_NODISCARD static bool IsKeywordValidFor{parsing_collection.id}(PropertyId id, ValueId keyword, PropertyParserState &state) noexcept;"
+                            f"KRYS_NODISCARD static bool IsKeywordValidFor{parsing_collection.id}(PropertyId id, KeywordId keyword, PropertyParserState &state) noexcept;"
                         )
                         writer.write(
                             f"KRYS_NODISCARD static bool Is{parsing_collection.id}EligibleForKeywordFastPath(PropertyId id) noexcept;"
@@ -3649,7 +3649,7 @@ class GeneratePropertyParsing:
 
                     writer.write(f"/// @brief The declaration of a keyword-only style property with @p keyword, or null for none.")
                     writer.write(
-                        f"KRYS_NODISCARD static Maybe<Property> CreateKeywordProperty(PropertyId id, Maybe<ValueId> keyword) noexcept;"
+                        f"KRYS_NODISCARD static Maybe<Property> CreateKeywordProperty(PropertyId id, Maybe<KeywordId> keyword) noexcept;"
                     )
                     writer.newline()
 
@@ -3724,7 +3724,7 @@ class GeneratePropertyParsing:
     ):
         if not property_consumers_eligible_for_keyword_fast_path:
             with to.function_block(
-                signature=f"bool PropertyParsing::IsKeywordValidFor{parsing_collection.id}(PropertyId, ValueId, PropertyParserState &) noexcept"
+                signature=f"bool PropertyParsing::IsKeywordValidFor{parsing_collection.id}(PropertyId, KeywordId, PropertyParserState &) noexcept"
             ):
                 to.write(f"return false;")
             to.newline()
@@ -3737,7 +3737,7 @@ class GeneratePropertyParsing:
 
         self.generation_context.generate_property_id_switch_function(
             to=to,
-            signature=f"bool PropertyParsing::IsKeywordValidFor{parsing_collection.id}(PropertyId id, ValueId keyword, PropertyParserState &{' state' if requires_state else ''}) noexcept",
+            signature=f"bool PropertyParsing::IsKeywordValidFor{parsing_collection.id}(PropertyId id, KeywordId keyword, PropertyParserState &{' state' if requires_state else ''}) noexcept",
             iterable=property_consumers_eligible_for_keyword_fast_path,
             mapping=lambda property_consumer: f"return {property_consumer.keyword_fast_path_generator.generate_call_string(keyword_string='keyword', state_string='state')};",
             default="return false;",

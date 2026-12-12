@@ -28,7 +28,7 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
@@ -40,7 +40,7 @@
 namespace krys::web::css
 {
   /// @brief The function @p C with its parameters.
-  template <ValueId C, typename T>
+  template <KeywordId C, typename T>
   struct FunctionNotation
   {
     constexpr static auto Name = C;
@@ -81,19 +81,19 @@ namespace krys::web::css
     constexpr bool operator==(const FunctionNotation<C, T> &) const noexcept = default;
   };
 
-  template <size_t, ValueId C, typename T>
+  template <size_t, KeywordId C, typename T>
   KRYS_NODISCARD constexpr const auto &get(const FunctionNotation<C, T> &function) noexcept
   {
     return function.Parameters;
   }
 
-  template <ValueId C, typename T>
+  template <KeywordId C, typename T>
   constexpr inline bool TreatAsTupleLike<FunctionNotation<C, T>> = true;
 }
 
 namespace krys::web::css::traits
 {
-  template <ValueId C, typename T>
+  template <KeywordId C, typename T>
   struct Parse<FunctionNotation<C, T>>
   {
     KRYS_NODISCARD Maybe<FunctionNotation<C, T>> operator()(TokenRange &tokens, PropertyParserState &state,
@@ -117,7 +117,7 @@ namespace krys::web::css::traits
     }
   };
 
-  template <ValueId C, typename T>
+  template <KeywordId C, typename T>
   struct Serialise<FunctionNotation<C, T>>
   {
     template <typename... TContext>
@@ -133,12 +133,12 @@ namespace krys::web::css::traits
 
 namespace std
 {
-  template <krys::web::css::ValueId C, typename T>
+  template <krys::web::css::KeywordId C, typename T>
   class tuple_size<krys::web::css::FunctionNotation<C, T>> : public std::integral_constant<size_t, 1>
   {
   };
 
-  template <size_t I, krys::web::css::ValueId C, typename T>
+  template <size_t I, krys::web::css::KeywordId C, typename T>
   class tuple_element<I, krys::web::css::FunctionNotation<C, T>>
   {
   public:

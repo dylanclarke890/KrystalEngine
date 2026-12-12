@@ -84,7 +84,7 @@ namespace krys::web::css
       auto style = ComputedStyle::Create();
       FontCascadeDescription description;
       description.Families[0] = generic_font_family_names::StandardFamily();
-      description.SetKeywordSizeFromIdentifier(ValueId::Medium);
+      description.SetKeywordSizeFromIdentifier(KeywordId::Medium);
       description.SpecifiedSize = 16.0f;
       description.SetComputedSize(16.0f);
       FontCascade fontCascade {krys::move(description), style.GetFontCascade()};

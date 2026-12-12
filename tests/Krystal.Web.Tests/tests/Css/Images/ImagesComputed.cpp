@@ -182,7 +182,7 @@ namespace krys::web::css::tests
         SRGBInterpolation(), css::computed::VerticalSide::Bottom,
         css::computed::GradientLinearColorStopList {{Stop(styleRed), Stop(styleBlue)}}};
       css::computed::Gradient gradient {
-        css::FunctionNotation<css::ValueId::LinearGradient, css::computed::LinearGradient> {linear}};
+        css::FunctionNotation<css::KeywordId::LinearGradient, css::computed::LinearGradient> {linear}};
       CHECK(StopsAreCacheable(gradient));
       CHECK(IsOpaque(gradient, Style));
 
@@ -205,7 +205,7 @@ namespace krys::web::css::tests
         css::computed::GradientLinearColorStopList {
           {Stop(styleRed), Stop(styleBlue), Stop(styleRed, 80.0f), Stop(styleBlue, 40.0f)}}};
       css::computed::Gradient gradient {
-        css::FunctionNotation<css::ValueId::LinearGradient, css::computed::LinearGradient> {linear}};
+        css::FunctionNotation<css::KeywordId::LinearGradient, css::computed::LinearGradient> {linear}};
       auto platform = CreatePlatformGradient(gradient, {100, 100}, Style);
       REQUIRE(platform->Get().Stops.size() == 4);
       CHECK(platform->Get().Stops[0].Offset == 0);
@@ -220,7 +220,8 @@ namespace krys::web::css::tests
         SRGBInterpolation(), css::computed::VerticalSide::Bottom,
         css::computed::GradientLinearColorStopList {{Stop(styleRed, 0.0f), Stop(styleBlue, 50.0f)}}};
       css::computed::Gradient gradient {
-        css::FunctionNotation<css::ValueId::RepeatingLinearGradient, css::computed::LinearGradient> {linear}};
+        css::FunctionNotation<css::KeywordId::RepeatingLinearGradient, css::computed::LinearGradient> {
+          linear}};
       auto platform = CreatePlatformGradient(gradient, {100, 100}, Style);
       // The stops repeat to fill the gradient line.
       REQUIRE(platform->Get().Stops.size() > 2);
@@ -237,7 +238,7 @@ namespace krys::web::css::tests
              std::nullopt},
            Stop(styleBlue)}}};
       css::computed::Gradient gradient {
-        css::FunctionNotation<css::ValueId::LinearGradient, css::computed::LinearGradient> {linear}};
+        css::FunctionNotation<css::KeywordId::LinearGradient, css::computed::LinearGradient> {linear}};
       CHECK_FALSE(StopsAreCacheable(gradient));
       Style.SetColor(Colour {styleRed});
       auto platform = CreatePlatformGradient(gradient, {10, 10}, Style);

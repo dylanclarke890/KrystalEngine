@@ -48,10 +48,10 @@ namespace krys::web::css
   consteval auto EnumKeywords(BlockStepAlign) noexcept
   {
     return KeywordTable<BlockStepAlign>({
-      {BlockStepAlign::Auto, ValueId::Auto},
-      {BlockStepAlign::Center, ValueId::Center},
-      {BlockStepAlign::Start, ValueId::Start},
-      {BlockStepAlign::End, ValueId::End},
+      {BlockStepAlign::Auto, KeywordId::Auto},
+      {BlockStepAlign::Center, KeywordId::Center},
+      {BlockStepAlign::Start, KeywordId::Start},
+      {BlockStepAlign::End, KeywordId::End},
     });
   }
 }

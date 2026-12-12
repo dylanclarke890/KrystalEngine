@@ -41,19 +41,19 @@
 namespace krys::web::css
 {
   // MARK: - IsRepeatingGradient
-  template <ValueId>
+  template <KeywordId>
   constexpr bool IsRepeatingGradient = false;
 
   template <>
-  constexpr bool IsRepeatingGradient<ValueId::RepeatingLinearGradient> = true;
+  constexpr bool IsRepeatingGradient<KeywordId::RepeatingLinearGradient> = true;
 
   template <>
-  constexpr bool IsRepeatingGradient<ValueId::RepeatingRadialGradient> = true;
+  constexpr bool IsRepeatingGradient<KeywordId::RepeatingRadialGradient> = true;
 
   template <>
-  constexpr bool IsRepeatingGradient<ValueId::RepeatingConicGradient> = true;
+  constexpr bool IsRepeatingGradient<KeywordId::RepeatingConicGradient> = true;
 
-  template <ValueId Name, typename T>
+  template <KeywordId Name, typename T>
   KRYS_NODISCARD constexpr static bool IsRepeating(const FunctionNotation<Name, T> &) noexcept
   {
     return IsRepeatingGradient<Name>;
@@ -902,7 +902,7 @@ namespace krys::web::css
   }
 
   // MARK: - Linear create.
-  template <ValueId Name>
+  template <KeywordId Name>
   KRYS_NODISCARD static Ref<web::Gradient>
     CreatePlatformGradient(const FunctionNotation<Name, computed::LinearGradient> &linear, const SizeF &size,
                            const ComputedStyle &style) noexcept
@@ -959,7 +959,7 @@ namespace krys::web::css
   }
 
   // MARK: - Radial create.
-  template <ValueId Name>
+  template <KeywordId Name>
   KRYS_NODISCARD static Ref<web::Gradient>
     CreatePlatformGradient(const FunctionNotation<Name, computed::RadialGradient> &radial, const SizeF &size,
                            const ComputedStyle &style) noexcept
@@ -1083,7 +1083,7 @@ namespace krys::web::css
   }
 
   // MARK: - Conic create.
-  template <ValueId Name>
+  template <KeywordId Name>
   KRYS_NODISCARD static Ref<web::Gradient>
     CreatePlatformGradient(const FunctionNotation<Name, computed::ConicGradient> &conic, const SizeF &size,
                            const ComputedStyle &style) noexcept

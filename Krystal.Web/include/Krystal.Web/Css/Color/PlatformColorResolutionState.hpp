@@ -48,19 +48,19 @@ namespace krys::web::css
 
     // Colors to use that usually get resolved dynamically using Document & ComputedStyle.
 
-    /// @brief For `ValueId::Currentcolor`.
+    /// @brief For `KeywordId::Currentcolor`.
     KRYS_NODISCARD virtual Colour CurrentColor() const noexcept;
 
-    /// @brief For `ValueId::InternalDocumentTextColor`.
+    /// @brief For `KeywordId::InternalDocumentTextColor`.
     KRYS_NODISCARD virtual Colour InternalDocumentTextColor() const noexcept;
 
-    /// @brief For `ValueId::WebkitLink`.
+    /// @brief For `KeywordId::WebkitLink`.
     KRYS_NODISCARD virtual Colour WebkitLink() const noexcept;
 
-    /// @brief For `ValueId::WebkitActivelink`.
+    /// @brief For `KeywordId::WebkitActivelink`.
     KRYS_NODISCARD virtual Colour WebkitActiveLink() const noexcept;
 
-    /// @brief For `ValueId::WebkitFocusRingColor`.
+    /// @brief For `KeywordId::WebkitFocusRingColor`.
     KRYS_NODISCARD virtual Colour WebkitFocusRingColor() const noexcept;
   };
 

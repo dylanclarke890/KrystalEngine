@@ -48,12 +48,12 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(TextJustify) noexcept
   {
     return KeywordTable<TextJustify>({
-      {TextJustify::Auto, ValueId::Auto},
-      {TextJustify::None, ValueId::None},
-      {TextJustify::InterWord, ValueId::InterWord},
-      {TextJustify::InterCharacter, ValueId::InterCharacter},
+      {TextJustify::Auto, KeywordId::Auto},
+      {TextJustify::None, KeywordId::None},
+      {TextJustify::InterWord, KeywordId::InterWord},
+      {TextJustify::InterCharacter, KeywordId::InterCharacter},
       // Also accepted, but not how it's written out.
-      {TextJustify::InterCharacter, ValueId::Distribute},
+      {TextJustify::InterCharacter, KeywordId::Distribute},
     });
   }
 }

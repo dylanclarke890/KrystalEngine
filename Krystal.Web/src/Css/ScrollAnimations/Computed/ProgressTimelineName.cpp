@@ -37,7 +37,8 @@ namespace krys::web::css::traits
       value.Value,
       [](keywords::None)
       {
-        return computed::ProgressTimelineName {CustomIdentifier {CSSOMStringAtom {ToString(ValueId::None)}}};
+        return computed::ProgressTimelineName {
+          CustomIdentifier {CSSOMStringAtom {ToString(KeywordId::None)}}};
       },
       [](const CustomIdentifier &name) { return computed::ProgressTimelineName {name}; });
   }

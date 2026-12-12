@@ -47,9 +47,9 @@ namespace krys::web::css
   consteval auto EnumKeywords(ColorInterpolation) noexcept
   {
     return KeywordTable<ColorInterpolation>({
-      {ColorInterpolation::Auto, ValueId::Auto},
-      {ColorInterpolation::SRGB, ValueId::SRGB},
-      {ColorInterpolation::LinearRGB, ValueId::LinearRGB},
+      {ColorInterpolation::Auto, KeywordId::Auto},
+      {ColorInterpolation::SRGB, KeywordId::SRGB},
+      {ColorInterpolation::LinearRGB, KeywordId::LinearRGB},
     });
   }
 }

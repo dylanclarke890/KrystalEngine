@@ -51,7 +51,7 @@ namespace krys::web::css
   constexpr inline WindRuleComputationInvoker ComputeWindRule {};
 
   // Specialization for `css::FunctionNotation`.
-  template <ValueId Name, typename StyleType>
+  template <KeywordId Name, typename StyleType>
   struct WindRuleComputation<FunctionNotation<Name, StyleType>>
   {
     KRYS_NODISCARD WindRule operator()(const FunctionNotation<Name, StyleType> &value) noexcept

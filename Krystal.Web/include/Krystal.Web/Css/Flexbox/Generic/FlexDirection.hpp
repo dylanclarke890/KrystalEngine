@@ -49,10 +49,10 @@ namespace krys::web::css
   consteval auto EnumKeywords(FlexDirection) noexcept
   {
     return KeywordTable<FlexDirection>({
-      {FlexDirection::Row, ValueId::Row},
-      {FlexDirection::RowReverse, ValueId::RowReverse},
-      {FlexDirection::Column, ValueId::Column},
-      {FlexDirection::ColumnReverse, ValueId::ColumnReverse},
+      {FlexDirection::Row, KeywordId::Row},
+      {FlexDirection::RowReverse, KeywordId::RowReverse},
+      {FlexDirection::Column, KeywordId::Column},
+      {FlexDirection::ColumnReverse, KeywordId::ColumnReverse},
     });
   }
 

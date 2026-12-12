@@ -1003,7 +1003,7 @@ namespace krys::web
     }
     else
     {
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::Width, css::ValueId::Auto);
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::Width, css::KeywordId::Auto);
     }
 
     if (heightAttrFromSource)
@@ -1012,7 +1012,7 @@ namespace krys::web
     }
     else
     {
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::Height, css::ValueId::Auto);
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::Height, css::KeywordId::Auto);
     }
 
     if (widthAttrFromSource && heightAttrFromSource)
@@ -1021,7 +1021,7 @@ namespace krys::web
     }
     else
     {
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::AspectRatio, css::ValueId::Auto);
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::AspectRatio, css::KeywordId::Auto);
     }
   }
 

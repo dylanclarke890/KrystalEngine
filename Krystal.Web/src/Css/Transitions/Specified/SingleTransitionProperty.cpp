@@ -51,13 +51,13 @@ namespace krys::web::css::traits
       return null;
     }
 
-    if (token.ValueId() == ValueId::None)
+    if (token.KeywordId() == KeywordId::None)
     {
       return null;
     }
 
     using specified::SingleTransitionProperty;
-    if (parse_property::ConsumeIdent<ValueId::All>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::All>(tokens))
     {
       return SingleTransitionProperty {keywords::All {}};
     }

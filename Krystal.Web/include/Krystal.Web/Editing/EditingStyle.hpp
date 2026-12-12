@@ -39,7 +39,7 @@
 #include "Krystal.Core/TriState.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Editing/WritingDirection.hpp"
 
@@ -134,7 +134,7 @@ namespace krys::web
 
     EditingStyle(css::PropertyId propertyID, const DOMString &value) noexcept;
 
-    EditingStyle(css::PropertyId propertyID, css::ValueId value) noexcept;
+    EditingStyle(css::PropertyId propertyID, css::KeywordId value) noexcept;
 
     ~EditingStyle() noexcept;
 
@@ -155,7 +155,7 @@ namespace krys::web
     KRYS_NODISCARD static Ref<EditingStyle> Create(css::PropertyId propertyID,
                                                    const DOMString &value) noexcept;
 
-    KRYS_NODISCARD static Ref<EditingStyle> Create(css::PropertyId propertyID, css::ValueId value) noexcept;
+    KRYS_NODISCARD static Ref<EditingStyle> Create(css::PropertyId propertyID, css::KeywordId value) noexcept;
 
     KRYS_NODISCARD css::MutableStyleProperties *Style() const noexcept
     {
@@ -299,9 +299,9 @@ namespace krys::web
       TextDirectionForSelection(const VisibleSelection &selection, EditingStyle *typingStyle,
                                 bool &hasNestedOrMultipleEmbeddings) noexcept;
 
-    KRYS_NODISCARD static bool IsEmbedOrIsolate(css::ValueId unicodeBidi) noexcept
+    KRYS_NODISCARD static bool IsEmbedOrIsolate(css::KeywordId unicodeBidi) noexcept
     {
-      return unicodeBidi == css::ValueId::Isolate || unicodeBidi == css::ValueId::Embed;
+      return unicodeBidi == css::KeywordId::Isolate || unicodeBidi == css::KeywordId::Embed;
     }
 
   private:

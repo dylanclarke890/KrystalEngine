@@ -45,8 +45,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(ImageOrientation) noexcept
   {
     return KeywordTable<ImageOrientation>({
-      {ImageOrientation::FromImage, ValueId::FromImage},
-      {ImageOrientation::None, ValueId::None},
+      {ImageOrientation::FromImage, KeywordId::FromImage},
+      {ImageOrientation::None, KeywordId::None},
     });
   }
 }

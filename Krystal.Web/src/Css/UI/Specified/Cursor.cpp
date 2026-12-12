@@ -60,8 +60,8 @@ namespace krys::web::css::traits
       }
     }
 
-    ValueId id = copy.Peek().ValueId();
-    if (copy.Peek().Type() != TokenType::Ident || !FromValueId<computed::CursorType>(id))
+    KeywordId id = copy.Peek().KeywordId();
+    if (copy.Peek().Type() != TokenType::Ident || !FromKeywordId<computed::CursorType>(id))
     {
       return null;
     }

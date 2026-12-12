@@ -19,11 +19,11 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(FontDisplay) noexcept
   {
     return KeywordTable<FontDisplay>({
-      {FontDisplay::Auto, ValueId::Auto},
-      {FontDisplay::Block, ValueId::Block},
-      {FontDisplay::Swap, ValueId::Swap},
-      {FontDisplay::Fallback, ValueId::Fallback},
-      {FontDisplay::Optional, ValueId::Optional},
+      {FontDisplay::Auto, KeywordId::Auto},
+      {FontDisplay::Block, KeywordId::Block},
+      {FontDisplay::Swap, KeywordId::Swap},
+      {FontDisplay::Fallback, KeywordId::Fallback},
+      {FontDisplay::Optional, KeywordId::Optional},
     });
   }
 }

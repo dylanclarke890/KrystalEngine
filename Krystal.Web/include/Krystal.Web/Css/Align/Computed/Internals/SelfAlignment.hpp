@@ -35,7 +35,7 @@ namespace krys::web::css::computed
     ResolveSelfAlignment(const AlignmentParts &parts, Maybe<StyleSelfAlignmentData> valueForDefault) noexcept;
 
   /// @brief The base of `align-self`, `justify-self`, `align-items` and `justify-items`.
-  template <ValueId... Cs>
+  template <KeywordId... Cs>
   struct SelfAlignment : PackedAlignment<Cs...>
   {
     using Base = SelfAlignment;

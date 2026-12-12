@@ -181,7 +181,7 @@ namespace krys::web::css::parse_property
 
     CSSOMString format;
     List<FontTechnology> technologies;
-    if (tokens.Peek().FunctionId() == ValueId::Format)
+    if (tokens.Peek().FunctionId() == KeywordId::Format)
     {
       auto consumedFormat = ConsumeFontFormat(tokens, state);
       if (!consumedFormat)
@@ -190,7 +190,7 @@ namespace krys::web::css::parse_property
       }
       format = krys::move(*consumedFormat);
     }
-    if (tokens.Peek().FunctionId() == ValueId::Tech)
+    if (tokens.Peek().FunctionId() == KeywordId::Tech)
     {
       technologies = ConsumeFontTech(tokens, state);
       if (technologies.empty())
@@ -234,14 +234,14 @@ namespace krys::web::css::traits
     auto consumeSource = [&](TokenRange &tokens)
     {
       const Token &token = tokens.Peek();
-      if (token.Type() == TokenType::Url || token.FunctionId() == ValueId::Url)
+      if (token.Type() == TokenType::Url || token.FunctionId() == KeywordId::Url)
       {
         if (auto url = parse_property::ConsumeFontFaceSrcUrl(tokens, state))
         {
           sources.Value->push_back(krys::move(*url));
         }
       }
-      else if (token.FunctionId() == ValueId::Local)
+      else if (token.FunctionId() == KeywordId::Local)
       {
         if (auto local = parse_property::ConsumeFontFaceSrcLocal(tokens, state))
         {

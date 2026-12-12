@@ -35,7 +35,6 @@
 #include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Content/Computed/ContentQueries.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.hpp"
@@ -47,6 +46,7 @@
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp"
 #include "Krystal.Web/Css/Motion/Computed/MotionQueries.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
@@ -2080,7 +2080,7 @@ namespace krys::web::css
     }
 
     SpaceSeparatedAppender parts {state, builder};
-    if (*fontStyle != ValueId::Normal)
+    if (*fontStyle != KeywordId::Normal)
     {
       parts.AppendText(css::ToString(*fontStyle));
     }
@@ -2092,7 +2092,7 @@ namespace krys::web::css
     {
       parts.Append(computed::Number<> {weight});
     }
-    if (*fontWidth != ValueId::Normal)
+    if (*fontWidth != KeywordId::Normal)
     {
       parts.AppendText(css::ToString(*fontWidth));
     }

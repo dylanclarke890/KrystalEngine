@@ -180,7 +180,7 @@ namespace krys::web::css
   {
     if (valueType == ApplyValueType::Value && declaration.IsSystemFont())
     {
-      if (StyleBuilderCustom::ApplySystemFont(id, state, declaration.ValueId()))
+      if (StyleBuilderCustom::ApplySystemFont(id, state, declaration.KeywordId()))
       {
         return;
       }

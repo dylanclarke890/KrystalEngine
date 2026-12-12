@@ -20,11 +20,11 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(ContentDistribution) noexcept
   {
     return KeywordTable<ContentDistribution>({
-      {ContentDistribution::Default, ValueId::Default},
-      {ContentDistribution::SpaceBetween, ValueId::SpaceBetween},
-      {ContentDistribution::SpaceAround, ValueId::SpaceAround},
-      {ContentDistribution::SpaceEvenly, ValueId::SpaceEvenly},
-      {ContentDistribution::Stretch, ValueId::Stretch},
+      {ContentDistribution::Default, KeywordId::Default},
+      {ContentDistribution::SpaceBetween, KeywordId::SpaceBetween},
+      {ContentDistribution::SpaceAround, KeywordId::SpaceAround},
+      {ContentDistribution::SpaceEvenly, KeywordId::SpaceEvenly},
+      {ContentDistribution::Stretch, KeywordId::Stretch},
     });
   }
 }

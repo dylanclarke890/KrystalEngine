@@ -37,18 +37,18 @@ namespace krys::web::css::traits
   {
     using specified::ScrollbarGutter;
 
-    if (parse_property::ConsumeIdent<ValueId::Auto>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::Auto>(tokens))
     {
       return ScrollbarGutter {keywords::Auto {}};
     }
 
     auto copy = tokens;
-    bool bothEdges = parse_property::ConsumeIdent<ValueId::BothEdges>(copy).has_value();
-    if (!parse_property::ConsumeIdent<ValueId::Stable>(copy))
+    bool bothEdges = parse_property::ConsumeIdent<KeywordId::BothEdges>(copy).has_value();
+    if (!parse_property::ConsumeIdent<KeywordId::Stable>(copy))
     {
       return null;
     }
-    bothEdges = bothEdges || parse_property::ConsumeIdent<ValueId::BothEdges>(copy).has_value();
+    bothEdges = bothEdges || parse_property::ConsumeIdent<KeywordId::BothEdges>(copy).has_value();
 
     tokens = copy;
     if (!bothEdges)

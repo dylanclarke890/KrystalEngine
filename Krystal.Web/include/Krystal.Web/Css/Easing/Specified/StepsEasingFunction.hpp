@@ -74,7 +74,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD constexpr bool operator==(const StepsEasingParameters &) const noexcept = default;
   };
 
-  using StepsEasingFunction = FunctionNotation<ValueId::Steps, StepsEasingParameters>;
+  using StepsEasingFunction = FunctionNotation<KeywordId::Steps, StepsEasingParameters>;
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(StepsEasingParameters, Value)
 

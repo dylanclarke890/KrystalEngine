@@ -51,10 +51,10 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(HangingPunctuationValue) noexcept
   {
     return KeywordTable<HangingPunctuationValue>({
-      {HangingPunctuationValue::First, ValueId::First},
-      {HangingPunctuationValue::ForceEnd, ValueId::ForceEnd},
-      {HangingPunctuationValue::AllowEnd, ValueId::AllowEnd},
-      {HangingPunctuationValue::Last, ValueId::Last},
+      {HangingPunctuationValue::First, KeywordId::First},
+      {HangingPunctuationValue::ForceEnd, KeywordId::ForceEnd},
+      {HangingPunctuationValue::AllowEnd, KeywordId::AllowEnd},
+      {HangingPunctuationValue::Last, KeywordId::Last},
     });
   }
 

@@ -48,10 +48,10 @@ namespace krys::web::css
   consteval auto EnumKeywords(ShapeRendering) noexcept
   {
     return KeywordTable<ShapeRendering>({
-      {ShapeRendering::Auto, ValueId::Auto},
-      {ShapeRendering::OptimizeSpeed, ValueId::OptimizeSpeed},
-      {ShapeRendering::CrispEdges, ValueId::Crispedges}, // "crispedges", not "crisp-edges"
-      {ShapeRendering::GeometricPrecision, ValueId::GeometricPrecision},
+      {ShapeRendering::Auto, KeywordId::Auto},
+      {ShapeRendering::OptimizeSpeed, KeywordId::OptimizeSpeed},
+      {ShapeRendering::CrispEdges, KeywordId::Crispedges}, // "crispedges", not "crisp-edges"
+      {ShapeRendering::GeometricPrecision, KeywordId::GeometricPrecision},
     });
   }
 }

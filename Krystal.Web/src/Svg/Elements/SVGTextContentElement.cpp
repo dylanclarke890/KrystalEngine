@@ -22,12 +22,12 @@
 
 #include "Krystal.Web/Svg/Elements/SVGTextContentElement.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/Geometry/DOMPointReadOnly.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
+#include "Krystal.Web/Geometry/DOMPointReadOnly.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextQuery.hpp"
@@ -196,14 +196,14 @@ namespace krys::web
       if (value == u8"preserve")
       {
         AddPropertyToPresentationalHintStyle(style, css::PropertyId::WhiteSpaceCollapse,
-                                             css::ValueId::Preserve);
+                                             css::KeywordId::Preserve);
       }
       else
       {
         AddPropertyToPresentationalHintStyle(style, css::PropertyId::WhiteSpaceCollapse,
-                                             css::ValueId::Collapse);
+                                             css::KeywordId::Collapse);
       }
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextWrapMode, css::ValueId::Nowrap);
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextWrapMode, css::KeywordId::Nowrap);
       return;
     }
 

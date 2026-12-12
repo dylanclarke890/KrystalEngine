@@ -69,8 +69,8 @@
 
 namespace krys::web
 {
+  using css::KeywordId;
   using css::PropertyId;
-  using css::ValueId;
 
   namespace
   {
@@ -208,35 +208,35 @@ namespace krys::web
         static_cast<float>(css::ToComputed(*number, css::NoConversionDataRequiredTag {}).Value)};
     }
 
-    // This synthesizes ValueId::Bold and ValueId::Italic when appropriate, and never returns
-    // ValueId::Oblique.
+    // This synthesizes KeywordId::Bold and KeywordId::Italic when appropriate, and never returns
+    // KeywordId::Oblique.
     template <typename T>
-    KRYS_NODISCARD ValueId IdentifierForStyleProperty(T &style, PropertyId propertyID) noexcept
+    KRYS_NODISCARD KeywordId IdentifierForStyleProperty(T &style, PropertyId propertyID) noexcept
     {
       auto value = ExtractProperty(style, propertyID);
       if (!value)
       {
-        return ValueId::Invalid;
+        return KeywordId::Invalid;
       }
       if (propertyID == PropertyId::FontStyle)
       {
         if (auto angle = FontObliqueAngleOf(*value))
         {
-          return *angle >= ItalicThreshold() ? ValueId::Italic : ValueId::Normal;
+          return *angle >= ItalicThreshold() ? KeywordId::Italic : KeywordId::Normal;
         }
       }
       if (propertyID == PropertyId::FontWeight)
       {
         if (auto weight = FontWeightNumberOf(*value); weight && *weight >= BoldThreshold())
         {
-          return ValueId::Bold;
+          return KeywordId::Bold;
         }
       }
-      auto identifier = value->ValueId();
-      if (identifier == ValueId::Oblique)
+      auto identifier = value->KeywordId();
+      if (identifier == KeywordId::Oblique)
       {
         krys_debug_assert(propertyID == PropertyId::FontStyle);
-        return ValueId::Italic;
+        return KeywordId::Italic;
       }
       return identifier;
     }
@@ -281,14 +281,14 @@ namespace krys::web
   {
   protected:
     const PropertyId _propertyID;
-    const ValueId _keyword {ValueId::Invalid};
+    const KeywordId _keyword {KeywordId::Invalid};
     const Maybe<TagName> _tagName;
 
   public:
-    HTMLElementEquivalent(PropertyId id, ValueId keyword, TagName tagName) noexcept
+    HTMLElementEquivalent(PropertyId id, KeywordId keyword, TagName tagName) noexcept
         : _propertyID(id), _keyword(keyword), _tagName(tagName)
     {
-      krys_debug_assert(keyword != ValueId::Invalid);
+      krys_debug_assert(keyword != KeywordId::Invalid);
     }
 
     virtual ~HTMLElementEquivalent() noexcept = default;
@@ -311,7 +311,7 @@ namespace krys::web
     KRYS_NODISCARD virtual bool ValueIsPresentInStyle(Element &element,
                                                       const EditingStyle &style) const noexcept
     {
-      return Matches(element) && style._mutableStyle->PropertyAsValueId(_propertyID) == _keyword;
+      return Matches(element) && style._mutableStyle->PropertyAsKeywordId(_propertyID) == _keyword;
     }
 
     virtual void AddToStyle(Element *, EditingStyle *style) const noexcept
@@ -335,9 +335,9 @@ namespace krys::web
     bool _isUnderline;
 
   public:
-    HTMLTextDecorationEquivalent(ValueId primitiveValue, TagName tagName) noexcept
+    HTMLTextDecorationEquivalent(KeywordId primitiveValue, TagName tagName) noexcept
         : HTMLElementEquivalent(PropertyId::TextDecorationLine, primitiveValue, tagName),
-          _isUnderline(primitiveValue == ValueId::Underline)
+          _isUnderline(primitiveValue == KeywordId::Underline)
     {
     }
 
@@ -395,7 +395,7 @@ namespace krys::web
       {
         return *number >= BoldThreshold();
       }
-      return fontWeight.ValueId() == ValueId::Bold;
+      return fontWeight.KeywordId() == KeywordId::Bold;
     }
   }
 
@@ -403,7 +403,7 @@ namespace krys::web
   {
   public:
     explicit HTMLFontWeightEquivalent(TagName tagName) noexcept
-        : HTMLElementEquivalent(PropertyId::FontWeight, ValueId::Bold, tagName)
+        : HTMLElementEquivalent(PropertyId::FontWeight, KeywordId::Bold, tagName)
     {
     }
 
@@ -535,7 +535,7 @@ namespace krys::web
     return CreateRef<EditingStyle>(propertyID, value);
   }
 
-  Ref<EditingStyle> EditingStyle::Create(PropertyId propertyID, ValueId value) noexcept
+  Ref<EditingStyle> EditingStyle::Create(PropertyId propertyID, KeywordId value) noexcept
   {
     return CreateRef<EditingStyle>(propertyID, value);
   }
@@ -573,7 +573,7 @@ namespace krys::web
     SetProperty(propertyID, value);
   }
 
-  EditingStyle::EditingStyle(PropertyId propertyID, ValueId value) noexcept
+  EditingStyle::EditingStyle(PropertyId propertyID, KeywordId value) noexcept
   {
     _mutableStyle = css::MutableStyleProperties::Create();
     (void)_mutableStyle->SetProperty(propertyID, value);
@@ -626,26 +626,26 @@ namespace krys::web
       return ColorOf(BackgroundColorInEffect(node));
     }
 
-    KRYS_NODISCARD ValueId TextAlignResolvingStartAndEnd(ValueId textAlign, ValueId direction) noexcept
+    KRYS_NODISCARD KeywordId TextAlignResolvingStartAndEnd(KeywordId textAlign, KeywordId direction) noexcept
     {
       switch (textAlign)
       {
-        case ValueId::Center:
-        case ValueId::InternalCenter: return ValueId::Center;
-        case ValueId::Justify:        return ValueId::Justify;
-        case ValueId::Left:
-        case ValueId::InternalLeft:   return ValueId::Left;
-        case ValueId::Right:
-        case ValueId::InternalRight:  return ValueId::Right;
-        case ValueId::Start:          return direction != ValueId::Rtl ? ValueId::Left : ValueId::Right;
-        case ValueId::End:            return direction == ValueId::Rtl ? ValueId::Right : ValueId::Left;
-        default:                      break;
+        case KeywordId::Center:
+        case KeywordId::InternalCenter: return KeywordId::Center;
+        case KeywordId::Justify:        return KeywordId::Justify;
+        case KeywordId::Left:
+        case KeywordId::InternalLeft:   return KeywordId::Left;
+        case KeywordId::Right:
+        case KeywordId::InternalRight:  return KeywordId::Right;
+        case KeywordId::Start:          return direction != KeywordId::Rtl ? KeywordId::Left : KeywordId::Right;
+        case KeywordId::End:            return direction == KeywordId::Rtl ? KeywordId::Right : KeywordId::Left;
+        default:                        break;
       }
-      return ValueId::Invalid;
+      return KeywordId::Invalid;
     }
 
     template <typename T>
-    KRYS_NODISCARD ValueId TextAlignResolvingStartAndEnd(T &style) noexcept
+    KRYS_NODISCARD KeywordId TextAlignResolvingStartAndEnd(T &style) noexcept
     {
       return TextAlignResolvingStartAndEnd(IdentifierForStyleProperty(style, PropertyId::TextAlign),
                                            IdentifierForStyleProperty(style, PropertyId::Direction));
@@ -682,9 +682,9 @@ namespace krys::web
       if (auto value = computedStyleAtPosition.GetProperty(PropertyId::InternalTextDecorationsInEffect))
       {
         (void)mutableStyle.SetProperty(PropertyId::TextDecorationLine, value->CssText());
-        (void)mutableStyle.SetProperty(PropertyId::TextDecorationThickness, ValueId::Auto);
-        (void)mutableStyle.SetProperty(PropertyId::TextDecorationStyle, ValueId::Solid);
-        (void)mutableStyle.SetProperty(PropertyId::TextDecorationColor, ValueId::Currentcolor);
+        (void)mutableStyle.SetProperty(PropertyId::TextDecorationThickness, KeywordId::Auto);
+        (void)mutableStyle.SetProperty(PropertyId::TextDecorationStyle, KeywordId::Solid);
+        (void)mutableStyle.SetProperty(PropertyId::TextDecorationColor, KeywordId::Currentcolor);
         (void)mutableStyle.RemoveProperty(PropertyId::InternalTextDecorationsInEffect);
       }
     }
@@ -756,9 +756,9 @@ namespace krys::web
       style->SetSpecifiedProperty(PropertyId::TextDecorationLine, css::specified::TextDecorationLine {lines});
     }
 
-    (void)style->SetProperty(PropertyId::TextDecorationThickness, ValueId::Auto);
-    (void)style->SetProperty(PropertyId::TextDecorationStyle, ValueId::Solid);
-    (void)style->SetProperty(PropertyId::TextDecorationColor, ValueId::Currentcolor);
+    (void)style->SetProperty(PropertyId::TextDecorationThickness, KeywordId::Auto);
+    (void)style->SetProperty(PropertyId::TextDecorationStyle, KeywordId::Solid);
+    (void)style->SetProperty(PropertyId::TextDecorationColor, KeywordId::Currentcolor);
 
     return style;
   }
@@ -770,20 +770,20 @@ namespace krys::web
       return null;
     }
 
-    auto unicodeBidi = _mutableStyle->PropertyAsValueId(PropertyId::UnicodeBidi);
+    auto unicodeBidi = _mutableStyle->PropertyAsKeywordId(PropertyId::UnicodeBidi);
 
-    if (unicodeBidi == ValueId::Embed)
+    if (unicodeBidi == KeywordId::Embed)
     {
-      auto direction = _mutableStyle->PropertyAsValueId(PropertyId::Direction);
+      auto direction = _mutableStyle->PropertyAsKeywordId(PropertyId::Direction);
       if (!direction)
       {
         return null;
       }
 
-      return direction == ValueId::Ltr ? WritingDirection::LeftToRight : WritingDirection::RightToLeft;
+      return direction == KeywordId::Ltr ? WritingDirection::LeftToRight : WritingDirection::RightToLeft;
     }
 
-    if (unicodeBidi == ValueId::Normal)
+    if (unicodeBidi == KeywordId::Normal)
     {
       return WritingDirection::Natural;
     }
@@ -898,7 +898,7 @@ namespace krys::web
     auto &mutableStyleForTextDirection = *textDirection->_mutableStyle;
     auto &mutableStyle = *_mutableStyle;
     (void)mutableStyleForTextDirection.SetProperty(
-      PropertyId::UnicodeBidi, ValueId::Embed,
+      PropertyId::UnicodeBidi, KeywordId::Embed,
       css::IsImportant(mutableStyle.PropertyIsImportant(PropertyId::UnicodeBidi)));
     (void)mutableStyleForTextDirection.SetProperty(
       PropertyId::Direction, mutableStyle.GetPropertyValue(PropertyId::Direction),
@@ -1129,9 +1129,9 @@ namespace krys::web
           }
           else
           {
-            (void)newInlineStyle->SetProperty(PropertyId::TextDecorationThickness, ValueId::Auto);
-            (void)newInlineStyle->SetProperty(PropertyId::TextDecorationStyle, ValueId::Solid);
-            (void)newInlineStyle->SetProperty(PropertyId::TextDecorationColor, ValueId::Currentcolor);
+            (void)newInlineStyle->SetProperty(PropertyId::TextDecorationThickness, KeywordId::Auto);
+            (void)newInlineStyle->SetProperty(PropertyId::TextDecorationStyle, KeywordId::Solid);
+            (void)newInlineStyle->SetProperty(PropertyId::TextDecorationColor, KeywordId::Currentcolor);
             newInlineStyle->SetSpecifiedProperty(PropertyId::TextDecorationLine,
                                                  css::specified::TextDecorationLine {newLines});
           }
@@ -1225,14 +1225,14 @@ namespace krys::web
         new HTMLFontWeightEquivalent(TagName::b),
         new HTMLFontWeightEquivalent(TagName::strong),
 
-        new HTMLElementEquivalent(PropertyId::VerticalAlign, ValueId::Sub, TagName::sub),
-        new HTMLElementEquivalent(PropertyId::VerticalAlign, ValueId::Super, TagName::sup),
-        new HTMLElementEquivalent(PropertyId::FontStyle, ValueId::Italic, TagName::i),
-        new HTMLElementEquivalent(PropertyId::FontStyle, ValueId::Italic, TagName::em),
+        new HTMLElementEquivalent(PropertyId::VerticalAlign, KeywordId::Sub, TagName::sub),
+        new HTMLElementEquivalent(PropertyId::VerticalAlign, KeywordId::Super, TagName::sup),
+        new HTMLElementEquivalent(PropertyId::FontStyle, KeywordId::Italic, TagName::i),
+        new HTMLElementEquivalent(PropertyId::FontStyle, KeywordId::Italic, TagName::em),
 
-        new HTMLTextDecorationEquivalent(ValueId::Underline, TagName::u),
-        new HTMLTextDecorationEquivalent(ValueId::LineThrough, TagName::s),
-        new HTMLTextDecorationEquivalent(ValueId::LineThrough, TagName::strike),
+        new HTMLTextDecorationEquivalent(KeywordId::Underline, TagName::u),
+        new HTMLTextDecorationEquivalent(KeywordId::LineThrough, TagName::s),
+        new HTMLTextDecorationEquivalent(KeywordId::LineThrough, TagName::strike),
       };
       return equivalents;
     }
@@ -1440,12 +1440,12 @@ namespace krys::web
       EditingStyle::Create(position, PropertiesToInclude::EditingPropertiesInEffect);
     auto &styleAtPosition = *editingStyleAtPosition->_mutableStyle;
 
-    Maybe<ValueId> unicodeBidi;
-    Maybe<ValueId> direction;
+    Maybe<KeywordId> unicodeBidi;
+    Maybe<KeywordId> direction;
     if (shouldPreserveWritingDirection == ShouldPreserveWritingDirection::Yes)
     {
-      unicodeBidi = mutableStyle.PropertyAsValueId(PropertyId::UnicodeBidi);
-      direction = mutableStyle.PropertyAsValueId(PropertyId::Direction);
+      unicodeBidi = mutableStyle.PropertyAsKeywordId(PropertyId::UnicodeBidi);
+      direction = mutableStyle.PropertyAsKeywordId(PropertyId::Direction);
     }
 
     RemoveEquivalentProperties(styleAtPosition);
@@ -1811,7 +1811,7 @@ namespace krys::web
     {
       if (!computedStyleMutableStyle->GetProperty(PropertyId::BackgroundColor))
       {
-        (void)computedStyleMutableStyle->SetProperty(PropertyId::BackgroundColor, ValueId::Transparent);
+        (void)computedStyleMutableStyle->SetProperty(PropertyId::BackgroundColor, KeywordId::Transparent);
       }
 
       // If white-space differs from context, do not remove white-space longhand values.
@@ -1897,12 +1897,12 @@ namespace krys::web
 
     auto &mutableStyle = *_mutableStyle;
     if (!styleFromMatchedRules.GetProperty(PropertyId::Display)
-        && IdentifierForStyleProperty(mutableStyle, PropertyId::Display) == ValueId::Inline)
+        && IdentifierForStyleProperty(mutableStyle, PropertyId::Display) == KeywordId::Inline)
     {
       (void)mutableStyle.RemoveProperty(PropertyId::Display);
     }
     if (!styleFromMatchedRules.GetProperty(PropertyId::Float)
-        && IdentifierForStyleProperty(mutableStyle, PropertyId::Float) == ValueId::None)
+        && IdentifierForStyleProperty(mutableStyle, PropertyId::Float) == KeywordId::None)
     {
       (void)mutableStyle.RemoveProperty(PropertyId::Float);
     }
@@ -1994,7 +1994,7 @@ namespace krys::web
     {
       _mutableStyle = css::MutableStyleProperties::Create();
     }
-    (void)_mutableStyle->SetProperty(PropertyId::Display, ValueId::Inline, css::IsImportant::Yes);
+    (void)_mutableStyle->SetProperty(PropertyId::Display, KeywordId::Inline, css::IsImportant::Yes);
   }
 
   void EditingStyle::AddDisplayContents() noexcept
@@ -2003,7 +2003,7 @@ namespace krys::web
     {
       _mutableStyle = css::MutableStyleProperties::Create();
     }
-    (void)_mutableStyle->SetProperty(PropertyId::Display, ValueId::Contents);
+    (void)_mutableStyle->SetProperty(PropertyId::Display, KeywordId::Contents);
   }
 
   bool EditingStyle::ConvertPositionStyle() noexcept
@@ -2015,27 +2015,27 @@ namespace krys::web
 
     auto &mutableStyle = *_mutableStyle;
     auto important = css::IsImportant(mutableStyle.PropertyIsImportant(PropertyId::Position));
-    switch (mutableStyle.PropertyAsValueId(PropertyId::Position).value_or(ValueId::Invalid))
+    switch (mutableStyle.PropertyAsKeywordId(PropertyId::Position).value_or(KeywordId::Invalid))
     {
-      case ValueId::Sticky:
+      case KeywordId::Sticky:
       {
-        (void)mutableStyle.SetProperty(PropertyId::Position, ValueId::Static, important);
+        (void)mutableStyle.SetProperty(PropertyId::Position, KeywordId::Static, important);
         return false;
       }
-      case ValueId::Fixed:
+      case KeywordId::Fixed:
       {
-        (void)mutableStyle.SetProperty(PropertyId::Position, ValueId::Absolute, important);
+        (void)mutableStyle.SetProperty(PropertyId::Position, KeywordId::Absolute, important);
         return true;
       }
-      case ValueId::Absolute: return true;
-      default:                return false;
+      case KeywordId::Absolute: return true;
+      default:                  return false;
     }
   }
 
   bool EditingStyle::IsFloating() noexcept
   {
     auto v = _mutableStyle->GetProperty(PropertyId::Float);
-    return v && v->ValueId() != ValueId::None;
+    return v && v->KeywordId() != KeywordId::None;
   }
 
   int32 EditingStyle::LegacyFontSize(Document &document) const noexcept
@@ -2086,8 +2086,8 @@ namespace krys::web
       return false;
     }
 
-    auto keyword = fontStyle->ValueId();
-    return keyword == ValueId::Oblique || keyword == ValueId::Italic
+    auto keyword = fontStyle->KeywordId();
+    return keyword == KeywordId::Oblique || keyword == KeywordId::Italic
            || FontObliqueAngleOf(*fontStyle).has_value();
   }
 
@@ -2183,8 +2183,8 @@ namespace krys::web
           continue;
         }
         auto value = css::ComputedStyleExtractor(&intersectingNode).GetProperty(PropertyId::UnicodeBidi);
-        auto valueID = value ? value->SerialisedValueId() : ValueId::Invalid;
-        if (valueID == ValueId::Embed || valueID == ValueId::BidiOverride)
+        auto keywordId = value ? value->SerialisedKeywordId() : KeywordId::Invalid;
+        if (keywordId == KeywordId::Embed || keywordId == KeywordId::BidiOverride)
         {
           return WritingDirection::Natural;
         }
@@ -2223,13 +2223,13 @@ namespace krys::web
         continue;
       }
 
-      auto unicodeBidiValue = unicodeBidi->SerialisedValueId();
-      if (unicodeBidiValue == ValueId::Normal)
+      auto unicodeBidiValue = unicodeBidi->SerialisedKeywordId();
+      if (unicodeBidiValue == KeywordId::Normal)
       {
         continue;
       }
 
-      if (unicodeBidiValue == ValueId::BidiOverride)
+      if (unicodeBidiValue == KeywordId::BidiOverride)
       {
         return WritingDirection::Natural;
       }
@@ -2241,8 +2241,8 @@ namespace krys::web
         continue;
       }
 
-      auto directionValue = direction->SerialisedValueId();
-      if (directionValue != ValueId::Ltr && directionValue != ValueId::Rtl)
+      auto directionValue = direction->SerialisedKeywordId();
+      if (directionValue != KeywordId::Ltr && directionValue != KeywordId::Rtl)
       {
         continue;
       }
@@ -2259,7 +2259,7 @@ namespace krys::web
       }
 
       foundDirection =
-        directionValue == ValueId::Ltr ? WritingDirection::LeftToRight : WritingDirection::RightToLeft;
+        directionValue == KeywordId::Ltr ? WritingDirection::LeftToRight : WritingDirection::RightToLeft;
     }
     hasNestedOrMultipleEmbeddings = false;
     return foundDirection;
@@ -2418,14 +2418,14 @@ namespace krys::web
   void StyleChange::ExtractTextStyles(Document &document, css::MutableStyleProperties &style,
                                       bool shouldUseFixedFontDefaultSize) noexcept
   {
-    if (IdentifierForStyleProperty(style, PropertyId::FontWeight) == ValueId::Bold)
+    if (IdentifierForStyleProperty(style, PropertyId::FontWeight) == KeywordId::Bold)
     {
       (void)style.RemoveProperty(PropertyId::FontWeight);
       _applyBold = true;
     }
 
     auto fontStyle = IdentifierForStyleProperty(style, PropertyId::FontStyle);
-    if (fontStyle == ValueId::Italic)
+    if (fontStyle == KeywordId::Italic)
     {
       (void)style.RemoveProperty(PropertyId::FontStyle);
       _applyItalic = true;
@@ -2449,11 +2449,11 @@ namespace krys::web
     auto verticalAlign = IdentifierForStyleProperty(style, PropertyId::VerticalAlign);
     switch (verticalAlign)
     {
-      case ValueId::Sub:
+      case KeywordId::Sub:
         (void)style.RemoveProperty(PropertyId::VerticalAlign);
         _applySubscript = true;
         break;
-      case ValueId::Super:
+      case KeywordId::Super:
         (void)style.RemoveProperty(PropertyId::VerticalAlign);
         _applySuperscript = true;
         break;
@@ -2596,7 +2596,7 @@ namespace krys::web
           css::LegacyFontSizeForPixelSize(pixelFontSize, shouldUseFixedFontDefaultSize, document);
         // Use legacy font size only if pixel value matches exactly to that of legacy font size.
         auto cssPrimitiveEquivalent =
-          static_cast<ValueId>(legacyFontSize - 1 + static_cast<int32>(ValueId::XSmall));
+          static_cast<KeywordId>(legacyFontSize - 1 + static_cast<int32>(KeywordId::XSmall));
         if (mode == LegacyFontSizeMode::AlwaysUseLegacyFontSize
             || css::FontSizeForKeyword(static_cast<uint32>(cssPrimitiveEquivalent),
                                        shouldUseFixedFontDefaultSize, document)
@@ -2608,10 +2608,10 @@ namespace krys::web
         return 0;
       }
 
-      auto keyword = value.ValueId();
-      if (ValueId::XSmall <= keyword && keyword <= ValueId::XxxLarge)
+      auto keyword = value.KeywordId();
+      if (KeywordId::XSmall <= keyword && keyword <= KeywordId::XxxLarge)
       {
-        return static_cast<int32>(keyword) - static_cast<int32>(ValueId::XSmall) + 1;
+        return static_cast<int32>(keyword) - static_cast<int32>(KeywordId::XSmall) + 1;
       }
 
       return 0;
@@ -2623,7 +2623,7 @@ namespace krys::web
       {
         return true;
       }
-      if (value->ValueId() == ValueId::Transparent)
+      if (value->KeywordId() == KeywordId::Transparent)
       {
         return true;
       }

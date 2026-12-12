@@ -232,7 +232,7 @@ namespace krys::web
         else
         {
           (void)_defaultSlot->SetInlineStyleProperty(css::PropertyId::ContentVisibility,
-                                                     css::ValueId::Hidden);
+                                                     css::KeywordId::Hidden);
 
           // 3a.ii. Otherwise, queue a details toggle event task given the details element, "open", and
           //        "closed".
@@ -278,8 +278,8 @@ namespace krys::web
     auto defaultSlot = dom::ElementFactory::CreateHTMLElement<HTMLSlotElement>(document, u8"slot");
     defaultSlot->SetUserAgentPart(css::user_agent_parts::DetailsContent());
     krys_debug_assert(!HasAttribute(u8"open"));
-    (void)defaultSlot->SetInlineStyleProperty(css::PropertyId::ContentVisibility, css::ValueId::Hidden);
-    (void)defaultSlot->SetInlineStyleProperty(css::PropertyId::Display, css::ValueId::Block);
+    (void)defaultSlot->SetInlineStyleProperty(css::PropertyId::ContentVisibility, css::KeywordId::Hidden);
+    (void)defaultSlot->SetInlineStyleProperty(css::PropertyId::Display, css::KeywordId::Block);
     (void)root.AppendChild(*defaultSlot);
     _defaultSlot = krys::move(defaultSlot);
 

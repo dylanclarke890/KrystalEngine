@@ -41,7 +41,7 @@ namespace krys::web::css::parse_property
     // <'position-try-fallbacks'> = none | [ [<dashed-ident> || <try-tactic>] | <'position-area'> ]#
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
 
-    if (ConsumeIdent<ValueId::None>(tokens))
+    if (ConsumeIdent<KeywordId::None>(tokens))
     {
       return CommaSeparated<SmallList<specified::PositionTryFallback, 0>> {
         {specified::PositionTryFallback {keywords::None {}}}};

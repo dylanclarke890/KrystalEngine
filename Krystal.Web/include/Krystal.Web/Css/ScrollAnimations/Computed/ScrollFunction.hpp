@@ -44,9 +44,9 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(Scroller) noexcept
   {
     return KeywordTable<Scroller>({
-      {Scroller::Nearest, ValueId::Nearest},
-      {Scroller::Root, ValueId::Root},
-      {Scroller::Self, ValueId::Self},
+      {Scroller::Nearest, KeywordId::Nearest},
+      {Scroller::Root, KeywordId::Root},
+      {Scroller::Self, KeywordId::Self},
     });
   }
 
@@ -60,7 +60,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const ScrollFunctionParameters &) const noexcept = default;
   };
 
-  using ScrollFunction = FunctionNotation<ValueId::Scroll, ScrollFunctionParameters>;
+  using ScrollFunction = FunctionNotation<KeywordId::Scroll, ScrollFunctionParameters>;
 }
 
 namespace krys::web::css::traits

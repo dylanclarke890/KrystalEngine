@@ -85,7 +85,8 @@ namespace krys::web::css::parse_property
 {
   Maybe<CustomIdentifier> ConsumeSingleContainerName(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    if (IdentMatches<ValueId::None, ValueId::And, ValueId::Or, ValueId::Not>(tokens.Peek().ValueId()))
+    if (IdentMatches<KeywordId::None, KeywordId::And, KeywordId::Or, KeywordId::Not>(
+          tokens.Peek().KeywordId()))
     {
       return null;
     }

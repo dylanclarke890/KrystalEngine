@@ -69,7 +69,7 @@ namespace krys::web::css
                                                            : css::computed::ItemPosition::Start;
   }
 
-  KRYS_NODISCARD static ValueId KeywordForPositionAreaSpan(computed::PositionAreaSpan span) noexcept
+  KRYS_NODISCARD static KeywordId KeywordForPositionAreaSpan(computed::PositionAreaSpan span) noexcept
   {
     auto axis = span.Axis();
     auto track = span.Track();
@@ -81,98 +81,100 @@ namespace krys::web::css
         krys_debug_assert(self == computed::PositionAreaSelf::No);
         switch (track)
         {
-          case computed::PositionAreaTrack::Start:     return ValueId::Left;
-          case computed::PositionAreaTrack::SpanStart: return ValueId::SpanLeft;
-          case computed::PositionAreaTrack::End:       return ValueId::Right;
-          case computed::PositionAreaTrack::SpanEnd:   return ValueId::SpanRight;
-          case computed::PositionAreaTrack::Center:    return ValueId::Center;
-          case computed::PositionAreaTrack::SpanAll:   return ValueId::SpanAll;
-          default:                                     krys_debug_assert_msg(false, "Unreachable"); return ValueId::Left;
+          case computed::PositionAreaTrack::Start:     return KeywordId::Left;
+          case computed::PositionAreaTrack::SpanStart: return KeywordId::SpanLeft;
+          case computed::PositionAreaTrack::End:       return KeywordId::Right;
+          case computed::PositionAreaTrack::SpanEnd:   return KeywordId::SpanRight;
+          case computed::PositionAreaTrack::Center:    return KeywordId::Center;
+          case computed::PositionAreaTrack::SpanAll:   return KeywordId::SpanAll;
+          default:                                     krys_debug_assert_msg(false, "Unreachable"); return KeywordId::Left;
         }
 
       case computed::PositionAreaAxis::Vertical:
         krys_debug_assert(self == computed::PositionAreaSelf::No);
         switch (track)
         {
-          case computed::PositionAreaTrack::Start:     return ValueId::Top;
-          case computed::PositionAreaTrack::SpanStart: return ValueId::SpanTop;
-          case computed::PositionAreaTrack::End:       return ValueId::Bottom;
-          case computed::PositionAreaTrack::SpanEnd:   return ValueId::SpanBottom;
-          case computed::PositionAreaTrack::Center:    return ValueId::Center;
-          case computed::PositionAreaTrack::SpanAll:   return ValueId::SpanAll;
-          default:                                     krys_debug_assert_msg(false, "Unreachable"); return ValueId::Top;
+          case computed::PositionAreaTrack::Start:     return KeywordId::Top;
+          case computed::PositionAreaTrack::SpanStart: return KeywordId::SpanTop;
+          case computed::PositionAreaTrack::End:       return KeywordId::Bottom;
+          case computed::PositionAreaTrack::SpanEnd:   return KeywordId::SpanBottom;
+          case computed::PositionAreaTrack::Center:    return KeywordId::Center;
+          case computed::PositionAreaTrack::SpanAll:   return KeywordId::SpanAll;
+          default:                                     krys_debug_assert_msg(false, "Unreachable"); return KeywordId::Top;
         }
 
       case computed::PositionAreaAxis::X:
         switch (track)
         {
           case computed::PositionAreaTrack::Start:
-            return self == computed::PositionAreaSelf::No ? ValueId::XStart : ValueId::SelfXStart;
+            return self == computed::PositionAreaSelf::No ? KeywordId::XStart : KeywordId::SelfXStart;
           case computed::PositionAreaTrack::SpanStart:
-            return self == computed::PositionAreaSelf::No ? ValueId::SpanXStart : ValueId::SpanSelfXStart;
+            return self == computed::PositionAreaSelf::No ? KeywordId::SpanXStart : KeywordId::SpanSelfXStart;
           case computed::PositionAreaTrack::End:
-            return self == computed::PositionAreaSelf::No ? ValueId::XEnd : ValueId::SelfXEnd;
+            return self == computed::PositionAreaSelf::No ? KeywordId::XEnd : KeywordId::SelfXEnd;
           case computed::PositionAreaTrack::SpanEnd:
-            return self == computed::PositionAreaSelf::No ? ValueId::SpanXEnd : ValueId::SpanSelfXEnd;
-          case computed::PositionAreaTrack::Center:  return ValueId::Center;
-          case computed::PositionAreaTrack::SpanAll: return ValueId::SpanAll;
-          default:                                   krys_debug_assert_msg(false, "Unreachable"); return ValueId::XStart;
+            return self == computed::PositionAreaSelf::No ? KeywordId::SpanXEnd : KeywordId::SpanSelfXEnd;
+          case computed::PositionAreaTrack::Center:  return KeywordId::Center;
+          case computed::PositionAreaTrack::SpanAll: return KeywordId::SpanAll;
+          default:                                   krys_debug_assert_msg(false, "Unreachable"); return KeywordId::XStart;
         }
 
       case computed::PositionAreaAxis::Y:
         switch (track)
         {
           case computed::PositionAreaTrack::Start:
-            return self == computed::PositionAreaSelf::No ? ValueId::YStart : ValueId::SelfYStart;
+            return self == computed::PositionAreaSelf::No ? KeywordId::YStart : KeywordId::SelfYStart;
           case computed::PositionAreaTrack::SpanStart:
-            return self == computed::PositionAreaSelf::No ? ValueId::SpanYStart : ValueId::SpanSelfYStart;
+            return self == computed::PositionAreaSelf::No ? KeywordId::SpanYStart : KeywordId::SpanSelfYStart;
           case computed::PositionAreaTrack::End:
-            return self == computed::PositionAreaSelf::No ? ValueId::YEnd : ValueId::SelfYEnd;
+            return self == computed::PositionAreaSelf::No ? KeywordId::YEnd : KeywordId::SelfYEnd;
           case computed::PositionAreaTrack::SpanEnd:
-            return self == computed::PositionAreaSelf::No ? ValueId::SpanYEnd : ValueId::SpanSelfYEnd;
-          case computed::PositionAreaTrack::Center:  return ValueId::Center;
-          case computed::PositionAreaTrack::SpanAll: return ValueId::SpanAll;
-          default:                                   krys_debug_assert_msg(false, "Unreachable"); return ValueId::YStart;
+            return self == computed::PositionAreaSelf::No ? KeywordId::SpanYEnd : KeywordId::SpanSelfYEnd;
+          case computed::PositionAreaTrack::Center:  return KeywordId::Center;
+          case computed::PositionAreaTrack::SpanAll: return KeywordId::SpanAll;
+          default:                                   krys_debug_assert_msg(false, "Unreachable"); return KeywordId::YStart;
         }
 
       case computed::PositionAreaAxis::Block:
         switch (track)
         {
           case computed::PositionAreaTrack::Start:
-            return self == computed::PositionAreaSelf::No ? ValueId::BlockStart : ValueId::SelfBlockStart;
+            return self == computed::PositionAreaSelf::No ? KeywordId::BlockStart : KeywordId::SelfBlockStart;
           case computed::PositionAreaTrack::SpanStart:
-            return self == computed::PositionAreaSelf::No ? ValueId::SpanBlockStart
-                                                          : ValueId::SpanSelfBlockStart;
+            return self == computed::PositionAreaSelf::No ? KeywordId::SpanBlockStart
+                                                          : KeywordId::SpanSelfBlockStart;
           case computed::PositionAreaTrack::End:
-            return self == computed::PositionAreaSelf::No ? ValueId::BlockEnd : ValueId::SelfBlockEnd;
+            return self == computed::PositionAreaSelf::No ? KeywordId::BlockEnd : KeywordId::SelfBlockEnd;
           case computed::PositionAreaTrack::SpanEnd:
-            return self == computed::PositionAreaSelf::No ? ValueId::SpanBlockEnd : ValueId::SpanSelfBlockEnd;
-          case computed::PositionAreaTrack::Center:  return ValueId::Center;
-          case computed::PositionAreaTrack::SpanAll: return ValueId::SpanAll;
-          default:                                   krys_debug_assert_msg(false, "Unreachable"); return ValueId::BlockStart;
+            return self == computed::PositionAreaSelf::No ? KeywordId::SpanBlockEnd
+                                                          : KeywordId::SpanSelfBlockEnd;
+          case computed::PositionAreaTrack::Center:  return KeywordId::Center;
+          case computed::PositionAreaTrack::SpanAll: return KeywordId::SpanAll;
+          default:                                   krys_debug_assert_msg(false, "Unreachable"); return KeywordId::BlockStart;
         }
 
       case computed::PositionAreaAxis::Inline:
         switch (track)
         {
           case computed::PositionAreaTrack::Start:
-            return self == computed::PositionAreaSelf::No ? ValueId::InlineStart : ValueId::SelfInlineStart;
+            return self == computed::PositionAreaSelf::No ? KeywordId::InlineStart
+                                                          : KeywordId::SelfInlineStart;
           case computed::PositionAreaTrack::SpanStart:
-            return self == computed::PositionAreaSelf::No ? ValueId::SpanInlineStart
-                                                          : ValueId::SpanSelfInlineStart;
+            return self == computed::PositionAreaSelf::No ? KeywordId::SpanInlineStart
+                                                          : KeywordId::SpanSelfInlineStart;
           case computed::PositionAreaTrack::End:
-            return self == computed::PositionAreaSelf::No ? ValueId::InlineEnd : ValueId::SelfInlineEnd;
+            return self == computed::PositionAreaSelf::No ? KeywordId::InlineEnd : KeywordId::SelfInlineEnd;
           case computed::PositionAreaTrack::SpanEnd:
-            return self == computed::PositionAreaSelf::No ? ValueId::SpanInlineEnd
-                                                          : ValueId::SpanSelfInlineEnd;
-          case computed::PositionAreaTrack::Center:  return ValueId::Center;
-          case computed::PositionAreaTrack::SpanAll: return ValueId::SpanAll;
-          default:                                   krys_debug_assert_msg(false, "Unreachable"); return ValueId::InlineStart;
+            return self == computed::PositionAreaSelf::No ? KeywordId::SpanInlineEnd
+                                                          : KeywordId::SpanSelfInlineEnd;
+          case computed::PositionAreaTrack::Center:  return KeywordId::Center;
+          case computed::PositionAreaTrack::SpanAll: return KeywordId::SpanAll;
+          default:                                   krys_debug_assert_msg(false, "Unreachable"); return KeywordId::InlineStart;
         }
     }
 
     krys_debug_assert_msg(false, "Unreachable");
-    return ValueId::Left;
+    return KeywordId::Left;
   }
 }
 
@@ -301,196 +303,197 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD static Maybe<computed::PositionAreaAxis> PositionAreaKeywordToAxis(ValueId keyword) noexcept
+  KRYS_NODISCARD static Maybe<computed::PositionAreaAxis>
+    PositionAreaKeywordToAxis(KeywordId keyword) noexcept
   {
     switch (keyword)
     {
-      case ValueId::Left:
-      case ValueId::SpanLeft:
-      case ValueId::Right:
-      case ValueId::SpanRight:           return computed::PositionAreaAxis::Horizontal;
+      case KeywordId::Left:
+      case KeywordId::SpanLeft:
+      case KeywordId::Right:
+      case KeywordId::SpanRight:           return computed::PositionAreaAxis::Horizontal;
 
-      case ValueId::Top:
-      case ValueId::SpanTop:
-      case ValueId::Bottom:
-      case ValueId::SpanBottom:          return computed::PositionAreaAxis::Vertical;
+      case KeywordId::Top:
+      case KeywordId::SpanTop:
+      case KeywordId::Bottom:
+      case KeywordId::SpanBottom:          return computed::PositionAreaAxis::Vertical;
 
-      case ValueId::XStart:
-      case ValueId::SpanXStart:
-      case ValueId::SelfXStart:
-      case ValueId::SpanSelfXStart:
-      case ValueId::XEnd:
-      case ValueId::SpanXEnd:
-      case ValueId::SelfXEnd:
-      case ValueId::SpanSelfXEnd:        return computed::PositionAreaAxis::X;
+      case KeywordId::XStart:
+      case KeywordId::SpanXStart:
+      case KeywordId::SelfXStart:
+      case KeywordId::SpanSelfXStart:
+      case KeywordId::XEnd:
+      case KeywordId::SpanXEnd:
+      case KeywordId::SelfXEnd:
+      case KeywordId::SpanSelfXEnd:        return computed::PositionAreaAxis::X;
 
-      case ValueId::YStart:
-      case ValueId::SpanYStart:
-      case ValueId::SelfYStart:
-      case ValueId::SpanSelfYStart:
-      case ValueId::YEnd:
-      case ValueId::SpanYEnd:
-      case ValueId::SelfYEnd:
-      case ValueId::SpanSelfYEnd:        return computed::PositionAreaAxis::Y;
+      case KeywordId::YStart:
+      case KeywordId::SpanYStart:
+      case KeywordId::SelfYStart:
+      case KeywordId::SpanSelfYStart:
+      case KeywordId::YEnd:
+      case KeywordId::SpanYEnd:
+      case KeywordId::SelfYEnd:
+      case KeywordId::SpanSelfYEnd:        return computed::PositionAreaAxis::Y;
 
-      case ValueId::BlockStart:
-      case ValueId::SpanBlockStart:
-      case ValueId::SelfBlockStart:
-      case ValueId::SpanSelfBlockStart:
-      case ValueId::BlockEnd:
-      case ValueId::SpanBlockEnd:
-      case ValueId::SelfBlockEnd:
-      case ValueId::SpanSelfBlockEnd:    return computed::PositionAreaAxis::Block;
+      case KeywordId::BlockStart:
+      case KeywordId::SpanBlockStart:
+      case KeywordId::SelfBlockStart:
+      case KeywordId::SpanSelfBlockStart:
+      case KeywordId::BlockEnd:
+      case KeywordId::SpanBlockEnd:
+      case KeywordId::SelfBlockEnd:
+      case KeywordId::SpanSelfBlockEnd:    return computed::PositionAreaAxis::Block;
 
-      case ValueId::InlineStart:
-      case ValueId::SpanInlineStart:
-      case ValueId::SelfInlineStart:
-      case ValueId::SpanSelfInlineStart:
-      case ValueId::InlineEnd:
-      case ValueId::SpanInlineEnd:
-      case ValueId::SelfInlineEnd:
-      case ValueId::SpanSelfInlineEnd:   return computed::PositionAreaAxis::Inline;
+      case KeywordId::InlineStart:
+      case KeywordId::SpanInlineStart:
+      case KeywordId::SelfInlineStart:
+      case KeywordId::SpanSelfInlineStart:
+      case KeywordId::InlineEnd:
+      case KeywordId::SpanInlineEnd:
+      case KeywordId::SelfInlineEnd:
+      case KeywordId::SpanSelfInlineEnd:   return computed::PositionAreaAxis::Inline;
 
-      case ValueId::Start:
-      case ValueId::SpanStart:
-      case ValueId::SelfStart:
-      case ValueId::SpanSelfStart:
-      case ValueId::End:
-      case ValueId::SpanEnd:
-      case ValueId::SelfEnd:
-      case ValueId::SpanSelfEnd:
-      case ValueId::Center:
-      case ValueId::SpanAll:             return {};
+      case KeywordId::Start:
+      case KeywordId::SpanStart:
+      case KeywordId::SelfStart:
+      case KeywordId::SpanSelfStart:
+      case KeywordId::End:
+      case KeywordId::SpanEnd:
+      case KeywordId::SelfEnd:
+      case KeywordId::SpanSelfEnd:
+      case KeywordId::Center:
+      case KeywordId::SpanAll:             return {};
 
-      default:                           krys_debug_assert_msg(false, "Unreachable"); return {};
+      default:                             krys_debug_assert_msg(false, "Unreachable"); return {};
     }
   }
 
-  KRYS_NODISCARD static computed::PositionAreaTrack PositionAreaKeywordToTrack(ValueId keyword) noexcept
+  KRYS_NODISCARD static computed::PositionAreaTrack PositionAreaKeywordToTrack(KeywordId keyword) noexcept
   {
     switch (keyword)
     {
-      case ValueId::Left:
-      case ValueId::Top:
-      case ValueId::XStart:
-      case ValueId::SelfXStart:
-      case ValueId::YStart:
-      case ValueId::SelfYStart:
-      case ValueId::BlockStart:
-      case ValueId::SelfBlockStart:
-      case ValueId::InlineStart:
-      case ValueId::SelfInlineStart:
-      case ValueId::Start:
-      case ValueId::SelfStart:           return computed::PositionAreaTrack::Start;
+      case KeywordId::Left:
+      case KeywordId::Top:
+      case KeywordId::XStart:
+      case KeywordId::SelfXStart:
+      case KeywordId::YStart:
+      case KeywordId::SelfYStart:
+      case KeywordId::BlockStart:
+      case KeywordId::SelfBlockStart:
+      case KeywordId::InlineStart:
+      case KeywordId::SelfInlineStart:
+      case KeywordId::Start:
+      case KeywordId::SelfStart:           return computed::PositionAreaTrack::Start;
 
-      case ValueId::SpanLeft:
-      case ValueId::SpanTop:
-      case ValueId::SpanXStart:
-      case ValueId::SpanSelfXStart:
-      case ValueId::SpanYStart:
-      case ValueId::SpanSelfYStart:
-      case ValueId::SpanBlockStart:
-      case ValueId::SpanSelfBlockStart:
-      case ValueId::SpanInlineStart:
-      case ValueId::SpanSelfInlineStart:
-      case ValueId::SpanStart:
-      case ValueId::SpanSelfStart:       return computed::PositionAreaTrack::SpanStart;
+      case KeywordId::SpanLeft:
+      case KeywordId::SpanTop:
+      case KeywordId::SpanXStart:
+      case KeywordId::SpanSelfXStart:
+      case KeywordId::SpanYStart:
+      case KeywordId::SpanSelfYStart:
+      case KeywordId::SpanBlockStart:
+      case KeywordId::SpanSelfBlockStart:
+      case KeywordId::SpanInlineStart:
+      case KeywordId::SpanSelfInlineStart:
+      case KeywordId::SpanStart:
+      case KeywordId::SpanSelfStart:       return computed::PositionAreaTrack::SpanStart;
 
-      case ValueId::Right:
-      case ValueId::Bottom:
-      case ValueId::XEnd:
-      case ValueId::SelfXEnd:
-      case ValueId::YEnd:
-      case ValueId::SelfYEnd:
-      case ValueId::BlockEnd:
-      case ValueId::SelfBlockEnd:
-      case ValueId::InlineEnd:
-      case ValueId::SelfInlineEnd:
-      case ValueId::End:
-      case ValueId::SelfEnd:             return computed::PositionAreaTrack::End;
+      case KeywordId::Right:
+      case KeywordId::Bottom:
+      case KeywordId::XEnd:
+      case KeywordId::SelfXEnd:
+      case KeywordId::YEnd:
+      case KeywordId::SelfYEnd:
+      case KeywordId::BlockEnd:
+      case KeywordId::SelfBlockEnd:
+      case KeywordId::InlineEnd:
+      case KeywordId::SelfInlineEnd:
+      case KeywordId::End:
+      case KeywordId::SelfEnd:             return computed::PositionAreaTrack::End;
 
-      case ValueId::SpanRight:
-      case ValueId::SpanBottom:
-      case ValueId::SpanXEnd:
-      case ValueId::SpanSelfXEnd:
-      case ValueId::SpanYEnd:
-      case ValueId::SpanSelfYEnd:
-      case ValueId::SpanBlockEnd:
-      case ValueId::SpanSelfBlockEnd:
-      case ValueId::SpanInlineEnd:
-      case ValueId::SpanSelfInlineEnd:
-      case ValueId::SpanEnd:
-      case ValueId::SpanSelfEnd:         return computed::PositionAreaTrack::SpanEnd;
+      case KeywordId::SpanRight:
+      case KeywordId::SpanBottom:
+      case KeywordId::SpanXEnd:
+      case KeywordId::SpanSelfXEnd:
+      case KeywordId::SpanYEnd:
+      case KeywordId::SpanSelfYEnd:
+      case KeywordId::SpanBlockEnd:
+      case KeywordId::SpanSelfBlockEnd:
+      case KeywordId::SpanInlineEnd:
+      case KeywordId::SpanSelfInlineEnd:
+      case KeywordId::SpanEnd:
+      case KeywordId::SpanSelfEnd:         return computed::PositionAreaTrack::SpanEnd;
 
-      case ValueId::Center:              return computed::PositionAreaTrack::Center;
-      case ValueId::SpanAll:             return computed::PositionAreaTrack::SpanAll;
+      case KeywordId::Center:              return computed::PositionAreaTrack::Center;
+      case KeywordId::SpanAll:             return computed::PositionAreaTrack::SpanAll;
 
-      default:                           krys_debug_assert_msg(false, "Unreachable"); return computed::PositionAreaTrack::Start;
+      default:                             krys_debug_assert_msg(false, "Unreachable"); return computed::PositionAreaTrack::Start;
     }
   }
 
-  KRYS_NODISCARD static computed::PositionAreaSelf PositionAreaKeywordToSelf(ValueId keyword) noexcept
+  KRYS_NODISCARD static computed::PositionAreaSelf PositionAreaKeywordToSelf(KeywordId keyword) noexcept
   {
     switch (keyword)
     {
-      case ValueId::Left:
-      case ValueId::SpanLeft:
-      case ValueId::Right:
-      case ValueId::SpanRight:
-      case ValueId::Top:
-      case ValueId::SpanTop:
-      case ValueId::Bottom:
-      case ValueId::SpanBottom:
-      case ValueId::XStart:
-      case ValueId::SpanXStart:
-      case ValueId::XEnd:
-      case ValueId::SpanXEnd:
-      case ValueId::YStart:
-      case ValueId::SpanYStart:
-      case ValueId::YEnd:
-      case ValueId::SpanYEnd:
-      case ValueId::BlockStart:
-      case ValueId::SpanBlockStart:
-      case ValueId::BlockEnd:
-      case ValueId::SpanBlockEnd:
-      case ValueId::InlineStart:
-      case ValueId::SpanInlineStart:
-      case ValueId::InlineEnd:
-      case ValueId::SpanInlineEnd:
-      case ValueId::Start:
-      case ValueId::SpanStart:
-      case ValueId::End:
-      case ValueId::SpanEnd:
-      case ValueId::Center:
-      case ValueId::SpanAll:             return computed::PositionAreaSelf::No;
+      case KeywordId::Left:
+      case KeywordId::SpanLeft:
+      case KeywordId::Right:
+      case KeywordId::SpanRight:
+      case KeywordId::Top:
+      case KeywordId::SpanTop:
+      case KeywordId::Bottom:
+      case KeywordId::SpanBottom:
+      case KeywordId::XStart:
+      case KeywordId::SpanXStart:
+      case KeywordId::XEnd:
+      case KeywordId::SpanXEnd:
+      case KeywordId::YStart:
+      case KeywordId::SpanYStart:
+      case KeywordId::YEnd:
+      case KeywordId::SpanYEnd:
+      case KeywordId::BlockStart:
+      case KeywordId::SpanBlockStart:
+      case KeywordId::BlockEnd:
+      case KeywordId::SpanBlockEnd:
+      case KeywordId::InlineStart:
+      case KeywordId::SpanInlineStart:
+      case KeywordId::InlineEnd:
+      case KeywordId::SpanInlineEnd:
+      case KeywordId::Start:
+      case KeywordId::SpanStart:
+      case KeywordId::End:
+      case KeywordId::SpanEnd:
+      case KeywordId::Center:
+      case KeywordId::SpanAll:             return computed::PositionAreaSelf::No;
 
-      case ValueId::SelfXStart:
-      case ValueId::SpanSelfXStart:
-      case ValueId::SelfXEnd:
-      case ValueId::SpanSelfXEnd:
-      case ValueId::SelfYStart:
-      case ValueId::SpanSelfYStart:
-      case ValueId::SelfYEnd:
-      case ValueId::SpanSelfYEnd:
-      case ValueId::SelfBlockStart:
-      case ValueId::SpanSelfBlockStart:
-      case ValueId::SelfBlockEnd:
-      case ValueId::SpanSelfBlockEnd:
-      case ValueId::SelfInlineStart:
-      case ValueId::SpanSelfInlineStart:
-      case ValueId::SelfInlineEnd:
-      case ValueId::SpanSelfInlineEnd:
-      case ValueId::SelfStart:
-      case ValueId::SpanSelfStart:
-      case ValueId::SelfEnd:
-      case ValueId::SpanSelfEnd:         return computed::PositionAreaSelf::Yes;
+      case KeywordId::SelfXStart:
+      case KeywordId::SpanSelfXStart:
+      case KeywordId::SelfXEnd:
+      case KeywordId::SpanSelfXEnd:
+      case KeywordId::SelfYStart:
+      case KeywordId::SpanSelfYStart:
+      case KeywordId::SelfYEnd:
+      case KeywordId::SpanSelfYEnd:
+      case KeywordId::SelfBlockStart:
+      case KeywordId::SpanSelfBlockStart:
+      case KeywordId::SelfBlockEnd:
+      case KeywordId::SpanSelfBlockEnd:
+      case KeywordId::SelfInlineStart:
+      case KeywordId::SpanSelfInlineStart:
+      case KeywordId::SelfInlineEnd:
+      case KeywordId::SpanSelfInlineEnd:
+      case KeywordId::SelfStart:
+      case KeywordId::SpanSelfStart:
+      case KeywordId::SelfEnd:
+      case KeywordId::SpanSelfEnd:         return computed::PositionAreaSelf::Yes;
 
-      default:                           krys_debug_assert_msg(false, "Unreachable"); return computed::PositionAreaSelf::No;
+      default:                             krys_debug_assert_msg(false, "Unreachable"); return computed::PositionAreaSelf::No;
     }
   }
 
   // Expand a one keyword position-area to the equivalent keyword pair value.
-  KRYS_NODISCARD static std::pair<ValueId, ValueId> PositionAreaExpandKeyword(ValueId dim) noexcept
+  KRYS_NODISCARD static std::pair<KeywordId, KeywordId> PositionAreaExpandKeyword(KeywordId dim) noexcept
   {
     auto maybeAxis = PositionAreaKeywordToAxis(dim);
     if (maybeAxis)
@@ -502,10 +505,10 @@ namespace krys::web::css
       if (axis == computed::PositionAreaAxis::Vertical || axis == computed::PositionAreaAxis::Y
           || axis == computed::PositionAreaAxis::Inline)
       {
-        return {ValueId::SpanAll, dim};
+        return {KeywordId::SpanAll, dim};
       }
 
-      return {dim, ValueId::SpanAll};
+      return {dim, KeywordId::SpanAll};
     }
 
     // Keyword is axis ambiguous, it's repeated.
@@ -588,8 +591,9 @@ namespace krys::web::css::traits
 
     // The parsing logic guarantees the keyword pair is in the correct order
     // (horizontal/x/block axis before vertical/Y/inline axis)
-    auto dimPair = keywords->Second ? Pair<ValueId, ValueId> {keywords->First.Value, keywords->Second->Value}
-                                    : PositionAreaExpandKeyword(keywords->First.Value);
+    auto dimPair = keywords->Second
+                     ? Pair<KeywordId, KeywordId> {keywords->First.Value, keywords->Second->Value}
+                     : PositionAreaExpandKeyword(keywords->First.Value);
 
     auto dim1Axis = PositionAreaKeywordToAxis(dimPair.first);
     auto dim2Axis = PositionAreaKeywordToAxis(dimPair.second);

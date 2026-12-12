@@ -48,8 +48,8 @@
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
@@ -102,19 +102,19 @@ namespace krys::web::css
         return index;
       }
 
-      KRYS_NODISCARD ValueId LonghandValueId(size_t index) const noexcept
+      KRYS_NODISCARD KeywordId LonghandKeywordId(size_t index) const noexcept
       {
-        return GetLonghand(index).SerialisedValueId();
+        return GetLonghand(index).SerialisedKeywordId();
       }
 
-      KRYS_NODISCARD bool IsLonghandValueId(size_t index, ValueId valueId) const noexcept
+      KRYS_NODISCARD bool IsLonghandKeywordId(size_t index, KeywordId keywordId) const noexcept
       {
-        return LonghandValueId(index) == valueId;
+        return LonghandKeywordId(index) == keywordId;
       }
 
       KRYS_NODISCARD bool IsLonghandValueNone(size_t index) const noexcept
       {
-        return IsLonghandValueId(index, ValueId::None);
+        return IsLonghandKeywordId(index, KeywordId::None);
       }
 
       KRYS_NODISCARD bool IsLonghandInitialValue(size_t index) const noexcept
@@ -197,12 +197,12 @@ namespace krys::web::css
 
       KRYS_NODISCARD CSSOMString SerialiseSingleAnimationRange(
         const specified::SingleAnimationRange &range, computed::SingleAnimationRangeType type,
-        ValueId startValueId = ValueId::Invalid) const noexcept;
+        KeywordId startKeywordId = KeywordId::Invalid) const noexcept;
     };
 
-    KRYS_NODISCARD CSSOMString NameString(ValueId valueId) noexcept
+    KRYS_NODISCARD CSSOMString NameString(KeywordId keywordId) noexcept
     {
-      return CSSOMString(ToString(valueId));
+      return CSSOMString(ToString(keywordId));
     }
 
     bool ShorthandSerialiser::SubsequentLonghandsHaveInitialValues(size_t startIndex) const noexcept
@@ -243,7 +243,7 @@ namespace krys::web::css
       krys_debug_assert(Length());
       krys_debug_assert(Length() <= MaxShorthandLength || _shorthand.Id() == PropertyId::All);
 
-      Maybe<ValueId> specialKeyword;
+      Maybe<KeywordId> specialKeyword;
       bool allSpecialKeywords = true;
       Maybe<bool> importance;
       Maybe<const PendingSubstitution *> firstValueFromShorthand;
@@ -285,7 +285,7 @@ namespace krys::web::css
             return true;
           }
 
-          auto keyword = property.ValueId();
+          auto keyword = property.KeywordId();
           if (specialKeyword.value_or(keyword) != keyword)
           {
             return true;
@@ -569,36 +569,36 @@ namespace krys::web::css
         return _skipSerialising[index];
       }
 
-      KRYS_NODISCARD Maybe<ValueId> GetValueId(size_t index) const noexcept
+      KRYS_NODISCARD Maybe<KeywordId> GetKeywordId(size_t index) const noexcept
       {
-        return _values[index] ? Maybe<ValueId> {_values[index]->SerialisedValueId()} : null;
+        return _values[index] ? Maybe<KeywordId> {_values[index]->SerialisedKeywordId()} : null;
       }
 
-      KRYS_NODISCARD ValueId ValueIdIncludingCustomIdent(size_t index) const noexcept
+      KRYS_NODISCARD KeywordId KeywordIdIncludingCustomIdent(size_t index) const noexcept
       {
         using Names = CommaSeparated<SmallList<specified::SingleAnimationName, 0>>;
         if (const auto *names = _values[index] ? _values[index]->TryGet<Names>() : nullptr)
         {
           if (const auto *identifier = std::get_if<CustomIdentifier>(&(*names)[0].Value))
           {
-            return ValueIdFromName(identifier->Value.View());
+            return KeywordIdFromName(identifier->Value.View());
           }
         }
 
-        return GetValueId(index).value_or(ValueId::Invalid);
+        return GetKeywordId(index).value_or(KeywordId::Invalid);
       }
 
-      KRYS_NODISCARD bool EqualValueIds(size_t indexA, size_t indexB) const noexcept
+      KRYS_NODISCARD bool EqualKeywordIds(size_t indexA, size_t indexB) const noexcept
       {
-        auto valueA = GetValueId(indexA);
-        auto valueB = GetValueId(indexB);
+        auto valueA = GetKeywordId(indexA);
+        auto valueB = GetKeywordId(indexB);
         return valueA && valueB && *valueA == *valueB;
       }
 
-      KRYS_NODISCARD bool IsValueId(size_t index) const noexcept
+      KRYS_NODISCARD bool IsKeywordId(size_t index) const noexcept
       {
-        auto result = GetValueId(index);
-        return result && *result != ValueId::Invalid;
+        auto result = GetKeywordId(index);
+        return result && *result != KeywordId::Invalid;
       }
 
       void Serialise(StringBuilder &builder) const noexcept
@@ -711,7 +711,7 @@ namespace krys::web::css
             krys_debug_assert(j >= 1);
             krys_debug_assert(LonghandProperty(j - 1) == PropertyId::BackgroundOrigin
                               || LonghandProperty(j - 1) == PropertyId::MaskOrigin);
-            if (layerValues.EqualValueIds(j - 1, j))
+            if (layerValues.EqualKeywordIds(j - 1, j))
             {
               // If the two are the same, one value sets both.
               if (!layerValues.Skip(j - 1) && !layerValues.Skip(j))
@@ -722,14 +722,14 @@ namespace krys::web::css
             else if (!layerValues.Skip(j - 1) || !layerValues.Skip(j))
             {
               // If the two are different, both need to be serialized, unless clip is invalid as origin
-              if (layerValues.GetValueId(j) == ValueId::NoClip)
+              if (layerValues.GetKeywordId(j) == KeywordId::NoClip)
               {
                 continue;
               }
 
-              if (layerValues.GetValueId(j) == ValueId::BorderArea)
+              if (layerValues.GetKeywordId(j) == KeywordId::BorderArea)
               {
-                layerValues.Skip(j - 1) = layerValues.GetValueId(j - 1) == ValueId::BorderBox;
+                layerValues.Skip(j - 1) = layerValues.GetKeywordId(j - 1) == KeywordId::BorderBox;
                 continue;
               }
 
@@ -823,41 +823,41 @@ namespace krys::web::css
           auto animationNameIndex = LonghandIndex(7, PropertyId::AnimationName);
           if (!layerValues.Skip(animationNameIndex))
           {
-            switch (layerValues.ValueIdIncludingCustomIdent(animationNameIndex))
+            switch (layerValues.KeywordIdIncludingCustomIdent(animationNameIndex))
             {
-              case ValueId::Alternate:
-              case ValueId::AlternateReverse:
-              case ValueId::Normal:
-              case ValueId::Reverse:
+              case KeywordId::Alternate:
+              case KeywordId::AlternateReverse:
+              case KeywordId::Normal:
+              case KeywordId::Reverse:
               {
                 layerValues.Skip(animationDirectionIndex) = false;
                 break;
               }
-              case ValueId::Backwards:
-              case ValueId::Both:
-              case ValueId::Forwards:
+              case KeywordId::Backwards:
+              case KeywordId::Both:
+              case KeywordId::Forwards:
               {
                 layerValues.Skip(animationFillModeIndex) = false;
                 break;
               }
-              case ValueId::Ease:
-              case ValueId::EaseIn:
-              case ValueId::EaseInOut:
-              case ValueId::EaseOut:
-              case ValueId::Linear:
-              case ValueId::StepEnd:
-              case ValueId::StepStart:
+              case KeywordId::Ease:
+              case KeywordId::EaseIn:
+              case KeywordId::EaseInOut:
+              case KeywordId::EaseOut:
+              case KeywordId::Linear:
+              case KeywordId::StepEnd:
+              case KeywordId::StepStart:
               {
                 layerValues.Skip(animationTimingFunctionIndex) = false;
                 break;
               }
-              case ValueId::Infinite:
+              case KeywordId::Infinite:
               {
                 layerValues.Skip(animationIterationCountIndex) = false;
                 break;
               }
-              case ValueId::Paused:
-              case ValueId::Running:
+              case KeywordId::Paused:
+              case KeywordId::Running:
               {
                 layerValues.Skip(animationPlayStateIndex) = false;
                 break;
@@ -878,7 +878,7 @@ namespace krys::web::css
       krys_debug_assert(3 * sectionLength <= Length());
 
       bool mustSerialiseAsEmptyString = false;
-      auto serialiseSection = [&](size_t index, ValueId defaultValue) -> Maybe<CSSOMString>
+      auto serialiseSection = [&](size_t index, KeywordId defaultValue) -> Maybe<CSSOMString>
       {
         auto value = SerialiseCommonValue(index * sectionLength, sectionLength);
         if (!value)
@@ -892,9 +892,9 @@ namespace krys::web::css
 
         return value;
       };
-      auto width = serialiseSection(0, ValueId::Medium);       // widths
-      auto style = serialiseSection(1, ValueId::None);         // styles
-      auto color = serialiseSection(2, ValueId::Currentcolor); // colors
+      auto width = serialiseSection(0, KeywordId::Medium);       // widths
+      auto style = serialiseSection(1, KeywordId::None);         // styles
+      auto color = serialiseSection(2, KeywordId::Currentcolor); // colors
       if (mustSerialiseAsEmptyString || !SubsequentLonghandsHaveInitialValues(3 * sectionLength))
       {
         return null;
@@ -904,7 +904,7 @@ namespace krys::web::css
                   | static_cast<int>(color.has_value());
       switch (bits)
       {
-        case 0b000: return NameString(ValueId::Medium);
+        case 0b000: return NameString(KeywordId::Medium);
         case 0b001: return *color;
         case 0b010: return *style;
         case 0b011: return *style + u8' ' + *color;
@@ -971,7 +971,7 @@ namespace krys::web::css
 
       if (result.IsEmpty())
       {
-        return NameString(ValueId::None);
+        return NameString(KeywordId::None);
       }
 
       return krys::move(result).ToString();
@@ -1001,55 +1001,55 @@ namespace krys::web::css
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseBreakInside() const noexcept
     {
-      auto keyword = LonghandValueId(0);
+      auto keyword = LonghandKeywordId(0);
       switch (keyword)
       {
-        case ValueId::Auto:
-        case ValueId::Avoid: return NameString(keyword);
-        default:             return null;
+        case KeywordId::Auto:
+        case KeywordId::Avoid: return NameString(keyword);
+        default:               return null;
       }
     }
 
     /// @brief The font-width keyword for `value`, a percentage.
     /// @note Matches only exact keyword percentages: a value that a fixed-point font selection value can't
     /// hold exactly isn't converted to a keyword even if it rounds to one.
-    KRYS_NODISCARD Maybe<ValueId> FontWidthKeyword(double value) noexcept
+    KRYS_NODISCARD Maybe<KeywordId> FontWidthKeyword(double value) noexcept
     {
       if (value == 50.0)
       {
-        return ValueId::UltraCondensed;
+        return KeywordId::UltraCondensed;
       }
       if (value == 62.5)
       {
-        return ValueId::ExtraCondensed;
+        return KeywordId::ExtraCondensed;
       }
       if (value == 75.0)
       {
-        return ValueId::Condensed;
+        return KeywordId::Condensed;
       }
       if (value == 87.5)
       {
-        return ValueId::SemiCondensed;
+        return KeywordId::SemiCondensed;
       }
       if (value == 100.0)
       {
-        return ValueId::Normal;
+        return KeywordId::Normal;
       }
       if (value == 112.5)
       {
-        return ValueId::SemiExpanded;
+        return KeywordId::SemiExpanded;
       }
       if (value == 125.0)
       {
-        return ValueId::Expanded;
+        return KeywordId::Expanded;
       }
       if (value == 150.0)
       {
-        return ValueId::ExtraExpanded;
+        return KeywordId::ExtraExpanded;
       }
       if (value == 200.0)
       {
-        return ValueId::UltraExpanded;
+        return KeywordId::UltraExpanded;
       }
 
       return null;
@@ -1060,11 +1060,11 @@ namespace krys::web::css
       // If all properties are set to the same system font shorthand, serialize as that.
       // If some but not all properties are, the font shorthand can't represent that, serialize as empty
       // string.
-      Maybe<ValueId> specialKeyword;
+      Maybe<KeywordId> specialKeyword;
       bool allSpecialKeywords = true;
       for (const auto &longhand : _longhands)
       {
-        auto keyword = longhand.ValueId();
+        auto keyword = longhand.KeywordId();
         if (!longhand.IsSystemFont())
         {
           allSpecialKeywords = false;
@@ -1102,16 +1102,16 @@ namespace krys::web::css
 
       // Only two values of variant-caps can be serialized in the font shorthand.
       // If the value is anything else, serialize as empty string.
-      auto capsKeyword = LonghandValueId(capsIndex);
-      if (capsKeyword != ValueId::Normal && capsKeyword != ValueId::SmallCaps)
+      auto capsKeyword = LonghandKeywordId(capsIndex);
+      if (capsKeyword != KeywordId::Normal && capsKeyword != KeywordId::SmallCaps)
       {
         return null;
       }
 
       // Font width values can only be serialized in the font shorthand as keywords, since percentages are
       // also valid font sizes. If a font width percentage can be expressed as a keyword, then do that.
-      auto widthKeyword = LonghandValueId(widthIndex);
-      if (widthKeyword == ValueId::Invalid)
+      auto widthKeyword = LonghandKeywordId(widthIndex);
+      if (widthKeyword == KeywordId::Invalid)
       {
         const auto *width = GetLonghand(widthIndex).TryGet<specified::FontWidth>();
         auto percentage = width ? width->TryGet<specified::Percentage<NonNegative>>() : null;
@@ -1131,9 +1131,9 @@ namespace krys::web::css
       }
 
       bool includeStyle = !IsLonghandInitialValue(styleIndex);
-      bool includeCaps = capsKeyword != ValueId::Normal;
+      bool includeCaps = capsKeyword != KeywordId::Normal;
       bool includeWeight = !IsLonghandInitialValue(weightIndex);
-      bool includeWidth = widthKeyword != ValueId::Normal;
+      bool includeWidth = widthKeyword != KeywordId::Normal;
       bool includeLineHeight = !IsLonghandInitialValue(lineHeightIndex);
 
       StringBuilder result;
@@ -1185,11 +1185,11 @@ namespace krys::web::css
 
       switch (bits)
       {
-        case 0b000: return NameString(ValueId::None);
-        case 0b001: return NameString(ValueId::SmallCaps);
-        case 0b010: return NameString(ValueId::Style);
+        case 0b000: return NameString(KeywordId::None);
+        case 0b001: return NameString(KeywordId::SmallCaps);
+        case 0b010: return NameString(KeywordId::Style);
         case 0b011: return u8"style small-caps";
-        case 0b100: return NameString(ValueId::Weight);
+        case 0b100: return NameString(KeywordId::Weight);
         case 0b101: return u8"weight small-caps";
         case 0b110: return u8"weight style";
         case 0b111: return u8"weight style small-caps";
@@ -1243,7 +1243,7 @@ namespace krys::web::css
       return flow ? std::get_if<specified::GridAutoFlowKeywords>(&flow->Value) : nullptr;
     }
 
-    KRYS_NODISCARD bool GridAutoFlowContains(const Property &autoFlow, ValueId id) noexcept
+    KRYS_NODISCARD bool GridAutoFlowContains(const Property &autoFlow, KeywordId id) noexcept
     {
       const auto *flow = GridAutoFlowKeywordsOf(autoFlow);
       if (!flow)
@@ -1252,9 +1252,10 @@ namespace krys::web::css
       }
       switch (id)
       {
-        case ValueId::Dense: return flow->Dense.has_value();
-        case ValueId::Row:   return flow->Direction && krys::HoldsAlternative<keywords::Row>(*flow->Direction);
-        case ValueId::Column:
+        case KeywordId::Dense: return flow->Dense.has_value();
+        case KeywordId::Row:
+          return flow->Direction && krys::HoldsAlternative<keywords::Row>(*flow->Direction);
+        case KeywordId::Column:
           return flow->Direction && krys::HoldsAlternative<keywords::Column>(*flow->Direction);
         default: return false;
       }
@@ -1263,7 +1264,8 @@ namespace krys::web::css
     /// @brief Whether @p autoFlow is `row` alone.
     KRYS_NODISCARD bool IsGridAutoFlowRow(const Property &autoFlow) noexcept
     {
-      return GridAutoFlowContains(autoFlow, ValueId::Row) && !GridAutoFlowContains(autoFlow, ValueId::Dense);
+      return GridAutoFlowContains(autoFlow, KeywordId::Row)
+             && !GridAutoFlowContains(autoFlow, KeywordId::Dense);
     }
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseGrid() const noexcept
@@ -1294,12 +1296,12 @@ namespace krys::web::css
       auto &rows = GetLonghand(rowsIndex);
       auto &columns = GetLonghand(columnsIndex);
 
-      bool autoFlowContainsDense = GridAutoFlowContains(autoFlow, ValueId::Dense);
+      bool autoFlowContainsDense = GridAutoFlowContains(autoFlow, KeywordId::Dense);
       CSSOMStringView dense = autoFlowContainsDense ? u8" dense" : u8"";
 
-      if (GridAutoFlowContains(autoFlow, ValueId::Column))
+      if (GridAutoFlowContains(autoFlow, KeywordId::Column))
       {
-        if (!IsGridAutoTracksAuto(autoRows) || columns.ValueId() != ValueId::None)
+        if (!IsGridAutoTracksAuto(autoRows) || columns.KeywordId() != KeywordId::None)
         {
           return null;
         }
@@ -1315,12 +1317,12 @@ namespace krys::web::css
         return result;
       }
 
-      if (!GridAutoFlowContains(autoFlow, ValueId::Row) && !autoFlowContainsDense)
+      if (!GridAutoFlowContains(autoFlow, KeywordId::Row) && !autoFlowContainsDense)
       {
         return null;
       }
 
-      if (!IsGridAutoTracksAuto(autoColumns) || rows.ValueId() != ValueId::None)
+      if (!IsGridAutoTracksAuto(autoColumns) || rows.KeywordId() != KeywordId::None)
       {
         return null;
       }
@@ -1347,7 +1349,7 @@ namespace krys::web::css
         return value.CssText() == trailing.CssText();
       }
 
-      return trailing.ValueId() == ValueId::Auto;
+      return trailing.KeywordId() == KeywordId::Auto;
     }
 
     CSSOMString ShorthandSerialiser::SerialiseGridArea() const noexcept
@@ -1390,7 +1392,7 @@ namespace krys::web::css
       {
         if (IsLonghandValueNone(rowsIndex) && IsLonghandValueNone(columnsIndex))
         {
-          return NameString(ValueId::None);
+          return NameString(KeywordId::None);
         }
 
         return SerialiseLonghands(2, u8" / ");
@@ -1517,26 +1519,26 @@ namespace krys::web::css
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseGlyphOrientationVertical() const noexcept
     {
-      switch (LonghandValueId(0))
+      switch (LonghandKeywordId(0))
       {
-        case ValueId::Mixed:    return NameString(ValueId::Auto);
-        case ValueId::Upright:  return CSSOMString(u8"0deg");
-        case ValueId::Sideways: return CSSOMString(u8"90deg");
-        default:                return null;
+        case KeywordId::Mixed:    return NameString(KeywordId::Auto);
+        case KeywordId::Upright:  return CSSOMString(u8"0deg");
+        case KeywordId::Sideways: return CSSOMString(u8"90deg");
+        default:                  return null;
       }
     }
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialisePageBreak() const noexcept
     {
-      auto keyword = LonghandValueId(0);
+      auto keyword = LonghandKeywordId(0);
       switch (keyword)
       {
-        case ValueId::Page:  return NameString(ValueId::Always);
-        case ValueId::Auto:
-        case ValueId::Avoid:
-        case ValueId::Left:
-        case ValueId::Right: return NameString(keyword);
-        default:             return null;
+        case KeywordId::Page:  return NameString(KeywordId::Always);
+        case KeywordId::Auto:
+        case KeywordId::Avoid:
+        case KeywordId::Left:
+        case KeywordId::Right: return NameString(keyword);
+        default:               return null;
       }
     }
 
@@ -1560,7 +1562,7 @@ namespace krys::web::css
       auto isBlockEllipsisInitial = IsLonghandInitialValue(1);
       if (isMaxLinesInitial && isBlockEllipsisInitial)
       {
-        return NameString(ValueId::None);
+        return NameString(KeywordId::None);
       }
 
       if (isMaxLinesInitial != isBlockEllipsisInitial)
@@ -1568,8 +1570,8 @@ namespace krys::web::css
         return null;
       }
 
-      auto blockEllipsis = LonghandValueId(1);
-      if (isBlockEllipsisInitial || (!isMaxLinesInitial && blockEllipsis == ValueId::Auto))
+      auto blockEllipsis = LonghandKeywordId(1);
+      if (isBlockEllipsisInitial || (!isMaxLinesInitial && blockEllipsis == KeywordId::Auto))
       {
         return SerialiseLonghands(1);
       }
@@ -1580,13 +1582,13 @@ namespace krys::web::css
 
     CSSOMString ShorthandSerialiser::SerialiseTextBox() const noexcept
     {
-      auto textBoxTrim = LonghandValueId(0);
+      auto textBoxTrim = LonghandKeywordId(0);
       auto &textBoxEdge = GetLonghand(LonghandIndex(1, PropertyId::TextBoxEdge));
-      bool textBoxEdgeIsAuto = textBoxEdge.ValueId() == ValueId::Auto;
+      bool textBoxEdgeIsAuto = textBoxEdge.KeywordId() == KeywordId::Auto;
 
-      if (textBoxTrim == ValueId::None && textBoxEdgeIsAuto)
+      if (textBoxTrim == KeywordId::None && textBoxEdgeIsAuto)
       {
-        return NameString(ValueId::Normal);
+        return NameString(KeywordId::Normal);
       }
 
       if (textBoxEdgeIsAuto)
@@ -1594,7 +1596,7 @@ namespace krys::web::css
         return NameString(textBoxTrim);
       }
 
-      if (textBoxTrim == ValueId::TrimBoth)
+      if (textBoxTrim == KeywordId::TrimBoth)
       {
         return textBoxEdge.CssText();
       }
@@ -1604,15 +1606,15 @@ namespace krys::web::css
 
     CSSOMString ShorthandSerialiser::SerialiseTextWrap() const noexcept
     {
-      auto mode = LonghandValueId(0);
-      auto style = LonghandValueId(1);
+      auto mode = LonghandKeywordId(0);
+      auto style = LonghandKeywordId(1);
 
-      if (style == ValueId::Auto)
+      if (style == KeywordId::Auto)
       {
         return NameString(mode);
       }
 
-      if (mode == ValueId::Wrap)
+      if (mode == KeywordId::Wrap)
       {
         return NameString(style);
       }
@@ -1623,11 +1625,11 @@ namespace krys::web::css
     CSSOMString
       ShorthandSerialiser::SerialiseSingleAnimationRange(const specified::SingleAnimationRange &range,
                                                          computed::SingleAnimationRangeType type,
-                                                         ValueId startValueId) const noexcept
+                                                         KeywordId startKeywordId) const noexcept
     {
       using specified::NamedAnimationRange;
       bool isStartValue = type == computed::SingleAnimationRangeType::Start;
-      bool isSameNameAsStart = range.NameKeyword() == startValueId;
+      bool isSameNameAsStart = range.NameKeyword() == startKeywordId;
       if (const auto *named = std::get_if<NamedAnimationRange>(&range.Value))
       {
         if (!named->Offset)
@@ -1656,7 +1658,7 @@ namespace krys::web::css
       // normal
       if (isStartValue)
       {
-        return NameString(ValueId::Normal);
+        return NameString(KeywordId::Normal);
       }
       return {};
     }
@@ -1693,37 +1695,37 @@ namespace krys::web::css
 
     CSSOMString ShorthandSerialiser::SerialiseWhiteSpace() const noexcept
     {
-      auto whiteSpaceCollapse = LonghandValueId(0);
-      auto textWrapMode = LonghandValueId(1);
+      auto whiteSpaceCollapse = LonghandKeywordId(0);
+      auto textWrapMode = LonghandKeywordId(1);
 
       // Convert to backwards-compatible keywords if possible.
-      if (whiteSpaceCollapse == ValueId::Collapse && textWrapMode == ValueId::Wrap)
+      if (whiteSpaceCollapse == KeywordId::Collapse && textWrapMode == KeywordId::Wrap)
       {
-        return NameString(ValueId::Normal);
+        return NameString(KeywordId::Normal);
       }
 
-      if (whiteSpaceCollapse == ValueId::Preserve && textWrapMode == ValueId::Nowrap)
+      if (whiteSpaceCollapse == KeywordId::Preserve && textWrapMode == KeywordId::Nowrap)
       {
-        return NameString(ValueId::Pre);
+        return NameString(KeywordId::Pre);
       }
 
-      if (whiteSpaceCollapse == ValueId::Preserve && textWrapMode == ValueId::Wrap)
+      if (whiteSpaceCollapse == KeywordId::Preserve && textWrapMode == KeywordId::Wrap)
       {
-        return NameString(ValueId::PreWrap);
+        return NameString(KeywordId::PreWrap);
       }
 
-      if (whiteSpaceCollapse == ValueId::PreserveBreaks && textWrapMode == ValueId::Wrap)
+      if (whiteSpaceCollapse == KeywordId::PreserveBreaks && textWrapMode == KeywordId::Wrap)
       {
-        return NameString(ValueId::PreLine);
+        return NameString(KeywordId::PreLine);
       }
 
       // Omit default longhand values.
-      if (whiteSpaceCollapse == ValueId::Collapse)
+      if (whiteSpaceCollapse == KeywordId::Collapse)
       {
         return NameString(textWrapMode);
       }
 
-      if (textWrapMode == ValueId::Wrap)
+      if (textWrapMode == KeywordId::Wrap)
       {
         return NameString(whiteSpaceCollapse);
       }

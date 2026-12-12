@@ -48,11 +48,11 @@ namespace krys::web::css::traits
           families.push_back(name.Value);
           return Kind::Specified;
         },
-        [&]<ValueId Id>(KeywordValueConstant<Id>)
+        [&]<KeywordId Id>(KeywordValueConstant<Id>)
         {
           families.push_back(parse_property::GenericFontFamily(Id));
           // FIXME: Treat system-ui like the other generic families.
-          return Id == ValueId::SystemUi ? Kind::Specified : Kind::Generic;
+          return Id == KeywordId::SystemUi ? Kind::Specified : Kind::Generic;
         });
       if (!firstFontKind)
       {

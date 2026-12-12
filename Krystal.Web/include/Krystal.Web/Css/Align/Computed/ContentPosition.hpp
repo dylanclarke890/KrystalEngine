@@ -24,16 +24,16 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(ContentPosition) noexcept
   {
     return KeywordTable<ContentPosition>({
-      {ContentPosition::Normal, ValueId::Normal},
-      {ContentPosition::Baseline, ValueId::Baseline},
-      {ContentPosition::LastBaseline, ValueId::LastBaseline},
-      {ContentPosition::Center, ValueId::Center},
-      {ContentPosition::Start, ValueId::Start},
-      {ContentPosition::End, ValueId::End},
-      {ContentPosition::FlexStart, ValueId::FlexStart},
-      {ContentPosition::FlexEnd, ValueId::FlexEnd},
-      {ContentPosition::Left, ValueId::Left},
-      {ContentPosition::Right, ValueId::Right},
+      {ContentPosition::Normal, KeywordId::Normal},
+      {ContentPosition::Baseline, KeywordId::Baseline},
+      {ContentPosition::LastBaseline, KeywordId::LastBaseline},
+      {ContentPosition::Center, KeywordId::Center},
+      {ContentPosition::Start, KeywordId::Start},
+      {ContentPosition::End, KeywordId::End},
+      {ContentPosition::FlexStart, KeywordId::FlexStart},
+      {ContentPosition::FlexEnd, KeywordId::FlexEnd},
+      {ContentPosition::Left, KeywordId::Left},
+      {ContentPosition::Right, KeywordId::Right},
     });
   }
 }

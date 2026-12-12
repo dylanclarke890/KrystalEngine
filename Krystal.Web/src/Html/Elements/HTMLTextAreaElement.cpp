@@ -674,16 +674,16 @@ namespace krys::web
       if (!infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"off"))
       {
         AddPropertyToPresentationalHintStyle(style, css::PropertyId::WhiteSpaceCollapse,
-                                             css::ValueId::Preserve);
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextWrapMode, css::ValueId::Wrap);
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::OverflowWrap, css::ValueId::BreakWord);
+                                             css::KeywordId::Preserve);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextWrapMode, css::KeywordId::Wrap);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::OverflowWrap, css::KeywordId::BreakWord);
       }
       else
       {
         AddPropertyToPresentationalHintStyle(style, css::PropertyId::WhiteSpaceCollapse,
-                                             css::ValueId::Preserve);
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextWrapMode, css::ValueId::Nowrap);
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::OverflowWrap, css::ValueId::Normal);
+                                             css::KeywordId::Preserve);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextWrapMode, css::KeywordId::Nowrap);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::OverflowWrap, css::KeywordId::Normal);
       }
       return;
     }

@@ -21,8 +21,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(TextSecurity) noexcept
   {
     return KeywordTable<TextSecurity>({
-      {TextSecurity::None, ValueId::None},
-      {TextSecurity::Disc, ValueId::Disc},
+      {TextSecurity::None, KeywordId::None},
+      {TextSecurity::Disc, KeywordId::Disc},
     });
   }
 }

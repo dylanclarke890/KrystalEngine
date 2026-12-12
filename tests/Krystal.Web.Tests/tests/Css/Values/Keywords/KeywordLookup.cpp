@@ -25,28 +25,28 @@ namespace krys::web::css::tests
     CHECK(PropertyIdFromName(CSSOMStringView(u8"col\0or", 6uz)) == PropertyId::Invalid);
   }
 
-  TEST_CASE("ValueIdFromName", "[CSS][KeywordLookup]")
+  TEST_CASE("KeywordIdFromName", "[CSS][KeywordLookup]")
   {
-    CHECK(ValueIdFromName(u8"red") == ValueId::Red);
-    CHECK(ValueIdFromName(u8"auto") == ValueId::Auto);
-    CHECK(ValueIdFromName(u8"-webkit-link") == ValueId::WebkitLink);
-    CHECK(ValueIdFromName(u8"-webkit-auto") == ValueId::Invalid);
-    CHECK(ValueIdFromName(u8"not-a-keyword") == ValueId::Invalid);
+    CHECK(KeywordIdFromName(u8"red") == KeywordId::Red);
+    CHECK(KeywordIdFromName(u8"auto") == KeywordId::Auto);
+    CHECK(KeywordIdFromName(u8"-webkit-link") == KeywordId::WebkitLink);
+    CHECK(KeywordIdFromName(u8"-webkit-auto") == KeywordId::Invalid);
+    CHECK(KeywordIdFromName(u8"not-a-keyword") == KeywordId::Invalid);
   }
 
-  TEST_CASE("ValueIdFromName(case-insensitive)", "[CSS][KeywordLookup]")
+  TEST_CASE("KeywordIdFromName(case-insensitive)", "[CSS][KeywordLookup]")
   {
-    CHECK(ValueIdFromName(u8"RED") == ValueId::Red);
-    CHECK(ValueIdFromName(u8"Auto") == ValueId::Auto);
-    CHECK(ValueIdFromName(u8"-WEBKIT-LINK") == ValueId::WebkitLink);
+    CHECK(KeywordIdFromName(u8"RED") == KeywordId::Red);
+    CHECK(KeywordIdFromName(u8"Auto") == KeywordId::Auto);
+    CHECK(KeywordIdFromName(u8"-WEBKIT-LINK") == KeywordId::WebkitLink);
   }
 
-  TEST_CASE("ValueIdFromName(invalid input)", "[CSS][KeywordLookup]")
+  TEST_CASE("KeywordIdFromName(invalid input)", "[CSS][KeywordLookup]")
   {
-    CHECK(ValueIdFromName(u8"") == ValueId::Invalid);
-    CHECK(ValueIdFromName(CSSOMString(MaxValueKeywordLength + 1uz, u8'a')) == ValueId::Invalid);
-    CHECK(ValueIdFromName(u8"réd") == ValueId::Invalid);
-    CHECK(ValueIdFromName(CSSOMStringView(u8"re\0d", 4uz)) == ValueId::Invalid);
+    CHECK(KeywordIdFromName(u8"") == KeywordId::Invalid);
+    CHECK(KeywordIdFromName(CSSOMString(MaxValueKeywordLength + 1uz, u8'a')) == KeywordId::Invalid);
+    CHECK(KeywordIdFromName(u8"réd") == KeywordId::Invalid);
+    CHECK(KeywordIdFromName(CSSOMStringView(u8"re\0d", 4uz)) == KeywordId::Invalid);
   }
 
   TEST_CASE("IsCustomPropertyName", "[CSS][KeywordLookup]")
@@ -75,12 +75,12 @@ namespace krys::web::css::tests
     CHECK(ToString(PropertyId::Invalid).empty());
   }
 
-  TEST_CASE("PropertyId and ValueId hashes", "[CSS][KeywordLookup]")
+  TEST_CASE("PropertyId and KeywordId hashes", "[CSS][KeywordLookup]")
   {
     CHECK(CombineFastHashes(PropertyId::Color) == CombineFastHashes(PropertyId::Color));
     CHECK(CombineFastHashes(PropertyId::Color) != CombineFastHashes(PropertyId::MarginTop));
 
-    CHECK(CombineFastHashes(ValueId::Auto) == CombineFastHashes(ValueId::Auto));
-    CHECK(CombineFastHashes(ValueId::Auto) != CombineFastHashes(ValueId::None));
+    CHECK(CombineFastHashes(KeywordId::Auto) == CombineFastHashes(KeywordId::Auto));
+    CHECK(CombineFastHashes(KeywordId::Auto) != CombineFastHashes(KeywordId::None));
   }
 }

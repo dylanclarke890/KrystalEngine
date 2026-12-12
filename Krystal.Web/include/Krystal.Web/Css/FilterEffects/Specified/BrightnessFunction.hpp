@@ -42,7 +42,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Brightness &) const noexcept = default;
   };
 
-  using BrightnessFunction = FunctionNotation<ValueId::Brightness, Brightness>;
+  using BrightnessFunction = FunctionNotation<KeywordId::Brightness, Brightness>;
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(Brightness, Value)
 }

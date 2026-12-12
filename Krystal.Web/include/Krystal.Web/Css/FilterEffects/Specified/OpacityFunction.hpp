@@ -42,7 +42,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Opacity &) const noexcept = default;
   };
 
-  using OpacityFunction = FunctionNotation<ValueId::Opacity, Opacity>;
+  using OpacityFunction = FunctionNotation<KeywordId::Opacity, Opacity>;
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(Opacity, Value)
 }

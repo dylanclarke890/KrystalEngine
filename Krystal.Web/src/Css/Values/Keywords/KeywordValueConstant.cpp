@@ -25,14 +25,14 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordValueConstant.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 namespace krys::web::css::detail
 {
-  bool ConsumeKeyword(TokenRange &tokens, ValueId keyword) noexcept
+  bool ConsumeKeyword(TokenRange &tokens, KeywordId keyword) noexcept
   {
     const auto &token = tokens.Peek();
-    if (token.Type() != TokenType::Ident || token.ValueId() != keyword)
+    if (token.Type() != TokenType::Ident || token.KeywordId() != keyword)
     {
       return false;
     }
@@ -41,7 +41,7 @@ namespace krys::web::css::detail
     return true;
   }
 
-  void SerialiseKeyword(StringBuilder &builder, ValueId keyword) noexcept
+  void SerialiseKeyword(StringBuilder &builder, KeywordId keyword) noexcept
   {
     builder.Append(ToLower(keyword));
   }

@@ -47,8 +47,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(PrintColorAdjust) noexcept
   {
     return KeywordTable<PrintColorAdjust>({
-      {PrintColorAdjust::Economy, ValueId::Economy},
-      {PrintColorAdjust::Exact, ValueId::Exact},
+      {PrintColorAdjust::Economy, KeywordId::Economy},
+      {PrintColorAdjust::Exact, KeywordId::Exact},
     });
   }
 }

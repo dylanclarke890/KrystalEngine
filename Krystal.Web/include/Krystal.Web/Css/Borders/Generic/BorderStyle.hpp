@@ -55,16 +55,16 @@ namespace krys::web::css
   consteval auto EnumKeywords(BorderStyle) noexcept
   {
     return KeywordTable<BorderStyle>({
-      {BorderStyle::None, ValueId::None},
-      {BorderStyle::Hidden, ValueId::Hidden},
-      {BorderStyle::Inset, ValueId::Inset},
-      {BorderStyle::Groove, ValueId::Groove},
-      {BorderStyle::Outset, ValueId::Outset},
-      {BorderStyle::Ridge, ValueId::Ridge},
-      {BorderStyle::Dotted, ValueId::Dotted},
-      {BorderStyle::Dashed, ValueId::Dashed},
-      {BorderStyle::Solid, ValueId::Solid},
-      {BorderStyle::Double, ValueId::Double},
+      {BorderStyle::None, KeywordId::None},
+      {BorderStyle::Hidden, KeywordId::Hidden},
+      {BorderStyle::Inset, KeywordId::Inset},
+      {BorderStyle::Groove, KeywordId::Groove},
+      {BorderStyle::Outset, KeywordId::Outset},
+      {BorderStyle::Ridge, KeywordId::Ridge},
+      {BorderStyle::Dotted, KeywordId::Dotted},
+      {BorderStyle::Dashed, KeywordId::Dashed},
+      {BorderStyle::Solid, KeywordId::Solid},
+      {BorderStyle::Double, KeywordId::Double},
     });
   }
 }

@@ -46,8 +46,8 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(AnimationPlayState) noexcept
   {
     return KeywordTable<AnimationPlayState>({
-      {AnimationPlayState::Running, ValueId::Running},
-      {AnimationPlayState::Paused, ValueId::Paused},
+      {AnimationPlayState::Running, KeywordId::Running},
+      {AnimationPlayState::Paused, KeywordId::Paused},
     });
   }
 }

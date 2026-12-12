@@ -29,9 +29,9 @@ namespace krys::web::css
 
 namespace krys::web::css::tests
 {
+  using css::KeywordId;
   using css::PropertyId;
   using css::UnitType;
-  using css::ValueId;
   using namespace css::literals;
 
   TEST_CASE("Css conversions: member by member", "[Css][Conversions]")

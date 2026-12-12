@@ -36,7 +36,7 @@ namespace krys::web::css::detail
   Maybe<specified::CounterDirectives> ParseCounterDirectives(TokenRange &tokens, PropertyParserState &state,
                                                              int defaultValue) noexcept
   {
-    if (parse_property::ConsumeIdent<ValueId::None>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::None>(tokens))
     {
       return specified::CounterDirectives {keywords::None {}};
     }

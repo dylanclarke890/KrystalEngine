@@ -207,7 +207,7 @@ namespace krys::web::css::tests
 
     SECTION("Mutable inline style can't be cached")
     {
-      REQUIRE(Downcast<StyledElement>(p).SetInlineStyleProperty(css::PropertyId::Color, css::ValueId::Red));
+      REQUIRE(Downcast<StyledElement>(p).SetInlineStyleProperty(css::PropertyId::Color, css::KeywordId::Red));
       auto mutableResult = MatchAll(p);
       REQUIRE(Find(mutableResult->AuthorDeclarations, u8"inline")->IsCacheable == IsCacheable::No);
       REQUIRE(mutableResult->IsCompletelyNonCacheable);

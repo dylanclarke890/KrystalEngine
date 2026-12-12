@@ -34,7 +34,7 @@ namespace krys::web::css
   struct ComputedStyleDependencies;
 
   enum class GlobalKeyword : uint8;
-  enum class ValueId : uint16;
+  enum class KeywordId : uint16;
 
   /// @brief A declaration of a longhand property: which one, its flags and its value.
   /// @details The value is of the property's own specified type (`PropertySpecified<Id>`), which the
@@ -105,7 +105,7 @@ namespace krys::web::css
     /// @brief The declaration a `font` shorthand naming a system font leaves in longhand @p id.
     /// @pre @p font names a system font.
     KRYS_NODISCARD static Property
-      CreateSystemFont(PropertyId id, css::ValueId font,
+      CreateSystemFont(PropertyId id, css::KeywordId font,
                        css::IsImportant important = css::IsImportant::No) noexcept;
 
     /// @brief A declaration of @p value, or null if there isn't one, such as when it didn't parse.
@@ -278,16 +278,16 @@ namespace krys::web::css
       return PropertyValueStorage::Get<T>(_payload.data());
     }
 
-    /// @brief The keyword the value is, if it's only a keyword; otherwise `ValueId::Invalid`.
-    KRYS_NODISCARD css::ValueId ValueId() const noexcept;
+    /// @brief The keyword the value is, if it's only a keyword; otherwise `KeywordId::Invalid`.
+    KRYS_NODISCARD css::KeywordId KeywordId() const noexcept;
 
-    /// @brief As `ValueId`, but the property's initial keyword for an implicit initial value.
-    KRYS_NODISCARD css::ValueId SerialisedValueId() const noexcept;
+    /// @brief As `KeywordId`, but the property's initial keyword for an implicit initial value.
+    KRYS_NODISCARD css::KeywordId SerialisedKeywordId() const noexcept;
 
     /// @brief Whether the value is only a keyword.
-    KRYS_NODISCARD bool IsValueId() const noexcept
+    KRYS_NODISCARD bool IsKeywordId() const noexcept
     {
-      return ValueId() != css::ValueId {};
+      return KeywordId() != css::KeywordId {};
     }
 
     /// @brief The number or `calc()` the value is, if it's only that; otherwise null.
@@ -372,9 +372,9 @@ namespace krys::web::css
     }
 
     /// @brief The keyword held instead of a specified value.
-    KRYS_NODISCARD css::ValueId Keyword() const noexcept;
+    KRYS_NODISCARD css::KeywordId Keyword() const noexcept;
 
-    void SetKeyword(css::ValueId keyword) noexcept;
+    void SetKeyword(css::KeywordId keyword) noexcept;
 
     /// @brief Moves the specified value of @p from, whose other members this already has.
     void RelocateSpecified(Property &from) noexcept;

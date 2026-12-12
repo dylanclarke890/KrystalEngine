@@ -64,77 +64,78 @@ namespace krys::web::css::tests
   {
     SECTION("Classification")
     {
-      CHECK(css::specified::IsAbsoluteColorKeyword(ValueId::Red));
-      CHECK(css::specified::IsAbsoluteColorKeyword(ValueId::Aliceblue));
-      CHECK(css::specified::IsAbsoluteColorKeyword(ValueId::Transparent));
-      CHECK_FALSE(css::specified::IsAbsoluteColorKeyword(ValueId::Currentcolor));
-      CHECK_FALSE(css::specified::IsAbsoluteColorKeyword(ValueId::Canvas));
+      CHECK(css::specified::IsAbsoluteColorKeyword(KeywordId::Red));
+      CHECK(css::specified::IsAbsoluteColorKeyword(KeywordId::Aliceblue));
+      CHECK(css::specified::IsAbsoluteColorKeyword(KeywordId::Transparent));
+      CHECK_FALSE(css::specified::IsAbsoluteColorKeyword(KeywordId::Currentcolor));
+      CHECK_FALSE(css::specified::IsAbsoluteColorKeyword(KeywordId::Canvas));
 
-      CHECK(css::specified::IsCurrentColorKeyword(ValueId::Currentcolor));
+      CHECK(css::specified::IsCurrentColorKeyword(KeywordId::Currentcolor));
 
-      CHECK(css::specified::IsSystemColorKeyword(ValueId::Canvas));
-      CHECK(css::specified::IsSystemColorKeyword(ValueId::Text));
-      CHECK(css::specified::IsSystemColorKeyword(ValueId::Menu));
-      CHECK(css::specified::IsSystemColorKeyword(ValueId::Windowtext));
-      CHECK_FALSE(css::specified::IsSystemColorKeyword(ValueId::Red));
+      CHECK(css::specified::IsSystemColorKeyword(KeywordId::Canvas));
+      CHECK(css::specified::IsSystemColorKeyword(KeywordId::Text));
+      CHECK(css::specified::IsSystemColorKeyword(KeywordId::Menu));
+      CHECK(css::specified::IsSystemColorKeyword(KeywordId::Windowtext));
+      CHECK_FALSE(css::specified::IsSystemColorKeyword(KeywordId::Red));
 
-      CHECK(css::specified::IsDeprecatedSystemColorKeyword(ValueId::Activeborder));
-      CHECK(css::specified::IsDeprecatedSystemColorKeyword(ValueId::Menu));
-      CHECK_FALSE(css::specified::IsDeprecatedSystemColorKeyword(ValueId::Canvas));
+      CHECK(css::specified::IsDeprecatedSystemColorKeyword(KeywordId::Activeborder));
+      CHECK(css::specified::IsDeprecatedSystemColorKeyword(KeywordId::Menu));
+      CHECK_FALSE(css::specified::IsDeprecatedSystemColorKeyword(KeywordId::Canvas));
 
-      CHECK(css::specified::IsColorKeyword(ValueId::Red));
-      CHECK(css::specified::IsColorKeyword(ValueId::Currentcolor));
-      CHECK(css::specified::IsColorKeyword(ValueId::Canvas));
-      CHECK_FALSE(css::specified::IsColorKeyword(ValueId::Auto));
+      CHECK(css::specified::IsColorKeyword(KeywordId::Red));
+      CHECK(css::specified::IsColorKeyword(KeywordId::Currentcolor));
+      CHECK(css::specified::IsColorKeyword(KeywordId::Canvas));
+      CHECK_FALSE(css::specified::IsColorKeyword(KeywordId::Auto));
     }
 
     SECTION("Allowed colour types")
     {
-      CHECK(css::specified::IsColorKeyword(ValueId::Red, ColorType::Absolute));
-      CHECK_FALSE(css::specified::IsColorKeyword(ValueId::Red, {ColorType::Current, ColorType::System}));
-      CHECK(css::specified::IsColorKeyword(ValueId::Currentcolor, ColorType::Current));
-      CHECK_FALSE(css::specified::IsColorKeyword(ValueId::Currentcolor, ColorType::Absolute));
-      CHECK(css::specified::IsColorKeyword(ValueId::Canvas, ColorType::System));
-      CHECK_FALSE(css::specified::IsColorKeyword(ValueId::Canvas, {ColorType::Absolute, ColorType::Current}));
-      CHECK_FALSE(css::specified::IsColorKeyword(ValueId::Red, {}));
+      CHECK(css::specified::IsColorKeyword(KeywordId::Red, ColorType::Absolute));
+      CHECK_FALSE(css::specified::IsColorKeyword(KeywordId::Red, {ColorType::Current, ColorType::System}));
+      CHECK(css::specified::IsColorKeyword(KeywordId::Currentcolor, ColorType::Current));
+      CHECK_FALSE(css::specified::IsColorKeyword(KeywordId::Currentcolor, ColorType::Absolute));
+      CHECK(css::specified::IsColorKeyword(KeywordId::Canvas, ColorType::System));
+      CHECK_FALSE(
+        css::specified::IsColorKeyword(KeywordId::Canvas, {ColorType::Absolute, ColorType::Current}));
+      CHECK_FALSE(css::specified::IsColorKeyword(KeywordId::Red, {}));
     }
 
     SECTION("Colours")
     {
-      CHECK(css::specified::ColorFromAbsoluteKeyword(ValueId::Red) == Colour::red);
-      CHECK(css::specified::ColorFromAbsoluteKeyword(ValueId::Aliceblue)
+      CHECK(css::specified::ColorFromAbsoluteKeyword(KeywordId::Red) == Colour::red);
+      CHECK(css::specified::ColorFromAbsoluteKeyword(KeywordId::Aliceblue)
             == Colour {SRGBA<uint8> {240, 248, 255}});
-      CHECK(css::specified::ColorFromAbsoluteKeyword(ValueId::Transparent) == Colour::transparentBlack);
+      CHECK(css::specified::ColorFromAbsoluteKeyword(KeywordId::Transparent) == Colour::transparentBlack);
       // CSS grey is #808080, which is `Color::darkGray` (`Color::gray` is #a0a0a0).
-      CHECK(css::specified::ColorFromKeyword(ValueId::Grey, {}) == Colour::darkGray);
+      CHECK(css::specified::ColorFromKeyword(KeywordId::Grey, {}) == Colour::darkGray);
       // System colours are the theme's, which are semantic.
       CHECK(
-        EqualIgnoringSemanticColour(css::specified::ColorFromKeyword(ValueId::Canvas, {}), Colour::white));
+        EqualIgnoringSemanticColour(css::specified::ColorFromKeyword(KeywordId::Canvas, {}), Colour::white));
     }
 
     SECTION("Resolution through the state")
     {
-      CHECK(ResolveColour(ColorKeyword(ValueId::Red)) == Colour::red);
-      CHECK(ResolveColour(ColorKeyword(ValueId::Buttonface)) == Colour::lightGray);
+      CHECK(ResolveColour(ColorKeyword(KeywordId::Red)) == Colour::red);
+      CHECK(ResolveColour(ColorKeyword(KeywordId::Buttonface)) == Colour::lightGray);
 
       // No delegate and no stored colour: the invalid colour.
-      CHECK_FALSE(ResolveColour(ColorKeyword(ValueId::Currentcolor)).IsValid());
+      CHECK_FALSE(ResolveColour(ColorKeyword(KeywordId::Currentcolor)).IsValid());
 
       PlatformColorResolutionState state;
       state.ResolvedCurrentColor = Colour::blue;
       state.ResolvedWebkitLink = Colour::red;
-      CHECK(ResolveColour(ColorKeyword(ValueId::Currentcolor), state) == Colour::blue);
-      CHECK(ResolveColour(ColorKeyword(ValueId::WebkitLink), state) == Colour::red);
+      CHECK(ResolveColour(ColorKeyword(KeywordId::Currentcolor), state) == Colour::blue);
+      CHECK(ResolveColour(ColorKeyword(KeywordId::WebkitLink), state) == Colour::red);
 
       state.KeywordOptions = css::ColorOption::UseDarkAppearance;
-      CHECK(ResolveColour(ColorKeyword(ValueId::Linktext), state) == Colour {SRGBA<uint8> {158, 158, 255}});
+      CHECK(ResolveColour(ColorKeyword(KeywordId::Linktext), state) == Colour {SRGBA<uint8> {158, 158, 255}});
     }
 
     SECTION("The delegate is asked once, then the result is cached")
     {
       TestDelegate delegate;
       PlatformColorResolutionState state {.Delegate = &delegate};
-      auto color = ColorKeyword(ValueId::Currentcolor);
+      auto color = ColorKeyword(KeywordId::Currentcolor);
       CHECK(CreateColor(color, state) == Colour::green);
       CHECK(CreateColor(color, state) == Colour::green);
       CHECK(delegate.Calls == 1);
@@ -144,17 +145,17 @@ namespace krys::web::css::tests
       // The base delegate gives the invalid colour.
       PlatformColorResolutionDelegate base;
       PlatformColorResolutionState baseState {.Delegate = &base};
-      CHECK_FALSE(CreateColor(ColorKeyword(ValueId::WebkitFocusRingColor), baseState).IsValid());
+      CHECK_FALSE(CreateColor(ColorKeyword(KeywordId::WebkitFocusRingColor), baseState).IsValid());
     }
 
     SECTION("Serialisation and queries")
     {
-      CHECK(SerialiseForTest(ColorKeyword(ValueId::Aliceblue)) == u8"aliceblue");
-      CHECK(SerialiseForTest(ColorKeyword(ValueId::Currentcolor)) == u8"currentcolor");
-      CHECK(ContainsCurrentColor(ColorKeyword(ValueId::Currentcolor)));
-      CHECK_FALSE(ContainsCurrentColor(ColorKeyword(ValueId::Red)));
-      CHECK(ContainsColorSchemeDependentColor(ColorKeyword(ValueId::Canvas)));
-      CHECK_FALSE(ContainsColorSchemeDependentColor(ColorKeyword(ValueId::Red)));
+      CHECK(SerialiseForTest(ColorKeyword(KeywordId::Aliceblue)) == u8"aliceblue");
+      CHECK(SerialiseForTest(ColorKeyword(KeywordId::Currentcolor)) == u8"currentcolor");
+      CHECK(ContainsCurrentColor(ColorKeyword(KeywordId::Currentcolor)));
+      CHECK_FALSE(ContainsCurrentColor(ColorKeyword(KeywordId::Red)));
+      CHECK(ContainsColorSchemeDependentColor(ColorKeyword(KeywordId::Canvas)));
+      CHECK_FALSE(ContainsColorSchemeDependentColor(ColorKeyword(KeywordId::Red)));
     }
   }
 
@@ -176,11 +177,11 @@ namespace krys::web::css::tests
   {
     SECTION("Accessors")
     {
-      auto keyword = ColorKeyword(ValueId::Red);
+      auto keyword = ColorKeyword(KeywordId::Red);
       CHECK(keyword.IsKeyword());
       CHECK_FALSE(keyword.IsResolved());
       REQUIRE(keyword.Keyword());
-      CHECK(keyword.Keyword()->Value == ValueId::Red);
+      CHECK(keyword.Keyword()->Value == KeywordId::Red);
       CHECK_FALSE(keyword.Resolved());
 
       css::specified::Color resolved {css::specified::ResolvedColor {Colour::red}};
@@ -190,11 +191,11 @@ namespace krys::web::css::tests
 
     SECTION("Absolute colour")
     {
-      CHECK(ColorKeyword(ValueId::Red).GetAbsoluteColor() == Colour::red);
-      CHECK_FALSE(ColorKeyword(ValueId::Currentcolor).GetAbsoluteColor().IsValid());
-      CHECK_FALSE(ColorKeyword(ValueId::Canvas).GetAbsoluteColor().IsValid());
+      CHECK(ColorKeyword(KeywordId::Red).GetAbsoluteColor() == Colour::red);
+      CHECK_FALSE(ColorKeyword(KeywordId::Currentcolor).GetAbsoluteColor().IsValid());
+      CHECK_FALSE(ColorKeyword(KeywordId::Canvas).GetAbsoluteColor().IsValid());
       CHECK(Hex(1, 2, 3).GetAbsoluteColor() == Colour {SRGBA<uint8> {1, 2, 3}});
-      CHECK_FALSE(css::specified::Color {css::specified::ContrastColor {ColorKeyword(ValueId::Red)}}
+      CHECK_FALSE(css::specified::Color {css::specified::ContrastColor {ColorKeyword(KeywordId::Red)}}
                     .GetAbsoluteColor()
                     .IsValid());
     }
@@ -203,7 +204,7 @@ namespace krys::web::css::tests
     {
       css::specified::Color mix {css::specified::ColorMix {
         .ColourInterpolationMethod = css::specified::DefaultInterpolationMethodForColorMix,
-        .MixComponents1 = {ColorKeyword(ValueId::Red), null},
+        .MixComponents1 = {ColorKeyword(KeywordId::Red), null},
         .MixComponents2 = {Hex(0, 0, 255), null}}};
       css::specified::Color copy = mix;
       CHECK(copy == mix);
@@ -211,7 +212,7 @@ namespace krys::web::css::tests
 
       css::specified::Color other {css::specified::ColorMix {
         .ColourInterpolationMethod = css::specified::DefaultInterpolationMethodForColorMix,
-        .MixComponents1 = {ColorKeyword(ValueId::Red), null},
+        .MixComponents1 = {ColorKeyword(KeywordId::Red), null},
         .MixComponents2 = {Hex(0, 0, 254), null}}};
       CHECK_FALSE(copy == other);
 
@@ -221,17 +222,17 @@ namespace krys::web::css::tests
       css::specified::Color moved = krys::move(copy);
       CHECK(moved == other);
 
-      CHECK_FALSE(ColorKeyword(ValueId::Red) == Hex(255, 0, 0));
-      CHECK(ColorKeyword(ValueId::Red) == ColorKeyword(ValueId::Red));
+      CHECK_FALSE(ColorKeyword(KeywordId::Red) == Hex(255, 0, 0));
+      CHECK(ColorKeyword(KeywordId::Red) == ColorKeyword(KeywordId::Red));
     }
 
     SECTION("Markable")
     {
       Markable<css::specified::Color> empty;
       CHECK_FALSE(empty);
-      Markable<css::specified::Color> red {ColorKeyword(ValueId::Red)};
+      Markable<css::specified::Color> red {ColorKeyword(KeywordId::Red)};
       REQUIRE(red);
-      CHECK(*red == ColorKeyword(ValueId::Red));
+      CHECK(*red == ColorKeyword(KeywordId::Red));
     }
 
     SECTION("SwitchOn sees through the indirection")
@@ -329,10 +330,10 @@ namespace krys::web::css::tests
     SECTION("Channel keywords take the origin's components")
     {
       css::specified::Color color {
-        RelativeRGB {.Origin = ColorKeyword(ValueId::Red),
-                     .Components = {css::specified::ChannelKeyword {ValueId::B},
-                                    css::specified::ChannelKeyword {ValueId::G},
-                                    css::specified::ChannelKeyword {ValueId::R}, null}}};
+        RelativeRGB {.Origin = ColorKeyword(KeywordId::Red),
+                     .Components = {css::specified::ChannelKeyword {KeywordId::B},
+                                    css::specified::ChannelKeyword {KeywordId::G},
+                                    css::specified::ChannelKeyword {KeywordId::R}, null}}};
       // Relative colours keep the extended (float) colour type.
       CHECK(ResolveColour(color).Space() == ColourSpace::ExtendedSRGB);
       CHECK(ResolveColour(color).ToColourTypeLossy<SRGBA<uint8>>() == SRGBA<uint8> {0, 0, 255});
@@ -343,7 +344,7 @@ namespace krys::web::css::tests
     {
       css::specified::Color color {
         RelativeRGB {.Origin = Hex(255, 0, 0, 0),
-                     .Components = {css::specified::ChannelKeyword {ValueId::R},
+                     .Components = {css::specified::ChannelKeyword {KeywordId::R},
                                     css::specified::Number<> {0.0}, css::specified::Number<> {0.0}, null}}};
       CHECK(ResolveColour(color).AlphaByte() == 0);
     }
@@ -351,10 +352,10 @@ namespace krys::web::css::tests
     SECTION("An invalid origin gives the invalid colour")
     {
       css::specified::Color color {
-        RelativeRGB {.Origin = ColorKeyword(ValueId::Currentcolor),
-                     .Components = {css::specified::ChannelKeyword {ValueId::R},
-                                    css::specified::ChannelKeyword {ValueId::G},
-                                    css::specified::ChannelKeyword {ValueId::B}, null}}};
+        RelativeRGB {.Origin = ColorKeyword(KeywordId::Currentcolor),
+                     .Components = {css::specified::ChannelKeyword {KeywordId::R},
+                                    css::specified::ChannelKeyword {KeywordId::G},
+                                    css::specified::ChannelKeyword {KeywordId::B}, null}}};
       CHECK_FALSE(ResolveColour(color).IsValid());
 
       PlatformColorResolutionState state;
@@ -365,9 +366,9 @@ namespace krys::web::css::tests
     SECTION("color() serialises its colour space")
     {
       css::specified::Color color {css::specified::RelativeColor<ColorRGBFunction<ExtendedSRGBA<float>>> {
-        .Origin = ColorKeyword(ValueId::Red),
-        .Components = {css::specified::ChannelKeyword {ValueId::R},
-                       css::specified::ChannelKeyword {ValueId::G}, css::specified::Number<> {1.0}, null}}};
+        .Origin = ColorKeyword(KeywordId::Red),
+        .Components = {css::specified::ChannelKeyword {KeywordId::R},
+                       css::specified::ChannelKeyword {KeywordId::G}, css::specified::Number<> {1.0}, null}}};
       CHECK(SerialiseForTest(color) == u8"color(from red srgb r g 1)");
       CHECK(ResolveColour(color).ToColourTypeLossy<SRGBA<uint8>>() == SRGBA<uint8> {255, 0, 255});
     }
@@ -375,18 +376,18 @@ namespace krys::web::css::tests
     SECTION("Current colour checks the origin")
     {
       css::specified::Color current {
-        RelativeRGB {.Origin = ColorKeyword(ValueId::Currentcolor),
-                     .Components = {css::specified::ChannelKeyword {ValueId::R},
-                                    css::specified::ChannelKeyword {ValueId::G},
-                                    css::specified::ChannelKeyword {ValueId::B}, null}}};
+        RelativeRGB {.Origin = ColorKeyword(KeywordId::Currentcolor),
+                     .Components = {css::specified::ChannelKeyword {KeywordId::R},
+                                    css::specified::ChannelKeyword {KeywordId::G},
+                                    css::specified::ChannelKeyword {KeywordId::B}, null}}};
       CHECK(ContainsCurrentColor(current));
       CHECK_FALSE(ContainsColorSchemeDependentColor(current));
 
       css::specified::Color system {
-        RelativeRGB {.Origin = ColorKeyword(ValueId::Canvas),
-                     .Components = {css::specified::ChannelKeyword {ValueId::R},
-                                    css::specified::ChannelKeyword {ValueId::G},
-                                    css::specified::ChannelKeyword {ValueId::B}, null}}};
+        RelativeRGB {.Origin = ColorKeyword(KeywordId::Canvas),
+                     .Components = {css::specified::ChannelKeyword {KeywordId::R},
+                                    css::specified::ChannelKeyword {KeywordId::G},
+                                    css::specified::ChannelKeyword {KeywordId::B}, null}}};
       CHECK_FALSE(ContainsCurrentColor(system));
       CHECK(ContainsColorSchemeDependentColor(system));
     }
@@ -401,8 +402,8 @@ namespace krys::web::css::tests
     {
       return css::specified::Color {
         css::specified::ColorMix {.ColourInterpolationMethod = method,
-                                  .MixComponents1 = {ColorKeyword(ValueId::Red), p1},
-                                  .MixComponents2 = {ColorKeyword(ValueId::Blue), p2}}};
+                                  .MixComponents1 = {ColorKeyword(KeywordId::Red), p1},
+                                  .MixComponents2 = {ColorKeyword(KeywordId::Blue), p2}}};
     };
 
     SECTION("Serialisation omits the defaults")
@@ -446,8 +447,8 @@ namespace krys::web::css::tests
       // An invalid colour makes the mix invalid.
       css::specified::Color withCurrent {css::specified::ColorMix {
         .ColourInterpolationMethod = css::specified::DefaultInterpolationMethodForColorMix,
-        .MixComponents1 = {ColorKeyword(ValueId::Currentcolor), null},
-        .MixComponents2 = {ColorKeyword(ValueId::Blue), null}}};
+        .MixComponents1 = {ColorKeyword(KeywordId::Currentcolor), null},
+        .MixComponents2 = {ColorKeyword(KeywordId::Blue), null}}};
       CHECK_FALSE(ResolveColour(withCurrent).IsValid());
       CHECK(ContainsCurrentColor(withCurrent));
     }
@@ -459,20 +460,22 @@ namespace krys::web::css::tests
           == Colour::white);
     CHECK(ResolveColour(css::specified::Color {css::specified::ContrastColor {Hex(255, 255, 255)}})
           == Colour::black);
-    CHECK(ResolveColour(css::specified::Color {css::specified::ContrastColor {ColorKeyword(ValueId::Yellow)}})
-          == Colour::black);
-    CHECK(ResolveColour(css::specified::Color {css::specified::ContrastColor {ColorKeyword(ValueId::Navy)}})
+    CHECK(
+      ResolveColour(css::specified::Color {css::specified::ContrastColor {ColorKeyword(KeywordId::Yellow)}})
+      == Colour::black);
+    CHECK(ResolveColour(css::specified::Color {css::specified::ContrastColor {ColorKeyword(KeywordId::Navy)}})
           == Colour::white);
-    CHECK(SerialiseForTest(css::specified::Color {css::specified::ContrastColor {ColorKeyword(ValueId::Red)}})
-          == u8"contrast-color(red)");
+    CHECK(
+      SerialiseForTest(css::specified::Color {css::specified::ContrastColor {ColorKeyword(KeywordId::Red)}})
+      == u8"contrast-color(red)");
     CHECK(ContainsCurrentColor(
-      css::specified::Color {css::specified::ContrastColor {ColorKeyword(ValueId::Currentcolor)}}));
+      css::specified::Color {css::specified::ContrastColor {ColorKeyword(KeywordId::Currentcolor)}}));
   }
 
   TEST_CASE("light-dark()", "[CSS][Color][LightDarkColor]")
   {
     css::specified::Color color {
-      css::specified::LightDarkColor {ColorKeyword(ValueId::White), ColorKeyword(ValueId::Black)}};
+      css::specified::LightDarkColor {ColorKeyword(KeywordId::White), ColorKeyword(KeywordId::Black)}};
 
     // No appearance: the invalid colour.
     CHECK_FALSE(ResolveColour(color).IsValid());
@@ -482,8 +485,8 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(color) == u8"light-dark(white, black)");
     CHECK(ContainsColorSchemeDependentColor(color));
     CHECK_FALSE(ContainsCurrentColor(color));
-    CHECK(ContainsCurrentColor(css::specified::Color {
-      css::specified::LightDarkColor {ColorKeyword(ValueId::White), ColorKeyword(ValueId::Currentcolor)}}));
+    CHECK(ContainsCurrentColor(css::specified::Color {css::specified::LightDarkColor {
+      ColorKeyword(KeywordId::White), ColorKeyword(KeywordId::Currentcolor)}}));
   }
 
   TEST_CASE("Computed style dependencies", "[CSS][Color]")
@@ -492,10 +495,10 @@ namespace krys::web::css::tests
       ModernRGB {{css::specified::Number<> {CreateEmNumberCalc()}, css::specified::Number<> {0.0},
                   css::specified::Number<> {0.0}, null}}};
     auto dependencies = CollectDependencies(
-      css::specified::Color {css::specified::LightDarkColor {color, ColorKeyword(ValueId::Red)}});
+      css::specified::Color {css::specified::LightDarkColor {color, ColorKeyword(KeywordId::Red)}});
     CHECK(std::ranges::find(dependencies.Properties, PropertyId::FontSize) != dependencies.Properties.end());
 
-    CHECK(CollectDependencies(ColorKeyword(ValueId::Red)).IsComputationallyIndependent());
+    CHECK(CollectDependencies(ColorKeyword(KeywordId::Red)).IsComputationallyIndependent());
   }
 
   TEST_CASE("DynamicRangeLimit", "[CSS][Color][DynamicRangeLimit]")

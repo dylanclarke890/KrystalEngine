@@ -208,9 +208,9 @@ namespace krys::web::css
 
     switch (tokens.Peek().FunctionId())
     {
-      case ValueId::Selector:   return ConsumeSupportsSelectorFunction(tokens);
-      case ValueId::FontFormat: return ConsumeSupportsFontFormatFunction(tokens);
-      case ValueId::FontTech:   return ConsumeSupportsFontTechFunction(tokens);
+      case KeywordId::Selector:   return ConsumeSupportsSelectorFunction(tokens);
+      case KeywordId::FontFormat: return ConsumeSupportsFontFormatFunction(tokens);
+      case KeywordId::FontTech:   return ConsumeSupportsFontTechFunction(tokens);
       default: // Unknown functions should parse as unsupported.
         tokens.DiscardComponentValue();
         return Unsupported;
@@ -236,7 +236,7 @@ namespace krys::web::css
   auto SupportsParser::ConsumeSupportsSelectorFunction(TokenRange &tokens) noexcept -> SupportsResult
   {
     krys_debug_assert(tokens.Peek().Type() == TokenType::Function
-                      && tokens.Peek().FunctionId() == ValueId::Selector);
+                      && tokens.Peek().FunctionId() == KeywordId::Selector);
 
     auto block = tokens.ConsumeBlock();
     block.DiscardWhitespace();
@@ -250,7 +250,7 @@ namespace krys::web::css
   auto SupportsParser::ConsumeSupportsFontFormatFunction(TokenRange &tokens) noexcept -> SupportsResult
   {
     krys_debug_assert(tokens.Peek().Type() == TokenType::Function
-                      && tokens.Peek().FunctionId() == ValueId::FontFormat);
+                      && tokens.Peek().FunctionId() == KeywordId::FontFormat);
 
     auto state = PropertyParserState {.Context = _parser.Context()};
     auto format = parse_property::ConsumeFontFormat(tokens, state, true);
@@ -265,7 +265,7 @@ namespace krys::web::css
   auto SupportsParser::ConsumeSupportsFontTechFunction(TokenRange &tokens) noexcept -> SupportsResult
   {
     krys_debug_assert(tokens.Peek().Type() == TokenType::Function
-                      && tokens.Peek().FunctionId() == ValueId::FontTech);
+                      && tokens.Peek().FunctionId() == KeywordId::FontTech);
 
     auto state = PropertyParserState {.Context = _parser.Context()};
     auto technologies = parse_property::ConsumeFontTech(tokens, state, true);

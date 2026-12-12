@@ -7,7 +7,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/ScaleFactor.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
@@ -18,74 +18,74 @@
 namespace krys::web::css::specified
 {
   // matrix( <number>#{6} )
-  using MatrixFunction = FunctionNotation<ValueId::Matrix, CommaSeparated<Array<Number<>, 6>>>;
+  using MatrixFunction = FunctionNotation<KeywordId::Matrix, CommaSeparated<Array<Number<>, 6>>>;
 
   // matrix3d( <number>#{16} )
-  using Matrix3DFunction = FunctionNotation<ValueId::Matrix3d, CommaSeparated<Array<Number<>, 16>>>;
+  using Matrix3DFunction = FunctionNotation<KeywordId::Matrix3d, CommaSeparated<Array<Number<>, 16>>>;
 
   // translate( <length-percentage> , <length-percentage>? ), the second left out when it's known to be zero
   using TranslateFunction =
-    FunctionNotation<ValueId::Translate,
+    FunctionNotation<KeywordId::Translate,
                      CommaSeparated<std::tuple<LengthPercentage<>, Maybe<LengthPercentage<>>>>>;
 
   // translate3d( <length-percentage> , <length-percentage> , <length> )
   using Translate3DFunction =
-    FunctionNotation<ValueId::Translate3d,
+    FunctionNotation<KeywordId::Translate3d,
                      CommaSeparated<std::tuple<LengthPercentage<>, LengthPercentage<>, Length<>>>>;
 
   // translateX( <length-percentage> )
-  using TranslateXFunction = FunctionNotation<ValueId::TranslateX, LengthPercentage<>>;
+  using TranslateXFunction = FunctionNotation<KeywordId::TranslateX, LengthPercentage<>>;
 
   // translateY( <length-percentage> )
-  using TranslateYFunction = FunctionNotation<ValueId::TranslateY, LengthPercentage<>>;
+  using TranslateYFunction = FunctionNotation<KeywordId::TranslateY, LengthPercentage<>>;
 
   // translateZ( <length> )
-  using TranslateZFunction = FunctionNotation<ValueId::TranslateZ, Length<>>;
+  using TranslateZFunction = FunctionNotation<KeywordId::TranslateZ, Length<>>;
 
   // scale( [ <number> | <percentage> ]#{1,2} )
   using ScaleFunction =
-    FunctionNotation<ValueId::Scale, CommaSeparated<std::tuple<ScaleFactor, Maybe<ScaleFactor>>>>;
+    FunctionNotation<KeywordId::Scale, CommaSeparated<std::tuple<ScaleFactor, Maybe<ScaleFactor>>>>;
 
   // scale3d( [ <number> | <percentage> ]#{3} )
-  using Scale3DFunction = FunctionNotation<ValueId::Scale3d, CommaSeparated<Array<ScaleFactor, 3>>>;
+  using Scale3DFunction = FunctionNotation<KeywordId::Scale3d, CommaSeparated<Array<ScaleFactor, 3>>>;
 
   // scaleX( [ <number> | <percentage> ] )
-  using ScaleXFunction = FunctionNotation<ValueId::ScaleX, ScaleFactor>;
+  using ScaleXFunction = FunctionNotation<KeywordId::ScaleX, ScaleFactor>;
 
   // scaleY( [ <number> | <percentage> ] )
-  using ScaleYFunction = FunctionNotation<ValueId::ScaleY, ScaleFactor>;
+  using ScaleYFunction = FunctionNotation<KeywordId::ScaleY, ScaleFactor>;
 
   // scaleZ( [ <number> | <percentage> ] )
-  using ScaleZFunction = FunctionNotation<ValueId::ScaleZ, ScaleFactor>;
+  using ScaleZFunction = FunctionNotation<KeywordId::ScaleZ, ScaleFactor>;
 
   // rotate( [ <angle> | <zero> ] )
-  using RotateFunction = FunctionNotation<ValueId::Rotate, Angle<>>;
+  using RotateFunction = FunctionNotation<KeywordId::Rotate, Angle<>>;
 
   // rotate3d( <number> , <number> , <number> , [ <angle> | <zero> ] )
   using Rotate3DFunction =
-    FunctionNotation<ValueId::Rotate3d, CommaSeparated<std::tuple<Number<>, Number<>, Number<>, Angle<>>>>;
+    FunctionNotation<KeywordId::Rotate3d, CommaSeparated<std::tuple<Number<>, Number<>, Number<>, Angle<>>>>;
 
   // rotateX( [ <angle> | <zero> ] )
-  using RotateXFunction = FunctionNotation<ValueId::RotateX, Angle<>>;
+  using RotateXFunction = FunctionNotation<KeywordId::RotateX, Angle<>>;
 
   // rotateY( [ <angle> | <zero> ] )
-  using RotateYFunction = FunctionNotation<ValueId::RotateY, Angle<>>;
+  using RotateYFunction = FunctionNotation<KeywordId::RotateY, Angle<>>;
 
   // rotateZ( [ <angle> | <zero> ] )
-  using RotateZFunction = FunctionNotation<ValueId::RotateZ, Angle<>>;
+  using RotateZFunction = FunctionNotation<KeywordId::RotateZ, Angle<>>;
 
   // skew( [ <angle> | <zero> ] , [ <angle> | <zero> ]? )
-  using SkewFunction = FunctionNotation<ValueId::Skew, CommaSeparated<std::tuple<Angle<>, Maybe<Angle<>>>>>;
+  using SkewFunction = FunctionNotation<KeywordId::Skew, CommaSeparated<std::tuple<Angle<>, Maybe<Angle<>>>>>;
 
   // skewX( [ <angle> | <zero> ] )
-  using SkewXFunction = FunctionNotation<ValueId::SkewX, Angle<>>;
+  using SkewXFunction = FunctionNotation<KeywordId::SkewX, Angle<>>;
 
   // skewY( [ <angle> | <zero> ] )
-  using SkewYFunction = FunctionNotation<ValueId::SkewY, Angle<>>;
+  using SkewYFunction = FunctionNotation<KeywordId::SkewY, Angle<>>;
 
   // perspective( [ <length [0,∞]> | none ] )
   using PerspectiveFunction =
-    FunctionNotation<ValueId::Perspective, Variant<Length<NonNegative>, keywords::None>>;
+    FunctionNotation<KeywordId::Perspective, Variant<Length<NonNegative>, keywords::None>>;
 
   // https://drafts.csswg.org/css-transforms-2/#typedef-transform-function
   using TransformFunction =
@@ -110,7 +110,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Transform &) const noexcept = default;
   };
 
-  KRYS_NODISCARD inline ValueId TransformFunctionName(const TransformFunction &function) noexcept
+  KRYS_NODISCARD inline KeywordId TransformFunctionName(const TransformFunction &function) noexcept
   {
     return krys::SwitchOn(function, [](const auto &alternative) { return alternative.Name; });
   }

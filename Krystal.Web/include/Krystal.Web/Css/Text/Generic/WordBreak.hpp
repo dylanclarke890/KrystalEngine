@@ -49,11 +49,11 @@ namespace krys::web::css
   consteval auto EnumKeywords(WordBreak) noexcept
   {
     return KeywordTable<WordBreak>({
-      {WordBreak::Normal, ValueId::Normal},
-      {WordBreak::BreakAll, ValueId::BreakAll},
-      {WordBreak::KeepAll, ValueId::KeepAll},
-      {WordBreak::BreakWord, ValueId::BreakWord},
-      {WordBreak::AutoPhrase, ValueId::AutoPhrase},
+      {WordBreak::Normal, KeywordId::Normal},
+      {WordBreak::BreakAll, KeywordId::BreakAll},
+      {WordBreak::KeepAll, KeywordId::KeepAll},
+      {WordBreak::BreakWord, KeywordId::BreakWord},
+      {WordBreak::AutoPhrase, KeywordId::AutoPhrase},
     });
   }
 }

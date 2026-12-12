@@ -64,7 +64,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const GridTrackMinMaxParameters &) const noexcept = default;
   };
 
-  using GridTrackMinMax = FunctionNotation<ValueId::Minmax, GridTrackMinMaxParameters>;
+  using GridTrackMinMax = FunctionNotation<KeywordId::Minmax, GridTrackMinMaxParameters>;
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const GridTrackMinMaxParameters &value) noexcept
@@ -81,7 +81,7 @@ namespace krys::web::css::computed
 
   using GridTrackFitContentLength = computed::LengthPercentage<NonNegative>;
 
-  using GridTrackFitContent = FunctionNotation<ValueId::FitContent, GridTrackFitContentLength>;
+  using GridTrackFitContent = FunctionNotation<KeywordId::FitContent, GridTrackFitContentLength>;
 
   // This class represents a <track-size> from the spec. Although there are 3 different types of
   // <track-size> there is always an equivalent minmax() representation that could represent any of

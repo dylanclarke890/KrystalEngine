@@ -52,7 +52,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Polygon &) const noexcept = default;
   };
 
-  using PolygonFunction = FunctionNotation<ValueId::Polygon, Polygon>;
+  using PolygonFunction = FunctionNotation<KeywordId::Polygon, Polygon>;
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const Polygon &value) noexcept

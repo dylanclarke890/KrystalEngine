@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Break/BreakParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
@@ -35,30 +35,30 @@ namespace krys::web::css::parse_property
 {
   namespace
   {
-    KRYS_NODISCARD constexpr ValueId MapFromPageBreakBetween(ValueId value) noexcept
+    KRYS_NODISCARD constexpr KeywordId MapFromPageBreakBetween(KeywordId value) noexcept
     {
-      if (value == ValueId::Always)
+      if (value == KeywordId::Always)
       {
-        return ValueId::Page;
+        return KeywordId::Page;
       }
 
-      if (value == ValueId::Auto || value == ValueId::Avoid || value == ValueId::Left
-          || value == ValueId::Right)
+      if (value == KeywordId::Auto || value == KeywordId::Avoid || value == KeywordId::Left
+          || value == KeywordId::Right)
       {
         return value;
       }
 
-      return ValueId::Invalid;
+      return KeywordId::Invalid;
     }
 
-    KRYS_NODISCARD constexpr ValueId MapFromColumnRegionOrPageBreakInside(ValueId value) noexcept
+    KRYS_NODISCARD constexpr KeywordId MapFromColumnRegionOrPageBreakInside(KeywordId value) noexcept
     {
-      if (value == ValueId::Auto || value == ValueId::Avoid)
+      if (value == KeywordId::Auto || value == KeywordId::Avoid)
       {
         return value;
       }
 
-      return ValueId::Invalid;
+      return KeywordId::Invalid;
     }
   }
 
@@ -72,7 +72,7 @@ namespace krys::web::css::parse_property
     }
 
     auto value = MapFromPageBreakBetween(*keyword);
-    if (value == ValueId::Invalid)
+    if (value == KeywordId::Invalid)
     {
       return false;
     }
@@ -92,7 +92,7 @@ namespace krys::web::css::parse_property
     }
 
     auto value = MapFromPageBreakBetween(*keyword);
-    if (value == ValueId::Invalid)
+    if (value == KeywordId::Invalid)
     {
       return false;
     }
@@ -113,7 +113,7 @@ namespace krys::web::css::parse_property
     }
 
     auto value = MapFromColumnRegionOrPageBreakInside(*keyword);
-    if (value == ValueId::Invalid)
+    if (value == KeywordId::Invalid)
     {
       return false;
     }

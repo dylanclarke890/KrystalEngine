@@ -28,7 +28,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/TypeList.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
@@ -39,9 +39,9 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-color-5/#relative-colors
   struct ChannelKeyword
   {
-    ValueId Value;
+    KeywordId Value;
 
-    constexpr explicit ChannelKeyword(ValueId value) noexcept : Value {value}
+    constexpr explicit ChannelKeyword(KeywordId value) noexcept : Value {value}
     {
     }
 

@@ -17,9 +17,9 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(OverflowAlignment) noexcept
   {
     return KeywordTable<OverflowAlignment>({
-      {OverflowAlignment::Default, ValueId::Default},
-      {OverflowAlignment::Unsafe, ValueId::Unsafe},
-      {OverflowAlignment::Safe, ValueId::Safe},
+      {OverflowAlignment::Default, KeywordId::Default},
+      {OverflowAlignment::Unsafe, KeywordId::Unsafe},
+      {OverflowAlignment::Safe, KeywordId::Safe},
     });
   }
 }

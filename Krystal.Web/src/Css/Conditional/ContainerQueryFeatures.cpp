@@ -75,8 +75,8 @@ namespace krys::web::css::cq
   {
     SizeFeatureSchema(const CSSOMStringAtom &name, Type type, ValueType valueType,
                       EnumSet<mq::MediaQueryDynamicDependency> dependencies,
-                      FixedList<ValueId> &&valueIdentifiers = {}) noexcept
-        : mq::FeatureSchema(name, type, valueType, dependencies, krys::move(valueIdentifiers))
+                      FixedList<KeywordId> &&keywordIds = {}) noexcept
+        : mq::FeatureSchema(name, type, valueType, dependencies, krys::move(keywordIds))
     {
     }
 
@@ -227,7 +227,7 @@ namespace krys::web::css::cq
       OrientationFeatureSchema() noexcept
           : SizeFeatureSchema(u8"orientation", mq::FeatureSchema::Type::Discrete,
                               mq::FeatureSchema::ValueType::Identifier, Dependency::Viewport,
-                              FixedList {ValueId::Portrait, ValueId::Landscape})
+                              FixedList {KeywordId::Portrait, KeywordId::Landscape})
       {
       }
 
@@ -240,7 +240,7 @@ namespace krys::web::css::cq
                  const ToLengthConversionData &conversionData) const noexcept override
       {
         bool isPortrait = renderer.ContentBoxHeight() >= renderer.ContentBoxWidth();
-        return mq::EvaluateIdentifierFeature(feature, isPortrait ? ValueId::Portrait : ValueId::Landscape,
+        return mq::EvaluateIdentifierFeature(feature, isPortrait ? KeywordId::Portrait : KeywordId::Landscape,
                                              conversionData);
       }
     };

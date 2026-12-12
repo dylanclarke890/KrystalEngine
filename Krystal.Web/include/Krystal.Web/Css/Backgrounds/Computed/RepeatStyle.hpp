@@ -52,10 +52,10 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(FillRepeat) noexcept
   {
     return KeywordTable<FillRepeat>({
-      {FillRepeat::Repeat, ValueId::Repeat},
-      {FillRepeat::NoRepeat, ValueId::NoRepeat},
-      {FillRepeat::Round, ValueId::Round},
-      {FillRepeat::Space, ValueId::Space},
+      {FillRepeat::Repeat, KeywordId::Repeat},
+      {FillRepeat::NoRepeat, KeywordId::NoRepeat},
+      {FillRepeat::Round, KeywordId::Round},
+      {FillRepeat::Space, KeywordId::Space},
     });
   }
 

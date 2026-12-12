@@ -45,7 +45,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const computed::Circle &) const noexcept = default;
   };
 
-  using CircleFunction = FunctionNotation<ValueId::Circle, computed::Circle>;
+  using CircleFunction = FunctionNotation<KeywordId::Circle, computed::Circle>;
 
   template <size_t I>
   const auto &get(const computed::Circle &value)

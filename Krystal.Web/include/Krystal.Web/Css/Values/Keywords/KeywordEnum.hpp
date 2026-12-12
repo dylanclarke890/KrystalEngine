@@ -37,7 +37,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -53,9 +53,9 @@
 /// consteval auto EnumKeywords(Visibility) noexcept
 /// {
 ///   return KeywordTable<Visibility>({
-///     {Visibility::Visible, ValueId::Visible},
-///     {Visibility::Hidden, ValueId::Hidden},
-///     {Visibility::Collapse, ValueId::Collapse},
+///     {Visibility::Visible, KeywordId::Visible},
+///     {Visibility::Hidden, KeywordId::Hidden},
+///     {Visibility::Collapse, KeywordId::Collapse},
 ///   });
 /// }
 ///
@@ -85,7 +85,7 @@ namespace krys::web::css
   struct EnumKeyword
   {
     T Value;
-    ValueId Keyword;
+    KeywordId Keyword;
   };
 
   namespace detail
@@ -136,7 +136,7 @@ namespace krys::web::css
 
   /// @brief The keyword @p value is written out as.
   template <IsEnum T>
-  KRYS_NODISCARD constexpr ValueId ToValueId(T value) noexcept
+  KRYS_NODISCARD constexpr KeywordId ToKeywordId(T value) noexcept
   {
     for (const auto &entry : detail::KeywordsOf<T>)
     {
@@ -146,12 +146,12 @@ namespace krys::web::css
       }
     }
     krys_debug_assert_msg(false, "The enumerator has no keyword");
-    return ValueId::Invalid;
+    return KeywordId::Invalid;
   }
 
   /// @brief The @p T that @p keyword stands for, or null if it isn't one of its keywords.
   template <IsEnum T>
-  KRYS_NODISCARD constexpr Maybe<T> FromValueId(ValueId keyword) noexcept
+  KRYS_NODISCARD constexpr Maybe<T> FromKeywordId(KeywordId keyword) noexcept
   {
     for (const auto &entry : detail::KeywordsOf<T>)
     {
@@ -164,10 +164,10 @@ namespace krys::web::css
   }
 
   /// @brief The @p T that a keyword known from its type stands for, which must be in the enum's table.
-  template <IsEnum T, ValueId C>
+  template <IsEnum T, KeywordId C>
   KRYS_NODISCARD constexpr T FromKeyword(KeywordValueConstant<C>) noexcept
   {
-    constexpr auto Value = FromValueId<T>(C);
+    constexpr auto Value = FromKeywordId<T>(C);
     static_assert(Value.has_value(), "The enum's EnumKeywords doesn't have this keyword");
     return *Value;
   }
@@ -221,7 +221,7 @@ namespace krys::web::css::traits
   {
     void operator()(StringBuilder &builder, T value) noexcept
     {
-      builder.Append(ToLower(ToValueId(value)));
+      builder.Append(ToLower(ToKeywordId(value)));
     }
   };
 
@@ -230,7 +230,7 @@ namespace krys::web::css::traits
   template <IsEnum T>
   struct ToComputed<T>
   {
-    template <ValueId C>
+    template <KeywordId C>
     KRYS_NODISCARD T operator()(const KeywordValueConstant<C> &keyword) noexcept
     {
       return FromKeyword<T>(keyword);
@@ -241,7 +241,7 @@ namespace krys::web::css::traits
     requires(!SameType<TValue, T>)
     KRYS_NODISCARD T operator()(TValue value) noexcept
     {
-      auto converted = FromValueId<T>(ToValueId(value));
+      auto converted = FromKeywordId<T>(ToKeywordId(value));
       krys_debug_assert_msg(converted.has_value(), "The enum's EnumKeywords doesn't have this keyword");
       return *converted;
     }

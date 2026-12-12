@@ -107,7 +107,7 @@ namespace krys::web::css::tests
     SECTION("A system font keyword applies the initial value")
     {
       Apply(PropertyId::FontWeight, u8"bold");
-      Apply(css::Property::CreateSystemFont(PropertyId::FontWeight, css::ValueId::Caption),
+      Apply(css::Property::CreateSystemFont(PropertyId::FontWeight, css::KeywordId::Caption),
             ApplyValueType::Value);
       CHECK(Style.FontWeight() == css::computed::InitialFontWeight());
     }

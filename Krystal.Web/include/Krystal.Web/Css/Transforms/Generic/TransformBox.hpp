@@ -49,11 +49,11 @@ namespace krys::web::css
   consteval auto EnumKeywords(TransformBox) noexcept
   {
     return KeywordTable<TransformBox>({
-      {TransformBox::StrokeBox, ValueId::StrokeBox},
-      {TransformBox::ContentBox, ValueId::ContentBox},
-      {TransformBox::BorderBox, ValueId::BorderBox},
-      {TransformBox::FillBox, ValueId::FillBox},
-      {TransformBox::ViewBox, ValueId::ViewBox},
+      {TransformBox::StrokeBox, KeywordId::StrokeBox},
+      {TransformBox::ContentBox, KeywordId::ContentBox},
+      {TransformBox::BorderBox, KeywordId::BorderBox},
+      {TransformBox::FillBox, KeywordId::FillBox},
+      {TransformBox::ViewBox, KeywordId::ViewBox},
     });
   }
 }

@@ -20,8 +20,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(FillRule) noexcept
   {
     return KeywordTable<FillRule>({
-      {FillRule::Nonzero, ValueId::Nonzero},
-      {FillRule::Evenodd, ValueId::Evenodd},
+      {FillRule::Nonzero, KeywordId::Nonzero},
+      {FillRule::Evenodd, KeywordId::Evenodd},
     });
   }
 }

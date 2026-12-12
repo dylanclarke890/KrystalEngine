@@ -49,10 +49,10 @@ namespace krys::web::css
   consteval auto EnumKeywords(WhiteSpaceCollapse) noexcept
   {
     return KeywordTable<WhiteSpaceCollapse>({
-      {WhiteSpaceCollapse::Collapse, ValueId::Collapse},
-      {WhiteSpaceCollapse::Preserve, ValueId::Preserve},
-      {WhiteSpaceCollapse::PreserveBreaks, ValueId::PreserveBreaks},
-      {WhiteSpaceCollapse::BreakSpaces, ValueId::BreakSpaces},
+      {WhiteSpaceCollapse::Collapse, KeywordId::Collapse},
+      {WhiteSpaceCollapse::Preserve, KeywordId::Preserve},
+      {WhiteSpaceCollapse::PreserveBreaks, KeywordId::PreserveBreaks},
+      {WhiteSpaceCollapse::BreakSpaces, KeywordId::BreakSpaces},
     });
   }
 

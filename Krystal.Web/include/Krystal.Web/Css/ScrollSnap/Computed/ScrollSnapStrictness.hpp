@@ -46,8 +46,8 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(ScrollSnapStrictness) noexcept
   {
     return KeywordTable<ScrollSnapStrictness>({
-      {ScrollSnapStrictness::Proximity, ValueId::Proximity},
-      {ScrollSnapStrictness::Mandatory, ValueId::Mandatory},
+      {ScrollSnapStrictness::Proximity, KeywordId::Proximity},
+      {ScrollSnapStrictness::Mandatory, KeywordId::Mandatory},
     });
   }
 }

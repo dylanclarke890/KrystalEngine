@@ -46,7 +46,7 @@ namespace krys::web::css::traits
       tokens = copy;
       return Rotate {krys::move(value)};
     };
-    if (parse_property::ConsumeIdent<ValueId::None>(copy))
+    if (parse_property::ConsumeIdent<KeywordId::None>(copy))
     {
       return create(keywords::None {});
     }
@@ -62,11 +62,11 @@ namespace krys::web::css::traits
 
     using Number = specified::Number<>;
     using Angle = specified::Angle<>;
-    Maybe<ValueId> axis;
+    Maybe<KeywordId> axis;
     SmallList<Number, 3> vector;
     auto consumeAxis = [&]
     {
-      axis = parse_property::ConsumeIdent<ValueId::X, ValueId::Y, ValueId::Z>(copy);
+      axis = parse_property::ConsumeIdent<KeywordId::X, KeywordId::Y, KeywordId::Z>(copy);
       if (axis)
       {
         return true;
@@ -114,11 +114,11 @@ namespace krys::web::css::traits
       };
       if (isAlong(0uz))
       {
-        axis = ValueId::X;
+        axis = KeywordId::X;
       }
       else if (isAlong(1uz))
       {
-        axis = ValueId::Y;
+        axis = KeywordId::Y;
       }
       else if (!isAlong(2uz))
       {
@@ -126,11 +126,11 @@ namespace krys::web::css::traits
           krys::move(vector[0]), krys::move(vector[1]), krys::move(vector[2]), krys::move(*angle)});
       }
     }
-    if (axis == ValueId::X)
+    if (axis == KeywordId::X)
     {
       return create(SpaceSeparated<std::tuple<keywords::X, Angle>> {keywords::X {}, krys::move(*angle)});
     }
-    if (axis == ValueId::Y)
+    if (axis == KeywordId::Y)
     {
       return create(SpaceSeparated<std::tuple<keywords::Y, Angle>> {keywords::Y {}, krys::move(*angle)});
     }

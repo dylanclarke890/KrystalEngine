@@ -43,17 +43,17 @@ namespace krys::web::css
     return FindProperty(CSSOMStringView(buffer.data(), name.size()));
   }
 
-  ValueId ValueIdFromName(CSSOMStringView name) noexcept
+  KeywordId KeywordIdFromName(CSSOMStringView name) noexcept
   {
     if (name.empty() || name.size() > MaxValueKeywordLength)
     {
-      return ValueId::Invalid;
+      return KeywordId::Invalid;
     }
 
     Array<char8, MaxValueKeywordLength> buffer;
     if (!ToASCIILowerInto(name, buffer))
     {
-      return ValueId::Invalid;
+      return KeywordId::Invalid;
     }
 
     return FindValueKeyword(CSSOMStringView(buffer.data(), name.size()));

@@ -12,9 +12,9 @@ namespace krys::web::css::parse_property::tests
   {
     Tokens tokens {u8"auto  none 5"};
     auto range = tokens.Tokenizer.Tokens();
-    CHECK(ConsumeIdent(range) == ValueId::Auto);
-    CHECK(ConsumeIdent<ValueId::Auto>(range) == null);
-    CHECK(ConsumeIdent<ValueId::Auto, ValueId::None>(range) == ValueId::None);
+    CHECK(ConsumeIdent(range) == KeywordId::Auto);
+    CHECK(ConsumeIdent<KeywordId::Auto>(range) == null);
+    CHECK(ConsumeIdent<KeywordId::Auto, KeywordId::None>(range) == KeywordId::None);
     CHECK(ConsumeIdent(range) == null);
     CHECK(range.Peek().Type() == TokenType::Number);
   }
@@ -23,13 +23,13 @@ namespace krys::web::css::parse_property::tests
   {
     Tokens tokens {u8"top left"};
     auto range = tokens.Tokenizer.Tokens();
-    auto isTop = [](ValueId id)
+    auto isTop = [](KeywordId id)
     {
-      return id == ValueId::Top;
+      return id == KeywordId::Top;
     };
-    CHECK(ConsumeIdent(range, isTop) == ValueId::Top);
+    CHECK(ConsumeIdent(range, isTop) == KeywordId::Top);
     CHECK(ConsumeIdent(range, isTop) == null);
-    CHECK(ConsumeIdent(range) == ValueId::Left);
+    CHECK(ConsumeIdent(range) == KeywordId::Left);
     CHECK(range.IsAtEnd());
   }
 }
