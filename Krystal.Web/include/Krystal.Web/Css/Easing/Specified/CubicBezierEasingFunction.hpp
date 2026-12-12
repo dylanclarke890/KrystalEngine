@@ -25,11 +25,11 @@
 #pragma once
 
 #include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -37,7 +37,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-easing-2/#funcdef-cubic-bezier
   struct CubicBezierEasingParameters
   {
-    using Coordinate = CommaSeparated<std::tuple<Number<ClosedUnitRange>, Number<>>>;
+    using Coordinate = CommaSeparated<Tuple<Number<ClosedUnitRange>, Number<>>>;
 
     CommaSeparated<Array<Coordinate, 2>> Value;
 

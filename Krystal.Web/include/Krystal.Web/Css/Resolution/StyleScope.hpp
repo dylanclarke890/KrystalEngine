@@ -40,6 +40,7 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
@@ -48,7 +49,6 @@
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
-#include <tuple>
 
 namespace krys::web
 {
@@ -114,10 +114,10 @@ namespace krys::web::css
       List<Ref<StyleSheetContents>> AddedSheets;
     };
 
-    using ResolverSharingKey = std::tuple<List<RefPtr<StyleSheetContents>>, bool, bool>;
+    using ResolverSharingKey = Tuple<List<RefPtr<StyleSheetContents>>, bool, bool>;
 
     // These things affect evaluation of viewport dependent media queries.
-    using MediaQueryViewportState = std::tuple<SizeI, float, bool>;
+    using MediaQueryViewportState = Tuple<SizeI, float, bool>;
 
     using ResolverScopes = List<Pair<Ref<StyleResolver>, List<WeakPtr<StyleScope>>>>;
 

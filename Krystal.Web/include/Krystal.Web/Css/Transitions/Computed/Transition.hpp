@@ -27,6 +27,7 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Transitions/Computed/SingleTransitionDelay.hpp"
@@ -159,7 +160,7 @@ namespace krys::web::css::computed
     constexpr static auto ComputedValueUsesUsedValues = false;
     constexpr static auto BaseProperty = PropertyNameConstant<PropertyId::TransitionProperty> {};
     constexpr static auto Properties =
-      std::tuple {KRYS_FOR_EACH_TRANSITION_PROPERTY(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY)};
+      Tuple {KRYS_FOR_EACH_TRANSITION_PROPERTY(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY)};
 
     KRYS_NODISCARD static Transition Clone(const Transition &other) noexcept
     {

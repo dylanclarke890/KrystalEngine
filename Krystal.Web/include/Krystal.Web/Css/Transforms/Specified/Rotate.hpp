@@ -2,13 +2,13 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -18,9 +18,9 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-transforms-2/#propdef-rotate
   struct Rotate
   {
-    Variant<keywords::None, Angle<>, SpaceSeparated<std::tuple<keywords::X, Angle<>>>,
-            SpaceSeparated<std::tuple<keywords::Y, Angle<>>>,
-            SpaceSeparated<std::tuple<Number<>, Number<>, Number<>, Angle<>>>>
+    Variant<keywords::None, Angle<>, SpaceSeparated<Tuple<keywords::X, Angle<>>>,
+            SpaceSeparated<Tuple<keywords::Y, Angle<>>>,
+            SpaceSeparated<Tuple<Number<>, Number<>, Number<>, Angle<>>>>
       Value;
 
     KRYS_FORWARD_VARIANT_FUNCTIONS(Rotate, Value)

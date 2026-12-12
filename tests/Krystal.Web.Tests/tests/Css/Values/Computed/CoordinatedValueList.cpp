@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Css/Values/Computed/CoordinatedValueList.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 
 // A test layer with a base property, a reference property and an enum property. Its properties are keyed by
 // ids that never form coordinated lists (`color`, `z-index`, `visibility`), so the accessor specialisations
@@ -88,7 +89,7 @@ namespace krys::web::css::tests
     constexpr static auto ComputedValueUsesUsedValues = true;
     constexpr static auto BaseProperty = css::PropertyNameConstant<css::PropertyId::Color> {};
     constexpr static auto Properties =
-      std::tuple {KRYS_FOR_EACH_TEST_LAYER_PROPERTY(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY)};
+      Tuple {KRYS_FOR_EACH_TEST_LAYER_PROPERTY(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY)};
 
     KRYS_NODISCARD static TestLayer Clone(const TestLayer &other) noexcept
     {

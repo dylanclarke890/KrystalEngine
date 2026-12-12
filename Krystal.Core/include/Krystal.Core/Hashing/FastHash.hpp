@@ -4,6 +4,7 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Hashing/HashAlgorithm.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include <bit>
 #include <functional>
@@ -163,11 +164,11 @@ namespace krys
   };
 
   template <typename... Ts>
-  struct FastHash<std::tuple<Ts...>>
+  struct FastHash<Tuple<Ts...>>
   {
     using is_avalanching = std::true_type;
 
-    KRYS_NODISCARD size_t operator()(const std::tuple<Ts...> &tuple) const noexcept
+    KRYS_NODISCARD size_t operator()(const Tuple<Ts...> &tuple) const noexcept
     {
       return std::apply([](const auto &...elements) noexcept { return CombineFastHashes(elements...); },
                         tuple);

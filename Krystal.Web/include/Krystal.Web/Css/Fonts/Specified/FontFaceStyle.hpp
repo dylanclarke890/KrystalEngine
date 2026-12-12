@@ -1,10 +1,10 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -12,8 +12,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-style
   // FIXME: Add `auto`.
   /// @brief The longer ones are first, as they start with the others.
-  using FontFaceStyle =
-    Variant<keywords::Normal, keywords::Italic,
-            SpaceSeparated<std::tuple<keywords::Oblique, FontObliqueAngle, FontObliqueAngle>>,
-            FontObliqueWithAngle, keywords::Oblique>;
+  using FontFaceStyle = Variant<keywords::Normal, keywords::Italic,
+                                SpaceSeparated<Tuple<keywords::Oblique, FontObliqueAngle, FontObliqueAngle>>,
+                                FontObliqueWithAngle, keywords::Oblique>;
 }

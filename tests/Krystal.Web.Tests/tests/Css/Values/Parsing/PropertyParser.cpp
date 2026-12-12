@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/RuleType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include <string>
-#include <tuple>
 
 namespace krys::web::css::tests
 {
@@ -106,8 +106,8 @@ namespace krys::web::css::tests
     SECTION("A shorthand with a variable reference after valid values")
     {
       for (auto [css, shorthand, longhands] :
-           {std::tuple {u8"1px var(--x)", PropertyId::Margin, 4uz},
-            std::tuple {u8"10px 20px var(--x)", PropertyId::PerspectiveOrigin, 2uz}})
+           {Tuple {u8"1px var(--x)", PropertyId::Margin, 4uz},
+            Tuple {u8"10px 20px var(--x)", PropertyId::PerspectiveOrigin, 2uz}})
       {
         Tokens tokens {css};
         ParsedPropertyList properties;

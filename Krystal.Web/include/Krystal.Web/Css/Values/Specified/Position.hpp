@@ -29,6 +29,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -86,8 +86,8 @@ namespace krys::web::css::specified
 
   struct FourComponentPositionHorizontal
   {
-    SpaceSeparated<std::tuple<Variant<keywords::Left, keywords::Right, keywords::XStart, keywords::XEnd>,
-                              LengthPercentage<>>>
+    SpaceSeparated<
+      Tuple<Variant<keywords::Left, keywords::Right, keywords::XStart, keywords::XEnd>, LengthPercentage<>>>
       Offset;
 
     KRYS_NODISCARD bool operator==(const FourComponentPositionHorizontal &) const noexcept = default;
@@ -96,8 +96,8 @@ namespace krys::web::css::specified
 
   struct FourComponentPositionVertical
   {
-    SpaceSeparated<std::tuple<Variant<keywords::Top, keywords::Bottom, keywords::YStart, keywords::YEnd>,
-                              LengthPercentage<>>>
+    SpaceSeparated<
+      Tuple<Variant<keywords::Top, keywords::Bottom, keywords::YStart, keywords::YEnd>, LengthPercentage<>>>
       Offset;
 
     KRYS_NODISCARD bool operator==(const FourComponentPositionVertical &) const noexcept = default;
@@ -105,15 +105,15 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(FourComponentPositionVertical, Offset)
 
   using TwoComponentPositionHorizontalVertical =
-    SpaceSeparated<std::tuple<TwoComponentPositionHorizontal, TwoComponentPositionVertical>>;
+    SpaceSeparated<Tuple<TwoComponentPositionHorizontal, TwoComponentPositionVertical>>;
 
   using ThreeComponentPositionHorizontalVerticalLengthFirst =
-    SpaceSeparated<std::tuple<FourComponentPositionHorizontal, ThreeComponentPositionVertical>>;
+    SpaceSeparated<Tuple<FourComponentPositionHorizontal, ThreeComponentPositionVertical>>;
   using ThreeComponentPositionHorizontalVerticalLengthSecond =
-    SpaceSeparated<std::tuple<ThreeComponentPositionHorizontal, FourComponentPositionVertical>>;
+    SpaceSeparated<Tuple<ThreeComponentPositionHorizontal, FourComponentPositionVertical>>;
 
   using FourComponentPositionHorizontalVertical =
-    SpaceSeparated<std::tuple<FourComponentPositionHorizontal, FourComponentPositionVertical>>;
+    SpaceSeparated<Tuple<FourComponentPositionHorizontal, FourComponentPositionVertical>>;
 
   /// @brief A `<position>`, e.g. `left 10px top`, in the two-, three- or four-component form it was written
   /// in.

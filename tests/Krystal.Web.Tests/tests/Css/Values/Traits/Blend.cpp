@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderImageOutset.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderImageSlice.hpp"
@@ -24,7 +25,6 @@
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include <tuple>
 
 namespace krys::web::css::tests
 {
@@ -134,7 +134,7 @@ namespace krys::web::css::tests
     blue.SetColor(Colour {SRGBA<uint8> {0, 0, 255}});
 
     // `currentcolor` is each style's own.
-    using Pair = css::SpaceSeparated<std::tuple<css::computed::Color, Maybe<css::computed::Color>>>;
+    using Pair = css::SpaceSeparated<Tuple<css::computed::Color, Maybe<css::computed::Color>>>;
     const Pair current {css::computed::Color {}, css::computed::Color {}};
     const Pair blues {css::computed::Color {Colour {SRGBA<uint8> {0, 0, 255}}},
                       css::computed::Color {Colour {SRGBA<uint8> {0, 0, 255}}}};

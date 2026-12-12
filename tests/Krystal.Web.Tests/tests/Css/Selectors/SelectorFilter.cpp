@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Css/Selectors/SelectorFilter.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/HasSelectorFilter.hpp"
 #include "Krystal.Web/Css/Resolution/Rules/RuleFeature.hpp"
@@ -225,7 +226,7 @@ namespace krys::web::css::tests
       SelectorChecker::CheckingContext context(mode);
       auto selectors = ParseSelector(*document, text);
       (void)checker.Match(*selectors.FirstSelectorComponent(), element, context);
-      List<std::tuple<const web::Element *, css::StyleRelation::Type, uint32>> result;
+      List<Tuple<const web::Element *, css::StyleRelation::Type, uint32>> result;
       for (auto &relation : context.StyleRelations)
       {
         result.emplace_back(relation.Element, relation.RelationType, relation.Value);
@@ -234,7 +235,7 @@ namespace krys::web::css::tests
     };
 
     using R = css::StyleRelation;
-    using Relations = List<std::tuple<const web::Element *, R::Type, uint32>>;
+    using Relations = List<Tuple<const web::Element *, R::Type, uint32>>;
 
     REQUIRE(relations(first, u8":first-child")
             == Relations {{&list, R::ChildrenAffectedByFirstChildRules, 1}, {&first, R::FirstChild, 1}});

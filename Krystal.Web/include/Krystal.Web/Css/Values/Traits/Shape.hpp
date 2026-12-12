@@ -3,6 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include <cstddef>
 #include <tuple>
@@ -56,7 +57,7 @@ namespace krys::web::css
       template <size_t I, typename T>
       KRYS_NODISCARD constexpr static const auto &Get(const T &value) noexcept
       {
-        return value.*std::get<I>(std::tuple {Ms...});
+        return value.*std::get<I>(Tuple {Ms...});
       }
     };
 

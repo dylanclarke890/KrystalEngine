@@ -3,12 +3,12 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
-#include <tuple>
 
 namespace krys::web::css::tests
 {
@@ -40,11 +40,11 @@ namespace krys::web::css::tests
   TEST_CASE("Serialise: aggregates", "[CSS][Types]")
   {
     CHECK(SerialiseForTest(
-            SpaceSeparated<std::tuple<keywords::Auto, CustomIdentifier>> {keywords::Auto {}, Ident(u8"a")})
+            SpaceSeparated<Tuple<keywords::Auto, CustomIdentifier>> {keywords::Auto {}, Ident(u8"a")})
           == u8"auto a");
-    CHECK(SerialiseForTest(
-            CommaSeparated<std::tuple<CustomIdentifier, CustomIdentifier>> {Ident(u8"a"), Ident(u8"b")})
-          == u8"a, b");
+    CHECK(
+      SerialiseForTest(CommaSeparated<Tuple<CustomIdentifier, CustomIdentifier>> {Ident(u8"a"), Ident(u8"b")})
+      == u8"a, b");
     CHECK(SerialiseForTest(
             SpaceSeparated<SmallList<CustomIdentifier, 0>> {Ident(u8"a"), Ident(u8"b"), Ident(u8"c")})
           == u8"a b c");
@@ -55,7 +55,7 @@ namespace krys::web::css::tests
     // Optional-like: empty serialises to nothing, and empty tuple elements are skipped.
     CHECK(SerialiseForTest(Maybe<CustomIdentifier> {}).empty());
     CHECK(SerialiseForTest(Maybe<CustomIdentifier> {Ident(u8"a")}) == u8"a");
-    CHECK(SerialiseForTest(SpaceSeparated<std::tuple<Maybe<CustomIdentifier>, CustomIdentifier>> {
+    CHECK(SerialiseForTest(SpaceSeparated<Tuple<Maybe<CustomIdentifier>, CustomIdentifier>> {
             Maybe<CustomIdentifier> {}, Ident(u8"b")})
           == u8"b");
 
@@ -67,11 +67,10 @@ namespace krys::web::css::tests
     // Function notation.
     CHECK(SerialiseForTest(FunctionNotation<KeywordId::Calc, CustomIdentifier> {Ident(u8"x")})
           == u8"calc(x)");
-    CHECK(
-      SerialiseForTest(
-        FunctionNotation<KeywordId::Calc, SpaceSeparated<std::tuple<CustomIdentifier, CustomIdentifier>>> {
-          {Ident(u8"x"), Ident(u8"y")}})
-      == u8"calc(x y)");
+    CHECK(SerialiseForTest(
+            FunctionNotation<KeywordId::Calc, SpaceSeparated<Tuple<CustomIdentifier, CustomIdentifier>>> {
+              {Ident(u8"x"), Ident(u8"y")}})
+          == u8"calc(x y)");
   }
 
   TEST_CASE("Serialise: coalescing tuples", "[CSS][Types]")

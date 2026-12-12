@@ -6,6 +6,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
@@ -86,7 +87,7 @@ namespace krys::web::css::tests
 
   TEST_CASE("Separated: tuples", "[CSS][Generic]")
   {
-    using Type = CommaSeparated<std::tuple<int, float>>;
+    using Type = CommaSeparated<Tuple<int, float>>;
     STATIC_CHECK(TupleLike<Type>);
     STATIC_CHECK_FALSE(RangeLike<Type>);
     STATIC_CHECK(std::tuple_size_v<Type> == 2);
@@ -105,7 +106,7 @@ namespace krys::web::css::tests
     CHECK(get<3>(edges) == 4);
 
     auto created = CreateSpaceSeparated(1, 2.5f);
-    STATIC_CHECK(SameType<decltype(created), SpaceSeparated<std::tuple<int, float>>>);
+    STATIC_CHECK(SameType<decltype(created), SpaceSeparated<Tuple<int, float>>>);
     CHECK(get<1>(created) == 2.5f);
   }
 
@@ -140,14 +141,14 @@ namespace krys::web::css::tests
     CHECK(ParseSeparated<CommaSeparated<Items>>(u8"a, b") == "a, b");
     CHECK(ParseSeparated<CommaSeparated<Items>>(u8"a, 1") == "<null>");
 
-    using Required = std::tuple<keywords::Auto, CustomIdentifier>;
+    using Required = Tuple<keywords::Auto, CustomIdentifier>;
     CHECK(ParseSeparated<SpaceSeparated<Required>>(u8"auto a") == "auto a");
     CHECK(ParseSeparated<SpaceSeparated<Required>>(u8"auto") == "<null>");
     CHECK(ParseSeparated<CommaSeparated<Required>>(u8"auto, a") == "auto, a");
     CHECK(ParseSeparated<CommaSeparated<Required>>(u8"auto a") == "<null>");
     CHECK(ParseSeparated<SlashSeparated<Required>>(u8"auto / a") == "auto / a");
 
-    using Optional = std::tuple<keywords::Auto, Maybe<CustomIdentifier>>;
+    using Optional = Tuple<keywords::Auto, Maybe<CustomIdentifier>>;
     CHECK(ParseSeparated<CommaSeparated<Optional>>(u8"auto") == "auto");
     CHECK(ParseSeparated<CommaSeparated<Optional>>(u8"auto, a") == "auto, a");
     CHECK(ParseSeparated<CommaSeparated<Optional>>(u8"auto,") == "<null>");

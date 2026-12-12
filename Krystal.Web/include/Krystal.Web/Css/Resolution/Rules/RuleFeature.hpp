@@ -31,6 +31,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
@@ -141,7 +142,7 @@ namespace krys::web::css
 
 #pragma pack(pop)
 
-  using PseudoClassInvalidationKey = std::tuple<uint32, uint8, CSSOMStringAtom>;
+  using PseudoClassInvalidationKey = Tuple<uint32, uint8, CSSOMStringAtom>;
 
   struct PseudoClassInvalidationKeyHash
   {
@@ -210,9 +211,9 @@ namespace krys::web::css
   private:
     struct SelectorFeatures
     {
-      using InvalidationFeature = std::tuple<const css::Selector *, css::MatchElement, css::IsNegation>;
+      using InvalidationFeature = Tuple<const css::Selector *, css::MatchElement, css::IsNegation>;
       using HasInvalidationFeature =
-        std::tuple<const css::Selector *, css::MatchElement, css::IsNegation, DoesBreakScope>;
+        Tuple<const css::Selector *, css::MatchElement, css::IsNegation, DoesBreakScope>;
 
       List<InvalidationFeature> Ids;
       List<InvalidationFeature> Classes;

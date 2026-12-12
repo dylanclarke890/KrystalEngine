@@ -4,6 +4,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
@@ -15,7 +16,6 @@
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -37,9 +37,9 @@ namespace krys::web::css::specified
   // repeat( [ <integer [1,∞]> | auto-fill | auto-fit ] , [ <line-names>? <track-size> ]+ <line-names>? ), or
   // only line names in a subgrid.
   // https://drafts.csswg.org/css-grid-2/#funcdef-repeat
-  using GridRepeatFunction = FunctionNotation<
-    KeywordId::Repeat,
-    CommaSeparated<std::tuple<GridRepeatCount, SpaceSeparated<SmallList<GridRepeatItem, 0>>>>>;
+  using GridRepeatFunction =
+    FunctionNotation<KeywordId::Repeat,
+                     CommaSeparated<Tuple<GridRepeatCount, SpaceSeparated<SmallList<GridRepeatItem, 0>>>>>;
 
   using GridTrackListItem = Variant<GridTrackSize, GridLineNames, GridRepeatFunction>;
 
@@ -48,7 +48,7 @@ namespace krys::web::css::specified
   using GridTrackList = SpaceSeparated<SmallList<GridTrackListItem, 0>>;
 
   /// @brief `subgrid` and its lines' names; without any, it's the keyword alone.
-  using GridSubgrid = SpaceSeparated<std::tuple<keywords::Subgrid, GridTrackList>>;
+  using GridSubgrid = SpaceSeparated<Tuple<keywords::Subgrid, GridTrackList>>;
 
   /// @brief `grid-template-columns`' and `grid-template-rows`' value.
   // none | <track-list> | <auto-track-list> | subgrid <line-name-list>?

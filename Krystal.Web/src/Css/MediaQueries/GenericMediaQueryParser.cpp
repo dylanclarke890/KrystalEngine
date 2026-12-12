@@ -24,6 +24,7 @@
 
 #include "Krystal.Web/Css/MediaQueries/GenericMediaQueryParser.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/CSSOM/IsImportant.hpp"
 #include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
@@ -307,7 +308,7 @@ namespace krys::web::css::mq
     auto state = PropertyParserState {.Context = context};
 
     // A ratio without its second number is a number here.
-    using NumberPair = std::tuple<specified::Number<NonNegative>, specified::Number<NonNegative>>;
+    using NumberPair = Tuple<specified::Number<NonNegative>, specified::Number<NonNegative>>;
     if (auto value = Parse<SlashSeparated<NumberPair>>(tokens, state))
     {
       return FeatureValue {specified::Ratio {get<0>(*value), get<1>(*value)}};

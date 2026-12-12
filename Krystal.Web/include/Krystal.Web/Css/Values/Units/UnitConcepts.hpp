@@ -27,7 +27,7 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include <tuple>
+#include "Krystal.Core/Types/Tuple.hpp"
 #include <type_traits>
 
 namespace krys::web::css
@@ -65,7 +65,7 @@ namespace krys::web::css
     };
 
     template <typename T, typename... Ts>
-    struct ContainsInTuple<T, std::tuple<Ts...>> : std::bool_constant<(SameType<T, Ts> || ...)>
+    struct ContainsInTuple<T, Tuple<Ts...>> : std::bool_constant<(SameType<T, Ts> || ...)>
     {
     };
   }

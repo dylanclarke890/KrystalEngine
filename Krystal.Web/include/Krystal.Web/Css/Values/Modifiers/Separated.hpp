@@ -28,6 +28,7 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include <array>
 #include <cstddef>
-#include <tuple>
 #include <utility>
 
 namespace krys::web::css
@@ -88,8 +88,8 @@ namespace krys::web::css
   template <typename... Ts>
   KRYS_NODISCARD constexpr auto CreateSpaceSeparated(Ts &&...parts) noexcept
   {
-    using Tuple = std::tuple<remove_cvref_t<Ts>...>;
-    return SpaceSeparated<Tuple>(Tuple(std::forward<Ts>(parts)...));
+    using Parts = Tuple<remove_cvref_t<Ts>...>;
+    return SpaceSeparated<Parts>(Parts(std::forward<Ts>(parts)...));
   }
 
   template <size_t I, ValueSeparator TSeparator, typename T>

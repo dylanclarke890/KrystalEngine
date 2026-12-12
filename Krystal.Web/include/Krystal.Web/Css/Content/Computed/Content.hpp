@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/CounterStyles/Computed/CounterStyle.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include <tuple>
 
 namespace krys::web::css
 {
@@ -208,10 +208,10 @@ namespace krys::web::css::computed
 
     using CounterFunction =
       FunctionNotation<KeywordId::Counter,
-                       CommaSeparated<std::tuple<CustomIdentifier, Maybe<computed::CounterStyle>>>>;
+                       CommaSeparated<Tuple<CustomIdentifier, Maybe<computed::CounterStyle>>>>;
     using CountersFunction = FunctionNotation<
       KeywordId::Counters,
-      CommaSeparated<std::tuple<CustomIdentifier, CSSOMStringAtom, Maybe<computed::CounterStyle>>>>;
+      CommaSeparated<Tuple<CustomIdentifier, CSSOMStringAtom, Maybe<computed::CounterStyle>>>>;
 
     if (Separator.View().empty())
     {

@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/BackgroundOrigin.hpp"
@@ -135,7 +136,7 @@ namespace krys::web::css::tests
     {
       // Each kind is copied, moved, assigned over and compared.
       for (const auto &[id, text, other] :
-           std::initializer_list<std::tuple<PropertyId, utf8_stringview, utf8_stringview>> {
+           std::initializer_list<Tuple<PropertyId, utf8_stringview, utf8_stringview>> {
              {PropertyId::Display, u8"block", u8"flex"},
              {PropertyId::Opacity, u8"0.5", u8"0.25"},
              {PropertyId::Width, u8"10px", u8"auto"},

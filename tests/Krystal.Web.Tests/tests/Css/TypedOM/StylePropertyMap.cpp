@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Css/TypedOM/StylePropertyMap.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web.Tests/Css/CSSOMTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleRule.hpp"
@@ -195,9 +196,9 @@ namespace krys::web::css::tests
     SECTION("lists of every kind are appended to")
     {
       for (auto [property, first, second, joined] :
-           {std::tuple {u8"background-image", u8"url(a.png)", u8"none", "url(\"a.png\"), none"},
-            std::tuple {u8"grid-auto-rows", u8"1px", u8"2fr", "1px 2fr"},
-            std::tuple {u8"content", u8"'a'", u8"open-quote", "\"a\" open-quote"}})
+           {Tuple {u8"background-image", u8"url(a.png)", u8"none", "url(\"a.png\"), none"},
+            Tuple {u8"grid-auto-rows", u8"1px", u8"2fr", "1px 2fr"},
+            Tuple {u8"content", u8"'a'", u8"open-quote", "\"a\" open-quote"}})
       {
         REQUIRE_FALSE(map.Set(property, Strings({first})).HasException());
         REQUIRE_FALSE(map.Append(property, Strings({second})).HasException());

@@ -34,6 +34,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Images/Generic/Gradient.hpp"
@@ -46,7 +47,6 @@
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -106,8 +106,8 @@ namespace krys::web::css::specified
 
   struct LinearGradient
   {
-    using GradientLineType = Variant<Angle<>, HorizontalSide, VerticalSide,
-                                     SpaceSeparated<std::tuple<HorizontalSide, VerticalSide>>>;
+    using GradientLineType =
+      Variant<Angle<>, HorizontalSide, VerticalSide, SpaceSeparated<Tuple<HorizontalSide, VerticalSide>>>;
 
     GradientColorInterpolationMethod ColourInterpolationMethod;
     GradientLineType GradientLine;

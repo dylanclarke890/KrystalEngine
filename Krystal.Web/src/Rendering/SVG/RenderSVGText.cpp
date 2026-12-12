@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -113,7 +114,7 @@ namespace krys::web
       }
     }
 
-    KRYS_NODISCARD std::tuple<SVGTextLayoutAttributes *, SVGTextLayoutAttributes *>
+    KRYS_NODISCARD Tuple<SVGTextLayoutAttributes *, SVGTextLayoutAttributes *>
       FindPreviousAndNextAttributes(RenderElement &root, RenderSVGInlineText &locateElement) noexcept
     {
       SVGTextLayoutAttributes *previous = nullptr;

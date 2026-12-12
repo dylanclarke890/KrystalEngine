@@ -28,9 +28,9 @@
 #include "Krystal.Web/Css/Images/Computed/Gradient.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include <tuple>
 
 #include "Krystal.Colour/ColourInterpolation.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
@@ -930,7 +930,7 @@ namespace krys::web::css
         }
         krys_unreachable();
       },
-      [&](const SpaceSeparated<std::tuple<computed::HorizontalSide, computed::VerticalSide>> &pair)
+      [&](const SpaceSeparated<Tuple<computed::HorizontalSide, computed::VerticalSide>> &pair)
         -> std::pair<PointF, PointF>
       {
         float rise = size.Width();

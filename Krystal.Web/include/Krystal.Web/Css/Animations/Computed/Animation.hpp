@@ -28,6 +28,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Web/Css/Animations/Computed/SingleAnimationDelay.hpp"
 #include "Krystal.Web/Css/Animations/Computed/SingleAnimationDuration.hpp"
@@ -312,7 +313,7 @@ namespace krys::web::css::computed
     constexpr static auto ComputedValueUsesUsedValues = false;
     constexpr static auto BaseProperty = PropertyNameConstant<PropertyId::AnimationName> {};
     constexpr static auto Properties =
-      std::tuple {KRYS_FOR_EACH_ANIMATION_PROPERTY(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY)};
+      Tuple {KRYS_FOR_EACH_ANIMATION_PROPERTY(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY)};
 
     KRYS_NODISCARD static Animation Clone(const Animation &other) noexcept
     {

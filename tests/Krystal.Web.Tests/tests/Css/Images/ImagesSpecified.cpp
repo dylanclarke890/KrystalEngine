@@ -1,4 +1,5 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web.Tests/Css/ColorTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/PositionTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
@@ -6,7 +7,6 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
-#include <tuple>
 
 namespace krys::web::css::tests
 {
@@ -84,7 +84,7 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(Linear(css::specified::HorizontalSide::Left))
           == u8"linear-gradient(to left, red, blue)");
     CHECK(SerialiseForTest(
-            Linear(SpaceSeparated<std::tuple<css::specified::HorizontalSide, css::specified::VerticalSide>> {
+            Linear(SpaceSeparated<Tuple<css::specified::HorizontalSide, css::specified::VerticalSide>> {
               css::specified::HorizontalSide::Right, css::specified::VerticalSide::Top}))
           == u8"linear-gradient(to right top, red, blue)");
 

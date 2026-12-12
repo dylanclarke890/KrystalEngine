@@ -31,6 +31,7 @@
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/Css/CSSOM/Rule.hpp"
@@ -58,7 +59,6 @@
 #include "Krystal.Web/Graphics/Fonts/FontFeatureValues.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include <algorithm>
-#include <tuple>
 
 namespace krys::web::css
 {
@@ -114,7 +114,7 @@ namespace krys::web::css
         { return FontSelectionRange {ItalicValue()}; }, [&](const specified::FontObliqueWithAngle &oblique)
         { return FontSelectionRange {resolve(get<1>(oblique))}; },
         [&](const SpaceSeparated<
-            std::tuple<keywords::Oblique, specified::FontObliqueAngle, specified::FontObliqueAngle>> &oblique)
+            Tuple<keywords::Oblique, specified::FontObliqueAngle, specified::FontObliqueAngle>> &oblique)
         { return FontSelectionRange {resolve(get<1>(oblique)), resolve(get<2>(oblique))}; });
     }
 

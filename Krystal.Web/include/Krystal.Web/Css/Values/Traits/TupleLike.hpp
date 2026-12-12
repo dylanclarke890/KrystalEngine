@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Core/Visitor.hpp"
@@ -37,7 +38,6 @@
 #include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 #include "Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp"
 #include <array>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -62,7 +62,7 @@ namespace krys::web::css
   concept TupleLike = TreatAsTupleLike<T> || ShapeOf<T> == ShapeKind::Tuple;
 
   template <typename... Ts>
-  constexpr inline bool TreatAsTupleLike<std::tuple<Ts...>> = true;
+  constexpr inline bool TreatAsTupleLike<Tuple<Ts...>> = true;
 
   template <typename T, size_t N>
   constexpr inline bool TreatAsTupleLike<std::array<T, N>> = true;
@@ -105,7 +105,7 @@ namespace krys::web::css
     {
       if (GetPart<0>(value) != GetPart<1>(value))
       {
-        SerialiseOnTupleLike(builder, std::tuple {GetPart<0>(value), GetPart<1>(value)}, separator,
+        SerialiseOnTupleLike(builder, Tuple {GetPart<0>(value), GetPart<1>(value)}, separator,
                              std::forward<TContext>(context)...);
         return;
       }
@@ -117,21 +117,21 @@ namespace krys::web::css
       if (GetPart<3>(value) != GetPart<1>(value))
       {
         SerialiseOnTupleLike(
-          builder, std::tuple {GetPart<0>(value), GetPart<1>(value), GetPart<2>(value), GetPart<3>(value)},
+          builder, Tuple {GetPart<0>(value), GetPart<1>(value), GetPart<2>(value), GetPart<3>(value)},
           separator, std::forward<TContext>(context)...);
         return;
       }
 
       if (GetPart<2>(value) != GetPart<0>(value))
       {
-        SerialiseOnTupleLike(builder, std::tuple {GetPart<0>(value), GetPart<1>(value), GetPart<2>(value)},
+        SerialiseOnTupleLike(builder, Tuple {GetPart<0>(value), GetPart<1>(value), GetPart<2>(value)},
                              separator, std::forward<TContext>(context)...);
         return;
       }
 
       if (GetPart<1>(value) != GetPart<0>(value))
       {
-        SerialiseOnTupleLike(builder, std::tuple {GetPart<0>(value), GetPart<1>(value)}, separator,
+        SerialiseOnTupleLike(builder, Tuple {GetPart<0>(value), GetPart<1>(value)}, separator,
                              std::forward<TContext>(context)...);
         return;
       }

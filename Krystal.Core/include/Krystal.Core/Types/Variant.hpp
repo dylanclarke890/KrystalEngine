@@ -22,13 +22,14 @@
  * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
  * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
- * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. 
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
 #pragma once
 
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include <tuple>
 #include <utility>
@@ -41,7 +42,7 @@ namespace krys
 
   template <typename... Types>
   using VariantOrSingle =
-    conditional_t<(sizeof...(Types) == 1), std::tuple_element_t<0, std::tuple<Types...>>, Variant<Types...>>;
+    conditional_t<(sizeof...(Types) == 1), std::tuple_element_t<0, Tuple<Types...>>, Variant<Types...>>;
 
   // `HoldsAlternative<T/I>` are namespaced versions of `std::holds_alternative<T/I>` that work with any
   // "variant-like".

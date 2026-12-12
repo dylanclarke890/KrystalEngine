@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Transforms/Specified/Rotate.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -31,7 +32,6 @@
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include <tuple>
 
 namespace krys::web::css::traits
 {
@@ -122,17 +122,17 @@ namespace krys::web::css::traits
       }
       else if (!isAlong(2uz))
       {
-        return create(SpaceSeparated<std::tuple<Number, Number, Number, Angle>> {
+        return create(SpaceSeparated<Tuple<Number, Number, Number, Angle>> {
           krys::move(vector[0]), krys::move(vector[1]), krys::move(vector[2]), krys::move(*angle)});
       }
     }
     if (axis == KeywordId::X)
     {
-      return create(SpaceSeparated<std::tuple<keywords::X, Angle>> {keywords::X {}, krys::move(*angle)});
+      return create(SpaceSeparated<Tuple<keywords::X, Angle>> {keywords::X {}, krys::move(*angle)});
     }
     if (axis == KeywordId::Y)
     {
-      return create(SpaceSeparated<std::tuple<keywords::Y, Angle>> {keywords::Y {}, krys::move(*angle)});
+      return create(SpaceSeparated<Tuple<keywords::Y, Angle>> {keywords::Y {}, krys::move(*angle)});
     }
     return create(krys::move(*angle));
   }
