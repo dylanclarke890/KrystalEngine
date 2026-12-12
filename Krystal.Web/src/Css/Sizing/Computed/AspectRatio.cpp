@@ -37,12 +37,12 @@ namespace krys::web::css::traits
     ToComputed<computed::AspectRatio>::operator()(const specified::AspectRatio &aspectRatio,
                                                   const StyleBuilderState &state) noexcept
   {
-    if (!aspectRatio.Ratio)
+    if (!aspectRatio.Get<specified::Ratio>())
     {
       return keywords::Auto {};
     }
-    auto ratio = css::ToComputed<computed::Ratio>(*aspectRatio.Ratio, state);
-    if (aspectRatio.Auto)
+    auto ratio = css::ToComputed<computed::Ratio>(*aspectRatio.Get<specified::Ratio>(), state);
+    if (aspectRatio.Get<keywords::Auto>())
     {
       return {keywords::Auto {}, ratio};
     }

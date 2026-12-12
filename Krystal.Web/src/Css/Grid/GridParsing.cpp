@@ -168,20 +168,21 @@ namespace krys::web::css::parse_property
   KRYS_NODISCARD static specified::GridAutoFlow CreateGridShorthandAutoFlow(KeywordId direction,
                                                                             bool dense) noexcept
   {
-    specified::GridAutoFlowKeywords flow;
+    Maybe<specified::GridAutoFlowDirection> flowDirection;
     if (direction == KeywordId::Column)
     {
-      flow.Direction = keywords::Column {};
+      flowDirection = keywords::Column {};
     }
     else if (!dense)
     {
-      flow.Direction = keywords::Row {};
+      flowDirection = keywords::Row {};
     }
+    Maybe<keywords::Dense> flowDense;
     if (dense)
     {
-      flow.Dense = keywords::Dense {};
+      flowDense = keywords::Dense {};
     }
-    return specified::GridAutoFlow {krys::move(flow)};
+    return specified::GridAutoFlow {specified::GridAutoFlowKeywords {flowDirection, flowDense}};
   }
 
   bool ConsumeGridItemPositionShorthand(TokenRange &tokens, PropertyParserState &state,

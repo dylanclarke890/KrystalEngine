@@ -56,19 +56,19 @@ namespace krys::web::css::traits
       [](const specified::TextDecorationLineKeywords &combination) -> computed::TextDecorationLine
       {
         EnumSet<Flag> flags;
-        if (combination.Underline)
+        if (combination.Get<keywords::Underline>())
         {
           flags.Add(Flag::Underline);
         }
-        if (combination.Overline)
+        if (combination.Get<keywords::Overline>())
         {
           flags.Add(Flag::Overline);
         }
-        if (combination.LineThrough)
+        if (combination.Get<keywords::LineThrough>())
         {
           flags.Add(Flag::LineThrough);
         }
-        if (combination.Blink)
+        if (combination.Get<keywords::Blink>())
         {
           flags.Add(Flag::Blink);
         }

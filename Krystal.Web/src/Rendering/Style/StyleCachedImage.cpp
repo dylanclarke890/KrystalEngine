@@ -74,7 +74,10 @@ namespace krys::web
     _requested = true;
 
     auto requestOptions = options;
-    css::specified::ApplyModifiersToLoaderOptions(_url.Modifiers, requestOptions);
+    if (_url.Modifiers)
+    {
+      css::specified::ApplyModifiersToLoaderOptions(*_url.Modifiers, requestOptions);
+    }
     CachedResourceRequest request {net::ResourceRequest {_url.Resolved}, requestOptions};
     request.SetInitiatorType(_initiatorType.View().empty() ? CachedResourceRequestInitiatorTypes::CSS
                                                            : _initiatorType.View());

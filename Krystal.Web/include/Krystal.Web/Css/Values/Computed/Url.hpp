@@ -48,7 +48,7 @@ namespace krys::web::css::computed
   struct Url
   {
     net::Url Resolved;
-    specified::UrlModifiers Modifiers;
+    Maybe<specified::UrlModifiers> Modifiers;
 
     KRYS_NODISCARD bool operator==(const Url &) const noexcept = default;
   };

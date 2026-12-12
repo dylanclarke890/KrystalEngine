@@ -27,6 +27,7 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
@@ -41,11 +42,6 @@ namespace krys::web
 namespace krys::web::css
 {
   class StyleBuilderState;
-}
-
-namespace krys::web::css::specified
-{
-  struct OffsetRotate;
 }
 
 namespace krys::web::css::computed

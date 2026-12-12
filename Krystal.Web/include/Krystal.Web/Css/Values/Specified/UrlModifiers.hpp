@@ -27,6 +27,7 @@
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
@@ -56,34 +57,10 @@ namespace krys::web::css::specified
             keywords::UnsafeUrl>;
   using UrlReferrerPolicyFunction = FunctionNotation<KeywordId::ReferrerPolicy, UrlReferrerPolicyParameters>;
 
-  /// @brief The request modifiers of a `<url>`.
+  /// @brief The request modifiers of a `<url>`, each at most once.
   // https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier
   // <request-url-modifier> = <cross-origin-modifier> | <integrity-modifier> | <referrer-policy-modifier>
-  struct UrlModifiers
-  {
-    Maybe<UrlCrossOriginFunction> CrossOrigin;
-    Maybe<UrlIntegrityFunction> Integrity;
-    Maybe<UrlReferrerPolicyFunction> ReferrerPolicy;
-
-    KRYS_NODISCARD bool operator==(const UrlModifiers &) const noexcept = default;
-  };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const UrlModifiers &value) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return value.CrossOrigin;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Integrity;
-    }
-    else if constexpr (I == 2)
-    {
-      return value.ReferrerPolicy;
-    }
-  }
+  using UrlModifiers = AnyOf<UrlCrossOriginFunction, UrlIntegrityFunction, UrlReferrerPolicyFunction>;
 
   /// @brief Applies the URL request modifier steps of @p modifiers to @p loaderOptions.
   void ApplyModifiersToLoaderOptions(const UrlModifiers &modifiers,
@@ -93,17 +70,6 @@ namespace krys::web::css::specified
 namespace krys::web::css::traits
 {
   /// @brief At least one modifier, each at most once and in any order.
-  template <>
-  struct Parse<specified::UrlModifiers>
-  {
-    KRYS_NODISCARD Maybe<specified::UrlModifiers> operator()(TokenRange &, PropertyParserState &,
-                                                             const NumberParsingOptions &) noexcept;
-  };
-
-  template <>
-  struct Serialise<specified::UrlModifiers> : SerialiseSeparated<ValueSeparator::Space>
-  {
-  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::UrlModifiers, 3uz)

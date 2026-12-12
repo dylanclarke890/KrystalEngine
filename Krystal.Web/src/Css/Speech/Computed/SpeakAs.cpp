@@ -37,18 +37,18 @@ namespace krys::web::css::traits
       [](const specified::SpeakAsKeywords &combination) -> computed::SpeakAs
       {
         computed::SpeakAs::Set result;
-        if (combination.SpellOut)
+        if (combination.Get<keywords::SpellOut>())
         {
           result->Add(SpeakAsValue::SpellOut);
         }
-        if (combination.Digits)
+        if (combination.Get<keywords::Digits>())
         {
           result->Add(SpeakAsValue::Digits);
         }
-        if (combination.Punctuation)
+        if (combination.Get<specified::SpeakAsPunctuation>())
         {
           result->Add(krys::SwitchOn(
-            *combination.Punctuation,
+            *combination.Get<specified::SpeakAsPunctuation>(),
             [](keywords::LiteralPunctuation) { return SpeakAsValue::LiteralPunctuation; },
             [](keywords::NoPunctuation) { return SpeakAsValue::NoPunctuation; }));
         }

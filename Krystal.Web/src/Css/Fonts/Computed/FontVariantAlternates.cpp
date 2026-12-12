@@ -45,7 +45,6 @@ namespace krys::web::css
       }
 
       const auto &values = alternates.GetPlatform().GetValues();
-      specified::FontVariantAlternatesFeatures features;
       auto setName = []<typename TFunction>(Maybe<TFunction> &function, const Maybe<CSSOMString> &name)
       {
         if (name)
@@ -65,17 +64,26 @@ namespace krys::web::css
                                                    { return CustomIdentifier {CSSOMStringAtom {name}}; }))};
         }
       };
-      setName(features.Stylistic, values.Stylistic);
+      Maybe<specified::StylisticFunction> stylistic;
+      Maybe<keywords::HistoricalForms> historicalForms;
+      Maybe<specified::StylesetFunction> styleset;
+      Maybe<specified::CharacterVariantFunction> characterVariant;
+      Maybe<specified::SwashFunction> swash;
+      Maybe<specified::OrnamentsFunction> ornaments;
+      Maybe<specified::AnnotationFunction> annotation;
+      setName(stylistic, values.Stylistic);
       if (values.HistoricalForms)
       {
-        features.HistoricalForms.emplace();
+        historicalForms.emplace();
       }
-      setNames(features.Styleset, values.Styleset);
-      setNames(features.CharacterVariant, values.CharacterVariant);
-      setName(features.Swash, values.Swash);
-      setName(features.Ornaments, values.Ornaments);
-      setName(features.Annotation, values.Annotation);
-      return features;
+      setNames(styleset, values.Styleset);
+      setNames(characterVariant, values.CharacterVariant);
+      setName(swash, values.Swash);
+      setName(ornaments, values.Ornaments);
+      setName(annotation, values.Annotation);
+      return specified::FontVariantAlternatesFeatures {
+        krys::move(stylistic), historicalForms,       krys::move(styleset),  krys::move(characterVariant),
+        krys::move(swash),     krys::move(ornaments), krys::move(annotation)};
     }
   }
 }
@@ -110,13 +118,13 @@ namespace krys::web::css::traits
         }
       }
     };
-    setName(values.Stylistic, features->Stylistic);
-    values.HistoricalForms = features->HistoricalForms.has_value();
-    setNames(values.Styleset, features->Styleset);
-    setNames(values.CharacterVariant, features->CharacterVariant);
-    setName(values.Swash, features->Swash);
-    setName(values.Ornaments, features->Ornaments);
-    setName(values.Annotation, features->Annotation);
+    setName(values.Stylistic, features->Get<specified::StylisticFunction>());
+    values.HistoricalForms = features->Get<keywords::HistoricalForms>().has_value();
+    setNames(values.Styleset, features->Get<specified::StylesetFunction>());
+    setNames(values.CharacterVariant, features->Get<specified::CharacterVariantFunction>());
+    setName(values.Swash, features->Get<specified::SwashFunction>());
+    setName(values.Ornaments, features->Get<specified::OrnamentsFunction>());
+    setName(values.Annotation, features->Get<specified::AnnotationFunction>());
     return result;
   }
 

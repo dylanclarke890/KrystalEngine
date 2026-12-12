@@ -53,22 +53,20 @@ namespace krys::web::css::traits
     }
 
     // Both sides of an axis are the axis.
-    const bool block = sides->BlockStart && sides->BlockEnd;
-    const bool inlineAxis = sides->InlineStart && sides->InlineEnd;
-    const bool anyBlock = sides->BlockStart || sides->BlockEnd;
-    const bool anyInline = sides->InlineStart || sides->InlineEnd;
+    const bool blockStart = sides->Get<keywords::BlockStart>().has_value();
+    const bool blockEnd = sides->Get<keywords::BlockEnd>().has_value();
+    const bool inlineStart = sides->Get<keywords::InlineStart>().has_value();
+    const bool inlineEnd = sides->Get<keywords::InlineEnd>().has_value();
+    const bool block = blockStart && blockEnd;
+    const bool inlineAxis = inlineStart && inlineEnd;
+    const bool anyBlock = blockStart || blockEnd;
+    const bool anyInline = inlineStart || inlineEnd;
     if ((block || !anyBlock) && (inlineAxis || !anyInline))
     {
-      specified::MarginTrimAxes axes;
-      if (block)
-      {
-        axes.Block = keywords::Block {};
-      }
-      if (inlineAxis)
-      {
-        axes.Inline = keywords::Inline {};
-      }
-      return MarginTrim {krys::move(axes)};
+      // At least one axis, as there's at least one side.
+      return MarginTrim {
+        specified::MarginTrimAxes {block ? Maybe<keywords::Block> {keywords::Block {}} : null,
+                                   inlineAxis ? Maybe<keywords::Inline> {keywords::Inline {}} : null}};
     }
 
     return MarginTrim {krys::move(*sides)};

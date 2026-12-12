@@ -38,11 +38,11 @@ namespace krys::web::css::traits
       [](const specified::MarginTrimAxes &axes) -> computed::MarginTrim
       {
         computed::MarginTrim::Set result;
-        if (axes.Block)
+        if (axes.Get<keywords::Block>())
         {
           result->Add({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd});
         }
-        if (axes.Inline)
+        if (axes.Get<keywords::Inline>())
         {
           result->Add({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd});
         }
@@ -51,19 +51,19 @@ namespace krys::web::css::traits
       [](const specified::MarginTrimSides &sides) -> computed::MarginTrim
       {
         computed::MarginTrim::Set result;
-        if (sides.BlockStart)
+        if (sides.Get<keywords::BlockStart>())
         {
           result->Add(MarginTrimSide::BlockStart);
         }
-        if (sides.InlineStart)
+        if (sides.Get<keywords::InlineStart>())
         {
           result->Add(MarginTrimSide::InlineStart);
         }
-        if (sides.BlockEnd)
+        if (sides.Get<keywords::BlockEnd>())
         {
           result->Add(MarginTrimSide::BlockEnd);
         }
-        if (sides.InlineEnd)
+        if (sides.Get<keywords::InlineEnd>())
         {
           result->Add(MarginTrimSide::InlineEnd);
         }

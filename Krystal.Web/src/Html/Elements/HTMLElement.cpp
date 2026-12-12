@@ -1319,9 +1319,9 @@ namespace krys::web
   void HTMLElement::AddParsedWidthAndHeightToAspectRatioList(double width, double height,
                                                              css::MutableStyleProperties &style) noexcept
   {
-    style.SetSpecifiedProperty(css::PropertyId::AspectRatio,
-                               css::specified::AspectRatio {.Auto = css::keywords::Auto {},
-                                                            .Ratio = css::specified::Ratio {width, height}});
+    style.SetSpecifiedProperty(
+      css::PropertyId::AspectRatio,
+      css::specified::AspectRatio {css::keywords::Auto {}, css::specified::Ratio {width, height}});
   }
 
   void HTMLElement::ApplyAlignmentAttributeToStyle(DOMStringView alignment,

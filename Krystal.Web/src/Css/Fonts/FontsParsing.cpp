@@ -680,8 +680,15 @@ namespace krys::web::css::parse_property
     Maybe<Property> eastAsianValue;
     Maybe<Property> emojiValue;
 
-    specified::FontVariantLigaturesKeywords ligatures;
-    specified::FontVariantNumericKeywords numeric;
+    Maybe<specified::CommonLigValues> commonLigatures;
+    Maybe<specified::DiscretionaryLigValues> discretionaryLigatures;
+    Maybe<specified::HistoricalLigValues> historicalLigatures;
+    Maybe<specified::ContextualAltValues> contextualAlternates;
+    Maybe<specified::NumericFigureValues> numericFigure;
+    Maybe<specified::NumericSpacingValues> numericSpacing;
+    Maybe<specified::NumericFractionValues> numericFraction;
+    Maybe<keywords::Ordinal> ordinal;
+    Maybe<keywords::SlashedZero> slashedZero;
 
     auto implicitLigatures = IsImplicit::Yes;
     auto implicitNumeric = IsImplicit::Yes;
@@ -714,14 +721,14 @@ namespace krys::web::css::parse_property
       }
 
       // A repeated ligature or numeric keyword matches nothing, so the value is invalid.
-      if (ConsumeAnyOrderComponent(tokens, state, ligatures.Common, ligatures.Discretionary,
-                                   ligatures.Historical, ligatures.Contextual))
+      if (ConsumeAnyOrderComponent(tokens, state, commonLigatures, discretionaryLigatures,
+                                   historicalLigatures, contextualAlternates))
       {
         implicitLigatures = IsImplicit::No;
         continue;
       }
-      if (ConsumeAnyOrderComponent(tokens, state, numeric.Figure, numeric.Spacing, numeric.Fraction,
-                                   numeric.Ordinal, numeric.SlashedZero))
+      if (ConsumeAnyOrderComponent(tokens, state, numericFigure, numericSpacing, numericFraction, ordinal,
+                                   slashedZero))
       {
         implicitNumeric = IsImplicit::No;
         continue;
@@ -748,14 +755,20 @@ namespace krys::web::css::parse_property
     using specified::FontVariantLigatures;
     using specified::FontVariantNumeric;
     result.Add(PropertyId::FontVariantLigatures,
-               implicitLigatures == IsImplicit::Yes ? FontVariantLigatures {keywords::Normal {}}
-                                                    : FontVariantLigatures {krys::move(ligatures)},
+               implicitLigatures == IsImplicit::Yes
+                 ? FontVariantLigatures {keywords::Normal {}}
+                 : FontVariantLigatures {specified::FontVariantLigaturesKeywords {
+                     krys::move(commonLigatures), krys::move(discretionaryLigatures),
+                     krys::move(historicalLigatures), krys::move(contextualAlternates)}},
                implicitLigatures);
     result.Add(PropertyId::FontVariantCaps, krys::move(capsValue));
     result.Add(PropertyId::FontVariantAlternates, krys::move(alternatesValue));
     result.Add(PropertyId::FontVariantNumeric,
-               implicitNumeric == IsImplicit::Yes ? FontVariantNumeric {keywords::Normal {}}
-                                                  : FontVariantNumeric {krys::move(numeric)},
+               implicitNumeric == IsImplicit::Yes
+                 ? FontVariantNumeric {keywords::Normal {}}
+                 : FontVariantNumeric {specified::FontVariantNumericKeywords {
+                     krys::move(numericFigure), krys::move(numericSpacing), krys::move(numericFraction),
+                     ordinal, slashedZero}},
                implicitNumeric);
     result.Add(PropertyId::FontVariantEastAsian, krys::move(eastAsianValue));
     result.Add(PropertyId::FontVariantPosition, krys::move(positionValue));

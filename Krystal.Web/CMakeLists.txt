@@ -1551,7 +1551,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp
   include/Krystal.Web/Css/Values/Modifiers/Coalescing.hpp
   include/Krystal.Web/Css/Values/Modifiers/NumericRange.hpp
-  include/Krystal.Web/Css/Values/Modifiers/ParseAnyOrder.hpp
   include/Krystal.Web/Css/Values/Modifiers/ParseParts.hpp
   include/Krystal.Web/Css/Values/Modifiers/Separated.hpp
   include/Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp

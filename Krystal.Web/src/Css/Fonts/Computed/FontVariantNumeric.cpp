@@ -40,26 +40,30 @@ namespace krys::web::css::traits
       [](const specified::FontVariantNumericKeywords &numeric) -> Computed
       {
         auto figure = FontVariantNumericFigure::Normal;
-        if (numeric.Figure)
+        if (numeric.Get<specified::NumericFigureValues>())
         {
-          figure = numeric.Figure->index() == 0 ? FontVariantNumericFigure::LiningNumbers
-                                                : FontVariantNumericFigure::OldStyleNumbers;
+          figure = numeric.Get<specified::NumericFigureValues>()->index() == 0
+                     ? FontVariantNumericFigure::LiningNumbers
+                     : FontVariantNumericFigure::OldStyleNumbers;
         }
         auto spacing = FontVariantNumericSpacing::Normal;
-        if (numeric.Spacing)
+        if (numeric.Get<specified::NumericSpacingValues>())
         {
-          spacing = numeric.Spacing->index() == 0 ? FontVariantNumericSpacing::ProportionalNumbers
-                                                  : FontVariantNumericSpacing::TabularNumbers;
+          spacing = numeric.Get<specified::NumericSpacingValues>()->index() == 0
+                      ? FontVariantNumericSpacing::ProportionalNumbers
+                      : FontVariantNumericSpacing::TabularNumbers;
         }
         auto fraction = FontVariantNumericFraction::Normal;
-        if (numeric.Fraction)
+        if (numeric.Get<specified::NumericFractionValues>())
         {
-          fraction = numeric.Fraction->index() == 0 ? FontVariantNumericFraction::DiagonalFractions
-                                                    : FontVariantNumericFraction::StackedFractions;
+          fraction = numeric.Get<specified::NumericFractionValues>()->index() == 0
+                       ? FontVariantNumericFraction::DiagonalFractions
+                       : FontVariantNumericFraction::StackedFractions;
         }
-        auto ordinal = numeric.Ordinal ? FontVariantNumericOrdinal::Yes : FontVariantNumericOrdinal::Normal;
-        auto slashedZero =
-          numeric.SlashedZero ? FontVariantNumericSlashedZero::Yes : FontVariantNumericSlashedZero::Normal;
+        auto ordinal = numeric.Get<keywords::Ordinal>() ? FontVariantNumericOrdinal::Yes
+                                                        : FontVariantNumericOrdinal::Normal;
+        auto slashedZero = numeric.Get<keywords::SlashedZero>() ? FontVariantNumericSlashedZero::Yes
+                                                                : FontVariantNumericSlashedZero::Normal;
         return Computed::Platform {figure, spacing, fraction, ordinal, slashedZero};
       });
   }

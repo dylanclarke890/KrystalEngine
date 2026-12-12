@@ -39,18 +39,19 @@ namespace krys::web::css::traits
       [](const specified::TextTransformKeywords &combination) -> computed::TextTransform
       {
         computed::TextTransform::Set result;
-        if (combination.Case)
+        if (combination.Get<specified::TextTransformCase>())
         {
           result->Add(krys::SwitchOn(
-            *combination.Case, [](keywords::Capitalize) { return TextTransformValue::Capitalize; },
+            *combination.Get<specified::TextTransformCase>(),
+            [](keywords::Capitalize) { return TextTransformValue::Capitalize; },
             [](keywords::Uppercase) { return TextTransformValue::Uppercase; },
             [](keywords::Lowercase) { return TextTransformValue::Lowercase; }));
         }
-        if (combination.FullWidth)
+        if (combination.Get<keywords::FullWidth>())
         {
           result->Add(TextTransformValue::FullWidth);
         }
-        if (combination.FullSizeKana)
+        if (combination.Get<keywords::FullSizeKana>())
         {
           result->Add(TextTransformValue::FullSizeKana);
         }

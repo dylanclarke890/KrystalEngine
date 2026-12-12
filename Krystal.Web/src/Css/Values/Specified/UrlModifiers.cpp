@@ -24,7 +24,6 @@
 
 #include "Krystal.Web/Css/Values/Specified/UrlModifiers.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseAnyOrder.hpp"
 #include "Krystal.Web/Loader/ResourceLoaderOptions.hpp"
 
 namespace krys::web::css::specified
@@ -35,24 +34,23 @@ namespace krys::web::css::specified
     // https://www.w3.org/TR/css-values-5/#typedef-request-url-modifier-cross-origin-modifier
     // (Skipped: there's no request mode or credentials mode without a network.)
 
-    if (modifiers.Integrity)
+    if (const auto &integrity = modifiers.Get<UrlIntegrityFunction>())
     {
       // https://www.w3.org/TR/css-values-5/#typedef-request-url-modifier-integrity-modifier
       //
       // The URL request modifier steps for this modifier given request req are to set
       // request's integrity metadata to the given <string>.
-      loaderOptions.Integrity = modifiers.Integrity->Parameters;
+      loaderOptions.Integrity = integrity->Parameters;
     }
 
-    if (modifiers.ReferrerPolicy)
+    if (const auto &referrerPolicy = modifiers.Get<UrlReferrerPolicyFunction>())
     {
       // https://www.w3.org/TR/css-values-5/#typedef-request-url-modifier-referrer-policy-modifier
       //
       // The URL request modifier steps for this modifier given request req are to set
       // request's referrer policy to the ReferrerPolicy that matches the given value.
       loaderOptions.RequestReferrerPolicy = krys::SwitchOn(
-        modifiers.ReferrerPolicy->Parameters,
-        [](keywords::NoReferrer) { return web::ReferrerPolicy::NoReferrer; },
+        referrerPolicy->Parameters, [](keywords::NoReferrer) { return web::ReferrerPolicy::NoReferrer; },
         [](keywords::NoReferrerWhenDowngrade) { return web::ReferrerPolicy::NoReferrerWhenDowngrade; },
         [](keywords::SameOrigin) { return web::ReferrerPolicy::SameOrigin; },
         [](keywords::Origin) { return web::ReferrerPolicy::Origin; }, [](keywords::StrictOrigin)
@@ -61,15 +59,5 @@ namespace krys::web::css::specified
         { return web::ReferrerPolicy::StrictOriginWhenCrossOrigin; },
         [](keywords::UnsafeUrl) { return web::ReferrerPolicy::UnsafeUrl; });
     }
-  }
-}
-
-namespace krys::web::css::traits
-{
-  Maybe<specified::UrlModifiers>
-    Parse<specified::UrlModifiers>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                               const NumberParsingOptions &options) noexcept
-  {
-    return ParseAnyOrder<specified::UrlModifiers> {}(tokens, state, options);
   }
 }

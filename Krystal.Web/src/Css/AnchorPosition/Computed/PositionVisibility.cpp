@@ -42,7 +42,7 @@ namespace krys::web::css::traits
             result->Add(css::ToComputed<computed::PositionVisibilityValue>(*keyword));
           }
         };
-        krys::apply([&](const auto &...keyword) { (add(keyword), ...); }, keywords);
+        ApplyToParts([&](const auto &...keyword) { (add(keyword), ...); }, keywords);
         return result;
       });
   }
