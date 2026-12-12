@@ -204,4 +204,11 @@ namespace krys::web::css::tests
     // An unresolved (current) colour isn't known to be transparent.
     CHECK_FALSE(initial.IsTransparent());
   }
+
+  TEST_CASE("Line widths named by keywords", "[Style][Values][Borders]")
+  {
+    CHECK(computed::LineWidth {keywords::Thin {}} == computed::LineWidth {1_css_px});
+    CHECK(computed::LineWidth {keywords::Medium {}} == computed::LineWidth {3_css_px});
+    CHECK(computed::LineWidth {keywords::Thick {}} == computed::LineWidth {5_css_px});
+  }
 }

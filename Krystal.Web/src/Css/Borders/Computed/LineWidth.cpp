@@ -93,14 +93,10 @@ namespace krys::web::css::traits
                                                                   const StyleBuilderState &state) noexcept
   {
     // Not snapped: `UsedLineWidth` snaps the zoomed width.
-    auto fromKeyword = [](float width) -> computed::LineWidth
-    {
-      return computed::LineWidth::Length {width};
-    };
-
     return krys::SwitchOn(
-      value, [&](keywords::Thin) { return fromKeyword(1.0f); },
-      [&](keywords::Medium) { return fromKeyword(3.0f); }, [&](keywords::Thick) { return fromKeyword(5.0f); },
+      value, [](keywords::Thin keyword) -> computed::LineWidth { return keyword; },
+      [](keywords::Medium keyword) -> computed::LineWidth { return keyword; },
+      [](keywords::Thick keyword) -> computed::LineWidth { return keyword; },
       [&](const auto &number) -> computed::LineWidth
       {
         specified::Length<NonNegative> length {number};

@@ -1022,7 +1022,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Motion/Specified/RayFunction.hpp
   include/Krystal.Web/Css/Multicol/Computed/ColumnCount.hpp
   include/Krystal.Web/Css/Multicol/Computed/ColumnFill.hpp
-  include/Krystal.Web/Css/Multicol/Computed/ColumnRuleWidth.hpp
   include/Krystal.Web/Css/Multicol/Computed/ColumnSpan.hpp
   include/Krystal.Web/Css/Multicol/Computed/ColumnWidth.hpp
   include/Krystal.Web/Css/Multicol/Generic/ColumnFill.hpp
@@ -1434,7 +1433,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/UI/Computed/FieldSizing.hpp
   include/Krystal.Web/Css/UI/Computed/InputSecurity.hpp
   include/Krystal.Web/Css/UI/Computed/OutlineStyle.hpp
-  include/Krystal.Web/Css/UI/Computed/OutlineWidth.hpp
   include/Krystal.Web/Css/UI/Computed/Resize.hpp
   include/Krystal.Web/Css/UI/Computed/UserDrag.hpp
   include/Krystal.Web/Css/UI/Computed/UserModify.hpp

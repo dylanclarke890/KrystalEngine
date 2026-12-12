@@ -134,4 +134,13 @@ namespace krys::web::css::tests
     CHECK(css::BoxAxisForPositionTryOrder(PositionTryOrder::MostInlineSize, vertical)
           == LogicalBoxAxis::Inline);
   }
+
+  TEST_CASE("Position visibility named by keywords", "[Style][Values][AnchorPosition]")
+  {
+    computed::PositionVisibility visibility {keywords::AnchorsValid {}, keywords::NoOverflow {}};
+    CHECK(visibility
+          == computed::PositionVisibility {computed::PositionVisibilityValue::AnchorsValid,
+                                           computed::PositionVisibilityValue::NoOverflow});
+    CHECK(computed::PositionVisibility {keywords::Always {}}.IsAlways());
+  }
 }

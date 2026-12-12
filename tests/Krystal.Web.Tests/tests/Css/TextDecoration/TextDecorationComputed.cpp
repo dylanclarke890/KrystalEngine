@@ -144,4 +144,12 @@ namespace krys::web::css::tests
     // Serialised as a custom ident, although it parses as a string.
     CHECK(Serialised(locale) == "en-GB");
   }
+
+  TEST_CASE("Text emphasis positions named by keywords", "[Style][Values][TextDecoration]")
+  {
+    computed::TextEmphasisPosition position {keywords::Under {}, keywords::Left {}};
+    CHECK(position.Contains(computed::TextEmphasisPositionValue::Under));
+    CHECK(position.Contains(computed::TextEmphasisPositionValue::Left));
+    CHECK_FALSE(position.Contains(computed::TextEmphasisPositionValue::Over));
+  }
 }

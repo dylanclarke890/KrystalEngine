@@ -2449,7 +2449,6 @@
         "accepts-quirky-length": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
-        "render-style-initial-custom": true,
         "render-style-getter-custom": true,
         "render-style-storage-name": "Width",
         "render-style-storage-path": [
@@ -2964,7 +2963,6 @@
         "accepts-quirky-length": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
-        "render-style-initial-custom": true,
         "render-style-getter-custom": true,
         "render-style-storage-name": "Width",
         "render-style-storage-path": [
@@ -3087,7 +3085,6 @@
         "accepts-quirky-length": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
-        "render-style-initial-custom": true,
         "render-style-getter-custom": true,
         "render-style-storage-name": "Width",
         "render-style-storage-path": [
@@ -3317,7 +3314,6 @@
         "accepts-quirky-length": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
-        "render-style-initial-custom": true,
         "render-style-getter-custom": true,
         "render-style-storage-name": "Width",
         "render-style-storage-path": [
@@ -5958,7 +5954,6 @@
       "values": ["thin", "medium", "thick"],
       "codegen-properties": {
         "render-style-initial-constexpr": true,
-        "render-style-initial-custom": true,
         "render-style-getter-custom": true,
         "render-style-getter-inline": false,
         "render-style-storage-path": [
@@ -8030,7 +8025,6 @@
       "values": ["thin", "medium", "thick"],
       "codegen-properties": {
         "render-style-initial-constexpr": true,
-        "render-style-initial-custom": true,
         "render-style-getter-custom": true,
         "render-style-storage-name": "Width",
         "render-style-storage-path": [
@@ -9224,7 +9218,7 @@
       "inherited": true,
       "initial": "over right",
       "codegen-properties": {
-        "render-style-initial-custom": true,
+        "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::TextEmphasisPosition",
@@ -10321,7 +10315,7 @@
       "initial": "anchors-visible",
       "values": ["always", "anchors-valid", "anchors-visible", "no-overflow"],
       "codegen-properties": {
-        "render-style-initial-custom": true,
+        "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::PositionVisibility",

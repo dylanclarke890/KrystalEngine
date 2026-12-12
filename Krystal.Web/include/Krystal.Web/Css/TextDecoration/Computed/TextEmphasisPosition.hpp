@@ -83,6 +83,14 @@ namespace krys::web::css::computed
     {
     }
 
+    /// @brief The position @p keywords name, such as `over right`.
+    template <ValueId... C>
+    requires(sizeof...(C) > 0)
+    constexpr TextEmphasisPosition(KeywordValueConstant<C>... keywords) noexcept
+        : TextEmphasisPosition {{FromKeyword<TextEmphasisPositionValue>(keywords)...}}
+    {
+    }
+
     KRYS_NODISCARD constexpr static TextEmphasisPosition FromRaw(Set::StorageType rawValue) noexcept
     {
       return TextEmphasisPositionValueEnumSet {Set::FromRaw(rawValue)};
@@ -152,11 +160,3 @@ namespace krys::web::css::traits
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextEmphasisPosition)
-
-namespace krys::web::css::computed
-{
-  KRYS_NODISCARD constexpr TextEmphasisPosition InitialTextEmphasisPosition() noexcept
-  {
-    return {TextEmphasisPositionValue::Over, TextEmphasisPositionValue::Right};
-  }
-}
