@@ -306,7 +306,8 @@ namespace krys::web
                                                           LayoutUnit availableFreeSpace,
                                                           uint32 numberOfFlexItems, bool isReversed) noexcept
     {
-      auto resolvedJustifyContent = style.JustifyContent().Resolve(ContentAlignmentNormalBehavior());
+      auto resolvedJustifyContent =
+        css::ToUsed<css::used::ContentAlignment>(style.JustifyContent(), ContentAlignmentNormalBehavior());
       auto justifyContentPosition = resolvedJustifyContent.Position();
       auto justifyContentDistribution = resolvedJustifyContent.Distribution();
 
@@ -769,7 +770,7 @@ namespace krys::web
     }
 
     auto oldStyleAlignItemsIsStretch =
-      oldStyle->AlignItems().Resolve(SelfAlignmentNormalBehavior()).Position()
+      css::ToUsed<css::used::SelfAlignment>(oldStyle->AlignItems(), SelfAlignmentNormalBehavior()).Position()
       == css::used::ItemPosition::Stretch;
     for (auto &flexItem : ChildrenOfType<RenderBox>(*this))
     {
@@ -781,22 +782,12 @@ namespace krys::web
       {
         auto normalBehavior = SelfAlignmentNormalBehavior();
 
-        auto previousAlignment = [&]
-        {
-          if (!flexItem.Style().AlignSelf().IsAuto())
-          {
-            return flexItem.Style().AlignSelf().Resolve(normalBehavior).Position();
-          }
-          return oldStyle->AlignItems().Resolve(normalBehavior).Position();
-        }();
-        auto newAlignment = [&]
-        {
-          if (!flexItem.Style().AlignSelf().IsAuto())
-          {
-            return flexItem.Style().AlignSelf().Resolve(normalBehavior).Position();
-          }
-          return Style().AlignItems().Resolve(normalBehavior).Position();
-        }();
+        auto previousAlignment = css::ToUsed<css::used::SelfAlignment>(flexItem.Style().AlignSelf(),
+                                                                       oldStyle->AlignItems(), normalBehavior)
+                                   .Position();
+        auto newAlignment = css::ToUsed<css::used::SelfAlignment>(flexItem.Style().AlignSelf(),
+                                                                  Style().AlignItems(), normalBehavior)
+                              .Position();
 
         if (previousAlignment == css::used::ItemPosition::Stretch && previousAlignment != newAlignment)
         {
@@ -2942,11 +2933,9 @@ namespace krys::web
     RenderFlexibleBox::OverflowAlignmentForFlexItem(const RenderBox &flexItem) const noexcept
   {
     auto normalBehavior = SelfAlignmentNormalBehavior();
-    if (!flexItem.Style().AlignSelf().IsAuto())
-    {
-      return flexItem.Style().AlignSelf().Resolve(normalBehavior).Overflow();
-    }
-    return Style().AlignItems().Resolve(normalBehavior).Overflow();
+    return css::ToUsed<css::used::SelfAlignment>(flexItem.Style().AlignSelf(), Style().AlignItems(),
+                                                 normalBehavior)
+      .Overflow();
   }
 
   css::used::ItemPosition RenderFlexibleBox::AlignmentForFlexItem(const RenderBox &flexItem) const noexcept
@@ -2954,11 +2943,9 @@ namespace krys::web
     auto align = [&]
     {
       auto normalBehavior = SelfAlignmentNormalBehavior();
-      if (!flexItem.Style().AlignSelf().IsAuto())
-      {
-        return flexItem.Style().AlignSelf().Resolve(normalBehavior).Position();
-      }
-      return Style().AlignItems().Resolve(normalBehavior).Position();
+      return css::ToUsed<css::used::SelfAlignment>(flexItem.Style().AlignSelf(), Style().AlignItems(),
+                                                   normalBehavior)
+        .Position();
     }();
 
     krys_debug_assert(align != css::used::ItemPosition::Auto && align != css::used::ItemPosition::Normal);
@@ -3185,7 +3172,8 @@ namespace krys::web
 
     if (availableFreeSpace < 0)
     {
-      auto resolvedJustifyContent = Style().JustifyContent().Resolve(ContentAlignmentNormalBehavior());
+      auto resolvedJustifyContent =
+        css::ToUsed<css::used::ContentAlignment>(Style().JustifyContent(), ContentAlignmentNormalBehavior());
       auto distribution = resolvedJustifyContent.Distribution();
       auto safety = resolvedJustifyContent.Overflow();
       auto position = ResolveLeftRightAlignment(resolvedJustifyContent.Position(), resolvedJustifyContent,
@@ -3203,7 +3191,8 @@ namespace krys::web
     LayoutUnit lastBaselineMaxAscent;
     Maybe<BaselineAlignmentState> baselineAlignmentState;
 
-    auto resolvedJustifyContent = Style().JustifyContent().Resolve(ContentAlignmentNormalBehavior());
+    auto resolvedJustifyContent =
+      css::ToUsed<css::used::ContentAlignment>(Style().JustifyContent(), ContentAlignmentNormalBehavior());
     auto distribution = resolvedJustifyContent.Distribution();
     bool shouldFlipMainAxis = !IsColumnFlow() && !IsLeftToRightFlow();
     for (size_t i = 0; i < flexLayoutItems.size(); ++i)
@@ -3367,7 +3356,9 @@ namespace krys::web
       Style(), availableFreeSpace, static_cast<uint32>(flexLayoutItems.size()), IsColumnOrRowReverse());
     mainAxisOffset -= LayoutUnit(IsHorizontalFlow() ? VerticalScrollbarWidth() : HorizontalScrollbarHeight());
 
-    auto distribution = Style().JustifyContent().Resolve(ContentAlignmentNormalBehavior()).Distribution();
+    auto distribution =
+      css::ToUsed<css::used::ContentAlignment>(Style().JustifyContent(), ContentAlignmentNormalBehavior())
+        .Distribution();
 
     for (size_t i = 0; i < flexLayoutItems.size(); ++i)
     {
@@ -3395,7 +3386,8 @@ namespace krys::web
       return;
     }
 
-    auto alignedContent = Style().AlignContent().Resolve(ContentAlignmentNormalBehavior());
+    auto alignedContent =
+      css::ToUsed<css::used::ContentAlignment>(Style().AlignContent(), ContentAlignmentNormalBehavior());
     auto position = alignedContent.Position();
     auto distribution = alignedContent.Distribution();
     auto safety = alignedContent.Overflow();

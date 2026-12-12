@@ -36,6 +36,7 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToUsed.hpp"
 
 namespace krys::web::css::specified
 {
@@ -44,6 +45,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
+  struct AlignItems;
+
   /// @brief How a box is aligned in its container, in the block axis. In a byte.
   // <'align-self'> = auto | <overflow-position>? [ normal | <self-position> ] | stretch
   //                  | <baseline-position> | anchor-center
@@ -211,12 +214,6 @@ namespace krys::web::css::computed
       return Positioned() == Position::Normal;
     }
 
-    /// @brief The alignment for layout.
-    /// @param valueForDefault What `auto`, `normal` and `legacy` on its own resolve to, if not themselves.
-    // FIXME: Replace with traits::ToUsed, which resolves every keyword.
-    KRYS_NODISCARD used::SelfAlignment
-      Resolve(Maybe<used::SelfAlignment> valueForDefault = null) const noexcept;
-
     KRYS_NODISCARD constexpr bool operator==(const AlignSelf &) const noexcept = default;
   };
 
@@ -235,5 +232,21 @@ namespace krys::web::css::traits
   struct Serialise<computed::AlignSelf>
   {
     void operator()(StringBuilder &builder, const computed::AlignSelf &value) noexcept;
+  };
+
+  /// @brief The used `align-self`: `auto` behaves as the parent's `align-items`, and `normal` as the
+  /// formatting context says.
+  template <>
+  struct ToUsed<computed::AlignSelf, used::SelfAlignment>
+  {
+    /// @param parentItems The parent box's `align-items`.
+    /// @param normal What `normal` behaves as in the formatting context.
+    KRYS_NODISCARD used::SelfAlignment operator()(const computed::AlignSelf &value,
+                                                  const computed::AlignItems &parentItems,
+                                                  used::SelfAlignment normal) noexcept;
+
+    /// @brief For a box without a parent, or absolutely positioned, where `auto` behaves as `normal`.
+    KRYS_NODISCARD used::SelfAlignment operator()(const computed::AlignSelf &value,
+                                                  used::SelfAlignment normal) noexcept;
   };
 }

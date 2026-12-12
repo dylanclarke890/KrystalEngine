@@ -32,28 +32,6 @@
 #include "Krystal.Web/Css/Align/Specified/Types/LegacyPosition.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
-namespace krys::web::css::computed
-{
-  used::SelfAlignment JustifyItems::Resolve(Maybe<used::SelfAlignment> valueForDefault) const noexcept
-  {
-    switch (Alternative())
-    {
-      case Kind::Positioned: return detail::UsedSelfAlignment(*Positioned(), Overflow(), valueForDefault);
-      case Kind::Normal:     return valueForDefault.value_or(used::ItemPosition::Normal);
-      case Kind::Stretch:    return {used::ItemPosition::Stretch};
-      case Kind::Baseline:   return detail::UsedSelfAlignment(*Baseline());
-      case Kind::Legacy:
-        if (auto position = Legacy())
-        {
-          return {*FromKeywordId<used::ItemPosition>(ToKeywordId(*position)),
-                  used::OverflowAlignment::Default, used::ItemPositionType::Legacy};
-        }
-        return valueForDefault.value_or(used::ItemPosition::Legacy);
-    }
-    krys_unreachable();
-  }
-}
-
 namespace krys::web::css::traits
 {
   computed::JustifyItems
@@ -100,5 +78,28 @@ namespace krys::web::css::traits
         builder.Append(u8"normal");
         return;
     }
+  }
+
+  used::SelfAlignment
+    ToUsed<computed::JustifyItems, used::SelfAlignment>::operator()(const computed::JustifyItems &value,
+                                                                    used::SelfAlignment normal) noexcept
+  {
+    using Kind = computed::JustifyItems::Kind;
+    switch (value.Alternative())
+    {
+      case Kind::Positioned:
+        return computed::detail::UsedSelfAlignment(*value.Positioned(), value.Overflow(), normal);
+      case Kind::Normal:   return normal;
+      case Kind::Stretch:  return {used::ItemPosition::Stretch};
+      case Kind::Baseline: return computed::detail::UsedSelfAlignment(*value.Baseline());
+      case Kind::Legacy:
+        if (auto position = value.Legacy())
+        {
+          return {*FromKeywordId<used::ItemPosition>(ToKeywordId(*position)),
+                  used::OverflowAlignment::Default, used::ItemPositionType::Legacy};
+        }
+        return normal;
+    }
+    krys_unreachable();
   }
 }

@@ -37,6 +37,7 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToUsed.hpp"
 
 namespace krys::web::css::specified
 {
@@ -230,12 +231,6 @@ namespace krys::web::css::computed
       return Alternative() == Kind::Legacy && !Legacy();
     }
 
-    /// @brief The alignment for layout.
-    /// @param valueForDefault What `auto`, `normal` and `legacy` on its own resolve to, if not themselves.
-    // FIXME: Replace with traits::ToUsed, which resolves every keyword.
-    KRYS_NODISCARD used::SelfAlignment
-      Resolve(Maybe<used::SelfAlignment> valueForDefault = null) const noexcept;
-
     KRYS_NODISCARD constexpr bool operator==(const JustifyItems &) const noexcept = default;
   };
 
@@ -254,5 +249,15 @@ namespace krys::web::css::traits
   struct Serialise<computed::JustifyItems>
   {
     void operator()(StringBuilder &builder, const computed::JustifyItems &value) noexcept;
+  };
+
+  /// @brief The `justify-self` that `justify-items` gives the children whose own is `auto`. `legacy` on its
+  /// own behaves as `normal`.
+  template <>
+  struct ToUsed<computed::JustifyItems, used::SelfAlignment>
+  {
+    /// @param normal What `normal` behaves as in the formatting context.
+    KRYS_NODISCARD used::SelfAlignment operator()(const computed::JustifyItems &value,
+                                                  used::SelfAlignment normal) noexcept;
   };
 }

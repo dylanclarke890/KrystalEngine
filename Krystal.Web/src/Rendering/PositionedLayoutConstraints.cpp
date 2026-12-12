@@ -58,8 +58,13 @@ namespace krys::web
         _physicalAxis(selfAxis == LogicalBoxAxis::Inline ? _writingMode.InlineAxis()
                                                          : _writingMode.BlockAxis()),
         _style(selfStyleOverride),
-        _alignment(_containingAxis == LogicalBoxAxis::Inline ? selfStyleOverride.JustifySelf().Resolve()
-                                                             : selfStyleOverride.AlignSelf().Resolve()),
+        // `auto` behaves as `normal` for absolutely positioned boxes; grid containers' children take their
+        // `*-items` below.
+        _alignment(_containingAxis == LogicalBoxAxis::Inline
+                     ? css::ToUsed<css::used::SelfAlignment>(selfStyleOverride.JustifySelf(),
+                                                             css::used::ItemPosition::Normal)
+                     : css::ToUsed<css::used::SelfAlignment>(selfStyleOverride.AlignSelf(),
+                                                             css::used::ItemPosition::Normal)),
         _defaultAnchorBox(NeedsAnchor() ? css::AnchorPositionEvaluator::DefaultAnchorForBox(renderer)
                                         : nullptr),
         _marginBefore(css::computed::MarginEdge::Fixed {0}),
@@ -362,11 +367,8 @@ namespace krys::web
 
       auto itemResolvedAlignSelf = [&]
       {
-        if (!itemStyle.AlignSelf().IsAuto())
-        {
-          return itemStyle.AlignSelf().Resolve(css::used::SelfAlignment {css::used::ItemPosition::Start});
-        }
-        return parent->Style().AlignItems().Resolve(
+        return css::ToUsed<css::used::SelfAlignment>(
+          itemStyle.AlignSelf(), parent->Style().AlignItems(),
           css::used::SelfAlignment {css::used::ItemPosition::Start});
       }();
 
@@ -659,14 +661,12 @@ namespace krys::web
 #endif
       const auto *parentStyle = _renderer.Parent() ? &_renderer.Parent()->Style() : nullptr;
 
-      if (!parentStyle || !_style.AlignSelf().IsAuto())
+      auto start = css::used::SelfAlignment {css::used::ItemPosition::Start};
+      if (!parentStyle)
       {
-        return _style.AlignSelf()
-          .Resolve(css::used::SelfAlignment {css::used::ItemPosition::Start})
-          .Position();
+        return css::ToUsed<css::used::SelfAlignment>(_style.AlignSelf(), start).Position();
       }
-      return parentStyle->AlignItems()
-        .Resolve(css::used::SelfAlignment {css::used::ItemPosition::Start})
+      return css::ToUsed<css::used::SelfAlignment>(_style.AlignSelf(), parentStyle->AlignItems(), start)
         .Position();
     }
 
@@ -768,19 +768,15 @@ namespace krys::web
         _insetBefore = css::computed::InsetEdge::Fixed {0};
         _insetAfter = css::computed::InsetEdge::Fixed {0};
 
-        if (css::used::ItemPosition::Auto == _alignment.Position())
+        if (LogicalBoxAxis::Inline == _containingAxis)
         {
-          if (LogicalBoxAxis::Inline == _containingAxis)
-          {
-            if (auto justifyItems = _container->Style().JustifyItems(); !justifyItems.IsLegacyNone())
-            {
-              _alignment = justifyItems.Resolve();
-            }
-          }
-          else
-          {
-            _alignment = _container->Style().AlignItems().Resolve();
-          }
+          _alignment = css::ToUsed<css::used::SelfAlignment>(
+            _style.JustifySelf(), _container->Style().JustifyItems(), css::used::ItemPosition::Normal);
+        }
+        else
+        {
+          _alignment = css::ToUsed<css::used::SelfAlignment>(
+            _style.AlignSelf(), _container->Style().AlignItems(), css::used::ItemPosition::Normal);
         }
         if (css::used::ItemPosition::Auto == _alignment.Position()
             || css::used::ItemPosition::Normal == _alignment.Position())

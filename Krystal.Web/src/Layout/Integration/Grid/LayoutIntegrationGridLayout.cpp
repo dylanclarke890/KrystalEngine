@@ -270,16 +270,15 @@ namespace krys::web::layout_integration
 
       // Normal and legacy (justify-items' initial value) behave as normal for grid items.
       auto normal = css::used::SelfAlignment {css::used::ItemPosition::Normal};
-      auto usedJustifySelf = !gridItemStyle.JustifySelf().IsAuto()
-                               ? gridItemStyle.JustifySelf().Resolve(normal)
-                               : renderGridStyle.JustifyItems().Resolve(normal);
+      auto usedJustifySelf = css::ToUsed<css::used::SelfAlignment>(gridItemStyle.JustifySelf(),
+                                                                   renderGridStyle.JustifyItems(), normal);
       if (!IsSupportedSelfAlignment(usedJustifySelf))
       {
         return false;
       }
 
-      auto usedAlignSelf = !gridItemStyle.AlignSelf().IsAuto() ? gridItemStyle.AlignSelf().Resolve(normal)
-                                                               : renderGridStyle.AlignItems().Resolve(normal);
+      auto usedAlignSelf = css::ToUsed<css::used::SelfAlignment>(gridItemStyle.AlignSelf(),
+                                                                 renderGridStyle.AlignItems(), normal);
       if (!IsSupportedSelfAlignment(usedAlignSelf))
       {
         return false;

@@ -142,20 +142,14 @@ namespace krys::web::layout
       auto normal = css::used::SelfAlignment {css::used::ItemPosition::Normal};
       auto usedJustifySelf = [&]
       {
-        if (const auto &gridItemJustifySelf = gridItemStyle.JustifySelf(); !gridItemJustifySelf.IsAuto())
-        {
-          return gridItemJustifySelf.Resolve(normal);
-        }
-        return Root().Style().JustifyItems().Resolve(normal);
+        return css::ToUsed<css::used::SelfAlignment>(gridItemStyle.JustifySelf(),
+                                                     Root().Style().JustifyItems(), normal);
       };
 
       auto usedAlignSelf = [&]
       {
-        if (const auto &gridItemAlignSelf = gridItemStyle.AlignSelf(); !gridItemAlignSelf.IsAuto())
-        {
-          return gridItemAlignSelf.Resolve(normal);
-        }
-        return Root().Style().AlignItems().Resolve(normal);
+        return css::ToUsed<css::used::SelfAlignment>(gridItemStyle.AlignSelf(), Root().Style().AlignItems(),
+                                                     normal);
       };
 
       auto inlineAxisSizes = PlacedGridItem::ComputedSizes {

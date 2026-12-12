@@ -72,7 +72,7 @@ namespace krys::web::css::computed::detail
     builder.Append(u8"baseline");
   }
 
-  // FIXME: The rest resolve the computed types' Resolve for layout, until traits::ToUsed replaces it.
+  // The rest resolve them for layout, in their traits::ToUsed.
 
   KRYS_NODISCARD constexpr used::OverflowAlignment UsedOverflow(Maybe<OverflowPosition> overflow) noexcept
   {
@@ -84,16 +84,16 @@ namespace krys::web::css::computed::detail
                                                : used::OverflowAlignment::Unsafe;
   }
 
-  /// @param valueForNormal What `normal` resolves to, if not itself.
+  /// @param normal What `normal` behaves as.
   template <KeywordEnum TPosition>
   KRYS_NODISCARD used::SelfAlignment UsedSelfAlignment(TPosition position, Maybe<OverflowPosition> overflow,
-                                                       Maybe<used::SelfAlignment> valueForNormal) noexcept
+                                                       used::SelfAlignment normal) noexcept
   {
     auto keyword = ToKeywordId(position);
     if (keyword == KeywordId::Normal)
     {
       // `safe normal` and `unsafe normal` keep what `normal` resolves to, with their overflow alignment.
-      auto alignment = valueForNormal.value_or(used::ItemPosition::Normal);
+      auto alignment = normal;
       if (overflow)
       {
         alignment.SetOverflow(UsedOverflow(overflow));

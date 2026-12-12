@@ -683,10 +683,10 @@ namespace krys::web::layout
       {
         auto &flexItem = flexItems[flexItemIndex];
         auto &crossAxis = flexItem.CrossAxis();
-        auto flexItemAlignSelf = flexItem.Style().AlignSelf();
-        auto alignValue = !flexItemAlignSelf.IsAuto()
-                            ? flexItemAlignSelf.Resolve().Position()
-                            : FlexContainerStyle().AlignItems().Resolve().Position();
+        auto alignValue = css::ToUsed<css::used::SelfAlignment>(flexItem.Style().AlignSelf(),
+                                                                FlexContainerStyle().AlignItems(),
+                                                                css::used::ItemPosition::Normal)
+                            .Position();
         // If a flex item has align-self: stretch, its computed cross size property is auto, and neither of
         // its cross-axis margins are auto, the used outer cross size is the used cross size of its flex line,
         // clamped according to the item's used min and max cross sizes. Otherwise, the used cross size is the
@@ -789,7 +789,8 @@ namespace krys::web::layout
       };
       resolveMarginAuto();
 
-      auto justifyContentValue = FlexContainerStyle().JustifyContent().Resolve();
+      auto justifyContentValue = css::ToUsed<css::used::ContentAlignment>(
+        FlexContainerStyle().JustifyContent(), css::used::ContentPosition::Normal);
       auto justifyContentDistribution = justifyContentValue.Distribution();
       auto justifyContentPosition = justifyContentValue.Position();
 
@@ -996,9 +997,8 @@ namespace krys::web::layout
                                                        crossPositionAndMargins[flexItemIndex].Margin());
           auto flexItemOuterCrossPosition = LayoutUnit {};
 
-          auto flexItemAlign = !flexItem.Style().AlignSelf().IsAuto()
-                                 ? flexItem.Style().AlignSelf().Resolve()
-                                 : FlexContainerStyle().AlignItems().Resolve();
+          auto flexItemAlign = css::ToUsed<css::used::SelfAlignment>(
+            flexItem.Style().AlignSelf(), FlexContainerStyle().AlignItems(), css::used::ItemPosition::Normal);
           auto alignSelfPosition = flexItemAlign.Position();
           auto setFallbackValuesIfApplicable = [&]
           {
@@ -1067,7 +1067,8 @@ namespace krys::web::layout
     auto distributableCrossSpace = flexContainerUsedCrossSize - flexLinesCrossSize;
     auto initialOffset = [&]() -> LayoutUnit
     {
-      auto alignContentValue = FlexContainerStyle().AlignContent().Resolve();
+      auto alignContentValue = css::ToUsed<css::used::ContentAlignment>(FlexContainerStyle().AlignContent(),
+                                                                        css::used::ContentPosition::Normal);
       auto alignContentPosition = alignContentValue.Position();
       auto alignContentDistribution = alignContentValue.Distribution();
 

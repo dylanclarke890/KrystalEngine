@@ -1049,7 +1049,8 @@ namespace krys::web
                                                    LayoutUnit &repaintLogicalTop,
                                                    LayoutUnit &repaintLogicalBottom) noexcept
   {
-    auto alignment = Style().AlignContent().Resolve();
+    auto alignment =
+      css::ToUsed<css::used::ContentAlignment>(Style().AlignContent(), css::used::ContentPosition::Normal);
 
     // Exit if no alignment necessary.
     if (alignment.IsNormal() || alignment.IsStartward())

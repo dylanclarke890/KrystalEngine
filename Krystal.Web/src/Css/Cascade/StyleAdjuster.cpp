@@ -774,12 +774,14 @@ namespace krys::web::css
       AdjustSVGElementStyle(style, *element);
     }
 
-    // If the inherited value of justify-items includes the 'legacy' keyword (plus 'left', 'right' or
-    // 'center'), a bare 'legacy' computes to the inherited value. Otherwise it behaves as 'normal'.
-    if (_parentBoxStyle.JustifyItems().Resolve().PositionType() == css::used::ItemPositionType::Legacy
-        && style.JustifyItems().Resolve().Position() == css::used::ItemPosition::Legacy)
+    // A bare `legacy` computes to the inherited value if that's `legacy` with a position, and otherwise to
+    // `normal`.
+    // https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
+    if (style.JustifyItems().IsLegacyNone())
     {
-      style.SetJustifyItems(_parentBoxStyle.JustifyItems());
+      style.SetJustifyItems(_parentBoxStyle.JustifyItems().Legacy()
+                              ? _parentBoxStyle.JustifyItems()
+                              : css::computed::JustifyItems {css::keywords::Normal {}});
     }
 
     style.SetUsedTouchAction(ComputeUsedTouchAction(style, _parentStyle.UsedTouchAction()));

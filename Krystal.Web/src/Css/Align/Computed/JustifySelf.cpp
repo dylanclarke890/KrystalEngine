@@ -24,28 +24,13 @@
  */
 
 #include "Krystal.Web/Css/Align/Computed/JustifySelf.hpp"
+#include "Krystal.Web/Css/Align/Computed/JustifyItems.hpp"
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifySelf.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
-
-namespace krys::web::css::computed
-{
-  used::SelfAlignment JustifySelf::Resolve(Maybe<used::SelfAlignment> valueForDefault) const noexcept
-  {
-    switch (Alternative())
-    {
-      case Kind::Positioned:   return detail::UsedSelfAlignment(*Positioned(), Overflow(), valueForDefault);
-      case Kind::Auto:         return valueForDefault.value_or(used::ItemPosition::Auto);
-      case Kind::Stretch:      return {used::ItemPosition::Stretch};
-      case Kind::Baseline:     return detail::UsedSelfAlignment(*Baseline());
-      case Kind::AnchorCenter: return {used::ItemPosition::AnchorCenter};
-    }
-    krys_unreachable();
-  }
-}
 
 namespace krys::web::css::traits
 {
@@ -77,5 +62,34 @@ namespace krys::web::css::traits
       case Kind::Baseline:     computed::detail::SerialiseBaseline(builder, *value.Baseline()); return;
       case Kind::AnchorCenter: builder.Append(u8"anchor-center"); return;
     }
+  }
+
+  used::SelfAlignment
+    ToUsed<computed::JustifySelf, used::SelfAlignment>::operator()(const computed::JustifySelf &value,
+                                                                   used::SelfAlignment normal) noexcept
+  {
+    using Kind = computed::JustifySelf::Kind;
+    switch (value.Alternative())
+    {
+      case Kind::Positioned:
+        return computed::detail::UsedSelfAlignment(*value.Positioned(), value.Overflow(), normal);
+      case Kind::Auto:         return normal;
+      case Kind::Stretch:      return {used::ItemPosition::Stretch};
+      case Kind::Baseline:     return computed::detail::UsedSelfAlignment(*value.Baseline());
+      case Kind::AnchorCenter: return {used::ItemPosition::AnchorCenter};
+    }
+    krys_unreachable();
+  }
+
+  used::SelfAlignment
+    ToUsed<computed::JustifySelf, used::SelfAlignment>::operator()(const computed::JustifySelf &value,
+                                                                   const computed::JustifyItems &parentItems,
+                                                                   used::SelfAlignment normal) noexcept
+  {
+    if (value.IsAuto())
+    {
+      return css::ToUsed<used::SelfAlignment>(parentItems, normal);
+    }
+    return (*this)(value, normal);
   }
 }

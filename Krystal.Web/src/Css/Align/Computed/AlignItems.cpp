@@ -31,21 +31,6 @@
 #include "Krystal.Web/Css/Align/Specified/AlignItems.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
-namespace krys::web::css::computed
-{
-  used::SelfAlignment AlignItems::Resolve(Maybe<used::SelfAlignment> valueForDefault) const noexcept
-  {
-    switch (Alternative())
-    {
-      case Kind::Positioned: return detail::UsedSelfAlignment(*Positioned(), Overflow(), valueForDefault);
-      case Kind::Normal:     return valueForDefault.value_or(used::ItemPosition::Normal);
-      case Kind::Stretch:    return {used::ItemPosition::Stretch};
-      case Kind::Baseline:   return detail::UsedSelfAlignment(*Baseline());
-    }
-    krys_unreachable();
-  }
-}
-
 namespace krys::web::css::traits
 {
   computed::AlignItems
@@ -74,5 +59,21 @@ namespace krys::web::css::traits
       case Kind::Stretch:  builder.Append(u8"stretch"); return;
       case Kind::Baseline: computed::detail::SerialiseBaseline(builder, *value.Baseline()); return;
     }
+  }
+
+  used::SelfAlignment
+    ToUsed<computed::AlignItems, used::SelfAlignment>::operator()(const computed::AlignItems &value,
+                                                                  used::SelfAlignment normal) noexcept
+  {
+    using Kind = computed::AlignItems::Kind;
+    switch (value.Alternative())
+    {
+      case Kind::Positioned:
+        return computed::detail::UsedSelfAlignment(*value.Positioned(), value.Overflow(), normal);
+      case Kind::Normal:   return normal;
+      case Kind::Stretch:  return {used::ItemPosition::Stretch};
+      case Kind::Baseline: return computed::detail::UsedSelfAlignment(*value.Baseline());
+    }
+    krys_unreachable();
   }
 }

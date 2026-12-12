@@ -37,6 +37,7 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToUsed.hpp"
 
 namespace krys::web::css::specified
 {
@@ -204,12 +205,6 @@ namespace krys::web::css::computed
       return Baseline() == BaselinePreference::First;
     }
 
-    /// @brief The alignment for layout.
-    /// @param valueForNormal What `normal` resolves to, if not itself.
-    // FIXME: Replace with traits::ToUsed, which resolves every keyword.
-    KRYS_NODISCARD used::ContentAlignment
-      Resolve(Maybe<used::ContentAlignment> valueForNormal = null) const noexcept;
-
     KRYS_NODISCARD constexpr bool operator==(const AlignContent &) const noexcept = default;
   };
 
@@ -228,5 +223,14 @@ namespace krys::web::css::traits
   struct Serialise<computed::AlignContent>
   {
     void operator()(StringBuilder &builder, const computed::AlignContent &value) noexcept;
+  };
+
+  /// @brief The used `align-content`: `normal` behaves as the formatting context says.
+  template <>
+  struct ToUsed<computed::AlignContent, used::ContentAlignment>
+  {
+    /// @param normal What `normal` behaves as in the formatting context.
+    KRYS_NODISCARD used::ContentAlignment operator()(const computed::AlignContent &value,
+                                                     used::ContentAlignment normal) noexcept;
   };
 }

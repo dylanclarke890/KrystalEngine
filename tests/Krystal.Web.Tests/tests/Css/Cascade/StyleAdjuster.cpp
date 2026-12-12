@@ -4,6 +4,7 @@
 #include "Krystal.Web.Tests/Css/RuleTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
+#include "Krystal.Web/Css/Align/Computed/JustifyItems.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
@@ -290,6 +291,20 @@ namespace krys::web::css::tests
       CHECK(Adjusted(u8"", &ById(u8"svg"), parent.get())->TextDecorationLineInEffect().IsNone());
       CHECK(Adjusted(u8"", &ById(u8"circle"), parent.get())->TextDecorationLineInEffect()
             == css::computed::TextDecorationLine {css::computed::TextDecorationLine::Flag::Underline});
+    }
+
+    SECTION("A bare legacy justify-items computes from the parent's")
+    {
+      auto legacyParent = Adjusted(u8"justify-items: legacy right", &div);
+      CHECK(legacyParent->JustifyItems().Legacy() == css::computed::LegacyPosition::Right);
+      CHECK(Adjusted(u8"", &div, legacyParent.get(), legacyParent.get())->JustifyItems()
+            == legacyParent->JustifyItems());
+      CHECK(Adjusted(u8"justify-items: legacy", &div, legacyParent.get(), legacyParent.get())->JustifyItems()
+            == legacyParent->JustifyItems());
+
+      // Otherwise it's `normal`.
+      auto centerParent = Adjusted(u8"justify-items: center", &div);
+      CHECK(Adjusted(u8"", &div, centerParent.get(), centerParent.get())->JustifyItems().IsNormal());
     }
 
     SECTION("Touch action")

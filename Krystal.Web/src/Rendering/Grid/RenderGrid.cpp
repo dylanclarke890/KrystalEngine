@@ -176,7 +176,8 @@ namespace krys::web
       }
     }
 
-    if (oldStyle->AlignItems().Resolve(SelfAlignmentNormalBehavior(this)).Position()
+    if (css::ToUsed<css::used::SelfAlignment>(oldStyle->AlignItems(), SelfAlignmentNormalBehavior(this))
+          .Position()
         == css::used::ItemPosition::Stretch)
     {
       // Style changes on the grid container implying stretching (to-stretch) or
@@ -2359,16 +2360,12 @@ namespace krys::web
     auto normalBehavior = stretchingMode == StretchingMode::Any ? SelfAlignmentNormalBehavior(&gridItem)
                                                                 : css::used::ItemPosition::Normal;
 
-    if (!gridItem.Style().AlignSelf().IsAuto())
-    {
-      return gridItem.Style().AlignSelf().Resolve(normalBehavior);
-    }
-
     if (!gridStyle)
     {
       gridStyle = &Style();
     }
-    return gridStyle->AlignItems().Resolve(normalBehavior);
+    return css::ToUsed<css::used::SelfAlignment>(gridItem.Style().AlignSelf(), gridStyle->AlignItems(),
+                                                 normalBehavior);
   }
 
   css::used::SelfAlignment
@@ -2384,16 +2381,12 @@ namespace krys::web
     auto normalBehavior = stretchingMode == StretchingMode::Any ? SelfAlignmentNormalBehavior(&gridItem)
                                                                 : css::used::ItemPosition::Normal;
 
-    if (!gridItem.Style().JustifySelf().IsAuto())
-    {
-      return gridItem.Style().JustifySelf().Resolve(normalBehavior);
-    }
-
     if (!gridStyle)
     {
       gridStyle = &Style();
     }
-    return gridStyle->JustifyItems().Resolve(normalBehavior);
+    return css::ToUsed<css::used::SelfAlignment>(gridItem.Style().JustifySelf(), gridStyle->JustifyItems(),
+                                                 normalBehavior);
   }
 
   bool RenderGrid::AspectRatioPrefersInline(const RenderBox &gridItem, bool blockFlowIsColumnAxis) noexcept
@@ -3080,8 +3073,10 @@ namespace krys::web
   css::used::ContentAlignment RenderGrid::ContentAlignment(GridTrackSizingDirection direction) const noexcept
   {
     return direction == GridTrackSizingDirection::Columns
-             ? Style().JustifyContent().Resolve(ContentAlignmentNormalBehaviorGrid())
-             : Style().AlignContent().Resolve(ContentAlignmentNormalBehaviorGrid());
+             ? css::ToUsed<css::used::ContentAlignment>(Style().JustifyContent(),
+                                                        ContentAlignmentNormalBehaviorGrid())
+             : css::ToUsed<css::used::ContentAlignment>(Style().AlignContent(),
+                                                        ContentAlignmentNormalBehaviorGrid());
   }
 
   ContentAlignmentData

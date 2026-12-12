@@ -152,51 +152,73 @@ namespace krys::web::css::tests
           == "unsafe left");
   }
 
-  TEST_CASE("Computed alignments resolve for layout", "[Style][Values][Align]")
+  TEST_CASE("Computed alignments are used as the formatting context says", "[Style][Values][Align]")
   {
     namespace computed = css::computed;
     namespace keywords = css::keywords;
+    using css::used::ItemPosition;
+    using css::used::OverflowAlignment;
+    using css::used::SelfAlignment;
 
-    SECTION("self and default alignments")
+    SECTION("self alignments")
     {
-      css::used::SelfAlignment fallback {css::used::ItemPosition::End};
-      CHECK(computed::AlignSelf {keywords::Auto {}}.Resolve()
-            == css::used::SelfAlignment {css::used::ItemPosition::Auto});
-      CHECK(computed::AlignSelf {keywords::Auto {}}.Resolve(fallback) == fallback);
-      CHECK(computed::AlignItems {keywords::Normal {}}.Resolve(fallback) == fallback);
-      CHECK(computed::AlignItems {keywords::Stretch {}}.Resolve(fallback)
-            == css::used::SelfAlignment {css::used::ItemPosition::Stretch});
-      CHECK(computed::AlignItems {keywords::Baseline {}}.Resolve()
-            == css::used::SelfAlignment {css::used::ItemPosition::Baseline});
-      CHECK(computed::AlignItems {keywords::Baseline {}, keywords::Last {}}.Resolve()
-            == css::used::SelfAlignment {css::used::ItemPosition::LastBaseline});
-      CHECK(computed::JustifySelf {keywords::Right {}, keywords::Safe {}}.Resolve()
-            == css::used::SelfAlignment {css::used::ItemPosition::Right, css::used::OverflowAlignment::Safe});
-      CHECK(computed::AlignSelf {keywords::Normal {}, keywords::Safe {}}.Resolve(fallback)
-            == css::used::SelfAlignment {fallback.Position(), css::used::OverflowAlignment::Safe});
-      CHECK(computed::JustifyItems {keywords::Legacy {}}.Resolve(fallback) == fallback);
-      CHECK(computed::JustifyItems {keywords::Legacy {}}.Resolve()
-            == css::used::SelfAlignment {css::used::ItemPosition::Legacy});
-      CHECK(computed::JustifyItems {keywords::Legacy {}, keywords::Center {}}.Resolve(fallback)
-            == css::used::SelfAlignment {css::used::ItemPosition::Center,
-                                         css::used::OverflowAlignment::Default,
-                                         css::used::ItemPositionType::Legacy});
+      SelfAlignment normal {ItemPosition::End};
+      auto used = [&](const auto &value)
+      {
+        return css::ToUsed<SelfAlignment>(value, normal);
+      };
+
+      // `auto` behaves as the parent's `*-items`, or as `normal` without one.
+      CHECK(css::ToUsed<SelfAlignment>(computed::AlignSelf {keywords::Auto {}},
+                                       computed::AlignItems {keywords::Center {}}, normal)
+            == SelfAlignment {ItemPosition::Center});
+      CHECK(css::ToUsed<SelfAlignment>(computed::AlignSelf {keywords::Start {}},
+                                       computed::AlignItems {keywords::Center {}}, normal)
+            == SelfAlignment {ItemPosition::Start});
+      CHECK(css::ToUsed<SelfAlignment>(computed::JustifySelf {keywords::Auto {}},
+                                       computed::JustifyItems {keywords::Normal {}}, normal)
+            == normal);
+      CHECK(used(computed::AlignSelf {keywords::Auto {}}) == normal);
+
+      CHECK(used(computed::AlignItems {keywords::Normal {}}) == normal);
+      CHECK(used(computed::AlignItems {keywords::Stretch {}}) == SelfAlignment {ItemPosition::Stretch});
+      CHECK(used(computed::AlignItems {keywords::Baseline {}}) == SelfAlignment {ItemPosition::Baseline});
+      CHECK(used(computed::AlignItems {keywords::Baseline {}, keywords::Last {}})
+            == SelfAlignment {ItemPosition::LastBaseline});
+      CHECK(used(computed::JustifySelf {keywords::Right {}, keywords::Safe {}})
+            == SelfAlignment {ItemPosition::Right, OverflowAlignment::Safe});
+      CHECK(used(computed::AlignSelf {keywords::Normal {}, keywords::Safe {}})
+            == SelfAlignment {normal.Position(), OverflowAlignment::Safe});
+      CHECK(used(computed::JustifyItems {keywords::Legacy {}}) == normal);
+      CHECK(used(computed::JustifyItems {keywords::Legacy {}, keywords::Center {}})
+            == SelfAlignment {ItemPosition::Center, OverflowAlignment::Default,
+                              css::used::ItemPositionType::Legacy});
     }
 
     SECTION("content alignments")
     {
-      css::used::ContentAlignment fallback {css::used::ContentPosition::End};
-      CHECK(computed::AlignContent {keywords::Normal {}}.Resolve(fallback) == fallback);
-      CHECK(computed::AlignContent {keywords::Baseline {}, keywords::Last {}}.Resolve()
+      css::used::ContentAlignment normal {css::used::ContentPosition::End};
+      auto used = [&](const auto &value)
+      {
+        return css::ToUsed<css::used::ContentAlignment>(value, normal);
+      };
+      CHECK(used(computed::AlignContent {keywords::Normal {}}) == normal);
+      CHECK(used(computed::AlignContent {keywords::Baseline {}, keywords::Last {}})
             == css::used::ContentAlignment {css::used::ContentPosition::LastBaseline});
-      CHECK(computed::JustifyContent {keywords::SpaceEvenly {}}.Resolve(fallback)
+      CHECK(used(computed::JustifyContent {keywords::SpaceEvenly {}})
             == css::used::ContentAlignment {css::used::ContentPosition::Normal,
                                             css::used::ContentDistribution::SpaceEvenly});
-      CHECK(computed::JustifyContent {keywords::Left {}, keywords::Unsafe {}}.Resolve()
+      CHECK(used(computed::JustifyContent {keywords::Left {}, keywords::Unsafe {}})
             == css::used::ContentAlignment {css::used::ContentPosition::Left,
                                             css::used::ContentDistribution::Default,
-                                            css::used::OverflowAlignment::Unsafe});
+                                            OverflowAlignment::Unsafe});
     }
+  }
+
+  TEST_CASE("Computed alignments compare what goes with the keyword", "[Style][Values][Align]")
+  {
+    namespace computed = css::computed;
+    namespace keywords = css::keywords;
 
     SECTION("what goes with the keyword is compared")
     {

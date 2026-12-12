@@ -2648,12 +2648,9 @@ namespace krys::web
 
     auto normalBehavior = ContainingBlock()->SelfAlignmentNormalBehavior();
 
-    if (!Style().AlignSelf().IsAuto())
-    {
-      return Style().AlignSelf().Resolve(css::used::SelfAlignment {normalBehavior}).Position()
-             == css::used::ItemPosition::Stretch;
-    }
-    return parentStyle.AlignItems().Resolve(css::used::SelfAlignment {normalBehavior}).Position()
+    return css::ToUsed<css::used::SelfAlignment>(Style().AlignSelf(), parentStyle.AlignItems(),
+                                                 css::used::SelfAlignment {normalBehavior})
+             .Position()
            == css::used::ItemPosition::Stretch;
   }
 
@@ -2694,14 +2691,9 @@ namespace krys::web
       }
 
       auto normalBehavior = containingBlock->SelfAlignmentNormalBehavior(this);
-      if (!style.JustifySelf().IsAuto())
-      {
-        return style.JustifySelf().Resolve(css::used::SelfAlignment {normalBehavior}).Position()
-               == css::used::ItemPosition::Stretch;
-      }
-      return containingBlock->Style()
-               .JustifyItems()
-               .Resolve(css::used::SelfAlignment {normalBehavior})
+      return css::ToUsed<css::used::SelfAlignment>(style.JustifySelf(),
+                                                   containingBlock->Style().JustifyItems(),
+                                                   css::used::SelfAlignment {normalBehavior})
                .Position()
              == css::used::ItemPosition::Stretch;
     }
@@ -2712,12 +2704,9 @@ namespace krys::web
     }
 
     auto normalBehavior = containingBlock->SelfAlignmentNormalBehavior(this);
-    if (!style.AlignSelf().IsAuto())
-    {
-      return style.AlignSelf().Resolve(css::used::SelfAlignment {normalBehavior}).Position()
-             == css::used::ItemPosition::Stretch;
-    }
-    return containingBlock->Style().AlignItems().Resolve(css::used::SelfAlignment {normalBehavior}).Position()
+    return css::ToUsed<css::used::SelfAlignment>(style.AlignSelf(), containingBlock->Style().AlignItems(),
+                                                 css::used::SelfAlignment {normalBehavior})
+             .Position()
            == css::used::ItemPosition::Stretch;
   }
 
@@ -2749,14 +2738,8 @@ namespace krys::web
         return true;
       }
 
-      if (!style.AlignSelf().IsAuto())
-      {
-        return style.AlignSelf().Resolve(css::used::SelfAlignment {normalItemPosition}).Position()
-               == css::used::ItemPosition::Stretch;
-      }
-      return containingBlock->Style()
-               .AlignItems()
-               .Resolve(css::used::SelfAlignment {normalItemPosition})
+      return css::ToUsed<css::used::SelfAlignment>(style.AlignSelf(), containingBlock->Style().AlignItems(),
+                                                   css::used::SelfAlignment {normalItemPosition})
                .Position()
              == css::used::ItemPosition::Stretch;
     }
@@ -2766,14 +2749,8 @@ namespace krys::web
       return true;
     }
 
-    if (!style.JustifySelf().IsAuto())
-    {
-      return style.JustifySelf().Resolve(css::used::SelfAlignment {normalItemPosition}).Position()
-             == css::used::ItemPosition::Stretch;
-    }
-    return containingBlock->Style()
-             .JustifyItems()
-             .Resolve(css::used::SelfAlignment {normalItemPosition})
+    return css::ToUsed<css::used::SelfAlignment>(style.JustifySelf(), containingBlock->Style().JustifyItems(),
+                                                 css::used::SelfAlignment {normalItemPosition})
              .Position()
            == css::used::ItemPosition::Stretch;
   }

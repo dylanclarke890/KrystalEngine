@@ -36,6 +36,7 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToUsed.hpp"
 
 namespace krys::web::css::specified
 {
@@ -197,12 +198,6 @@ namespace krys::web::css::computed
       return Positioned() == Position::Center;
     }
 
-    /// @brief The alignment for layout.
-    /// @param valueForDefault What `auto`, `normal` and `legacy` on its own resolve to, if not themselves.
-    // FIXME: Replace with traits::ToUsed, which resolves every keyword.
-    KRYS_NODISCARD used::SelfAlignment
-      Resolve(Maybe<used::SelfAlignment> valueForDefault = null) const noexcept;
-
     KRYS_NODISCARD constexpr bool operator==(const AlignItems &) const noexcept = default;
   };
 
@@ -221,5 +216,14 @@ namespace krys::web::css::traits
   struct Serialise<computed::AlignItems>
   {
     void operator()(StringBuilder &builder, const computed::AlignItems &value) noexcept;
+  };
+
+  /// @brief The `align-self` that `align-items` gives the children whose own is `auto`.
+  template <>
+  struct ToUsed<computed::AlignItems, used::SelfAlignment>
+  {
+    /// @param normal What `normal` behaves as in the formatting context.
+    KRYS_NODISCARD used::SelfAlignment operator()(const computed::AlignItems &value,
+                                                  used::SelfAlignment normal) noexcept;
   };
 }

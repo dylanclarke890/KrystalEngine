@@ -31,21 +31,6 @@
 #include "Krystal.Web/Css/Align/Specified/AlignContent.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
-namespace krys::web::css::computed
-{
-  used::ContentAlignment AlignContent::Resolve(Maybe<used::ContentAlignment> valueForNormal) const noexcept
-  {
-    switch (Alternative())
-    {
-      case Kind::Positioned:   return detail::UsedContentAlignment(*Positioned(), Overflow());
-      case Kind::Normal:       return valueForNormal.value_or(used::ContentPosition::Normal);
-      case Kind::Baseline:     return detail::UsedContentAlignment(*Baseline());
-      case Kind::Distribution: return detail::UsedContentAlignment(*Distribution());
-    }
-    krys_unreachable();
-  }
-}
-
 namespace krys::web::css::traits
 {
   computed::AlignContent
@@ -75,5 +60,21 @@ namespace krys::web::css::traits
       case Kind::Baseline:     computed::detail::SerialiseBaseline(builder, *value.Baseline()); return;
       case Kind::Distribution: css::Serialise(builder, *value.Distribution()); return;
     }
+  }
+
+  used::ContentAlignment
+    ToUsed<computed::AlignContent, used::ContentAlignment>::operator()(const computed::AlignContent &value,
+                                                                       used::ContentAlignment normal) noexcept
+  {
+    using Kind = computed::AlignContent::Kind;
+    switch (value.Alternative())
+    {
+      case Kind::Positioned:
+        return computed::detail::UsedContentAlignment(*value.Positioned(), value.Overflow());
+      case Kind::Normal:       return normal;
+      case Kind::Baseline:     return computed::detail::UsedContentAlignment(*value.Baseline());
+      case Kind::Distribution: return computed::detail::UsedContentAlignment(*value.Distribution());
+    }
+    krys_unreachable();
   }
 }
