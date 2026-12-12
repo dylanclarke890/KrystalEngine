@@ -9,7 +9,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'row-gap'> = normal | <length-percentage [0,∞]>
-  // https://drafts.csswg.org/css-align/#column-row-gap
+  // <'row-gap'> = normal | <length-percentage [0,∞]> | <line-width>
+  // https://drafts.csswg.org/css-gaps-1/#propdef-row-gap
+  // FIXME: No <line-width> (thin, medium and thick).
   using GapGutter = NumericVariant<LengthPercentage<NonNegative>, keywords::Normal>;
 }

@@ -775,7 +775,7 @@ namespace krys::web::css
     }
 
     // If the inherited value of justify-items includes the 'legacy' keyword (plus 'left', 'right' or
-    // 'center'), 'legacy' computes to the the inherited value. Otherwise, 'auto' computes to 'normal'.
+    // 'center'), a bare 'legacy' computes to the inherited value. Otherwise it behaves as 'normal'.
     if (_parentBoxStyle.JustifyItems().Resolve().PositionType() == css::used::ItemPositionType::Legacy
         && style.JustifyItems().Resolve().Position() == css::used::ItemPosition::Legacy)
     {

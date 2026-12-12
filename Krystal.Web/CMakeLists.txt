@@ -392,14 +392,14 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Specified/AlignContent.hpp
   include/Krystal.Web/Css/Align/Specified/AlignItems.hpp
   include/Krystal.Web/Css/Align/Specified/AlignSelf.hpp
-  include/Krystal.Web/Css/Align/Specified/BaselinePosition.hpp
-  include/Krystal.Web/Css/Align/Specified/ContentDistribution.hpp
-  include/Krystal.Web/Css/Align/Specified/ContentPosition.hpp
   include/Krystal.Web/Css/Align/Specified/JustifyContent.hpp
   include/Krystal.Web/Css/Align/Specified/JustifyItems.hpp
   include/Krystal.Web/Css/Align/Specified/JustifySelf.hpp
-  include/Krystal.Web/Css/Align/Specified/PositionWithOverflow.hpp
-  include/Krystal.Web/Css/Align/Specified/SelfPosition.hpp
+  include/Krystal.Web/Css/Align/Specified/Types/BaselinePosition.hpp
+  include/Krystal.Web/Css/Align/Specified/Types/ContentDistribution.hpp
+  include/Krystal.Web/Css/Align/Specified/Types/ContentPosition.hpp
+  include/Krystal.Web/Css/Align/Specified/Types/PositionWithOverflow.hpp
+  include/Krystal.Web/Css/Align/Specified/Types/SelfPosition.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp
   include/Krystal.Web/Css/AnchorPosition/Generic/PositionTryOrder.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionAreaKeywords.hpp
@@ -1673,8 +1673,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Align/Computed/Internals/SelfAlignment.cpp
   src/Css/Align/Computed/Internals/StyleContentAlignmentData.cpp
   src/Css/Align/Computed/Internals/StyleSelfAlignmentData.cpp
-  src/Css/Align/Specified/BaselinePosition.cpp
   src/Css/Align/Specified/JustifyItems.cpp
+  src/Css/Align/Specified/Types/BaselinePosition.cpp
   src/Css/AnchorPosition/Specified/PositionAreaKeywords.cpp
   src/Css/AnchorPosition/Specified/PositionTryFallback.cpp
   src/Css/Animations/Specified/SingleAnimationName.cpp

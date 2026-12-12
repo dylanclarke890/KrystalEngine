@@ -31,7 +31,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/Align/Specified/AlignSelf.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifySelf.hpp"
-#include "Krystal.Web/Css/Align/Specified/PositionWithOverflow.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/PositionWithOverflow.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"

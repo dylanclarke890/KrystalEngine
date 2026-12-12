@@ -2,9 +2,9 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Align/Specified/BaselinePosition.hpp"
-#include "Krystal.Web/Css/Align/Specified/PositionWithOverflow.hpp"
-#include "Krystal.Web/Css/Align/Specified/SelfPosition.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/BaselinePosition.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/PositionWithOverflow.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/SelfPosition.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"

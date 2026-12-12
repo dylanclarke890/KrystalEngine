@@ -7921,8 +7921,8 @@
         "parser-function": "Parse<css::specified::GapGutter>"
       },
       "specification": {
-        "module": "css-align",
-        "url": "https://drafts.csswg.org/css-align-3/#propdef-column-gap"
+        "module": "css-gaps",
+        "url": "https://drafts.csswg.org/css-gaps-1/#propdef-column-gap"
       }
     },
     "row-gap": {
@@ -7935,8 +7935,8 @@
         "parser-function": "Parse<css::specified::GapGutter>"
       },
       "specification": {
-        "module": "css-align",
-        "url": "https://drafts.csswg.org/css-align-3/#propdef-row-gap"
+        "module": "css-gaps",
+        "url": "https://drafts.csswg.org/css-gaps-1/#propdef-row-gap"
       }
     },
     "gap": {
@@ -7946,8 +7946,8 @@
         "parser-function": "parse_property::ConsumeAlignShorthand"
       },
       "specification": {
-        "module": "css-align",
-        "url": "https://drafts.csswg.org/css-align-3/#propdef-gap"
+        "module": "css-gaps",
+        "url": "https://drafts.csswg.org/css-gaps-1/#propdef-gap"
       }
     },
     "column-rule": {

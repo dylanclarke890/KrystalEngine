@@ -39,6 +39,10 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ## CSS parsing and CSSOM
 
+### Bugs
+
+- Box Alignment parses older grammars (FIXMEs in `Css/Align`): `align-self` and `justify-self` reject `safe normal` and `unsafe normal`; `align-items` and `justify-items` accept `anchor-center`, which anchor positioning now defines for the `-self` properties only; and `place-content: baseline` is invalid, where its `justify-content` should default to `start`.
+
 ### Missing
 
 - No user or extension style sheets: `ScopeRuleSets::InitializeUserStyle` adds nothing and `css::StyleScope` has no injected author sheets (FIXMEs), and user style sheets' `@import`s and load options aren't handled.

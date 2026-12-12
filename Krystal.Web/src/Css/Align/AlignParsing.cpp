@@ -39,7 +39,9 @@ namespace krys::web::css::parse_property
     //   <'place-content'> https://drafts.csswg.org/css-align/#propdef-place-content
     //   <'place-items'>   https://drafts.csswg.org/css-align/#propdef-place-items
     //   <'place-self'>    https://drafts.csswg.org/css-align/#propdef-place-self
-    //   <'gap'>           https://drafts.csswg.org/css-align/#propdef-gap
+    //   <'gap'>           https://drafts.csswg.org/css-gaps-1/#propdef-gap
+    // FIXME: place-content's second value defaults to start when the first is a <baseline-position>, which
+    // justify-content rejects; reparsing it as one makes `place-content: baseline` invalid.
 
     krys_debug_assert(shorthand.Id() == state.CurrentProperty);
     krys_debug_assert(shorthand.Size() == 2);

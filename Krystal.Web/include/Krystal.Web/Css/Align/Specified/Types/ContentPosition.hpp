@@ -6,8 +6,9 @@
 
 namespace krys::web::css::specified
 {
-  // <content-position> = center | start | end | flex-start | flex-end
+  // <content-position> = center | start | end | flow-start | flow-end | flex-start | flex-end
   // https://drafts.csswg.org/css-align/#typedef-content-position
+  // FIXME: No flow-start or flow-end.
   using ContentPosition =
     Variant<keywords::Center, keywords::Start, keywords::End, keywords::FlexStart, keywords::FlexEnd>;
 
