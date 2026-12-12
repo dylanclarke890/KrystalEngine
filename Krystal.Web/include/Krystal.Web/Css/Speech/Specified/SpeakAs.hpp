@@ -20,7 +20,10 @@ namespace krys::web::css::specified
   };
 
   /// @brief `spell-out || digits || [ literal-punctuation | no-punctuation ]`.
-  using SpeakAsKeywords = AnyOf<keywords::SpellOut, keywords::Digits, SpeakAsPunctuation>;
+  struct SpeakAsKeywords : AnyOf<keywords::SpellOut, keywords::Digits, SpeakAsPunctuation>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'speak-as'> = normal | [ spell-out || digits || [ literal-punctuation | no-punctuation ] ]
   // https://drafts.csswg.org/css-speech-1/#speaking-props-speak-as

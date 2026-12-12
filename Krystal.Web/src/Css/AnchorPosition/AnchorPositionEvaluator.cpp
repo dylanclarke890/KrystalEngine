@@ -1901,12 +1901,12 @@ namespace krys::web::css
                             if constexpr (specified::IsPositionalAlignment<A>)
                             {
                               auto position =
-                                css::FromKeywordId<Position>(flip(css::ToKeywordId(alternative.Position)));
+                                css::FromKeywordId<Position>(flip(css::ToKeywordId(alternative.Position())));
                               if (!position)
                               {
                                 return null;
                               }
-                              return To {TPosition {.Overflow = alternative.Overflow, .Position = *position}};
+                              return To {TPosition {alternative.Overflow(), *position}};
                             }
                             else
                             {

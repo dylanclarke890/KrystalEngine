@@ -9,5 +9,8 @@ namespace krys::web::css::specified
   /// @brief `justify-items` with the position its descendants inherit.
   // legacy && [ left | right | center ]
   // https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
-  using LegacyAlignment = AllOf<keywords::Legacy, LegacyPosition>;
+  struct LegacyAlignment : AllOf<keywords::Legacy, LegacyPosition>
+  {
+    using AllOf::AllOf;
+  };
 }

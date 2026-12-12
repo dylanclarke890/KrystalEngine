@@ -26,7 +26,10 @@ namespace krys::web::css::specified
   };
 
   /// @brief `[ under | from-font ] || [ left | right ]`.
-  using TextUnderlinePositionKeywords = AnyOf<TextUnderlinePositionVertical, TextUnderlinePositionSide>;
+  struct TextUnderlinePositionKeywords : AnyOf<TextUnderlinePositionVertical, TextUnderlinePositionSide>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'text-underline-position'> = auto | [ [ under | from-font ] || [ left | right ] ]
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-position

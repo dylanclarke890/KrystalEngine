@@ -14,11 +14,17 @@
 namespace krys::web::css::specified
 {
   /// @brief `block || inline`.
-  using MarginTrimAxes = AnyOf<keywords::Block, keywords::Inline>;
+  struct MarginTrimAxes : AnyOf<keywords::Block, keywords::Inline>
+  {
+    using AnyOf::AnyOf;
+  };
 
   /// @brief `block-start || inline-start || block-end || inline-end`.
-  using MarginTrimSides =
-    AnyOf<keywords::BlockStart, keywords::InlineStart, keywords::BlockEnd, keywords::InlineEnd>;
+  struct MarginTrimSides
+      : AnyOf<keywords::BlockStart, keywords::InlineStart, keywords::BlockEnd, keywords::InlineEnd>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'margin-trim'> = none | [ block || inline ] | [ block-start || inline-start || block-end || inline-end ]
   // https://drafts.csswg.org/css-box-4/#margin-trim

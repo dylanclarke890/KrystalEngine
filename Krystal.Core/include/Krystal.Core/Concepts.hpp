@@ -16,6 +16,9 @@ namespace krys::detail_concepts
   struct IsSpecializationOf<Templ<T...>, Templ> : std::true_type
   {
   };
+
+  template <template <typename...> class Templ, typename... T>
+  Templ<T...> SpecializationBaseOf(const Templ<T...> &);
 }
 
 namespace krys
@@ -228,6 +231,16 @@ namespace krys
   /// template name provided in the second.
   template <typename T, template <typename...> class Templ>
   concept IsSpecializationOf = ::krys::detail_concepts::IsSpecializationOf<remove_cvref_t<T>, Templ>::value;
+
+  /// @brief Whether @p T is a specialization of @p Templ, or a class derived from one.
+  template <typename T, template <typename...> class Templ>
+  concept DerivedFromSpecializationOf =
+    requires(const T &value) { ::krys::detail_concepts::SpecializationBaseOf<Templ>(value); };
+
+  /// @brief The specialization of @p Templ that @p T is, or derives from.
+  template <typename T, template <typename...> class Templ>
+  using SpecializationBase =
+    decltype(::krys::detail_concepts::SpecializationBaseOf<Templ>(std::declval<const T &>()));
 
   template <typename TFrom, typename TTo>
   concept NonDerivedCompatiblePointer = ConvertibleTo<TFrom (*)[], TTo (*)[]>;

@@ -38,7 +38,7 @@ namespace krys::web::css::computed
     {
       if constexpr (SameType<A, specified::BaselinePosition>)
       {
-        if (value.Preference && HoldsAlternative<keywords::Last>(*value.Preference))
+        if (value.Preference() && HoldsAlternative<keywords::Last>(*value.Preference()))
         {
           return {keywords::Baseline {}, BaselineAlignmentPreference {keywords::Last {}}};
         }
@@ -51,7 +51,7 @@ namespace krys::web::css::computed
       }
       else if constexpr (specified::IsPositionalAlignment<A>)
       {
-        return ComputedAlignmentOf<Computed, true>(value.Position, value.Overflow);
+        return ComputedAlignmentOf<Computed, true>(value.Position(), value.Overflow());
       }
       else if constexpr (VariantLike<A>)
       {

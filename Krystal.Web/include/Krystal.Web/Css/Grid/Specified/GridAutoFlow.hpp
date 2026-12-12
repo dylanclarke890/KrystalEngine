@@ -20,7 +20,10 @@ namespace krys::web::css::specified
   };
 
   /// @brief `[ row | column ] || dense`.
-  using GridAutoFlowKeywords = AnyOf<GridAutoFlowDirection, keywords::Dense>;
+  struct GridAutoFlowKeywords : AnyOf<GridAutoFlowDirection, keywords::Dense>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'grid-auto-flow'> = normal | [ [ row | column ] || dense ]
   // https://drafts.csswg.org/css-grid-3/#grid-auto-flow-property

@@ -30,9 +30,12 @@ namespace krys::web::css::specified
   using AnnotationFunction = FunctionNotation<KeywordId::Annotation, CustomIdentifier>;
 
   /// @brief The features of a `font-variant-alternates` other than `normal`.
-  using FontVariantAlternatesFeatures =
-    AnyOf<StylisticFunction, keywords::HistoricalForms, StylesetFunction, CharacterVariantFunction,
-          SwashFunction, OrnamentsFunction, AnnotationFunction>;
+  struct FontVariantAlternatesFeatures
+      : AnyOf<StylisticFunction, keywords::HistoricalForms, StylesetFunction, CharacterVariantFunction,
+              SwashFunction, OrnamentsFunction, AnnotationFunction>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'font-variant-alternates'> = normal | [ stylistic(<feature-value-name>) || historical-forms ||
   //                               styleset(<feature-value-name>#) || character-variant(<feature-value-name>#)

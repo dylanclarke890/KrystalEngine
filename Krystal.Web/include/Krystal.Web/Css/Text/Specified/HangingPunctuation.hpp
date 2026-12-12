@@ -20,7 +20,10 @@ namespace krys::web::css::specified
   };
 
   /// @brief `first || [ force-end | allow-end ] || last`.
-  using HangingPunctuationKeywords = AnyOf<keywords::First, HangingPunctuationEnd, keywords::Last>;
+  struct HangingPunctuationKeywords : AnyOf<keywords::First, HangingPunctuationEnd, keywords::Last>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'hanging-punctuation'> = none | [ first || [ force-end | allow-end ] || last ]
   // https://drafts.csswg.org/css-text-4/#propdef-hanging-punctuation

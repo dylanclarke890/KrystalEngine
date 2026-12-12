@@ -60,7 +60,10 @@ namespace krys::web::css::specified
   /// @brief The request modifiers of a `<url>`, each at most once.
   // https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier
   // <request-url-modifier> = <cross-origin-modifier> | <integrity-modifier> | <referrer-policy-modifier>
-  using UrlModifiers = AnyOf<UrlCrossOriginFunction, UrlIntegrityFunction, UrlReferrerPolicyFunction>;
+  struct UrlModifiers : AnyOf<UrlCrossOriginFunction, UrlIntegrityFunction, UrlReferrerPolicyFunction>
+  {
+    using AnyOf::AnyOf;
+  };
 
   /// @brief Applies the URL request modifier steps of @p modifiers to @p loaderOptions.
   void ApplyModifiersToLoaderOptions(const UrlModifiers &modifiers,

@@ -13,8 +13,11 @@
 namespace krys::web::css::specified
 {
   /// @brief `anchors-valid || anchors-visible || no-overflow`.
-  using PositionVisibilityKeywords =
-    AnyOf<keywords::AnchorsValid, keywords::AnchorsVisible, keywords::NoOverflow>;
+  struct PositionVisibilityKeywords
+      : AnyOf<keywords::AnchorsValid, keywords::AnchorsVisible, keywords::NoOverflow>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'position-visibility'> = always | [ anchors-valid || anchors-visible || no-overflow ]
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-visibility

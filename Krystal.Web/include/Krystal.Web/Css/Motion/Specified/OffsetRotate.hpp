@@ -21,5 +21,8 @@ namespace krys::web::css::specified
 
   // <'offset-rotate'> = [ auto | reverse ] || <angle>
   // https://drafts.csswg.org/motion-1/#propdef-offset-rotate
-  using OffsetRotate = AnyOf<OffsetRotateModifier, Angle<>>;
+  struct OffsetRotate : AnyOf<OffsetRotateModifier, Angle<>>
+  {
+    using AnyOf::AnyOf;
+  };
 }

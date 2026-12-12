@@ -33,8 +33,11 @@ namespace krys::web::css::specified
 
   /// @brief `<numeric-figure-values> || <numeric-spacing-values> || <numeric-fraction-values> || ordinal ||
   /// slashed-zero`.
-  using FontVariantNumericKeywords = AnyOf<NumericFigureValues, NumericSpacingValues, NumericFractionValues,
-                                           keywords::Ordinal, keywords::SlashedZero>;
+  struct FontVariantNumericKeywords : AnyOf<NumericFigureValues, NumericSpacingValues, NumericFractionValues,
+                                            keywords::Ordinal, keywords::SlashedZero>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'font-variant-numeric'> = normal | [ <numeric-figure-values> || <numeric-spacing-values> ||
   // <numeric-fraction-values> || ordinal || slashed-zero ]

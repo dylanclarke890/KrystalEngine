@@ -13,7 +13,10 @@
 namespace krys::web::css::specified
 {
   /// @brief `ideograph-alpha || ideograph-numeric`.
-  using TextAutospaceKeywords = AnyOf<keywords::IdeographAlpha, keywords::IdeographNumeric>;
+  struct TextAutospaceKeywords : AnyOf<keywords::IdeographAlpha, keywords::IdeographNumeric>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'text-autospace'> = normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric ]
   // https://drafts.csswg.org/css-text-4/#propdef-text-autospace

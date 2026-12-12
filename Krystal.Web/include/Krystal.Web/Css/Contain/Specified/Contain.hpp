@@ -20,7 +20,10 @@ namespace krys::web::css::specified
   };
 
   /// @brief `[ size | inline-size ] || layout || style || paint`.
-  using ContainKeywords = AnyOf<ContainSize, keywords::Layout, keywords::Style, keywords::Paint>;
+  struct ContainKeywords : AnyOf<ContainSize, keywords::Layout, keywords::Style, keywords::Paint>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'contain'> = none | strict | content | [ [ size | inline-size ] || layout || style || paint ]
   // https://drafts.csswg.org/css-contain-3/#contain-property

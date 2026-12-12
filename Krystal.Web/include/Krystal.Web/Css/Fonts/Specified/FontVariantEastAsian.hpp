@@ -27,7 +27,10 @@ namespace krys::web::css::specified
   };
 
   /// @brief `<east-asian-variant-values> || <east-asian-width-values> || ruby`.
-  using FontVariantEastAsianKeywords = AnyOf<EastAsianVariantValues, EastAsianWidthValues, keywords::Ruby>;
+  struct FontVariantEastAsianKeywords : AnyOf<EastAsianVariantValues, EastAsianWidthValues, keywords::Ruby>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'font-variant-east-asian'> = normal | [ <east-asian-variant-values> || <east-asian-width-values> || ruby
   // ]

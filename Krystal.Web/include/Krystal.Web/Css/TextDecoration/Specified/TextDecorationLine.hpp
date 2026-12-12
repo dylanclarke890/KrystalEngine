@@ -13,8 +13,11 @@
 namespace krys::web::css::specified
 {
   /// @brief `underline || overline || line-through || blink`.
-  using TextDecorationLineKeywords =
-    AnyOf<keywords::Underline, keywords::Overline, keywords::LineThrough, keywords::Blink>;
+  struct TextDecorationLineKeywords
+      : AnyOf<keywords::Underline, keywords::Overline, keywords::LineThrough, keywords::Blink>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'text-decoration-line'> = none | [ underline || overline || line-through || blink ] | spelling-error |
   // grammar-error

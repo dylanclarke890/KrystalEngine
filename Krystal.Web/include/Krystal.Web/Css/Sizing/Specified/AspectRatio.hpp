@@ -12,5 +12,8 @@ namespace krys::web::css::specified
 {
   // <'aspect-ratio'> = auto || <ratio>
   // https://drafts.csswg.org/css-sizing-4/#aspect-ratio
-  using AspectRatio = AnyOf<keywords::Auto, Ratio>;
+  struct AspectRatio : AnyOf<keywords::Auto, Ratio>
+  {
+    using AnyOf::AnyOf;
+  };
 }

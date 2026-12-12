@@ -39,8 +39,11 @@ namespace krys::web::css::specified
 
   /// @brief `<common-lig-values> || <discretionary-lig-values> || <historical-lig-values> ||
   /// <contextual-alt-values>`.
-  using FontVariantLigaturesKeywords =
-    AnyOf<CommonLigValues, DiscretionaryLigValues, HistoricalLigValues, ContextualAltValues>;
+  struct FontVariantLigaturesKeywords
+      : AnyOf<CommonLigValues, DiscretionaryLigValues, HistoricalLigValues, ContextualAltValues>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'font-variant-ligatures'> = normal | none | [ <common-lig-values> || <discretionary-lig-values> ||
   // <historical-lig-values> || <contextual-alt-values> ]

@@ -13,7 +13,10 @@
 namespace krys::web::css::specified
 {
   /// @brief `pan-x || pan-y || pinch-zoom`.
-  using TouchActionKeywords = AnyOf<keywords::PanX, keywords::PanY, keywords::PinchZoom>;
+  struct TouchActionKeywords : AnyOf<keywords::PanX, keywords::PanY, keywords::PinchZoom>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'touch-action'> = auto | none | [ pan-x || pan-y || pinch-zoom ] | manipulation
   // https://w3c.github.io/pointerevents/#the-touch-action-css-property

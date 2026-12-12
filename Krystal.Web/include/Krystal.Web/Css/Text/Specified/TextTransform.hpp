@@ -20,7 +20,10 @@ namespace krys::web::css::specified
   };
 
   /// @brief `[ capitalize | uppercase | lowercase ] || full-width || full-size-kana`.
-  using TextTransformKeywords = AnyOf<TextTransformCase, keywords::FullWidth, keywords::FullSizeKana>;
+  struct TextTransformKeywords : AnyOf<TextTransformCase, keywords::FullWidth, keywords::FullSizeKana>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'text-transform'> = none | [ [ capitalize | uppercase | lowercase ] || full-width || full-size-kana ] |
   // math-auto
