@@ -44,12 +44,6 @@ target_link_libraries(Krystal.Web PUBLIC Krystal.Text)
 # Image decoders and encoders
 target_link_libraries(Krystal.Web PUBLIC Krystal.Image)
 
-# Third-party - tuplet (aggregate tuples, for the grammar combinators' parts)
-find_package(tuplet CONFIG REQUIRED)
-target_link_libraries(Krystal.Web PUBLIC tuplet::tuplet)
-# Without [[msvc::no_unique_address]]: MSVC corrupts a variant that shares its address with an empty part.
-target_compile_definitions(Krystal.Web PUBLIC TUPLET_NO_UNIQUE_ADDRESS=0)
-
 # Third-party - HarfBuzz (shaping)
 find_package(harfbuzz CONFIG REQUIRED)
 target_link_libraries(Krystal.Web PRIVATE harfbuzz::harfbuzz)

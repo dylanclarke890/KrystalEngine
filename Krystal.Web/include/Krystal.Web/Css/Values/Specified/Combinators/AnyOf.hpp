@@ -3,7 +3,9 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Core/Types/AggregateTuple.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
@@ -24,7 +26,7 @@ namespace krys::web::css::specified
   requires(sizeof...(Ts) >= 2uz)
   struct AnyOf
   {
-    detail::CombinatorParts<Maybe<Ts>...> Parts;
+    AggregateTuple<Maybe<Ts>...> Parts;
 
     constexpr AnyOf(Maybe<Ts>... parts) noexcept : Parts {krys::move(parts)...}
     {
@@ -34,7 +36,7 @@ namespace krys::web::css::specified
     template <SameAsAnyOf<Ts...> T>
     KRYS_NODISCARD constexpr const Maybe<T> &Get() const noexcept
     {
-      return tuplet::get<detail::IndexOfPart<T, Ts...>()>(Parts);
+      return get<detail::IndexOfPart<T, Ts...>()>(Parts);
     }
 
     KRYS_NODISCARD bool operator==(const AnyOf &) const noexcept = default;
@@ -52,7 +54,7 @@ namespace krys::web::css::traits
     template <size_t I, typename T>
     KRYS_NODISCARD constexpr static const auto &Get(const T &value) noexcept
     {
-      return tuplet::get<I>(value.Parts);
+      return get<I>(value.Parts);
     }
   };
 
@@ -63,16 +65,15 @@ namespace krys::web::css::traits
                                                              const NumberParsingOptions &) noexcept
     {
       auto copy = tokens;
-      specified::detail::CombinatorParts<Maybe<Ts>...> parts;
-      if (!tuplet::apply([&](auto &...part) { return parse_property::ConsumeAnyOrder(copy, state, part...); },
-                         parts))
+      AggregateTuple<Maybe<Ts>...> parts;
+      if (!krys::apply([&](auto &...part) { return parse_property::ConsumeAnyOrder(copy, state, part...); },
+                       parts))
       {
         return null;
       }
 
       tokens = copy;
-      return tuplet::apply([](auto &...part) { return specified::AnyOf<Ts...> {krys::move(part)...}; },
-                           parts);
+      return krys::apply([](auto &...part) { return specified::AnyOf<Ts...> {krys::move(part)...}; }, parts);
     }
   };
 
