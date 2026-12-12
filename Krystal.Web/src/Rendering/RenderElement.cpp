@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/Contain/ContentVisibilityDocumentState.hpp"
 #include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
@@ -1507,7 +1508,7 @@ namespace krys::web
       {
         if (css::computed::SpecifiesColumns(elementChild.Style()))
         {
-          newStyle.InheritColumnPropertiesFrom(Style());
+          css::Inheritance::InheritColumnProperties(newStyle, Style());
         }
         if (elementChild.Style().ColumnSpan() == css::computed::ColumnSpan::All)
         {

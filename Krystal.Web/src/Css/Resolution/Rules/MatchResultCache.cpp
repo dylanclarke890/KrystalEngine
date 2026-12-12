@@ -30,6 +30,7 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
@@ -215,7 +216,7 @@ namespace krys::web::css
     {
       return;
     }
-    entry->UnadjustedStyle.Style->FastPathInheritFrom(parentStyle);
+    Inheritance::InheritFastPath(*entry->UnadjustedStyle.Style, parentStyle);
   }
 
   void MatchResultCache::Set(const Element &element, const UnadjustedStyle &unadjustedStyle) noexcept

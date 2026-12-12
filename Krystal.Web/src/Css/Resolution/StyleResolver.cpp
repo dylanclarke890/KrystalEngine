@@ -39,6 +39,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ElementRuleCollector.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/Cascade/StyleAdjuster.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
@@ -271,11 +272,11 @@ namespace krys::web::css
       {
         // Initial values for custom properties are inserted to the document element style. Don't overwrite
         // them.
-        state.Style()->InheritIgnoringCustomPropertiesFrom(*state.ParentStyle());
+        Inheritance::InheritIgnoringCustomProperties(*state.Style(), *state.ParentStyle());
       }
       else
       {
-        state.Style()->InheritFrom(*state.ParentStyle());
+        Inheritance::Inherit(*state.Style(), *state.ParentStyle());
       }
     }
     else
@@ -664,7 +665,7 @@ namespace krys::web::css
     {
       state.SetStyle(ComputedStyle::CreatePtrWithRegisteredInitialValues(
         Document().StyleScope().GetCustomPropertyRegistry()));
-      state.Style()->InheritFrom(*state.ParentStyle());
+      Inheritance::Inherit(*state.Style(), *state.ParentStyle());
     }
     else
     {
@@ -814,7 +815,7 @@ namespace krys::web::css
         // If the cache item parent style has identical inherited properties to the current parent style then
         // the resulting style will be identical too. We copy the inherited properties over from the cache and
         // are done.
-        style.InheritFrom(*cacheEntry.Style);
+        Inheritance::Inherit(style, *cacheEntry.Style);
       }
 
       includedProperties = {};

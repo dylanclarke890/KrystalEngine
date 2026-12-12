@@ -35,6 +35,7 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/Cascade/StyleAdjuster.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Rules/MatchResultCache.hpp"
@@ -188,7 +189,7 @@ namespace krys::web::css
       // If the only reason we are computing the style is that some parent inherited properties changed, we
       // can just copy them.
       auto style = ComputedStyle::ClonePtr(*existingStyle);
-      style->FastPathInheritFrom(GetParent().Style);
+      Inheritance::InheritFastPath(*style, GetParent().Style);
       _document->StyleScope().GetMatchResultCache().UpdateForFastPathInherit(element, GetParent().Style);
       return {krys::move(style)};
     }
@@ -1260,7 +1261,7 @@ namespace krys::web::css
     krys_debug_assert(resolvedStyle.MatchResult);
 
     auto newStyle = ComputedStyle::CreatePtr();
-    newStyle->InheritFrom(parentStyle);
+    Inheritance::Inherit(*newStyle, parentStyle);
     newStyle->SetPseudoElementIdentifier(resolvedStyle.Style->GetPseudoElementIdentifier());
     newStyle->CopyPseudoElementBitsFrom(*resolvedStyle.Style);
 
@@ -1541,7 +1542,7 @@ namespace krys::web::css
     }
     // Compute style for imaginary unstyled <span> around the text node.
     auto style = ComputedStyle::CreatePtr();
-    style->InheritFrom(parentElementStyle);
+    Inheritance::Inherit(*style, parentElementStyle);
     return style;
   }
 

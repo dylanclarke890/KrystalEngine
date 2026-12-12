@@ -27,6 +27,7 @@
 #include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
@@ -95,7 +96,7 @@ namespace krys::web::html
                                                 const css::ComputedStyle *shadowHostStyle) noexcept
   {
     auto newStyle = css::ComputedStyle::CreatePtr();
-    newStyle->InheritFrom(*shadowHostStyle);
+    css::Inheritance::Inherit(*newStyle, *shadowHostStyle);
     newStyle->SetFlexGrow(css::computed::FlexGrow {1});
 
     // Needed for correct shrinking.

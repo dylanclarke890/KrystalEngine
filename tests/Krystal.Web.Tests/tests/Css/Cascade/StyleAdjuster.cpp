@@ -7,6 +7,7 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp"
@@ -52,7 +53,7 @@ namespace krys::web::css::tests
         auto style = StyleResolver::DefaultStyleForElement(*Document, nullptr);
         if (parent)
         {
-          style->InheritFrom(*parent);
+          Inheritance::Inherit(*style, *parent);
         }
         auto matched = MatchResult::Create();
         matched->AuthorDeclarations.push_back(MatchedProperties {

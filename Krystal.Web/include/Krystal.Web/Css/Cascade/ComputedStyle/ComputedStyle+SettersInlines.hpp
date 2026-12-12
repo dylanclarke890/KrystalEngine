@@ -10,11 +10,6 @@
 
 namespace krys::web::css
 {
-  inline void ComputedStyle::InheritColumnPropertiesFrom(const ComputedStyle &parent) noexcept
-  {
-    _nonInheritedData.Access().MiscData.Access().MultiCol = parent._nonInheritedData->MiscData->MultiCol;
-  }
-
   inline void ComputedStyle::AddToTextDecorationLineInEffect(computed::TextDecorationLine line) noexcept
   {
     _inheritedFlags.TextDecorationLineInEffect = TextDecorationLineInEffect().AddOrReplaceIfNotNone(line);

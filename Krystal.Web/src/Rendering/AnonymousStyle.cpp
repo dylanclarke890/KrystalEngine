@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 
 namespace krys::web
@@ -9,8 +10,8 @@ namespace krys::web
                                                      css::computed::Display display) noexcept
   {
     auto style = css::ComputedStyle::Create();
-    style.InheritFrom(parentStyle);
-    style.InheritUnicodeBidiFrom(parentStyle);
+    css::Inheritance::Inherit(style, parentStyle);
+    css::Inheritance::InheritUnicodeBidi(style, parentStyle);
     style.SetDisplay(display);
     return style;
   }
@@ -20,7 +21,7 @@ namespace krys::web
     krys_debug_assert(pseudoStyle.GetPseudoElementType() == css::PseudoElementType::Before
                       || pseudoStyle.GetPseudoElementType() == css::PseudoElementType::After);
     auto style = css::ComputedStyle::Create();
-    style.InheritFrom(pseudoStyle);
+    css::Inheritance::Inherit(style, pseudoStyle);
     return style;
   }
 }

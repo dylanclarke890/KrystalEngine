@@ -52,15 +52,6 @@ namespace krys::web::css
 
 #pragma region Inheriting and copying parts
 
-    /// @brief Inherits from @p parent like `InheritFrom`, but keeps the inherited custom properties.
-    void InheritIgnoringCustomPropertiesFrom(const ComputedStyle &parent) noexcept;
-
-    /// @brief Takes @p parent's `unicode-bidi`, which isn't inherited, for an anonymous box.
-    void InheritUnicodeBidiFrom(const ComputedStyle &parent) noexcept;
-
-    /// @brief Shares @p parent's multi-column properties, which aren't inherited, for an anonymous box.
-    inline void InheritColumnPropertiesFrom(const ComputedStyle &parent) noexcept;
-
     /// @brief Takes @p other's `content` when it has content to generate.
     void CopyContentFrom(const ComputedStyle &other) noexcept;
 

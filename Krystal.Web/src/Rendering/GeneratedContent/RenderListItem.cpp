@@ -24,6 +24,7 @@
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
@@ -197,7 +198,7 @@ namespace krys::web
     // The marker always inherits from the list item, regardless of where it might end
     // up (e.g., in some deeply nested line box). See CSS3 spec.
     auto markerStyle = css::ComputedStyle::Create();
-    markerStyle.InheritFrom(Style());
+    css::Inheritance::Inherit(markerStyle, Style());
 
     // In the case of a ::before or ::after pseudo-element, we manually apply the properties
     // otherwise set in the user-agent stylesheet since we don't support ::before::marker or

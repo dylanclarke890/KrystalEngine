@@ -94,21 +94,6 @@ namespace krys::web::css
 
 #pragma region Inheriting and copying parts
 
-  void ComputedStyle::InheritIgnoringCustomPropertiesFrom(const ComputedStyle &parent) noexcept
-  {
-    auto customProperties = _rareInheritedData->CustomProperties;
-    InheritFrom(parent);
-    if (_rareInheritedData->CustomProperties != customProperties)
-    {
-      _rareInheritedData.Access().CustomProperties = krys::move(customProperties);
-    }
-  }
-
-  void ComputedStyle::InheritUnicodeBidiFrom(const ComputedStyle &parent) noexcept
-  {
-    _nonInheritedFlags.UnicodeBidi = parent._nonInheritedFlags.UnicodeBidi;
-  }
-
   void ComputedStyle::CopyContentFrom(const ComputedStyle &other) noexcept
   {
     const auto &content = other._nonInheritedData->MiscData->Content;

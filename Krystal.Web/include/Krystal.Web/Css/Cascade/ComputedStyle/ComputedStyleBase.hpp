@@ -393,6 +393,7 @@ namespace krys::web
     {
       friend class ChangedAnimatablePropertiesFunctions;
       friend class ComputedStyle;
+      friend class Inheritance;
 
     protected:
       DataRef<StyleNonInheritedData> _nonInheritedData;

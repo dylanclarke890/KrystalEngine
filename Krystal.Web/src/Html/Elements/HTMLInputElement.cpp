@@ -3,6 +3,7 @@
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
@@ -1393,7 +1394,7 @@ namespace krys::web
   css::ComputedStyle HTMLInputElement::CreateInnerTextStyle(const css::ComputedStyle &style) noexcept
   {
     auto textBlockStyle = css::ComputedStyle::Create();
-    textBlockStyle.InheritFrom(style);
+    css::Inheritance::Inherit(textBlockStyle, style);
     AdjustInnerTextStyle(style, textBlockStyle);
 
     textBlockStyle.SetWhiteSpaceCollapse(css::computed::WhiteSpaceCollapse::Preserve);

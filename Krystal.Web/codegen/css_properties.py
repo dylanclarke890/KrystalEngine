@@ -5101,17 +5101,15 @@ class GenerateComputedStyleStorage:
     # (WHOLE_STYLE_OPERATIONS), from its root groups.
     WHOLE_STYLE_SOURCE_PATH = "Css/Cascade/ComputedStyle/ComputedStyleProperties.cpp"
 
+    # The source of the generated `Inheritance` functions, which copy the inherited groups of a whole style.
+    INHERITANCE_SOURCE_PATH = "Css/Cascade/InheritanceGenerated.cpp"
+
     WHOLE_STYLE_OPERATIONS = [
         ("/// @brief Whether every property and stored used value is the same, though the pseudo-element styles kept "
          "with the styles may differ.",
          "KRYS_NODISCARD bool operator==(const ComputedStyleProperties &other) const noexcept;"),
-        ("/// @brief Shares the inherited properties of @p parent.",
-         "void InheritFrom(const ComputedStyleProperties &parent) noexcept;"),
         ("/// @brief Shares the properties of @p other that aren't inherited, leaving the state of the element.",
          "void CopyNonInheritedFrom(const ComputedStyleProperties &other) noexcept;"),
-        ("/// @brief Copies the properties inherited through the fast path (`fast-path-inherited`) from @p parent, "
-         "for when they're the only inherited ones that changed.",
-         "void FastPathInheritFrom(const ComputedStyleProperties &parent) noexcept;"),
         ("/// @brief Whether the inherited properties are the same.",
          "KRYS_NODISCARD bool InheritedEqual(const ComputedStyleProperties &other) const noexcept;"),
         ("/// @brief Whether the properties that aren't inherited are the same.",
@@ -5168,20 +5166,19 @@ class GenerateComputedStyleStorage:
                 with writer.function_block(signature="bool " + signature.format("operator==", "const ")):
                     writer.write(f"return {conjunction([f'{n.name} == other.{n.name}' for n, _, _ in roots])};")
 
-                for function, wanted in (("InheritFrom", True), ("CopyNonInheritedFrom", False)):
-                    writer.newline()
-                    with writer.function_block(signature="void " + signature.format(function, "")):
-                        for node, kind, inherited in roots:
-                            name = node.name
-                            if kind == "split":
-                                writer.write(f"if ({name}.get() != other.{name}.get())")
-                                writer.write("{")
-                                writer.write(f"  {name}.Access().{function}(*other.{name});")
-                                writer.write("}")
-                            elif inherited == wanted and kind == "struct" and not wanted:
-                                writer.write(f"{name}.CopyNonInheritedFrom(other.{name});")
-                            elif inherited == wanted:
-                                writer.write(f"{name} = other.{name};")
+                writer.newline()
+                with writer.function_block(signature="void " + signature.format("CopyNonInheritedFrom", "")):
+                    for node, kind, inherited in roots:
+                        name = node.name
+                        if kind == "split":
+                            writer.write(f"if ({name}.get() != other.{name}.get())")
+                            writer.write("{")
+                            writer.write(f"  {name}.Access().CopyNonInheritedFrom(*other.{name});")
+                            writer.write("}")
+                        elif inherited is False and kind == "struct":
+                            writer.write(f"{name}.CopyNonInheritedFrom(other.{name});")
+                        elif inherited is False:
+                            writer.write(f"{name} = other.{name};")
 
                 for function, wanted, half in (("InheritedEqual", True, "InheritedEqual"),
                                                ("NonInheritedEqual", False, "NonInheritedEqual")):
@@ -5196,45 +5193,78 @@ class GenerateComputedStyleStorage:
                         writer.write(f"return {conjunction(terms)};")
 
                 fast_terms, rest_terms = [], []
-                writer.newline()
-                with writer.function_block(signature="void " + signature.format("FastPathInheritFrom", "")):
-                    writer.write("krys_debug_assert(!_nonInheritedFlags.DisallowsFastPathInheritance);")
-                    for node, kind, inherited in roots:
-                        name = node.name
-                        if kind == "split" or not inherited:
-                            if kind == "split":
-                                rest_terms.append(f"{same(name)} || {name}->InheritedEqual(*other.{name})")
-                            continue
-                        if kind == "struct":
-                            for member, fast in self._flag_struct_members(node, name):
-                                term = f"{name}.{member} == other.{name}.{member}"
-                                if fast:
-                                    writer.write(f"{name}.{member} = other.{name}.{member};")
-                                    fast_terms.append(term)
-                                else:
-                                    rest_terms.append(term)
-                        elif name in self.STORAGE_FAST_PATH:
-                            writer.write(f"if ({name}.get() != other.{name}.get())")
-                            writer.write("{")
-                            writer.write("  // Sharing the parent's group saves memory when the rest of it is the same.")
-                            writer.write(f"  if ({name}->NonFastPathInheritedEqual(*other.{name}))")
-                            writer.write("  {")
-                            writer.write(f"    {name} = other.{name};")
-                            writer.write("  }")
-                            writer.write("  else")
-                            writer.write("  {")
-                            writer.write(f"    {name}.Access().FastPathInheritFrom(*other.{name});")
-                            writer.write("  }")
-                            writer.write("}")
-                            fast_terms.append(f"{same(name)} || {name}->FastPathInheritedEqual(*other.{name})")
-                            rest_terms.append(f"{same(name)} || {name}->NonFastPathInheritedEqual(*other.{name})")
-                        else:
-                            rest_terms.append(f"{name} == other.{name}")
+                for node, kind, inherited in roots:
+                    name = node.name
+                    if kind == "split":
+                        rest_terms.append(f"{same(name)} || {name}->InheritedEqual(*other.{name})")
+                    elif not inherited:
+                        continue
+                    elif kind == "struct":
+                        for member, fast in self._flag_struct_members(node, name):
+                            term = f"{name}.{member} == other.{name}.{member}"
+                            (fast_terms if fast else rest_terms).append(term)
+                    elif name in self.STORAGE_FAST_PATH:
+                        fast_terms.append(f"{same(name)} || {name}->FastPathInheritedEqual(*other.{name})")
+                        rest_terms.append(f"{same(name)} || {name}->NonFastPathInheritedEqual(*other.{name})")
+                    else:
+                        rest_terms.append(f"{name} == other.{name}")
 
                 for function, terms in (("FastPathInheritedEqual", fast_terms), ("NonFastPathInheritedEqual", rest_terms)):
                     writer.newline()
                     with writer.function_block(signature="bool " + signature.format(function, "const ")):
                         writer.write(f"return {conjunction(terms)};")
+
+        self._generate_inheritance(roots)
+
+    # Inheritance::Inherit and Inheritance::InheritFastPath, over the root groups of the style.
+    def _generate_inheritance(self, roots):
+        with open(self.generation_context.output_cpp_path(self.INHERITANCE_SOURCE_PATH), "w") as output_file:
+            writer = Writer(output_file)
+            writer.cpp_prelude(
+                generator_name=GENERATOR_NAME,
+                for_header="Krystal.Web/Css/Cascade/Inheritance.hpp",
+                headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"],
+            )
+            with writer.namespace(namespace="krys::web::css"):
+                with writer.function_block(
+                    signature="void Inheritance::Inherit(ComputedStyle &style, const ComputedStyle &parent) noexcept"
+                ):
+                    for node, kind, inherited in roots:
+                        name = node.name
+                        if kind == "split":
+                            writer.write(f"if (style.{name}.get() != parent.{name}.get())")
+                            writer.write("{")
+                            writer.write(f"  style.{name}.Access().InheritFrom(*parent.{name});")
+                            writer.write("}")
+                        elif inherited:
+                            writer.write(f"style.{name} = parent.{name};")
+
+                writer.newline()
+                with writer.function_block(
+                    signature="void Inheritance::InheritFastPath(ComputedStyle &style, const ComputedStyle &parent) noexcept"
+                ):
+                    writer.write("krys_debug_assert(!style._nonInheritedFlags.DisallowsFastPathInheritance);")
+                    for node, kind, inherited in roots:
+                        name = node.name
+                        if kind == "split" or not inherited:
+                            continue
+                        if kind == "struct":
+                            for member, fast in self._flag_struct_members(node, name):
+                                if fast:
+                                    writer.write(f"style.{name}.{member} = parent.{name}.{member};")
+                        elif name in self.STORAGE_FAST_PATH:
+                            writer.write(f"if (style.{name}.get() != parent.{name}.get())")
+                            writer.write("{")
+                            writer.write("  // Sharing the parent's group saves memory when the rest of it is the same.")
+                            writer.write(f"  if (style.{name}->NonFastPathInheritedEqual(*parent.{name}))")
+                            writer.write("  {")
+                            writer.write(f"    style.{name} = parent.{name};")
+                            writer.write("  }")
+                            writer.write("  else")
+                            writer.write("  {")
+                            writer.write(f"    style.{name}.Access().FastPathInheritFrom(*parent.{name});")
+                            writer.write("  }")
+                            writer.write("}")
 
     # A struct of the style itself: the properties, the flags recording which were set explicitly, then the extras.
     def _generate_flags(self, node: ComputedStyleStorageTreeNode, key: str, type_name: str, flags: list[str]):

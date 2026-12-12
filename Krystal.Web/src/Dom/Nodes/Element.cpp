@@ -10,6 +10,7 @@
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/ChildChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
@@ -2298,7 +2299,7 @@ namespace krys::web
     if (!style)
     {
       style = css::ComputedStyle::CreatePtr();
-      style->InheritFrom(*parentStyle);
+      css::Inheritance::Inherit(*style, *parentStyle);
       style->SetPseudoElementIdentifier(pseudoElementIdentifier);
     }
 

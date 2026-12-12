@@ -3,6 +3,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
@@ -158,7 +159,7 @@ namespace krys::web::tests
     parent.SetDirection(text::TextDirection::RTL);
 
     auto child = css::ComputedStyle::Create();
-    child.InheritFrom(parent);
+    css::Inheritance::Inherit(child, parent);
     CHECK(child.Color() == Red);
     CHECK(child.GetWritingMode().IsBidiRTL());
     CHECK(child.Width() == css::computed::InitialWidth());
@@ -178,7 +179,7 @@ namespace krys::web::tests
     // Fast path inheritance copies only visibility and the inherited data's fast path properties.
     auto fast = css::ComputedStyle::Create();
     CHECK_FALSE(fast.FastPathInheritedEqual(parent));
-    fast.FastPathInheritFrom(parent);
+    css::Inheritance::InheritFastPath(fast, parent);
     CHECK(fast.FastPathInheritedEqual(parent));
     CHECK(fast.Color() == Red);
   }

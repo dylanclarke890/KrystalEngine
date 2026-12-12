@@ -27,6 +27,7 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleChange.hpp"
@@ -271,7 +272,7 @@ namespace krys::web
       // style from the display:contents style.
       auto contentsStyle = css::ComputedStyle::CreatePtr();
       contentsStyle->SetPseudoElementIdentifier(css::PseudoElementIdentifier {pseudoElementType});
-      contentsStyle->InheritFrom(*updateStyle);
+      css::Inheritance::Inherit(*contentsStyle, *updateStyle);
       contentsStyle->CopyContentFrom(*updateStyle);
       contentsStyle->CopyPseudoElementsFrom(*updateStyle);
 
