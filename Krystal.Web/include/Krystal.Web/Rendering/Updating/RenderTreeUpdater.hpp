@@ -36,6 +36,7 @@
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   struct ElementStyleUpdate;
   class PostResolutionCallbackDisabler;
   class StyleUpdate;
@@ -50,7 +51,6 @@ namespace krys::web
   class Node;
   class RenderElement;
   class RenderObject;
-  class RenderStyle;
   class RenderTreeBuilder;
   class RenderView;
   class Text;
@@ -97,7 +97,7 @@ namespace krys::web
     /// @brief Adds the renderers of the `content` of @p style to @p pseudoRenderer, which has no
     /// pseudo-element node.
     static void CreateContentRenderers(RenderTreeBuilder &builder, RenderElement &pseudoRenderer,
-                                       const RenderStyle &style) noexcept;
+                                       const css::ComputedStyle &style) noexcept;
 
     RenderTreeUpdater(Document &document, css::PostResolutionCallbackDisabler &) noexcept;
 
@@ -122,10 +122,10 @@ namespace krys::web
 
     void UpdateElementRenderer(web::Element &element, const css::ElementStyleUpdate &elementUpdate) noexcept;
 
-    void UpdateRendererStyle(RenderElement &renderer, RenderStyle &&newStyle,
+    void UpdateRendererStyle(RenderElement &renderer, css::ComputedStyle &&newStyle,
                              css::StyleDifferenceResult minimalStyleDifference) noexcept;
 
-    void CreateRenderer(web::Element &element, RenderStyle &&style) noexcept;
+    void CreateRenderer(web::Element &element, css::ComputedStyle &&style) noexcept;
 
     void UpdateTextRenderer(Text &text, const css::TextStyleUpdate *textUpdate,
                             const ContainerNode *root) noexcept;

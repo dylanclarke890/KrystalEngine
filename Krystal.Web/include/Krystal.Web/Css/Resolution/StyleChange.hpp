@@ -29,9 +29,9 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Numeric.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::css
@@ -52,5 +52,6 @@ namespace krys::web::css
   }
 
   /// @brief The changes from `s1` to `s2`.
-  KRYS_NODISCARD EnumSet<StyleChange> DetermineChanges(const RenderStyle &s1, const RenderStyle &s2) noexcept;
+  KRYS_NODISCARD EnumSet<StyleChange> DetermineChanges(const ComputedStyle &s1,
+                                                       const ComputedStyle &s2) noexcept;
 }

@@ -28,11 +28,11 @@
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Core/Time/MonotonicTime.hpp"
 #include "Krystal.I18n/Locale.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <algorithm>
 #include <charconv>
 #include <format>
@@ -69,7 +69,7 @@ namespace krys::web::html
   {
   }
 
-  void DateTimeNumericFieldElement::AdjustMinInlineSize(RenderStyle &style) const noexcept
+  void DateTimeNumericFieldElement::AdjustMinInlineSize(css::ComputedStyle &style) const noexcept
   {
     auto &font = style.GetFontCascade();
 

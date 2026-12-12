@@ -38,23 +38,24 @@ namespace krys::web::css
   private:
     AnimatableCSSProperty _property;
     Seconds _generationTime;
-    UniquePtr<RenderStyle> _targetStyle;
-    UniquePtr<RenderStyle> _reversingAdjustedStartStyle;
+    UniquePtr<ComputedStyle> _targetStyle;
+    UniquePtr<ComputedStyle> _reversingAdjustedStartStyle;
     double _reversingShorteningFactor;
     computed::Transition _backingStyleTransition;
 
     CSSTransition(const Styleable &styleable, AnimatableCSSProperty property, Seconds generationTime,
-                  computed::Transition backingStyleTransition, const RenderStyle &targetStyle,
-                  const RenderStyle &reversingAdjustedStartStyle, double reversingShorteningFactor) noexcept;
+                  computed::Transition backingStyleTransition, const ComputedStyle &targetStyle,
+                  const ComputedStyle &reversingAdjustedStartStyle,
+                  double reversingShorteningFactor) noexcept;
 
   public:
     ~CSSTransition() noexcept override;
 
     KRYS_NODISCARD static Ref<CSSTransition>
       Create(const Styleable &owningElement, const AnimatableCSSProperty &property, Seconds generationTime,
-             const computed::Transition &backingStyleTransition, const RenderStyle &oldStyle,
-             const RenderStyle &newStyle, Seconds delay, Seconds duration,
-             const RenderStyle &reversingAdjustedStartStyle, double reversingShorteningFactor) noexcept;
+             const computed::Transition &backingStyleTransition, const ComputedStyle &oldStyle,
+             const ComputedStyle &newStyle, Seconds delay, Seconds duration,
+             const ComputedStyle &reversingAdjustedStartStyle, double reversingShorteningFactor) noexcept;
 
     /// @see https://drafts.csswg.org/css-transitions-2/#dom-csstransition-transitionproperty
     KRYS_NODISCARD CSSOMStringAtom TransitionProperty() const noexcept;
@@ -71,13 +72,13 @@ namespace krys::web::css
       return _generationTime;
     }
 
-    KRYS_NODISCARD const RenderStyle &TargetStyle() const noexcept
+    KRYS_NODISCARD const ComputedStyle &TargetStyle() const noexcept
     {
       return *_targetStyle;
     }
 
     /// @see https://drafts.csswg.org/css-transitions-1/#reversing-adjusted-start-value
-    KRYS_NODISCARD const RenderStyle &ReversingAdjustedStartStyle() const noexcept
+    KRYS_NODISCARD const ComputedStyle &ReversingAdjustedStartStyle() const noexcept
     {
       return *_reversingAdjustedStartStyle;
     }

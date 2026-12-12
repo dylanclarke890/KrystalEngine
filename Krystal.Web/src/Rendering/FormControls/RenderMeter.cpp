@@ -25,7 +25,7 @@
 
 namespace krys::web
 {
-  RenderMeter::RenderMeter(HTMLElement &element, RenderStyle &&style) noexcept
+  RenderMeter::RenderMeter(HTMLElement &element, css::ComputedStyle &&style) noexcept
       : RenderBlockFlow(Type::Meter, element, krys::move(style))
   {
     krys_debug_assert(IsRenderMeter());

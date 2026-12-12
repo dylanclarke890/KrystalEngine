@@ -26,7 +26,7 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextBreakingPositionCache.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 
 namespace krys::web::layout
 {
@@ -38,7 +38,7 @@ namespace krys::web::layout
     constexpr size_t EvictionHardCapMultiplier = 5;
   }
 
-  TextBreakingPositionContext::TextBreakingPositionContext(const RenderStyle &style) noexcept
+  TextBreakingPositionContext::TextBreakingPositionContext(const css::ComputedStyle &style) noexcept
       : WhitespaceCollapseBehavior(BehaviorForWhiteSpaceCollapse(style.WhiteSpaceCollapse())),
         OverflowWrap(style.OverflowWrap()), LineBreak(style.LineBreak()), WordBreak(style.WordBreak()),
         Locale(style.ComputedLocale().GetPlatform())

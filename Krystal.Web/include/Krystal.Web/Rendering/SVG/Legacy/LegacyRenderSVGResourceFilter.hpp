@@ -22,7 +22,7 @@ namespace krys::web
     HashMap<const RenderObject *, UniquePtr<ClientFilter>> _clients;
 
   public:
-    LegacyRenderSVGResourceFilter(SVGFilterElement &element, RenderStyle &&style) noexcept;
+    LegacyRenderSVGResourceFilter(SVGFilterElement &element, css::ComputedStyle &&style) noexcept;
 
     ~LegacyRenderSVGResourceFilter() noexcept override;
 
@@ -43,7 +43,7 @@ namespace krys::web
     /// @brief Begins drawing @p client through the filter, switching @p context to where its source is drawn.
     /// @return Whether the client's content should be drawn: not when its kept source is still current, nor
     /// when the filter is applied to the client within its own drawing (an `feImage` showing it).
-    EnumSet<ApplyResult> ApplyResource(RenderElement &client, const RenderStyle &style,
+    EnumSet<ApplyResult> ApplyResource(RenderElement &client, const css::ComputedStyle &style,
                                        GraphicsContext *&context,
                                        EnumSet<RenderSVGResourceMode> mode) noexcept override;
 

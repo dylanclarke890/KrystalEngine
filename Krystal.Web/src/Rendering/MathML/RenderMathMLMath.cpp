@@ -24,12 +24,12 @@
  */
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLMath.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLRowElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
-  RenderMathMLMath::RenderMathMLMath(web::MathMLRowElement &element, RenderStyle &&style) noexcept
+  RenderMathMLMath::RenderMathMLMath(web::MathMLRowElement &element, css::ComputedStyle &&style) noexcept
       : RenderMathMLRow(Type::MathMLMath, element, krys::move(style))
   {
     krys_debug_assert(IsRenderMathMLMath());

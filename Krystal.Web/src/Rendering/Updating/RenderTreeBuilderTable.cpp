@@ -24,8 +24,9 @@
  */
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilderTable.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCaption.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
@@ -177,8 +178,8 @@ namespace krys::web
         return parent;
       }
       auto newColGroup = CreateRenderer<RenderTableCol>(
-        parent.GetDocument(), RenderStyle::CreateAnonymousStyleWithDisplay(
-                                parent.Style(), css::computed::Display::TableColumnGroup));
+        parent.GetDocument(),
+        CreateAnonymousStyleWithDisplay(parent.Style(), css::computed::Display::TableColumnGroup));
       newColGroup->InitializeStyle();
       auto &colGroup = *newColGroup;
       _builder.Attach(parent, krys::move(newColGroup), beforeChild);
@@ -393,43 +394,43 @@ namespace krys::web
 
   RenderPtr<RenderTable>
     RenderTreeBuilder::Table::CreateAnonymousTableWithStyle(Document &document,
-                                                            const RenderStyle &style) noexcept
+                                                            const css::ComputedStyle &style) noexcept
   {
     auto table = CreateRenderer<RenderTable>(
       RenderObject::Type::Table, document,
-      RenderStyle::CreateAnonymousStyleWithDisplay(style, style.Display() == css::computed::Display::Inline
-                                                            ? css::computed::Display::InlineTable
-                                                            : css::computed::Display::Table));
+      CreateAnonymousStyleWithDisplay(style, style.Display() == css::computed::Display::Inline
+                                               ? css::computed::Display::InlineTable
+                                               : css::computed::Display::Table));
     table->InitializeStyle();
     return table;
   }
 
   RenderPtr<RenderTableCell>
     RenderTreeBuilder::Table::CreateAnonymousTableCellWithStyle(Document &document,
-                                                                const RenderStyle &style) noexcept
+                                                                const css::ComputedStyle &style) noexcept
   {
     auto cell = CreateRenderer<RenderTableCell>(
-      document, RenderStyle::CreateAnonymousStyleWithDisplay(style, css::computed::Display::TableCell));
+      document, CreateAnonymousStyleWithDisplay(style, css::computed::Display::TableCell));
     cell->InitializeStyle();
     return cell;
   }
 
   RenderPtr<RenderTableRow>
     RenderTreeBuilder::Table::CreateAnonymousTableRowWithStyle(Document &document,
-                                                               const RenderStyle &style) noexcept
+                                                               const css::ComputedStyle &style) noexcept
   {
     auto row = CreateRenderer<RenderTableRow>(
-      document, RenderStyle::CreateAnonymousStyleWithDisplay(style, css::computed::Display::TableRow));
+      document, CreateAnonymousStyleWithDisplay(style, css::computed::Display::TableRow));
     row->InitializeStyle();
     return row;
   }
 
   RenderPtr<RenderTableSection>
     RenderTreeBuilder::Table::CreateAnonymousTableSectionWithStyle(Document &document,
-                                                                   const RenderStyle &style) noexcept
+                                                                   const css::ComputedStyle &style) noexcept
   {
     auto section = CreateRenderer<RenderTableSection>(
-      document, RenderStyle::CreateAnonymousStyleWithDisplay(style, css::computed::Display::TableRowGroup));
+      document, CreateAnonymousStyleWithDisplay(style, css::computed::Display::TableRowGroup));
     section->InitializeStyle();
     return section;
   }

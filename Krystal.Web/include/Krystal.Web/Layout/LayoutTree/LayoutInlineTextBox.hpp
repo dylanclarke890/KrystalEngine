@@ -57,8 +57,8 @@ namespace krys::web::layout
 
   public:
     InlineTextBox(utf8_string content, bool isCombined,
-                  EnumSet<ContentCharacteristic> contentCharacteristicSet, RenderStyle &&style,
-                  UniquePtr<RenderStyle> &&firstLineStyle = nullptr) noexcept;
+                  EnumSet<ContentCharacteristic> contentCharacteristicSet, css::ComputedStyle &&style,
+                  UniquePtr<css::ComputedStyle> &&firstLineStyle = nullptr) noexcept;
 
     ~InlineTextBox() noexcept override = default;
 

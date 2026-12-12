@@ -8,6 +8,11 @@
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web::css::specified
 {
   struct Image;
@@ -19,7 +24,6 @@ namespace krys::web
   class CachedResourceLoader;
   class GraphicsContext;
   class RenderElement;
-  class RenderStyle;
   struct ResourceLoaderOptions;
 
   /// @brief Identifies the image data behind a style image, as image clients are told it changed.
@@ -73,7 +77,7 @@ namespace krys::web
     KRYS_NODISCARD virtual bool Equals(const StyleImage &) const noexcept = 0;
 
     /// @brief The value the image was computed from, for serialising it.
-    KRYS_NODISCARD virtual css::specified::Image ToSpecified(const RenderStyle &) const noexcept = 0;
+    KRYS_NODISCARD virtual css::specified::Image ToSpecified(const css::ComputedStyle &) const noexcept = 0;
 
     /// @brief What image clients are told changed when the image does.
     KRYS_NODISCARD virtual WrappedImagePtr Data() const noexcept = 0;

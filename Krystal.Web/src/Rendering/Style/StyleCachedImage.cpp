@@ -57,7 +57,7 @@ namespace krys::web
     return sameImage && _scaleFactor == other._scaleFactor;
   }
 
-  css::specified::Image StyleCachedImage::ToSpecified(const RenderStyle &style) const noexcept
+  css::specified::Image StyleCachedImage::ToSpecified(const css::ComputedStyle &style) const noexcept
   {
     return css::specified::Image {css::specified::ImageUrl {
       .Location = css::ToSpecified<css::specified::Url>(_url, style),

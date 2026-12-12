@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Borders/Computed/LineWidth.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Borders/Specified/LineWidth.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
@@ -105,7 +105,7 @@ namespace krys::web::css::traits
   }
 
   void Serialise<computed::LineWidth>::operator()(StringBuilder &builder, const computed::LineWidth &value,
-                                                  const RenderStyle &style) noexcept
+                                                  const ComputedStyle &style) noexcept
   {
     auto zoom = style.UsedZoomForLength();
     css::Serialise(builder, computed::LineWidth::Length {UsedLineWidth(value, zoom) / zoom.Value});

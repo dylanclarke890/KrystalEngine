@@ -48,7 +48,7 @@ namespace krys::web
 
     void Layout() noexcept override;
 
-    void StyleDidChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept final;
+    void StyleDidChange(css::StyleDifference, const css::ComputedStyle *oldStyle) noexcept final;
 
     KRYS_NODISCARD static float ComputeTextPaintingScale(const RenderElement &) noexcept;
 
@@ -72,7 +72,7 @@ namespace krys::web
     void MarkAllClientLayersForInvalidation() noexcept;
 
   protected:
-    LegacyRenderSVGResourceContainer(Type, SVGElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGResourceContainer(Type, SVGElement &, css::ComputedStyle &&) noexcept;
 
     enum class InvalidationMode : uint8
     {

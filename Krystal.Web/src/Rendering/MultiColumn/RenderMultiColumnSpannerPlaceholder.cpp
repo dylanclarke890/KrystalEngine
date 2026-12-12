@@ -28,15 +28,16 @@
  */
 
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnFlow.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web
 {
   RenderPtr<RenderMultiColumnSpannerPlaceholder> RenderMultiColumnSpannerPlaceholder::CreateAnonymous(
-    RenderMultiColumnFlow &fragmentedFlow, RenderBox &spanner, const RenderStyle &parentStyle) noexcept
+    RenderMultiColumnFlow &fragmentedFlow, RenderBox &spanner, const css::ComputedStyle &parentStyle) noexcept
   {
-    auto newStyle = RenderStyle::CreateAnonymousStyleWithDisplay(parentStyle, css::computed::Display::Block);
+    auto newStyle = CreateAnonymousStyleWithDisplay(parentStyle, css::computed::Display::Block);
     // We don't want floats in the row preceding the spanner to continue on the other side.
     newStyle.SetClear(css::computed::Clear::Both);
     auto placeholder =
@@ -46,7 +47,7 @@ namespace krys::web
   }
 
   RenderMultiColumnSpannerPlaceholder::RenderMultiColumnSpannerPlaceholder(
-    RenderMultiColumnFlow &fragmentedFlow, RenderBox &spanner, RenderStyle &&style) noexcept
+    RenderMultiColumnFlow &fragmentedFlow, RenderBox &spanner, css::ComputedStyle &&style) noexcept
       : RenderBox(Type::MultiColumnSpannerPlaceholder, fragmentedFlow.GetDocument(), krys::move(style),
                   {TypeFlag::IsBoxModelObject}),
         _spanner(CreateWeakPtr(&spanner)), _fragmentedFlow(CreateWeakPtr(&fragmentedFlow))

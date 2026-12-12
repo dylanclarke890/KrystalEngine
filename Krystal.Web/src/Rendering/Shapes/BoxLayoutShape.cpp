@@ -30,9 +30,9 @@
 #include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -81,7 +81,7 @@ namespace krys::web
   LayoutRoundedRect ComputeRoundedRectForBoxShape(css::computed::GeometryBox box,
                                                   const RenderBox &renderer) noexcept
   {
-    const RenderStyle &style = renderer.Style();
+    const css::ComputedStyle &style = renderer.Style();
     switch (box)
     {
       case css::computed::GeometryBox::MarginBox:

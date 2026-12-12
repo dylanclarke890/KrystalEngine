@@ -24,12 +24,12 @@
  */
 
 #include "Krystal.Web/Css/Resolution/StyleChange.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css
 {
-  EnumSet<StyleChange> DetermineChanges(const RenderStyle &s1, const RenderStyle &s2) noexcept
+  EnumSet<StyleChange> DetermineChanges(const ComputedStyle &s1, const ComputedStyle &s2) noexcept
   {
     EnumSet<StyleChange> result;
 

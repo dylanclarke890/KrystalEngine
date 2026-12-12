@@ -31,12 +31,12 @@
 namespace krys::web
 {
   RenderMathMLToken::RenderMathMLToken(Type type, web::MathMLTokenElement &element,
-                                       RenderStyle &&style) noexcept
+                                       css::ComputedStyle &&style) noexcept
       : RenderMathMLBlock(type, element, krys::move(style))
   {
   }
 
-  RenderMathMLToken::RenderMathMLToken(Type type, Document &document, RenderStyle &&style) noexcept
+  RenderMathMLToken::RenderMathMLToken(Type type, Document &document, css::ComputedStyle &&style) noexcept
       : RenderMathMLBlock(type, document, krys::move(style))
   {
   }

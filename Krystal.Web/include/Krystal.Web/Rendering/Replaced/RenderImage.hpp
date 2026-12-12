@@ -61,10 +61,10 @@ namespace krys::web
     float _imageDevicePixelRatio {1};
 
   public:
-    RenderImage(Type type, Element &element, RenderStyle &&style, StyleImage *styleImage = nullptr,
+    RenderImage(Type type, Element &element, css::ComputedStyle &&style, StyleImage *styleImage = nullptr,
                 float imageDevicePixelRatio = 1.0f) noexcept;
 
-    RenderImage(Type type, Document &document, RenderStyle &&style,
+    RenderImage(Type type, Document &document, css::ComputedStyle &&style,
                 StyleImage *styleImage = nullptr) noexcept;
 
     ~RenderImage() noexcept override;
@@ -148,9 +148,9 @@ namespace krys::web
 
     KRYS_NODISCARD SizeF PreferredAspectRatio() const noexcept final;
 
-    void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept override;
+    void StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept override;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void ImageChanged(WrappedImagePtr newImage, const RectI *rect = nullptr) noexcept override;
 

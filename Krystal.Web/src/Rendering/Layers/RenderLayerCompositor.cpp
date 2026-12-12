@@ -31,6 +31,7 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
@@ -53,7 +54,6 @@
 #include "Krystal.Web/Rendering/RenderGeometryMap.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -1829,19 +1829,20 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD bool ClippingChanged(const RenderStyle &oldStyle, const RenderStyle &newStyle) noexcept
+    KRYS_NODISCARD bool ClippingChanged(const css::ComputedStyle &oldStyle,
+                                        const css::ComputedStyle &newStyle) noexcept
     {
       return oldStyle.OverflowX() != newStyle.OverflowX() || oldStyle.OverflowY() != newStyle.OverflowY()
              || oldStyle.Clip() != newStyle.Clip();
     }
 
-    KRYS_NODISCARD bool StyleAffectsLayerGeometry(const RenderStyle &style) noexcept
+    KRYS_NODISCARD bool StyleAffectsLayerGeometry(const css::ComputedStyle &style) noexcept
     {
       return !style.Clip().IsAuto() || !style.ClipPath().IsNone() || css::computed::HasBorderRadius(style);
     }
 
-    KRYS_NODISCARD bool RecompositeChangeRequiresGeometryUpdate(const RenderStyle &oldStyle,
-                                                                const RenderStyle &newStyle) noexcept
+    KRYS_NODISCARD bool RecompositeChangeRequiresGeometryUpdate(const css::ComputedStyle &oldStyle,
+                                                                const css::ComputedStyle &newStyle) noexcept
     {
       return oldStyle.Transform() != newStyle.Transform() || oldStyle.Translate() != newStyle.Translate()
              || oldStyle.Scale() != newStyle.Scale() || oldStyle.Rotate() != newStyle.Rotate()
@@ -1863,8 +1864,9 @@ namespace krys::web
              || oldStyle.OverscrollBehaviorY() != newStyle.OverscrollBehaviorY();
     }
 
-    KRYS_NODISCARD bool RecompositeChangeRequiresChildrenGeometryUpdate(const RenderStyle &oldStyle,
-                                                                        const RenderStyle &newStyle) noexcept
+    KRYS_NODISCARD bool
+      RecompositeChangeRequiresChildrenGeometryUpdate(const css::ComputedStyle &oldStyle,
+                                                      const css::ComputedStyle &newStyle) noexcept
     {
       return !oldStyle.Perspective().IsNone() != !newStyle.Perspective().IsNone()
              || css::used::TransformStyle(oldStyle) != css::used::TransformStyle(newStyle);
@@ -1888,7 +1890,7 @@ namespace krys::web
   }
 
   void RenderLayerCompositor::LayerStyleChanged(css::StyleDifference diff, RenderLayer &layer,
-                                                const RenderStyle *oldStyle) noexcept
+                                                const css::ComputedStyle *oldStyle) noexcept
   {
     if (diff == css::StyleDifferenceResult::Equal)
     {
@@ -1947,7 +1949,8 @@ namespace krys::web
 
         // This ensures that the viewport anchor layer will be updated when updating compositing layers upon
         // style change
-        auto styleChangeAffectsAnchorLayer = [](const RenderStyle *oldStyle, const RenderStyle &newStyle)
+        auto styleChangeAffectsAnchorLayer =
+          [](const css::ComputedStyle *oldStyle, const css::ComputedStyle &newStyle)
         {
           if (!oldStyle)
           {
@@ -3362,13 +3365,13 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD bool StyleHas3DTransformOperation(const RenderStyle &style) noexcept
+    KRYS_NODISCARD bool StyleHas3DTransformOperation(const css::ComputedStyle &style) noexcept
     {
       return style.Transform().Has3DOperation() || style.Translate().Is3DOperation()
              || style.Scale().Is3DOperation() || style.Rotate().Is3DOperation();
     }
 
-    KRYS_NODISCARD bool StyleTransformOperationsAreRepresentableIn2D(const RenderStyle &style) noexcept
+    KRYS_NODISCARD bool StyleTransformOperationsAreRepresentableIn2D(const css::ComputedStyle &style) noexcept
     {
       return style.Transform().IsRepresentableIn2D() && style.Translate().IsRepresentableIn2D()
              && style.Scale().IsRepresentableIn2D() && style.Rotate().IsRepresentableIn2D();
@@ -3622,7 +3625,7 @@ namespace krys::web
   }
 
   bool RenderLayerCompositor::StyleChangeMayAffectIndirectCompositingReasons(
-    const RenderStyle &oldStyle, const RenderStyle &newStyle) noexcept
+    const css::ComputedStyle &oldStyle, const css::ComputedStyle &newStyle) noexcept
   {
     if (RenderElement::CreatesGroupForStyle(newStyle) != RenderElement::CreatesGroupForStyle(oldStyle))
     {
@@ -4039,7 +4042,7 @@ namespace krys::web
   // We can't rely on getting layerStyleChanged() for a style change that affects the root background, because
   // the style change may be on the body which has no RenderLayer.
   void RenderLayerCompositor::RootOrBodyStyleChanged(RenderElement &renderer,
-                                                     const RenderStyle *oldStyle) noexcept
+                                                     const css::ComputedStyle *oldStyle) noexcept
   {
     if (!UsesCompositing())
     {

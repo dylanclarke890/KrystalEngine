@@ -76,7 +76,7 @@ namespace krys::web
       return _pseudoElementType;
     }
 
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &style) noexcept override;
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &style) noexcept override;
   };
 }
 

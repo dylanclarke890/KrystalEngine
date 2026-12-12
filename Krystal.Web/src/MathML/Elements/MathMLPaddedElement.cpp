@@ -98,7 +98,7 @@ namespace krys::web
     MathMLRowElement::AttributeChanged(name, oldValue, value);
   }
 
-  RenderPtr<RenderElement> MathMLPaddedElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> MathMLPaddedElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     krys_debug_assert(HasTagName(TagName::mpadded));
     return CreateRenderer<RenderMathMLPadded>(*this, krys::move(style));

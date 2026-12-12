@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Backgrounds/Computed/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -43,7 +44,6 @@
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include <cmath>
@@ -219,7 +219,7 @@ namespace krys::web
       krys_unreachable();
     }
 
-    void ApplyBoxShadowForBackground(GraphicsContext &context, const RenderStyle &style) noexcept
+    void ApplyBoxShadowForBackground(GraphicsContext &context, const css::ComputedStyle &style) noexcept
     {
       for (const auto &shadow : style.BoxShadow())
       {
@@ -1066,7 +1066,7 @@ namespace krys::web
       });
   }
 
-  void BackgroundPainter::PaintBoxShadow(const LayoutRect &paintRect, const RenderStyle &style,
+  void BackgroundPainter::PaintBoxShadow(const LayoutRect &paintRect, const css::ComputedStyle &style,
                                          css::computed::ShadowStyle shadowStyle,
                                          RectEdges<bool> closedEdges) const noexcept
   {

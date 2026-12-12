@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Layout/Integration/Flex/LayoutIntegrationFlexLayout.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
@@ -40,13 +41,12 @@
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout_integration
 {
   namespace
   {
-    KRYS_NODISCARD inline bool MayHaveScrollbarOrScrollableOverflow(const RenderStyle &style) noexcept
+    KRYS_NODISCARD inline bool MayHaveScrollbarOrScrollableOverflow(const css::ComputedStyle &style) noexcept
     {
       return !css::computed::IsOverflowVisible(style) || !style.ScrollbarGutter().IsAuto();
     }
@@ -321,7 +321,7 @@ namespace krys::web::layout_integration
       GetLayoutState().GeometryForBox(FlexBox()).ContentBoxWidth(), {});
   }
 
-  void FlexLayout::UpdateStyle(const RenderBlock &, const RenderStyle &) noexcept
+  void FlexLayout::UpdateStyle(const RenderBlock &, const css::ComputedStyle &) noexcept
   {
   }
 

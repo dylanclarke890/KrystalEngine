@@ -36,7 +36,7 @@ namespace krys::web
     explicit SVGTextElement(Document &) noexcept;
 
   private:
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
 
     KRYS_NODISCARD bool ChildShouldCreateRenderer(const Node &) const noexcept final;
   };

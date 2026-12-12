@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGModelObject.hpp"
 
 namespace krys::web

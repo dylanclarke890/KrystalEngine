@@ -25,13 +25,14 @@
  */
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLPadded.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLPaddedElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web
 {
-  RenderMathMLPadded::RenderMathMLPadded(web::MathMLPaddedElement &element, RenderStyle &&style) noexcept
+  RenderMathMLPadded::RenderMathMLPadded(web::MathMLPaddedElement &element,
+                                         css::ComputedStyle &&style) noexcept
       : RenderMathMLRow(Type::MathMLPadded, element, krys::move(style))
   {
     krys_debug_assert(IsRenderMathMLPadded());

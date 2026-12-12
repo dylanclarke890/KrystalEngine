@@ -45,7 +45,7 @@ namespace krys::web
     mutable Maybe<int32> _value;
 
   public:
-    RenderListItem(Element &element, RenderStyle &&style) noexcept;
+    RenderListItem(Element &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderListItem() noexcept override;
 
@@ -78,7 +78,7 @@ namespace krys::web
 
     KRYS_NODISCARD static uint32 ItemCountForOrderedList(const HTMLOListElement &list) noexcept;
 
-    KRYS_NODISCARD RenderStyle ComputeMarkerStyle() const noexcept;
+    KRYS_NODISCARD css::ComputedStyle ComputeMarkerStyle() const noexcept;
 
     KRYS_NODISCARD RenderListMarker *MarkerRenderer() const noexcept;
 
@@ -87,7 +87,7 @@ namespace krys::web
     KRYS_NODISCARD bool IsInReversedOrderedList() const noexcept;
 
   private:
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept final;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept final;
 
     void ComputePreferredLogicalWidths() noexcept final;
 

@@ -55,7 +55,8 @@ namespace krys::web::layout
     KRYS_NODISCARD static bool LineBreakBoxAffectsParentInlineBox(const LineBox &lineBox) noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      InitialLetterAlignmentOffset(const Box &floatBox, const RenderStyle &lineBoxStyle) const noexcept;
+      InitialLetterAlignmentOffset(const Box &floatBox,
+                                   const css::ComputedStyle &lineBoxStyle) const noexcept;
 
     KRYS_NODISCARD bool ShouldCollapseLineBoxHeight(const Line::RunList &lineContent,
                                                     size_t numberOfOutsideListMarkers) const noexcept;

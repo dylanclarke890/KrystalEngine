@@ -60,9 +60,9 @@ namespace krys::web
     uint32 _rowIndex : 31 {UnsetRowIndex};
 
   public:
-    RenderTableRow(Element &element, RenderStyle &&style) noexcept;
+    RenderTableRow(Element &element, css::ComputedStyle &&style) noexcept;
 
-    RenderTableRow(Document &document, RenderStyle &&style) noexcept;
+    RenderTableRow(Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderTableRow() noexcept override;
 
@@ -127,7 +127,7 @@ namespace krys::web
 
     void Layout() noexcept override;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void ComputeIntrinsicLogicalWidths(LayoutUnit &, LayoutUnit &) const noexcept override
     {

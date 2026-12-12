@@ -48,7 +48,7 @@ namespace krys::web
     /// @brief Whether the two load the same image at the same resolution.
     KRYS_NODISCARD bool Equals(const StyleCachedImage &) const noexcept;
 
-    KRYS_NODISCARD css::specified::Image ToSpecified(const RenderStyle &) const noexcept final;
+    KRYS_NODISCARD css::specified::Image ToSpecified(const css::ComputedStyle &) const noexcept final;
 
     KRYS_NODISCARD WrappedImagePtr Data() const noexcept final
     {

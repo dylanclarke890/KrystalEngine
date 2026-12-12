@@ -35,7 +35,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderSVGTextPath);
 
   public:
-    RenderSVGTextPath(SVGTextPathElement &, RenderStyle &&) noexcept;
+    RenderSVGTextPath(SVGTextPathElement &, css::ComputedStyle &&) noexcept;
 
     ~RenderSVGTextPath() noexcept override;
 

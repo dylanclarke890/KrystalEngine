@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/MathML/Computed/MathDepth.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/MathML/Specified/MathDepth.hpp"

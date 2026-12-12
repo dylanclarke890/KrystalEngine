@@ -73,7 +73,7 @@ namespace krys::web::html
 
   private:
     // DateTimeFieldElement functions:
-    void AdjustMinInlineSize(RenderStyle &style) const noexcept final;
+    void AdjustMinInlineSize(css::ComputedStyle &style) const noexcept final;
 
     void StepDown() noexcept final;
 

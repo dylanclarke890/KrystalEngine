@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Text/Used/HyphenateCharacter.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
@@ -8,7 +9,6 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineTextItem.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::tests
 {
@@ -156,7 +156,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE("RenderStyle: hyphenate-character's hyphen", "[Layout][Inline][TextUtil]")
+  TEST_CASE("ComputedStyle: hyphenate-character's hyphen", "[Layout][Inline][TextUtil]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
@@ -206,7 +206,7 @@ namespace krys::web::tests
 
     SECTION("The next breakable position follows the style")
     {
-      auto next = [](utf8_stringview text, const RenderStyle &style)
+      auto next = [](utf8_stringview text, const css::ComputedStyle &style)
       {
         auto factory = text::CachedLineBreakIteratorFactory {
           text, style.ComputedLocale().GetPlatform(), TextUtil::LineBreakIteratorMode(style.LineBreak())};

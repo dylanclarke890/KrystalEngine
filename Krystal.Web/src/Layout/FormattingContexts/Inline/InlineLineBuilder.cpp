@@ -26,6 +26,7 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBuilder.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Text/Bidi.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
 #include "Krystal.Web/Css/CSS2/Used/Float.hpp"
@@ -41,7 +42,6 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <ranges>
 
 namespace krys::web::layout
@@ -89,7 +89,7 @@ namespace krys::web::layout
         return _trailingWordBreakOpportunity;
       }
 
-      void AppendInlineItem(const InlineItem &inlineItem, const RenderStyle &style,
+      void AppendInlineItem(const InlineItem &inlineItem, const css::ComputedStyle &style,
                             InlineLayoutUnit logicalWidth,
                             InlineLayoutUnit textSpacingAdjustment = 0) noexcept;
 
@@ -350,7 +350,7 @@ namespace krys::web::layout
     }
 
     KRYS_NODISCARD text::TextDirection
-      InlineBaseDirectionForLineContent(const Line::RunList &runs, const RenderStyle &rootStyle,
+      InlineBaseDirectionForLineContent(const Line::RunList &runs, const css::ComputedStyle &rootStyle,
                                         const Maybe<PreviousLine> &previousLine) noexcept
     {
       krys_debug_assert(!runs.empty());
@@ -369,7 +369,8 @@ namespace krys::web::layout
     }
   }
 
-  void LineCandidate::InlineContent::AppendInlineItem(const InlineItem &inlineItem, const RenderStyle &style,
+  void LineCandidate::InlineContent::AppendInlineItem(const InlineItem &inlineItem,
+                                                      const css::ComputedStyle &style,
                                                       InlineLayoutUnit logicalWidth,
                                                       InlineLayoutUnit textSpacingAdjustment) noexcept
   {

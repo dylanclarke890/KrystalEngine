@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorBox.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Text/Computed/TabSize.hpp"
 #include "Krystal.Web/Css/Text/Used/HyphenateCharacter.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
@@ -34,7 +35,6 @@
 #include "Krystal.Web/Rendering/RenderLineBreak.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::inline_iterator
 {

@@ -20,11 +20,11 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGPathElement.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/SVG/Specified/SVGPathData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
 #include "Krystal.Web/Svg/Elements/SVGMPathElement.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
@@ -136,7 +136,7 @@ namespace krys::web
     return {};
   }
 
-  RenderPtr<RenderElement> SVGPathElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGPathElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGPath>(*this, krys::move(style));
   }

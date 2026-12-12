@@ -19,14 +19,14 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderSlider.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDataListElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
-  RenderSlider::RenderSlider(HTMLInputElement &element, RenderStyle &&style) noexcept
+  RenderSlider::RenderSlider(HTMLInputElement &element, css::ComputedStyle &&style) noexcept
       : RenderFlexibleBox(Type::Slider, element, krys::move(style))
   {
     // We assume RenderSlider works only with <input type=range>.

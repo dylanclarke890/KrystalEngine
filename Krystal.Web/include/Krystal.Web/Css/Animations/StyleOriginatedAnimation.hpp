@@ -101,7 +101,7 @@ namespace krys::web::css
     KRYS_NODISCARD virtual const krys::TimingFunction &BackingAnimationTimingFunction() const noexcept = 0;
 
   protected:
-    void Initialize(const RenderStyle *oldStyle, const RenderStyle &newStyle,
+    void Initialize(const ComputedStyle *oldStyle, const ComputedStyle &newStyle,
                     const StyleResolutionContext &resolutionContext) noexcept;
 
     virtual void SyncPropertiesWithBackingAnimation() noexcept;

@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Css/UI/Used/UserSelect.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 
 namespace krys::web::css::used
 {
-  computed::UserSelect UserSelect(const RenderStyle &style) noexcept
+  computed::UserSelect UserSelect(const ComputedStyle &style) noexcept
   {
     if (style.EffectiveInert())
     {

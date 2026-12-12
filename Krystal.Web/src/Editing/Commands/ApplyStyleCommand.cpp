@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Editing/Commands/ApplyStyleCommand.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
@@ -45,7 +46,6 @@
 #include "Krystal.Web/Html/Elements/HTMLSpanElement.hpp"
 #include "Krystal.Web/Rendering/RenderLineBreak.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include <algorithm>
 #include <utility>
 

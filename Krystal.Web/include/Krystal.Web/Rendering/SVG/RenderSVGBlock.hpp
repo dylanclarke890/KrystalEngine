@@ -37,7 +37,7 @@ namespace krys::web
     void GetElement() const = delete;
 
   protected:
-    RenderSVGBlock(Type, SVGGraphicsElement &, RenderStyle &&) noexcept;
+    RenderSVGBlock(Type, SVGGraphicsElement &, css::ComputedStyle &&) noexcept;
 
     ~RenderSVGBlock() noexcept override;
 
@@ -48,7 +48,7 @@ namespace krys::web
 
     void UpdateFromStyle() noexcept override;
 
-    void StyleDidChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference, const css::ComputedStyle *oldStyle) noexcept override;
 
   private:
     void BoundingRects(List<LayoutRect> &, const LayoutPoint &accumulatedOffset) const noexcept override;

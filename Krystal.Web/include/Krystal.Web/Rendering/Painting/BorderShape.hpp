@@ -34,6 +34,11 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys
 {
   class Colour;
@@ -44,7 +49,6 @@ namespace krys::web
 {
   class GraphicsContext;
   class Path;
-  class RenderStyle;
 
   /// @brief The shape formed by the border and padding boxes with border-radius, used to fill and clip.
   /// @note In future, this may be a more complex shape than a rounded rect, so accessors that return rounded
@@ -57,20 +61,20 @@ namespace krys::web
     RectEdges<LayoutUnit> _borderWidths;
 
   public:
-    KRYS_NODISCARD static BorderShape ShapeForBorderRect(const RenderStyle &style,
+    KRYS_NODISCARD static BorderShape ShapeForBorderRect(const css::ComputedStyle &style,
                                                          const LayoutRect &borderRect,
                                                          RectEdges<bool> closedEdges = {true}) noexcept;
 
     /// @param overrideBorderWidths Custom insets from the border box, used instead of the border widths from
     /// the style.
-    KRYS_NODISCARD static BorderShape ShapeForBorderRect(const RenderStyle &style,
+    KRYS_NODISCARD static BorderShape ShapeForBorderRect(const css::ComputedStyle &style,
                                                          const LayoutRect &borderRect,
                                                          const RectEdges<LayoutUnit> &overrideBorderWidths,
                                                          RectEdges<bool> closedEdges = {true}) noexcept;
 
     /// @brief A shape suitable for rendering an outline or outset shadow. @p borderRect is provided to allow
     /// for scaling the corner radii.
-    KRYS_NODISCARD static BorderShape ShapeForOutsetRect(const RenderStyle &style,
+    KRYS_NODISCARD static BorderShape ShapeForOutsetRect(const css::ComputedStyle &style,
                                                          const LayoutRect &borderRect,
                                                          const LayoutRect &outlineBoxRect,
                                                          const RectEdges<LayoutUnit> &outlineWidths,
@@ -78,7 +82,7 @@ namespace krys::web
 
     /// @brief A shape suitable for rendering a shape inset from the box. @p borderRect is provided to allow
     /// for scaling the corner radii.
-    KRYS_NODISCARD static BorderShape ShapeForInsetRect(const RenderStyle &style,
+    KRYS_NODISCARD static BorderShape ShapeForInsetRect(const css::ComputedStyle &style,
                                                         const LayoutRect &borderRect,
                                                         const LayoutRect &insetRect) noexcept;
 

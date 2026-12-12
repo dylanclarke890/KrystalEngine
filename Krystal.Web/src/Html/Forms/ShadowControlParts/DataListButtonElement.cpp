@@ -24,14 +24,14 @@
  */
 
 #include "Krystal.Web/Html/Forms/ShadowControlParts/DataListButtonElement.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDataListElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::html
 {
@@ -76,7 +76,7 @@ namespace krys::web::html
 
   Maybe<css::UnadjustedStyle>
     DataListButtonElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                                              const RenderStyle *) noexcept
+                                              const css::ComputedStyle *) noexcept
   {
     auto elementStyle = ResolveStyle(resolutionContext);
     auto *input = DynamicDowncast<HTMLInputElement>(dom::TreeTraversal::ShadowHost(*this));

@@ -21,10 +21,10 @@
 
 #include "Krystal.Web/Svg/Elements/SVGGraphicsElement.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
@@ -179,7 +179,7 @@ namespace krys::web
     return path;
   }
 
-  RenderPtr<RenderElement> SVGGraphicsElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGGraphicsElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGPath>(*this, krys::move(style));
   }

@@ -1,12 +1,12 @@
 ﻿#include "Krystal.Web/Css/UI/Used/AccentColor.hpp"
 #include "Krystal.Colour/ColourBlending.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web::css::used
 {
-  Colour AccentColor(const RenderStyle &style, ColorOptions options) noexcept
+  Colour AccentColor(const ComputedStyle &style, ColorOptions options) noexcept
   {
     return krys::SwitchOn(
       style.AccentColor(), [](const keywords::Auto &) -> Colour { return {}; },

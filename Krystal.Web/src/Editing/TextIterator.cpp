@@ -27,6 +27,7 @@
 
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextQueries.hpp"
 #include "Krystal.Web/Css/UI/Used/UserSelect.hpp"
@@ -48,7 +49,6 @@
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"

@@ -27,6 +27,8 @@
 #include "Krystal.Web/Css/Backgrounds/Computed/BackgroundsQueries.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Contain/ContentVisibilityDocumentState.hpp"
 #include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
@@ -65,6 +67,7 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollAnchoringController.hpp"
+#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/Fragmentation/RenderFragmentedFlow.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderCounter.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
@@ -88,8 +91,6 @@
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
@@ -105,20 +106,20 @@
 
 namespace krys::web
 {
-  RenderElement::RenderElement(Type type, ContainerNode &elementOrDocument, RenderStyle &&style,
+  RenderElement::RenderElement(Type type, ContainerNode &elementOrDocument, css::ComputedStyle &&style,
                                EnumSet<TypeFlag> flags, TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderObject(type, elementOrDocument, flags, typeSpecificFlags), _style(krys::move(style))
   {
   }
 
-  RenderElement::RenderElement(Type type, Element &element, RenderStyle &&style,
+  RenderElement::RenderElement(Type type, Element &element, css::ComputedStyle &&style,
                                EnumSet<TypeFlag> baseTypeFlags, TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderElement(type, static_cast<ContainerNode &>(element), krys::move(style), baseTypeFlags,
                       typeSpecificFlags)
   {
   }
 
-  RenderElement::RenderElement(Type type, Document &document, RenderStyle &&style,
+  RenderElement::RenderElement(Type type, Document &document, css::ComputedStyle &&style,
                                EnumSet<TypeFlag> baseTypeFlags, TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderElement(type, static_cast<ContainerNode &>(document), krys::move(style), baseTypeFlags,
                       typeSpecificFlags)
@@ -159,7 +160,7 @@ namespace krys::web
   }
 
   RenderPtr<RenderElement>
-    RenderElement::CreateFor(Element &element, RenderStyle &&style,
+    RenderElement::CreateFor(Element &element, css::ComputedStyle &&style,
                              EnumSet<ConstructBlockLevelRendererFor> rendererTypeOverride) noexcept
   {
     if (rendererTypeOverride.empty())
@@ -329,9 +330,9 @@ namespace krys::web
     return diff;
   }
 
-  UniquePtr<RenderStyle> RenderElement::AnimatedStyle() const noexcept
+  UniquePtr<css::ComputedStyle> RenderElement::AnimatedStyle() const noexcept
   {
-    UniquePtr<RenderStyle> result;
+    UniquePtr<css::ComputedStyle> result;
 
     if (auto styleable = css::Styleable::FromRenderer(*this))
     {
@@ -340,7 +341,7 @@ namespace krys::web
 
     if (!result)
     {
-      result = RenderStyle::ClonePtr(Style());
+      result = css::ComputedStyle::ClonePtr(Style());
     }
 
     return result;
@@ -374,7 +375,7 @@ namespace krys::web
     // text renderers.
   }
 
-  void RenderElement::SetStyle(RenderStyle &&style,
+  void RenderElement::SetStyle(css::ComputedStyle &&style,
                                css::StyleDifferenceResult minimalStyleDifference) noexcept
   {
     // FIXME: Should change RenderView so it can use initializeStyle too.
@@ -537,8 +538,8 @@ namespace krys::web
     return false;
   }
 
-  bool RenderElement::RepaintBeforeStyleChange(css::StyleDifference diff, const RenderStyle &oldStyle,
-                                               const RenderStyle &newStyle) noexcept
+  bool RenderElement::RepaintBeforeStyleChange(css::StyleDifference diff, const css::ComputedStyle &oldStyle,
+                                               const css::ComputedStyle &newStyle) noexcept
   {
     enum class RequiredRepaint
     {
@@ -871,7 +872,7 @@ namespace krys::web
     // local shadow/radius values, since oldOutlineBoundsRect/newOutlineBoundsRect are in the coordinate space
     // of the repaint container, and have been mapped through ancestor transforms.
 
-    const RenderStyle &outlineStyle = OutlineStyleForRepaint();
+    const css::ComputedStyle &outlineStyle = OutlineStyleForRepaint();
     const auto &style = Style();
     auto outlineWidth = LayoutUnit {css::used::OutlineSize(outlineStyle)};
     auto insetShadowExtent = css::computed::ShadowInsetExtent(style.BoxShadow(), style.UsedZoomForLength());
@@ -1063,7 +1064,7 @@ namespace krys::web
     }
   }
 
-  void RenderElement::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
+  void RenderElement::StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept
   {
     auto *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
 
@@ -1183,9 +1184,9 @@ namespace krys::web
     }
   }
 
-  const RenderStyle *
+  const css::ComputedStyle *
     RenderElement::GetCachedPseudoStyle(const css::PseudoElementIdentifier &pseudoElementIdentifier,
-                                        const RenderStyle *parentStyle) const noexcept
+                                        const css::ComputedStyle *parentStyle) const noexcept
   {
     if (css::AllPublicPseudoElementTypes.contains(pseudoElementIdentifier.Type)
         && !Style().HasPseudoStyle(pseudoElementIdentifier.Type))
@@ -1202,15 +1203,15 @@ namespace krys::web
     auto result = GetUncachedPseudoStyle(css::PseudoElementRequest(pseudoElementIdentifier), parentStyle);
     if (result)
     {
-      return const_cast<RenderStyle &>(_style).AddCachedPseudoStyle(krys::move(result));
+      return const_cast<css::ComputedStyle &>(_style).AddCachedPseudoStyle(krys::move(result));
     }
     return nullptr;
   }
 
-  UniquePtr<RenderStyle>
+  UniquePtr<css::ComputedStyle>
     RenderElement::GetUncachedPseudoStyle(const css::PseudoElementRequest &pseudoElementRequest,
-                                          const RenderStyle *parentStyle,
-                                          const RenderStyle *ownStyle) const noexcept
+                                          const css::ComputedStyle *parentStyle,
+                                          const css::ComputedStyle *ownStyle) const noexcept
   {
     if (css::AllPublicPseudoElementTypes.contains(pseudoElementRequest.GetType()) && !ownStyle
         && !Style().HasPseudoStyle(pseudoElementRequest.GetType()))
@@ -1351,9 +1352,9 @@ namespace krys::web
     }
   }
 
-  void RenderElement::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderElement::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
-    auto registerImages = [this](const RenderStyle *style, const RenderStyle *oldStyle)
+    auto registerImages = [this](const css::ComputedStyle *style, const css::ComputedStyle *oldStyle)
     {
       if (!style && !oldStyle)
       {
@@ -1499,7 +1500,7 @@ namespace krys::web
         {
           return CreateAnonymousStyleForRuby(Style(), display);
         }
-        return RenderStyle::CreateAnonymousStyleWithDisplay(Style(), display);
+        return CreateAnonymousStyleWithDisplay(Style(), display);
       }();
 
       if (css::computed::SpecifiesColumns(Style()))
@@ -1520,7 +1521,7 @@ namespace krys::web
     }
   }
 
-  const RenderStyle &RenderElement::FirstLineStyle() const noexcept
+  const css::ComputedStyle &RenderElement::FirstLineStyle() const noexcept
   {
     // FIXME: It would be better to just set anonymous block first-line styles correctly.
     if (IsAnonymousBlock())
@@ -1835,7 +1836,7 @@ namespace krys::web
     return nullptr;
   }
 
-  UniquePtr<RenderStyle> RenderElement::SelectionPseudoStyle() const noexcept
+  UniquePtr<css::ComputedStyle> RenderElement::SelectionPseudoStyle() const noexcept
   {
     if (IsAnonymous())
     {
@@ -1859,7 +1860,7 @@ namespace krys::web
     return nullptr;
   }
 
-  const RenderStyle *
+  const css::ComputedStyle *
     RenderElement::TextSegmentPseudoStyle(css::PseudoElementType pseudoElementType) const noexcept
   {
     if (IsAnonymous())
@@ -1883,7 +1884,7 @@ namespace krys::web
     return nullptr;
   }
 
-  const RenderStyle *RenderElement::TargetTextPseudoStyle() const noexcept
+  const css::ComputedStyle *RenderElement::TargetTextPseudoStyle() const noexcept
   {
     return TextSegmentPseudoStyle(css::PseudoElementType::TargetText);
   }
@@ -2017,7 +2018,8 @@ namespace krys::web
     return IsRenderBlock() || (IsTablePart() && !IsRenderTableCol());
   }
 
-  bool RenderElement::MayContainOutOfFlowPositionedObjects(const RenderStyle *styleToUse) const noexcept
+  bool
+    RenderElement::MayContainOutOfFlowPositionedObjects(const css::ComputedStyle *styleToUse) const noexcept
   {
     auto &style = styleToUse ? *styleToUse : Style();
     return IsRenderView()
@@ -2029,7 +2031,8 @@ namespace krys::web
            || ShouldApplyLayoutContainment(styleToUse) || ShouldApplyPaintContainment(styleToUse);
   }
 
-  bool RenderElement::CanContainAbsolutelyPositionedObjects(const RenderStyle *styleToUse) const noexcept
+  bool
+    RenderElement::CanContainAbsolutelyPositionedObjects(const css::ComputedStyle *styleToUse) const noexcept
   {
     auto &style = styleToUse ? *styleToUse : Style();
     return MayContainOutOfFlowPositionedObjects(styleToUse)
@@ -2039,7 +2042,7 @@ namespace krys::web
                  IsDocumentElementRenderer()));
   }
 
-  bool RenderElement::CanContainFixedPositionObjects(const RenderStyle *styleToUse) const noexcept
+  bool RenderElement::CanContainFixedPositionObjects(const css::ComputedStyle *styleToUse) const noexcept
   {
     auto &style = styleToUse ? *styleToUse : Style();
     return MayContainOutOfFlowPositionedObjects(styleToUse)
@@ -2060,7 +2063,7 @@ namespace krys::web
     return ShouldApplySizeContainment() || ShouldApplyInlineSizeContainment();
   }
 
-  bool RenderElement::ShouldApplyLayoutContainment(const RenderStyle *styleToUse) const noexcept
+  bool RenderElement::ShouldApplyLayoutContainment(const css::ComputedStyle *styleToUse) const noexcept
   {
     return GetElement()
            && css::used::ShouldApplyLayoutContainment(styleToUse ? *styleToUse : Style(), *GetElement());
@@ -2081,7 +2084,7 @@ namespace krys::web
     return GetElement() && css::used::ShouldApplyStyleContainment(Style(), *GetElement());
   }
 
-  bool RenderElement::ShouldApplyPaintContainment(const RenderStyle *styleToUse) const noexcept
+  bool RenderElement::ShouldApplyPaintContainment(const css::ComputedStyle *styleToUse) const noexcept
   {
     return GetElement()
            && css::used::ShouldApplyPaintContainment(styleToUse ? *styleToUse : Style(), *GetElement());
@@ -2350,7 +2353,7 @@ namespace krys::web
     return Style().BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden;
   }
 
-  bool RenderElement::CreatesGroupForStyle(const RenderStyle &style) noexcept
+  bool RenderElement::CreatesGroupForStyle(const css::ComputedStyle &style) noexcept
   {
     return !style.Opacity().IsOpaque() || css::computed::HasMask(style) || !style.ClipPath().IsNone()
            || !style.Filter().IsNone() || !style.BackdropFilter().IsNone()
@@ -2362,7 +2365,7 @@ namespace krys::web
     return TransformReferenceBoxRect(Style());
   }
 
-  RectF RenderElement::TransformReferenceBoxRect(const RenderStyle &style) const noexcept
+  RectF RenderElement::TransformReferenceBoxRect(const css::ComputedStyle &style) const noexcept
   {
     return ReferenceBoxRect(css::computed::ToGeometryBox(style.TransformBox()));
   }
@@ -2620,7 +2623,7 @@ namespace krys::web
   }
 
   void RenderElement::AdjustFragmentedFlowStateOnContainingBlockChangeIfNeeded(
-    const RenderStyle &oldStyle, const RenderStyle &newStyle) noexcept
+    const css::ComputedStyle &oldStyle, const css::ComputedStyle &newStyle) noexcept
   {
     if (GetFragmentedFlowState() == FragmentedFlowState::NotInsideFlow)
     {
@@ -2810,7 +2813,7 @@ namespace krys::web
       }
     };
 
-    auto unregisterImages = [&](const RenderStyle &style)
+    auto unregisterImages = [&](const css::ComputedStyle &style)
     {
       for (auto &backgroundLayer : style.BackgroundLayers().UsedValues())
       {
@@ -2957,7 +2960,7 @@ namespace krys::web
     }
   }
 
-  void RenderElement::SetNeedsOutOfFlowMovementLayout(const RenderStyle *oldStyle) noexcept
+  void RenderElement::SetNeedsOutOfFlowMovementLayout(const css::ComputedStyle *oldStyle) noexcept
   {
     krys_debug_assert(!IsSetNeedsLayoutForbidden());
     if (NeedsOutOfFlowMovementLayout())
@@ -2989,7 +2992,7 @@ namespace krys::web
   }
 
   void RenderElement::SetNeedsLayoutForStyleDifference(css::StyleDifference diff,
-                                                       const RenderStyle *oldStyle) noexcept
+                                                       const css::ComputedStyle *oldStyle) noexcept
   {
     if (diff == css::StyleDifferenceResult::Layout)
     {

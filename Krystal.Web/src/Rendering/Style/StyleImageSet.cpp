@@ -31,7 +31,7 @@ namespace krys::web
     return _candidates == other._candidates && ChoseEqualImages(other);
   }
 
-  css::specified::Image StyleImageSet::ToSpecified(const RenderStyle &style) const noexcept
+  css::specified::Image StyleImageSet::ToSpecified(const css::ComputedStyle &style) const noexcept
   {
     css::specified::ImageSet set;
     for (const auto &candidate : _candidates)

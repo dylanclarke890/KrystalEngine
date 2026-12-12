@@ -3,11 +3,11 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::css::tests
 {
@@ -198,9 +198,9 @@ namespace krys::web::css::tests
     CHECK(Style.NativeAppearanceDisabled());
   }
 
-  TEST_CASE("RenderStyle: writing mode", "[Style][RenderStyle]")
+  TEST_CASE("ComputedStyle: writing mode", "[Style][ComputedStyle]")
   {
-    RenderStyle style {RenderStyle::Create()};
+    ComputedStyle style {ComputedStyle::Create()};
     CHECK(style.GetWritingMode().IsHorizontal());
     CHECK(style.GetWritingMode().IsBidiLTR());
 

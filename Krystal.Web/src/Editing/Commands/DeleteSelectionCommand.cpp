@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Editing/Commands/DeleteSelectionCommand.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 
 namespace krys::web

@@ -25,11 +25,11 @@
  */
 
 #include "Krystal.Web/Html/Forms/ShadowControlParts/DateTimeSymbolicFieldElement.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web::html
@@ -44,7 +44,7 @@ namespace krys::web::html
     krys_debug_assert(!_symbols.empty());
   }
 
-  void DateTimeSymbolicFieldElement::AdjustMinInlineSize(RenderStyle &style) const noexcept
+  void DateTimeSymbolicFieldElement::AdjustMinInlineSize(css::ComputedStyle &style) const noexcept
   {
     auto &font = style.GetFontCascade();
 

@@ -28,10 +28,10 @@
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdaterGeneratedContent.hpp"
 
 namespace krys::web
@@ -68,7 +68,7 @@ namespace krys::web
     _hostElement = nullptr;
   }
 
-  bool PseudoElement::RendererIsNeeded(const RenderStyle &style) noexcept
+  bool PseudoElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
     if (PseudoElementRendererIsNeeded(&style))
     {

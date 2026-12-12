@@ -23,14 +23,14 @@
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 #include "Krystal.Web/Svg/Elements/SVGGraphicsElement.hpp"
 
 namespace krys::web
 {
-  RenderSVGBlock::RenderSVGBlock(Type type, SVGGraphicsElement &element, RenderStyle &&style) noexcept
+  RenderSVGBlock::RenderSVGBlock(Type type, SVGGraphicsElement &element, css::ComputedStyle &&style) noexcept
       : RenderBlockFlow(type, element, krys::move(style), {BlockFlowFlag::IsSVGBlock})
   {
   }
@@ -81,7 +81,7 @@ namespace krys::web
     RenderBlockFlow::WillBeDestroyed();
   }
 
-  void RenderSVGBlock::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderSVGBlock::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     if (diff == css::StyleDifferenceResult::Layout)
     {

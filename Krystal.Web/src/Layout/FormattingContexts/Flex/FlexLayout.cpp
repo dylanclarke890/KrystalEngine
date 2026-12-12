@@ -29,9 +29,9 @@
 #include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingUtils.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleContentAlignmentData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 #include <cmath>
@@ -1216,7 +1216,7 @@ namespace krys::web::layout
     return _flexFormattingContext.Root();
   }
 
-  const RenderStyle &FlexLayout::FlexContainerStyle() const noexcept
+  const css::ComputedStyle &FlexLayout::FlexContainerStyle() const noexcept
   {
     return FlexContainer().Style();
   }

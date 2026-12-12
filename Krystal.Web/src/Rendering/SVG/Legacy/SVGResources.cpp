@@ -19,12 +19,12 @@
 
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
@@ -232,7 +232,7 @@ namespace krys::web
   }
 
   UniquePtr<SVGResources> SVGResources::BuildCachedResources(const RenderElement &renderer,
-                                                             const RenderStyle &style) noexcept
+                                                             const css::ComputedStyle &style) noexcept
   {
     krys_debug_assert(renderer.GetElement());
     if (!renderer.GetElement())

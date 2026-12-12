@@ -27,6 +27,7 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGModelObject.hpp"
 #include <utility>
 

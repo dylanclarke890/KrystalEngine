@@ -19,6 +19,7 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderFileUploadControl.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
@@ -32,7 +33,6 @@
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <numbers>
 
 namespace krys::web
@@ -49,7 +49,8 @@ namespace krys::web
     }
   }
 
-  RenderFileUploadControl::RenderFileUploadControl(HTMLInputElement &input, RenderStyle &&style) noexcept
+  RenderFileUploadControl::RenderFileUploadControl(HTMLInputElement &input,
+                                                   css::ComputedStyle &&style) noexcept
       : RenderBlockFlow(Type::FileUploadControl, input, krys::move(style)),
         _canReceiveDroppedFiles(input.CanReceiveDroppedFiles())
   {

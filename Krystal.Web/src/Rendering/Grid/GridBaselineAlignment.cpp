@@ -30,10 +30,10 @@
 
 #include "Krystal.Web/Rendering/Grid/GridBaselineAlignment.hpp"
 #include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Grid/AncestorSubgridIterator.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {

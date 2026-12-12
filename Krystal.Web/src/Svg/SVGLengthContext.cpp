@@ -23,6 +23,7 @@
 
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/FillStroke/Computed/StrokeDasharray.hpp"
 #include "Krystal.Web/Css/FillStroke/Computed/StrokeDashoffset.hpp"
 #include "Krystal.Web/Css/FillStroke/Computed/StrokeWidth.hpp"
@@ -43,7 +44,6 @@
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 #include <cmath>
@@ -337,7 +337,7 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD const RenderStyle *RenderStyleForLengthResolving(const SVGElement *context) noexcept
+    KRYS_NODISCARD const css::ComputedStyle *RenderStyleForLengthResolving(const SVGElement *context) noexcept
     {
       if (!context)
       {
@@ -357,7 +357,8 @@ namespace krys::web
       return nullptr;
     }
 
-    KRYS_NODISCARD const RenderStyle *RootRenderStyleForLengthResolving(const SVGElement *svgElement) noexcept
+    KRYS_NODISCARD const css::ComputedStyle *
+      RootRenderStyleForLengthResolving(const SVGElement *svgElement) noexcept
     {
       if (!svgElement)
       {
@@ -390,7 +391,7 @@ namespace krys::web
 
     auto *rootStyle = RootRenderStyleForLengthResolving(element.get());
 
-    const RenderStyle *parentStyle = nullptr;
+    const css::ComputedStyle *parentStyle = nullptr;
     if (auto *renderer = element->Renderer())
     {
       parentStyle = renderer->ParentStyle();

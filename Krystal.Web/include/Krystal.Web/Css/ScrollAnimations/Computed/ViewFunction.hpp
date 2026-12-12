@@ -30,13 +30,9 @@
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInset.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
-namespace krys::web
-{
-  class RenderStyle;
-}
-
 namespace krys::web::css
 {
+  class ComputedStyle;
   class StyleBuilderState;
 }
 

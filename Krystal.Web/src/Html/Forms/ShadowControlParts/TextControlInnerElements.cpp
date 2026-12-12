@@ -25,6 +25,8 @@
  */
 
 #include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
@@ -39,8 +41,6 @@
 #include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControlSingleLine.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::html
 {
@@ -56,14 +56,15 @@ namespace krys::web::html
     return CreateRef<TextControlInnerContainer>(document);
   }
 
-  RenderPtr<RenderElement> TextControlInnerContainer::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement>
+    TextControlInnerContainer::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<RenderTextControlInnerContainer>(*this, krys::move(style));
   }
 
   Maybe<css::UnadjustedStyle>
     TextControlInnerContainer::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                                                  const RenderStyle *shadowHostStyle) noexcept
+                                                  const css::ComputedStyle *shadowHostStyle) noexcept
   {
     // FIXME: Strong password fields' container wraps and clips (isStrongPasswordTextField), with autofill.
     auto style = ResolveStyle(resolutionContext);
@@ -91,9 +92,9 @@ namespace krys::web::html
 
   Maybe<css::UnadjustedStyle>
     TextControlInnerElement::ResolveCustomStyle(const css::StyleResolutionContext &,
-                                                const RenderStyle *shadowHostStyle) noexcept
+                                                const css::ComputedStyle *shadowHostStyle) noexcept
   {
-    auto newStyle = RenderStyle::CreatePtr();
+    auto newStyle = css::ComputedStyle::CreatePtr();
     newStyle->InheritFrom(*shadowHostStyle);
     newStyle->SetFlexGrow(css::computed::FlexGrow {1});
 
@@ -156,7 +157,8 @@ namespace krys::web::html
     }
   }
 
-  RenderPtr<RenderElement> TextControlInnerTextElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement>
+    TextControlInnerTextElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<RenderTextControlInnerBlock>(*this, krys::move(style));
   }
@@ -168,14 +170,14 @@ namespace krys::web::html
 
   Maybe<css::UnadjustedStyle>
     TextControlInnerTextElement::ResolveCustomStyle(const css::StyleResolutionContext &,
-                                                    const RenderStyle *shadowHostStyle) noexcept
+                                                    const css::ComputedStyle *shadowHostStyle) noexcept
   {
     auto &shadowHost = *dom::TreeTraversal::ShadowHost(*this);
     auto style = Downcast<HTMLTextFormControlElement>(shadowHost).CreateInnerTextStyle(*shadowHostStyle);
 
     RenderTheme::Singleton().AdjustTextControlInnerTextStyle(style, *shadowHostStyle, &shadowHost);
 
-    return css::UnadjustedStyle {CreateUnique<RenderStyle>(krys::move(style))};
+    return css::UnadjustedStyle {CreateUnique<css::ComputedStyle>(krys::move(style))};
   }
 
 #pragma endregion
@@ -196,7 +198,7 @@ namespace krys::web::html
 
   Maybe<css::UnadjustedStyle>
     TextControlPlaceholderElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                                                      const RenderStyle *shadowHostStyle) noexcept
+                                                      const css::ComputedStyle *shadowHostStyle) noexcept
   {
     auto style = ResolveStyle(resolutionContext);
 
@@ -231,7 +233,7 @@ namespace krys::web::html
   namespace
   {
     KRYS_NODISCARD bool
-      SearchFieldStyleHasExplicitlySpecifiedTextFieldAppearance(const RenderStyle &style) noexcept
+      SearchFieldStyleHasExplicitlySpecifiedTextFieldAppearance(const css::ComputedStyle &style) noexcept
     {
       auto appearance = style.Appearance();
       return appearance == krys::web::css::computed::Appearance::TextField
@@ -251,7 +253,7 @@ namespace krys::web::html
 
   Maybe<css::UnadjustedStyle>
     SearchFieldResultsButtonElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                                                        const RenderStyle *shadowHostStyle) noexcept
+                                                        const css::ComputedStyle *shadowHostStyle) noexcept
   {
     _canAdjustStyleForAppearance = true;
 
@@ -321,7 +323,7 @@ namespace krys::web::html
 
   Maybe<css::UnadjustedStyle>
     SearchFieldCancelButtonElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                                                       const RenderStyle *shadowHostStyle) noexcept
+                                                       const css::ComputedStyle *shadowHostStyle) noexcept
   {
     auto elementStyle = ResolveStyle(resolutionContext);
     auto &inputElement = Downcast<HTMLInputElement>(*dom::TreeTraversal::ShadowHost(*this));

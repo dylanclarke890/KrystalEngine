@@ -51,7 +51,7 @@ namespace krys::web
     }
   }
 
-  RenderPtr<RenderElement> MathMLTokenElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> MathMLTokenElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     krys_debug_assert(HasTagName(TagName::mi) || HasTagName(TagName::mn) || HasTagName(TagName::ms)
                       || HasTagName(TagName::mtext));

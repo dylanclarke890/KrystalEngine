@@ -30,6 +30,7 @@
 
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
@@ -52,7 +53,6 @@
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <cmath>
 #include <numbers>
 
@@ -76,8 +76,9 @@ namespace krys::web
       return result;
     }
 
-    KRYS_NODISCARD LayoutSize ItemOffsetForAlignment(const TextRun &textRun, const RenderStyle &elementStyle,
-                                                     const RenderStyle *itemStyle,
+    KRYS_NODISCARD LayoutSize ItemOffsetForAlignment(const TextRun &textRun,
+                                                     const css::ComputedStyle &elementStyle,
+                                                     const css::ComputedStyle *itemStyle,
                                                      const FontCascade &itemFont,
                                                      LayoutRect itemBoundingBox) noexcept
     {
@@ -132,7 +133,7 @@ namespace krys::web
     }
   }
 
-  RenderListBox::RenderListBox(HTMLSelectElement &element, RenderStyle &&style) noexcept
+  RenderListBox::RenderListBox(HTMLSelectElement &element, css::ComputedStyle &&style) noexcept
       : RenderBlockFlow(Type::ListBox, element, krys::move(style))
   {
     View().FrameView().AddScrollableArea(*this);
@@ -259,7 +260,7 @@ namespace krys::web
     }
   }
 
-  void RenderListBox::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderListBox::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBlockFlow::StyleDidChange(diff, oldStyle);
 

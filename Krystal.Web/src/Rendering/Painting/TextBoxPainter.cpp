@@ -24,6 +24,7 @@
 
 #include "Krystal.Web/Rendering/Painting/TextBoxPainter.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -46,7 +47,6 @@
 #include "Krystal.Web/Rendering/RenderCombineText.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <cmath>
 #include <ranges>
 
@@ -58,7 +58,7 @@ namespace krys::web
   }
 
   KRYS_NODISCARD static Maybe<bool> EmphasisMarkExistsAndIsAbove(const RenderText &renderer,
-                                                                 const RenderStyle &style) noexcept
+                                                                 const css::ComputedStyle &style) noexcept
   {
     // This function returns true if there are text emphasis marks and they are suppressed by ruby text.
     if (style.TextEmphasisStyle().IsNone())
@@ -221,7 +221,7 @@ namespace krys::web
   }
 
   TextBoxPainter::TextBoxPainter(const layout_integration::InlineContent &inlineContent,
-                                 const inline_display::Box &box, const RenderStyle &style,
+                                 const inline_display::Box &box, const css::ComputedStyle &style,
                                  PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
       : _textBox(inline_iterator::InlineContentBoxPath {inlineContent, inlineContent.IndexForBox(box)}),
         _renderer(Downcast<RenderText>(_textBox.Renderer())), _document(_renderer.GetDocument()),
@@ -851,20 +851,20 @@ namespace krys::web
             GetWritingMode()};
   }
 
-  KRYS_NODISCARD static inline float ComputedTextDecorationThickness(const RenderStyle &styleToUse,
+  KRYS_NODISCARD static inline float ComputedTextDecorationThickness(const css::ComputedStyle &styleToUse,
                                                                      float deviceScaleFactor) noexcept
   {
     return CeilToDevicePixel(styleToUse.TextDecorationThickness().Resolve(styleToUse), deviceScaleFactor);
   }
 
-  KRYS_NODISCARD static inline float ComputedAutoTextDecorationThickness(const RenderStyle &styleToUse,
+  KRYS_NODISCARD static inline float ComputedAutoTextDecorationThickness(const css::ComputedStyle &styleToUse,
                                                                          float deviceScaleFactor) noexcept
   {
     return CeilToDevicePixel(
       css::computed::TextDecorationThickness {css::keywords::Auto {}}.Resolve(styleToUse), deviceScaleFactor);
   }
 
-  KRYS_NODISCARD static inline float ComputedLinethroughCenter(const RenderStyle &styleToUse,
+  KRYS_NODISCARD static inline float ComputedLinethroughCenter(const css::ComputedStyle &styleToUse,
                                                                float textDecorationThickness,
                                                                float autoTextDecorationThickness) noexcept
   {
@@ -873,7 +873,7 @@ namespace krys::web
   }
 
   KRYS_NODISCARD static inline css::computed::TextDecorationLine
-    ComputedTextDecorationType(const RenderStyle &styleToUse,
+    ComputedTextDecorationType(const css::ComputedStyle &styleToUse,
                                const TextDecorationPainter::Styles &textDecorationStyles) noexcept
   {
     auto textDecorations = styleToUse.TextDecorationLineInEffect();
@@ -882,7 +882,7 @@ namespace krys::web
     return textDecorations;
   }
 
-  KRYS_NODISCARD static inline const RenderStyle &
+  KRYS_NODISCARD static inline const css::ComputedStyle &
     DecoratingBoxStyleForInlineBox(const inline_iterator::InlineBox &inlineBox, bool isFirstLine) noexcept
   {
     if (!inlineBox.IsRootInlineBox())
@@ -905,8 +905,9 @@ namespace krys::web
     return inlineBox.Style();
   }
 
-  KRYS_NODISCARD static inline bool IsDecoratingBoxForBackground(const inline_iterator::InlineBox &inlineBox,
-                                                                 const RenderStyle &styleToUse) noexcept
+  KRYS_NODISCARD static inline bool
+    IsDecoratingBoxForBackground(const inline_iterator::InlineBox &inlineBox,
+                                 const css::ComputedStyle &styleToUse) noexcept
   {
     using Flag = css::computed::TextDecorationLine::Flag;
     auto *element = DynamicDowncast<HTMLElement>(inlineBox.Renderer().GetElement());
@@ -1100,7 +1101,7 @@ namespace krys::web
     }
   }
 
-  KRYS_NODISCARD static const RenderStyle &
+  KRYS_NODISCARD static const css::ComputedStyle &
     DecoratingBoxStyle(const inline_iterator::TextBoxIterator &textBox) noexcept
   {
     if (auto parentInlineBox = textBox->ParentInlineBox())

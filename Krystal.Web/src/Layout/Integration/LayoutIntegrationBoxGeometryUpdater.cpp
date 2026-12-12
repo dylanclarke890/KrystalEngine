@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxGeometryUpdater.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
@@ -55,7 +56,6 @@
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
 #include "Krystal.Web/Rendering/Shapes/ShapeOutsideInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"

@@ -25,6 +25,8 @@
  */
 
 #include "Krystal.Web/Html/Forms/ShadowControlParts/DateTimeFieldElement.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -33,8 +35,6 @@
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::html
 {
@@ -72,7 +72,7 @@ namespace krys::web::html
 
   Maybe<css::UnadjustedStyle>
     DateTimeFieldElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                                             const RenderStyle *shadowHostStyle) noexcept
+                                             const css::ComputedStyle *shadowHostStyle) noexcept
   {
     auto elementStyle = ResolveStyle(resolutionContext);
 

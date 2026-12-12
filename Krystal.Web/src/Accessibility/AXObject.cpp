@@ -57,6 +57,7 @@
 #include "Krystal.Web/Accessibility/AXObject.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -82,7 +83,6 @@
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include <algorithm>
@@ -393,7 +393,7 @@ namespace krys::web
     return document ? document->View() : nullptr;
   }
 
-  const RenderStyle *AXObject::Style() const noexcept
+  const css::ComputedStyle *AXObject::Style() const noexcept
   {
     if (auto *renderer = Renderer())
     {

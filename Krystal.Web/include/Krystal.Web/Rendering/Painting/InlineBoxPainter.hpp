@@ -29,6 +29,11 @@
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys
 {
   class Colour;
@@ -38,7 +43,6 @@ namespace krys::web
 {
   struct PaintInfo;
   class RenderBoxModelObject;
-  class RenderStyle;
   template <typename TLayer>
   struct FillLayerToPaint;
 
@@ -93,7 +97,7 @@ namespace krys::web
 
     void PaintBoxShadow(css::computed::ShadowStyle shadowStyle, const LayoutRect &paintRect) noexcept;
 
-    KRYS_NODISCARD const RenderStyle &Style() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept;
 
     // FIXME: Make RenderBoxModelObject functions const.
     KRYS_NODISCARD RenderBoxModelObject &Renderer() const noexcept

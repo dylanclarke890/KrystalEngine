@@ -30,6 +30,7 @@
  */
 
 #include "Krystal.Web/Css/Grid/GridPositionsResolver.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Web/Css/Grid/GridPositionSide.hpp"
 #include "Krystal.Web/Css/Grid/GridTrackSizingDirection.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/Style/GridArea.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 #include <cstdlib>
 
@@ -132,7 +132,7 @@ namespace krys::web::css
       }
     }
 
-    KRYS_NODISCARD Maybe<int> ClampedImplicitLineForArea(const RenderStyle &style, const CSSOMString &name,
+    KRYS_NODISCARD Maybe<int> ClampedImplicitLineForArea(const ComputedStyle &style, const CSSOMString &name,
                                                          int min, int max, GridTrackSizingDirection direction,
                                                          bool isStartSide) noexcept
     {

@@ -7,6 +7,7 @@
 #include "Krystal.Net/UrlParser.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQuery.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
@@ -55,7 +56,6 @@
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/Svg/SVGDocument.hpp"
 
@@ -1884,7 +1884,7 @@ namespace krys::web
     }
   }
 
-  SizeF FrameView::SizeForCSSDefaultViewportUnits(const RenderStyle *rootStyle) const noexcept
+  SizeF FrameView::SizeForCSSDefaultViewportUnits(const css::ComputedStyle *rootStyle) const noexcept
   {
     return CalculateSizeForCSSViewportUnitsOverride(_defaultViewportSizeOverride, rootStyle);
   }
@@ -1923,7 +1923,7 @@ namespace krys::web
     }
   }
 
-  SizeF FrameView::SizeForCSSSmallViewportUnits(const RenderStyle *rootStyle) const noexcept
+  SizeF FrameView::SizeForCSSSmallViewportUnits(const css::ComputedStyle *rootStyle) const noexcept
   {
     return CalculateSizeForCSSViewportUnitsOverride(_smallViewportSizeOverride, rootStyle);
   }
@@ -1962,12 +1962,12 @@ namespace krys::web
     }
   }
 
-  SizeF FrameView::SizeForCSSLargeViewportUnits(const RenderStyle *rootStyle) const noexcept
+  SizeF FrameView::SizeForCSSLargeViewportUnits(const css::ComputedStyle *rootStyle) const noexcept
   {
     return CalculateSizeForCSSViewportUnitsOverride(_largeViewportSizeOverride, rootStyle);
   }
 
-  SizeF FrameView::ScrollbarSpaceForCSSViewportUnits(const RenderStyle *rootStyle) const noexcept
+  SizeF FrameView::ScrollbarSpaceForCSSViewportUnits(const css::ComputedStyle *rootStyle) const noexcept
   {
     if (!rootStyle)
     {
@@ -1992,8 +1992,9 @@ namespace krys::web
     return {vertical ? thickness : 0.f, horizontal ? thickness : 0.f};
   }
 
-  SizeF FrameView::CalculateSizeForCSSViewportUnitsOverride(Maybe<OverrideViewportSize> override,
-                                                            const RenderStyle *rootStyle) const noexcept
+  SizeF
+    FrameView::CalculateSizeForCSSViewportUnitsOverride(Maybe<OverrideViewportSize> override,
+                                                        const css::ComputedStyle *rootStyle) const noexcept
   {
     OverrideViewportSize viewportSize;
 
@@ -2025,7 +2026,7 @@ namespace krys::web
     return {*viewportSize.Width, *viewportSize.Height};
   }
 
-  SizeF FrameView::SizeForCSSDynamicViewportUnits(const RenderStyle *rootStyle) const noexcept
+  SizeF FrameView::SizeForCSSDynamicViewportUnits(const css::ComputedStyle *rootStyle) const noexcept
   {
     // FIXME: The layout viewport override rect comes first, once there's a layout viewport.
 
@@ -2041,7 +2042,7 @@ namespace krys::web
   namespace
   {
     void AdjustScrollRectToVisibleOptionsForHiddenOverflow(ScrollRectToVisibleOptions &options,
-                                                           const RenderStyle &style) noexcept
+                                                           const css::ComputedStyle &style) noexcept
     {
       if (options.AllowOverflowHidden == AllowScrollingOverflowHidden::Yes)
       {

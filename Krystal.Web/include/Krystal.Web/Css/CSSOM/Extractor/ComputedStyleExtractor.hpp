@@ -39,11 +39,11 @@ namespace krys::web
   class Element;
   class Node;
   class RenderElement;
-  class RenderStyle;
 }
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   class MutableStyleProperties;
   class Property;
 }
@@ -84,25 +84,25 @@ namespace krys::web::css
                                  ComputedStyleExtractorState::PropertyValueType =
                                    ComputedStyleExtractorState::PropertyValueType::Resolved) const noexcept;
 
-    /// @brief Extract a serialised value for the specified property using the provided RenderStyle and
+    /// @brief Extract a serialised value for the specified property using the provided ComputedStyle and
     /// RenderElement.
     KRYS_NODISCARD CSSOMString PropertyValueSerialisationInStyle(
-      const RenderStyle &, PropertyId, const RenderElement * = nullptr,
+      const ComputedStyle &, PropertyId, const RenderElement * = nullptr,
       ComputedStyleExtractorState::PropertyValueType =
         ComputedStyleExtractorState::PropertyValueType::Resolved) const noexcept;
 
     /// @brief The style that has the element's custom properties, which @p ownedStyle may be made to hold, or
     /// null if there isn't one.
-    KRYS_NODISCARD const RenderStyle *
-      ComputeStyleForCustomProperty(UniquePtr<RenderStyle> &ownedStyle) const noexcept;
+    KRYS_NODISCARD const ComputedStyle *
+      ComputeStyleForCustomProperty(UniquePtr<ComputedStyle> &ownedStyle) const noexcept;
 
     /// @brief Extract a serialised value for the specified custom property.
     KRYS_NODISCARD CSSOMString
       CustomPropertyValueSerialisation(const CSSOMStringAtom &propertyName) const noexcept;
 
-    /// @brief Extract a serialised value for the specified custom property using the provided RenderStyle.
+    /// @brief Extract a serialised value for the specified custom property using the provided ComputedStyle.
     KRYS_NODISCARD static CSSOMString
-      CustomPropertyValueSerialisationInStyle(const RenderStyle &,
+      CustomPropertyValueSerialisationInStyle(const ComputedStyle &,
                                               const CSSOMStringAtom &propertyName) noexcept;
 
     // Helper methods for HTML editing.
@@ -123,8 +123,8 @@ namespace krys::web::css
     /// @brief The renderer we should use for resolving layout-dependent properties.
     KRYS_NODISCARD const RenderElement *ComputeRenderer() const noexcept;
 
-    /// @brief The RenderStyle we should use for resolving non-layout-dependent properties.
-    KRYS_NODISCARD const RenderStyle *ComputeStyle(PropertyId, UpdateLayout,
-                                                   UniquePtr<RenderStyle> &) const noexcept;
+    /// @brief The ComputedStyle we should use for resolving non-layout-dependent properties.
+    KRYS_NODISCARD const ComputedStyle *ComputeStyle(PropertyId, UpdateLayout,
+                                                     UniquePtr<ComputedStyle> &) const noexcept;
   };
 }

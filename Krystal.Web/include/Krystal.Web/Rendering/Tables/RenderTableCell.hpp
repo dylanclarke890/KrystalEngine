@@ -78,9 +78,9 @@ namespace krys::web
     mutable Maybe<LayoutUnit> _orthogonalCellContentIntrinsicHeight;
 
   public:
-    RenderTableCell(Element &element, RenderStyle &&style) noexcept;
+    RenderTableCell(Element &element, css::ComputedStyle &&style) noexcept;
 
-    RenderTableCell(Document &document, RenderStyle &&style) noexcept;
+    RenderTableCell(Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderTableCell() noexcept override;
 
@@ -300,7 +300,7 @@ namespace krys::web
       LocalRectsForRepaint(RepaintOutlineBounds repaintOutlineBounds) const noexcept override;
 
   private:
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void ComputePreferredLogicalWidths() noexcept override;
 

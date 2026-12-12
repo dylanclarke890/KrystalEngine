@@ -22,12 +22,12 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
-#include "Krystal.Web/Geometry/DOMMatrix2DInit.hpp"
 #include "Krystal.Web/Dom/Collections/StaticNodeList.hpp"
 #include "Krystal.Web/Dom/Mixins/NonElementParentNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Geometry/DOMMatrix2DInit.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderDescendantIterator.hpp"
@@ -297,7 +297,7 @@ namespace krys::web
     SVGGraphicsElement::SVGAttributeChanged(attributeName);
   }
 
-  bool SVGSvgElement::RendererIsNeeded(const RenderStyle &style) noexcept
+  bool SVGSvgElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
     if (!IsValid())
     {
@@ -315,7 +315,7 @@ namespace krys::web
     return StyledElement::RendererIsNeeded(style);
   }
 
-  RenderPtr<RenderElement> SVGSvgElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGSvgElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     if (IsOutermostSVGSVGElement())
     {
@@ -510,7 +510,7 @@ namespace krys::web
     return transform.Multiply(viewBoxTransform);
   }
 
-  bool SVGSvgElement::IsReplaced(const RenderStyle *) const noexcept
+  bool SVGSvgElement::IsReplaced(const css::ComputedStyle *) const noexcept
   {
     return IsOutermostSVGSVGElement();
   }

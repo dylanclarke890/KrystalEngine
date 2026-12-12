@@ -29,6 +29,7 @@
 
 #include "Krystal.Web/Rendering/Shapes/ShapeOutsideInfo.hpp"
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <cmath>
 
 namespace krys::web

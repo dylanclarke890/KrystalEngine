@@ -4,10 +4,10 @@
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::tests
 {
@@ -107,7 +107,7 @@ namespace krys::web::tests
 
   namespace
   {
-    KRYS_NODISCARD const RenderStyle &StyleOf(EditorFixture &fixture, DOMStringView id) noexcept
+    KRYS_NODISCARD const css::ComputedStyle &StyleOf(EditorFixture &fixture, DOMStringView id) noexcept
     {
       return fixture.ById(id).Renderer()->Style();
     }

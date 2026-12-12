@@ -34,6 +34,8 @@
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
@@ -50,8 +52,6 @@
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
 #include "Krystal.Web/Loader/Cache/MemoryCache.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCachedImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
@@ -70,11 +70,11 @@
 
 namespace krys::web::css
 {
-  StyleBuilderState::StyleBuilderState(RenderStyle &style) noexcept : _style(style)
+  StyleBuilderState::StyleBuilderState(ComputedStyle &style) noexcept : _style(style)
   {
   }
 
-  StyleBuilderState::StyleBuilderState(RenderStyle &style, StyleBuilderContext &&context) noexcept
+  StyleBuilderState::StyleBuilderState(ComputedStyle &style, StyleBuilderContext &&context) noexcept
       : _style(style), _context(krys::move(context)), _cssToLengthConversionData(style, *this)
   {
   }
@@ -93,7 +93,7 @@ namespace krys::web::css
   // multiplies it with the zoom multiplier - so for SVG we need to disable that.
   // Though all CSS values that can be applied to outermost <svg> elements (width/height/border/padding...)
   // need to respect the scaling. RenderBox (the parent class of LegacyRenderSVGRoot) grabs values like
-  // width/height/border/padding/... from the RenderStyle -> for SVG these values would never scale,
+  // width/height/border/padding/... from the ComputedStyle -> for SVG these values would never scale,
   // if we'd pass a 1.0 zoom factor everywhere. So we only pass a zoom factor of 1.0 for specific
   // properties that are NOT allowed to scale within a zoomed SVG document (letter/word-spacing/font-size).
   bool StyleBuilderState::UseSVGZoomRules() const noexcept

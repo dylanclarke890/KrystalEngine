@@ -29,6 +29,7 @@
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Css/UI/Computed/Cursor.hpp"
@@ -87,7 +88,6 @@
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 #include <ranges>
 
@@ -1943,7 +1943,7 @@ namespace krys::web
       auto *pseudoElementRenderer = css::Styleable(*element, result.GetPseudoElementIdentifier()).Renderer();
       renderer = pseudoElementRenderer ? pseudoElementRenderer : renderer;
     }
-    const RenderStyle *style = renderer ? &renderer->Style() : nullptr;
+    const css::ComputedStyle *style = renderer ? &renderer->Style() : nullptr;
     bool horizontalText = !style || style->GetWritingMode().IsHorizontal();
     Cursor iBeam(horizontalText ? Cursor::Type::IBeam : Cursor::Type::VerticalText);
 

@@ -28,12 +28,12 @@
 #include "Krystal.Web/Animation/Timelines/AnimationTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Rotate.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Scale.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Translate.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/Interpolation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -148,22 +148,23 @@ namespace krys::web
   }
 
   EnumSet<AnimationImpact>
-    KeyframeEffectStack::ApplyKeyframeEffects(RenderStyle &targetStyle,
+    KeyframeEffectStack::ApplyKeyframeEffects(css::ComputedStyle &targetStyle,
                                               AnimatableCSSPropertySet &affectedProperties,
-                                              const RenderStyle *previousLastStyleChangeEventStyle,
+                                              const css::ComputedStyle *previousLastStyleChangeEventStyle,
                                               const css::StyleResolutionContext &resolutionContext) noexcept
   {
     EnumSet<AnimationImpact> impact;
 
-    const auto &previousStyle = previousLastStyleChangeEventStyle ? *previousLastStyleChangeEventStyle
-                                                                  : RenderStyle::DefaultStyleSingleton();
+    const auto &previousStyle = previousLastStyleChangeEventStyle
+                                  ? *previousLastStyleChangeEventStyle
+                                  : css::ComputedStyle::DefaultStyleSingleton();
 
     auto transformRelatedPropertyChanged = targetStyle.Translate() != previousStyle.Translate()
                                            || targetStyle.Scale() != previousStyle.Scale()
                                            || targetStyle.Rotate() != previousStyle.Rotate()
                                            || targetStyle.Transform() != previousStyle.Transform();
 
-    auto unanimatedStyle = RenderStyle::Clone(targetStyle);
+    auto unanimatedStyle = css::ComputedStyle::Clone(targetStyle);
 
     // We iterate over a snapshot of the effect list as it may mutate during application.
     List<RefPtr<KeyframeEffect>> effects;
@@ -337,8 +338,9 @@ namespace krys::web
     }
   }
 
-  void KeyframeEffectStack::LastStyleChangeEventStyleDidChange(const RenderStyle *previousStyle,
-                                                               const RenderStyle *currentStyle) noexcept
+  void
+    KeyframeEffectStack::LastStyleChangeEventStyleDidChange(const css::ComputedStyle *previousStyle,
+                                                            const css::ComputedStyle *currentStyle) noexcept
   {
     for (const auto &effect : _effects)
     {

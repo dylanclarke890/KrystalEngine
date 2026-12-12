@@ -276,13 +276,13 @@ namespace krys::web::css
 {
   // Creates a platform gradient from the style representation.
   KRYS_NODISCARD Ref<web::Gradient> CreatePlatformGradient(const computed::Gradient &, const SizeF &,
-                                                           const RenderStyle &) noexcept;
+                                                           const ComputedStyle &) noexcept;
 
   // Returns whether it caching based on the gradient's stops is allowed.
   KRYS_NODISCARD bool StopsAreCacheable(const computed::Gradient &) noexcept;
 
   // Returns whether the gradient is opaque.
-  KRYS_NODISCARD bool IsOpaque(const computed::Gradient &, const RenderStyle &) noexcept;
+  KRYS_NODISCARD bool IsOpaque(const computed::Gradient &, const ComputedStyle &) noexcept;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::LinearGradient, 3)

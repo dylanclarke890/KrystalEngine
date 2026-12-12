@@ -33,6 +33,7 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/Masking/Computed/MaskingQueries.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorSVGTextBox.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGImage.hpp"
@@ -742,7 +742,7 @@ namespace krys::web
   void WriteResources(TextStream &ts, const RenderObject &renderer,
                       EnumSet<RenderAsTextFlag> behavior) noexcept
   {
-    const RenderStyle &style = renderer.Style();
+    const css::ComputedStyle &style = renderer.Style();
 
     // FIXME: We want to use SVGResourcesCache to determine which resources are present, instead of quering
     // the resource <-> id cache. For now leave the DRT output as is, but later on we should change this so

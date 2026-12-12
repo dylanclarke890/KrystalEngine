@@ -53,7 +53,7 @@ namespace krys::web
     MathMLRowElement::AttributeChanged(name, oldValue, value);
   }
 
-  RenderPtr<RenderElement> MathMLFractionElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> MathMLFractionElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     krys_debug_assert(HasTagName(TagName::mfrac));
     return CreateRenderer<RenderMathMLFraction>(*this, krys::move(style));

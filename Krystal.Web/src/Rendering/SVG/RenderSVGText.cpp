@@ -28,6 +28,7 @@
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/SVG/Used/PointerEvents.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Rendering/Iterators/RenderAncestorIterator.hpp"
 #include "Krystal.Web/Rendering/LayoutRepainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
@@ -63,7 +63,7 @@
 
 namespace krys::web
 {
-  RenderSVGText::RenderSVGText(SVGTextElement &element, RenderStyle &&style) noexcept
+  RenderSVGText::RenderSVGText(SVGTextElement &element, css::ComputedStyle &&style) noexcept
       : RenderSVGBlock(Type::SVGText, element, krys::move(style))
   {
     krys_debug_assert(IsRenderSVGText());
@@ -79,7 +79,7 @@ namespace krys::web
     return Downcast<SVGTextElement>(RenderSVGBlock::GraphicsElement());
   }
 
-  bool RenderSVGText::IsChildAllowed(const RenderObject &child, const RenderStyle &) const noexcept
+  bool RenderSVGText::IsChildAllowed(const RenderObject &child, const css::ComputedStyle &) const noexcept
   {
     auto isEmptySVGInlineText = [](const RenderObject *object)
     {
@@ -970,7 +970,7 @@ namespace krys::web
     krys_debug_assert(_objectBoundingBox == FrameRect());
   }
 
-  void RenderSVGText::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderSVGText::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     auto needsTransformUpdate = [&]()
     {

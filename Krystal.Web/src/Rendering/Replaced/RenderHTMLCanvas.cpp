@@ -24,17 +24,17 @@
  */
 
 #include "Krystal.Web/Rendering/Replaced/RenderHTMLCanvas.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Html/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerBacking.hpp"
 #include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
-  RenderHTMLCanvas::RenderHTMLCanvas(HTMLCanvasElement &element, RenderStyle &&style) noexcept
+  RenderHTMLCanvas::RenderHTMLCanvas(HTMLCanvasElement &element, css::ComputedStyle &&style) noexcept
       : RenderReplaced(Type::HTMLCanvas, element, krys::move(style), LayoutSize(element.Size()))
   {
     krys_debug_assert(IsRenderHTMLCanvas());

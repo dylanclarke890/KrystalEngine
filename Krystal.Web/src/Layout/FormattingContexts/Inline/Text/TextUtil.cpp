@@ -31,6 +31,7 @@
 #include "Krystal.Text/CaseMapping.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Text/Computed/TabSize.hpp"
 #include "Krystal.Web/Css/Text/Used/HyphenateCharacter.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
@@ -41,7 +42,6 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineTextItem.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Rendering/Line/BreakablePositions.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include <cmath>
 #include <numeric>
@@ -277,7 +277,7 @@ namespace krys::web::layout
   }
 
   TextUtil::FallbackFontList TextUtil::FallbackFontsForText(utf8_stringview textContent,
-                                                            const RenderStyle &style,
+                                                            const css::ComputedStyle &style,
                                                             IncludeHyphen includeHyphen) noexcept
   {
     TextUtil::FallbackFontList fallbackFonts;
@@ -301,7 +301,7 @@ namespace krys::web::layout
   }
 
   TextUtil::EnclosingAscentDescent TextUtil::EnclosingGlyphBoundsForText(
-    utf8_stringview textContent, const RenderStyle &style,
+    utf8_stringview textContent, const css::ComputedStyle &style,
     ShouldUseSimpleGlyphOverflowCodePath shouldUseSimpleGlyphOverflowCodePath) noexcept
   {
     if (textContent.empty())
@@ -518,8 +518,10 @@ namespace krys::web::layout
                              nextInlineItem.GetInlineTextBox().Content(), nextInlineItem.Style());
   }
 
-  bool TextUtil::MayBreakInBetween(utf8_stringview previousContent, const RenderStyle &previousContentStyle,
-                                   utf8_stringview nextContent, const RenderStyle &nextContentStyle) noexcept
+  bool TextUtil::MayBreakInBetween(utf8_stringview previousContent,
+                                   const krys::web::css::ComputedStyle &previousContentStyle,
+                                   utf8_stringview nextContent,
+                                   const krys::web::css::ComputedStyle &nextContentStyle) noexcept
   {
     // Now we need to collect at least 3 adjacent characters to be able to make a decision whether the
     // previous text item ends with breaking opportunity. [ex-][ample] <- second to last[x] last[-] current[a]
@@ -553,7 +555,8 @@ namespace krys::web::layout
   }
 
   uint32 TextUtil::FindNextBreakablePosition(text::CachedLineBreakIteratorFactory &lineBreakIteratorFactory,
-                                             uint32 startPosition, const RenderStyle &style) noexcept
+                                             uint32 startPosition,
+                                             const krys::web::css::ComputedStyle &style) noexcept
   {
     using LineBreakRules = BreakablePositions::LineBreakRules;
     using WordBreakBehavior = BreakablePositions::WordBreakBehavior;
@@ -607,13 +610,13 @@ namespace krys::web::layout
            && svgText->CharacterStartsNewTextChunk(static_cast<int32>(position));
   }
 
-  bool TextUtil::IsWrappingAllowed(const RenderStyle &style) noexcept
+  bool TextUtil::IsWrappingAllowed(const krys::web::css::ComputedStyle &style) noexcept
   {
     // https://www.w3.org/TR/css-text-4/#text-wrap
     return style.TextWrapMode() != css::computed::TextWrapMode::NoWrap;
   }
 
-  bool TextUtil::ShouldTrailingWhitespaceHang(const RenderStyle &style) noexcept
+  bool TextUtil::ShouldTrailingWhitespaceHang(const krys::web::css::ComputedStyle &style) noexcept
   {
     // https://www.w3.org/TR/css-text-4/#white-space-phase-2
     return style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve
@@ -722,13 +725,13 @@ namespace krys::web::layout
     return verticalEllipsisStr;
   }
 
-  InlineLayoutUnit TextUtil::HyphenWidth(const RenderStyle &style) noexcept
+  InlineLayoutUnit TextUtil::HyphenWidth(const krys::web::css::ComputedStyle &style) noexcept
   {
     return std::max(0.f, style.GetFontCascade().Width(css::used::HyphenateCharacter(style).View()));
   }
 
   bool TextUtil::HasHangablePunctuationStart(const InlineTextItem &inlineTextItem,
-                                             const RenderStyle &style) noexcept
+                                             const krys::web::css::ComputedStyle &style) noexcept
   {
     if (!inlineTextItem.Length()
         || !style.HangingPunctuation().contains(css::computed::HangingPunctuationValue::First))
@@ -743,7 +746,7 @@ namespace krys::web::layout
   }
 
   float TextUtil::HangablePunctuationStartWidth(const InlineTextItem &inlineTextItem,
-                                                const RenderStyle &style) noexcept
+                                                const krys::web::css::ComputedStyle &style) noexcept
   {
     if (!HasHangablePunctuationStart(inlineTextItem, style))
     {
@@ -757,7 +760,7 @@ namespace krys::web::layout
   }
 
   bool TextUtil::HasHangablePunctuationEnd(const InlineTextItem &inlineTextItem,
-                                           const RenderStyle &style) noexcept
+                                           const krys::web::css::ComputedStyle &style) noexcept
   {
     if (!inlineTextItem.Length()
         || !style.HangingPunctuation().contains(css::computed::HangingPunctuationValue::Last))
@@ -774,7 +777,7 @@ namespace krys::web::layout
   }
 
   float TextUtil::HangablePunctuationEndWidth(const InlineTextItem &inlineTextItem,
-                                              const RenderStyle &style) noexcept
+                                              const krys::web::css::ComputedStyle &style) noexcept
   {
     if (!HasHangablePunctuationEnd(inlineTextItem, style))
     {
@@ -788,7 +791,7 @@ namespace krys::web::layout
   }
 
   bool TextUtil::HasHangableStopOrCommaEnd(const InlineTextItem &inlineTextItem,
-                                           const RenderStyle &style) noexcept
+                                           const krys::web::css::ComputedStyle &style) noexcept
   {
     if (!inlineTextItem.Length()
         || !style.HangingPunctuation().ContainsAny({css::computed::HangingPunctuationValue::AllowEnd,
@@ -809,7 +812,7 @@ namespace krys::web::layout
   }
 
   float TextUtil::HangableStopOrCommaEndWidth(const InlineTextItem &inlineTextItem,
-                                              const RenderStyle &style) noexcept
+                                              const krys::web::css::ComputedStyle &style) noexcept
   {
     if (!HasHangableStopOrCommaEnd(inlineTextItem, style))
     {
@@ -824,7 +827,7 @@ namespace krys::web::layout
 
   bool TextUtil::CanUseSimplifiedTextMeasuring(utf8_stringview textContent, const FontCascade &fontCascade,
                                                bool whitespaceIsCollapsed,
-                                               const RenderStyle *firstLineStyle) noexcept
+                                               const krys::web::css::ComputedStyle *firstLineStyle) noexcept
   {
     krys_debug_assert(CharacterRangeCodePath(textContent) == FontCascade::CodePath::Simple);
     // FIXME: All these checks should be more fine-grained at the inline item level.

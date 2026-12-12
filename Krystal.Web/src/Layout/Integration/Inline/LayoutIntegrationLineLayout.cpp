@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
 #include "Krystal.Web/Css/CSS2/Used/Float.hpp"
 #include "Krystal.Web/Css/Position/Computed/PositionQueries.hpp"
@@ -66,7 +67,6 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
 #include "Krystal.Web/Rendering/Shapes/ShapeOutsideInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGBlock.hpp"
 
 #include <ranges>
@@ -554,7 +554,8 @@ namespace krys::web::layout_integration
     BoxTreeUpdater::UpdateStyle(renderer);
   }
 
-  bool LineLayout::RootStyleWillChange(const RenderBlockFlow &root, const RenderStyle &newStyle) noexcept
+  bool LineLayout::RootStyleWillChange(const RenderBlockFlow &root,
+                                       const css::ComputedStyle &newStyle) noexcept
   {
     if (!root.LayoutBox() || !root.LayoutBox()->IsElementBox())
     {
@@ -571,7 +572,7 @@ namespace krys::web::layout_integration
       .RootStyleWillChange(*root.LayoutBox(), newStyle);
   }
 
-  bool LineLayout::StyleWillChange(const RenderElement &renderer, const RenderStyle &newStyle,
+  bool LineLayout::StyleWillChange(const RenderElement &renderer, const css::ComputedStyle &newStyle,
                                    css::StyleDifference diff) noexcept
   {
     if (!renderer.LayoutBox())

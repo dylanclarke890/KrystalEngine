@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Css/Fonts/Computed/FontSizeAdjust.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
@@ -40,7 +40,7 @@
 
 namespace krys::web::css::computed
 {
-  Maybe<float> FontSizeAdjust::ResolvedMetricValue(const RenderStyle &style) const noexcept
+  Maybe<float> FontSizeAdjust::ResolvedMetricValue(const ComputedStyle &style) const noexcept
   {
     if (_platform.ShouldResolveFromFont())
     {
@@ -119,7 +119,7 @@ namespace krys::web::css::traits
 
   void Serialise<computed::FontSizeAdjust>::operator()(StringBuilder &builder,
                                                        const computed::FontSizeAdjust &value,
-                                                       const RenderStyle &style) noexcept
+                                                       const ComputedStyle &style) noexcept
   {
     if (value.IsNone())
     {

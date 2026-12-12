@@ -22,6 +22,8 @@
  */
 
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
@@ -30,14 +32,12 @@
 #include "Krystal.Web/Html/Elements/HTMLUListElement.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD css::computed::CounterEffects ListItemDirectives(const RenderStyle &style) noexcept
+    KRYS_NODISCARD css::computed::CounterEffects ListItemDirectives(const css::ComputedStyle &style) noexcept
     {
       return style.GetCounters().EffectsOn(u8"list-item");
     }
@@ -161,7 +161,7 @@ namespace krys::web
     }
   }
 
-  RenderListItem::RenderListItem(Element &element, RenderStyle &&style) noexcept
+  RenderListItem::RenderListItem(Element &element, css::ComputedStyle &&style) noexcept
       : RenderBlockFlow(Type::ListItem, element, krys::move(style))
   {
     krys_debug_assert(IsRenderListItem());
@@ -184,19 +184,19 @@ namespace krys::web
     _marker = CreateWeakPtr(&marker);
   }
 
-  RenderStyle RenderListItem::ComputeMarkerStyle() const noexcept
+  css::ComputedStyle RenderListItem::ComputeMarkerStyle() const noexcept
   {
     if (!Is<PseudoElement>(GetElement()))
     {
       if (auto *markerStyle = GetCachedPseudoStyle({css::PseudoElementType::Marker}, &Style()))
       {
-        return RenderStyle::Clone(*markerStyle);
+        return css::ComputedStyle::Clone(*markerStyle);
       }
     }
 
     // The marker always inherits from the list item, regardless of where it might end
     // up (e.g., in some deeply nested line box). See CSS3 spec.
-    auto markerStyle = RenderStyle::Create();
+    auto markerStyle = css::ComputedStyle::Create();
     markerStyle.InheritFrom(Style());
 
     // In the case of a ::before or ::after pseudo-element, we manually apply the properties
@@ -319,7 +319,7 @@ namespace krys::web
     }
   }
 
-  void RenderListItem::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderListItem::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBlockFlow::StyleDidChange(diff, oldStyle);
 

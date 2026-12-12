@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 
 namespace krys::web::css::used
 {
@@ -20,7 +20,7 @@ namespace krys::web::css::used
     return contain;
   }
 
-  computed::Contain Contain(const RenderStyle &style) noexcept
+  computed::Contain Contain(const ComputedStyle &style) noexcept
   {
     return Contain(style.Contain(), style.ContainerType());
   }

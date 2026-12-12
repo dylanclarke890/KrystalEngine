@@ -73,7 +73,7 @@ namespace krys::web::layout
 
     KRYS_NODISCARD TextUtil::FallbackFontList CollectFallbackFonts(const InlineLevelBox &parentInlineBox,
                                                                    const Line::Run &run,
-                                                                   const RenderStyle &style) noexcept;
+                                                                   const css::ComputedStyle &style) noexcept;
 
     void AdjustMarginStartForListMarker(const ElementBox &listMarkerBox,
                                         LayoutUnit nestedListMarkerMarginStart,
@@ -112,7 +112,7 @@ namespace krys::web::layout
 
     KRYS_NODISCARD const ElementBox &RootBox() const noexcept;
 
-    KRYS_NODISCARD const RenderStyle &RootStyle() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle &RootStyle() const noexcept;
 
     KRYS_NODISCARD const InlineLayoutState &GetLayoutState() const noexcept;
 

@@ -120,7 +120,7 @@ namespace krys::web::html
                                  : ValidationMessageValueMissingForFileText();
   }
 
-  RenderPtr<RenderElement> FileInputType::CreateInputRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> FileInputType::CreateInputRenderer(css::ComputedStyle &&style) noexcept
   {
     krys_debug_assert(Element());
     return CreateRenderer<RenderFileUploadControl>(*Element(), krys::move(style));

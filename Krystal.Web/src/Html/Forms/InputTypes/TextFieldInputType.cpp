@@ -30,6 +30,7 @@
  */
 
 #include "Krystal.Web/Html/Forms/InputTypes/TextFieldInputType.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -56,7 +57,6 @@
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web::html
@@ -361,7 +361,7 @@ namespace krys::web::html
            || InputType::ShouldSubmitImplicitly(event);
   }
 
-  RenderPtr<RenderElement> TextFieldInputType::CreateInputRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> TextFieldInputType::CreateInputRenderer(css::ComputedStyle &&style) noexcept
   {
     krys_debug_assert(Element());
     return CreateRenderer<RenderTextControlSingleLine>(RenderObject::Type::TextControlSingleLine, *Element(),

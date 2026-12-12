@@ -28,6 +28,7 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCol.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
@@ -159,7 +159,7 @@ namespace krys::web
     }
   }
 
-  RenderTableCell::RenderTableCell(Element &element, RenderStyle &&style) noexcept
+  RenderTableCell::RenderTableCell(Element &element, css::ComputedStyle &&style) noexcept
       : RenderBlockFlow(Type::TableCell, element, krys::move(style))
   {
     // We only update the flags when notified of DOM changes in ColSpanOrRowSpanChanged()
@@ -168,7 +168,7 @@ namespace krys::web
     krys_debug_assert(IsRenderTableCell());
   }
 
-  RenderTableCell::RenderTableCell(Document &document, RenderStyle &&style) noexcept
+  RenderTableCell::RenderTableCell(Document &document, css::ComputedStyle &&style) noexcept
       : RenderBlockFlow(Type::TableCell, document, krys::move(style))
   {
     krys_debug_assert(IsRenderTableCell());
@@ -864,7 +864,7 @@ namespace krys::web
     return false;
   }
 
-  void RenderTableCell::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderTableCell::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     krys_debug_assert(Style().Display() == css::computed::Display::TableCell);
     krys_debug_assert(!Row() || Row()->RowIndexWasSet());

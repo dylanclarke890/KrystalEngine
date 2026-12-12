@@ -20,10 +20,10 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourcePattern.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
@@ -35,7 +35,7 @@
 namespace krys::web
 {
   LegacyRenderSVGResourcePattern::LegacyRenderSVGResourcePattern(SVGPatternElement &element,
-                                                                 RenderStyle &&style) noexcept
+                                                                 css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGResourceContainer(Type::LegacySVGResourcePattern, element, krys::move(style))
   {
   }
@@ -177,7 +177,7 @@ namespace krys::web
     return slot.get();
   }
 
-  auto LegacyRenderSVGResourcePattern::ApplyResource(RenderElement &renderer, const RenderStyle &style,
+  auto LegacyRenderSVGResourcePattern::ApplyResource(RenderElement &renderer, const css::ComputedStyle &style,
                                                      GraphicsContext *&context,
                                                      EnumSet<RenderSVGResourceMode> resourceMode) noexcept
     -> EnumSet<ApplyResult>

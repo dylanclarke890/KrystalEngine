@@ -34,6 +34,7 @@
 #include "Krystal.Text/Hyphenation.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Text/Computed/TabSize.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextQueries.hpp"
 #include "Krystal.Web/Css/Text/Used/HyphenateCharacter.hpp"
@@ -61,7 +62,6 @@
 #include "Krystal.Web/Rendering/RenderCombineText.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include <algorithm>
 #include <array>
@@ -273,7 +273,7 @@ namespace krys::web
     return krys::move(result).ToString();
   }
 
-  utf8_string ApplyTextTransform(const RenderStyle &style, utf8_string text,
+  utf8_string ApplyTextTransform(const css::ComputedStyle &style, utf8_string text,
                                  utf8_stringview previousCharacter) noexcept
   {
     auto transform = style.TextTransform();
@@ -433,7 +433,7 @@ namespace krys::web
     return Style().GetFontCascade().UseBackslashAsYenSymbol();
   }
 
-  void RenderText::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderText::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     // There is no need to ever schedule repaints from a style change of a text run, since
     // we already did this for the parent of the text run.
@@ -742,13 +742,13 @@ namespace krys::web
       return character == ' ';
     }
 
-    KRYS_NODISCARD inline bool IsCollapsibleWhiteSpace(char32 character, const RenderStyle &style) noexcept
+    KRYS_NODISCARD inline bool IsCollapsibleWhiteSpace(char32 character, const css::ComputedStyle &style) noexcept
     {
       return character <= 0xFFFF
              && css::computed::IsCollapsibleWhiteSpace(style, static_cast<char16_t>(character));
     }
 
-    KRYS_NODISCARD inline float HyphenWidth(const RenderStyle &style, const FontCascade &font) noexcept
+    KRYS_NODISCARD inline float HyphenWidth(const css::ComputedStyle &style, const FontCascade &font) noexcept
     {
       return font.Width(RenderBlock::ConstructTextRun(css::used::HyphenateCharacter(style).View(), style));
     }
@@ -1215,7 +1215,7 @@ namespace krys::web
   {
     /// @brief Combined text's width: one em.
     KRYS_NODISCARD Maybe<float> CombineTextWidth(const RenderText &renderer, const FontCascade &fontCascade,
-                                                 const RenderStyle &style) noexcept
+                                                 const css::ComputedStyle &style) noexcept
     {
       if (style.TextCombine() == css::computed::TextCombineUpright::None)
       {
@@ -1232,7 +1232,7 @@ namespace krys::web
 
   float RenderText::WidthFromCache(const FontCascade &fontCascade, size_t start, size_t length, float xPos,
                                    HashSet<RefPtr<const Font>> *fallbackFonts, GlyphOverflow *glyphOverflow,
-                                   const RenderStyle &style) const noexcept
+                                   const css::ComputedStyle &style) const noexcept
   {
     if (auto width = CombineTextWidth(*this, fontCascade, style))
     {
@@ -1247,8 +1247,8 @@ namespace krys::web
   }
 
   float RenderText::WidthFromCacheConsideringPossibleTrailingSpace(
-    const RenderStyle &style, const FontCascade &font, size_t startIndex, size_t wordLength, float xPos,
-    bool currentCharacterIsSpace, WordTrailingSpace &wordTrailingSpace,
+    const css::ComputedStyle &style, const FontCascade &font, size_t startIndex, size_t wordLength,
+    float xPos, bool currentCharacterIsSpace, WordTrailingSpace &wordTrailingSpace,
     HashSet<RefPtr<const Font>> &fallbackFonts, GlyphOverflow &glyphOverflow) const noexcept
   {
     return MeasureTextConsideringPossibleTrailingSpace(
@@ -1492,7 +1492,7 @@ namespace krys::web
     }
   }
 
-  float RenderText::MaxWordFragmentWidth(const RenderStyle &style, const FontCascade &font,
+  float RenderText::MaxWordFragmentWidth(const css::ComputedStyle &style, const FontCascade &font,
                                          utf8_stringview word, size_t minimumPrefixLength,
                                          size_t minimumSuffixLength, bool currentCharacterIsSpace,
                                          size_t characterIndex, float xPos, float entireWordWidth,
@@ -2309,7 +2309,7 @@ namespace krys::web
     return {};
   }
 
-  UniquePtr<RenderStyle> RenderText::SelectionPseudoStyle() const noexcept
+  UniquePtr<css::ComputedStyle> RenderText::SelectionPseudoStyle() const noexcept
   {
     if (auto *ancestor = FirstNonAnonymousAncestor())
     {
@@ -2318,7 +2318,7 @@ namespace krys::web
     return nullptr;
   }
 
-  const RenderStyle *RenderText::TargetTextPseudoStyle() const noexcept
+  const css::ComputedStyle *RenderText::TargetTextPseudoStyle() const noexcept
   {
     if (auto *ancestor = FirstNonAnonymousAncestor())
     {

@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
@@ -24,7 +25,6 @@
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
@@ -251,7 +251,7 @@ namespace krys::web
 
 #pragma endregion
 
-  bool HTMLOptionElement::RendererIsNeeded(const RenderStyle &style) noexcept
+  bool HTMLOptionElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
     auto *select = OwnerSelectElement();
     return select && select->ContentsUseBaseAppearance() && HTMLElement::RendererIsNeeded(style);

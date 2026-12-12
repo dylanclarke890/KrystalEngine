@@ -424,7 +424,7 @@ namespace krys::web
     HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
 
-  RenderPtr<RenderElement> HTMLCanvasElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> HTMLCanvasElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<RenderHTMLCanvas>(*this, krys::move(style));
   }

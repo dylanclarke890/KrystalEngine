@@ -28,6 +28,7 @@
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/Css/Text/Used/HyphenateCharacter.hpp"
 #include "Krystal.Web/Css/UI/Used/Outline.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include <algorithm>
 #include <ranges>
@@ -102,7 +102,7 @@ namespace krys::web::layout
       return positionWithinInlineLevelBox;
     }
 
-    KRYS_NODISCARD inline bool ComputeInkOverflowForInlineLevelBox(const RenderStyle &style,
+    KRYS_NODISCARD inline bool ComputeInkOverflowForInlineLevelBox(const css::ComputedStyle &style,
                                                                    RectF &inkOverflow) noexcept
     {
       auto hasInkOverflow = false;
@@ -138,7 +138,7 @@ namespace krys::web::layout
     }
 
     KRYS_NODISCARD inline bool ComputeInkOverflowForInlineBox(const InlineLevelBox &inlineBox,
-                                                              const RenderStyle &style,
+                                                              const css::ComputedStyle &style,
                                                               RectF &inkOverflow) noexcept
     {
       krys_debug_assert(inlineBox.IsInlineBox());

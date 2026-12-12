@@ -29,7 +29,7 @@
 
 namespace krys::web
 {
-  RenderLineBreak::RenderLineBreak(web::HTMLElement &element, RenderStyle &&style) noexcept
+  RenderLineBreak::RenderLineBreak(web::HTMLElement &element, css::ComputedStyle &&style) noexcept
       : RenderBoxModelObject(Type::LineBreak, element, krys::move(style), {},
                              Is<HTMLWBRElement>(element) ? EnumSet<LineBreakFlag> {LineBreakFlag::IsWBR}
                                                          : EnumSet<LineBreakFlag> {})

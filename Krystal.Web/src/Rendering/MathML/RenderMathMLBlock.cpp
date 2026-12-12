@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLBlock.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitRatios.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
@@ -32,19 +33,18 @@
 #include "Krystal.Web/MathML/Elements/MathMLPresentationElement.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
 #include "Krystal.Web/Rendering/LayoutRepainter.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web
 {
   RenderMathMLBlock::RenderMathMLBlock(Type type, web::MathMLPresentationElement &container,
-                                       RenderStyle &&style) noexcept
+                                       css::ComputedStyle &&style) noexcept
       : RenderBlock(type, container, krys::move(style))
   {
     SetChildrenInline(false); // All of our children must be block-level.
   }
 
-  RenderMathMLBlock::RenderMathMLBlock(Type type, Document &document, RenderStyle &&style) noexcept
+  RenderMathMLBlock::RenderMathMLBlock(Type type, Document &document, css::ComputedStyle &&style) noexcept
       : RenderBlock(type, document, krys::move(style))
   {
     SetChildrenInline(false); // All of our children must be block-level.
@@ -52,14 +52,14 @@ namespace krys::web
 
   RenderMathMLBlock::~RenderMathMLBlock() noexcept = default;
 
-  bool RenderMathMLBlock::IsChildAllowed(const RenderObject &child, const RenderStyle &) const noexcept
+  bool RenderMathMLBlock::IsChildAllowed(const RenderObject &child, const css::ComputedStyle &) const noexcept
   {
     return Is<Element>(child.GetNode());
   }
 
   namespace
   {
-    KRYS_NODISCARD LayoutUnit MathMLAxisHeight(const RenderStyle &style) noexcept
+    KRYS_NODISCARD LayoutUnit MathMLAxisHeight(const css::ComputedStyle &style) noexcept
     {
       // If we have a MATH table we just return the AxisHeight constant.
       auto primaryFont = style.GetFontCascade().PrimaryFont();
@@ -109,7 +109,7 @@ namespace krys::web
     return child.FirstLineBaseline().value_or(logicalHeight);
   }
 
-  LayoutUnit ToUserUnits(const MathMLElement::Length &length, const RenderStyle &style,
+  LayoutUnit ToUserUnits(const MathMLElement::Length &length, const css::ComputedStyle &style,
                          LayoutUnit referenceValue) noexcept
   {
     using LengthType = MathMLElement::LengthType;
@@ -146,7 +146,7 @@ namespace krys::web
     krys_unreachable();
   }
 
-  RenderMathMLTable::RenderMathMLTable(MathMLElement &element, RenderStyle &&style) noexcept
+  RenderMathMLTable::RenderMathMLTable(MathMLElement &element, css::ComputedStyle &&style) noexcept
       : RenderTable(Type::MathMLTable, element, krys::move(style))
   {
     krys_debug_assert(IsRenderMathMLTable());
@@ -263,7 +263,8 @@ namespace krys::web
     }
   }
 
-  void RenderMathMLBlock::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderMathMLBlock::StyleDidChange(css::StyleDifference diff,
+                                         const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBlock::StyleDidChange(diff, oldStyle);
 

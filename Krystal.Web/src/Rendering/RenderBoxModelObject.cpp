@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/Backgrounds/Computed/BackgroundsQueries.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/ImageObserver.hpp"
@@ -49,7 +50,6 @@
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
@@ -68,7 +68,7 @@ namespace krys::web
     }
   }
 
-  RenderBoxModelObject::RenderBoxModelObject(Type type, Element &element, RenderStyle &&style,
+  RenderBoxModelObject::RenderBoxModelObject(Type type, Element &element, css::ComputedStyle &&style,
                                              EnumSet<TypeFlag> baseTypeFlags,
                                              TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderLayerModelObject(type, element, krys::move(style), baseTypeFlags | TypeFlag::IsBoxModelObject,
@@ -77,7 +77,7 @@ namespace krys::web
     krys_debug_assert(IsRenderBoxModelObject());
   }
 
-  RenderBoxModelObject::RenderBoxModelObject(Type type, Document &document, RenderStyle &&style,
+  RenderBoxModelObject::RenderBoxModelObject(Type type, Document &document, css::ComputedStyle &&style,
                                              EnumSet<TypeFlag> baseTypeFlags,
                                              TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderLayerModelObject(type, document, krys::move(style), baseTypeFlags | TypeFlag::IsBoxModelObject,
@@ -127,7 +127,8 @@ namespace krys::web
     RenderLayerModelObject::WillBeDestroyed();
   }
 
-  void RenderBoxModelObject::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
+  void RenderBoxModelObject::StyleWillChange(css::StyleDifference diff,
+                                             const css::ComputedStyle &newStyle) noexcept
   {
     const auto *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
 
@@ -1074,7 +1075,7 @@ namespace krys::web
            || HasHiddenBackface();
   }
 
-  void RenderBoxModelObject::ApplyTransform(TransformationMatrix &, const RenderStyle &, const RectF &,
+  void RenderBoxModelObject::ApplyTransform(TransformationMatrix &, const css::ComputedStyle &, const RectF &,
                                             EnumSet<css::TransformResolverOption>) const noexcept
   {
     // applyTransform() is only used through RenderLayer*, which only invokes this for RenderBox derived
@@ -1083,9 +1084,9 @@ namespace krys::web
     krys_debug_assert(false);
   }
 
-  void RenderBoxModelObject::RemoveOutOfFlowBoxesIfNeededOnStyleChange(RenderBlock &delegateBlock,
-                                                                       const RenderStyle &oldStyle,
-                                                                       const RenderStyle &newStyle) noexcept
+  void RenderBoxModelObject::RemoveOutOfFlowBoxesIfNeededOnStyleChange(
+    RenderBlock &delegateBlock, const css::ComputedStyle &oldStyle,
+    const css::ComputedStyle &newStyle) noexcept
   {
     auto wasContainingBlockForFixedContent = CanContainFixedPositionObjects(&oldStyle);
     auto wasContainingBlockForAbsoluteContent = CanContainAbsolutelyPositionedObjects(&oldStyle);

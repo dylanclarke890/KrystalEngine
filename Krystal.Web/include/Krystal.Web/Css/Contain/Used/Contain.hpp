@@ -4,9 +4,9 @@
 #include "Krystal.Web/Css/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContainerType.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::css::used
@@ -17,5 +17,5 @@ namespace krys::web::css::used
                                            computed::ContainerType containerType) noexcept;
 
   /// @brief The used `contain` of @p style.
-  KRYS_NODISCARD computed::Contain Contain(const RenderStyle &style) noexcept;
+  KRYS_NODISCARD computed::Contain Contain(const ComputedStyle &style) noexcept;
 }

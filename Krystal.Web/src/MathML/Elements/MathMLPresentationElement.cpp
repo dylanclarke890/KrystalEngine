@@ -40,7 +40,8 @@ namespace krys::web
   {
   }
 
-  RenderPtr<RenderElement> MathMLPresentationElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement>
+    MathMLPresentationElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     if (HasTagName(TagName::mtable))
     {

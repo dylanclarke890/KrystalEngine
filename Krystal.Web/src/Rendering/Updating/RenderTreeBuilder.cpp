@@ -27,6 +27,7 @@
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Node.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
@@ -46,7 +47,6 @@
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
@@ -779,7 +779,7 @@ namespace krys::web
   }
 
   void RenderTreeBuilder::NormalizeTreeAfterStyleChange(RenderElement &renderer,
-                                                        RenderStyle &oldStyle) noexcept
+                                                        css::ComputedStyle &oldStyle) noexcept
   {
     if (!renderer.Parent())
     {
@@ -1421,7 +1421,7 @@ namespace krys::web
 
   RenderPtr<RenderBox>
     RenderTreeBuilder::CreateAnonymousBoxWithSameTypeAndWithStyle(const RenderBox &renderer,
-                                                                  const RenderStyle &style) noexcept
+                                                                  const css::ComputedStyle &style) noexcept
   {
     if (Is<RenderTableCell>(renderer))
     {

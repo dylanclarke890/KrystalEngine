@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/GridPositionsResolver.hpp"
@@ -48,13 +49,12 @@
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
   using css::GridTrackSizingDirection;
 
-  RenderGrid::RenderGrid(Element &element, RenderStyle &&style) noexcept
+  RenderGrid::RenderGrid(Element &element, css::ComputedStyle &&style) noexcept
       : RenderBlock(Type::Grid, element, krys::move(style), {}), _grid(*this),
         _trackSizingAlgorithm(this, CurrentGrid()), _masonryLayout(*this)
   {
@@ -119,9 +119,10 @@ namespace krys::web
     return true;
   }
 
-  StyleSelfAlignmentData RenderGrid::SelfAlignmentForGridItem(GridTrackSizingDirection alignmentContextType,
-                                                              const RenderBox &gridItem,
-                                                              const RenderStyle *gridStyle) const noexcept
+  StyleSelfAlignmentData
+    RenderGrid::SelfAlignmentForGridItem(GridTrackSizingDirection alignmentContextType,
+                                         const RenderBox &gridItem,
+                                         const css::ComputedStyle *gridStyle) const noexcept
   {
     return alignmentContextType == GridTrackSizingDirection::Columns
              ? JustifySelfForGridItem(gridItem, StretchingMode::Any, gridStyle)
@@ -129,7 +130,8 @@ namespace krys::web
   }
 
   bool RenderGrid::SelfAlignmentChangedToStretch(GridTrackSizingDirection alignmentContextType,
-                                                 const RenderStyle &oldStyle, const RenderStyle &newStyle,
+                                                 const css::ComputedStyle &oldStyle,
+                                                 const css::ComputedStyle &newStyle,
                                                  const RenderBox &gridItem) const noexcept
   {
     return SelfAlignmentForGridItem(alignmentContextType, gridItem, &oldStyle).Position()
@@ -139,7 +141,8 @@ namespace krys::web
   }
 
   bool RenderGrid::SelfAlignmentChangedFromStretch(GridTrackSizingDirection alignmentContextType,
-                                                   const RenderStyle &oldStyle, const RenderStyle &newStyle,
+                                                   const css::ComputedStyle &oldStyle,
+                                                   const css::ComputedStyle &newStyle,
                                                    const RenderBox &gridItem) const noexcept
   {
     return SelfAlignmentForGridItem(alignmentContextType, gridItem, &oldStyle).Position()
@@ -148,7 +151,7 @@ namespace krys::web
                 != css::computed::ItemPosition::Stretch;
   }
 
-  void RenderGrid::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderGrid::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBlock::StyleDidChange(diff, oldStyle);
     if (!oldStyle || diff != css::StyleDifferenceResult::Layout)
@@ -157,7 +160,7 @@ namespace krys::web
     }
 
     _intrinsicLogicalHeightsForRowSizingFirstPass.reset();
-    const RenderStyle &newStyle = Style();
+    const css::ComputedStyle &newStyle = Style();
 
     auto hasDifferentTrackSizes = [&newStyle, &oldStyle](GridTrackSizingDirection direction)
     {
@@ -222,7 +225,7 @@ namespace krys::web
     }
   }
 
-  SubgridDidChange RenderGrid::GetSubgridDidChange(const RenderStyle &oldStyle) const noexcept
+  SubgridDidChange RenderGrid::GetSubgridDidChange(const css::ComputedStyle &oldStyle) const noexcept
   {
     if (oldStyle.GridTemplateRows().Subgrid != Style().GridTemplateRows().Subgrid
         || oldStyle.GridTemplateColumns().Subgrid != Style().GridTemplateColumns().Subgrid)
@@ -232,7 +235,7 @@ namespace krys::web
     return SubgridDidChange::No;
   }
 
-  bool RenderGrid::ExplicitGridDidResize(const RenderStyle &oldStyle) const noexcept
+  bool RenderGrid::ExplicitGridDidResize(const css::ComputedStyle &oldStyle) const noexcept
   {
     auto &oldGridTemplateColumns = oldStyle.GridTemplateColumns();
     auto &oldGridTemplateRows = oldStyle.GridTemplateRows();
@@ -249,13 +252,13 @@ namespace krys::web
            || oldGridTemplateAreas.Map.RowCount != newGridTemplateAreas.Map.RowCount;
   }
 
-  bool RenderGrid::NamedGridLinesDefinitionDidChange(const RenderStyle &oldStyle) const noexcept
+  bool RenderGrid::NamedGridLinesDefinitionDidChange(const css::ComputedStyle &oldStyle) const noexcept
   {
     return oldStyle.GridTemplateRows().NamedLines.Map != Style().GridTemplateRows().NamedLines.Map
            || oldStyle.GridTemplateColumns().NamedLines.Map != Style().GridTemplateColumns().NamedLines.Map;
   }
 
-  bool RenderGrid::ImplicitGridLinesDefinitionDidChange(const RenderStyle &oldStyle) const noexcept
+  bool RenderGrid::ImplicitGridLinesDefinitionDidChange(const css::ComputedStyle &oldStyle) const noexcept
   {
     auto &oldGridTemplateAreas = oldStyle.GridTemplateAreas();
     auto &newGridTemplateAreas = Style().GridTemplateAreas();
@@ -2344,7 +2347,7 @@ namespace krys::web
 
   StyleSelfAlignmentData RenderGrid::AlignSelfForGridItem(const RenderBox &gridItem,
                                                           StretchingMode stretchingMode,
-                                                          const RenderStyle *gridStyle) const noexcept
+                                                          const css::ComputedStyle *gridStyle) const noexcept
   {
     auto *renderGrid = DynamicDowncast<RenderGrid>(gridItem);
     if (renderGrid && renderGrid->IsSubgridInParentDirection(GridTrackSizingDirection::Rows))
@@ -2367,9 +2370,9 @@ namespace krys::web
     return gridStyle->AlignItems().Resolve(normalBehavior);
   }
 
-  StyleSelfAlignmentData RenderGrid::JustifySelfForGridItem(const RenderBox &gridItem,
-                                                            StretchingMode stretchingMode,
-                                                            const RenderStyle *gridStyle) const noexcept
+  StyleSelfAlignmentData
+    RenderGrid::JustifySelfForGridItem(const RenderBox &gridItem, StretchingMode stretchingMode,
+                                       const css::ComputedStyle *gridStyle) const noexcept
   {
     auto *renderGrid = DynamicDowncast<RenderGrid>(gridItem);
     if (renderGrid && renderGrid->IsSubgridInParentDirection(GridTrackSizingDirection::Columns))

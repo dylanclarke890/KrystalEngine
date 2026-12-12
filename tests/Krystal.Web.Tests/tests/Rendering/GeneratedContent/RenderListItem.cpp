@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Html/Elements/HTMLLIElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOListElement.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::tests
 {

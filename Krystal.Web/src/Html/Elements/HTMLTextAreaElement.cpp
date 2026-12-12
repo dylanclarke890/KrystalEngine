@@ -1,5 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLTextAreaElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Algorithms/TextAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
@@ -13,8 +15,6 @@
 #include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControlMultiLine.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web
 {
@@ -385,16 +385,16 @@ namespace krys::web
     return InnerTextElement();
   }
 
-  RenderStyle HTMLTextAreaElement::CreateInnerTextStyle(const RenderStyle &style) noexcept
+  css::ComputedStyle HTMLTextAreaElement::CreateInnerTextStyle(const css::ComputedStyle &style) noexcept
   {
-    auto textBlockStyle = RenderStyle::Create();
+    auto textBlockStyle = css::ComputedStyle::Create();
     textBlockStyle.InheritFrom(style);
     AdjustInnerTextStyle(style, textBlockStyle);
     textBlockStyle.SetDisplay(css::computed::Display::Block);
     return textBlockStyle;
   }
 
-  RenderPtr<RenderElement> HTMLTextAreaElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> HTMLTextAreaElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<RenderTextControlMultiLine>(*this, krys::move(style));
   }

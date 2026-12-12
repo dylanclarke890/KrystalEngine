@@ -1,10 +1,15 @@
 ﻿#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Core/Containers/FixedList.hpp"
+#include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase+ConstructionInlines.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/FillStrokeQueries.hpp"
+#include "Krystal.Web/Css/FillStroke/Used/Stroke.hpp"
+#include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
@@ -12,6 +17,81 @@
 
 namespace krys::web::css
 {
+  ComputedStyle::ComputedStyle(CreateDefaultStyleTag tag) noexcept : ComputedStyleProperties {tag}
+  {
+  }
+
+  ComputedStyle::ComputedStyle(const ComputedStyle &other, CloneTag tag) noexcept
+      : ComputedStyleProperties {other, tag}
+  {
+  }
+
+  ComputedStyle::ComputedStyle(ComputedStyle &a, ComputedStyle &&b) noexcept
+      : ComputedStyleProperties {a, krys::move(b)}
+  {
+  }
+
+  ComputedStyle::ComputedStyle(ComputedStyle &&) noexcept = default;
+
+  ComputedStyle &ComputedStyle::operator=(ComputedStyle &&) noexcept = default;
+
+  ComputedStyle &ComputedStyle::DefaultStyleSingleton() noexcept
+  {
+    static NeverDestroyed<ComputedStyle> style {CreateDefaultStyle};
+    return *style;
+  }
+
+  ComputedStyle ComputedStyle::Create() noexcept
+  {
+    return Clone(DefaultStyleSingleton());
+  }
+
+  UniquePtr<ComputedStyle> ComputedStyle::CreatePtr() noexcept
+  {
+    return ClonePtr(DefaultStyleSingleton());
+  }
+
+  UniquePtr<ComputedStyle>
+    ComputedStyle::CreatePtrWithRegisteredInitialValues(const CustomPropertyRegistry &registry) noexcept
+  {
+    return ClonePtr(registry.InitialValuePrototypeStyle());
+  }
+
+  ComputedStyle ComputedStyle::Clone(const ComputedStyle &style) noexcept
+  {
+    return {style, CloneTag::Clone};
+  }
+
+  ComputedStyle ComputedStyle::CloneIncludingPseudoElements(const ComputedStyle &style) noexcept
+  {
+    auto clone = Clone(style);
+    clone.CopyPseudoElementsFrom(style);
+    return clone;
+  }
+
+  UniquePtr<ComputedStyle> ComputedStyle::ClonePtr(const ComputedStyle &style) noexcept
+  {
+    return CreateUnique<ComputedStyle>(style, CloneTag::Clone);
+  }
+
+  ComputedStyle ComputedStyle::Replace(ComputedStyle &&newStyle) noexcept
+  {
+    return {*this, krys::move(newStyle)};
+  }
+
+  void ComputedStyle::CopyPseudoElementsFrom(const ComputedStyle &other) noexcept
+  {
+    if (!other._cachedPseudoStyles)
+    {
+      return;
+    }
+    for (const auto &[identifier, style] : other._cachedPseudoStyles->Styles)
+    {
+      krys_debug_assert(style);
+      AddCachedPseudoStyle(CreateUnique<ComputedStyle>(CloneIncludingPseudoElements(*style)));
+    }
+  }
+
 #pragma region Inheriting and copying parts
 
   void ComputedStyle::InheritIgnoringCustomPropertiesFrom(const ComputedStyle &parent) noexcept
@@ -179,4 +259,107 @@ namespace krys::web::css
   }
 
 #pragma endregion
+
+  const computed::BorderSide &ComputedStyle::BorderBefore(WritingMode writingMode) const noexcept
+  {
+    switch (writingMode.BlockDirection())
+    {
+      case FlowDirection::TopToBottom: return BorderTop();
+      case FlowDirection::BottomToTop: return BorderBottom();
+      case FlowDirection::LeftToRight: return BorderLeft();
+      case FlowDirection::RightToLeft: return BorderRight();
+    }
+    krys_unreachable();
+  }
+
+  const computed::BorderSide &ComputedStyle::BorderAfter(WritingMode writingMode) const noexcept
+  {
+    switch (writingMode.BlockDirection())
+    {
+      case FlowDirection::TopToBottom: return BorderBottom();
+      case FlowDirection::BottomToTop: return BorderTop();
+      case FlowDirection::LeftToRight: return BorderRight();
+      case FlowDirection::RightToLeft: return BorderLeft();
+    }
+    krys_unreachable();
+  }
+
+  const computed::BorderSide &ComputedStyle::BorderStart(WritingMode writingMode) const noexcept
+  {
+    if (writingMode.IsHorizontal())
+    {
+      return writingMode.IsInlineLeftToRight() ? BorderLeft() : BorderRight();
+    }
+    return writingMode.IsInlineTopToBottom() ? BorderTop() : BorderBottom();
+  }
+
+  const computed::BorderSide &ComputedStyle::BorderEnd(WritingMode writingMode) const noexcept
+  {
+    if (writingMode.IsHorizontal())
+    {
+      return writingMode.IsInlineLeftToRight() ? BorderRight() : BorderLeft();
+    }
+    return writingMode.IsInlineTopToBottom() ? BorderBottom() : BorderTop();
+  }
+
+  const computed::Color &ComputedStyle::UnresolvedColorForProperty(PropertyId colorProperty) const noexcept
+  {
+    switch (colorProperty)
+    {
+      case PropertyId::AccentColor:         return AccentColor().ColorOrCurrentColor();
+      case PropertyId::BackgroundColor:     return BackgroundColor();
+      case PropertyId::BorderBottomColor:   return BorderBottomColor();
+      case PropertyId::BorderLeftColor:     return BorderLeftColor();
+      case PropertyId::BorderRightColor:    return BorderRightColor();
+      case PropertyId::BorderTopColor:      return BorderTopColor();
+      case PropertyId::CaretColor:          return CaretColor().ColorOrCurrentColor();
+      case PropertyId::ColumnRuleColor:     return ColumnRuleColor();
+      case PropertyId::Fill:                return Fill().ColorDisregardingType();
+      case PropertyId::FloodColor:          return FloodColor();
+      case PropertyId::LightingColor:       return LightingColor();
+      case PropertyId::OutlineColor:        return OutlineColor();
+      case PropertyId::StopColor:           return StopColor();
+      case PropertyId::Stroke:              return Stroke().ColorDisregardingType();
+      case PropertyId::StrokeColor:         return StrokeColor();
+      case PropertyId::TextDecorationColor: return TextDecorationColor();
+      case PropertyId::TextEmphasisColor:   return TextEmphasisColor();
+      case PropertyId::BorderBlockEndColor:
+      case PropertyId::BorderBlockStartColor:
+      case PropertyId::BorderInlineEndColor:
+      case PropertyId::BorderInlineStartColor:
+        return UnresolvedColorForProperty(ResolveDirectionAwareProperty(colorProperty, GetWritingMode()));
+      default: break;
+    }
+    krys_debug_assert_msg(false, "Not a colour property");
+    static const NeverDestroyed<computed::Color> none {};
+    return *none;
+  }
+
+  Colour ComputedStyle::ColorResolvingCurrentColor(PropertyId colorProperty) const noexcept
+  {
+    if (colorProperty == PropertyId::Color)
+    {
+      return Color();
+    }
+    const auto &color = UnresolvedColorForProperty(colorProperty);
+    if (!color.IsCurrentColor())
+    {
+      return ColorResolvingCurrentColor(color);
+    }
+    // Text decorations take the colour of the text's stroke, when it's visible.
+    if (colorProperty == PropertyId::TextDecorationColor && computed::HasPositiveStrokeWidth(*this))
+    {
+      auto stroke = ColorResolvingCurrentColor(used::StrokeColorProperty(*this));
+      if (stroke.IsVisible())
+      {
+        return stroke;
+      }
+    }
+    return Color();
+  }
+
+  Colour ComputedStyle::ColorResolvingCurrentColor(const computed::Color &color) const noexcept
+  {
+    return color.ResolveColor(Color());
+  }
 }

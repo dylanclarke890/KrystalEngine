@@ -69,7 +69,7 @@ namespace krys::web::css::computed
       return krys::HoldsAlternative<TextDecorationThicknessLength>(_value);
     }
 
-    KRYS_NODISCARD float Resolve(const RenderStyle &) const noexcept;
+    KRYS_NODISCARD float Resolve(const ComputedStyle &) const noexcept;
 
     template <typename... F>
     decltype(auto) SwitchOn(F &&...f) const noexcept

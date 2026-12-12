@@ -297,7 +297,7 @@ namespace krys::web::inline_iterator
       return _path.ScrollableOverflowBottom();
     }
 
-    KRYS_NODISCARD const RenderStyle &Style() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept;
 
     KRYS_NODISCARD bool HasEllipsis() const noexcept
     {

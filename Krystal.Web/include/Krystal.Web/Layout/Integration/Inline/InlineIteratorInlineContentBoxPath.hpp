@@ -34,11 +34,15 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Rendering/Selection/TextBoxSelectableRange.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class RenderBlockFlow;
   class RenderObject;
-  class RenderStyle;
   class RenderText;
 }
 
@@ -184,7 +188,7 @@ namespace krys::web::inline_iterator
       return _inlineContent->FormattingContextRoot();
     }
 
-    KRYS_NODISCARD const RenderStyle &Style() const noexcept
+    KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept
     {
       return GetBox().Style();
     }

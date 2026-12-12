@@ -31,10 +31,10 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
@@ -65,7 +65,7 @@ namespace krys::web
     }
   }
 
-  BorderShape BorderShape::ShapeForBorderRect(const RenderStyle &style, const LayoutRect &borderRect,
+  BorderShape BorderShape::ShapeForBorderRect(const css::ComputedStyle &style, const LayoutRect &borderRect,
                                               RectEdges<bool> closedEdges) noexcept
   {
     auto borderWidths = RectEdges<LayoutUnit> {
@@ -77,7 +77,7 @@ namespace krys::web
     return ShapeForBorderRect(style, borderRect, borderWidths, closedEdges);
   }
 
-  BorderShape BorderShape::ShapeForBorderRect(const RenderStyle &style, const LayoutRect &borderRect,
+  BorderShape BorderShape::ShapeForBorderRect(const css::ComputedStyle &style, const LayoutRect &borderRect,
                                               const RectEdges<LayoutUnit> &overrideBorderWidths,
                                               RectEdges<bool> closedEdges) noexcept
   {
@@ -108,7 +108,7 @@ namespace krys::web
     return BorderShape {borderRect, usedBorderWidths};
   }
 
-  BorderShape BorderShape::ShapeForOutsetRect(const RenderStyle &style, const LayoutRect &borderRect,
+  BorderShape BorderShape::ShapeForOutsetRect(const css::ComputedStyle &style, const LayoutRect &borderRect,
                                               const LayoutRect &outlineBoxRect,
                                               const RectEdges<LayoutUnit> &outlineWidths,
                                               RectEdges<bool> closedEdges) noexcept
@@ -146,7 +146,7 @@ namespace krys::web
     return BorderShape {outlineBoxRect, usedOutlineWidths};
   }
 
-  BorderShape BorderShape::ShapeForInsetRect(const RenderStyle &style, const LayoutRect &borderRect,
+  BorderShape BorderShape::ShapeForInsetRect(const css::ComputedStyle &style, const LayoutRect &borderRect,
                                              const LayoutRect &insetRect) noexcept
   {
     if (css::computed::HasBorderRadius(style))

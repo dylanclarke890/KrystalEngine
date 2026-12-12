@@ -23,8 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase+SettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
@@ -68,7 +68,7 @@ namespace krys::web::css
     return PseudoElementIdentifier {*GetPseudoElementType(), PseudoElementNameArgument()};
   }
 
-  RenderStyle *ComputedStyleBase::GetCachedPseudoStyle(
+  ComputedStyle *ComputedStyleBase::GetCachedPseudoStyle(
     const PseudoElementIdentifier &pseudoElementIdentifier) const noexcept
   {
     if (!_cachedPseudoStyles)
@@ -80,7 +80,7 @@ namespace krys::web::css
     return it == _cachedPseudoStyles->Styles.end() ? nullptr : it->second.get();
   }
 
-  RenderStyle *ComputedStyleBase::AddCachedPseudoStyle(UniquePtr<RenderStyle> pseudo) noexcept
+  ComputedStyle *ComputedStyleBase::AddCachedPseudoStyle(UniquePtr<ComputedStyle> pseudo) noexcept
   {
     if (!pseudo)
     {

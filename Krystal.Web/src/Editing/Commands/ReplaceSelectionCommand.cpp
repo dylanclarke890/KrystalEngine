@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Editing/Commands/ReplaceSelectionCommand.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
@@ -52,7 +53,6 @@
 #include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransfer.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web
 {

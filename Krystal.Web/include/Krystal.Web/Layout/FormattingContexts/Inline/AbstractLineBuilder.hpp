@@ -142,6 +142,6 @@ namespace krys::web::layout
       return _rootBox;
     }
 
-    KRYS_NODISCARD const RenderStyle &RootStyle() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle &RootStyle() const noexcept;
   };
 }

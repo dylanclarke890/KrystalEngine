@@ -24,14 +24,14 @@
  */
 
 #include "Krystal.Web/Css/Resolution/StyleRelations.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::css
 {
-  UniquePtr<StyleRelationList> CommitRelationsToRenderStyle(RenderStyle &style, const web::Element &element,
+  UniquePtr<StyleRelationList> CommitRelationsToRenderStyle(ComputedStyle &style, const web::Element &element,
                                                             const StyleRelationList &relations) noexcept
   {
     UniquePtr<StyleRelationList> remainingRelations;
@@ -153,7 +153,7 @@ namespace krys::web::css
     }
   }
 
-  void CopyRelations(RenderStyle &to, const RenderStyle &from) noexcept
+  void CopyRelations(ComputedStyle &to, const ComputedStyle &from) noexcept
   {
     if (from.EmptyState())
     {

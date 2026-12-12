@@ -39,7 +39,7 @@ namespace krys::web::css
 {
   Ref<CSSAnimation> CSSAnimation::Create(const Styleable &owningElement,
                                          computed::Animation &&backingStyleAnimation,
-                                         const RenderStyle *oldStyle, const RenderStyle &newStyle,
+                                         const ComputedStyle *oldStyle, const ComputedStyle &newStyle,
                                          const StyleResolutionContext &resolutionContext) noexcept
   {
     // CSSAnimation should only ever be created with non-"none" animation names.
@@ -454,7 +454,7 @@ namespace krys::web::css
     owningElement->KeyframesRuleDidChange();
   }
 
-  void CSSAnimation::UpdateKeyframesIfNeeded(const RenderStyle *oldStyle, const RenderStyle &newStyle,
+  void CSSAnimation::UpdateKeyframesIfNeeded(const ComputedStyle *oldStyle, const ComputedStyle &newStyle,
                                              const StyleResolutionContext &resolutionContext) noexcept
   {
     RefPtr keyframeEffect = ShareRefPtr(GetKeyframeEffect());

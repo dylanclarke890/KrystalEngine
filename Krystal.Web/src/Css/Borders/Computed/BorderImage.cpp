@@ -49,7 +49,7 @@ namespace krys::web::css::traits
 {
   void Serialise<computed::BorderImage>::operator()(StringBuilder &builder,
                                                     const computed::BorderImage &value,
-                                                    const RenderStyle &style) noexcept
+                                                    const ComputedStyle &style) noexcept
   {
     if (value.Source.IsNone())
     {

@@ -35,14 +35,14 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys
 {
   enum class CompositeOperation : uint8;
-}
-
-namespace krys::web
-{
-  class RenderStyle;
 }
 
 namespace krys::web::css::lerp
@@ -69,21 +69,22 @@ namespace krys::web::css::lerp
       return _property;
     }
 
-    KRYS_NODISCARD virtual bool Equals(const RenderStyle &, const RenderStyle &) const noexcept = 0;
+    KRYS_NODISCARD virtual bool Equals(const ComputedStyle &, const ComputedStyle &) const noexcept = 0;
 
-    KRYS_NODISCARD virtual bool CanInterpolate(const RenderStyle &, const RenderStyle &,
+    KRYS_NODISCARD virtual bool CanInterpolate(const ComputedStyle &, const ComputedStyle &,
                                                CompositeOperation) const noexcept
     {
       return true;
     }
 
     KRYS_NODISCARD virtual bool
-      RequiresInterpolationForAccumulativeIteration(const RenderStyle &, const RenderStyle &) const noexcept
+      RequiresInterpolationForAccumulativeIteration(const ComputedStyle &,
+                                                    const ComputedStyle &) const noexcept
     {
       return false;
     }
 
-    virtual void Interpolate(RenderStyle &, const RenderStyle &, const RenderStyle &,
+    virtual void Interpolate(ComputedStyle &, const ComputedStyle &, const ComputedStyle &,
                              const Context &) const noexcept = 0;
   };
 }

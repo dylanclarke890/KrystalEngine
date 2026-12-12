@@ -24,13 +24,13 @@
  */
 
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeAncestorIterator.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 
 namespace krys::web::css
@@ -71,7 +71,7 @@ namespace krys::web::css
     return &it->second;
   }
 
-  const RenderStyle *StyleUpdate::ElementStyle(const Element &element) const noexcept
+  const ComputedStyle *StyleUpdate::ElementStyle(const Element &element) const noexcept
   {
     if (auto *update = GetElementUpdate(element))
     {
@@ -80,7 +80,7 @@ namespace krys::web::css
     return element.GetRenderStyle();
   }
 
-  RenderStyle *StyleUpdate::ElementStyle(const Element &element) noexcept
+  ComputedStyle *StyleUpdate::ElementStyle(const Element &element) noexcept
   {
     if (auto *update = GetElementUpdate(element))
     {
@@ -144,7 +144,7 @@ namespace krys::web::css
     AddText(text, dom::ComposedTreeAncestors(text).First(), krys::move(textUpdate));
   }
 
-  void StyleUpdate::AddInitialContainingBlockUpdate(UniquePtr<RenderStyle> style) noexcept
+  void StyleUpdate::AddInitialContainingBlockUpdate(UniquePtr<ComputedStyle> style) noexcept
   {
     _initialContainingBlockUpdate = krys::move(style);
   }

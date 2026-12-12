@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Content/Computed/Content.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Content/Specified/Content.hpp"
@@ -47,7 +47,7 @@ namespace krys::web::css::traits
       }
       else
       {
-        const_cast<RenderStyle &>(state.ParentStyle()).SetHasAttrContent();
+        const_cast<ComputedStyle &>(state.ParentStyle()).SetHasAttrContent();
       }
 
       const auto &name = attr.Parameters.Name.Value;

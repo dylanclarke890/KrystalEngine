@@ -53,6 +53,7 @@
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleAttributeMutationScope.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
@@ -100,7 +101,6 @@
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
 #include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include <algorithm>
@@ -2803,7 +2803,7 @@ namespace krys::web
 
 #pragma region Style
 
-  void RenderLayer::StyleChanged(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderLayer::StyleChanged(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     SetIsNormalFlowOnly(ShouldBeNormalFlowOnly());
     SetCanBeBackdropRoot(ComputeCanBeBackdropRoot());
@@ -2915,7 +2915,7 @@ namespace krys::web
 
 #pragma region Transforms
 
-  void RenderLayer::UpdateTransformFromStyle(TransformationMatrix &transform, const RenderStyle &style,
+  void RenderLayer::UpdateTransformFromStyle(TransformationMatrix &transform, const css::ComputedStyle &style,
                                              EnumSet<css::TransformResolverOption> options) const noexcept
   {
     // https://drafts.csswg.org/css-anchor-position-1/#default-scroll-shift
@@ -3406,7 +3406,7 @@ namespace krys::web
   }
 
   void RenderLayer::UpdateFiltersAfterStyleChange(css::StyleDifference diff,
-                                                  const RenderStyle *oldStyle) noexcept
+                                                  const css::ComputedStyle *oldStyle) noexcept
   {
     if (Renderer().Style().Filter().HasReferenceFilter())
     {

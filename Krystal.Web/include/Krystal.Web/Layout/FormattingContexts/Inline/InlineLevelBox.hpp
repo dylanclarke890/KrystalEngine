@@ -59,23 +59,26 @@ namespace krys::web::layout
     };
 
     KRYS_NODISCARD static InlineLevelBox
-      CreateInlineBox(const Box &layoutBox, const RenderStyle &style, InlineLayoutUnit logicalLeft,
+      CreateInlineBox(const Box &layoutBox, const css::ComputedStyle &style, InlineLayoutUnit logicalLeft,
                       InlineLayoutUnit logicalWidth,
                       LineSpanningInlineBox isLineSpanning = LineSpanningInlineBox::No) noexcept;
 
-    KRYS_NODISCARD static InlineLevelBox CreateRootInlineBox(const Box &layoutBox, const RenderStyle &style,
+    KRYS_NODISCARD static InlineLevelBox CreateRootInlineBox(const Box &layoutBox,
+                                                             const css::ComputedStyle &style,
                                                              InlineLayoutUnit logicalLeft,
                                                              InlineLayoutUnit logicalWidth) noexcept;
 
-    KRYS_NODISCARD static InlineLevelBox CreateAtomicInlineBox(const Box &layoutBox, const RenderStyle &style,
+    KRYS_NODISCARD static InlineLevelBox CreateAtomicInlineBox(const Box &layoutBox,
+                                                               const css::ComputedStyle &style,
                                                                InlineLayoutUnit logicalLeft,
                                                                InlineLayoutUnit logicalWidth) noexcept;
 
-    KRYS_NODISCARD static InlineLevelBox CreateLineBreakBox(const Box &layoutBox, const RenderStyle &style,
+    KRYS_NODISCARD static InlineLevelBox CreateLineBreakBox(const Box &layoutBox,
+                                                            const css::ComputedStyle &style,
                                                             InlineLayoutUnit logicalLeft) noexcept;
 
     KRYS_NODISCARD static InlineLevelBox CreateGenericInlineLevelBox(const Box &layoutBox,
-                                                                     const RenderStyle &style,
+                                                                     const css::ComputedStyle &style,
                                                                      InlineLayoutUnit logicalLeft) noexcept;
 
     struct AscentAndDescent
@@ -301,7 +304,7 @@ namespace krys::web::layout
     }
 
   private:
-    InlineLevelBox(const Box &layoutBox, const RenderStyle &style, InlineLayoutUnit logicalLeft,
+    InlineLevelBox(const Box &layoutBox, const css::ComputedStyle &style, InlineLayoutUnit logicalLeft,
                    InlineLayoutSize logicalSize, Type type,
                    EnumSet<PositionWithinLayoutBox> positionWithinLayoutBox = {
                      PositionWithinLayoutBox::First, PositionWithinLayoutBox::Last}) noexcept;

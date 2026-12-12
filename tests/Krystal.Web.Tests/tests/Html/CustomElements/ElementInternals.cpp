@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Html/CustomElements/ElementInternals.hpp"
 #include "Krystal.Web.Tests/Html/CustomElementTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Html/Collections/HTMLFormControlsCollection.hpp"
@@ -10,7 +11,6 @@
 #include "Krystal.Web/Html/Elements/HTMLMaybeFormAssociatedCustomElement.hpp"
 #include "Krystal.Web/Html/Forms/DOMFormData.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <map>
 
 namespace krys::web::html::tests

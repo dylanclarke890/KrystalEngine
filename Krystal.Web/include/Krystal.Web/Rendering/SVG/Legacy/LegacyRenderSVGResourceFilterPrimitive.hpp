@@ -39,11 +39,12 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(LegacyRenderSVGResourceFilterPrimitive);
 
   public:
-    LegacyRenderSVGResourceFilterPrimitive(SVGFilterPrimitiveStandardAttributes &, RenderStyle &&) noexcept;
+    LegacyRenderSVGResourceFilterPrimitive(SVGFilterPrimitiveStandardAttributes &,
+                                           css::ComputedStyle &&) noexcept;
 
     KRYS_NODISCARD SVGFilterPrimitiveStandardAttributes &FilterPrimitiveElement() const noexcept;
 
-    void StyleDidChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference, const css::ComputedStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD utf8_stringview RenderName() const noexcept override
     {

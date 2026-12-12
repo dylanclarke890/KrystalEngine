@@ -109,7 +109,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::LineWidth>
   {
-    void operator()(StringBuilder &, const computed::LineWidth &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::LineWidth &, const ComputedStyle &) noexcept;
   };
 }
 

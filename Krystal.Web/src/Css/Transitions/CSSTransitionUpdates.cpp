@@ -28,6 +28,7 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
@@ -37,7 +38,6 @@
 #include "Krystal.Web/Css/Values/Interpolation/Interpolation.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomPropertyMap.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css
 {
@@ -61,7 +61,7 @@ namespace krys::web::css
     }
 
     bool PropertyInStyleMatchesValueForTransitionInMap(const AnimatableCSSProperty &property,
-                                                       const RenderStyle &style,
+                                                       const ComputedStyle &style,
                                                        AnimatableCSSPropertyToTransitionMap &transitions,
                                                        const Document &document) noexcept
     {
@@ -77,7 +77,7 @@ namespace krys::web::css
     }
 
     bool TransitionMatchesProperty(const computed::Transition &transition,
-                                   const AnimatableCSSProperty &property, const RenderStyle &style) noexcept
+                                   const AnimatableCSSProperty &property, const ComputedStyle &style) noexcept
     {
       if (transition.IsPropertyFilled())
       {
@@ -122,7 +122,7 @@ namespace krys::web::css
         });
     }
 
-    void CompileTransitionPropertiesInStyle(const RenderStyle &style,
+    void CompileTransitionPropertiesInStyle(const ComputedStyle &style,
                                             CSSPropertiesBitSet &transitionProperties,
                                             HashSet<CSSOMStringAtom> &transitionCustomProperties,
                                             bool &transitionPropertiesContainAll) noexcept
@@ -174,8 +174,8 @@ namespace krys::web::css
     }
 
     void UpdateCSSTransitionsForStyleableAndProperty(
-      const Styleable &styleable, const AnimatableCSSProperty &property, const RenderStyle &currentStyle,
-      const RenderStyle &newStyle, const Seconds generationTime,
+      const Styleable &styleable, const AnimatableCSSProperty &property, const ComputedStyle &currentStyle,
+      const ComputedStyle &newStyle, const Seconds generationTime,
       WeakStyleOriginatedAnimations &newStyleOriginatedAnimations) noexcept
     {
       auto *keyframeEffect = KeyframeEffectForElementAndProperty(styleable, property);
@@ -225,11 +225,11 @@ namespace krys::web::css
       // Define the before-change style as the computed values of all properties on the element as of the
       // previous style change event, except with any styles derived from declarative animations such as CSS
       // Transitions, CSS Animations, and SMIL Animations updated to the current time.
-      auto beforeChangeStyle = [&]() -> RenderStyle
+      auto beforeChangeStyle = [&]() -> ComputedStyle
       {
         if (auto *lastStyleChangeEventStyle = styleable.LastStyleChangeEventStyle())
         {
-          auto style = RenderStyle::Clone(*lastStyleChangeEventStyle);
+          auto style = ComputedStyle::Clone(*lastStyleChangeEventStyle);
           if (auto *keyframeEffectStack = styleable.GetKeyframeEffectStack())
           {
             for (const auto &effect : keyframeEffectStack->SortedEffects())
@@ -243,7 +243,7 @@ namespace krys::web::css
           }
           return style;
         }
-        return RenderStyle::Clone(currentStyle);
+        return ComputedStyle::Clone(currentStyle);
       }();
 
       // https://drafts.csswg.org/css-transitions-1/#after-change-style
@@ -253,28 +253,28 @@ namespace krys::web::css
       // the computation, and inheriting from the after-change style of the parent. Note that this means the
       // after-change style does not differ from the before-change style due to newly created or canceled CSS
       // Animations.
-      auto afterChangeStyle = [&]() -> RenderStyle
+      auto afterChangeStyle = [&]() -> ComputedStyle
       {
         if (animation && Is<CSSAnimation>(*animation) && animation->IsRelevant())
         {
-          auto animatedStyle = RenderStyle::Clone(newStyle);
+          auto animatedStyle = ComputedStyle::Clone(newStyle);
           (void)animation->Resolve(animatedStyle, {nullptr});
           return animatedStyle;
         }
-        return RenderStyle::Clone(newStyle);
+        return ComputedStyle::Clone(newStyle);
       }();
 
       auto allowsDiscreteTransitions =
         matchingTransition
         && matchingTransition->GetBehavior() == computed::TransitionBehavior::AllowDiscrete;
       auto propertyCanBeInterpolated =
-        [&](const AnimatableCSSProperty &property, const RenderStyle &a, const RenderStyle &b)
+        [&](const AnimatableCSSProperty &property, const ComputedStyle &a, const ComputedStyle &b)
       {
         return allowsDiscreteTransitions || lerp::CanInterpolate(property, a, b, document);
       };
 
-      auto createCSSTransition = [&](const RenderStyle &oldStyle, Seconds delay, Seconds duration,
-                                     const RenderStyle &reversingAdjustedStartStyle,
+      auto createCSSTransition = [&](const ComputedStyle &oldStyle, Seconds delay, Seconds duration,
+                                     const ComputedStyle &reversingAdjustedStartStyle,
                                      double reversingShorteningFactor)
       {
         auto cssTransition = CSSTransition::Create(styleable, property, generationTime, *matchingTransition,
@@ -368,13 +368,13 @@ namespace krys::web::css
         {
           if (auto *lastStyleChangeEventStyle = styleable.LastStyleChangeEventStyle())
           {
-            auto style = RenderStyle::Clone(*lastStyleChangeEventStyle);
+            auto style = ComputedStyle::Clone(*lastStyleChangeEventStyle);
             krys_debug_assert(previouslyRunningTransition->GetKeyframeEffect());
             Ref protectedEffect = ShareRef(*previouslyRunningTransition->GetKeyframeEffect());
             (void)protectedEffect->Apply(style, {nullptr});
             return style;
           }
-          return RenderStyle::Clone(currentStyle);
+          return ComputedStyle::Clone(currentStyle);
         }();
 
         // 4. If the element has a running transition for the property, there is a matching
@@ -421,7 +421,7 @@ namespace krys::web::css
           //   - start value is the current value of the property in the running transition,
           //   - end value is the value of the property in the after-change style
           krys_debug_assert(matchingTransition);
-          auto reversingAdjustedStartStyle = RenderStyle::Clone(previouslyRunningTransition->TargetStyle());
+          auto reversingAdjustedStartStyle = ComputedStyle::Clone(previouslyRunningTransition->TargetStyle());
           double transformedProgress = 1;
           if (auto *effect = previouslyRunningTransition->Effect())
           {
@@ -467,8 +467,8 @@ namespace krys::web::css
     }
   }
 
-  void UpdateCSSTransitions(const Styleable &styleable, const RenderStyle &currentStyle,
-                            const RenderStyle &newStyle,
+  void UpdateCSSTransitions(const Styleable &styleable, const ComputedStyle &currentStyle,
+                            const ComputedStyle &newStyle,
                             WeakStyleOriginatedAnimations &newStyleOriginatedAnimations) noexcept
   {
     // In case &styleable element previous had "display: none" we can stop considering transitions altogether.
@@ -528,7 +528,7 @@ namespace krys::web::css
         }
       };
 
-      const RenderStyle *targetStyle = &currentStyle;
+      const ComputedStyle *targetStyle = &currentStyle;
       if (auto *lastStyleChangeEventStyle = styleable.LastStyleChangeEventStyle())
       {
         targetStyle = lastStyleChangeEventStyle;

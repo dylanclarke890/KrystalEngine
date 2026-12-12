@@ -29,6 +29,7 @@
 
 #include "Krystal.Web/Rendering/Fragmentation/RenderFragmentedFlow.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
@@ -37,7 +38,6 @@
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
 #include <algorithm>
@@ -62,7 +62,8 @@ namespace krys::web
     return _endFragment.get();
   }
 
-  RenderFragmentedFlow::RenderFragmentedFlow(Type type, Document &document, RenderStyle &&style) noexcept
+  RenderFragmentedFlow::RenderFragmentedFlow(Type type, Document &document,
+                                             css::ComputedStyle &&style) noexcept
       : RenderBlockFlow(type, document, krys::move(style), {BlockFlowFlag::IsFragmentedFlow})
   {
     krys_debug_assert(IsRenderFragmentedFlow());
@@ -78,7 +79,8 @@ namespace krys::web
     return Span<RenderFragmentContainer *const>(_fragmentList).subspan(it - _fragmentList.begin());
   }
 
-  void RenderFragmentedFlow::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderFragmentedFlow::StyleDidChange(css::StyleDifference diff,
+                                            const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBlockFlow::StyleDidChange(diff, oldStyle);
 

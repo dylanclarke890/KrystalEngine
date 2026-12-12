@@ -50,7 +50,7 @@ namespace krys::web
     MathMLPresentationElement::OnChildrenChanged();
   }
 
-  RenderPtr<RenderElement> MathMLRowElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> MathMLRowElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<RenderMathMLRow>(RenderObject::Type::MathMLRow, *this, krys::move(style));
   }

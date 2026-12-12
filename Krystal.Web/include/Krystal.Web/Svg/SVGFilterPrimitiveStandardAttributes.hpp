@@ -152,9 +152,9 @@ namespace krys::web
       return true;
     }
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&) noexcept override;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept override;
 
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &) noexcept override;
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept override;
 
     KRYS_NODISCARD bool ChildShouldCreateRenderer(const Node &) const noexcept override
     {

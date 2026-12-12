@@ -388,7 +388,7 @@ namespace krys::web
     return root ? ShareRefPtr(DynamicDowncast<SVGElement>(root->FirstChild())) : nullptr;
   }
 
-  RenderPtr<RenderElement> SVGUseElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGUseElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGTransformableContainer>(*this, krys::move(style));
   }

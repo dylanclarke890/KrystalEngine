@@ -26,6 +26,7 @@
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationInlineContentBuilder.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/Bidi.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/UI/Computed/UIQueries.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
@@ -35,7 +36,6 @@
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout_integration
 {

@@ -1,11 +1,11 @@
 ﻿#include "Krystal.Web/Css/CSSOM/DOMCSSNamespace.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/RegisteredCustomProperty.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web::css::tests
 {
@@ -98,7 +98,7 @@ namespace krys::web::css::tests
       CHECK(registered->Inherits);
       REQUIRE(registered->InitialValue);
       CHECK(
-        ToNarrow(registered->InitialValue->PropertyValueSerialisation(RenderStyle::DefaultStyleSingleton()))
+        ToNarrow(registered->InitialValue->PropertyValueSerialisation(ComputedStyle::DefaultStyleSingleton()))
         == "10px");
 
       // The first registration wins.

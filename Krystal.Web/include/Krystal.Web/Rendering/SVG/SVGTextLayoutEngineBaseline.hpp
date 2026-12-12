@@ -23,11 +23,15 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Numeric.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class FontCascade;
   class RenderElement;
-  class RenderStyle;
   class RenderSVGInlineText;
   class SVGTextMetrics;
 
@@ -43,13 +47,14 @@ namespace krys::web
   public:
     explicit SVGTextLayoutEngineBaseline(const FontCascade &) noexcept;
 
-    KRYS_NODISCARD float CalculateBaselineShift(const RenderStyle &) const noexcept;
+    KRYS_NODISCARD float CalculateBaselineShift(const css::ComputedStyle &) const noexcept;
 
     KRYS_NODISCARD float
       CalculateAlignmentBaselineShift(bool isVerticalText,
                                       const RenderSVGInlineText &textRenderer) const noexcept;
 
-    KRYS_NODISCARD static float CalculateGlyphOrientationAngle(bool isVerticalText, const RenderStyle &,
+    KRYS_NODISCARD static float CalculateGlyphOrientationAngle(bool isVerticalText,
+                                                               const css::ComputedStyle &,
                                                                char32 character) noexcept;
 
     KRYS_NODISCARD float CalculateGlyphAdvanceAndOrientation(bool isVerticalText, SVGTextMetrics &,

@@ -3,13 +3,13 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Css/Display/Computed/Visibility.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::css::used
 {
   /// @brief The used `visibility`: `hidden` in a subtree hidden until found.
-  KRYS_NODISCARD computed::Visibility Visibility(const RenderStyle &style) noexcept;
+  KRYS_NODISCARD computed::Visibility Visibility(const ComputedStyle &style) noexcept;
 }

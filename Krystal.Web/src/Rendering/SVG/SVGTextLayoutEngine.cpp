@@ -22,7 +22,7 @@
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutEngine.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Paint/PathMeasure.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGTextPath.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutEngineBaseline.hpp"
@@ -269,7 +269,7 @@ namespace krys::web
     krys_debug_assert(text.Parent()->GetElement());
     krys_debug_assert(Is<SVGElement>(*text.Parent()->GetElement()));
 
-    const RenderStyle &style = text.Style();
+    const css::ComputedStyle &style = text.Style();
 
     _isVerticalText = style.GetWritingMode().IsVertical();
     LayoutTextOnLineOrPath(textBox, text, style);
@@ -444,7 +444,7 @@ namespace krys::web
 
   void SVGTextLayoutEngine::LayoutTextOnLineOrPath(inline_iterator::SVGTextBoxIterator textBox,
                                                    const RenderSVGInlineText &text,
-                                                   const RenderStyle &style) noexcept
+                                                   const css::ComputedStyle &style) noexcept
   {
     if (_inPathLayout && _textPath.IsEmpty())
     {

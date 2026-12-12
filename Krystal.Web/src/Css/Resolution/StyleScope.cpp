@@ -29,6 +29,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheet.hpp"
@@ -57,7 +58,6 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Svg/Elements/SVGStyleElement.hpp"
 #include <algorithm>
 #include <utility>
@@ -1137,7 +1137,7 @@ namespace krys::web::css
                   });
   }
 
-  bool StyleScope::UsesViewportUnits(const RenderStyle &style) noexcept
+  bool StyleScope::UsesViewportUnits(const ComputedStyle &style) noexcept
   {
     if (style.UsesViewportUnits())
     {

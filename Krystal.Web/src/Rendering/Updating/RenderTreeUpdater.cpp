@@ -26,6 +26,7 @@
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdater.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
@@ -48,7 +49,6 @@
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdaterGeneratedContent.hpp"
@@ -115,7 +115,8 @@ namespace krys::web
       // Documents without a render view are still styled; they keep the style the render view would have.
       if (styleUpdate->InitialContainingBlockUpdate())
       {
-        _document->_renderViewStyle = RenderStyle::ClonePtr(*styleUpdate->InitialContainingBlockUpdate());
+        _document->_renderViewStyle =
+          css::ComputedStyle::ClonePtr(*styleUpdate->InitialContainingBlockUpdate());
       }
       return;
     }
@@ -215,7 +216,7 @@ namespace krys::web
       _styleUpdate->AddElement(
         element, parent,
         css::ElementStyleUpdate {
-          CreateUnique<RenderStyle>(RenderStyle::CloneIncludingPseudoElements(*existingStyle)),
+          CreateUnique<css::ComputedStyle>(css::ComputedStyle::CloneIncludingPseudoElements(*existingStyle)),
           css::StyleChange::Renderer});
       return true;
     };
@@ -467,10 +468,10 @@ namespace krys::web
     }
   }
 
-  void RenderTreeUpdater::UpdateRendererStyle(RenderElement &renderer, RenderStyle &&newStyle,
+  void RenderTreeUpdater::UpdateRendererStyle(RenderElement &renderer, css::ComputedStyle &&newStyle,
                                               css::StyleDifferenceResult minimalStyleDifference) noexcept
   {
-    auto oldStyle = RenderStyle::Clone(renderer.Style());
+    auto oldStyle = css::ComputedStyle::Clone(renderer.Style());
     renderer.SetStyle(krys::move(newStyle), minimalStyleDifference);
     _builder->NormalizeTreeAfterStyleChange(renderer, oldStyle);
   }
@@ -497,7 +498,7 @@ namespace krys::web
       return;
     }
 
-    auto elementUpdateStyle = RenderStyle::CloneIncludingPseudoElements(*elementUpdate.Style);
+    auto elementUpdateStyle = css::ComputedStyle::CloneIncludingPseudoElements(*elementUpdate.Style);
 
     bool shouldTearDownRenderers = [&]
     {
@@ -536,7 +537,8 @@ namespace krys::web
     bool hasDisplayContentsOrNone = hasDisplayContents || hasDisplayNonePreventingRendererCreation;
     if (hasDisplayContentsOrNone)
     {
-      element.StoreDisplayContentsOrNoneStyle(CreateUnique<RenderStyle>(krys::move(elementUpdateStyle)));
+      element.StoreDisplayContentsOrNoneStyle(
+        CreateUnique<css::ComputedStyle>(krys::move(elementUpdateStyle)));
     }
     else
     {
@@ -609,7 +611,7 @@ namespace krys::web
     UpdateRendererStyle(*renderer, krys::move(elementUpdateStyle), css::StyleDifferenceResult::Equal);
   }
 
-  void RenderTreeUpdater::CreateRenderer(web::Element &element, RenderStyle &&style) noexcept
+  void RenderTreeUpdater::CreateRenderer(web::Element &element, css::ComputedStyle &&style) noexcept
   {
     auto computeInsertionPosition = [this, &element]() -> RenderTreePosition &
     {
@@ -762,9 +764,9 @@ namespace krys::web
     {
       // Wrap text renderer into anonymous inline so we can give it a style.
       // This is to support "<div style='display:contents;color:green'>text</div>" type cases
-      auto newDisplayContentsAnonymousWrapper =
-        web::CreateRenderer<RenderInline>(RenderObject::Type::Inline, textNode.NodeDocument(),
-                                          RenderStyle::Clone(**textUpdate->InheritedDisplayContentsStyle));
+      auto newDisplayContentsAnonymousWrapper = web::CreateRenderer<RenderInline>(
+        RenderObject::Type::Inline, textNode.NodeDocument(),
+        css::ComputedStyle::Clone(**textUpdate->InheritedDisplayContentsStyle));
       newDisplayContentsAnonymousWrapper->InitializeStyle();
       auto &displayContentsAnonymousWrapper = *newDisplayContentsAnonymousWrapper;
       _builder->Attach(renderTreePosition.Parent(), krys::move(newDisplayContentsAnonymousWrapper),
@@ -841,7 +843,7 @@ namespace krys::web
   {
     if (_styleUpdate->InitialContainingBlockUpdate())
     {
-      GetRenderView().SetStyle(RenderStyle::Clone(*_styleUpdate->InitialContainingBlockUpdate()));
+      GetRenderView().SetStyle(css::ComputedStyle::Clone(*_styleUpdate->InitialContainingBlockUpdate()));
     }
   }
 

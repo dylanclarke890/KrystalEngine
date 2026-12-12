@@ -68,7 +68,7 @@ namespace krys::web::css::tests
     CHECK(ToComputed<css::keywords::Auto>(css::keywords::Auto {}, context) == css::keywords::Auto {});
 
     // And back.
-    auto style = RenderStyle::Create();
+    auto style = ComputedStyle::Create();
     auto specified = css::ToSpecified<css::SpaceSeparated<css::WidthAndHeight<SpecifiedNumber>>>(size, style);
     CHECK(specified->Width() == SpecifiedNumber {1});
     CHECK(specified->Height() == SpecifiedNumber {2});

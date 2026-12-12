@@ -32,12 +32,12 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/SVG/Used/PointerEvents.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Css/UI/Used/Outline.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
@@ -46,7 +46,8 @@
 
 namespace krys::web
 {
-  LegacyRenderSVGModelObject::LegacyRenderSVGModelObject(Type type, SVGElement &element, RenderStyle &&style,
+  LegacyRenderSVGModelObject::LegacyRenderSVGModelObject(Type type, SVGElement &element,
+                                                         css::ComputedStyle &&style,
                                                          EnumSet<SVGModelObjectFlag> typeFlags) noexcept
       : RenderElement(type, element, krys::move(style), {},
                       typeFlags | SVGModelObjectFlag::IsLegacy | SVGModelObjectFlag::UsesBoundaryCaching)
@@ -154,7 +155,7 @@ namespace krys::web
   }
 
   void LegacyRenderSVGModelObject::StyleDidChange(css::StyleDifference diff,
-                                                  const RenderStyle *oldStyle) noexcept
+                                                  const css::ComputedStyle *oldStyle) noexcept
   {
     if (diff == css::StyleDifferenceResult::Layout)
     {

@@ -29,13 +29,13 @@
 #include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <array>
 #include <cmath>
 #include <limits>
@@ -94,7 +94,7 @@ namespace krys::web::css
   }
 
   ComputedFontSize ComputedFontSizeFromSpecifiedSize(float specifiedSize, bool isAbsoluteSize,
-                                                     bool useSVGZoomRules, const RenderStyle *style,
+                                                     bool useSVGZoomRules, const ComputedStyle *style,
                                                      const Document &document) noexcept
   {
     // The text zoom is part of the computed font size, and the `zoom` property only of the used one.

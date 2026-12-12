@@ -31,6 +31,7 @@
 
 #include "Krystal.Web/Html/Forms/InputTypes/RangeInputType.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
@@ -43,7 +44,6 @@
 #include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 #include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderSlider.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -345,7 +345,7 @@ namespace krys::web::html
     return &TypedSliderThumbElement();
   }
 
-  RenderPtr<RenderElement> RangeInputType::CreateInputRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> RangeInputType::CreateInputRenderer(css::ComputedStyle &&style) noexcept
   {
     krys_debug_assert(Element());
     return CreateRenderer<RenderSlider>(*Element(), krys::move(style));

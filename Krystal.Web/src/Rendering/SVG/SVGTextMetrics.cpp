@@ -18,9 +18,9 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/SVGTextMetrics.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 
 namespace krys::web
@@ -42,7 +42,7 @@ namespace krys::web
   TextRun SVGTextMetrics::ConstructTextRun(const RenderSVGInlineText &text, uint32 position,
                                            uint32 length) noexcept
   {
-    const RenderStyle &style = text.Style();
+    const css::ComputedStyle &style = text.Style();
 
     // SVG text handles letter and word spacing itself.
     return TextRun {.Text = utf8_stringview(text.Text()).substr(position, length),

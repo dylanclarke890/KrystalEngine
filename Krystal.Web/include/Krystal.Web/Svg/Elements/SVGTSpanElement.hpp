@@ -36,11 +36,11 @@ namespace krys::web
     explicit SVGTSpanElement(Document &) noexcept;
 
   private:
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
 
     KRYS_NODISCARD bool ChildShouldCreateRenderer(const Node &) const noexcept final;
 
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &) noexcept final;
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept final;
   };
 }
 

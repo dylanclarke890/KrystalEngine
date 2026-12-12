@@ -35,6 +35,11 @@
 #include "Krystal.Web/Accessibility/AXObject.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class ContainerNode;
@@ -46,7 +51,6 @@ namespace krys::web
   class Node;
   class RenderElement;
   class RenderObject;
-  class RenderStyle;
   class Scrollbar;
 
   class AXNodeObject;
@@ -343,8 +347,8 @@ namespace krys::web
     void OnRendererCreated(web::Node &node) noexcept;
 
     /// @brief @p element's style changed from @p oldStyle to @p newStyle.
-    void OnStyleChange(web::Element &element, const RenderStyle *oldStyle,
-                       const RenderStyle *newStyle) noexcept;
+    void OnStyleChange(web::Element &element, const css::ComputedStyle *oldStyle,
+                       const css::ComputedStyle *newStyle) noexcept;
 
     /// @brief @p renderer became inert or not, or visible or not: its parent's children change.
     void OnInertOrVisibilityChange(RenderElement &renderer) noexcept;

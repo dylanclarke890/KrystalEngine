@@ -32,12 +32,16 @@
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class FontCascade;
   class GraphicsContext;
   class RenderObject;
-  class RenderStyle;
   struct TextRun;
 
   /// @brief Paints text decorations (underlines, overlines and line-throughs) and their shadows: underlines
@@ -94,7 +98,7 @@ namespace krys::web
                           WritingMode writingMode) noexcept;
 
     /// @brief Paints the underlines and overlines of @p textRun (and the shadows of all its decorations).
-    void PaintBackgroundDecorations(const RenderStyle &style, const TextRun &textRun,
+    void PaintBackgroundDecorations(const css::ComputedStyle &style, const TextRun &textRun,
                                     const BackgroundDecorationGeometry &decorationGeometry,
                                     css::computed::TextDecorationLine decorationType,
                                     const Styles &decorationStyle) noexcept;
@@ -104,7 +108,7 @@ namespace krys::web
                                     const Styles &decorationStyle) noexcept;
 
     /// @brief The colour decorations are painted in with @p style.
-    KRYS_NODISCARD static Colour DecorationColor(const RenderStyle &style,
+    KRYS_NODISCARD static Colour DecorationColor(const css::ComputedStyle &style,
                                                  EnumSet<PaintBehavior> paintBehavior = {}) noexcept;
 
     /// @brief The colour and style of each of @p requestedDecorations as they apply to @p renderer: from it

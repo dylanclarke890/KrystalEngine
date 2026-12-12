@@ -23,7 +23,7 @@ namespace krys::web::tests
     CHECK(box->Width == css::computed::InitialWidth());
     CHECK(box->MaxHeight == css::computed::InitialMaxHeight());
     CHECK(box->SpecifiedZIndex == css::computed::InitialSpecifiedZIndex());
-    CHECK(box->UsedZIndex == ComputedStyle::InitialUsedZIndex());
+    CHECK(box->UsedZIndex == css::ComputedStyle::InitialUsedZIndex());
 
     auto multiCol = StyleMultiColData::Create();
     CHECK(multiCol->ColumnCount == css::computed::InitialColumnCount());

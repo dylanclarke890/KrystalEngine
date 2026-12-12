@@ -27,6 +27,7 @@
  */
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLRoot.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -35,7 +36,6 @@
 #include "Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLRootElement.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -48,7 +48,7 @@ namespace krys::web
   using MathConstant = OpenTypeMathData::MathConstant;
   using mathml::RootType;
 
-  RenderMathMLRoot::RenderMathMLRoot(web::MathMLRootElement &element, RenderStyle &&style) noexcept
+  RenderMathMLRoot::RenderMathMLRoot(web::MathMLRootElement &element, css::ComputedStyle &&style) noexcept
       : RenderMathMLRow(Type::MathMLRoot, element, krys::move(style))
   {
     _radicalOperator.SetOperator(Style(), RadicalCharacter, MathOperator::Type::VerticalOperator);
@@ -101,7 +101,8 @@ namespace krys::web
     return *FirstInFlowChildBox()->NextInFlowSiblingBox();
   }
 
-  void RenderMathMLRoot::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderMathMLRoot::StyleDidChange(css::StyleDifference diff,
+                                        const css::ComputedStyle *oldStyle) noexcept
   {
     RenderMathMLRow::StyleDidChange(diff, oldStyle);
     ResetRadicalOperator();

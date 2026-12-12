@@ -2,16 +2,16 @@
 
 #include "Krystal.Core/Attributes.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::css::computed
 {
   /// @brief Whether the box defines or had scroll timelines.
-  KRYS_NODISCARD bool HasScrollTimelines(const RenderStyle &style) noexcept;
+  KRYS_NODISCARD bool HasScrollTimelines(const ComputedStyle &style) noexcept;
 
   /// @brief Whether the box defines or had view timelines.
-  KRYS_NODISCARD bool HasViewTimelines(const RenderStyle &style) noexcept;
+  KRYS_NODISCARD bool HasViewTimelines(const ComputedStyle &style) noexcept;
 }

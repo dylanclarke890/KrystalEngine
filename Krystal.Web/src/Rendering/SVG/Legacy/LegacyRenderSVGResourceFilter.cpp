@@ -29,7 +29,7 @@ namespace krys::web
   };
 
   LegacyRenderSVGResourceFilter::LegacyRenderSVGResourceFilter(SVGFilterElement &element,
-                                                               RenderStyle &&style) noexcept
+                                                               css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGResourceContainer(Type::LegacySVGResourceFilter, element, krys::move(style))
   {
   }
@@ -57,7 +57,7 @@ namespace krys::web
   }
 
   auto LegacyRenderSVGResourceFilter::ApplyResource(
-    RenderElement &client, const RenderStyle &, GraphicsContext *&context,
+    RenderElement &client, const css::ComputedStyle &, GraphicsContext *&context,
     KRYS_MAYBE_UNUSED EnumSet<RenderSVGResourceMode> mode) noexcept -> EnumSet<ApplyResult>
   {
     krys_debug_assert(context && mode.empty());

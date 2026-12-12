@@ -31,6 +31,11 @@
 #include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   /// @brief The initial `stroke-miterlimit`.
@@ -38,7 +43,6 @@ namespace krys::web
 
   class GraphicsContext;
   struct PaintInfo;
-  class RenderStyle;
   class RenderText;
 
   /// @brief The colours and stroke text is painted with.
@@ -67,13 +71,13 @@ namespace krys::web
 
   /// @brief How @p renderer's text is painted on a line styled @p lineStyle.
   KRYS_NODISCARD TextPaintStyle ComputeTextPaintStyle(const RenderText &renderer,
-                                                      const RenderStyle &lineStyle,
+                                                      const css::ComputedStyle &lineStyle,
                                                       const PaintInfo &paintInfo) noexcept;
 
   /// @brief How the selected part of @p renderer's text is painted: @p textPaintStyle with the selection's
   /// colours, stroke and (into @p selectionShadow) shadow.
   KRYS_NODISCARD TextPaintStyle ComputeTextSelectionPaintStyle(
-    const TextPaintStyle &textPaintStyle, const RenderText &renderer, const RenderStyle &lineStyle,
+    const TextPaintStyle &textPaintStyle, const RenderText &renderer, const css::ComputedStyle &lineStyle,
     const PaintInfo &paintInfo, css::computed::TextShadow &selectionShadow) noexcept;
 
   enum FillColorType

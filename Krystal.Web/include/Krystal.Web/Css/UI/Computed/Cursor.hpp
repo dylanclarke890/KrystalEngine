@@ -36,13 +36,9 @@
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
-namespace krys::web
-{
-  class RenderStyle;
-}
-
 namespace krys::web::css
 {
+  class ComputedStyle;
   class StyleBuilderState;
 }
 
@@ -126,7 +122,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::CursorImage>
   {
-    void operator()(StringBuilder &, const computed::CursorImage &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::CursorImage &, const ComputedStyle &) noexcept;
   };
 }
 

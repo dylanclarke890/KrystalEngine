@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Ruby/RubyFormattingContext.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineContentAligner.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
@@ -32,7 +33,6 @@
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationUtils.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <ranges>
 
 namespace krys::web::layout

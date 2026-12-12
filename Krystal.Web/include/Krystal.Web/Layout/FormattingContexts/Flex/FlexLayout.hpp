@@ -33,9 +33,9 @@
 #include "Krystal.Web/Layout/FormattingContexts/Flex/LogicalFlexItem.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineTypes.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::layout
@@ -124,7 +124,7 @@ namespace krys::web::layout
 
     KRYS_NODISCARD const ElementBox &FlexContainer() const noexcept;
 
-    KRYS_NODISCARD const RenderStyle &FlexContainerStyle() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle &FlexContainerStyle() const noexcept;
 
     KRYS_NODISCARD const FlexFormattingContext &FormattingContext() const noexcept;
 

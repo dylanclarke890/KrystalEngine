@@ -70,7 +70,7 @@ namespace krys::web
     const RenderElement *PushMappingToContainer(const RenderLayerModelObject *ancestorToStopAt,
                                                 RenderGeometryMap &) const noexcept final;
 
-    void StyleDidChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference, const css::ComputedStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD static bool CheckIntersection(RenderElement *, const RectF &) noexcept;
 
@@ -82,7 +82,8 @@ namespace krys::web
                                    const RenderLayerModelObject *paintContainer = nullptr) const noexcept;
 
   protected:
-    LegacyRenderSVGModelObject(Type, SVGElement &, RenderStyle &&, EnumSet<SVGModelObjectFlag> = {}) noexcept;
+    LegacyRenderSVGModelObject(Type, SVGElement &, css::ComputedStyle &&,
+                               EnumSet<SVGModelObjectFlag> = {}) noexcept;
 
     void WillBeDestroyed() noexcept override;
 

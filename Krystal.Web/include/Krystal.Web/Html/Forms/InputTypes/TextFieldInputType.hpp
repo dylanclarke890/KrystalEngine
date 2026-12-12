@@ -136,7 +136,7 @@ namespace krys::web::html
 
     KRYS_NODISCARD bool ShouldSubmitImplicitly(Event &event) noexcept final;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateInputRenderer(RenderStyle &&style) noexcept override;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateInputRenderer(css::ComputedStyle &&style) noexcept override;
 
     KRYS_NODISCARD HTMLElement *PlaceholderElement() const noexcept final;
 

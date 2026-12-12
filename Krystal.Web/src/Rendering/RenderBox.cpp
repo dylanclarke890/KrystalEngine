@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Borders/Used/BorderImageOutset.hpp"
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
@@ -95,7 +96,6 @@
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
 #include "Krystal.Web/Rendering/Shapes/ShapeOutsideInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
@@ -163,16 +163,16 @@ namespace krys::web
     bool s_hadNonVisibleOverflow = false;
   }
 
-  RenderBox::RenderBox(Type type, Element &element, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags,
-                       TypeSpecificFlags typeSpecificFlags) noexcept
+  RenderBox::RenderBox(Type type, Element &element, css::ComputedStyle &&style,
+                       EnumSet<TypeFlag> baseTypeFlags, TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderBoxModelObject(type, element, krys::move(style), baseTypeFlags | TypeFlag::IsBox,
                              typeSpecificFlags)
   {
     krys_debug_assert(IsRenderBox());
   }
 
-  RenderBox::RenderBox(Type type, Document &document, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags,
-                       TypeSpecificFlags typeSpecificFlags) noexcept
+  RenderBox::RenderBox(Type type, Document &document, css::ComputedStyle &&style,
+                       EnumSet<TypeFlag> baseTypeFlags, TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderBoxModelObject(type, document, krys::move(style), baseTypeFlags | TypeFlag::IsBox,
                              typeSpecificFlags)
   {
@@ -280,11 +280,11 @@ namespace krys::web
     krys_debug_assert(false);
   }
 
-  void RenderBox::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
+  void RenderBox::StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept
   {
     s_hadNonVisibleOverflow = HasNonVisibleOverflow();
 
-    const RenderStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
+    const css::ComputedStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
     if (oldStyle)
     {
       // The background of the root element or the body element could propagate up to
@@ -379,7 +379,7 @@ namespace krys::web
     }
   }
 
-  void RenderBox::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderBox::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     // Horizontal writing mode definition is updated in RenderBoxModelObject::updateFromStyle,
     // (as part of the RenderBoxModelObject::styleDidChange call below). So, we can safely cache the
@@ -388,7 +388,7 @@ namespace krys::web
 
     RenderBoxModelObject::StyleDidChange(diff, oldStyle);
 
-    const RenderStyle &newStyle = Style();
+    const css::ComputedStyle &newStyle = Style();
     if (NeedsLayout() && oldStyle)
     {
       RenderBlock::RemovePercentHeightDescendant(*this);
@@ -572,7 +572,7 @@ namespace krys::web
     SetHasTransformRelatedProperty(ComputeHasTransformRelatedProperty(styleToUse));
   }
 
-  bool RenderBox::ComputeHasTransformRelatedProperty(const RenderStyle &styleToUse) noexcept
+  bool RenderBox::ComputeHasTransformRelatedProperty(const css::ComputedStyle &styleToUse) noexcept
   {
     if (css::computed::HasTransformRelatedProperty(styleToUse))
     {
@@ -1831,7 +1831,7 @@ namespace krys::web
     // FIXME: Here we use isSpecified() to present the definite value. This is not quite correct, for the
     // definite value should also include a size of the initial containing block and the “stretch-fit” sizing
     // of non-replaced blocks if they have definite values. See https://www.w3.org/TR/css-sizing-3/#definite
-    const RenderStyle &styleToUse = Style();
+    const css::ComputedStyle &styleToUse = Style();
     krys_debug_assert(styleToUse.AspectRatio().HasRatio() || IsRenderReplacedWithIntrinsicRatio());
     auto logicalSize =
       dimension == ConstrainDimension::Width ? styleToUse.LogicalWidth() : styleToUse.LogicalHeight();
@@ -4595,7 +4595,7 @@ namespace krys::web
     // RenderView::computeVisibleRectInContainer then converts the rect to physical coordinates. We also
     // convert to physical when we hit a repaint container boundary. Therefore the final rect returned is
     // always in the physical coordinate space of the container.
-    const RenderStyle &styleToUse = Style();
+    const css::ComputedStyle &styleToUse = Style();
     // Paint offset cache is only valid for root-relative, non-fixed position repainting
     if (View().FrameView().LayoutContext().IsPaintOffsetCacheEnabled() && !container
         && styleToUse.Position() != css::computed::PositionType::Fixed
@@ -4886,8 +4886,8 @@ namespace krys::web
     AddOverflowWithRendererOffset(*floatBox.Renderer(), floatBox.LocationOffsetOfBorderBox());
   }
 
-  static bool HasEquivalentGridPositioningStyle(const RenderStyle &style,
-                                                const RenderStyle &oldStyle) noexcept
+  static bool HasEquivalentGridPositioningStyle(const css::ComputedStyle &style,
+                                                const css::ComputedStyle &oldStyle) noexcept
   {
     return oldStyle.GridItemColumnStart() == style.GridItemColumnStart()
            && oldStyle.GridItemColumnEnd() == style.GridItemColumnEnd()
@@ -4900,8 +4900,8 @@ namespace krys::web
                || style.GridTemplateRows().OrderedNamedLines.Map.empty());
   }
 
-  void RenderBox::UpdateGridPositionAfterStyleChange(const RenderStyle &style,
-                                                     const RenderStyle *oldStyle) noexcept
+  void RenderBox::UpdateGridPositionAfterStyleChange(const css::ComputedStyle &style,
+                                                     const css::ComputedStyle *oldStyle) noexcept
   {
     if (!oldStyle)
     {
@@ -4927,8 +4927,8 @@ namespace krys::web
     parentGrid->SetNeedsItemPlacement();
   }
 
-  void RenderBox::UpdateShapeOutsideInfoAfterStyleChange(const RenderStyle &style,
-                                                         const RenderStyle *oldStyle) noexcept
+  void RenderBox::UpdateShapeOutsideInfoAfterStyleChange(const css::ComputedStyle &style,
+                                                         const css::ComputedStyle *oldStyle) noexcept
   {
     css::computed::ShapeOutside shapeOutside = style.ShapeOutside();
     css::computed::ShapeOutside oldShapeOutside =
@@ -6243,7 +6243,8 @@ namespace krys::web
            || !Style().UsedZIndex().IsAuto() || HasRunningAcceleratedAnimations();
   }
 
-  void RenderBox::ApplyTransform(TransformationMatrix &t, const RenderStyle &style, const RectF &boundingBox,
+  void RenderBox::ApplyTransform(TransformationMatrix &t, const css::ComputedStyle &style,
+                                 const RectF &boundingBox,
                                  EnumSet<css::TransformResolverOption> options) const noexcept
   {
     css::TransformResolver::ApplyTransform(t, style, TransformOperationData(boundingBox, this), options);
@@ -6353,7 +6354,7 @@ namespace krys::web
       return BleedAvoidance::None;
     }
 
-    const RenderStyle &style = Style();
+    const css::ComputedStyle &style = Style();
 
     if (!css::computed::HasBackground(style) || !css::computed::HasBorder(style)
         || !css::computed::HasBorderRadius(style) || BorderImageIsLoadedAndCanBeRendered())
@@ -7030,7 +7031,7 @@ namespace krys::web
 
     bool didFullRepaint = false;
 
-    auto repaintForBackgroundAndMask = [&](const RenderStyle &style)
+    auto repaintForBackgroundAndMask = [&](const css::ComputedStyle &style)
     {
       if (!Parent())
       {

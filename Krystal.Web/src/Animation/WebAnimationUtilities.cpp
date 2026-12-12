@@ -28,6 +28,7 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimationEvent.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Css/Transitions/CSSTransitionEvent.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web
 {
@@ -400,7 +400,7 @@ namespace krys::web
     return css::SelectorParser::ParsePseudoElement(pseudoElement, parserContext);
   }
 
-  bool StyleHasDisplayTransition(const RenderStyle &style) noexcept
+  bool StyleHasDisplayTransition(const css::ComputedStyle &style) noexcept
   {
     if (style.Transitions().IsInitial())
     {

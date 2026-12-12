@@ -61,13 +61,13 @@ namespace krys::web
   class ProcessingInstruction;
   class RenderBoxModelObject;
   class RenderObject;
-  class RenderStyle;
   class ShadowRoot;
   class StyleSheet;
 }
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   class CounterStyleRegistry;
   class StyleSheetContents;
 }
@@ -266,7 +266,7 @@ namespace krys::web::css
 
     /// @brief Whether @p style, or the style of one of its pseudo-elements, uses viewport units.
     /// Pseudo-elements aren't nodes: their styles are in their element's, which is restyled for them.
-    KRYS_NODISCARD static bool UsesViewportUnits(const RenderStyle &style) noexcept;
+    KRYS_NODISCARD static bool UsesViewportUnits(const ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD bool HasPendingUpdate() const noexcept
     {

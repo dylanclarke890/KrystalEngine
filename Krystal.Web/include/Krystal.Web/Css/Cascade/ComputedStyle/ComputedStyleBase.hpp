@@ -105,6 +105,11 @@
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys
 {
   class Colour;
@@ -127,7 +132,6 @@ namespace krys::web
   class FontSelectionValue;
   class LayoutUnit;
   class RenderElement;
-  class RenderStyle;
   class SVGRenderStyle;
   class ScrollTimeline;
   class StyleInheritedData;
@@ -378,7 +382,7 @@ namespace krys::web
         }
       };
 
-      HashMap<PseudoElementIdentifier, UniquePtr<RenderStyle>, IdentifierHash> Styles;
+      HashMap<PseudoElementIdentifier, UniquePtr<ComputedStyle>, IdentifierHash> Styles;
     };
 
     /// @brief The storage of a computed style: its groups, which styles share until one writes to them, the
@@ -388,7 +392,7 @@ namespace krys::web
     class ComputedStyleBase
     {
       friend class ChangedAnimatablePropertiesFunctions;
-      friend class web::RenderStyle;
+      friend class ComputedStyle;
 
     protected:
       DataRef<StyleNonInheritedData> _nonInheritedData;
@@ -633,9 +637,9 @@ namespace krys::web
 
       inline void SetHasPseudoStyles(EnumSet<css::PseudoElementType>) noexcept;
 
-      KRYS_NODISCARD RenderStyle *GetCachedPseudoStyle(const PseudoElementIdentifier &) const noexcept;
+      KRYS_NODISCARD ComputedStyle *GetCachedPseudoStyle(const PseudoElementIdentifier &) const noexcept;
 
-      RenderStyle *AddCachedPseudoStyle(UniquePtr<RenderStyle>) noexcept;
+      ComputedStyle *AddCachedPseudoStyle(UniquePtr<ComputedStyle>) noexcept;
 
       KRYS_NODISCARD bool HasCachedPseudoStyles() const noexcept
       {

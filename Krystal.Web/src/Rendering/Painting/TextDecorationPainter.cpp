@@ -21,6 +21,7 @@
  */
 
 #include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
@@ -28,7 +29,6 @@
 #include "Krystal.Web/Html/Elements/HTMLAnchorElement.hpp"
 #include "Krystal.Web/Rendering/Painting/TextBoxPainter.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
@@ -191,9 +191,11 @@ namespace krys::web
   }
 
   // Paint text-shadow, underline, overline
-  void TextDecorationPainter::PaintBackgroundDecorations(
-    const RenderStyle &style, const TextRun &textRun, const BackgroundDecorationGeometry &decorationGeometry,
-    css::computed::TextDecorationLine decorationType, const Styles &decorationStyle) noexcept
+  void
+    TextDecorationPainter::PaintBackgroundDecorations(const css::ComputedStyle &style, const TextRun &textRun,
+                                                      const BackgroundDecorationGeometry &decorationGeometry,
+                                                      css::computed::TextDecorationLine decorationType,
+                                                      const Styles &decorationStyle) noexcept
   {
     using Flag = css::computed::TextDecorationLine::Flag;
 
@@ -400,7 +402,8 @@ namespace krys::web
   {
     using Flag = css::computed::TextDecorationLine::Flag;
 
-    auto extractDecorations = [&](const RenderStyle &style, css::computed::TextDecorationLine decorations)
+    auto extractDecorations =
+      [&](const css::ComputedStyle &style, css::computed::TextDecorationLine decorations)
     {
       if (!decorations.ContainsAny({Flag::Underline, Flag::Overline, Flag::LineThrough}))
       {
@@ -430,7 +433,7 @@ namespace krys::web
       }
     };
 
-    auto styleForRenderer = [&](const RenderObject &renderer) -> const RenderStyle &
+    auto styleForRenderer = [&](const RenderObject &renderer) -> const css::ComputedStyle &
     {
       return firstLineStyle ? renderer.FirstLineStyle() : renderer.Style();
     };
@@ -462,7 +465,7 @@ namespace krys::web
     }
   }
 
-  Colour TextDecorationPainter::DecorationColor(const RenderStyle &style,
+  Colour TextDecorationPainter::DecorationColor(const css::ComputedStyle &style,
                                                 EnumSet<PaintBehavior> paintBehavior) noexcept
   {
     if (paintBehavior.contains(PaintBehavior::ForceBlackText))

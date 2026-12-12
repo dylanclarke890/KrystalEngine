@@ -31,7 +31,7 @@ namespace krys::web::css::tests
     <div id=under style="text-decoration-line: underline; text-underline-position: under"></div>)html"};
     fixture.Document->UpdateStyleIfNeeded();
 
-    auto styleOf = [&](utf8_stringview id) noexcept -> const RenderStyle &
+    auto styleOf = [&](utf8_stringview id) noexcept -> const ComputedStyle &
     {
       return *fixture.ById(id).GetRenderStyle();
     };

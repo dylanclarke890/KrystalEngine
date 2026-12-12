@@ -31,6 +31,7 @@
 #include "Krystal.Web/Css/Backgrounds/Computed/BackgroundsQueries.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Rotate.hpp"
@@ -58,7 +59,6 @@
 #include "Krystal.Web/Rendering/Replaced/RenderHTMLCanvas.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 namespace krys::web
@@ -505,12 +505,12 @@ namespace krys::web
     }
   }
 
-  void RenderLayerBacking::UpdateOpacity(const RenderStyle &style) noexcept
+  void RenderLayerBacking::UpdateOpacity(const css::ComputedStyle &style) noexcept
   {
     _graphicsLayer->SetOpacity(CompositingOpacity(style.Opacity().Value.Value));
   }
 
-  void RenderLayerBacking::UpdateTransform(const RenderStyle &style) noexcept
+  void RenderLayerBacking::UpdateTransform(const css::ComputedStyle &style) noexcept
   {
     TransformationMatrix t;
     if (_owningLayer.IsTransformed())
@@ -657,14 +657,14 @@ namespace krys::web
     removeChildrenTransformFromLayers(layerForPerspective);
   }
 
-  void RenderLayerBacking::UpdateFilters(const RenderStyle &style) noexcept
+  void RenderLayerBacking::UpdateFilters(const css::ComputedStyle &style) noexcept
   {
     // A filter referring to an SVG filter is painted.
     _canCompositeFilters = _graphicsLayer->SetFilters(
       css::ToFilterFunctions(style.Filter(), style).value_or(List<krys::FilterFunction> {}));
   }
 
-  void RenderLayerBacking::UpdateBackdropFilters(const RenderStyle &style) noexcept
+  void RenderLayerBacking::UpdateBackdropFilters(const css::ComputedStyle &style) noexcept
   {
     _canCompositeBackdropFilters = _graphicsLayer->SetBackdropFilters(
       css::ToFilterFunctions(style.BackdropFilter(), style).value_or(List<krys::FilterFunction> {}));
@@ -731,7 +731,7 @@ namespace krys::web
     return true;
   }
 
-  void RenderLayerBacking::UpdateBlendMode(const RenderStyle &style) noexcept
+  void RenderLayerBacking::UpdateBlendMode(const css::ComputedStyle &style) noexcept
   {
     // FIXME: where is the blend mode updated when _ancestorClippingStacks come and go?
     if (_ancestorClippingStack)
@@ -755,7 +755,7 @@ namespace krys::web
     return GetCanvasCompositingStrategy(Renderer()) == CanvasCompositingStrategy::CanvasAsLayerContents;
   }
 
-  void RenderLayerBacking::UpdateContentsScalingFilters(const RenderStyle &style) noexcept
+  void RenderLayerBacking::UpdateContentsScalingFilters(const css::ComputedStyle &style) noexcept
   {
     // The filters sample the contents layer: a composited image's, or a canvas's.
     auto minificationFilter = GraphicsLayer::ScalingFilter::Linear;
@@ -1321,7 +1321,7 @@ namespace krys::web
     krys_debug_assert(!_owningLayer.DescendantDependentFlagsAreDirty());
     krys_debug_assert(!Renderer().View().NeedsLayout());
 
-    const RenderStyle &style = Renderer().Style();
+    const css::ComputedStyle &style = Renderer().Style();
     const auto deviceScaleFactor = DeviceScaleFactor();
 
     auto styleable = css::Styleable::FromRenderer(Renderer());
@@ -2526,7 +2526,7 @@ namespace krys::web
   {
     // FIXME: Code is duplicated in RenderLayer. Also, we should probably not consider filters a box
     // decoration here.
-    KRYS_NODISCARD bool HasVisibleBoxDecorations(const RenderStyle &style) noexcept
+    KRYS_NODISCARD bool HasVisibleBoxDecorations(const css::ComputedStyle &style) noexcept
     {
       return css::computed::HasVisibleBorder(style) || css::computed::HasBorderRadius(style)
              || css::computed::HasOutline(style) || css::IsNativeAppearance(style.UsedAppearance())
@@ -2535,7 +2535,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool CanDirectlyCompositeBackgroundBackgroundImage(const RenderElement &renderer) noexcept
     {
-      const RenderStyle &style = renderer.Style();
+      const css::ComputedStyle &style = renderer.Style();
 
       if (!GraphicsLayer::SupportsContentsTiling())
       {
@@ -2584,7 +2584,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool HasPaintedBoxDecorationsOrBackgroundImage(const RenderElement &renderer) noexcept
     {
-      const RenderStyle &style = renderer.Style();
+      const css::ComputedStyle &style = renderer.Style();
 
       if (HasVisibleBoxDecorations(style))
       {
@@ -2599,7 +2599,7 @@ namespace krys::web
       return !CanDirectlyCompositeBackgroundBackgroundImage(renderer);
     }
 
-    KRYS_NODISCARD bool HasPerspectiveOrPreserves3D(const RenderStyle &style) noexcept
+    KRYS_NODISCARD bool HasPerspectiveOrPreserves3D(const css::ComputedStyle &style) noexcept
     {
       return !style.Perspective().IsNone() || css::used::Preserves3D(style);
     }
@@ -2739,7 +2739,7 @@ namespace krys::web
     KRYS_NODISCARD bool
       SupportsDirectlyCompositedBoxDecorations(const RenderLayerModelObject &renderer) noexcept
     {
-      const RenderStyle &style = renderer.Style();
+      const css::ComputedStyle &style = renderer.Style();
       if (renderer.HasClip())
       {
         return false;
@@ -3820,7 +3820,7 @@ namespace krys::web
 
     for (const auto &currentKeyframe : keyframes)
     {
-      const RenderStyle *keyframeStyle = currentKeyframe.Style();
+      const css::ComputedStyle *keyframeStyle = currentKeyframe.Style();
       double offset = currentKeyframe.Offset();
 
       if (!keyframeStyle)

@@ -24,15 +24,15 @@
  */
 
 #include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
   Maybe<InterpolationQuality>
-    ImageQualityController::InterpolationQualityFromStyle(const RenderStyle &style) noexcept
+    ImageQualityController::InterpolationQualityFromStyle(const css::ComputedStyle &style) noexcept
   {
     switch (style.ImageRendering())
     {

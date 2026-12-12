@@ -31,6 +31,7 @@
  */
 
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2D.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/FilterEffects/FilterEffectsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
@@ -49,7 +50,6 @@
 #include "Krystal.Web/Rendering/Painting/CSSFilterChain.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::html
 {
@@ -116,7 +116,7 @@ namespace krys::web::html
     Canvas().NodeDocument().UpdateStyleIfNeeded();
 
     auto normalizedText = NormalizeSpaces(text);
-    const RenderStyle *computedStyle;
+    const css::ComputedStyle *computedStyle;
     auto direction = ToTextDirection(GetState().Direction, &computedStyle);
     bool override = computedStyle && IsOverride(computedStyle->UnicodeBidi());
     TextRun textRun {.Text = normalizedText,
@@ -227,7 +227,7 @@ namespace krys::web::html
 
   text::TextDirection
     CanvasRenderingContext2D::ToTextDirection(Direction direction,
-                                              const RenderStyle **computedStyle) const noexcept
+                                              const css::ComputedStyle **computedStyle) const noexcept
   {
     const auto *style =
       computedStyle || direction == Direction::Inherit ? Canvas().ExistingComputedStyle() : nullptr;
@@ -282,8 +282,8 @@ namespace krys::web::html
     }
 
     auto parserContext = css::ParserContext(css::StrictToParserMode(!UsesCSSCompatibilityParseMode()));
-    return css::parse_property::ParseFilterValueListOrNoneRaw(CSSOMString(filterString), parserContext,
-                                                              document, const_cast<RenderStyle &>(*style));
+    return css::parse_property::ParseFilterValueListOrNoneRaw(
+      CSSOMString(filterString), parserContext, document, const_cast<css::ComputedStyle &>(*style));
   }
 
   Maybe<FilterChain> CanvasRenderingContext2D::CreateFilter(const RectF &bounds) const noexcept
@@ -355,7 +355,7 @@ namespace krys::web::html
     // 3. Move all the shapes in glyphs to the right by x CSS pixels and down by y CSS pixels.
     // 4. Paint the shapes given in glyphs, as transformed by the current transformation matrix [...]
     auto normalizedText = NormalizeSpaces(text);
-    const RenderStyle *computedStyle;
+    const css::ComputedStyle *computedStyle;
     auto direction = ToTextDirection(GetState().Direction, &computedStyle);
     bool override = computedStyle && IsOverride(computedStyle->UnicodeBidi());
     TextRun textRun {.Text = normalizedText,

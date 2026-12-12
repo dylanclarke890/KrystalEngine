@@ -28,6 +28,7 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
@@ -40,7 +41,6 @@
 #include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderAncestorIterator.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
 #include "Krystal.Web/Svg/Elements/SVGForeignObjectElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGImageElement.hpp"
@@ -579,8 +579,9 @@ namespace krys::web
     }
   }
 
-  const RenderStyle *SVGElementRareData::OverrideComputedStyle(Element &element,
-                                                               const RenderStyle *parentStyle) noexcept
+  const css::ComputedStyle *
+    SVGElementRareData::OverrideComputedStyle(Element &element,
+                                              const css::ComputedStyle *parentStyle) noexcept
   {
     if (!_useOverrideComputedStyle)
     {
@@ -600,7 +601,7 @@ namespace krys::web
     return _overrideComputedStyle.get();
   }
 
-  const RenderStyle *
+  const css::ComputedStyle *
     SVGElement::ComputedStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     if (!_svgRareData || !_svgRareData->UseOverrideComputedStyle())
@@ -608,7 +609,7 @@ namespace krys::web
       return Element::ComputedStyle(pseudoElementIdentifier);
     }
 
-    const RenderStyle *parentStyle = nullptr;
+    const css::ComputedStyle *parentStyle = nullptr;
     if (RefPtr parent = ShareRefPtr(dom::TreeTraversal::ParentOrShadowHostElement(*this)))
     {
       if (auto *renderer = parent->Renderer())
@@ -845,7 +846,7 @@ namespace krys::web
     return svgChild->IsValid();
   }
 
-  bool SVGElement::RendererIsNeeded(const RenderStyle &style) noexcept
+  bool SVGElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
     // http://www.w3.org/TR/SVG/extend.html#PrivateData
     // Prevent anything other than SVG renderers from appearing in our render tree
@@ -1003,7 +1004,7 @@ namespace krys::web
 
   Maybe<css::UnadjustedStyle>
     SVGElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                                   const RenderStyle *) noexcept
+                                   const css::ComputedStyle *) noexcept
   {
     // If the element is in a <use> tree we get the style from the definition tree.
     if (RefPtr<SVGElement> styleElement = ShareRefPtr(CorrespondingElement()))

@@ -42,9 +42,9 @@
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Variables/VariableData.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::css::computed
@@ -133,9 +133,9 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const CustomProperty &) const noexcept;
 
-    KRYS_NODISCARD CSSOMString PropertyValueSerialisation(const RenderStyle &) const noexcept;
+    KRYS_NODISCARD CSSOMString PropertyValueSerialisation(const ComputedStyle &) const noexcept;
 
-    void PropertyValueSerialisation(StringBuilder &, const RenderStyle &) const noexcept;
+    void PropertyValueSerialisation(StringBuilder &, const ComputedStyle &) const noexcept;
 
   private:
     CustomProperty(CSSOMStringAtom name, Kind &&value) noexcept
@@ -143,9 +143,10 @@ namespace krys::web::css::computed
     {
     }
 
-    KRYS_NODISCARD CSSOMString PropertyValueSerialisationForTokenization(const RenderStyle &) const noexcept;
+    KRYS_NODISCARD CSSOMString
+      PropertyValueSerialisationForTokenization(const ComputedStyle &) const noexcept;
 
-    void PropertyValueSerialisationForTokenization(StringBuilder &, const RenderStyle &) const noexcept;
+    void PropertyValueSerialisationForTokenization(StringBuilder &, const ComputedStyle &) const noexcept;
   };
 
   inline Ref<const CustomProperty>

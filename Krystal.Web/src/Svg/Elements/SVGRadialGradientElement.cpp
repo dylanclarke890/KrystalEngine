@@ -109,7 +109,8 @@ namespace krys::web
     SVGGradientElement::SVGAttributeChanged(attributeName);
   }
 
-  RenderPtr<RenderElement> SVGRadialGradientElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement>
+    SVGRadialGradientElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGResourceRadialGradient>(*this, krys::move(style));
   }

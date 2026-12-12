@@ -43,7 +43,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderMathMLRow);
 
   public:
-    RenderMathMLRow(Type type, web::MathMLRowElement &element, RenderStyle &&style) noexcept;
+    RenderMathMLRow(Type type, web::MathMLRowElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderMathMLRow() noexcept override;
 

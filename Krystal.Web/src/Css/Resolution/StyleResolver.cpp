@@ -36,6 +36,8 @@
 #include "Krystal.Web/Css/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ElementRuleCollector.hpp"
 #include "Krystal.Web/Css/Cascade/StyleAdjuster.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
@@ -63,8 +65,6 @@
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 
@@ -74,16 +74,16 @@ namespace krys::web::css
   {
   private:
     const Element *_element {};
-    UniquePtr<RenderStyle> _style;
-    const RenderStyle *_parentStyle {};
-    UniquePtr<const RenderStyle> _ownedParentStyle;
-    const RenderStyle *_rootElementStyle {};
+    UniquePtr<ComputedStyle> _style;
+    const ComputedStyle *_parentStyle {};
+    UniquePtr<const ComputedStyle> _ownedParentStyle;
+    const ComputedStyle *_rootElementStyle {};
     StyleTreeResolutionState *_treeResolutionState {};
 
   public:
     State() noexcept = default;
 
-    State(const Element &element, const RenderStyle *parentStyle, const RenderStyle *documentElementStyle,
+    State(const Element &element, const ComputedStyle *parentStyle, const ComputedStyle *documentElementStyle,
           StyleTreeResolutionState *treeResolutionState, bool isPseudoElement = false) noexcept
         : _element(&element), _parentStyle(parentStyle), _treeResolutionState(treeResolutionState)
     {
@@ -119,33 +119,33 @@ namespace krys::web::css
       return _element;
     }
 
-    void SetStyle(UniquePtr<RenderStyle> style) noexcept
+    void SetStyle(UniquePtr<ComputedStyle> style) noexcept
     {
       _style = krys::move(style);
     }
 
-    KRYS_NODISCARD RenderStyle *Style() const noexcept
+    KRYS_NODISCARD ComputedStyle *Style() const noexcept
     {
       return _style.get();
     }
 
-    KRYS_NODISCARD UniquePtr<RenderStyle> TakeStyle() noexcept
+    KRYS_NODISCARD UniquePtr<ComputedStyle> TakeStyle() noexcept
     {
       return krys::move(_style);
     }
 
-    void SetParentStyle(UniquePtr<RenderStyle> parentStyle) noexcept
+    void SetParentStyle(UniquePtr<ComputedStyle> parentStyle) noexcept
     {
       _ownedParentStyle = krys::move(parentStyle);
       _parentStyle = _ownedParentStyle.get();
     }
 
-    KRYS_NODISCARD const RenderStyle *ParentStyle() const noexcept
+    KRYS_NODISCARD const ComputedStyle *ParentStyle() const noexcept
     {
       return _parentStyle;
     }
 
-    KRYS_NODISCARD const RenderStyle *RootElementStyle() const noexcept
+    KRYS_NODISCARD const ComputedStyle *RootElementStyle() const noexcept
     {
       return _rootElementStyle;
     }
@@ -254,7 +254,7 @@ namespace krys::web::css
   }
 
   auto StyleResolver::InitializeStateAndStyle(const Element &element, const StyleResolutionContext &context,
-                                              UniquePtr<RenderStyle> &&initialStyle) noexcept -> State
+                                              UniquePtr<ComputedStyle> &&initialStyle) noexcept -> State
   {
     auto state =
       State {element, context.ParentStyle, context.DocumentElementStyle, context.TreeResolutionState};
@@ -265,7 +265,7 @@ namespace krys::web::css
     }
     else if (state.ParentStyle())
     {
-      state.SetStyle(RenderStyle::CreatePtrWithRegisteredInitialValues(
+      state.SetStyle(ComputedStyle::CreatePtrWithRegisteredInitialValues(
         Document().StyleScope().GetCustomPropertyRegistry()));
       if (&element == Document().DocumentElement().get() && !context.IsSVGUseTreeRoot)
       {
@@ -281,7 +281,7 @@ namespace krys::web::css
     else
     {
       state.SetStyle(DefaultStyleForElement(Document(), &element));
-      state.SetParentStyle(RenderStyle::ClonePtr(*state.Style()));
+      state.SetParentStyle(ComputedStyle::ClonePtr(*state.Style()));
     }
 
     // StyleBuilderState::useSVGZoomRulesForLength equivalent
@@ -348,7 +348,7 @@ namespace krys::web::css
                                                RuleMatchingBehavior matchingBehavior) noexcept
   {
     auto unadjustedStyle = UnadjustedStyleForElement(element, context, matchingBehavior);
-    auto &parentStyle = context.ParentStyle ? *context.ParentStyle : RenderStyle::DefaultStyleSingleton();
+    auto &parentStyle = context.ParentStyle ? *context.ParentStyle : ComputedStyle::DefaultStyleSingleton();
 
     auto style = krys::move(unadjustedStyle.Style);
 
@@ -389,10 +389,11 @@ namespace krys::web::css
             .MatchResult = unadjustedStyle.MatchResult};
   }
 
-  UniquePtr<RenderStyle> StyleResolver::StyleForKeyframe(Element &element, const RenderStyle &elementStyle,
-                                                         const StyleResolutionContext &context,
-                                                         const KeyframeRule &keyframe,
-                                                         BlendingKeyframe &blendingKeyframe) const noexcept
+  UniquePtr<ComputedStyle> StyleResolver::StyleForKeyframe(Element &element,
+                                                           const ComputedStyle &elementStyle,
+                                                           const StyleResolutionContext &context,
+                                                           const KeyframeRule &keyframe,
+                                                           BlendingKeyframe &blendingKeyframe) const noexcept
   {
     // Add all the animating properties to the keyframe.
     bool hasRevert = false;
@@ -429,8 +430,8 @@ namespace krys::web::css
     auto state = State(element, nullptr, context.DocumentElementStyle, context.TreeResolutionState,
                        elementStyle.GetPseudoElementIdentifier().has_value());
 
-    state.SetStyle(RenderStyle::ClonePtr(elementStyle));
-    state.SetParentStyle(RenderStyle::ClonePtr(context.ParentStyle ? *context.ParentStyle : elementStyle));
+    state.SetStyle(ComputedStyle::ClonePtr(elementStyle));
+    state.SetParentStyle(ComputedStyle::ClonePtr(context.ParentStyle ? *context.ParentStyle : elementStyle));
 
     ElementRuleCollector collector(element, _ruleSets, context.SelectorMatchingState);
 
@@ -585,7 +586,7 @@ namespace krys::web::css
     return deduplicatedKeyframes;
   }
 
-  bool StyleResolver::KeyframeStylesForAnimation(Element &element, const RenderStyle &elementStyle,
+  bool StyleResolver::KeyframeStylesForAnimation(Element &element, const ComputedStyle &elementStyle,
                                                  const StyleResolutionContext &context,
                                                  BlendingKeyframes &list,
                                                  const TimingFunction *defaultTimingFunction) const noexcept
@@ -661,14 +662,14 @@ namespace krys::web::css
 
     if (state.ParentStyle())
     {
-      state.SetStyle(RenderStyle::CreatePtrWithRegisteredInitialValues(
+      state.SetStyle(ComputedStyle::CreatePtrWithRegisteredInitialValues(
         Document().StyleScope().GetCustomPropertyRegistry()));
       state.Style()->InheritFrom(*state.ParentStyle());
     }
     else
     {
       state.SetStyle(DefaultStyleForElement(Document(), &element));
-      state.SetParentStyle(RenderStyle::ClonePtr(*state.Style()));
+      state.SetParentStyle(ComputedStyle::ClonePtr(*state.Style()));
     }
 
     ElementRuleCollector collector(element, _ruleSets, context.SelectorMatchingState);
@@ -703,11 +704,11 @@ namespace krys::web::css
     return ResolvedStyle {state.TakeStyle(), nullptr, collector.ReleaseMatchResult()};
   }
 
-  UniquePtr<RenderStyle> StyleResolver::DefaultStyleForElement(const web::Document &document,
-                                                               const Element *element) noexcept
+  UniquePtr<ComputedStyle> StyleResolver::DefaultStyleForElement(const web::Document &document,
+                                                                 const Element *element) noexcept
   {
     auto style =
-      RenderStyle::CreatePtrWithRegisteredInitialValues(document.StyleScope().GetCustomPropertyRegistry());
+      ComputedStyle::CreatePtrWithRegisteredInitialValues(document.StyleScope().GetCustomPropertyRegistry());
 
     FontCascadeDescription fontDescription;
     fontDescription.Families[0] = generic_font_family_names::StandardFamily();
@@ -801,19 +802,19 @@ namespace krys::web::css
       // using the same exact style declarations. We then only need to apply the inherited properties, if any,
       // as their values can depend on the element context. This is fast and saves memory by reusing the style
       // data structures.
-      style.CopyNonInheritedFrom(*cacheEntry.RenderStyle);
+      style.CopyNonInheritedFrom(*cacheEntry.Style);
       krys_debug_assert(style.Zoom() == css::computed::InitialZoom());
 
-      bool hasExplicitlyInherited = cacheEntry.RenderStyle->HasExplicitlyInheritedProperties();
+      bool hasExplicitlyInherited = cacheEntry.Style->HasExplicitlyInheritedProperties();
       bool explicitlyInheritedEqual =
-        !hasExplicitlyInherited || parentStyle.NonInheritedEqual(*cacheEntry.ParentRenderStyle);
+        !hasExplicitlyInherited || parentStyle.NonInheritedEqual(*cacheEntry.ParentStyle);
 
       if (inheritedEqual)
       {
         // If the cache item parent style has identical inherited properties to the current parent style then
         // the resulting style will be identical too. We copy the inherited properties over from the cache and
         // are done.
-        style.InheritFrom(*cacheEntry.RenderStyle);
+        style.InheritFrom(*cacheEntry.Style);
       }
 
       includedProperties = {};

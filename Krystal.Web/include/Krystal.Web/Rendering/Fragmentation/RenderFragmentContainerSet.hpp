@@ -47,7 +47,7 @@ namespace krys::web
     void ExpandToEncompassFragmentedFlowContentsIfNeeded() noexcept;
 
   protected:
-    RenderFragmentContainerSet(Type type, Document &document, RenderStyle &&style,
+    RenderFragmentContainerSet(Type type, Document &document, css::ComputedStyle &&style,
                                RenderFragmentedFlow &fragmentedFlow) noexcept;
 
     ~RenderFragmentContainerSet() noexcept override;

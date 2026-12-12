@@ -23,6 +23,8 @@
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Color/Specified/ContrastColorResolver.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
@@ -73,8 +75,6 @@
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -88,7 +88,7 @@ namespace krys::web
   RenderTheme::~RenderTheme() noexcept = default;
 
   css::computed::Appearance
-    RenderTheme::AdjustAppearanceForElement(RenderStyle &style, const RenderStyle &parentStyle,
+    RenderTheme::AdjustAppearanceForElement(css::ComputedStyle &style, const css::ComputedStyle &parentStyle,
                                             const web::Element *element,
                                             css::computed::Appearance autoAppearance) noexcept
   {
@@ -198,7 +198,7 @@ namespace krys::web
     }
   }
 
-  void RenderTheme::AdjustStyle(RenderStyle &style, const RenderStyle &parentStyle,
+  void RenderTheme::AdjustStyle(css::ComputedStyle &style, const css::ComputedStyle &parentStyle,
                                 const web::Element *element) noexcept
   {
     auto autoAppearance = AutoAppearanceForElement(style, element);
@@ -250,7 +250,7 @@ namespace krys::web
     }
 
     if (!hasAppearanceFromUAStyle && autoAppearance == css::computed::Appearance::None
-        && !style.BorderAndBackgroundEqual(RenderStyle::DefaultStyleSingleton()))
+        && !style.BorderAndBackgroundEqual(css::ComputedStyle::DefaultStyleSingleton()))
     {
       style.SetUsedAppearance(css::computed::Appearance::None);
     }
@@ -301,7 +301,7 @@ namespace krys::web
     }
   }
 
-  css::computed::Appearance RenderTheme::AutoAppearanceForElement(RenderStyle &style,
+  css::computed::Appearance RenderTheme::AutoAppearanceForElement(css::ComputedStyle &style,
                                                                   const web::Element *elementPtr) noexcept
   {
     if (!elementPtr)
@@ -1120,7 +1120,7 @@ namespace krys::web
            && appearance != css::computed::Appearance::Radio;
   }
 
-  bool RenderTheme::IsControlStyled(const RenderStyle &style) const noexcept
+  bool RenderTheme::IsControlStyled(const css::ComputedStyle &style) const noexcept
   {
     switch (style.UsedAppearance())
     {
@@ -1139,7 +1139,7 @@ namespace krys::web
     }
   }
 
-  bool RenderTheme::SupportsFocusRing(const RenderElement &, const RenderStyle &style) const noexcept
+  bool RenderTheme::SupportsFocusRing(const RenderElement &, const css::ComputedStyle &style) const noexcept
   {
     return css::IsNativeAppearance(style.UsedAppearance())
            && style.UsedAppearance() != css::computed::Appearance::TextField
@@ -1383,7 +1383,7 @@ namespace krys::web
   // FIXME: iOS does not use this so arguably this should be better abstracted. Or maybe we should
   // investigate if we can bring the various ports closer together.
   void RenderTheme::AdjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(
-    RenderStyle &style, const web::Element *element) const noexcept
+    css::ComputedStyle &style, const web::Element *element) const noexcept
   {
     auto appearance = style.UsedAppearance();
     const auto &fontCascade = style.GetFontCascade();
@@ -1508,38 +1508,40 @@ namespace krys::web
     }
   }
 
-  void RenderTheme::AdjustCheckboxStyle(RenderStyle &style, const web::Element *element) const noexcept
+  void RenderTheme::AdjustCheckboxStyle(css::ComputedStyle &style, const web::Element *element) const noexcept
   {
     AdjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(style, element);
   }
 
-  void RenderTheme::AdjustRadioStyle(RenderStyle &style, const web::Element *element) const noexcept
+  void RenderTheme::AdjustRadioStyle(css::ComputedStyle &style, const web::Element *element) const noexcept
   {
     AdjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(style, element);
   }
 
-  void RenderTheme::AdjustColorWellStyle(RenderStyle &style, const web::Element *element) const noexcept
+  void RenderTheme::AdjustColorWellStyle(css::ComputedStyle &style,
+                                         const web::Element *element) const noexcept
   {
     AdjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(style, element);
   }
 
-  void RenderTheme::AdjustButtonStyle(RenderStyle &style, const web::Element *element) const noexcept
+  void RenderTheme::AdjustButtonStyle(css::ComputedStyle &style, const web::Element *element) const noexcept
   {
     AdjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(style, element);
   }
 
-  void RenderTheme::AdjustInnerSpinButtonStyle(RenderStyle &style, const web::Element *element) const noexcept
+  void RenderTheme::AdjustInnerSpinButtonStyle(css::ComputedStyle &style,
+                                               const web::Element *element) const noexcept
   {
     AdjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(style, element);
   }
 
-  void RenderTheme::AdjustMenuListStyle(RenderStyle &style, const web::Element *) const noexcept
+  void RenderTheme::AdjustMenuListStyle(css::ComputedStyle &style, const web::Element *) const noexcept
   {
     style.SetOverflowX(css::computed::Overflow::Visible);
     style.SetOverflowY(css::computed::Overflow::Visible);
   }
 
-  void RenderTheme::AdjustMeterStyle(RenderStyle &style, const web::Element *) const noexcept
+  void RenderTheme::AdjustMeterStyle(css::ComputedStyle &style, const web::Element *) const noexcept
   {
     style.SetBoxShadow(css::keywords::None {});
   }
@@ -1619,12 +1621,13 @@ namespace krys::web
     (void)swatch.SetInlineStyleProperty(css::PropertyId::BackgroundColor, SerialisationForHtml(color));
   }
 
-  void RenderTheme::AdjustSliderThumbStyle(RenderStyle &style, const web::Element *element) const noexcept
+  void RenderTheme::AdjustSliderThumbStyle(css::ComputedStyle &style,
+                                           const web::Element *element) const noexcept
   {
     AdjustSliderThumbSize(style, element);
   }
 
-  css::computed::PaddingBox RenderTheme::PopupInternalPaddingBox(const RenderStyle &) const noexcept
+  css::computed::PaddingBox RenderTheme::PopupInternalPaddingBox(const css::ComputedStyle &) const noexcept
   {
     return css::computed::PaddingBox {css::computed::PaddingEdge::Fixed {0}};
   }

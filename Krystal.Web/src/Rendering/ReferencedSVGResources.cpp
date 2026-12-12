@@ -26,12 +26,12 @@
 
 #include "Krystal.Web/Rendering/ReferencedSVGResources.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Dom/Mixins/DocumentOrShadowRoot.hpp"
 #include "Krystal.Web/Dom/Mixins/NonElementParentNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFilterElement.hpp"
@@ -119,7 +119,8 @@ namespace krys::web
   }
 
   ReferencedSVGResources::SVGElementIdentifierAndTagPairs
-    ReferencedSVGResources::ReferencedSVGResourceIDs(const RenderStyle &style, const Document &) noexcept
+    ReferencedSVGResources::ReferencedSVGResourceIDs(const css::ComputedStyle &style,
+                                                     const Document &) noexcept
   {
     SVGElementIdentifierAndTagPairs referencedResources;
     if (auto clipPath = style.ClipPath().TryReference())

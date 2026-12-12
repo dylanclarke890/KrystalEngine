@@ -79,7 +79,7 @@ namespace krys::web::css::traits
   }
 
   void Serialise<computed::OffsetPath>::operator()(StringBuilder &builder, const computed::OffsetPath &value,
-                                                   const RenderStyle &style) noexcept
+                                                   const ComputedStyle &style) noexcept
   {
     return krys::SwitchOn(
       value, [&](const computed::BasicShapePath &path)

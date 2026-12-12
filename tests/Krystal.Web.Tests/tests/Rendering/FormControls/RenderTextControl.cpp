@@ -4,6 +4,7 @@
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web.Tests/Input/InputTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/MutationObserver/MutationObserver.hpp"
 #include "Krystal.Web/Dom/MutationObserver/MutationRecord.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
@@ -13,7 +14,6 @@
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout::tests
 {

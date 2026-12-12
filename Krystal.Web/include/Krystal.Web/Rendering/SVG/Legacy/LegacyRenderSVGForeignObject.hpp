@@ -41,7 +41,7 @@ namespace krys::web
     bool _needsTransformUpdate {true};
 
   public:
-    LegacyRenderSVGForeignObject(SVGForeignObjectElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGForeignObject(SVGForeignObjectElement &, css::ComputedStyle &&) noexcept;
 
     ~LegacyRenderSVGForeignObject() noexcept override;
 

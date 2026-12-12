@@ -30,7 +30,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool Equals(const StyleImageSet &) const noexcept;
 
-    KRYS_NODISCARD css::specified::Image ToSpecified(const RenderStyle &) const noexcept final;
+    KRYS_NODISCARD css::specified::Image ToSpecified(const css::ComputedStyle &) const noexcept final;
 
     /// @brief The candidate for @p document's device scale factor: the lowest resolution that's at least as
     /// high, or else the highest; the invalid image if no candidate's type can be decoded.

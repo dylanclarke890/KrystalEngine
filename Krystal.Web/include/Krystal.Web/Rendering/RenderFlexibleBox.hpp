@@ -75,7 +75,7 @@ namespace krys::web
 
       KRYS_NODISCARD LayoutUnit FlexedMarginBoxSize() const noexcept;
 
-      KRYS_NODISCARD const RenderStyle &Style() const noexcept;
+      KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept;
 
       KRYS_NODISCARD LayoutUnit ConstrainSizeByMinMax(LayoutUnit size) const noexcept;
 
@@ -165,9 +165,9 @@ namespace krys::web
     Maybe<bool> _hasFlexFormattingContextLayout;
 
   public:
-    RenderFlexibleBox(Type type, Element &element, RenderStyle &&style) noexcept;
+    RenderFlexibleBox(Type type, Element &element, css::ComputedStyle &&style) noexcept;
 
-    RenderFlexibleBox(Type type, Document &document, RenderStyle &&style) noexcept;
+    RenderFlexibleBox(Type type, Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderFlexibleBox() noexcept override;
 
@@ -187,7 +187,7 @@ namespace krys::web
 
     KRYS_NODISCARD Maybe<LayoutUnit> LastLineBaseline() const noexcept override;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD bool IsHorizontalFlow() const noexcept;
 
@@ -243,7 +243,7 @@ namespace krys::web
     }
 
     KRYS_NODISCARD static Maybe<text::TextDirection>
-      LeftRightAxisDirectionFromStyle(const RenderStyle &style) noexcept;
+      LeftRightAxisDirectionFromStyle(const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD bool HasModernLayout() const noexcept
     {

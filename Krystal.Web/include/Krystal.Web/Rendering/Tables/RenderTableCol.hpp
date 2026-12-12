@@ -49,9 +49,9 @@ namespace krys::web
     {
     }
 
-    RenderTableCol(Element &element, RenderStyle &&style) noexcept;
+    RenderTableCol(Element &element, css::ComputedStyle &&style) noexcept;
 
-    RenderTableCol(Document &document, RenderStyle &&style) noexcept;
+    RenderTableCol(Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderTableCol() noexcept override;
 
@@ -121,7 +121,7 @@ namespace krys::web
     void UpdateFromElement() noexcept override;
 
     KRYS_NODISCARD bool IsChildAllowed(const RenderObject &child,
-                                       const RenderStyle &style) const noexcept override;
+                                       const css::ComputedStyle &style) const noexcept override;
 
     KRYS_NODISCARD bool CanHaveChildren() const noexcept override;
 
@@ -158,7 +158,7 @@ namespace krys::web
       return false;
     }
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD RenderTable *Table() const noexcept;
   };

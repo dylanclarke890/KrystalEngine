@@ -26,6 +26,7 @@
 #include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
 #include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -35,7 +36,6 @@
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
@@ -75,7 +75,8 @@ namespace krys::web
   }
 
   TextPaintStyle ComputeTextSelectionPaintStyle(const TextPaintStyle &textPaintStyle,
-                                                const RenderText &renderer, const RenderStyle &lineStyle,
+                                                const RenderText &renderer,
+                                                const css::ComputedStyle &lineStyle,
                                                 const PaintInfo &paintInfo,
                                                 css::computed::TextShadow &selectionShadow) noexcept
   {
@@ -122,7 +123,7 @@ namespace krys::web
     return selectionPaintStyle;
   }
 
-  TextPaintStyle ComputeTextPaintStyle(const RenderText &renderer, const RenderStyle &lineStyle,
+  TextPaintStyle ComputeTextPaintStyle(const RenderText &renderer, const css::ComputedStyle &lineStyle,
                                        const PaintInfo &paintInfo) noexcept
   {
     TextPaintStyle paintStyle;

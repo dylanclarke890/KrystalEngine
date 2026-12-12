@@ -46,7 +46,7 @@ namespace krys::web::css
   public:
     virtual ~PlatformColorResolutionDelegate() noexcept;
 
-    // Colors to use that usually get resolved dynamically using Document & RenderStyle.
+    // Colors to use that usually get resolved dynamically using Document & ComputedStyle.
 
     /// @brief For `ValueId::Currentcolor`.
     KRYS_NODISCARD virtual Colour CurrentColor() const noexcept;

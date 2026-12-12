@@ -23,9 +23,9 @@
  */
 
 #include "Krystal.Web/Css/TextDecoration/Computed/TextEmphasisStyle.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <tuple>
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"

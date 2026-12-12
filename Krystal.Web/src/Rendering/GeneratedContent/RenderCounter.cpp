@@ -26,6 +26,7 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Rendering/GeneratedContent/CounterNode.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -728,8 +728,8 @@ namespace krys::web
     // will be called.
   }
 
-  void RenderCounter::RendererStyleChanged(RenderElement &renderer, const RenderStyle *oldStyle,
-                                           const RenderStyle &newStyle) noexcept
+  void RenderCounter::RendererStyleChanged(RenderElement &renderer, const css::ComputedStyle *oldStyle,
+                                           const css::ComputedStyle &newStyle) noexcept
   {
     if ((!oldStyle || oldStyle->GetCounters().IsEmpty()) && newStyle.GetCounters().IsEmpty())
     {
@@ -739,8 +739,9 @@ namespace krys::web
     RendererStyleChangedSlowCase(renderer, oldStyle, newStyle);
   }
 
-  void RenderCounter::RendererStyleChangedSlowCase(RenderElement &renderer, const RenderStyle *oldStyle,
-                                                   const RenderStyle &newStyle) noexcept
+  void RenderCounter::RendererStyleChangedSlowCase(RenderElement &renderer,
+                                                   const css::ComputedStyle *oldStyle,
+                                                   const css::ComputedStyle &newStyle) noexcept
   {
     Element *element = renderer.GeneratingElement();
     if (!element || !element->Renderer())

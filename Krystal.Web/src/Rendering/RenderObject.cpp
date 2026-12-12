@@ -30,6 +30,7 @@
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Css/Transforms/Used/Perspective.hpp"
@@ -77,7 +78,6 @@
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 
@@ -505,7 +505,7 @@ namespace krys::web
     return element && Is<HTMLLegendElement>(*element);
   }
 
-  const RenderStyle &RenderObject::FirstLineStyle() const noexcept
+  const css::ComputedStyle &RenderObject::FirstLineStyle() const noexcept
   {
     if (IsRenderText())
     {
@@ -514,7 +514,7 @@ namespace krys::web
     return Downcast<RenderElement>(*this).FirstLineStyle();
   }
 
-  const RenderStyle &RenderObject::OutlineStyleForRepaint() const noexcept
+  const css::ComputedStyle &RenderObject::OutlineStyleForRepaint() const noexcept
   {
     return Style();
   }
@@ -2226,7 +2226,7 @@ namespace krys::web
     return Style().GetWritingMode();
   }
 
-  const RenderStyle &RenderObject::Style() const noexcept
+  const css::ComputedStyle &RenderObject::Style() const noexcept
   {
     if (IsRenderText())
     {

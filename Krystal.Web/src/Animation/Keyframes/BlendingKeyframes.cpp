@@ -4,6 +4,7 @@
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/Css/Animations/KeyframeRule.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
@@ -12,7 +13,6 @@
 #include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -73,7 +73,7 @@ namespace krys::web
 
 #pragma region BlendingKeyframe
 
-  BlendingKeyframe::BlendingKeyframe(KeyframeOffset &&offset, UniquePtr<RenderStyle> &&style) noexcept
+  BlendingKeyframe::BlendingKeyframe(KeyframeOffset &&offset, UniquePtr<css::ComputedStyle> &&style) noexcept
       : _specifiedOffset(krys::move(offset)), _style(krys::move(style))
   {
     // A range offset is resolved later, against the timeline.
@@ -85,7 +85,7 @@ namespace krys::web
 
   BlendingKeyframe::BlendingKeyframe(const BlendingKeyframe &source) noexcept
       : _specifiedOffset(source._specifiedOffset), _computedOffset(source._computedOffset),
-        _properties(source._properties), _style(RenderStyle::ClonePtr(*source.Style())),
+        _properties(source._properties), _style(css::ComputedStyle::ClonePtr(*source.Style())),
         _timingFunction(source._timingFunction), _compositeOperation(source._compositeOperation),
         _containsDirectionAwareProperty(source._containsDirectionAwareProperty)
   {
@@ -237,7 +237,7 @@ namespace krys::web
   }
 
   void BlendingKeyframes::FillImplicitKeyframes(const KeyframeEffect &effect,
-                                                const RenderStyle &underlyingStyle) noexcept
+                                                const css::ComputedStyle &underlyingStyle) noexcept
   {
     if (IsEmpty())
     {
@@ -297,7 +297,7 @@ namespace krys::web
       if (existingKeyframe)
       {
         krys_debug_assert(existingKeyframe->Style());
-        auto keyframeStyle = RenderStyle::ClonePtr(*existingKeyframe->Style());
+        auto keyframeStyle = css::ComputedStyle::ClonePtr(*existingKeyframe->Style());
         for (const auto &property : implicitProperties)
         {
           css::lerp::Interpolate(property, *keyframeStyle, underlyingStyle, underlyingStyle, 1,

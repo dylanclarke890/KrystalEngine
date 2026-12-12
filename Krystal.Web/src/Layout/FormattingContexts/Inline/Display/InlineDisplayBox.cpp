@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayBox.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::inline_display
 {

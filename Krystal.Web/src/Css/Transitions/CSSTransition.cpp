@@ -27,19 +27,19 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Animation/AnimationEffect.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Transitions/CSSTransitionEvent.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web::css
 {
   Ref<CSSTransition> CSSTransition::Create(const Styleable &owningElement,
                                            const AnimatableCSSProperty &property, Seconds generationTime,
                                            const computed::Transition &backingStyleTransition,
-                                           const RenderStyle &oldStyle, const RenderStyle &newStyle,
+                                           const ComputedStyle &oldStyle, const ComputedStyle &newStyle,
                                            Seconds delay, Seconds duration,
-                                           const RenderStyle &reversingAdjustedStartStyle,
+                                           const ComputedStyle &reversingAdjustedStartStyle,
                                            double reversingShorteningFactor) noexcept
   {
     Ref<CSSTransition> result =
@@ -52,11 +52,12 @@ namespace krys::web::css
 
   CSSTransition::CSSTransition(const Styleable &styleable, AnimatableCSSProperty property,
                                Seconds generationTime, computed::Transition backingStyleTransition,
-                               const RenderStyle &targetStyle, const RenderStyle &reversingAdjustedStartStyle,
+                               const ComputedStyle &targetStyle,
+                               const ComputedStyle &reversingAdjustedStartStyle,
                                double reversingShorteningFactor) noexcept
       : StyleOriginatedAnimation(styleable), _property(krys::move(property)), _generationTime(generationTime),
-        _targetStyle(RenderStyle::ClonePtr(targetStyle)),
-        _reversingAdjustedStartStyle(RenderStyle::ClonePtr(reversingAdjustedStartStyle)),
+        _targetStyle(ComputedStyle::ClonePtr(targetStyle)),
+        _reversingAdjustedStartStyle(ComputedStyle::ClonePtr(reversingAdjustedStartStyle)),
         _reversingShorteningFactor(reversingShorteningFactor),
         _backingStyleTransition(krys::move(backingStyleTransition))
   {

@@ -79,7 +79,7 @@ namespace krys::web
     RenderSelection _selection;
 
   public:
-    RenderView(Document &document, RenderStyle &&style) noexcept;
+    RenderView(Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderView() noexcept override;
 
@@ -89,7 +89,7 @@ namespace krys::web
     }
 
     KRYS_NODISCARD bool IsChildAllowed(const RenderObject &child,
-                                       const RenderStyle &) const noexcept override;
+                                       const css::ComputedStyle &) const noexcept override;
 
     KRYS_NODISCARD float ZoomFactor() const noexcept;
 
@@ -230,15 +230,17 @@ namespace krys::web
     KRYS_NODISCARD RenderCounterSet TakeCountersNeedingUpdate() noexcept;
 
     /// @brief The sizes the viewport units are percentages of (FrameView::SizeForCSSDefaultViewportUnits).
-    KRYS_NODISCARD SizeF SizeForCSSSmallViewportUnits(const RenderStyle *rootStyle = nullptr) const noexcept;
-
-    KRYS_NODISCARD SizeF SizeForCSSLargeViewportUnits(const RenderStyle *rootStyle = nullptr) const noexcept;
+    KRYS_NODISCARD SizeF
+      SizeForCSSSmallViewportUnits(const css::ComputedStyle *rootStyle = nullptr) const noexcept;
 
     KRYS_NODISCARD SizeF
-      SizeForCSSDynamicViewportUnits(const RenderStyle *rootStyle = nullptr) const noexcept;
+      SizeForCSSLargeViewportUnits(const css::ComputedStyle *rootStyle = nullptr) const noexcept;
 
     KRYS_NODISCARD SizeF
-      SizeForCSSDefaultViewportUnits(const RenderStyle *rootStyle = nullptr) const noexcept;
+      SizeForCSSDynamicViewportUnits(const css::ComputedStyle *rootStyle = nullptr) const noexcept;
+
+    KRYS_NODISCARD SizeF
+      SizeForCSSDefaultViewportUnits(const css::ComputedStyle *rootStyle = nullptr) const noexcept;
 
     void RegisterBoxWithScrollSnapPositions(const RenderBox &box) noexcept
     {

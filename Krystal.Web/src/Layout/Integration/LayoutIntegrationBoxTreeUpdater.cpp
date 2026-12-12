@@ -24,6 +24,8 @@
  */
 
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxTreeUpdater.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Forms/ShadowControlParts/SliderThumbElement.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
@@ -31,6 +33,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
+#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
@@ -45,8 +48,6 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 
@@ -54,14 +55,14 @@ namespace krys::web::layout_integration
 {
   namespace
   {
-    KRYS_NODISCARD UniquePtr<RenderStyle> FirstLineStyleFor(const RenderObject &renderer) noexcept
+    KRYS_NODISCARD UniquePtr<css::ComputedStyle> FirstLineStyleFor(const RenderObject &renderer) noexcept
     {
       const auto &firstLineStyle = renderer.FirstLineStyle();
       if (&renderer.Style() == &firstLineStyle)
       {
         return nullptr;
       }
-      return RenderStyle::ClonePtr(firstLineStyle);
+      return css::ComputedStyle::ClonePtr(firstLineStyle);
     }
 
     KRYS_NODISCARD layout::Box::AnonymousBox IsAnonymous(const RenderObject &renderer) noexcept
@@ -216,10 +217,10 @@ namespace krys::web::layout_integration
     }
   }
 
-  void BoxTreeUpdater::AdjustStyleIfNeeded(const RenderElement &renderer, RenderStyle &style,
-                                           RenderStyle *firstLineStyle) noexcept
+  void BoxTreeUpdater::AdjustStyleIfNeeded(const RenderElement &renderer, css::ComputedStyle &style,
+                                           css::ComputedStyle *firstLineStyle) noexcept
   {
-    auto adjustStyle = [&](RenderStyle &styleToAdjust)
+    auto adjustStyle = [&](css::ComputedStyle &styleToAdjust)
     {
       if (Is<RenderBlock>(renderer))
       {
@@ -304,12 +305,11 @@ namespace krys::web::layout_integration
 
   UniquePtr<layout::Box> BoxTreeUpdater::CreateLayoutBox(RenderObject &renderer) noexcept
   {
-    UniquePtr<RenderStyle> firstLineStyle = FirstLineStyleFor(renderer);
+    UniquePtr<css::ComputedStyle> firstLineStyle = FirstLineStyleFor(renderer);
 
     if (auto *textRenderer = DynamicDowncast<RenderText>(renderer))
     {
-      auto style =
-        RenderStyle::CreateAnonymousStyleWithDisplay(textRenderer->Style(), css::computed::Display::Inline);
+      auto style = CreateAnonymousStyleWithDisplay(textRenderer->Style(), css::computed::Display::Inline);
 
       auto *combineTextRenderer = DynamicDowncast<RenderCombineText>(*textRenderer);
       auto isCombinedText = combineTextRenderer && combineTextRenderer->IsCombined();
@@ -368,7 +368,7 @@ namespace krys::web::layout_integration
     }
 
     auto &renderElement = Downcast<RenderElement>(renderer);
-    auto style = RenderStyle::Clone(renderElement.Style());
+    auto style = css::ComputedStyle::Clone(renderElement.Style());
     AdjustStyleIfNeeded(renderElement, style, firstLineStyle.get());
 
     if (auto *listMarkerRenderer = DynamicDowncast<RenderListMarker>(renderElement))
@@ -419,7 +419,7 @@ namespace krys::web::layout_integration
         continue;
       }
 
-      auto style = RenderStyle::Clone(flexItemRenderer.Style());
+      auto style = css::ComputedStyle::Clone(flexItemRenderer.Style());
       auto flexItemBox =
         CreateUnique<layout::ElementBox>(ElementAttributes(flexItemRenderer), krys::move(style));
       InsertChild(krys::move(flexItemBox), flexItemRenderer, flexItemRenderer.PreviousSibling());
@@ -437,7 +437,7 @@ namespace krys::web::layout_integration
         continue;
       }
 
-      auto style = RenderStyle::Clone(gridItemRenderer.Style());
+      auto style = css::ComputedStyle::Clone(gridItemRenderer.Style());
       auto gridItemBox =
         CreateUnique<layout::ElementBox>(ElementAttributes(gridItemRenderer), krys::move(style));
       InsertChild(krys::move(gridItemBox), gridItemRenderer, gridItemRenderer.PreviousSibling());
@@ -527,7 +527,7 @@ namespace krys::web::layout_integration
       {
         UpdateContentCharacteristic(*renderText, *inlineTextBox);
         inlineTextBox->UpdateStyle(
-          RenderStyle::CreateAnonymousStyleWithDisplay(renderText->Style(), css::computed::Display::Inline),
+          CreateAnonymousStyleWithDisplay(renderText->Style(), css::computed::Display::Inline),
           FirstLineStyleFor(*renderText));
         return;
       }
@@ -536,7 +536,7 @@ namespace krys::web::layout_integration
     }
 
     auto firstLineNewStyle = FirstLineStyleFor(renderer);
-    auto newStyle = RenderStyle::Clone(Downcast<RenderElement>(renderer).Style());
+    auto newStyle = css::ComputedStyle::Clone(Downcast<RenderElement>(renderer).Style());
     AdjustStyleIfNeeded(Downcast<RenderElement>(renderer), newStyle, firstLineNewStyle.get());
     layoutBox->UpdateStyle(krys::move(newStyle), krys::move(firstLineNewStyle));
 

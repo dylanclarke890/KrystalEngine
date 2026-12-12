@@ -50,7 +50,7 @@ namespace krys::web
     {
     }
 
-    EnumSet<ApplyResult> ApplyResource(RenderElement &, const RenderStyle &, GraphicsContext *&,
+    EnumSet<ApplyResult> ApplyResource(RenderElement &, const css::ComputedStyle &, GraphicsContext *&,
                                        EnumSet<RenderSVGResourceMode>) noexcept override;
 
     void PostApplyResource(RenderElement &, GraphicsContext *&, EnumSet<RenderSVGResourceMode>, const Path *,

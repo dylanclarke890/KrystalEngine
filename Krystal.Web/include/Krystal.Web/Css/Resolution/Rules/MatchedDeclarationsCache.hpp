@@ -34,8 +34,8 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Time/Timer.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web
 {
@@ -61,10 +61,10 @@ namespace krys::web::css
     struct Entry
     {
       RefPtr<const css::MatchResult> MatchResult;
-      UniquePtr<const web::RenderStyle> RenderStyle;
-      UniquePtr<const web::RenderStyle> ParentRenderStyle;
+      UniquePtr<const ComputedStyle> Style;
+      UniquePtr<const ComputedStyle> ParentStyle;
 
-      KRYS_NODISCARD bool IsUsableAfterHighPriorityProperties(const web::RenderStyle &) const noexcept;
+      KRYS_NODISCARD bool IsUsableAfterHighPriorityProperties(const ComputedStyle &) const noexcept;
     };
 
     struct Result
@@ -84,17 +84,18 @@ namespace krys::web::css
 
     ~MatchedDeclarationsCache() noexcept;
 
-    KRYS_NODISCARD static bool IsCacheable(const Element &, const RenderStyle &,
-                                           const RenderStyle &parentStyle) noexcept;
+    KRYS_NODISCARD static bool IsCacheable(const Element &, const ComputedStyle &,
+                                           const ComputedStyle &parentStyle) noexcept;
 
     KRYS_NODISCARD static uint32
       ComputeHash(const MatchResult &, const computed::CustomPropertyMap &inheritedCustomProperties) noexcept;
 
     KRYS_NODISCARD Maybe<Result> Find(uint32 hash, const MatchResult &,
                                       const computed::CustomPropertyMap &inheritedCustomProperties,
-                                      const RenderStyle &) noexcept;
+                                      const ComputedStyle &) noexcept;
 
-    void Add(const RenderStyle &, const RenderStyle &parentStyle, uint32 hash, const MatchResult &) noexcept;
+    void Add(const ComputedStyle &, const ComputedStyle &parentStyle, uint32 hash,
+             const MatchResult &) noexcept;
 
     void Remove(uint32 hash) noexcept;
 

@@ -39,7 +39,7 @@ namespace krys::web
   {
   }
 
-  css::specified::Image StyleInvalidImage::ToSpecified(const RenderStyle &) const noexcept
+  css::specified::Image StyleInvalidImage::ToSpecified(const css::ComputedStyle &) const noexcept
   {
     return css::specified::Image {css::specified::ImageUrl::Invalid()};
   }

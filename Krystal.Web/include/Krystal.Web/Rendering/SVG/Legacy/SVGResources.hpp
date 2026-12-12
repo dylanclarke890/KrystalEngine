@@ -24,6 +24,11 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class LegacyRenderSVGResourceClipper;
@@ -32,7 +37,6 @@ namespace krys::web
   class LegacyRenderSVGResourceMarker;
   class LegacyRenderSVGResourceMasker;
   class RenderElement;
-  class RenderStyle;
 
   // Holds a set of resources associated with a RenderObject
   class SVGResources
@@ -86,7 +90,7 @@ namespace krys::web
     SVGResources() noexcept;
 
     KRYS_NODISCARD static UniquePtr<SVGResources> BuildCachedResources(const RenderElement &,
-                                                                       const RenderStyle &) noexcept;
+                                                                       const css::ComputedStyle &) noexcept;
 
     void LayoutDifferentRootIfNeeded(const RenderElement &resourcesClient) noexcept;
 

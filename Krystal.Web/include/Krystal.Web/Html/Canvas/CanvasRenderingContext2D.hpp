@@ -27,6 +27,11 @@
 
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2DBase.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::text
 {
   enum class TextDirection : bool;
@@ -36,7 +41,6 @@ namespace krys::web
 {
   class HTMLCanvasElement;
   class Path;
-  class RenderStyle;
 }
 
 namespace krys::web::html
@@ -121,7 +125,7 @@ namespace krys::web::html
                           Maybe<double> maxWidth = null) noexcept;
 
     KRYS_NODISCARD text::TextDirection
-      ToTextDirection(Direction, const RenderStyle **computedStyle = nullptr) const noexcept;
+      ToTextDirection(Direction, const css::ComputedStyle **computedStyle = nullptr) const noexcept;
   };
 }
 

@@ -1,11 +1,12 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
 #include "Krystal.Web/Css/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
 
 namespace krys::web::tests
@@ -19,9 +20,9 @@ namespace krys::web::tests
     const Colour Blue {SRGBA<uint8> {0, 0, 255}};
   }
 
-  TEST_CASE("RenderStyle: initial values", "[Rendering][Style][RenderStyle]")
+  TEST_CASE("ComputedStyle: initial values", "[Css][Cascade][ComputedStyle]")
   {
-    auto style = RenderStyle::Create();
+    auto style = css::ComputedStyle::Create();
     CHECK(style.Display() == css::computed::Display::Inline);
     CHECK(style.Color() == Colour {Colour::black});
     CHECK(style.Opacity() == css::computed::InitialOpacity());
@@ -38,12 +39,12 @@ namespace krys::web::tests
     CHECK(style.BorderTopWidth() == css::computed::LineWidth {0_css_px});
 
     // Every style starts as a copy of the default style.
-    CHECK(style == RenderStyle::DefaultStyleSingleton());
+    CHECK(style == css::ComputedStyle::DefaultStyleSingleton());
   }
 
-  TEST_CASE("RenderStyle: getters and setters", "[Rendering][Style][RenderStyle]")
+  TEST_CASE("ComputedStyle: getters and setters", "[Css][Cascade][ComputedStyle]")
   {
-    auto style = RenderStyle::Create();
+    auto style = css::ComputedStyle::Create();
 
     style.SetDisplay(css::computed::Display::Block);
     CHECK(style.Display() == css::computed::Display::Block);
@@ -79,9 +80,9 @@ namespace krys::web::tests
     CHECK(style.HasAttrContent());
   }
 
-  TEST_CASE("RenderStyle: borders", "[Rendering][Style][RenderStyle]")
+  TEST_CASE("ComputedStyle: borders", "[Css][Cascade][ComputedStyle]")
   {
-    auto style = RenderStyle::Create();
+    auto style = css::ComputedStyle::Create();
     CHECK_FALSE(css::computed::HasBorder(style));
     CHECK_FALSE(css::computed::HasVisibleBorder(style));
     CHECK(style.BorderImageSource().IsNone());
@@ -90,7 +91,7 @@ namespace krys::web::tests
     CHECK(style.BorderTopWidth() == css::computed::LineWidth {0_css_px});
     CHECK(style.BorderTop().Width == css::computed::InitialBorderTopWidth());
 
-    auto other = RenderStyle::Clone(style);
+    auto other = css::ComputedStyle::Clone(style);
     CHECK(style.BorderEqual(other));
 
     style.SetBorderTopStyle(css::computed::BorderStyle::Solid);
@@ -106,9 +107,9 @@ namespace krys::web::tests
     CHECK(style.BorderRadii().TopLeft() == css::computed::BorderRadiusValue {4_css_px, 4_css_px});
   }
 
-  TEST_CASE("RenderStyle: logical properties follow the writing mode", "[Rendering][Style][RenderStyle]")
+  TEST_CASE("ComputedStyle: logical properties follow the writing mode", "[Css][Cascade][ComputedStyle]")
   {
-    auto style = RenderStyle::Create();
+    auto style = css::ComputedStyle::Create();
     style.SetMarginStart(css::computed::MarginEdge {4_css_px});
     CHECK(style.MarginLeft() == css::computed::MarginEdge {4_css_px});
     CHECK(style.MarginStart() == css::computed::MarginEdge {4_css_px});
@@ -127,12 +128,12 @@ namespace krys::web::tests
     CHECK(style.LogicalWidth() == css::computed::PreferredSize {20_css_px});
   }
 
-  TEST_CASE("RenderStyle: clones share their data until written", "[Rendering][Style][RenderStyle]")
+  TEST_CASE("ComputedStyle: clones share their data until written", "[Css][Cascade][ComputedStyle]")
   {
-    auto style = RenderStyle::Create();
+    auto style = css::ComputedStyle::Create();
     style.SetWidth(css::computed::PreferredSize {10_css_px});
 
-    auto clone = RenderStyle::Clone(style);
+    auto clone = css::ComputedStyle::Clone(style);
     CHECK(clone == style);
     CHECK(&clone.NonInheritedData() == &style.NonInheritedData());
 
@@ -144,19 +145,19 @@ namespace krys::web::tests
     CHECK_FALSE(clone.NonInheritedEqual(style));
 
     // Replacing returns the old style.
-    auto old = clone.Replace(RenderStyle::Clone(style));
+    auto old = clone.Replace(css::ComputedStyle::Clone(style));
     CHECK(old.Width() == css::computed::PreferredSize {20_css_px});
     CHECK(clone == style);
   }
 
-  TEST_CASE("RenderStyle: inheritance", "[Rendering][Style][RenderStyle]")
+  TEST_CASE("ComputedStyle: inheritance", "[Css][Cascade][ComputedStyle]")
   {
-    auto parent = RenderStyle::Create();
+    auto parent = css::ComputedStyle::Create();
     parent.SetColor(Colour {Red});
     parent.SetWidth(css::computed::PreferredSize {10_css_px});
     parent.SetDirection(text::TextDirection::RTL);
 
-    auto child = RenderStyle::Create();
+    auto child = css::ComputedStyle::Create();
     child.InheritFrom(parent);
     CHECK(child.Color() == Red);
     CHECK(child.GetWritingMode().IsBidiRTL());
@@ -164,30 +165,30 @@ namespace krys::web::tests
     CHECK(child.InheritedEqual(parent));
     CHECK_FALSE(child.NonInheritedEqual(parent));
 
-    auto copy = RenderStyle::Create();
+    auto copy = css::ComputedStyle::Create();
     copy.CopyNonInheritedFrom(parent);
     CHECK(copy.Width() == css::computed::PreferredSize {10_css_px});
     CHECK(copy.Color() == Colour {Colour::black});
     CHECK(copy.NonInheritedEqual(parent));
 
-    auto anonymous = RenderStyle::CreateAnonymousStyleWithDisplay(parent, css::computed::Display::Block);
+    auto anonymous = CreateAnonymousStyleWithDisplay(parent, css::computed::Display::Block);
     CHECK(anonymous.Display() == css::computed::Display::Block);
     CHECK(anonymous.Color() == Red);
 
     // Fast path inheritance copies only visibility and the inherited data's fast path properties.
-    auto fast = RenderStyle::Create();
+    auto fast = css::ComputedStyle::Create();
     CHECK_FALSE(fast.FastPathInheritedEqual(parent));
     fast.FastPathInheritFrom(parent);
     CHECK(fast.FastPathInheritedEqual(parent));
     CHECK(fast.Color() == Red);
   }
 
-  TEST_CASE("RenderStyle: pseudo-element styles", "[Rendering][Style][RenderStyle]")
+  TEST_CASE("ComputedStyle: pseudo-element styles", "[Css][Cascade][ComputedStyle]")
   {
-    auto style = RenderStyle::Create();
+    auto style = css::ComputedStyle::Create();
     CHECK_FALSE(style.HasCachedPseudoStyles());
 
-    auto before = RenderStyle::CreatePtr();
+    auto before = css::ComputedStyle::CreatePtr();
     before->SetPseudoElementIdentifier(css::PseudoElementIdentifier {css::PseudoElementType::Before});
     before->SetColor(Colour {Blue});
     auto *cached = style.AddCachedPseudoStyle(krys::move(before));
@@ -199,21 +200,21 @@ namespace krys::web::tests
     CHECK(cached->GetPseudoElementType() == css::PseudoElementType::Before);
 
     // Cloning includes the pseudo-element styles only when asked.
-    CHECK_FALSE(RenderStyle::Clone(style).HasCachedPseudoStyles());
-    auto clone = RenderStyle::CloneIncludingPseudoElements(style);
+    CHECK_FALSE(css::ComputedStyle::Clone(style).HasCachedPseudoStyles());
+    auto clone = css::ComputedStyle::CloneIncludingPseudoElements(style);
     const auto *clonedBefore =
       clone.GetCachedPseudoStyle(css::PseudoElementIdentifier {css::PseudoElementType::Before});
     REQUIRE(clonedBefore);
     CHECK(clonedBefore != cached);
     CHECK(clonedBefore->Color() == Blue);
 
-    auto inheriting = RenderStyle::CreateStyleInheritingFromPseudoStyle(*cached);
+    auto inheriting = CreateStyleInheritingFromPseudoStyle(*cached);
     CHECK(inheriting.Color() == Blue);
   }
 
-  TEST_CASE("RenderStyle: colours", "[Rendering][Style][RenderStyle]")
+  TEST_CASE("ComputedStyle: colours", "[Css][Cascade][ComputedStyle]")
   {
-    auto style = RenderStyle::Create();
+    auto style = css::ComputedStyle::Create();
     style.SetColor(Colour {Red});
 
     // `currentcolor` resolves to `color`.
@@ -231,9 +232,9 @@ namespace krys::web::tests
     CHECK(style.ColorResolvingCurrentColor(css::PropertyId::BorderBlockStartColor) == Blue);
   }
 
-  TEST_CASE("RenderStyle: zoom adjustment", "[Rendering][Style][RenderStyle]")
+  TEST_CASE("ComputedStyle: zoom adjustment", "[Css][Cascade][ComputedStyle]")
   {
-    auto style = RenderStyle::Create();
+    auto style = css::ComputedStyle::Create();
     CHECK(css::used::AdjustFloatForAbsoluteZoom(10, style) == 10);
     CHECK(css::used::ApplyZoom(10, style) == 10);
     std::ignore = style.SetUsedZoom(2);

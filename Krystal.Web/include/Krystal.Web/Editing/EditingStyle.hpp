@@ -45,6 +45,7 @@
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   class StyleProperties;
 }
 
@@ -55,7 +56,6 @@ namespace krys::web
   class Element;
   class Node;
   class Position;
-  class RenderStyle;
   class StyledElement;
   class VisibleSelection;
 

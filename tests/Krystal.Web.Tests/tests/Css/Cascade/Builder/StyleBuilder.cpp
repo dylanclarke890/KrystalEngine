@@ -52,7 +52,7 @@ namespace krys::web::css::tests
         Build();
       }
 
-      KRYS_NODISCARD static std::string Custom(const RenderStyle &style, utf8_stringview name) noexcept
+      KRYS_NODISCARD static std::string Custom(const ComputedStyle &style, utf8_stringview name) noexcept
       {
         const auto *property = style.CustomPropertyValue(CSSOMStringAtom {name});
         if (!property)
@@ -112,7 +112,7 @@ namespace krys::web::css::tests
       BuildAuthor(u8"opacity: inherit; visibility: hidden");
       CHECK(Style.Opacity() == css::computed::Opacity {0.75f});
 
-      Style = RenderStyle::Clone(ParentStyle);
+      Style = ComputedStyle::Clone(ParentStyle);
       Matched = MatchResult::Create();
       Matched->UserAgentDeclarations.push_back(Block(u8"opacity: 0.5"));
       Matched->AuthorDeclarations.push_back(Block(u8"opacity: unset"));

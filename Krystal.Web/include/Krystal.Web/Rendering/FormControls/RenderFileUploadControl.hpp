@@ -37,7 +37,7 @@ namespace krys::web
     bool _canReceiveDroppedFiles;
 
   public:
-    RenderFileUploadControl(HTMLInputElement &, RenderStyle &&) noexcept;
+    RenderFileUploadControl(HTMLInputElement &, css::ComputedStyle &&) noexcept;
 
     ~RenderFileUploadControl() noexcept override;
 

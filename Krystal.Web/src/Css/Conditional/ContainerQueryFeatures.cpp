@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Conditional/ContainerQueryFeatures.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/MediaQueries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
@@ -40,7 +41,6 @@
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css::cq
 {
@@ -64,7 +64,7 @@ namespace krys::web::css::cq
       return LayoutUnit {usedSize / usedZoom};
     }
 
-    KRYS_NODISCARD UsesSVGZoomRulesForLength UsesSVGZoomRules(const RenderStyle &style) noexcept
+    KRYS_NODISCARD UsesSVGZoomRulesForLength UsesSVGZoomRules(const ComputedStyle &style) noexcept
     {
       return style.UseSVGZoomRulesForLength() ? UsesSVGZoomRulesForLength::Yes
                                               : UsesSVGZoomRulesForLength::No;
@@ -400,7 +400,7 @@ namespace krys::web::css::cq
                                context.ConversionData.RootStyle(),
                                ShareRefPtr(context.ConversionData.ElementForContainerUnitResolution())};
 
-        auto dummyStyle = RenderStyle::Clone(*context.ConversionData.Style());
+        auto dummyStyle = ComputedStyle::Clone(*context.ConversionData.Style());
         auto dummyMatchResult = MatchResult::Create();
 
         auto styleBuilder = StyleBuilder {dummyStyle, krys::move(builderContext), *dummyMatchResult};

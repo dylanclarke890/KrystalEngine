@@ -38,7 +38,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderHTMLCanvas);
 
   public:
-    RenderHTMLCanvas(HTMLCanvasElement &element, RenderStyle &&style) noexcept;
+    RenderHTMLCanvas(HTMLCanvasElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderHTMLCanvas() noexcept override;
 

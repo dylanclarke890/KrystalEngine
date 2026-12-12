@@ -3,6 +3,7 @@
 #include "Krystal.Web.Tests/Input/InputTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -15,7 +16,6 @@
 #include "Krystal.Web/Platform/Events/PlatformKeyboardEvent.hpp"
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::html::tests
 {

@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
 #include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -40,7 +41,6 @@
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCol.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
@@ -133,14 +133,14 @@ namespace krys::web
     }
   }
 
-  RenderTableSection::RenderTableSection(Element &element, RenderStyle &&style) noexcept
+  RenderTableSection::RenderTableSection(Element &element, css::ComputedStyle &&style) noexcept
       : RenderBox(Type::TableSection, element, krys::move(style))
   {
     SetInline(false);
     krys_debug_assert(IsRenderTableSection());
   }
 
-  RenderTableSection::RenderTableSection(Document &document, RenderStyle &&style) noexcept
+  RenderTableSection::RenderTableSection(Document &document, css::ComputedStyle &&style) noexcept
       : RenderBox(Type::TableSection, document, krys::move(style))
   {
     SetInline(false);
@@ -165,7 +165,8 @@ namespace krys::web
     return Downcast<RenderTable>(Parent());
   }
 
-  void RenderTableSection::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderTableSection::StyleDidChange(css::StyleDifference diff,
+                                          const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBox::StyleDidChange(diff, oldStyle);
     PropagateStyleToAnonymousChildren(StylePropagationType::AllChildren);
@@ -1838,7 +1839,7 @@ namespace krys::web
       return;
     }
 
-    const RenderStyle &sectionStyle = Style();
+    const css::ComputedStyle &sectionStyle = Style();
     bool antialias = BorderPainter::ShouldAntialiasLines(paintInfo.Context());
     LayoutRect rowGroupRect = LayoutRect(paintOffset, Size());
     rowGroupRect.MoveBy(

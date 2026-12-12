@@ -52,7 +52,8 @@ namespace krys::web
 
     KRYS_NODISCARD const Length &Depth() noexcept;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept override;
+    KRYS_NODISCARD RenderPtr<RenderElement>
+      CreateElementRenderer(css::ComputedStyle &&style) noexcept override;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

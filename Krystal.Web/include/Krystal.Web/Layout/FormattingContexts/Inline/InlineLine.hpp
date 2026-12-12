@@ -264,17 +264,17 @@ namespace krys::web::layout
       }
 
       // FIXME: Maybe add create functions intead?
-      Run(const InlineItem &zeroWidthInlineItem, const RenderStyle &style,
+      Run(const InlineItem &zeroWidthInlineItem, const css::ComputedStyle &style,
           InlineLayoutUnit logicalLeft) noexcept;
 
       Run(const InlineItem &lineSpanningInlineBoxItem, InlineLayoutUnit logicalLeft,
           InlineLayoutUnit logicalWidth, InlineLayoutUnit textSpacingAdjustment = 0.f) noexcept;
 
-      Run(const InlineTextItem &inlineTextItem, const RenderStyle &style, InlineLayoutUnit logicalLeft,
+      Run(const InlineTextItem &inlineTextItem, const css::ComputedStyle &style, InlineLayoutUnit logicalLeft,
           InlineLayoutUnit logicalWidth, InlineLayoutUnit textSpacingAdjustment = 0.f,
           Maybe<Line::ShapingBoundary> shapingBoundary = null) noexcept;
 
-      KRYS_NODISCARD const RenderStyle &Style() const noexcept
+      KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept
       {
         return *_style;
       }
@@ -300,7 +300,7 @@ namespace krys::web::layout
 
       Type _type {Type::Text};
       const Box *_layoutBox {nullptr};
-      const RenderStyle *_style;
+      const css::ComputedStyle *_style;
       InlineLayoutUnit _logicalLeft {0};
       InlineLayoutUnit _logicalWidth {0};
       inline_display::Box::Expansion _expansion;
@@ -311,10 +311,10 @@ namespace krys::web::layout
       Maybe<Line::ShapingBoundary> _shapingBoundary;
       InlineLayoutUnit _textSpacingAdjustment {0};
 
-      Run(const InlineSoftLineBreakItem &softLineBreakItem, const RenderStyle &style,
+      Run(const InlineSoftLineBreakItem &softLineBreakItem, const css::ComputedStyle &style,
           InlineLayoutUnit logicalLeft) noexcept;
 
-      Run(const InlineItem &inlineItem, const RenderStyle &style, InlineLayoutUnit logicalLeft,
+      Run(const InlineItem &inlineItem, const css::ComputedStyle &style, InlineLayoutUnit logicalLeft,
           InlineLayoutUnit logicalWidth, InlineLayoutUnit textSpacingAdjustment = 0.f) noexcept;
 
       void Expand(const InlineTextItem &inlineTextItem, InlineLayoutUnit logicalWidth) noexcept;
@@ -584,27 +584,27 @@ namespace krys::web::layout
     void Initialize(const SmallList<InlineItem, 1> &lineSpanningInlineBoxes,
                     bool isFirstFormattedLine) noexcept;
 
-    void AppendText(const InlineTextItem &inlineTextItem, const RenderStyle &style,
+    void AppendText(const InlineTextItem &inlineTextItem, const css::ComputedStyle &style,
                     InlineLayoutUnit logicalWidth, Maybe<ShapingBoundary> shapingBoundary) noexcept;
 
     // Reserved for TextOnlySimpleLineBuilder
-    void AppendTextFast(const InlineTextItem &inlineTextItem, const RenderStyle &style,
+    void AppendTextFast(const InlineTextItem &inlineTextItem, const css::ComputedStyle &style,
                         InlineLayoutUnit logicalWidth) noexcept;
 
-    void AppendAtomicInlineBox(const InlineItem &inlineItem, const RenderStyle &style,
+    void AppendAtomicInlineBox(const InlineItem &inlineItem, const css::ComputedStyle &style,
                                InlineLayoutUnit marginBoxLogicalWidth) noexcept;
 
-    void AppendInlineBoxStart(const InlineItem &inlineItem, const RenderStyle &style,
+    void AppendInlineBoxStart(const InlineItem &inlineItem, const css::ComputedStyle &style,
                               InlineLayoutUnit logicalWidth, InlineLayoutUnit textSpacingAdjustment) noexcept;
 
-    void AppendInlineBoxEnd(const InlineItem &inlineItem, const RenderStyle &style,
+    void AppendInlineBoxEnd(const InlineItem &inlineItem, const css::ComputedStyle &style,
                             InlineLayoutUnit logicalWidth) noexcept;
 
-    void AppendLineBreak(const InlineItem &inlineItem, const RenderStyle &style) noexcept;
+    void AppendLineBreak(const InlineItem &inlineItem, const css::ComputedStyle &style) noexcept;
 
-    void AppendWordBreakOpportunity(const InlineItem &inlineItem, const RenderStyle &style) noexcept;
+    void AppendWordBreakOpportunity(const InlineItem &inlineItem, const css::ComputedStyle &style) noexcept;
 
-    void AppendOpaqueBox(const InlineItem &inlineItem, const RenderStyle &style) noexcept;
+    void AppendOpaqueBox(const InlineItem &inlineItem, const css::ComputedStyle &style) noexcept;
 
     void AppendBlock(const InlineItem &blockItem, InlineLayoutUnit marginBoxLogicalWidth) noexcept;
 

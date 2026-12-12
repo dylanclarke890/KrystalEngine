@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLBRElement.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Rendering/RenderLineBreak.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
@@ -25,7 +25,7 @@ namespace krys::web
 
 #pragma endregion
 
-  RenderPtr<RenderElement> HTMLBRElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> HTMLBRElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     if (RenderElement::IsContentDataSupported(style.Content()))
     {

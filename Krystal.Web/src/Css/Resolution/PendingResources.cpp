@@ -24,10 +24,10 @@
  */
 
 #include "Krystal.Web/Css/Resolution/PendingResources.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 namespace krys::web::css
@@ -47,7 +47,7 @@ namespace krys::web::css
     }
   }
 
-  void LoadPendingResources(RenderStyle &style, web::Document &document) noexcept
+  void LoadPendingResources(ComputedStyle &style, web::Document &document) noexcept
   {
     for (auto &backgroundLayer : style.BackgroundLayers().UsedValues())
     {

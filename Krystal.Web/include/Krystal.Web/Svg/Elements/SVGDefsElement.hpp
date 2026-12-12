@@ -39,7 +39,7 @@ namespace krys::web
   private:
     KRYS_NODISCARD bool IsValid() const noexcept final;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
   };
 }
 

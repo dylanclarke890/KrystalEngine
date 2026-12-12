@@ -36,7 +36,7 @@ namespace krys::web
     svg::RadialGradientAttributes _attributes;
 
   public:
-    LegacyRenderSVGResourceRadialGradient(SVGRadialGradientElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGResourceRadialGradient(SVGRadialGradientElement &, css::ComputedStyle &&) noexcept;
 
     ~LegacyRenderSVGResourceRadialGradient() noexcept override;
 

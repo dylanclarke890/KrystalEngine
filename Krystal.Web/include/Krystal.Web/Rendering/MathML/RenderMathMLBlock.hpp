@@ -47,14 +47,15 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderMathMLBlock);
 
   public:
-    RenderMathMLBlock(Type type, web::MathMLPresentationElement &container, RenderStyle &&style) noexcept;
+    RenderMathMLBlock(Type type, web::MathMLPresentationElement &container,
+                      css::ComputedStyle &&style) noexcept;
 
-    RenderMathMLBlock(Type type, Document &document, RenderStyle &&style) noexcept;
+    RenderMathMLBlock(Type type, Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderMathMLBlock() noexcept override;
 
     KRYS_NODISCARD bool IsChildAllowed(const RenderObject &child,
-                                       const RenderStyle &) const noexcept override;
+                                       const css::ComputedStyle &) const noexcept override;
 
     // MathML defines an "embellished operator" as roughly an <mo> that may have subscripts,
     // superscripts, underscripts, overscripts, or a denominator (as in d/dx, where "d" is some
@@ -74,7 +75,7 @@ namespace krys::web
     }
 
   protected:
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     /// @brief The default rule thickness, for fonts without a MATH table.
     /// @see https://w3c.github.io/mathml-core/#dfn-default-rule-thickness
@@ -148,7 +149,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderMathMLTable);
 
   public:
-    RenderMathMLTable(MathMLElement &element, RenderStyle &&style) noexcept;
+    RenderMathMLTable(MathMLElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderMathMLTable() noexcept override;
 
@@ -164,7 +165,7 @@ namespace krys::web
   /// @brief Resolves the MathML length @p length against @p style.
   /// @param referenceValue What percentages and unitless values are relative to, and the result if @p length
   /// failed to parse.
-  KRYS_NODISCARD LayoutUnit ToUserUnits(const MathMLElement::Length &length, const RenderStyle &style,
+  KRYS_NODISCARD LayoutUnit ToUserUnits(const MathMLElement::Length &length, const css::ComputedStyle &style,
                                         LayoutUnit referenceValue) noexcept;
 }
 

@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLImageElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
@@ -21,7 +22,6 @@
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <limits>
 
 namespace krys::web
@@ -479,7 +479,7 @@ namespace krys::web
     return DecodingMode::Auto;
   }
 
-  bool HTMLImageElement::IsReplaced(const RenderStyle *style) const noexcept
+  bool HTMLImageElement::IsReplaced(const css::ComputedStyle *style) const noexcept
   {
     return !style || !style->Content().IsData();
   }
@@ -587,7 +587,7 @@ namespace krys::web
     return HasAttribute(u8"srcset") || PictureElement();
   }
 
-  RenderPtr<RenderElement> HTMLImageElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> HTMLImageElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     if (style.Content().IsData())
     {

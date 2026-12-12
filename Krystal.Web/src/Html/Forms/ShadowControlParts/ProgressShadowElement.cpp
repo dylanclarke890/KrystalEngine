@@ -29,12 +29,12 @@
  */
 
 #include "Krystal.Web/Html/Forms/ShadowControlParts/ProgressShadowElement.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLProgressElement.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderProgress.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::html
 {
@@ -47,7 +47,7 @@ namespace krys::web::html
     return Downcast<HTMLProgressElement>(dom::TreeTraversal::ShadowHost(*this));
   }
 
-  bool ProgressShadowElement::RendererIsNeeded(const RenderStyle &style) noexcept
+  bool ProgressShadowElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
     if (auto *progressRenderer = ProgressElement()->Renderer())
     {
@@ -61,12 +61,12 @@ namespace krys::web::html
   {
   }
 
-  RenderPtr<RenderElement> ProgressInnerElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> ProgressInnerElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<RenderProgress>(*this, krys::move(style));
   }
 
-  bool ProgressInnerElement::RendererIsNeeded(const RenderStyle &style) noexcept
+  bool ProgressInnerElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
     auto *progressRenderer = ProgressElement()->Renderer();
     return progressRenderer

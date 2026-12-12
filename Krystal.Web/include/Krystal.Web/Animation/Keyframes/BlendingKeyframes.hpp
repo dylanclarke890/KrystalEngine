@@ -5,8 +5,8 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Web/Animation/Keyframes/KeyframeInterpolation.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include <cmath>
 #include <limits>
 
@@ -53,7 +53,7 @@ namespace krys::web
     double _computedOffset {std::numeric_limits<double>::quiet_NaN()};
     /// @brief The properties the keyframe sets.
     AnimatableCSSPropertySet _properties;
-    UniquePtr<RenderStyle> _style;
+    UniquePtr<css::ComputedStyle> _style;
     /// @brief The timing function to the next keyframe, or null for the effect's.
     Maybe<TimingFunction> _timingFunction;
     /// @brief The composite operation, or none for the effect's.
@@ -62,7 +62,7 @@ namespace krys::web
 
   public:
     /// @brief A keyframe at @p offset with @p style, which may be set later.
-    BlendingKeyframe(KeyframeOffset &&offset, UniquePtr<RenderStyle> &&style) noexcept;
+    BlendingKeyframe(KeyframeOffset &&offset, UniquePtr<css::ComputedStyle> &&style) noexcept;
 
     /// @brief A copy with its own copy of the style.
     BlendingKeyframe(const BlendingKeyframe &source) noexcept;
@@ -119,12 +119,12 @@ namespace krys::web
       return !std::isnan(_computedOffset);
     }
 
-    KRYS_NODISCARD const RenderStyle *Style() const noexcept
+    KRYS_NODISCARD const css::ComputedStyle *Style() const noexcept
     {
       return _style.get();
     }
 
-    void SetStyle(UniquePtr<RenderStyle> &&style) noexcept
+    void SetStyle(UniquePtr<css::ComputedStyle> &&style) noexcept
     {
       _style = krys::move(style);
     }
@@ -289,7 +289,8 @@ namespace krys::web
 
     /// @brief Adds the 0% and 100% keyframes the properties without one there take from @p underlyingStyle.
     /// @see https://drafts.csswg.org/web-animations-1/#the-effect-value-of-a-keyframe-animation-effect
-    void FillImplicitKeyframes(const KeyframeEffect &effect, const RenderStyle &underlyingStyle) noexcept;
+    void FillImplicitKeyframes(const KeyframeEffect &effect,
+                               const css::ComputedStyle &underlyingStyle) noexcept;
 
 #pragma endregion
 

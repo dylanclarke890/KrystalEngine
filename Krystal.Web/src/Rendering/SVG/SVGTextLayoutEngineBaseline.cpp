@@ -21,9 +21,9 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutEngineBaseline.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextMetrics.hpp"
 #include <cmath>
@@ -34,7 +34,7 @@ namespace krys::web
   {
   }
 
-  float SVGTextLayoutEngineBaseline::CalculateBaselineShift(const RenderStyle &style) const noexcept
+  float SVGTextLayoutEngineBaseline::CalculateBaselineShift(const css::ComputedStyle &style) const noexcept
   {
     return style.BaselineShift().SwitchOn(
       [&](const css::keywords::Sub &) -> float { return -_font.MetricsOfPrimaryFont().Height() / 2; },
@@ -112,7 +112,7 @@ namespace krys::web
   }
 
   float SVGTextLayoutEngineBaseline::CalculateGlyphOrientationAngle(bool isVerticalText,
-                                                                    const RenderStyle &style,
+                                                                    const css::ComputedStyle &style,
                                                                     char32 character) noexcept
   {
     if (!isVerticalText)

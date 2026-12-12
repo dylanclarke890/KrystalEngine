@@ -58,7 +58,7 @@ namespace krys::web::html
     return true;
   }
 
-  RenderPtr<RenderElement> BaseButtonInputType::CreateInputRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> BaseButtonInputType::CreateInputRenderer(css::ComputedStyle &&style) noexcept
   {
     krys_debug_assert(Element());
     return CreateRenderer<RenderButton>(*Element(), krys::move(style));

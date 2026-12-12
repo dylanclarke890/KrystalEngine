@@ -38,11 +38,11 @@
 namespace krys::web
 {
   struct BlendingContext;
-  class RenderStyle;
 }
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   class StyleBuilderState;
 }
 
@@ -269,7 +269,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::OffsetPath>
   {
-    void operator()(StringBuilder &, const computed::OffsetPath &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::OffsetPath &, const ComputedStyle &) noexcept;
   };
 
   template <>

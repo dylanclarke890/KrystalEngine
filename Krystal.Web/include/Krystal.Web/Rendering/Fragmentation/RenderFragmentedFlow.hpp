@@ -161,7 +161,7 @@ namespace krys::web
     {
     }
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void RepaintRectangleInFragments(const LayoutRect &repaintRect) const noexcept;
 
@@ -338,7 +338,7 @@ namespace krys::web
     }
 
   protected:
-    RenderFragmentedFlow(Type type, Document &document, RenderStyle &&style) noexcept;
+    RenderFragmentedFlow(Type type, Document &document, css::ComputedStyle &&style) noexcept;
 
     KRYS_NODISCARD RenderFragmentedFlow *LocateEnclosingFragmentedFlow() const noexcept override
     {

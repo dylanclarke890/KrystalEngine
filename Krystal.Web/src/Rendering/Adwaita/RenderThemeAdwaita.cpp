@@ -26,6 +26,8 @@
 
 #include "Krystal.Web/Rendering/Adwaita/RenderThemeAdwaita.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/UserAgentStyleSheets.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -35,8 +37,6 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderProgress.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web
 {
@@ -91,7 +91,8 @@ namespace krys::web
     return renderer.Style().UsedAppearance() == css::computed::Appearance::MenulistButton;
   }
 
-  bool RenderThemeAdwaita::SupportsFocusRing(const RenderElement &, const RenderStyle &style) const noexcept
+  bool RenderThemeAdwaita::SupportsFocusRing(const RenderElement &,
+                                             const css::ComputedStyle &style) const noexcept
   {
     switch (style.UsedAppearance())
     {
@@ -227,7 +228,7 @@ namespace krys::web
     }
   }
 
-  bool RenderThemeAdwaita::IsControlStyled(const RenderStyle &style) const noexcept
+  bool RenderThemeAdwaita::IsControlStyled(const css::ComputedStyle &style) const noexcept
   {
     auto appearance = style.UsedAppearance();
     if (appearance == css::computed::Appearance::TextField
@@ -240,7 +241,8 @@ namespace krys::web
     return RenderTheme::IsControlStyled(style);
   }
 
-  void RenderThemeAdwaita::AdjustTextFieldStyle(RenderStyle &style, const web::Element *) const noexcept
+  void RenderThemeAdwaita::AdjustTextFieldStyle(css::ComputedStyle &style,
+                                                const web::Element *) const noexcept
   {
     if (!css::computed::HasExplicitlySetBorderRadius(style))
     {
@@ -248,31 +250,33 @@ namespace krys::web
     }
   }
 
-  void RenderThemeAdwaita::AdjustTextAreaStyle(RenderStyle &style, const web::Element *element) const noexcept
+  void RenderThemeAdwaita::AdjustTextAreaStyle(css::ComputedStyle &style,
+                                               const web::Element *element) const noexcept
   {
     AdjustTextFieldStyle(style, element);
   }
 
-  void RenderThemeAdwaita::AdjustSearchFieldStyle(RenderStyle &style,
+  void RenderThemeAdwaita::AdjustSearchFieldStyle(css::ComputedStyle &style,
                                                   const web::Element *element) const noexcept
   {
     AdjustTextFieldStyle(style, element);
   }
 
-  void RenderThemeAdwaita::AdjustMenuListStyle(RenderStyle &style, const web::Element *element) const noexcept
+  void RenderThemeAdwaita::AdjustMenuListStyle(css::ComputedStyle &style,
+                                               const web::Element *element) const noexcept
   {
     RenderTheme::AdjustMenuListStyle(style, element);
     style.SetLineHeight(css::computed::InitialLineHeight());
   }
 
-  void RenderThemeAdwaita::AdjustMenuListButtonStyle(RenderStyle &style,
+  void RenderThemeAdwaita::AdjustMenuListButtonStyle(css::ComputedStyle &style,
                                                      const web::Element *element) const noexcept
   {
     AdjustMenuListStyle(style, element);
   }
 
   css::computed::PaddingBox
-    RenderThemeAdwaita::PopupInternalPaddingBox(const RenderStyle &style) const noexcept
+    RenderThemeAdwaita::PopupInternalPaddingBox(const css::ComputedStyle &style) const noexcept
   {
     if (style.UsedAppearance() == css::computed::Appearance::None)
     {
@@ -313,7 +317,8 @@ namespace krys::web
             isHorizontal ? ProgressBarSize : bounds.Height()};
   }
 
-  void RenderThemeAdwaita::AdjustSliderThumbSize(RenderStyle &style, const web::Element *) const noexcept
+  void RenderThemeAdwaita::AdjustSliderThumbSize(css::ComputedStyle &style,
+                                                 const web::Element *) const noexcept
   {
     auto appearance = style.UsedAppearance();
     if (appearance != css::computed::Appearance::SliderThumbHorizontal
@@ -342,7 +347,8 @@ namespace krys::web
     return -16;
   }
 
-  void RenderThemeAdwaita::AdjustListButtonStyle(RenderStyle &style, const web::Element *) const noexcept
+  void RenderThemeAdwaita::AdjustListButtonStyle(css::ComputedStyle &style,
+                                                 const web::Element *) const noexcept
   {
     // Add a margin to place the button at end of the input field.
     if (style.IsLeftToRightDirection())

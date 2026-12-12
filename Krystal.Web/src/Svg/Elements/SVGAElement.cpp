@@ -115,7 +115,7 @@ namespace krys::web
     SVGGraphicsElement::SVGAttributeChanged(attributeName);
   }
 
-  RenderPtr<RenderElement> SVGAElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGAElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     auto *svgParent = DynamicDowncast<SVGElement>(ParentNode());
     if (svgParent && Is<SVGTextContentElement>(*svgParent))

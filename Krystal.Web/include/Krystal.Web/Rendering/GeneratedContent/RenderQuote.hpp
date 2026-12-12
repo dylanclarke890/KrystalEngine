@@ -46,7 +46,7 @@ namespace krys::web
     bool _needsTextUpdate {false};
 
   public:
-    RenderQuote(Document &document, RenderStyle &&style, css::computed::QuoteType quote) noexcept;
+    RenderQuote(Document &document, css::ComputedStyle &&style, css::computed::QuoteType quote) noexcept;
 
     ~RenderQuote() noexcept override;
 
@@ -60,7 +60,7 @@ namespace krys::web
   private:
     KRYS_NODISCARD bool IsOpen() const noexcept;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void InsertedIntoTree() noexcept override;
 

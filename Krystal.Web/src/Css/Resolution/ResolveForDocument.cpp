@@ -28,6 +28,8 @@
 
 #include "Krystal.Web/Css/Resolution/ResolveForDocument.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/StyleAdjuster.hpp"
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
@@ -36,15 +38,13 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Svg/SVGDocument.hpp"
 
 namespace krys::web::css
 {
-  RenderStyle ResolveForDocument(const Document &document) noexcept
+  ComputedStyle ResolveForDocument(const Document &document) noexcept
   {
-    auto documentStyle = RenderStyle::Create();
+    auto documentStyle = ComputedStyle::Create();
 
     documentStyle.SetDisplay(computed::Display::Block);
     if (auto *frame = document.Frame())

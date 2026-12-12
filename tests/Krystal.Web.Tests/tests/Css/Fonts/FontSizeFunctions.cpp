@@ -1,14 +1,14 @@
 ﻿#include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::css::tests
 {
@@ -111,7 +111,7 @@ namespace krys::web::css::tests
     SECTION("From a style and document")
     {
       auto document = CreateRef<HTMLDocument>();
-      auto style = RenderStyle::Create();
+      auto style = ComputedStyle::Create();
       std::ignore = style.SetUsedZoom(2);
 
       auto computed = ComputedFontSizeFromSpecifiedSize(10, false, false, &style, *document);

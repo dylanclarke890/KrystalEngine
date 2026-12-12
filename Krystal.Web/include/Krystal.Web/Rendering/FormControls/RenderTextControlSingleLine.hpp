@@ -37,7 +37,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderTextControlSingleLine);
 
   public:
-    RenderTextControlSingleLine(Type type, HTMLInputElement &element, RenderStyle &&style) noexcept;
+    RenderTextControlSingleLine(Type type, HTMLInputElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderTextControlSingleLine() noexcept override;
 
@@ -96,7 +96,7 @@ namespace krys::web
     KRYS_NODISCARD LayoutUnit
       ComputeControlLogicalHeight(LayoutUnit lineHeight, LayoutUnit nonContentHeight) const noexcept override;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD HTMLElement *InnerSpinButtonElement() const noexcept;
   };
@@ -108,7 +108,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderTextControlInnerBlock);
 
   public:
-    RenderTextControlInnerBlock(Element &element, RenderStyle &&style) noexcept;
+    RenderTextControlInnerBlock(Element &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderTextControlInnerBlock() noexcept override;
 

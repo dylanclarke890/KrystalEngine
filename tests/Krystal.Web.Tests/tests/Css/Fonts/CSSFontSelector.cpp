@@ -17,14 +17,14 @@ namespace krys::web::css::tests
 
   namespace
   {
-    KRYS_NODISCARD const RenderStyle &Rendered(ResolverFixture &fixture, DOMStringView id)
+    KRYS_NODISCARD const ComputedStyle &Rendered(ResolverFixture &fixture, DOMStringView id)
     {
       auto *style = fixture.ById(id).GetRenderStyle();
       REQUIRE(style);
       return *style;
     }
 
-    KRYS_NODISCARD utf8_string PrimaryFamily(const RenderStyle &style)
+    KRYS_NODISCARD utf8_string PrimaryFamily(const ComputedStyle &style)
     {
       return style.GetFontCascade().PrimaryFont()->Instance().FamilyName();
     }

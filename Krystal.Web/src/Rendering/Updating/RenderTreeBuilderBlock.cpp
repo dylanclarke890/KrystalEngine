@@ -25,14 +25,15 @@
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilderBlock.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderButton.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnFlow.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilderMultiColumn.hpp"
 
@@ -338,7 +339,7 @@ namespace krys::web
         // column span flag if it is set.
         // Cache this value as it might get changed in setStyle() call.
         inlineChildrenBlock.SetStyle(
-          RenderStyle::CreateAnonymousStyleWithDisplay(parent.Style(), css::computed::Display::Block));
+          CreateAnonymousStyleWithDisplay(parent.Style(), css::computed::Display::Block));
         auto blockToMove = _builder.DetachFromRenderElement(parent, inlineChildrenBlock, WillBeDestroyed::No);
 
         // Now just put the inlineChildrenBlock inside the blockChildrenBlock.
@@ -473,11 +474,11 @@ namespace krys::web
 
   RenderPtr<RenderBlockFlow>
     RenderTreeBuilder::Block::CreateAnonymousBlockWithStyle(Document &document,
-                                                            const RenderStyle &style) noexcept
+                                                            const css::ComputedStyle &style) noexcept
   {
-    auto newBox = CreateRenderer<RenderBlockFlow>(
-      RenderObject::Type::BlockFlow, document,
-      RenderStyle::CreateAnonymousStyleWithDisplay(style, css::computed::Display::Block));
+    auto newBox =
+      CreateRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, document,
+                                      CreateAnonymousStyleWithDisplay(style, css::computed::Display::Block));
     newBox->InitializeStyle();
     return newBox;
   }

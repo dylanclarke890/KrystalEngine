@@ -20,6 +20,8 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderButton.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFormControlElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
@@ -27,13 +29,11 @@
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 
 namespace krys::web
 {
-  RenderButton::RenderButton(HTMLFormControlElement &element, RenderStyle &&style) noexcept
+  RenderButton::RenderButton(HTMLFormControlElement &element, css::ComputedStyle &&style) noexcept
       : RenderFlexibleBox(Type::Button, element, krys::move(style))
   {
     krys_debug_assert(IsRenderButton());
@@ -84,7 +84,7 @@ namespace krys::web
     }
   }
 
-  void RenderButton::UpdateAnonymousChildStyle(RenderStyle &childStyle) const noexcept
+  void RenderButton::UpdateAnonymousChildStyle(css::ComputedStyle &childStyle) const noexcept
   {
     childStyle.SetFlexGrow(css::computed::FlexGrow {1.0f});
     // min-inline-size: 0; is needed for correct shrinking.

@@ -135,7 +135,7 @@ namespace krys::web
     SVGGraphicsElement::SVGAttributeChanged(attributeName);
   }
 
-  RenderPtr<RenderElement> SVGImageElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGImageElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGImage>(*this, krys::move(style));
   }

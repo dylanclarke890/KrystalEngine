@@ -26,10 +26,14 @@
 #include "Krystal.Web/Rendering/SVG/SVGTextFragment.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutAttributes.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class RenderObject;
-  class RenderStyle;
   class RenderSVGInlineText;
   class RenderSVGTextPath;
 
@@ -110,7 +114,7 @@ namespace krys::web
     KRYS_NODISCARD static bool ParentDefinesTextLength(RenderObject *) noexcept;
 
     void LayoutTextOnLineOrPath(inline_iterator::SVGTextBoxIterator, const RenderSVGInlineText &,
-                                const RenderStyle &) noexcept;
+                                const css::ComputedStyle &) noexcept;
 
     void FinalizeTransformMatrices(List<inline_iterator::SVGTextBoxIterator> &) noexcept;
 

@@ -36,7 +36,7 @@ namespace krys::web
     svg::LinearGradientAttributes _attributes;
 
   public:
-    LegacyRenderSVGResourceLinearGradient(SVGLinearGradientElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGResourceLinearGradient(SVGLinearGradientElement &, css::ComputedStyle &&) noexcept;
 
     ~LegacyRenderSVGResourceLinearGradient() noexcept override;
 

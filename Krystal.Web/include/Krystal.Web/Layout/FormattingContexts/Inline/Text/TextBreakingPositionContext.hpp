@@ -30,9 +30,9 @@
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::layout
@@ -72,7 +72,7 @@ namespace krys::web::layout
     css::computed::WordBreak WordBreak {css::computed::WordBreak::Normal};
     StringAtom Locale {null};
 
-    explicit TextBreakingPositionContext(const RenderStyle &style) noexcept;
+    explicit TextBreakingPositionContext(const css::ComputedStyle &style) noexcept;
 
     TextBreakingPositionContext() noexcept = default;
 

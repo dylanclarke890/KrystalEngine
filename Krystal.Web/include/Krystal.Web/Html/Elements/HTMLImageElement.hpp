@@ -221,7 +221,7 @@ namespace krys::web
     /// @see https://html.spec.whatwg.org/multipage/images.html#image-decoding-hint
     KRYS_NODISCARD DecodingMode GetDecodingMode() const noexcept;
 
-    KRYS_NODISCARD bool IsReplaced(const RenderStyle *style = nullptr) const noexcept override;
+    KRYS_NODISCARD bool IsReplaced(const css::ComputedStyle *style = nullptr) const noexcept override;
 
     /// @brief The URL of the selected source, resolved against the document.
     KRYS_NODISCARD const net::Url &CurrentUrl() const noexcept
@@ -263,7 +263,8 @@ namespace krys::web
     /// @brief Whether the image comes from a source set: the img's srcset, or its picture's sources.
     KRYS_NODISCARD bool UsesSrcsetOrPicture() const noexcept;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept override;
+    KRYS_NODISCARD RenderPtr<RenderElement>
+      CreateElementRenderer(css::ComputedStyle &&style) noexcept override;
 
     void DidAttachRenderers() noexcept override;
 

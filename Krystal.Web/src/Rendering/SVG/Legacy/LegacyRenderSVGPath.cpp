@@ -26,11 +26,11 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGQueries.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMarker.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
@@ -39,7 +39,7 @@
 
 namespace krys::web
 {
-  LegacyRenderSVGPath::LegacyRenderSVGPath(SVGGraphicsElement &element, RenderStyle &&style) noexcept
+  LegacyRenderSVGPath::LegacyRenderSVGPath(SVGGraphicsElement &element, css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGShape(Type::LegacySVGPath, element, krys::move(style))
   {
     krys_debug_assert(IsLegacyRenderSVGPath());
@@ -395,7 +395,8 @@ namespace krys::web
     return !HasPath() || GetPath().IsEmpty();
   }
 
-  void LegacyRenderSVGPath::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void LegacyRenderSVGPath::StyleDidChange(css::StyleDifference diff,
+                                           const css::ComputedStyle *oldStyle) noexcept
   {
     if (auto *pathElement = DynamicDowncast<SVGPathElement>(GraphicsElement()))
     {

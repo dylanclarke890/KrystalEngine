@@ -23,6 +23,7 @@
  */
 
 #include "Krystal.Web/Rendering/RenderInline.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Position/Computed/PositionQueries.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/UI/Used/Outline.hpp"
@@ -43,18 +44,17 @@
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
-  RenderInline::RenderInline(Type type, Element &element, RenderStyle &&style) noexcept
+  RenderInline::RenderInline(Type type, Element &element, css::ComputedStyle &&style) noexcept
       : RenderBoxModelObject(type, element, krys::move(style), TypeFlag::IsRenderInline, {})
   {
     SetChildrenInline(true);
     krys_debug_assert(IsRenderInline());
   }
 
-  RenderInline::RenderInline(Type type, Document &document, RenderStyle &&style) noexcept
+  RenderInline::RenderInline(Type type, Document &document, css::ComputedStyle &&style) noexcept
       : RenderBoxModelObject(type, document, krys::move(style), TypeFlag::IsRenderInline, {})
   {
     SetChildrenInline(true);
@@ -734,7 +734,7 @@ namespace krys::web
            || Style().WillChange().CanCreateStackingContext() || HasRunningAcceleratedAnimations();
   }
 
-  void RenderInline::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
+  void RenderInline::StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept
   {
     RenderBoxModelObject::StyleWillChange(diff, newStyle);
 
@@ -747,7 +747,7 @@ namespace krys::web
       return;
     }
 
-    const RenderStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
+    const css::ComputedStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
     if (oldStyle)
     {
       RemoveOutOfFlowBoxesIfNeededOnStyleChange(*container, *oldStyle, newStyle);

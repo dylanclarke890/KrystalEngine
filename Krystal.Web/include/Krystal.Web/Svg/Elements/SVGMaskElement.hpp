@@ -114,7 +114,7 @@ namespace krys::web
 
     void OnChildrenChanged() noexcept final;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
 
     KRYS_NODISCARD bool IsValid() const noexcept final
     {

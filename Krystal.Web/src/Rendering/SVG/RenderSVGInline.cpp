@@ -22,8 +22,8 @@
 
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
@@ -32,7 +32,8 @@
 
 namespace krys::web
 {
-  RenderSVGInline::RenderSVGInline(Type type, SVGGraphicsElement &element, RenderStyle &&style) noexcept
+  RenderSVGInline::RenderSVGInline(Type type, SVGGraphicsElement &element,
+                                   css::ComputedStyle &&style) noexcept
       : RenderInline(type, element, krys::move(style))
   {
     krys_debug_assert(IsRenderSVGInline());
@@ -45,7 +46,8 @@ namespace krys::web
     return Downcast<SVGGraphicsElement>(Downcast<SVGElement>(*RenderInline::GetElement()));
   }
 
-  bool RenderSVGInline::IsChildAllowed(const RenderObject &child, const RenderStyle &style) const noexcept
+  bool RenderSVGInline::IsChildAllowed(const RenderObject &child,
+                                       const css::ComputedStyle &style) const noexcept
   {
     auto isEmptySVGInlineText = [](const RenderObject *object)
     {
@@ -167,7 +169,7 @@ namespace krys::web
     RenderInline::WillBeDestroyed();
   }
 
-  void RenderSVGInline::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderSVGInline::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     if (diff == css::StyleDifferenceResult::Layout)
     {

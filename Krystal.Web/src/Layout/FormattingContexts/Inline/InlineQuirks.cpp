@@ -24,12 +24,12 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineQuirks.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout
 {
@@ -114,8 +114,9 @@ namespace krys::web::layout
     return false;
   }
 
-  Maybe<LayoutUnit> InlineQuirks::InitialLetterAlignmentOffset(const Box &floatBox,
-                                                               const RenderStyle &lineBoxStyle) const noexcept
+  Maybe<LayoutUnit>
+    InlineQuirks::InitialLetterAlignmentOffset(const Box &floatBox,
+                                               const css::ComputedStyle &lineBoxStyle) const noexcept
   {
     krys_debug_assert(floatBox.IsFloatingPositioned());
     if (floatBox.Style().LineBoxSizing() != LineBoxSizing::InitialLetter)

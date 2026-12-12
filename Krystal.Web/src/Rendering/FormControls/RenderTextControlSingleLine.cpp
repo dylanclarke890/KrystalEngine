@@ -22,6 +22,8 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderTextControlSingleLine.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
@@ -35,8 +37,6 @@
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/LayoutScope.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -60,7 +60,7 @@ namespace krys::web
   }
 
   RenderTextControlSingleLine::RenderTextControlSingleLine(Type type, HTMLInputElement &element,
-                                                           RenderStyle &&style) noexcept
+                                                           css::ComputedStyle &&style) noexcept
       : RenderTextControl(type, element, krys::move(style))
   {
     krys_debug_assert(IsRenderTextControlSingleLine());
@@ -347,7 +347,7 @@ namespace krys::web
   }
 
   void RenderTextControlSingleLine::StyleDidChange(css::StyleDifference diff,
-                                                   const RenderStyle *oldStyle) noexcept
+                                                   const css::ComputedStyle *oldStyle) noexcept
   {
     RenderTextControl::StyleDidChange(diff, oldStyle);
 
@@ -627,7 +627,8 @@ namespace krys::web
     return innerText ? innerText->Renderer() : nullptr;
   }
 
-  RenderTextControlInnerBlock::RenderTextControlInnerBlock(Element &element, RenderStyle &&style) noexcept
+  RenderTextControlInnerBlock::RenderTextControlInnerBlock(Element &element,
+                                                           css::ComputedStyle &&style) noexcept
       : RenderBlockFlow(Type::TextControlInnerBlock, element, krys::move(style))
   {
     krys_debug_assert(IsRenderTextControlInnerBlock());

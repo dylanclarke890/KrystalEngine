@@ -51,7 +51,7 @@ namespace krys::web
     const LogicalBoxAxis _selfAxis;
     const LogicalBoxAxis _containingAxis;
     const BoxAxis _physicalAxis;
-    const RenderStyle &_style;
+    const css::ComputedStyle &_style;
     StyleSelfAlignmentData _alignment;
     const RenderBoxModelObject *const _defaultAnchorBox {nullptr}; // Only set if needed.
 
@@ -74,7 +74,7 @@ namespace krys::web
   public:
     PositionedLayoutConstraints(const RenderBox &renderer, LogicalBoxAxis selfAxis) noexcept;
 
-    PositionedLayoutConstraints(const RenderBox &renderer, const RenderStyle &selfStyleOverride,
+    PositionedLayoutConstraints(const RenderBox &renderer, const css::ComputedStyle &selfStyleOverride,
                                 LogicalBoxAxis selfAxis) noexcept;
 
     void ComputeInsets() noexcept;

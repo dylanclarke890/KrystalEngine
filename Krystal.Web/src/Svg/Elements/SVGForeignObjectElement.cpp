@@ -95,7 +95,7 @@ namespace krys::web
     SVGGraphicsElement::SVGAttributeChanged(attributeName);
   }
 
-  RenderPtr<RenderElement> SVGForeignObjectElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGForeignObjectElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     // The document isn't told it may have rendered foreign objects (setMayHaveRenderedSVGForeignObjects): its
     // only reader keeps boxes inside them from composited scrolling, and nothing inside them is composited
@@ -116,7 +116,7 @@ namespace krys::web
     return StyledElement::ChildShouldCreateRenderer(child);
   }
 
-  bool SVGForeignObjectElement::RendererIsNeeded(const RenderStyle &style) noexcept
+  bool SVGForeignObjectElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
     // Suppress foreignObject renderers in SVG hidden containers.
     // (https://bugs.webkit.org/show_bug.cgi?id=87297)

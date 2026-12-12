@@ -82,7 +82,7 @@ namespace krys::web
     ScrollPosition _scrollPosition;
 
   public:
-    RenderListBox(HTMLSelectElement &element, RenderStyle &&style) noexcept;
+    RenderListBox(HTMLSelectElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderListBox() noexcept override;
 
@@ -163,7 +163,7 @@ namespace krys::web
                        Element **stopElement = nullptr,
                        ScrollIsAnimated animated = ScrollIsAnimated::No) noexcept override;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void ComputeIntrinsicLogicalWidths(LayoutUnit &minLogicalWidth,
                                        LayoutUnit &maxLogicalWidth) const noexcept override;

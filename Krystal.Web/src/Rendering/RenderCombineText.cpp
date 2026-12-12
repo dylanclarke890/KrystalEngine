@@ -22,8 +22,8 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelector.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
@@ -41,13 +41,14 @@ namespace krys::web
 
   RenderCombineText::~RenderCombineText() noexcept = default;
 
-  void RenderCombineText::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderCombineText::StyleDidChange(css::StyleDifference diff,
+                                         const css::ComputedStyle *oldStyle) noexcept
   {
     // Only cache a new font style if the old one actually changed, so width variants and shrinking to fit
     // aren't lost: the text isn't combined again unless the font changes.
     if (!oldStyle || !oldStyle->FontCascadeEqual(Style()))
     {
-      _combineFontStyle = RenderStyle::ClonePtr(Style());
+      _combineFontStyle = css::ComputedStyle::ClonePtr(Style());
     }
 
     RenderText::StyleDidChange(diff, oldStyle);

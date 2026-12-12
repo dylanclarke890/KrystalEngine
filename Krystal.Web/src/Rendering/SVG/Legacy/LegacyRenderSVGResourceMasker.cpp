@@ -20,10 +20,10 @@
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMasker.hpp"
 #include "Krystal.Colour/DestinationColourSpace.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/Svg/Elements/SVGMaskElement.hpp"
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
@@ -31,7 +31,7 @@
 namespace krys::web
 {
   LegacyRenderSVGResourceMasker::LegacyRenderSVGResourceMasker(SVGMaskElement &element,
-                                                               RenderStyle &&style) noexcept
+                                                               css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGResourceContainer(Type::LegacySVGResourceMasker, element, krys::move(style))
   {
   }
@@ -65,7 +65,7 @@ namespace krys::web
   }
 
   auto LegacyRenderSVGResourceMasker::ApplyResource(
-    RenderElement &renderer, const RenderStyle &, GraphicsContext *&context,
+    RenderElement &renderer, const css::ComputedStyle &, GraphicsContext *&context,
     KRYS_MAYBE_UNUSED EnumSet<RenderSVGResourceMode> resourceMode) noexcept -> EnumSet<ApplyResult>
   {
     krys_debug_assert(context);

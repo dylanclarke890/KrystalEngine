@@ -98,7 +98,7 @@ namespace krys::web::html
                   TextControlSetValueSelection selection) noexcept final;
 
   private:
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateInputRenderer(RenderStyle &&style) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateInputRenderer(css::ComputedStyle &&style) noexcept final;
 
     /// @brief The shadow tree: the button that opens the chooser (`::file-selector-button`).
     void CreateShadowSubtree() noexcept final;

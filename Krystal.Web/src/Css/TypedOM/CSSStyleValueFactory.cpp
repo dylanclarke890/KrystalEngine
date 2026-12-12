@@ -347,8 +347,10 @@ namespace krys::web
                                    : CSSStyleValue::Create(krys::move(text));
   }
 
-  RefPtr<CSSStyleValue> CSSStyleValueFactory::ReifyCustomProperty(
-    Document &document, const css::computed::CustomProperty &property, const RenderStyle &style) noexcept
+  RefPtr<CSSStyleValue>
+    CSSStyleValueFactory::ReifyCustomProperty(Document &document,
+                                              const css::computed::CustomProperty &property,
+                                              const css::ComputedStyle &style) noexcept
   {
     auto textOf = [&]
     {

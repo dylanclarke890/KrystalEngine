@@ -68,7 +68,7 @@ namespace krys::web
     LayoutUnit _baseWidth;
 
   public:
-    RenderMathMLRoot(web::MathMLRootElement &element, RenderStyle &&style) noexcept;
+    RenderMathMLRoot(web::MathMLRootElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderMathMLRoot() noexcept override;
 
@@ -93,7 +93,7 @@ namespace krys::web
 
     KRYS_NODISCARD mathml::RootType GetRootType() const noexcept;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept final;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept final;
 
     void ComputePreferredLogicalWidths() noexcept final;
 

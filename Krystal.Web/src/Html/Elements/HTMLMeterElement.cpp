@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLMeterElement.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Css/UserAgentStyleSheets.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
@@ -10,7 +11,6 @@
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderMeter.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 #include <numeric>
 
@@ -193,7 +193,7 @@ namespace krys::web
     }
   }
 
-  RenderPtr<RenderElement> HTMLMeterElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> HTMLMeterElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     if (!RenderTheme::Singleton().SupportsMeter(style.UsedAppearance()))
     {

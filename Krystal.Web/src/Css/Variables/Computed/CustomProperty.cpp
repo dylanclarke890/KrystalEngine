@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
@@ -33,7 +34,6 @@
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css::computed
 {
@@ -52,7 +52,7 @@ namespace krys::web::css::computed
       { return value == std::get<CustomPropertyValueList>(other._value); });
   }
 
-  CSSOMString CustomProperty::PropertyValueSerialisation(const RenderStyle &style) const noexcept
+  CSSOMString CustomProperty::PropertyValueSerialisation(const ComputedStyle &style) const noexcept
   {
     StringBuilder builder;
     PropertyValueSerialisation(builder, style);
@@ -60,7 +60,7 @@ namespace krys::web::css::computed
   }
 
   void CustomProperty::PropertyValueSerialisation(StringBuilder &builder,
-                                                  const RenderStyle &style) const noexcept
+                                                  const ComputedStyle &style) const noexcept
   {
     auto serialiseValue = [&](const CustomPropertyValue &value)
     {
@@ -91,7 +91,7 @@ namespace krys::web::css::computed
   }
 
   CSSOMString
-    CustomProperty::PropertyValueSerialisationForTokenization(const RenderStyle &style) const noexcept
+    CustomProperty::PropertyValueSerialisationForTokenization(const ComputedStyle &style) const noexcept
   {
     StringBuilder builder;
     PropertyValueSerialisationForTokenization(builder, style);
@@ -99,7 +99,7 @@ namespace krys::web::css::computed
   }
 
   void CustomProperty::PropertyValueSerialisationForTokenization(StringBuilder &builder,
-                                                                 const RenderStyle &style) const noexcept
+                                                                 const ComputedStyle &style) const noexcept
   {
     // `PropertyValueSerialisationForTokenization` differs from `PropertyValueSerialisation` only in how it
     // handles custom `color` values:
@@ -147,7 +147,8 @@ namespace krys::web::css::computed
       {
         if (!_cachedTokens)
         {
-          InputStream input {PropertyValueSerialisationForTokenization(RenderStyle::DefaultStyleSingleton())};
+          InputStream input {
+            PropertyValueSerialisationForTokenization(ComputedStyle::DefaultStyleSingleton())};
           Tokenizer tokenizer {input};
           std::ignore = tokenizer.PumpTokenizer();
           _cachedTokens = VariableData::Create(tokenizer.Tokens());

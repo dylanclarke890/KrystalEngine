@@ -41,7 +41,7 @@ namespace krys::web
     Timer _animationTimer;
 
   public:
-    RenderProgress(HTMLElement &, RenderStyle &&) noexcept;
+    RenderProgress(HTMLElement &, css::ComputedStyle &&) noexcept;
 
     ~RenderProgress() noexcept override;
 

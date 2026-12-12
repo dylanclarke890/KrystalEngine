@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Dom/Nodes/ElementRareData.hpp"
 #include "Krystal.Web/Animation/ElementAnimationRareData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/TypedOM/StylePropertyMap.hpp"
 #include "Krystal.Web/Dom/Collections/DOMStringMap.hpp"
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
@@ -9,7 +10,6 @@
 #include "Krystal.Web/Html/CustomElements/CustomStateSet.hpp"
 #include "Krystal.Web/Html/Interaction/PopoverData.hpp"
 #include "Krystal.Web/IntersectionObserver/IntersectionObserver.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/ResizeObserver/ResizeObserver.hpp"
 
 namespace krys::web::dom
@@ -73,12 +73,12 @@ namespace krys::web::dom
     _popoverData = krys::move(popoverData);
   }
 
-  void ElementRareData::SetComputedStyle(UniquePtr<RenderStyle> style) noexcept
+  void ElementRareData::SetComputedStyle(UniquePtr<css::ComputedStyle> style) noexcept
   {
     _computedStyle = krys::move(style);
   }
 
-  void ElementRareData::SetDisplayContentsOrNoneStyle(UniquePtr<RenderStyle> style) noexcept
+  void ElementRareData::SetDisplayContentsOrNoneStyle(UniquePtr<css::ComputedStyle> style) noexcept
   {
     _displayContentsOrNoneStyle = krys::move(style);
   }

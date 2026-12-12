@@ -48,6 +48,7 @@
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   class StyleOriginatedTimelinesController;
 }
 
@@ -246,7 +247,6 @@ namespace krys::web
   class PointerEvent;
   class ProcessingInstruction;
   class RenderElement;
-  class RenderStyle;
   class RenderTreeUpdater;
   class RenderView;
   class ResizeObserver;
@@ -461,9 +461,9 @@ namespace krys::web
     // Renderer updates (of text) that the next style resolution applies.
     UniquePtr<css::StyleUpdate> _pendingRenderTreeUpdate;
 
-    mutable UniquePtr<RenderStyle> _initialContainingBlockStyle;
+    mutable UniquePtr<css::ComputedStyle> _initialContainingBlockStyle;
     // The style the render view would have, for a document without one; `RenderTreeUpdater` keeps it here.
-    UniquePtr<RenderStyle> _renderViewStyle;
+    UniquePtr<css::ComputedStyle> _renderViewStyle;
     mutable RefPtr<css::specified::calc::RandomCachingKeyMap> _randomCachingKeyMap;
     bool _hasStyleWithViewportUnits {false};
     mutable DOMString _uniqueIdentifier;
@@ -844,7 +844,7 @@ namespace krys::web
 
     /// @brief The colour of `-webkit-link`: the `<body link>` colour, or the keyword's.
     /// @see https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-linkcolor
-    KRYS_NODISCARD Colour LinkColor(const RenderStyle &style) const noexcept;
+    KRYS_NODISCARD Colour LinkColor(const css::ComputedStyle &style) const noexcept;
 
     /// @brief Sets the colours of `<body link>` and `<body alink>`; the `Reset` forms go back to the
     /// keywords'.
@@ -1684,11 +1684,11 @@ namespace krys::web
     KRYS_NODISCARD RefPtr<Element> ScrollingElementForAPI() noexcept;
 
     /// @brief Converts absolute quads (or rects) to the client coordinates of the CSSOM View APIs.
-    void ConvertAbsoluteToClientQuads(List<QuadF> &quads, const RenderStyle &style) const noexcept;
+    void ConvertAbsoluteToClientQuads(List<QuadF> &quads, const css::ComputedStyle &style) const noexcept;
 
-    void ConvertAbsoluteToClientRects(List<RectF> &rects, const RenderStyle &style) const noexcept;
+    void ConvertAbsoluteToClientRects(List<RectF> &rects, const css::ComputedStyle &style) const noexcept;
 
-    void ConvertAbsoluteToClientRect(RectF &rect, const RenderStyle &style) const noexcept;
+    void ConvertAbsoluteToClientRect(RectF &rect, const css::ComputedStyle &style) const noexcept;
 
 #pragma endregion
 
@@ -2047,12 +2047,12 @@ namespace krys::web
     /// adjustments.
     // FIXME: Created on first use if the document hasn't resolved its style (style resolution keeps it up to
     // date), as resolvers are used outside style resolution.
-    KRYS_NODISCARD const RenderStyle *InitialContainingBlockStyle() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle *InitialContainingBlockStyle() const noexcept;
 
     /// @brief The used style of the initial containing block: its computed style, with the writing mode and
     /// direction propagated from the document element or `<body>`.
     // FIXME: The style of the render view.
-    KRYS_NODISCARD const RenderStyle &RenderViewStyle() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle &RenderViewStyle() const noexcept;
 
     /// @brief Resolves the styles of the elements that need resolving and applies them.
     void ResolveStyle(ResolveStyleType type = ResolveStyleType::Normal) noexcept;
@@ -2136,8 +2136,8 @@ namespace krys::web
 
     /// @brief The style of @p element (or of one of its pseudo-elements) inheriting from @p parentStyle,
     /// resolved outside style resolution.
-    KRYS_NODISCARD UniquePtr<RenderStyle> StyleForElementIgnoringPendingStylesheets(
-      Element &element, const RenderStyle *parentStyle,
+    KRYS_NODISCARD UniquePtr<css::ComputedStyle> StyleForElementIgnoringPendingStylesheets(
+      Element &element, const css::ComputedStyle *parentStyle,
       const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier = null) noexcept;
 
     /// @brief The document's font selector, which resolves the families its styles name.
@@ -2295,7 +2295,7 @@ namespace krys::web
     }
 
     /// @brief The colour of `-webkit-activelink`: the `<body alink>` colour, or the keyword's.
-    KRYS_NODISCARD Colour ActiveLinkColor(const RenderStyle &style) const noexcept;
+    KRYS_NODISCARD Colour ActiveLinkColor(const css::ComputedStyle &style) const noexcept;
 
     void SetActiveLinkColor(const Colour &color) noexcept
     {
@@ -2309,14 +2309,14 @@ namespace krys::web
     /// @brief The colour schemes @p style uses: its `color-scheme`, or the document's (from
     /// `<meta name="color-scheme">`) when that's `normal`.
     KRYS_NODISCARD EnumSet<css::computed::ColorSchemeValue>
-      ResolvedColorScheme(const RenderStyle *style) const noexcept;
+      ResolvedColorScheme(const css::ComputedStyle *style) const noexcept;
 
     /// @brief Whether @p style is drawn with the dark appearance: when its colour schemes are dark only, or
     /// include dark and the page is dark.
-    KRYS_NODISCARD bool UseDarkAppearance(const RenderStyle *style) const noexcept;
+    KRYS_NODISCARD bool UseDarkAppearance(const css::ComputedStyle *style) const noexcept;
 
     /// @brief The options system and keyword colours are resolved with for @p style.
-    KRYS_NODISCARD css::ColorOptions StyleColorOptions(const RenderStyle *style) const noexcept;
+    KRYS_NODISCARD css::ColorOptions StyleColorOptions(const css::ComputedStyle *style) const noexcept;
 
     /// @brief Sets the document's colour schemes from a `<meta name="color-scheme">`'s content.
     void ProcessColorScheme(DOMStringView colorScheme) noexcept;

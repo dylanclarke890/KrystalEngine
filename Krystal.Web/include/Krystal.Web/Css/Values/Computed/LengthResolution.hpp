@@ -34,16 +34,15 @@
 namespace krys::web
 {
   class FontCascade;
-  class RenderStyle;
   class RenderView;
 }
 
 namespace krys::web::css
 {
-  class ToLengthConversionData;
-
+  class ComputedStyle;
   enum class LengthUnit : uint8;
   enum class PropertyId : uint16;
+  class ToLengthConversionData;
 }
 
 namespace krys::web::css
@@ -109,5 +108,5 @@ namespace krys::web::css
 
   // True if `ComputeNonCalcLengthDouble` would produce identical results when resolved against both these
   // styles.
-  KRYS_NODISCARD bool EqualForLengthResolution(const RenderStyle &, const RenderStyle &) noexcept;
+  KRYS_NODISCARD bool EqualForLengthResolution(const ComputedStyle &, const ComputedStyle &) noexcept;
 }

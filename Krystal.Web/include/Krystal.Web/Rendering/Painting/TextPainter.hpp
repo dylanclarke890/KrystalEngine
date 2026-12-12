@@ -29,12 +29,16 @@
 #include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class FontCascade;
   class GraphicsContext;
   class RenderCombineText;
-  class RenderStyle;
   struct TextRun;
 
   /// @brief The transform turning @p boxRect a quarter turn in @p direction about its top left corner's
@@ -54,7 +58,7 @@ namespace krys::web
   private:
     GraphicsContext &_context;
     const FontCascade &_font;
-    const RenderStyle &_renderStyle;
+    const css::ComputedStyle &_renderStyle;
     TextPaintStyle _style;
     StringAtom _emphasisMark;
     const css::computed::TextShadow &_shadow;
@@ -62,7 +66,7 @@ namespace krys::web
     const RenderCombineText *_combinedText;
 
   public:
-    TextPainter(GraphicsContext &context, const FontCascade &font, const RenderStyle &renderStyle,
+    TextPainter(GraphicsContext &context, const FontCascade &font, const css::ComputedStyle &renderStyle,
                 TextPaintStyle textPaintStyle, const css::computed::TextShadow &shadow,
                 StringAtom emphasisMark, float emphasisMarkOffset,
                 const RenderCombineText *combinedText = nullptr) noexcept;
@@ -106,7 +110,7 @@ namespace krys::web
     bool _didSaveContext : 1 {false};
 
   public:
-    ShadowApplier(const RenderStyle &renderStyle, GraphicsContext &context,
+    ShadowApplier(const css::ComputedStyle &renderStyle, GraphicsContext &context,
                   const css::computed::SingleTextShadow *shadow, const RectF &textRect,
                   bool isLastShadowIteration, bool lastShadowIterationShouldDrawText = true,
                   bool opaque = false, bool ignoreWritingMode = false) noexcept;

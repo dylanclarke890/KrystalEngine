@@ -283,7 +283,7 @@ namespace krys::web
 
     KRYS_NODISCARD GraphicsLayer *FixedRootBackgroundLayer() const noexcept;
 
-    void RootOrBodyStyleChanged(RenderElement &renderer, const RenderStyle *oldStyle) noexcept;
+    void RootOrBodyStyleChanged(RenderElement &renderer, const css::ComputedStyle *oldStyle) noexcept;
 
     // Called after the view transparency, or the document or base background color change.
     void RootBackgroundColorOrTransparencyChanged() noexcept;
@@ -298,7 +298,7 @@ namespace krys::web
     void LayerWillBeRemoved(RenderLayer &parent, RenderLayer &child) noexcept;
 
     void LayerStyleChanged(css::StyleDifference diff, RenderLayer &layer,
-                           const RenderStyle *oldStyle) noexcept;
+                           const css::ComputedStyle *oldStyle) noexcept;
 
     void LayerGainedCompositedScrollableOverflow(RenderLayer &layer) noexcept;
 
@@ -600,8 +600,8 @@ namespace krys::web
                                                         const RenderLayer &compositedAncestor) noexcept;
 
     KRYS_NODISCARD static bool
-      StyleChangeMayAffectIndirectCompositingReasons(const RenderStyle &oldStyle,
-                                                     const RenderStyle &newStyle) noexcept;
+      StyleChangeMayAffectIndirectCompositingReasons(const css::ComputedStyle &oldStyle,
+                                                     const css::ComputedStyle &newStyle) noexcept;
 
     KRYS_NODISCARD static LayoutRoundedRect
       ParentRelativeScrollableRect(const RenderLayer &layer, const RenderLayer *ancestorLayer) noexcept;

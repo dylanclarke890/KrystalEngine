@@ -27,6 +27,7 @@
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/Css/Tables/Computed/TablesQueries.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/AutoTableLayout.hpp"
 #include "Krystal.Web/Rendering/Tables/FixedTableLayout.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCaption.hpp"
@@ -77,14 +77,14 @@ namespace krys::web
     }
   }
 
-  RenderTable::RenderTable(Type type, Element &element, RenderStyle &&style) noexcept
+  RenderTable::RenderTable(Type type, Element &element, css::ComputedStyle &&style) noexcept
       : RenderBlock(type, element, krys::move(style), {}), _columnPos(1, 0_lu)
   {
     SetChildrenInline(false);
     krys_debug_assert(IsRenderTable());
   }
 
-  RenderTable::RenderTable(Type type, Document &document, RenderStyle &&style) noexcept
+  RenderTable::RenderTable(Type type, Document &document, css::ComputedStyle &&style) noexcept
       : RenderBlock(type, document, krys::move(style), {}), _columnPos(1, 0_lu)
   {
     SetChildrenInline(false);
@@ -161,7 +161,7 @@ namespace krys::web
     return _head.get();
   }
 
-  void RenderTable::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderTable::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBlock::StyleDidChange(diff, oldStyle);
     PropagateStyleToAnonymousChildren(StylePropagationType::AllChildren);
@@ -422,7 +422,7 @@ namespace krys::web
     }
   }
 
-  // This method takes a RenderStyle's logical width, min-width, or max-width length and computes its actual
+  // This method takes a ComputedStyle's logical width, min-width, or max-width length and computes its actual
   // value.
   template <typename TSize>
   LayoutUnit RenderTable::ConvertStyleLogicalWidthToComputedWidth(const TSize &styleLogicalWidth,
@@ -843,7 +843,8 @@ namespace krys::web
   }
 
   void RenderTable::InvalidateCollapsedBordersAfterStyleChangeIfNeeded(
-    const RenderStyle &oldStyle, const RenderStyle &newStyle, RenderTableCell *cellWithStyleChange) noexcept
+    const css::ComputedStyle &oldStyle, const css::ComputedStyle &newStyle,
+    RenderTableCell *cellWithStyleChange) noexcept
   {
     auto shouldInvalidate = [&]
     {

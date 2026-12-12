@@ -49,6 +49,11 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Document;
@@ -56,7 +61,6 @@ namespace krys::web
   class RenderBox;
   class RenderBoxModelObject;
   class RenderElement;
-  class RenderStyle;
   class RenderView;
 
   /// @brief A scroller's scroll position, or the viewport's (without a scroller), when an anchor-positioned
@@ -273,7 +277,7 @@ namespace krys::web::css
     static void UpdateScrollAdjustments(RenderView &) noexcept;
 
     static void
-      UpdateAnchorPositionedStateForDefaultAnchorAndPositionVisibility(web::Element &, const RenderStyle &,
+      UpdateAnchorPositionedStateForDefaultAnchorAndPositionVisibility(web::Element &, const ComputedStyle &,
                                                                        AnchorPositionedStates &) noexcept;
 
     KRYS_NODISCARD static LayoutRect
@@ -287,11 +291,11 @@ namespace krys::web::css
     KRYS_NODISCARD static AnchorToAnchorPositionedMap
       MakeAnchorPositionedForAnchorMap(AnchorPositionedToAnchorMap &) noexcept;
 
-    KRYS_NODISCARD static bool IsAnchorPositioned(const RenderStyle &) noexcept;
+    KRYS_NODISCARD static bool IsAnchorPositioned(const ComputedStyle &) noexcept;
 
-    KRYS_NODISCARD static bool IsStyleTimeAnchorPositioned(const RenderStyle &) noexcept;
+    KRYS_NODISCARD static bool IsStyleTimeAnchorPositioned(const ComputedStyle &) noexcept;
 
-    KRYS_NODISCARD static bool IsLayoutTimeAnchorPositioned(const RenderStyle &) noexcept;
+    KRYS_NODISCARD static bool IsLayoutTimeAnchorPositioned(const ComputedStyle &) noexcept;
 
     KRYS_NODISCARD static PropertyId
       ResolvePositionTryFallbackProperty(PropertyId, WritingMode,
@@ -309,11 +313,11 @@ namespace krys::web::css
     KRYS_NODISCARD static bool
       IsDefaultAnchorInvisibleOrClippedByInterveningBoxes(const RenderBox &anchoredBox) noexcept;
 
-    KRYS_NODISCARD static computed::ScopedName DefaultAnchorName(const RenderStyle &) noexcept;
+    KRYS_NODISCARD static computed::ScopedName DefaultAnchorName(const ComputedStyle &) noexcept;
 
-    KRYS_NODISCARD static bool IsAnchor(const RenderStyle &) noexcept;
+    KRYS_NODISCARD static bool IsAnchor(const ComputedStyle &) noexcept;
 
-    KRYS_NODISCARD static bool IsImplicitAnchor(const RenderStyle &) noexcept;
+    KRYS_NODISCARD static bool IsImplicitAnchor(const ComputedStyle &) noexcept;
 
     KRYS_NODISCARD static RenderBoxModelObject *DefaultAnchorForBox(const RenderBox &) noexcept;
 
@@ -335,7 +339,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD static AnchorPositionedKey KeyForElementOrPseudoElement(const web::Element &) noexcept;
 
-    static void AddAnchorFunctionScrollCompensatedAxis(RenderStyle &, const RenderBox &anchored,
+    static void AddAnchorFunctionScrollCompensatedAxis(ComputedStyle &, const RenderBox &anchored,
                                                        const RenderBoxModelObject &anchor, BoxAxis) noexcept;
   };
 }

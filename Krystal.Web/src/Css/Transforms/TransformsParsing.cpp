@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/Transforms/TransformsParsing.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
@@ -37,7 +38,6 @@
 #include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include <tuple>
 
 namespace krys::web::css::parse_property
@@ -68,7 +68,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    auto dummyStyle = RenderStyle::Create();
+    auto dummyStyle = ComputedStyle::Create();
     auto dummyState = CreateUnique<StyleBuilderState>(dummyStyle);
 
     if (!CollectDependencies(*parsedValue)

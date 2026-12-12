@@ -85,7 +85,7 @@ namespace krys::web
     return StyleCrossfadeImage::Create(_from, _to, newPercentage);
   }
 
-  css::specified::Image StyleCrossfadeImage::ToSpecified(const RenderStyle &style) const noexcept
+  css::specified::Image StyleCrossfadeImage::ToSpecified(const css::ComputedStyle &style) const noexcept
   {
     auto source = [&](const RefPtr<StyleImage> &image)
     {

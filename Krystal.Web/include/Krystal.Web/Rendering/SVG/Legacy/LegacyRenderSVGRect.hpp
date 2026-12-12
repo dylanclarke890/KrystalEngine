@@ -39,7 +39,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(LegacyRenderSVGRect);
 
   public:
-    LegacyRenderSVGRect(SVGRectElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGRect(SVGRectElement &, css::ComputedStyle &&) noexcept;
 
     ~LegacyRenderSVGRect() noexcept override;
 

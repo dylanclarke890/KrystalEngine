@@ -49,9 +49,10 @@
 
 namespace krys::web
 {
-  RenderView::RenderView(Document &document, RenderStyle &&style) noexcept
+  RenderView::RenderView(Document &document, css::ComputedStyle &&style) noexcept
       : RenderBlockFlow(Type::View, document, krys::move(style)), _frameView(*document.View()),
-        _initialContainingBlock(CreateUnique<layout::InitialContainingBlock>(RenderStyle::Clone(Style()))),
+        _initialContainingBlock(
+          CreateUnique<layout::InitialContainingBlock>(css::ComputedStyle::Clone(Style()))),
         _layoutState(CreateUnique<layout::LayoutState>(
           document, *_initialContainingBlock, layout::LayoutState::Type::Primary,
           layout_integration::LayoutWithFormattingContextForBox,
@@ -81,7 +82,7 @@ namespace krys::web
     krys_debug_assert_msg(!_rendererCount, "All renderers should be in the process of being deleted.");
   }
 
-  bool RenderView::IsChildAllowed(const RenderObject &child, const RenderStyle &) const noexcept
+  bool RenderView::IsChildAllowed(const RenderObject &child, const css::ComputedStyle &) const noexcept
   {
     return child.IsRenderBox();
   }
@@ -91,22 +92,22 @@ namespace krys::web
     return _frameView.Frame().PageZoomFactor();
   }
 
-  SizeF RenderView::SizeForCSSSmallViewportUnits(const RenderStyle *rootStyle) const noexcept
+  SizeF RenderView::SizeForCSSSmallViewportUnits(const css::ComputedStyle *rootStyle) const noexcept
   {
     return _frameView.SizeForCSSSmallViewportUnits(rootStyle);
   }
 
-  SizeF RenderView::SizeForCSSLargeViewportUnits(const RenderStyle *rootStyle) const noexcept
+  SizeF RenderView::SizeForCSSLargeViewportUnits(const css::ComputedStyle *rootStyle) const noexcept
   {
     return _frameView.SizeForCSSLargeViewportUnits(rootStyle);
   }
 
-  SizeF RenderView::SizeForCSSDynamicViewportUnits(const RenderStyle *rootStyle) const noexcept
+  SizeF RenderView::SizeForCSSDynamicViewportUnits(const css::ComputedStyle *rootStyle) const noexcept
   {
     return _frameView.SizeForCSSDynamicViewportUnits(rootStyle);
   }
 
-  SizeF RenderView::SizeForCSSDefaultViewportUnits(const RenderStyle *rootStyle) const noexcept
+  SizeF RenderView::SizeForCSSDefaultViewportUnits(const css::ComputedStyle *rootStyle) const noexcept
   {
     return _frameView.SizeForCSSDefaultViewportUnits(rootStyle);
   }

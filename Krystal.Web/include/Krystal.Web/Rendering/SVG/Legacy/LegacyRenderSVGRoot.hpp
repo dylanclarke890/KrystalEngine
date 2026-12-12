@@ -55,7 +55,7 @@ namespace krys::web
     bool _hasBoxDecorations : 1 {false};
 
   public:
-    LegacyRenderSVGRoot(SVGSvgElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGRoot(SVGSvgElement &, css::ComputedStyle &&) noexcept;
 
     ~LegacyRenderSVGRoot() noexcept override;
 
@@ -134,7 +134,7 @@ namespace krys::web
 
     void WillBeRemovedFromTree() noexcept override;
 
-    void StyleDidChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference, const css::ComputedStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD const AffineTransform &LocalToParentTransform() const noexcept override;
 

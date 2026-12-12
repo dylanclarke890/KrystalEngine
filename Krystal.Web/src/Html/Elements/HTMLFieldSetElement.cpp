@@ -153,7 +153,7 @@ namespace krys::web
     _invalidDescendants.erase(position);
   }
 
-  RenderPtr<RenderElement> HTMLFieldSetElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> HTMLFieldSetElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     // An inline or table display still gives a fieldset a block container.
     return RenderElement::CreateFor(*this, krys::move(style),

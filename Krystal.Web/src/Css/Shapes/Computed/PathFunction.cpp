@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Shapes/Computed/PathFunction.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 
 #include "Krystal.Core/Containers/TinyLRUCache.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"

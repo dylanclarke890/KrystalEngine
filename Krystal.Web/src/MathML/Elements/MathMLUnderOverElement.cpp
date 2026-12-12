@@ -69,7 +69,7 @@ namespace krys::web
     MathMLScriptsElement::AttributeChanged(name, oldValue, value);
   }
 
-  RenderPtr<RenderElement> MathMLUnderOverElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> MathMLUnderOverElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     krys_debug_assert(HasTagName(TagName::munder) || HasTagName(TagName::mover)
                       || HasTagName(TagName::munderover));

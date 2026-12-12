@@ -655,7 +655,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghands.hpp
   include/Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp
   include/Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp
-  include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+ConstructionInlines.hpp
   include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp
   include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp
   include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp
@@ -3699,6 +3698,7 @@ set(KRYSTAL_WEB_PLATFORM_SOURCES
 
 set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Adwaita/RenderThemeAdwaita.hpp
+  include/Krystal.Web/Rendering/AnonymousStyle.hpp
   include/Krystal.Web/Rendering/BaselineAlignment.hpp
   include/Krystal.Web/Rendering/BlockStepSizing.hpp
   include/Krystal.Web/Rendering/FloatingObjects.hpp
@@ -3839,9 +3839,6 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Style/GridArea.hpp
   include/Krystal.Web/Rendering/Style/GridSpan.hpp
   include/Krystal.Web/Rendering/Style/LineBoxSizing.hpp
-  include/Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp
-  include/Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp
-  include/Krystal.Web/Rendering/Style/RenderStyle.hpp
   include/Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp
   include/Krystal.Web/Rendering/Style/StyleBorderImageData.hpp
   include/Krystal.Web/Rendering/Style/StyleCachedImage.hpp
@@ -3948,6 +3945,7 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
 
 set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Adwaita/RenderThemeAdwaita.cpp
+  src/Rendering/AnonymousStyle.cpp
   src/Rendering/BaselineAlignment.cpp
   src/Rendering/BlockStepSizing.cpp
   src/Rendering/FloatingObjects.cpp
@@ -4066,7 +4064,6 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Style/GridSpan.cpp
   src/Css/AnchorPosition/Computed/PositionTryOrder.cpp
   src/Css/AnchorPosition/Computed/PositionVisibility.cpp
-  src/Rendering/Style/RenderStyle.cpp
   src/Rendering/Style/StyleBackdropFilterData.cpp
   src/Rendering/Style/StyleBorderImageData.cpp
   src/Rendering/Style/StyleCachedImage.cpp
@@ -4561,11 +4558,10 @@ target_precompile_headers(Krystal.Web
     include/Krystal.Web/Dom/Types/ExceptionOr.hpp
     include/Krystal.Web/Dom/Types/USVString.hpp
 
-    include/Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp
-    include/Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp
+    include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp
+    include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp
 
     include/Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp
-    include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp
     include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp
     include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustomInlines.hpp
     include/Krystal.Web/Css/Resolution/StyleResolver.hpp

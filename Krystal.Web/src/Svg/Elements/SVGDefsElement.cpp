@@ -35,7 +35,7 @@ namespace krys::web
     return SVGTests::IsValid();
   }
 
-  RenderPtr<RenderElement> SVGDefsElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGDefsElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGHiddenContainer>(RenderObject::Type::LegacySVGHiddenContainer, *this,
                                                           krys::move(style));

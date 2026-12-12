@@ -32,10 +32,13 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
-  class RenderStyle;
-
   /// @brief One side of a border (or outline) as painting sees it: its width, colour and style, and whether
   /// it's there at all.
   class BorderEdge
@@ -116,12 +119,12 @@ namespace krys::web
   using BorderEdges = RectEdges<BorderEdge>;
 
   // inflation is only added to edges with non-zero widths.
-  KRYS_NODISCARD BorderEdges GetBorderEdges(const RenderStyle &, float deviceScaleFactor,
+  KRYS_NODISCARD BorderEdges GetBorderEdges(const css::ComputedStyle &, float deviceScaleFactor,
                                             RectEdges<bool> closedEdges = RectEdges<bool> {true},
                                             LayoutSize inflation = {},
                                             bool setColorsToBlack = false) noexcept;
 
-  KRYS_NODISCARD BorderEdges GetBorderEdgesForOutline(const RenderStyle &, css::computed::BorderStyle,
+  KRYS_NODISCARD BorderEdges GetBorderEdgesForOutline(const css::ComputedStyle &, css::computed::BorderStyle,
                                                       float deviceScaleFactor) noexcept;
 
   KRYS_NODISCARD inline bool EdgesShareColor(const BorderEdge &firstEdge,

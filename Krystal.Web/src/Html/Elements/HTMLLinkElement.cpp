@@ -781,7 +781,7 @@ namespace krys::web
     }
 
     auto &document = NodeDocument();
-    Maybe<RenderStyle> documentStyle;
+    Maybe<css::ComputedStyle> documentStyle;
     if (document.HasLivingRenderTree())
     {
       documentStyle = css::ResolveForDocument(document);

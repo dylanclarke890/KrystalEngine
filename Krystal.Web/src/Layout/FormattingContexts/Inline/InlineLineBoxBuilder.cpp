@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBoxBuilder.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Inline/Computed/TextEdge.hpp"
 #include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
@@ -33,7 +34,6 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout
 {
@@ -196,7 +196,7 @@ namespace krys::web::layout
     return GetFormattingContext().Root();
   }
 
-  const RenderStyle &LineBoxBuilder::RootStyle() const noexcept
+  const css::ComputedStyle &LineBoxBuilder::RootStyle() const noexcept
   {
     return IsFirstFormattedLine() ? RootBox().FirstLineStyle() : RootBox().Style();
   }
@@ -278,7 +278,7 @@ namespace krys::web::layout
 
   TextUtil::FallbackFontList LineBoxBuilder::CollectFallbackFonts(const InlineLevelBox &parentInlineBox,
                                                                   const Line::Run &run,
-                                                                  const RenderStyle &style) noexcept
+                                                                  const css::ComputedStyle &style) noexcept
   {
     krys_debug_assert(parentInlineBox.IsInlineBox());
     auto &inlineTextBox = Downcast<InlineTextBox>(run.LayoutBox());
@@ -557,7 +557,7 @@ namespace krys::web::layout
     auto &rootInlineBox = lineBox.RootInlineBox();
     SetVerticalPropertiesForInlineLevelBox(lineBox, rootInlineBox);
 
-    auto styleToUse = [&](const Box &layoutBox) -> const RenderStyle &
+    auto styleToUse = [&](const Box &layoutBox) -> const css::ComputedStyle &
     {
       return IsFirstFormattedLine() ? layoutBox.FirstLineStyle() : layoutBox.Style();
     };
@@ -832,7 +832,7 @@ namespace krys::web::layout
 
     auto lineNeedsIdeographicBaseline = [&]
     {
-      auto styleToUse = [&](const InlineLevelBox &inlineLevelBox) -> const RenderStyle &
+      auto styleToUse = [&](const InlineLevelBox &inlineLevelBox) -> const css::ComputedStyle &
       {
         return IsFirstFormattedLine() ? inlineLevelBox.LayoutBox().FirstLineStyle()
                                       : inlineLevelBox.LayoutBox().Style();
@@ -843,7 +843,7 @@ namespace krys::web::layout
         return false;
       }
 
-      auto primaryFontRequiresIdeographicBaseline = [&](const RenderStyle &style)
+      auto primaryFontRequiresIdeographicBaseline = [&](const css::ComputedStyle &style)
       {
         return style.GetFontDescription().Orientation == FontOrientation::Vertical;
       };

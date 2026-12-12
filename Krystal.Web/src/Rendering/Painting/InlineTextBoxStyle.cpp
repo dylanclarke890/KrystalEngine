@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Inline/Computed/TextEdge.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAnchorElement.hpp"
 #include "Krystal.Web/Infra/TagName.hpp"
@@ -32,7 +33,6 @@
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
@@ -40,7 +40,7 @@ namespace krys::web
   {
     struct UnderlineOffsetArguments
     {
-      const RenderStyle &LineStyle;
+      const css::ComputedStyle &LineStyle;
       Maybe<TextUnderlinePositionUnder> TextUnderlinePositionUnder;
     };
 
@@ -201,7 +201,7 @@ namespace krys::web
       return contentBoxHeight;
     }
 
-    KRYS_NODISCARD float DefaultGap(const RenderStyle &style) noexcept
+    KRYS_NODISCARD float DefaultGap(const css::ComputedStyle &style) noexcept
     {
       // This represents the gap between the baseline and the closest edge of the underline.
       const float textDecorationBaseFontSize = 16.f;
@@ -260,7 +260,7 @@ namespace krys::web
       return underlineOffset;
     }
 
-    KRYS_NODISCARD GlyphOverflow ComputedInkOverflowForDecorations(const RenderStyle &lineStyle,
+    KRYS_NODISCARD GlyphOverflow ComputedInkOverflowForDecorations(const css::ComputedStyle &lineStyle,
                                                                    Maybe<float> underlineOffset) noexcept
     {
       // Compensate for the integral ceiling in GraphicsContext::computeLineBoundsAndAntialiasingModeForText()
@@ -356,7 +356,7 @@ namespace krys::web
     return result;
   }
 
-  bool IsAlignedForUnder(const RenderStyle &decoratingBoxStyle) noexcept
+  bool IsAlignedForUnder(const css::ComputedStyle &decoratingBoxStyle) noexcept
   {
     auto underlinePosition = decoratingBoxStyle.TextUnderlinePosition();
     if (underlinePosition.IsUnder())
@@ -383,7 +383,7 @@ namespace krys::web
     krys_unreachable();
   }
 
-  GlyphOverflow InkOverflowForDecorations(const RenderStyle &style,
+  GlyphOverflow InkOverflowForDecorations(const css::ComputedStyle &style,
                                           TextUnderlinePositionUnder textUnderlinePositionUnder) noexcept
   {
     auto underlineOffset = style.TextDecorationLineInEffect().HasUnderline()
@@ -413,7 +413,7 @@ namespace krys::web
     return ComputedInkOverflowForDecorations(style, underlineOffset);
   }
 
-  GlyphOverflow InkOverflowForDecorations(const RenderStyle &style) noexcept
+  GlyphOverflow InkOverflowForDecorations(const css::ComputedStyle &style) noexcept
   {
     auto underlineOffset = style.TextDecorationLineInEffect().HasUnderline()
                              ? Maybe<float>(ComputedUnderlineOffset({style, {}}))
@@ -421,7 +421,7 @@ namespace krys::web
     return ComputedInkOverflowForDecorations(style, underlineOffset);
   }
 
-  float TextBoxEdgeAdjustmentForUnderline(const RenderStyle &style) noexcept
+  float TextBoxEdgeAdjustmentForUnderline(const css::ComputedStyle &style) noexcept
   {
     if (!style.GetWritingMode().IsHorizontal())
     {
@@ -460,7 +460,7 @@ namespace krys::web
   }
 
   float UnderlineOffsetForTextBoxPainting(const inline_iterator::InlineBox &inlineBox,
-                                          const RenderStyle &style) noexcept
+                                          const css::ComputedStyle &style) noexcept
   {
     auto underlineOffset = 0.f;
     if (!IsAlignedForUnder(style))
@@ -479,7 +479,7 @@ namespace krys::web
   }
 
   float OverlineOffsetForTextBoxPainting(const inline_iterator::InlineBox &inlineBox,
-                                         const RenderStyle &style) noexcept
+                                         const css::ComputedStyle &style) noexcept
   {
     if (!style.GetWritingMode().IsVerticalTypographic())
     {

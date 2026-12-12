@@ -34,6 +34,7 @@
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   class Property;
   struct ValueNumber;
 }
@@ -47,7 +48,6 @@ namespace krys::web
 {
   class CSSNumericValue;
   class Document;
-  class RenderStyle;
 
   /// @brief A style value, or a string to parse as one or more.
   using CSSStyleValueOrString = Variant<RefPtr<CSSStyleValue>, CSSOMString>;
@@ -68,7 +68,7 @@ namespace krys::web
     /// value.
     KRYS_NODISCARD static RefPtr<CSSStyleValue>
       ReifyCustomProperty(Document &document, const css::computed::CustomProperty &property,
-                          const RenderStyle &style) noexcept;
+                          const css::ComputedStyle &style) noexcept;
 
     /// @brief Parses @p cssText as a value of @p property, then reifies its first iteration, or each of them
     /// if

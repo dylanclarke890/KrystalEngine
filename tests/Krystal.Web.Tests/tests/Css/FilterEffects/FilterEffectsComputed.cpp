@@ -74,7 +74,7 @@ namespace krys::web::css::tests
       auto shadowFrom =
         Convert<css::computed::Filter, PropertyId::Filter>(u8"drop-shadow(0 0 0 currentcolor)");
       auto shadowTo = Convert<css::computed::Filter, PropertyId::Filter>(u8"drop-shadow(4px 2px 2px blue)");
-      auto white = RenderStyle::Create();
+      auto white = ComputedStyle::Create();
       white.SetColor(Colour {Colour::white});
       CHECK(Serialised(css::Blend(shadowFrom, shadowTo, css::lerp::Context {white, Style, 0.5}))
             == "drop-shadow(rgb(128, 128, 255) 2px 1px 1px)");

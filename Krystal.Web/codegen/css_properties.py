@@ -403,9 +403,9 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("medium-priority", allowed_types=[bool], default_value=False),
         Schema.Entry("sink-priority", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-parser", allowed_types=[bool], default_value=False),
-        Schema.Entry("skip-render-style-getter", allowed_types=[bool], default_value=False),
-        Schema.Entry("skip-render-style-initial", allowed_types=[bool], default_value=False),
-        Schema.Entry("skip-render-style-setter", allowed_types=[bool], default_value=False),
+        Schema.Entry("skip-computed-style-getter", allowed_types=[bool], default_value=False),
+        Schema.Entry("skip-computed-style-initial", allowed_types=[bool], default_value=False),
+        Schema.Entry("skip-computed-style-setter", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-style-builder", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-style-extractor", allowed_types=[bool], default_value=False),
         Schema.Entry("accepts-quirky-color", allowed_types=[bool], default_value=False),
@@ -430,38 +430,38 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("font-description-name-for-methods", allowed_types=[str]),
         Schema.Entry("font-description-setter", allowed_types=[str]),
         Schema.Entry(
-            "render-style-changed-for-animation-custom",
+            "computed-style-changed-for-animation-custom",
             allowed_types=[bool],
             default_value=False,
         ),
-        Schema.Entry("render-style-getter", allowed_types=[str]),
-        Schema.Entry("render-style-getter-constexpr", allowed_types=[bool], default_value=False),
-        Schema.Entry("render-style-getter-custom", allowed_types=[bool], default_value=False),
-        Schema.Entry("render-style-getter-exported", allowed_types=[bool], default_value=False),
-        Schema.Entry("render-style-getter-inline", allowed_types=[bool], default_value=True),
+        Schema.Entry("computed-style-getter", allowed_types=[str]),
+        Schema.Entry("computed-style-getter-constexpr", allowed_types=[bool], default_value=False),
+        Schema.Entry("computed-style-getter-custom", allowed_types=[bool], default_value=False),
+        Schema.Entry("computed-style-getter-exported", allowed_types=[bool], default_value=False),
+        Schema.Entry("computed-style-getter-inline", allowed_types=[bool], default_value=True),
         Schema.Entry(
-            "render-style-has-explicitly-set-storage-container",
+            "computed-style-has-explicitly-set-storage-container",
             allowed_types=[str],
             default_value="data",
         ),
-        Schema.Entry("render-style-has-explicitly-set-storage-name", allowed_types=[str]),
-        Schema.Entry("render-style-has-explicitly-set-storage-path", allowed_types=[list]),
-        Schema.Entry("render-style-initial", allowed_types=[str]),
-        Schema.Entry("render-style-initial-constexpr", allowed_types=[bool], default_value=False),
-        Schema.Entry("render-style-initial-custom", allowed_types=[bool], default_value=False),
-        Schema.Entry("render-style-name-for-methods", allowed_types=[str]),
-        Schema.Entry("render-style-setter", allowed_types=[str]),
-        Schema.Entry("render-style-setter-custom", allowed_types=[bool], default_value=False),
+        Schema.Entry("computed-style-has-explicitly-set-storage-name", allowed_types=[str]),
+        Schema.Entry("computed-style-has-explicitly-set-storage-path", allowed_types=[list]),
+        Schema.Entry("computed-style-initial", allowed_types=[str]),
+        Schema.Entry("computed-style-initial-constexpr", allowed_types=[bool], default_value=False),
+        Schema.Entry("computed-style-initial-custom", allowed_types=[bool], default_value=False),
+        Schema.Entry("computed-style-name-for-methods", allowed_types=[str]),
+        Schema.Entry("computed-style-setter", allowed_types=[str]),
+        Schema.Entry("computed-style-setter-custom", allowed_types=[bool], default_value=False),
         Schema.Entry(
-            "render-style-setter-returns-if-changed",
+            "computed-style-setter-returns-if-changed",
             allowed_types=[bool],
             default_value=False,
         ),
-        Schema.Entry("render-style-storage-container", allowed_types=[str], default_value="data"),
-        Schema.Entry("render-style-storage-kind", allowed_types=[str]),
-        Schema.Entry("render-style-storage-name", allowed_types=[str]),
-        Schema.Entry("render-style-storage-path", allowed_types=[list]),
-        Schema.Entry("render-style-type", allowed_types=[str]),
+        Schema.Entry("computed-style-storage-container", allowed_types=[str], default_value="data"),
+        Schema.Entry("computed-style-storage-kind", allowed_types=[str]),
+        Schema.Entry("computed-style-storage-name", allowed_types=[str]),
+        Schema.Entry("computed-style-storage-path", allowed_types=[list]),
+        Schema.Entry("computed-style-type", allowed_types=[str]),
         Schema.Entry("specified-type", allowed_types=[str]),
         Schema.Entry("style-builder-custom", allowed_types=[str]),
         Schema.Entry("style-extractor-custom", allowed_types=[bool], default_value=False),
@@ -494,9 +494,9 @@ class StylePropertyCodeGenProperties:
     sink_priority: bool
 
     skip_parser: bool
-    skip_render_style_getter: bool
-    skip_render_style_initial: bool
-    skip_render_style_setter: bool
+    skip_computed_style_getter: bool
+    skip_computed_style_initial: bool
+    skip_computed_style_setter: bool
     skip_style_builder: bool
     skip_style_extractor: bool
 
@@ -517,27 +517,27 @@ class StylePropertyCodeGenProperties:
     font_description_name_for_methods: str | None
     font_description_setter: str | None
 
-    render_style_changed_for_animation_custom: bool
-    render_style_getter: str | None
-    render_style_getter_constexpr: bool
-    render_style_getter_custom: bool
-    render_style_getter_exported: bool
-    render_style_getter_inline: bool
-    render_style_has_explicitly_set_storage_container: str
-    render_style_has_explicitly_set_storage_name: str | None
-    render_style_has_explicitly_set_storage_path: list | None
-    render_style_initial: str | None
-    render_style_initial_constexpr: bool
-    render_style_initial_custom: bool
-    render_style_name_for_methods: str | None
-    render_style_setter: str | None
-    render_style_setter_custom: bool
-    render_style_setter_returns_if_changed: bool
-    render_style_storage_container: str
-    render_style_storage_kind: str | None
-    render_style_storage_name: str | None
-    render_style_storage_path: list | None
-    render_style_type: str | None
+    computed_style_changed_for_animation_custom: bool
+    computed_style_getter: str | None
+    computed_style_getter_constexpr: bool
+    computed_style_getter_custom: bool
+    computed_style_getter_exported: bool
+    computed_style_getter_inline: bool
+    computed_style_has_explicitly_set_storage_container: str
+    computed_style_has_explicitly_set_storage_name: str | None
+    computed_style_has_explicitly_set_storage_path: list | None
+    computed_style_initial: str | None
+    computed_style_initial_constexpr: bool
+    computed_style_initial_custom: bool
+    computed_style_name_for_methods: str | None
+    computed_style_setter: str | None
+    computed_style_setter_custom: bool
+    computed_style_setter_returns_if_changed: bool
+    computed_style_storage_container: str
+    computed_style_storage_kind: str | None
+    computed_style_storage_name: str | None
+    computed_style_storage_path: list | None
+    computed_style_type: str | None
     # The specified type of a property that only takes keywords: an enum of them, or a variant.
     specified_type: str | None
 
@@ -558,37 +558,37 @@ class StylePropertyCodeGenProperties:
     def _complete_name_family(json_value: dict, family_name: str, property_name: PropertyName):
         if f"{family_name}-name-for-methods" not in json_value:
             json_value[f"{family_name}-name-for-methods"] = property_name.name_for_methods
-            if family_name in ("render-style", "font-description"):
+            if family_name in ("computed-style", "font-description"):
                 # Non-standard and internal properties keep their `-webkit-` or `-internal-` prefix but not in
                 # their accessor names.
                 json_value[f"{family_name}-name-for-methods"] = (
                     property_name.name_for_methods.replace("Webkit", "").removeprefix("Internal")
                 )
 
-        if family_name == "render-style":
-            StylePropertyCodeGenProperties._complete_render_style_name_family(json_value)
+        if family_name == "computed-style":
+            StylePropertyCodeGenProperties._complete_computed_style_name_family(json_value)
             return
 
         if f"{family_name}-setter" not in json_value:
             json_value[f"{family_name}-setter"] = "set" + json_value[f"{family_name}-name-for-methods"]
 
     @staticmethod
-    def _complete_render_style_name_family(json_value: dict):
+    def _complete_computed_style_name_family(json_value: dict):
         # The render style accessors are PascalCase (`Width()`, `SetWidth()`, `InitialWidth()`), and the storage is
         # named after the getter.
-        name = json_value["render-style-name-for-methods"]
+        name = json_value["computed-style-name-for-methods"]
 
-        if "render-style-getter" not in json_value:
-            json_value["render-style-getter"] = name
+        if "computed-style-getter" not in json_value:
+            json_value["computed-style-getter"] = name
 
-        if "render-style-storage-name" not in json_value:
-            json_value["render-style-storage-name"] = json_value["render-style-getter"]
+        if "computed-style-storage-name" not in json_value:
+            json_value["computed-style-storage-name"] = json_value["computed-style-getter"]
 
-        if "render-style-setter" not in json_value:
-            json_value["render-style-setter"] = "Set" + name
+        if "computed-style-setter" not in json_value:
+            json_value["computed-style-setter"] = "Set" + name
 
-        if "render-style-initial" not in json_value:
-            json_value["render-style-initial"] = "Initial" + name
+        if "computed-style-initial" not in json_value:
+            json_value["computed-style-initial"] = "Initial" + name
 
     @staticmethod
     def from_json(parsing_context: ParsingContext, key_path: str, name: str, json_value: dict):
@@ -667,7 +667,7 @@ class StylePropertyCodeGenProperties:
             if "longhands" in json_value:
                 raise Exception(f"{key_path} is a shorthand, but has sink priority.")
 
-        StylePropertyCodeGenProperties._complete_name_family(json_value, "render-style", property_name)
+        StylePropertyCodeGenProperties._complete_name_family(json_value, "computed-style", property_name)
 
         if "font-property" in json_value:
             StylePropertyCodeGenProperties._complete_name_family(json_value, "font-description", property_name)
@@ -676,33 +676,33 @@ class StylePropertyCodeGenProperties:
             if json_value["animation-wrapper-acceleration"] != "always":
                 raise Exception(f"{key_path} must be 'always'.")
 
-        if "render-style-storage-kind" in json_value:
+        if "computed-style-storage-kind" in json_value:
             valid_kinds = ["reference", "value", "enum", "raw"]
-            if json_value["render-style-storage-kind"] not in valid_kinds:
+            if json_value["computed-style-storage-kind"] not in valid_kinds:
                 raise Exception(f"{key_path} must be one of {valid_kinds}.")
 
-            # Default the `render-style-initial` function to constexpr if the values is an 'enum' or 'raw'.
-            if "render-style-initial-constexpr" not in json_value:
-                if json_value["render-style-storage-kind"] in ["enum", "raw"]:
-                    json_value["render-style-initial-constexpr"] = True
+            # Default the `computed-style-initial` function to constexpr if the values is an 'enum' or 'raw'.
+            if "computed-style-initial-constexpr" not in json_value:
+                if json_value["computed-style-storage-kind"] in ["enum", "raw"]:
+                    json_value["computed-style-initial-constexpr"] = True
 
-        if "render-style-storage-container" in json_value:
+        if "computed-style-storage-container" in json_value:
             valid_containers = ["data", "struct", "physical-group", "wrapped-physical-group", "opaque"]
-            if json_value["render-style-storage-container"] not in valid_containers:
+            if json_value["computed-style-storage-container"] not in valid_containers:
                 raise Exception(f"{key_path} must be one of {valid_containers}.")
 
-            if json_value["render-style-storage-container"] == "opaque":
-                json_value["render-style-getter-custom"] = True
-                json_value["render-style-setter-custom"] = True
+            if json_value["computed-style-storage-container"] == "opaque":
+                json_value["computed-style-getter-custom"] = True
+                json_value["computed-style-setter-custom"] = True
 
-        if "render-style-has-explicitly-set-storage-container" in json_value:
+        if "computed-style-has-explicitly-set-storage-container" in json_value:
             valid_containers = ["data", "struct", "physical-group", "wrapped-physical-group", "opaque"]
-            if json_value["render-style-has-explicitly-set-storage-container"] not in valid_containers:
+            if json_value["computed-style-has-explicitly-set-storage-container"] not in valid_containers:
                 raise Exception(f"{key_path} must be one of {valid_containers}.")
 
-        if "render-style-has-explicitly-set-storage-name" not in json_value:
-            json_value["render-style-has-explicitly-set-storage-name"] = (
-                f"HasExplicitlySet{json_value['render-style-name-for-methods']}"
+        if "computed-style-has-explicitly-set-storage-name" not in json_value:
+            json_value["computed-style-has-explicitly-set-storage-name"] = (
+                f"HasExplicitlySet{json_value['computed-style-name-for-methods']}"
             )
 
         if "style-builder-custom" not in json_value:
@@ -955,36 +955,36 @@ class StyleProperty:
     # Computes the return type of the getter.
     @property
     def getter_return_type(self):
-        if self.codegen_properties.render_style_storage_kind == "reference":
-            return f"const {self.codegen_properties.render_style_type} &"
-        return f"{self.codegen_properties.render_style_type}"
+        if self.codegen_properties.computed_style_storage_kind == "reference":
+            return f"const {self.codegen_properties.computed_style_type} &"
+        return f"{self.codegen_properties.computed_style_type}"
 
     # Computes the argument type of the setter. A setter takes its value over, so it takes it by value.
     @property
     def setter_argument_type(self):
-        return f"{self.codegen_properties.render_style_type}"
+        return f"{self.codegen_properties.computed_style_type}"
 
     # Computes the return type of the setter.
     @property
     def setter_return_type(self):
-        if self.codegen_properties.render_style_setter_returns_if_changed:
+        if self.codegen_properties.computed_style_setter_returns_if_changed:
             return f"bool"
         return f"void"
 
     # Computes the return type of the initial.
     @property
     def initial_return_type(self):
-        return f"{self.codegen_properties.render_style_type}"
+        return f"{self.codegen_properties.computed_style_type}"
 
     # Computes the annotations, if any, of the getter's declaration.
     @property
     def getter_declaration_annotations(self):
         annotations = []
-        if self.codegen_properties.render_style_getter_constexpr:
+        if self.codegen_properties.computed_style_getter_constexpr:
             annotations += ["constexpr"]
-        elif self.codegen_properties.render_style_getter_inline:
+        elif self.codegen_properties.computed_style_getter_inline:
             annotations += ["inline"]
-        elif self.codegen_properties.render_style_getter_exported:
+        elif self.codegen_properties.computed_style_getter_exported:
             pass  # Exported functions need no annotation: Krystal.Web is a static library.
         return " ".join(annotations) + " " if annotations else ""
 
@@ -992,9 +992,9 @@ class StyleProperty:
     @property
     def getter_definition_annotations(self):
         annotations = []
-        if self.codegen_properties.render_style_getter_constexpr:
+        if self.codegen_properties.computed_style_getter_constexpr:
             annotations += ["constexpr"]
-        elif self.codegen_properties.render_style_getter_inline:
+        elif self.codegen_properties.computed_style_getter_inline:
             annotations += ["inline"]
         return " ".join(annotations) + " " if annotations else ""
 
@@ -1011,12 +1011,12 @@ class StyleProperty:
     # Computes the annotations, if any, of the initial's declaration.
     @property
     def initial_declaration_annotations(self):
-        return "constexpr " if self.codegen_properties.render_style_initial_constexpr else "inline "
+        return "constexpr " if self.codegen_properties.computed_style_initial_constexpr else "inline "
 
     # Computes the annotations, if any, of the initial's definition.
     @property
     def initial_definition_annotations(self):
-        return "constexpr " if self.codegen_properties.render_style_initial_constexpr else "inline "
+        return "constexpr " if self.codegen_properties.computed_style_initial_constexpr else "inline "
 
 
 class StyleProperties:
@@ -1435,10 +1435,10 @@ class Descriptors:
         return itertools.chain.from_iterable(descriptor_set.all for descriptor_set in self.descriptor_sets)
 
 
-class RenderStyleStorageTreeNode:
+class ComputedStyleStorageTreeNode:
     name: str
     kind: str
-    children: dict[str, "RenderStyleStorageTreeNode"]
+    children: dict[str, "ComputedStyleStorageTreeNode"]
     properties: list[StyleProperty]
 
     def __init__(self, name: str):
@@ -1448,7 +1448,7 @@ class RenderStyleStorageTreeNode:
         self.properties = []
 
     def __str__(self):
-        return f"RenderStyleStorageTreeNode {vars(self)}"
+        return f"ComputedStyleStorageTreeNode {vars(self)}"
 
     def __repr__(self):
         return self.__str__()
@@ -1464,12 +1464,12 @@ class PropertiesAndDescriptors:
     style_properties: StyleProperties
     descriptors: Descriptors
 
-    _render_style_storage_model: RenderStyleStorageTreeNode | None
+    _computed_style_storage_model: ComputedStyleStorageTreeNode | None
 
     def __init__(self, style_properties: StyleProperties, descriptors: Descriptors):
         self.style_properties = style_properties
         self.descriptors = descriptors
-        self._render_style_storage_model = None
+        self._computed_style_storage_model = None
 
     def __str__(self):
         return "PropertiesAndDescriptors"
@@ -1489,8 +1489,8 @@ class PropertiesAndDescriptors:
             Descriptors.from_json(parsing_context, "descriptors", descriptors_json_value),
         )
 
-    def _compute_render_style_storage_model(self):
-        root = RenderStyleStorageTreeNode("RenderStyle")
+    def _compute_computed_style_storage_model(self):
+        root = ComputedStyleStorageTreeNode("ComputedStyle")
 
         for property in self.style_properties.all:
             if property.codegen_properties.is_logical:
@@ -1498,12 +1498,12 @@ class PropertiesAndDescriptors:
             if property.codegen_properties.longhands:
                 continue
 
-            if not property.codegen_properties.render_style_storage_path:
-                raise Exception(f"Missing RenderStyle storage path for property {property.id}.")
+            if not property.codegen_properties.computed_style_storage_path:
+                raise Exception(f"Missing ComputedStyle storage path for property {property.id}.")
 
             tree_node = root
-            for path_entry in property.codegen_properties.render_style_storage_path:
-                path_entry_node = RenderStyleStorageTreeNode(path_entry)
+            for path_entry in property.codegen_properties.computed_style_storage_path:
+                path_entry_node = ComputedStyleStorageTreeNode(path_entry)
 
                 if path_entry_node.name not in tree_node.children:
                     tree_node.children.update({path_entry_node.name: path_entry_node})
@@ -1511,13 +1511,13 @@ class PropertiesAndDescriptors:
 
             if (
                 tree_node.kind != "data"
-                and tree_node.kind != property.codegen_properties.render_style_storage_container
+                and tree_node.kind != property.codegen_properties.computed_style_storage_container
             ):
                 raise Exception(
-                    f"Storage container '{'/'.join(property.codegen_properties.render_style_storage_path)}' has multiple container kinds specified: '{tree_node.kind}' and '{property.codegen_properties.render_style_storage_container}'"
+                    f"Storage container '{'/'.join(property.codegen_properties.computed_style_storage_path)}' has multiple container kinds specified: '{tree_node.kind}' and '{property.codegen_properties.computed_style_storage_container}'"
                 )
 
-            tree_node.kind = property.codegen_properties.render_style_storage_container
+            tree_node.kind = property.codegen_properties.computed_style_storage_container
             tree_node.properties.append(property)
 
         return root
@@ -1527,12 +1527,12 @@ class PropertiesAndDescriptors:
     def all_sets(self):
         return [self.style_properties] + self.descriptors.descriptor_sets
 
-    # Returns a tree representing the storage structure underlying RenderStyle.
+    # Returns a tree representing the storage structure underlying ComputedStyle.
     @property
-    def render_style_storage_model(self):
-        if not self._render_style_storage_model:
-            self._render_style_storage_model = self._compute_render_style_storage_model()
-        return self._render_style_storage_model
+    def computed_style_storage_model(self):
+        if not self._computed_style_storage_model:
+            self._computed_style_storage_model = self._compute_computed_style_storage_model()
+        return self._computed_style_storage_model
 
 
 # endregion
@@ -4270,8 +4270,8 @@ class GenerateStyleBuilderLonghandTraits:
                     "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp",
                     "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
-                    "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp",
+                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp",
+                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp",
                 ],
             )
 
@@ -4310,24 +4310,24 @@ class GenerateStyleBuilderLonghandTraits:
             functions = ", ".join(self._custom_function(kind, property) for kind in ("Initial", "Inherit", "Value"))
             return f"CustomLonghand<{functions}>", []
 
-        initial = f"&css::computed::{codegen.render_style_initial}"
+        initial = f"&css::computed::{codegen.computed_style_initial}"
         if codegen.coordinated_value_list_property:
             base = (
                 f"CoordinatedListLonghand<css::{property.id}, {codegen.coordinated_value_list_property_item_type}, "
-                f"{property.type_name_for_coordinated_value_list}, &RenderStyle::{property.method_name_for_ensure_coordinated_value_list}, "
-                f"&RenderStyle::{property.method_name_for_get_coordinated_value_list}>"
+                f"{property.type_name_for_coordinated_value_list}, &ComputedStyle::{property.method_name_for_ensure_coordinated_value_list}, "
+                f"&ComputedStyle::{property.method_name_for_get_coordinated_value_list}>"
             )
         elif codegen.font_property:
             setter = codegen.font_description_setter.replace("set", "SetFontDescription", 1)
-            base = f"FontLonghand<{codegen.render_style_type}, &RenderStyle::{codegen.render_style_getter}, &StyleBuilderState::{setter}, {initial}>"
+            base = f"FontLonghand<{codegen.computed_style_type}, &ComputedStyle::{codegen.computed_style_getter}, &StyleBuilderState::{setter}, {initial}>"
         else:
-            base = f"StoredLonghand<{codegen.render_style_type}, &RenderStyle::{codegen.render_style_getter}, &RenderStyle::{codegen.render_style_setter}, {initial}>"
+            base = f"StoredLonghand<{codegen.computed_style_type}, &ComputedStyle::{codegen.computed_style_getter}, &ComputedStyle::{codegen.computed_style_setter}, {initial}>"
 
         members = []
-        if codegen.render_style_has_explicitly_set_storage_path:
-            name = codegen.render_style_name_for_methods
-            members.append(f"constexpr static auto HasExplicitlySet = &RenderStyle::HasExplicitlySet{name};")
-            members.append(f"constexpr static auto SetHasExplicitlySet = &RenderStyle::SetHasExplicitlySet{name};")
+        if codegen.computed_style_has_explicitly_set_storage_path:
+            name = codegen.computed_style_name_for_methods
+            members.append(f"constexpr static auto HasExplicitlySet = &ComputedStyle::HasExplicitlySet{name};")
+            members.append(f"constexpr static auto SetHasExplicitlySet = &ComputedStyle::SetHasExplicitlySet{name};")
             # An inherited property's flag isn't reset or copied: only a value sets it.
             members.append(f"constexpr static bool ExplicitlySetOnlyByValues = {'true' if property.inherited else 'false'};")
         if codegen.fast_path_inherited:
@@ -4385,7 +4385,7 @@ class GenerateStyleExtractorGenerated:
 
     def _generate_property_value_serialisation_getter(self, to: Writer, property):
         to.write(
-            f"{GenerateStyleExtractorGenerated.wrap_in_serialiser(property, f'extractorState.Style.{property.codegen_properties.render_style_getter}()')};"
+            f"{GenerateStyleExtractorGenerated.wrap_in_serialiser(property, f'extractorState.Style.{property.codegen_properties.computed_style_getter}()')};"
         )
 
     # Shorthand property value getter.
@@ -4530,7 +4530,7 @@ class GenerateStyleExtractorGenerated:
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
                     "Krystal.Colour/ColourSerialisation.hpp",
-                    "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
+                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp",
                     "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorCustom.hpp",
                     "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorState.hpp",
                 ],
@@ -4667,10 +4667,10 @@ class GenerateStyleInterpolationWrapperMap:
             property_wrapper_parameters = [f"css::{property.id}"]
 
             # Compute style class.
-            style_type = "RenderStyle"
-            name_for_methods = property.codegen_properties.render_style_name_for_methods
-            getter = property.codegen_properties.render_style_getter
-            setter = property.codegen_properties.render_style_setter
+            style_type = "css::ComputedStyle"
+            name_for_methods = property.codegen_properties.computed_style_name_for_methods
+            getter = property.codegen_properties.computed_style_getter
+            setter = property.codegen_properties.computed_style_setter
 
             if property.codegen_properties.coordinated_value_list_property and property_wrapper_type is not None:
                 list_type = property.type_name_for_coordinated_value_list
@@ -4795,7 +4795,7 @@ class GenerateStyleInterpolationWrapperMap:
 
 
 # Generates the computed style's storage groups: a ref-counted struct for each "data" node of the storage model
-# (`render-style-storage-path`) on GENERATED_STORAGE_GROUPS, with a nested plain struct for each "struct" node in it.
+# (`computed-style-storage-path`) on GENERATED_STORAGE_GROUPS, with a nested plain struct for each "struct" node in it.
 class GenerateComputedStyleStorage:
     # The data nodes generated so far, by storage path, with their type names. The others are still written by hand.
     # FIXME: Generate every group, then drop this list.
@@ -5076,7 +5076,7 @@ class GenerateComputedStyleStorage:
         return f"Css/Cascade/ComputedStyle/Storage/{type_name}.cpp"
 
     def generate(self):
-        nodes = self._find_generated_nodes(self.properties_and_descriptors.render_style_storage_model, [])
+        nodes = self._find_generated_nodes(self.properties_and_descriptors.computed_style_storage_model, [])
         missing = set(self.GENERATED_STORAGE_GROUPS) - set(nodes)
         if missing:
             raise Exception(f"No storage node at {sorted(missing)}.")
@@ -5088,7 +5088,7 @@ class GenerateComputedStyleStorage:
             self._generate_header(node, key, type_name, flags)
             self._generate_source(node, key, type_name, flags)
 
-        root = self.properties_and_descriptors.render_style_storage_model
+        root = self.properties_and_descriptors.computed_style_storage_model
         for key, type_name in self.GENERATED_FLAG_STRUCTS.items():
             node = root.children.get(key)
             if not node or node.kind != "struct" or node.children:
@@ -5123,21 +5123,21 @@ class GenerateComputedStyleStorage:
     ]
 
     # The members of a flags struct, with whether each is inherited through the fast path.
-    def _flag_struct_members(self, node: RenderStyleStorageTreeNode, key: str):
+    def _flag_struct_members(self, node: ComputedStyleStorageTreeNode, key: str):
         members = []
         for property in node.properties:
             if property.name in self.CUSTOM_STORED_PROPERTIES:
                 continue
-            members.append((property.codegen_properties.render_style_storage_name,
+            members.append((property.codegen_properties.computed_style_storage_name,
                             bool(property.codegen_properties.fast_path_inherited)))
         for property in self.properties_and_descriptors.style_properties.all:
             codegen = property.codegen_properties
-            if codegen.render_style_has_explicitly_set_storage_path == [key]:
-                members.append((codegen.render_style_has_explicitly_set_storage_name, bool(codegen.fast_path_inherited)))
+            if codegen.computed_style_has_explicitly_set_storage_path == [key]:
+                members.append((codegen.computed_style_has_explicitly_set_storage_name, bool(codegen.fast_path_inherited)))
         members += [(member.name, False) for member in self.STORAGE_EXTRA_MEMBERS.get(key, [])]
         return members
 
-    def _generate_whole_style_operations(self, root: RenderStyleStorageTreeNode):
+    def _generate_whole_style_operations(self, root: ComputedStyleStorageTreeNode):
         # Each root member: (name, kind, inherited), kind being "split", "struct" or "data".
         roots = []
         for child in root.children.values():
@@ -5237,18 +5237,18 @@ class GenerateComputedStyleStorage:
                         writer.write(f"return {conjunction(terms)};")
 
     # A struct of the style itself: the properties, the flags recording which were set explicitly, then the extras.
-    def _generate_flags(self, node: RenderStyleStorageTreeNode, key: str, type_name: str, flags: list[str]):
+    def _generate_flags(self, node: ComputedStyleStorageTreeNode, key: str, type_name: str, flags: list[str]):
         properties = [p for p in node.properties if p.name not in self.CUSTOM_STORED_PROPERTIES]
         extra_members = self.STORAGE_EXTRA_MEMBERS.get(key, [])
         non_inherited = key == "_nonInheritedFlags"
 
         headers = ["Krystal.Core/Enum.hpp", "Krystal.Core/Numeric.hpp"]
         headers += [member.header for member in extra_members if member.header]
-        headers += sorted({self._header_for_type(p.codegen_properties.render_style_type) for p in properties})
+        headers += sorted({self._header_for_type(p.codegen_properties.computed_style_type) for p in properties})
         headers = list(dict.fromkeys(headers))
 
         names = (
-            [p.codegen_properties.render_style_storage_name for p in properties]
+            [p.codegen_properties.computed_style_storage_name for p in properties]
             + flags
             + [member.name for member in extra_members]
         )
@@ -5292,7 +5292,7 @@ class GenerateComputedStyleStorage:
             )
             with writer.namespace(namespace="krys::web"):
                 initialisers = [
-                    f"{p.codegen_properties.render_style_storage_name}({self._member_initial_value(p)})"
+                    f"{p.codegen_properties.computed_style_storage_name}({self._member_initial_value(p)})"
                     for p in properties
                 ]
                 initialisers += [f"{flag}(false)" for flag in flags]
@@ -5307,7 +5307,7 @@ class GenerateComputedStyleStorage:
                         for name in style_names:
                             writer.write(f"{name} = other.{name};")
 
-    def _find_generated_nodes(self, node: RenderStyleStorageTreeNode, path: list[str]):
+    def _find_generated_nodes(self, node: ComputedStyleStorageTreeNode, path: list[str]):
         found = {}
         for child in node.children.values():
             child_path = path + [child.name]
@@ -5318,12 +5318,12 @@ class GenerateComputedStyleStorage:
         return found
 
     # The type of a child data node that's generated too, or None.
-    def _generated_child_type(self, key: str, child: RenderStyleStorageTreeNode):
+    def _generated_child_type(self, key: str, child: ComputedStyleStorageTreeNode):
         if child.kind != "data":
             return None
         return self.GENERATED_STORAGE_GROUPS.get(f"{key}/{child.name}")
 
-    def _check_node(self, node: RenderStyleStorageTreeNode, key: str):
+    def _check_node(self, node: ComputedStyleStorageTreeNode, key: str):
         if node.kind != "data":
             raise Exception(f"Storage node '{node.name}' is a '{node.kind}', not 'data'.")
         if key in self.STORAGE_INHERITANCE_SPLIT:
@@ -5349,11 +5349,11 @@ class GenerateComputedStyleStorage:
         flags = []
         for property in self.properties_and_descriptors.style_properties.all:
             codegen = property.codegen_properties
-            flag_path = codegen.render_style_has_explicitly_set_storage_path
+            flag_path = codegen.computed_style_has_explicitly_set_storage_path
             if not flag_path:
                 continue
             if flag_path == path:
-                flags.append(codegen.render_style_has_explicitly_set_storage_name)
+                flags.append(codegen.computed_style_has_explicitly_set_storage_name)
             elif flag_path[: len(path)] == path:
                 raise Exception(f"{property.name}: explicitly-set flags can only be stored in the group itself.")
         return flags
@@ -5387,7 +5387,7 @@ class GenerateComputedStyleStorage:
 
     # Whether a child's properties are inherited, which they all have to agree on.
     @staticmethod
-    def _child_is_inherited(child: RenderStyleStorageTreeNode):
+    def _child_is_inherited(child: ComputedStyleStorageTreeNode):
         properties = list(child.properties)
         stack = list(child.children.values())
         while stack:
@@ -5414,7 +5414,7 @@ class GenerateComputedStyleStorage:
                         matches.append(os.path.relpath(path, self.INCLUDE_DIR).replace(os.sep, "/"))
         return matches
 
-    def _child_type_name(self, node: RenderStyleStorageTreeNode, key: str | None = None):
+    def _child_type_name(self, node: ComputedStyleStorageTreeNode, key: str | None = None):
         generated = key and self._generated_child_type(key, node)
         if generated:
             return f"DataRef<{generated}>"
@@ -5422,7 +5422,7 @@ class GenerateComputedStyleStorage:
             return self.STORAGE_NODE_TYPES[node.name][0]
         return f"{node.name}Values"
 
-    def _child_initial_value(self, node: RenderStyleStorageTreeNode):
+    def _child_initial_value(self, node: ComputedStyleStorageTreeNode):
         initial = self.STORAGE_NODE_TYPES.get(node.name, (None, None, None))[1]
         if initial:
             return initial
@@ -5430,7 +5430,7 @@ class GenerateComputedStyleStorage:
             return f"{self._child_type_name(node)} {{{self._member_initial_value(node.properties[0])}}}"
         # Designated, so that members in another order than the properties don't compile.
         values = ", ".join(
-            f".{p.codegen_properties.render_style_storage_name} = {self._member_initial_value(p)}"
+            f".{p.codegen_properties.computed_style_storage_name} = {self._member_initial_value(p)}"
             for p in node.properties
         )
         return f"{self._child_type_name(node)} {{{values}}}"
@@ -5438,29 +5438,29 @@ class GenerateComputedStyleStorage:
     @staticmethod
     def _member_declaration(property: StyleProperty):
         codegen = property.codegen_properties
-        name = codegen.render_style_storage_name
-        if codegen.render_style_storage_kind == "enum":
-            return f"uint8 {name} : EnumBitWidth<{codegen.render_style_type}>;"
-        if codegen.render_style_storage_kind in ("value", "reference"):
-            return f"{codegen.render_style_type} {name};"
-        if codegen.render_style_storage_kind == "raw":
-            return f"{codegen.render_style_type}::RawType {name};"
-        raise Exception(f"{property.name}: storage kind '{codegen.render_style_storage_kind}' can't be generated yet.")
+        name = codegen.computed_style_storage_name
+        if codegen.computed_style_storage_kind == "enum":
+            return f"uint8 {name} : EnumBitWidth<{codegen.computed_style_type}>;"
+        if codegen.computed_style_storage_kind in ("value", "reference"):
+            return f"{codegen.computed_style_type} {name};"
+        if codegen.computed_style_storage_kind == "raw":
+            return f"{codegen.computed_style_type}::RawType {name};"
+        raise Exception(f"{property.name}: storage kind '{codegen.computed_style_storage_kind}' can't be generated yet.")
 
     @staticmethod
     def _member_initial_value(property: StyleProperty):
         codegen = property.codegen_properties
-        initial = f"css::computed::{codegen.render_style_initial}()"
-        if codegen.render_style_storage_kind == "enum":
+        initial = f"css::computed::{codegen.computed_style_initial}()"
+        if codegen.computed_style_storage_kind == "enum":
             return f"ToUnderlying({initial})"
-        if codegen.render_style_storage_kind == "raw":
+        if codegen.computed_style_storage_kind == "raw":
             return f"{initial}.ToRaw()"
         return initial
 
-    def _generate_header(self, node: RenderStyleStorageTreeNode, key: str, type_name: str, flags: list[str]):
+    def _generate_header(self, node: ComputedStyleStorageTreeNode, key: str, type_name: str, flags: list[str]):
         headers = ["Krystal.Core/Enum.hpp", "Krystal.Core/Memory/RefCounted.hpp"]
         # An existing type's header declares its members' types.
-        types = {p.codegen_properties.render_style_type for p in node.properties}
+        types = {p.codegen_properties.computed_style_type for p in node.properties}
         for member in self.STORAGE_EXTRA_MEMBERS.get(key, []):
             if member.header:
                 headers.append(member.header)
@@ -5479,7 +5479,7 @@ class GenerateComputedStyleStorage:
                 if child.kind == "data":
                     headers.append("Krystal.Core/Memory/DataRef.hpp")
             else:
-                types |= {p.codegen_properties.render_style_type for p in child.properties}
+                types |= {p.codegen_properties.computed_style_type for p in child.properties}
         headers += sorted({self._header_for_type(t) for t in types})
         headers = list(dict.fromkeys(headers))
 
@@ -5574,15 +5574,15 @@ class GenerateComputedStyleStorage:
                 writer.write("};")
 
     # Whether new instances share their child groups with a default one, rather than each creating its own.
-    def _shares_defaults(self, node: RenderStyleStorageTreeNode, key: str):
+    def _shares_defaults(self, node: ComputedStyleStorageTreeNode, key: str):
         return any(self._generated_child_type(key, child) for child in node.children.values())
 
-    def _generate_source(self, node: RenderStyleStorageTreeNode, key: str, type_name: str, flags: list[str]):
+    def _generate_source(self, node: ComputedStyleStorageTreeNode, key: str, type_name: str, flags: list[str]):
         extra_members = self.STORAGE_EXTRA_MEMBERS.get(key, [])
         shares_defaults = self._shares_defaults(node, key)
         members = (
             flags
-            + [p.codegen_properties.render_style_storage_name for p in node.properties]
+            + [p.codegen_properties.computed_style_storage_name for p in node.properties]
             + [child.name for child in node.children.values()]
             + [member.name for member in extra_members]
         )
@@ -5599,7 +5599,7 @@ class GenerateComputedStyleStorage:
             with writer.namespace(namespace="krys::web"):
                 initialisers = [f"{flag}(false)" for flag in flags]
                 initialisers += [
-                    f"{p.codegen_properties.render_style_storage_name}({self._member_initial_value(p)})"
+                    f"{p.codegen_properties.computed_style_storage_name}({self._member_initial_value(p)})"
                     for p in node.properties
                 ]
                 initialisers += [f"{member.name}({member.initial})" for member in extra_members]
@@ -5658,7 +5658,7 @@ class GenerateComputedStyleStorage:
                     writer.write(f"return {' && '.join(f'{m} == other.{m}' for m in members)};")
 
                 if key in self.STORAGE_FAST_PATH:
-                    fast = [p.codegen_properties.render_style_storage_name for p in node.properties if p.codegen_properties.fast_path_inherited]
+                    fast = [p.codegen_properties.computed_style_storage_name for p in node.properties if p.codegen_properties.fast_path_inherited]
                     rest = [m for m in members if m not in fast]
                     writer.newline()
                     with writer.function_block(signature=f"bool {type_name}::FastPathInheritedEqual(const {type_name} &other) const noexcept"):
@@ -5781,8 +5781,8 @@ class GenerateStyleComputedStyleProperties:
     # Computes the expression for the initial value function.
     def _compute_initial_expression(self, property):
         def pick_literal_expression(element):
-            if property.codegen_properties.render_style_storage_kind == "enum":
-                return element.cpp_enum_literal(property.codegen_properties.render_style_type)
+            if property.codegen_properties.computed_style_storage_kind == "enum":
+                return element.cpp_enum_literal(property.codegen_properties.computed_style_type)
             return element.cpp_literal
 
         if len(property.initial.list) == 1:
@@ -5817,8 +5817,8 @@ class GenerateStyleComputedStyleProperties:
 
             to.write(f"// '{property}'")
 
-            if not property.codegen_properties.skip_render_style_getter:
-                getter_name = property.codegen_properties.render_style_getter
+            if not property.codegen_properties.skip_computed_style_getter:
+                getter_name = property.codegen_properties.computed_style_getter
                 getter_annotations = property.getter_declaration_annotations
                 getter_return_type = property.getter_return_type
 
@@ -5829,8 +5829,8 @@ class GenerateStyleComputedStyleProperties:
                     return_type=getter_return_type,
                 )
 
-            if not property.codegen_properties.skip_render_style_setter:
-                setter_name = property.codegen_properties.render_style_setter
+            if not property.codegen_properties.skip_computed_style_setter:
+                setter_name = property.codegen_properties.computed_style_setter
                 setter_annotations = property.setter_declaration_annotations
                 setter_return_type = property.setter_return_type
                 setter_argument_type = property.setter_argument_type
@@ -5843,9 +5843,9 @@ class GenerateStyleComputedStyleProperties:
                     argument_type=setter_argument_type,
                 )
 
-            if property.codegen_properties.render_style_has_explicitly_set_storage_path:
-                getter_name = f"HasExplicitlySet{property.codegen_properties.render_style_name_for_methods}"
-                setter_name = f"SetHasExplicitlySet{property.codegen_properties.render_style_name_for_methods}"
+            if property.codegen_properties.computed_style_has_explicitly_set_storage_path:
+                getter_name = f"HasExplicitlySet{property.codegen_properties.computed_style_name_for_methods}"
+                setter_name = f"SetHasExplicitlySet{property.codegen_properties.computed_style_name_for_methods}"
                 getter_annotations = "inline "
                 getter_return_type = "bool"
                 setter_annotations = f"inline "
@@ -5990,7 +5990,7 @@ class GenerateStyleComputedStyleProperties:
 
     def _generate_getters_inlines_property_function_definitions(self, *, to: Writer):
         for property in self.style_properties.all:
-            if property.codegen_properties.skip_render_style_getter:
+            if property.codegen_properties.skip_computed_style_getter:
                 continue
             if property.codegen_properties.is_logical:
                 continue
@@ -5999,18 +5999,18 @@ class GenerateStyleComputedStyleProperties:
             if property.codegen_properties.coordinated_value_list_property:
                 continue
 
-            if not property.codegen_properties.render_style_storage_path:
-                raise Exception(f"Missing RenderStyle storage path for property {property.id}.")
+            if not property.codegen_properties.computed_style_storage_path:
+                raise Exception(f"Missing ComputedStyle storage path for property {property.id}.")
 
-            if not property.codegen_properties.render_style_getter_custom:
-                function_name = property.codegen_properties.render_style_getter
+            if not property.codegen_properties.computed_style_getter_custom:
+                function_name = property.codegen_properties.computed_style_getter
                 annotations = property.getter_definition_annotations
                 return_type = property.getter_return_type
-                storage_type = property.codegen_properties.render_style_type
-                storage_name = property.codegen_properties.render_style_storage_name
-                storage_kind = property.codegen_properties.render_style_storage_kind
-                container_kind = property.codegen_properties.render_style_storage_container
-                container_path = property.codegen_properties.render_style_storage_path
+                storage_type = property.codegen_properties.computed_style_type
+                storage_name = property.codegen_properties.computed_style_storage_name
+                storage_kind = property.codegen_properties.computed_style_storage_kind
+                container_kind = property.codegen_properties.computed_style_storage_container
+                container_path = property.codegen_properties.computed_style_storage_path
 
                 self._generate_getters_inlines_property_function_definition(
                     to=to,
@@ -6027,15 +6027,15 @@ class GenerateStyleComputedStyleProperties:
                     ),
                 )
 
-            if property.codegen_properties.render_style_has_explicitly_set_storage_path:
-                function_name = f"HasExplicitlySet{property.codegen_properties.render_style_name_for_methods}"
+            if property.codegen_properties.computed_style_has_explicitly_set_storage_path:
+                function_name = f"HasExplicitlySet{property.codegen_properties.computed_style_name_for_methods}"
                 annotations = "inline "
                 return_type = "bool"
                 storage_type = "bool"
                 storage_kind = "value"
-                storage_name = property.codegen_properties.render_style_has_explicitly_set_storage_name
-                container_kind = property.codegen_properties.render_style_has_explicitly_set_storage_container
-                container_path = property.codegen_properties.render_style_has_explicitly_set_storage_path
+                storage_name = property.codegen_properties.computed_style_has_explicitly_set_storage_name
+                container_kind = property.codegen_properties.computed_style_has_explicitly_set_storage_container
+                container_path = property.codegen_properties.computed_style_has_explicitly_set_storage_path
 
                 self._generate_getters_inlines_property_function_definition(
                     to=to,
@@ -6061,7 +6061,7 @@ class GenerateStyleComputedStyleProperties:
         to.write(f"{{")
         with to.indent():
             to.write(
-                f"return writingMode.IsHorizontal() ? {horizontal.codegen_properties.render_style_getter}() : {vertical.codegen_properties.render_style_getter}();"
+                f"return writingMode.IsHorizontal() ? {horizontal.codegen_properties.computed_style_getter}() : {vertical.codegen_properties.computed_style_getter}();"
             )
         to.write(f"}}")
         to.newline()
@@ -6084,10 +6084,10 @@ class GenerateStyleComputedStyleProperties:
             to.write(f"if (writingMode.IsHorizontal())")
             with to.block():
                 to.write(
-                    f"return writingMode.IsInlineLeftToRight() ? {left.codegen_properties.render_style_getter}() : {right.codegen_properties.render_style_getter}();"
+                    f"return writingMode.IsInlineLeftToRight() ? {left.codegen_properties.computed_style_getter}() : {right.codegen_properties.computed_style_getter}();"
                 )
             to.write(
-                f"return writingMode.IsInlineTopToBottom() ? {top.codegen_properties.render_style_getter}() : {bottom.codegen_properties.render_style_getter}();"
+                f"return writingMode.IsInlineTopToBottom() ? {top.codegen_properties.computed_style_getter}() : {bottom.codegen_properties.computed_style_getter}();"
             )
         to.write(f"}}")
         to.newline()
@@ -6111,19 +6111,19 @@ class GenerateStyleComputedStyleProperties:
             to.write(f"{{")
             to.write(f"case FlowDirection::LeftToRight:")
             with to.indent():
-                to.write(f"return {left.codegen_properties.render_style_getter}();")
+                to.write(f"return {left.codegen_properties.computed_style_getter}();")
             to.write(f"case FlowDirection::RightToLeft:")
             with to.indent():
-                to.write(f"return {right.codegen_properties.render_style_getter}();")
+                to.write(f"return {right.codegen_properties.computed_style_getter}();")
             to.write(f"case FlowDirection::TopToBottom:")
             with to.indent():
-                to.write(f"return {top.codegen_properties.render_style_getter}();")
+                to.write(f"return {top.codegen_properties.computed_style_getter}();")
             to.write(f"case FlowDirection::BottomToTop:")
             with to.indent():
-                to.write(f"return {bottom.codegen_properties.render_style_getter}();")
+                to.write(f"return {bottom.codegen_properties.computed_style_getter}();")
             to.write(f"}}")
             to.write(f"krys_debug_assert_msg(false, \"Unexpected block direction\");")
-            to.write(f"return {bottom.codegen_properties.render_style_getter}();")
+            to.write(f"return {bottom.codegen_properties.computed_style_getter}();")
         to.write(f"}}")
         to.newline()
 
@@ -6144,8 +6144,8 @@ class GenerateStyleComputedStyleProperties:
         with to.indent():
             to.write(f"if (writingMode.IsHorizontal())")
             with to.block():
-                to.write(f"return {left.codegen_properties.render_style_getter}();")
-            to.write(f"return {right.codegen_properties.render_style_getter}();")
+                to.write(f"return {left.codegen_properties.computed_style_getter}();")
+            to.write(f"return {right.codegen_properties.computed_style_getter}();")
         to.write(f"}}")
         to.newline()
 
@@ -6304,7 +6304,7 @@ class GenerateStyleComputedStyleProperties:
 
     def _generate_setters_inlines_property_function_definitions(self, *, to):
         for property in self.style_properties.all:
-            if property.codegen_properties.skip_render_style_setter:
+            if property.codegen_properties.skip_computed_style_setter:
                 continue
             if property.codegen_properties.is_logical:
                 continue
@@ -6313,20 +6313,20 @@ class GenerateStyleComputedStyleProperties:
             if property.codegen_properties.coordinated_value_list_property:
                 continue
 
-            if not property.codegen_properties.render_style_storage_path:
-                raise Exception(f"Missing RenderStyle storage path for property {property.id}.")
+            if not property.codegen_properties.computed_style_storage_path:
+                raise Exception(f"Missing ComputedStyle storage path for property {property.id}.")
 
-            if not property.codegen_properties.render_style_setter_custom:
-                function_name = property.codegen_properties.render_style_setter
+            if not property.codegen_properties.computed_style_setter_custom:
+                function_name = property.codegen_properties.computed_style_setter
                 annotations = property.setter_definition_annotations
                 return_type = "void"
                 argument_type = property.setter_argument_type
                 argument_name = "value"
-                storage_type = property.codegen_properties.render_style_type
-                storage_kind = property.codegen_properties.render_style_storage_kind
-                storage_name = property.codegen_properties.render_style_storage_name
-                container_kind = property.codegen_properties.render_style_storage_container
-                container_path = property.codegen_properties.render_style_storage_path
+                storage_type = property.codegen_properties.computed_style_type
+                storage_kind = property.codegen_properties.computed_style_storage_kind
+                storage_name = property.codegen_properties.computed_style_storage_name
+                container_kind = property.codegen_properties.computed_style_storage_container
+                container_path = property.codegen_properties.computed_style_storage_path
 
                 self._generate_setters_inlines_property_function_definition(
                     to=to,
@@ -6354,17 +6354,17 @@ class GenerateStyleComputedStyleProperties:
                     ),
                 )
 
-            if property.codegen_properties.render_style_has_explicitly_set_storage_path:
-                function_name = f"SetHasExplicitlySet{property.codegen_properties.render_style_name_for_methods}"
+            if property.codegen_properties.computed_style_has_explicitly_set_storage_path:
+                function_name = f"SetHasExplicitlySet{property.codegen_properties.computed_style_name_for_methods}"
                 annotations = "inline "
                 return_type = "void"
                 argument_type = "bool"
                 argument_name = f"value"
                 storage_type = "bool"
                 storage_kind = "value"
-                storage_name = property.codegen_properties.render_style_has_explicitly_set_storage_name
-                container_kind = property.codegen_properties.render_style_has_explicitly_set_storage_container
-                container_path = property.codegen_properties.render_style_has_explicitly_set_storage_path
+                storage_name = property.codegen_properties.computed_style_has_explicitly_set_storage_name
+                container_kind = property.codegen_properties.computed_style_has_explicitly_set_storage_container
+                container_path = property.codegen_properties.computed_style_has_explicitly_set_storage_path
 
                 self._generate_setters_inlines_property_function_definition(
                     to=to,
@@ -6402,10 +6402,10 @@ class GenerateStyleComputedStyleProperties:
         with to.indent():
             to.write(f"if (GetWritingMode().IsHorizontal())")
             with to.block():
-                to.write(f"{horizontal.codegen_properties.render_style_setter}(krys::move(value));")
+                to.write(f"{horizontal.codegen_properties.computed_style_setter}(krys::move(value));")
             to.write(f"else")
             with to.block():
-                to.write(f"{vertical.codegen_properties.render_style_setter}(krys::move(value));")
+                to.write(f"{vertical.codegen_properties.computed_style_setter}(krys::move(value));")
         to.write(f"}}")
         to.newline()
 
@@ -6428,18 +6428,18 @@ class GenerateStyleComputedStyleProperties:
             with to.block():
                 to.write(f"if (GetWritingMode().IsInlineLeftToRight())")
                 with to.block():
-                    to.write(f"{left.codegen_properties.render_style_setter}(krys::move(value));")
+                    to.write(f"{left.codegen_properties.computed_style_setter}(krys::move(value));")
                 to.write(f"else")
                 with to.block():
-                    to.write(f"{right.codegen_properties.render_style_setter}(krys::move(value));")
+                    to.write(f"{right.codegen_properties.computed_style_setter}(krys::move(value));")
             to.write(f"else")
             with to.block():
                 to.write(f"if (GetWritingMode().IsInlineTopToBottom())")
                 with to.block():
-                    to.write(f"{top.codegen_properties.render_style_setter}(krys::move(value));")
+                    to.write(f"{top.codegen_properties.computed_style_setter}(krys::move(value));")
                 to.write(f"else")
                 with to.block():
-                    to.write(f"{bottom.codegen_properties.render_style_setter}(krys::move(value));")
+                    to.write(f"{bottom.codegen_properties.computed_style_setter}(krys::move(value));")
         to.write(f"}}")
         to.newline()
 
@@ -6462,16 +6462,16 @@ class GenerateStyleComputedStyleProperties:
             to.write(f"{{")
             to.write(f"case FlowDirection::LeftToRight:")
             with to.indent():
-                to.write(f"return {left.codegen_properties.render_style_setter}(krys::move(value));")
+                to.write(f"return {left.codegen_properties.computed_style_setter}(krys::move(value));")
             to.write(f"case FlowDirection::RightToLeft:")
             with to.indent():
-                to.write(f"return {right.codegen_properties.render_style_setter}(krys::move(value));")
+                to.write(f"return {right.codegen_properties.computed_style_setter}(krys::move(value));")
             to.write(f"case FlowDirection::TopToBottom:")
             with to.indent():
-                to.write(f"return {top.codegen_properties.render_style_setter}(krys::move(value));")
+                to.write(f"return {top.codegen_properties.computed_style_setter}(krys::move(value));")
             to.write(f"case FlowDirection::BottomToTop:")
             with to.indent():
-                to.write(f"return {bottom.codegen_properties.render_style_setter}(krys::move(value));")
+                to.write(f"return {bottom.codegen_properties.computed_style_setter}(krys::move(value));")
             to.write(f"}}")
         to.write(f"}}")
         to.newline()
@@ -6484,10 +6484,10 @@ class GenerateStyleComputedStyleProperties:
         with to.indent():
             to.write(f"if (GetWritingMode().IsHorizontal())")
             with to.block():
-                to.write(f"{left.codegen_properties.render_style_setter}(krys::move(value));")
+                to.write(f"{left.codegen_properties.computed_style_setter}(krys::move(value));")
             to.write(f"else")
             with to.block():
-                to.write(f"{right.codegen_properties.render_style_setter}(krys::move(value));")
+                to.write(f"{right.codegen_properties.computed_style_setter}(krys::move(value));")
         to.write(f"}}")
         to.newline()
 
@@ -6634,7 +6634,7 @@ class GenerateStyleComputedStyleProperties:
 
     def _generate_initial_inlines_property_function_definitions(self, *, to: Writer):
         for property in self.style_properties.all:
-            if property.codegen_properties.skip_render_style_initial:
+            if property.codegen_properties.skip_computed_style_initial:
                 continue
             if property.codegen_properties.is_logical:
                 continue
@@ -6643,8 +6643,8 @@ class GenerateStyleComputedStyleProperties:
             if property.codegen_properties.coordinated_value_list_property:
                 continue
 
-            if not property.codegen_properties.render_style_initial_custom:
-                function_name = property.codegen_properties.render_style_initial
+            if not property.codegen_properties.computed_style_initial_custom:
+                function_name = property.codegen_properties.computed_style_initial
                 annotations = property.initial_definition_annotations
                 return_type = property.initial_return_type
                 assert property.initial is not None, f"Property {property.id} has no initial value."
@@ -6679,7 +6679,7 @@ class GenerateStyleComputedStyleProperties:
         properties = [
             p
             for p in self.style_properties.all
-            if not p.codegen_properties.skip_render_style_initial
+            if not p.codegen_properties.skip_computed_style_initial
             and not p.codegen_properties.is_logical
             and not p.codegen_properties.longhands
             and not p.codegen_properties.coordinated_value_list_property
@@ -6687,8 +6687,8 @@ class GenerateStyleComputedStyleProperties:
         storage = GenerateComputedStyleStorage(self.generation_context)
         headers = set()
         for property in properties:
-            if property.codegen_properties.render_style_initial_custom:
-                headers.add(self._header_defining_function(property.codegen_properties.render_style_initial))
+            if property.codegen_properties.computed_style_initial_custom:
+                headers.add(self._header_defining_function(property.codegen_properties.computed_style_initial))
             elif property.initial_return_type not in ("bool", "float", "int"):
                 headers.add(storage._header_for_type(property.initial_return_type))
 
@@ -6837,7 +6837,7 @@ class GenerateStyleChangedAnimatablePropertiesGenerated:
 
             # Generate the animatable property children.
             for property in animatable_properties:
-                if property.codegen_properties.render_style_changed_for_animation_custom:
+                if property.codegen_properties.computed_style_changed_for_animation_custom:
                     to.write(
                         f"ChangedAnimatablePropertiesCustom::ConservativelyCollectChangedAnimatablePropertiesFor{property.id_without_prefix}(a, b, changingProperties);"
                     )
@@ -6845,9 +6845,9 @@ class GenerateStyleChangedAnimatablePropertiesGenerated:
 
                 expression = None
                 if tree_node.kind == "data":
-                    expression = f"{property.codegen_properties.render_style_storage_name}"
+                    expression = f"{property.codegen_properties.computed_style_storage_name}"
                 elif tree_node.kind == "struct":
-                    expression = f"{property.codegen_properties.render_style_storage_name}"
+                    expression = f"{property.codegen_properties.computed_style_storage_name}"
                 elif tree_node.kind in ("physical-group", "wrapped-physical-group"):
                     expression = (
                         f"{Name(property.codegen_properties.logical_property_group.resolver).id_without_prefix}()"
@@ -6904,7 +6904,7 @@ class GenerateStyleChangedAnimatablePropertiesGenerated:
 
         with to.indent():
             function_name = "Collect"
-            root = self.properties_and_descriptors.render_style_storage_model
+            root = self.properties_and_descriptors.computed_style_storage_model
 
             self._generate_conservatively_collect_changed_animatable_properties_recursive(
                 to=to, tree_node=root, function_name=function_name

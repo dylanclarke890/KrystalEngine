@@ -31,13 +31,9 @@
 /// @file
 /// @brief Conversions between specified and computed values. Both are chosen by the type that's wanted.
 
-namespace krys::web
-{
-  class RenderStyle;
-}
-
 namespace krys::web::css
 {
+  class ComputedStyle;
   class StyleBuilderState;
 }
 
@@ -61,7 +57,7 @@ namespace krys::web::css
     struct ToComputed;
 
     /// @brief Converts a computed value back to the specified type @p T, as `ToComputed` does the other way,
-    /// with the `RenderStyle` the value is from.
+    /// with the `ComputedStyle` the value is from.
     template <typename T>
     struct ToSpecified;
   }

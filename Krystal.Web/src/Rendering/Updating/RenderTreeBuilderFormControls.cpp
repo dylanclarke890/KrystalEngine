@@ -153,7 +153,7 @@ namespace krys::web
     // Kept while its content stays: an animation or transition of it goes on from frame to frame.
     if (existing && isNeeded && existing->Style().Content() == style->Content())
     {
-      existing->SetStyle(RenderStyle::Clone(*style));
+      existing->SetStyle(css::ComputedStyle::Clone(*style));
       return;
     }
     if (existing)
@@ -165,8 +165,8 @@ namespace krys::web
       return;
     }
 
-    auto generated = web::CreateRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow,
-                                                          renderer.GetDocument(), RenderStyle::Clone(*style));
+    auto generated = web::CreateRenderer<RenderBlockFlow>(
+      RenderObject::Type::BlockFlow, renderer.GetDocument(), css::ComputedStyle::Clone(*style));
     generated->InitializeStyle();
     auto &generatedRenderer = *generated;
     // A checkmark comes before the option's contents, and an icon after the select's.

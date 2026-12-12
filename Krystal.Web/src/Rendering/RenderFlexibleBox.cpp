@@ -35,6 +35,7 @@
 #include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Position/Computed/PositionQueries.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
@@ -51,7 +52,6 @@
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleContentAlignmentData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
@@ -88,7 +88,7 @@ namespace krys::web
     return FlexedContentSize + MainAxisBorderAndPadding + MainAxisMargin;
   }
 
-  const RenderStyle &RenderFlexibleBox::FlexLayoutItem::Style() const noexcept
+  const css::ComputedStyle &RenderFlexibleBox::FlexLayoutItem::Style() const noexcept
   {
     return Renderer->Style();
   }
@@ -289,7 +289,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline css::computed::ContentPosition
       ResolveLeftRightAlignment(css::computed::ContentPosition position,
-                                StyleContentAlignmentData justifyContent, const RenderStyle &style,
+                                StyleContentAlignmentData justifyContent, const css::ComputedStyle &style,
                                 bool isReversed) noexcept
     {
       if (position == css::computed::ContentPosition::Left
@@ -303,7 +303,7 @@ namespace krys::web
       return position;
     }
 
-    KRYS_NODISCARD LayoutUnit InitialJustifyContentOffset(const RenderStyle &style,
+    KRYS_NODISCARD LayoutUnit InitialJustifyContentOffset(const css::ComputedStyle &style,
                                                           LayoutUnit availableFreeSpace,
                                                           uint32 numberOfFlexItems, bool isReversed) noexcept
     {
@@ -536,14 +536,14 @@ namespace krys::web
     }
   }
 
-  RenderFlexibleBox::RenderFlexibleBox(Type type, Element &element, RenderStyle &&style) noexcept
+  RenderFlexibleBox::RenderFlexibleBox(Type type, Element &element, css::ComputedStyle &&style) noexcept
       : RenderBlock(type, element, krys::move(style), TypeFlag::IsFlexibleBox)
   {
     krys_debug_assert(IsRenderFlexibleBox());
     SetChildrenInline(false); // All of our children must be block-level.
   }
 
-  RenderFlexibleBox::RenderFlexibleBox(Type type, Document &document, RenderStyle &&style) noexcept
+  RenderFlexibleBox::RenderFlexibleBox(Type type, Document &document, css::ComputedStyle &&style) noexcept
       : RenderBlock(type, document, krys::move(style), TypeFlag::IsFlexibleBox)
   {
     krys_debug_assert(IsRenderFlexibleBox());
@@ -762,7 +762,8 @@ namespace krys::web
     return LayoutUnit(baselineFlexItem->LogicalTop().ToInt()) + *baseline;
   }
 
-  void RenderFlexibleBox::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderFlexibleBox::StyleDidChange(css::StyleDifference diff,
+                                         const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBlock::StyleDidChange(diff, oldStyle);
     if (!oldStyle || diff != css::StyleDifferenceResult::Layout)
@@ -3682,7 +3683,7 @@ namespace krys::web
   }
 
   Maybe<text::TextDirection>
-    RenderFlexibleBox::LeftRightAxisDirectionFromStyle(const RenderStyle &style) noexcept
+    RenderFlexibleBox::LeftRightAxisDirectionFromStyle(const css::ComputedStyle &style) noexcept
   {
     if (!css::IsColumnDirection(style.FlexDirection())) // Prioritize text direction.
     {

@@ -2,8 +2,8 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::css::tests
 {
@@ -17,7 +17,7 @@ namespace krys::web::css::tests
       {
       }
 
-      UniquePtr<RenderStyle> BodyStyle;
+      UniquePtr<ComputedStyle> BodyStyle;
 
       KRYS_NODISCARD StyleResolutionContext Context() noexcept
       {

@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Page/FrameView.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOMView/MediaQueryList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2D.hpp"
@@ -10,7 +11,6 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
 
 namespace krys::web::tests
@@ -40,7 +40,7 @@ namespace krys::web::tests
         return *Frame->View();
       }
 
-      KRYS_NODISCARD const RenderStyle &Rendered(DOMStringView id)
+      KRYS_NODISCARD const css::ComputedStyle &Rendered(DOMStringView id)
       {
         auto *style = ById(id).GetRenderStyle();
         REQUIRE(style);
@@ -304,11 +304,11 @@ namespace krys::web::tests
         auto &style = fixture.Rendered(id);
         return FrameViewFixture::Serialised(style, edge(style));
       };
-      auto left = [](const RenderStyle &style)
+      auto left = [](const css::ComputedStyle &style)
       {
         return style.MarginLeft();
       };
-      auto right = [](const RenderStyle &style)
+      auto right = [](const css::ComputedStyle &style)
       {
         return style.MarginRight();
       };

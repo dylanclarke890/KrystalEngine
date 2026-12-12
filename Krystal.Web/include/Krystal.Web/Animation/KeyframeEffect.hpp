@@ -270,14 +270,14 @@ namespace krys::web
     void SetComposite(krys::CompositeOperation compositeOperation) noexcept;
 
     /// @brief Applies the effect at the animation's current time to @p targetStyle.
-    EnumSet<AnimationImpact> Apply(RenderStyle &targetStyle,
+    EnumSet<AnimationImpact> Apply(css::ComputedStyle &targetStyle,
                                    const css::StyleResolutionContext &resolutionContext,
                                    EndpointInclusiveActiveInterval endpointInclusiveActiveInterval =
                                      EndpointInclusiveActiveInterval::No) noexcept;
 
     /// @brief Applies the effect at the animation's current time to @p animatedStyle, creating it from the
     /// target's style if it's null.
-    void GetAnimatedStyle(UniquePtr<RenderStyle> &animatedStyle) noexcept;
+    void GetAnimatedStyle(UniquePtr<css::ComputedStyle> &animatedStyle) noexcept;
 
     /// @brief Invalidates the target's style.
     void Invalidate() noexcept;
@@ -291,8 +291,8 @@ namespace krys::web
     /// @brief Recomputes the keyframes when the unanimated style changed in a way their resolution depends
     /// on.
     Maybe<RecomputationReason>
-      RecomputeKeyframesIfNecessary(const RenderStyle *previousUnanimatedStyle,
-                                    const RenderStyle &unanimatedStyle,
+      RecomputeKeyframesIfNecessary(const css::ComputedStyle *previousUnanimatedStyle,
+                                    const css::ComputedStyle &unanimatedStyle,
                                     const css::StyleResolutionContext &resolutionContext) noexcept;
 
     void WillChangeRenderer() noexcept;
@@ -304,7 +304,7 @@ namespace krys::web
 
     KRYS_NODISCARD RenderElement *Renderer() const noexcept final;
 
-    KRYS_NODISCARD const RenderStyle &CurrentStyle() const noexcept final;
+    KRYS_NODISCARD const css::ComputedStyle &CurrentStyle() const noexcept final;
 
     KRYS_NODISCARD Maybe<uint32> TransformFunctionListPrefix() const noexcept override;
 
@@ -316,7 +316,7 @@ namespace krys::web
     /// @brief Computes the keyframes of a CSS transition (from @p oldStyle to @p newStyle) or a CSS
     /// animation.
     void ComputeStyleOriginatedAnimationBlendingKeyframes(
-      const RenderStyle *oldStyle, const RenderStyle &newStyle,
+      const css::ComputedStyle *oldStyle, const css::ComputedStyle &newStyle,
       const css::StyleResolutionContext &resolutionContext) noexcept;
 
     KRYS_NODISCARD const BlendingKeyframes &GetBlendingKeyframes() const noexcept
@@ -374,8 +374,8 @@ namespace krys::web
 
     void EffectStackNoLongerAllowsAccelerationDuringAcceleratedActionApplication() noexcept;
 
-    void LastStyleChangeEventStyleDidChange(const RenderStyle *previousStyle,
-                                            const RenderStyle *currentStyle) noexcept;
+    void LastStyleChangeEventStyleDidChange(const css::ComputedStyle *previousStyle,
+                                            const css::ComputedStyle *currentStyle) noexcept;
 
     void AcceleratedPropertiesOverriddenByCascadeDidChange() noexcept;
 
@@ -409,7 +409,7 @@ namespace krys::web
     /// @see https://drafts.csswg.org/web-animations-1/#processing-a-keyframes-argument
     ExceptionOr<void> ProcessKeyframes(web::Document &document, KeyframesInput keyframesInput) noexcept;
 
-    void UpdateBlendingKeyframes(RenderStyle &elementStyle,
+    void UpdateBlendingKeyframes(css::ComputedStyle &elementStyle,
                                  const css::StyleResolutionContext &resolutionContext) noexcept;
 
     void AddPendingAcceleratedAction(AcceleratedAction action) noexcept;
@@ -453,7 +453,7 @@ namespace krys::web
 
     void DidChangeTargetStyleable(const Maybe<css::Styleable> &previousTargetStyleable) noexcept;
 
-    void SetAnimatedPropertiesInStyle(RenderStyle &targetStyle,
+    void SetAnimatedPropertiesInStyle(css::ComputedStyle &targetStyle,
                                       const ComputedEffectTiming &computedTiming) const noexcept;
 
     KRYS_NODISCARD const krys::TimingFunction *TimingFunctionForKeyframeAtIndex(size_t index) const noexcept;
@@ -467,11 +467,11 @@ namespace krys::web
 
     void ClearBlendingKeyframes() noexcept;
 
-    void ComputeCSSAnimationBlendingKeyframes(const RenderStyle &unanimatedStyle,
+    void ComputeCSSAnimationBlendingKeyframes(const css::ComputedStyle &unanimatedStyle,
                                               const css::StyleResolutionContext &resolutionContext) noexcept;
 
-    void ComputeCSSTransitionBlendingKeyframes(const RenderStyle &oldStyle,
-                                               const RenderStyle &newStyle) noexcept;
+    void ComputeCSSTransitionBlendingKeyframes(const css::ComputedStyle &oldStyle,
+                                               const css::ComputedStyle &newStyle) noexcept;
 
     void SetBlendingKeyframes(BlendingKeyframes &&blendingKeyframes) noexcept;
 

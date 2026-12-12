@@ -15,7 +15,7 @@ namespace krys::web::css::tests
     struct TestClient final : css::lerp::Client
     {
       web::Document *TestDocument;
-      const RenderStyle *Style;
+      const ComputedStyle *Style;
 
       KRYS_NODISCARD web::Document *Document() const noexcept override
       {
@@ -27,7 +27,7 @@ namespace krys::web::css::tests
         return nullptr;
       }
 
-      KRYS_NODISCARD const RenderStyle &CurrentStyle() const noexcept override
+      KRYS_NODISCARD const ComputedStyle &CurrentStyle() const noexcept override
       {
         return *Style;
       }
@@ -42,8 +42,8 @@ namespace krys::web::css::tests
     /// progress.
     struct InterpolationFixture : ResolverFixture
     {
-      UniquePtr<RenderStyle> From;
-      UniquePtr<RenderStyle> To;
+      UniquePtr<ComputedStyle> From;
+      UniquePtr<ComputedStyle> To;
 
       explicit InterpolationFixture(const utf8_string &styles) noexcept
           : ResolverFixture(u8"<!DOCTYPE html><style>" + styles
@@ -52,17 +52,17 @@ namespace krys::web::css::tests
       {
       }
 
-      KRYS_NODISCARD std::string Value(const RenderStyle &style, css::PropertyId property) noexcept
+      KRYS_NODISCARD std::string Value(const ComputedStyle &style, css::PropertyId property) noexcept
       {
         ComputedStyleExtractor extractor(&ById(u8"a"));
         return css::tests::ToNarrow(extractor.PropertyValueSerialisationInStyle(style, property));
       }
 
-      KRYS_NODISCARD UniquePtr<RenderStyle>
+      KRYS_NODISCARD UniquePtr<ComputedStyle>
         Interpolated(const AnimatableCSSProperty &property, double progress,
                      CompositeOperation operation = CompositeOperation::Replace) noexcept
       {
-        auto destination = RenderStyle::ClonePtr(*From);
+        auto destination = ComputedStyle::ClonePtr(*From);
         TestClient client;
         client.TestDocument = Document.get();
         client.Style = From.get();

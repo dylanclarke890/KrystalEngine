@@ -28,8 +28,8 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Transitions/CSSTransition.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web
 {
@@ -65,7 +65,8 @@ namespace krys::web
     _animationsCreatedByMarkup = krys::move(animations);
   }
 
-  void ElementAnimationRareData::SetLastStyleChangeEventStyle(UniquePtr<const RenderStyle> &&style) noexcept
+  void ElementAnimationRareData::SetLastStyleChangeEventStyle(
+    UniquePtr<const css::ComputedStyle> &&style) noexcept
   {
     if (_keyframeEffectStack && _lastStyleChangeEventStyle != style)
     {

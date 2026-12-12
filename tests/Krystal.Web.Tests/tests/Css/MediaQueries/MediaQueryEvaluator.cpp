@@ -3,13 +3,13 @@
 #include "Krystal.Web.Tests/Css/MediaTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/TestElement.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQueryFeatures.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQueryParser.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::css::tests
 {
@@ -47,7 +47,7 @@ namespace krys::web::css::tests
       MediaFrame Media {*Document};
       Ref<web::Frame> Frame {ShareRef(Media.Frame())};
       MediaWebClient &Client {*Media.Client};
-      RenderStyle RootStyle {RenderStyle::Create()};
+      ComputedStyle RootStyle {ComputedStyle::Create()};
       SizeI ViewSize {800, 600};
       CSSOMStringAtom ViewMediaType {Screen()};
 

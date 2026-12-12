@@ -930,7 +930,8 @@ namespace krys::web
 
     KRYS_NODISCARD Maybe<LayoutUnit> ExplicitIntrinsicInnerLogicalHeight() const noexcept;
 
-    KRYS_NODISCARD static bool ComputeHasTransformRelatedProperty(const RenderStyle &styleToUse) noexcept;
+    KRYS_NODISCARD static bool
+      ComputeHasTransformRelatedProperty(const css::ComputedStyle &styleToUse) noexcept;
 
     KRYS_NODISCARD LayoutUnit ComputeIntrinsicLogicalWidthUsing(
       const css::computed::PreferredSize &logicalWidth, LayoutUnit availableLogicalWidth,
@@ -1132,22 +1133,23 @@ namespace krys::web
                                                                  BoxAxis physicalAxis) const noexcept;
 
   protected:
-    RenderBox(Type type, Element &element, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags = {},
+    RenderBox(Type type, Element &element, css::ComputedStyle &&style, EnumSet<TypeFlag> baseTypeFlags = {},
               TypeSpecificFlags typeSpecificFlags = {}) noexcept;
 
-    RenderBox(Type type, Document &document, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags = {},
+    RenderBox(Type type, Document &document, css::ComputedStyle &&style, EnumSet<TypeFlag> baseTypeFlags = {},
               TypeSpecificFlags typeSpecificFlags = {}) noexcept;
 
-    void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept override;
+    void StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept override;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void UpdateFromStyle() noexcept override;
 
   public:
     KRYS_NODISCARD bool RequiresLayer() const noexcept override;
 
-    void ApplyTransform(TransformationMatrix &transform, const RenderStyle &style, const RectF &boundingBox,
+    void ApplyTransform(TransformationMatrix &transform, const css::ComputedStyle &style,
+                        const RectF &boundingBox,
                         EnumSet<css::TransformResolverOption> options) const noexcept override;
 
     using RenderLayerModelObject::ApplyTransform;
@@ -1323,10 +1325,11 @@ namespace krys::web
   protected:
     void WillBeDestroyed() noexcept override;
 
-    void UpdateShapeOutsideInfoAfterStyleChange(const RenderStyle &style,
-                                                const RenderStyle *oldStyle) noexcept;
+    void UpdateShapeOutsideInfoAfterStyleChange(const css::ComputedStyle &style,
+                                                const css::ComputedStyle *oldStyle) noexcept;
 
-    void UpdateGridPositionAfterStyleChange(const RenderStyle &style, const RenderStyle *oldStyle) noexcept;
+    void UpdateGridPositionAfterStyleChange(const css::ComputedStyle &style,
+                                            const css::ComputedStyle *oldStyle) noexcept;
 
     ShapeOutsideInfo &EnsureShapeOutsideInfo() noexcept;
 

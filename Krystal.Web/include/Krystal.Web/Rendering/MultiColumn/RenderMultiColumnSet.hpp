@@ -114,7 +114,7 @@ namespace krys::web
     List<ContentRun> _contentRuns;
 
   public:
-    RenderMultiColumnSet(RenderFragmentedFlow &fragmentedFlow, RenderStyle &&style) noexcept;
+    RenderMultiColumnSet(RenderFragmentedFlow &fragmentedFlow, css::ComputedStyle &&style) noexcept;
 
     ~RenderMultiColumnSet() noexcept override;
 

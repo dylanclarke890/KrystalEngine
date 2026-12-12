@@ -28,6 +28,7 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Content/Computed/ContentQueries.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css
 {
@@ -262,9 +262,9 @@ namespace krys::web::css
     return nullptr;
   }
 
-  UniquePtr<RenderStyle> Styleable::ComputeAnimatedStyle() const noexcept
+  UniquePtr<ComputedStyle> Styleable::ComputeAnimatedStyle() const noexcept
   {
-    UniquePtr<RenderStyle> animatedStyle;
+    UniquePtr<ComputedStyle> animatedStyle;
 
     auto *effectStack = GetKeyframeEffectStack();
     if (!effectStack)
@@ -352,8 +352,8 @@ namespace krys::web::css
   }
 
   EnumSet<AnimationImpact>
-    Styleable::ApplyKeyframeEffects(RenderStyle &targetStyle, AnimatableCSSPropertySet &affectedProperties,
-                                    const RenderStyle *previousLastStyleChangeEventStyle,
+    Styleable::ApplyKeyframeEffects(ComputedStyle &targetStyle, AnimatableCSSPropertySet &affectedProperties,
+                                    const ComputedStyle *previousLastStyleChangeEventStyle,
                                     const StyleResolutionContext &resolutionContext) const noexcept
   {
     return EnsureKeyframeEffectStack().ApplyKeyframeEffects(

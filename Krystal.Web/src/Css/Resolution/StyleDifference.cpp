@@ -23,6 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
@@ -32,7 +33,6 @@
 #include "Krystal.Web/Css/UI/Used/Outline.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css
 {
@@ -72,7 +72,7 @@ namespace krys::web::css
     return true;
   }
 
-  static bool ChangeAffectsVisualOverflow(const RenderStyle &a, const RenderStyle &b) noexcept
+  static bool ChangeAffectsVisualOverflow(const ComputedStyle &a, const ComputedStyle &b) noexcept
   {
     auto nonInheritedDataChangeAffectsVisualOverflow = [&]
     {
@@ -473,7 +473,7 @@ namespace krys::web::css
   }
 
   static bool ChangeRequiresLayout(
-    const RenderStyle &a, const RenderStyle &b,
+    const ComputedStyle &a, const ComputedStyle &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
     if (&a.SvgStyle() != &b.SvgStyle() && SvgDataChangeRequiresLayout(a.SvgStyle(), b.SvgStyle()))
@@ -710,7 +710,7 @@ namespace krys::web::css
   // MARK: StyleDifferenceResult::LayoutOutOfFlowMovementOnly
 
   static bool
-    ChangeRequiresOutOfFlowMovementLayoutOnly(const RenderStyle &a, const RenderStyle &b,
+    ChangeRequiresOutOfFlowMovementLayoutOnly(const ComputedStyle &a, const ComputedStyle &b,
                                               EnumSet<StyleDifferenceContextSensitiveProperty> &) noexcept
   {
     if (a.Position() != computed::PositionType::Absolute)
@@ -777,7 +777,7 @@ namespace krys::web::css
   }
 
   static bool ChangeRequiresLayerRepaint(
-    const RenderStyle &a, const RenderStyle &b,
+    const ComputedStyle &a, const ComputedStyle &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
     // Style::Resolver has ensured that zIndex is non-auto only if it's applicable.
@@ -842,7 +842,7 @@ namespace krys::web::css
 
   // MARK: StyleDifferenceResult::Repaint
 
-  static bool RequiresPainting(const RenderStyle &style) noexcept
+  static bool RequiresPainting(const ComputedStyle &style) noexcept
   {
     if (css::used::Visibility(style) == computed::Visibility::Hidden)
     {
@@ -895,7 +895,7 @@ namespace krys::web::css
     return a.Outline == b.Outline;
   }
 
-  static bool BorderContainsCurrentColor(const RenderStyle &style) noexcept
+  static bool BorderContainsCurrentColor(const ComputedStyle &style) noexcept
   {
     for (const auto *side :
          {&style.BorderTop(), &style.BorderRight(), &style.BorderBottom(), &style.BorderLeft()})
@@ -908,7 +908,7 @@ namespace krys::web::css
     return false;
   }
 
-  static bool BorderIsEquivalentForPainting(const RenderStyle &a, const RenderStyle &b,
+  static bool BorderIsEquivalentForPainting(const ComputedStyle &a, const ComputedStyle &b,
                                             bool currentColorDiffers) noexcept
   {
     if (a.NonInheritedData().SurroundData.get() == b.NonInheritedData().SurroundData.get())
@@ -1055,8 +1055,9 @@ namespace krys::web::css
            || a.InsideSubmitButton != b.InsideSubmitButton || a.ColorScheme != b.ColorScheme;
   }
 
-  static bool ChangedCustomPaintWatchedProperty(const RenderStyle &a, const StyleRareNonInheritedData &aData,
-                                                const RenderStyle &b,
+  static bool ChangedCustomPaintWatchedProperty(const ComputedStyle &a,
+                                                const StyleRareNonInheritedData &aData,
+                                                const ComputedStyle &b,
                                                 const StyleRareNonInheritedData &bData) noexcept
   {
     auto &propertiesA = aData.CustomPaintWatchedProperties;
@@ -1097,7 +1098,7 @@ namespace krys::web::css
   }
 
   static bool ChangeRequiresRepaint(
-    const RenderStyle &a, const RenderStyle &b,
+    const ComputedStyle &a, const ComputedStyle &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
     bool currentColorDiffers = a.InheritedData().Color != b.InheritedData().Color;
@@ -1177,7 +1178,7 @@ namespace krys::web::css
 
   // MARK: StyleDifferenceResult::RepaintIfText
 
-  static bool ChangeRequiresRepaintIfText(const RenderStyle &a, const RenderStyle &b,
+  static bool ChangeRequiresRepaintIfText(const ComputedStyle &a, const ComputedStyle &b,
                                           EnumSet<StyleDifferenceContextSensitiveProperty> &) noexcept
   {
     // FIXME: Does this code need to consider currentColorDiffers? webkit.org/b/266833
@@ -1212,7 +1213,7 @@ namespace krys::web::css
 
   // MARK: StyleDifferenceResult::RecompositeLayer
 
-  static bool ChangeRequiresRecompositeLayer(const RenderStyle &a, const RenderStyle &b,
+  static bool ChangeRequiresRecompositeLayer(const ComputedStyle &a, const ComputedStyle &b,
                                              EnumSet<StyleDifferenceContextSensitiveProperty> &) noexcept
   {
     if (a.GetInheritedFlags().PointerEvents != b.GetInheritedFlags().PointerEvents)
@@ -1249,7 +1250,7 @@ namespace krys::web::css
 
   // MARK: - Exported Functions
 
-  StyleDifference GetDifference(const RenderStyle &a, const RenderStyle &b) noexcept
+  StyleDifference GetDifference(const ComputedStyle &a, const ComputedStyle &b) noexcept
   {
     auto changedContextSensitiveProperties = EnumSet<StyleDifferenceContextSensitiveProperty>();
 
@@ -1294,7 +1295,8 @@ namespace krys::web::css
     return {StyleDifferenceResult::Equal, changedContextSensitiveProperties};
   }
 
-  bool DifferenceRequiresLayerRepaint(const RenderStyle &a, const RenderStyle &b, bool isComposited) noexcept
+  bool DifferenceRequiresLayerRepaint(const ComputedStyle &a, const ComputedStyle &b,
+                                      bool isComposited) noexcept
   {
     auto changedContextSensitiveProperties = EnumSet<StyleDifferenceContextSensitiveProperty>();
 
@@ -1311,7 +1313,7 @@ namespace krys::web::css
     return false;
   }
 
-  bool BorderIsEquivalentForPainting(const RenderStyle &a, const RenderStyle &b) noexcept
+  bool BorderIsEquivalentForPainting(const ComputedStyle &a, const ComputedStyle &b) noexcept
   {
     bool colorDiffers = a.Color() != b.Color();
 
@@ -1326,7 +1328,8 @@ namespace krys::web::css
     return BorderIsEquivalentForPainting(a, b, colorDiffers);
   }
 
-  bool ScrollAnchoringSuppressionStyleDidChange(const RenderStyle &after, const RenderStyle *before) noexcept
+  bool ScrollAnchoringSuppressionStyleDidChange(const ComputedStyle &after,
+                                                const ComputedStyle *before) noexcept
   {
     if (!before)
     {
@@ -1364,7 +1367,7 @@ namespace krys::web::css
            || after.Transform() != before->Transform();
   }
 
-  bool OutOfFlowPositionStyleDidChange(const RenderStyle &after, const RenderStyle *before) noexcept
+  bool OutOfFlowPositionStyleDidChange(const ComputedStyle &after, const ComputedStyle *before) noexcept
   {
     return before && IsOutOfFlow(after.Position()) != IsOutOfFlow(before->Position());
   }

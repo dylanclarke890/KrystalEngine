@@ -38,8 +38,8 @@ namespace krys::web::layout
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(InitialContainingBlock);
 
   public:
-    explicit InitialContainingBlock(RenderStyle &&style,
-                                    UniquePtr<RenderStyle> &&firstLineStyle = nullptr) noexcept;
+    explicit InitialContainingBlock(css::ComputedStyle &&style,
+                                    UniquePtr<css::ComputedStyle> &&firstLineStyle = nullptr) noexcept;
 
     ~InitialContainingBlock() noexcept override = default;
 

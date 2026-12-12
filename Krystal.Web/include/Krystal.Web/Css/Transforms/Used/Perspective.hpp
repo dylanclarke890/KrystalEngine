@@ -2,13 +2,13 @@
 
 #include "Krystal.Core/Attributes.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::css::used
 {
   /// @brief The used `perspective`, zoomed, in pixels.
-  KRYS_NODISCARD float Perspective(const RenderStyle &style) noexcept;
+  KRYS_NODISCARD float Perspective(const ComputedStyle &style) noexcept;
 }

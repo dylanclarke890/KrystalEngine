@@ -3,6 +3,8 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web.Tests/Css/ColorTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
@@ -20,8 +22,6 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -48,7 +48,7 @@ namespace krys::web::css::tests
     struct ColorResolution
     {
       Ref<web::Document> Document {CreateRef<web::Document>()};
-      RenderStyle Style {RenderStyle::Create()};
+      ComputedStyle Style {ComputedStyle::Create()};
 
       css::computed::Color Convert(const css::specified::Color &value)
       {
@@ -344,7 +344,7 @@ namespace krys::web::css::tests
           == "rgb(0, 0, 255)");
 
     // Computed values serialise the used colour.
-    RenderStyle style {RenderStyle::Create()};
+    ComputedStyle style {ComputedStyle::Create()};
     style.SetColor(Colour {Green});
     CHECK(ToString(css::Serialise(css::computed::Color {}, style)) == "rgb(0, 128, 0)");
     CHECK(ToString(css::Serialise(css::computed::Color {SRGBRed}, style)) == "rgb(255, 0, 0)");
@@ -354,9 +354,9 @@ namespace krys::web::css::tests
     CHECK(cssColor.Resolved()->Value == Colour {Green});
   }
 
-  TEST_CASE("Style colour(RenderStyle)", "[Style][Values][Color]")
+  TEST_CASE("Style colour(ComputedStyle)", "[Style][Values][Color]")
   {
-    RenderStyle style {RenderStyle::Create()};
+    ComputedStyle style {ComputedStyle::Create()};
     CHECK(style.Color() == Colour::black);
 
     style.SetColor(Colour {SRGBRed});
@@ -366,9 +366,9 @@ namespace krys::web::css::tests
 
   TEST_CASE("Style colour(blending)", "[Style][Values][Color]")
   {
-    RenderStyle aStyle {RenderStyle::Create()};
+    ComputedStyle aStyle {ComputedStyle::Create()};
     aStyle.SetColor(Colour {SRGBRed});
-    RenderStyle bStyle {RenderStyle::Create()};
+    ComputedStyle bStyle {ComputedStyle::Create()};
     bStyle.SetColor(Colour {SRGBBlue});
 
     SECTION("equality")

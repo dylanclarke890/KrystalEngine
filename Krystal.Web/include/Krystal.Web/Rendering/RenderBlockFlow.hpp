@@ -178,10 +178,10 @@ namespace krys::web
     Maybe<Pair<float, float>> _previousInlineLayoutContentTopAndBottomIncludingInkOverflow;
 
   public:
-    RenderBlockFlow(Type type, Element &element, RenderStyle &&style,
+    RenderBlockFlow(Type type, Element &element, css::ComputedStyle &&style,
                     EnumSet<BlockFlowFlag> flags = {}) noexcept;
 
-    RenderBlockFlow(Type type, Document &document, RenderStyle &&style,
+    RenderBlockFlow(Type type, Document &document, css::ComputedStyle &&style,
                     EnumSet<BlockFlowFlag> flags = {}) noexcept;
 
     ~RenderBlockFlow() noexcept override;
@@ -203,7 +203,7 @@ namespace krys::web
 
     /// @brief Gives the multi-column flow and column sets the block's style, which they're anonymous boxes
     /// of.
-    void UpdateStylesForColumnChildren(const RenderStyle *oldStyle) noexcept;
+    void UpdateStylesForColumnChildren(const css::ComputedStyle *oldStyle) noexcept;
 
     /// @brief The width of the block's columns, or of its content box when it has none.
     KRYS_NODISCARD LayoutUnit ComputedColumnWidth() const noexcept;
@@ -871,9 +871,9 @@ namespace krys::web
 
     void SetMaxMarginAfterValues(LayoutUnit pos, LayoutUnit neg) noexcept;
 
-    void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept override;
+    void StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept override;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void ComputeOverflow(LayoutUnit oldClientAfterEdge,
                          EnumSet<ComputeOverflowOptions> options = {}) noexcept override;

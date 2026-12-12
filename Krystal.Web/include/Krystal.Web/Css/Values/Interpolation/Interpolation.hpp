@@ -32,17 +32,21 @@
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 #include "Krystal.Web/Graphics/Blending/IterationCompositeOperation.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Document;
-  class RenderStyle;
 }
 
 namespace krys::web::css::lerp
 {
   class Client;
 
-  // MARK: - RenderStyle independent
+  // MARK: - ComputedStyle independent
 
   /// @brief Whether the property can ever be interpolated.
   /// @note For properties other than custom properties, the "animation-type" key in the properties' JSON
@@ -58,30 +62,31 @@ namespace krys::web::css::lerp
   /// @note For properties other than custom properties, the "animation-wrapper-acceleration" key decides.
   KRYS_NODISCARD bool IsAccelerated(const AnimatableCSSProperty &property) noexcept;
 
-  // MARK: - RenderStyle dependent
+  // MARK: - ComputedStyle dependent
 
   /// @brief Whether the property's values in @p a and @p b are equal.
-  KRYS_NODISCARD bool Equals(const AnimatableCSSProperty &property, const RenderStyle &a,
-                             const RenderStyle &b, const web::Document &document) noexcept;
+  KRYS_NODISCARD bool Equals(const AnimatableCSSProperty &property, const ComputedStyle &a,
+                             const ComputedStyle &b, const web::Document &document) noexcept;
 
   /// @brief Whether the property can be interpolated between its values in @p a and @p b.
-  KRYS_NODISCARD bool CanInterpolate(const AnimatableCSSProperty &property, const RenderStyle &a,
-                                     const RenderStyle &b, const web::Document &document) noexcept;
+  KRYS_NODISCARD bool CanInterpolate(const AnimatableCSSProperty &property, const ComputedStyle &a,
+                                     const ComputedStyle &b, const web::Document &document) noexcept;
 
   /// @brief Interpolates the property from its value in @p from to its value in @p to into @p destination.
-  void Interpolate(const AnimatableCSSProperty &property, RenderStyle &destination, const RenderStyle &from,
-                   const RenderStyle &to, double progress, CompositeOperation compositeOperation,
+  void Interpolate(const AnimatableCSSProperty &property, ComputedStyle &destination,
+                   const ComputedStyle &from, const ComputedStyle &to, double progress,
+                   CompositeOperation compositeOperation,
                    IterationCompositeOperation iterationCompositeOperation, double currentIteration,
                    const Client &client) noexcept;
 
-  void Interpolate(const AnimatableCSSProperty &property, RenderStyle &destination, const RenderStyle &from,
-                   const RenderStyle &to, double progress, CompositeOperation compositeOperation,
-                   const Client &client) noexcept;
+  void Interpolate(const AnimatableCSSProperty &property, ComputedStyle &destination,
+                   const ComputedStyle &from, const ComputedStyle &to, double progress,
+                   CompositeOperation compositeOperation, const Client &client) noexcept;
 
   /// @brief Whether the property needs interpolating for accumulative iteration between its values in @p a
   /// and @p b.
   KRYS_NODISCARD bool RequiresInterpolationForAccumulativeIteration(const AnimatableCSSProperty &property,
-                                                                    const RenderStyle &a,
-                                                                    const RenderStyle &b,
+                                                                    const ComputedStyle &a,
+                                                                    const ComputedStyle &b,
                                                                     const Client &client) noexcept;
 }

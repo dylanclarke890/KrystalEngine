@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextBoxPainter.hpp"
 #include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/UI/Computed/UIQueries.hpp"
@@ -39,7 +40,6 @@
 #include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceSolidColor.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
@@ -213,7 +213,7 @@ namespace krys::web
     bool hasFill = !style.Fill().IsNone();
     bool hasVisibleStroke = !style.Stroke().IsNone() && style.StrokeWidth().IsPossiblyPositive();
 
-    const RenderStyle *selectionStyle = &style;
+    const css::ComputedStyle *selectionStyle = &style;
     if (hasSelection && shouldPaintSelectionHighlight)
     {
       selectionStyle =
@@ -317,7 +317,7 @@ namespace krys::web
 
   bool SVGTextBoxPainter::AcquireLegacyPaintingResource(GraphicsContext *&context, float scalingFactor,
                                                         RenderBoxModelObject &renderer,
-                                                        const RenderStyle &style) noexcept
+                                                        const css::ComputedStyle &style) noexcept
   {
     krys_debug_assert(scalingFactor);
     krys_debug_assert(PaintingResourceMode().ContainsAny(
@@ -492,7 +492,7 @@ namespace krys::web
 
     krys_debug_assert(decorationRenderer);
 
-    const RenderStyle &decorationStyle = decorationRenderer->Style();
+    const css::ComputedStyle &decorationStyle = decorationRenderer->Style();
 
     if (css::used::Visibility(decorationStyle) == css::computed::Visibility::Hidden)
     {
@@ -573,7 +573,7 @@ namespace krys::web
     }
   }
 
-  void SVGTextBoxPainter::PaintTextWithShadows(const RenderStyle &style, TextRun &textRun,
+  void SVGTextBoxPainter::PaintTextWithShadows(const css::ComputedStyle &style, TextRun &textRun,
                                                const SVGTextFragment &fragment, uint32 startPosition,
                                                uint32 endPosition) noexcept
   {
@@ -645,7 +645,7 @@ namespace krys::web
     }
   }
 
-  void SVGTextBoxPainter::PaintText(const RenderStyle &style, const RenderStyle &selectionStyle,
+  void SVGTextBoxPainter::PaintText(const css::ComputedStyle &style, const css::ComputedStyle &selectionStyle,
                                     const SVGTextFragment &fragment, bool hasSelection,
                                     bool paintSelectedTextOnly) noexcept
   {

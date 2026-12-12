@@ -26,12 +26,12 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderImage.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderImageRepeat.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 namespace krys::web
@@ -279,7 +279,7 @@ namespace krys::web
 
     template <typename T>
     void PaintNinePieceImage(const T &ninePieceImage, GraphicsContext &graphicsContext,
-                             const RenderElement *renderer, const RenderStyle &style,
+                             const RenderElement *renderer, const css::ComputedStyle &style,
                              const LayoutRect &destination, const LayoutSize &source, float deviceScaleFactor,
                              ImagePaintingOptions options) noexcept
     {
@@ -340,7 +340,7 @@ namespace krys::web
 
   void NinePieceImagePainter::Paint(const css::computed::BorderImage &ninePieceImage,
                                     GraphicsContext &graphicsContext, const RenderElement *renderer,
-                                    const RenderStyle &style, const LayoutRect &destination,
+                                    const css::ComputedStyle &style, const LayoutRect &destination,
                                     const LayoutSize &source, float deviceScaleFactor,
                                     ImagePaintingOptions options) noexcept
   {
@@ -350,7 +350,7 @@ namespace krys::web
 
   void NinePieceImagePainter::Paint(const css::computed::MaskBorder &ninePieceImage,
                                     GraphicsContext &graphicsContext, const RenderElement *renderer,
-                                    const RenderStyle &style, const LayoutRect &destination,
+                                    const css::ComputedStyle &style, const LayoutRect &destination,
                                     const LayoutSize &source, float deviceScaleFactor,
                                     ImagePaintingOptions options) noexcept
   {

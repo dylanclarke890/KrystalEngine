@@ -22,6 +22,7 @@
  */
 
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
@@ -63,20 +64,19 @@
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Selection/LogicalSelectionOffsetCachesInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 
 namespace krys::web
 {
-  RenderBlock::RenderBlock(Type type, Element &element, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags,
-                           TypeSpecificFlags typeSpecificFlags) noexcept
+  RenderBlock::RenderBlock(Type type, Element &element, css::ComputedStyle &&style,
+                           EnumSet<TypeFlag> baseTypeFlags, TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderBox(type, element, krys::move(style), baseTypeFlags | TypeFlag::IsRenderBlock,
                   typeSpecificFlags)
   {
     krys_debug_assert(IsRenderBlock());
   }
 
-  RenderBlock::RenderBlock(Type type, Document &document, RenderStyle &&style,
+  RenderBlock::RenderBlock(Type type, Document &document, css::ComputedStyle &&style,
                            EnumSet<TypeFlag> baseTypeFlags, TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderBox(type, document, krys::move(style), baseTypeFlags | TypeFlag::IsRenderBlock,
                   typeSpecificFlags)
@@ -823,7 +823,7 @@ namespace krys::web
   }
 
   bool RenderBlock::EstablishesIndependentFormattingContextIgnoringDisplayType(
-    const RenderStyle &style) const noexcept
+    const css::ComputedStyle &style) const noexcept
   {
     if (!GetElement())
     {
@@ -873,7 +873,7 @@ namespace krys::web
     return false;
   }
 
-  TextRun RenderBlock::ConstructTextRun(utf8_stringview stringView, const RenderStyle &style,
+  TextRun RenderBlock::ConstructTextRun(utf8_stringview stringView, const css::ComputedStyle &style,
                                         ExpansionBehavior expansion, EnumSet<TextRunFlag> flags) noexcept
   {
     auto textDirection = text::TextDirection::LTR;
@@ -894,14 +894,14 @@ namespace krys::web
                     .ExpansionBehavior = expansion};
   }
 
-  TextRun RenderBlock::ConstructTextRun(const RenderText &text, const RenderStyle &style,
+  TextRun RenderBlock::ConstructTextRun(const RenderText &text, const css::ComputedStyle &style,
                                         ExpansionBehavior expansion) noexcept
   {
     return ConstructTextRun(utf8_stringview {text.Text()}, style, expansion);
   }
 
   TextRun RenderBlock::ConstructTextRun(const RenderText &text, size_t offset, size_t length,
-                                        const RenderStyle &style, ExpansionBehavior expansion) noexcept
+                                        const css::ComputedStyle &style, ExpansionBehavior expansion) noexcept
   {
     krys_debug_assert(offset + length <= text.Text().size());
     return ConstructTextRun(utf8_stringview {text.Text()}.substr(offset, length), style, expansion);
@@ -930,9 +930,9 @@ namespace krys::web
            || EstablishesIndependentFormattingContext();
   }
 
-  void RenderBlock::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
+  void RenderBlock::StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept
   {
-    const RenderStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
+    const css::ComputedStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
     SetBlockLevelReplacedOrAtomicInline(css::computed::IsInlineType(newStyle.Display()));
     if (oldStyle)
     {
@@ -946,7 +946,8 @@ namespace krys::web
     RenderBox::StyleWillChange(diff, newStyle);
   }
 
-  bool RenderBlock::ScrollbarWidthDidChange(const RenderStyle &oldStyle, const RenderStyle &newStyle,
+  bool RenderBlock::ScrollbarWidthDidChange(const css::ComputedStyle &oldStyle,
+                                            const css::ComputedStyle &newStyle,
                                             ScrollbarOrientation orientation) const noexcept
   {
     return (orientation == ScrollbarOrientation::Vertical ? IncludeVerticalScrollbarSize()
@@ -954,8 +955,8 @@ namespace krys::web
            && oldStyle.ScrollbarWidth() != newStyle.ScrollbarWidth();
   }
 
-  bool RenderBlock::PaddingBoxLogicaHeightChanged(const RenderStyle &oldStyle,
-                                                  const RenderStyle &newStyle) const noexcept
+  bool RenderBlock::PaddingBoxLogicaHeightChanged(const css::ComputedStyle &oldStyle,
+                                                  const css::ComputedStyle &newStyle) const noexcept
   {
     auto scrollbarHeightDidChange = [&](auto orientation)
     {
@@ -974,8 +975,8 @@ namespace krys::web
            || scrollbarHeightDidChange(ScrollbarOrientation::Vertical);
   }
 
-  bool RenderBlock::ContentBoxLogicalWidthChanged(const RenderStyle &oldStyle,
-                                                  const RenderStyle &newStyle) const noexcept
+  bool RenderBlock::ContentBoxLogicalWidthChanged(const css::ComputedStyle &oldStyle,
+                                                  const css::ComputedStyle &newStyle) const noexcept
   {
     if (newStyle.GetWritingMode().IsHorizontal())
     {
@@ -993,7 +994,7 @@ namespace krys::web
            || ScrollbarWidthDidChange(oldStyle, newStyle, ScrollbarOrientation::Horizontal);
   }
 
-  void RenderBlock::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderBlock::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBox::StyleDidChange(diff, oldStyle);
 

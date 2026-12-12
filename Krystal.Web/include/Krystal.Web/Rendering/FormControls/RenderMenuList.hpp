@@ -51,13 +51,13 @@ namespace krys::web
 
     Maybe<int32> _lastActiveIndex;
 
-    UniquePtr<RenderStyle> _optionStyle;
+    UniquePtr<css::ComputedStyle> _optionStyle;
 
     RefPtr<PopupMenu> _popup;
     bool _popupIsVisible {false};
 
   public:
-    RenderMenuList(HTMLSelectElement &element, RenderStyle &&style) noexcept;
+    RenderMenuList(HTMLSelectElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderMenuList() noexcept override;
 
@@ -122,7 +122,7 @@ namespace krys::web
 
     void ComputePreferredLogicalWidths() noexcept override;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
 #pragma region PopupMenuClient
 

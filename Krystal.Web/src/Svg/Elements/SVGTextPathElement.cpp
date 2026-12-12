@@ -121,7 +121,7 @@ namespace krys::web
     SVGTextContentElement::SVGAttributeChanged(attributeName);
   }
 
-  RenderPtr<RenderElement> SVGTextPathElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGTextPathElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<RenderSVGTextPath>(*this, krys::move(style));
   }
@@ -136,7 +136,7 @@ namespace krys::web
     return element && (Is<SVGAElement>(*element) || Is<SVGTSpanElement>(*element));
   }
 
-  bool SVGTextPathElement::RendererIsNeeded(const RenderStyle &style) noexcept
+  bool SVGTextPathElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
     if (auto *parent = DynamicDowncast<SVGElement>(ParentNode()))
     {

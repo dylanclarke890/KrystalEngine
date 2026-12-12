@@ -135,7 +135,7 @@ namespace krys::web
     UpdateSVGRendererForElementChange();
   }
 
-  RenderPtr<RenderElement> SVGMaskElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGMaskElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGResourceMasker>(*this, krys::move(style));
   }

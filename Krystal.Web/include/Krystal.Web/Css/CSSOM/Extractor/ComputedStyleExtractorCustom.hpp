@@ -34,6 +34,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Content/Computed/ContentQueries.hpp"
@@ -61,7 +62,6 @@
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include <algorithm>
 
@@ -163,13 +163,13 @@ namespace krys::web::css
   /// @brief @p value, a used length of @p style's element such as a layout one, in its CSS pixels: without
   /// the zoom it's used at.
   KRYS_NODISCARD inline computed::Length<> UsedLengthInCSSPixels(float value,
-                                                                 const RenderStyle &style) noexcept
+                                                                 const ComputedStyle &style) noexcept
   {
     return computed::Length<> {value / style.UsedZoomForLength().Value};
   }
 
   KRYS_NODISCARD inline computed::Length<> UsedLengthInCSSPixels(LayoutUnit value,
-                                                                 const RenderStyle &style) noexcept
+                                                                 const ComputedStyle &style) noexcept
   {
     return UsedLengthInCSSPixels(value.ToFloat(), style);
   }

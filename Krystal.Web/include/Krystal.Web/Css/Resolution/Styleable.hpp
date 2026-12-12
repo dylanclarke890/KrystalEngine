@@ -79,7 +79,7 @@ namespace krys::web::css
 
     /// @brief The style with the effects of its keyframe effect stack applied, if it has any effects in
     /// effect.
-    KRYS_NODISCARD UniquePtr<RenderStyle> ComputeAnimatedStyle() const noexcept;
+    KRYS_NODISCARD UniquePtr<ComputedStyle> ComputeAnimatedStyle() const noexcept;
 
     KRYS_NODISCARD web::KeyframeEffectStack *GetKeyframeEffectStack() const noexcept
     {
@@ -109,8 +109,8 @@ namespace krys::web::css
     }
 
     EnumSet<AnimationImpact>
-      ApplyKeyframeEffects(RenderStyle &targetStyle, AnimatableCSSPropertySet &affectedProperties,
-                           const RenderStyle *previousLastStyleChangeEventStyle,
+      ApplyKeyframeEffects(ComputedStyle &targetStyle, AnimatableCSSPropertySet &affectedProperties,
+                           const ComputedStyle *previousLastStyleChangeEventStyle,
                            const StyleResolutionContext &resolutionContext) const noexcept;
 
     KRYS_NODISCARD const AnimationCollection *Animations() const noexcept
@@ -149,12 +149,12 @@ namespace krys::web::css
       return Element.EnsureRunningTransitionsByProperty(PseudoElementIdentifier);
     }
 
-    KRYS_NODISCARD const RenderStyle *LastStyleChangeEventStyle() const noexcept
+    KRYS_NODISCARD const ComputedStyle *LastStyleChangeEventStyle() const noexcept
     {
       return Element.LastStyleChangeEventStyle(PseudoElementIdentifier);
     }
 
-    void SetLastStyleChangeEventStyle(UniquePtr<const RenderStyle> &&style) const noexcept
+    void SetLastStyleChangeEventStyle(UniquePtr<const ComputedStyle> &&style) const noexcept
     {
       Element.SetLastStyleChangeEventStyle(PseudoElementIdentifier, krys::move(style));
     }

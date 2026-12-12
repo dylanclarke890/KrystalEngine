@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Borders/Used/BorderImageOutset.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web::css::used
 {
@@ -18,7 +18,7 @@ namespace krys::web::css::used
     }
 
     template <typename TImage>
-    KRYS_NODISCARD LayoutBoxExtent ImageOutsets(const RenderStyle &style, const TImage &image) noexcept
+    KRYS_NODISCARD LayoutBoxExtent ImageOutsetsFor(const ComputedStyle &style, const TImage &image) noexcept
     {
       auto zoom = style.UsedZoomForLength();
       auto width = [&](const auto &lineWidth)
@@ -35,13 +35,23 @@ namespace krys::web::css::used
     }
   }
 
-  LayoutBoxExtent BorderImageOutsets(const RenderStyle &style) noexcept
+  LayoutBoxExtent BorderImageOutsets(const ComputedStyle &style) noexcept
   {
-    return ImageOutsets(style, style.BorderImage());
+    return ImageOutsetsFor(style, style.BorderImage());
   }
 
-  LayoutBoxExtent MaskBorderOutsets(const RenderStyle &style) noexcept
+  LayoutBoxExtent MaskBorderOutsets(const ComputedStyle &style) noexcept
   {
-    return ImageOutsets(style, style.MaskBorder());
+    return ImageOutsetsFor(style, style.MaskBorder());
+  }
+
+  LayoutBoxExtent ImageOutsets(const ComputedStyle &style, const computed::BorderImage &image) noexcept
+  {
+    return ImageOutsetsFor(style, image);
+  }
+
+  LayoutBoxExtent ImageOutsets(const ComputedStyle &style, const computed::MaskBorder &image) noexcept
+  {
+    return ImageOutsetsFor(style, image);
   }
 }

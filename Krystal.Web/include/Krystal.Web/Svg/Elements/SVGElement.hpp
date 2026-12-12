@@ -384,7 +384,7 @@ namespace krys::web
 
     KRYS_NODISCARD Maybe<css::UnadjustedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                         const RenderStyle *shadowHostStyle) noexcept override;
+                         const css::ComputedStyle *shadowHostStyle) noexcept override;
 
     /// @brief The animatable attribute named @p localName, or the null name if there's none.
     KRYS_NODISCARD static QualifiedName AnimatableAttributeForName(DOMStringView localName) noexcept;
@@ -444,7 +444,7 @@ namespace krys::web
 
     using Node::ComputedStyle;
 
-    KRYS_NODISCARD const RenderStyle *
+    KRYS_NODISCARD const css::ComputedStyle *
       ComputedStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
 
     KRYS_NODISCARD const SVGElement *AttributeContextElement() const noexcept override
@@ -521,7 +521,7 @@ namespace krys::web
 
     void OnChildrenChanged() noexcept override;
 
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &) noexcept override;
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept override;
 
     KRYS_NODISCARD virtual bool SelfHasRelativeLengths() const noexcept
     {

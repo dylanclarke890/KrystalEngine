@@ -25,6 +25,8 @@
 #include "Krystal.Web/Rendering/Painting/InlineBoxPainter.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Borders/Used/BorderImageOutset.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -36,7 +38,6 @@
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <ranges>
 
 namespace krys::web
@@ -94,7 +95,7 @@ namespace krys::web
   {
     LayoutRect clipRect(paintRect);
     auto &style = box.Renderer().Style();
-    LayoutBoxExtent outsets = style.ImageOutsets(image);
+    LayoutBoxExtent outsets = css::used::ImageOutsets(style, image);
     auto closedEdges = box.ClosedEdges();
     if (box.IsHorizontal())
     {
@@ -418,7 +419,7 @@ namespace krys::web
     backgroundPainter.PaintBoxShadow(paintRect, Style(), shadowStyle, closedEdges);
   }
 
-  const RenderStyle &InlineBoxPainter::Style() const noexcept
+  const css::ComputedStyle &InlineBoxPainter::Style() const noexcept
   {
     return _isFirstLineBox ? Renderer().FirstLineStyle() : Renderer().Style();
   }

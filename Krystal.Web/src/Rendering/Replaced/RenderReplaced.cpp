@@ -24,6 +24,7 @@
 
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
@@ -43,7 +44,6 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderHTMLCanvas.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -70,7 +70,7 @@ namespace krys::web
     }
   }
 
-  RenderReplaced::RenderReplaced(Type type, Element &element, RenderStyle &&style,
+  RenderReplaced::RenderReplaced(Type type, Element &element, css::ComputedStyle &&style,
                                  EnumSet<ReplacedFlag> flags) noexcept
       : RenderBox(type, element, krys::move(style), {}, flags), _intrinsicSize(DefaultWidth, DefaultHeight)
   {
@@ -79,7 +79,7 @@ namespace krys::web
     krys_debug_assert(IsRenderReplaced());
   }
 
-  RenderReplaced::RenderReplaced(Type type, Element &element, RenderStyle &&style,
+  RenderReplaced::RenderReplaced(Type type, Element &element, css::ComputedStyle &&style,
                                  const LayoutSize &intrinsicSize, EnumSet<ReplacedFlag> flags) noexcept
       : RenderBox(type, element, krys::move(style), {}, flags), _intrinsicSize(intrinsicSize)
   {
@@ -88,7 +88,7 @@ namespace krys::web
     krys_debug_assert(IsRenderReplaced());
   }
 
-  RenderReplaced::RenderReplaced(Type type, Document &document, RenderStyle &&style,
+  RenderReplaced::RenderReplaced(Type type, Document &document, css::ComputedStyle &&style,
                                  const LayoutSize &intrinsicSize, EnumSet<ReplacedFlag> flags) noexcept
       : RenderBox(type, document, krys::move(style), {}, flags), _intrinsicSize(intrinsicSize)
   {
@@ -178,7 +178,7 @@ namespace krys::web
     return false;
   }
 
-  void RenderReplaced::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderReplaced::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBox::StyleDidChange(diff, oldStyle);
     auto previousUsedZoom = oldStyle ? oldStyle->UsedZoom() : 1.0f;
@@ -1013,7 +1013,7 @@ namespace krys::web
     }
 
     bool ignoreMinMaxSizes = ShouldIgnoreLogicalMinMaxWidthSizes();
-    const RenderStyle &styleToUse = Style();
+    const css::ComputedStyle &styleToUse = Style();
     if (styleToUse.LogicalWidth().IsPercentOrCalculated()
         || styleToUse.LogicalMaxWidth().IsPercentOrCalculated())
     {

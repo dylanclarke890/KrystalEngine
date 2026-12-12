@@ -104,7 +104,7 @@ namespace krys::web::css
 
   public:
     StyleBuilder(
-      RenderStyle &, StyleBuilderContext &&, const MatchResult &,
+      ComputedStyle &, StyleBuilderContext &&, const MatchResult &,
       PropertyCascade::IncludedProperties &&includedProperties = PropertyCascade::NormalProperties(),
       const HashSet<AnimatableCSSProperty> *animatedProperties = nullptr,
       const HashSet<AnimatableCSSProperty> *transitioningProperties = nullptr) noexcept;

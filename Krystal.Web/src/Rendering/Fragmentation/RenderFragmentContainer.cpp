@@ -30,24 +30,24 @@
  */
 
 #include "Krystal.Web/Rendering/Fragmentation/RenderFragmentContainer.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Graphics/Transforms/LayoutTransforms.hpp"
 #include "Krystal.Web/Rendering/Fragmentation/RenderBoxFragmentInfo.hpp"
 #include "Krystal.Web/Rendering/Fragmentation/RenderFragmentedFlow.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/RenderOverflow.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
-  RenderFragmentContainer::RenderFragmentContainer(Type type, Element &element, RenderStyle &&style,
+  RenderFragmentContainer::RenderFragmentContainer(Type type, Element &element, css::ComputedStyle &&style,
                                                    RenderFragmentedFlow *fragmentedFlow) noexcept
       : RenderBlockFlow(type, element, krys::move(style), {BlockFlowFlag::IsFragmentContainer}),
         _fragmentedFlow(CreateWeakPtr(fragmentedFlow))
   {
   }
 
-  RenderFragmentContainer::RenderFragmentContainer(Type type, Document &document, RenderStyle &&style,
+  RenderFragmentContainer::RenderFragmentContainer(Type type, Document &document, css::ComputedStyle &&style,
                                                    RenderFragmentedFlow *fragmentedFlow) noexcept
       : RenderBlockFlow(type, document, krys::move(style), {BlockFlowFlag::IsFragmentContainer}),
         _fragmentedFlow(CreateWeakPtr(fragmentedFlow))
@@ -216,7 +216,7 @@ namespace krys::web
   }
 
   void RenderFragmentContainer::StyleDidChange(css::StyleDifference diff,
-                                               const RenderStyle *oldStyle) noexcept
+                                               const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBlockFlow::StyleDidChange(diff, oldStyle);
 

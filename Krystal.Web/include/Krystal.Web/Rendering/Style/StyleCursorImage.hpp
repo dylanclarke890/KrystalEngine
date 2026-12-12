@@ -36,10 +36,11 @@ namespace krys::web
     /// @brief Whether the two were written with equal images, whatever they chose.
     KRYS_NODISCARD bool EqualInputImages(const StyleCursorImage &) const noexcept;
 
-    KRYS_NODISCARD css::specified::Image ToSpecified(const RenderStyle &) const noexcept final;
+    KRYS_NODISCARD css::specified::Image ToSpecified(const css::ComputedStyle &) const noexcept final;
 
     /// @brief The image with its hot spot, as written.
-    KRYS_NODISCARD css::specified::CursorImage ToSpecifiedCursorImage(const RenderStyle &) const noexcept;
+    KRYS_NODISCARD css::specified::CursorImage
+      ToSpecifiedCursorImage(const css::ComputedStyle &) const noexcept;
 
     KRYS_NODISCARD bool UsesDataProtocol() const noexcept final;
 

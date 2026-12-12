@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/FilterEffects/Computed/DropShadowFunction.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
@@ -36,7 +36,7 @@
 namespace krys::web::css
 {
   KRYS_NODISCARD specified::DropShadow ToSpecifiedDropShadow(const computed::DropShadowFilter &shadow,
-                                                             const RenderStyle &style) noexcept
+                                                             const ComputedStyle &style) noexcept
   {
     return {
       .Color = ToSpecified<specified::Color>(shadow.Colour, style),

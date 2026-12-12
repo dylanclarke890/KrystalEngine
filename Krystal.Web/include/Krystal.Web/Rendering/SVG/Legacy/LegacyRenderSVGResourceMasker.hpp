@@ -50,7 +50,7 @@ namespace krys::web
     HashMap<const RenderObject *, UniquePtr<MaskerData>> _masker;
 
   public:
-    LegacyRenderSVGResourceMasker(SVGMaskElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGResourceMasker(SVGMaskElement &, css::ComputedStyle &&) noexcept;
 
     ~LegacyRenderSVGResourceMasker() noexcept override;
 
@@ -60,7 +60,7 @@ namespace krys::web
 
     void RemoveClientFromCache(RenderElement &) noexcept override;
 
-    EnumSet<ApplyResult> ApplyResource(RenderElement &, const RenderStyle &, GraphicsContext *&,
+    EnumSet<ApplyResult> ApplyResource(RenderElement &, const css::ComputedStyle &, GraphicsContext *&,
                                        EnumSet<RenderSVGResourceMode>) noexcept override;
 
     bool DrawContentIntoContext(GraphicsContext &, const RectF &objectBoundingBox) noexcept;

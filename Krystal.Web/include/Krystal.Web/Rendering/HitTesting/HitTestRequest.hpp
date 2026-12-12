@@ -211,5 +211,6 @@ namespace krys::web
 
   /// @brief Whether @p style leaves its renderer visible to @p request, before `pointer-events`:
   /// user-triggered requests use the used visibility.
-  KRYS_NODISCARD bool IsVisibleToHitTesting(const RenderStyle &style, const HitTestRequest &request) noexcept;
+  KRYS_NODISCARD bool IsVisibleToHitTesting(const css::ComputedStyle &style,
+                                            const HitTestRequest &request) noexcept;
 }

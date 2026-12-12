@@ -44,6 +44,7 @@
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   class MutableStyleProperties;
 }
 
@@ -66,7 +67,6 @@ namespace krys::web
   class GraphicsContext;
   class Node;
   class RenderBlock;
-  class RenderStyle;
   class RenderView;
 
   enum class UserTriggered : bool
@@ -152,7 +152,7 @@ namespace krys::web
     CaretVisibility _caretVisibility;
 
   public:
-    KRYS_NODISCARD static Colour ComputeCaretColor(const RenderStyle &elementStyle,
+    KRYS_NODISCARD static Colour ComputeCaretColor(const css::ComputedStyle &elementStyle,
                                                    const Node *node) noexcept;
 
   protected:

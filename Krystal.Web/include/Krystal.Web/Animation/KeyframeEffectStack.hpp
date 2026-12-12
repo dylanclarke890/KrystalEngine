@@ -36,6 +36,7 @@
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   struct StyleResolutionContext;
 }
 
@@ -43,7 +44,6 @@ namespace krys::web
 {
   class Document;
   class KeyframeEffect;
-  class RenderStyle;
 
   struct Settings;
 
@@ -96,8 +96,8 @@ namespace krys::web
     /// @brief Applies the effects to @p targetStyle in composite order, collecting the properties they
     /// animate.
     EnumSet<AnimationImpact>
-      ApplyKeyframeEffects(RenderStyle &targetStyle, AnimatableCSSPropertySet &affectedProperties,
-                           const RenderStyle *previousLastStyleChangeEventStyle,
+      ApplyKeyframeEffects(css::ComputedStyle &targetStyle, AnimatableCSSPropertySet &affectedProperties,
+                           const css::ComputedStyle *previousLastStyleChangeEventStyle,
                            const css::StyleResolutionContext &resolutionContext) noexcept;
 
     /// @brief The properties that CSS transitions animate and no other effect currently in effect does.
@@ -120,8 +120,8 @@ namespace krys::web
     /// accelerated property where one has an implicit keyframe for it.
     KRYS_NODISCARD bool AllowsAcceleration() const noexcept;
 
-    void LastStyleChangeEventStyleDidChange(const RenderStyle *previousStyle,
-                                            const RenderStyle *currentStyle) noexcept;
+    void LastStyleChangeEventStyleDidChange(const css::ComputedStyle *previousStyle,
+                                            const css::ComputedStyle *currentStyle) noexcept;
 
     void CascadeDidOverrideProperties(const AnimatableCSSPropertySet &overriddenProperties) noexcept;
 

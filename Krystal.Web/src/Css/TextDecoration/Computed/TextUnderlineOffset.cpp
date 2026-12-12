@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/TextDecoration/Computed/TextUnderlineOffset.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
@@ -31,7 +31,7 @@
 
 namespace krys::web::css::computed
 {
-  float TextUnderlineOffset::Resolve(const RenderStyle &style, float autoValue) const noexcept
+  float TextUnderlineOffset::Resolve(const ComputedStyle &style, float autoValue) const noexcept
   {
     return krys::SwitchOn(
       *this, [&](const keywords::Auto &) -> float { return autoValue; }, [&](const Fixed &fixed) -> float

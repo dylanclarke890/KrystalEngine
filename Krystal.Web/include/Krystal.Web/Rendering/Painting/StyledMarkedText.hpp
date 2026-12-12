@@ -31,10 +31,14 @@
 #include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   struct PaintInfo;
-  class RenderStyle;
   class RenderText;
 
   /// @brief A marked text with how it's painted.
@@ -78,7 +82,7 @@ namespace krys::web
 
     /// @brief How @p renderer's text is painted where it isn't marked.
     KRYS_NODISCARD static Style ComputeStyleForUnmarkedMarkedText(const RenderText &renderer,
-                                                                  const RenderStyle &lineStyle,
+                                                                  const css::ComputedStyle &lineStyle,
                                                                   bool isFirstLine,
                                                                   const PaintInfo &paintInfo) noexcept;
   };

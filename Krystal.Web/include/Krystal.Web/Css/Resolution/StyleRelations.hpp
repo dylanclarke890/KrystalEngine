@@ -30,10 +30,14 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Element;
-  class RenderStyle;
 }
 
 namespace krys::web::css
@@ -79,11 +83,11 @@ namespace krys::web::css
   /// @return The relations left to commit to the elements once the style is applied, or null if there are
   /// none.
   KRYS_NODISCARD UniquePtr<StyleRelationList>
-    CommitRelationsToRenderStyle(RenderStyle &style, const web::Element &element,
+    CommitRelationsToRenderStyle(ComputedStyle &style, const web::Element &element,
                                  const StyleRelationList &relations) noexcept;
 
   /// @brief Copies the relation state (`:empty`, `:first-child`, `:last-child`) of @p from to @p to.
-  void CopyRelations(RenderStyle &to, const RenderStyle &from) noexcept;
+  void CopyRelations(ComputedStyle &to, const ComputedStyle &from) noexcept;
 
   /// @brief Sets the style flags of the elements @p relations are about, and the relation state of their new
   /// styles in @p update.

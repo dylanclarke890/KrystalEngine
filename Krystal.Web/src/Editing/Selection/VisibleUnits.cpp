@@ -28,6 +28,7 @@
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Text/TextBoundaries.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
@@ -45,7 +46,6 @@
 #include "Krystal.Web/Rendering/HitTesting/HitTestSource.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
@@ -1542,7 +1542,7 @@ namespace krys::web
         n = dom::TreeTraversal::PreviousPostOrder(*n, startBlock);
         continue;
       }
-      const RenderStyle &style = r->Style();
+      const css::ComputedStyle &style = r->Style();
       if (style.Visibility() != css::computed::Visibility::Visible)
       {
         n = dom::TreeTraversal::PreviousPostOrder(*n, startBlock);
@@ -1628,7 +1628,7 @@ namespace krys::web
         n = dom::TreeQueries::Next(*n, stayInsideBlock);
         continue;
       }
-      const RenderStyle &style = r->Style();
+      const css::ComputedStyle &style = r->Style();
       if (style.Visibility() != css::computed::Visibility::Visible)
       {
         n = dom::TreeQueries::Next(*n, stayInsideBlock);

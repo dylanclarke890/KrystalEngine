@@ -28,10 +28,14 @@
 #include "Krystal.Web/Css/MediaQueries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQuery.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Document;
-  class RenderStyle;
 }
 
 namespace krys::web::css::mq
@@ -42,12 +46,12 @@ namespace krys::web::css::mq
   private:
     CSSOMStringAtom _mediaType;
     WeakPtr<const Document> _document;
-    const RenderStyle *_rootElementStyle {nullptr}; // NOTE: must outlive evaluator.
+    const ComputedStyle *_rootElementStyle {nullptr}; // NOTE: must outlive evaluator.
     EvaluationResult _staticMediaConditionResult {EvaluationResult::Unknown};
 
   public:
     MediaQueryEvaluator(CSSOMStringAtom mediaType, const Document &document,
-                        const RenderStyle *rootElementStyle) noexcept;
+                        const ComputedStyle *rootElementStyle) noexcept;
 
     explicit MediaQueryEvaluator(CSSOMStringAtom mediaType = null,
                                  EvaluationResult mediaConditionResult = EvaluationResult::False) noexcept;

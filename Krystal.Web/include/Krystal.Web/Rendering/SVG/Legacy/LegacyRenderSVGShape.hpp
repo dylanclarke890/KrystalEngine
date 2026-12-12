@@ -142,7 +142,7 @@ namespace krys::web
     }
 
   protected:
-    LegacyRenderSVGShape(Type, SVGGraphicsElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGShape(Type, SVGGraphicsElement &, css::ComputedStyle &&) noexcept;
 
     Path &EnsurePath() noexcept;
 
@@ -237,11 +237,11 @@ namespace krys::web
 
     KRYS_NODISCARD UniquePtr<Path> CreatePath() const noexcept;
 
-    void FillShape(const RenderStyle &, GraphicsContext &) noexcept;
+    void FillShape(const css::ComputedStyle &, GraphicsContext &) noexcept;
 
-    void StrokeShapeInternal(const RenderStyle &, GraphicsContext &) noexcept;
+    void StrokeShapeInternal(const css::ComputedStyle &, GraphicsContext &) noexcept;
 
-    void StrokeShape(const RenderStyle &, GraphicsContext &) noexcept;
+    void StrokeShape(const css::ComputedStyle &, GraphicsContext &) noexcept;
 
     void FillStrokeMarkers(PaintInfo &) noexcept;
 

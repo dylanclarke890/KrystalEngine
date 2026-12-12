@@ -8,6 +8,11 @@
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web::dom
 {
   class SlotAlgorithms;
@@ -17,7 +22,6 @@ namespace krys::web
 {
   class Document;
   class HTMLSlotElement;
-  class RenderStyle;
   class RenderText;
 
   /// @brief A node of text: an exclusive Text node, or the CDATASection that derives from it.
@@ -87,7 +91,7 @@ namespace krys::web
     KRYS_NODISCARD RenderText *Renderer() const noexcept;
 
     /// @brief Creates the renderer of this text, whose parent renderer has @p style.
-    KRYS_NODISCARD RenderPtr<RenderText> CreateTextRenderer(const RenderStyle &style) noexcept;
+    KRYS_NODISCARD RenderPtr<RenderText> CreateTextRenderer(const css::ComputedStyle &style) noexcept;
 
     /// @brief Schedules an update of the renderer after @p lengthOfReplacedData bytes from
     /// @p offsetOfReplacedData were replaced.

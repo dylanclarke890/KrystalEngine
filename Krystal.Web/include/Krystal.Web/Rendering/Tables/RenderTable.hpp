@@ -98,9 +98,9 @@ namespace krys::web
     mutable LayoutUnit _columnOffsetHeight {-1};
 
   public:
-    RenderTable(Type type, Element &element, RenderStyle &&style) noexcept;
+    RenderTable(Type type, Element &element, css::ComputedStyle &&style) noexcept;
 
-    RenderTable(Type type, Document &document, RenderStyle &&style) noexcept;
+    RenderTable(Type type, Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderTable() noexcept override;
 
@@ -322,7 +322,7 @@ namespace krys::web
     void InvalidateCollapsedBorders(RenderTableCell *cellWithStyleChange = nullptr) noexcept;
 
     void InvalidateCollapsedBordersAfterStyleChangeIfNeeded(
-      const RenderStyle &oldStyle, const RenderStyle &newStyle,
+      const css::ComputedStyle &oldStyle, const css::ComputedStyle &newStyle,
       RenderTableCell *cellWithStyleChange = nullptr) noexcept;
 
     void SetCollapsedEmptyBorderIsPresent() noexcept
@@ -393,7 +393,7 @@ namespace krys::web
     }
 
   protected:
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept final;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept final;
 
     void SimplifiedNormalFlowLayout() noexcept final;
 

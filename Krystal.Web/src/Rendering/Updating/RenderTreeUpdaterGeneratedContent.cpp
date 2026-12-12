@@ -25,11 +25,14 @@
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdaterGeneratedContent.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleChange.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
+#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderCounter.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderQuote.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderDescendantIterator.hpp"
@@ -39,8 +42,6 @@
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 
 namespace krys::web
@@ -100,7 +101,7 @@ namespace krys::web
 
   static RenderPtr<RenderObject> CreateContentRenderer(const css::computed::Content::Text &value,
                                                        const Maybe<utf8_string> &altText, Document &document,
-                                                       const RenderStyle &) noexcept
+                                                       const css::ComputedStyle &) noexcept
   {
     if (value.Value.empty() && (!altText || altText->empty()))
     {
@@ -114,11 +115,11 @@ namespace krys::web
 
   static RenderPtr<RenderObject> CreateContentRenderer(const css::computed::Content::Image &value,
                                                        const Maybe<utf8_string> &altText, Document &document,
-                                                       const RenderStyle &pseudoStyle) noexcept
+                                                       const css::ComputedStyle &pseudoStyle) noexcept
   {
-    auto contentRenderer = CreateRenderer<RenderImage>(
-      RenderObject::Type::Image, document, RenderStyle::CreateStyleInheritingFromPseudoStyle(pseudoStyle),
-      value.Value.Value.get());
+    auto contentRenderer =
+      CreateRenderer<RenderImage>(RenderObject::Type::Image, document,
+                                  CreateStyleInheritingFromPseudoStyle(pseudoStyle), value.Value.Value.get());
     contentRenderer->InitializeStyle();
     contentRenderer->SetAltText(altText.value_or(utf8_string {}));
     return contentRenderer;
@@ -126,17 +127,17 @@ namespace krys::web
 
   static RenderPtr<RenderObject> CreateContentRenderer(const css::computed::Content::Counter &value,
                                                        const Maybe<utf8_string> &, Document &document,
-                                                       const RenderStyle &) noexcept
+                                                       const css::ComputedStyle &) noexcept
   {
     return CreateRenderer<RenderCounter>(document, value);
   }
 
   static RenderPtr<RenderObject> CreateContentRenderer(const css::computed::Content::Quote &value,
                                                        const Maybe<utf8_string> &, Document &document,
-                                                       const RenderStyle &pseudoStyle) noexcept
+                                                       const css::ComputedStyle &pseudoStyle) noexcept
   {
-    auto contentRenderer = CreateRenderer<RenderQuote>(
-      document, RenderStyle::CreateStyleInheritingFromPseudoStyle(pseudoStyle), value.Value);
+    auto contentRenderer =
+      CreateRenderer<RenderQuote>(document, CreateStyleInheritingFromPseudoStyle(pseudoStyle), value.Value);
     contentRenderer->InitializeStyle();
     return contentRenderer;
   }
@@ -167,7 +168,7 @@ namespace krys::web
 
   void RenderTreeUpdater::GeneratedContent::CreateContentRenderers(RenderTreeBuilder &builder,
                                                                    RenderElement &pseudoRenderer,
-                                                                   const RenderStyle &style) noexcept
+                                                                   const css::ComputedStyle &style) noexcept
   {
     if (auto *contentData = style.Content().TryData())
     {
@@ -190,7 +191,8 @@ namespace krys::web
     // once scripts can create animations.
   }
 
-  static void UpdateStyleForContentRenderers(RenderElement &pseudoRenderer, const RenderStyle &style) noexcept
+  static void UpdateStyleForContentRenderers(RenderElement &pseudoRenderer,
+                                             const css::ComputedStyle &style) noexcept
   {
     for (auto &contentRenderer : DescendantsOfType<RenderElement>(pseudoRenderer))
     {
@@ -199,7 +201,7 @@ namespace krys::web
       {
         continue;
       }
-      contentRenderer.SetStyle(RenderStyle::CreateStyleInheritingFromPseudoStyle(style));
+      contentRenderer.SetStyle(CreateStyleInheritingFromPseudoStyle(style));
     }
   }
 
@@ -267,7 +269,7 @@ namespace krys::web
     {
       // For display:contents we create an inline wrapper that inherits its
       // style from the display:contents style.
-      auto contentsStyle = RenderStyle::CreatePtr();
+      auto contentsStyle = css::ComputedStyle::CreatePtr();
       contentsStyle->SetPseudoElementIdentifier(css::PseudoElementIdentifier {pseudoElementType});
       contentsStyle->InheritFrom(*updateStyle);
       contentsStyle->CopyContentFrom(*updateStyle);
@@ -276,22 +278,22 @@ namespace krys::web
       css::ElementStyleUpdate contentsUpdate {krys::move(contentsStyle), styleChanges,
                                               elementUpdate.RecompositeLayer};
       _updater.UpdateElementRenderer(*pseudoElement, contentsUpdate);
-      auto pseudoElementUpdateStyle = RenderStyle::CloneIncludingPseudoElements(*updateStyle);
+      auto pseudoElementUpdateStyle = css::ComputedStyle::CloneIncludingPseudoElements(*updateStyle);
       pseudoElement->StoreDisplayContentsOrNoneStyle(
-        CreateUnique<RenderStyle>(krys::move(pseudoElementUpdateStyle)));
+        CreateUnique<css::ComputedStyle>(krys::move(pseudoElementUpdateStyle)));
     }
     else
     {
-      auto pseudoElementUpdateStyle = RenderStyle::CloneIncludingPseudoElements(*updateStyle);
+      auto pseudoElementUpdateStyle = css::ComputedStyle::CloneIncludingPseudoElements(*updateStyle);
       css::ElementStyleUpdate pseudoElementUpdate {
-        CreateUnique<RenderStyle>(krys::move(pseudoElementUpdateStyle)), styleChanges,
+        CreateUnique<css::ComputedStyle>(krys::move(pseudoElementUpdateStyle)), styleChanges,
         elementUpdate.RecompositeLayer};
       _updater.UpdateElementRenderer(*pseudoElement, pseudoElementUpdate);
       if (updateStyle->Display() == css::computed::Display::None)
       {
-        auto displayNoneStyle = RenderStyle::CloneIncludingPseudoElements(*updateStyle);
+        auto displayNoneStyle = css::ComputedStyle::CloneIncludingPseudoElements(*updateStyle);
         pseudoElement->StoreDisplayContentsOrNoneStyle(
-          CreateUnique<RenderStyle>(krys::move(displayNoneStyle)));
+          CreateUnique<css::ComputedStyle>(krys::move(displayNoneStyle)));
       }
       else
       {
@@ -349,7 +351,7 @@ namespace krys::web
       return;
     }
 
-    auto newStyle = RenderStyle::Clone(*style);
+    auto newStyle = css::ComputedStyle::Clone(*style);
     if (auto *backdropRenderer = renderer.BackdropRenderer())
     {
       backdropRenderer->SetStyle(krys::move(newStyle), minimalStyleDifference);
@@ -364,7 +366,7 @@ namespace krys::web
     }
   }
 
-  bool RenderTreeUpdater::GeneratedContent::NeedsPseudoElement(const RenderStyle *style) noexcept
+  bool RenderTreeUpdater::GeneratedContent::NeedsPseudoElement(const css::ComputedStyle *style) noexcept
   {
     if (!style)
     {
@@ -406,12 +408,12 @@ namespace krys::web
   }
 
   void RenderTreeUpdater::CreateContentRenderers(RenderTreeBuilder &builder, RenderElement &pseudoRenderer,
-                                                 const RenderStyle &style) noexcept
+                                                 const css::ComputedStyle &style) noexcept
   {
     GeneratedContent::CreateContentRenderers(builder, pseudoRenderer, style);
   }
 
-  bool PseudoElementRendererIsNeeded(const RenderStyle *style) noexcept
+  bool PseudoElementRendererIsNeeded(const css::ComputedStyle *style) noexcept
   {
     return style && style->Display() != css::computed::Display::None && style->Content().IsData();
   }

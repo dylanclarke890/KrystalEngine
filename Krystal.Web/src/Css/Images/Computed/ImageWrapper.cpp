@@ -76,7 +76,7 @@ namespace krys::web::css::traits
 {
   void Serialise<computed::ImageWrapper>::operator()(StringBuilder &builder,
                                                      const computed::ImageWrapper &value,
-                                                     const RenderStyle &style) noexcept
+                                                     const ComputedStyle &style) noexcept
   {
     css::Serialise(builder, value.Value->ToSpecified(style));
   }

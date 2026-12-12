@@ -66,7 +66,7 @@ namespace krys::web
     bool _isValid {false};
 
   public:
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void SetFragmentedFlowPortionRect(const LayoutRect &rect) noexcept
     {
@@ -199,10 +199,10 @@ namespace krys::web
     }
 
   protected:
-    RenderFragmentContainer(Type type, Element &element, RenderStyle &&style,
+    RenderFragmentContainer(Type type, Element &element, css::ComputedStyle &&style,
                             RenderFragmentedFlow *fragmentedFlow) noexcept;
 
-    RenderFragmentContainer(Type type, Document &document, RenderStyle &&style,
+    RenderFragmentContainer(Type type, Document &document, css::ComputedStyle &&style,
                             RenderFragmentedFlow *fragmentedFlow) noexcept;
 
     ~RenderFragmentContainer() noexcept override;

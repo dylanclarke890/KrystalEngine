@@ -23,6 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Conditional/ContainerQueryEvaluator.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -31,7 +32,6 @@
 #include "Krystal.Web/Dom/Trees/SlotAlgorithms.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 #include <ranges>
 
@@ -61,8 +61,8 @@ namespace krys::web::css
     return EvaluateCondition(containerQuery.Condition, *context) == mq::EvaluationResult::True;
   }
 
-  static const RenderStyle *StyleForContainer(const Element &container, EnumSet<cq::Axis> requiredAxes,
-                                              const ContainerQueryEvaluationState *evaluationState) noexcept
+  static const ComputedStyle *StyleForContainer(const Element &container, EnumSet<cq::Axis> requiredAxes,
+                                                const ContainerQueryEvaluationState *evaluationState) noexcept
   {
     // Any element can be a style container and we haven't necessarily committed the style to render tree yet.
     // Look it up from the currently computed style update instead.

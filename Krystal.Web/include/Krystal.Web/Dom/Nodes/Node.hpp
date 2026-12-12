@@ -17,6 +17,7 @@
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   struct PseudoElementIdentifier;
 }
 
@@ -34,7 +35,6 @@ namespace krys::web
   class NodeList;
   class RenderBox;
   class RenderObject;
-  class RenderStyle;
   class ShadowRoot;
 }
 
@@ -563,13 +563,13 @@ namespace krys::web
     }
 
     /// @brief The style the node is rendered with, or null if it isn't rendered.
-    KRYS_NODISCARD const RenderStyle *GetRenderStyle() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle *GetRenderStyle() const noexcept;
 
     /// @brief The computed style of the node: an element's own, or else its parent element's in the composed
     /// tree.
-    KRYS_NODISCARD const RenderStyle *ComputedStyle() noexcept;
+    KRYS_NODISCARD const css::ComputedStyle *ComputedStyle() noexcept;
 
-    KRYS_NODISCARD virtual const RenderStyle *
+    KRYS_NODISCARD virtual const css::ComputedStyle *
       ComputedStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
 
     /// @brief The parent in the composed (flat) tree: the assigned slot, the host of a shadow root, or else
@@ -635,7 +635,7 @@ namespace krys::web
 
     /// @brief The same, reading @p incomingStyle when it's given rather than the node's own style.
     KRYS_NODISCARD Editability
-      ComputeEditabilityWithStyle(const RenderStyle *incomingStyle, UserSelectAllTreatment treatment,
+      ComputeEditabilityWithStyle(const css::ComputedStyle *incomingStyle, UserSelectAllTreatment treatment,
                                   ShouldUpdateStyle shouldUpdateStyle) const noexcept;
 
     /// @brief Whether the node is an editing host: an editable element whose parent isn't editable (or the

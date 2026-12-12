@@ -47,7 +47,7 @@ namespace krys::web
     const UniquePtr<RenderImageResource> _imageResource;
 
   public:
-    LegacyRenderSVGImage(SVGImageElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGImage(SVGImageElement &, css::ComputedStyle &&) noexcept;
 
     ~LegacyRenderSVGImage() noexcept override;
 

@@ -32,10 +32,13 @@
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridTrackSizes.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
-  class RenderStyle;
-
   class StyleGridData : public RefCounted<StyleGridData>
   {
   public:

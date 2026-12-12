@@ -41,7 +41,7 @@ namespace krys::web
     List<MarkerPosition> _markerPositions;
 
   public:
-    LegacyRenderSVGPath(SVGGraphicsElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGPath(SVGGraphicsElement &, css::ComputedStyle &&) noexcept;
 
     ~LegacyRenderSVGPath() noexcept override;
 
@@ -64,7 +64,7 @@ namespace krys::web
       ShapeDependentStrokeContains(const PointF &,
                                    PointCoordinateSpace = GlobalCoordinateSpace) noexcept override;
 
-    void StyleDidChange(css::StyleDifference, const RenderStyle *) noexcept final;
+    void StyleDidChange(css::StyleDifference, const css::ComputedStyle *) noexcept final;
 
     KRYS_NODISCARD bool ShouldStrokeZeroLengthSubpath() const noexcept;
 

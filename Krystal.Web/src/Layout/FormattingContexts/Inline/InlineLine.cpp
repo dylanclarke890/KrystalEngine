@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLine.hpp"
 #include "Krystal.Text/Bidi.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingConstraints.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
@@ -32,7 +33,6 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <ranges>
 
 namespace krys::web::layout
@@ -330,7 +330,7 @@ namespace krys::web::layout
     detachTrailingWhitespaceIfNeeded();
   }
 
-  void Line::AppendInlineBoxStart(const InlineItem &inlineItem, const RenderStyle &style,
+  void Line::AppendInlineBoxStart(const InlineItem &inlineItem, const css::ComputedStyle &style,
                                   InlineLayoutUnit logicalWidth,
                                   InlineLayoutUnit textSpacingAdjustment) noexcept
   {
@@ -367,7 +367,7 @@ namespace krys::web::layout
     }
   }
 
-  void Line::AppendInlineBoxEnd(const InlineItem &inlineItem, const RenderStyle &style,
+  void Line::AppendInlineBoxEnd(const InlineItem &inlineItem, const css::ComputedStyle &style,
                                 InlineLayoutUnit logicalWidth) noexcept
   {
     if (GetFormattingContext().GeometryForBox(inlineItem.LayoutBox()).MarginBorderAndPaddingEnd())
@@ -411,7 +411,7 @@ namespace krys::web::layout
     }
   }
 
-  void Line::AppendText(const InlineTextItem &inlineTextItem, const RenderStyle &style,
+  void Line::AppendText(const InlineTextItem &inlineTextItem, const css::ComputedStyle &style,
                         InlineLayoutUnit logicalWidth, Maybe<Line::ShapingBoundary> shapingBoundary) noexcept
   {
     auto willCollapseCompletely = [&]
@@ -626,7 +626,7 @@ namespace krys::web::layout
     }
   }
 
-  void Line::AppendTextFast(const InlineTextItem &inlineTextItem, const RenderStyle &style,
+  void Line::AppendTextFast(const InlineTextItem &inlineTextItem, const css::ComputedStyle &style,
                             InlineLayoutUnit logicalWidth) noexcept
   {
     auto lineHasContent = !_runs.empty();
@@ -738,7 +738,7 @@ namespace krys::web::layout
     }
   }
 
-  void Line::AppendAtomicInlineBox(const InlineItem &inlineItem, const RenderStyle &style,
+  void Line::AppendAtomicInlineBox(const InlineItem &inlineItem, const css::ComputedStyle &style,
                                    InlineLayoutUnit marginBoxLogicalWidth) noexcept
   {
     ResetTrailingContent();
@@ -774,7 +774,7 @@ namespace krys::web::layout
     _runs.push_back(Run {blockItem, blockItem.Style(), {}, marginBoxLogicalWidth});
   }
 
-  void Line::AppendLineBreak(const InlineItem &inlineItem, const RenderStyle &style) noexcept
+  void Line::AppendLineBreak(const InlineItem &inlineItem, const css::ComputedStyle &style) noexcept
   {
     _trailingSoftHyphenWidth = {};
     if (inlineItem.IsHardLineBreak())
@@ -788,12 +788,13 @@ namespace krys::web::layout
       Run {Downcast<InlineSoftLineBreakItem>(inlineItem), inlineItem.Style(), LastRunLogicalRight()});
   }
 
-  void Line::AppendWordBreakOpportunity(const InlineItem &inlineItem, const RenderStyle &style) noexcept
+  void Line::AppendWordBreakOpportunity(const InlineItem &inlineItem,
+                                        const css::ComputedStyle &style) noexcept
   {
     _runs.push_back(Run {inlineItem, style, LastRunLogicalRight()});
   }
 
-  void Line::AppendOpaqueBox(const InlineItem &inlineItem, const RenderStyle &style) noexcept
+  void Line::AppendOpaqueBox(const InlineItem &inlineItem, const css::ComputedStyle &style) noexcept
   {
     _runs.push_back(Run {inlineItem, style, LastRunLogicalRight()});
   }
@@ -1065,7 +1066,7 @@ namespace krys::web::layout
     return TrailingWhitespace::Type::Collapsed;
   }
 
-  Line::Run::Run(const InlineItem &inlineItem, const RenderStyle &style, InlineLayoutUnit logicalLeft,
+  Line::Run::Run(const InlineItem &inlineItem, const css::ComputedStyle &style, InlineLayoutUnit logicalLeft,
                  InlineLayoutUnit logicalWidth, InlineLayoutUnit textSpacingAdjustment) noexcept
       : _type(ToLineRunType(inlineItem)), _layoutBox(&inlineItem.LayoutBox()), _style(&style),
         _logicalLeft(logicalLeft), _logicalWidth(logicalWidth), _bidiLevel(inlineItem.BidiLevel()),
@@ -1073,7 +1074,7 @@ namespace krys::web::layout
   {
   }
 
-  Line::Run::Run(const InlineItem &zeroWidthInlineItem, const RenderStyle &style,
+  Line::Run::Run(const InlineItem &zeroWidthInlineItem, const css::ComputedStyle &style,
                  InlineLayoutUnit logicalLeft) noexcept
       : _type(ToLineRunType(zeroWidthInlineItem)), _layoutBox(&zeroWidthInlineItem.LayoutBox()),
         _style(&style), _logicalLeft(logicalLeft), _bidiLevel(zeroWidthInlineItem.BidiLevel())
@@ -1089,7 +1090,7 @@ namespace krys::web::layout
     krys_debug_assert(lineSpanningInlineBoxItem.IsInlineBoxStart());
   }
 
-  Line::Run::Run(const InlineSoftLineBreakItem &softLineBreakItem, const RenderStyle &style,
+  Line::Run::Run(const InlineSoftLineBreakItem &softLineBreakItem, const css::ComputedStyle &style,
                  InlineLayoutUnit logicalLeft) noexcept
       : _type(Type::SoftLineBreak), _layoutBox(&softLineBreakItem.LayoutBox()), _style(&style),
         _logicalLeft(logicalLeft), _bidiLevel(softLineBreakItem.BidiLevel()),
@@ -1097,8 +1098,9 @@ namespace krys::web::layout
   {
   }
 
-  Line::Run::Run(const InlineTextItem &inlineTextItem, const RenderStyle &style, InlineLayoutUnit logicalLeft,
-                 InlineLayoutUnit logicalWidth, InlineLayoutUnit textSpacingAdjustment,
+  Line::Run::Run(const InlineTextItem &inlineTextItem, const css::ComputedStyle &style,
+                 InlineLayoutUnit logicalLeft, InlineLayoutUnit logicalWidth,
+                 InlineLayoutUnit textSpacingAdjustment,
                  Maybe<Line::ShapingBoundary> shapingBoundary) noexcept
       : _type(inlineTextItem.IsWordSeparator()           ? Type::WordSeparator
               : inlineTextItem.IsQuirkNonBreakingSpace() ? Type::NonBreakingSpace

@@ -28,9 +28,9 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web::layout
@@ -145,7 +145,7 @@ namespace krys::web::layout
       return *_layoutBox;
     }
 
-    KRYS_NODISCARD const RenderStyle &Style() const noexcept
+    KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept
     {
       return LayoutBox().Style();
     }

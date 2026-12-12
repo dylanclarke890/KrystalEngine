@@ -459,7 +459,7 @@ namespace krys::web::inline_display
       return *_layoutBox;
     }
 
-    KRYS_NODISCARD const RenderStyle &Style() const noexcept
+    KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept
     {
       return IsFirstFormattedLine() ? LayoutBox().FirstLineStyle() : LayoutBox().Style();
     }

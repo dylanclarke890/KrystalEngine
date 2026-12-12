@@ -54,10 +54,14 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class GraphicsLayer;
-  class RenderStyle;
 
   /// @brief The scrollable area of a layer whose box can scroll its overflow: its scroll position and
   /// extents, and its scrollbars.
@@ -269,7 +273,7 @@ namespace krys::web
 
     KRYS_NODISCARD SizeI ReachableTotalContentsSize() const noexcept final;
 
-    void UpdateScrollbarsAfterStyleChange(const RenderStyle *oldStyle) noexcept;
+    void UpdateScrollbarsAfterStyleChange(const css::ComputedStyle *oldStyle) noexcept;
 
     void UpdateScrollbarsAfterLayout() noexcept;
 

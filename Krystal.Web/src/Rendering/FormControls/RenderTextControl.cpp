@@ -20,6 +20,8 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
@@ -27,14 +29,12 @@
 #include "Krystal.Web/Rendering/FormControls/RenderTextControlSingleLine.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <cmath>
 
 namespace krys::web
 {
   RenderTextControl::RenderTextControl(Type type, HTMLTextFormControlElement &element,
-                                       RenderStyle &&style) noexcept
+                                       css::ComputedStyle &&style) noexcept
       : RenderBlockFlow(type, element, krys::move(style), {BlockFlowFlag::IsTextControl})
   {
     krys_debug_assert(IsRenderTextControl());
@@ -52,7 +52,8 @@ namespace krys::web
     return TextFormControlElement().InnerTextElement();
   }
 
-  void RenderTextControl::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderTextControl::StyleDidChange(css::StyleDifference diff,
+                                         const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBlockFlow::StyleDidChange(diff, oldStyle);
     auto innerText = InnerTextElement();
@@ -296,7 +297,7 @@ namespace krys::web
   }
 
   RenderTextControlInnerContainer::RenderTextControlInnerContainer(Element &element,
-                                                                   RenderStyle &&style) noexcept
+                                                                   css::ComputedStyle &&style) noexcept
       : RenderFlexibleBox(Type::TextControlInnerContainer, element, krys::move(style))
   {
   }

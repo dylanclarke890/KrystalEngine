@@ -27,13 +27,13 @@
 #include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include <utility>
 
@@ -46,7 +46,7 @@ namespace krys::web
   }
 
   PositionedLayoutConstraints::PositionedLayoutConstraints(const RenderBox &renderer,
-                                                           const RenderStyle &selfStyleOverride,
+                                                           const css::ComputedStyle &selfStyleOverride,
                                                            LogicalBoxAxis selfAxis) noexcept
       : _renderer(renderer),
         // Using containingBlock() would be wrong for relpositioned inlines.

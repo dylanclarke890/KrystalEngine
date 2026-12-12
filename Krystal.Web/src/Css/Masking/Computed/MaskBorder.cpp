@@ -50,7 +50,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   void Serialise<computed::MaskBorder>::operator()(StringBuilder &builder, const computed::MaskBorder &value,
-                                                   const RenderStyle &style) noexcept
+                                                   const ComputedStyle &style) noexcept
   {
     if (value.Source.IsNone())
     {

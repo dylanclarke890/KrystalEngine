@@ -111,7 +111,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::TextShadowList>
   {
-    void operator()(StringBuilder &, const computed::TextShadowList &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::TextShadowList &, const ComputedStyle &) noexcept;
   };
 
   template <>

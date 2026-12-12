@@ -27,18 +27,18 @@
 
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::css
 {
   /// @brief Gives @p styleable's anonymous scroll timelines their source, and registers its named ones.
-  void UpdateCSSScrollTimelines(const Styleable &styleable, const RenderStyle *currentStyle,
-                                const RenderStyle &afterChangeStyle) noexcept;
+  void UpdateCSSScrollTimelines(const Styleable &styleable, const ComputedStyle *currentStyle,
+                                const ComputedStyle &afterChangeStyle) noexcept;
 
   /// @brief Gives @p styleable's anonymous view timelines their subject, and registers its named ones.
-  void UpdateCSSViewTimelines(const Styleable &styleable, const RenderStyle *currentStyle,
-                              const RenderStyle &afterChangeStyle) noexcept;
+  void UpdateCSSViewTimelines(const Styleable &styleable, const ComputedStyle *currentStyle,
+                              const ComputedStyle &afterChangeStyle) noexcept;
 }

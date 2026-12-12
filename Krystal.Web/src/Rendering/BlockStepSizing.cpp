@@ -24,12 +24,12 @@
  */
 
 #include "Krystal.Web/Rendering/BlockStepSizing.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::block_step_sizing
 {
-  bool ChildHasSupportedStyle(const RenderStyle &childStyle) noexcept
+  bool ChildHasSupportedStyle(const css::ComputedStyle &childStyle) noexcept
   {
     return childStyle.BlockStepInsert() == css::computed::BlockStepInsert::MarginBox
            && childStyle.BlockStepAlign() == css::computed::BlockStepAlign::Auto

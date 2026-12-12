@@ -52,7 +52,7 @@ namespace krys::web::css
     css::UnadjustedStyle UnadjustedStyle;
     PropertyCascade::IncludedProperties ChangedProperties;
     /// @brief The cached style, to update once the element's style is rebuilt. Never null.
-    RenderStyle *StyleToUpdate {};
+    ComputedStyle *StyleToUpdate {};
   };
 
   /// @brief Caches the match results of elements with a mutable inline style, so that an inline style change
@@ -74,9 +74,9 @@ namespace krys::web::css
 
     KRYS_NODISCARD Maybe<CachedMatchResult> ResultWithCurrentInlineStyle(const Element &) noexcept;
 
-    static void Update(CachedMatchResult &, const RenderStyle &) noexcept;
+    static void Update(CachedMatchResult &, const ComputedStyle &) noexcept;
 
-    void UpdateForFastPathInherit(const Element &, const RenderStyle &parentStyle) noexcept;
+    void UpdateForFastPathInherit(const Element &, const ComputedStyle &parentStyle) noexcept;
 
     void Set(const Element &, const UnadjustedStyle &) noexcept;
 

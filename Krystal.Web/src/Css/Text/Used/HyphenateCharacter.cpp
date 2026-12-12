@@ -1,12 +1,12 @@
 ﻿#include "Krystal.Web/Css/Text/Used/HyphenateCharacter.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web::css::used
 {
-  const CSSOMStringAtom &HyphenateCharacter(const RenderStyle &style) noexcept
+  const CSSOMStringAtom &HyphenateCharacter(const ComputedStyle &style) noexcept
   {
     krys_debug_assert(style.Hyphens() != computed::Hyphens::None);
     return krys::SwitchOn(

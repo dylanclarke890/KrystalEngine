@@ -2,10 +2,10 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/RuleTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::css::tests
 {
@@ -19,7 +19,7 @@ namespace krys::web::css::tests
       {
       }
 
-      KRYS_NODISCARD UniquePtr<RenderStyle> DefaultStyle() noexcept
+      KRYS_NODISCARD UniquePtr<ComputedStyle> DefaultStyle() noexcept
       {
         return StyleResolver::DefaultStyleForElement(*Document, nullptr);
       }
@@ -117,7 +117,7 @@ namespace krys::web::css::tests
       REQUIRE(result);
       CHECK(result->InheritedEqual);
       CHECK(result->Entry.MatchResult.get() == matched.get());
-      CHECK(*result->Entry.RenderStyle == *style);
+      CHECK(*result->Entry.Style == *style);
       CHECK(result->Entry.IsUsableAfterHighPriorityProperties(*style));
     }
 

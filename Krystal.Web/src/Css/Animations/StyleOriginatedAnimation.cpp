@@ -92,7 +92,7 @@ namespace krys::web::css
     _owningElement = nullptr;
   }
 
-  void StyleOriginatedAnimation::Initialize(const RenderStyle *oldStyle, const RenderStyle &newStyle,
+  void StyleOriginatedAnimation::Initialize(const ComputedStyle *oldStyle, const ComputedStyle &newStyle,
                                             const StyleResolutionContext &resolutionContext) noexcept
   {
     WebAnimation::Initialize();

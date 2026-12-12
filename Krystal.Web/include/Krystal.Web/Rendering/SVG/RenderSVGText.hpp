@@ -60,13 +60,14 @@ namespace krys::web
     RectF _objectBoundingBox;
 
   public:
-    RenderSVGText(SVGTextElement &, RenderStyle &&) noexcept;
+    RenderSVGText(SVGTextElement &, css::ComputedStyle &&) noexcept;
 
     ~RenderSVGText() noexcept override;
 
     KRYS_NODISCARD SVGTextElement &TextElement() const noexcept;
 
-    KRYS_NODISCARD bool IsChildAllowed(const RenderObject &, const RenderStyle &) const noexcept override;
+    KRYS_NODISCARD bool IsChildAllowed(const RenderObject &,
+                                       const css::ComputedStyle &) const noexcept override;
 
     void SetNeedsPositioningValuesUpdate() noexcept
     {
@@ -157,7 +158,7 @@ namespace krys::web
 
     void WillBeDestroyed() noexcept override;
 
-    void StyleDidChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept final;
+    void StyleDidChange(css::StyleDifference, const css::ComputedStyle *oldStyle) noexcept final;
 
     bool NodeAtPointF(const HitTestRequest &, HitTestResult &, const PointF &pointInParent,
                       HitTestAction) noexcept override;

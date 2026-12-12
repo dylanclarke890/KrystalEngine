@@ -30,6 +30,7 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Shapes/WindRuleComputation.hpp"
@@ -41,7 +42,6 @@
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderGeometryMap.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGForeignObject.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGImage.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
@@ -656,7 +656,7 @@ namespace krys::web
     return true;
   }
 
-  void SVGRenderSupport::StyleChanged(RenderElement &renderer, const RenderStyle *oldStyle) noexcept
+  void SVGRenderSupport::StyleChanged(RenderElement &renderer, const css::ComputedStyle *oldStyle) noexcept
   {
     if (renderer.GetElement() && Is<SVGElement>(*renderer.GetElement())
         && (!oldStyle
@@ -667,7 +667,7 @@ namespace krys::web
     }
   }
 
-  bool SVGRenderSupport::IsolatesBlending(const RenderStyle &style) noexcept
+  bool SVGRenderSupport::IsolatesBlending(const css::ComputedStyle &style) noexcept
   {
     return css::computed::HasPositionedMask(style) || !style.Filter().IsNone()
            || style.BlendMode() != krys::BlendMode::Normal || !style.Opacity().IsOpaque();
@@ -701,7 +701,7 @@ namespace krys::web
     }
   }
 
-  void SVGRenderSupport::ApplyStrokeStyleToContext(GraphicsContext &context, const RenderStyle &style,
+  void SVGRenderSupport::ApplyStrokeStyleToContext(GraphicsContext &context, const css::ComputedStyle &style,
                                                    const RenderElement &renderer) noexcept
   {
     auto *element = DynamicDowncast<SVGElement>(renderer.GetElement());

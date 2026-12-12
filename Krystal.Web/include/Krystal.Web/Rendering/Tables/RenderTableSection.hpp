@@ -143,9 +143,9 @@ namespace krys::web
     bool _needsCellRecalc {false};
 
   public:
-    RenderTableSection(Element &element, RenderStyle &&style) noexcept;
+    RenderTableSection(Element &element, css::ComputedStyle &&style) noexcept;
 
-    RenderTableSection(Document &document, RenderStyle &&style) noexcept;
+    RenderTableSection(Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderTableSection() noexcept override;
 
@@ -337,7 +337,7 @@ namespace krys::web
     void ImageChanged(WrappedImagePtr, const RectI * = nullptr) noexcept override;
 
   private:
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void WillBeRemovedFromTree() noexcept override;
 

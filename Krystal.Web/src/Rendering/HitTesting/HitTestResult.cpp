@@ -431,7 +431,7 @@ namespace krys::web
     return node->ParentElement();
   }
 
-  bool IsVisibleToHitTesting(const RenderStyle &style, const HitTestRequest &request) noexcept
+  bool IsVisibleToHitTesting(const css::ComputedStyle &style, const HitTestRequest &request) noexcept
   {
     auto visibility = request.UserTriggered() ? css::used::Visibility(style) : style.Visibility();
     return visibility == css::computed::Visibility::Visible;

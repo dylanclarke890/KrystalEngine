@@ -80,7 +80,7 @@ namespace krys::web
     }
   }
 
-  RenderPtr<RenderText> Text::CreateTextRenderer(const RenderStyle &style) noexcept
+  RenderPtr<RenderText> Text::CreateTextRenderer(const css::ComputedStyle &style) noexcept
   {
     if (IsSVGText(*this))
     {

@@ -29,6 +29,7 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGShape.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/SVG/Used/PointerEvents.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Rendering/HitTesting/PointerEventsHitRules.hpp"
 #include "Krystal.Web/Rendering/LayoutRepainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceSolidColor.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
@@ -51,7 +51,7 @@
 namespace krys::web
 {
   LegacyRenderSVGShape::LegacyRenderSVGShape(Type type, SVGGraphicsElement &element,
-                                             RenderStyle &&style) noexcept
+                                             css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGModelObject(type, element, krys::move(style),
                                    {SVGModelObjectFlag::IsShape, SVGModelObjectFlag::UsesBoundaryCaching})
   {
@@ -231,7 +231,8 @@ namespace krys::web
     return GraphicsElement().GetScreenCTM(SVGLocatable::DisallowStyleUpdate);
   }
 
-  void LegacyRenderSVGShape::FillShape(const RenderStyle &style, GraphicsContext &originalContext) noexcept
+  void LegacyRenderSVGShape::FillShape(const css::ComputedStyle &style,
+                                       GraphicsContext &originalContext) noexcept
   {
     GraphicsContext *context = &originalContext;
     Colour fallbackColor;
@@ -258,7 +259,7 @@ namespace krys::web
     }
   }
 
-  void LegacyRenderSVGShape::StrokeShapeInternal(const RenderStyle &style,
+  void LegacyRenderSVGShape::StrokeShapeInternal(const css::ComputedStyle &style,
                                                  GraphicsContext &originalContext) noexcept
   {
     GraphicsContext *context = &originalContext;
@@ -286,7 +287,7 @@ namespace krys::web
     }
   }
 
-  void LegacyRenderSVGShape::StrokeShape(const RenderStyle &style, GraphicsContext &context) noexcept
+  void LegacyRenderSVGShape::StrokeShape(const css::ComputedStyle &style, GraphicsContext &context) noexcept
   {
     if (style.Stroke().IsNone() || !style.StrokeWidth().IsPossiblyPositive())
     {

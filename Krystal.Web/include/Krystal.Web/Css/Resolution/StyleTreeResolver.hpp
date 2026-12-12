@@ -35,6 +35,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallback.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
@@ -46,7 +47,6 @@
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/Css/Resolution/StyleValidity.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web
 {
@@ -111,7 +111,7 @@ namespace krys::web::css
     struct Parent
     {
       web::Element *Element;
-      const RenderStyle &Style;
+      const ComputedStyle &Style;
       EnumSet<StyleChange> Changes;
       StyleTreeResolver::DescendantsToResolve DescendantsToResolve {
         StyleTreeResolver::DescendantsToResolve::None};
@@ -122,7 +122,7 @@ namespace krys::web::css
 
       explicit Parent(Document &document) noexcept;
 
-      Parent(web::Element &element, const RenderStyle &style, EnumSet<StyleChange> changes,
+      Parent(web::Element &element, const ComputedStyle &style, EnumSet<StyleChange> changes,
              StyleTreeResolver::DescendantsToResolve descendantsToResolve,
              css::IsInDisplayNoneTree isInDisplayNoneTree) noexcept;
     };
@@ -144,7 +144,7 @@ namespace krys::web::css
     struct PositionOption
     {
       // New style after applying the option.
-      UniquePtr<RenderStyle> Style;
+      UniquePtr<ComputedStyle> Style;
 
       // The position option used to generate the style. If option is null, no position option is used.
       Maybe<computed::PositionTryFallback> Option;
@@ -165,16 +165,16 @@ namespace krys::web::css
       bool Chosen {false};
       bool IsFirstTry {true};
 
-      KRYS_NODISCARD const RenderStyle &OriginalStyle() const noexcept;
+      KRYS_NODISCARD const ComputedStyle &OriginalStyle() const noexcept;
 
-      KRYS_NODISCARD UniquePtr<RenderStyle> CurrentOption() const noexcept;
+      KRYS_NODISCARD UniquePtr<ComputedStyle> CurrentOption() const noexcept;
     };
 
   private:
     Ref<Document> _document;
-    UniquePtr<RenderStyle> _computedDocumentElementStyle;
+    UniquePtr<ComputedStyle> _computedDocumentElementStyle;
     /// @brief The document element's new style while its pseudo-elements are resolved.
-    const RenderStyle *_newDocumentElementStyle {nullptr};
+    const ComputedStyle *_newDocumentElementStyle {nullptr};
 
     List<Ref<Scope>> _scopeStack;
     List<Parent> _parentStack;
@@ -189,7 +189,7 @@ namespace krys::web::css
     // This state gets passes to the style builder and holds state for a single tree resolution, including
     // over any interleaving.
     StyleTreeResolutionState _treeResolutionState;
-    HashMap<Ref<const web::Element>, UniquePtr<RenderStyle>> _savedBeforeResolutionStylesForInterleaving;
+    HashMap<Ref<const web::Element>, UniquePtr<ComputedStyle>> _savedBeforeResolutionStylesForInterleaving;
 
     HashMap<AnchorPositionedKey, PositionOptions, AnchorPositionedKeyHash> _positionOptions;
 
@@ -215,22 +215,22 @@ namespace krys::web::css
   private:
     KRYS_NODISCARD ResolvedStyle StyleForStyleable(const Styleable &styleable, ResolutionType resolutionType,
                                                    const StyleResolutionContext &resolutionContext,
-                                                   const RenderStyle *existingStyle) noexcept;
+                                                   const ComputedStyle *existingStyle) noexcept;
 
     void ResolveComposedTree() noexcept;
 
-    KRYS_NODISCARD const RenderStyle *ExistingStyle(const web::Element &element) noexcept;
+    KRYS_NODISCARD const ComputedStyle *ExistingStyle(const web::Element &element) noexcept;
 
     KRYS_NODISCARD LayoutInterleavingAction UpdateStateForQueryContainer(
-      web::Element &element, const RenderStyle *style, DescendantsToResolve &descendantsToResolve) noexcept;
+      web::Element &element, const ComputedStyle *style, DescendantsToResolve &descendantsToResolve) noexcept;
 
     KRYS_NODISCARD LayoutInterleavingAction UpdateAnchorPositioningState(web::Element &element,
-                                                                         const RenderStyle *style) noexcept;
+                                                                         const ComputedStyle *style) noexcept;
 
     void GeneratePositionOptionsIfNeeded(const ResolvedStyle &resolvedStyle, const Styleable &styleable,
                                          const StyleResolutionContext &resolutionContext) noexcept;
 
-    KRYS_NODISCARD UniquePtr<RenderStyle>
+    KRYS_NODISCARD UniquePtr<ComputedStyle>
       GeneratePositionOption(const computed::PositionTryFallback &fallback,
                              const ResolvedStyle &resolvedStyle, const Styleable &styleable,
                              const StyleResolutionContext &resolutionContext) noexcept;
@@ -241,7 +241,7 @@ namespace krys::web::css
       TryChoosePositionOption(const Styleable &styleable,
                               const StyleResolutionContext &resolutionContext) noexcept;
 
-    void UpdateForPositionVisibility(RenderStyle &style, const Styleable &styleable) noexcept;
+    void UpdateForPositionVisibility(ComputedStyle &style, const Styleable &styleable) noexcept;
 
     // For elements requiring style/layout interleaving (anchor-positioned and query
     // containers), descendant resolution is deferred on the first style resolution
@@ -257,7 +257,7 @@ namespace krys::web::css
                                             DescendantsToResolve &descendantsToResolve) noexcept;
 
     KRYS_NODISCARD Pair<ElementStyleUpdate, DescendantsToResolve>
-      ResolveElement(web::Element &element, const RenderStyle *existingStyle,
+      ResolveElement(web::Element &element, const ComputedStyle *existingStyle,
                      ResolutionType resolutionType) noexcept;
 
     KRYS_NODISCARD ElementStyleUpdate CreateAnimatedElementUpdate(
@@ -265,27 +265,27 @@ namespace krys::web::css
       const StyleResolutionContext &resolutionContext,
       css::IsInDisplayNoneTree isInDisplayNoneTree = css::IsInDisplayNoneTree::No) noexcept;
 
-    KRYS_NODISCARD UniquePtr<RenderStyle>
+    KRYS_NODISCARD UniquePtr<ComputedStyle>
       ResolveStartingStyle(const ResolvedStyle &resolvedStyle, const Styleable &styleable,
                            const StyleResolutionContext &resolutionContext) noexcept;
 
-    KRYS_NODISCARD UniquePtr<RenderStyle>
+    KRYS_NODISCARD UniquePtr<ComputedStyle>
       ResolveAfterChangeStyleForNonAnimated(const ResolvedStyle &resolvedStyle, const Styleable &styleable,
                                             const StyleResolutionContext &resolutionContext) noexcept;
 
-    KRYS_NODISCARD UniquePtr<RenderStyle>
+    KRYS_NODISCARD UniquePtr<ComputedStyle>
       ResolveAgainInDifferentContext(const ResolvedStyle &resolvedStyle, const Styleable &styleable,
-                                     const RenderStyle &parentStyle,
+                                     const ComputedStyle &parentStyle,
                                      EnumSet<PropertyCascade::PropertyType> properties,
                                      Maybe<StyleBuilderPositionTryFallback> &&positionTryFallback,
                                      const StyleResolutionContext &resolutionContext) noexcept;
 
-    KRYS_NODISCARD const RenderStyle &
+    KRYS_NODISCARD const ComputedStyle &
       ParentAfterChangeStyle(const Styleable &styleable,
                              const StyleResolutionContext &resolutionContext) const noexcept;
 
     KRYS_NODISCARD HashSet<AnimatableCSSProperty> ApplyCascadeAfterAnimation(
-      RenderStyle &animatedStyle, const AnimatableCSSPropertySet &animatedProperties,
+      ComputedStyle &animatedStyle, const AnimatableCSSPropertySet &animatedProperties,
       const AnimatableCSSPropertySet &transitioningProperties, const MatchResult &matchResult,
       const web::Element &element, const StyleResolutionContext &resolutionContext) noexcept;
 
@@ -293,7 +293,7 @@ namespace krys::web::css
       ResolvePseudoElement(web::Element &element, const PseudoElementIdentifier &pseudoElementIdentifier,
                            const ElementStyleUpdate &elementUpdate,
                            css::IsInDisplayNoneTree isInDisplayNoneTree,
-                           const RenderStyle *existingStyle) noexcept;
+                           const ComputedStyle *existingStyle) noexcept;
 
     KRYS_NODISCARD Maybe<ElementStyleUpdate>
       ResolveAncestorPseudoElement(web::Element &element,
@@ -336,7 +336,7 @@ namespace krys::web::css
 
     void PopScope() noexcept;
 
-    void PushParent(web::Element &element, const RenderStyle &style, EnumSet<StyleChange> changes,
+    void PushParent(web::Element &element, const ComputedStyle &style, EnumSet<StyleChange> changes,
                     DescendantsToResolve descendantsToResolve,
                     css::IsInDisplayNoneTree isInDisplayNoneTree) noexcept;
 
@@ -345,11 +345,11 @@ namespace krys::web::css
     void PopParentsToDepth(uint32 depth) noexcept;
 
     KRYS_NODISCARD DescendantsToResolve ComputeDescendantsToResolve(const ElementStyleUpdate &update,
-                                                                    const RenderStyle *existingStyle,
+                                                                    const ComputedStyle *existingStyle,
                                                                     StyleValidity validity) const noexcept;
 
     KRYS_NODISCARD static Maybe<ResolutionType>
-      DetermineResolutionType(const web::Element &element, const RenderStyle *existingStyle,
+      DetermineResolutionType(const web::Element &element, const ComputedStyle *existingStyle,
                               DescendantsToResolve parentDescendantsToResolve,
                               EnumSet<StyleChange> parentChanges) noexcept;
 
@@ -364,20 +364,20 @@ namespace krys::web::css
 
     KRYS_NODISCARD Maybe<StyleResolutionContext>
       MakeResolutionContextForInheritedFirstLine(const ElementStyleUpdate &elementUpdate,
-                                                 const RenderStyle &inheritStyle) noexcept;
+                                                 const ComputedStyle &inheritStyle) noexcept;
 
     KRYS_NODISCARD const Parent *BoxGeneratingParent() const noexcept;
 
-    KRYS_NODISCARD const RenderStyle *ParentBoxStyle() const noexcept;
+    KRYS_NODISCARD const ComputedStyle *ParentBoxStyle() const noexcept;
 
-    KRYS_NODISCARD const RenderStyle *
+    KRYS_NODISCARD const ComputedStyle *
       ParentBoxStyleForPseudoElement(const ElementStyleUpdate &elementUpdate) const noexcept;
 
-    KRYS_NODISCARD const RenderStyle *DocumentElementStyle() const noexcept;
+    KRYS_NODISCARD const ComputedStyle *DocumentElementStyle() const noexcept;
 
     // This returns the style that was in effect (applied to the render tree) before we started the style
     // resolution. Layout interleaving may cause different styles to be applied during the style resolution.
-    KRYS_NODISCARD const RenderStyle *
+    KRYS_NODISCARD const ComputedStyle *
       BeforeResolutionStyle(const web::Element &element,
                             const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
 
@@ -387,7 +387,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD bool HasResolvedAnchorPosition(const Styleable &styleable) const noexcept;
 
-    void CollectChangedAnchorNames(const RenderStyle &newStyle, const RenderStyle *currentStyle) noexcept;
+    void CollectChangedAnchorNames(const ComputedStyle &newStyle, const ComputedStyle *currentStyle) noexcept;
   };
 
   // Integrate with the HTML5 event loop instead, see EventLoop.cpp and consumers.
@@ -395,7 +395,7 @@ namespace krys::web::css
 
   KRYS_NODISCARD bool PostResolutionCallbacksAreSuspended() noexcept;
 
-  KRYS_NODISCARD inline bool SupportsFirstLineAndLetterPseudoElement(const RenderStyle &style) noexcept
+  KRYS_NODISCARD inline bool SupportsFirstLineAndLetterPseudoElement(const ComputedStyle &style) noexcept
   {
     auto display = style.Display();
     return display == computed::Display::Block || display == computed::Display::ListItem

@@ -31,11 +31,11 @@
 #include "Krystal.Image/ImageOrientation.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web::layout
 {
@@ -82,7 +82,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderElement);
 
   private:
-    RenderStyle _style;
+    css::ComputedStyle _style;
     RenderObject *_firstChild {nullptr};
     RenderObject *_lastChild {nullptr};
     bool _hasInitializedStyle {false};
@@ -105,23 +105,23 @@ namespace krys::web
     /// box.
     /// @param rendererTypeOverride The displays that get a block flow instead.
     KRYS_NODISCARD static RenderPtr<RenderElement>
-      CreateFor(Element &element, RenderStyle &&style,
+      CreateFor(Element &element, css::ComputedStyle &&style,
                 EnumSet<ConstructBlockLevelRendererFor> rendererTypeOverride = {}) noexcept;
 
     /// @brief Whether @p content replaces an element's content with an image: it's exactly one image.
     KRYS_NODISCARD static bool IsContentDataSupported(const css::computed::Content &content) noexcept;
 
-    KRYS_NODISCARD const RenderStyle &Style() const noexcept
+    KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept
     {
       return _style;
     }
 
-    KRYS_NODISCARD RenderStyle &MutableStyle() noexcept
+    KRYS_NODISCARD css::ComputedStyle &MutableStyle() noexcept
     {
       return _style;
     }
 
-    KRYS_NODISCARD const RenderStyle *ParentStyle() const noexcept
+    KRYS_NODISCARD const css::ComputedStyle *ParentStyle() const noexcept
     {
       return !Parent() ? nullptr : &Parent()->Style();
     }
@@ -157,8 +157,8 @@ namespace krys::web
 
     /// @brief Replaces the renderer's style, doing at least @p minimalStyleDifference of the work a style
     /// change needs.
-    void SetStyle(RenderStyle &&style, css::StyleDifferenceResult minimalStyleDifference =
-                                         css::StyleDifferenceResult::Equal) noexcept;
+    void SetStyle(css::ComputedStyle &&style, css::StyleDifferenceResult minimalStyleDifference =
+                                                css::StyleDifferenceResult::Equal) noexcept;
 
     /// @brief The element rendered, or null for an anonymous box.
     KRYS_NODISCARD Element *GetElement() const noexcept;
@@ -192,7 +192,8 @@ namespace krys::web
     }
 
     /// @brief Whether @p child, with @p style, may be a child of this renderer.
-    KRYS_NODISCARD virtual bool IsChildAllowed(const RenderObject &, const RenderStyle &) const noexcept
+    KRYS_NODISCARD virtual bool IsChildAllowed(const RenderObject &,
+                                               const css::ComputedStyle &) const noexcept
     {
       return true;
     }
@@ -251,7 +252,7 @@ namespace krys::web
     KRYS_NODISCARD bool AllowsAnimation() const noexcept override;
 
     /// @brief The renderer's style with its animations applied at their current time.
-    KRYS_NODISCARD UniquePtr<RenderStyle> AnimatedStyle() const noexcept;
+    KRYS_NODISCARD UniquePtr<css::ComputedStyle> AnimatedStyle() const noexcept;
 
     /// @brief Starts @p keyframes' animation on the renderer's composited layer, @p timeOffset seconds in.
     /// @return Whether the layer runs it.
@@ -320,7 +321,7 @@ namespace krys::web
 
     void DidRemoveCachedImageClient(CachedImage &) noexcept override;
 
-    KRYS_NODISCARD const RenderStyle &FirstLineStyle() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle &FirstLineStyle() const noexcept;
 
     /// @brief Paints this renderer's @p paintInfo phase, at @p paintOffset (its container's position in the
     /// painting coordinates).
@@ -346,9 +347,10 @@ namespace krys::web
 
     void ClearChildNeedsLayout() noexcept;
 
-    void SetNeedsOutOfFlowMovementLayout(const RenderStyle *oldStyle) noexcept;
+    void SetNeedsOutOfFlowMovementLayout(const css::ComputedStyle *oldStyle) noexcept;
 
-    void SetNeedsLayoutForStyleDifference(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept;
+    void SetNeedsLayoutForStyleDifference(css::StyleDifference diff,
+                                          const css::ComputedStyle *oldStyle) noexcept;
 
     void SetNeedsLayoutForOverflowChange() noexcept;
 
@@ -386,28 +388,28 @@ namespace krys::web
 
     /// @brief The style of the pseudo-element @p pseudoElementIdentifier of this renderer's element,
     /// resolving and caching it if it isn't cached yet.
-    KRYS_NODISCARD const RenderStyle *
+    KRYS_NODISCARD const css::ComputedStyle *
       GetCachedPseudoStyle(const css::PseudoElementIdentifier &pseudoElementIdentifier,
-                           const RenderStyle *parentStyle = nullptr) const noexcept;
+                           const css::ComputedStyle *parentStyle = nullptr) const noexcept;
 
-    KRYS_NODISCARD UniquePtr<RenderStyle>
+    KRYS_NODISCARD UniquePtr<css::ComputedStyle>
       GetUncachedPseudoStyle(const css::PseudoElementRequest &pseudoElementRequest,
-                             const RenderStyle *parentStyle = nullptr,
-                             const RenderStyle *ownStyle = nullptr) const noexcept;
+                             const css::ComputedStyle *parentStyle = nullptr,
+                             const css::ComputedStyle *ownStyle = nullptr) const noexcept;
 
     /// @brief The element whose content this renderer renders: the host of a pseudo-element.
     KRYS_NODISCARD Element *GeneratingElement() const noexcept;
 
     KRYS_NODISCARD Colour SelectionColor(css::PropertyId colorProperty) const noexcept;
 
-    KRYS_NODISCARD UniquePtr<RenderStyle> SelectionPseudoStyle() const noexcept;
+    KRYS_NODISCARD UniquePtr<css::ComputedStyle> SelectionPseudoStyle() const noexcept;
 
     /// @brief The style of the element's `::target-text`, or its shadow host's; null if there's none.
-    KRYS_NODISCARD const RenderStyle *TargetTextPseudoStyle() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle *TargetTextPseudoStyle() const noexcept;
 
     /// @brief The style of a pseudo-element of text segments (`::target-text`, `::spelling-error`,
     /// `::grammar-error`) of @p pseudoElementType, or its shadow host's.
-    KRYS_NODISCARD const RenderStyle *
+    KRYS_NODISCARD const css::ComputedStyle *
       TextSegmentPseudoStyle(css::PseudoElementType pseudoElementType) const noexcept;
 
     /// @brief The renderer of the shadow host (or its nearest ancestor that isn't `display: contents`) of a
@@ -478,7 +480,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool HasHiddenBackface() const noexcept;
 
-    KRYS_NODISCARD static bool CreatesGroupForStyle(const RenderStyle &style) noexcept;
+    KRYS_NODISCARD static bool CreatesGroupForStyle(const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD bool CreatesGroup() const noexcept
     {
@@ -487,7 +489,7 @@ namespace krys::web
 
     KRYS_NODISCARD RectF TransformReferenceBoxRect() const noexcept;
 
-    KRYS_NODISCARD RectF TransformReferenceBoxRect(const RenderStyle &style) const noexcept;
+    KRYS_NODISCARD RectF TransformReferenceBoxRect(const css::ComputedStyle &style) const noexcept;
 
     KRYS_NODISCARD virtual RectF ReferenceBoxRect(css::computed::GeometryBox boxType) const noexcept;
 
@@ -509,19 +511,20 @@ namespace krys::web
     KRYS_NODISCARD bool CanEstablishContainingBlockWithTransform() const noexcept;
 
     KRYS_NODISCARD bool
-      MayContainOutOfFlowPositionedObjects(const RenderStyle *styleToUse = nullptr) const noexcept;
+      MayContainOutOfFlowPositionedObjects(const css::ComputedStyle *styleToUse = nullptr) const noexcept;
 
     KRYS_NODISCARD bool
-      CanContainFixedPositionObjects(const RenderStyle *styleToUse = nullptr) const noexcept;
+      CanContainFixedPositionObjects(const css::ComputedStyle *styleToUse = nullptr) const noexcept;
 
     KRYS_NODISCARD bool
-      CanContainAbsolutelyPositionedObjects(const RenderStyle *styleToUse = nullptr) const noexcept;
+      CanContainAbsolutelyPositionedObjects(const css::ComputedStyle *styleToUse = nullptr) const noexcept;
 
     KRYS_NODISCARD bool ShouldApplyAnyContainment() const noexcept;
 
     KRYS_NODISCARD bool ShouldApplySizeOrInlineSizeContainment() const noexcept;
 
-    KRYS_NODISCARD bool ShouldApplyLayoutContainment(const RenderStyle *styleToUse = nullptr) const noexcept;
+    KRYS_NODISCARD bool
+      ShouldApplyLayoutContainment(const css::ComputedStyle *styleToUse = nullptr) const noexcept;
 
     KRYS_NODISCARD bool ShouldApplySizeContainment() const noexcept;
 
@@ -529,7 +532,8 @@ namespace krys::web
 
     KRYS_NODISCARD bool ShouldApplyStyleContainment() const noexcept;
 
-    KRYS_NODISCARD bool ShouldApplyPaintContainment(const RenderStyle *styleToUse = nullptr) const noexcept;
+    KRYS_NODISCARD bool
+      ShouldApplyPaintContainment(const css::ComputedStyle *styleToUse = nullptr) const noexcept;
 
     KRYS_NODISCARD bool HasEligibleContainmentForSizeQuery() const noexcept;
 
@@ -537,22 +541,23 @@ namespace krys::web
     void PushOntoGeometryMap(RenderGeometryMap &geometryMap, const RenderLayerModelObject *repaintContainer,
                              RenderElement *container, bool containerSkipped) const noexcept;
 
-    RenderElement(Type type, Element &element, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags,
+    RenderElement(Type type, Element &element, css::ComputedStyle &&style, EnumSet<TypeFlag> baseTypeFlags,
                   TypeSpecificFlags typeSpecificFlags) noexcept;
 
-    RenderElement(Type type, Document &document, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags,
+    RenderElement(Type type, Document &document, css::ComputedStyle &&style, EnumSet<TypeFlag> baseTypeFlags,
                   TypeSpecificFlags typeSpecificFlags) noexcept;
 
     void WillBeDestroyed() noexcept override;
 
     /// @brief Updates the fragmented flow state of the element's subtree when a style change can give its
     /// descendants another containing block.
-    void AdjustFragmentedFlowStateOnContainingBlockChangeIfNeeded(const RenderStyle &oldStyle,
-                                                                  const RenderStyle &newStyle) noexcept;
+    void
+      AdjustFragmentedFlowStateOnContainingBlockChangeIfNeeded(const css::ComputedStyle &oldStyle,
+                                                               const css::ComputedStyle &newStyle) noexcept;
 
-    virtual void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept;
+    virtual void StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept;
 
-    virtual void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept;
+    virtual void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept;
 
     template <typename TFillLayers>
     void UpdateFillImages(const TFillLayers *oldLayers, const TFillLayers *newLayers) noexcept;
@@ -570,7 +575,7 @@ namespace krys::web
 
     void PropagateStyleToAnonymousChildren(StylePropagationType propagationType) noexcept;
 
-    virtual void UpdateAnonymousChildStyle(RenderStyle &) const noexcept
+    virtual void UpdateAnonymousChildStyle(css::ComputedStyle &) const noexcept
     {
     }
 
@@ -615,8 +620,8 @@ namespace krys::web
     }
 
   private:
-    RenderElement(Type type, ContainerNode &elementOrDocument, RenderStyle &&style, EnumSet<TypeFlag> flags,
-                  TypeSpecificFlags typeSpecificFlags) noexcept;
+    RenderElement(Type type, ContainerNode &elementOrDocument, css::ComputedStyle &&style,
+                  EnumSet<TypeFlag> flags, TypeSpecificFlags typeSpecificFlags) noexcept;
 
     void RemoveFromRenderFragmentedFlowIncludingDescendants(bool shouldUpdateState) noexcept;
 
@@ -629,8 +634,8 @@ namespace krys::web
 
     /// @brief Repaints, before @p newStyle replaces @p oldStyle, what the change will move or hide.
     /// @return Whether it repainted.
-    bool RepaintBeforeStyleChange(css::StyleDifference diff, const RenderStyle &oldStyle,
-                                  const RenderStyle &newStyle) noexcept;
+    bool RepaintBeforeStyleChange(css::StyleDifference diff, const css::ComputedStyle &oldStyle,
+                                  const css::ComputedStyle &newStyle) noexcept;
 
     KRYS_NODISCARD bool ShouldRepaintForStyleDifference(css::StyleDifference diff) const noexcept;
 

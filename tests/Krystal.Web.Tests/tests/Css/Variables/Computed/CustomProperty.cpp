@@ -2,14 +2,14 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/VariableTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomPropertyMap.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -18,7 +18,7 @@ namespace krys::web::css::tests
   {
     KRYS_NODISCARD std::string Serialised(const css::computed::CustomProperty &property) noexcept
     {
-      auto text = property.PropertyValueSerialisation(RenderStyle::DefaultStyleSingleton());
+      auto text = property.PropertyValueSerialisation(ComputedStyle::DefaultStyleSingleton());
       return {text.begin(), text.end()};
     }
   }
@@ -153,7 +153,7 @@ namespace krys::web::css::tests
   {
     using css::computed::CustomPropertyValue;
     using css::computed::CustomPropertyValueList;
-    const auto &style = RenderStyle::DefaultStyleSingleton();
+    const auto &style = ComputedStyle::DefaultStyleSingleton();
     const css::lerp::Context context {style, style, BlendingContext {0.5}};
 
     CustomPropertyValue a {css::computed::Length<> {10}};

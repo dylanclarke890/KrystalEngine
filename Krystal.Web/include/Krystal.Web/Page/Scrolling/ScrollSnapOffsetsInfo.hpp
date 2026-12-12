@@ -36,11 +36,15 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include <utility>
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Element;
   class RenderBox;
-  class RenderStyle;
   class ScrollableArea;
   class WritingMode;
 

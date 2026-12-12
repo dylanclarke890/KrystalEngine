@@ -25,15 +25,16 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Svg/Elements/SVGCircleElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGEllipseElement.hpp"
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
 
 namespace krys::web
 {
-  LegacyRenderSVGEllipse::LegacyRenderSVGEllipse(SVGGraphicsElement &element, RenderStyle &&style) noexcept
+  LegacyRenderSVGEllipse::LegacyRenderSVGEllipse(SVGGraphicsElement &element,
+                                                 css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGShape(Type::LegacySVGEllipse, element, krys::move(style))
   {
   }

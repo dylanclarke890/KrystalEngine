@@ -25,8 +25,8 @@
  */
 
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationThickness.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextDecorationThickness.hpp"
@@ -43,7 +43,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  float TextDecorationThickness::Resolve(const RenderStyle &style) const noexcept
+  float TextDecorationThickness::Resolve(const ComputedStyle &style) const noexcept
   {
     return krys::SwitchOn(
       _value,

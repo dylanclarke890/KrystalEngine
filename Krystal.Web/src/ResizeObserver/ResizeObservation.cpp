@@ -24,11 +24,11 @@
  */
 
 #include "Krystal.Web/ResizeObserver/ResizeObservation.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/ResizeObserver/ResizeObserverBoxOptions.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include <cmath>

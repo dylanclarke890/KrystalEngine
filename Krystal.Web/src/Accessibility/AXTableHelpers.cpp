@@ -28,6 +28,7 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Web/Accessibility/AXObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableCaptionElement.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
@@ -90,7 +90,7 @@ namespace krys::web::ax
       return value && !value->empty();
     }
 
-    KRYS_NODISCARD const RenderStyle *StyleFrom(const web::Element &element) noexcept
+    KRYS_NODISCARD const css::ComputedStyle *StyleFrom(const web::Element &element) noexcept
     {
       if (auto *renderer = element.Renderer())
       {
@@ -99,7 +99,7 @@ namespace krys::web::ax
       return element.ExistingComputedStyle();
     }
 
-    KRYS_NODISCARD Colour BackgroundColorOf(const RenderStyle &style) noexcept
+    KRYS_NODISCARD Colour BackgroundColorOf(const css::ComputedStyle &style) noexcept
     {
       return style.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
     }

@@ -27,6 +27,7 @@
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
 #include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
@@ -51,6 +52,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/BlockStepSizing.hpp"
 #include "Krystal.Web/Rendering/FloatingObjects.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
@@ -76,7 +78,6 @@
 #include "Krystal.Web/Rendering/Selection/CaretRectComputation.hpp"
 #include "Krystal.Web/Rendering/Selection/LogicalSelectionOffsetCachesInlines.hpp"
 #include "Krystal.Web/Rendering/Shapes/ShapeOutsideInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/Rendering/TextBoxTrimmer.hpp"
 
@@ -200,7 +201,7 @@ namespace krys::web
   {
   }
 
-  RenderBlockFlow::RenderBlockFlow(Type type, Element &element, RenderStyle &&style,
+  RenderBlockFlow::RenderBlockFlow(Type type, Element &element, css::ComputedStyle &&style,
                                    EnumSet<BlockFlowFlag> flags) noexcept
       : RenderBlock(type, element, krys::move(style), {}, flags)
   {
@@ -208,7 +209,7 @@ namespace krys::web
     SetChildrenInline(true);
   }
 
-  RenderBlockFlow::RenderBlockFlow(Type type, Document &document, RenderStyle &&style,
+  RenderBlockFlow::RenderBlockFlow(Type type, Document &document, css::ComputedStyle &&style,
                                    EnumSet<BlockFlowFlag> flags) noexcept
       : RenderBlock(type, document, krys::move(style), {}, flags)
   {
@@ -787,7 +788,7 @@ namespace krys::web
     LayoutUnit repaintLogicalBottom;
     LayoutUnit maxFloatLogicalBottom;
     LayoutUnit pageRemaining;
-    const RenderStyle &styleToUse = Style();
+    const css::ComputedStyle &styleToUse = Style();
     do
     {
       LayoutStateMaintainer statePusher(*this, LocationOffset(),
@@ -2435,7 +2436,7 @@ namespace krys::web
     RareBlockFlowData()->Margins.SetNegativeMarginAfter(neg);
   }
 
-  void RenderBlockFlow::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderBlockFlow::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBlock::StyleDidChange(diff, oldStyle);
 
@@ -2489,7 +2490,7 @@ namespace krys::web
     }
   }
 
-  void RenderBlockFlow::UpdateStylesForColumnChildren(const RenderStyle *oldStyle) noexcept
+  void RenderBlockFlow::UpdateStylesForColumnChildren(const css::ComputedStyle *oldStyle) noexcept
   {
     auto columnsNeedLayout = oldStyle
                              && (oldStyle->ColumnCount() != Style().ColumnCount()
@@ -2498,7 +2499,7 @@ namespace krys::web
          child && (child->IsRenderFragmentedFlow() || child->IsRenderMultiColumnSet());
          child = child->NextSiblingBox())
     {
-      child->SetStyle(RenderStyle::CreateAnonymousStyleWithDisplay(Style(), css::computed::Display::Block));
+      child->SetStyle(CreateAnonymousStyleWithDisplay(Style(), css::computed::Display::Block));
       if (columnsNeedLayout)
       {
         child->SetNeedsLayoutAndPreferredWidthsUpdate();
@@ -2506,9 +2507,10 @@ namespace krys::web
     }
   }
 
-  void RenderBlockFlow::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
+  void RenderBlockFlow::StyleWillChange(css::StyleDifference diff,
+                                        const css::ComputedStyle &newStyle) noexcept
   {
-    const RenderStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
+    const css::ComputedStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
     s_canPropagateFloatIntoSibling = oldStyle ? !IsFloatingOrOutOfFlowPositioned() && !AvoidsFloats() : false;
 
     if (oldStyle)
@@ -2865,7 +2867,7 @@ namespace krys::web
   void RenderBlockFlow::AdjustInitialLetterPosition(RenderBox &childBox, LayoutUnit &logicalTopOffset,
                                                     LayoutUnit &marginBeforeOffset) noexcept
   {
-    const RenderStyle &style = FirstLineStyle();
+    const css::ComputedStyle &style = FirstLineStyle();
     const FontMetrics &fontMetrics = style.MetricsOfPrimaryFont();
     if (!fontMetrics.CapHeight)
     {
@@ -3582,7 +3584,7 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD float LineHeightForEmptyContent(const RenderStyle &style,
+    KRYS_NODISCARD float LineHeightForEmptyContent(const css::ComputedStyle &style,
                                                    bool shouldNotRoundToIntegral) noexcept
     {
       const auto &fontMetrics = style.MetricsOfPrimaryFont();
@@ -3894,8 +3896,8 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD bool
-      HasSimpleStaticPositionForInlineLevelOutOfFlowChildrenByStyle(const RenderStyle &rootStyle) noexcept
+    KRYS_NODISCARD bool HasSimpleStaticPositionForInlineLevelOutOfFlowChildrenByStyle(
+      const css::ComputedStyle &rootStyle) noexcept
     {
       if (rootStyle.TextAlign() != css::computed::TextAlign::Start)
       {
@@ -4530,7 +4532,7 @@ namespace krys::web
     float inlineMax = 0.f;
     float inlineMin = 0.f;
 
-    const RenderStyle &styleToUse = Style();
+    const css::ComputedStyle &styleToUse = Style();
     // If we are at the start of a line, we want to ignore all white-space.
     // Also strip spaces if we previously had text that ended in a trailing space.
     bool stripFrontSpaces = true;
@@ -5397,7 +5399,7 @@ namespace krys::web
       blockFlow.SetDidBreakAtLineToAvoidWidow();
     }
 
-    KRYS_NODISCARD LayoutUnit CalculateMinimumPageHeight(const RenderStyle &renderStyle,
+    KRYS_NODISCARD LayoutUnit CalculateMinimumPageHeight(const css::ComputedStyle &renderStyle,
                                                          const inline_iterator::LineBoxIterator &lastLine,
                                                          LayoutUnit lineTop, LayoutUnit lineBottom) noexcept
     {

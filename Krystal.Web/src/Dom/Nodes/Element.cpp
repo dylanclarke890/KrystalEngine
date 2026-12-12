@@ -8,6 +8,8 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/ChildChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
@@ -106,8 +108,6 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/ResizeObserver/ResizeObserver.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include <ranges>
@@ -585,7 +585,7 @@ namespace krys::web
 
 #pragma region Element (CSSOM View extensions)
 
-  bool dom::IsInTopLayerOrBackdrop(const RenderStyle &style, const Element *element) noexcept
+  bool dom::IsInTopLayerOrBackdrop(const css::ComputedStyle &style, const Element *element) noexcept
   {
     // Elements in the top layer are rendered there while their overlay is auto.
     // https://drafts.csswg.org/css-position-4/#rendered-in-the-top-layer
@@ -2282,7 +2282,7 @@ namespace krys::web
 
 #pragma region Style
 
-  const RenderStyle &
+  const css::ComputedStyle &
     Element::ResolvePseudoElementStyle(const css::PseudoElementIdentifier &pseudoElementIdentifier) noexcept
   {
     auto *parentStyle = ExistingComputedStyle();
@@ -2297,18 +2297,18 @@ namespace krys::web
       document->StyleForElementIgnoringPendingStylesheets(*this, parentStyle, pseudoElementIdentifier);
     if (!style)
     {
-      style = RenderStyle::CreatePtr();
+      style = css::ComputedStyle::CreatePtr();
       style->InheritFrom(*parentStyle);
       style->SetPseudoElementIdentifier(pseudoElementIdentifier);
     }
 
     auto *computedStyle = style.get();
-    const_cast<RenderStyle *>(parentStyle)->AddCachedPseudoStyle(krys::move(style));
+    const_cast<css::ComputedStyle *>(parentStyle)->AddCachedPseudoStyle(krys::move(style));
     krys_debug_assert(parentStyle->GetCachedPseudoStyle(pseudoElementIdentifier));
     return *computedStyle;
   }
 
-  const RenderStyle *
+  const css::ComputedStyle *
     Element::ComputedStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     if (!IsConnected())
@@ -2343,7 +2343,7 @@ namespace krys::web
     return style;
   }
 
-  const RenderStyle *Element::ResolveComputedStyle(ResolveComputedStyleMode mode) noexcept
+  const css::ComputedStyle *Element::ResolveComputedStyle(ResolveComputedStyleMode mode) noexcept
   {
     krys_debug_assert(IsConnected());
 
@@ -2467,7 +2467,7 @@ namespace krys::web
     return computedStyle;
   }
 
-  const RenderStyle *Element::ExistingComputedStyle() const noexcept
+  const css::ComputedStyle *Element::ExistingComputedStyle() const noexcept
   {
     if (GetElementRareData())
     {
@@ -2485,12 +2485,12 @@ namespace krys::web
     return RenderOrDisplayContentsStyle();
   }
 
-  const RenderStyle *Element::RenderOrDisplayContentsStyle() const noexcept
+  const css::ComputedStyle *Element::RenderOrDisplayContentsStyle() const noexcept
   {
     return RenderOrDisplayContentsStyle(null);
   }
 
-  const RenderStyle *Element::RenderOrDisplayContentsStyle(
+  const css::ComputedStyle *Element::RenderOrDisplayContentsStyle(
     const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     if (pseudoElementIdentifier)
@@ -2586,7 +2586,7 @@ namespace krys::web
     return style && style->Display() == css::computed::Display::None;
   }
 
-  void Element::StoreDisplayContentsOrNoneStyle(UniquePtr<RenderStyle> style) noexcept
+  void Element::StoreDisplayContentsOrNoneStyle(UniquePtr<css::ComputedStyle> style) noexcept
   {
     // The render tree builder keeps the style of a display: contents or display: none element here, as it has
     // no renderer to hold it. It's apart from the computed style, which can change outside style resolution,
@@ -2607,12 +2607,12 @@ namespace krys::web
     GetElementRareData()->SetDisplayContentsOrNoneStyle(nullptr);
   }
 
-  RenderPtr<RenderElement> Element::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> Element::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return RenderElement::CreateFor(*this, krys::move(style));
   }
 
-  bool Element::RendererIsNeeded(const RenderStyle &style) noexcept
+  bool Element::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
     return style.Display() != css::computed::Display::None
            && style.Display() != css::computed::Display::Contents;
@@ -2681,7 +2681,7 @@ namespace krys::web
   }
 
   Maybe<css::UnadjustedStyle> Element::ResolveCustomStyle(const css::StyleResolutionContext &,
-                                                          const RenderStyle *) noexcept
+                                                          const css::ComputedStyle *) noexcept
   {
     krys_debug_assert(HasCustomStyleResolveCallbacks());
     return null;
@@ -3177,7 +3177,7 @@ namespace krys::web
     return EnsureAnimationRareData(pseudoElementIdentifier).RunningTransitionsByProperty();
   }
 
-  const RenderStyle *Element::LastStyleChangeEventStyle(
+  const css::ComputedStyle *Element::LastStyleChangeEventStyle(
     const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
@@ -3189,7 +3189,7 @@ namespace krys::web
 
   void
     Element::SetLastStyleChangeEventStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
-                                          UniquePtr<const RenderStyle> &&style) noexcept
+                                          UniquePtr<const css::ComputedStyle> &&style) noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
     {

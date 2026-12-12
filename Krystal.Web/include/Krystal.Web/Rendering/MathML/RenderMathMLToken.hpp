@@ -44,9 +44,9 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderMathMLToken);
 
   public:
-    RenderMathMLToken(Type type, web::MathMLTokenElement &element, RenderStyle &&style) noexcept;
+    RenderMathMLToken(Type type, web::MathMLTokenElement &element, css::ComputedStyle &&style) noexcept;
 
-    RenderMathMLToken(Type type, Document &document, RenderStyle &&style) noexcept;
+    RenderMathMLToken(Type type, Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderMathMLToken() noexcept override;
 
@@ -63,7 +63,7 @@ namespace krys::web
     }
 
   private:
-    KRYS_NODISCARD bool IsChildAllowed(const RenderObject &, const RenderStyle &) const noexcept final
+    KRYS_NODISCARD bool IsChildAllowed(const RenderObject &, const css::ComputedStyle &) const noexcept final
     {
       return true;
     }

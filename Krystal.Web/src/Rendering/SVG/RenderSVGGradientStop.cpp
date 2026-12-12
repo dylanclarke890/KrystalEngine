@@ -24,7 +24,7 @@
 
 namespace krys::web
 {
-  RenderSVGGradientStop::RenderSVGGradientStop(SVGStopElement &element, RenderStyle &&style) noexcept
+  RenderSVGGradientStop::RenderSVGGradientStop(SVGStopElement &element, css::ComputedStyle &&style) noexcept
       : RenderElement(Type::SVGGradientStop, element, krys::move(style), {}, {})
   {
     krys_debug_assert(IsRenderSVGGradientStop());
@@ -37,7 +37,8 @@ namespace krys::web
     return Downcast<SVGStopElement>(Downcast<SVGElement>(NodeForNonAnonymous()));
   }
 
-  void RenderSVGGradientStop::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderSVGGradientStop::StyleDidChange(css::StyleDifference diff,
+                                             const css::ComputedStyle *oldStyle) noexcept
   {
     RenderElement::StyleDidChange(diff, oldStyle);
     if (diff == css::StyleDifferenceResult::Equal)

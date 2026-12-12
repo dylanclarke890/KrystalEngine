@@ -28,11 +28,15 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Images/ImagePaintingOptions.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class GraphicsContext;
   class RenderElement;
-  class RenderStyle;
 
   namespace css
   {
@@ -46,11 +50,11 @@ namespace krys::web
   {
   public:
     static void Paint(const css::computed::BorderImage &, GraphicsContext &, const RenderElement *,
-                      const RenderStyle &, const LayoutRect &destination, const LayoutSize &source,
+                      const css::ComputedStyle &, const LayoutRect &destination, const LayoutSize &source,
                       float deviceScaleFactor, ImagePaintingOptions) noexcept;
 
     static void Paint(const css::computed::MaskBorder &, GraphicsContext &, const RenderElement *,
-                      const RenderStyle &, const LayoutRect &destination, const LayoutSize &source,
+                      const css::ComputedStyle &, const LayoutRect &destination, const LayoutSize &source,
                       float deviceScaleFactor, ImagePaintingOptions) noexcept;
   };
 }

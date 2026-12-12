@@ -35,11 +35,15 @@
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include <cmath>
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class AnimationEventBase;
   class Document;
-  class RenderStyle;
   class WebAnimation;
 
   /// @brief A time in milliseconds, as the Web Animations interfaces use, rounded to microseconds.
@@ -88,5 +92,5 @@ namespace krys::web
     AnimatablePropertiesContainTransformRelatedProperty(const AnimatableCSSPropertySet &properties) noexcept;
 
   /// @brief Whether @p style specifies a transition on the `display` property.
-  KRYS_NODISCARD bool StyleHasDisplayTransition(const RenderStyle &style) noexcept;
+  KRYS_NODISCARD bool StyleHasDisplayTransition(const css::ComputedStyle &style) noexcept;
 }

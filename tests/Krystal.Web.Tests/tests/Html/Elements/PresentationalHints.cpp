@@ -1,6 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFontElement.hpp"
@@ -10,7 +11,6 @@
 #include "Krystal.Web/Html/Elements/HTMLTableColElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableSectionElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::html::tests
 {
@@ -260,7 +260,7 @@ namespace krys::web::html::tests
     SECTION("Link colours")
     {
       auto document = ResolverFixture::Parse(u8"<body link=red vlink=#00f alink=lime>");
-      auto style = RenderStyle::Create();
+      auto style = css::ComputedStyle::Create();
       CHECK(document->LinkColor(style) == Colour(SRGBA<uint8> {255, 0, 0}));
       CHECK(document->ActiveLinkColor(style) == Colour(SRGBA<uint8> {0, 255, 0}));
 

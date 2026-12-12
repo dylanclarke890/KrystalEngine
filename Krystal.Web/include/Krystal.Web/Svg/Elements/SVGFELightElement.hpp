@@ -157,7 +157,7 @@ namespace krys::web
   protected:
     SVGFELightElement(Document &document, SVGElementInterface interface) noexcept;
 
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &) noexcept override
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept override
     {
       return false;
     }

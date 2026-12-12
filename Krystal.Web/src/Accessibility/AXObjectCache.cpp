@@ -2673,8 +2673,8 @@ namespace krys::web
     }
   }
 
-  void AXObjectCache::OnStyleChange(web::Element &element, const RenderStyle *oldStyle,
-                                    const RenderStyle *newStyle) noexcept
+  void AXObjectCache::OnStyleChange(web::Element &element, const css::ComputedStyle *oldStyle,
+                                    const css::ComputedStyle *newStyle) noexcept
   {
     if (!oldStyle || !newStyle)
     {
@@ -2688,7 +2688,7 @@ namespace krys::web
     if (element.Renderer())
     {
       // Unlike visibility, content-visibility changes don't reach the tree through the render tree.
-      auto isContentVisibilityHidden = [](const RenderStyle &style)
+      auto isContentVisibilityHidden = [](const css::ComputedStyle &style)
       {
         return style.ContentVisibility() == css::computed::ContentVisibility::Hidden;
       };

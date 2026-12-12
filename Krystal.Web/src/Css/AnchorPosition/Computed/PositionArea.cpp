@@ -24,8 +24,8 @@
 
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionAreaKeywords.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"

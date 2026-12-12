@@ -33,13 +33,17 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
 #include <utility>
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class GraphicsContext;
   struct PaintInfo;
   class Path;
   class RenderBoxModelObject;
-  class RenderStyle;
   class RenderSVGInlineText;
   struct SVGTextFragment;
 
@@ -88,14 +92,14 @@ namespace krys::web
     void PaintDecorationWithStyle(css::computed::TextDecorationLine, const SVGTextFragment &,
                                   const RenderBoxModelObject &) noexcept;
 
-    void PaintTextWithShadows(const RenderStyle &, TextRun &, const SVGTextFragment &, uint32 startPosition,
-                              uint32 endPosition) noexcept;
+    void PaintTextWithShadows(const css::ComputedStyle &, TextRun &, const SVGTextFragment &,
+                              uint32 startPosition, uint32 endPosition) noexcept;
 
-    void PaintText(const RenderStyle &, const RenderStyle &selectionStyle, const SVGTextFragment &,
-                   bool hasSelection, bool paintSelectedTextOnly) noexcept;
+    void PaintText(const css::ComputedStyle &, const css::ComputedStyle &selectionStyle,
+                   const SVGTextFragment &, bool hasSelection, bool paintSelectedTextOnly) noexcept;
 
     bool AcquireLegacyPaintingResource(GraphicsContext *&, float scalingFactor, RenderBoxModelObject &,
-                                       const RenderStyle &) noexcept;
+                                       const css::ComputedStyle &) noexcept;
 
     void ReleaseLegacyPaintingResource(GraphicsContext *&, const Path *) noexcept;
 

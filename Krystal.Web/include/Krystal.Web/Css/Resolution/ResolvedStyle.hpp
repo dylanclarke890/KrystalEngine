@@ -21,16 +21,16 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Resolution/StyleRelations.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web::css
 {
   /// @brief An element's style as the builder computed it, before the adjuster.
   struct UnadjustedStyle
   {
-    UniquePtr<RenderStyle> Style;
+    UniquePtr<ComputedStyle> Style;
     UniquePtr<StyleRelationList> Relations;
     RefPtr<const css::MatchResult> MatchResult;
   };
@@ -38,7 +38,7 @@ namespace krys::web::css
   /// @brief An element's resolved style, with the relations and matched declarations it came from.
   struct ResolvedStyle
   {
-    UniquePtr<RenderStyle> Style;
+    UniquePtr<ComputedStyle> Style;
     UniquePtr<StyleRelationList> Relations;
     RefPtr<const css::MatchResult> MatchResult;
   };

@@ -1,12 +1,12 @@
 ﻿#include "Krystal.Web/Css/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web::css::used
 {
-  float StrokeWidth(const RenderStyle &style, const SizeI &viewportSize) noexcept
+  float StrokeWidth(const ComputedStyle &style, const SizeI &viewportSize) noexcept
   {
     // Without an explicit `stroke-color` there's no visible stroke, so the legacy text stroke (of width 0)
     // applies.
@@ -31,12 +31,12 @@ namespace krys::web::css::used
       });
   }
 
-  PropertyId StrokeColorProperty(const RenderStyle &style) noexcept
+  PropertyId StrokeColorProperty(const ComputedStyle &style) noexcept
   {
     return style.HasExplicitlySetStrokeColor() ? PropertyId::StrokeColor : PropertyId::Color;
   }
 
-  Colour StrokeColor(const RenderStyle &style) noexcept
+  Colour StrokeColor(const ComputedStyle &style) noexcept
   {
     return style.ColorResolvingCurrentColor(StrokeColorProperty(style));
   }

@@ -36,11 +36,15 @@
 #include "Krystal.Web/Text/TextSpacing.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Font;
   class FontCascade;
-  class RenderStyle;
 }
 
 namespace krys::web::layout
@@ -94,7 +98,7 @@ namespace krys::web::layout
     };
 
     KRYS_NODISCARD static FallbackFontList FallbackFontsForText(utf8_stringview textContent,
-                                                                const RenderStyle &style,
+                                                                const css::ComputedStyle &style,
                                                                 IncludeHyphen includeHyphen) noexcept;
 
     struct EnclosingAscentDescent
@@ -110,7 +114,7 @@ namespace krys::web::layout
     };
 
     KRYS_NODISCARD static EnclosingAscentDescent EnclosingGlyphBoundsForText(
-      utf8_stringview textContent, const RenderStyle &style,
+      utf8_stringview textContent, const css::ComputedStyle &style,
       ShouldUseSimpleGlyphOverflowCodePath shouldUseSimpleGlyphOverflowCodePath) noexcept;
 
     struct WordBreakLeft
@@ -135,13 +139,13 @@ namespace krys::web::layout
 
     // FIXME: Remove when computeInlinePreferredLogicalWidths is all IFC.
     KRYS_NODISCARD static bool MayBreakInBetween(utf8_stringview previousContent,
-                                                 const RenderStyle &previousContentStyle,
+                                                 const css::ComputedStyle &previousContentStyle,
                                                  utf8_stringview nextContent,
-                                                 const RenderStyle &nextContentStyle) noexcept;
+                                                 const css::ComputedStyle &nextContentStyle) noexcept;
 
     KRYS_NODISCARD static uint32
       FindNextBreakablePosition(text::CachedLineBreakIteratorFactory &lineBreakIteratorFactory,
-                                uint32 startPosition, const RenderStyle &style) noexcept;
+                                uint32 startPosition, const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD static text::TextBreakLineBehavior
       LineBreakIteratorMode(css::computed::LineBreak lineBreak) noexcept;
@@ -165,9 +169,9 @@ namespace krys::web::layout
     KRYS_NODISCARD static bool StartsSVGTextChunk(const InlineTextBox &inlineTextBox,
                                                   size_t position) noexcept;
 
-    KRYS_NODISCARD static bool IsWrappingAllowed(const RenderStyle &style) noexcept;
+    KRYS_NODISCARD static bool IsWrappingAllowed(const css::ComputedStyle &style) noexcept;
 
-    KRYS_NODISCARD static bool ShouldTrailingWhitespaceHang(const RenderStyle &style) noexcept;
+    KRYS_NODISCARD static bool ShouldTrailingWhitespaceHang(const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD static bool IsStrongDirectionalityCharacter(char32 character) noexcept;
 
@@ -175,7 +179,7 @@ namespace krys::web::layout
 
     KRYS_NODISCARD static const StringAtom &EllipsisTextInInlineDirection(bool isHorizontal = true) noexcept;
 
-    KRYS_NODISCARD static InlineLayoutUnit HyphenWidth(const RenderStyle &style) noexcept;
+    KRYS_NODISCARD static InlineLayoutUnit HyphenWidth(const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD static size_t
       FirstUserPerceivedCharacterLength(const InlineTextItem &inlineTextItem) noexcept;
@@ -187,27 +191,27 @@ namespace krys::web::layout
     KRYS_NODISCARD static text::TextDirection DirectionForTextContent(utf8_stringview content) noexcept;
 
     KRYS_NODISCARD static bool HasHangablePunctuationStart(const InlineTextItem &inlineTextItem,
-                                                           const RenderStyle &style) noexcept;
+                                                           const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD static float HangablePunctuationStartWidth(const InlineTextItem &inlineTextItem,
-                                                              const RenderStyle &style) noexcept;
+                                                              const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD static bool HasHangablePunctuationEnd(const InlineTextItem &inlineTextItem,
-                                                         const RenderStyle &style) noexcept;
+                                                         const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD static float HangablePunctuationEndWidth(const InlineTextItem &inlineTextItem,
-                                                            const RenderStyle &style) noexcept;
+                                                            const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD static bool HasHangableStopOrCommaEnd(const InlineTextItem &inlineTextItem,
-                                                         const RenderStyle &style) noexcept;
+                                                         const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD static float HangableStopOrCommaEndWidth(const InlineTextItem &inlineTextItem,
-                                                            const RenderStyle &style) noexcept;
+                                                            const css::ComputedStyle &style) noexcept;
 
-    KRYS_NODISCARD static bool CanUseSimplifiedTextMeasuring(utf8_stringview textContent,
-                                                             const FontCascade &fontCascade,
-                                                             bool whitespaceIsCollapsed,
-                                                             const RenderStyle *firstLineStyle) noexcept;
+    KRYS_NODISCARD static bool
+      CanUseSimplifiedTextMeasuring(utf8_stringview textContent, const FontCascade &fontCascade,
+                                    bool whitespaceIsCollapsed,
+                                    const css::ComputedStyle *firstLineStyle) noexcept;
 
     KRYS_NODISCARD static bool HasPositionDependentContentWidth(utf8_stringview textContent) noexcept;
 

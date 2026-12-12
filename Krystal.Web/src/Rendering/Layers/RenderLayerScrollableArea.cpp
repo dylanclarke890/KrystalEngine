@@ -48,6 +48,7 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarWidth.hpp"
@@ -77,7 +78,6 @@
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -1141,7 +1141,8 @@ namespace krys::web
     }
   }
 
-  void RenderLayerScrollableArea::UpdateScrollbarsAfterStyleChange(const RenderStyle *oldStyle) noexcept
+  void
+    RenderLayerScrollableArea::UpdateScrollbarsAfterStyleChange(const css::ComputedStyle *oldStyle) noexcept
   {
     // Overflow is a box concept.
     RenderBox *box = _layer.GetRenderBox();

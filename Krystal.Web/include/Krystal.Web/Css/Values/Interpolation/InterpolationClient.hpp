@@ -29,11 +29,15 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Document;
   class RenderElement;
-  class RenderStyle;
 }
 
 namespace krys::web::css::lerp
@@ -49,7 +53,7 @@ namespace krys::web::css::lerp
 
     KRYS_NODISCARD virtual RenderElement *Renderer() const noexcept = 0;
 
-    KRYS_NODISCARD virtual const RenderStyle &CurrentStyle() const noexcept = 0;
+    KRYS_NODISCARD virtual const ComputedStyle &CurrentStyle() const noexcept = 0;
 
     KRYS_NODISCARD virtual Maybe<uint32> TransformFunctionListPrefix() const noexcept = 0;
   };

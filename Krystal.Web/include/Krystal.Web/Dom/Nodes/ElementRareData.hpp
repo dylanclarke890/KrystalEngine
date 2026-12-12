@@ -16,6 +16,11 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomStateSet.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class DOMStringMap;
@@ -24,7 +29,6 @@ namespace krys::web
   class ElementAnimationRareData;
   struct IntersectionObserverData;
   class PseudoElement;
-  class RenderStyle;
   struct ResizeObserverData;
   class StylePropertyMap;
   class StylePropertyMapReadOnly;
@@ -65,8 +69,8 @@ namespace krys::web::dom
   private:
     uint16 _childIndex {0};
     PointI _savedLayerScrollPosition;
-    UniquePtr<RenderStyle> _computedStyle;
-    UniquePtr<RenderStyle> _displayContentsOrNoneStyle;
+    UniquePtr<css::ComputedStyle> _computedStyle;
+    UniquePtr<css::ComputedStyle> _displayContentsOrNoneStyle;
     RefPtr<PseudoElement> _beforePseudoElement;
     RefPtr<PseudoElement> _afterPseudoElement;
     HashMap<Maybe<css::PseudoElementIdentifier>, Ref<css::specified::calc::RandomCachingKeyMap>,
@@ -251,21 +255,21 @@ namespace krys::web::dom
     }
 
     /// @brief The element's style resolved outside style resolution (`Element::ComputedStyle`).
-    KRYS_NODISCARD RenderStyle *ComputedStyle() const noexcept
+    KRYS_NODISCARD css::ComputedStyle *ComputedStyle() const noexcept
     {
       return _computedStyle.get();
     }
 
-    void SetComputedStyle(UniquePtr<RenderStyle> style) noexcept;
+    void SetComputedStyle(UniquePtr<css::ComputedStyle> style) noexcept;
 
     /// @brief The style of an element with `display: contents` or `display: none`, which has no renderer to
     /// hold it.
-    KRYS_NODISCARD RenderStyle *DisplayContentsOrNoneStyle() const noexcept
+    KRYS_NODISCARD css::ComputedStyle *DisplayContentsOrNoneStyle() const noexcept
     {
       return _displayContentsOrNoneStyle.get();
     }
 
-    void SetDisplayContentsOrNoneStyle(UniquePtr<RenderStyle> style) noexcept;
+    void SetDisplayContentsOrNoneStyle(UniquePtr<css::ComputedStyle> style) noexcept;
 
     /// @brief The element's `::before` and `::after` pseudo-elements, or null where it has none.
     KRYS_NODISCARD PseudoElement *BeforePseudoElement() const noexcept

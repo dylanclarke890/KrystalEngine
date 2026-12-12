@@ -5,6 +5,8 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp"
@@ -14,8 +16,6 @@
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 
 namespace krys::web::css::tests
@@ -45,8 +45,8 @@ namespace krys::web::css::tests
 
       /// @brief The style the builder computes from the author's `css` for `element`, inheriting from
       /// `parent` (the document's default style if null) as the resolver does, before adjusting.
-      KRYS_NODISCARD UniquePtr<RenderStyle> Build(utf8_stringview css, const Element *element = nullptr,
-                                                  const RenderStyle *parent = nullptr) noexcept
+      KRYS_NODISCARD UniquePtr<ComputedStyle> Build(utf8_stringview css, const Element *element = nullptr,
+                                                    const ComputedStyle *parent = nullptr) noexcept
       {
         auto defaultStyle = StyleResolver::DefaultStyleForElement(*Document, nullptr);
         auto style = StyleResolver::DefaultStyleForElement(*Document, nullptr);
@@ -67,9 +67,9 @@ namespace krys::web::css::tests
       }
 
       /// @brief The style of `element` from `css`, adjusted for its parent's style (and parent box style).
-      KRYS_NODISCARD UniquePtr<RenderStyle> Adjusted(utf8_stringview css, Element *element = nullptr,
-                                                     const RenderStyle *parent = nullptr,
-                                                     const RenderStyle *parentBox = nullptr) noexcept
+      KRYS_NODISCARD UniquePtr<ComputedStyle> Adjusted(utf8_stringview css, Element *element = nullptr,
+                                                       const ComputedStyle *parent = nullptr,
+                                                       const ComputedStyle *parentBox = nullptr) noexcept
       {
         auto defaultStyle = StyleResolver::DefaultStyleForElement(*Document, nullptr);
         auto &parentStyle = parent ? *parent : *defaultStyle;

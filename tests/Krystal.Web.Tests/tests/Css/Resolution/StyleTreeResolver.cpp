@@ -4,6 +4,7 @@
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/StyleTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Conditional/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
@@ -13,7 +14,6 @@
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Html/Elements/HTMLStyleElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css::tests
 {
@@ -368,12 +368,12 @@ namespace krys::web::css::tests
 
     auto update = CreateUnique<StyleUpdate>(document);
     CHECK(update->IsEmpty());
-    update->AddElement(s, &d, {RenderStyle::ClonePtr(Rendered(s)), {StyleChange::NonInherited}});
+    update->AddElement(s, &d, {ComputedStyle::ClonePtr(Rendered(s)), {StyleChange::NonInherited}});
     CHECK(update->Size() == 1);
     CHECK(update->Roots().contains(ShareRefPtr<ContainerNode>(&d)));
 
     // Adding the parent makes its own parent the root.
-    update->AddElement(d, &body, {RenderStyle::ClonePtr(Rendered(d)), {StyleChange::NonInherited}});
+    update->AddElement(d, &body, {ComputedStyle::ClonePtr(Rendered(d)), {StyleChange::NonInherited}});
     CHECK_FALSE(update->Roots().contains(ShareRefPtr<ContainerNode>(&d)));
     CHECK(update->Roots().contains(ShareRefPtr<ContainerNode>(&body)));
 

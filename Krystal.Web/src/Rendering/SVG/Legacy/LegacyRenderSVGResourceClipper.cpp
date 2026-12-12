@@ -22,6 +22,7 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
@@ -29,7 +30,6 @@
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGShape.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
@@ -62,7 +62,7 @@ namespace krys::web
   }
 
   LegacyRenderSVGResourceClipper::LegacyRenderSVGResourceClipper(SVGClipPathElement &element,
-                                                                 RenderStyle &&style) noexcept
+                                                                 css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGResourceContainer(Type::LegacySVGResourceClipper, element, krys::move(style))
   {
   }
@@ -91,7 +91,7 @@ namespace krys::web
   }
 
   auto LegacyRenderSVGResourceClipper::ApplyResource(
-    RenderElement &renderer, const RenderStyle &, GraphicsContext *&context,
+    RenderElement &renderer, const css::ComputedStyle &, GraphicsContext *&context,
     KRYS_MAYBE_UNUSED EnumSet<RenderSVGResourceMode> resourceMode) noexcept -> EnumSet<ApplyResult>
   {
     krys_debug_assert(context);
@@ -374,7 +374,7 @@ namespace krys::web
         frameView.SetPaintBehavior(oldBehavior);
         return false;
       }
-      const RenderStyle &style = renderer->Style();
+      const css::ComputedStyle &style = renderer->Style();
       if (style.Display() == css::computed::Display::None
           || css::used::Visibility(style) != css::computed::Visibility::Visible)
       {
@@ -433,7 +433,7 @@ namespace krys::web
       {
         continue;
       }
-      const RenderStyle &style = renderer->Style();
+      const css::ComputedStyle &style = renderer->Style();
       if (style.Display() == css::computed::Display::None
           || css::used::Visibility(style) != css::computed::Visibility::Visible)
       {

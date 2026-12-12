@@ -31,7 +31,7 @@
 namespace krys::web
 {
   LegacyRenderSVGResourceContainer::LegacyRenderSVGResourceContainer(Type type, SVGElement &element,
-                                                                     RenderStyle &&style) noexcept
+                                                                     css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGHiddenContainer(type, element, krys::move(style),
                                        SVGModelObjectFlag::IsResourceContainer),
         _id(DOMStringAtom(element.Id()))
@@ -65,7 +65,7 @@ namespace krys::web
   }
 
   void LegacyRenderSVGResourceContainer::StyleDidChange(css::StyleDifference diff,
-                                                        const RenderStyle *oldStyle) noexcept
+                                                        const css::ComputedStyle *oldStyle) noexcept
   {
     LegacyRenderSVGHiddenContainer::StyleDidChange(diff, oldStyle);
 

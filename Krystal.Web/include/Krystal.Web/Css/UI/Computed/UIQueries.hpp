@@ -2,13 +2,13 @@
 
 #include "Krystal.Core/Attributes.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::css::computed
 {
   /// @brief Whether an outline is drawn: a style other than `none`, and a positive width.
-  KRYS_NODISCARD bool HasOutline(const RenderStyle &style) noexcept;
+  KRYS_NODISCARD bool HasOutline(const ComputedStyle &style) noexcept;
 }

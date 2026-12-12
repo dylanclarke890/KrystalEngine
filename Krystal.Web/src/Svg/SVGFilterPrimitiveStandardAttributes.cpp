@@ -162,12 +162,12 @@ namespace krys::web
   }
 
   RenderPtr<RenderElement>
-    SVGFilterPrimitiveStandardAttributes::CreateElementRenderer(RenderStyle &&style) noexcept
+    SVGFilterPrimitiveStandardAttributes::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGResourceFilterPrimitive>(*this, krys::move(style));
   }
 
-  bool SVGFilterPrimitiveStandardAttributes::RendererIsNeeded(const RenderStyle &style) noexcept
+  bool SVGFilterPrimitiveStandardAttributes::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
     auto *parent = DynamicDowncast<SVGElement>(ParentNode());
     if (parent && Is<SVGFilterElement>(*parent))

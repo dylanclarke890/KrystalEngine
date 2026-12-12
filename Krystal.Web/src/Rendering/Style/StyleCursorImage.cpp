@@ -39,13 +39,13 @@ namespace krys::web
     return ArePointingToEqualData(_image, other._image);
   }
 
-  css::specified::Image StyleCursorImage::ToSpecified(const RenderStyle &style) const noexcept
+  css::specified::Image StyleCursorImage::ToSpecified(const css::ComputedStyle &style) const noexcept
   {
     return _image->ToSpecified(style);
   }
 
   css::specified::CursorImage
-    StyleCursorImage::ToSpecifiedCursorImage(const RenderStyle &style) const noexcept
+    StyleCursorImage::ToSpecifiedCursorImage(const css::ComputedStyle &style) const noexcept
   {
     using HotSpotNumbers = css::SpaceSeparated<Array<css::specified::Number<>, 2>>;
     Maybe<HotSpotNumbers> hotSpot;

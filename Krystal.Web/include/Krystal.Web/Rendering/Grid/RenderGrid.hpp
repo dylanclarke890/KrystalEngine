@@ -142,13 +142,13 @@ namespace krys::web
     mutable bool _isComputingTrackSizes {false};
 
   public:
-    RenderGrid(Element &element, RenderStyle &&style) noexcept;
+    RenderGrid(Element &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderGrid() noexcept override;
 
     KRYS_NODISCARD utf8_stringview RenderName() const noexcept override;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void LayoutBlock(RelayoutChildren relayoutChildren,
                      LayoutUnit pageLogicalHeight = 0_lu) noexcept override;
@@ -219,7 +219,7 @@ namespace krys::web
 
     KRYS_NODISCARD StyleSelfAlignmentData
       SelfAlignmentForGridItem(css::GridTrackSizingDirection alignmentContext, const RenderBox &gridItem,
-                               const RenderStyle *gridStyle = nullptr) const noexcept;
+                               const css::ComputedStyle *gridStyle = nullptr) const noexcept;
 
     KRYS_NODISCARD StyleContentAlignmentData
       ContentAlignment(css::GridTrackSizingDirection direction) const noexcept;
@@ -328,22 +328,23 @@ namespace krys::web
                                        LayoutUnit &maxLogicalWidth) const noexcept override;
 
     KRYS_NODISCARD bool SelfAlignmentChangedToStretch(css::GridTrackSizingDirection alignmentContext,
-                                                      const RenderStyle &oldStyle,
-                                                      const RenderStyle &newStyle,
+                                                      const css::ComputedStyle &oldStyle,
+                                                      const css::ComputedStyle &newStyle,
                                                       const RenderBox &gridItem) const noexcept;
 
     KRYS_NODISCARD bool SelfAlignmentChangedFromStretch(css::GridTrackSizingDirection alignmentContext,
-                                                        const RenderStyle &oldStyle,
-                                                        const RenderStyle &newStyle,
+                                                        const css::ComputedStyle &oldStyle,
+                                                        const css::ComputedStyle &newStyle,
                                                         const RenderBox &gridItem) const noexcept;
 
-    KRYS_NODISCARD SubgridDidChange GetSubgridDidChange(const RenderStyle &oldStyle) const noexcept;
+    KRYS_NODISCARD SubgridDidChange GetSubgridDidChange(const css::ComputedStyle &oldStyle) const noexcept;
 
-    KRYS_NODISCARD bool ExplicitGridDidResize(const RenderStyle &oldStyle) const noexcept;
+    KRYS_NODISCARD bool ExplicitGridDidResize(const css::ComputedStyle &oldStyle) const noexcept;
 
-    KRYS_NODISCARD bool NamedGridLinesDefinitionDidChange(const RenderStyle &oldStyle) const noexcept;
+    KRYS_NODISCARD bool NamedGridLinesDefinitionDidChange(const css::ComputedStyle &oldStyle) const noexcept;
 
-    KRYS_NODISCARD bool ImplicitGridLinesDefinitionDidChange(const RenderStyle &oldStyle) const noexcept;
+    KRYS_NODISCARD bool
+      ImplicitGridLinesDefinitionDidChange(const css::ComputedStyle &oldStyle) const noexcept;
 
     KRYS_NODISCARD uint32 ComputeAutoRepeatTracksCount(css::GridTrackSizingDirection direction,
                                                        Maybe<LayoutUnit> availableSize) const noexcept;
@@ -448,11 +449,11 @@ namespace krys::web
 
     KRYS_NODISCARD StyleSelfAlignmentData
       JustifySelfForGridItem(const RenderBox &gridItem, StretchingMode stretchingMode = StretchingMode::Any,
-                             const RenderStyle *gridStyle = nullptr) const noexcept;
+                             const css::ComputedStyle *gridStyle = nullptr) const noexcept;
 
     KRYS_NODISCARD StyleSelfAlignmentData
       AlignSelfForGridItem(const RenderBox &gridItem, StretchingMode stretchingMode = StretchingMode::Any,
-                           const RenderStyle *gridStyle = nullptr) const noexcept;
+                           const css::ComputedStyle *gridStyle = nullptr) const noexcept;
 
     void ApplyStretchAlignmentToGridItemIfNeeded(RenderBox &gridItem,
                                                  GridLayoutState &gridLayoutState) noexcept;

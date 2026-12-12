@@ -31,7 +31,8 @@
 namespace krys::web::css
 {
   KRYS_NODISCARD specified::FilterReference
-    ToSpecifiedFilterReference(const computed::FilterReference &reference, const RenderStyle &style) noexcept
+    ToSpecifiedFilterReference(const computed::FilterReference &reference,
+                               const ComputedStyle &style) noexcept
   {
     return {.Url = ToSpecified<specified::Url>(reference.Url, style)};
   }

@@ -34,9 +34,9 @@
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::css::lerp
@@ -46,13 +46,13 @@ namespace krys::web::css::lerp
   /// @brief A blending context with the styles the values are from, and the animation it's for.
   struct Context : BlendingContext
   {
-    const RenderStyle &FromStyle;
-    const RenderStyle &ToStyle;
+    const ComputedStyle &FromStyle;
+    const ComputedStyle &ToStyle;
     AnimatableCSSProperty Property;
     const lerp::Client *Client {nullptr};
 
-    Context(const RenderStyle &fromStyle, const RenderStyle &toStyle, const BlendingContext &blending = {},
-            AnimatableCSSProperty property = PropertyId::Invalid,
+    Context(const ComputedStyle &fromStyle, const ComputedStyle &toStyle,
+            const BlendingContext &blending = {}, AnimatableCSSProperty property = PropertyId::Invalid,
             const lerp::Client *client = nullptr) noexcept
         : BlendingContext(blending), FromStyle(fromStyle), ToStyle(toStyle), Property(krys::move(property)),
           Client(client)

@@ -52,7 +52,7 @@ namespace krys::web
     MathOperator _mathOperator;
 
   public:
-    RenderMathMLOperator(web::MathMLOperatorElement &element, RenderStyle &&style) noexcept;
+    RenderMathMLOperator(web::MathMLOperatorElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderMathMLOperator() noexcept override;
 
@@ -124,7 +124,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool UseMathOperator() const noexcept;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept final;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept final;
 
     void ComputePreferredLogicalWidths() noexcept final;
 

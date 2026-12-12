@@ -26,6 +26,8 @@
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleChange.hpp"
@@ -35,15 +37,14 @@
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 
 namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD Maybe<RenderStyle> StyleForFirstLetter(const RenderElement &firstLetterContainer) noexcept
+    KRYS_NODISCARD Maybe<css::ComputedStyle>
+      StyleForFirstLetter(const RenderElement &firstLetterContainer) noexcept
     {
       const auto &styleContainer = firstLetterContainer.IsAnonymous()
                                      ? *firstLetterContainer.FirstNonAnonymousAncestor()
@@ -54,7 +55,7 @@ namespace krys::web
         return null;
       }
 
-      auto firstLetterStyle = RenderStyle::Clone(*style);
+      auto firstLetterStyle = css::ComputedStyle::Clone(*style);
 
       // If we have an initial letter drop that is >= 1, then we need to force floating to be on.
       if (firstLetterStyle.InitialLetter().Drop() >= 1

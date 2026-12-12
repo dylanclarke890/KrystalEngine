@@ -1,5 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
@@ -29,8 +31,6 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControlSingleLine.hpp"
 #include "Krystal.Web/Rendering/Selection/CaretRectComputation.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/SelectionApi/SelectionAlgorithms.hpp"
 #include <algorithm>
 #include <limits>
@@ -986,8 +986,8 @@ namespace krys::web
     return textControl && textControl->IsTextField() ? textControl : nullptr;
   }
 
-  void HTMLTextFormControlElement::AdjustInnerTextStyle(const RenderStyle &parentStyle,
-                                                        RenderStyle &textBlockStyle) noexcept
+  void HTMLTextFormControlElement::AdjustInnerTextStyle(const css::ComputedStyle &parentStyle,
+                                                        css::ComputedStyle &textBlockStyle) noexcept
   {
     // The inner text's direction and bidi come from the control.
     textBlockStyle.SetDirection(parentStyle.GetWritingMode().ComputedTextDirection());

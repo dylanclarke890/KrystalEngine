@@ -27,6 +27,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Text/Bidi.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
@@ -40,7 +41,6 @@
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnFlow.hpp"
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 namespace krys::web
@@ -48,14 +48,14 @@ namespace krys::web
   namespace
   {
     KRYS_NODISCARD css::StyleDifference AdjustedStyleDifference(css::StyleDifference diff,
-                                                                const RenderStyle &oldStyle,
-                                                                const RenderStyle &newStyle) noexcept
+                                                                const css::ComputedStyle &oldStyle,
+                                                                const css::ComputedStyle &newStyle) noexcept
     {
       if (diff >= css::StyleDifferenceResult::Layout)
       {
         return diff;
       }
-      // FIXME: Preferably we do this at RenderStyle::changeRequiresLayout but checking against
+      // FIXME: Preferably we do this at ComputedStyle::changeRequiresLayout but checking against
       // pseudo(::marker) is not sufficient.
       auto needsLayout =
         oldStyle.ListStylePosition() != newStyle.ListStylePosition()
@@ -116,7 +116,7 @@ namespace krys::web
     }
 
     KRYS_NODISCARD utf8_string TextForRun(const ListMarkerTextContent &textContent,
-                                          const RenderStyle &style) noexcept
+                                          const css::ComputedStyle &style) noexcept
     {
       krys_debug_assert(!textContent.IsEmpty());
 
@@ -144,7 +144,7 @@ namespace krys::web
     }
   }
 
-  RenderListMarker::RenderListMarker(RenderListItem &listItem, RenderStyle &&style) noexcept
+  RenderListMarker::RenderListMarker(RenderListItem &listItem, css::ComputedStyle &&style) noexcept
       : RenderBox(Type::ListMarker, listItem.GetDocument(), krys::move(style)),
         _listItem(CreateWeakPtr(&listItem))
   {
@@ -176,12 +176,14 @@ namespace krys::web
     RenderBox::WillBeDestroyed();
   }
 
-  void RenderListMarker::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
+  void RenderListMarker::StyleWillChange(css::StyleDifference diff,
+                                         const css::ComputedStyle &newStyle) noexcept
   {
     RenderBox::StyleWillChange(AdjustedStyleDifference(diff, Style(), newStyle), newStyle);
   }
 
-  void RenderListMarker::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderListMarker::StyleDidChange(css::StyleDifference diff,
+                                        const css::ComputedStyle *oldStyle) noexcept
   {
     if (oldStyle)
     {

@@ -34,7 +34,7 @@ namespace krys::web
   public:
     constexpr static int32 DefaultTrackLength = 129;
 
-    RenderSlider(HTMLInputElement &, RenderStyle &&) noexcept;
+    RenderSlider(HTMLInputElement &, css::ComputedStyle &&) noexcept;
 
     ~RenderSlider() noexcept override;
 

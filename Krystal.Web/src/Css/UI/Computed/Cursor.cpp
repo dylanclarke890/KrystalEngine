@@ -39,7 +39,7 @@ namespace krys::web::css
   /// @brief A computed cursor image as the specified one it came from: its image, and the hot spot it was
   /// given.
   KRYS_NODISCARD static specified::CursorImage SpecifiedCursorImage(const computed::CursorImage &image,
-                                                                    const RenderStyle &style) noexcept
+                                                                    const ComputedStyle &style) noexcept
   {
     if (const auto *cursorImage = DynamicDowncast<StyleCursorImage>(image.Image.get()))
     {
@@ -103,7 +103,7 @@ namespace krys::web::css::traits
 
   void Serialise<computed::CursorImage>::operator()(StringBuilder &builder,
                                                     const computed::CursorImage &value,
-                                                    const RenderStyle &style) noexcept
+                                                    const ComputedStyle &style) noexcept
   {
     css::Serialise(builder, css::SpecifiedCursorImage(value, style));
   }

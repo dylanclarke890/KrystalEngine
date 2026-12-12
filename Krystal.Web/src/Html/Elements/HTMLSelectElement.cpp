@@ -1773,7 +1773,7 @@ namespace krys::web
     UpdateValidity();
   }
 
-  RenderPtr<RenderElement> HTMLSelectElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> HTMLSelectElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     if (UsesMenuList())
     {

@@ -6,9 +6,50 @@ namespace krys::web::css
 {
   /// @brief A computed style: the generated property accessors and operations on the whole style, plus the
   /// operations the cascade and the style adjuster use on parts of it.
-  class ComputedStyle : public ComputedStyleProperties
+  class ComputedStyle final : public ComputedStyleProperties
   {
   public:
+    explicit ComputedStyle(CreateDefaultStyleTag tag) noexcept;
+
+    ComputedStyle(const ComputedStyle &other, CloneTag tag) noexcept;
+
+    ComputedStyle(ComputedStyle &&) noexcept;
+
+    ComputedStyle &operator=(ComputedStyle &&) noexcept;
+
+#pragma region Creating and copying
+
+    /// @brief The style every element starts from: all initial values.
+    KRYS_NODISCARD static ComputedStyle &DefaultStyleSingleton() noexcept;
+
+    /// @brief A style with the initial values.
+    KRYS_NODISCARD static ComputedStyle Create() noexcept;
+
+    KRYS_NODISCARD static UniquePtr<ComputedStyle> CreatePtr() noexcept;
+
+    /// @brief A style with the initial values, including those of the custom properties @p registry
+    /// registers.
+    KRYS_NODISCARD static UniquePtr<ComputedStyle>
+      CreatePtrWithRegisteredInitialValues(const CustomPropertyRegistry &registry) noexcept;
+
+    /// @brief A copy of @p style, sharing its data until either is written, without its pseudo-element
+    /// styles.
+    KRYS_NODISCARD static ComputedStyle Clone(const ComputedStyle &style) noexcept;
+
+    /// @brief A copy of @p style, with copies of its pseudo-element styles.
+    KRYS_NODISCARD static ComputedStyle CloneIncludingPseudoElements(const ComputedStyle &style) noexcept;
+
+    KRYS_NODISCARD static UniquePtr<ComputedStyle> ClonePtr(const ComputedStyle &style) noexcept;
+
+    /// @brief This style with @p newStyle's data swapped in, sharing what's equal so that the data in use
+    /// stays shared.
+    KRYS_NODISCARD ComputedStyle Replace(ComputedStyle &&newStyle) noexcept;
+
+    /// @brief Adds copies of @p other's pseudo-element styles.
+    void CopyPseudoElementsFrom(const ComputedStyle &other) noexcept;
+
+#pragma endregion
+
 #pragma region Inheriting and copying parts
 
     /// @brief Inherits from @p parent like `InheritFrom`, but keeps the inherited custom properties.
@@ -81,6 +122,68 @@ namespace krys::web::css
 
 #pragma endregion
 
+#pragma region Writing-mode-relative values
+
+    // The border sides in the flow-relative directions of @p writingMode, or of the style's own.
+
+    KRYS_NODISCARD const computed::BorderSide &BorderBefore(WritingMode writingMode) const noexcept;
+
+    KRYS_NODISCARD const computed::BorderSide &BorderAfter(WritingMode writingMode) const noexcept;
+
+    KRYS_NODISCARD const computed::BorderSide &BorderStart(WritingMode writingMode) const noexcept;
+
+    KRYS_NODISCARD const computed::BorderSide &BorderEnd(WritingMode writingMode) const noexcept;
+
+    KRYS_NODISCARD inline const computed::BorderSide &BorderBefore() const noexcept;
+
+    KRYS_NODISCARD inline const computed::BorderSide &BorderAfter() const noexcept;
+
+    KRYS_NODISCARD inline const computed::BorderSide &BorderStart() const noexcept;
+
+    KRYS_NODISCARD inline const computed::BorderSide &BorderEnd() const noexcept;
+
+    /// @brief The term of `aspect-ratio` for the inline size.
+    KRYS_NODISCARD inline computed::Number<NonNegative> AspectRatioLogicalWidth() const noexcept;
+
+    /// @brief The term of `aspect-ratio` for the block size.
+    KRYS_NODISCARD inline computed::Number<NonNegative> AspectRatioLogicalHeight() const noexcept;
+
+    /// @brief The ratio of the inline size to the block size; `aspect-ratio` must have a ratio.
+    KRYS_NODISCARD inline double LogicalAspectRatio() const noexcept;
+
+    /// @brief The box the aspect ratio sizes: the content box for `auto && <ratio>`, which only applies to
+    /// boxes without a natural aspect ratio.
+    KRYS_NODISCARD inline computed::BoxSizing BoxSizingForAspectRatio() const noexcept;
+
+    // The grid properties for the columns or the rows.
+
+    KRYS_NODISCARD inline const computed::GapGutter &Gap(GridTrackSizingDirection direction) const noexcept;
+
+    KRYS_NODISCARD inline const computed::GridTrackSizes &
+      GridAutoList(GridTrackSizingDirection direction) const noexcept;
+
+    KRYS_NODISCARD inline const computed::GridTemplateList &
+      GridTemplateList(GridTrackSizingDirection direction) const noexcept;
+
+    KRYS_NODISCARD inline const computed::GridPosition &
+      GridItemStart(GridTrackSizingDirection direction) const noexcept;
+
+    KRYS_NODISCARD inline const computed::GridPosition &
+      GridItemEnd(GridTrackSizingDirection direction) const noexcept;
+
+#pragma endregion
+
+#pragma region Colours
+
+    /// @brief The colour of the colour property @p colorProperty, with `currentcolor` resolved. The colour of
+    /// `text-decoration-color: currentcolor` is that of a visible stroke, when the text has one.
+    KRYS_NODISCARD Colour ColorResolvingCurrentColor(PropertyId colorProperty) const noexcept;
+
+    /// @brief @p color with `currentcolor` resolved to this style's `color`.
+    KRYS_NODISCARD Colour ColorResolvingCurrentColor(const computed::Color &color) const noexcept;
+
+#pragma endregion
+
 #pragma region Line height
 
     /// @brief The used line height, in pixels.
@@ -94,15 +197,10 @@ namespace krys::web::css
     /// @brief The used `z-index` a style starts with.
     KRYS_NODISCARD constexpr static computed::ZIndex InitialUsedZIndex() noexcept;
 
-  protected:
-    explicit ComputedStyle(CreateDefaultStyleTag tag) noexcept;
-
-    ComputedStyle(const ComputedStyle &other, CloneTag tag) noexcept;
-
+  private:
+    // Replaces @p a's data with @p b's, for `Replace`.
     ComputedStyle(ComputedStyle &a, ComputedStyle &&b) noexcept;
 
-    ComputedStyle(ComputedStyle &&) noexcept;
-
-    ComputedStyle &operator=(ComputedStyle &&) noexcept;
+    KRYS_NODISCARD const computed::Color &UnresolvedColorForProperty(PropertyId colorProperty) const noexcept;
   };
 }

@@ -2,13 +2,13 @@
 
 #include "Krystal.Core/Attributes.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::css::computed
 {
   /// @brief Whether either axis's overflow is `visible`.
-  KRYS_NODISCARD bool IsOverflowVisible(const RenderStyle &style) noexcept;
+  KRYS_NODISCARD bool IsOverflowVisible(const ComputedStyle &style) noexcept;
 }

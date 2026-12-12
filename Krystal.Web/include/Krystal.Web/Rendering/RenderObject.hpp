@@ -50,6 +50,11 @@
 #include "Krystal.Web/Rendering/Selection/RenderObjectHighlightState.hpp"
 #include "Krystal.Web/Rendering/VisibleRectContext.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys
 {
   class AffineTransform;
@@ -90,7 +95,6 @@ namespace krys::web
   class RenderGeometryMap;
   class RenderLayer;
   class RenderLayerModelObject;
-  class RenderStyle;
   class RenderTreeBuilder;
   class RenderView;
   class ScrollAnchoringController;
@@ -1676,9 +1680,9 @@ namespace krys::web
       _boxDecorationState = BoxDecorationState::InvalidObscurationStatus;
     }
 
-    KRYS_NODISCARD const RenderStyle &FirstLineStyle() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle &FirstLineStyle() const noexcept;
 
-    KRYS_NODISCARD virtual const RenderStyle &OutlineStyleForRepaint() const noexcept;
+    KRYS_NODISCARD virtual const css::ComputedStyle &OutlineStyleForRepaint() const noexcept;
 
     KRYS_NODISCARD bool IsBody() const noexcept;
 
@@ -1824,7 +1828,7 @@ namespace krys::web
     KRYS_NODISCARD DocumentOrShadowRoot &TreeScopeForSVGReferences() const noexcept;
 
     /// @brief The style the object is rendered with: an element's own, or a text's parent's.
-    KRYS_NODISCARD const RenderStyle &Style() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept;
 
     KRYS_NODISCARD WritingMode GetWritingMode() const noexcept;
 

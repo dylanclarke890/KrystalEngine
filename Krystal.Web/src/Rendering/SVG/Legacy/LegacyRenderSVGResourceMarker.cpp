@@ -33,7 +33,7 @@
 namespace krys::web
 {
   LegacyRenderSVGResourceMarker::LegacyRenderSVGResourceMarker(SVGMarkerElement &element,
-                                                               RenderStyle &&style) noexcept
+                                                               css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGResourceContainer(Type::LegacySVGResourceMarker, element, krys::move(style))
   {
   }

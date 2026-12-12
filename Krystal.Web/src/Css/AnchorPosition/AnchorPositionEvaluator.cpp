@@ -33,6 +33,8 @@
 #include "Krystal.Web/Css/Align/Specified/JustifySelf.hpp"
 #include "Krystal.Web/Css/Align/Specified/PositionWithOverflow.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
@@ -53,8 +55,6 @@
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <algorithm>
 #include <ranges>
 
@@ -955,8 +955,8 @@ namespace krys::web::css
 
   // Convert anchor size dimension to the physical dimension (width or height).
   static BoxAxis AnchorSizeDimensionToPhysicalDimension(specified::AnchorSizeDimension dimension,
-                                                        const RenderStyle &style,
-                                                        const RenderStyle &containerStyle) noexcept
+                                                        const ComputedStyle &style,
+                                                        const ComputedStyle &containerStyle) noexcept
   {
     switch (dimension)
     {
@@ -1634,7 +1634,7 @@ namespace krys::web::css
   }
 
   void AnchorPositionEvaluator::UpdateAnchorPositionedStateForDefaultAnchorAndPositionVisibility(
-    web::Element &element, const RenderStyle &style, AnchorPositionedStates &states) noexcept
+    web::Element &element, const ComputedStyle &style, AnchorPositionedStates &states) noexcept
   {
     auto shouldResolveDefaultAnchor = IsAnchorPositioned(style);
 
@@ -1694,12 +1694,12 @@ namespace krys::web::css
     return map;
   }
 
-  bool AnchorPositionEvaluator::IsAnchorPositioned(const RenderStyle &style) noexcept
+  bool AnchorPositionEvaluator::IsAnchorPositioned(const ComputedStyle &style) noexcept
   {
     return IsStyleTimeAnchorPositioned(style) || IsLayoutTimeAnchorPositioned(style);
   }
 
-  bool AnchorPositionEvaluator::IsStyleTimeAnchorPositioned(const RenderStyle &style) noexcept
+  bool AnchorPositionEvaluator::IsStyleTimeAnchorPositioned(const ComputedStyle &style) noexcept
   {
     if (!css::computed::GeneratesBox(style.Display()) || !css::IsOutOfFlow(style.Position()))
     {
@@ -1709,7 +1709,7 @@ namespace krys::web::css
     return style.UsesAnchorFunctions();
   }
 
-  bool AnchorPositionEvaluator::IsLayoutTimeAnchorPositioned(const RenderStyle &style) noexcept
+  bool AnchorPositionEvaluator::IsLayoutTimeAnchorPositioned(const ComputedStyle &style) noexcept
   {
     if (!css::computed::GeneratesBox(style.Display()) || !css::IsOutOfFlow(style.Position()))
     {
@@ -2045,7 +2045,7 @@ namespace krys::web::css
     return {ShareRefPtr(&element), null};
   }
 
-  bool AnchorPositionEvaluator::IsAnchor(const RenderStyle &style) noexcept
+  bool AnchorPositionEvaluator::IsAnchor(const ComputedStyle &style) noexcept
   {
     if (!style.AnchorNames().IsNone())
     {
@@ -2055,7 +2055,7 @@ namespace krys::web::css
     return IsImplicitAnchor(style);
   }
 
-  bool AnchorPositionEvaluator::IsImplicitAnchor(const RenderStyle &style) noexcept
+  bool AnchorPositionEvaluator::IsImplicitAnchor(const ComputedStyle &style) noexcept
   {
     // The invoker is an implicit anchor for the popover.
     // https://drafts.csswg.org/css-anchor-position-1/#implicit
@@ -2085,7 +2085,7 @@ namespace krys::web::css
            || isImplicitAnchorForPseudoElement(css::PseudoElementType::After);
   }
 
-  computed::ScopedName AnchorPositionEvaluator::DefaultAnchorName(const RenderStyle &style) noexcept
+  computed::ScopedName AnchorPositionEvaluator::DefaultAnchorName(const ComputedStyle &style) noexcept
   {
     if (auto name = style.PositionAnchor().TryName())
     {
@@ -2148,7 +2148,7 @@ namespace krys::web::css
     return lastSuccessfulPositionOptionMap;
   }
 
-  void AnchorPositionEvaluator::AddAnchorFunctionScrollCompensatedAxis(RenderStyle &style,
+  void AnchorPositionEvaluator::AddAnchorFunctionScrollCompensatedAxis(ComputedStyle &style,
                                                                        const RenderBox &anchored,
                                                                        const RenderBoxModelObject &anchor,
                                                                        BoxAxis axis) noexcept

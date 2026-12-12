@@ -2,16 +2,16 @@
 
 #include "Krystal.Core/Attributes.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::css::computed
 {
   /// @brief Whether a mask layer has an image or a mask border is drawn.
-  KRYS_NODISCARD bool HasMask(const RenderStyle &style) noexcept;
+  KRYS_NODISCARD bool HasMask(const ComputedStyle &style) noexcept;
 
   /// @brief Whether a mask layer has an image.
-  KRYS_NODISCARD bool HasPositionedMask(const RenderStyle &style) noexcept;
+  KRYS_NODISCARD bool HasPositionedMask(const ComputedStyle &style) noexcept;
 }

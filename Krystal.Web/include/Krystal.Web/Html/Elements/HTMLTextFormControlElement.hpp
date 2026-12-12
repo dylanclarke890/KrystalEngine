@@ -189,7 +189,8 @@ namespace krys::web
       InnerTextElementCreatingShadowSubtreeIfNeeded() noexcept = 0;
 
     /// @brief The style of the inner text element, from the control's.
-    KRYS_NODISCARD virtual RenderStyle CreateInnerTextStyle(const RenderStyle &style) noexcept = 0;
+    KRYS_NODISCARD virtual css::ComputedStyle
+      CreateInnerTextStyle(const css::ComputedStyle &style) noexcept = 0;
 
     /// @brief Caches the selection the frame has in the control, firing `select` if @p shouldFireSelectEvent
     /// and it isn't collapsed.
@@ -284,7 +285,8 @@ namespace krys::web
 
     /// @brief Gives the inner text's style what it takes from the control's: its direction, bidi, field
     /// sizing and so on.
-    static void AdjustInnerTextStyle(const RenderStyle &parentStyle, RenderStyle &textBlockStyle) noexcept;
+    static void AdjustInnerTextStyle(const css::ComputedStyle &parentStyle,
+                                     css::ComputedStyle &textBlockStyle) noexcept;
 
     void OnInsert() noexcept override;
 

@@ -31,8 +31,8 @@
  */
 
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunction.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
@@ -97,7 +97,7 @@ namespace krys::web::css
   {
     /// @brief Appends `name(arguments)`.
     template <typename... Ts>
-    void SerialiseTransformFunction(StringBuilder &builder, const RenderStyle &style, ValueId name,
+    void SerialiseTransformFunction(StringBuilder &builder, const ComputedStyle &style, ValueId name,
                                     const Ts &...arguments) noexcept
     {
       builder.Append(ToString(name));
@@ -241,7 +241,7 @@ namespace krys::web::css::traits
 
   void Serialise<computed::TransformFunction>::operator()(StringBuilder &builder,
                                                           const computed::TransformFunction &value,
-                                                          const RenderStyle &style) noexcept
+                                                          const ComputedStyle &style) noexcept
   {
     using Type = computed::TransformFunctionType;
 
@@ -347,7 +347,7 @@ namespace krys::web::css::traits
 
   void Serialise<TransformationMatrix>::operator()(StringBuilder &builder,
                                                    const TransformationMatrix &transform,
-                                                   const RenderStyle &style) noexcept
+                                                   const krys::web::css::ComputedStyle &style) noexcept
   {
     auto append = [&](ValueId name, auto... numbers)
     {

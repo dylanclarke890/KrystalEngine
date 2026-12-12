@@ -79,15 +79,15 @@ namespace krys::web::layout
     Maybe<LayoutUnit> _baselineForIntegration;
 
   public:
-    ElementBox(ElementAttributes &&attributes, RenderStyle &&style,
-               UniquePtr<RenderStyle> &&firstLineStyle = nullptr,
+    ElementBox(ElementAttributes &&attributes, css::ComputedStyle &&style,
+               UniquePtr<css::ComputedStyle> &&firstLineStyle = nullptr,
                EnumSet<BaseTypeFlag> baseTypeFlags = {ElementBoxFlag}) noexcept;
 
     ElementBox(ElementAttributes &&attributes, EnumSet<ListMarkerAttribute> listMarkerAttributes,
-               RenderStyle &&style, UniquePtr<RenderStyle> &&firstLineStyle = nullptr) noexcept;
+               css::ComputedStyle &&style, UniquePtr<css::ComputedStyle> &&firstLineStyle = nullptr) noexcept;
 
-    ElementBox(ElementAttributes &&attributes, ReplacedAttributes replacedAttributes, RenderStyle &&style,
-               UniquePtr<RenderStyle> &&firstLineStyle = nullptr) noexcept;
+    ElementBox(ElementAttributes &&attributes, ReplacedAttributes replacedAttributes,
+               css::ComputedStyle &&style, UniquePtr<css::ComputedStyle> &&firstLineStyle = nullptr) noexcept;
 
     ~ElementBox() noexcept override;
 

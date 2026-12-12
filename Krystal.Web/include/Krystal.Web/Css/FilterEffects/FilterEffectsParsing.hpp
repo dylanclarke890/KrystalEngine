@@ -29,10 +29,14 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Document;
-  class RenderStyle;
 }
 
 namespace krys::web::css::computed
@@ -51,6 +55,6 @@ namespace krys::web::css
     KRYS_NODISCARD Maybe<computed::Filter> ParseFilterValueListOrNoneRaw(const CSSOMString &string,
                                                                          const ParserContext &context,
                                                                          const Document &document,
-                                                                         RenderStyle &style) noexcept;
+                                                                         ComputedStyle &style) noexcept;
   }
 }
