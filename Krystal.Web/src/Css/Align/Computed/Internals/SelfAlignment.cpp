@@ -39,8 +39,17 @@ namespace krys::web::css::computed
 
     switch (parts.Keyword)
     {
-      case KeywordId::Auto:    return valueForDefault.value_or(css::used::ItemPosition::Auto);
-      case KeywordId::Normal:  return valueForDefault.value_or(css::used::ItemPosition::Normal);
+      case KeywordId::Auto: return valueForDefault.value_or(css::used::ItemPosition::Auto);
+      case KeywordId::Normal:
+      {
+        // `safe normal` and `unsafe normal` keep what `normal` resolves to, with their overflow alignment.
+        auto alignment = valueForDefault.value_or(css::used::ItemPosition::Normal);
+        if (parts.Overflow != OverflowPositionKind::None)
+        {
+          alignment.SetOverflow(ToOverflowAlignment(parts.Overflow));
+        }
+        return alignment;
+      }
       case KeywordId::Stretch: return {css::used::ItemPosition::Stretch};
       case KeywordId::Baseline:
         return {parts.Baseline == BaselineAlignmentPreferenceKind::Last
@@ -51,8 +60,8 @@ namespace krys::web::css::computed
       case KeywordId::End:          return positioned(css::used::ItemPosition::End);
       case KeywordId::SelfStart:    return positioned(css::used::ItemPosition::SelfStart);
       case KeywordId::SelfEnd:      return positioned(css::used::ItemPosition::SelfEnd);
-      case KeywordId::FlexStart:    return positioned(css::used::ItemPosition::FlexStart);
-      case KeywordId::FlexEnd:      return positioned(css::used::ItemPosition::FlexEnd);
+      case KeywordId::FlowStart:    return positioned(css::used::ItemPosition::FlowStart);
+      case KeywordId::FlowEnd:      return positioned(css::used::ItemPosition::FlowEnd);
       case KeywordId::Left:         return positioned(css::used::ItemPosition::Left);
       case KeywordId::Right:        return positioned(css::used::ItemPosition::Right);
       case KeywordId::AnchorCenter: return positioned(css::used::ItemPosition::AnchorCenter);

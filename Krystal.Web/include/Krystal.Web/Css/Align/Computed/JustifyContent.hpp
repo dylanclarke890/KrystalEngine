@@ -42,8 +42,8 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-align/#propdef-justify-content
   struct JustifyContent : ContentAlignment<KeywordId::Normal, KeywordId::SpaceBetween, KeywordId::SpaceAround,
                                            KeywordId::SpaceEvenly, KeywordId::Stretch, KeywordId::Center,
-                                           KeywordId::Start, KeywordId::End, KeywordId::FlexStart,
-                                           KeywordId::FlexEnd, KeywordId::Left, KeywordId::Right>
+                                           KeywordId::Start, KeywordId::End, KeywordId::FlowStart,
+                                           KeywordId::FlowEnd, KeywordId::Left, KeywordId::Right>
   {
     using Base::Base;
   };

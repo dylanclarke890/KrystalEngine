@@ -393,13 +393,14 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Specified/JustifyContent.hpp
   include/Krystal.Web/Css/Align/Specified/JustifyItems.hpp
   include/Krystal.Web/Css/Align/Specified/JustifySelf.hpp
-  include/Krystal.Web/Css/Align/Types/BaselinePosition.hpp
-  include/Krystal.Web/Css/Align/Types/ContentDistribution.hpp
-  include/Krystal.Web/Css/Align/Types/ContentPosition.hpp
-  include/Krystal.Web/Css/Align/Types/LegacyPosition.hpp
-  include/Krystal.Web/Css/Align/Types/OverflowPosition.hpp
-  include/Krystal.Web/Css/Align/Types/PositionWithOverflow.hpp
-  include/Krystal.Web/Css/Align/Types/SelfPosition.hpp
+  include/Krystal.Web/Css/Align/Specified/Types/BaselinePosition.hpp
+  include/Krystal.Web/Css/Align/Specified/Types/ContentDistribution.hpp
+  include/Krystal.Web/Css/Align/Specified/Types/ContentPosition.hpp
+  include/Krystal.Web/Css/Align/Specified/Types/LegacyAlignment.hpp
+  include/Krystal.Web/Css/Align/Specified/Types/LegacyPosition.hpp
+  include/Krystal.Web/Css/Align/Specified/Types/OverflowPosition.hpp
+  include/Krystal.Web/Css/Align/Specified/Types/PositionalAlignment.hpp
+  include/Krystal.Web/Css/Align/Specified/Types/SelfPosition.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp
   include/Krystal.Web/Css/AnchorPosition/Generic/PositionTryOrder.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionAreaKeywords.hpp
@@ -1673,8 +1674,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Align/Computed/Internals/SelfAlignment.cpp
   src/Css/Align/Computed/Internals/StyleContentAlignmentData.cpp
   src/Css/Align/Computed/Internals/StyleSelfAlignmentData.cpp
-  src/Css/Align/Specified/JustifyItems.cpp
-  src/Css/Align/Types/BaselinePosition.cpp
   src/Css/AnchorPosition/Specified/PositionAreaKeywords.cpp
   src/Css/AnchorPosition/Specified/PositionTryFallback.cpp
   src/Css/Animations/Specified/SingleAnimationName.cpp
@@ -1750,6 +1749,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Resolution/StyleTreeResolver.cpp
   src/Css/Resolution/StyleUpdate.cpp
   src/Css/Align/AlignParsing.cpp
+  src/Css/Align/Specified/Types/BaselinePosition.cpp
+  src/Css/Align/Specified/Types/LegacyAlignment.cpp
   src/Css/Align/Computed/AlignContent.cpp
   src/Css/Align/Computed/AlignItems.cpp
   src/Css/Align/Computed/AlignSelf.cpp

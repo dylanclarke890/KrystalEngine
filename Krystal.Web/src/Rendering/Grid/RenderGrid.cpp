@@ -2762,12 +2762,12 @@ namespace krys::web
         return GridAxisPosition::GridAxisStart;
       case css::used::ItemPosition::Center:
       case css::used::ItemPosition::AnchorCenter: return GridAxisPosition::GridAxisCenter;
-      case css::used::ItemPosition::FlexStart:    // Only used in flex layout, otherwise equivalent to
+      case css::used::ItemPosition::FlowStart:    // Only used in flex layout, otherwise equivalent to
                                                   // 'start'. Aligns the alignment subject to be flush with
                                                   // the alignment container's 'start' edge (block-start) in
                                                   // the column axis.
       case css::used::ItemPosition::Start:        return GridAxisPosition::GridAxisStart;
-      case css::used::ItemPosition::FlexEnd:      // Only used in flex layout, otherwise equivalent to 'end'.
+      case css::used::ItemPosition::FlowEnd:      // Only used in flex layout, otherwise equivalent to 'end'.
                                                   // Aligns the alignment subject to be flush with the
         // alignment container's 'end' edge (block-end) in the column
         // axis.
@@ -2831,12 +2831,12 @@ namespace krys::web
         return GetWritingMode().IsBidiLTR() ? GridAxisPosition::GridAxisEnd : GridAxisPosition::GridAxisStart;
       case css::used::ItemPosition::Center:
       case css::used::ItemPosition::AnchorCenter: return GridAxisPosition::GridAxisCenter;
-      case css::used::ItemPosition::FlexStart:    // Only used in flex layout, otherwise equivalent to
+      case css::used::ItemPosition::FlowStart:    // Only used in flex layout, otherwise equivalent to
                                                   // 'start'. Aligns the alignment subject to be flush with
                                                   // the alignment container's 'start' edge (inline-start) in
                                                   // the row axis.
       case css::used::ItemPosition::Start:        return GridAxisPosition::GridAxisStart;
-      case css::used::ItemPosition::FlexEnd:      // Only used in flex layout, otherwise equivalent to 'end'.
+      case css::used::ItemPosition::FlowEnd:      // Only used in flex layout, otherwise equivalent to 'end'.
                                                   // Aligns the alignment subject to be flush with the
         // alignment container's 'end' edge (inline-end) in the row
         // axis.
@@ -3162,10 +3162,10 @@ namespace krys::web
         }
         return {};
       case css::used::ContentPosition::Center:  return {availableFreeSpace / 2, 0_lu};
-      case css::used::ContentPosition::FlexEnd: // Only used in flex layout, for other layout, it's
+      case css::used::ContentPosition::FlowEnd: // Only used in flex layout, for other layout, it's
                                                 // equivalent to 'end'.
       case css::used::ContentPosition::End:     return {availableFreeSpace, 0_lu};
-      case css::used::ContentPosition::FlexStart: // Only used in flex layout, for other layout, it's
+      case css::used::ContentPosition::FlowStart: // Only used in flex layout, for other layout, it's
                                                   // equivalent to 'start'.
       case css::used::ContentPosition::Start:
       case css::used::ContentPosition::Baseline:

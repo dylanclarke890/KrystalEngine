@@ -30,8 +30,8 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Align/Types/LegacyPosition.hpp"
-#include "Krystal.Web/Css/Align/Types/OverflowPosition.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/LegacyPosition.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/OverflowPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
@@ -177,13 +177,13 @@ namespace krys::web::css::computed
     switch (keyword)
     {
       case KeywordId::Auto:
-      case KeywordId::Normal:
       case KeywordId::Stretch:
       case KeywordId::SpaceBetween:
       case KeywordId::SpaceAround:
       case KeywordId::SpaceEvenly:  return AlignmentModifier::None;
       case KeywordId::Baseline:     return AlignmentModifier::BaselinePreference;
       case KeywordId::Legacy:       return AlignmentModifier::LegacyPosition;
+      // `normal` too: the -self properties take `safe normal`.
       default:                      return AlignmentModifier::OverflowPosition;
     }
   }

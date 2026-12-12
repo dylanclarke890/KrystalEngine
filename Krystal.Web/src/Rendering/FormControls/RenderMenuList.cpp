@@ -103,7 +103,7 @@ namespace krys::web
     {
       innerStyle.SetMarginBefore(css::keywords::Auto {});
       innerStyle.SetMarginAfter(css::keywords::Auto {});
-      innerStyle.SetAlignSelf(css::keywords::FlexStart {});
+      innerStyle.SetAlignSelf(css::keywords::FlowStart {});
     }
 
     auto paddingBox = RenderTheme::Singleton().PopupInternalPaddingBox(Style());

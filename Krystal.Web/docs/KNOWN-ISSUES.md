@@ -41,7 +41,7 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ### Bugs
 
-- Box Alignment parses older grammars (FIXMEs in `Css/Align`): `align-self` and `justify-self` reject `safe normal` and `unsafe normal`; `align-items` and `justify-items` accept `anchor-center`, which anchor positioning now defines for the `-self` properties only; and `place-content: baseline` is invalid, where its `justify-content` should default to `start`.
+- `place-content: baseline` is invalid, where its `justify-content` should default to `start` (FIXME in `AlignParsing.cpp`).
 
 ### Missing
 
@@ -72,7 +72,7 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 ### Missing
 
 - An unstyled XML document (one with no style sheets, hints or HTML, SVG or MathML elements) is rendered as its text, not as a view of its source or tree.
-- `layout_integration::GridLayout::CanUseFor` accepts only single-track spans at explicit unnamed lines and the self-alignments `start`, `flex-start`, `self-start`, `normal` and `stretch`; other grids fall back to `RenderGrid`. Multi-column spans in `ImplicitGrid` are a FIXME.
+- `layout_integration::GridLayout::CanUseFor` accepts only single-track spans at explicit unnamed lines and the self-alignments `start`, `flow-start`, `self-start`, `normal` and `stretch`; other grids fall back to `RenderGrid`. Multi-column spans in `ImplicitGrid` are a FIXME.
 
 ## Painting
 

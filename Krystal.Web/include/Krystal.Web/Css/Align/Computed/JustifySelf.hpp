@@ -37,16 +37,14 @@ namespace krys::web::css::specified
 namespace krys::web::css::computed
 {
   /// @brief How a box is aligned in its container, in the inline axis.
-  // <'justify-self'> = auto | normal | stretch | <baseline-position>
-  //                    | <overflow-position>? [ <self-position> | left | right ]
+  // <'justify-self'> = auto | <overflow-position>? [ normal | <self-position> | left | right ]
+  //                    | stretch | <baseline-position> | anchor-center
   // https://drafts.csswg.org/css-align/#propdef-justify-self
-  // `anchor-center` and `dialog` are added to <self-position> by CSS Anchor Positioning.
-  // FIXME: Add support for `dialog`.
-  // https://drafts.csswg.org/css-anchor-position-1/#anchor-center
+  // https://drafts.csswg.org/css-anchor-position-1/#valdef-justify-self-anchor-center
   struct JustifySelf
       : SelfAlignment<KeywordId::Auto, KeywordId::Normal, KeywordId::Stretch, KeywordId::Baseline,
                       KeywordId::Center, KeywordId::Start, KeywordId::End, KeywordId::SelfStart,
-                      KeywordId::SelfEnd, KeywordId::FlexStart, KeywordId::FlexEnd, KeywordId::Left,
+                      KeywordId::SelfEnd, KeywordId::FlowStart, KeywordId::FlowEnd, KeywordId::Left,
                       KeywordId::Right, KeywordId::AnchorCenter>
   {
     using Base::Base;

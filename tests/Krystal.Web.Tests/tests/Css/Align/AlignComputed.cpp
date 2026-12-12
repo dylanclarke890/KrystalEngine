@@ -48,8 +48,11 @@ namespace krys::web::css::tests
     SECTION("align-self and justify-self")
     {
       CHECK(RoundTripAlignment<css::computed::AlignSelf, PropertyId::AlignSelf>(*this, u8"auto") == "auto");
+      // flex-start computes to flow-start, whose legacy value alias it is.
       CHECK(RoundTripAlignment<css::computed::AlignSelf, PropertyId::AlignSelf>(*this, u8"safe flex-start")
-            == "safe flex-start");
+            == "safe flow-start");
+      CHECK(RoundTripAlignment<css::computed::AlignSelf, PropertyId::AlignSelf>(*this, u8"safe normal")
+            == "safe normal");
       CHECK(RoundTripAlignment<css::computed::JustifySelf, PropertyId::JustifySelf>(*this, u8"self-end")
             == "self-end");
       CHECK(RoundTripAlignment<css::computed::JustifySelf, PropertyId::JustifySelf>(*this, u8"anchor-center")
@@ -92,6 +95,8 @@ namespace krys::web::css::tests
             == StyleSelfAlignmentData {css::used::ItemPosition::LastBaseline});
       CHECK(computed::JustifySelf {keywords::Right {}, keywords::Safe {}}.Resolve()
             == StyleSelfAlignmentData {css::used::ItemPosition::Right, css::used::OverflowAlignment::Safe});
+      CHECK(computed::AlignSelf {keywords::Normal {}, keywords::Safe {}}.Resolve(fallback)
+            == StyleSelfAlignmentData {fallback.Position(), css::used::OverflowAlignment::Safe});
       CHECK(computed::JustifyItems {keywords::Legacy {}}.Resolve(fallback) == fallback);
       CHECK(computed::JustifyItems {keywords::Legacy {}}.Resolve()
             == StyleSelfAlignmentData {css::used::ItemPosition::Legacy});

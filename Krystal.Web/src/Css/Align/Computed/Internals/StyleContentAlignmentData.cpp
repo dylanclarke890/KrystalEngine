@@ -47,8 +47,8 @@ namespace krys::web
       case css::used::ContentPosition::End:
       case css::used::ContentPosition::LastBaseline:
       case css::used::ContentPosition::Center:       return false;
-      case css::used::ContentPosition::FlexStart:    return !isFlexReverse;
-      case css::used::ContentPosition::FlexEnd:      return isFlexReverse;
+      case css::used::ContentPosition::FlowStart:    return !isFlexReverse;
+      case css::used::ContentPosition::FlowEnd:      return isFlexReverse;
       case css::used::ContentPosition::Left:
         if (leftRightAxisDirection)
         {
@@ -83,8 +83,8 @@ namespace krys::web
       case css::used::ContentPosition::Center:       return false;
       case css::used::ContentPosition::End:
       case css::used::ContentPosition::LastBaseline: return true;
-      case css::used::ContentPosition::FlexStart:    return isFlexReverse;
-      case css::used::ContentPosition::FlexEnd:      return !isFlexReverse;
+      case css::used::ContentPosition::FlowStart:    return isFlexReverse;
+      case css::used::ContentPosition::FlowEnd:      return !isFlexReverse;
       case css::used::ContentPosition::Left:
         if (leftRightAxisDirection)
         {

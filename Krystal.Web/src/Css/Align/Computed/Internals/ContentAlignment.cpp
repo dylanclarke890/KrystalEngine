@@ -55,8 +55,8 @@ namespace krys::web::css::computed
       case KeywordId::Center:    return positioned(css::used::ContentPosition::Center);
       case KeywordId::Start:     return positioned(css::used::ContentPosition::Start);
       case KeywordId::End:       return positioned(css::used::ContentPosition::End);
-      case KeywordId::FlexStart: return positioned(css::used::ContentPosition::FlexStart);
-      case KeywordId::FlexEnd:   return positioned(css::used::ContentPosition::FlexEnd);
+      case KeywordId::FlowStart: return positioned(css::used::ContentPosition::FlowStart);
+      case KeywordId::FlowEnd:   return positioned(css::used::ContentPosition::FlowEnd);
       case KeywordId::Left:      return positioned(css::used::ContentPosition::Left);
       case KeywordId::Right:     return positioned(css::used::ContentPosition::Right);
       default:                   break;

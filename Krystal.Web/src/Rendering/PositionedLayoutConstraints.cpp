@@ -370,7 +370,7 @@ namespace krys::web
       switch (itemResolvedAlignSelf.Position())
       {
         case css::used::ItemPosition::Center:
-        case css::used::ItemPosition::FlexEnd:
+        case css::used::ItemPosition::FlowEnd:
         case css::used::ItemPosition::SelfEnd:
         case css::used::ItemPosition::End:
         {

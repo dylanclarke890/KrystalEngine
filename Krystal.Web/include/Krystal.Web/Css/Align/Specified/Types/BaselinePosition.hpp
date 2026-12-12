@@ -2,22 +2,24 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
-  /// @brief `first baseline` is `baseline`.
+  /// @brief Alignment by the first or last baseline of the boxes; `first` is the default, so it serialises as
+  /// just `baseline`.
   /// @note The grammar allows `baseline last`, but Chrome and the web platform tests reject it, so it isn't
   /// parsed.
   // <baseline-position> = [ first | last ]? && baseline
   // https://drafts.csswg.org/css-align/#typedef-baseline-position
   struct BaselinePosition
   {
-    Maybe<keywords::Last> Last;
+    Maybe<Variant<keywords::First, keywords::Last>> Preference;
     keywords::Baseline Baseline;
 
     KRYS_NODISCARD bool operator==(const BaselinePosition &) const noexcept = default;
@@ -28,7 +30,7 @@ namespace krys::web::css::specified
   {
     if constexpr (!I)
     {
-      return value.Last;
+      return value.Preference;
     }
     else if constexpr (I == 1)
     {
@@ -47,8 +49,9 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Serialise<specified::BaselinePosition> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::BaselinePosition>
   {
+    void operator()(StringBuilder &builder, const specified::BaselinePosition &value) noexcept;
   };
 }
 

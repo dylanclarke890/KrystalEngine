@@ -15,8 +15,8 @@ namespace krys::web::css::used
     Center,
     Start,
     End,
-    FlexStart,
-    FlexEnd,
+    FlowStart,
+    FlowEnd,
     Left,
     Right,
   };
@@ -30,8 +30,8 @@ namespace krys::web::css::used
       {ContentPosition::Center, KeywordId::Center},
       {ContentPosition::Start, KeywordId::Start},
       {ContentPosition::End, KeywordId::End},
-      {ContentPosition::FlexStart, KeywordId::FlexStart},
-      {ContentPosition::FlexEnd, KeywordId::FlexEnd},
+      {ContentPosition::FlowStart, KeywordId::FlowStart},
+      {ContentPosition::FlowEnd, KeywordId::FlowEnd},
       {ContentPosition::Left, KeywordId::Left},
       {ContentPosition::Right, KeywordId::Right},
     });

@@ -45,13 +45,13 @@ namespace krys::web
       case css::used::ItemPosition::Normal:
       case css::used::ItemPosition::Stretch:
       case css::used::ItemPosition::Start:
-      case css::used::ItemPosition::FlexStart:    return 0_lu;
+      case css::used::ItemPosition::FlowStart:    return 0_lu;
 
       case css::used::ItemPosition::Center:
       case css::used::ItemPosition::AnchorCenter: return extraSpace / 2;
 
       case css::used::ItemPosition::End:
-      case css::used::ItemPosition::FlexEnd:      return extraSpace;
+      case css::used::ItemPosition::FlowEnd:      return extraSpace;
 
       case css::used::ItemPosition::SelfStart:
         if (LogicalBoxAxis::Inline == containerAxis)

@@ -327,7 +327,7 @@ namespace krys::web
       krys_debug_assert(justifyContentPosition != css::used::ContentPosition::Left);
       krys_debug_assert(justifyContentPosition != css::used::ContentPosition::Right);
 
-      if (justifyContentPosition == css::used::ContentPosition::FlexEnd
+      if (justifyContentPosition == css::used::ContentPosition::FlowEnd
           || (justifyContentPosition == css::used::ContentPosition::End && !isReversed)
           || (justifyContentPosition == css::used::ContentPosition::Start && isReversed))
       {
@@ -419,8 +419,8 @@ namespace krys::web
             return availableFreeSpace;
           }
           break;
-        case css::used::ItemPosition::FlexStart:    break;
-        case css::used::ItemPosition::FlexEnd:      return availableFreeSpace;
+        case css::used::ItemPosition::FlowStart:    break;
+        case css::used::ItemPosition::FlowEnd:      return availableFreeSpace;
         case css::used::ItemPosition::Center:
         case css::used::ItemPosition::AnchorCenter: return availableFreeSpace / 2;
         case css::used::ItemPosition::Baseline:
@@ -451,10 +451,10 @@ namespace krys::web
         case css::used::ContentPosition::Start:
         case css::used::ContentPosition::Baseline:
         case css::used::ContentPosition::LastBaseline: return 0_lu;
-        case css::used::ContentPosition::FlexStart:    return isReverse ? -availableFreeSpace : 0_lu;
+        case css::used::ContentPosition::FlowStart:    return isReverse ? -availableFreeSpace : 0_lu;
         case css::used::ContentPosition::Center:       return -availableFreeSpace / 2;
         case css::used::ContentPosition::End:          return -availableFreeSpace;
-        case css::used::ContentPosition::FlexEnd:      return isReverse ? 0_lu : -availableFreeSpace;
+        case css::used::ContentPosition::FlowEnd:      return isReverse ? 0_lu : -availableFreeSpace;
         default:
           krys_debug_assert((distribution == css::used::ContentDistribution::Default
                              && position == css::used::ContentPosition::Normal) // Normal alignment.
@@ -475,7 +475,7 @@ namespace krys::web
         alignContent = css::used::ContentPosition::Start;
       }
 
-      if (alignContent == css::used::ContentPosition::FlexEnd
+      if (alignContent == css::used::ContentPosition::FlowEnd
           || (alignContent == css::used::ContentPosition::End && !isReversed)
           || (alignContent == css::used::ContentPosition::Start && isReversed))
       {
@@ -2819,7 +2819,7 @@ namespace krys::web
     auto align = AlignmentForFlexItem(flexItem);
     if (availableSpace < 0 && safety == css::used::OverflowAlignment::Safe)
     {
-      align = css::used::ItemPosition::FlexStart;
+      align = css::used::ItemPosition::FlowStart;
     }
     return AlignmentOffset(availableSpace, align, {}, {}, IsWrapReverse());
   }
@@ -2969,11 +2969,11 @@ namespace krys::web
     // start/end edges which are flipped in the case of wrap-reverse.
     if (align == css::used::ItemPosition::Start)
     {
-      return css::used::ItemPosition::FlexStart;
+      return css::used::ItemPosition::FlowStart;
     }
     if (align == css::used::ItemPosition::End)
     {
-      return css::used::ItemPosition::FlexEnd;
+      return css::used::ItemPosition::FlowEnd;
     }
 
     if (align == css::used::ItemPosition::SelfStart || align == css::used::ItemPosition::SelfEnd)
@@ -2983,19 +2983,19 @@ namespace krys::web
           ? GetWritingMode().IsAnyTopToBottom() == flexItem.GetWritingMode().IsAnyTopToBottom()
           : GetWritingMode().IsAnyLeftToRight() == flexItem.GetWritingMode().IsAnyLeftToRight();
       return hasSameDirection == (align == css::used::ItemPosition::SelfStart)
-               ? css::used::ItemPosition::FlexStart
-               : css::used::ItemPosition::FlexEnd;
+               ? css::used::ItemPosition::FlowStart
+               : css::used::ItemPosition::FlowEnd;
     }
 
     if (IsWrapReverse())
     {
-      if (align == css::used::ItemPosition::FlexStart)
+      if (align == css::used::ItemPosition::FlowStart)
       {
-        align = css::used::ItemPosition::FlexEnd;
+        align = css::used::ItemPosition::FlowEnd;
       }
-      else if (align == css::used::ItemPosition::FlexEnd)
+      else if (align == css::used::ItemPosition::FlowEnd)
       {
-        align = css::used::ItemPosition::FlexStart;
+        align = css::used::ItemPosition::FlowStart;
       }
     }
 
@@ -3400,7 +3400,7 @@ namespace krys::web
 
     bool isWrapReverse = IsWrapReverse();
 
-    if (position == css::used::ContentPosition::FlexStart && !gapBetweenLines
+    if (position == css::used::ContentPosition::FlowStart && !gapBetweenLines
         && safety != css::used::OverflowAlignment::Safe && !isWrapReverse)
     {
       return;
@@ -3477,7 +3477,7 @@ namespace krys::web
         LayoutUnit availableSpace = AvailableAlignmentSpaceForFlexItem(lineCrossAxisExtent, flexItem);
         if (availableSpace < 0 && safety == css::used::OverflowAlignment::Safe)
         {
-          position = css::used::ItemPosition::FlexStart; // See Start == FlexStart assumption in
+          position = css::used::ItemPosition::FlowStart; // See Start == FlexStart assumption in
                                                          // alignmentForFlexItem().
         }
         LayoutUnit offset = AlignmentOffset(availableSpace, position, {}, {}, IsWrapReverse());

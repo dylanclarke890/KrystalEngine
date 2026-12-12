@@ -31,7 +31,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/Align/Specified/AlignSelf.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifySelf.hpp"
-#include "Krystal.Web/Css/Align/Types/PositionWithOverflow.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/PositionalAlignment.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
@@ -1823,6 +1823,8 @@ namespace krys::web::css
         case KeywordId::End:       return KeywordId::Start;
         case KeywordId::SelfStart: return KeywordId::SelfEnd;
         case KeywordId::SelfEnd:   return KeywordId::SelfStart;
+        case KeywordId::FlowStart: return KeywordId::FlowEnd;
+        case KeywordId::FlowEnd:   return KeywordId::FlowStart;
         case KeywordId::FlexStart: return KeywordId::FlexEnd;
         case KeywordId::FlexEnd:   return KeywordId::FlexStart;
         case KeywordId::Left:      return KeywordId::Right;
@@ -1897,7 +1899,7 @@ namespace krys::web::css
       [&](const auto &alternative) -> Maybe<To>
       {
         using A = remove_cvref_t<decltype(alternative)>;
-        if constexpr (specified::IsPositionWithOverflow<A>)
+        if constexpr (specified::IsPositionalAlignment<A>)
         {
           auto position = css::FromKeywordId<Position>(flip(css::ToKeywordId(alternative.Position)));
           if (!position)

@@ -100,7 +100,7 @@ namespace krys::web::layout_integration
       switch (alignment.Position())
       {
         case css::used::ItemPosition::Start:
-        case css::used::ItemPosition::FlexStart:
+        case css::used::ItemPosition::FlowStart:
         case css::used::ItemPosition::SelfStart:
         case css::used::ItemPosition::Normal:
         case css::used::ItemPosition::Stretch:   return true;

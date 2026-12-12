@@ -39,13 +39,9 @@ namespace krys::web::css::computed
   /// @brief The `align-self` of a box's children that don't set their own.
   // <'align-items'> = normal | stretch | <baseline-position> | <overflow-position>? <self-position>
   // https://drafts.csswg.org/css-align/#propdef-align-items
-  // `anchor-center` and `dialog` are added to <self-position> by CSS Anchor Positioning.
-  // FIXME: Add support for `dialog`.
-  // https://drafts.csswg.org/css-anchor-position-1/#anchor-center
-  struct AlignItems
-      : SelfAlignment<KeywordId::Normal, KeywordId::Stretch, KeywordId::Baseline, KeywordId::Center,
-                      KeywordId::Start, KeywordId::End, KeywordId::SelfStart, KeywordId::SelfEnd,
-                      KeywordId::FlexStart, KeywordId::FlexEnd, KeywordId::AnchorCenter>
+  struct AlignItems : SelfAlignment<KeywordId::Normal, KeywordId::Stretch, KeywordId::Baseline,
+                                    KeywordId::Center, KeywordId::Start, KeywordId::End, KeywordId::SelfStart,
+                                    KeywordId::SelfEnd, KeywordId::FlowStart, KeywordId::FlowEnd>
   {
     using Base::Base;
   };

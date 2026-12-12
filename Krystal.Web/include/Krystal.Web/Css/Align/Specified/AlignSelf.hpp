@@ -2,9 +2,9 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Align/Types/BaselinePosition.hpp"
-#include "Krystal.Web/Css/Align/Types/PositionWithOverflow.hpp"
-#include "Krystal.Web/Css/Align/Types/SelfPosition.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/BaselinePosition.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/PositionalAlignment.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/SelfPosition.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -14,13 +14,14 @@ namespace krys::web::css::specified
 {
   /// @brief How a box is aligned in its container, in the block axis.
   // <'align-self'> = auto | <overflow-position>? [ normal | <self-position> ] | stretch | <baseline-position>
+  //                  | anchor-center
   // https://drafts.csswg.org/css-align/#propdef-align-self
-  // FIXME: normal takes no <overflow-position>, so `safe normal` and `unsafe normal` are rejected.
+  // https://drafts.csswg.org/css-anchor-position-1/#valdef-justify-self-anchor-center
   struct AlignSelf
   {
-    using Positioned = PositionWithOverflow<SelfPosition>;
+    using Positioned = PositionalAlignment<Variant<keywords::Normal, SelfPosition>>;
 
-    Variant<keywords::Auto, keywords::Normal, keywords::Stretch, BaselinePosition, Positioned> Value;
+    Variant<keywords::Auto, Positioned, keywords::Stretch, BaselinePosition, keywords::AnchorCenter> Value;
 
     KRYS_NODISCARD bool operator==(const AlignSelf &) const noexcept = default;
   };

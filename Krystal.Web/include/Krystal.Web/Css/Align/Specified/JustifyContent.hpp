@@ -2,9 +2,9 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Align/Types/ContentDistribution.hpp"
-#include "Krystal.Web/Css/Align/Types/ContentPosition.hpp"
-#include "Krystal.Web/Css/Align/Types/PositionWithOverflow.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/ContentDistribution.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/PositionalAlignment.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -18,7 +18,9 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-align/#propdef-justify-content
   struct JustifyContent
   {
-    Variant<keywords::Normal, ContentDistribution, PositionWithOverflow<ContentPositionOrLeftRight>> Value;
+    Variant<keywords::Normal, ContentDistribution,
+            PositionalAlignment<Variant<ContentPosition, keywords::Left, keywords::Right>>>
+      Value;
 
     KRYS_NODISCARD bool operator==(const JustifyContent &) const noexcept = default;
   };

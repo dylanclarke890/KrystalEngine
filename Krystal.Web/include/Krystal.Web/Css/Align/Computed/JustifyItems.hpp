@@ -41,13 +41,10 @@ namespace krys::web::css::computed
   //                     | <overflow-position>? [ <self-position> | left | right ]
   //                     | legacy | legacy && [ left | right | center ]
   // https://drafts.csswg.org/css-align/#propdef-justify-items
-  // `anchor-center` and `dialog` are added to <self-position> by CSS Anchor Positioning.
-  // FIXME: Add support for `dialog`.
-  // https://drafts.csswg.org/css-anchor-position-1/#anchor-center
   struct JustifyItems
       : SelfAlignment<KeywordId::Normal, KeywordId::Stretch, KeywordId::Baseline, KeywordId::Center,
                       KeywordId::Start, KeywordId::End, KeywordId::SelfStart, KeywordId::SelfEnd,
-                      KeywordId::FlexStart, KeywordId::FlexEnd, KeywordId::Left, KeywordId::Right,
+                      KeywordId::FlowStart, KeywordId::FlowEnd, KeywordId::Left, KeywordId::Right,
                       KeywordId::AnchorCenter, KeywordId::Legacy>
   {
     using Base::Base;

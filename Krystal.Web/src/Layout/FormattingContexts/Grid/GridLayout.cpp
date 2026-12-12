@@ -221,7 +221,7 @@ namespace krys::web::layout
       switch (placedGridItem.InlineAxisAlignment().Position())
       {
         // NOLINTNEXTLINE(bugprone-branch-clone): the cases are grouped by reason.
-        case css::used::ItemPosition::FlexStart:
+        case css::used::ItemPosition::FlowStart:
         case css::used::ItemPosition::SelfStart:
         case css::used::ItemPosition::Start:     return {};
 
@@ -259,7 +259,7 @@ namespace krys::web::layout
       switch (placedGridItem.BlockAxisAlignment().Position())
       {
         // NOLINTNEXTLINE(bugprone-branch-clone): the cases are grouped by reason.
-        case css::used::ItemPosition::FlexStart:
+        case css::used::ItemPosition::FlowStart:
         case css::used::ItemPosition::SelfStart:
         case css::used::ItemPosition::Start:     return {};
 

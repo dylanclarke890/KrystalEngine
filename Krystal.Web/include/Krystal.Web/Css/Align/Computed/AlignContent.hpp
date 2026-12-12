@@ -43,7 +43,7 @@ namespace krys::web::css::computed
   struct AlignContent : ContentAlignment<KeywordId::Normal, KeywordId::Baseline, KeywordId::SpaceBetween,
                                          KeywordId::SpaceAround, KeywordId::SpaceEvenly, KeywordId::Stretch,
                                          KeywordId::Center, KeywordId::Start, KeywordId::End,
-                                         KeywordId::FlexStart, KeywordId::FlexEnd>
+                                         KeywordId::FlowStart, KeywordId::FlowEnd>
   {
     using Base::Base;
   };
