@@ -521,9 +521,9 @@ namespace krys::web
 
       /// @brief Whether the children can't take just the fast-path inherited properties when only those
       /// change.
-      KRYS_NODISCARD inline bool DisallowsFastPathInheritance() const noexcept;
+      KRYS_NODISCARD inline bool DisallowsInheritanceFastPath() const noexcept;
 
-      inline void SetDisallowsFastPathInheritance() noexcept;
+      inline void SetDisallowsInheritanceFastPath() noexcept;
 
       /// @brief Whether an animation changes `display`.
       KRYS_NODISCARD inline bool HasDisplayAffectedByAnimations() const noexcept;

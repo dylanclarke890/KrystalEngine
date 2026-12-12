@@ -74,7 +74,7 @@ namespace krys::web::css
     {
       RebuildUsingExisting,
       AnimationOnly,
-      FastPathInherit,
+      InheritFastPath,
       FullWithMatchResultCache,
       Full,
     };

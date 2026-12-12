@@ -72,11 +72,11 @@ namespace krys::web::css::tests
 
     SECTION("Fast path inherited properties disallow fast path inheritance")
     {
-      CHECK_FALSE(Style.DisallowsFastPathInheritance());
+      CHECK_FALSE(Style.DisallowsInheritanceFastPath());
       Apply(PropertyId::Opacity, u8"0.5");
-      CHECK_FALSE(Style.DisallowsFastPathInheritance());
+      CHECK_FALSE(Style.DisallowsInheritanceFastPath());
       Apply(PropertyId::Visibility, u8"hidden");
-      CHECK(Style.DisallowsFastPathInheritance());
+      CHECK(Style.DisallowsInheritanceFastPath());
     }
 
     SECTION("The invalid id is ignored")

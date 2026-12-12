@@ -143,6 +143,7 @@ namespace krys::web::tests
     CHECK(style.Width() == css::computed::PreferredSize {10_css_px});
     CHECK_FALSE(clone == style);
     CHECK(clone.InheritedEqual(style));
+    CHECK(clone.InheritedEqualFastPath(style));
     CHECK_FALSE(clone.NonInheritedEqual(style));
 
     // Replacing returns the old style.
@@ -164,6 +165,7 @@ namespace krys::web::tests
     CHECK(child.GetWritingMode().IsBidiRTL());
     CHECK(child.Width() == css::computed::InitialWidth());
     CHECK(child.InheritedEqual(parent));
+    CHECK(child.InheritedEqualFastPath(parent));
     CHECK_FALSE(child.NonInheritedEqual(parent));
 
     auto copy = css::ComputedStyle::Create();
@@ -178,9 +180,9 @@ namespace krys::web::tests
 
     // Fast path inheritance copies only visibility and the inherited data's fast path properties.
     auto fast = css::ComputedStyle::Create();
-    CHECK_FALSE(fast.FastPathInheritedEqual(parent));
+    CHECK_FALSE(fast.InheritedEqualFastPath(parent));
     css::Inheritance::InheritFastPath(fast, parent);
-    CHECK(fast.FastPathInheritedEqual(parent));
+    CHECK(fast.InheritedEqualFastPath(parent));
     CHECK(fast.Color() == Red);
   }
 

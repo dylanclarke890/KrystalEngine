@@ -69,9 +69,9 @@ namespace krys::web::css
     _nonInheritedFlags.HasExplicitlyInheritedProperties = true;
   }
 
-  inline void ComputedStyleBase::SetDisallowsFastPathInheritance() noexcept
+  inline void ComputedStyleBase::SetDisallowsInheritanceFastPath() noexcept
   {
-    _nonInheritedFlags.DisallowsFastPathInheritance = true;
+    _nonInheritedFlags.DisallowsInheritanceFastPath = true;
   }
 
   // The rest are in shared groups, which are only copied to write a value they don't have yet.

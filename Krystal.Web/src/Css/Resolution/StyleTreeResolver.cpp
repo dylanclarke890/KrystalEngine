@@ -184,13 +184,13 @@ namespace krys::web::css
       return krys::move(*optionStyle);
     }
 
-    if (resolutionType == ResolutionType::FastPathInherit)
+    if (resolutionType == ResolutionType::InheritFastPath)
     {
       // If the only reason we are computing the style is that some parent inherited properties changed, we
       // can just copy them.
       auto style = ComputedStyle::ClonePtr(*existingStyle);
       Inheritance::InheritFastPath(*style, GetParent().Style);
-      _document->StyleScope().GetMatchResultCache().UpdateForFastPathInherit(element, GetParent().Style);
+      _document->StyleScope().GetMatchResultCache().UpdateForInheritFastPath(element, GetParent().Style);
       return {krys::move(style)};
     }
 
@@ -1452,17 +1452,17 @@ namespace krys::web::css
         return existingStyle ? ResolutionType::RebuildUsingExisting : ResolutionType::Full;
       case DescendantsToResolve::Children:
       {
-        auto canFastPathInherit = [&]
+        auto canInheritFastPath = [&]
         {
           if (parentChanges.contains(StyleChange::Inherited))
           {
             return false;
           }
-          if (!parentChanges.contains(StyleChange::FastPathInherited))
+          if (!parentChanges.contains(StyleChange::InheritedFastPath))
           {
             return false;
           }
-          if (!existingStyle || existingStyle->DisallowsFastPathInheritance())
+          if (!existingStyle || existingStyle->DisallowsInheritanceFastPath())
           {
             return false;
           }
@@ -1475,7 +1475,7 @@ namespace krys::web::css
           }
           return true;
         };
-        return canFastPathInherit() ? ResolutionType::FastPathInherit : ResolutionType::Full;
+        return canInheritFastPath() ? ResolutionType::InheritFastPath : ResolutionType::Full;
       }
       case DescendantsToResolve::All: return ResolutionType::Full;
       case DescendantsToResolve::ChildrenWithExplicitInherit:
@@ -1536,7 +1536,8 @@ namespace krys::web::css
     {
       return nullptr;
     }
-    if (parentBoxStyle && parentBoxStyle->InheritedEqual(parentElementStyle))
+    if (parentBoxStyle && parentBoxStyle->InheritedEqual(parentElementStyle)
+        && parentBoxStyle->InheritedEqualFastPath(parentElementStyle))
     {
       return nullptr;
     }

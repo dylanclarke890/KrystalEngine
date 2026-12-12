@@ -76,7 +76,7 @@ namespace krys::web::css
 
     static void Update(CachedMatchResult &, const ComputedStyle &) noexcept;
 
-    void UpdateForFastPathInherit(const Element &, const ComputedStyle &parentStyle) noexcept;
+    void UpdateForInheritFastPath(const Element &, const ComputedStyle &parentStyle) noexcept;
 
     void Set(const Element &, const UnadjustedStyle &) noexcept;
 

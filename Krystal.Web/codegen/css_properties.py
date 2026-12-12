@@ -386,7 +386,7 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("color-property", allowed_types=[bool], default_value=False),
         Schema.Entry("disables-native-appearance", allowed_types=[bool], default_value=False),
         Schema.Entry("font-property", allowed_types=[bool], default_value=False),
-        Schema.Entry("fast-path-inherited", allowed_types=[bool], default_value=False),
+        Schema.Entry("inherited-fast-path", allowed_types=[bool], default_value=False),
         Schema.Entry("parser-function", allowed_types=[str]),
         Schema.Entry(
             "parser-function-allows-number-or-integer-input",
@@ -477,7 +477,7 @@ class StylePropertyCodeGenProperties:
     color_property: bool
     disables_native_appearance: bool
     font_property: bool
-    fast_path_inherited: bool
+    inherited_fast_path: bool
 
     parser_function: str | None
     parser_function_allows_number_or_integer_input: bool
@@ -3643,7 +3643,7 @@ class GeneratePropertyParsing:
                             f"KRYS_NODISCARD static bool IsKeywordValidFor{parsing_collection.id}(PropertyId id, ValueId keyword, PropertyParserState &state) noexcept;"
                         )
                         writer.write(
-                            f"KRYS_NODISCARD static bool IsKeywordFastPathEligible{parsing_collection.id}(PropertyId id) noexcept;"
+                            f"KRYS_NODISCARD static bool Is{parsing_collection.id}EligibleForKeywordFastPath(PropertyId id) noexcept;"
                         )
                         writer.newline()
 
@@ -3697,20 +3697,20 @@ class GeneratePropertyParsing:
                         to=writer, parsing_collection=parsing_collection
                     )
 
-                    keyword_fast_path_eligible_property_consumers = [
+                    property_consumers_eligible_for_keyword_fast_path = [
                         consumer for consumer in parsing_collection.consumers if consumer.keyword_fast_path_generator
                     ]
 
                     self._generate_property_parsing_cpp_is_keyword_valid_for_property(
                         to=writer,
                         parsing_collection=parsing_collection,
-                        keyword_fast_path_eligible_property_consumers=keyword_fast_path_eligible_property_consumers,
+                        property_consumers_eligible_for_keyword_fast_path=property_consumers_eligible_for_keyword_fast_path,
                     )
 
-                    self._generate_property_parsing_cpp_is_keyword_fast_path_eligible_for_property(
+                    self._generate_property_parsing_cpp_is_eligible_for_keyword_fast_path(
                         to=writer,
                         parsing_collection=parsing_collection,
-                        keyword_fast_path_eligible_property_consumers=keyword_fast_path_eligible_property_consumers,
+                        property_consumers_eligible_for_keyword_fast_path=property_consumers_eligible_for_keyword_fast_path,
                     )
 
     # MARK: - Helper generator functions for PropertyParsing.cpp
@@ -3720,9 +3720,9 @@ class GeneratePropertyParsing:
         *,
         to: Writer,
         parsing_collection,
-        keyword_fast_path_eligible_property_consumers,
+        property_consumers_eligible_for_keyword_fast_path,
     ):
-        if not keyword_fast_path_eligible_property_consumers:
+        if not property_consumers_eligible_for_keyword_fast_path:
             with to.function_block(
                 signature=f"bool PropertyParsing::IsKeywordValidFor{parsing_collection.id}(PropertyId, ValueId, PropertyParserState &) noexcept"
             ):
@@ -3732,29 +3732,29 @@ class GeneratePropertyParsing:
 
         requires_state = any(
             property_consumer.keyword_fast_path_generator.requires_state
-            for property_consumer in keyword_fast_path_eligible_property_consumers
+            for property_consumer in property_consumers_eligible_for_keyword_fast_path
         )
 
         self.generation_context.generate_property_id_switch_function(
             to=to,
             signature=f"bool PropertyParsing::IsKeywordValidFor{parsing_collection.id}(PropertyId id, ValueId keyword, PropertyParserState &{' state' if requires_state else ''}) noexcept",
-            iterable=keyword_fast_path_eligible_property_consumers,
+            iterable=property_consumers_eligible_for_keyword_fast_path,
             mapping=lambda property_consumer: f"return {property_consumer.keyword_fast_path_generator.generate_call_string(keyword_string='keyword', state_string='state')};",
             default="return false;",
             mapping_to_property=lambda property_consumer: property_consumer.property,
         )
         to.newline()
 
-    def _generate_property_parsing_cpp_is_keyword_fast_path_eligible_for_property(
+    def _generate_property_parsing_cpp_is_eligible_for_keyword_fast_path(
         self,
         *,
         to: Writer,
         parsing_collection,
-        keyword_fast_path_eligible_property_consumers,
+        property_consumers_eligible_for_keyword_fast_path,
     ):
-        if not keyword_fast_path_eligible_property_consumers:
+        if not property_consumers_eligible_for_keyword_fast_path:
             with to.function_block(
-                signature=f"bool PropertyParsing::IsKeywordFastPathEligible{parsing_collection.id}(PropertyId) noexcept"
+                signature=f"bool PropertyParsing::Is{parsing_collection.id}EligibleForKeywordFastPath(PropertyId) noexcept"
             ):
                 to.write(f"return false;")
             to.newline()
@@ -3762,8 +3762,8 @@ class GeneratePropertyParsing:
 
         self.generation_context.generate_property_id_switch_function_bool(
             to=to,
-            signature=f"bool PropertyParsing::IsKeywordFastPathEligible{parsing_collection.id}(PropertyId id) noexcept",
-            iterable=keyword_fast_path_eligible_property_consumers,
+            signature=f"bool PropertyParsing::Is{parsing_collection.id}EligibleForKeywordFastPath(PropertyId id) noexcept",
+            iterable=property_consumers_eligible_for_keyword_fast_path,
             mapping_to_property=lambda property_consumer: property_consumer.property,
         )
         to.newline()
@@ -4330,8 +4330,8 @@ class GenerateStyleBuilderLonghandTraits:
             members.append(f"constexpr static auto SetHasExplicitlySet = &ComputedStyle::SetHasExplicitlySet{name};")
             # An inherited property's flag isn't reset or copied: only a value sets it.
             members.append(f"constexpr static bool ExplicitlySetOnlyByValues = {'true' if property.inherited else 'false'};")
-        if codegen.fast_path_inherited:
-            members.append("constexpr static bool DisallowsFastPathInheritance = true;")
+        if codegen.inherited_fast_path:
+            members.append("constexpr static bool DisallowsInheritanceFastPath = true;")
         for kind in ("Initial", "Inherit", "Value"):
             if kind in custom:
                 members.append(f"constexpr static auto CustomApply{kind} = {self._custom_function(kind, property)};")
@@ -4830,7 +4830,7 @@ class GenerateComputedStyleStorage:
     # either half.
     STORAGE_INHERITANCE_SPLIT = {"_svgStyle"}
 
-    # The groups that can inherit their "fast-path-inherited" properties alone, by storage path: when a parent's
+    # The groups that can inherit their "inherited-fast-path" properties alone, by storage path: when a parent's
     # other members are the same as a child's, the child copies just those.
     STORAGE_FAST_PATH = {"_inheritedData"}
 
@@ -4861,7 +4861,7 @@ class GenerateComputedStyleStorage:
             ExtraMember("bool", "UsesTreeCountingFunctions", "false", None, 1),
             # Explicitly inherits a property that isn't inherited.
             ExtraMember("bool", "HasExplicitlyInheritedProperties", "false", None, 1),
-            ExtraMember("bool", "DisallowsFastPathInheritance", "false", None, 1),
+            ExtraMember("bool", "DisallowsInheritanceFastPath", "false", None, 1),
             ExtraMember("bool", "EmptyState", "false", None, 1, True),
             ExtraMember("bool", "FirstChildState", "false", None, 1, True),
             ExtraMember("bool", "LastChildState", "false", None, 1, True),
@@ -5110,14 +5110,13 @@ class GenerateComputedStyleStorage:
          "KRYS_NODISCARD bool operator==(const ComputedStyleProperties &other) const noexcept;"),
         ("/// @brief Shares the properties of @p other that aren't inherited, leaving the state of the element.",
          "void CopyNonInheritedFrom(const ComputedStyleProperties &other) noexcept;"),
-        ("/// @brief Whether the inherited properties are the same.",
-         "KRYS_NODISCARD bool InheritedEqual(const ComputedStyleProperties &other) const noexcept;"),
         ("/// @brief Whether the properties that aren't inherited are the same.",
          "KRYS_NODISCARD bool NonInheritedEqual(const ComputedStyleProperties &other) const noexcept;"),
-        ("/// @brief Whether the properties inherited through the fast path are the same.",
-         "KRYS_NODISCARD bool FastPathInheritedEqual(const ComputedStyleProperties &other) const noexcept;"),
-        ("/// @brief Whether the other inherited properties are the same.",
-         "KRYS_NODISCARD bool NonFastPathInheritedEqual(const ComputedStyleProperties &other) const noexcept;"),
+        ("/// @brief Whether the properties inherited through the fast path (`inherited-fast-path`) are the same.",
+         "KRYS_NODISCARD bool InheritedEqualFastPath(const ComputedStyleProperties &other) const noexcept;"),
+        ("/// @brief Whether the inherited properties outside the fast path are the same: with "
+         "`InheritedEqualFastPath`, whether all of them are.",
+         "KRYS_NODISCARD bool InheritedEqual(const ComputedStyleProperties &other) const noexcept;"),
     ]
 
     # The members of a flags struct, with whether each is inherited through the fast path.
@@ -5127,11 +5126,11 @@ class GenerateComputedStyleStorage:
             if property.name in self.CUSTOM_STORED_PROPERTIES:
                 continue
             members.append((property.codegen_properties.computed_style_storage_name,
-                            bool(property.codegen_properties.fast_path_inherited)))
+                            bool(property.codegen_properties.inherited_fast_path)))
         for property in self.properties_and_descriptors.style_properties.all:
             codegen = property.codegen_properties
             if codegen.computed_style_has_explicitly_set_storage_path == [key]:
-                members.append((codegen.computed_style_has_explicitly_set_storage_name, bool(codegen.fast_path_inherited)))
+                members.append((codegen.computed_style_has_explicitly_set_storage_name, bool(codegen.inherited_fast_path)))
         members += [(member.name, False) for member in self.STORAGE_EXTRA_MEMBERS.get(key, [])]
         return members
 
@@ -5180,17 +5179,15 @@ class GenerateComputedStyleStorage:
                         elif inherited is False:
                             writer.write(f"{name} = other.{name};")
 
-                for function, wanted, half in (("InheritedEqual", True, "InheritedEqual"),
-                                               ("NonInheritedEqual", False, "NonInheritedEqual")):
-                    terms = []
-                    for node, kind, inherited in roots:
-                        if kind == "split":
-                            terms.append(f"{same(node.name)} || {node.name}->{half}(*other.{node.name})")
-                        elif inherited == wanted:
-                            terms.append(f"{node.name} == other.{node.name}")
-                    writer.newline()
-                    with writer.function_block(signature="bool " + signature.format(function, "const ")):
-                        writer.write(f"return {conjunction(terms)};")
+                terms = []
+                for node, kind, inherited in roots:
+                    if kind == "split":
+                        terms.append(f"{same(node.name)} || {node.name}->NonInheritedEqual(*other.{node.name})")
+                    elif inherited is False:
+                        terms.append(f"{node.name} == other.{node.name}")
+                writer.newline()
+                with writer.function_block(signature="bool " + signature.format("NonInheritedEqual", "const ")):
+                    writer.write(f"return {conjunction(terms)};")
 
                 fast_terms, rest_terms = [], []
                 for node, kind, inherited in roots:
@@ -5204,12 +5201,12 @@ class GenerateComputedStyleStorage:
                             term = f"{name}.{member} == other.{name}.{member}"
                             (fast_terms if fast else rest_terms).append(term)
                     elif name in self.STORAGE_FAST_PATH:
-                        fast_terms.append(f"{same(name)} || {name}->FastPathInheritedEqual(*other.{name})")
-                        rest_terms.append(f"{same(name)} || {name}->NonFastPathInheritedEqual(*other.{name})")
+                        fast_terms.append(f"{same(name)} || {name}->InheritedEqualFastPath(*other.{name})")
+                        rest_terms.append(f"{same(name)} || {name}->InheritedEqual(*other.{name})")
                     else:
                         rest_terms.append(f"{name} == other.{name}")
 
-                for function, terms in (("FastPathInheritedEqual", fast_terms), ("NonFastPathInheritedEqual", rest_terms)):
+                for function, terms in (("InheritedEqualFastPath", fast_terms), ("InheritedEqual", rest_terms)):
                     writer.newline()
                     with writer.function_block(signature="bool " + signature.format(function, "const ")):
                         writer.write(f"return {conjunction(terms)};")
@@ -5243,7 +5240,7 @@ class GenerateComputedStyleStorage:
                 with writer.function_block(
                     signature="void Inheritance::InheritFastPath(ComputedStyle &style, const ComputedStyle &parent) noexcept"
                 ):
-                    writer.write("krys_debug_assert(!style._nonInheritedFlags.DisallowsFastPathInheritance);")
+                    writer.write("krys_debug_assert(!style._nonInheritedFlags.DisallowsInheritanceFastPath);")
                     for node, kind, inherited in roots:
                         name = node.name
                         if kind == "split" or not inherited:
@@ -5256,13 +5253,13 @@ class GenerateComputedStyleStorage:
                             writer.write(f"if (style.{name}.get() != parent.{name}.get())")
                             writer.write("{")
                             writer.write("  // Sharing the parent's group saves memory when the rest of it is the same.")
-                            writer.write(f"  if (style.{name}->NonFastPathInheritedEqual(*parent.{name}))")
+                            writer.write(f"  if (style.{name}->InheritedEqual(*parent.{name}))")
                             writer.write("  {")
                             writer.write(f"    style.{name} = parent.{name};")
                             writer.write("  }")
                             writer.write("  else")
                             writer.write("  {")
-                            writer.write(f"    style.{name}.Access().FastPathInheritFrom(*parent.{name});")
+                            writer.write(f"    style.{name}.Access().InheritFromFastPath(*parent.{name});")
                             writer.write("  }")
                             writer.write("}")
 
@@ -5564,13 +5561,13 @@ class GenerateComputedStyleStorage:
                     if key in self.STORAGE_FAST_PATH:
                         writer.newline()
                         writer.write("/// @brief Whether the properties inherited through the fast path are the same.")
-                        writer.write(f"KRYS_NODISCARD bool FastPathInheritedEqual(const {type_name} &) const noexcept;")
+                        writer.write(f"KRYS_NODISCARD bool InheritedEqualFastPath(const {type_name} &) const noexcept;")
                         writer.newline()
                         writer.write("/// @brief Whether the members other than those are the same.")
-                        writer.write(f"KRYS_NODISCARD bool NonFastPathInheritedEqual(const {type_name} &) const noexcept;")
+                        writer.write(f"KRYS_NODISCARD bool InheritedEqual(const {type_name} &) const noexcept;")
                         writer.newline()
                         writer.write("/// @brief Copies the properties inherited through the fast path from @p other.")
-                        writer.write(f"void FastPathInheritFrom(const {type_name} &other) noexcept;")
+                        writer.write(f"void InheritFromFastPath(const {type_name} &other) noexcept;")
 
                     if key in self.STORAGE_INHERITANCE_SPLIT:
                         writer.newline()
@@ -5688,16 +5685,16 @@ class GenerateComputedStyleStorage:
                     writer.write(f"return {' && '.join(f'{m} == other.{m}' for m in members)};")
 
                 if key in self.STORAGE_FAST_PATH:
-                    fast = [p.codegen_properties.computed_style_storage_name for p in node.properties if p.codegen_properties.fast_path_inherited]
+                    fast = [p.codegen_properties.computed_style_storage_name for p in node.properties if p.codegen_properties.inherited_fast_path]
                     rest = [m for m in members if m not in fast]
                     writer.newline()
-                    with writer.function_block(signature=f"bool {type_name}::FastPathInheritedEqual(const {type_name} &other) const noexcept"):
+                    with writer.function_block(signature=f"bool {type_name}::InheritedEqualFastPath(const {type_name} &other) const noexcept"):
                         writer.write(f"return {' && '.join(f'{m} == other.{m}' for m in fast) or 'true'};")
                     writer.newline()
-                    with writer.function_block(signature=f"bool {type_name}::NonFastPathInheritedEqual(const {type_name} &other) const noexcept"):
+                    with writer.function_block(signature=f"bool {type_name}::InheritedEqual(const {type_name} &other) const noexcept"):
                         writer.write(f"return {' && '.join(f'{m} == other.{m}' for m in rest) or 'true'};")
                     writer.newline()
-                    with writer.function_block(signature=f"void {type_name}::FastPathInheritFrom(const {type_name} &other) noexcept"):
+                    with writer.function_block(signature=f"void {type_name}::InheritFromFastPath(const {type_name} &other) noexcept"):
                         for m in fast:
                             writer.write(f"{m} = other.{m};")
 

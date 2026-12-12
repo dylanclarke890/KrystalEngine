@@ -1053,7 +1053,7 @@ namespace krys::web::css
     {
       krys_debug_assert(!string.empty());
 
-      if (!PropertyParsing::IsKeywordFastPathEligibleStyleProperty(property))
+      if (!PropertyParsing::IsStylePropertyEligibleForKeywordFastPath(property))
       {
         // All properties, including non-keyword properties, accept the CSS-wide keywords.
         if (!IsUniversalKeyword(string))

@@ -115,7 +115,7 @@ namespace krys::web::css::tests
 
     SECTION("Updating for fast path inheritance")
     {
-      cache.UpdateForFastPathInherit(x, *Context().ParentStyle);
+      cache.UpdateForInheritFastPath(x, *Context().ParentStyle);
       CHECK(cache.ResultWithCurrentInlineStyle(x));
     }
 

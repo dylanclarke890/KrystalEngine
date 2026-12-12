@@ -101,14 +101,14 @@ namespace krys::web::tests
     parent->LineHeight = css::computed::LineHeight {20_css_px};
 
     auto child = StyleInheritedData::Create();
-    CHECK_FALSE(child->FastPathInheritedEqual(*parent));
-    CHECK_FALSE(child->NonFastPathInheritedEqual(*parent));
+    CHECK_FALSE(child->InheritedEqualFastPath(*parent));
+    CHECK_FALSE(child->InheritedEqual(*parent));
 
-    child->FastPathInheritFrom(*parent);
-    CHECK(child->FastPathInheritedEqual(*parent));
+    child->InheritFromFastPath(*parent);
+    CHECK(child->InheritedEqualFastPath(*parent));
     CHECK(child->Color == Colour {Colour::white});
     // The line height isn't inherited through the fast path.
-    CHECK_FALSE(child->NonFastPathInheritedEqual(*parent));
+    CHECK_FALSE(child->InheritedEqual(*parent));
   }
 
   TEST_CASE("SVG render style", "[Rendering][Style]")

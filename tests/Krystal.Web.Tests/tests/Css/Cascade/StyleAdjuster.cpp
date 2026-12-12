@@ -468,7 +468,7 @@ namespace krys::web::css::tests
 
     // Colour is inherited through the fast path.
     CHECK(DetermineChanges(*base, *Build(u8"display: block; color: blue"))
-          == EnumSet<StyleChange> {StyleChange::FastPathInherited});
+          == EnumSet<StyleChange> {StyleChange::InheritedFastPath});
     CHECK(DetermineChanges(*base, *Build(u8"display: block; color: red; font-size: 30px"))
             .contains(StyleChange::Inherited));
     CHECK(DetermineChanges(*base, *Build(u8"display: block; color: red; margin-top: 3px"))
@@ -485,6 +485,6 @@ namespace krys::web::css::tests
             .contains(StyleChange::Container));
 
     CHECK(InheritedChanges()
-          == EnumSet<StyleChange> {StyleChange::Inherited, StyleChange::FastPathInherited});
+          == EnumSet<StyleChange> {StyleChange::Inherited, StyleChange::InheritedFastPath});
   }
 }

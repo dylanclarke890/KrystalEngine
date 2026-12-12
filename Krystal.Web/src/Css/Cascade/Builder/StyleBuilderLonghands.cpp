@@ -35,9 +35,9 @@ namespace krys::web::css
     template <typename TLonghand>
     void FinishApplyingLonghand(StyleBuilderState &state) noexcept
     {
-      if constexpr (requires { TLonghand::DisallowsFastPathInheritance; })
+      if constexpr (requires { TLonghand::DisallowsInheritanceFastPath; })
       {
-        state.Style().SetDisallowsFastPathInheritance();
+        state.Style().SetDisallowsInheritanceFastPath();
       }
     }
 

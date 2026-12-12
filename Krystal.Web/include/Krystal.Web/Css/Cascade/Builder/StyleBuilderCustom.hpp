@@ -684,7 +684,7 @@ namespace krys::web::css
     auto color = ToComputed<computed::Color>(value, builderState);
     builderState.Style().SetColor(color.ResolveColor(builderState.ParentStyle().Color()));
 
-    builderState.Style().SetDisallowsFastPathInheritance();
+    builderState.Style().SetDisallowsInheritanceFastPath();
     builderState.Style().SetHasExplicitlySetColor(builderState.IsAuthorOrigin());
   }
 
@@ -692,7 +692,7 @@ namespace krys::web::css
   {
     builderState.Style().SetColor(css::computed::InitialColor());
 
-    builderState.Style().SetDisallowsFastPathInheritance();
+    builderState.Style().SetDisallowsInheritanceFastPath();
     builderState.Style().SetHasExplicitlySetColor(builderState.IsAuthorOrigin());
   }
 
@@ -700,7 +700,7 @@ namespace krys::web::css
   {
     builderState.Style().SetColor(builderState.ParentStyle().Color());
 
-    builderState.Style().SetDisallowsFastPathInheritance();
+    builderState.Style().SetDisallowsInheritanceFastPath();
     builderState.Style().SetHasExplicitlySetColor(builderState.IsAuthorOrigin());
   }
 

@@ -113,9 +113,9 @@ namespace krys::web::css
     return _nonInheritedFlags.HasExplicitlyInheritedProperties;
   }
 
-  inline bool ComputedStyleBase::DisallowsFastPathInheritance() const noexcept
+  inline bool ComputedStyleBase::DisallowsInheritanceFastPath() const noexcept
   {
-    return _nonInheritedFlags.DisallowsFastPathInheritance;
+    return _nonInheritedFlags.DisallowsInheritanceFastPath;
   }
 
   inline bool ComputedStyleBase::EffectiveInert() const noexcept

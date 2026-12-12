@@ -13,7 +13,7 @@ namespace krys::web::css
     /// @brief Shares the inherited properties of @p parent.
     static void Inherit(ComputedStyle &style, const ComputedStyle &parent) noexcept;
 
-    /// @brief Copies the properties inherited through the fast path (`fast-path-inherited`) from @p parent,
+    /// @brief Copies the properties inherited through the fast path (`inherited-fast-path`) from @p parent,
     /// for when they're the only inherited ones that changed.
     static void InheritFastPath(ComputedStyle &style, const ComputedStyle &parent) noexcept;
 

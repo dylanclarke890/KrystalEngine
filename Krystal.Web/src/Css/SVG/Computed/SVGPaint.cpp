@@ -52,7 +52,7 @@ namespace krys::web::css::traits
     {
       if (color.Keyword() == specified::KeywordColor {ValueId::Currentcolor})
       {
-        state.Style().SetDisallowsFastPathInheritance();
+        state.Style().SetDisallowsInheritanceFastPath();
         return computed::Color::GetCurrentColor();
       }
       return css::ToComputed<computed::Color>(color, state);

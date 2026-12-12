@@ -56,7 +56,7 @@
     "  StyleBuilderCustom's ApplyInitial<Name>, ApplyInherit<Name> or ApplyValue<Name> for those instead of the",
     "  generated code.",
     "* \"skip-style-builder\": the builder doesn't apply the property.",
-    "* \"fast-path-inherited\": the property can use inheritance's fast path, which setting it explicitly disables.",
+    "* \"inherited-fast-path\": the property can use inheritance's fast path, which setting it explicitly disables.",
     "* \"disables-native-appearance\": declaring it in the author origin turns off a widget's native appearance.",
     "* \"color-property\": the property takes a colour (IsColorProperty).",
     "* \"font-property\": the property is stored in the FontDescription; \"font-description-name-for-methods\" and",
@@ -224,7 +224,7 @@
         "color-property": true,
         "style-builder-custom": "All",
         "style-extractor-custom": true,
-        "fast-path-inherited": true,
+        "inherited-fast-path": true,
         "computed-style-initial-custom": true,
         "computed-style-getter-custom": true,
         "computed-style-getter-exported": true,
@@ -7427,7 +7427,7 @@
         "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::Visibility",
         "specified-type": "css::specified::Visibility",
-        "fast-path-inherited": true
+        "inherited-fast-path": true
       },
       "specification": {
         "module": "css-display",

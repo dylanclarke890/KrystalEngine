@@ -182,7 +182,8 @@ namespace krys::web::css
         continue;
       }
 
-      if (parentStyle.InheritedEqual(*entry.ParentStyle))
+      if (parentStyle.InheritedEqual(*entry.ParentStyle)
+          && parentStyle.InheritedEqualFastPath(*entry.ParentStyle))
       {
         return Result {.Entry = entry, .InheritedEqual = true};
       }

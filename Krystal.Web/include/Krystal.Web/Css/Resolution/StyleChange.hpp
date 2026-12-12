@@ -41,14 +41,14 @@ namespace krys::web::css
   {
     NonInherited,
     Inherited,
-    FastPathInherited,
+    InheritedFastPath,
     Container,
     Renderer,
   };
 
   KRYS_NODISCARD constexpr EnumSet<StyleChange> InheritedChanges() noexcept
   {
-    return {StyleChange::Inherited, StyleChange::FastPathInherited};
+    return {StyleChange::Inherited, StyleChange::InheritedFastPath};
   }
 
   /// @brief The changes from `s1` to `s2`.

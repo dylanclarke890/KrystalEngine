@@ -37,13 +37,13 @@ namespace krys::web::css
     {
       result.Add(StyleChange::NonInherited);
     }
-    if (!s1.NonFastPathInheritedEqual(s2))
+    if (!s1.InheritedEqual(s2))
     {
       result.Add(StyleChange::Inherited);
     }
-    if (!s1.FastPathInheritedEqual(s2))
+    if (!s1.InheritedEqualFastPath(s2))
     {
-      result.Add(StyleChange::FastPathInherited);
+      result.Add(StyleChange::InheritedFastPath);
     }
 
     if (!s1.DescendantAffectingNonInheritedPropertiesEqual(s2))

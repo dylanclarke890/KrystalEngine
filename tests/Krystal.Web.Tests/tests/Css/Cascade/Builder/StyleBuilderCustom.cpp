@@ -62,7 +62,7 @@ namespace krys::web::css::tests
       ParentStyle.SetColor(Colour {Colour::blue});
       Apply(PropertyId::Color, u8"currentcolor");
       CHECK(Style.Color() == Colour {Colour::blue});
-      CHECK(Style.DisallowsFastPathInheritance());
+      CHECK(Style.DisallowsInheritanceFastPath());
     }
 
     SECTION("Author colours are explicitly set")

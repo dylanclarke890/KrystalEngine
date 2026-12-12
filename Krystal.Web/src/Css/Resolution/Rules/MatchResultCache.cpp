@@ -208,7 +208,7 @@ namespace krys::web::css
     *result.StyleToUpdate = ComputedStyle::Clone(style);
   }
 
-  void MatchResultCache::UpdateForFastPathInherit(const Element &element,
+  void MatchResultCache::UpdateForInheritFastPath(const Element &element,
                                                   const ComputedStyle &parentStyle) noexcept
   {
     auto *entry = Find(element);
