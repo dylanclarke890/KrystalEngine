@@ -138,7 +138,7 @@ namespace krys::web::css::specified
       return IsCalc() ? Maybe<Calc> {AsCalc()} : null;
     }
 
-    template <OneOf<Literal, Calc> T>
+    template <SameAsAnyOf<Literal, Calc> T>
     KRYS_NODISCARD bool HoldsAlternative() const noexcept
     {
       return SameType<T, Calc> ? IsCalc() : IsLiteral();

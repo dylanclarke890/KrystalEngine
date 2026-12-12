@@ -224,7 +224,8 @@ namespace krys::web::css::lerp
           }
           return krys::SwitchOn(
             aCustomPropertyValue->GetValue(),
-            [&]<OneOf<computed::CustomPropertyValue, computed::CustomPropertyValueList> T>(const T &aValue)
+            [&]<SameAsAnyOf<computed::CustomPropertyValue, computed::CustomPropertyValueList> T>(
+              const T &aValue)
             {
               const auto *bValue = std::get_if<T>(&bCustomPropertyValue->GetValue());
               return bValue && aValue != *bValue && css::CanBlend(aValue, *bValue);
@@ -287,7 +288,8 @@ namespace krys::web::css::lerp
 
           return krys::SwitchOn(
             from->GetValue(),
-            [&]<OneOf<computed::CustomPropertyValue, computed::CustomPropertyValueList> T>(const T &fromValue)
+            [&]<SameAsAnyOf<computed::CustomPropertyValue, computed::CustomPropertyValueList> T>(
+              const T &fromValue)
             {
               const auto *toValue = std::get_if<T>(&to->GetValue());
               return toValue && css::RequiresInterpolationForAccumulativeIteration(fromValue, *toValue);

@@ -1,8 +1,7 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
@@ -11,6 +10,6 @@ namespace krys::web::css::specified
   /// as written, and compute to them.
   // <content-position> = center | start | end | flow-start | flow-end | flex-start | flex-end
   // https://drafts.csswg.org/css-align/#typedef-content-position
-  using ContentPosition = Variant<keywords::Center, keywords::Start, keywords::End, keywords::FlowStart,
-                                  keywords::FlowEnd, keywords::FlexStart, keywords::FlexEnd>;
+  using ContentPosition = OneOf<keywords::Center, keywords::Start, keywords::End, keywords::FlowStart,
+                                keywords::FlowEnd, keywords::FlexStart, keywords::FlexEnd>;
 }

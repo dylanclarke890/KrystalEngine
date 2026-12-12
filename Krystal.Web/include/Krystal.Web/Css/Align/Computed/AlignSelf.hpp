@@ -65,4 +65,3 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::AlignSelf operator()(const specified::AlignSelf &) noexcept;
   };
 }
-

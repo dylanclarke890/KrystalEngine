@@ -26,12 +26,12 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 #include "Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp"
 #include <algorithm>
 #include <ranges>

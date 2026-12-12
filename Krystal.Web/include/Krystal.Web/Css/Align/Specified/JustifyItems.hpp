@@ -2,7 +2,6 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Align/Specified/Types/BaselinePosition.hpp"
 #include "Krystal.Web/Css/Align/Specified/Types/LegacyAlignment.hpp"
 #include "Krystal.Web/Css/Align/Specified/Types/PositionalAlignment.hpp"
@@ -10,10 +9,10 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -26,8 +25,8 @@ namespace krys::web::css::specified
   {
     // The legacy alternatives are before the position, as `center legacy` starts with one, and the one with a
     // position is before `legacy` on its own, which `legacy left` starts with.
-    Variant<keywords::Normal, keywords::Stretch, BaselinePosition, LegacyAlignment, keywords::Legacy,
-            PositionalAlignment<Variant<SelfPosition, keywords::Left, keywords::Right>>>
+    OneOf<keywords::Normal, keywords::Stretch, BaselinePosition, LegacyAlignment, keywords::Legacy,
+          PositionalAlignment<OneOf<SelfPosition, keywords::Left, keywords::Right>>>
       Value;
 
     KRYS_NODISCARD bool operator==(const JustifyItems &) const noexcept = default;

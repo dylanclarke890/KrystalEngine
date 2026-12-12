@@ -23,34 +23,35 @@ namespace krys::web::html
   concept ReflectTarget = DerivedFrom<T, Element> || SameType<T, ElementInternals>;
 
   template <typename T>
-  concept ReflectTypeDOMString = OneOf<T, DOMString, Maybe<DOMString>>;
+  concept ReflectTypeDOMString = SameAsAnyOf<T, DOMString, Maybe<DOMString>>;
 
   template <typename T>
-  concept ReflectUrlType = OneOf<T, USVString>;
+  concept ReflectUrlType = SameAsAnyOf<T, USVString>;
 
   // NOTE: `Element?` and `FrozenArray<Element>?` attributes reflect through their target's
   // `ElementForAttributeInternal` and `ElementsForAttributeInternal`. DOMTokenList is also a possible type
   // for reflection but it just consists of returning a DOMTokenList, would be harder to handle here.
   template <typename T>
-  concept ReflectType = ReflectTypeDOMString<T> || ReflectUrlType<T> || OneOf<T, bool, int32, uint32, double>;
+  concept ReflectType =
+    ReflectTypeDOMString<T> || ReflectUrlType<T> || SameAsAnyOf<T, bool, int32, uint32, double>;
 
   template <typename T>
-  concept ReflectNonNegativeType = OneOf<T, int32>;
+  concept ReflectNonNegativeType = SameAsAnyOf<T, int32>;
 
   template <typename T>
-  concept ReflectPositiveType = OneOf<T, double, uint32>;
+  concept ReflectPositiveType = SameAsAnyOf<T, double, uint32>;
 
   template <typename T>
   concept ReflectPositiveWithFallbackType = ReflectPositiveType<T>;
 
   template <typename T>
-  concept ReflectDefaultGetterType = OneOf<T, double, int32, uint32>;
+  concept ReflectDefaultGetterType = SameAsAnyOf<T, double, int32, uint32>;
 
   template <typename T>
-  concept ReflectDefaultSetterType = OneOf<T, uint32>;
+  concept ReflectDefaultSetterType = SameAsAnyOf<T, uint32>;
 
   template <typename T>
-  concept ReflectRangeType = OneOf<T, uint32>;
+  concept ReflectRangeType = SameAsAnyOf<T, uint32>;
 
   template <ReflectRangeType T>
   struct ReflectRange
@@ -613,7 +614,7 @@ namespace krys::web::html
   KRYS_NODISCARD detail::reflect_get_return_t<TValue> Reflect(const Target &target,
                                                               DOMStringView name) noexcept
   {
-    if constexpr (OneOf<TValue, DOMString, Maybe<DOMString>>)
+    if constexpr (SameAsAnyOf<TValue, DOMString, Maybe<DOMString>>)
     {
       return detail::ReflectDOMString(target, name);
     }
@@ -657,7 +658,7 @@ namespace krys::web::html
   {
     static_assert(!IsConst<Target>, "Target cannot be const for [Reflect] setter");
 
-    if constexpr (OneOf<TValue, DOMString, Maybe<DOMString>>)
+    if constexpr (SameAsAnyOf<TValue, DOMString, Maybe<DOMString>>)
     {
       detail::ReflectDOMString(target, krys::move(name), krys::move(value));
     }

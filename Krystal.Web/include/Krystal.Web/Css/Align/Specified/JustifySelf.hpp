@@ -1,14 +1,13 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Align/Specified/Types/BaselinePosition.hpp"
 #include "Krystal.Web/Css/Align/Specified/Types/PositionalAlignment.hpp"
 #include "Krystal.Web/Css/Align/Specified/Types/SelfPosition.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -20,9 +19,9 @@ namespace krys::web::css::specified
   struct JustifySelf
   {
     using Positioned =
-      PositionalAlignment<Variant<keywords::Normal, SelfPosition, keywords::Left, keywords::Right>>;
+      PositionalAlignment<OneOf<keywords::Normal, SelfPosition, keywords::Left, keywords::Right>>;
 
-    Variant<keywords::Auto, Positioned, keywords::Stretch, BaselinePosition, keywords::AnchorCenter> Value;
+    OneOf<keywords::Auto, Positioned, keywords::Stretch, BaselinePosition, keywords::AnchorCenter> Value;
 
     KRYS_NODISCARD bool operator==(const JustifySelf &) const noexcept = default;
   };

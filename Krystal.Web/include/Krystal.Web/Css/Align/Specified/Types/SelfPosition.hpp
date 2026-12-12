@@ -1,8 +1,7 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
@@ -13,6 +12,6 @@ namespace krys::web::css::specified
   //                   | flex-start | flex-end
   // https://drafts.csswg.org/css-align/#typedef-self-position
   using SelfPosition =
-    Variant<keywords::Center, keywords::Start, keywords::End, keywords::SelfStart, keywords::SelfEnd,
-            keywords::FlowStart, keywords::FlowEnd, keywords::FlexStart, keywords::FlexEnd>;
+    OneOf<keywords::Center, keywords::Start, keywords::End, keywords::SelfStart, keywords::SelfEnd,
+          keywords::FlowStart, keywords::FlowEnd, keywords::FlexStart, keywords::FlexEnd>;
 }

@@ -93,7 +93,7 @@ namespace krys::web::css
 namespace krys::web::css::traits
 {
   template <TupleLike T>
-  requires OneOf<T, specified::Circle, computed::Circle>
+  requires SameAsAnyOf<T, specified::Circle, computed::Circle>
   struct Serialise<T>
   {
     template <typename... TContext>
@@ -110,7 +110,7 @@ namespace krys::web::css::traits
   };
 
   template <TupleLike T>
-  requires OneOf<T, specified::Ellipse, computed::Ellipse>
+  requires SameAsAnyOf<T, specified::Ellipse, computed::Ellipse>
   struct Serialise<T>
   {
     template <typename... TContext>
@@ -128,7 +128,7 @@ namespace krys::web::css::traits
   };
 
   template <TupleLike T>
-  requires OneOf<T, specified::Inset, computed::Inset>
+  requires SameAsAnyOf<T, specified::Inset, computed::Inset>
   struct Serialise<T>
   {
     template <typename... TContext>
@@ -141,7 +141,7 @@ namespace krys::web::css::traits
   };
 
   template <TupleLike T>
-  requires OneOf<T, specified::Polygon, computed::Polygon>
+  requires SameAsAnyOf<T, specified::Polygon, computed::Polygon>
   struct Serialise<T>
   {
     template <typename... TContext>
@@ -162,7 +162,7 @@ namespace krys::web::css::traits
   };
 
   template <TupleLike T>
-  requires OneOf<T, specified::Shape, computed::Shape>
+  requires SameAsAnyOf<T, specified::Shape, computed::Shape>
   struct Serialise<T>
   {
     template <typename... TContext>
@@ -260,8 +260,8 @@ namespace krys::web::css::traits
 
   /// @brief A curve's control point, and what it's from.
   template <TupleLike T>
-  requires OneOf<T, specified::RelativeControlPoint, specified::AbsoluteControlPoint,
-                 computed::RelativeControlPoint, computed::AbsoluteControlPoint>
+  requires SameAsAnyOf<T, specified::RelativeControlPoint, specified::AbsoluteControlPoint,
+                       computed::RelativeControlPoint, computed::AbsoluteControlPoint>
   struct Serialise<T>
   {
     template <typename... TContext>

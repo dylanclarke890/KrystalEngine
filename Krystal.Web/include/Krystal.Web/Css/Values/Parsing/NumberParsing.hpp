@@ -127,7 +127,7 @@ namespace krys::web::css::traits
       T::Kind == NumericKind::Length || T::Kind == NumericKind::LengthPercentage;
     constexpr static bool IsAngle = T::Kind == NumericKind::Angle || T::Kind == NumericKind::AnglePercentage;
     /// @brief Whether it's a `<number>` or an `<integer>`.
-    constexpr static bool IsNumber = OneOf<Unit, IntegerUnit, NumberUnit>;
+    constexpr static bool IsNumber = SameAsAnyOf<Unit, IntegerUnit, NumberUnit>;
     constexpr static bool IsPercentage = SameType<Unit, PercentageUnit>;
 
   public:

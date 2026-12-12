@@ -14,7 +14,8 @@ namespace krys::web::css
   /// @brief How the generic traits handle a value.
   enum class ShapeKind : uint8
   {
-    /// @brief Not given by `traits::Shape`: the older `TreatAs*Like` flags and the standard tuple traits apply.
+    /// @brief Not given by `traits::Shape`: the older `TreatAs*Like` flags and the standard tuple traits
+    /// apply.
     Undeclared,
     /// @brief Part by part, with a fixed number of parts.
     Tuple,
@@ -31,8 +32,8 @@ namespace krys::web::css
 
   namespace traits
   {
-    /// @brief How the generic traits (parsing, serialisation, conversion, blending) handle a @p T. A type says
-    /// so by specialising it with one of the shapes below:
+    /// @brief How the generic traits (parsing, serialisation, conversion, blending) handle a @p T. A type
+    /// says so by specialising it with one of the shapes below:
     ///
     /// template <>
     /// struct Shape<specified::AlignContent> : SingleValueTuple<&specified::AlignContent::Value>
@@ -123,6 +124,8 @@ namespace krys::web::css
   constexpr decltype(auto) ApplyToParts(F &&functor, const T &value) noexcept
   {
     return [&]<size_t... I>(std::index_sequence<I...>) -> decltype(auto)
-    { return std::forward<F>(functor)(GetPart<I>(value)...); }(std::make_index_sequence<PartCount<T>> {});
+    {
+      return std::forward<F>(functor)(GetPart<I>(value)...);
+    }(std::make_index_sequence<PartCount<T>> {});
   }
 }

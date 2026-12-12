@@ -311,10 +311,11 @@ namespace krys
     // Rec2020, XYZA<D50> and XYZA<D65> serialise with color() in every context.
     template <typename ColourType>
     concept SerialisedUsingColorFunction =
-      OneOf<ColourType, A98RGB<float>, DisplayP3<float>, ExtendedA98RGB<float>, ExtendedDisplayP3<float>,
-            ExtendedLinearDisplayP3<float>, ExtendedLinearSRGBA<float>, ExtendedProPhotoRGB<float>,
-            ExtendedRec2020<float>, ExtendedSRGBA<float>, LinearDisplayP3<float>, LinearSRGBA<float>,
-            ProPhotoRGB<float>, Rec2020<float>, XYZA<float, WhitePoint::D50>, XYZA<float, WhitePoint::D65>>;
+      SameAsAnyOf<ColourType, A98RGB<float>, DisplayP3<float>, ExtendedA98RGB<float>,
+                  ExtendedDisplayP3<float>, ExtendedLinearDisplayP3<float>, ExtendedLinearSRGBA<float>,
+                  ExtendedProPhotoRGB<float>, ExtendedRec2020<float>, ExtendedSRGBA<float>,
+                  LinearDisplayP3<float>, LinearSRGBA<float>, ProPhotoRGB<float>, Rec2020<float>,
+                  XYZA<float, WhitePoint::D50>, XYZA<float, WhitePoint::D65>>;
 
     template <SerialisedUsingColorFunction ColourType>
     KRYS_NODISCARD utf8_string SerialisationForCss(const ColourType &colour, bool) noexcept
@@ -337,7 +338,7 @@ namespace krys
     // MARK: HSLA<float> and HWBA<float> overloads
 
     template <typename ColourType>
-    concept SerialisedAsLegacyRGB = OneOf<ColourType, HSLA<float>, HWBA<float>>;
+    concept SerialisedAsLegacyRGB = SameAsAnyOf<ColourType, HSLA<float>, HWBA<float>>;
 
     template <SerialisedAsLegacyRGB ColourType>
     KRYS_NODISCARD utf8_string SerialisationForCss(const ColourType &colour,
@@ -374,10 +375,10 @@ namespace krys
     // MARK: Lab<float>, LCHA<float>, OKLab<float> and OKLCHA<float> overloads
 
     template <typename ColourType>
-    concept SerialisedAsLabLike = OneOf<ColourType, Lab<float>, OKLab<float>>;
+    concept SerialisedAsLabLike = SameAsAnyOf<ColourType, Lab<float>, OKLab<float>>;
 
     template <typename ColourType>
-    concept SerialisedAsLCHLike = OneOf<ColourType, LCHA<float>, OKLCHA<float>>;
+    concept SerialisedAsLCHLike = SameAsAnyOf<ColourType, LCHA<float>, OKLCHA<float>>;
 
     template <typename ColourType>
     concept SerialisedWithOwnFunction = SerialisedAsLabLike<ColourType> || SerialisedAsLCHLike<ColourType>;

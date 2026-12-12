@@ -1579,6 +1579,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/Value.hpp
+  include/Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp
   include/Krystal.Web/Css/Values/Specified/Concepts.hpp
   include/Krystal.Web/Css/Values/Specified/ListItem.hpp
   include/Krystal.Web/Css/Values/Specified/Number.hpp
@@ -1603,6 +1604,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Traits/Parse.hpp
   include/Krystal.Web/Css/Values/Traits/RangeLike.hpp
   include/Krystal.Web/Css/Values/Traits/Serialise.hpp
+  include/Krystal.Web/Css/Values/Traits/Shape.hpp
   include/Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp
   include/Krystal.Web/Css/Values/Traits/ToPlatform.hpp
   include/Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp

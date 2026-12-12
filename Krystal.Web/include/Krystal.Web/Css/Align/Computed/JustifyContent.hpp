@@ -64,4 +64,3 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::JustifyContent operator()(const specified::JustifyContent &) noexcept;
   };
 }
-

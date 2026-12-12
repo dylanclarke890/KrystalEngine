@@ -172,7 +172,7 @@ namespace krys
   concept SameType = std::is_same_v<T, U>;
 
   template <typename T, typename... Types>
-  concept OneOf = std::disjunction_v<std::is_same<T, Types>...>;
+  concept SameAsAnyOf = std::disjunction_v<std::is_same<T, Types>...>;
 
   template <typename T>
   concept Reference = std::is_reference_v<T>;
@@ -263,7 +263,7 @@ namespace krys
     SameType<std::integer_sequence<bool, true, Bs...>, std::integer_sequence<bool, Bs..., true>>;
 
   template <typename T>
-  concept IsChar = OneOf<T, char, schar, uchar, char8, char16, char32, wchar>;
+  concept IsChar = SameAsAnyOf<T, char, schar, uchar, char8, char16, char32, wchar>;
 
   template <typename T>
   concept IsCharOrByte = IsChar<T> || SameType<T, byte>;

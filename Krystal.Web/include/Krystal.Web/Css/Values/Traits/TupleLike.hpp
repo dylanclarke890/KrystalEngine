@@ -28,13 +28,13 @@
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 #include "Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp"
 #include <array>
 #include <tuple>
@@ -53,8 +53,8 @@ namespace krys::web::css
 {
   /// @brief Whether a type is handled part by part, with a fixed number of them. Types that
   /// set it need `get` and the standard tuple traits.
-  /// @note The `KRYS_DEFINE_*_TUPLE_LIKE_CONFORMANCE` macros set it. New types specialise `traits::Shape` with a
-  /// `TupleShape` instead, which needs neither.
+  /// @note The `KRYS_DEFINE_*_TUPLE_LIKE_CONFORMANCE` macros set it. New types specialise `traits::Shape`
+  /// with a `TupleShape` instead, which needs neither.
   template <typename>
   constexpr bool TreatAsTupleLike = false;
 
@@ -116,15 +116,16 @@ namespace krys::web::css
     {
       if (GetPart<3>(value) != GetPart<1>(value))
       {
-        SerialiseOnTupleLike(builder, std::tuple {GetPart<0>(value), GetPart<1>(value), GetPart<2>(value), GetPart<3>(value)},
-                             separator, std::forward<TContext>(context)...);
+        SerialiseOnTupleLike(
+          builder, std::tuple {GetPart<0>(value), GetPart<1>(value), GetPart<2>(value), GetPart<3>(value)},
+          separator, std::forward<TContext>(context)...);
         return;
       }
 
       if (GetPart<2>(value) != GetPart<0>(value))
       {
-        SerialiseOnTupleLike(builder, std::tuple {GetPart<0>(value), GetPart<1>(value), GetPart<2>(value)}, separator,
-                             std::forward<TContext>(context)...);
+        SerialiseOnTupleLike(builder, std::tuple {GetPart<0>(value), GetPart<1>(value), GetPart<2>(value)},
+                             separator, std::forward<TContext>(context)...);
         return;
       }
 
@@ -159,7 +160,8 @@ namespace krys::web::css
     {
       void operator()(ComputedStyleDependencies &dependencies, const T &value) noexcept
       {
-        ApplyToParts([&](const auto &...part) { (..., css::CollectDependencies(dependencies, part)); }, value);
+        ApplyToParts([&](const auto &...part) { (..., css::CollectDependencies(dependencies, part)); },
+                     value);
       }
     };
 
@@ -169,7 +171,7 @@ namespace krys::web::css
       KRYS_NODISCARD bool operator()(const T &value) const noexcept
       {
         return ApplyToParts([](const auto &...part) { return (css::MayDependOnBaseUrlIn(part) || ...); },
-                           value);
+                            value);
       }
     };
 
@@ -180,7 +182,7 @@ namespace krys::web::css
                                      const T &value) const noexcept
       {
         return ApplyToParts([&](const auto &...part)
-                           { return (css::TraverseSubresourcesIn(handler, part) || ...); }, value);
+                            { return (css::TraverseSubresourcesIn(handler, part) || ...); }, value);
       }
     };
   }
@@ -225,14 +227,12 @@ namespace krys::web::css
         {
           return [&]<size_t... I>(std::index_sequence<I...>)
           {
-            return T {
-              Convert<TConversion, remove_cvref_t<PartType<I, T>>>(GetPart<I>(value), context...)...};
+            return T {Convert<TConversion, remove_cvref_t<PartType<I, T>>>(GetPart<I>(value), context...)...};
           }(std::make_index_sequence<PartCount<T>> {});
         }
         else
         {
-          static_assert(PartCount<T> == 1uz,
-                        "Only wrappers convert from a value without their parts");
+          static_assert(PartCount<T> == 1uz, "Only wrappers convert from a value without their parts");
           return T {Convert<TConversion, remove_cvref_t<PartType<0, T>>>(value, context...)};
         }
       }

@@ -63,7 +63,7 @@ namespace krys::web::css
 
     /// @brief A `Coalescing` value whose parts are all @p all.
     template <typename U>
-    requires(IsSpecializationOf<T, Coalescing> && !OneOf<U, T, Separated<TSeparator, T>>
+    requires(IsSpecializationOf<T, Coalescing> && !SameAsAnyOf<U, T, Separated<TSeparator, T>>
              && ConvertibleTo<const U &, T>)
     constexpr Separated(const U &all) noexcept : Base(T(all))
     {
@@ -122,7 +122,8 @@ namespace std
 {
   template <krys::web::css::ValueSeparator TSeparator, typename T>
   requires krys::web::css::TupleLike<T>
-  struct tuple_size<krys::web::css::Separated<TSeparator, T>> : integral_constant<size_t, krys::web::css::PartCount<T>>
+  struct tuple_size<krys::web::css::Separated<TSeparator, T>>
+      : integral_constant<size_t, krys::web::css::PartCount<T>>
   {
   };
 

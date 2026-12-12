@@ -65,7 +65,7 @@ namespace krys::web::css::computed
     Representation _value;
 
   public:
-    template <OneOf<Ks...> K>
+    template <SameAsAnyOf<Ks...> K>
     DimensionPercentageVariant(K keyword) noexcept : _value {std::in_place_type<K>, keyword}
     {
     }

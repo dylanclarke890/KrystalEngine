@@ -46,7 +46,7 @@ namespace krys::web::css::traits
   /// @brief Specified and computed radii, minimally: each axis as a quad, and the vertical one only when it
   /// differs.
   template <TupleLike T>
-  requires OneOf<T, specified::BorderRadius, computed::BorderRadius>
+  requires SameAsAnyOf<T, specified::BorderRadius, computed::BorderRadius>
   struct Serialise<T>
   {
     template <typename... TContext>

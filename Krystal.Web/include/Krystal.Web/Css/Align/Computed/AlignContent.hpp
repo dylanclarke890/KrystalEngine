@@ -64,4 +64,3 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::AlignContent operator()(const specified::AlignContent &) noexcept;
   };
 }
-

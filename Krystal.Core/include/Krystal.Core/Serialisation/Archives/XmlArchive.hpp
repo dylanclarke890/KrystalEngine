@@ -112,11 +112,11 @@ namespace krys::serialisation
       {
         data = value ? "true" : "false";
       }
-      else if constexpr (OneOf<T, int64, uint64, ulong, long, long long, unsigned long long>)
+      else if constexpr (SameAsAnyOf<T, int64, uint64, ulong, long, long long, unsigned long long>)
       {
         data = std::to_string(value);
       }
-      else if constexpr (OneOf<T, float, double, long double>)
+      else if constexpr (SameAsAnyOf<T, float, double, long double>)
       {
         Array<char, 128> buffer {};
         auto [ptr, ec] = std::to_chars(buffer.data(), buffer.data() + buffer.size(), value,
@@ -131,11 +131,11 @@ namespace krys::serialisation
       {
         data = value;
       }
-      else if constexpr (OneOf<T, byte, uchar, ushort, uint8, uint16, uint32>)
+      else if constexpr (SameAsAnyOf<T, byte, uchar, ushort, uint8, uint16, uint32>)
       {
         data = std::to_string(static_cast<uint32>(value));
       }
-      else if constexpr (OneOf<T, char, short, int8, int16, int32>)
+      else if constexpr (SameAsAnyOf<T, char, short, int8, int16, int32>)
       {
         data = std::to_string(static_cast<int32>(value));
       }
@@ -309,8 +309,8 @@ namespace krys::serialisation
         stringview text(_nodes.top().Node->value(), _nodes.top().Node->value_size());
         value = (text == "true" || text == "1");
       }
-      else if constexpr (OneOf<T, int32, int64, uint64, char, short, ulong, long, long long,
-                               unsigned long long, float, double, long double>)
+      else if constexpr (SameAsAnyOf<T, int32, int64, uint64, char, short, ulong, long, long long,
+                                     unsigned long long, float, double, long double>)
       {
         auto [_, ec] = std::from_chars(node->value(), node->value() + node->value_size(), value);
         if (ec != std::errc {})
@@ -318,7 +318,7 @@ namespace krys::serialisation
           throw std::runtime_error("Invalid numeric in XML");
         }
       }
-      else if constexpr (OneOf<T, byte, uchar, ushort, uint8, uint16, uint32>)
+      else if constexpr (SameAsAnyOf<T, byte, uchar, ushort, uint8, uint16, uint32>)
       {
         uint32 temp = 0;
         auto [_, ec] = std::from_chars(node->value(), node->value() + node->value_size(), temp);
@@ -328,7 +328,7 @@ namespace krys::serialisation
         }
         value = static_cast<T>(temp);
       }
-      else if constexpr (OneOf<T, char, short, int8, int16, int32>)
+      else if constexpr (SameAsAnyOf<T, char, short, int8, int16, int32>)
       {
         int32 temp = 0;
         auto [_, ec] = std::from_chars(node->value(), node->value() + node->value_size(), temp);
@@ -434,7 +434,7 @@ namespace krys::serialisation
   };
 
   template <typename T>
-  concept IsXmlArchive = OneOf<T, XmlArchiveWriter, XmlArchiveReader>;
+  concept IsXmlArchive = SameAsAnyOf<T, XmlArchiveWriter, XmlArchiveReader>;
 
   template <typename T>
   void Transfer(XmlArchiveReader &archive, ContainerSize<T> &value) noexcept

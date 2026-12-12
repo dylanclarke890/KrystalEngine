@@ -45,7 +45,7 @@ namespace krys::web::css
 
     /// @brief All the parts are @p all.
     template <typename U>
-    requires(!OneOf<U, T, Coalescing<T>> && ConvertibleTo<const U &, PartType<0uz, T>>)
+    requires(!SameAsAnyOf<U, T, Coalescing<T>> && ConvertibleTo<const U &, PartType<0uz, T>>)
     constexpr Coalescing(const U &all) noexcept
         : detail::WrappedTuple<T>(Fill(std::make_index_sequence<PartCount<T>> {}, all))
     {

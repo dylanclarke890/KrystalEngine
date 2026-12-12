@@ -21,13 +21,13 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD bool operator==(const LegacyAlignment &) const noexcept = default;
   };
-
 }
 
 namespace krys::web::css::traits
 {
   template <>
-  struct Shape<specified::LegacyAlignment> : TupleShape<&specified::LegacyAlignment::Legacy, &specified::LegacyAlignment::Position>
+  struct Shape<specified::LegacyAlignment>
+      : TupleShape<&specified::LegacyAlignment::Legacy, &specified::LegacyAlignment::Position>
   {
   };
 
