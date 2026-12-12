@@ -118,8 +118,8 @@ namespace krys::web::css
     const auto &miscData = _nonInheritedData->MiscData;
     const auto &otherMiscData = other._nonInheritedData->MiscData;
     return miscData.get() == otherMiscData.get()
-           || (miscData->AlignItems == otherMiscData->AlignItems
-               && miscData->JustifyItems == otherMiscData->JustifyItems
+           || (miscData->Align.AlignItems == otherMiscData->Align.AlignItems
+               && miscData->Align.JustifyItems == otherMiscData->Align.JustifyItems
                && miscData->UsedAppearance == otherMiscData->UsedAppearance);
   }
 

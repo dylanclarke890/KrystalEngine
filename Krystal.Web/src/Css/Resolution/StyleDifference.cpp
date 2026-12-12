@@ -225,9 +225,7 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.Order != b.Order || a.AlignContent != b.AlignContent || a.AlignItems != b.AlignItems
-        || a.AlignSelf != b.AlignSelf || a.JustifyContent != b.JustifyContent
-        || a.JustifyItems != b.JustifyItems || a.JustifySelf != b.JustifySelf)
+    if (a.Order != b.Order || a.Align != b.Align)
     {
       return true;
     }

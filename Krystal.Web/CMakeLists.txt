@@ -381,6 +381,7 @@ set(KRYSTAL_WEB_CLIPBOARDAPI_SOURCES
 )
 
 set(KRYSTAL_WEB_CSS_HEADERS
+  include/Krystal.Web/Css/Align/Computed/Internals/AlignData.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/ContentAlignment.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/PackedAlignment.hpp
