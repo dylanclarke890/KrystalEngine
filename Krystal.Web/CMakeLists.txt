@@ -381,8 +381,6 @@ set(KRYSTAL_WEB_CLIPBOARDAPI_SOURCES
 )
 
 set(KRYSTAL_WEB_CSS_HEADERS
-  include/Krystal.Web/Css/Align/Computed/ContentDistribution.hpp
-  include/Krystal.Web/Css/Align/Computed/ContentPosition.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/ContentAlignment.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/PackedAlignment.hpp
@@ -556,11 +554,13 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Computed/AlignItems.hpp
   include/Krystal.Web/Css/Align/Computed/AlignSelf.hpp
   include/Krystal.Web/Css/Align/Computed/GapGutter.hpp
-  include/Krystal.Web/Css/Align/Computed/ItemPosition.hpp
   include/Krystal.Web/Css/Align/Computed/JustifyContent.hpp
   include/Krystal.Web/Css/Align/Computed/JustifyItems.hpp
   include/Krystal.Web/Css/Align/Computed/JustifySelf.hpp
-  include/Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp
+  include/Krystal.Web/Css/Align/Used/ContentDistribution.hpp
+  include/Krystal.Web/Css/Align/Used/ContentPosition.hpp
+  include/Krystal.Web/Css/Align/Used/ItemPosition.hpp
+  include/Krystal.Web/Css/Align/Used/OverflowAlignment.hpp
   include/Krystal.Web/Css/Align/Specified/GapGutter.hpp
   include/Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp
   include/Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp

@@ -30,9 +30,9 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/Align/Generic/LegacyPosition.hpp"
 #include "Krystal.Web/Css/Align/Generic/OverflowPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include <cstddef>
@@ -95,14 +95,14 @@ namespace krys::web::css::computed
       [](keywords::Safe) { return OverflowPositionKind::Safe; });
   }
 
-  KRYS_NODISCARD constexpr css::computed::OverflowAlignment
+  KRYS_NODISCARD constexpr css::used::OverflowAlignment
     ToOverflowAlignment(OverflowPositionKind overflow) noexcept
   {
     switch (overflow)
     {
-      case OverflowPositionKind::None:   return css::computed::OverflowAlignment::Default;
-      case OverflowPositionKind::Unsafe: return css::computed::OverflowAlignment::Unsafe;
-      case OverflowPositionKind::Safe:   return css::computed::OverflowAlignment::Safe;
+      case OverflowPositionKind::None:   return css::used::OverflowAlignment::Default;
+      case OverflowPositionKind::Unsafe: return css::used::OverflowAlignment::Unsafe;
+      case OverflowPositionKind::Safe:   return css::used::OverflowAlignment::Safe;
     }
     krys_unreachable();
   }

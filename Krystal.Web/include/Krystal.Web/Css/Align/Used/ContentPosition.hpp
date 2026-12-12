@@ -3,9 +3,9 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
-namespace krys::web::css::computed
+namespace krys::web::css::used
 {
-  /// @brief The position keyword of a computed `align-content` or `justify-content`.
+  /// @brief The used position of `align-content` or `justify-content`, with `normal` resolved for the box.
   // https://drafts.csswg.org/css-align-3/#typedef-content-position
   enum class ContentPosition : uint8
   {

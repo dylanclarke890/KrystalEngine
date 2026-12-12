@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridFormattingContext.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Layout/LayoutState.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
@@ -139,7 +139,7 @@ namespace krys::web::layout
       const auto &gridItemStyle = unplacedGridItem.LayoutBox().Style();
 
       // Normal and legacy (justify-items' initial value) behave as normal for grid items.
-      auto normal = StyleSelfAlignmentData {css::computed::ItemPosition::Normal};
+      auto normal = StyleSelfAlignmentData {css::used::ItemPosition::Normal};
       auto usedJustifySelf = [&]
       {
         if (const auto &gridItemJustifySelf = gridItemStyle.JustifySelf(); !gridItemJustifySelf.IsAuto())

@@ -24,51 +24,51 @@
 
 #include "Krystal.Web/Css/Align/Computed/Internals/SelfAlignment.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
-#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 
 namespace krys::web::css::computed
 {
   StyleSelfAlignmentData ResolveSelfAlignment(const AlignmentParts &parts,
                                               Maybe<StyleSelfAlignmentData> valueForDefault) noexcept
   {
-    auto positioned = [&](css::computed::ItemPosition position) -> StyleSelfAlignmentData
+    auto positioned = [&](css::used::ItemPosition position) -> StyleSelfAlignmentData
     {
       return {position, ToOverflowAlignment(parts.Overflow)};
     };
 
     switch (parts.Keyword)
     {
-      case KeywordId::Auto:    return valueForDefault.value_or(css::computed::ItemPosition::Auto);
-      case KeywordId::Normal:  return valueForDefault.value_or(css::computed::ItemPosition::Normal);
-      case KeywordId::Stretch: return {css::computed::ItemPosition::Stretch};
+      case KeywordId::Auto:    return valueForDefault.value_or(css::used::ItemPosition::Auto);
+      case KeywordId::Normal:  return valueForDefault.value_or(css::used::ItemPosition::Normal);
+      case KeywordId::Stretch: return {css::used::ItemPosition::Stretch};
       case KeywordId::Baseline:
         return {parts.Baseline == BaselineAlignmentPreferenceKind::Last
-                  ? css::computed::ItemPosition::LastBaseline
-                  : css::computed::ItemPosition::Baseline};
-      case KeywordId::Center:       return positioned(css::computed::ItemPosition::Center);
-      case KeywordId::Start:        return positioned(css::computed::ItemPosition::Start);
-      case KeywordId::End:          return positioned(css::computed::ItemPosition::End);
-      case KeywordId::SelfStart:    return positioned(css::computed::ItemPosition::SelfStart);
-      case KeywordId::SelfEnd:      return positioned(css::computed::ItemPosition::SelfEnd);
-      case KeywordId::FlexStart:    return positioned(css::computed::ItemPosition::FlexStart);
-      case KeywordId::FlexEnd:      return positioned(css::computed::ItemPosition::FlexEnd);
-      case KeywordId::Left:         return positioned(css::computed::ItemPosition::Left);
-      case KeywordId::Right:        return positioned(css::computed::ItemPosition::Right);
-      case KeywordId::AnchorCenter: return positioned(css::computed::ItemPosition::AnchorCenter);
+                  ? css::used::ItemPosition::LastBaseline
+                  : css::used::ItemPosition::Baseline};
+      case KeywordId::Center:       return positioned(css::used::ItemPosition::Center);
+      case KeywordId::Start:        return positioned(css::used::ItemPosition::Start);
+      case KeywordId::End:          return positioned(css::used::ItemPosition::End);
+      case KeywordId::SelfStart:    return positioned(css::used::ItemPosition::SelfStart);
+      case KeywordId::SelfEnd:      return positioned(css::used::ItemPosition::SelfEnd);
+      case KeywordId::FlexStart:    return positioned(css::used::ItemPosition::FlexStart);
+      case KeywordId::FlexEnd:      return positioned(css::used::ItemPosition::FlexEnd);
+      case KeywordId::Left:         return positioned(css::used::ItemPosition::Left);
+      case KeywordId::Right:        return positioned(css::used::ItemPosition::Right);
+      case KeywordId::AnchorCenter: return positioned(css::used::ItemPosition::AnchorCenter);
       case KeywordId::Legacy:
         switch (parts.Legacy)
         {
-          case LegacyPositionKind::None: return valueForDefault.value_or(css::computed::ItemPosition::Legacy);
+          case LegacyPositionKind::None: return valueForDefault.value_or(css::used::ItemPosition::Legacy);
           case LegacyPositionKind::Left:
-            return {css::computed::ItemPosition::Left, css::computed::OverflowAlignment::Default,
-                    css::computed::ItemPositionType::Legacy};
+            return {css::used::ItemPosition::Left, css::used::OverflowAlignment::Default,
+                    css::used::ItemPositionType::Legacy};
           case LegacyPositionKind::Right:
-            return {css::computed::ItemPosition::Right, css::computed::OverflowAlignment::Default,
-                    css::computed::ItemPositionType::Legacy};
+            return {css::used::ItemPosition::Right, css::used::OverflowAlignment::Default,
+                    css::used::ItemPositionType::Legacy};
           case LegacyPositionKind::Center:
-            return {css::computed::ItemPosition::Center, css::computed::OverflowAlignment::Default,
-                    css::computed::ItemPositionType::Legacy};
+            return {css::used::ItemPosition::Center, css::used::OverflowAlignment::Default,
+                    css::used::ItemPositionType::Legacy};
         }
         break;
       default: break;

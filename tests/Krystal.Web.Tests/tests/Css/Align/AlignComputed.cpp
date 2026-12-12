@@ -3,14 +3,14 @@
 #include "Krystal.Web/Css/Align/Computed/AlignContent.hpp"
 #include "Krystal.Web/Css/Align/Computed/AlignItems.hpp"
 #include "Krystal.Web/Css/Align/Computed/AlignSelf.hpp"
-#include "Krystal.Web/Css/Align/Computed/ContentDistribution.hpp"
-#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/GapGutter.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifyContent.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifyItems.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifySelf.hpp"
-#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
@@ -87,42 +87,40 @@ namespace krys::web::css::tests
 
     SECTION("self and default alignments")
     {
-      StyleSelfAlignmentData fallback {css::computed::ItemPosition::End};
+      StyleSelfAlignmentData fallback {css::used::ItemPosition::End};
       CHECK(computed::AlignSelf {keywords::Auto {}}.Resolve()
-            == StyleSelfAlignmentData {css::computed::ItemPosition::Auto});
+            == StyleSelfAlignmentData {css::used::ItemPosition::Auto});
       CHECK(computed::AlignSelf {keywords::Auto {}}.Resolve(fallback) == fallback);
       CHECK(computed::AlignItems {keywords::Normal {}}.Resolve(fallback) == fallback);
       CHECK(computed::AlignItems {keywords::Stretch {}}.Resolve(fallback)
-            == StyleSelfAlignmentData {css::computed::ItemPosition::Stretch});
+            == StyleSelfAlignmentData {css::used::ItemPosition::Stretch});
       CHECK(computed::AlignItems {keywords::Baseline {}}.Resolve()
-            == StyleSelfAlignmentData {css::computed::ItemPosition::Baseline});
+            == StyleSelfAlignmentData {css::used::ItemPosition::Baseline});
       CHECK(computed::AlignItems {keywords::Baseline {}, keywords::Last {}}.Resolve()
-            == StyleSelfAlignmentData {css::computed::ItemPosition::LastBaseline});
+            == StyleSelfAlignmentData {css::used::ItemPosition::LastBaseline});
       CHECK(computed::JustifySelf {keywords::Right {}, keywords::Safe {}}.Resolve()
-            == StyleSelfAlignmentData {css::computed::ItemPosition::Right,
-                                       css::computed::OverflowAlignment::Safe});
+            == StyleSelfAlignmentData {css::used::ItemPosition::Right, css::used::OverflowAlignment::Safe});
       CHECK(computed::JustifyItems {keywords::Legacy {}}.Resolve(fallback) == fallback);
       CHECK(computed::JustifyItems {keywords::Legacy {}}.Resolve()
-            == StyleSelfAlignmentData {css::computed::ItemPosition::Legacy});
+            == StyleSelfAlignmentData {css::used::ItemPosition::Legacy});
       CHECK(computed::JustifyItems {keywords::Legacy {}, keywords::Center {}}.Resolve(fallback)
-            == StyleSelfAlignmentData {css::computed::ItemPosition::Center,
-                                       css::computed::OverflowAlignment::Default,
-                                       css::computed::ItemPositionType::Legacy});
+            == StyleSelfAlignmentData {css::used::ItemPosition::Center, css::used::OverflowAlignment::Default,
+                                       css::used::ItemPositionType::Legacy});
     }
 
     SECTION("content alignments")
     {
-      StyleContentAlignmentData fallback {css::computed::ContentPosition::End};
+      StyleContentAlignmentData fallback {css::used::ContentPosition::End};
       CHECK(computed::AlignContent {keywords::Normal {}}.Resolve(fallback) == fallback);
       CHECK(computed::AlignContent {keywords::Baseline {}, keywords::Last {}}.Resolve()
-            == StyleContentAlignmentData {css::computed::ContentPosition::LastBaseline});
+            == StyleContentAlignmentData {css::used::ContentPosition::LastBaseline});
       CHECK(computed::JustifyContent {keywords::SpaceEvenly {}}.Resolve(fallback)
-            == StyleContentAlignmentData {css::computed::ContentPosition::Normal,
-                                          css::computed::ContentDistribution::SpaceEvenly});
+            == StyleContentAlignmentData {css::used::ContentPosition::Normal,
+                                          css::used::ContentDistribution::SpaceEvenly});
       CHECK(computed::JustifyContent {keywords::Left {}, keywords::Unsafe {}}.Resolve()
-            == StyleContentAlignmentData {css::computed::ContentPosition::Left,
-                                          css::computed::ContentDistribution::Default,
-                                          css::computed::OverflowAlignment::Unsafe});
+            == StyleContentAlignmentData {css::used::ContentPosition::Left,
+                                          css::used::ContentDistribution::Default,
+                                          css::used::OverflowAlignment::Unsafe});
     }
 
     SECTION("what goes with the keyword is compared")

@@ -26,9 +26,9 @@
  */
 
 #include "Krystal.Web/Rendering/Grid/GridTrackSizingAlgorithm.hpp"
-#include "Krystal.Web/Css/Align/Computed/ContentDistribution.hpp"
 #include "Krystal.Web/Css/Align/Computed/Internals/StyleContentAlignmentData.hpp"
 #include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/GridPositionsResolver.hpp"
@@ -2789,7 +2789,7 @@ namespace krys::web
     auto currentFreeSpace = _strategy->FreeSpaceForStretchAutoTracksStep();
     if (_autoSizedTracksForStretchIndex.empty() || currentFreeSpace <= 0
         || (_renderGrid->ContentAlignment(_direction).Distribution()
-            != css::computed::ContentDistribution::Stretch))
+            != css::used::ContentDistribution::Stretch))
     {
       return;
     }

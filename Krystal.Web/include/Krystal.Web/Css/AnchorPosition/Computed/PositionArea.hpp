@@ -27,7 +27,7 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionAreaSpan.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
@@ -82,7 +82,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD PositionAreaTrack CoordMatchedTrackForAxis(BoxAxis, WritingMode containerWritingMode,
                                                               WritingMode selfWritingMode) const noexcept;
 
-    KRYS_NODISCARD css::computed::ItemPosition
+    KRYS_NODISCARD css::used::ItemPosition
       DefaultAlignmentForAxis(BoxAxis, WritingMode containerWritingMode,
                               WritingMode selfWritingMode) const noexcept;
 

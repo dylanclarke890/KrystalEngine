@@ -28,7 +28,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Css/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Rendering/BaselineAlignment.hpp"
@@ -64,14 +64,14 @@ namespace krys::web
     // Collects the items participating in baseline alignment and updates the corresponding baseline-sharing
     // group of the Baseline Context the items belongs to.
     // All the baseline offsets are updated accordingly based on the added item.
-    void UpdateBaselineAlignmentContext(css::computed::ItemPosition preference, uint32 sharedContext,
+    void UpdateBaselineAlignmentContext(css::used::ItemPosition preference, uint32 sharedContext,
                                         const RenderBox &gridItem,
                                         css::GridTrackSizingDirection alignmentContextType) noexcept;
 
     // Returns the baseline offset of a particular item, based on the max-ascent for its associated
     // baseline-sharing group
     KRYS_NODISCARD LayoutUnit BaselineOffsetForGridItem(
-      css::computed::ItemPosition preference, uint32 sharedContext, const RenderBox &gridItem,
+      css::used::ItemPosition preference, uint32 sharedContext, const RenderBox &gridItem,
       css::GridTrackSizingDirection alignmentContextType) const noexcept;
 
     // Sets the Grid Container's writing mode so that we can avoid the dependecy of the LayoutGrid class for
@@ -86,17 +86,17 @@ namespace krys::web
 
   private:
     KRYS_NODISCARD const BaselineGroup &
-      BaselineGroupForGridItem(css::computed::ItemPosition preference, uint32 sharedContext,
+      BaselineGroupForGridItem(css::used::ItemPosition preference, uint32 sharedContext,
                                const RenderBox &gridItem,
                                css::GridTrackSizingDirection alignmentContextType) const noexcept;
 
     KRYS_NODISCARD LayoutUnit LogicalAscentForGridItem(const RenderBox &gridItem,
                                                        css::GridTrackSizingDirection alignmentContextType,
-                                                       css::computed::ItemPosition position) const noexcept;
+                                                       css::used::ItemPosition position) const noexcept;
 
     KRYS_NODISCARD LayoutUnit AscentForGridItem(const RenderBox &gridItem,
                                                 css::GridTrackSizingDirection alignmentContextType,
-                                                css::computed::ItemPosition position) const noexcept;
+                                                css::used::ItemPosition position) const noexcept;
 
     KRYS_NODISCARD LayoutUnit DescentForGridItem(
       const RenderBox &gridItem, LayoutUnit ascent, css::GridTrackSizingDirection alignmentContextType,

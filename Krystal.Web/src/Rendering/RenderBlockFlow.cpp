@@ -25,8 +25,8 @@
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
-#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
@@ -1063,9 +1063,9 @@ namespace krys::web
     if (space <= 0)
     {
       bool overflowIsSafe =
-        (alignment.Overflow() == css::computed::OverflowAlignment::Default && !IsScrollContainerY())
-        || alignment.Overflow() == css::computed::OverflowAlignment::Safe
-        || alignment.Position() == css::computed::ContentPosition::Normal;
+        (alignment.Overflow() == css::used::OverflowAlignment::Default && !IsScrollContainerY())
+        || alignment.Overflow() == css::used::OverflowAlignment::Safe
+        || alignment.Position() == css::used::ContentPosition::Normal;
       if (overflowIsSafe)
       {
         return 0_lu; // Floored at zero; we're done

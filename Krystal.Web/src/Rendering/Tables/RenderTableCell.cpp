@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
@@ -539,7 +539,7 @@ namespace krys::web
     {
       auto resolveAlignedContent = alignContent.Resolve();
       // align-content overrides vertical-align
-      if (resolveAlignedContent.Position() == css::computed::ContentPosition::Baseline)
+      if (resolveAlignedContent.Position() == css::used::ContentPosition::Baseline)
       {
         alignment = css::keywords::Baseline {};
       }

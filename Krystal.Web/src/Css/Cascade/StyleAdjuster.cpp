@@ -28,13 +28,13 @@
  */
 
 #include "Krystal.Web/Css/Cascade/StyleAdjuster.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/Masking/Computed/MaskingQueries.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
@@ -776,8 +776,8 @@ namespace krys::web::css
 
     // If the inherited value of justify-items includes the 'legacy' keyword (plus 'left', 'right' or
     // 'center'), 'legacy' computes to the the inherited value. Otherwise, 'auto' computes to 'normal'.
-    if (_parentBoxStyle.JustifyItems().Resolve().PositionType() == css::computed::ItemPositionType::Legacy
-        && style.JustifyItems().Resolve().Position() == css::computed::ItemPosition::Legacy)
+    if (_parentBoxStyle.JustifyItems().Resolve().PositionType() == css::used::ItemPositionType::Legacy
+        && style.JustifyItems().Resolve().Position() == css::used::ItemPosition::Legacy)
     {
       style.SetJustifyItems(_parentBoxStyle.JustifyItems());
     }

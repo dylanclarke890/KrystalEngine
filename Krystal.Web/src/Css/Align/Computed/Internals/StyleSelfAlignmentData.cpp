@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
 
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
@@ -33,54 +33,54 @@
 namespace krys::web
 {
   LayoutUnit StyleSelfAlignmentData::AdjustmentFromStartEdge(LayoutUnit extraSpace,
-                                                             css::computed::ItemPosition alignmentPosition,
+                                                             css::used::ItemPosition alignmentPosition,
                                                              LogicalBoxAxis containerAxis,
                                                              WritingMode containerWritingMode,
                                                              WritingMode selfWritingMode) noexcept
   {
-    krys_debug_assert(css::computed::ItemPosition::Auto != alignmentPosition);
+    krys_debug_assert(css::used::ItemPosition::Auto != alignmentPosition);
 
     switch (alignmentPosition)
     {
-      case css::computed::ItemPosition::Normal:
-      case css::computed::ItemPosition::Stretch:
-      case css::computed::ItemPosition::Start:
-      case css::computed::ItemPosition::FlexStart:    return 0_lu;
+      case css::used::ItemPosition::Normal:
+      case css::used::ItemPosition::Stretch:
+      case css::used::ItemPosition::Start:
+      case css::used::ItemPosition::FlexStart:    return 0_lu;
 
-      case css::computed::ItemPosition::Center:
-      case css::computed::ItemPosition::AnchorCenter: return extraSpace / 2;
+      case css::used::ItemPosition::Center:
+      case css::used::ItemPosition::AnchorCenter: return extraSpace / 2;
 
-      case css::computed::ItemPosition::End:
-      case css::computed::ItemPosition::FlexEnd:      return extraSpace;
+      case css::used::ItemPosition::End:
+      case css::used::ItemPosition::FlexEnd:      return extraSpace;
 
-      case css::computed::ItemPosition::SelfStart:
+      case css::used::ItemPosition::SelfStart:
         if (LogicalBoxAxis::Inline == containerAxis)
         {
           return containerWritingMode.IsInlineMatchingAny(selfWritingMode) ? 0_lu : extraSpace;
         }
         return containerWritingMode.IsBlockMatchingAny(selfWritingMode) ? 0_lu : extraSpace;
-      case css::computed::ItemPosition::SelfEnd:
+      case css::used::ItemPosition::SelfEnd:
         if (LogicalBoxAxis::Inline == containerAxis)
         {
           return containerWritingMode.IsInlineMatchingAny(selfWritingMode) ? extraSpace : 0_lu;
         }
         return containerWritingMode.IsBlockMatchingAny(selfWritingMode) ? extraSpace : 0_lu;
 
-      case css::computed::ItemPosition::Left:
+      case css::used::ItemPosition::Left:
         if (LogicalBoxAxis::Inline == containerAxis)
         {
           return containerWritingMode.IsBidiLTR() ? 0_lu : extraSpace;
         }
         return containerWritingMode.IsBlockLeftToRight() ? 0_lu : extraSpace;
 
-      case css::computed::ItemPosition::Right:
+      case css::used::ItemPosition::Right:
         if (LogicalBoxAxis::Inline == containerAxis)
         {
           return containerWritingMode.IsBidiLTR() ? extraSpace : 0_lu;
         }
         return containerWritingMode.IsBlockLeftToRight() ? extraSpace : 0_lu;
 
-      case css::computed::ItemPosition::Baseline:
+      case css::used::ItemPosition::Baseline:
         // Self-start if self block axis; else fall back to start.
         if (!selfWritingMode.IsOrthogonal(containerWritingMode))
         {
@@ -96,7 +96,7 @@ namespace krys::web
         }
         return 0_lu;
 
-      case css::computed::ItemPosition::LastBaseline:
+      case css::used::ItemPosition::LastBaseline:
         // Self-end if self block axis; else fall back to end.
         if (!selfWritingMode.IsOrthogonal(containerWritingMode))
         {

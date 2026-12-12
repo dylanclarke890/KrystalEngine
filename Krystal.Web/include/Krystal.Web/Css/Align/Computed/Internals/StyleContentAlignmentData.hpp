@@ -25,9 +25,9 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Align/Computed/ContentDistribution.hpp"
-#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
-#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web
@@ -40,49 +40,49 @@ namespace krys::web
     // Style data for Content-Distribution properties: align-content, justify-content.
     // <content-distribution> || [ <overflow-position>? && <content-position> ]
     constexpr StyleContentAlignmentData(
-      css::computed::ContentPosition position,
-      css::computed::ContentDistribution distribution = css::computed::ContentDistribution::Default,
-      css::computed::OverflowAlignment overflow = css::computed::OverflowAlignment::Default) noexcept
+      css::used::ContentPosition position,
+      css::used::ContentDistribution distribution = css::used::ContentDistribution::Default,
+      css::used::OverflowAlignment overflow = css::used::OverflowAlignment::Default) noexcept
         : _position(ToUnderlying(position)), _distribution(ToUnderlying(distribution)),
           _overflow(ToUnderlying(overflow))
     {
     }
 
-    void SetPosition(css::computed::ContentPosition position) noexcept
+    void SetPosition(css::used::ContentPosition position) noexcept
     {
       _position = ToUnderlying(position);
     }
 
-    void SetDistribution(css::computed::ContentDistribution distribution) noexcept
+    void SetDistribution(css::used::ContentDistribution distribution) noexcept
     {
       _distribution = ToUnderlying(distribution);
     }
 
-    void SetOverflow(css::computed::OverflowAlignment overflow) noexcept
+    void SetOverflow(css::used::OverflowAlignment overflow) noexcept
     {
       _overflow = ToUnderlying(overflow);
     }
 
-    KRYS_NODISCARD css::computed::ContentPosition Position() const noexcept
+    KRYS_NODISCARD css::used::ContentPosition Position() const noexcept
     {
-      return static_cast<css::computed::ContentPosition>(_position);
+      return static_cast<css::used::ContentPosition>(_position);
     }
 
-    KRYS_NODISCARD css::computed::ContentDistribution Distribution() const noexcept
+    KRYS_NODISCARD css::used::ContentDistribution Distribution() const noexcept
     {
-      return static_cast<css::computed::ContentDistribution>(_distribution);
+      return static_cast<css::used::ContentDistribution>(_distribution);
     }
 
-    KRYS_NODISCARD css::computed::OverflowAlignment Overflow() const noexcept
+    KRYS_NODISCARD css::used::OverflowAlignment Overflow() const noexcept
     {
-      return static_cast<css::computed::OverflowAlignment>(_overflow);
+      return static_cast<css::used::OverflowAlignment>(_overflow);
     }
 
     KRYS_NODISCARD bool IsNormal() const noexcept
     {
-      return css::computed::ContentPosition::Normal == static_cast<css::computed::ContentPosition>(_position)
-             && css::computed::ContentDistribution::Default
-                  == static_cast<css::computed::ContentDistribution>(_distribution);
+      return css::used::ContentPosition::Normal == static_cast<css::used::ContentPosition>(_position)
+             && css::used::ContentDistribution::Default
+                  == static_cast<css::used::ContentDistribution>(_distribution);
     }
 
     KRYS_NODISCARD bool IsStartward(Maybe<text::TextDirection> leftRightAxisDirection = null,
@@ -99,8 +99,8 @@ namespace krys::web
     KRYS_NODISCARD bool operator==(const StyleContentAlignmentData &) const noexcept = default;
 
   private:
-    uint16 _position : 4 {0};     // css::computed::ContentPosition
-    uint16 _distribution : 3 {0}; // css::computed::ContentDistribution
-    uint16 _overflow : 2 {0};     // css::computed::OverflowAlignment
+    uint16 _position : 4 {0};     // css::used::ContentPosition
+    uint16 _distribution : 3 {0}; // css::used::ContentDistribution
+    uint16 _overflow : 2 {0};     // css::used::OverflowAlignment
   };
 }

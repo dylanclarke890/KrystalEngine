@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
-#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 
 namespace krys::web
 {
@@ -44,58 +44,58 @@ namespace krys::web
     // Style data for Self-Alignment and Default-Alignment properties: align-{self, items}, justify-{self,
     // items}. [ <self-position> && <overflow-position>? ] | [ legacy && [ left | right | center ] ]
     constexpr StyleSelfAlignmentData(
-      css::computed::ItemPosition position,
-      css::computed::OverflowAlignment overflow = css::computed::OverflowAlignment::Default,
-      css::computed::ItemPositionType positionType = css::computed::ItemPositionType::NonLegacy) noexcept
+      css::used::ItemPosition position,
+      css::used::OverflowAlignment overflow = css::used::OverflowAlignment::Default,
+      css::used::ItemPositionType positionType = css::used::ItemPositionType::NonLegacy) noexcept
         : _position(ToUnderlying(position)), _positionType(ToUnderlying(positionType)),
           _overflow(ToUnderlying(overflow))
     {
     }
 
-    void SetPosition(css::computed::ItemPosition position) noexcept
+    void SetPosition(css::used::ItemPosition position) noexcept
     {
       _position = ToUnderlying(position);
     }
 
-    void SetPositionType(css::computed::ItemPositionType positionType) noexcept
+    void SetPositionType(css::used::ItemPositionType positionType) noexcept
     {
       _positionType = ToUnderlying(positionType);
     }
 
-    void SetOverflow(css::computed::OverflowAlignment overflow) noexcept
+    void SetOverflow(css::used::OverflowAlignment overflow) noexcept
     {
       _overflow = ToUnderlying(overflow);
     }
 
-    KRYS_NODISCARD css::computed::ItemPosition Position() const noexcept
+    KRYS_NODISCARD css::used::ItemPosition Position() const noexcept
     {
-      return static_cast<css::computed::ItemPosition>(_position);
+      return static_cast<css::used::ItemPosition>(_position);
     }
 
-    KRYS_NODISCARD css::computed::ItemPositionType PositionType() const noexcept
+    KRYS_NODISCARD css::used::ItemPositionType PositionType() const noexcept
     {
-      return static_cast<css::computed::ItemPositionType>(_positionType);
+      return static_cast<css::used::ItemPositionType>(_positionType);
     }
 
-    KRYS_NODISCARD css::computed::OverflowAlignment Overflow() const noexcept
+    KRYS_NODISCARD css::used::OverflowAlignment Overflow() const noexcept
     {
-      return static_cast<css::computed::OverflowAlignment>(_overflow);
+      return static_cast<css::used::OverflowAlignment>(_overflow);
     }
 
     KRYS_NODISCARD bool
-      IsNormal(css::computed::ItemPosition autoAlignment = css::computed::ItemPosition::Normal) const noexcept
+      IsNormal(css::used::ItemPosition autoAlignment = css::used::ItemPosition::Normal) const noexcept
     {
-      if (Position() == css::computed::ItemPosition::Auto)
+      if (Position() == css::used::ItemPosition::Auto)
       {
-        return autoAlignment == css::computed::ItemPosition::Normal;
+        return autoAlignment == css::used::ItemPosition::Normal;
       }
-      return Position() == css::computed::ItemPosition::Normal;
+      return Position() == css::used::ItemPosition::Normal;
     }
 
     // Must resolve Auto before calling. Normal treated as Start.
     // Returns position adjustment from container's start edge.
     KRYS_NODISCARD static LayoutUnit AdjustmentFromStartEdge(LayoutUnit extraSpace,
-                                                             css::computed::ItemPosition alignmentPosition,
+                                                             css::used::ItemPosition alignmentPosition,
                                                              LogicalBoxAxis containerAxis,
                                                              WritingMode containerWritingMode,
                                                              WritingMode selfWritingMode) noexcept;

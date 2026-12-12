@@ -24,41 +24,41 @@
 
 #include "Krystal.Web/Css/Align/Computed/Internals/ContentAlignment.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Css/Align/Computed/ContentDistribution.hpp"
-#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
 
 namespace krys::web::css::computed
 {
   StyleContentAlignmentData ResolveContentAlignment(const AlignmentParts &parts,
                                                     Maybe<StyleContentAlignmentData> valueForNormal) noexcept
   {
-    auto positioned = [&](css::computed::ContentPosition position) -> StyleContentAlignmentData
+    auto positioned = [&](css::used::ContentPosition position) -> StyleContentAlignmentData
     {
-      return {position, css::computed::ContentDistribution::Default, ToOverflowAlignment(parts.Overflow)};
+      return {position, css::used::ContentDistribution::Default, ToOverflowAlignment(parts.Overflow)};
     };
 
     switch (parts.Keyword)
     {
-      case KeywordId::Normal: return valueForNormal.value_or(css::computed::ContentPosition::Normal);
+      case KeywordId::Normal: return valueForNormal.value_or(css::used::ContentPosition::Normal);
       case KeywordId::Baseline:
         return {parts.Baseline == BaselineAlignmentPreferenceKind::Last
-                  ? css::computed::ContentPosition::LastBaseline
-                  : css::computed::ContentPosition::Baseline};
+                  ? css::used::ContentPosition::LastBaseline
+                  : css::used::ContentPosition::Baseline};
       case KeywordId::SpaceBetween:
-        return {css::computed::ContentPosition::Normal, css::computed::ContentDistribution::SpaceBetween};
+        return {css::used::ContentPosition::Normal, css::used::ContentDistribution::SpaceBetween};
       case KeywordId::SpaceAround:
-        return {css::computed::ContentPosition::Normal, css::computed::ContentDistribution::SpaceAround};
+        return {css::used::ContentPosition::Normal, css::used::ContentDistribution::SpaceAround};
       case KeywordId::SpaceEvenly:
-        return {css::computed::ContentPosition::Normal, css::computed::ContentDistribution::SpaceEvenly};
+        return {css::used::ContentPosition::Normal, css::used::ContentDistribution::SpaceEvenly};
       case KeywordId::Stretch:
-        return {css::computed::ContentPosition::Normal, css::computed::ContentDistribution::Stretch};
-      case KeywordId::Center:    return positioned(css::computed::ContentPosition::Center);
-      case KeywordId::Start:     return positioned(css::computed::ContentPosition::Start);
-      case KeywordId::End:       return positioned(css::computed::ContentPosition::End);
-      case KeywordId::FlexStart: return positioned(css::computed::ContentPosition::FlexStart);
-      case KeywordId::FlexEnd:   return positioned(css::computed::ContentPosition::FlexEnd);
-      case KeywordId::Left:      return positioned(css::computed::ContentPosition::Left);
-      case KeywordId::Right:     return positioned(css::computed::ContentPosition::Right);
+        return {css::used::ContentPosition::Normal, css::used::ContentDistribution::Stretch};
+      case KeywordId::Center:    return positioned(css::used::ContentPosition::Center);
+      case KeywordId::Start:     return positioned(css::used::ContentPosition::Start);
+      case KeywordId::End:       return positioned(css::used::ContentPosition::End);
+      case KeywordId::FlexStart: return positioned(css::used::ContentPosition::FlexStart);
+      case KeywordId::FlexEnd:   return positioned(css::used::ContentPosition::FlexEnd);
+      case KeywordId::Left:      return positioned(css::used::ContentPosition::Left);
+      case KeywordId::Right:     return positioned(css::used::ContentPosition::Right);
       default:                   break;
     }
     krys_unreachable();

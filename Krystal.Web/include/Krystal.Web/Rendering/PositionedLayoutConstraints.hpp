@@ -29,7 +29,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Css/Box/Computed/Margin.hpp"
 #include "Krystal.Web/Css/Position/Computed/Inset.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
@@ -140,10 +140,10 @@ namespace krys::web
       return _alignment;
     }
 
-    KRYS_NODISCARD css::computed::ItemPosition
+    KRYS_NODISCARD css::used::ItemPosition
       ResolveAlignmentValue() const noexcept; // Convert auto/normal as necessary.
 
-    KRYS_NODISCARD bool AlignmentAppliesStretch(css::computed::ItemPosition normalAlignment) const noexcept;
+    KRYS_NODISCARD bool AlignmentAppliesStretch(css::used::ItemPosition normalAlignment) const noexcept;
 
     KRYS_NODISCARD bool IsOrthogonal() const noexcept
     {

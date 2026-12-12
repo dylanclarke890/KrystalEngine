@@ -3,9 +3,9 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
-namespace krys::web::css::computed
+namespace krys::web::css::used
 {
-  /// @brief The `<content-distribution>` of a computed `align-content` or `justify-content`; `Default` when
+  /// @brief The `<content-distribution>` of a used `align-content` or `justify-content`; `Default` when
   /// it has none.
   // https://drafts.csswg.org/css-align-3/#typedef-content-distribution
   enum class ContentDistribution : uint8

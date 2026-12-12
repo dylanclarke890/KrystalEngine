@@ -3,10 +3,10 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
-namespace krys::web::css::computed
+namespace krys::web::css::used
 {
-  /// @brief The position keyword of a computed `align-self`, `justify-self`, `align-items` or
-  /// `justify-items`.
+  /// @brief The used position of `align-self`, `justify-self`, `align-items` or `justify-items`: the
+  /// computed value with `normal`, `auto` and `legacy` resolved for the box.
   // https://drafts.csswg.org/css-align-3/#typedef-self-position
   enum class ItemPosition : uint8
   {

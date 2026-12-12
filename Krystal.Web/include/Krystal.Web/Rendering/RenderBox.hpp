@@ -30,7 +30,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Css/Flexbox/Computed/FlexBasis.hpp"
@@ -1429,10 +1429,10 @@ namespace krys::web
 
     KRYS_NODISCARD bool ShouldComputePreferredLogicalWidthsFromStyle() const noexcept;
 
-    KRYS_NODISCARD virtual css::computed::ItemPosition
+    KRYS_NODISCARD virtual css::used::ItemPosition
       SelfAlignmentNormalBehavior(const RenderBox * = nullptr) const noexcept
     {
-      return css::computed::ItemPosition::Stretch;
+      return css::used::ItemPosition::Stretch;
     }
 
     virtual void ComputeIntrinsicKeywordLogicalWidths(LayoutUnit &minLogicalWidth,

@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Rendering/PositionedLayoutConstraints.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
-#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
@@ -135,8 +135,7 @@ namespace krys::web
 
   bool PositionedLayoutConstraints::NeedsAnchor() const noexcept
   {
-    return !_style.PositionArea().IsNone()
-           || _alignment.Position() == css::computed::ItemPosition::AnchorCenter;
+    return !_style.PositionArea().IsNone() || _alignment.Position() == css::used::ItemPosition::AnchorCenter;
   }
 
   bool PositionedLayoutConstraints::ContainingCoordsAreFlipped() const noexcept
@@ -363,18 +362,17 @@ namespace krys::web
       {
         if (!itemStyle.AlignSelf().IsAuto())
         {
-          return itemStyle.AlignSelf().Resolve(StyleSelfAlignmentData {css::computed::ItemPosition::Start});
+          return itemStyle.AlignSelf().Resolve(StyleSelfAlignmentData {css::used::ItemPosition::Start});
         }
-        return parent->Style().AlignItems().Resolve(
-          StyleSelfAlignmentData {css::computed::ItemPosition::Start});
+        return parent->Style().AlignItems().Resolve(StyleSelfAlignmentData {css::used::ItemPosition::Start});
       }();
 
       switch (itemResolvedAlignSelf.Position())
       {
-        case css::computed::ItemPosition::Center:
-        case css::computed::ItemPosition::FlexEnd:
-        case css::computed::ItemPosition::SelfEnd:
-        case css::computed::ItemPosition::End:
+        case css::used::ItemPosition::Center:
+        case css::used::ItemPosition::FlexEnd:
+        case css::used::ItemPosition::SelfEnd:
+        case css::used::ItemPosition::End:
         {
           if (_container == parent)
           {
@@ -415,12 +413,12 @@ namespace krys::web
             return null;
           }
 
-          if (itemResolvedAlignSelf.PositionType() != css::computed::ItemPositionType::NonLegacy)
+          if (itemResolvedAlignSelf.PositionType() != css::used::ItemPositionType::NonLegacy)
           {
             return null;
           }
 
-          if (itemResolvedAlignSelf.Overflow() != css::computed::OverflowAlignment::Default)
+          if (itemResolvedAlignSelf.Overflow() != css::used::OverflowAlignment::Default)
           {
             return null;
           }
@@ -540,20 +538,20 @@ namespace krys::web
   {
     bool startIsBefore = this->StartIsBefore();
     bool isOverflowing = unusedSpace < 0_lu;
-    if (isOverflowing && css::computed::OverflowAlignment::Safe == _alignment.Overflow())
+    if (isOverflowing && css::used::OverflowAlignment::Safe == _alignment.Overflow())
     {
       return startIsBefore ? 0_lu : unusedSpace;
     }
 
-    css::computed::ItemPosition resolvedAlignment = ResolveAlignmentValue();
-    krys_debug_assert(css::computed::ItemPosition::Auto != resolvedAlignment);
+    css::used::ItemPosition resolvedAlignment = ResolveAlignmentValue();
+    krys_debug_assert(css::used::ItemPosition::Auto != resolvedAlignment);
 
     LayoutUnit shift;
-    if (css::computed::ItemPosition::AnchorCenter == resolvedAlignment)
+    if (css::used::ItemPosition::AnchorCenter == resolvedAlignment)
     {
       auto anchorCenterPosition = _anchorArea.Min() + (_anchorArea.Size() - itemSize) / 2;
       shift = anchorCenterPosition - _insetModifiedContainingRange.Min();
-      if (_alignment.Overflow() == css::computed::OverflowAlignment::Safe)
+      if (_alignment.Overflow() == css::used::OverflowAlignment::Safe)
       {
         if (startIsBefore)
         {
@@ -570,7 +568,7 @@ namespace krys::web
           }
         }
       }
-      if (!isOverflowing && css::computed::OverflowAlignment::Default == _alignment.Overflow())
+      if (!isOverflowing && css::used::OverflowAlignment::Default == _alignment.Overflow())
       {
         // Avoid introducing overflow of the IMCB.
         if (shift < 0)
@@ -590,8 +588,8 @@ namespace krys::web
       shift = startIsBefore ? alignmentSpace : unusedSpace - alignmentSpace;
     }
 
-    if (isOverflowing && css::computed::ItemPosition::Normal != resolvedAlignment
-        && css::computed::OverflowAlignment::Default == _alignment.Overflow())
+    if (isOverflowing && css::used::ItemPosition::Normal != resolvedAlignment
+        && css::used::OverflowAlignment::Default == _alignment.Overflow())
     {
       // Allow overflow, but try to stay within the containing block.
       // See https://www.w3.org/TR/css-align-3/#auto-safety-position
@@ -649,7 +647,7 @@ namespace krys::web
     return shift;
   }
 
-  css::computed::ItemPosition PositionedLayoutConstraints::ResolveAlignmentValue() const noexcept
+  css::used::ItemPosition PositionedLayoutConstraints::ResolveAlignmentValue() const noexcept
   {
     if (_useStaticPosition)
     {
@@ -660,32 +658,29 @@ namespace krys::web
 
       if (!parentStyle || !_style.AlignSelf().IsAuto())
       {
-        return _style.AlignSelf()
-          .Resolve(StyleSelfAlignmentData {css::computed::ItemPosition::Start})
-          .Position();
+        return _style.AlignSelf().Resolve(StyleSelfAlignmentData {css::used::ItemPosition::Start}).Position();
       }
       return parentStyle->AlignItems()
-        .Resolve(StyleSelfAlignmentData {css::computed::ItemPosition::Start})
+        .Resolve(StyleSelfAlignmentData {css::used::ItemPosition::Start})
         .Position();
     }
 
     auto alignmentPosition = [&]
     {
       auto itemPosition = _alignment.Position();
-      return (css::computed::ItemPosition::Auto == itemPosition) ? css::computed::ItemPosition::Normal
-                                                                 : itemPosition;
+      return (css::used::ItemPosition::Auto == itemPosition) ? css::used::ItemPosition::Normal : itemPosition;
     }();
 
     if (auto positionAreaValue = _style.PositionArea().TryValue();
-        positionAreaValue && css::computed::ItemPosition::Normal == alignmentPosition)
+        positionAreaValue && css::used::ItemPosition::Normal == alignmentPosition)
     {
       alignmentPosition =
         positionAreaValue->DefaultAlignmentForAxis(_physicalAxis, _containingWritingMode, _writingMode);
     }
 
-    if (!_defaultAnchorBox && alignmentPosition == css::computed::ItemPosition::AnchorCenter)
+    if (!_defaultAnchorBox && alignmentPosition == css::used::ItemPosition::AnchorCenter)
     {
-      return css::computed::ItemPosition::Center;
+      return css::used::ItemPosition::Center;
     }
     return alignmentPosition;
   }
@@ -711,16 +706,16 @@ namespace krys::web
   }
 
   bool PositionedLayoutConstraints::AlignmentAppliesStretch(
-    css::computed::ItemPosition normalAlignment) const noexcept
+    css::used::ItemPosition normalAlignment) const noexcept
   {
     auto alignmentPosition = _alignment.Position();
     if (_style.PositionArea().IsNone()
-        && (css::computed::ItemPosition::Auto == alignmentPosition
-            || css::computed::ItemPosition::Normal == alignmentPosition))
+        && (css::used::ItemPosition::Auto == alignmentPosition
+            || css::used::ItemPosition::Normal == alignmentPosition))
     {
       alignmentPosition = normalAlignment;
     }
-    return css::computed::ItemPosition::Stretch == alignmentPosition;
+    return css::used::ItemPosition::Stretch == alignmentPosition;
   }
 
   bool PositionedLayoutConstraints::InsetFitsContent() const noexcept
@@ -768,7 +763,7 @@ namespace krys::web
         _insetBefore = css::computed::InsetEdge::Fixed {0};
         _insetAfter = css::computed::InsetEdge::Fixed {0};
 
-        if (css::computed::ItemPosition::Auto == _alignment.Position())
+        if (css::used::ItemPosition::Auto == _alignment.Position())
         {
           if (LogicalBoxAxis::Inline == _containingAxis)
           {
@@ -782,14 +777,14 @@ namespace krys::web
             _alignment = _container->Style().AlignItems().Resolve();
           }
         }
-        if (css::computed::ItemPosition::Auto == _alignment.Position()
-            || css::computed::ItemPosition::Normal == _alignment.Position())
+        if (css::used::ItemPosition::Auto == _alignment.Position()
+            || css::used::ItemPosition::Normal == _alignment.Position())
         {
-          _alignment.SetPosition(css::computed::ItemPosition::Start);
+          _alignment.SetPosition(css::used::ItemPosition::Start);
         }
-        if (css::computed::OverflowAlignment::Default == _alignment.Overflow())
+        if (css::used::OverflowAlignment::Default == _alignment.Overflow())
         {
-          _alignment.SetOverflow(css::computed::OverflowAlignment::Unsafe);
+          _alignment.SetOverflow(css::used::OverflowAlignment::Unsafe);
         }
 
         // Unclear if this is spec-compliant, but it is the current interop behavior.
