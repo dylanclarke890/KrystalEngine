@@ -7,11 +7,11 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Parts.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include <cstddef>
-#include <tuple>
 #include <utility>
 
 namespace krys::web::css::specified
@@ -24,7 +24,7 @@ namespace krys::web::css::specified
   requires(sizeof...(Ts) >= 2uz)
   struct AnyOf
   {
-    std::tuple<Maybe<Ts>...> Parts;
+    detail::CombinatorParts<Maybe<Ts>...> Parts;
 
     constexpr AnyOf(Maybe<Ts>... parts) noexcept : Parts {krys::move(parts)...}
     {
@@ -34,7 +34,7 @@ namespace krys::web::css::specified
     template <SameAsAnyOf<Ts...> T>
     KRYS_NODISCARD constexpr const Maybe<T> &Get() const noexcept
     {
-      return std::get<Maybe<T>>(Parts);
+      return tuplet::get<detail::IndexOfPart<T, Ts...>()>(Parts);
     }
 
     KRYS_NODISCARD bool operator==(const AnyOf &) const noexcept = default;
@@ -52,7 +52,7 @@ namespace krys::web::css::traits
     template <size_t I, typename T>
     KRYS_NODISCARD constexpr static const auto &Get(const T &value) noexcept
     {
-      return std::get<I>(value.Parts);
+      return tuplet::get<I>(value.Parts);
     }
   };
 
@@ -63,15 +63,16 @@ namespace krys::web::css::traits
                                                              const NumberParsingOptions &) noexcept
     {
       auto copy = tokens;
-      std::tuple<Maybe<Ts>...> parts;
-      if (!std::apply([&](auto &...part) { return parse_property::ConsumeAnyOrder(copy, state, part...); },
-                      parts))
+      specified::detail::CombinatorParts<Maybe<Ts>...> parts;
+      if (!tuplet::apply([&](auto &...part) { return parse_property::ConsumeAnyOrder(copy, state, part...); },
+                         parts))
       {
         return null;
       }
 
       tokens = copy;
-      return std::apply([](auto &...part) { return specified::AnyOf<Ts...> {krys::move(part)...}; }, parts);
+      return tuplet::apply([](auto &...part) { return specified::AnyOf<Ts...> {krys::move(part)...}; },
+                           parts);
     }
   };
 

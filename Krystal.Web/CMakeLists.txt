@@ -44,6 +44,12 @@ target_link_libraries(Krystal.Web PUBLIC Krystal.Text)
 # Image decoders and encoders
 target_link_libraries(Krystal.Web PUBLIC Krystal.Image)
 
+# Third-party - tuplet (aggregate tuples, for the grammar combinators' parts)
+find_package(tuplet CONFIG REQUIRED)
+target_link_libraries(Krystal.Web PUBLIC tuplet::tuplet)
+# Without [[msvc::no_unique_address]]: MSVC corrupts a variant that shares its address with an empty part.
+target_compile_definitions(Krystal.Web PUBLIC TUPLET_NO_UNIQUE_ADDRESS=0)
+
 # Third-party - HarfBuzz (shaping)
 find_package(harfbuzz CONFIG REQUIRED)
 target_link_libraries(Krystal.Web PRIVATE harfbuzz::harfbuzz)
@@ -1581,6 +1587,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Combinators/AllOf.hpp
   include/Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp
   include/Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp
+  include/Krystal.Web/Css/Values/Specified/Combinators/Parts.hpp
   include/Krystal.Web/Css/Values/Specified/Concepts.hpp
   include/Krystal.Web/Css/Values/Specified/ListItem.hpp
   include/Krystal.Web/Css/Values/Specified/Number.hpp
