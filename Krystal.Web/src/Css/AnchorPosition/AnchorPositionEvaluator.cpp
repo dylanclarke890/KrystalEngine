@@ -1130,7 +1130,7 @@ namespace krys::web::css
     for (const auto *currentAncestor = anchorElement; currentAncestor;
          currentAncestor = currentAncestor->ParentElementInComposedTree())
     {
-      const auto *currentAncestorStyle = currentAncestor->GetRenderStyle();
+      const auto *currentAncestorStyle = currentAncestor->BoxStyle();
       if (!currentAncestorStyle)
       {
         continue;

@@ -49,7 +49,7 @@ namespace krys::web::css::tests
     KRYS_NODISCARD Ref<const Font> PrimaryFont(PageInFrameFixture &fixture, DOMStringView id) noexcept
     {
       (void)fixture.Document->UpdateLayout();
-      auto *style = fixture.ById(id).GetRenderStyle();
+      auto *style = fixture.ById(id).BoxStyle();
       REQUIRE(style);
       return style->GetFontCascade().PrimaryFont();
     }
@@ -58,7 +58,7 @@ namespace krys::web::css::tests
     KRYS_NODISCARD const Font &GlyphFont(PageInFrameFixture &fixture, DOMStringView id) noexcept
     {
       (void)fixture.Document->UpdateLayout();
-      auto *style = fixture.ById(id).GetRenderStyle();
+      auto *style = fixture.ById(id).BoxStyle();
       REQUIRE(style);
       auto glyphData = style->GetFontCascade().GlyphDataForCharacter(U'X', false);
       REQUIRE(glyphData.Font);

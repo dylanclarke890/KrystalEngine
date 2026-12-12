@@ -39,7 +39,7 @@ namespace krys::web::tests
       CHECK_FALSE(renderer->IsAnonymous());
       CHECK(renderer->IsRenderElement());
       CHECK_FALSE(renderer->IsRenderText());
-      CHECK(p.GetRenderStyle() == &renderer->Style());
+      CHECK(p.BoxStyle() == &renderer->Style());
       CHECK(renderer->Style().Display() == css::computed::Display::Block);
       CHECK(renderer->GetType() == RenderObject::Type::BlockFlow);
       CHECK(renderer->RenderName() == u8"RenderBlock");
@@ -64,7 +64,7 @@ namespace krys::web::tests
     {
       auto &hidden = fixture.ById(u8"hidden");
       CHECK_FALSE(hidden.Renderer());
-      CHECK_FALSE(hidden.GetRenderStyle());
+      CHECK_FALSE(hidden.BoxStyle());
 
       auto &contents = fixture.ById(u8"contents");
       CHECK_FALSE(contents.Renderer());
@@ -80,7 +80,7 @@ namespace krys::web::tests
       REQUIRE(Is<Text>(text));
       REQUIRE(text->Renderer());
       CHECK(text->Renderer()->Parent() == p.Renderer());
-      CHECK(text->GetRenderStyle() == &p.Renderer()->Style());
+      CHECK(text->BoxStyle() == &p.Renderer()->Style());
     }
 
     SECTION("A style change updates the renderer's style")

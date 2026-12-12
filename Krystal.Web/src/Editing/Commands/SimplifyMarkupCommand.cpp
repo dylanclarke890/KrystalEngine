@@ -66,7 +66,7 @@ namespace krys::web
       }
 
       RefPtr<ContainerNode> startingNode = ShareRefPtr(node->ParentNode());
-      const auto *startingStyle = startingNode->GetRenderStyle();
+      const auto *startingStyle = startingNode->BoxStyle();
       if (!startingStyle)
       {
         continue;
@@ -106,8 +106,7 @@ namespace krys::web
           break;
         }
 
-        if (css::GetDifference(*currentNode->GetRenderStyle(), *startingStyle)
-            == css::StyleDifferenceResult::Equal)
+        if (css::GetDifference(*currentNode->BoxStyle(), *startingStyle) == css::StyleDifferenceResult::Equal)
         {
           topNodeWithStartingStyle = currentNode;
         }

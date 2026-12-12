@@ -33,7 +33,7 @@ namespace krys::web::css::tests
 
     auto styleOf = [&](utf8_stringview id) noexcept -> const ComputedStyle &
     {
-      return *fixture.ById(id).GetRenderStyle();
+      return *fixture.ById(id).BoxStyle();
     };
     auto difference = [&](utf8_stringview a, utf8_stringview b) noexcept
     {

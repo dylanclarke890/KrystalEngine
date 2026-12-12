@@ -80,7 +80,7 @@ namespace krys::web::css
       return 0;
     }
 
-    return LengthOfViewportPhysicalAxisForLogicalAxis(logicalAxis, size, rootElement->GetRenderStyle());
+    return LengthOfViewportPhysicalAxisForLogicalAxis(logicalAxis, size, rootElement->BoxStyle());
   }
 
   double ComputeUnzoomedNonCalcLengthDouble(double value, LengthUnit lengthUnit, PropertyId propertyToCompute,

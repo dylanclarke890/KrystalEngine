@@ -40,7 +40,7 @@ namespace krys::web::tests
       KRYS_NODISCARD SRGBA<uint8> ColorOf(DOMStringView id) const
       {
         Document().UpdateStyleIfNeeded();
-        auto *style = ById(id).GetRenderStyle();
+        auto *style = ById(id).BoxStyle();
         REQUIRE(style);
         return style->Color().ToColourTypeLossy<SRGBA<uint8>>();
       }
@@ -81,7 +81,7 @@ namespace krys::web::tests
     CHECK(fixture.ColorOf(u8"both") == Blue);
     CHECK(fixture.ColorOf(u8"dark") == Blue);
     CHECK(fixture.ColorOf(u8"light") == Red);
-    CHECK(document.StyleColorOptions(fixture.ById(u8"both").GetRenderStyle())
+    CHECK(document.StyleColorOptions(fixture.ById(u8"both").BoxStyle())
           == css::ColorOption::UseDarkAppearance);
 
     fixture.SetHostDark(false);

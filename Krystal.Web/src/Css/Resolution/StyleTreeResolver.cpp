@@ -919,7 +919,7 @@ namespace krys::web::css
       return _computedDocumentElementStyle.get();
     }
 
-    return _document->DocumentElement()->GetRenderStyle();
+    return _document->DocumentElement()->BoxStyle();
   }
 
   auto StyleTreeResolver::BoxGeneratingParent() const noexcept -> const Parent *

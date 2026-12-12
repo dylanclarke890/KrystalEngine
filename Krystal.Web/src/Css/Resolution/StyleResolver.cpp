@@ -100,9 +100,9 @@ namespace krys::web::css
       {
         _rootElementStyle = documentElementStyle;
       }
-      else if (auto *documentElementRenderStyle = documentElement->GetRenderStyle())
+      else if (auto *documentElementBoxStyle = documentElement->BoxStyle())
       {
-        _rootElementStyle = documentElementRenderStyle;
+        _rootElementStyle = documentElementBoxStyle;
       }
       else
       {
@@ -335,7 +335,7 @@ namespace krys::web::css
       style.SetHasPseudoStyles(collector.MatchedPseudoElements());
     }
 
-    auto elementStyleRelations = CommitRelationsToRenderStyle(style, element, collector.StyleRelations());
+    auto elementStyleRelations = CommitRelationsToStyle(style, element, collector.StyleRelations());
 
     ApplyMatchedProperties(state, collector.GetMatchResult(), PropertyCascade::NormalProperties());
 

@@ -11,7 +11,7 @@ namespace krys::web::css::tests
     KRYS_NODISCARD std::string HeightOf(ResolverFixture &fixture, DOMStringView id)
     {
       (void)fixture.Document->UpdateLayout();
-      auto *style = fixture.ById(id).GetRenderStyle();
+      auto *style = fixture.ById(id).BoxStyle();
       REQUIRE(style);
       return ResolverFixture::Serialised(*style, style->Height());
     }
@@ -19,7 +19,7 @@ namespace krys::web::css::tests
     KRYS_NODISCARD std::string WidthOf(ResolverFixture &fixture, DOMStringView id)
     {
       (void)fixture.Document->UpdateLayout();
-      auto *style = fixture.ById(id).GetRenderStyle();
+      auto *style = fixture.ById(id).BoxStyle();
       REQUIRE(style);
       return ResolverFixture::Serialised(*style, style->Width());
     }

@@ -31,8 +31,8 @@
 
 namespace krys::web::css
 {
-  UniquePtr<StyleRelationList> CommitRelationsToRenderStyle(ComputedStyle &style, const web::Element &element,
-                                                            const StyleRelationList &relations) noexcept
+  UniquePtr<StyleRelationList> CommitRelationsToStyle(ComputedStyle &style, const web::Element &element,
+                                                      const StyleRelationList &relations) noexcept
   {
     UniquePtr<StyleRelationList> remainingRelations;
 

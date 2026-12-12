@@ -68,7 +68,7 @@ namespace krys::web::css
         return;
       }
 
-      auto *style = element.GetRenderStyle();
+      auto *style = element.BoxStyle();
       if (!style || (!style->EmptyState() || element.HasChildNodes()))
       {
         element.InvalidateStyleForSubtree();
@@ -133,7 +133,7 @@ namespace krys::web::css
 
     void InvalidateForFirstChildState(Element &child, bool state) noexcept
     {
-      auto *style = child.GetRenderStyle();
+      auto *style = child.BoxStyle();
       if (!style || style->FirstChildState() == state)
       {
         child.InvalidateStyleForSubtreeInternal();
@@ -142,7 +142,7 @@ namespace krys::web::css
 
     void InvalidateForLastChildState(Element &child, bool state) noexcept
     {
-      auto *style = child.GetRenderStyle();
+      auto *style = child.BoxStyle();
       if (!style || style->LastChildState() == state)
       {
         child.InvalidateStyleForSubtreeInternal();

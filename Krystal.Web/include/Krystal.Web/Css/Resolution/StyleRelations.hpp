@@ -83,8 +83,8 @@ namespace krys::web::css
   /// @return The relations left to commit to the elements once the style is applied, or null if there are
   /// none.
   KRYS_NODISCARD UniquePtr<StyleRelationList>
-    CommitRelationsToRenderStyle(ComputedStyle &style, const web::Element &element,
-                                 const StyleRelationList &relations) noexcept;
+    CommitRelationsToStyle(ComputedStyle &style, const web::Element &element,
+                           const StyleRelationList &relations) noexcept;
 
   /// @brief Copies the relation state (`:empty`, `:first-child`, `:last-child`) of @p from to @p to.
   void CopyRelations(ComputedStyle &to, const ComputedStyle &from) noexcept;

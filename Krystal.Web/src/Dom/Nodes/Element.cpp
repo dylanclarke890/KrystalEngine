@@ -2511,7 +2511,7 @@ namespace krys::web
       return GetElementRareData()->DisplayContentsOrNoneStyle();
     }
 
-    return GetRenderStyle();
+    return BoxStyle();
   }
 
   void Element::ResetComputedStyle() noexcept
@@ -4233,7 +4233,7 @@ namespace krys::web
       NodeDocument().UserActionElements().SetHovered(*this, value);
     }
 
-    if (const auto *style = GetRenderStyle(); style && css::IsNativeAppearance(style->UsedAppearance()))
+    if (const auto *style = BoxStyle(); style && css::IsNativeAppearance(style->UsedAppearance()))
     {
       if (auto *renderer = Renderer(); renderer && RenderTheme::Singleton().SupportsHover())
       {

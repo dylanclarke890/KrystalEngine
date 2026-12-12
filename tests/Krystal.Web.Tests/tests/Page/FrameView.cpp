@@ -42,7 +42,7 @@ namespace krys::web::tests
 
       KRYS_NODISCARD const css::ComputedStyle &Rendered(DOMStringView id)
       {
-        auto *style = ById(id).GetRenderStyle();
+        auto *style = ById(id).BoxStyle();
         REQUIRE(style);
         return *style;
       }
@@ -138,7 +138,7 @@ namespace krys::web::tests
       CHECK_FALSE(document->HasLivingRenderTree());
       // Its style is still resolved, without a view, but it has no renderers.
       document->UpdateStyleIfNeeded();
-      CHECK_FALSE(document->GetElementById(u8"p")->GetRenderStyle());
+      CHECK_FALSE(document->GetElementById(u8"p")->BoxStyle());
       CHECK(document->GetElementById(u8"p")->ComputedStyle());
     }
   }

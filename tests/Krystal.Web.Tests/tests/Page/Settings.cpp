@@ -32,7 +32,7 @@ namespace krys::web::tests
       document.UpdateStyleIfNeeded();
       auto fontSize = [&]
       {
-        auto *style = fixture.ById(u8"p").GetRenderStyle();
+        auto *style = fixture.ById(u8"p").BoxStyle();
         REQUIRE(style);
         return style->ComputedFontSize();
       };
@@ -78,7 +78,7 @@ namespace krys::web::tests
     CHECK(contents.RuleCount() == 4);
 
     document.UpdateStyleIfNeeded();
-    auto *style = fixture.ById(u8"p").GetRenderStyle();
+    auto *style = fixture.ById(u8"p").BoxStyle();
     REQUIRE(style);
     CHECK(style->Display() == css::computed::Display::GridLanes);
     CHECK(ResolverFixture::Serialised(*style, style->Width()) == "1px");

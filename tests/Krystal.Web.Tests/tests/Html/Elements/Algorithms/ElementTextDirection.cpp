@@ -343,7 +343,7 @@ namespace krys::web::html::tests
 
     auto direction = [](const Element &element)
     {
-      auto *style = element.GetRenderStyle();
+      auto *style = element.BoxStyle();
       REQUIRE(style);
       return style->GetWritingMode().ComputedTextDirection();
     };
@@ -376,7 +376,7 @@ namespace krys::web::html::tests
 
     auto style = [&](DOMStringView id) -> const auto &
     {
-      auto *style = fixture.ById(id).GetRenderStyle();
+      auto *style = fixture.ById(id).BoxStyle();
       REQUIRE(style);
       return *style;
     };

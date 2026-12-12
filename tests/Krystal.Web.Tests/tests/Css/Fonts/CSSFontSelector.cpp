@@ -19,7 +19,7 @@ namespace krys::web::css::tests
   {
     KRYS_NODISCARD const ComputedStyle &Rendered(ResolverFixture &fixture, DOMStringView id)
     {
-      auto *style = fixture.ById(id).GetRenderStyle();
+      auto *style = fixture.ById(id).BoxStyle();
       REQUIRE(style);
       return *style;
     }

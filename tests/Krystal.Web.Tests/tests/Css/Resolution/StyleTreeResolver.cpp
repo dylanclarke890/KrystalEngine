@@ -35,7 +35,7 @@ namespace krys::web::css::tests
 
     // Showing the document in a view resolves its style and builds its render tree.
     CHECK_FALSE(document.NeedsStyleRecalc());
-    CHECK(fixture.ById(u8"p").GetRenderStyle());
+    CHECK(fixture.ById(u8"p").BoxStyle());
 
     CHECK_FALSE(document.UpdateStyleIfNeeded());
     CHECK_FALSE(document.NeedsStyleRecalc());
@@ -51,7 +51,7 @@ namespace krys::web::css::tests
     {
       auto &none = fixture.ById(u8"none");
       // An element that has never been rendered keeps no style with display: none; it's resolved on demand.
-      CHECK_FALSE(none.GetRenderStyle());
+      CHECK_FALSE(none.BoxStyle());
       CHECK_FALSE(none.HasDisplayNone());
       CHECK_FALSE(none.ExistingComputedStyle());
       REQUIRE(none.ComputedStyle());
@@ -59,7 +59,7 @@ namespace krys::web::css::tests
 
       // Nor are its descendants resolved, but their computed style can be.
       auto &i = fixture.ById(u8"i");
-      CHECK_FALSE(i.GetRenderStyle());
+      CHECK_FALSE(i.BoxStyle());
       CHECK_FALSE(i.ExistingComputedStyle());
       CHECK_FALSE(i.ResolveComputedStyle(web::Element::ResolveComputedStyleMode::RenderedOnly));
       auto *computed = i.ComputedStyle();
@@ -71,7 +71,7 @@ namespace krys::web::css::tests
     SECTION("display: contents")
     {
       auto &c = fixture.ById(u8"c");
-      CHECK_FALSE(c.GetRenderStyle());
+      CHECK_FALSE(c.BoxStyle());
       CHECK(c.HasDisplayContents());
       REQUIRE(c.RenderOrDisplayContentsStyle());
       CHECK(c.RenderOrDisplayContentsStyle()->Display() == css::computed::Display::Contents);
@@ -95,14 +95,14 @@ namespace krys::web::css::tests
       CHECK(d.ChildNeedsStyleRecalc());
       CHECK(d.DirectChildNeedsStyleRecalc());
       CHECK(document.NeedsStyleRecalc());
-      CHECK_FALSE(span->GetRenderStyle());
+      CHECK_FALSE(span->BoxStyle());
 
       CHECK(document.UpdateStyleIfNeeded());
       CHECK(Rendered(*span).Color() == Blue);
       CHECK_FALSE(d.ChildNeedsStyleRecalc());
 
       REQUIRE_FALSE(d.RemoveChild(*span).HasException());
-      CHECK_FALSE(span->GetRenderStyle());
+      CHECK_FALSE(span->BoxStyle());
       CHECK_FALSE(span->ComputedStyle());
     }
 
@@ -125,7 +125,7 @@ namespace krys::web::css::tests
       REQUIRE_FALSE(d.SetAttribute(u8"hidden", u8"").HasException());
       CHECK(d.StyleValidity() == StyleValidity::ElementInvalid);
       document.UpdateStyleIfNeeded();
-      CHECK_FALSE(d.GetRenderStyle());
+      CHECK_FALSE(d.BoxStyle());
       CHECK(d.HasDisplayNone());
 
       d.RemoveAttribute(u8"hidden");
@@ -246,7 +246,7 @@ namespace krys::web::css::tests
     auto *beforeElement = fixture.ById(u8"q").BeforePseudoElement();
     REQUIRE(beforeElement);
     CHECK(fixture.ById(u8"q").ComputedStyle(PseudoElementIdentifier {css::PseudoElementType::Before})
-          == beforeElement->GetRenderStyle());
+          == beforeElement->BoxStyle());
     CHECK(fixture.ById(u8"q").ComputedStyle(PseudoElementIdentifier {css::PseudoElementType::Before})->Color()
           == Red);
   }
@@ -258,11 +258,11 @@ namespace krys::web::css::tests
     auto &document = *fixture.Document;
     auto &host = fixture.ById(u8"host");
     document.UpdateStyleIfNeeded();
-    REQUIRE(fixture.ById(u8"light").GetRenderStyle());
+    REQUIRE(fixture.ById(u8"light").BoxStyle());
 
     auto shadow = host.AttachShadow({}).ReleaseValue();
     // Attaching a shadow root removes the light children from the composed tree until they're slotted.
-    CHECK_FALSE(fixture.ById(u8"light").GetRenderStyle());
+    CHECK_FALSE(fixture.ById(u8"light").BoxStyle());
 
     auto style = CreateRef<HTMLStyleElement>(document);
     REQUIRE_FALSE(style->TextContent(u8"slot { color: rgb(0, 0, 255) } div { width: 5px }").HasException());
@@ -378,7 +378,7 @@ namespace krys::web::css::tests
     CHECK(update->Roots().contains(ShareRefPtr<ContainerNode>(&body)));
 
     CHECK(update->ElementStyle(s) == update->GetElementUpdate(s)->Style.get());
-    CHECK(update->ElementStyle(fixture.ById(u8"p")) == fixture.ById(u8"p").GetRenderStyle());
+    CHECK(update->ElementStyle(fixture.ById(u8"p")) == fixture.ById(u8"p").BoxStyle());
   }
 
   TEST_CASE("StyleTreeResolver: trigonometric functions of sibling-index() angles",

@@ -94,7 +94,7 @@ namespace krys::web::css
 
       auto isQueryContainer = [&](Element &element)
       {
-        const auto *style = element.GetRenderStyle();
+        const auto *style = element.BoxStyle();
         return style && style->ContainerType() != computed::ContainerType::Normal;
       };
 
@@ -128,9 +128,8 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD const ComputedStyle *
-      ComputeRenderStyleForProperty(Element &element,
-                                    const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier,
-                                    PropertyId propertyID, UniquePtr<ComputedStyle> &ownedStyle) noexcept
+      ComputeStyleForProperty(Element &element, const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier,
+                              PropertyId propertyID, UniquePtr<ComputedStyle> &ownedStyle) noexcept
     {
       if (lerp::IsAccelerated(propertyID))
       {
@@ -398,7 +397,7 @@ namespace krys::web::css
     UpdateStyleIfNeededForProperty(*element, PropertyId::Custom);
 
     const auto *style =
-      ComputeRenderStyleForProperty(*element, _pseudoElementIdentifier, PropertyId::Custom, ownedStyle);
+      ComputeStyleForProperty(*element, _pseudoElementIdentifier, PropertyId::Custom, ownedStyle);
     if (!style)
     {
       return nullptr;
@@ -465,7 +464,7 @@ namespace krys::web::css
         }
       }
 
-      style = ComputeRenderStyleForProperty(*element, _pseudoElementIdentifier, propertyID, ownedStyle);
+      style = ComputeStyleForProperty(*element, _pseudoElementIdentifier, propertyID, ownedStyle);
 
       forcedLayout = [&]
       {
@@ -495,7 +494,7 @@ namespace krys::web::css
 
     if (updateLayout == UpdateLayout::No || forcedLayout != ForcedLayout::No)
     {
-      style = ComputeRenderStyleForProperty(*element, _pseudoElementIdentifier, propertyID, ownedStyle);
+      style = ComputeStyleForProperty(*element, _pseudoElementIdentifier, propertyID, ownedStyle);
     }
 
     return style;

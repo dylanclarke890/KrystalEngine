@@ -219,7 +219,7 @@ namespace krys::web::css::tests
       auto &b1 = fixture.ById(u8"b1");
       auto width = [&](Element &element)
       {
-        auto *style = element.GetRenderStyle();
+        auto *style = element.BoxStyle();
         REQUIRE(style);
         return ResolverFixture::Serialised(*style, style->Width());
       };
@@ -244,7 +244,7 @@ namespace krys::web::css::tests
       auto &t = fixture.ById(u8"t");
       auto height = [&]
       {
-        auto *style = t.GetRenderStyle();
+        auto *style = t.BoxStyle();
         REQUIRE(style);
         return ResolverFixture::Serialised(*style, style->Height());
       };

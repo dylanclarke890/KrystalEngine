@@ -126,10 +126,10 @@ namespace krys::web::tests
     (void)fixture.Document->UpdateLayout();
 
     // A page styles the standard parts.
-    CHECK(field.PlaceholderElement()->GetRenderStyle()->Color() == Colour(Colour::blue));
+    CHECK(field.PlaceholderElement()->BoxStyle()->Color() == Colour(Colour::blue));
 
     // The internal parts are named only in the user agent sheet: a page's rule naming one isn't valid.
-    CHECK(search.CancelButtonElement()->GetRenderStyle()->Color() != Colour(Colour::red));
+    CHECK(search.CancelButtonElement()->BoxStyle()->Color() != Colour(Colour::red));
     CHECK_FALSE(
       css::SelectorParser::ParseSelectorList(u8"input::-webkit-search-cancel-button", {}).has_value());
     css::SelectorParserContext userAgentContext;

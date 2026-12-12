@@ -68,7 +68,7 @@ namespace krys::web::html
     (void)node.NodeDocument().UpdateStyleIfNeeded();
 
     // Bail out if there is neither a hidden=until-found or details ancestor.
-    if (auto *style = node.GetRenderStyle(); style && !style->AutoRevealsWhenFound())
+    if (auto *style = node.BoxStyle(); style && !style->AutoRevealsWhenFound())
     {
       return false;
     }

@@ -109,7 +109,7 @@ namespace krys::web::css
                       : containerStyle;
 
     auto &document = _element->NodeDocument();
-    auto *rootStyle = document.DocumentElement()->GetRenderStyle();
+    auto *rootStyle = document.DocumentElement()->BoxStyle();
 
     return mq::FeatureEvaluationContext {CreateWeakRef(document),
                                          ToLengthConversionData {*containerStyle, rootStyle,

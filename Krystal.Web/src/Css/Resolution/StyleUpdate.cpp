@@ -77,7 +77,7 @@ namespace krys::web::css
     {
       return update->Style.get();
     }
-    return element.GetRenderStyle();
+    return element.BoxStyle();
   }
 
   ComputedStyle *StyleUpdate::ElementStyle(const Element &element) noexcept

@@ -39,7 +39,7 @@ namespace krys::web::css::tests
   /// @brief The style @p element was rendered with, which it must have.
   KRYS_NODISCARD inline const ComputedStyle &Rendered(const Element &element)
   {
-    auto *style = element.GetRenderStyle();
+    auto *style = element.BoxStyle();
     REQUIRE(style);
     return *style;
   }

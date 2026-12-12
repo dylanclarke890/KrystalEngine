@@ -544,7 +544,7 @@ namespace krys::web
     return DynamicDowncast<web::RenderBox>(_renderer);
   }
 
-  const css::ComputedStyle *Node::GetRenderStyle() const noexcept
+  const css::ComputedStyle *Node::BoxStyle() const noexcept
   {
     auto *renderer = Renderer();
     if (!renderer)
@@ -695,7 +695,7 @@ namespace krys::web
       }
       if (IsDocumentNode())
       {
-        return GetRenderStyle();
+        return BoxStyle();
       }
       auto *element = DynamicDowncast<Element>(*this);
       if (!element)

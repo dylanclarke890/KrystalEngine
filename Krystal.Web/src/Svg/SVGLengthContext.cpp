@@ -337,7 +337,7 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD const css::ComputedStyle *RenderStyleForLengthResolving(const SVGElement *context) noexcept
+    KRYS_NODISCARD const css::ComputedStyle *StyleForLengthResolving(const SVGElement *context) noexcept
     {
       if (!context)
       {
@@ -358,7 +358,7 @@ namespace krys::web
     }
 
     KRYS_NODISCARD const css::ComputedStyle *
-      RootRenderStyleForLengthResolving(const SVGElement *svgElement) noexcept
+      RootStyleForLengthResolving(const SVGElement *svgElement) noexcept
     {
       if (!svgElement)
       {
@@ -383,13 +383,13 @@ namespace krys::web
       return {};
     }
 
-    auto *currentStyle = RenderStyleForLengthResolving(element.get());
+    auto *currentStyle = StyleForLengthResolving(element.get());
     if (!currentStyle)
     {
       return {};
     }
 
-    auto *rootStyle = RootRenderStyleForLengthResolving(element.get());
+    auto *rootStyle = RootStyleForLengthResolving(element.get());
 
     const css::ComputedStyle *parentStyle = nullptr;
     if (auto *renderer = element->Renderer())
@@ -409,7 +409,7 @@ namespace krys::web
 
   ExceptionOr<float> SVGLengthContext::ConvertValueFromUserUnitsToEXS(float value) const noexcept
   {
-    auto *style = RenderStyleForLengthResolving(Context());
+    auto *style = StyleForLengthResolving(Context());
     if (!style)
     {
       return Exception {ExceptionCode::NotSupportedError};
@@ -428,7 +428,7 @@ namespace krys::web
 
   ExceptionOr<float> SVGLengthContext::ConvertValueFromEXSToUserUnits(float value) const noexcept
   {
-    auto *style = RenderStyleForLengthResolving(Context());
+    auto *style = StyleForLengthResolving(Context());
     if (!style)
     {
       return Exception {ExceptionCode::NotSupportedError};

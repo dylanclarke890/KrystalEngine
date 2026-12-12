@@ -182,8 +182,7 @@ namespace krys::web::tests
     auto &a = fixture.ById(u8"a");
     auto HeightOf = [](web::Element &element)
     {
-      return css::tests::ResolverFixture::Serialised(*element.GetRenderStyle(),
-                                                     element.GetRenderStyle()->Height());
+      return css::tests::ResolverFixture::Serialised(*element.BoxStyle(), element.BoxStyle()->Height());
     };
     auto hoverAt = [&](int32 x, int32 y)
     {

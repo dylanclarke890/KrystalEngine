@@ -1126,7 +1126,7 @@ namespace krys::web::css
                   [&](const auto &entry)
                   {
                     auto *element = entry.second.get();
-                    auto *style = element ? element->GetRenderStyle() : nullptr;
+                    auto *style = element ? element->BoxStyle() : nullptr;
                     // Those no longer using them, or no longer here, are noted again if they do.
                     if (!style || !UsesViewportUnits(*style) || &ForNode(*element) != this)
                     {
