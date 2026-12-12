@@ -9,18 +9,16 @@
 namespace krys::web::css::specified
 {
   // <overflow-position>? [ normal | <self-position> ]
-  using AlignSelfPositioned = PositionalAlignment<OneOf<keywords::Normal, SelfPosition>>;
+  using AlignSelfPosition = PositionalAlignment<OneOf<keywords::Normal, SelfPosition>>;
 
   /// @brief How a box is aligned in its container, in the block axis.
   // <'align-self'> = auto | <overflow-position>? [ normal | <self-position> ] | stretch | <baseline-position>
   //                  | anchor-center
   // https://drafts.csswg.org/css-align/#propdef-align-self
   // https://drafts.csswg.org/css-anchor-position-1/#valdef-justify-self-anchor-center
-  struct AlignSelf : OneOf<keywords::Auto, AlignSelfPositioned, keywords::Stretch, BaselinePosition,
-                           keywords::AnchorCenter>
+  struct AlignSelf
+      : OneOf<keywords::Auto, AlignSelfPosition, keywords::Stretch, BaselinePosition, keywords::AnchorCenter>
   {
     using OneOf::OneOf;
-
-    using Positioned = AlignSelfPositioned;
   };
 }
