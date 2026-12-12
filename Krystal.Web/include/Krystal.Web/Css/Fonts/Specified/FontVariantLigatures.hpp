@@ -14,16 +14,28 @@
 namespace krys::web::css::specified
 {
   // <common-lig-values> = [ common-ligatures | no-common-ligatures ]
-  using CommonLigValues = OneOf<keywords::CommonLigatures, keywords::NoCommonLigatures>;
+  struct CommonLigValues : OneOf<keywords::CommonLigatures, keywords::NoCommonLigatures>
+  {
+    using OneOf::OneOf;
+  };
 
   // <discretionary-lig-values> = [ discretionary-ligatures | no-discretionary-ligatures ]
-  using DiscretionaryLigValues = OneOf<keywords::DiscretionaryLigatures, keywords::NoDiscretionaryLigatures>;
+  struct DiscretionaryLigValues : OneOf<keywords::DiscretionaryLigatures, keywords::NoDiscretionaryLigatures>
+  {
+    using OneOf::OneOf;
+  };
 
   // <historical-lig-values> = [ historical-ligatures | no-historical-ligatures ]
-  using HistoricalLigValues = OneOf<keywords::HistoricalLigatures, keywords::NoHistoricalLigatures>;
+  struct HistoricalLigValues : OneOf<keywords::HistoricalLigatures, keywords::NoHistoricalLigatures>
+  {
+    using OneOf::OneOf;
+  };
 
   // <contextual-alt-values> = [ contextual | no-contextual ]
-  using ContextualAltValues = OneOf<keywords::Contextual, keywords::NoContextual>;
+  struct ContextualAltValues : OneOf<keywords::Contextual, keywords::NoContextual>
+  {
+    using OneOf::OneOf;
+  };
 
   /// @brief `<common-lig-values> || <discretionary-lig-values> || <historical-lig-values> ||
   /// <contextual-alt-values>`.

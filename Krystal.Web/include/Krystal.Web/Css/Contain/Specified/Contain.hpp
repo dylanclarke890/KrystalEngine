@@ -14,7 +14,10 @@
 namespace krys::web::css::specified
 {
   // [ size | inline-size ]
-  using ContainSize = OneOf<keywords::Size, keywords::InlineSize>;
+  struct ContainSize : OneOf<keywords::Size, keywords::InlineSize>
+  {
+    using OneOf::OneOf;
+  };
 
   /// @brief `[ size | inline-size ] || layout || style || paint`.
   using ContainKeywords = AnyOf<ContainSize, keywords::Layout, keywords::Style, keywords::Paint>;

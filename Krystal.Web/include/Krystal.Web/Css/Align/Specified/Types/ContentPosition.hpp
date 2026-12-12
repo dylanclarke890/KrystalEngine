@@ -10,6 +10,9 @@ namespace krys::web::css::specified
   /// as written, and compute to them.
   // <content-position> = center | start | end | flow-start | flow-end | flex-start | flex-end
   // https://drafts.csswg.org/css-align/#typedef-content-position
-  using ContentPosition = OneOf<keywords::Center, keywords::Start, keywords::End, keywords::FlowStart,
-                                keywords::FlowEnd, keywords::FlexStart, keywords::FlexEnd>;
+  struct ContentPosition : OneOf<keywords::Center, keywords::Start, keywords::End, keywords::FlowStart,
+                                 keywords::FlowEnd, keywords::FlexStart, keywords::FlexEnd>
+  {
+    using OneOf::OneOf;
+  };
 }

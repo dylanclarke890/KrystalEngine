@@ -14,11 +14,17 @@
 namespace krys::web::css::specified
 {
   // <east-asian-variant-values> = jis78 | jis83 | jis90 | jis04 | simplified | traditional
-  using EastAsianVariantValues = OneOf<keywords::Jis78, keywords::Jis83, keywords::Jis90, keywords::Jis04,
-                                       keywords::Simplified, keywords::Traditional>;
+  struct EastAsianVariantValues : OneOf<keywords::Jis78, keywords::Jis83, keywords::Jis90, keywords::Jis04,
+                                        keywords::Simplified, keywords::Traditional>
+  {
+    using OneOf::OneOf;
+  };
 
   // <east-asian-width-values> = full-width | proportional-width
-  using EastAsianWidthValues = OneOf<keywords::FullWidth, keywords::ProportionalWidth>;
+  struct EastAsianWidthValues : OneOf<keywords::FullWidth, keywords::ProportionalWidth>
+  {
+    using OneOf::OneOf;
+  };
 
   /// @brief `<east-asian-variant-values> || <east-asian-width-values> || ruby`.
   using FontVariantEastAsianKeywords = AnyOf<EastAsianVariantValues, EastAsianWidthValues, keywords::Ruby>;

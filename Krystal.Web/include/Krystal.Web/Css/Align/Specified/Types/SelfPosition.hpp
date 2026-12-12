@@ -11,7 +11,10 @@ namespace krys::web::css::specified
   // <self-position> = center | start | end | self-start | self-end | flow-start | flow-end
   //                   | flex-start | flex-end
   // https://drafts.csswg.org/css-align/#typedef-self-position
-  using SelfPosition =
-    OneOf<keywords::Center, keywords::Start, keywords::End, keywords::SelfStart, keywords::SelfEnd,
-          keywords::FlowStart, keywords::FlowEnd, keywords::FlexStart, keywords::FlexEnd>;
+  struct SelfPosition
+      : OneOf<keywords::Center, keywords::Start, keywords::End, keywords::SelfStart, keywords::SelfEnd,
+              keywords::FlowStart, keywords::FlowEnd, keywords::FlexStart, keywords::FlexEnd>
+  {
+    using OneOf::OneOf;
+  };
 }

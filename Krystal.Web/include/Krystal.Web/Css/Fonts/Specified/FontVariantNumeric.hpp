@@ -14,13 +14,22 @@
 namespace krys::web::css::specified
 {
   // <numeric-figure-values> = [ lining-nums | oldstyle-nums ]
-  using NumericFigureValues = OneOf<keywords::LiningNums, keywords::OldstyleNums>;
+  struct NumericFigureValues : OneOf<keywords::LiningNums, keywords::OldstyleNums>
+  {
+    using OneOf::OneOf;
+  };
 
   // <numeric-spacing-values> = [ proportional-nums | tabular-nums ]
-  using NumericSpacingValues = OneOf<keywords::ProportionalNums, keywords::TabularNums>;
+  struct NumericSpacingValues : OneOf<keywords::ProportionalNums, keywords::TabularNums>
+  {
+    using OneOf::OneOf;
+  };
 
   // <numeric-fraction-values> = [ diagonal-fractions | stacked-fractions ]
-  using NumericFractionValues = OneOf<keywords::DiagonalFractions, keywords::StackedFractions>;
+  struct NumericFractionValues : OneOf<keywords::DiagonalFractions, keywords::StackedFractions>
+  {
+    using OneOf::OneOf;
+  };
 
   /// @brief `<numeric-figure-values> || <numeric-spacing-values> || <numeric-fraction-values> || ordinal ||
   /// slashed-zero`.

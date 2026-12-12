@@ -84,10 +84,33 @@ namespace krys::web::css
     };
   }
 
+  namespace detail
+  {
+    template <typename T, typename TVariant>
+    struct ParseDerivedVariant;
+
+    template <typename T, typename... Ts>
+    struct ParseDerivedVariant<T, Variant<Ts...>> : ParseFirstOf<T, Ts...>
+    {
+    };
+  }
+
   namespace traits
   {
     template <typename... Ts>
     struct Parse<Variant<Ts...>> : detail::ParseFirstOf<Variant<Ts...>, Ts...>
+    {
+    };
+
+    /// @brief A class derived from a `Variant`, such as a `OneOf`, is variant-like through it.
+    template <DerivedFromVariant T>
+    struct Shape<T> : VariantShape
+    {
+    };
+
+    /// @brief The first alternative of the `Variant` @p T derives from that the tokens start with.
+    template <DerivedFromVariant T>
+    struct Parse<T> : detail::ParseDerivedVariant<T, VariantBase<T>>
     {
     };
   }

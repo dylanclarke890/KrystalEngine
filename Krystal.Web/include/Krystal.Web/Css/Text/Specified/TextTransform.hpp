@@ -14,7 +14,10 @@
 namespace krys::web::css::specified
 {
   // [ capitalize | uppercase | lowercase ]
-  using TextTransformCase = OneOf<keywords::Capitalize, keywords::Uppercase, keywords::Lowercase>;
+  struct TextTransformCase : OneOf<keywords::Capitalize, keywords::Uppercase, keywords::Lowercase>
+  {
+    using OneOf::OneOf;
+  };
 
   /// @brief `[ capitalize | uppercase | lowercase ] || full-width || full-size-kana`.
   using TextTransformKeywords = AnyOf<TextTransformCase, keywords::FullWidth, keywords::FullSizeKana>;

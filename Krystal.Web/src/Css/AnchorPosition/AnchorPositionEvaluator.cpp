@@ -1895,7 +1895,7 @@ namespace krys::web::css
     using Positioned = typename To::Positioned;
     using Position = typename Positioned::PositionType;
     return krys::SwitchOn(
-      value.Value,
+      value,
       [&](const auto &alternative) -> Maybe<To>
       {
         using A = remove_cvref_t<decltype(alternative)>;

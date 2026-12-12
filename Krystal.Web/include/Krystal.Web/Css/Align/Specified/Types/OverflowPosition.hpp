@@ -9,5 +9,8 @@ namespace krys::web::css::specified
   /// keep its start in view (`safe`).
   // <overflow-position> = unsafe | safe
   // https://drafts.csswg.org/css-align/#typedef-overflow-position
-  using OverflowPosition = OneOf<keywords::Unsafe, keywords::Safe>;
+  struct OverflowPosition : OneOf<keywords::Unsafe, keywords::Safe>
+  {
+    using OneOf::OneOf;
+  };
 }

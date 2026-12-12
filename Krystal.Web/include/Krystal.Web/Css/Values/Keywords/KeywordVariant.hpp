@@ -27,6 +27,9 @@ namespace krys::web::css
   template <typename... Ts>
   constexpr inline bool IsKeywordVariant<Variant<Ts...>> = (detail::IsKeywordOrKeywordVariant<Ts> && ...);
 
+  template <DerivedFromVariant T>
+  constexpr inline bool IsKeywordVariant<T> = IsKeywordVariant<VariantBase<T>>;
+
   /// @brief The alternative of the keyword variant @p V that is, or holds, @p keyword, if it has one.
   template <typename V>
   requires IsKeywordVariant<V>
@@ -38,7 +41,7 @@ namespace krys::web::css
       (void)(
         [&]
         {
-          using A = std::variant_alternative_t<I, V>;
+          using A = std::variant_alternative_t<I, VariantBase<V>>;
           if constexpr (IsKeywordVariant<A>)
           {
             if (auto nested = FromKeywordId<A>(keyword))
@@ -59,7 +62,7 @@ namespace krys::web::css
           }
         }()
         || ...);
-    }(std::make_index_sequence<std::variant_size_v<V>> {});
+    }(std::make_index_sequence<std::variant_size_v<VariantBase<V>>> {});
     return result;
   }
 

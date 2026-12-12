@@ -14,7 +14,10 @@
 namespace krys::web::css::specified
 {
   // [ literal-punctuation | no-punctuation ]
-  using SpeakAsPunctuation = OneOf<keywords::LiteralPunctuation, keywords::NoPunctuation>;
+  struct SpeakAsPunctuation : OneOf<keywords::LiteralPunctuation, keywords::NoPunctuation>
+  {
+    using OneOf::OneOf;
+  };
 
   /// @brief `spell-out || digits || [ literal-punctuation | no-punctuation ]`.
   using SpeakAsKeywords = AnyOf<keywords::SpellOut, keywords::Digits, SpeakAsPunctuation>;

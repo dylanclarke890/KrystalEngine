@@ -14,7 +14,10 @@
 namespace krys::web::css::specified
 {
   // [ force-end | allow-end ]
-  using HangingPunctuationEnd = OneOf<keywords::ForceEnd, keywords::AllowEnd>;
+  struct HangingPunctuationEnd : OneOf<keywords::ForceEnd, keywords::AllowEnd>
+  {
+    using OneOf::OneOf;
+  };
 
   /// @brief `first || [ force-end | allow-end ] || last`.
   using HangingPunctuationKeywords = AnyOf<keywords::First, HangingPunctuationEnd, keywords::Last>;

@@ -14,10 +14,16 @@
 namespace krys::web::css::specified
 {
   // [ under | from-font ]
-  using TextUnderlinePositionVertical = OneOf<keywords::Under, keywords::FromFont>;
+  struct TextUnderlinePositionVertical : OneOf<keywords::Under, keywords::FromFont>
+  {
+    using OneOf::OneOf;
+  };
 
   // [ left | right ]
-  using TextUnderlinePositionSide = OneOf<keywords::Left, keywords::Right>;
+  struct TextUnderlinePositionSide : OneOf<keywords::Left, keywords::Right>
+  {
+    using OneOf::OneOf;
+  };
 
   /// @brief `[ under | from-font ] || [ left | right ]`.
   using TextUnderlinePositionKeywords = AnyOf<TextUnderlinePositionVertical, TextUnderlinePositionSide>;

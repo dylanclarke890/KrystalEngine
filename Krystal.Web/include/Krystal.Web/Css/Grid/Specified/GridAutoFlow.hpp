@@ -14,7 +14,10 @@
 namespace krys::web::css::specified
 {
   // [ row | column ]
-  using GridAutoFlowDirection = OneOf<keywords::Row, keywords::Column>;
+  struct GridAutoFlowDirection : OneOf<keywords::Row, keywords::Column>
+  {
+    using OneOf::OneOf;
+  };
 
   /// @brief `[ row | column ] || dense`.
   using GridAutoFlowKeywords = AnyOf<GridAutoFlowDirection, keywords::Dense>;

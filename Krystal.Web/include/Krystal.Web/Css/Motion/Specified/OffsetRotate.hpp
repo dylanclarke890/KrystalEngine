@@ -14,7 +14,10 @@
 namespace krys::web::css::specified
 {
   // [ auto | reverse ]
-  using OffsetRotateModifier = OneOf<keywords::Auto, keywords::Reverse>;
+  struct OffsetRotateModifier : OneOf<keywords::Auto, keywords::Reverse>
+  {
+    using OneOf::OneOf;
+  };
 
   // <'offset-rotate'> = [ auto | reverse ] || <angle>
   // https://drafts.csswg.org/motion-1/#propdef-offset-rotate

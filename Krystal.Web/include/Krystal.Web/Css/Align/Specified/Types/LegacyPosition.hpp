@@ -8,5 +8,8 @@ namespace krys::web::css::specified
   /// @brief The position that can go with `legacy` in `justify-items`.
   // left | right | center
   // https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
-  using LegacyPosition = OneOf<keywords::Left, keywords::Right, keywords::Center>;
+  struct LegacyPosition : OneOf<keywords::Left, keywords::Right, keywords::Center>
+  {
+    using OneOf::OneOf;
+  };
 }

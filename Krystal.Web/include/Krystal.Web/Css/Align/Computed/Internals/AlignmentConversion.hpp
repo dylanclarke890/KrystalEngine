@@ -73,6 +73,6 @@ namespace krys::web::css::computed
   template <typename Computed, typename Specified>
   KRYS_NODISCARD Computed ComputedAlignment(const Specified &value) noexcept
   {
-    return detail::ComputedAlignmentOf<Computed, false>(value.Value, null);
+    return detail::ComputedAlignmentOf<Computed, false>(value, null);
   }
 }

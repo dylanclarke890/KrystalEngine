@@ -7,6 +7,9 @@ namespace krys::web::css::specified
 {
   // <content-distribution> = space-between | space-around | space-evenly | stretch
   // https://drafts.csswg.org/css-align/#typedef-content-distribution
-  using ContentDistribution =
-    OneOf<keywords::SpaceBetween, keywords::SpaceAround, keywords::SpaceEvenly, keywords::Stretch>;
+  struct ContentDistribution
+      : OneOf<keywords::SpaceBetween, keywords::SpaceAround, keywords::SpaceEvenly, keywords::Stretch>
+  {
+    using OneOf::OneOf;
+  };
 }
