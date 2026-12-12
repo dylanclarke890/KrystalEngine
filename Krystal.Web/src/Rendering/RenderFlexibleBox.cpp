@@ -1675,13 +1675,13 @@ namespace krys::web
         return MainAxisIsFlexItemInlineAxis(flexItem)
                  ? flexItem.ComputePercentageLogicalHeight(TSize {percentageCrossSizeLength})
                  : AdjustBorderBoxLogicalWidthForBoxSizing(
-                     css::Evaluate<LayoutUnit>(percentageCrossSizeLength, ContentBoxWidth()));
+                     css::ToUsed<LayoutUnit>(percentageCrossSizeLength, ContentBoxWidth()));
       },
       [&](const typename TSize::Calc &calcCrossSizeLength) -> Maybe<LayoutUnit>
       {
         return MainAxisIsFlexItemInlineAxis(flexItem)
                  ? flexItem.ComputePercentageLogicalHeight(TSize {typename TSize::Calc {calcCrossSizeLength}})
-                 : AdjustBorderBoxLogicalWidthForBoxSizing(css::Evaluate<LayoutUnit>(
+                 : AdjustBorderBoxLogicalWidthForBoxSizing(css::ToUsed<LayoutUnit>(
                      calcCrossSizeLength, ContentBoxWidth(), flexItem.Style().UsedZoomForLength()));
       },
       [&](const css::keywords::Auto &) -> Maybe<LayoutUnit>

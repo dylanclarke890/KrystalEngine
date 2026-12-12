@@ -290,9 +290,8 @@ namespace krys::web::ax
     {
       tableBackgroundColor = BackgroundColorOf(*tableStyle);
       auto usedZoom = tableStyle->UsedZoomForLength();
-      tableHasBorderSpacing =
-        css::Evaluate<LayoutUnit>(tableStyle->BorderSpacing()->Width(), usedZoom) > 0
-        && css::Evaluate<LayoutUnit>(tableStyle->BorderSpacing()->Height(), usedZoom) > 0;
+      tableHasBorderSpacing = css::ToUsed<LayoutUnit>(tableStyle->BorderSpacing()->Width(), usedZoom) > 0
+                              && css::ToUsed<LayoutUnit>(tableStyle->BorderSpacing()->Height(), usedZoom) > 0;
     }
 
     uint32 cellCount = 0;

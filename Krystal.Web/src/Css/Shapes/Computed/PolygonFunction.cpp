@@ -65,7 +65,7 @@ namespace krys::web::css
     points.reserve(value.Vertices.size());
     for (const auto &vertex : value.Vertices)
     {
-      points.push_back(Evaluate<PointF>(vertex, boundingSize, zoom) + boundingLocation);
+      points.push_back(css::ToUsed<PointF>(vertex, boundingSize, zoom) + boundingLocation);
     }
     return CachedPolygonPath(points);
   }

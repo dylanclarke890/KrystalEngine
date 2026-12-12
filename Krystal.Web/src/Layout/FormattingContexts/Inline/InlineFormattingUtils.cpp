@@ -300,8 +300,7 @@ namespace krys::web::layout
       // https://drafts.csswg.org/css-text/#text-indent-property
       return {};
     }
-    return css::Evaluate<InlineLayoutUnit>(textIndentLength, availableWidth,
-                                           root.Style().UsedZoomForLength());
+    return css::ToUsed<InlineLayoutUnit>(textIndentLength, availableWidth, root.Style().UsedZoomForLength());
   }
 
   InlineLayoutUnit InlineFormattingUtils::InitialLineHeight(bool isFirstLine) const noexcept

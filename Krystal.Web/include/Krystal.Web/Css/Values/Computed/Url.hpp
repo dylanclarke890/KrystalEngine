@@ -27,8 +27,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
-#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToSpecified.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css

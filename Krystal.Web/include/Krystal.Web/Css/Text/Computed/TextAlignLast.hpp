@@ -27,7 +27,7 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextAlignLast.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
-#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 
 namespace krys::web::css
 {

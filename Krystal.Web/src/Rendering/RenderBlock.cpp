@@ -3204,7 +3204,7 @@ namespace krys::web
     {
       cw = ContentBoxLogicalWidth();
     }
-    return css::Evaluate<LayoutUnit>(Style().TextIndent().Length, cw, Style().UsedZoomForLength());
+    return css::ToUsed<LayoutUnit>(Style().TextIndent().Length, cw, Style().UsedZoomForLength());
   }
 
   void RenderBlock::OffsetForContents(LayoutPoint &offset) const noexcept

@@ -410,9 +410,9 @@ namespace krys::web::css::computed
       _function,
       [&](const computed::TranslateFunction &function)
       {
-        matrix.Translate3d(css::Evaluate<float>(function.X, borderBoxSize.Width(), zoom),
-                           css::Evaluate<float>(function.Y, borderBoxSize.Height(), zoom),
-                           css::Evaluate<float>(function.Z, zoom));
+        matrix.Translate3d(css::ToUsed<float>(function.X, borderBoxSize.Width(), zoom),
+                           css::ToUsed<float>(function.Y, borderBoxSize.Height(), zoom),
+                           css::ToUsed<float>(function.Z, zoom));
       },
       [&](const computed::ScaleFunction &function)
       { matrix.Scale3d(function.X.Value.Value, function.Y.Value.Value, function.Z.Value.Value); },
@@ -436,7 +436,7 @@ namespace krys::web::css::computed
       {
         if (const auto distance = function.Distance.TryValue())
         {
-          matrix.ApplyPerspective(std::max(1.0f, css::Evaluate<float>(*distance, zoom)));
+          matrix.ApplyPerspective(std::max(1.0f, css::ToUsed<float>(*distance, zoom)));
         }
       });
   }
@@ -448,9 +448,9 @@ namespace krys::web::css::computed
       _function,
       [&](const computed::TranslateFunction &function) -> TransformOperation
       {
-        return {TranslateOperation {css::Evaluate<float>(function.X, borderBoxSize.Width(), zoom),
-                                    css::Evaluate<float>(function.Y, borderBoxSize.Height(), zoom),
-                                    css::Evaluate<float>(function.Z, zoom)},
+        return {TranslateOperation {css::ToUsed<float>(function.X, borderBoxSize.Width(), zoom),
+                                    css::ToUsed<float>(function.Y, borderBoxSize.Height(), zoom),
+                                    css::ToUsed<float>(function.Z, zoom)},
                 _type};
       },
       [&](const computed::ScaleFunction &function) -> TransformOperation
@@ -481,7 +481,7 @@ namespace krys::web::css::computed
         return TransformOperation(PerspectiveOperation {krys::SwitchOn(
           function.Distance, [](const keywords::None &) -> Maybe<float> { return null; },
           [&](const computed::Perspective::Length &length) -> Maybe<float>
-          { return css::Evaluate<float>(length, zoom); })});
+          { return css::ToUsed<float>(length, zoom); })});
       });
   }
 }

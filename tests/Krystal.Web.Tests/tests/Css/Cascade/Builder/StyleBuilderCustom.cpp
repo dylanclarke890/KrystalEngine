@@ -154,10 +154,10 @@ namespace krys::web::css::tests
     std::ignore = Style.SetUsedZoom(2);
     ApplyInitial(PropertyId::BorderTopWidth);
     CHECK(Style.BorderTopWidth().Value.UnresolvedValue() == 3);
-    CHECK(css::Evaluate<float>(Style.BorderTopWidth(), Style.UsedZoomForLength()) == 6);
+    CHECK(css::ToUsed<float>(Style.BorderTopWidth(), Style.UsedZoomForLength()) == 6);
     ApplyInitial(PropertyId::OutlineWidth);
     CHECK(Style.OutlineWidth().Value.UnresolvedValue() == 3);
-    CHECK(css::Evaluate<float>(Style.OutlineWidth(), Style.UsedZoomForLength()) == 6);
+    CHECK(css::ToUsed<float>(Style.OutlineWidth(), Style.UsedZoomForLength()) == 6);
   }
 
   TEST_CASE_METHOD(BuilderCustomFixture, "StyleBuilderCustom: counters", "[Style][StyleBuilderCustom]")
@@ -277,7 +277,7 @@ namespace krys::web::css::tests
     {
       Apply(PropertyId::Zoom, u8"2");
       Apply(PropertyId::Zoom, u8"0");
-      CHECK(Evaluate<float>(Style.Zoom()) == 2);
+      CHECK(css::ToUsed<float>(Style.Zoom()) == 2);
       CHECK(Style.UsedZoom() == 1.5f);
     }
 
@@ -287,7 +287,7 @@ namespace krys::web::css::tests
       std::ignore = ParentStyle.SetZoom(css::computed::Zoom {3.f});
       std::ignore = ParentStyle.SetUsedZoom(1.5f);
       ApplyInherit(PropertyId::Zoom);
-      CHECK(Evaluate<float>(Style.Zoom()) == 3);
+      CHECK(css::ToUsed<float>(Style.Zoom()) == 3);
       CHECK(Style.UsedZoom() == 4.5f);
 
       ApplyInitial(PropertyId::Zoom);

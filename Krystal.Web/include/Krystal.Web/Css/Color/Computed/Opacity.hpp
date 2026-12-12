@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Css/Color/Specified/OpacityValue.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css

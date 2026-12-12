@@ -96,16 +96,16 @@ namespace krys::web::css::traits
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Evaluation<computed::BorderRadius, RoundedRect::Radii>
+  struct ToUsed<computed::BorderRadius, RoundedRect::Radii>
   {
     KRYS_NODISCARD RoundedRect::Radii operator()(const computed::BorderRadius &, SizeF, ZoomFactor) noexcept;
   };
 
   template <>
-  struct Evaluation<computed::BorderRadius, LayoutRoundedRect::Radii>
+  struct ToUsed<computed::BorderRadius, LayoutRoundedRect::Radii>
   {
     KRYS_NODISCARD LayoutRoundedRect::Radii operator()(const computed::BorderRadius &, LayoutSize,
                                                        ZoomFactor) noexcept;

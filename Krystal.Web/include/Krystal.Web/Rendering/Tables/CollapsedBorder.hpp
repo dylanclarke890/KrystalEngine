@@ -42,7 +42,7 @@ namespace krys::web
     CollapsedBorder(const css::computed::BorderSide &side, Colour colour, BorderPrecedence precedence,
                     css::ZoomFactor zoom) noexcept
         : _colour(krys::move(colour)), _transparent(side.IsTransparent()), _style(side.GetStyle()),
-          _precedence(precedence), _width(side.NonZero() ? css::Evaluate<LayoutUnit>(side.Width, zoom) : 0_lu)
+          _precedence(precedence), _width(side.NonZero() ? css::ToUsed<LayoutUnit>(side.Width, zoom) : 0_lu)
     {
     }
 

@@ -166,9 +166,9 @@ namespace krys::web
       {
         if (auto percentage = edge.TryPercentage())
         {
-          return css::Evaluate<float>(*percentage, maximumValue);
+          return css::ToUsed<float>(*percentage, maximumValue);
         }
-        return css::Evaluate<float>(*edge.TryFixed(), css::ZoomFactor {zoomFactor, 1.0f});
+        return css::ToUsed<float>(*edge.TryFixed(), css::ZoomFactor {zoomFactor, 1.0f});
       };
 
       auto rootMarginEdges = FloatBoxExtent {

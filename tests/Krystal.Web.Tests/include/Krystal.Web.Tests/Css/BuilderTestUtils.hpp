@@ -14,8 +14,9 @@
 #include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/PropertySpecified.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToSpecified.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include <string>
 

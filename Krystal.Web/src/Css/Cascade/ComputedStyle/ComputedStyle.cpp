@@ -236,11 +236,13 @@ namespace krys::web::css
     return krys::SwitchOn(
       lineHeight, [&](const keywords::Normal &) { return MetricsOfPrimaryFont().LineSpacing; },
       [&](const computed::LineHeight::Fixed &fixed)
-      { return Evaluate<LayoutUnit>(fixed, UsedZoomForLength()).ToFloat(); },
+      { return css::ToUsed<LayoutUnit>(fixed, UsedZoomForLength()).ToFloat(); },
       [&](const computed::LineHeight::Percentage &percentage)
-      { return Evaluate<LayoutUnit>(percentage, LayoutUnit {ComputedFontSize()}).ToFloat(); },
+      { return css::ToUsed<LayoutUnit>(percentage, LayoutUnit {ComputedFontSize()}).ToFloat(); },
       [&](const computed::LineHeight::Calc &calc)
-      { return Evaluate<LayoutUnit>(calc, LayoutUnit {ComputedFontSize()}, UsedZoomForLength()).ToFloat(); });
+      {
+        return css::ToUsed<LayoutUnit>(calc, LayoutUnit {ComputedFontSize()}, UsedZoomForLength()).ToFloat();
+      });
   }
 
 #pragma endregion

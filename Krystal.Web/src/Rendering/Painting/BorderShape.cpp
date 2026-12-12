@@ -69,10 +69,10 @@ namespace krys::web
                                               RectEdges<bool> closedEdges) noexcept
   {
     auto borderWidths = RectEdges<LayoutUnit> {
-      css::Evaluate<LayoutUnit>(style.BorderTopWidth(), style.UsedZoomForLength()),
-      css::Evaluate<LayoutUnit>(style.BorderRightWidth(), style.UsedZoomForLength()),
-      css::Evaluate<LayoutUnit>(style.BorderBottomWidth(), style.UsedZoomForLength()),
-      css::Evaluate<LayoutUnit>(style.BorderLeftWidth(), style.UsedZoomForLength()),
+      css::ToUsed<LayoutUnit>(style.BorderTopWidth(), style.UsedZoomForLength()),
+      css::ToUsed<LayoutUnit>(style.BorderRightWidth(), style.UsedZoomForLength()),
+      css::ToUsed<LayoutUnit>(style.BorderBottomWidth(), style.UsedZoomForLength()),
+      css::ToUsed<LayoutUnit>(style.BorderLeftWidth(), style.UsedZoomForLength()),
     };
     return ShapeForBorderRect(style, borderRect, borderWidths, closedEdges);
   }
@@ -91,8 +91,8 @@ namespace krys::web
 
     if (css::computed::HasBorderRadius(style))
     {
-      auto radii = css::Evaluate<LayoutRoundedRectRadii>(style.BorderRadii(), borderRect.Size(),
-                                                         style.UsedZoomForLength());
+      auto radii = css::ToUsed<LayoutRoundedRectRadii>(style.BorderRadii(), borderRect.Size(),
+                                                       style.UsedZoomForLength());
       radii.Scale(CalcBorderRadiiConstraintScaleFor(borderRect, radii));
 
       ClearRadiiOfOpenEdges(radii, closedEdges);
@@ -123,8 +123,8 @@ namespace krys::web
 
     if (css::computed::HasBorderRadius(style))
     {
-      auto radii = css::Evaluate<LayoutRoundedRectRadii>(style.BorderRadii(), borderRect.Size(),
-                                                         style.UsedZoomForLength());
+      auto radii = css::ToUsed<LayoutRoundedRectRadii>(style.BorderRadii(), borderRect.Size(),
+                                                       style.UsedZoomForLength());
 
       auto leftOutset = std::max(borderRect.X() - outlineBoxRect.X(), 0_lu);
       auto topOutset = std::max(borderRect.Y() - outlineBoxRect.Y(), 0_lu);
@@ -151,8 +151,8 @@ namespace krys::web
   {
     if (css::computed::HasBorderRadius(style))
     {
-      auto radii = css::Evaluate<LayoutRoundedRectRadii>(style.BorderRadii(), borderRect.Size(),
-                                                         style.UsedZoomForLength());
+      auto radii = css::ToUsed<LayoutRoundedRectRadii>(style.BorderRadii(), borderRect.Size(),
+                                                       style.UsedZoomForLength());
 
       auto leftInset = std::max(insetRect.X() - borderRect.X(), 0_lu);
       auto topInset = std::max(insetRect.Y() - borderRect.Y(), 0_lu);

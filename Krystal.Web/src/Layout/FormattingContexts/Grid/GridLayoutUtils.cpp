@@ -43,7 +43,7 @@ namespace krys::web::layout::grid_layout_utils
     // Only handle fixed length gaps for now
     if (auto fixedGap = gap.TryFixed())
     {
-      return css::Evaluate<LayoutUnit>(*fixedGap, zoom);
+      return css::ToUsed<LayoutUnit>(*fixedGap, zoom);
     }
 
     krys_debug_assert(false);
@@ -70,7 +70,7 @@ namespace krys::web::layout::grid_layout_utils
     const auto &preferredSize = inlineAxisSizes.PreferredSize;
     if (auto fixedInlineSize = preferredSize.TryFixed())
     {
-      return css::Evaluate<LayoutUnit>(*fixedInlineSize, placedGridItem.UsedZoom()) + borderAndPadding;
+      return css::ToUsed<LayoutUnit>(*fixedInlineSize, placedGridItem.UsedZoom()) + borderAndPadding;
     }
 
     if (preferredSize.IsAuto())
@@ -103,7 +103,7 @@ namespace krys::web::layout::grid_layout_utils
         auto minimumSize = LayoutUnit {};
         if (auto fixedMinimumSize = inlineAxisSizes.MinimumSize.TryFixed())
         {
-          minimumSize = css::Evaluate<LayoutUnit>(*fixedMinimumSize, usedZoom);
+          minimumSize = css::ToUsed<LayoutUnit>(*fixedMinimumSize, usedZoom);
         }
         auto maximumSize = [&]
         {
@@ -112,11 +112,11 @@ namespace krys::web::layout::grid_layout_utils
           {
             return LayoutUnit::Max();
           }
-          return css::Evaluate<LayoutUnit>(*computedMaximumSize.TryFixed(), usedZoom);
+          return css::ToUsed<LayoutUnit>(*computedMaximumSize.TryFixed(), usedZoom);
         };
 
-        auto stretchedWidth = columnsSize() - css::Evaluate<LayoutUnit>(*marginStart.TryFixed(), usedZoom)
-                              - css::Evaluate<LayoutUnit>(*marginEnd.TryFixed(), usedZoom) - borderAndPadding;
+        auto stretchedWidth = columnsSize() - css::ToUsed<LayoutUnit>(*marginStart.TryFixed(), usedZoom)
+                              - css::ToUsed<LayoutUnit>(*marginEnd.TryFixed(), usedZoom) - borderAndPadding;
         return std::max(minimumSize, std::min(maximumSize(), stretchedWidth));
       }
 
@@ -135,7 +135,7 @@ namespace krys::web::layout::grid_layout_utils
     const auto &blockAxisSizes = placedGridItem.BlockAxisSizes();
     if (auto fixedBlockSize = blockAxisSizes.PreferredSize.TryFixed())
     {
-      return css::Evaluate<LayoutUnit>(*fixedBlockSize, placedGridItem.UsedZoom());
+      return css::ToUsed<LayoutUnit>(*fixedBlockSize, placedGridItem.UsedZoom());
     }
 
     // FIXME: Not implemented yet.

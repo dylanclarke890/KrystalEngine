@@ -739,10 +739,10 @@ namespace krys::web::layout_integration
     auto &style = renderer.Style();
 
     auto borderWidths =
-      RectEdges<LayoutUnit> {css::Evaluate<LayoutUnit>(style.BorderTopWidth(), style.UsedZoomForLength()),
-                             css::Evaluate<LayoutUnit>(style.BorderRightWidth(), style.UsedZoomForLength()),
-                             css::Evaluate<LayoutUnit>(style.BorderBottomWidth(), style.UsedZoomForLength()),
-                             css::Evaluate<LayoutUnit>(style.BorderLeftWidth(), style.UsedZoomForLength())};
+      RectEdges<LayoutUnit> {css::ToUsed<LayoutUnit>(style.BorderTopWidth(), style.UsedZoomForLength()),
+                             css::ToUsed<LayoutUnit>(style.BorderRightWidth(), style.UsedZoomForLength()),
+                             css::ToUsed<LayoutUnit>(style.BorderBottomWidth(), style.UsedZoomForLength()),
+                             css::ToUsed<LayoutUnit>(style.BorderLeftWidth(), style.UsedZoomForLength())};
 
     if (!isIntrinsicWidthMode)
     {

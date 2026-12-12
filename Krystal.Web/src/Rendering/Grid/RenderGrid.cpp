@@ -1214,12 +1214,12 @@ namespace krys::web
         [&](const css::computed::MaximumSize::Percentage &percentageMaxSize) -> Maybe<LayoutUnit>
         {
           return adjustForBoxSizing(
-            css::Evaluate<LayoutUnit>(percentageMaxSize, containingBlockAvailableSize()));
+            css::ToUsed<LayoutUnit>(percentageMaxSize, containingBlockAvailableSize()));
         },
         [&](const css::computed::MaximumSize::Calc &calcMaxSize) -> Maybe<LayoutUnit>
         {
-          return adjustForBoxSizing(css::Evaluate<LayoutUnit>(calcMaxSize, containingBlockAvailableSize(),
-                                                              Style().UsedZoomForLength()));
+          return adjustForBoxSizing(css::ToUsed<LayoutUnit>(calcMaxSize, containingBlockAvailableSize(),
+                                                            Style().UsedZoomForLength()));
         },
         [&](const auto &) -> Maybe<LayoutUnit> { return {}; });
 
@@ -1241,12 +1241,12 @@ namespace krys::web
         [&](const css::computed::MinimumSize::Percentage &percentageMinSize) -> Maybe<LayoutUnit>
         {
           return adjustForBoxSizing(
-            css::Evaluate<LayoutUnit>(percentageMinSize, containingBlockAvailableSize()));
+            css::ToUsed<LayoutUnit>(percentageMinSize, containingBlockAvailableSize()));
         },
         [&](const css::computed::MinimumSize::Calc &calcMinSize) -> Maybe<LayoutUnit>
         {
-          return adjustForBoxSizing(css::Evaluate<LayoutUnit>(calcMinSize, containingBlockAvailableSize(),
-                                                              Style().UsedZoomForLength()));
+          return adjustForBoxSizing(css::ToUsed<LayoutUnit>(calcMinSize, containingBlockAvailableSize(),
+                                                            Style().UsedZoomForLength()));
         },
         [&](const auto &) -> Maybe<LayoutUnit>
         {

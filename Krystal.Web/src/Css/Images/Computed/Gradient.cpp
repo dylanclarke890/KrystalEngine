@@ -104,7 +104,7 @@ namespace krys::web::css
         {
           return 0.0f;
         }
-        return css::Evaluate<float>(calc, gradientLength, zoom) / gradientLength;
+        return css::ToUsed<float>(calc, gradientLength, zoom) / gradientLength;
       });
   }
 
@@ -123,7 +123,7 @@ namespace krys::web::css
       [](const typename computed::AnglePercentage<>::Percentage &percentage) -> Maybe<float>
       { return static_cast<float>(percentage.Value / 100.0); },
       [&](const typename computed::AnglePercentage<>::Calc &calc) -> Maybe<float>
-      { return css::Evaluate<float>(calc, 100.0f); });
+      { return css::ToUsed<float>(calc, 100.0f); });
   }
 
   struct ResolvedGradientStop
@@ -805,7 +805,7 @@ namespace krys::web::css
   KRYS_NODISCARD static float ResolveRadius(const computed::LengthPercentage<NonNegative> &radius,
                                             float widthOrHeight, ZoomFactor zoom) noexcept
   {
-    return Evaluate<float>(radius, widthOrHeight, zoom);
+    return css::ToUsed<float>(radius, widthOrHeight, zoom);
   }
 
   struct DistanceToCorner
@@ -968,7 +968,7 @@ namespace krys::web::css
 
     auto computeCenterPoint = [&](const Maybe<computed::Position> &position) -> PointF
     {
-      return position ? Evaluate<PointF>(*position, size, style.UsedZoomForLength())
+      return position ? css::ToUsed<PointF>(*position, size, style.UsedZoomForLength())
                       : PointF {size.Width() / 2, size.Height() / 2};
     };
 
@@ -1092,7 +1092,7 @@ namespace krys::web::css
 
     auto computeCenterPoint = [&](const Maybe<computed::Position> &position) -> PointF
     {
-      return position ? Evaluate<PointF>(*position, size, style.UsedZoomForLength())
+      return position ? css::ToUsed<PointF>(*position, size, style.UsedZoomForLength())
                       : PointF {size.Width() / 2, size.Height() / 2};
     };
 

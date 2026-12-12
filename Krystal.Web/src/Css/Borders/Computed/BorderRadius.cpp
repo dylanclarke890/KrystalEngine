@@ -33,26 +33,29 @@ namespace krys::web::css
 {
   using namespace literals;
 
-  RoundedRect::Radii Evaluation<computed::BorderRadius, RoundedRect::Radii>::operator()(
-    const computed::BorderRadius &value, SizeF referenceSize, ZoomFactor token) noexcept
+  namespace traits
   {
-    return {
-      Evaluate<SizeF>(value.TopLeft(), referenceSize, token),
-      Evaluate<SizeF>(value.TopRight(), referenceSize, token),
-      Evaluate<SizeF>(value.BottomLeft(), referenceSize, token),
-      Evaluate<SizeF>(value.BottomRight(), referenceSize, token),
-    };
-  }
+    RoundedRect::Radii ToUsed<computed::BorderRadius, RoundedRect::Radii>::operator()(
+      const computed::BorderRadius &value, SizeF referenceSize, ZoomFactor token) noexcept
+    {
+      return {
+        css::ToUsed<SizeF>(value.TopLeft(), referenceSize, token),
+        css::ToUsed<SizeF>(value.TopRight(), referenceSize, token),
+        css::ToUsed<SizeF>(value.BottomLeft(), referenceSize, token),
+        css::ToUsed<SizeF>(value.BottomRight(), referenceSize, token),
+      };
+    }
 
-  LayoutRoundedRect::Radii Evaluation<computed::BorderRadius, LayoutRoundedRect::Radii>::operator()(
-    const computed::BorderRadius &value, LayoutSize referenceSize, ZoomFactor token) noexcept
-  {
-    return {
-      Evaluate<LayoutSize>(value.TopLeft(), referenceSize, token),
-      Evaluate<LayoutSize>(value.TopRight(), referenceSize, token),
-      Evaluate<LayoutSize>(value.BottomLeft(), referenceSize, token),
-      Evaluate<LayoutSize>(value.BottomRight(), referenceSize, token),
-    };
+    LayoutRoundedRect::Radii ToUsed<computed::BorderRadius, LayoutRoundedRect::Radii>::operator()(
+      const computed::BorderRadius &value, LayoutSize referenceSize, ZoomFactor token) noexcept
+    {
+      return {
+        css::ToUsed<LayoutSize>(value.TopLeft(), referenceSize, token),
+        css::ToUsed<LayoutSize>(value.TopRight(), referenceSize, token),
+        css::ToUsed<LayoutSize>(value.BottomLeft(), referenceSize, token),
+        css::ToUsed<LayoutSize>(value.BottomRight(), referenceSize, token),
+      };
+    }
   }
 }
 

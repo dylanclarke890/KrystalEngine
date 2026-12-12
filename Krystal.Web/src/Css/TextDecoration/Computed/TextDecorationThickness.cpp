@@ -50,7 +50,7 @@ namespace krys::web::css::computed
       [&](const keywords::Auto &) { return style.ComputedFontSize() / css::textDecorationBaseFontSize; },
       [&](const keywords::FromFont &) { return style.MetricsOfPrimaryFont().UnderlineThickness.value_or(0); },
       [&](const TextDecorationThicknessLength &length)
-      { return css::Evaluate<float>(length, style.ComputedFontSize(), style.UsedZoomForLength()); });
+      { return css::ToUsed<float>(length, style.ComputedFontSize(), style.UsedZoomForLength()); });
   }
 }
 

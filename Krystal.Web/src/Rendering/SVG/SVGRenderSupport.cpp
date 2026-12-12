@@ -92,7 +92,7 @@ namespace krys::web
 
     RectF adjustedRect = rect;
     adjustedRect.Inflate(
-      css::Evaluate<float>(renderer.Style().OutlineWidth(), renderer.Style().UsedZoomForLength()));
+      css::ToUsed<float>(renderer.Style().OutlineWidth(), renderer.Style().UsedZoomForLength()));
 
     // Translate to coords in our parent renderer, and then call computeFloatVisibleRectInContainer() on our
     // parent.

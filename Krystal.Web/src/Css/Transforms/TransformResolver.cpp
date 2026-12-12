@@ -58,7 +58,7 @@ namespace krys::web::css
     Point3F originTranslate;
     originTranslate.SetXY(
       boundingBox.Location()
-      + Evaluate<PointF>(style.TransformOrigin().XY(), boundingBox.Size(), style.UsedZoomForLength()));
+      + css::ToUsed<PointF>(style.TransformOrigin().XY(), boundingBox.Size(), style.UsedZoomForLength()));
     originTranslate.SetZ(style.TransformOriginZ().ResolveZoom(style.UsedZoomForLength()));
     return originTranslate;
   }
@@ -72,7 +72,7 @@ namespace krys::web::css
                                                      const RectF &boundingBox) noexcept
   {
     return boundingBox.Location()
-           + Evaluate<PointF>(style.PerspectiveOrigin(), boundingBox.Size(), style.UsedZoomForLength());
+           + css::ToUsed<PointF>(style.PerspectiveOrigin(), boundingBox.Size(), style.UsedZoomForLength());
   }
 
   PointF TransformResolver::ComputePerspectiveOrigin(const RectF &boundingBox) const noexcept
@@ -201,10 +201,10 @@ namespace krys::web::css
     auto transformBox = _style.TransformBox();
 
     auto offsetDistance =
-      Evaluate<float>(_style.OffsetDistance(), offsetPath->Length(), _style.UsedZoomForLength());
+      css::ToUsed<float>(_style.OffsetDistance(), offsetPath->Length(), _style.UsedZoomForLength());
     auto offsetAnchor = krys::SwitchOn(
       _style.OffsetAnchor(), [&](const computed::Position &position) -> Maybe<PointF>
-      { return Evaluate<PointF>(position, boundingBox.Size(), _style.UsedZoomForLength()); },
+      { return css::ToUsed<PointF>(position, boundingBox.Size(), _style.UsedZoomForLength()); },
       [&](const keywords::Auto &) -> Maybe<PointF> { return null; });
     auto offsetRotate = _style.OffsetRotate().GetAngle().Value;
     auto offsetRotateHasAuto = _style.OffsetRotate().HasAuto();

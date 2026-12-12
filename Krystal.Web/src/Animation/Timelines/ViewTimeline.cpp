@@ -480,24 +480,24 @@ namespace krys::web
 
       if (_insets.Start().IsAuto())
       {
-        insetStart = css::Evaluate<float>(scrollPadding(PaddingEdge::Start), scrollContainerSize,
-                                          sourceRenderer->Style().UsedZoomForLength());
-      }
-      else
-      {
-        insetStart = css::Evaluate<float>(_insets.Start(), scrollContainerSize,
-                                          subjectRenderer->Style().UsedZoomForLength());
-      }
-
-      if (_insets.End().IsAuto())
-      {
-        insetEnd = css::Evaluate<float>(scrollPadding(PaddingEdge::End), scrollContainerSize,
+        insetStart = css::ToUsed<float>(scrollPadding(PaddingEdge::Start), scrollContainerSize,
                                         sourceRenderer->Style().UsedZoomForLength());
       }
       else
       {
-        insetEnd = css::Evaluate<float>(_insets.End(), scrollContainerSize,
+        insetStart = css::ToUsed<float>(_insets.Start(), scrollContainerSize,
                                         subjectRenderer->Style().UsedZoomForLength());
+      }
+
+      if (_insets.End().IsAuto())
+      {
+        insetEnd = css::ToUsed<float>(scrollPadding(PaddingEdge::End), scrollContainerSize,
+                                      sourceRenderer->Style().UsedZoomForLength());
+      }
+      else
+      {
+        insetEnd = css::ToUsed<float>(_insets.End(), scrollContainerSize,
+                                      subjectRenderer->Style().UsedZoomForLength());
       }
 
       StickinessAdjustmentData stickyData;
@@ -734,7 +734,7 @@ namespace krys::web
         IntervalForTimelineRangeName(data, rangeToConvert.GetName());
       auto conversionRange = conversionRangeEnd - conversionRangeStart;
       auto convertedValue =
-        css::Evaluate<float>(rangeToConvert.GetOffset(), static_cast<float>(conversionRange), zoom);
+        css::ToUsed<float>(rangeToConvert.GetOffset(), static_cast<float>(conversionRange), zoom);
       auto position = conversionRangeStart + convertedValue;
       return (position - data.RangeStart) / timelineRange;
     };
@@ -759,7 +759,7 @@ namespace krys::web
     {
       auto mappedOffset = MapOffsetToTimelineRange(
         data, rangeToConvert.GetName(), [&](float subjectRange) -> double
-        { return css::Evaluate<float>(rangeToConvert.GetOffset(), subjectRange, zoom); });
+        { return css::ToUsed<float>(rangeToConvert.GetOffset(), subjectRange, zoom); });
       return WebAnimationTime::FromPercentage(mappedOffset * 100);
     };
 

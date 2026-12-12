@@ -41,7 +41,7 @@ namespace krys::web::css
     return krys::SwitchOn(
       value, [](const computed::TabSize::Spaces &spaces) { return web::TabSize::Spaces(spaces.Value); },
       [&](const computed::TabSize::Length &length)
-      { return web::TabSize::Pixels(Evaluate<float>(length, zoom)); });
+      { return web::TabSize::Pixels(css::ToUsed<float>(length, zoom)); });
   }
 
   Maybe<web::TabSize> UsedTabSize(const computed::TabSize &tabSize, bool collapseWhiteSpace,

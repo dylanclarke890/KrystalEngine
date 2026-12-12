@@ -26,33 +26,34 @@ namespace krys::web::css::tests
 
   TEST_CASE("Style evaluation: leaf types", "[Style][NumberEvaluation]")
   {
-    CHECK(Evaluate<float>(css::computed::Length<> {12.0f}, ZoomFactor {1.0f, 1.0f}) == 12.0f);
-    CHECK(Evaluate<float>(css::computed::Length<> {12.0f}, 100.0f, ZoomFactor {1.0f, 1.0f}) == 12.0f);
-    CHECK(Evaluate<float>(css::computed::Length<css::All> {12.0f}, ZoomFactor {2.0f, 1.0f}) == 24.0f);
-    CHECK(Evaluate<float>(css::computed::Percentage<> {50}) == 0.5f);
-    CHECK(Evaluate<float>(css::computed::Percentage<> {50}, 200.0f) == 100.0f);
-    CHECK(Evaluate<double>(css::computed::Number<> {2.5}) == 2.5);
-    CHECK(Evaluate<double>(css::computed::Angle<> {90}, 1.0) == 90.0);
-    CHECK(
-      Evaluate<double>(css::computed::NumberOrPercentageResolvedToNumber<> {css::computed::Percentage<> {50}})
-      == 0.5);
-    CHECK(Evaluate<LayoutUnit>(css::computed::Percentage<> {50}, LayoutUnit(10)) == LayoutUnit(5));
+    CHECK(css::ToUsed<float>(css::computed::Length<> {12.0f}, ZoomFactor {1.0f, 1.0f}) == 12.0f);
+    CHECK(css::ToUsed<float>(css::computed::Length<> {12.0f}, 100.0f, ZoomFactor {1.0f, 1.0f}) == 12.0f);
+    CHECK(css::ToUsed<float>(css::computed::Length<css::All> {12.0f}, ZoomFactor {2.0f, 1.0f}) == 24.0f);
+    CHECK(css::ToUsed<float>(css::computed::Percentage<> {50}) == 0.5f);
+    CHECK(css::ToUsed<float>(css::computed::Percentage<> {50}, 200.0f) == 100.0f);
+    CHECK(css::ToUsed<double>(css::computed::Number<> {2.5}) == 2.5);
+    CHECK(css::ToUsed<double>(css::computed::Angle<> {90}, 1.0) == 90.0);
+    CHECK(css::ToUsed<double>(
+            css::computed::NumberOrPercentageResolvedToNumber<> {css::computed::Percentage<> {50}})
+          == 0.5);
+    CHECK(css::ToUsed<LayoutUnit>(css::computed::Percentage<> {50}, LayoutUnit(10)) == LayoutUnit(5));
   }
 
   TEST_CASE("Style evaluation: length-percentage", "[Style][NumberEvaluation]")
   {
-    CHECK(Evaluate<float>(css::computed::LengthPercentage<> {css::computed::Length<> {4.0f}}, 100.0f,
-                          ZoomFactor {1.0f, 1.0f})
+    CHECK(css::ToUsed<float>(css::computed::LengthPercentage<> {css::computed::Length<> {4.0f}}, 100.0f,
+                             ZoomFactor {1.0f, 1.0f})
           == 4.0f);
-    CHECK(Evaluate<float>(css::computed::LengthPercentage<> {PercentageFloat {25.0f}}, 200.0f,
-                          ZoomFactor {1.0f, 1.0f})
+    CHECK(css::ToUsed<float>(css::computed::LengthPercentage<> {PercentageFloat {25.0f}}, 200.0f,
+                             ZoomFactor {1.0f, 1.0f})
           == 50.0f);
-    CHECK(Evaluate<float>(CalcLengthPercentage(10, 50), 100.0f, ZoomFactor {1.0f, 1.0f}) == 60.0f);
-    CHECK(Evaluate<float>(css::computed::LengthPercentage<css::All> {css::computed::Length<css::All> {4.0f}},
-                          100.0f, ZoomFactor {2.0f, 1.0f})
-          == 8.0f);
-    CHECK(Evaluate<LayoutUnit>(css::computed::LengthPercentage<> {PercentageFloat {50.0f}}, LayoutUnit(20),
-                               ZoomFactor {1.0f, 1.0f})
+    CHECK(css::ToUsed<float>(CalcLengthPercentage(10, 50), 100.0f, ZoomFactor {1.0f, 1.0f}) == 60.0f);
+    CHECK(
+      css::ToUsed<float>(css::computed::LengthPercentage<css::All> {css::computed::Length<css::All> {4.0f}},
+                         100.0f, ZoomFactor {2.0f, 1.0f})
+      == 8.0f);
+    CHECK(css::ToUsed<LayoutUnit>(css::computed::LengthPercentage<> {PercentageFloat {50.0f}}, LayoutUnit(20),
+                                  ZoomFactor {1.0f, 1.0f})
           == LayoutUnit(10));
   }
 
@@ -61,19 +62,21 @@ namespace krys::web::css::tests
     const css::SpaceSeparated<css::XAndY<css::computed::LengthPercentage<>>> point {
       css::computed::LengthPercentage<> {css::computed::Length<> {5.0f}},
       css::computed::LengthPercentage<> {PercentageFloat {50.0f}}};
-    CHECK(Evaluate<PointF>(point, SizeF {100.0f, 40.0f}, ZoomFactor {1.0f, 1.0f}) == PointF {5.0f, 20.0f});
-    CHECK(Evaluate<LayoutPoint>(point, LayoutSize {100, 40}, ZoomFactor {1.0f, 1.0f}) == LayoutPoint {5, 20});
+    CHECK(css::ToUsed<PointF>(point, SizeF {100.0f, 40.0f}, ZoomFactor {1.0f, 1.0f}) == PointF {5.0f, 20.0f});
+    CHECK(css::ToUsed<LayoutPoint>(point, LayoutSize {100, 40}, ZoomFactor {1.0f, 1.0f})
+          == LayoutPoint {5, 20});
 
     const css::SpaceSeparated<css::WidthAndHeight<css::computed::LengthPercentage<>>> size {
       css::computed::LengthPercentage<> {PercentageFloat {25.0f}},
       css::computed::LengthPercentage<> {css::computed::Length<> {3.0f}}};
-    CHECK(Evaluate<SizeF>(size, SizeF {100.0f, 40.0f}, ZoomFactor {1.0f, 1.0f}) == SizeF {25.0f, 3.0f});
-    CHECK(Evaluate<LayoutSize>(size, LayoutSize {100, 40}, ZoomFactor {1.0f, 1.0f}) == LayoutSize {25, 3});
+    CHECK(css::ToUsed<SizeF>(size, SizeF {100.0f, 40.0f}, ZoomFactor {1.0f, 1.0f}) == SizeF {25.0f, 3.0f});
+    CHECK(css::ToUsed<LayoutSize>(size, LayoutSize {100, 40}, ZoomFactor {1.0f, 1.0f}) == LayoutSize {25, 3});
 
     const css::SpaceSeparated<css::Coalescing<css::WidthAndHeight<css::computed::LengthPercentage<>>>>
       minimal {css::computed::LengthPercentage<> {PercentageFloat {25.0f}},
                css::computed::LengthPercentage<> {PercentageFloat {25.0f}}};
-    CHECK(Evaluate<SizeF>(minimal, SizeF {100.0f, 40.0f}, ZoomFactor {1.0f, 1.0f}) == SizeF {25.0f, 10.0f});
+    CHECK(css::ToUsed<SizeF>(minimal, SizeF {100.0f, 40.0f}, ZoomFactor {1.0f, 1.0f})
+          == SizeF {25.0f, 10.0f});
   }
 
   TEST_CASE("Style evaluation: reflection", "[Style][NumberEvaluation]")
@@ -85,10 +88,10 @@ namespace krys::web::css::tests
 
     auto reflectedLength = Reflect(css::computed::LengthPercentage<> {css::computed::Length<> {10.0f}});
     REQUIRE(reflectedLength.HoldsAlternative<css::computed::LengthPercentage<>::Calc>());
-    CHECK(Evaluate<float>(reflectedLength, 200.0f, ZoomFactor {1.0f, 1.0f}) == 190.0f);
+    CHECK(css::ToUsed<float>(reflectedLength, 200.0f, ZoomFactor {1.0f, 1.0f}) == 190.0f);
 
     auto reflectedCalc = Reflect(CalcLengthPercentage(10, 10));
-    CHECK(Evaluate<float>(reflectedCalc, 100.0f, ZoomFactor {1.0f, 1.0f}) == 80.0f);
+    CHECK(css::ToUsed<float>(reflectedCalc, 100.0f, ZoomFactor {1.0f, 1.0f}) == 80.0f);
 
     // Sums.
     const css::computed::LengthPercentage<> zero {css::computed::Length<> {0.0f}};
@@ -109,10 +112,10 @@ namespace krys::web::css::tests
     auto mixed = ReflectSum(css::computed::LengthPercentage<> {css::computed::Length<> {10.0f}},
                             css::computed::LengthPercentage<> {PercentageFloat {30.0f}});
     REQUIRE(mixed.HoldsAlternative<css::computed::LengthPercentage<>::Calc>());
-    CHECK(Evaluate<float>(mixed, 100.0f, ZoomFactor {1.0f, 1.0f}) == 60.0f);
+    CHECK(css::ToUsed<float>(mixed, 100.0f, ZoomFactor {1.0f, 1.0f}) == 60.0f);
 
     auto onlyB = ReflectSum(zero, css::computed::LengthPercentage<> {css::computed::Length<> {10.0f}});
-    CHECK(Evaluate<float>(onlyB, 100.0f, ZoomFactor {1.0f, 1.0f}) == 90.0f);
+    CHECK(css::ToUsed<float>(onlyB, 100.0f, ZoomFactor {1.0f, 1.0f}) == 90.0f);
   }
 
   TEST_CASE("Style blending: numerics", "[Style][NumberBlending]")
@@ -166,20 +169,20 @@ namespace krys::web::css::tests
     // Mixed non-zero values become calc.
     auto mixed = css::Blend(length10, percentage40, half);
     REQUIRE(mixed.HoldsAlternative<css::computed::LengthPercentage<>::Calc>());
-    CHECK(Evaluate<float>(mixed, 100.0f, ZoomFactor {1.0f, 1.0f}) == 25.0f);
+    CHECK(css::ToUsed<float>(mixed, 100.0f, ZoomFactor {1.0f, 1.0f}) == 25.0f);
 
     // Accumulation adds instead.
     auto added = css::Blend(length10, percentage40, BlendingContext(0.5, false, CompositeOperation::Add));
     REQUIRE(added.HoldsAlternative<css::computed::LengthPercentage<>::Calc>());
-    CHECK(Evaluate<float>(added, 100.0f, ZoomFactor {1.0f, 1.0f}) == 50.0f);
+    CHECK(css::ToUsed<float>(added, 100.0f, ZoomFactor {1.0f, 1.0f}) == 50.0f);
   }
 
   TEST_CASE("Style evaluation through wrappers", "[Style][Types]")
   {
-    CHECK(Evaluate<double>(
+    CHECK(css::ToUsed<double>(
             Variant<css::computed::Number<>, css::computed::Percentage<>> {css::computed::Number<> {2}})
           == 2.0);
-    CHECK(Evaluate<double>(
+    CHECK(css::ToUsed<double>(
             Variant<css::computed::Number<>, css::computed::Percentage<>> {css::computed::Percentage<> {50}},
             10.0)
           == 5.0);

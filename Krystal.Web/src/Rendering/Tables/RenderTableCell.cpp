@@ -449,7 +449,7 @@ namespace krys::web
         return colWidth;
       }
 
-      colWidthSum += css::Evaluate<LayoutUnit>(*fixedColWidth, tableCol->Style().UsedZoomForLength());
+      colWidthSum += css::ToUsed<LayoutUnit>(*fixedColWidth, tableCol->Style().UsedZoomForLength());
       tableCol = tableCol->NextColumn();
       // If no next <col> tag found for the span we just return what we have for now.
       if (!tableCol)
@@ -506,7 +506,7 @@ namespace krys::web
       // even in strict mode, so do not make this a quirk. Affected the top
       // of hiptop.com.
       _minPreferredLogicalWidth =
-        std::max(css::Evaluate<LayoutUnit>(*fixedLogicalWidth, usedZoom), _minPreferredLogicalWidth);
+        std::max(css::ToUsed<LayoutUnit>(*fixedLogicalWidth, usedZoom), _minPreferredLogicalWidth);
     }
   }
 
@@ -651,7 +651,7 @@ namespace krys::web
       return usedLogicalSize;
     }
 
-    auto computedLogicaSize = css::Evaluate<LayoutUnit>(specifiedSize, 0_lu, Style().UsedZoomForLength());
+    auto computedLogicaSize = css::ToUsed<LayoutUnit>(specifiedSize, 0_lu, Style().UsedZoomForLength());
     // In strict mode, box-sizing: content-box do the right thing and actually add in the border and padding.
     // Call ComputedCSSPadding* directly to avoid including implicitPadding.
     if (!GetDocument().InQuirksMode() && Style().BoxSizing() != css::computed::BoxSizing::BorderBox)

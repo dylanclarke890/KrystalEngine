@@ -46,7 +46,7 @@ namespace krys::web::css
     double value;
     if (auto parameter = filter.Value)
     {
-      value = Evaluate<double>(ToComputed(*parameter, state));
+      value = css::ToUsed<double>(ToComputed(*parameter, state));
     }
     else
     {

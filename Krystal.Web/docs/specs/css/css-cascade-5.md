@@ -102,7 +102,7 @@ Status: reviewed (2026-12-11)
 ### [4.5. Used Values](https://drafts.csswg.org/css-cascade-5/#used)
 
 Status: reviewed (2026-12-11)
-> Code: layout, with css::Evaluate for numeric values (docs/ARCHITECTURE.md).
+> Code: layout, with css::ToUsed for numeric values (docs/ARCHITECTURE.md).
 
 - [x] [used value](https://drafts.csswg.org/css-cascade-5/#used-value) — The used value is the result of taking the computed value and completing any remaining calculations to make it the absolute theoretical value used in the formatting of the document.
 

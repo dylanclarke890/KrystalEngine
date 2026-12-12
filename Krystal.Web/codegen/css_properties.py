@@ -4936,7 +4936,7 @@ class GenerateComputedStyleStorage:
             ExtraMember(
                 "float",
                 "UsedZoom",
-                "css::Evaluate<float>(css::computed::InitialZoom())",
+                "css::ToUsed<float>(css::computed::InitialZoom())",
                 "Krystal.Web/Css/Viewport/Computed/Zoom.hpp",
             ),
             ExtraMember("float", "DeviceScaleFactor", "1.0f", "Krystal.Core/Enum.hpp"),

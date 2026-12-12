@@ -86,12 +86,12 @@ namespace krys::web::layout
         {
           if (auto fixedPropertyValue = propertyValue.TryFixed())
           {
-            return css::Evaluate<LayoutUnit>(*fixedPropertyValue, style.UsedZoomForLength());
+            return css::ToUsed<LayoutUnit>(*fixedPropertyValue, style.UsedZoomForLength());
           }
 
           if (propertyValue.IsSpecified() && availableSize)
           {
-            return css::Evaluate<LayoutUnit>(propertyValue, *availableSize, style.UsedZoomForLength());
+            return css::ToUsed<LayoutUnit>(propertyValue, *availableSize, style.UsedZoomForLength());
           }
           return {};
         };

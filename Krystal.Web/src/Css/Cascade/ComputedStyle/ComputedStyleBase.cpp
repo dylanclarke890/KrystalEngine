@@ -308,7 +308,7 @@ namespace krys::web::css
     auto fontSize = fontCascade.Size();
 
     auto newLetterSpacing =
-      Evaluate<float>(_inheritedData->FontData->LetterSpacing, fontSize, UsedZoomForLength());
+      css::ToUsed<float>(_inheritedData->FontData->LetterSpacing, fontSize, UsedZoomForLength());
 
     if (newLetterSpacing != fontCascade.LetterSpacing())
     {
@@ -335,7 +335,7 @@ namespace krys::web::css
     auto fontSize = fontCascade.Size();
 
     auto newLetterSpacing =
-      Evaluate<float>(_inheritedData->FontData->LetterSpacing, fontSize, UsedZoomForLength());
+      css::ToUsed<float>(_inheritedData->FontData->LetterSpacing, fontSize, UsedZoomForLength());
 
     if (newLetterSpacing != fontCascade.LetterSpacing())
     {
@@ -362,7 +362,7 @@ namespace krys::web::css
     auto fontSize = fontCascade.Size();
 
     auto newWordSpacing =
-      Evaluate<float>(_inheritedData->FontData->WordSpacing, fontSize, UsedZoomForLength());
+      css::ToUsed<float>(_inheritedData->FontData->WordSpacing, fontSize, UsedZoomForLength());
 
     if (newWordSpacing != fontCascade.WordSpacing())
     {

@@ -302,9 +302,9 @@ namespace krys::web
       [&](const css::computed::ItemTolerance::Fixed &fixed) -> LayoutUnit
       { return LayoutUnit {fixed.ResolveZoom(_renderGrid.Style().UsedZoomForLength())}; },
       [&](const css::computed::ItemTolerance::Percentage &percentage) -> LayoutUnit
-      { return css::Evaluate<LayoutUnit>(percentage, contentBoxSize); },
+      { return css::ToUsed<LayoutUnit>(percentage, contentBoxSize); },
       [&](const css::computed::ItemTolerance::Calc &calc) -> LayoutUnit
-      { return css::Evaluate<LayoutUnit>(calc, contentBoxSize, _renderGrid.Style().UsedZoomForLength()); },
+      { return css::ToUsed<LayoutUnit>(calc, contentBoxSize, _renderGrid.Style().UsedZoomForLength()); },
       [](const css::keywords::Infinite &) -> LayoutUnit
       {
         // This case shouldn't be reached due to the outer if check

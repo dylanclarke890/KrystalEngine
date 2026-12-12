@@ -868,7 +868,7 @@ namespace krys::web::css
     // not be scaled again.
     if (Is<SVGForeignObjectElement>(svgElement))
     {
-      std::ignore = style.SetUsedZoom(Evaluate<float>(css::computed::InitialZoom()));
+      std::ignore = style.SetUsedZoom(css::ToUsed<float>(css::computed::InitialZoom()));
     }
 
     // SVG text layout code expects us to be a block-level style element.

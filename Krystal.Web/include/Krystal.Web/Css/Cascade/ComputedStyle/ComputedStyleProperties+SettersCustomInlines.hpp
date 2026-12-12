@@ -108,7 +108,7 @@ namespace krys::web::css
     constexpr float minEffectiveZoom = 1e-6f;
     constexpr float maxEffectiveZoom = 1e6f;
     std::ignore =
-      SetUsedZoom(ClampTo<float>(UsedZoom() * Evaluate<float>(zoom), minEffectiveZoom, maxEffectiveZoom));
+      SetUsedZoom(ClampTo<float>(UsedZoom() * css::ToUsed<float>(zoom), minEffectiveZoom, maxEffectiveZoom));
 
     if (CompareEqual(_nonInheritedData->RareData->Zoom, zoom))
     {

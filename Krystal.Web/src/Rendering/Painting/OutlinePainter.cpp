@@ -61,15 +61,14 @@ namespace krys::web
     void DrawFocusRing(GraphicsContext &context, const Path &path, const css::ComputedStyle &style,
                        const Colour &color) noexcept
     {
-      context.DrawFocusRing(path, css::Evaluate<float>(style.OutlineWidth(), style.UsedZoomForLength()),
-                            color);
+      context.DrawFocusRing(path, css::ToUsed<float>(style.OutlineWidth(), style.UsedZoomForLength()), color);
     }
 
     void DrawFocusRing(GraphicsContext &context, const List<RectF> &rects, const css::ComputedStyle &style,
                        const Colour &color) noexcept
     {
-      context.DrawFocusRing(rects, css::Evaluate<float>(style.OutlineOffset(), style.UsedZoomForLength()),
-                            css::Evaluate<float>(style.OutlineWidth(), style.UsedZoomForLength()), color);
+      context.DrawFocusRing(rects, css::ToUsed<float>(style.OutlineOffset(), style.UsedZoomForLength()),
+                            css::ToUsed<float>(style.OutlineWidth(), style.UsedZoomForLength()), color);
     }
 
     void AppendIfNotEmpty(List<LayoutRect> &rects, LayoutRect rect) noexcept
@@ -115,9 +114,8 @@ namespace krys::web
       return;
     }
 
-    auto outlineWidth = css::Evaluate<LayoutUnit>(styleToUse.OutlineWidth(), styleToUse.UsedZoomForLength());
-    auto outlineOffset =
-      css::Evaluate<LayoutUnit>(styleToUse.OutlineOffset(), styleToUse.UsedZoomForLength());
+    auto outlineWidth = css::ToUsed<LayoutUnit>(styleToUse.OutlineWidth(), styleToUse.UsedZoomForLength());
+    auto outlineOffset = css::ToUsed<LayoutUnit>(styleToUse.OutlineOffset(), styleToUse.UsedZoomForLength());
 
     auto outerRect = paintRect;
     outerRect.Inflate(outlineOffset + outlineWidth);
@@ -230,8 +228,8 @@ namespace krys::web
 
     const auto &styleToUse = renderer.Style();
 
-    auto outlineOffset = css::Evaluate<float>(styleToUse.OutlineOffset(), styleToUse.UsedZoomForLength());
-    auto outlineWidth = css::Evaluate<float>(styleToUse.OutlineWidth(), styleToUse.UsedZoomForLength());
+    auto outlineOffset = css::ToUsed<float>(styleToUse.OutlineOffset(), styleToUse.UsedZoomForLength());
+    auto outlineWidth = css::ToUsed<float>(styleToUse.OutlineWidth(), styleToUse.UsedZoomForLength());
 
     auto deviceScaleFactor = DeviceScaleFactor(renderer);
 
@@ -286,7 +284,7 @@ namespace krys::web
     krys_debug_assert(style.OutlineStyle() == css::computed::OutlineStyle::Auto);
 
     auto deviceScaleFactor = DeviceScaleFactor(renderer);
-    auto outlineOffset = css::Evaluate<float>(style.OutlineOffset(), style.UsedZoomForLength());
+    auto outlineOffset = css::ToUsed<float>(style.OutlineOffset(), style.UsedZoomForLength());
 
     List<RectF> pixelSnappedFocusRingRects;
     for (auto rect : focusRingRects)
@@ -711,7 +709,7 @@ namespace krys::web
     auto roundedRect = [&radii, outlineOffset, deviceScaleFactor, zoom](const RectF &rect)
     {
       auto adjustedRadii = AdjustedRadiiForHuggingCurve(
-        css::Evaluate<RoundedRect::Radii>(radii, rect.Size(), zoom), outlineOffset);
+        css::ToUsed<RoundedRect::Radii>(radii, rect.Size(), zoom), outlineOffset);
       adjustedRadii.Scale(CalcBorderRadiiConstraintScaleFor(rect, adjustedRadii));
 
       LayoutRoundedRect layoutRoundedRect(
@@ -750,8 +748,8 @@ namespace krys::web
     auto firstLineRect = isLeftToRight ? rects.at(0) : rects.at(rects.size() - 1);
     auto lastLineRect = isLeftToRight ? rects.at(rects.size() - 1) : rects.at(0);
     // Adjust radius so that it matches the box border.
-    auto firstLineRadii = css::Evaluate<RoundedRect::Radii>(radii, firstLineRect.Size(), zoom);
-    auto lastLineRadii = css::Evaluate<RoundedRect::Radii>(radii, lastLineRect.Size(), zoom);
+    auto firstLineRadii = css::ToUsed<RoundedRect::Radii>(radii, firstLineRect.Size(), zoom);
+    auto lastLineRadii = css::ToUsed<RoundedRect::Radii>(radii, lastLineRect.Size(), zoom);
     firstLineRadii.Scale(CalcBorderRadiiConstraintScaleFor(firstLineRect, firstLineRadii));
     lastLineRadii.Scale(CalcBorderRadiiConstraintScaleFor(lastLineRect, lastLineRadii));
 

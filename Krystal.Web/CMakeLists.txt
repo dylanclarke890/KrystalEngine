@@ -1600,8 +1600,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Traits/Blend.hpp
   include/Krystal.Web/Css/Values/Traits/CollectDependencies.hpp
   include/Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp
-  include/Krystal.Web/Css/Values/Traits/Conversions.hpp
-  include/Krystal.Web/Css/Values/Traits/Evaluation.hpp
+  include/Krystal.Web/Css/Values/Traits/Internals/Convert.hpp
   include/Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp
   include/Krystal.Web/Css/Values/Traits/NoConversionDataRequiredTag.hpp
   include/Krystal.Web/Css/Values/Traits/OptionalLike.hpp
@@ -1609,8 +1608,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Traits/RangeLike.hpp
   include/Krystal.Web/Css/Values/Traits/Serialise.hpp
   include/Krystal.Web/Css/Values/Traits/Shape.hpp
+  include/Krystal.Web/Css/Values/Traits/ToComputed.hpp
   include/Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp
   include/Krystal.Web/Css/Values/Traits/ToPlatform.hpp
+  include/Krystal.Web/Css/Values/Traits/ToSpecified.hpp
+  include/Krystal.Web/Css/Values/Traits/ToUsed.hpp
   include/Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp
   include/Krystal.Web/Css/Values/Traits/TupleLike.hpp
   include/Krystal.Web/Css/Values/Traits/VariantLike.hpp

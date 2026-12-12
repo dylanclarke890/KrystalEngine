@@ -509,7 +509,7 @@ namespace krys::web
     }
 
     auto outlineWidth =
-      css::Evaluate<float>(areaElementStyle->OutlineWidth(), areaElementStyle->UsedZoomForLength());
+      css::ToUsed<float>(areaElementStyle->OutlineWidth(), areaElementStyle->UsedZoomForLength());
     if (!outlineWidth)
     {
       return;

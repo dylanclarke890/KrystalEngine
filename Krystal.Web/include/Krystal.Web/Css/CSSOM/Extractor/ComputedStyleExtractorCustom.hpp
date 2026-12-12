@@ -223,7 +223,7 @@ namespace krys::web::css
       {
         containingBlockSize = box->ContainingBlockLogicalWidthForContent();
       }
-      serialise(Evaluate<LayoutUnit>(value, containingBlockSize, state.Style.UsedZoomForLength()));
+      serialise(css::ToUsed<LayoutUnit>(value, containingBlockSize, state.Style.UsedZoomForLength()));
       return;
     }
 
@@ -654,7 +654,7 @@ namespace krys::web::css
         // FIXME: We pass 1.0f here to get the unzoomed value but it really is not clear why we are even
         // evaluating calc here. We should probably revisit this and figure out another way to do this.
         Serialise(builder,
-                  computed::Length<NonNegative> {Evaluate<float>(calc, 0.0f, ZoomFactor {1.0f, 1.0f})},
+                  computed::Length<NonNegative> {css::ToUsed<float>(calc, 0.0f, ZoomFactor {1.0f, 1.0f})},
                   state.Style);
       });
   }
@@ -874,10 +874,10 @@ namespace krys::web::css
       auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
 
       auto perspectiveOriginX = UsedLengthInCSSPixels(
-        Evaluate<float>(state.Style.PerspectiveOriginX(), box.Width(), state.Style.UsedZoomForLength()),
+        css::ToUsed<float>(state.Style.PerspectiveOriginX(), box.Width(), state.Style.UsedZoomForLength()),
         state.Style);
       auto perspectiveOriginY = UsedLengthInCSSPixels(
-        Evaluate<float>(state.Style.PerspectiveOriginY(), box.Height(), state.Style.UsedZoomForLength()),
+        css::ToUsed<float>(state.Style.PerspectiveOriginY(), box.Height(), state.Style.UsedZoomForLength()),
         state.Style);
 
       Serialise(builder, css::CreateSpaceSeparated(perspectiveOriginX, perspectiveOriginY), state.Style);
@@ -995,10 +995,10 @@ namespace krys::web::css
       auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
 
       auto transformOriginX = UsedLengthInCSSPixels(
-        Evaluate<float>(state.Style.TransformOriginX(), box.Width(), state.Style.UsedZoomForLength()),
+        css::ToUsed<float>(state.Style.TransformOriginX(), box.Width(), state.Style.UsedZoomForLength()),
         state.Style);
       auto transformOriginY = UsedLengthInCSSPixels(
-        Evaluate<float>(state.Style.TransformOriginY(), box.Height(), state.Style.UsedZoomForLength()),
+        css::ToUsed<float>(state.Style.TransformOriginY(), box.Height(), state.Style.UsedZoomForLength()),
         state.Style);
 
       if (auto transformOriginZ = state.Style.TransformOriginZ(); !transformOriginZ.IsZero())

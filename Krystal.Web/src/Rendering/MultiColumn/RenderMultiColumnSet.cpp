@@ -506,8 +506,8 @@ namespace krys::web
       // "1em" is recommended as the normal gap setting. Matches <p> margins.
       return LayoutUnit(parentBlock.Style().GetFontDescription().ComputedSize);
     }
-    return css::Evaluate<LayoutUnit>(parentBlockGap, parentBlock.ContentBoxLogicalWidth(),
-                                     parentBlock.Style().UsedZoomForLength());
+    return css::ToUsed<LayoutUnit>(parentBlockGap, parentBlock.ContentBoxLogicalWidth(),
+                                   parentBlock.Style().UsedZoomForLength());
   }
 
   uint32 RenderMultiColumnSet::ColumnCount() const noexcept
@@ -691,7 +691,7 @@ namespace krys::web
     bool ruleTransparent = css::computed::ColumnRuleIsTransparent(blockStyle);
     auto ruleStyle = CollapsedBorderStyle(blockStyle.ColumnRuleStyle());
     auto ruleThickness =
-      css::Evaluate<LayoutUnit>(blockStyle.ColumnRuleWidth(), blockStyle.UsedZoomForLength());
+      css::ToUsed<LayoutUnit>(blockStyle.ColumnRuleWidth(), blockStyle.UsedZoomForLength());
     auto columnGap = ColumnGap();
     bool renderRule = ruleStyle > css::computed::BorderStyle::Hidden && !ruleTransparent;
     if (!renderRule)

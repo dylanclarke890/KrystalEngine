@@ -394,7 +394,7 @@ namespace krys::web
     LayoutUnit gapExtra = (columnCount - 1) * ColumnGap();
     if (auto columnWidthLength = style.ColumnWidth().TryLength())
     {
-      columnWidth = css::Evaluate<LayoutUnit>(*columnWidthLength, style.UsedZoomForLength());
+      columnWidth = css::ToUsed<LayoutUnit>(*columnWidthLength, style.UsedZoomForLength());
       minLogicalWidth = std::min(minLogicalWidth, columnWidth);
     }
     else
@@ -473,7 +473,7 @@ namespace krys::web
       // "1em" is recommended as the normal gap setting. Matches <p> margins.
       return LayoutUnit(Style().GetFontDescription().ComputedSize);
     }
-    return css::Evaluate<LayoutUnit>(gap, ContentBoxLogicalWidth(), Style().UsedZoomForLength());
+    return css::ToUsed<LayoutUnit>(gap, ContentBoxLogicalWidth(), Style().UsedZoomForLength());
   }
 
   void RenderBlockFlow::ComputeColumnCountAndWidth() noexcept
@@ -497,7 +497,7 @@ namespace krys::web
     auto columnWidthLength = columnWidth.TryLength();
     LayoutUnit width = std::max(
       1_lu,
-      columnWidthLength ? css::Evaluate<LayoutUnit>(*columnWidthLength, style.UsedZoomForLength()) : 0_lu);
+      columnWidthLength ? css::ToUsed<LayoutUnit>(*columnWidthLength, style.UsedZoomForLength()) : 0_lu);
     auto columnCountValue = columnCount.TryValue();
     uint32 count = std::max<uint32>(1, columnCountValue ? static_cast<uint32>(columnCountValue->Value) : 1);
 
@@ -4504,14 +4504,14 @@ namespace krys::web
       {
         if (auto containingBlockFixedLogicalWidth = containingBlock->Style().LogicalWidth().TryFixed())
         {
-          auto containingBlockFixedLogicalWidthValue = css::Evaluate<LayoutUnit>(
+          auto containingBlockFixedLogicalWidthValue = css::ToUsed<LayoutUnit>(
             *containingBlockFixedLogicalWidth, containingBlock->Style().UsedZoomForLength());
           // At this point of the shrink-to-fit computation, we don't have a used value for the containing
           // block width (that's exactly to what we try to contribute here) unless the computed value is
           // fixed.
           indentValue =
-            css::Evaluate<LayoutUnit>(style.TextIndent().Length, containingBlockFixedLogicalWidthValue,
-                                      containingBlock->Style().UsedZoomForLength());
+            css::ToUsed<LayoutUnit>(style.TextIndent().Length, containingBlockFixedLogicalWidthValue,
+                                    containingBlock->Style().UsedZoomForLength());
         }
       }
       return indentValue ? Maybe<LayoutUnit> {indentValue} : null;

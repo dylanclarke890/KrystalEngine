@@ -898,16 +898,16 @@ namespace krys::web
           auto borderBoxWidth = renderBox->Width();
           return std::max({
             renderBox->BorderRight(),
-            css::Evaluate<LayoutUnit>(style.BorderRadii().TopRight()->Width(), borderBoxWidth,
-                                      style.UsedZoomForLength()),
-            css::Evaluate<LayoutUnit>(style.BorderRadii().BottomRight()->Width(), borderBoxWidth,
-                                      style.UsedZoomForLength()),
+            css::ToUsed<LayoutUnit>(style.BorderRadii().TopRight()->Width(), borderBoxWidth,
+                                    style.UsedZoomForLength()),
+            css::ToUsed<LayoutUnit>(style.BorderRadii().BottomRight()->Width(), borderBoxWidth,
+                                    style.UsedZoomForLength()),
           });
         };
         auto outlineRightInsetExtent = [&]() -> LayoutUnit
         {
           auto offset =
-            css::Evaluate<LayoutUnit>(outlineStyle.OutlineOffset(), outlineStyle.UsedZoomForLength());
+            css::ToUsed<LayoutUnit>(outlineStyle.OutlineOffset(), outlineStyle.UsedZoomForLength());
           return offset < 0 ? -offset : 0_lu;
         };
         auto boxShadowRightInsetExtent = [&]() -> LayoutUnit
@@ -962,16 +962,16 @@ namespace krys::web
           auto borderBoxHeight = renderBox->Height();
           return std::max({
             renderBox->BorderBottom(),
-            css::Evaluate<LayoutUnit>(style.BorderRadii().BottomLeft()->Height(), borderBoxHeight,
-                                      style.UsedZoomForLength()),
-            css::Evaluate<LayoutUnit>(style.BorderRadii().BottomRight()->Height(), borderBoxHeight,
-                                      style.UsedZoomForLength()),
+            css::ToUsed<LayoutUnit>(style.BorderRadii().BottomLeft()->Height(), borderBoxHeight,
+                                    style.UsedZoomForLength()),
+            css::ToUsed<LayoutUnit>(style.BorderRadii().BottomRight()->Height(), borderBoxHeight,
+                                    style.UsedZoomForLength()),
           });
         };
         auto outlineBottomInsetExtent = [&]() -> LayoutUnit
         {
           auto offset =
-            css::Evaluate<LayoutUnit>(outlineStyle.OutlineOffset(), outlineStyle.UsedZoomForLength());
+            css::ToUsed<LayoutUnit>(outlineStyle.OutlineOffset(), outlineStyle.UsedZoomForLength());
           return offset < 0 ? -offset : 0_lu;
         };
         auto boxShadowBottomInsetExtent = [&]() -> LayoutUnit

@@ -68,13 +68,13 @@ namespace krys::web::layout_integration
       {
         if (auto fixedWidth = computedValue.TryFixed())
         {
-          auto value = css::Evaluate<LayoutUnit>(*fixedWidth, flexBoxStyle.UsedZoomForLength());
+          auto value = css::ToUsed<LayoutUnit>(*fixedWidth, flexBoxStyle.UsedZoomForLength());
           return boxSizingIsContentBox ? value : value - horizontalBorderAndPadding;
         }
         if (auto percentageWidth = computedValue.TryPercentage())
         {
-          auto value = css::Evaluate<LayoutUnit>(*percentageWidth,
-                                                 flexContainerRenderer.ContainingBlock()->LogicalWidth());
+          auto value = css::ToUsed<LayoutUnit>(*percentageWidth,
+                                               flexContainerRenderer.ContainingBlock()->LogicalWidth());
           return boxSizingIsContentBox ? value : value - horizontalBorderAndPadding;
         }
         return {};
@@ -85,7 +85,7 @@ namespace krys::web::layout_integration
       {
         if (auto fixedHeight = computedValue.TryFixed())
         {
-          auto value = css::Evaluate<LayoutUnit>(*fixedHeight, flexBoxStyle.UsedZoomForLength());
+          auto value = css::ToUsed<LayoutUnit>(*fixedHeight, flexBoxStyle.UsedZoomForLength());
           return boxSizingIsContentBox ? value : value - verticalBorderAndPadding;
         }
 
@@ -100,9 +100,9 @@ namespace krys::web::layout_integration
           auto *containingBlock = flexContainerRenderer.ContainingBlock();
           if (auto fixedContainingBlockHeight = containingBlock->Style().Height().TryFixed())
           {
-            auto containingBlockHeightValue = css::Evaluate<LayoutUnit>(
+            auto containingBlockHeightValue = css::ToUsed<LayoutUnit>(
               *fixedContainingBlockHeight, containingBlock->Style().UsedZoomForLength());
-            auto value = css::Evaluate<LayoutUnit>(*percentageHeight, containingBlockHeightValue);
+            auto value = css::ToUsed<LayoutUnit>(*percentageHeight, containingBlockHeightValue);
             return boxSizingIsContentBox ? value : value - verticalBorderAndPadding;
           }
         }

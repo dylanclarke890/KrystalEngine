@@ -58,7 +58,7 @@ namespace krys::web::layout
             const auto &trackBreadthLength = minTrackSizingFunction.Length();
             if (auto fixedValue = trackBreadthLength.TryFixed())
             {
-              return css::Evaluate<LayoutUnit>(*fixedValue, zoom);
+              return css::ToUsed<LayoutUnit>(*fixedValue, zoom);
             }
 
             if (trackBreadthLength.TryPercentage())
@@ -91,7 +91,7 @@ namespace krys::web::layout
           {
             if (auto fixedValue = maxTrackSizingFunction.Length().TryFixed())
             {
-              return css::Evaluate<LayoutUnit>(*fixedValue, zoom);
+              return css::ToUsed<LayoutUnit>(*fixedValue, zoom);
             }
           }
 

@@ -636,10 +636,10 @@ namespace krys::web
       if (ignoreBorder)
       {
         const auto &style = renderer->Style();
-        auto left = css::Evaluate<LayoutUnit>(style.BorderLeftWidth(), style.UsedZoomForLength());
-        auto top = css::Evaluate<LayoutUnit>(style.BorderTopWidth(), style.UsedZoomForLength());
-        auto right = css::Evaluate<LayoutUnit>(style.BorderRightWidth(), style.UsedZoomForLength());
-        auto bottom = css::Evaluate<LayoutUnit>(style.BorderBottomWidth(), style.UsedZoomForLength());
+        auto left = css::ToUsed<LayoutUnit>(style.BorderLeftWidth(), style.UsedZoomForLength());
+        auto top = css::ToUsed<LayoutUnit>(style.BorderTopWidth(), style.UsedZoomForLength());
+        auto right = css::ToUsed<LayoutUnit>(style.BorderRightWidth(), style.UsedZoomForLength());
+        auto bottom = css::ToUsed<LayoutUnit>(style.BorderBottomWidth(), style.UsedZoomForLength());
         rect.Move(left, top);
         rect.SetWidth(rect.Width() - left - right);
         rect.SetHeight(rect.Height() - top - bottom);

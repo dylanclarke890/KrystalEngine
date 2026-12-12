@@ -43,7 +43,7 @@ namespace krys::web::layout
     {
       if (auto fixedMargin = margin.TryFixed())
       {
-        return css::Evaluate<LayoutUnit>(*fixedMargin, zoomFactor);
+        return css::ToUsed<LayoutUnit>(*fixedMargin, zoomFactor);
       }
 
       // FIXME: Not implemented yet.

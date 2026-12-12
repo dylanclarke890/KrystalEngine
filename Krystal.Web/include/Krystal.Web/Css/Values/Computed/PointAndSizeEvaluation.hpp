@@ -31,36 +31,36 @@
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Traits/Evaluation.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToUsed.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   /// @brief Evaluates an `XAndY` against a reference box, in the box's units.
   template <typename T, typename U>
-  struct Evaluation<SpaceSeparated<T>, krys::Point<U>>
+  struct ToUsed<SpaceSeparated<T>, krys::Point<U>>
   {
     /// @param zoom The `ZoomFactor` or `ZoomFactor` that the point's lengths need, if any.
     template <typename... TZoom>
     KRYS_NODISCARD krys::Point<U> operator()(const SpaceSeparated<T> &value, krys::Size<U> referenceBox,
                                              TZoom... zoom) noexcept
     {
-      return {Evaluate<U>(value->x(), referenceBox.Width(), zoom...),
-              Evaluate<U>(value->y(), referenceBox.Height(), zoom...)};
+      return {css::ToUsed<U>(value->x(), referenceBox.Width(), zoom...),
+              css::ToUsed<U>(value->y(), referenceBox.Height(), zoom...)};
     }
   };
 
   /// @brief Evaluates a `WidthAndHeight`, which may be `Coalescing`, against a reference box, in the box's
   /// units.
   template <typename T, typename U>
-  struct Evaluation<SpaceSeparated<T>, krys::Size<U>>
+  struct ToUsed<SpaceSeparated<T>, krys::Size<U>>
   {
     /// @param zoom The `ZoomFactor` or `ZoomFactor` that the size's lengths need, if any.
     template <typename... TZoom>
     KRYS_NODISCARD krys::Size<U> operator()(const SpaceSeparated<T> &value, krys::Size<U> referenceBox,
                                             TZoom... zoom) noexcept
     {
-      return {Evaluate<U>(value->Width(), referenceBox.Width(), zoom...),
-              Evaluate<U>(value->Height(), referenceBox.Height(), zoom...)};
+      return {css::ToUsed<U>(value->Width(), referenceBox.Width(), zoom...),
+              css::ToUsed<U>(value->Height(), referenceBox.Height(), zoom...)};
     }
   };
 }
