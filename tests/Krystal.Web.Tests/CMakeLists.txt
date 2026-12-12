@@ -285,6 +285,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Fonts/FontsComputed.cpp
   tests/Css/Fonts/FontSizeFunctions.cpp
   tests/Css/Fonts/FontsParsing.cpp
+  tests/Css/Gaps/GapsComputed.cpp
+  tests/Css/Gaps/GapsSpecified.cpp
   tests/Css/Grid/GridParsing.cpp
   tests/Css/Grid/GridPositionComputed.cpp
   tests/Css/Grid/GridSpecified.cpp

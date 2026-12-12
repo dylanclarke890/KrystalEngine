@@ -3,7 +3,6 @@
 #include "Krystal.Web/Css/Align/Specified/AlignContent.hpp"
 #include "Krystal.Web/Css/Align/Specified/AlignItems.hpp"
 #include "Krystal.Web/Css/Align/Specified/AlignSelf.hpp"
-#include "Krystal.Web/Css/Align/Specified/GapGutter.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifyContent.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifyItems.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifySelf.hpp"
@@ -72,14 +71,5 @@ namespace krys::web::css::tests
     CHECK(ParseToText<specified::JustifyItems>(u8"self-start") == "self-start");
     CHECK(ParseToText<specified::JustifyItems>(u8"auto") == "<null>");
     CHECK(ParseToText<specified::JustifyItems>(u8"legacy start") == "<partial>");
-  }
-
-  TEST_CASE("row-gap and column-gap: parsing", "[CSS][Align]")
-  {
-    CHECK(ParseToText<specified::GapGutter>(u8"normal") == "normal");
-    CHECK(ParseToText<specified::GapGutter>(u8"10px") == "10px");
-    CHECK(ParseToText<specified::GapGutter>(u8"5%") == "5%");
-    CHECK(ParseToText<specified::GapGutter>(u8"-1px") == "<null>");
-    CHECK(ParseToText<specified::GapGutter>(u8"auto") == "<null>");
   }
 }

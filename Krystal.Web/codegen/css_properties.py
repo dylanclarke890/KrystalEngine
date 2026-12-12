@@ -3091,7 +3091,7 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/Align/Specified/AlignContent.hpp",
     "Krystal.Web/Css/Align/Specified/AlignItems.hpp",
     "Krystal.Web/Css/Align/Specified/AlignSelf.hpp",
-    "Krystal.Web/Css/Align/Specified/GapGutter.hpp",
+    "Krystal.Web/Css/Gaps/Specified/GapGutter.hpp",
     "Krystal.Web/Css/Align/Specified/JustifyContent.hpp",
     "Krystal.Web/Css/Align/Specified/JustifyItems.hpp",
     "Krystal.Web/Css/Align/Specified/JustifySelf.hpp",

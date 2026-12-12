@@ -677,6 +677,9 @@ namespace krys::web
 
   void RenderMultiColumnSet::PaintColumnRules(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
+    // FIXME: No gap decorations (https://drafts.csswg.org/css-gaps-1/): the column-rule properties take one
+    // value, not lists with repeat(), and there are no row rules or rule insets, breaks, visibility or
+    // overlap, nor rules in flex and grid containers.
     if (paintInfo.Context().PaintingDisabled())
     {
       return;

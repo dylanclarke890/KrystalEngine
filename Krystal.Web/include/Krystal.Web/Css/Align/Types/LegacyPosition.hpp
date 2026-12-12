@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   /// @brief The position that can go with `legacy` in `justify-items`.
   // left | right | center

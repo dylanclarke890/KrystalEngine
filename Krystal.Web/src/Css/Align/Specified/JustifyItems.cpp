@@ -10,14 +10,14 @@ namespace krys::web::css::traits
                                                   const NumberParsingOptions &options) noexcept
   {
     auto copy = tokens;
-    auto position = css::Parse<LegacyPosition>(copy, state, options);
+    auto position = css::Parse<specified::LegacyPosition>(copy, state, options);
     if (!parse_property::ConsumeIdent<KeywordId::Legacy>(copy))
     {
       return null;
     }
     if (!position)
     {
-      position = css::Parse<LegacyPosition>(copy, state, options);
+      position = css::Parse<specified::LegacyPosition>(copy, state, options);
     }
     tokens = copy;
     return specified::LegacyAlignment {.Position = position};

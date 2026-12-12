@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Align/Generic/OverflowPosition.hpp"
+#include "Krystal.Web/Css/Align/Types/OverflowPosition.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
@@ -60,7 +60,7 @@ namespace std
   template <size_t I, typename P>
   struct tuple_element<I, krys::web::css::specified::PositionWithOverflow<P>>
   {
-    using type = conditional_t<I == 0uz, krys::Maybe<krys::web::css::OverflowPosition>, P>;
+    using type = conditional_t<I == 0uz, krys::Maybe<krys::web::css::specified::OverflowPosition>, P>;
   };
 }
 

@@ -7960,8 +7960,8 @@
         "shorthand-pattern": "StandardSpaceSeparated"
       },
       "specification": {
-        "module": "css-multicol",
-        "url": "https://drafts.csswg.org/css-multicol-1/#propdef-column-rule"
+        "module": "css-gaps",
+        "url": "https://drafts.csswg.org/css-gaps-1/#propdef-column-rule"
       }
     },
     "column-rule-color": {
@@ -7982,8 +7982,8 @@
         "parser-function": "Parse<css::specified::Color>"
       },
       "specification": {
-        "module": "css-multicol",
-        "url": "https://drafts.csswg.org/css-multicol-1/#propdef-column-rule-color"
+        "module": "css-gaps",
+        "url": "https://drafts.csswg.org/css-gaps-1/#propdef-column-rule-color"
       }
     },
     "column-rule-style": {
@@ -8015,8 +8015,8 @@
         "specified-type": "css::specified::BorderStyle"
       },
       "specification": {
-        "module": "css-multicol",
-        "url": "https://drafts.csswg.org/css-multicol-1/#propdef-column-rule-style"
+        "module": "css-gaps",
+        "url": "https://drafts.csswg.org/css-gaps-1/#propdef-column-rule-style"
       }
     },
     "column-rule-width": {
@@ -8039,8 +8039,8 @@
         "parser-function": "Parse<css::specified::LineWidth>"
       },
       "specification": {
-        "module": "css-multicol",
-        "url": "https://drafts.csswg.org/css-multicol-1/#propdef-column-rule-width"
+        "module": "css-gaps",
+        "url": "https://drafts.csswg.org/css-gaps-1/#propdef-column-rule-width"
       }
     },
     "column-span": {

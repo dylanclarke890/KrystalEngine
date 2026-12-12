@@ -2,8 +2,8 @@
 
 #include "Krystal.Web/Css/Align/Computed/Internals/PackedAlignment.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifyItems.hpp"
-#include "Krystal.Web/Css/Align/Specified/Types/BaselinePosition.hpp"
-#include "Krystal.Web/Css/Align/Specified/Types/PositionWithOverflow.hpp"
+#include "Krystal.Web/Css/Align/Types/BaselinePosition.hpp"
+#include "Krystal.Web/Css/Align/Types/PositionWithOverflow.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 
 namespace krys::web::css::computed

@@ -30,8 +30,8 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Align/Generic/LegacyPosition.hpp"
-#include "Krystal.Web/Css/Align/Generic/OverflowPosition.hpp"
+#include "Krystal.Web/Css/Align/Types/LegacyPosition.hpp"
+#include "Krystal.Web/Css/Align/Types/OverflowPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
@@ -84,7 +84,8 @@ namespace krys::web::css::computed
     Safe,
   };
 
-  KRYS_NODISCARD constexpr OverflowPositionKind ComputeKind(Maybe<OverflowPosition> overflow) noexcept
+  KRYS_NODISCARD constexpr OverflowPositionKind
+    ComputeKind(Maybe<specified::OverflowPosition> overflow) noexcept
   {
     if (!overflow)
     {
@@ -130,7 +131,7 @@ namespace krys::web::css::computed
     Center,
   };
 
-  KRYS_NODISCARD constexpr LegacyPositionKind ComputeKind(Maybe<LegacyPosition> position) noexcept
+  KRYS_NODISCARD constexpr LegacyPositionKind ComputeKind(Maybe<specified::LegacyPosition> position) noexcept
   {
     if (!position)
     {
@@ -222,7 +223,7 @@ namespace krys::web::css::computed
 
     template <KeywordId C>
     requires(IsAlignmentKeyword<C, Cs...> && ModifierOfAlignment(C) == AlignmentModifier::OverflowPosition)
-    constexpr PackedAlignment(css::Keyword<C>, Maybe<OverflowPosition> overflow) noexcept
+    constexpr PackedAlignment(css::Keyword<C>, Maybe<specified::OverflowPosition> overflow) noexcept
         : _keyword {IndexOf(C)}, _modifier {static_cast<uint8>(ComputeKind(overflow))}
     {
     }
@@ -233,7 +234,7 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr PackedAlignment(keywords::Legacy, Maybe<LegacyPosition> position) noexcept
+    constexpr PackedAlignment(keywords::Legacy, Maybe<specified::LegacyPosition> position) noexcept
     requires IsAlignmentKeyword<KeywordId::Legacy, Cs...>
         : _keyword {IndexOf(KeywordId::Legacy)}, _modifier {static_cast<uint8>(ComputeKind(position))}
     {

@@ -3,7 +3,6 @@
 #include "Krystal.Web/Css/Align/Computed/AlignContent.hpp"
 #include "Krystal.Web/Css/Align/Computed/AlignItems.hpp"
 #include "Krystal.Web/Css/Align/Computed/AlignSelf.hpp"
-#include "Krystal.Web/Css/Align/Computed/GapGutter.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifyContent.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifyItems.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifySelf.hpp"
@@ -70,13 +69,6 @@ namespace krys::web::css::tests
         == "safe center");
       CHECK(RoundTripAlignment<css::computed::JustifyContent, PropertyId::JustifyContent>(*this, u8"normal")
             == "normal");
-    }
-
-    SECTION("gaps")
-    {
-      CHECK(Convert<css::computed::GapGutter, PropertyId::ColumnGap>(u8"normal").IsNormal());
-      CHECK(RoundTripAlignment<css::computed::GapGutter, PropertyId::RowGap>(*this, u8"12px") == "12px");
-      CHECK(RoundTripAlignment<css::computed::GapGutter, PropertyId::RowGap>(*this, u8"10%") == "10%");
     }
   }
 
