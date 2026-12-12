@@ -22,22 +22,24 @@
  */
 
 #include "Krystal.Web/Rendering/FloatingObjects.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
+#include "Krystal.Web/Css/CSS2/Used/Float.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/Shapes/ShapeOutsideInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
   FloatingObject::FloatingObject(RenderBox &renderer) noexcept : _renderer(CreateWeakPtr(&renderer))
   {
-    UsedFloat type = RenderStyle::GetUsedFloat(renderer);
-    krys_debug_assert(type != UsedFloat::None);
-    if (type == UsedFloat::Left)
+    css::used::FloatSide type = css::used::Float(renderer);
+    krys_debug_assert(type != css::used::FloatSide::None);
+    if (type == css::used::FloatSide::Left)
     {
       _type = FloatLeft;
     }
-    else if (type == UsedFloat::Right)
+    else if (type == css::used::FloatSide::Right)
     {
       _type = FloatRight;
     }

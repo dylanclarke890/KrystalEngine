@@ -83,7 +83,7 @@ namespace krys::web::css::traits
   }
 
   void Serialise<computed::Url>::operator()(StringBuilder &builder, const computed::Url &value,
-                                            const RenderStyle &style) noexcept
+                                            const ComputedStyle &style) noexcept
   {
     css::Serialise(builder, css::ToSpecified<specified::Url>(value, style));
   }

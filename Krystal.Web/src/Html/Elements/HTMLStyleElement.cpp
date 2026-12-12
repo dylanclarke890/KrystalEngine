@@ -209,7 +209,7 @@ namespace krys::web
     auto &document = NodeDocument();
     if (!mediaQueries.empty())
     {
-      Maybe<RenderStyle> documentStyle;
+      Maybe<css::ComputedStyle> documentStyle;
       if (document.HasLivingRenderTree())
       {
         documentStyle = css::ResolveForDocument(document);

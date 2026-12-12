@@ -30,6 +30,9 @@
 
 #include "Krystal.Web/Css/Values/Interpolation/Interpolation.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
@@ -45,9 +48,6 @@
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web::css::lerp
 {
@@ -55,8 +55,8 @@ namespace krys::web::css::lerp
   {
     // MARK: - Standard property interpolation support
 
-    void InterpolateStandardProperty(PropertyId property, RenderStyle &destination, const RenderStyle &from,
-                                     const RenderStyle &to, double progress,
+    void InterpolateStandardProperty(PropertyId property, ComputedStyle &destination,
+                                     const ComputedStyle &from, const ComputedStyle &to, double progress,
                                      CompositeOperation compositeOperation,
                                      IterationCompositeOperation iterationCompositeOperation,
                                      double currentIteration, const Client &client) noexcept
@@ -110,13 +110,14 @@ namespace krys::web::css::lerp
 
     KRYS_NODISCARD Pair<const computed::CustomProperty *, const computed::CustomProperty *>
       CustomPropertyValuesForInterpolation(const CSSOMStringAtom &customProperty,
-                                           const RenderStyle &fromStyle, const RenderStyle &toStyle) noexcept
+                                           const ComputedStyle &fromStyle,
+                                           const ComputedStyle &toStyle) noexcept
     {
       return {fromStyle.CustomPropertyValue(customProperty), toStyle.CustomPropertyValue(customProperty)};
     }
 
-    void InterpolateCustomProperty(const CSSOMStringAtom &customProperty, RenderStyle &destination,
-                                   const RenderStyle &from, const RenderStyle &to, double progress,
+    void InterpolateCustomProperty(const CSSOMStringAtom &customProperty, ComputedStyle &destination,
+                                   const ComputedStyle &from, const ComputedStyle &to, double progress,
                                    CompositeOperation compositeOperation,
                                    IterationCompositeOperation iterationCompositeOperation,
                                    double currentIteration, const Client &client) noexcept
@@ -175,7 +176,7 @@ namespace krys::web::css::lerp
                       property);
   }
 
-  bool Equals(const AnimatableCSSProperty &property, const RenderStyle &a, const RenderStyle &b,
+  bool Equals(const AnimatableCSSProperty &property, const ComputedStyle &a, const ComputedStyle &b,
               const web::Document &) noexcept
   {
     return std::visit(krys::CreateVisitor(
@@ -200,7 +201,7 @@ namespace krys::web::css::lerp
                       property);
   }
 
-  bool CanInterpolate(const AnimatableCSSProperty &property, const RenderStyle &a, const RenderStyle &b,
+  bool CanInterpolate(const AnimatableCSSProperty &property, const ComputedStyle &a, const ComputedStyle &b,
                       const web::Document &) noexcept
   {
     return std::visit(
@@ -233,8 +234,9 @@ namespace krys::web::css::lerp
       property);
   }
 
-  void Interpolate(const AnimatableCSSProperty &property, RenderStyle &destination, const RenderStyle &from,
-                   const RenderStyle &to, double progress, CompositeOperation compositeOperation,
+  void Interpolate(const AnimatableCSSProperty &property, ComputedStyle &destination,
+                   const ComputedStyle &from, const ComputedStyle &to, double progress,
+                   CompositeOperation compositeOperation,
                    IterationCompositeOperation iterationCompositeOperation, double currentIteration,
                    const Client &client) noexcept
   {
@@ -253,16 +255,16 @@ namespace krys::web::css::lerp
       property);
   }
 
-  void Interpolate(const AnimatableCSSProperty &property, RenderStyle &destination, const RenderStyle &from,
-                   const RenderStyle &to, double progress, CompositeOperation compositeOperation,
-                   const Client &client) noexcept
+  void Interpolate(const AnimatableCSSProperty &property, ComputedStyle &destination,
+                   const ComputedStyle &from, const ComputedStyle &to, double progress,
+                   CompositeOperation compositeOperation, const Client &client) noexcept
   {
     Interpolate(property, destination, from, to, progress, compositeOperation,
                 IterationCompositeOperation::Replace, 0, client);
   }
 
   bool RequiresInterpolationForAccumulativeIteration(const AnimatableCSSProperty &property,
-                                                     const RenderStyle &a, const RenderStyle &b,
+                                                     const ComputedStyle &a, const ComputedStyle &b,
                                                      const Client &) noexcept
   {
     return std::visit(

@@ -29,6 +29,7 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include <initializer_list>
 #include <utility>
@@ -43,6 +44,8 @@ namespace krys::web::css
     using Base = EnumSetOrKeyword;
     using Set = SpaceSeparated<EnumSet<TEnum>>;
     using Keyword = TKeyword;
+    /// @brief What `ToRaw` gives and `FromRaw` takes.
+    using RawType = typename EnumSet<TEnum>::StorageType;
     using value_type = TEnum;
 
   protected:
@@ -62,6 +65,14 @@ namespace krys::web::css
     }
 
     constexpr EnumSetOrKeyword(std::initializer_list<value_type> values) noexcept : _value {values}
+    {
+    }
+
+    /// @brief The set of the values @p keywords name in @p TEnum's `EnumKeywords`.
+    template <KeywordId... C>
+    requires(sizeof...(C) > 0)
+    constexpr EnumSetOrKeyword(css::Keyword<C>... keywords) noexcept
+        : EnumSetOrKeyword {{FromKeyword<TEnum>(keywords)...}}
     {
     }
 

@@ -50,7 +50,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const computed::Inset &) const noexcept = default;
   };
 
-  using InsetFunction = FunctionNotation<ValueId::Inset, computed::Inset>;
+  using InsetFunction = FunctionNotation<KeywordId::Inset, computed::Inset>;
 
   template <size_t I>
   const auto &get(const computed::Inset &value)

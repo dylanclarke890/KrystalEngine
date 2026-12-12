@@ -46,7 +46,7 @@ namespace krys::web::css
       return null;
     }
     auto offset = Parse<decltype(T::Offset)>(copy, state, options);
-    if (!offset || !parse_property::ConsumeIdent<ValueId::With>(copy))
+    if (!offset || !parse_property::ConsumeIdent<KeywordId::With>(copy))
     {
       return null;
     }
@@ -91,7 +91,7 @@ namespace krys::web::css
     }
 
     decltype(T::ControlPoint) controlPoint;
-    if (parse_property::ConsumeIdent<ValueId::With>(copy))
+    if (parse_property::ConsumeIdent<KeywordId::With>(copy))
     {
       controlPoint = Parse<typename decltype(T::ControlPoint)::value_type>(copy, state, options);
       if (!controlPoint)
@@ -119,7 +119,7 @@ namespace krys::web::css::traits
     }
 
     Maybe<specified::ControlPointAnchor> anchor;
-    if (parse_property::ConsumeIdent<ValueId::From>(copy))
+    if (parse_property::ConsumeIdent<KeywordId::From>(copy))
     {
       anchor = css::Parse<specified::ControlPointAnchor>(copy, state, options);
       if (!anchor)
@@ -187,12 +187,12 @@ namespace krys::web::css::traits
                                              const NumberParsingOptions &options) noexcept
   {
     auto copy = tokens;
-    if (!parse_property::ConsumeIdent<ValueId::Arc>(copy))
+    if (!parse_property::ConsumeIdent<KeywordId::Arc>(copy))
     {
       return null;
     }
     auto toBy = css::Parse<decltype(specified::ArcCommand::ToBy)>(copy, state, options);
-    if (!toBy || !parse_property::ConsumeIdent<ValueId::Of>(copy))
+    if (!toBy || !parse_property::ConsumeIdent<KeywordId::Of>(copy))
     {
       return null;
     }
@@ -215,7 +215,7 @@ namespace krys::web::css::traits
       {
         continue;
       }
-      if (!rotation && parse_property::ConsumeIdent<ValueId::Rotate>(copy))
+      if (!rotation && parse_property::ConsumeIdent<KeywordId::Rotate>(copy))
       {
         rotation = css::Parse<specified::Angle<>>(copy, state, options);
         if (!rotation)
@@ -240,7 +240,7 @@ namespace krys::web::css::traits
   {
     auto copy = tokens;
     auto fillRule = css::Parse<specified::FillRule>(copy, state, options);
-    if (!parse_property::ConsumeIdent<ValueId::From>(copy))
+    if (!parse_property::ConsumeIdent<KeywordId::From>(copy))
     {
       return null;
     }

@@ -44,7 +44,7 @@ namespace krys::web::css::parse_property
     // <ray-size> = closest-side | closest-corner | farthest-side | farthest-corner | sides
     // https://drafts.csswg.org/motion-1/#ray-function
 
-    if (tokens.Peek().Type() != TokenType::Function || tokens.Peek().FunctionId() != ValueId::Ray)
+    if (tokens.Peek().Type() != TokenType::Function || tokens.Peek().FunctionId() != KeywordId::Ray)
     {
       return {};
     }
@@ -81,7 +81,7 @@ namespace krys::web::css::parse_property
 
     auto ConsumeContain = [&] -> bool
     {
-      if (contain || !ConsumeIdent<ValueId::Contain>(args).has_value())
+      if (contain || !ConsumeIdent<KeywordId::Contain>(args).has_value())
       {
         return false;
       }
@@ -92,7 +92,7 @@ namespace krys::web::css::parse_property
 
     auto ConsumeAtPosition = [&] -> bool
     {
-      if (position || !ConsumeIdent<ValueId::At>(args).has_value())
+      if (position || !ConsumeIdent<KeywordId::At>(args).has_value())
       {
         return false;
       }
@@ -132,7 +132,7 @@ namespace krys::web::css::traits
   {
     using PathAndBox = specified::OffsetPath::PathAndBox;
 
-    if (parse_property::ConsumeIdent<ValueId::None>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::None>(tokens))
     {
       return specified::OffsetPath {keywords::None {}};
     }

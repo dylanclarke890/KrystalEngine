@@ -28,6 +28,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 
 namespace krys::web::css
 {
@@ -38,14 +39,14 @@ namespace krys::web::css
     PseudoElementIdentifier _identifier;
 
   public:
-    explicit PseudoElementRequest(PseudoElementType type) noexcept : _identifier({type})
+    explicit PseudoElementRequest(css::PseudoElementType type) noexcept : _identifier({type})
     {
     }
 
-    PseudoElementRequest(PseudoElementType type, const CSSOMStringAtom &nameArgument) noexcept
+    PseudoElementRequest(css::PseudoElementType type, const CSSOMStringAtom &nameArgument) noexcept
         : _identifier({type, nameArgument})
     {
-      krys_debug_assert(type == PseudoElementType::Highlight);
+      krys_debug_assert(type == css::PseudoElementType::Highlight);
     }
 
     explicit PseudoElementRequest(PseudoElementIdentifier pseudoElementIdentifier) noexcept
@@ -58,7 +59,7 @@ namespace krys::web::css
       return _identifier;
     }
 
-    KRYS_NODISCARD PseudoElementType GetType() const noexcept
+    KRYS_NODISCARD css::PseudoElementType GetType() const noexcept
     {
       return _identifier.Type;
     }

@@ -26,7 +26,7 @@
 namespace krys::web
 {
   LegacyRenderSVGResourceRadialGradient::LegacyRenderSVGResourceRadialGradient(
-    SVGRadialGradientElement &element, RenderStyle &&style) noexcept
+    SVGRadialGradientElement &element, css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGResourceGradient(Type::LegacySVGResourceRadialGradient, element, krys::move(style))
   {
   }

@@ -51,7 +51,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Xywh &) const noexcept = default;
   };
 
-  using XywhFunction = FunctionNotation<ValueId::Xywh, Xywh>;
+  using XywhFunction = FunctionNotation<KeywordId::Xywh, Xywh>;
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const Xywh &value) noexcept

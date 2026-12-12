@@ -43,7 +43,7 @@ namespace krys::web
     mutable AffineTransform _localToParentTransform {};
 
   public:
-    LegacyRenderSVGViewportContainer(SVGSvgElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGViewportContainer(SVGSvgElement &, css::ComputedStyle &&) noexcept;
 
     ~LegacyRenderSVGViewportContainer() noexcept override;
 

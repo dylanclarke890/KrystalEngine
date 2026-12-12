@@ -34,7 +34,7 @@
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Css/Masking/Specified/MaskSize.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetRotate.hpp"
-#include "Krystal.Web/Css/Properties/InitialValues.hpp"
+#include "Krystal.Web/Css/Properties/Specified/InitialValues.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
@@ -179,16 +179,16 @@ namespace krys::web::css
     }
 
     return SwitchOn(
-      InitialValueForLonghand(longhand), [&](ValueId initialValue)
-      { return property.ValueId() == initialValue; }, [&](InitialNumericValue initialValue)
+      specified::InitialValueForLonghand(longhand), [&](KeywordId initialValue)
+      { return property.KeywordId() == initialValue; }, [&](specified::InitialNumericValue initialValue)
       { return IsNumber(property, initialValue.Number, initialValue.Type); });
   }
 
   CSSOMStringView InitialValueTextForLonghand(PropertyId longhand) noexcept
   {
     return SwitchOn(
-      InitialValueForLonghand(longhand), [](ValueId value) { return ToString(value); },
-      [](InitialNumericValue initialValue) -> CSSOMStringView
+      specified::InitialValueForLonghand(longhand), [](KeywordId value) { return ToString(value); },
+      [](specified::InitialNumericValue initialValue) -> CSSOMStringView
       {
         switch (initialValue.Type)
         {
@@ -268,10 +268,10 @@ namespace krys::web::css
       });
   }
 
-  ValueId InitialValueIdForLonghand(PropertyId longhand) noexcept
+  KeywordId InitialKeywordIdForLonghand(PropertyId longhand) noexcept
   {
     return SwitchOn(
-      InitialValueForLonghand(longhand), [](ValueId value) { return value; },
-      [](InitialNumericValue) { return ValueId::Invalid; });
+      specified::InitialValueForLonghand(longhand), [](KeywordId value) { return value; },
+      [](specified::InitialNumericValue) { return KeywordId::Invalid; });
   }
 }

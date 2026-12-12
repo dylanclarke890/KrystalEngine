@@ -28,10 +28,14 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class RenderBox;
-  class RenderStyle;
   class WritingMode;
 }
 
@@ -40,7 +44,7 @@ namespace krys::web
 namespace krys::web::block_step_sizing
 {
   /// @brief Whether the child's block step properties are the ones block layout supports.
-  KRYS_NODISCARD bool ChildHasSupportedStyle(const RenderStyle &childStyle) noexcept;
+  KRYS_NODISCARD bool ChildHasSupportedStyle(const css::ComputedStyle &childStyle) noexcept;
 
   /// @brief The space that rounds @p boxOuterSize up to a multiple of @p stepSize.
   KRYS_NODISCARD LayoutUnit ComputeExtraSpace(LayoutUnit stepSize, LayoutUnit boxOuterSize) noexcept;

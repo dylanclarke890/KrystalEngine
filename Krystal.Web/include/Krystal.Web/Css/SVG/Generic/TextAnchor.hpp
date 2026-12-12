@@ -47,9 +47,9 @@ namespace krys::web::css
   consteval auto EnumKeywords(TextAnchor) noexcept
   {
     return KeywordTable<TextAnchor>({
-      {TextAnchor::Start, ValueId::Start},
-      {TextAnchor::Middle, ValueId::Middle},
-      {TextAnchor::End, ValueId::End},
+      {TextAnchor::Start, KeywordId::Start},
+      {TextAnchor::Middle, KeywordId::Middle},
+      {TextAnchor::End, KeywordId::End},
     });
   }
 }

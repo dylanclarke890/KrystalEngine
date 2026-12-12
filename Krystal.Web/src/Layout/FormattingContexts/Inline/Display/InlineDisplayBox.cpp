@@ -24,7 +24,8 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 
 namespace krys::web::inline_display
 {
@@ -35,7 +36,7 @@ namespace krys::web::inline_display
 
   bool Box::IsVisible() const noexcept
   {
-    return !IsFullyTruncated() && Style().UsedVisibility() == css::computed::Visibility::Visible;
+    return !IsFullyTruncated() && css::used::Visibility(Style()) == css::computed::Visibility::Visible;
   }
 
   bool Box::IsVisibleIgnoringUsedVisibility() const noexcept

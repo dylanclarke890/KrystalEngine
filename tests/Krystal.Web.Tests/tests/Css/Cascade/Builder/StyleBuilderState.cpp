@@ -3,10 +3,11 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::css::tests
 {
@@ -56,11 +57,11 @@ namespace krys::web::css::tests
       State->RegisterContentAttribute(u8"title");
       CHECK(State->RegisteredContentAttributes().empty());
 
-      Style.SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::Before});
+      Style.SetPseudoElementIdentifier(PseudoElementIdentifier {css::PseudoElementType::Before});
       State->RegisterContentAttribute(u8"title");
-      Style.SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::Marker});
+      Style.SetPseudoElementIdentifier(PseudoElementIdentifier {css::PseudoElementType::Marker});
       State->RegisterContentAttribute(u8"alt");
-      Style.SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::After});
+      Style.SetPseudoElementIdentifier(PseudoElementIdentifier {css::PseudoElementType::After});
       State->RegisterContentAttribute(u8"lang");
 
       REQUIRE(State->RegisteredContentAttributes().size() == 2);
@@ -87,7 +88,7 @@ namespace krys::web::css::tests
       Reset(&ById(*document, u8"b"));
       CHECK(State->SiblingCount() == 4);
       CHECK(State->SiblingIndex() == 2);
-      CHECK(Style.UseTreeCountingFunctions());
+      CHECK(Style.UsesTreeCountingFunctions());
 
       Reset(&ById(*document, u8"a"));
       CHECK(State->SiblingIndex() == 1);
@@ -98,7 +99,7 @@ namespace krys::web::css::tests
       Reset(document->DocumentElement().get());
       CHECK(State->SiblingCount() == 1);
       CHECK(State->SiblingIndex() == 1);
-      CHECK_FALSE(Style.UseTreeCountingFunctions());
+      CHECK_FALSE(Style.UsesTreeCountingFunctions());
     }
 
     SECTION("SVG zoom rules")
@@ -126,7 +127,7 @@ namespace krys::web::css::tests
 
     SECTION("Setting a value that's already set leaves the font clean")
     {
-      State->SetFontDescriptionKeywordSizeFromIdentifier(css::ValueId::Medium);
+      State->SetFontDescriptionKeywordSizeFromIdentifier(css::KeywordId::Medium);
       State->SetFontDescriptionIsAbsoluteSize(false);
       State->SetFontDescriptionFontSize(16);
       CHECK_FALSE(State->FontDirty());
@@ -157,9 +158,9 @@ namespace krys::web::css::tests
 
     SECTION("Keyword sizes")
     {
-      State->SetFontDescriptionKeywordSizeFromIdentifier(css::ValueId::Large);
+      State->SetFontDescriptionKeywordSizeFromIdentifier(css::KeywordId::Large);
       CHECK(State->FontDirty());
-      CHECK(Style.GetFontDescription().KeywordSizeAsIdentifier() == css::ValueId::Large);
+      CHECK(Style.GetFontDescription().KeywordSizeAsIdentifier() == css::KeywordId::Large);
     }
 
     SECTION("Variant groups set each of their parts")
@@ -197,9 +198,9 @@ namespace krys::web::css::tests
     CHECK(Style.NativeAppearanceDisabled());
   }
 
-  TEST_CASE("RenderStyle: writing mode", "[Style][RenderStyle]")
+  TEST_CASE("ComputedStyle: writing mode", "[Style][ComputedStyle]")
   {
-    RenderStyle style {RenderStyle::Create()};
+    ComputedStyle style {ComputedStyle::Create()};
     CHECK(style.GetWritingMode().IsHorizontal());
     CHECK(style.GetWritingMode().IsBidiLTR());
 

@@ -24,8 +24,8 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/SVGResourceElementClient.hpp"
 #include "Krystal.Web/Svg/SVGTests.hpp"
@@ -53,7 +53,7 @@ namespace krys::web
     bool _useOverrideComputedStyle : 1 {false};
     bool _needsOverrideComputedStyleUpdate : 1 {false};
     RefPtr<css::MutableStyleProperties> _animatedSMILStyleProperties;
-    UniquePtr<RenderStyle> _overrideComputedStyle;
+    UniquePtr<css::ComputedStyle> _overrideComputedStyle;
 
     UniquePtr<SVGConditionalProcessingAttributes> _conditionalProcessingAttributes;
 
@@ -156,8 +156,8 @@ namespace krys::web
 
     /// @brief The element's computed style without CSS animations, transitions or SMIL animations: the base
     /// value of a SMIL animation.
-    KRYS_NODISCARD const RenderStyle *OverrideComputedStyle(Element &,
-                                                            const RenderStyle *parentStyle) noexcept;
+    KRYS_NODISCARD const css::ComputedStyle *
+      OverrideComputedStyle(Element &, const css::ComputedStyle *parentStyle) noexcept;
 
     KRYS_NODISCARD bool UseOverrideComputedStyle() const noexcept
     {

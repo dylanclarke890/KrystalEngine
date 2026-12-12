@@ -45,6 +45,7 @@
 #include "Krystal.Web/Accessibility/AXTableHeaderContainer.hpp"
 #include "Krystal.Web/Accessibility/AXTableHelpers.hpp"
 #include "Krystal.Web/Css/Color/Computed/Opacity.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -814,7 +815,8 @@ namespace krys::web
       return false;
     }
     if (auto *layer = renderer->EnclosingLayer();
-        style.UsedVisibility() != css::computed::Visibility::Visible && layer && !layer->HasVisibleContent())
+        css::used::Visibility(style) != css::computed::Visibility::Visible && layer
+        && !layer->HasVisibleContent())
     {
       return false;
     }
@@ -2671,8 +2673,8 @@ namespace krys::web
     }
   }
 
-  void AXObjectCache::OnStyleChange(web::Element &element, const RenderStyle *oldStyle,
-                                    const RenderStyle *newStyle) noexcept
+  void AXObjectCache::OnStyleChange(web::Element &element, const css::ComputedStyle *oldStyle,
+                                    const css::ComputedStyle *newStyle) noexcept
   {
     if (!oldStyle || !newStyle)
     {
@@ -2686,7 +2688,7 @@ namespace krys::web
     if (element.Renderer())
     {
       // Unlike visibility, content-visibility changes don't reach the tree through the render tree.
-      auto isContentVisibilityHidden = [](const RenderStyle &style)
+      auto isContentVisibilityHidden = [](const css::ComputedStyle &style)
       {
         return style.ContentVisibility() == css::computed::ContentVisibility::Hidden;
       };
@@ -2695,8 +2697,8 @@ namespace krys::web
         ChildrenChanged(object);
       }
     }
-    else if ((oldStyle->UsedVisibility() == css::computed::Visibility::Visible)
-             != (newStyle->UsedVisibility() == css::computed::Visibility::Visible))
+    else if ((css::used::Visibility(*oldStyle) == css::computed::Visibility::Visible)
+             != (css::used::Visibility(*newStyle) == css::computed::Visibility::Visible))
     {
       // A rendered element would hear of it from the render tree.
       ChildrenChanged(object);

@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Css/CSSOMView/MediaQueryMatcher.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOMView/MediaQueryList.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQueryParser.hpp"
@@ -8,7 +9,6 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 #include <utility>
 
@@ -111,7 +111,7 @@ namespace krys::web::css
     return _document->Frame()->View()->MediaType();
   }
 
-  UniquePtr<RenderStyle> MediaQueryMatcher::DocumentElementUserAgentStyle() const noexcept
+  UniquePtr<ComputedStyle> MediaQueryMatcher::DocumentElementUserAgentStyle() const noexcept
   {
     if (!_document || !_document->Frame() || !_document->DocumentElement())
     {

@@ -72,7 +72,8 @@ namespace krys::web
                             Maybe<DOMStringView> value, const DOMStringAtom &namespaceURI) noexcept override;
 
   private:
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept override;
+    KRYS_NODISCARD RenderPtr<RenderElement>
+      CreateElementRenderer(css::ComputedStyle &&style) noexcept override;
 
     void DidAttachRenderers() noexcept override;
 

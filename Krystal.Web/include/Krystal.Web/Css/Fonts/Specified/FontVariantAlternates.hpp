@@ -5,7 +5,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseAnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
@@ -15,19 +15,19 @@
 
 namespace krys::web::css::specified
 {
-  using StylisticFunction = FunctionNotation<ValueId::Stylistic, CustomIdentifier>;
+  using StylisticFunction = FunctionNotation<KeywordId::Stylistic, CustomIdentifier>;
 
   using StylesetFunction =
-    FunctionNotation<ValueId::Styleset, CommaSeparated<SmallList<CustomIdentifier, 0>>>;
+    FunctionNotation<KeywordId::Styleset, CommaSeparated<SmallList<CustomIdentifier, 0>>>;
 
   using CharacterVariantFunction =
-    FunctionNotation<ValueId::CharacterVariant, CommaSeparated<SmallList<CustomIdentifier, 0>>>;
+    FunctionNotation<KeywordId::CharacterVariant, CommaSeparated<SmallList<CustomIdentifier, 0>>>;
 
-  using SwashFunction = FunctionNotation<ValueId::Swash, CustomIdentifier>;
+  using SwashFunction = FunctionNotation<KeywordId::Swash, CustomIdentifier>;
 
-  using OrnamentsFunction = FunctionNotation<ValueId::Ornaments, CustomIdentifier>;
+  using OrnamentsFunction = FunctionNotation<KeywordId::Ornaments, CustomIdentifier>;
 
-  using AnnotationFunction = FunctionNotation<ValueId::Annotation, CustomIdentifier>;
+  using AnnotationFunction = FunctionNotation<KeywordId::Annotation, CustomIdentifier>;
 
   /// @brief The alternates to use, each naming its `@font-feature-values`.
   struct FontVariantAlternatesFeatures

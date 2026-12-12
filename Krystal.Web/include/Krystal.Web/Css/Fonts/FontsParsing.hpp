@@ -34,7 +34,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Graphics/Fonts/SystemFonts.hpp"
@@ -67,29 +67,29 @@ namespace krys::web::css
 
     // normal | italic | oblique <angle [-90deg,90deg]>?
     using UnresolvedFontStyleObliqueAngle = specified::Angle<NumericRange {-90, 90}>;
-    using UnresolvedFontStyle = Variant<ValueId, UnresolvedFontStyleObliqueAngle>;
+    using UnresolvedFontStyle = Variant<KeywordId, UnresolvedFontStyleObliqueAngle>;
 
     // normal | small-caps
-    using UnresolvedFontVariantCaps = ValueId;
+    using UnresolvedFontVariantCaps = KeywordId;
 
     // normal | bold | bolder | lighter | <number [1,1000]>
     using UnresolvedFontWeightNumber = specified::Number<NumericRange {1, 1'000}>;
-    using UnresolvedFontWeight = Variant<ValueId, UnresolvedFontWeightNumber>;
+    using UnresolvedFontWeight = Variant<KeywordId, UnresolvedFontWeightNumber>;
 
     // normal | <percentage [0,∞]> | ultra-condensed | extra-condensed | condensed | semi-condensed |
     // semi-expanded | expanded | extra-expanded | ultra-expanded
     using UnresolvedFontWidthPercentage = specified::Percentage<NonNegative>;
-    using UnresolvedFontWidth = Variant<ValueId, UnresolvedFontWidthPercentage>;
+    using UnresolvedFontWidth = Variant<KeywordId, UnresolvedFontWidthPercentage>;
 
     // <absolute-size> | <relative-size> | <length-percentage [0,∞]>
-    using UnresolvedFontSize = Variant<ValueId, specified::LengthPercentage<NonNegative>>;
+    using UnresolvedFontSize = Variant<KeywordId, specified::LengthPercentage<NonNegative>>;
 
     // normal | <number [0,∞]> | <length-percentage [0,∞]>
     using UnresolvedFontLineHeight =
-      Variant<ValueId, specified::Number<NonNegative>, specified::LengthPercentage<NonNegative>>;
+      Variant<KeywordId, specified::Number<NonNegative>, specified::LengthPercentage<NonNegative>>;
 
     // [ <family-name> | <generic-family> ]#
-    using UnresolvedFontFamilyName = Variant<ValueId, CSSOMStringAtom>;
+    using UnresolvedFontFamilyName = Variant<KeywordId, CSSOMStringAtom>;
     using UnresolvedFontFamily = List<UnresolvedFontFamilyName>;
 
     struct UnresolvedFont
@@ -117,9 +117,10 @@ namespace krys::web::css
 
     // Sub-production of 'font-family': <generic-family>
     // https://drafts.csswg.org/css-fonts-4/#generic-family-name-syntax
-    KRYS_NODISCARD CSSOMStringAtom GenericFontFamily(ValueId ident) noexcept;
+    KRYS_NODISCARD CSSOMStringAtom GenericFontFamily(KeywordId ident) noexcept;
 
-    KRYS_NODISCARD generic_font_family_names::FamilyNamesIndex GenericFontFamilyIndex(ValueId ident) noexcept;
+    KRYS_NODISCARD generic_font_family_names::FamilyNamesIndex
+      GenericFontFamilyIndex(KeywordId ident) noexcept;
 
     // MARK: - @font-face descriptor consumers
 
@@ -140,19 +141,19 @@ namespace krys::web::css
 
     // Template and inline implementations are at the bottom of the file for readability.
 
-    KRYS_NODISCARD constexpr bool IsSystemFontShorthand(ValueId valueId) noexcept
+    KRYS_NODISCARD constexpr bool IsSystemFontShorthand(KeywordId keywordId) noexcept
     {
       // This needs to stay in sync with SystemFontKeyword.
-      static_assert(ToUnderlying(ValueId::StatusBar) - ToUnderlying(ValueId::Caption)
+      static_assert(ToUnderlying(KeywordId::StatusBar) - ToUnderlying(KeywordId::Caption)
                     == ToUnderlying(SystemFontKeyword::StatusBar));
-      return valueId >= ValueId::Caption && valueId <= ValueId::StatusBar;
+      return keywordId >= KeywordId::Caption && keywordId <= KeywordId::StatusBar;
     }
 
-    KRYS_NODISCARD constexpr SystemFontKeyword LowerFontShorthand(ValueId valueId) noexcept
+    KRYS_NODISCARD constexpr SystemFontKeyword LowerFontShorthand(KeywordId keywordId) noexcept
     {
       // This needs to stay in sync with SystemFontKeyword.
-      krys_debug_assert(IsSystemFontShorthand(valueId));
-      return static_cast<SystemFontKeyword>(ToUnderlying(valueId) - ToUnderlying(ValueId::Caption));
+      krys_debug_assert(IsSystemFontShorthand(keywordId));
+      return static_cast<SystemFontKeyword>(ToUnderlying(keywordId) - ToUnderlying(KeywordId::Caption));
     }
 
     /// @brief Parses the `font` shorthand into its longhands.

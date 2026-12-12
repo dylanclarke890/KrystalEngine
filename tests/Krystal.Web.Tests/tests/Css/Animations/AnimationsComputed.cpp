@@ -2,6 +2,7 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Animations/Computed/Animations.hpp"
 #include "Krystal.Web/Css/Easing/Computed/EasingFunction.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ScrollFunction.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
@@ -61,7 +62,7 @@ namespace krys::web::css::tests
       auto scroll = ConvertFirstItem<css::computed::SingleAnimationTimeline, PropertyId::AnimationTimeline>(
         u8"scroll(root inline)");
       REQUIRE(scroll.TryScrollFunction());
-      CHECK(scroll.TryScrollFunction()->Parameters.Scroller == Scroller::Root);
+      CHECK(scroll.TryScrollFunction()->Parameters.Scroller == css::computed::Scroller::Root);
       CHECK(scroll.TryScrollFunction()->Parameters.Axis == ScrollAxis::Inline);
       CHECK(Serialised(scroll) == "scroll(root inline)");
       CHECK(

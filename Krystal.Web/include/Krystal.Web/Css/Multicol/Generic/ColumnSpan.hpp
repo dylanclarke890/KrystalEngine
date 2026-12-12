@@ -46,8 +46,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(ColumnSpan) noexcept
   {
     return KeywordTable<ColumnSpan>({
-      {ColumnSpan::None, ValueId::None},
-      {ColumnSpan::All, ValueId::All},
+      {ColumnSpan::None, KeywordId::None},
+      {ColumnSpan::All, KeywordId::All},
     });
   }
 }

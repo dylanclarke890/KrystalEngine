@@ -102,7 +102,7 @@ namespace krys::web
     // "base class" methods for all the elements which render as paths
     KRYS_NODISCARD virtual Path ToClipPath() noexcept;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&) noexcept override;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept override;
 
     using PropertyRegistry = SVGPropertyOwnerRegistry<SVGGraphicsElement, SVGElement, SVGTests>;
 

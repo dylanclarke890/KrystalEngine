@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/AbstractLineBuilder.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout
 {
@@ -124,7 +124,7 @@ namespace krys::web::layout
                                                            == IntrinsicWidthMode::Minimum);
   }
 
-  const RenderStyle &AbstractLineBuilder::RootStyle() const noexcept
+  const css::ComputedStyle &AbstractLineBuilder::RootStyle() const noexcept
   {
     return IsFirstFormattedLineCandidate() ? Root().FirstLineStyle() : Root().Style();
   }

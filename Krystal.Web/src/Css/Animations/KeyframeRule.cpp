@@ -38,7 +38,7 @@ namespace krys::web::css
 
   namespace
   {
-    KRYS_NODISCARD List<KeyframeRule::Key> ToKeys(Span<const Pair<ValueId, double>> keys) noexcept
+    KRYS_NODISCARD List<KeyframeRule::Key> ToKeys(Span<const Pair<KeywordId, double>> keys) noexcept
     {
       List<KeyframeRule::Key> result;
       result.reserve(keys.size());
@@ -54,32 +54,32 @@ namespace krys::web::css
   {
     switch (RangeName)
     {
-      case ValueId::Contain:
+      case KeywordId::Contain:
       {
         builder.Append(u8"contain "sv);
         break;
       }
-      case ValueId::Cover:
+      case KeywordId::Cover:
       {
         builder.Append(u8"cover "sv);
         break;
       }
-      case ValueId::Entry:
+      case KeywordId::Entry:
       {
         builder.Append(u8"entry "sv);
         break;
       }
-      case ValueId::EntryCrossing:
+      case KeywordId::EntryCrossing:
       {
         builder.Append(u8"entry-crossing "sv);
         break;
       }
-      case ValueId::Exit:
+      case KeywordId::Exit:
       {
         builder.Append(u8"exit "sv);
         break;
       }
-      case ValueId::ExitCrossing:
+      case KeywordId::ExitCrossing:
       {
         builder.Append(u8"exit-crossing "sv);
         break;
@@ -110,7 +110,7 @@ namespace krys::web::css
     return AdoptRef(*new KeyframeRule(krys::move(properties)));
   }
 
-  Ref<KeyframeRule> KeyframeRule::Create(Span<const Pair<ValueId, double>> keys,
+  Ref<KeyframeRule> KeyframeRule::Create(Span<const Pair<KeywordId, double>> keys,
                                          Ref<StyleProperties> &&properties) noexcept
   {
     return AdoptRef(*new KeyframeRule(ToKeys(keys), krys::move(properties)));

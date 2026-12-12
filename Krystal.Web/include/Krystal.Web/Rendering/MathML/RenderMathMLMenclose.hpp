@@ -53,7 +53,7 @@ namespace krys::web
     LayoutRect _contentRect;
 
   public:
-    RenderMathMLMenclose(MathMLMencloseElement &element, RenderStyle &&style) noexcept;
+    RenderMathMLMenclose(MathMLMencloseElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderMathMLMenclose() noexcept override;
 

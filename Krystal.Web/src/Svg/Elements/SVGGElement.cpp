@@ -11,7 +11,7 @@ namespace krys::web
   {
   }
 
-  RenderPtr<RenderElement> SVGGElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGGElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     // SVG 1.1 testsuite explicitly uses constructs like <g display="none"><linearGradient>
     // We still have to create renderers for the <g> & <linearGradient> element, though the
@@ -26,7 +26,7 @@ namespace krys::web
     return CreateRenderer<LegacyRenderSVGTransformableContainer>(*this, krys::move(style));
   }
 
-  bool SVGGElement::RendererIsNeeded(const RenderStyle &) noexcept
+  bool SVGGElement::RendererIsNeeded(const css::ComputedStyle &) noexcept
   {
     // Unlike SVGElement::rendererIsNeeded(), we still create renderers, even if
     // display is set to 'none' - which is special to SVG <g> container elements.

@@ -291,7 +291,7 @@ namespace krys::web::css::tests
     auto *feature = std::get_if<mq::Feature>(&query->Condition.Queries[0]);
     REQUIRE(feature);
     CHECK(feature->Schema == &cq::features::Style());
-    CHECK(feature->FunctionId == ValueId::Style);
+    CHECK(feature->FunctionId == KeywordId::Style);
     REQUIRE(feature->RightComparison);
     CHECK(std::holds_alternative<specified::CustomProperty>(feature->RightComparison->Value));
   }
@@ -330,7 +330,7 @@ namespace krys::web::css::tests
     auto *range = std::get_if<mq::StyleRange>(&query->Condition.Queries[0]);
     REQUIRE(range);
     CHECK(range->Schema == &cq::features::Style());
-    CHECK(range->FunctionId == ValueId::Style);
+    CHECK(range->FunctionId == KeywordId::Style);
     REQUIRE(range->Values.size() == 3uz);
     CHECK(range->Values[1].CustomPropertyName == u8"--foo");
     CHECK(range->Values[0].Value);

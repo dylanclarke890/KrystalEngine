@@ -37,7 +37,7 @@ namespace krys::web
     SVGUnknownElement(Document &document) noexcept;
 
   private:
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &) noexcept final
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept final
     {
       return false;
     }

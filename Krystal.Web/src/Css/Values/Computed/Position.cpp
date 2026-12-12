@@ -24,10 +24,10 @@
 
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css
 {

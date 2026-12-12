@@ -33,10 +33,14 @@
 #include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/RegisteredCustomProperty.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Document;
-  class RenderStyle;
 }
 
 namespace krys::web::css::computed
@@ -73,7 +77,7 @@ namespace krys::web::css
     HashMap<CSSOMStringAtom, UniquePtr<RegisteredCustomProperty>> _propertiesFromAPI;
     HashMap<CSSOMStringAtom, UniquePtr<RegisteredCustomProperty>> _propertiesFromStylesheet;
 
-    mutable UniquePtr<RenderStyle> _initialValuePrototypeStyle;
+    mutable UniquePtr<ComputedStyle> _initialValuePrototypeStyle;
     mutable bool _hasInvalidPrototypeStyle {false};
 
   public:
@@ -91,7 +95,7 @@ namespace krys::web::css
 
     void ClearRegisteredFromStylesheets() noexcept;
 
-    KRYS_NODISCARD const RenderStyle &InitialValuePrototypeStyle() const noexcept;
+    KRYS_NODISCARD const ComputedStyle &InitialValuePrototypeStyle() const noexcept;
 
     bool InvalidatePropertiesWithViewportUnits(Document &) noexcept;
 

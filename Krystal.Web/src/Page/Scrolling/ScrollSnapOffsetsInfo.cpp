@@ -26,6 +26,8 @@
 
 #include "Krystal.Web/Page/Scrolling/ScrollSnapOffsetsInfo.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollMargin.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -33,8 +35,6 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollAnimator.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include <algorithm>
 #include <cmath>
 

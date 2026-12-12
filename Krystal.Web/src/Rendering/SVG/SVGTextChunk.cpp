@@ -21,7 +21,7 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextChunk.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Svg/Elements/SVGTextContentElement.hpp"
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"

@@ -26,11 +26,12 @@
 
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSet.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Multicol/Computed/MulticolQueries.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -41,7 +42,7 @@ namespace krys::web
   }
 
   RenderMultiColumnSet::RenderMultiColumnSet(RenderFragmentedFlow &fragmentedFlow,
-                                             RenderStyle &&style) noexcept
+                                             css::ComputedStyle &&style) noexcept
       : RenderFragmentContainerSet(Type::MultiColumnSet, fragmentedFlow.GetDocument(), krys::move(style),
                                    fragmentedFlow),
         _maxColumnHeight(RenderFragmentedFlow::MaxLogicalHeight()),
@@ -683,7 +684,7 @@ namespace krys::web
 
     const auto &blockStyle = Parent()->Style();
     auto ruleColor = blockStyle.ColorResolvingCurrentColor(css::PropertyId::ColumnRuleColor);
-    bool ruleTransparent = blockStyle.ColumnRuleIsTransparent();
+    bool ruleTransparent = css::computed::ColumnRuleIsTransparent(blockStyle);
     auto ruleStyle = CollapsedBorderStyle(blockStyle.ColumnRuleStyle());
     auto ruleThickness =
       css::Evaluate<LayoutUnit>(blockStyle.ColumnRuleWidth(), blockStyle.UsedZoomForLength());

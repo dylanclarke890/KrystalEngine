@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingUtils.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
@@ -35,7 +36,6 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <cmath>
 #include <ranges>
 
@@ -331,8 +331,9 @@ namespace krys::web::layout
   }
 
   InlineLayoutUnit InlineFormattingUtils::HorizontalAlignmentOffset(
-    const RenderStyle &rootStyle, InlineLayoutUnit contentLogicalRight, InlineLayoutUnit lineLogicalWidth,
-    InlineLayoutUnit hangingTrailingWidth, bool isLastLineOrLineEndsWithForcedLineBreak,
+    const css::ComputedStyle &rootStyle, InlineLayoutUnit contentLogicalRight,
+    InlineLayoutUnit lineLogicalWidth, InlineLayoutUnit hangingTrailingWidth,
+    bool isLastLineOrLineEndsWithForcedLineBreak,
     Maybe<text::TextDirection> inlineBaseDirectionOverride) noexcept
   {
     // Depending on the line's alignment/justification, the hanging glyph can be placed outside the line box.
@@ -792,8 +793,8 @@ namespace krys::web::layout
   }
 
   LineEndingTruncationPolicy InlineFormattingUtils::GetLineEndingTruncationPolicy(
-    const RenderStyle &rootStyle, size_t numberOfContentfulLines, Maybe<size_t> numberOfVisibleLinesAllowed,
-    bool currentLineIsContentful) noexcept
+    const css::ComputedStyle &rootStyle, size_t numberOfContentfulLines,
+    Maybe<size_t> numberOfVisibleLinesAllowed, bool currentLineIsContentful) noexcept
   {
     if (numberOfVisibleLinesAllowed)
     {

@@ -30,7 +30,7 @@
 #include "Krystal.Core/Types/CompactVariant.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
@@ -82,8 +82,7 @@ namespace krys::web::css::specified
     using ResultType = decltype(visitor(std::declval<keywords::Standard>()));
 
     return krys::SwitchOn(
-      _value,
-      [&]<ValueId Id>(const KeywordValueConstant<Id> &keyword) -> ResultType { return visitor(keyword); },
+      _value, [&]<KeywordId Id>(const Keyword<Id> &keyword) -> ResultType { return visitor(keyword); },
       [&](const UniquePtr<DynamicRangeLimitMixFunction> &mix) -> ResultType { return visitor(*mix); });
   }
 }

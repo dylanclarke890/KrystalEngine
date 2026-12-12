@@ -24,6 +24,11 @@
  */
 
 #include "Krystal.Web/Layout/Integration/Grid/LayoutIntegrationGridLayout.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridFormattingContext.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxGeometryUpdater.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxTreeUpdater.hpp"
@@ -34,7 +39,6 @@
 #include "Krystal.Web/Rendering/Iterators/OrderIterator.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout_integration
 {
@@ -95,12 +99,12 @@ namespace krys::web::layout_integration
     {
       switch (alignment.Position())
       {
-        case ItemPosition::Start:
-        case ItemPosition::FlexStart:
-        case ItemPosition::SelfStart:
-        case ItemPosition::Normal:
-        case ItemPosition::Stretch:   return true;
-        default:                      return false;
+        case css::computed::ItemPosition::Start:
+        case css::computed::ItemPosition::FlexStart:
+        case css::computed::ItemPosition::SelfStart:
+        case css::computed::ItemPosition::Normal:
+        case css::computed::ItemPosition::Stretch:   return true;
+        default:                                     return false;
       }
     }
 
@@ -162,7 +166,7 @@ namespace krys::web::layout_integration
       return false;
     }
 
-    if (!renderGridStyle.IsOverflowVisible())
+    if (!css::computed::IsOverflowVisible(renderGridStyle))
     {
       return false;
     }
@@ -204,7 +208,7 @@ namespace krys::web::layout_integration
       return false;
     }
 
-    if (renderGridStyle.UsedContain().contains(css::computed::ContainValue::Size))
+    if (css::used::Contain(renderGridStyle).contains(css::computed::ContainValue::Size))
     {
       return false;
     }
@@ -247,7 +251,7 @@ namespace krys::web::layout_integration
         return false;
       }
 
-      if (gridItemStyle.HasBorder())
+      if (css::computed::HasBorder(gridItemStyle))
       {
         return false;
       }
@@ -265,7 +269,7 @@ namespace krys::web::layout_integration
       }
 
       // Normal and legacy (justify-items' initial value) behave as normal for grid items.
-      auto normal = StyleSelfAlignmentData {ItemPosition::Normal};
+      auto normal = StyleSelfAlignmentData {css::computed::ItemPosition::Normal};
       auto usedJustifySelf = !gridItemStyle.JustifySelf().IsAuto()
                                ? gridItemStyle.JustifySelf().Resolve(normal)
                                : renderGridStyle.JustifyItems().Resolve(normal);
@@ -303,17 +307,17 @@ namespace krys::web::layout_integration
         return false;
       }
 
-      if (gridItemStyle.HasAspectRatio())
+      if (gridItemStyle.AspectRatio().HasRatio())
       {
         return false;
       }
 
-      if (!gridItemStyle.IsOverflowVisible())
+      if (!css::computed::IsOverflowVisible(gridItemStyle))
       {
         return false;
       }
 
-      if (gridItemStyle.UsedContain().contains(css::computed::ContainValue::Size))
+      if (css::used::Contain(gridItemStyle).contains(css::computed::ContainValue::Size))
       {
         return false;
       }

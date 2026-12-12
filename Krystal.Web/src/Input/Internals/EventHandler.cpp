@@ -29,8 +29,11 @@
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Css/UI/Computed/Cursor.hpp"
+#include "Krystal.Web/Css/UI/Used/UserSelect.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -85,7 +88,6 @@
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 #include <ranges>
 
@@ -675,7 +677,7 @@ namespace krys::web
     {
       resizeLayer->Resize(platformMouseEvent, _offsetFromResizeCorner);
 
-      if (resizeLayer->Renderer().Style().ShouldPlaceVerticalScrollbarOnLeft())
+      if (css::computed::ShouldPlaceVerticalScrollbarOnLeft(resizeLayer->Renderer().Style()))
       {
         auto absolutePoint = frame->View()->WindowToContents(FlooredPointI(platformMouseEvent.Position()));
         auto localPoint = RoundedPointI(resizeLayer->AbsoluteToContents(LayoutPoint(absolutePoint)));
@@ -1941,7 +1943,7 @@ namespace krys::web
       auto *pseudoElementRenderer = css::Styleable(*element, result.GetPseudoElementIdentifier()).Renderer();
       renderer = pseudoElementRenderer ? pseudoElementRenderer : renderer;
     }
-    const RenderStyle *style = renderer ? &renderer->Style() : nullptr;
+    const css::ComputedStyle *style = renderer ? &renderer->Style() : nullptr;
     bool horizontalText = !style || style->GetWritingMode().IsHorizontal();
     Cursor iBeam(horizontalText ? Cursor::Type::IBeam : Cursor::Type::VerticalText);
 
@@ -2013,7 +2015,7 @@ namespace krys::web
           auto &layerRenderer = Downcast<RenderLayerModelObject>(*resizerRenderer);
           if (layerRenderer.Layer()->IsPointInResizeControl(RoundedPointI(result.LocalPoint())))
           {
-            return Cursor(layerRenderer.Style().ShouldPlaceVerticalScrollbarOnLeft()
+            return Cursor(css::computed::ShouldPlaceVerticalScrollbarOnLeft(layerRenderer.Style())
                             ? Cursor::Type::SouthWestResize
                             : Cursor::Type::SouthEastResize);
           }
@@ -2034,7 +2036,7 @@ namespace krys::web
 
         if ((editable
              || (renderer && renderer->IsRenderText() && node->CanStartSelection()
-                 && renderer->Style().UsedUserSelect() != css::computed::UserSelect::None))
+                 && css::used::UserSelect(renderer->Style()) != css::computed::UserSelect::None))
             && !result.GetScrollbar())
         {
           return iBeam;

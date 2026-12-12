@@ -42,7 +42,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Saturate &) const noexcept = default;
   };
 
-  using SaturateFunction = FunctionNotation<ValueId::Saturate, Saturate>;
+  using SaturateFunction = FunctionNotation<KeywordId::Saturate, Saturate>;
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(Saturate, Value)
 }

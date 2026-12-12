@@ -33,7 +33,7 @@ namespace krys::web::css::traits
   computed::RepeatStyle
     ToComputed<computed::RepeatStyle>::operator()(const specified::RepeatStyle &repeatStyle) noexcept
   {
-    return computed::RepeatStyle {
-      .Values {css::ToComputed<FillRepeat>(repeatStyle.X()), css::ToComputed<FillRepeat>(repeatStyle.Y())}};
+    return computed::RepeatStyle {.Values {css::ToComputed<css::computed::FillRepeat>(repeatStyle.X()),
+                                           css::ToComputed<css::computed::FillRepeat>(repeatStyle.Y())}};
   }
 }

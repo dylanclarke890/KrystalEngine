@@ -23,11 +23,11 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/BorderData.hpp"
 
 namespace krys::web
 {
@@ -49,7 +49,7 @@ namespace krys::web
   private:
     struct Sides
     {
-      Maybe<BorderData::RadiiType> Radii; // FIXME: Do we need this separately from the shape?
+      Maybe<css::computed::BorderRadius> Radii; // FIXME: Do we need this separately from the shape?
       const BorderEdges &Edges;
       bool HaveAllSolidEdges {true};
       bool OuterEdgeIsRectangular {true};
@@ -65,20 +65,22 @@ namespace krys::web
   public:
     BorderPainter(const RenderElement &, const PaintInfo &) noexcept;
 
-    void PaintBorder(const LayoutRect &, const RenderStyle &, BleedAvoidance = BleedAvoidance::None,
+    void PaintBorder(const LayoutRect &, const css::ComputedStyle &, BleedAvoidance = BleedAvoidance::None,
                      RectEdges<bool> closedEdges = {true}) const noexcept;
 
-    bool PaintNinePieceImage(const LayoutRect &, const RenderStyle &, const css::computed::BorderImage &,
+    bool PaintNinePieceImage(const LayoutRect &, const css::ComputedStyle &,
+                             const css::computed::BorderImage &,
                              CompositeOperator = CompositeOperator::SourceOver) const noexcept;
 
-    bool PaintNinePieceImage(const LayoutRect &, const RenderStyle &, const css::computed::MaskBorder &,
+    bool PaintNinePieceImage(const LayoutRect &, const css::ComputedStyle &,
+                             const css::computed::MaskBorder &,
                              CompositeOperator = CompositeOperator::SourceOver) const noexcept;
 
     static void DrawLineForBoxSide(GraphicsContext &, const web::Document &, const RectF &, BoxSide, Colour,
                                    css::computed::BorderStyle, float adjacentWidth1, float adjacentWidth2,
                                    bool antialias = false) noexcept;
 
-    KRYS_NODISCARD static Maybe<Path> PathForBorderArea(const LayoutRect &, const RenderStyle &,
+    KRYS_NODISCARD static Maybe<Path> PathForBorderArea(const LayoutRect &, const css::ComputedStyle &,
                                                         float deviceScaleFactor,
                                                         RectEdges<bool> closedEdges = {true}) noexcept;
 
@@ -90,7 +92,7 @@ namespace krys::web
     void PaintSides(const BorderShape &, const Sides &) const noexcept;
 
     template <typename T>
-    bool PaintNinePieceImageImpl(const LayoutRect &, const RenderStyle &, const T &,
+    bool PaintNinePieceImageImpl(const LayoutRect &, const css::ComputedStyle &, const T &,
                                  CompositeOperator = CompositeOperator::SourceOver) const noexcept;
 
     void PaintTranslucentBorderSides(const BorderShape &, const Sides &, EnumSet<BoxSide> edgesToDraw,

@@ -49,10 +49,23 @@ namespace krys::web::css
   consteval auto EnumKeywords(WhiteSpaceCollapse) noexcept
   {
     return KeywordTable<WhiteSpaceCollapse>({
-      {WhiteSpaceCollapse::Collapse, ValueId::Collapse},
-      {WhiteSpaceCollapse::Preserve, ValueId::Preserve},
-      {WhiteSpaceCollapse::PreserveBreaks, ValueId::PreserveBreaks},
-      {WhiteSpaceCollapse::BreakSpaces, ValueId::BreakSpaces},
+      {WhiteSpaceCollapse::Collapse, KeywordId::Collapse},
+      {WhiteSpaceCollapse::Preserve, KeywordId::Preserve},
+      {WhiteSpaceCollapse::PreserveBreaks, KeywordId::PreserveBreaks},
+      {WhiteSpaceCollapse::BreakSpaces, KeywordId::BreakSpaces},
     });
+  }
+
+  /// @brief Whether @p collapse keeps segment breaks.
+  KRYS_NODISCARD constexpr bool PreservesNewlines(WhiteSpaceCollapse collapse) noexcept
+  {
+    return collapse == WhiteSpaceCollapse::Preserve || collapse == WhiteSpaceCollapse::PreserveBreaks
+           || collapse == WhiteSpaceCollapse::BreakSpaces;
+  }
+
+  /// @brief Whether @p collapse collapses spaces and tabs.
+  KRYS_NODISCARD constexpr bool CollapsesWhiteSpace(WhiteSpaceCollapse collapse) noexcept
+  {
+    return collapse == WhiteSpaceCollapse::Collapse || collapse == WhiteSpaceCollapse::PreserveBreaks;
   }
 }

@@ -50,7 +50,7 @@ namespace krys::web
     KRYS_NODISCARD BooleanValue AccentUnder() noexcept;
 
   private:
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept final;

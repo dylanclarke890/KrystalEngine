@@ -41,7 +41,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderMathMLPadded);
 
   public:
-    RenderMathMLPadded(web::MathMLPaddedElement &element, RenderStyle &&style) noexcept;
+    RenderMathMLPadded(web::MathMLPaddedElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderMathMLPadded() noexcept override;
 

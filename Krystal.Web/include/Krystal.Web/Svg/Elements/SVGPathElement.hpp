@@ -72,7 +72,7 @@ namespace krys::web
       return true;
     }
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
 
     void InvalidateMPathDependencies() noexcept;
 

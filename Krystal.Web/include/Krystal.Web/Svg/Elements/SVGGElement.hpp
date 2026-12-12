@@ -16,14 +16,14 @@ namespace krys::web
     using PropertyRegistry = SVGPropertyOwnerRegistry<SVGGElement, SVGGraphicsElement>;
 
   private:
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
 
     KRYS_NODISCARD bool IsValid() const noexcept final
     {
       return SVGTests::IsValid();
     }
 
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &) noexcept final;
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept final;
   };
 }
 

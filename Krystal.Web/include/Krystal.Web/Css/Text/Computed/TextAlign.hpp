@@ -55,18 +55,23 @@ namespace krys::web::css::computed
     End,
   };
 
+  consteval TextAlign MaxEnumValue(TextAlign) noexcept
+  {
+    return TextAlign::End;
+  }
+
   consteval auto EnumKeywords(TextAlign) noexcept
   {
     return KeywordTable<TextAlign>({
-      {TextAlign::Left, ValueId::Left},
-      {TextAlign::Right, ValueId::Right},
-      {TextAlign::Center, ValueId::Center},
-      {TextAlign::Justify, ValueId::Justify},
-      {TextAlign::WebKitLeft, ValueId::InternalLeft},
-      {TextAlign::WebKitRight, ValueId::InternalRight},
-      {TextAlign::WebKitCenter, ValueId::InternalCenter},
-      {TextAlign::Start, ValueId::Start},
-      {TextAlign::End, ValueId::End},
+      {TextAlign::Left, KeywordId::Left},
+      {TextAlign::Right, KeywordId::Right},
+      {TextAlign::Center, KeywordId::Center},
+      {TextAlign::Justify, KeywordId::Justify},
+      {TextAlign::WebKitLeft, KeywordId::InternalLeft},
+      {TextAlign::WebKitRight, KeywordId::InternalRight},
+      {TextAlign::WebKitCenter, KeywordId::InternalCenter},
+      {TextAlign::Start, KeywordId::Start},
+      {TextAlign::End, KeywordId::End},
     });
   }
 }

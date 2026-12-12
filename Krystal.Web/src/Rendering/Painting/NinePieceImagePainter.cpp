@@ -25,13 +25,13 @@
 #include "Krystal.Web/Rendering/Painting/NinePieceImagePainter.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderImage.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BorderImageRepeat.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 namespace krys::web
@@ -213,8 +213,9 @@ namespace krys::web
     }
 
     KRYS_NODISCARD SizeF ComputeMiddleTileScale(const PieceScales &scales, const PieceRects &destinationRects,
-                                                const PieceRects &sourceRects, NinePieceImageRule hRule,
-                                                NinePieceImageRule vRule) noexcept
+                                                const PieceRects &sourceRects,
+                                                css::computed::NinePieceImageRule hRule,
+                                                css::computed::NinePieceImageRule vRule) noexcept
     {
       SizeF scale(1, 1);
       if (IsEmptyPieceRect(MiddlePiece, destinationRects, sourceRects))
@@ -224,7 +225,7 @@ namespace krys::web
 
       // Unlike the side pieces, the middle piece can have "stretch" specified in one axis but not the other.
       // In fact the side pieces don't even use the scale factor unless they have a rule other than "stretch".
-      if (hRule == NinePieceImageRule::Stretch)
+      if (hRule == css::computed::NinePieceImageRule::Stretch)
       {
         scale.SetWidth(destinationRects[MiddlePiece].Width() / sourceRects[MiddlePiece].Width());
       }
@@ -237,7 +238,7 @@ namespace krys::web
         scale.SetWidth(scales[BottomPiece].Width());
       }
 
-      if (vRule == NinePieceImageRule::Stretch)
+      if (vRule == css::computed::NinePieceImageRule::Stretch)
       {
         scale.SetHeight(destinationRects[MiddlePiece].Height() / sourceRects[MiddlePiece].Height());
       }
@@ -254,8 +255,9 @@ namespace krys::web
     }
 
     KRYS_NODISCARD PieceScales ComputeTileScales(const PieceRects &destinationRects,
-                                                 const PieceRects &sourceRects, NinePieceImageRule hRule,
-                                                 NinePieceImageRule vRule) noexcept
+                                                 const PieceRects &sourceRects,
+                                                 css::computed::NinePieceImageRule hRule,
+                                                 css::computed::NinePieceImageRule vRule) noexcept
     {
       PieceScales scales;
       scales.fill(SizeF(1, 1));
@@ -270,14 +272,14 @@ namespace krys::web
       return scales;
     }
 
-    KRYS_NODISCARD Image::TileRule ToTileRule(NinePieceImageRule rule) noexcept
+    KRYS_NODISCARD Image::TileRule ToTileRule(css::computed::NinePieceImageRule rule) noexcept
     {
       return static_cast<Image::TileRule>(rule);
     }
 
     template <typename T>
     void PaintNinePieceImage(const T &ninePieceImage, GraphicsContext &graphicsContext,
-                             const RenderElement *renderer, const RenderStyle &style,
+                             const RenderElement *renderer, const css::ComputedStyle &style,
                              const LayoutRect &destination, const LayoutSize &source, float deviceScaleFactor,
                              ImagePaintingOptions options) noexcept
     {
@@ -338,7 +340,7 @@ namespace krys::web
 
   void NinePieceImagePainter::Paint(const css::computed::BorderImage &ninePieceImage,
                                     GraphicsContext &graphicsContext, const RenderElement *renderer,
-                                    const RenderStyle &style, const LayoutRect &destination,
+                                    const css::ComputedStyle &style, const LayoutRect &destination,
                                     const LayoutSize &source, float deviceScaleFactor,
                                     ImagePaintingOptions options) noexcept
   {
@@ -348,7 +350,7 @@ namespace krys::web
 
   void NinePieceImagePainter::Paint(const css::computed::MaskBorder &ninePieceImage,
                                     GraphicsContext &graphicsContext, const RenderElement *renderer,
-                                    const RenderStyle &style, const LayoutRect &destination,
+                                    const css::ComputedStyle &style, const LayoutRect &destination,
                                     const LayoutSize &source, float deviceScaleFactor,
                                     ImagePaintingOptions options) noexcept
   {

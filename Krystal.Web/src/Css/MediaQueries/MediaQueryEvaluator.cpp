@@ -31,7 +31,7 @@
 namespace krys::web::css::mq
 {
   MediaQueryEvaluator::MediaQueryEvaluator(CSSOMStringAtom mediaType, const Document &document,
-                                           const RenderStyle *rootElementStyle) noexcept
+                                           const ComputedStyle *rootElementStyle) noexcept
       : GenericMediaQueryEvaluator(), _mediaType(krys::move(mediaType)), _document(CreateWeakPtr(&document)),
         _rootElementStyle(rootElementStyle)
   {

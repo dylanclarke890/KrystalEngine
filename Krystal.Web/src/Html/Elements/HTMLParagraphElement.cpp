@@ -37,15 +37,17 @@ namespace krys::web
       if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"middle")
           || infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"center"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, css::ValueId::InternalCenter);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign,
+                                             css::KeywordId::InternalCenter);
       }
       else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"left"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, css::ValueId::InternalLeft);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, css::KeywordId::InternalLeft);
       }
       else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"right"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, css::ValueId::InternalRight);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign,
+                                             css::KeywordId::InternalRight);
       }
       else
       {

@@ -353,7 +353,7 @@ namespace krys::web
     void Reset() noexcept final;
 
   protected:
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
     KRYS_NODISCARD bool ChildShouldCreateRenderer(const Node &child) const noexcept final;
 

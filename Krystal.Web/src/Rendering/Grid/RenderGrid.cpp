@@ -26,8 +26,15 @@
 
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Align/Computed/ContentDistribution.hpp"
+#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/GridPositionsResolver.hpp"
+#include "Krystal.Web/Css/Position/Computed/PositionQueries.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Layout/Integration/Grid/LayoutIntegrationGridLayout.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -42,13 +49,12 @@
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
   using css::GridTrackSizingDirection;
 
-  RenderGrid::RenderGrid(Element &element, RenderStyle &&style) noexcept
+  RenderGrid::RenderGrid(Element &element, css::ComputedStyle &&style) noexcept
       : RenderBlock(Type::Grid, element, krys::move(style), {}), _grid(*this),
         _trackSizingAlgorithm(this, CurrentGrid()), _masonryLayout(*this)
   {
@@ -95,7 +101,7 @@ namespace krys::web
 
     if (!gridStyle.LogicalWidth().IsAuto() || !participatesInBlockLayout()
         || !gridStyle.LogicalHeight().IsFixed() || !allTracksAreExtrinsicallySized()
-        || gridStyle.HasAspectRatio() || IsSubgrid() || IsMasonry())
+        || gridStyle.AspectRatio().HasRatio() || IsSubgrid() || IsMasonry())
     {
       return false;
     }
@@ -113,9 +119,10 @@ namespace krys::web
     return true;
   }
 
-  StyleSelfAlignmentData RenderGrid::SelfAlignmentForGridItem(GridTrackSizingDirection alignmentContextType,
-                                                              const RenderBox &gridItem,
-                                                              const RenderStyle *gridStyle) const noexcept
+  StyleSelfAlignmentData
+    RenderGrid::SelfAlignmentForGridItem(GridTrackSizingDirection alignmentContextType,
+                                         const RenderBox &gridItem,
+                                         const css::ComputedStyle *gridStyle) const noexcept
   {
     return alignmentContextType == GridTrackSizingDirection::Columns
              ? JustifySelfForGridItem(gridItem, StretchingMode::Any, gridStyle)
@@ -123,26 +130,28 @@ namespace krys::web
   }
 
   bool RenderGrid::SelfAlignmentChangedToStretch(GridTrackSizingDirection alignmentContextType,
-                                                 const RenderStyle &oldStyle, const RenderStyle &newStyle,
+                                                 const css::ComputedStyle &oldStyle,
+                                                 const css::ComputedStyle &newStyle,
                                                  const RenderBox &gridItem) const noexcept
   {
     return SelfAlignmentForGridItem(alignmentContextType, gridItem, &oldStyle).Position()
-             != ItemPosition::Stretch
+             != css::computed::ItemPosition::Stretch
            && SelfAlignmentForGridItem(alignmentContextType, gridItem, &newStyle).Position()
-                == ItemPosition::Stretch;
+                == css::computed::ItemPosition::Stretch;
   }
 
   bool RenderGrid::SelfAlignmentChangedFromStretch(GridTrackSizingDirection alignmentContextType,
-                                                   const RenderStyle &oldStyle, const RenderStyle &newStyle,
+                                                   const css::ComputedStyle &oldStyle,
+                                                   const css::ComputedStyle &newStyle,
                                                    const RenderBox &gridItem) const noexcept
   {
     return SelfAlignmentForGridItem(alignmentContextType, gridItem, &oldStyle).Position()
-             == ItemPosition::Stretch
+             == css::computed::ItemPosition::Stretch
            && SelfAlignmentForGridItem(alignmentContextType, gridItem, &newStyle).Position()
-                != ItemPosition::Stretch;
+                != css::computed::ItemPosition::Stretch;
   }
 
-  void RenderGrid::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderGrid::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBlock::StyleDidChange(diff, oldStyle);
     if (!oldStyle || diff != css::StyleDifferenceResult::Layout)
@@ -151,7 +160,7 @@ namespace krys::web
     }
 
     _intrinsicLogicalHeightsForRowSizingFirstPass.reset();
-    const RenderStyle &newStyle = Style();
+    const css::ComputedStyle &newStyle = Style();
 
     auto hasDifferentTrackSizes = [&newStyle, &oldStyle](GridTrackSizingDirection direction)
     {
@@ -167,7 +176,8 @@ namespace krys::web
       }
     }
 
-    if (oldStyle->AlignItems().Resolve(SelfAlignmentNormalBehavior(this)).Position() == ItemPosition::Stretch)
+    if (oldStyle->AlignItems().Resolve(SelfAlignmentNormalBehavior(this)).Position()
+        == css::computed::ItemPosition::Stretch)
     {
       // Style changes on the grid container implying stretching (to-stretch) or
       // shrinking (from-stretch) require the affected items to be laid out again.
@@ -215,7 +225,7 @@ namespace krys::web
     }
   }
 
-  SubgridDidChange RenderGrid::GetSubgridDidChange(const RenderStyle &oldStyle) const noexcept
+  SubgridDidChange RenderGrid::GetSubgridDidChange(const css::ComputedStyle &oldStyle) const noexcept
   {
     if (oldStyle.GridTemplateRows().Subgrid != Style().GridTemplateRows().Subgrid
         || oldStyle.GridTemplateColumns().Subgrid != Style().GridTemplateColumns().Subgrid)
@@ -225,7 +235,7 @@ namespace krys::web
     return SubgridDidChange::No;
   }
 
-  bool RenderGrid::ExplicitGridDidResize(const RenderStyle &oldStyle) const noexcept
+  bool RenderGrid::ExplicitGridDidResize(const css::ComputedStyle &oldStyle) const noexcept
   {
     auto &oldGridTemplateColumns = oldStyle.GridTemplateColumns();
     auto &oldGridTemplateRows = oldStyle.GridTemplateRows();
@@ -242,13 +252,13 @@ namespace krys::web
            || oldGridTemplateAreas.Map.RowCount != newGridTemplateAreas.Map.RowCount;
   }
 
-  bool RenderGrid::NamedGridLinesDefinitionDidChange(const RenderStyle &oldStyle) const noexcept
+  bool RenderGrid::NamedGridLinesDefinitionDidChange(const css::ComputedStyle &oldStyle) const noexcept
   {
     return oldStyle.GridTemplateRows().NamedLines.Map != Style().GridTemplateRows().NamedLines.Map
            || oldStyle.GridTemplateColumns().NamedLines.Map != Style().GridTemplateColumns().NamedLines.Map;
   }
 
-  bool RenderGrid::ImplicitGridLinesDefinitionDidChange(const RenderStyle &oldStyle) const noexcept
+  bool RenderGrid::ImplicitGridLinesDefinitionDidChange(const css::ComputedStyle &oldStyle) const noexcept
   {
     auto &oldGridTemplateAreas = oldStyle.GridTemplateAreas();
     auto &newGridTemplateAreas = Style().GridTemplateAreas();
@@ -1350,7 +1360,7 @@ namespace krys::web
   UniquePtr<OrderedTrackIndexSet>
     RenderGrid::ComputeEmptyTracksForAutoRepeat(GridTrackSizingDirection direction) const noexcept
   {
-    if (GetAutoRepeatType(direction) != AutoRepeatType::Fit)
+    if (GetAutoRepeatType(direction) != css::computed::AutoRepeatType::Fit)
     {
       return nullptr;
     }
@@ -1465,13 +1475,15 @@ namespace krys::web
   // Masonry Spec Section 2.3.1 repeat(auto-fit)
   // "repeat(auto-fit) behaves as repeat(auto-fill) when the other axis is a masonry axis."
   // We need to lie here that we are really an auto-fill instead of an auto-fit.
-  AutoRepeatType RenderGrid::GetAutoRepeatType(GridTrackSizingDirection direction) const noexcept
+  css::computed::AutoRepeatType
+    RenderGrid::GetAutoRepeatType(GridTrackSizingDirection direction) const noexcept
   {
     auto autoRepeatType = Style().GridTemplateList(direction).AutoRepeatType;
 
-    if (IsMasonry(css::OrthogonalDirection(direction)) && autoRepeatType == AutoRepeatType::Fit)
+    if (IsMasonry(css::OrthogonalDirection(direction))
+        && autoRepeatType == css::computed::AutoRepeatType::Fit)
     {
-      return AutoRepeatType::Fill;
+      return css::computed::AutoRepeatType::Fill;
     }
 
     return autoRepeatType;
@@ -2010,8 +2022,8 @@ namespace krys::web
   {
     KRYS_NODISCARD const StyleContentAlignmentData &ContentAlignmentNormalBehaviorGrid() noexcept
     {
-      static const StyleContentAlignmentData normalBehavior = {ContentPosition::Normal,
-                                                               ContentDistribution::Stretch};
+      static const StyleContentAlignmentData normalBehavior = {css::computed::ContentPosition::Normal,
+                                                               css::computed::ContentDistribution::Stretch};
       return normalBehavior;
     }
 
@@ -2040,18 +2052,19 @@ namespace krys::web
                : gridItem.HasRelativeLogicalHeight();
     }
 
-    KRYS_NODISCARD LayoutUnit ComputeOverflowAlignmentOffset(OverflowAlignment overflow, LayoutUnit trackSize,
+    KRYS_NODISCARD LayoutUnit ComputeOverflowAlignmentOffset(css::computed::OverflowAlignment overflow,
+                                                             LayoutUnit trackSize,
                                                              LayoutUnit gridItemSize) noexcept
     {
       LayoutUnit offset = trackSize - gridItemSize;
       switch (overflow)
       {
-        case OverflowAlignment::Safe:
+        case css::computed::OverflowAlignment::Safe:
           // If overflow is 'safe', we have to make sure we don't overflow the 'start'
           // edge (potentially cause some data loss as the overflow is unreachable).
           return std::max<LayoutUnit>(0_lu, offset);
-        case OverflowAlignment::Unsafe:
-        case OverflowAlignment::Default:
+        case css::computed::OverflowAlignment::Unsafe:
+        case css::computed::OverflowAlignment::Default:
           // If we overflow our alignment container and overflow is 'true' (default), we
           // ignore the overflow and just return the value regardless (which may cause data
           // loss as we overflow the 'start' edge).
@@ -2062,20 +2075,24 @@ namespace krys::web
       return 0_lu;
     }
 
-    KRYS_NODISCARD Pair<OverflowAlignment, ContentPosition>
-      ResolveContentDistributionFallback(ContentDistribution distribution) noexcept
+    KRYS_NODISCARD Pair<css::computed::OverflowAlignment, css::computed::ContentPosition>
+      ResolveContentDistributionFallback(css::computed::ContentDistribution distribution) noexcept
     {
       switch (distribution)
       {
-        case ContentDistribution::SpaceBetween: return {OverflowAlignment::Default, ContentPosition::Start};
-        case ContentDistribution::SpaceAround:
-        case ContentDistribution::SpaceEvenly:  return {OverflowAlignment::Safe, ContentPosition::Center};
-        case ContentDistribution::Stretch:      return {OverflowAlignment::Default, ContentPosition::Start};
-        case ContentDistribution::Default:      return {OverflowAlignment::Default, ContentPosition::Normal};
+        case css::computed::ContentDistribution::SpaceBetween:
+          return {css::computed::OverflowAlignment::Default, css::computed::ContentPosition::Start};
+        case css::computed::ContentDistribution::SpaceAround:
+        case css::computed::ContentDistribution::SpaceEvenly:
+          return {css::computed::OverflowAlignment::Safe, css::computed::ContentPosition::Center};
+        case css::computed::ContentDistribution::Stretch:
+          return {css::computed::OverflowAlignment::Default, css::computed::ContentPosition::Start};
+        case css::computed::ContentDistribution::Default:
+          return {css::computed::OverflowAlignment::Default, css::computed::ContentPosition::Normal};
       }
 
       krys_debug_assert(false);
-      return {OverflowAlignment::Default, ContentPosition::Normal};
+      return {css::computed::OverflowAlignment::Default, css::computed::ContentPosition::Normal};
     }
   }
 
@@ -2194,8 +2211,8 @@ namespace krys::web
                                                 GridTrackSizingDirection direction) const noexcept
   {
     return direction == GridTrackSizingDirection::Columns
-             ? gridItem.Style().HasStaticInlinePosition(IsHorizontalWritingMode())
-             : gridItem.Style().HasStaticBlockPosition(IsHorizontalWritingMode());
+             ? css::computed::HasStaticInlinePosition(gridItem.Style(), IsHorizontalWritingMode())
+             : css::computed::HasStaticBlockPosition(gridItem.Style(), IsHorizontalWritingMode());
   }
 
   void RenderGrid::LayoutOutOfFlowBox(RenderBox &gridItem, RelayoutChildren relayoutChildren,
@@ -2330,16 +2347,16 @@ namespace krys::web
 
   StyleSelfAlignmentData RenderGrid::AlignSelfForGridItem(const RenderBox &gridItem,
                                                           StretchingMode stretchingMode,
-                                                          const RenderStyle *gridStyle) const noexcept
+                                                          const css::ComputedStyle *gridStyle) const noexcept
   {
     auto *renderGrid = DynamicDowncast<RenderGrid>(gridItem);
     if (renderGrid && renderGrid->IsSubgridInParentDirection(GridTrackSizingDirection::Rows))
     {
-      return {ItemPosition::Stretch, OverflowAlignment::Default};
+      return {css::computed::ItemPosition::Stretch, css::computed::OverflowAlignment::Default};
     }
 
-    auto normalBehavior =
-      stretchingMode == StretchingMode::Any ? SelfAlignmentNormalBehavior(&gridItem) : ItemPosition::Normal;
+    auto normalBehavior = stretchingMode == StretchingMode::Any ? SelfAlignmentNormalBehavior(&gridItem)
+                                                                : css::computed::ItemPosition::Normal;
 
     if (!gridItem.Style().AlignSelf().IsAuto())
     {
@@ -2353,18 +2370,18 @@ namespace krys::web
     return gridStyle->AlignItems().Resolve(normalBehavior);
   }
 
-  StyleSelfAlignmentData RenderGrid::JustifySelfForGridItem(const RenderBox &gridItem,
-                                                            StretchingMode stretchingMode,
-                                                            const RenderStyle *gridStyle) const noexcept
+  StyleSelfAlignmentData
+    RenderGrid::JustifySelfForGridItem(const RenderBox &gridItem, StretchingMode stretchingMode,
+                                       const css::ComputedStyle *gridStyle) const noexcept
   {
     auto *renderGrid = DynamicDowncast<RenderGrid>(gridItem);
     if (renderGrid && renderGrid->IsSubgridInParentDirection(GridTrackSizingDirection::Columns))
     {
-      return {ItemPosition::Stretch, OverflowAlignment::Default};
+      return {css::computed::ItemPosition::Stretch, css::computed::OverflowAlignment::Default};
     }
 
-    auto normalBehavior =
-      stretchingMode == StretchingMode::Any ? SelfAlignmentNormalBehavior(&gridItem) : ItemPosition::Normal;
+    auto normalBehavior = stretchingMode == StretchingMode::Any ? SelfAlignmentNormalBehavior(&gridItem)
+                                                                : css::computed::ItemPosition::Normal;
 
     if (!gridItem.Style().JustifySelf().IsAuto())
     {
@@ -2380,14 +2397,14 @@ namespace krys::web
 
   bool RenderGrid::AspectRatioPrefersInline(const RenderBox &gridItem, bool blockFlowIsColumnAxis) noexcept
   {
-    if (!gridItem.Style().HasAspectRatio())
+    if (!gridItem.Style().AspectRatio().HasRatio())
     {
       return false;
     }
-    bool hasExplicitInlineStretch =
-      JustifySelfForGridItem(gridItem, StretchingMode::Explicit).Position() == ItemPosition::Stretch;
-    bool hasExplicitBlockStretch =
-      AlignSelfForGridItem(gridItem, StretchingMode::Explicit).Position() == ItemPosition::Stretch;
+    bool hasExplicitInlineStretch = JustifySelfForGridItem(gridItem, StretchingMode::Explicit).Position()
+                                    == css::computed::ItemPosition::Stretch;
+    bool hasExplicitBlockStretch = AlignSelfForGridItem(gridItem, StretchingMode::Explicit).Position()
+                                   == css::computed::ItemPosition::Stretch;
     if (!blockFlowIsColumnAxis)
     {
       std::swap(hasExplicitInlineStretch, hasExplicitBlockStretch);
@@ -2572,7 +2589,7 @@ namespace krys::web
     }
 
     // Finding the first grid item in grid order.
-    auto *baselineGridItem = BaselineGridItem(ItemPosition::Baseline);
+    auto *baselineGridItem = BaselineGridItem(css::computed::ItemPosition::Baseline);
 
     if (!baselineGridItem)
     {
@@ -2606,7 +2623,7 @@ namespace krys::web
       return {};
     }
 
-    auto *baselineGridItem = BaselineGridItem(ItemPosition::LastBaseline);
+    auto *baselineGridItem = BaselineGridItem(css::computed::ItemPosition::LastBaseline);
     if (!baselineGridItem)
     {
       return {};
@@ -2629,17 +2646,20 @@ namespace krys::web
     return LayoutUnit(LogicalTopForChild(*baselineGridItem).ToInt()) + *baseline;
   }
 
-  const RenderBox *RenderGrid::BaselineGridItem(ItemPosition alignment) const noexcept
+  const RenderBox *RenderGrid::BaselineGridItem(css::computed::ItemPosition alignment) const noexcept
   {
-    krys_debug_assert(alignment == ItemPosition::Baseline || alignment == ItemPosition::LastBaseline);
+    krys_debug_assert(alignment == css::computed::ItemPosition::Baseline
+                      || alignment == css::computed::ItemPosition::LastBaseline);
     const RenderBox *baselineGridItem = nullptr;
     uint32 numColumns = CurrentGrid().NumTracks(GridTrackSizingDirection::Columns);
-    auto rowIndexDeterminingBaseline =
-      alignment == ItemPosition::Baseline ? 0 : CurrentGrid().NumTracks(GridTrackSizingDirection::Rows) - 1;
+    auto rowIndexDeterminingBaseline = alignment == css::computed::ItemPosition::Baseline
+                                         ? 0
+                                         : CurrentGrid().NumTracks(GridTrackSizingDirection::Rows) - 1;
     for (uint32 column = 0; column < numColumns; column++)
     {
-      auto &cell = CurrentGrid().Cell(rowIndexDeterminingBaseline,
-                                      alignment == ItemPosition::Baseline ? column : numColumns - column - 1);
+      auto &cell = CurrentGrid().Cell(
+        rowIndexDeterminingBaseline,
+        alignment == css::computed::ItemPosition::Baseline ? column : numColumns - column - 1);
 
       for (auto *gridItem : cell)
       {
@@ -2723,40 +2743,42 @@ namespace krys::web
 
     switch (const auto gridItemAlignSelf = AlignSelfForGridItem(gridItem).Position())
     {
-      case ItemPosition::SelfStart:
+      case css::computed::ItemPosition::SelfStart:
         // self-start is based on the grid item's block-flow direction.
         return hasSameDirection ? GridAxisPosition::GridAxisStart : GridAxisPosition::GridAxisEnd;
-      case ItemPosition::SelfEnd:
+      case css::computed::ItemPosition::SelfEnd:
         // self-end is based on the grid item's block-flow direction.
         return hasSameDirection ? GridAxisPosition::GridAxisEnd : GridAxisPosition::GridAxisStart;
       // NOLINTNEXTLINE(bugprone-branch-clone): left and right are explained separately.
-      case ItemPosition::Left:
+      case css::computed::ItemPosition::Left:
         // Aligns the alignment subject to be flush with the alignment container's 'line-left' edge.
         // The alignment axis (column axis) is always orthogonal to the inline axis, hence this value behaves
         // as 'start'.
         return GridAxisPosition::GridAxisStart;
-      case ItemPosition::Right:
+      case css::computed::ItemPosition::Right:
         // Aligns the alignment subject to be flush with the alignment container's 'line-right' edge.
         // The alignment axis (column axis) is always orthogonal to the inline axis, hence this value behaves
         // as 'start'.
         return GridAxisPosition::GridAxisStart;
-      case ItemPosition::Center:
-      case ItemPosition::AnchorCenter: return GridAxisPosition::GridAxisCenter;
-      case ItemPosition::FlexStart:    // Only used in flex layout, otherwise equivalent to 'start'.
-                                    // Aligns the alignment subject to be flush with the alignment container's
-                                    // 'start' edge (block-start) in the column axis.
-      case ItemPosition::Start:        return GridAxisPosition::GridAxisStart;
-      case ItemPosition::FlexEnd:      // Only used in flex layout, otherwise equivalent to 'end'.
-                                  // Aligns the alignment subject to be flush with the alignment container's
-                                  // 'end' edge (block-end) in the column axis.
-      case ItemPosition::End:          return GridAxisPosition::GridAxisEnd;
-      case ItemPosition::Stretch:      return GridAxisPosition::GridAxisStart;
-      case ItemPosition::Baseline:
-      case ItemPosition::LastBaseline:
+      case css::computed::ItemPosition::Center:
+      case css::computed::ItemPosition::AnchorCenter: return GridAxisPosition::GridAxisCenter;
+      case css::computed::ItemPosition::FlexStart:    // Only used in flex layout, otherwise equivalent to
+                                                   // 'start'. Aligns the alignment subject to be flush with
+                                                   // the alignment container's 'start' edge (block-start) in
+                                                   // the column axis.
+      case css::computed::ItemPosition::Start:        return GridAxisPosition::GridAxisStart;
+      case css::computed::ItemPosition::FlexEnd:      // Only used in flex layout, otherwise equivalent to 'end'.
+                                                      // Aligns the alignment subject to be flush with the
+        // alignment container's 'end' edge (block-end) in the column
+        // axis.
+      case css::computed::ItemPosition::End:          return GridAxisPosition::GridAxisEnd;
+      case css::computed::ItemPosition::Stretch:      return GridAxisPosition::GridAxisStart;
+      case css::computed::ItemPosition::Baseline:
+      case css::computed::ItemPosition::LastBaseline:
       {
         auto fallbackAlignment = [&]
         {
-          if (gridItemAlignSelf == ItemPosition::Baseline)
+          if (gridItemAlignSelf == css::computed::ItemPosition::Baseline)
           {
             return hasSameDirection ? GridAxisPosition::GridAxisStart : GridAxisPosition::GridAxisEnd;
           }
@@ -2764,14 +2786,14 @@ namespace krys::web
         };
         if (grid_layout_functions::IsOrthogonalGridItem(*this, gridItem))
         {
-          return gridItemAlignSelf == ItemPosition::Baseline ? GridAxisPosition::GridAxisStart
-                                                             : GridAxisPosition::GridAxisEnd;
+          return gridItemAlignSelf == css::computed::ItemPosition::Baseline ? GridAxisPosition::GridAxisStart
+                                                                            : GridAxisPosition::GridAxisEnd;
         }
         return fallbackAlignment();
       }
-      case ItemPosition::Legacy:
-      case ItemPosition::Auto:
-      case ItemPosition::Normal: break;
+      case css::computed::ItemPosition::Legacy:
+      case css::computed::ItemPosition::Auto:
+      case css::computed::ItemPosition::Normal: break;
     }
 
     krys_debug_assert(false);
@@ -2793,32 +2815,34 @@ namespace krys::web
 
     switch (JustifySelfForGridItem(gridItem).Position())
     {
-      case ItemPosition::SelfStart:
+      case css::computed::ItemPosition::SelfStart:
         // self-start is based on the grid item's inline-flow direction.
         return hasSameDirection ? GridAxisPosition::GridAxisStart : GridAxisPosition::GridAxisEnd;
-      case ItemPosition::SelfEnd:
+      case css::computed::ItemPosition::SelfEnd:
         // self-end is based on the grid item's inline-flow direction.
         return hasSameDirection ? GridAxisPosition::GridAxisEnd : GridAxisPosition::GridAxisStart;
-      case ItemPosition::Left:
+      case css::computed::ItemPosition::Left:
         // Aligns the alignment subject to be flush with the alignment container's 'line-left' edge.
         // We want the physical 'left' side, so we have to take account, container's inline-flow direction.
         return GetWritingMode().IsBidiLTR() ? GridAxisPosition::GridAxisStart : GridAxisPosition::GridAxisEnd;
-      case ItemPosition::Right:
+      case css::computed::ItemPosition::Right:
         // Aligns the alignment subject to be flush with the alignment container's 'line-right' edge.
         // We want the physical 'right' side, so we have to take account, container's inline-flow direction.
         return GetWritingMode().IsBidiLTR() ? GridAxisPosition::GridAxisEnd : GridAxisPosition::GridAxisStart;
-      case ItemPosition::Center:
-      case ItemPosition::AnchorCenter: return GridAxisPosition::GridAxisCenter;
-      case ItemPosition::FlexStart:    // Only used in flex layout, otherwise equivalent to 'start'.
-                                    // Aligns the alignment subject to be flush with the alignment container's
-                                    // 'start' edge (inline-start) in the row axis.
-      case ItemPosition::Start:        return GridAxisPosition::GridAxisStart;
-      case ItemPosition::FlexEnd:      // Only used in flex layout, otherwise equivalent to 'end'.
-                                  // Aligns the alignment subject to be flush with the alignment container's
-                                  // 'end' edge (inline-end) in the row axis.
-      case ItemPosition::End:          return GridAxisPosition::GridAxisEnd;
-      case ItemPosition::Stretch:      return GridAxisPosition::GridAxisStart;
-      case ItemPosition::Baseline:
+      case css::computed::ItemPosition::Center:
+      case css::computed::ItemPosition::AnchorCenter: return GridAxisPosition::GridAxisCenter;
+      case css::computed::ItemPosition::FlexStart:    // Only used in flex layout, otherwise equivalent to
+                                                   // 'start'. Aligns the alignment subject to be flush with
+                                                   // the alignment container's 'start' edge (inline-start) in
+                                                   // the row axis.
+      case css::computed::ItemPosition::Start:        return GridAxisPosition::GridAxisStart;
+      case css::computed::ItemPosition::FlexEnd:      // Only used in flex layout, otherwise equivalent to 'end'.
+                                                      // Aligns the alignment subject to be flush with the
+        // alignment container's 'end' edge (inline-end) in the row
+        // axis.
+      case css::computed::ItemPosition::End:          return GridAxisPosition::GridAxisEnd;
+      case css::computed::ItemPosition::Stretch:      return GridAxisPosition::GridAxisStart;
+      case css::computed::ItemPosition::Baseline:
         // FIXME: Handle non-inline matching orthogonal grid items properly.
         if (grid_layout_functions::IsOrthogonalGridItem(*this, gridItem)
             && !GetWritingMode().IsInlineMatchingAny(gridItem.GetWritingMode()))
@@ -2826,7 +2850,7 @@ namespace krys::web
           return GridAxisPosition::GridAxisStart;
         }
         return hasSameDirection ? GridAxisPosition::GridAxisStart : GridAxisPosition::GridAxisEnd;
-      case ItemPosition::LastBaseline:
+      case css::computed::ItemPosition::LastBaseline:
         // FIXME: Handle non-inline matching orthogonal grid items properly.
         if (grid_layout_functions::IsOrthogonalGridItem(*this, gridItem)
             && !GetWritingMode().IsInlineMatchingAny(gridItem.GetWritingMode()))
@@ -2834,9 +2858,9 @@ namespace krys::web
           return GridAxisPosition::GridAxisStart;
         }
         return hasSameDirection ? GridAxisPosition::GridAxisEnd : GridAxisPosition::GridAxisStart;
-      case ItemPosition::Legacy:
-      case ItemPosition::Auto:
-      case ItemPosition::Normal: break;
+      case css::computed::ItemPosition::Legacy:
+      case css::computed::ItemPosition::Auto:
+      case css::computed::ItemPosition::Normal: break;
     }
 
     krys_debug_assert(false);
@@ -3073,19 +3097,19 @@ namespace krys::web
     auto contentAlignmentDistribution = contentAlignmentData.Distribution();
 
     // Apply <content-distribution> and return, or continue to fallback positioning if we can't distribute.
-    if (contentAlignmentDistribution != ContentDistribution::Default)
+    if (contentAlignmentDistribution != css::computed::ContentDistribution::Default)
     {
       if (availableFreeSpace > 0)
       {
         switch (contentAlignmentDistribution)
         {
-          case ContentDistribution::SpaceBetween:
+          case css::computed::ContentDistribution::SpaceBetween:
             if (numberOfGridTracks < 2)
             {
               break;
             }
             return {0_lu, availableFreeSpace / static_cast<int>(numberOfGridTracks - 1)};
-          case ContentDistribution::SpaceAround:
+          case css::computed::ContentDistribution::SpaceAround:
           {
             if (numberOfGridTracks < 1)
             {
@@ -3094,13 +3118,13 @@ namespace krys::web
             auto spaceBetweenTracks = availableFreeSpace / static_cast<int>(numberOfGridTracks);
             return {spaceBetweenTracks / 2, spaceBetweenTracks};
           }
-          case ContentDistribution::SpaceEvenly:
+          case css::computed::ContentDistribution::SpaceEvenly:
           {
             auto spaceEvenlyDistribution = availableFreeSpace / static_cast<int>(numberOfGridTracks + 1);
             return {spaceEvenlyDistribution, spaceEvenlyDistribution};
           }
-          case ContentDistribution::Stretch: break;
-          default:                           krys_debug_assert(false);
+          case css::computed::ContentDistribution::Stretch: break;
+          default:                                          krys_debug_assert(false);
         }
       }
     }
@@ -3111,45 +3135,46 @@ namespace krys::web
 
     // Apply alignment safety.
     if (availableFreeSpace <= 0
-        && (contentAlignmentOverflow == OverflowAlignment::Safe
-            || fallbackOverflow == OverflowAlignment::Safe))
+        && (contentAlignmentOverflow == css::computed::OverflowAlignment::Safe
+            || fallbackOverflow == css::computed::OverflowAlignment::Safe))
     {
       return {};
     }
 
-    auto usedContentPosition = contentAlignmentDistribution == ContentDistribution::Default
+    auto usedContentPosition = contentAlignmentDistribution == css::computed::ContentDistribution::Default
                                  ? contentAlignmentData.Position()
                                  : fallbackContentPosition;
     // Apply <content-position> / fallback positioning.
     switch (usedContentPosition)
     {
-      case ContentPosition::Left:
+      case css::computed::ContentPosition::Left:
         krys_debug_assert(direction == GridTrackSizingDirection::Columns);
         if (!GetWritingMode().IsBidiLTR())
         {
           return {availableFreeSpace, 0_lu};
         }
         return {};
-      case ContentPosition::Right:
+      case css::computed::ContentPosition::Right:
         krys_debug_assert(direction == GridTrackSizingDirection::Columns);
         if (GetWritingMode().IsBidiLTR())
         {
           return {availableFreeSpace, 0_lu};
         }
         return {};
-      case ContentPosition::Center:  return {availableFreeSpace / 2, 0_lu};
-      case ContentPosition::FlexEnd: // Only used in flex layout, for other layout, it's equivalent to 'end'.
-      case ContentPosition::End:     return {availableFreeSpace, 0_lu};
-      case ContentPosition::FlexStart: // Only used in flex layout, for other layout, it's equivalent to
-                                       // 'start'.
-      case ContentPosition::Start:
-      case ContentPosition::Baseline:
-      case ContentPosition::LastBaseline:
+      case css::computed::ContentPosition::Center:  return {availableFreeSpace / 2, 0_lu};
+      case css::computed::ContentPosition::FlexEnd: // Only used in flex layout, for other layout, it's
+                                                    // equivalent to 'end'.
+      case css::computed::ContentPosition::End:     return {availableFreeSpace, 0_lu};
+      case css::computed::ContentPosition::FlexStart: // Only used in flex layout, for other layout, it's
+                                                      // equivalent to 'start'.
+      case css::computed::ContentPosition::Start:
+      case css::computed::ContentPosition::Baseline:
+      case css::computed::ContentPosition::LastBaseline:
         // FIXME: Implement the baseline values. For now, we always 'start' align.
         // http://webkit.org/b/145566
         return {};
-      case ContentPosition::Normal:
-      default:                      krys_debug_assert(false); return {};
+      case css::computed::ContentPosition::Normal:
+      default:                                     krys_debug_assert(false); return {};
     }
   }
 

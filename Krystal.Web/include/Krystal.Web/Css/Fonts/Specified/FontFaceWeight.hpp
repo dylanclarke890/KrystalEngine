@@ -3,7 +3,7 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::specified

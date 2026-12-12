@@ -1,5 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "catch2/matchers/catch_matchers_floating_point.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Color/Computed/Opacity.hpp"
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimit.hpp"
@@ -12,8 +14,6 @@
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -42,7 +42,7 @@ namespace krys::web::css::tests
     /// @brief The computed value, serialised as a std::string, which Catch2 can print.
     std::string Serialised(const css::computed::DynamicRangeLimit &limit)
     {
-      RenderStyle style {RenderStyle::Create()};
+      ComputedStyle style {ComputedStyle::Create()};
       auto serialised = css::Serialise(limit, style);
       return std::string(serialised.begin(), serialised.end());
     }

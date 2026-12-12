@@ -8,7 +8,7 @@
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -38,7 +38,7 @@ namespace krys::web::css::specified
   // only line names in a subgrid.
   // https://drafts.csswg.org/css-grid-2/#funcdef-repeat
   using GridRepeatFunction = FunctionNotation<
-    ValueId::Repeat,
+    KeywordId::Repeat,
     CommaSeparated<std::tuple<GridRepeatCount, SpaceSeparated<SmallList<GridRepeatItem, 0>>>>>;
 
   using GridTrackListItem = Variant<GridTrackSize, GridLineNames, GridRepeatFunction>;

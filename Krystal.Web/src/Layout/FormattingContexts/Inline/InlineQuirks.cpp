@@ -24,12 +24,12 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineQuirks.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout
 {
@@ -101,7 +101,7 @@ namespace krys::web::layout
       // while other browsers do. The side effect of having no marker is that in quirks mode we have to
       // specifically check for list-item and make sure it is treated as if it had content and stretched the
       // line.
-      return inlineLevelBox.LayoutBox().Style().IsOriginalDisplayListItemType();
+      return inlineLevelBox.LayoutBox().Style().OriginalDisplay() == css::computed::Display::ListItem;
     }
     // Non-root inline boxes (e.g. <span>).
     auto &boxGeometry = GetFormattingContext().GeometryForBox(inlineLevelBox.LayoutBox());
@@ -114,8 +114,9 @@ namespace krys::web::layout
     return false;
   }
 
-  Maybe<LayoutUnit> InlineQuirks::InitialLetterAlignmentOffset(const Box &floatBox,
-                                                               const RenderStyle &lineBoxStyle) const noexcept
+  Maybe<LayoutUnit>
+    InlineQuirks::InitialLetterAlignmentOffset(const Box &floatBox,
+                                               const css::ComputedStyle &lineBoxStyle) const noexcept
   {
     krys_debug_assert(floatBox.IsFloatingPositioned());
     if (floatBox.Style().LineBoxSizing() != LineBoxSizing::InitialLetter)

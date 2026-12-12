@@ -44,7 +44,7 @@ namespace krys::web
     return HasAttributeNS(null, SVGNames::ViewBoxAttr().LocalName());
   }
 
-  RenderPtr<RenderElement> SVGSymbolElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGSymbolElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGHiddenContainer>(RenderObject::Type::LegacySVGHiddenContainer, *this,
                                                           krys::move(style));

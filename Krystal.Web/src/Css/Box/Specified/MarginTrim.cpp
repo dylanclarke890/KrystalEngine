@@ -36,7 +36,7 @@ namespace krys::web::css::traits
   {
     using specified::MarginTrim;
 
-    if (parse_property::ConsumeIdent<ValueId::None>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::None>(tokens))
     {
       return MarginTrim {keywords::None {}};
     }

@@ -26,7 +26,11 @@
 
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
+#include "Krystal.Web/Css/Tables/Computed/TablesQueries.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
@@ -39,7 +43,6 @@
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/AutoTableLayout.hpp"
 #include "Krystal.Web/Rendering/Tables/FixedTableLayout.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCaption.hpp"
@@ -74,14 +77,14 @@ namespace krys::web
     }
   }
 
-  RenderTable::RenderTable(Type type, Element &element, RenderStyle &&style) noexcept
+  RenderTable::RenderTable(Type type, Element &element, css::ComputedStyle &&style) noexcept
       : RenderBlock(type, element, krys::move(style), {}), _columnPos(1, 0_lu)
   {
     SetChildrenInline(false);
     krys_debug_assert(IsRenderTable());
   }
 
-  RenderTable::RenderTable(Type type, Document &document, RenderStyle &&style) noexcept
+  RenderTable::RenderTable(Type type, Document &document, css::ComputedStyle &&style) noexcept
       : RenderBlock(type, document, krys::move(style), {}), _columnPos(1, 0_lu)
   {
     SetChildrenInline(false);
@@ -158,12 +161,12 @@ namespace krys::web
     return _head.get();
   }
 
-  void RenderTable::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderTable::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBlock::StyleDidChange(diff, oldStyle);
     PropagateStyleToAnonymousChildren(StylePropagationType::AllChildren);
 
-    auto oldFixedTableLayout = oldStyle ? oldStyle->IsFixedTableLayout() : false;
+    auto oldFixedTableLayout = oldStyle ? css::computed::IsFixedTableLayout(*oldStyle) : false;
 
     // In the collapsed border model, there is no cell spacing.
     auto usedZoom = Style().UsedZoomForLength();
@@ -174,11 +177,11 @@ namespace krys::web
     krys_debug_assert(_hSpacing >= 0);
     krys_debug_assert(_vSpacing >= 0);
 
-    if (!_tableLayout || Style().IsFixedTableLayout() != oldFixedTableLayout)
+    if (!_tableLayout || css::computed::IsFixedTableLayout(Style()) != oldFixedTableLayout)
     {
       // According to the CSS2 spec, you only use fixed table layout if an explicit width is specified on the
       // table. Auto width implies auto table layout.
-      if (Style().IsFixedTableLayout())
+      if (css::computed::IsFixedTableLayout(Style()))
       {
         _tableLayout = CreateUnique<FixedTableLayout>(this);
       }
@@ -419,7 +422,7 @@ namespace krys::web
     }
   }
 
-  // This method takes a RenderStyle's logical width, min-width, or max-width length and computes its actual
+  // This method takes a ComputedStyle's logical width, min-width, or max-width length and computes its actual
   // value.
   template <typename TSize>
   LayoutUnit RenderTable::ConvertStyleLogicalWidthToComputedWidth(const TSize &styleLogicalWidth,
@@ -840,7 +843,8 @@ namespace krys::web
   }
 
   void RenderTable::InvalidateCollapsedBordersAfterStyleChangeIfNeeded(
-    const RenderStyle &oldStyle, const RenderStyle &newStyle, RenderTableCell *cellWithStyleChange) noexcept
+    const css::ComputedStyle &oldStyle, const css::ComputedStyle &newStyle,
+    RenderTableCell *cellWithStyleChange) noexcept
   {
     auto shouldInvalidate = [&]
     {
@@ -1435,8 +1439,8 @@ namespace krys::web
         }
       }
     }
-    return CollapsedBorderValue::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
-                                                              GetWritingMode().IsInlineFlipped());
+    return CollapsedBorder::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
+                                                         GetWritingMode().IsInlineFlipped());
   }
 
   LayoutUnit RenderTable::CalcBorderEnd() const noexcept
@@ -1525,8 +1529,8 @@ namespace krys::web
         }
       }
     }
-    return CollapsedBorderValue::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
-                                                              !GetWritingMode().IsInlineFlipped());
+    return CollapsedBorder::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
+                                                         !GetWritingMode().IsInlineFlipped());
   }
 
   // The row-direction borders are computed when they're asked for rather than cached at layout: a flex or
@@ -1765,7 +1769,7 @@ namespace krys::web
     }
     if (tb.HasVisibleStyle())
     {
-      return CollapsedBorderValue::AdjustedCollapsedBorderWidth(
+      return CollapsedBorder::AdjustedCollapsedBorderWidth(
         css::Evaluate<float>(tb.Width, Style().UsedZoomForLength()), GetDocument().DeviceScaleFactor(),
         GetWritingMode().IsInlineFlipped());
     }
@@ -1805,7 +1809,7 @@ namespace krys::web
     }
     if (tb.HasVisibleStyle())
     {
-      return CollapsedBorderValue::AdjustedCollapsedBorderWidth(
+      return CollapsedBorder::AdjustedCollapsedBorderWidth(
         css::Evaluate<float>(tb.Width, Style().UsedZoomForLength()), GetDocument().DeviceScaleFactor(),
         !GetWritingMode().IsInlineFlipped());
     }
@@ -2155,7 +2159,7 @@ namespace krys::web
       // not always get propagated properly and we may end up here with a dirty (skipped) table.
       if (auto *containingBlock = ContainingBlock();
           containingBlock && containingBlock->IsAnonymousBlock()
-          && !containingBlock->Style().IsSkippedRootOrSkippedContent())
+          && containingBlock->Style().UsedContentVisibility() == css::computed::ContentVisibility::Visible)
       {
         return true;
       }
@@ -2191,7 +2195,8 @@ namespace krys::web
 
   void RenderTable::PaintMask(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
-    if (Style().UsedVisibility() != css::computed::Visibility::Visible || paintInfo.Phase != PaintPhase::Mask)
+    if (css::used::Visibility(Style()) != css::computed::Visibility::Visible
+        || paintInfo.Phase != PaintPhase::Mask)
     {
       return;
     }
@@ -2206,7 +2211,7 @@ namespace krys::web
   {
     PaintPhase paintPhase = paintInfo.Phase;
     if ((paintPhase == PaintPhase::BlockBackground || paintPhase == PaintPhase::ChildBlockBackground)
-        && HasVisibleBoxDecorations() && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && HasVisibleBoxDecorations() && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       PaintBoxDecorations(paintInfo, paintOffset);
     }
@@ -2243,7 +2248,7 @@ namespace krys::web
     }
 
     if (CollapseBorders() && paintPhase == PaintPhase::ChildBlockBackground
-        && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       RecalcCollapsedBorders();
       // Using our cached sorted styles, we then do individual passes,
@@ -2264,7 +2269,7 @@ namespace krys::web
 
     // Paint outline.
     if ((paintPhase == PaintPhase::Outline || paintPhase == PaintPhase::SelfOutline) && HasOutline()
-        && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       PaintOutline(paintInfo, LayoutRect(paintOffset, Size()));
     }
@@ -2337,7 +2342,7 @@ namespace krys::web
     backgroundPainter.PaintBackground(rect, bleedAvoidance);
     backgroundPainter.PaintBoxShadow(rect, Style(), css::computed::ShadowStyle::Inset);
 
-    if (Style().HasVisibleBorderDecoration() && !CollapseBorders())
+    if (css::computed::HasVisibleBorderDecoration(Style()) && !CollapseBorders())
     {
       BorderPainter {*this, paintInfo}.PaintBorder(rect, Style());
     }

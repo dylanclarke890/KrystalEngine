@@ -31,8 +31,8 @@
  */
 
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunction.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
@@ -97,7 +97,7 @@ namespace krys::web::css
   {
     /// @brief Appends `name(arguments)`.
     template <typename... Ts>
-    void SerialiseTransformFunction(StringBuilder &builder, const RenderStyle &style, ValueId name,
+    void SerialiseTransformFunction(StringBuilder &builder, const ComputedStyle &style, KeywordId name,
                                     const Ts &...arguments) noexcept
     {
       builder.Append(ToString(name));
@@ -241,11 +241,11 @@ namespace krys::web::css::traits
 
   void Serialise<computed::TransformFunction>::operator()(StringBuilder &builder,
                                                           const computed::TransformFunction &value,
-                                                          const RenderStyle &style) noexcept
+                                                          const ComputedStyle &style) noexcept
   {
     using Type = computed::TransformFunctionType;
 
-    auto append = [&](ValueId name, const auto &...arguments)
+    auto append = [&](KeywordId name, const auto &...arguments)
     {
       SerialiseTransformFunction(builder, style, name, arguments...);
     };
@@ -258,78 +258,80 @@ namespace krys::web::css::traits
     switch (value.GetType())
     {
       case Type::TranslateX:
-        append(ValueId::TranslateX, toLength(value.Get<computed::TranslateFunction>().X));
+        append(KeywordId::TranslateX, toLength(value.Get<computed::TranslateFunction>().X));
         return;
       case Type::TranslateY:
-        append(ValueId::TranslateY, toLength(value.Get<computed::TranslateFunction>().Y));
+        append(KeywordId::TranslateY, toLength(value.Get<computed::TranslateFunction>().Y));
         return;
-      case Type::TranslateZ: append(ValueId::TranslateZ, value.Get<computed::TranslateFunction>().Z); return;
+      case Type::TranslateZ:
+        append(KeywordId::TranslateZ, value.Get<computed::TranslateFunction>().Z);
+        return;
       case Type::Translate:
       case Type::Translate3D:
       {
         const auto &translate = value.Get<computed::TranslateFunction>();
         if (value.Is3DOperation())
         {
-          append(ValueId::Translate3d, toLength(translate.X), toLength(translate.Y), translate.Z);
+          append(KeywordId::Translate3d, toLength(translate.X), toLength(translate.Y), translate.Z);
         }
         else if (!translate.Y.IsKnownZero() || translate.Y.IsPercent())
         {
-          append(ValueId::Translate, toLength(translate.X), toLength(translate.Y));
+          append(KeywordId::Translate, toLength(translate.X), toLength(translate.Y));
         }
         else
         {
-          append(ValueId::Translate, toLength(translate.X));
+          append(KeywordId::Translate, toLength(translate.X));
         }
         return;
       }
-      case Type::ScaleX: append(ValueId::ScaleX, value.Get<computed::ScaleFunction>().X); return;
-      case Type::ScaleY: append(ValueId::ScaleY, value.Get<computed::ScaleFunction>().Y); return;
-      case Type::ScaleZ: append(ValueId::ScaleZ, value.Get<computed::ScaleFunction>().Z); return;
+      case Type::ScaleX: append(KeywordId::ScaleX, value.Get<computed::ScaleFunction>().X); return;
+      case Type::ScaleY: append(KeywordId::ScaleY, value.Get<computed::ScaleFunction>().Y); return;
+      case Type::ScaleZ: append(KeywordId::ScaleZ, value.Get<computed::ScaleFunction>().Z); return;
       case Type::Scale:
       case Type::Scale3D:
       {
         const auto &scale = value.Get<computed::ScaleFunction>();
         if (value.Is3DOperation())
         {
-          append(ValueId::Scale3d, scale.X, scale.Y, scale.Z);
+          append(KeywordId::Scale3d, scale.X, scale.Y, scale.Z);
         }
         else if (scale.X != scale.Y)
         {
-          append(ValueId::Scale, scale.X, scale.Y);
+          append(KeywordId::Scale, scale.X, scale.Y);
         }
         else
         {
-          append(ValueId::Scale, scale.X);
+          append(KeywordId::Scale, scale.X);
         }
         return;
       }
-      case Type::RotateX: append(ValueId::RotateX, value.Get<computed::RotateFunction>().Angle); return;
-      case Type::RotateY: append(ValueId::RotateY, value.Get<computed::RotateFunction>().Angle); return;
-      case Type::RotateZ: append(ValueId::RotateZ, value.Get<computed::RotateFunction>().Angle); return;
-      case Type::Rotate:  append(ValueId::Rotate, value.Get<computed::RotateFunction>().Angle); return;
+      case Type::RotateX: append(KeywordId::RotateX, value.Get<computed::RotateFunction>().Angle); return;
+      case Type::RotateY: append(KeywordId::RotateY, value.Get<computed::RotateFunction>().Angle); return;
+      case Type::RotateZ: append(KeywordId::RotateZ, value.Get<computed::RotateFunction>().Angle); return;
+      case Type::Rotate:  append(KeywordId::Rotate, value.Get<computed::RotateFunction>().Angle); return;
       case Type::Rotate3D:
       {
         const auto &rotate = value.Get<computed::RotateFunction>();
-        append(ValueId::Rotate3d, rotate.X, rotate.Y, rotate.Z, rotate.Angle);
+        append(KeywordId::Rotate3d, rotate.X, rotate.Y, rotate.Z, rotate.Angle);
         return;
       }
-      case Type::SkewX: append(ValueId::SkewX, value.Get<computed::SkewFunction>().AngleX); return;
-      case Type::SkewY: append(ValueId::SkewY, value.Get<computed::SkewFunction>().AngleY); return;
+      case Type::SkewX: append(KeywordId::SkewX, value.Get<computed::SkewFunction>().AngleX); return;
+      case Type::SkewY: append(KeywordId::SkewY, value.Get<computed::SkewFunction>().AngleY); return;
       case Type::Skew:
       {
         const auto &skew = value.Get<computed::SkewFunction>();
         if (skew.AngleY.IsZero())
         {
-          append(ValueId::Skew, skew.AngleX);
+          append(KeywordId::Skew, skew.AngleX);
         }
         else
         {
-          append(ValueId::Skew, skew.AngleX, skew.AngleY);
+          append(KeywordId::Skew, skew.AngleX, skew.AngleY);
         }
         return;
       }
       case Type::Perspective:
-        append(ValueId::Perspective, value.Get<computed::PerspectiveFunction>().Distance);
+        append(KeywordId::Perspective, value.Get<computed::PerspectiveFunction>().Distance);
         return;
       case Type::Matrix:
       case Type::Matrix3D:
@@ -347,9 +349,9 @@ namespace krys::web::css::traits
 
   void Serialise<TransformationMatrix>::operator()(StringBuilder &builder,
                                                    const TransformationMatrix &transform,
-                                                   const RenderStyle &style) noexcept
+                                                   const krys::web::css::ComputedStyle &style) noexcept
   {
-    auto append = [&](ValueId name, auto... numbers)
+    auto append = [&](KeywordId name, auto... numbers)
     {
       SerialiseTransformFunction(builder, style, name, computed::Number<> {numbers}...);
     };
@@ -357,11 +359,11 @@ namespace krys::web::css::traits
     const double zoom = style.UsedZoomForLength().Value;
     if (transform.IsAffine())
     {
-      append(ValueId::Matrix, transform.A(), transform.B(), transform.C(), transform.D(),
+      append(KeywordId::Matrix, transform.A(), transform.B(), transform.C(), transform.D(),
              transform.E() / zoom, transform.F() / zoom);
       return;
     }
-    append(ValueId::Matrix3d, transform.M11(), transform.M12(), transform.M13(), transform.M14() * zoom,
+    append(KeywordId::Matrix3d, transform.M11(), transform.M12(), transform.M13(), transform.M14() * zoom,
            transform.M21(), transform.M22(), transform.M23(), transform.M24() * zoom, transform.M31(),
            transform.M32(), transform.M33(), transform.M34() * zoom, transform.M41() / zoom,
            transform.M42() / zoom, transform.M43() / zoom, transform.M44());

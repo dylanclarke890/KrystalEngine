@@ -28,6 +28,8 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimationEvent.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
@@ -35,7 +37,6 @@
 #include "Krystal.Web/Css/Transitions/CSSTransitionEvent.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web
 {
@@ -86,19 +87,19 @@ namespace krys::web
 
         switch (pseudoElementIdentifier->Type)
         {
-          case PseudoElementType::Marker:        return Marker;
-          case PseudoElementType::Before:        return Before;
-          case PseudoElementType::FirstLetter:   return FirstLetter;
-          case PseudoElementType::FirstLine:     return FirstLine;
-          case PseudoElementType::GrammarError:  return GrammarError;
-          case PseudoElementType::Highlight:     return Highlight;
-          case PseudoElementType::Selection:     return Selection;
-          case PseudoElementType::SpellingError: return SpellingError;
-          case PseudoElementType::TargetText:    return TargetText;
-          case PseudoElementType::After:         return After;
-          case PseudoElementType::Checkmark:     return Checkmark;
-          case PseudoElementType::PickerIcon:    return PickerIcon;
-          default:                               krys_debug_assert(false); return Other;
+          case css::PseudoElementType::Marker:        return Marker;
+          case css::PseudoElementType::Before:        return Before;
+          case css::PseudoElementType::FirstLetter:   return FirstLetter;
+          case css::PseudoElementType::FirstLine:     return FirstLine;
+          case css::PseudoElementType::GrammarError:  return GrammarError;
+          case css::PseudoElementType::Highlight:     return Highlight;
+          case css::PseudoElementType::Selection:     return Selection;
+          case css::PseudoElementType::SpellingError: return SpellingError;
+          case css::PseudoElementType::TargetText:    return TargetText;
+          case css::PseudoElementType::After:         return After;
+          case css::PseudoElementType::Checkmark:     return Checkmark;
+          case css::PseudoElementType::PickerIcon:    return PickerIcon;
+          default:                                    krys_debug_assert(false); return Other;
         }
       };
 
@@ -369,19 +370,19 @@ namespace krys::web
 
     switch (pseudoElementIdentifier->Type)
     {
-      case PseudoElementType::After:         return u8"::after";
-      case PseudoElementType::Before:        return u8"::before";
-      case PseudoElementType::FirstLetter:   return u8"::first-letter";
-      case PseudoElementType::FirstLine:     return u8"::first-line";
-      case PseudoElementType::GrammarError:  return u8"::grammar-error";
-      case PseudoElementType::Highlight:     return withName(u8"::highlight");
-      case PseudoElementType::Marker:        return u8"::marker";
-      case PseudoElementType::Selection:     return u8"::selection";
-      case PseudoElementType::SpellingError: return u8"::spelling-error";
-      case PseudoElementType::TargetText:    return u8"::target-text";
-      case PseudoElementType::Checkmark:     return u8"::checkmark";
-      case PseudoElementType::PickerIcon:    return u8"::picker-icon";
-      default:                               return {};
+      case css::PseudoElementType::After:         return u8"::after";
+      case css::PseudoElementType::Before:        return u8"::before";
+      case css::PseudoElementType::FirstLetter:   return u8"::first-letter";
+      case css::PseudoElementType::FirstLine:     return u8"::first-line";
+      case css::PseudoElementType::GrammarError:  return u8"::grammar-error";
+      case css::PseudoElementType::Highlight:     return withName(u8"::highlight");
+      case css::PseudoElementType::Marker:        return u8"::marker";
+      case css::PseudoElementType::Selection:     return u8"::selection";
+      case css::PseudoElementType::SpellingError: return u8"::spelling-error";
+      case css::PseudoElementType::TargetText:    return u8"::target-text";
+      case css::PseudoElementType::Checkmark:     return u8"::checkmark";
+      case css::PseudoElementType::PickerIcon:    return u8"::picker-icon";
+      default:                                    return {};
     }
   }
 
@@ -399,9 +400,9 @@ namespace krys::web
     return css::SelectorParser::ParsePseudoElement(pseudoElement, parserContext);
   }
 
-  bool StyleHasDisplayTransition(const RenderStyle &style) noexcept
+  bool StyleHasDisplayTransition(const css::ComputedStyle &style) noexcept
   {
-    if (!style.HasTransitions())
+    if (style.Transitions().IsInitial())
     {
       return false;
     }

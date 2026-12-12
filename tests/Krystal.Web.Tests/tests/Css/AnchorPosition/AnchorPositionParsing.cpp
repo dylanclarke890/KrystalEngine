@@ -29,7 +29,7 @@ namespace krys::web::css::parse_property::tests
 
   TEST_CASE("MinimalPositionAreaKeywords", "[CSS][Properties][Consumers]")
   {
-    auto text = [](ValueId dimension1, ValueId dimension2,
+    auto text = [](KeywordId dimension1, KeywordId dimension2,
                    specified::PositionAreaValueType context) -> std::string
     {
       auto keywords = specified::MinimalPositionAreaKeywords(dimension1, dimension2, context);
@@ -37,19 +37,19 @@ namespace krys::web::css::parse_property::tests
       return CssText(Property(PropertyId::PositionArea, specified::PositionArea {*keywords}));
     };
 
-    CHECK(text(ValueId::BlockStart, ValueId::InlineEnd, specified::PositionAreaValueType::Specified)
+    CHECK(text(KeywordId::BlockStart, KeywordId::InlineEnd, specified::PositionAreaValueType::Specified)
           == "block-start inline-end");
 
     // Computed values drop the explicit axis when both keywords are logical.
-    CHECK(text(ValueId::InlineEnd, ValueId::BlockStart, specified::PositionAreaValueType::Computed)
+    CHECK(text(KeywordId::InlineEnd, KeywordId::BlockStart, specified::PositionAreaValueType::Computed)
           == "start end");
-    CHECK(text(ValueId::Center, ValueId::SpanSelfInlineStart, specified::PositionAreaValueType::Computed)
+    CHECK(text(KeywordId::Center, KeywordId::SpanSelfInlineStart, specified::PositionAreaValueType::Computed)
           == "center span-self-start");
 
     // Physical keywords keep their axis.
-    CHECK(text(ValueId::Top, ValueId::Left, specified::PositionAreaValueType::Computed) == "left top");
+    CHECK(text(KeywordId::Top, KeywordId::Left, specified::PositionAreaValueType::Computed) == "left top");
 
-    CHECK_FALSE(specified::MinimalPositionAreaKeywords(ValueId::Auto, ValueId::Top,
+    CHECK_FALSE(specified::MinimalPositionAreaKeywords(KeywordId::Auto, KeywordId::Top,
                                                        specified::PositionAreaValueType::Specified));
   }
 }

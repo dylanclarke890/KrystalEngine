@@ -29,12 +29,16 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class GraphicsContext;
   class Image;
   class RenderElement;
-  class RenderStyle;
 
   /// @brief Chooses how images are interpolated when they're drawn scaled.
   // FIXME: Low quality while an image is resized live (the per-renderer layer sizes and the high quality
@@ -44,7 +48,7 @@ namespace krys::web
   public:
     /// @brief The interpolation `image-rendering` asks for, or nothing for `auto`.
     KRYS_NODISCARD static Maybe<InterpolationQuality>
-      InterpolationQualityFromStyle(const RenderStyle &) noexcept;
+      InterpolationQualityFromStyle(const css::ComputedStyle &) noexcept;
 
     /// @brief How an SVG `<image>` drawing @p image is interpolated.
     KRYS_NODISCARD static InterpolationQuality

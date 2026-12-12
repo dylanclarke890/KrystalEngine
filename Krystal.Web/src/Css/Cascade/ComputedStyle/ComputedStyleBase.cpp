@@ -23,37 +23,32 @@
  */
 
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase+SettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleInheritedData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Text/Computed/ContentLanguage.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
-#include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include <algorithm>
 
 namespace krys::web::css
 {
-  static_assert(PublicPseudoIDBits == AllPublicPseudoElementTypes.size());
-  static_assert(!(static_cast<unsigned>(computed::maxTextTransformValue) >> TextTransformBits));
-
-  // Value zero is used to indicate no pseudo-element.
-  static_assert(!((ToUnderlying(web::PseudoElementType::HighestEnumValue) + 1) >> PseudoElementTypeBits));
-
   ComputedStyleBase::~ComputedStyleBase() noexcept
   {
 #if KRYS_DEBUG
@@ -73,7 +68,7 @@ namespace krys::web::css
     return PseudoElementIdentifier {*GetPseudoElementType(), PseudoElementNameArgument()};
   }
 
-  RenderStyle *ComputedStyleBase::GetCachedPseudoStyle(
+  ComputedStyle *ComputedStyleBase::GetCachedPseudoStyle(
     const PseudoElementIdentifier &pseudoElementIdentifier) const noexcept
   {
     if (!_cachedPseudoStyles)
@@ -85,7 +80,7 @@ namespace krys::web::css
     return it == _cachedPseudoStyles->Styles.end() ? nullptr : it->second.get();
   }
 
-  RenderStyle *ComputedStyleBase::AddCachedPseudoStyle(UniquePtr<RenderStyle> pseudo) noexcept
+  ComputedStyle *ComputedStyleBase::AddCachedPseudoStyle(UniquePtr<ComputedStyle> pseudo) noexcept
   {
     if (!pseudo)
     {
@@ -176,7 +171,7 @@ namespace krys::web::css
   {
     auto deduplicate = [&]<typename T>(const DataRef<T> &data, const DataRef<T> &otherData)
     {
-      auto &properties = const_cast<DataRef<CustomPropertyData> &>(data->CustomProperties);
+      auto &properties = const_cast<DataRef<computed::CustomPropertyMap> &>(data->CustomProperties);
       auto &otherProperties = otherData->CustomProperties;
       if (properties.get() == otherProperties.get() || *properties != *otherProperties)
       {
@@ -382,13 +377,13 @@ namespace krys::web::css
 
   // MARK: - Properties/descriptors that are not yet generated
 
-  const CounterDirectiveLists &ComputedStyleBase::GetCounterDirectives() const noexcept
+  const computed::Counters &ComputedStyleBase::GetCounters() const noexcept
   {
-    return _nonInheritedData->RareData->CounterDirectives;
+    return _nonInheritedData->RareData->Counters;
   }
 
-  CounterDirectiveLists &ComputedStyleBase::AccessCounterDirectives() noexcept
+  computed::Counters &ComputedStyleBase::AccessCounters() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().CounterDirectives;
+    return _nonInheritedData.Access().RareData.Access().Counters;
   }
 }

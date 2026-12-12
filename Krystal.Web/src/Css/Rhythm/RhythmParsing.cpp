@@ -78,17 +78,17 @@ namespace krys::web::css::parse_property
 
     if (!insert)
     {
-      insert = PropertyParsing::CreateKeywordProperty(PropertyId::BlockStepInsert, ValueId::MarginBox);
+      insert = PropertyParsing::CreateKeywordProperty(PropertyId::BlockStepInsert, KeywordId::MarginBox);
     }
 
     if (!align)
     {
-      align = PropertyParsing::CreateKeywordProperty(PropertyId::BlockStepAlign, ValueId::Auto);
+      align = PropertyParsing::CreateKeywordProperty(PropertyId::BlockStepAlign, KeywordId::Auto);
     }
 
     if (!round)
     {
-      round = PropertyParsing::CreateKeywordProperty(PropertyId::BlockStepRound, ValueId::Up);
+      round = PropertyParsing::CreateKeywordProperty(PropertyId::BlockStepRound, KeywordId::Up);
     }
 
     result.Add(PropertyId::BlockStepSize, krys::move(size));

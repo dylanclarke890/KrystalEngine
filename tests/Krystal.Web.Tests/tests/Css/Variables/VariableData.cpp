@@ -28,7 +28,7 @@ namespace krys::web::css::tests
     CHECK(data->Tokens()[0].Type() == TokenType::Ident);
     CHECK(data->Tokens()[0].IdentCodePoints() == u8"--name");
     CHECK(data->Tokens()[1].Type() == TokenType::Whitespace);
-    CHECK(data->Tokens()[2].ValueId() == ValueId::Red);
+    CHECK(data->Tokens()[2].KeywordId() == KeywordId::Red);
 
     auto range = data->TokenRange();
     CHECK(range.Tokens().size() == 3uz);

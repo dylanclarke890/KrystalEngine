@@ -26,93 +26,93 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include <algorithm>
 
 namespace krys::web
 {
-  KRYS_NODISCARD inline Maybe<FontSelectionValue> FontWeightValue(css::ValueId value) noexcept
+  KRYS_NODISCARD inline Maybe<FontSelectionValue> FontWeightValue(css::KeywordId value) noexcept
   {
     switch (value)
     {
-      case css::ValueId::Normal:  return NormalWeightValue();
-      case css::ValueId::Bold:
-      case css::ValueId::Bolder:  return BoldWeightValue();
-      case css::ValueId::Lighter: return LightWeightValue();
-      default:                    return null;
+      case css::KeywordId::Normal:  return NormalWeightValue();
+      case css::KeywordId::Bold:
+      case css::KeywordId::Bolder:  return BoldWeightValue();
+      case css::KeywordId::Lighter: return LightWeightValue();
+      default:                      return null;
     }
   }
 
-  KRYS_NODISCARD inline Maybe<css::ValueId> FontWidthKeyword(FontSelectionValue width) noexcept
+  KRYS_NODISCARD inline Maybe<css::KeywordId> FontWidthKeyword(FontSelectionValue width) noexcept
   {
     if (width == UltraCondensedWidthValue())
     {
-      return css::ValueId::UltraCondensed;
+      return css::KeywordId::UltraCondensed;
     }
     if (width == ExtraCondensedWidthValue())
     {
-      return css::ValueId::ExtraCondensed;
+      return css::KeywordId::ExtraCondensed;
     }
     if (width == CondensedWidthValue())
     {
-      return css::ValueId::Condensed;
+      return css::KeywordId::Condensed;
     }
     if (width == SemiCondensedWidthValue())
     {
-      return css::ValueId::SemiCondensed;
+      return css::KeywordId::SemiCondensed;
     }
     if (width == NormalWidthValue())
     {
-      return css::ValueId::Normal;
+      return css::KeywordId::Normal;
     }
     if (width == SemiExpandedWidthValue())
     {
-      return css::ValueId::SemiExpanded;
+      return css::KeywordId::SemiExpanded;
     }
     if (width == ExpandedWidthValue())
     {
-      return css::ValueId::Expanded;
+      return css::KeywordId::Expanded;
     }
     if (width == ExtraExpandedWidthValue())
     {
-      return css::ValueId::ExtraExpanded;
+      return css::KeywordId::ExtraExpanded;
     }
     if (width == UltraExpandedWidthValue())
     {
-      return css::ValueId::UltraExpanded;
+      return css::KeywordId::UltraExpanded;
     }
     return null;
   }
 
-  KRYS_NODISCARD inline Maybe<FontSelectionValue> FontWidthValue(css::ValueId value) noexcept
+  KRYS_NODISCARD inline Maybe<FontSelectionValue> FontWidthValue(css::KeywordId value) noexcept
   {
     switch (value)
     {
-      case css::ValueId::UltraCondensed: return UltraCondensedWidthValue();
-      case css::ValueId::ExtraCondensed: return ExtraCondensedWidthValue();
-      case css::ValueId::Condensed:      return CondensedWidthValue();
-      case css::ValueId::SemiCondensed:  return SemiCondensedWidthValue();
-      case css::ValueId::Normal:         return NormalWidthValue();
-      case css::ValueId::SemiExpanded:   return SemiExpandedWidthValue();
-      case css::ValueId::Expanded:       return ExpandedWidthValue();
-      case css::ValueId::ExtraExpanded:  return ExtraExpandedWidthValue();
-      case css::ValueId::UltraExpanded:  return UltraExpandedWidthValue();
-      default:                           return null;
+      case css::KeywordId::UltraCondensed: return UltraCondensedWidthValue();
+      case css::KeywordId::ExtraCondensed: return ExtraCondensedWidthValue();
+      case css::KeywordId::Condensed:      return CondensedWidthValue();
+      case css::KeywordId::SemiCondensed:  return SemiCondensedWidthValue();
+      case css::KeywordId::Normal:         return NormalWidthValue();
+      case css::KeywordId::SemiExpanded:   return SemiExpandedWidthValue();
+      case css::KeywordId::Expanded:       return ExpandedWidthValue();
+      case css::KeywordId::ExtraExpanded:  return ExtraExpandedWidthValue();
+      case css::KeywordId::UltraExpanded:  return UltraExpandedWidthValue();
+      default:                             return null;
     }
   }
 
-  KRYS_NODISCARD inline Maybe<css::ValueId> FontStyleKeyword(Maybe<FontSelectionValue> style,
-                                                             FontStyleAxis axis) noexcept
+  KRYS_NODISCARD inline Maybe<css::KeywordId> FontStyleKeyword(Maybe<FontSelectionValue> style,
+                                                               FontStyleAxis axis) noexcept
   {
     if (!style)
     {
-      return css::ValueId::Normal;
+      return css::KeywordId::Normal;
     }
     if (style.value() == ItalicValue())
     {
-      return axis == FontStyleAxis::ital ? css::ValueId::Italic : css::ValueId::Oblique;
+      return axis == FontStyleAxis::ital ? css::KeywordId::Italic : css::KeywordId::Oblique;
     }
     return null;
   }

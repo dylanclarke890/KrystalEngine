@@ -26,10 +26,11 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/SVG/Computed/SVGQueries.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMarker.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
@@ -38,7 +39,7 @@
 
 namespace krys::web
 {
-  LegacyRenderSVGPath::LegacyRenderSVGPath(SVGGraphicsElement &element, RenderStyle &&style) noexcept
+  LegacyRenderSVGPath::LegacyRenderSVGPath(SVGGraphicsElement &element, css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGShape(Type::LegacySVGPath, element, krys::move(style))
   {
     krys_debug_assert(IsLegacyRenderSVGPath());
@@ -104,7 +105,7 @@ namespace krys::web
       }
     }
 
-    if (Style().HasStroke())
+    if (!Style().Stroke().IsNone())
     {
       // FIXME: zero-length subpaths do not respect vector-effect = non-scaling-stroke.
       for (const auto &zeroLengthLinecapLocation : _zeroLengthLinecapLocations)
@@ -141,7 +142,7 @@ namespace krys::web
 
   void LegacyRenderSVGPath::StrokeShape(GraphicsContext &context) const noexcept
   {
-    if (!Style().HasStroke() || !Style().StrokeWidth().IsPossiblyPositive())
+    if (Style().Stroke().IsNone() || !Style().StrokeWidth().IsPossiblyPositive())
     {
       return;
     }
@@ -166,7 +167,7 @@ namespace krys::web
 
     for (const auto &location : _zeroLengthLinecapLocations)
     {
-      krys_debug_assert(Style().HasStroke());
+      krys_debug_assert(!Style().Stroke().IsNone());
       float strokeWidth = StrokeWidth();
       if (Style().CapStyle() == LineCap::Square)
       {
@@ -192,7 +193,7 @@ namespace krys::web
   {
     // Spec(11.4): Any zero length subpath shall not be stroked if the "stroke-linecap" property has a value
     // of butt but shall be stroked if the "stroke-linecap" property has a value of round or square
-    return Style().HasStroke() && Style().CapStyle() != LineCap::Butt;
+    return !Style().Stroke().IsNone() && Style().CapStyle() != LineCap::Butt;
   }
 
   Path *LegacyRenderSVGPath::ZeroLengthLinecapPath(const PointF &linecapPosition) const noexcept
@@ -291,7 +292,7 @@ namespace krys::web
 
   bool LegacyRenderSVGPath::ShouldGenerateMarkerPositions() const noexcept
   {
-    if (!Style().HasMarkers())
+    if (!css::computed::HasMarkers(Style()))
     {
       return false;
     }
@@ -394,7 +395,8 @@ namespace krys::web
     return !HasPath() || GetPath().IsEmpty();
   }
 
-  void LegacyRenderSVGPath::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void LegacyRenderSVGPath::StyleDidChange(css::StyleDifference diff,
+                                           const css::ComputedStyle *oldStyle) noexcept
   {
     if (auto *pathElement = DynamicDowncast<SVGPathElement>(GraphicsElement()))
     {

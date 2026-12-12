@@ -26,7 +26,11 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBuilder.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Text/Bidi.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
+#include "Krystal.Web/Css/CSS2/Used/Float.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
@@ -38,7 +42,6 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <ranges>
 
 namespace krys::web::layout
@@ -86,7 +89,7 @@ namespace krys::web::layout
         return _trailingWordBreakOpportunity;
       }
 
-      void AppendInlineItem(const InlineItem &inlineItem, const RenderStyle &style,
+      void AppendInlineItem(const InlineItem &inlineItem, const css::ComputedStyle &style,
                             InlineLayoutUnit logicalWidth,
                             InlineLayoutUnit textSpacingAdjustment = 0) noexcept;
 
@@ -347,7 +350,7 @@ namespace krys::web::layout
     }
 
     KRYS_NODISCARD text::TextDirection
-      InlineBaseDirectionForLineContent(const Line::RunList &runs, const RenderStyle &rootStyle,
+      InlineBaseDirectionForLineContent(const Line::RunList &runs, const css::ComputedStyle &rootStyle,
                                         const Maybe<PreviousLine> &previousLine) noexcept
     {
       krys_debug_assert(!runs.empty());
@@ -366,7 +369,8 @@ namespace krys::web::layout
     }
   }
 
-  void LineCandidate::InlineContent::AppendInlineItem(const InlineItem &inlineItem, const RenderStyle &style,
+  void LineCandidate::InlineContent::AppendInlineItem(const InlineItem &inlineItem,
+                                                      const css::ComputedStyle &style,
                                                       InlineLayoutUnit logicalWidth,
                                                       InlineLayoutUnit textSpacingAdjustment) noexcept
   {
@@ -935,7 +939,7 @@ namespace krys::web::layout
           auto spaceToDistribute =
             horizontalAvailableSpace - _line.ContentLogicalWidth()
             + (_line.IsHangingTrailingContentWhitespace() ? _line.HangingTrailingContentWidth() : 0.f);
-          if (Root().IsRubyAnnotationBox() && rootStyle.TextAlign() == css::ComputedStyle::InitialTextAlign())
+          if (Root().IsRubyAnnotationBox() && rootStyle.TextAlign() == css::computed::InitialTextAlign())
           {
             lineContent->RubyAnnotationOffset = RubyFormattingContext::ApplyRubyAlignOnAnnotationBox(
               _line, spaceToDistribute, GetFormattingContext());
@@ -1673,7 +1677,7 @@ namespace krys::web::layout
       return {logicalRect, {}};
     }
 
-    auto constrainedSideSet = EnumSet<UsedFloat> {};
+    auto constrainedSideSet = EnumSet<css::used::FloatSide> {};
     // text-indent acts as (start)margin on the line. When looking for intrusive floats we need to check
     // against the line's _margin_ box.
     auto marginBoxRect = InlineRect {logicalRect.Top(), logicalRect.Left() - lineMarginStart,
@@ -1682,12 +1686,12 @@ namespace krys::web::layout
     if (constraints.Start && constraints.Start->X.ToFloat() > marginBoxRect.Left())
     {
       marginBoxRect.ShiftLeftTo(constraints.Start->X.ToFloat());
-      constrainedSideSet.Add(UsedFloat::Left);
+      constrainedSideSet.Add(css::used::FloatSide::Left);
     }
     if (constraints.End && constraints.End->X.ToFloat() < marginBoxRect.Right())
     {
       marginBoxRect.SetRight(std::max<InlineLayoutUnit>(marginBoxRect.Left(), constraints.End->X.ToFloat()));
-      constrainedSideSet.Add(UsedFloat::Right);
+      constrainedSideSet.Add(css::used::FloatSide::Right);
     }
 
     auto lineLogicalRect = InlineRect {marginBoxRect.Top(), marginBoxRect.Left() + lineMarginStart,
@@ -1738,7 +1742,7 @@ namespace krys::web::layout
   {
     auto drop = floatBox.Style().InitialLetter().Drop();
     auto isInitialLetter = floatBox.IsFloatingPositioned()
-                           && floatBox.Style().GetPseudoElementType() == PseudoElementType::FirstLetter
+                           && floatBox.Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter
                            && drop;
     if (!isInitialLetter)
     {

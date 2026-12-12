@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -40,12 +40,12 @@ namespace krys::web::css::specified
   // <cross-origin-modifier> = cross-origin( anonymous | use-credentials )
   // https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-cross-origin-modifier
   using UrlCrossOriginParameters = Variant<keywords::Anonymous, keywords::UseCredentials>;
-  using UrlCrossOriginFunction = FunctionNotation<ValueId::CrossOrigin, UrlCrossOriginParameters>;
+  using UrlCrossOriginFunction = FunctionNotation<KeywordId::CrossOrigin, UrlCrossOriginParameters>;
 
   // <integrity-modifier> = integrity( <string> )
   // https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-integrity-modifier
   using UrlIntegrityParameters = CSSOMString;
-  using UrlIntegrityFunction = FunctionNotation<ValueId::Integrity, UrlIntegrityParameters>;
+  using UrlIntegrityFunction = FunctionNotation<KeywordId::Integrity, UrlIntegrityParameters>;
 
   // <referrer-policy-modifier> = referrer-policy( no-referrer | no-referrer-when-downgrade | same-origin |
   // origin | strict-origin | origin-when-cross-origin | strict-origin-when-cross-origin | unsafe-url )
@@ -54,7 +54,7 @@ namespace krys::web::css::specified
     Variant<keywords::NoReferrer, keywords::NoReferrerWhenDowngrade, keywords::SameOrigin, keywords::Origin,
             keywords::StrictOrigin, keywords::OriginWhenCrossOrigin, keywords::StrictOriginWhenCrossOrigin,
             keywords::UnsafeUrl>;
-  using UrlReferrerPolicyFunction = FunctionNotation<ValueId::ReferrerPolicy, UrlReferrerPolicyParameters>;
+  using UrlReferrerPolicyFunction = FunctionNotation<KeywordId::ReferrerPolicy, UrlReferrerPolicyParameters>;
 
   /// @brief The request modifiers of a `<url>`.
   // https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier

@@ -18,9 +18,9 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCycleSolver.hpp"
@@ -33,7 +33,8 @@ namespace krys::web
 
   SVGResourcesCache::~SVGResourcesCache() noexcept = default;
 
-  void SVGResourcesCache::AddResourcesFromRenderer(RenderElement &renderer, const RenderStyle &style) noexcept
+  void SVGResourcesCache::AddResourcesFromRenderer(RenderElement &renderer,
+                                                   const css::ComputedStyle &style) noexcept
   {
     krys_debug_assert(!renderer.HasCachedSVGResource());
     krys_debug_assert(!_cache.contains(&renderer));
@@ -147,8 +148,8 @@ namespace krys::web
   }
 
   void SVGResourcesCache::ClientStyleChanged(RenderElement &renderer, css::StyleDifference diff,
-                                             const RenderStyle *oldStyle,
-                                             const RenderStyle &newStyle) noexcept
+                                             const css::ComputedStyle *oldStyle,
+                                             const css::ComputedStyle &newStyle) noexcept
   {
     krys_debug_assert(!renderer.GetElement() || Is<SVGElement>(*renderer.GetElement()));
 
@@ -314,8 +315,8 @@ namespace krys::web
   }
 
   SVGResourcesCache::SetStyleForScope::SetStyleForScope(RenderElement &renderer,
-                                                        const RenderStyle &scopedStyle,
-                                                        const RenderStyle &newStyle) noexcept
+                                                        const css::ComputedStyle &scopedStyle,
+                                                        const css::ComputedStyle &newStyle) noexcept
       : _renderer(renderer), _scopedStyle(scopedStyle),
         _needsNewStyle(scopedStyle != newStyle && RendererCanHaveResources(renderer))
   {
@@ -327,7 +328,7 @@ namespace krys::web
     SetStyle(_scopedStyle);
   }
 
-  void SVGResourcesCache::SetStyleForScope::SetStyle(const RenderStyle &style) noexcept
+  void SVGResourcesCache::SetStyleForScope::SetStyle(const css::ComputedStyle &style) noexcept
   {
     if (!_needsNewStyle)
     {

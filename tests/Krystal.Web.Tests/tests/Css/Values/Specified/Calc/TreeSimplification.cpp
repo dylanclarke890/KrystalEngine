@@ -85,11 +85,11 @@ namespace krys::web::css::specified::calc::tests
     CHECK(IsNumber(Simplified(Num(3.0)), 3.0));
 
     auto symbols = Options(css::NumericKind::Number);
-    symbols.SymbolTable = SymbolTable {{ValueId::R, UnitType::Number, 0.5}};
+    symbols.SymbolTable = SymbolTable {{KeywordId::R, UnitType::Number, 0.5}};
     CHECK(
-      IsNumber(Simplified(CreateChild(Symbol {.Id = ValueId::R, .Unit = UnitType::Number}), symbols), 0.5));
+      IsNumber(Simplified(CreateChild(Symbol {.Id = KeywordId::R, .Unit = UnitType::Number}), symbols), 0.5));
     CHECK(krys::HoldsAlternative<Symbol>(
-      Simplified(CreateChild(Symbol {.Id = ValueId::G, .Unit = UnitType::Number}), symbols)));
+      Simplified(CreateChild(Symbol {.Id = KeywordId::G, .Unit = UnitType::Number}), symbols)));
 
     // sibling-count() and sibling-index() need a style builder.
     CHECK(krys::HoldsAlternative<SiblingCount>(Simplified(CreateChild(SiblingCount {}))));

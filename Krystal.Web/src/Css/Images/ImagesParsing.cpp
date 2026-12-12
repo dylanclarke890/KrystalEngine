@@ -139,7 +139,7 @@ namespace krys::web::css::parse_property
     }
 
     if (allowedImageTypes.contains(AllowedImageType::ImageSet)
-        && tokens.Peek().FunctionId() == ValueId::ImageSet)
+        && tokens.Peek().FunctionId() == KeywordId::ImageSet)
     {
       auto copy = tokens;
       auto args = ConsumeFunction(copy);

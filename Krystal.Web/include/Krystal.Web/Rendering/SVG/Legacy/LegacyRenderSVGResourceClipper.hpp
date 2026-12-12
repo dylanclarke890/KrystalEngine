@@ -63,7 +63,7 @@ namespace krys::web
     HashMap<const RenderObject *, UniquePtr<ClipperData>> _clipperMap;
 
   public:
-    LegacyRenderSVGResourceClipper(SVGClipPathElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGResourceClipper(SVGClipPathElement &, css::ComputedStyle &&) noexcept;
 
     ~LegacyRenderSVGResourceClipper() noexcept override;
 
@@ -73,7 +73,7 @@ namespace krys::web
 
     void RemoveClientFromCache(RenderElement &) noexcept override;
 
-    EnumSet<ApplyResult> ApplyResource(RenderElement &, const RenderStyle &, GraphicsContext *&,
+    EnumSet<ApplyResult> ApplyResource(RenderElement &, const css::ComputedStyle &, GraphicsContext *&,
                                        EnumSet<RenderSVGResourceMode>) noexcept override;
 
     // clipPath can be clipped too, but don't have a boundingBox or repaintRect. So we can't call

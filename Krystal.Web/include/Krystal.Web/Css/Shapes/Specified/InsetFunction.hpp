@@ -50,7 +50,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Inset &) const noexcept = default;
   };
 
-  using InsetFunction = FunctionNotation<ValueId::Inset, Inset>;
+  using InsetFunction = FunctionNotation<KeywordId::Inset, Inset>;
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const Inset &value) noexcept

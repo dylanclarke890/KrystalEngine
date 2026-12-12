@@ -85,8 +85,8 @@ namespace krys::web::css::computed
     }
 
   public:
-    template <ValueId ValueId>
-    CoordinatedValueList(KeywordValueConstant<ValueId> keyword) noexcept
+    template <KeywordId C>
+    CoordinatedValueList(Keyword<C> keyword) noexcept
         : CoordinatedValueList {Container {value_type {keyword}}}
     {
     }

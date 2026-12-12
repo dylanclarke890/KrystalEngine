@@ -39,7 +39,7 @@ namespace krys::web::css::traits
                                                                     PropertyParserState &state,
                                                                     const NumberParsingOptions &) noexcept
   {
-    if (parse_property::ConsumeIdent<ValueId::None>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::None>(tokens))
     {
       return specified::ClipPath {keywords::None {}};
     }

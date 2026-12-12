@@ -3,16 +3,17 @@
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::tests
 {
   using css::ColorOption;
   using css::ColorOptions;
-  using css::ValueId;
+  using css::KeywordId;
 
   namespace
   {
@@ -22,7 +23,7 @@ namespace krys::web::tests
       return color.ToColourTypeLossy<SRGBA<uint8>>();
     }
 
-    KRYS_NODISCARD SRGBA<uint8> SystemColor(ValueId keyword, ColorOptions options) noexcept
+    KRYS_NODISCARD SRGBA<uint8> SystemColor(KeywordId keyword, ColorOptions options) noexcept
     {
       return Components(RenderTheme::Singleton().SystemColor(keyword, options));
     }
@@ -32,47 +33,48 @@ namespace krys::web::tests
   {
     SECTION("CSS Color 4 system colours, Adwaita's where it has its own")
     {
-      CHECK(SystemColor(ValueId::Canvas, {}) == SRGBA<uint8> {255, 255, 255});
-      CHECK(SystemColor(ValueId::Canvas, ColorOption::UseDarkAppearance) == SRGBA<uint8> {30, 30, 30});
-      CHECK(SystemColor(ValueId::Canvastext, {}) == SRGBA<uint8> {0, 0, 0});
-      CHECK(SystemColor(ValueId::Canvastext, ColorOption::UseDarkAppearance) == SRGBA<uint8> {255, 255, 255});
-      CHECK(SystemColor(ValueId::Buttonface, {}) == Components(Colour::lightGray));
-      CHECK(SystemColor(ValueId::Buttontext, {}) == SRGBA<uint8> {0, 0, 0, 204});
-      CHECK(SystemColor(ValueId::Highlight, {}) == SRGBA<uint8> {52, 132, 228});
-      CHECK(SystemColor(ValueId::Mark, {}) == Components(Colour::yellow));
-      CHECK(SystemColor(ValueId::Graytext, {}) == SRGBA<uint8> {0, 0, 0, 102});
-      CHECK(SystemColor(ValueId::Field, ColorOption::UseDarkAppearance) == SRGBA<uint8> {45, 45, 45});
-      CHECK(SystemColor(ValueId::Accentcolor, {}) == SRGBA<uint8> {0, 122, 255});
-      CHECK(SystemColor(ValueId::Text, {}) == SRGBA<uint8> {0, 0, 0});
+      CHECK(SystemColor(KeywordId::Canvas, {}) == SRGBA<uint8> {255, 255, 255});
+      CHECK(SystemColor(KeywordId::Canvas, ColorOption::UseDarkAppearance) == SRGBA<uint8> {30, 30, 30});
+      CHECK(SystemColor(KeywordId::Canvastext, {}) == SRGBA<uint8> {0, 0, 0});
+      CHECK(SystemColor(KeywordId::Canvastext, ColorOption::UseDarkAppearance)
+            == SRGBA<uint8> {255, 255, 255});
+      CHECK(SystemColor(KeywordId::Buttonface, {}) == Components(Colour::lightGray));
+      CHECK(SystemColor(KeywordId::Buttontext, {}) == SRGBA<uint8> {0, 0, 0, 204});
+      CHECK(SystemColor(KeywordId::Highlight, {}) == SRGBA<uint8> {52, 132, 228});
+      CHECK(SystemColor(KeywordId::Mark, {}) == Components(Colour::yellow));
+      CHECK(SystemColor(KeywordId::Graytext, {}) == SRGBA<uint8> {0, 0, 0, 102});
+      CHECK(SystemColor(KeywordId::Field, ColorOption::UseDarkAppearance) == SRGBA<uint8> {45, 45, 45});
+      CHECK(SystemColor(KeywordId::Accentcolor, {}) == SRGBA<uint8> {0, 122, 255});
+      CHECK(SystemColor(KeywordId::Text, {}) == SRGBA<uint8> {0, 0, 0});
     }
 
     SECTION("Links depend on the appearance and visited state")
     {
-      CHECK(SystemColor(ValueId::Linktext, {}) == SRGBA<uint8> {0, 0, 238});
-      CHECK(SystemColor(ValueId::Linktext, ColorOption::UseDarkAppearance) == SRGBA<uint8> {158, 158, 255});
-      CHECK(SystemColor(ValueId::Visitedtext, {}) == SRGBA<uint8> {85, 26, 139});
-      CHECK(SystemColor(ValueId::Activetext, {}) == Components(Colour::red));
-      CHECK(SystemColor(ValueId::WebkitActivelink, ColorOption::UseDarkAppearance)
+      CHECK(SystemColor(KeywordId::Linktext, {}) == SRGBA<uint8> {0, 0, 238});
+      CHECK(SystemColor(KeywordId::Linktext, ColorOption::UseDarkAppearance) == SRGBA<uint8> {158, 158, 255});
+      CHECK(SystemColor(KeywordId::Visitedtext, {}) == SRGBA<uint8> {85, 26, 139});
+      CHECK(SystemColor(KeywordId::Activetext, {}) == Components(Colour::red));
+      CHECK(SystemColor(KeywordId::WebkitActivelink, ColorOption::UseDarkAppearance)
             == SRGBA<uint8> {255, 158, 158});
 
-      CHECK(SystemColor(ValueId::WebkitLink, {}) == SystemColor(ValueId::Linktext, {}));
+      CHECK(SystemColor(KeywordId::WebkitLink, {}) == SystemColor(KeywordId::Linktext, {}));
     }
 
     SECTION("Deprecated system colours map to their replacements")
     {
-      CHECK(SystemColor(ValueId::Activeborder, {}) == SystemColor(ValueId::Buttonborder, {}));
-      CHECK(SystemColor(ValueId::Buttonshadow, {}) == SystemColor(ValueId::Buttonface, {}));
-      CHECK(SystemColor(ValueId::Inactivecaptiontext, {}) == SystemColor(ValueId::Graytext, {}));
-      CHECK(SystemColor(ValueId::Menu, {}) == SystemColor(ValueId::Canvas, {}));
-      CHECK(SystemColor(ValueId::Windowtext, {}) == SystemColor(ValueId::Canvastext, {}));
+      CHECK(SystemColor(KeywordId::Activeborder, {}) == SystemColor(KeywordId::Buttonborder, {}));
+      CHECK(SystemColor(KeywordId::Buttonshadow, {}) == SystemColor(KeywordId::Buttonface, {}));
+      CHECK(SystemColor(KeywordId::Inactivecaptiontext, {}) == SystemColor(KeywordId::Graytext, {}));
+      CHECK(SystemColor(KeywordId::Menu, {}) == SystemColor(KeywordId::Canvas, {}));
+      CHECK(SystemColor(KeywordId::Windowtext, {}) == SystemColor(KeywordId::Canvastext, {}));
     }
 
     SECTION("Anything else is the invalid colour")
     {
       auto &theme = RenderTheme::Singleton();
-      CHECK_FALSE(theme.SystemColor(ValueId::Red, {}).IsValid());
-      CHECK_FALSE(theme.SystemColor(ValueId::Currentcolor, {}).IsValid());
-      CHECK_FALSE(theme.SystemColor(ValueId::InternalDocumentTextColor, {}).IsValid());
+      CHECK_FALSE(theme.SystemColor(KeywordId::Red, {}).IsValid());
+      CHECK_FALSE(theme.SystemColor(KeywordId::Currentcolor, {}).IsValid());
+      CHECK_FALSE(theme.SystemColor(KeywordId::InternalDocumentTextColor, {}).IsValid());
     }
   }
 
@@ -106,7 +108,7 @@ namespace krys::web::tests
 
   namespace
   {
-    KRYS_NODISCARD const RenderStyle &StyleOf(EditorFixture &fixture, DOMStringView id) noexcept
+    KRYS_NODISCARD const css::ComputedStyle &StyleOf(EditorFixture &fixture, DOMStringView id) noexcept
     {
       return fixture.ById(id).Renderer()->Style();
     }
@@ -142,7 +144,7 @@ namespace krys::web::tests
     CHECK(check->Height() == 12);
     CHECK(check->BorderLeft() == 0);
     CHECK(check->PaddingLeft() == 0);
-    CHECK(StyleOf(fixture, u8"field").HasBorderRadius());
+    CHECK(css::computed::HasBorderRadius(StyleOf(fixture, u8"field")));
   }
 
   TEST_CASE("RenderTheme: a page's styles turn native appearance off", "[Rendering][RenderTheme]")

@@ -24,6 +24,8 @@
  */
 
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxTreeUpdater.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Forms/ShadowControlParts/SliderThumbElement.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
@@ -31,6 +33,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
+#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
@@ -45,8 +48,6 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 
@@ -54,14 +55,14 @@ namespace krys::web::layout_integration
 {
   namespace
   {
-    KRYS_NODISCARD UniquePtr<RenderStyle> FirstLineStyleFor(const RenderObject &renderer) noexcept
+    KRYS_NODISCARD UniquePtr<css::ComputedStyle> FirstLineStyleFor(const RenderObject &renderer) noexcept
     {
       const auto &firstLineStyle = renderer.FirstLineStyle();
       if (&renderer.Style() == &firstLineStyle)
       {
         return nullptr;
       }
-      return RenderStyle::ClonePtr(firstLineStyle);
+      return css::ComputedStyle::ClonePtr(firstLineStyle);
     }
 
     KRYS_NODISCARD layout::Box::AnonymousBox IsAnonymous(const RenderObject &renderer) noexcept
@@ -216,10 +217,10 @@ namespace krys::web::layout_integration
     }
   }
 
-  void BoxTreeUpdater::AdjustStyleIfNeeded(const RenderElement &renderer, RenderStyle &style,
-                                           RenderStyle *firstLineStyle) noexcept
+  void BoxTreeUpdater::AdjustStyleIfNeeded(const RenderElement &renderer, css::ComputedStyle &style,
+                                           css::ComputedStyle *firstLineStyle) noexcept
   {
-    auto adjustStyle = [&](RenderStyle &styleToAdjust)
+    auto adjustStyle = [&](css::ComputedStyle &styleToAdjust)
     {
       if (Is<RenderBlock>(renderer))
       {
@@ -242,7 +243,7 @@ namespace krys::web::layout_integration
         if (renderer.IsRenderTextControl() || renderer.IsRenderMathMLMath())
         {
           // Something like <input style="appearance:none; display:table-header-group"> confuses IFC.
-          if (styleToAdjust.IsInternalTableBox()
+          if (css::computed::IsInternalTableBox(styleToAdjust.Display())
               || styleToAdjust.Display() == css::computed::Display::TableCaption)
           {
             styleToAdjust.SetDisplay(css::computed::Display::Block);
@@ -265,7 +266,7 @@ namespace krys::web::layout_integration
           {
             return display == css::computed::Display::Inline;
           }
-          return styleToAdjust.IsDisplayInlineType();
+          return css::computed::IsInlineType(styleToAdjust.Display());
         };
 
         if (!isSupportedInlineDisplay())
@@ -277,7 +278,7 @@ namespace krys::web::layout_integration
 
       if (auto *renderLineBreak = DynamicDowncast<RenderLineBreak>(renderer))
       {
-        if (!styleToAdjust.HasOutOfFlowPosition())
+        if (!css::IsOutOfFlow(styleToAdjust.Position()))
         {
           // Force in-flow display value to inline (see webkit.org/b/223151).
           styleToAdjust.SetDisplay(css::computed::Display::Inline);
@@ -304,12 +305,11 @@ namespace krys::web::layout_integration
 
   UniquePtr<layout::Box> BoxTreeUpdater::CreateLayoutBox(RenderObject &renderer) noexcept
   {
-    UniquePtr<RenderStyle> firstLineStyle = FirstLineStyleFor(renderer);
+    UniquePtr<css::ComputedStyle> firstLineStyle = FirstLineStyleFor(renderer);
 
     if (auto *textRenderer = DynamicDowncast<RenderText>(renderer))
     {
-      auto style =
-        RenderStyle::CreateAnonymousStyleWithDisplay(textRenderer->Style(), css::computed::Display::Inline);
+      auto style = CreateAnonymousStyleWithDisplay(textRenderer->Style(), css::computed::Display::Inline);
 
       auto *combineTextRenderer = DynamicDowncast<RenderCombineText>(*textRenderer);
       auto isCombinedText = combineTextRenderer && combineTextRenderer->IsCombined();
@@ -322,7 +322,8 @@ namespace krys::web::layout_integration
         canUseSimplifiedTextMeasuring =
           canUseSimpleFontCodePath
           && layout::TextUtil::CanUseSimplifiedTextMeasuring(
-            text, style.GetFontCascade(), style.CollapseWhiteSpace(), firstLineStyle.get());
+            text, style.GetFontCascade(), css::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+            firstLineStyle.get());
         textRenderer->SetCanUseSimplifiedTextMeasuring(*canUseSimplifiedTextMeasuring);
       }
 
@@ -367,7 +368,7 @@ namespace krys::web::layout_integration
     }
 
     auto &renderElement = Downcast<RenderElement>(renderer);
-    auto style = RenderStyle::Clone(renderElement.Style());
+    auto style = css::ComputedStyle::Clone(renderElement.Style());
     AdjustStyleIfNeeded(renderElement, style, firstLineStyle.get());
 
     if (auto *listMarkerRenderer = DynamicDowncast<RenderListMarker>(renderElement))
@@ -418,7 +419,7 @@ namespace krys::web::layout_integration
         continue;
       }
 
-      auto style = RenderStyle::Clone(flexItemRenderer.Style());
+      auto style = css::ComputedStyle::Clone(flexItemRenderer.Style());
       auto flexItemBox =
         CreateUnique<layout::ElementBox>(ElementAttributes(flexItemRenderer), krys::move(style));
       InsertChild(krys::move(flexItemBox), flexItemRenderer, flexItemRenderer.PreviousSibling());
@@ -436,7 +437,7 @@ namespace krys::web::layout_integration
         continue;
       }
 
-      auto style = RenderStyle::Clone(gridItemRenderer.Style());
+      auto style = css::ComputedStyle::Clone(gridItemRenderer.Style());
       auto gridItemBox =
         CreateUnique<layout::ElementBox>(ElementAttributes(gridItemRenderer), krys::move(style));
       InsertChild(krys::move(gridItemBox), gridItemRenderer, gridItemRenderer.PreviousSibling());
@@ -486,8 +487,8 @@ namespace krys::web::layout_integration
 
       if (inlineTextBox.CanUseSimpleFontCodePath()
           && layout::TextUtil::CanUseSimplifiedTextMeasuring(
-            inlineTextBox.Content(), rendererStyle.GetFontCascade(), rendererStyle.CollapseWhiteSpace(),
-            &rendererText.FirstLineStyle()))
+            inlineTextBox.Content(), rendererStyle.GetFontCascade(),
+            css::CollapsesWhiteSpace(rendererStyle.WhiteSpaceCollapse()), &rendererText.FirstLineStyle()))
       {
         contentCharacteristic.Add(ContentCharacteristic::CanUseSimplifiedContentMeasuring);
       }
@@ -526,7 +527,7 @@ namespace krys::web::layout_integration
       {
         UpdateContentCharacteristic(*renderText, *inlineTextBox);
         inlineTextBox->UpdateStyle(
-          RenderStyle::CreateAnonymousStyleWithDisplay(renderText->Style(), css::computed::Display::Inline),
+          CreateAnonymousStyleWithDisplay(renderText->Style(), css::computed::Display::Inline),
           FirstLineStyleFor(*renderText));
         return;
       }
@@ -535,7 +536,7 @@ namespace krys::web::layout_integration
     }
 
     auto firstLineNewStyle = FirstLineStyleFor(renderer);
-    auto newStyle = RenderStyle::Clone(Downcast<RenderElement>(renderer).Style());
+    auto newStyle = css::ComputedStyle::Clone(Downcast<RenderElement>(renderer).Style());
     AdjustStyleIfNeeded(Downcast<RenderElement>(renderer), newStyle, firstLineNewStyle.get());
     layoutBox->UpdateStyle(krys::move(newStyle), krys::move(firstLineNewStyle));
 
@@ -563,7 +564,8 @@ namespace krys::web::layout_integration
     }
     if (textRenderer.CanUseSimpleFontCodePath()
         && layout::TextUtil::CanUseSimplifiedTextMeasuring(
-          text, style.GetFontCascade(), style.CollapseWhiteSpace(), &inlineTextBox.FirstLineStyle()))
+          text, style.GetFontCascade(), css::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+          &inlineTextBox.FirstLineStyle()))
     {
       contentCharacteristic.Add(ContentCharacteristic::CanUseSimplifiedContentMeasuring);
     }

@@ -1,6 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Backgrounds/Computed/BackgroundLayers.hpp"
+#include "Krystal.Web/Css/Backgrounds/Computed/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
@@ -38,8 +39,8 @@ namespace krys::web::css::tests
     SECTION("background-repeat")
     {
       auto repeatX = ConvertFirstItem<css::computed::RepeatStyle, PropertyId::BackgroundRepeat>(u8"repeat-x");
-      CHECK(repeatX.X() == FillRepeat::Repeat);
-      CHECK(repeatX.Y() == FillRepeat::NoRepeat);
+      CHECK(repeatX.X() == css::computed::FillRepeat::Repeat);
+      CHECK(repeatX.Y() == css::computed::FillRepeat::NoRepeat);
       CHECK(Serialised(repeatX) == "repeat-x");
 
       CHECK(Serialised(

@@ -30,10 +30,14 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Document;
-  class RenderStyle;
 }
 
 namespace krys::web::css
@@ -42,7 +46,7 @@ namespace krys::web::css
   struct ColorResolutionState
   {
     Ref<const web::Document> Document;
-    const RenderStyle &Style;
+    const ComputedStyle &Style;
     ToLengthConversionData ConversionData;
     uint32 NestingLevel {0};
   };

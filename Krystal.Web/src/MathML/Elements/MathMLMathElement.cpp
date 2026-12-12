@@ -30,7 +30,7 @@
 
 namespace krys::web
 {
-  RenderPtr<RenderElement> MathMLMathElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> MathMLMathElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<RenderMathMLMath>(*this, krys::move(style));
   }

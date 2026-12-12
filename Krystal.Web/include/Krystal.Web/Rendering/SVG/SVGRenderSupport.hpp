@@ -32,6 +32,11 @@
 #include "Krystal.Web/Rendering/RepaintRectCalculation.hpp"
 #include "Krystal.Web/Rendering/VisibleRectContext.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys
 {
   class AffineTransform;
@@ -45,7 +50,6 @@ namespace krys::web
   class RenderElement;
   class RenderGeometryMap;
   class RenderLayerModelObject;
-  class RenderStyle;
   class TransformState;
 
   // SVGRendererSupport is a helper class sharing code between all SVG renderers.
@@ -118,7 +122,7 @@ namespace krys::web
     KRYS_NODISCARD static RectF CalculateApproximateStrokeBoundingBox(const RenderElement &) noexcept;
 
     // Shared between SVG renderers and resources.
-    static void ApplyStrokeStyleToContext(GraphicsContext &, const RenderStyle &,
+    static void ApplyStrokeStyleToContext(GraphicsContext &, const css::ComputedStyle &,
                                           const RenderElement &) noexcept;
 
     // Determines if any ancestor's transform has changed.
@@ -126,9 +130,9 @@ namespace krys::web
 
     static void ClipContextToCSSClippingArea(GraphicsContext &, const RenderElement &renderer) noexcept;
 
-    static void StyleChanged(RenderElement &, const RenderStyle *) noexcept;
+    static void StyleChanged(RenderElement &, const css::ComputedStyle *) noexcept;
 
-    KRYS_NODISCARD static bool IsolatesBlending(const RenderStyle &) noexcept;
+    KRYS_NODISCARD static bool IsolatesBlending(const css::ComputedStyle &) noexcept;
 
     static void UpdateMaskedAncestorShouldIsolateBlending(const RenderElement &) noexcept;
 

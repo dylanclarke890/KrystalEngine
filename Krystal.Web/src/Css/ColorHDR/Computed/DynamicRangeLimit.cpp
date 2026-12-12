@@ -105,7 +105,7 @@ namespace krys::web::css::traits
                                                         const ToLengthConversionData &conversionData) noexcept
   {
     return krys::SwitchOn(
-      limit, [&]<ValueId Id>(const KeywordValueConstant<Id> &keyword) -> computed::DynamicRangeLimit
+      limit, [&]<KeywordId Id>(const Keyword<Id> &keyword) -> computed::DynamicRangeLimit
       { return computed::DynamicRangeLimit(keyword); },
       [&](const specified::DynamicRangeLimitMixFunction &mix) -> computed::DynamicRangeLimit
       {

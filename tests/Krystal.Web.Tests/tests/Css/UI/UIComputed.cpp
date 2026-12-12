@@ -2,6 +2,7 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Color/Computed/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/UI/Computed/Cursor.hpp"
+#include "Krystal.Web/Css/UI/Computed/OutlineStyle.hpp"
 #include "Krystal.Web/Css/UI/Computed/Resize.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
@@ -51,5 +52,13 @@ namespace krys::web::css::tests
     CHECK(Convert<css::computed::ColorOrAuto, PropertyId::CaretColor>(u8"auto").IsAuto());
     CHECK(Convert<css::computed::ColorOrAuto, PropertyId::CaretColor>(u8"currentcolor").IsColor());
     CHECK(css::computed::ColorOrAuto {css::keywords::Auto {}}.ColorOrCurrentColor().IsCurrentColor());
+  }
+
+  TEST_CASE("Outline styles as border styles", "[Rendering][Style]")
+  {
+    CHECK(ToBorderStyle(css::computed::OutlineStyle::Dashed) == css::computed::BorderStyle::Dashed);
+    CHECK(ToBorderStyle(css::computed::OutlineStyle::None) == css::computed::BorderStyle::None);
+    // `auto` has no border style.
+    CHECK_FALSE(ToBorderStyle(css::computed::OutlineStyle::Auto));
   }
 }

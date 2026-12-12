@@ -52,10 +52,10 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(TextEmphasisPositionValue) noexcept
   {
     return KeywordTable<TextEmphasisPositionValue>({
-      {TextEmphasisPositionValue::Over, ValueId::Over},
-      {TextEmphasisPositionValue::Under, ValueId::Under},
-      {TextEmphasisPositionValue::Left, ValueId::Left},
-      {TextEmphasisPositionValue::Right, ValueId::Right},
+      {TextEmphasisPositionValue::Over, KeywordId::Over},
+      {TextEmphasisPositionValue::Under, KeywordId::Under},
+      {TextEmphasisPositionValue::Left, KeywordId::Left},
+      {TextEmphasisPositionValue::Right, KeywordId::Right},
     });
   }
 
@@ -65,6 +65,8 @@ namespace krys::web::css::computed
   struct TextEmphasisPosition
   {
     using Set = EnumSet<TextEmphasisPositionValue>;
+    /// @brief What `ToRaw` gives and `FromRaw` takes.
+    using RawType = Set::StorageType;
     using value_type = TextEmphasisPositionValueEnumSet::value_type;
 
     constexpr TextEmphasisPosition(TextEmphasisPositionValueEnumSet &&set) noexcept : _value {krys::move(set)}
@@ -78,6 +80,14 @@ namespace krys::web::css::computed
 
     constexpr TextEmphasisPosition(std::initializer_list<value_type> initializerList) noexcept
         : TextEmphasisPosition {TextEmphasisPositionValueEnumSet {initializerList}}
+    {
+    }
+
+    /// @brief The position @p keywords name, such as `over right`.
+    template <KeywordId... C>
+    requires(sizeof...(C) > 0)
+    constexpr TextEmphasisPosition(Keyword<C>... keywords) noexcept
+        : TextEmphasisPosition {{FromKeyword<TextEmphasisPositionValue>(keywords)...}}
     {
     }
 

@@ -42,7 +42,7 @@ namespace krys::web
     RectF _lastTransformReferenceBoxRect {};
 
   public:
-    LegacyRenderSVGTransformableContainer(SVGGraphicsElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGTransformableContainer(SVGGraphicsElement &, css::ComputedStyle &&) noexcept;
 
     ~LegacyRenderSVGTransformableContainer() noexcept override;
 

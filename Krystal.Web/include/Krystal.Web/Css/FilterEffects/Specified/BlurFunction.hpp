@@ -42,7 +42,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Blur &) const noexcept = default;
   };
 
-  using BlurFunction = FunctionNotation<ValueId::Blur, Blur>;
+  using BlurFunction = FunctionNotation<KeywordId::Blur, Blur>;
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(Blur, Value)
 }

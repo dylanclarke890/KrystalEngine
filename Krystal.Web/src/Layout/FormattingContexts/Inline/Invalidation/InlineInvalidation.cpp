@@ -24,13 +24,14 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Invalidation/InlineInvalidation.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineSoftLineBreakItem.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineTextItem.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextBreakingPositionContext.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout
 {
@@ -458,7 +459,7 @@ namespace krys::web::layout
   }
 
   bool InlineInvalidation::RootStyleWillChange(const ElementBox &formattingContextRoot,
-                                               const RenderStyle &newStyle) noexcept
+                                               const css::ComputedStyle &newStyle) noexcept
   {
     krys_debug_assert(formattingContextRoot.EstablishesInlineFormattingContext());
 
@@ -481,8 +482,8 @@ namespace krys::web::layout
         return true;
       }
 
-      auto *newFirstLineStyle = newStyle.GetCachedPseudoStyle({PseudoElementType::FirstLine});
-      auto *oldFirstLineStyle = oldStyle.GetCachedPseudoStyle({PseudoElementType::FirstLine});
+      auto *newFirstLineStyle = newStyle.GetCachedPseudoStyle({css::PseudoElementType::FirstLine});
+      auto *oldFirstLineStyle = oldStyle.GetCachedPseudoStyle({css::PseudoElementType::FirstLine});
       if (newFirstLineStyle && oldFirstLineStyle && !oldFirstLineStyle->FontCascadeEqual(*newFirstLineStyle))
       {
         return true;
@@ -511,7 +512,7 @@ namespace krys::web::layout
     return true;
   }
 
-  bool InlineInvalidation::StyleWillChange(const Box &layoutBox, const RenderStyle &newStyle,
+  bool InlineInvalidation::StyleWillChange(const Box &layoutBox, const css::ComputedStyle &newStyle,
                                            css::StyleDifference diff) noexcept
   {
     if (diff == css::StyleDifferenceResult::Layout)
@@ -535,9 +536,11 @@ namespace krys::web::layout
     {
       auto &oldStyle = layoutBox.Style();
 
-      auto hasInlineItemTypeChanged = oldStyle.HasOutOfFlowPosition() != newStyle.HasOutOfFlowPosition()
-                                      || oldStyle.IsFloating() != newStyle.IsFloating()
-                                      || oldStyle.Display() != newStyle.Display();
+      auto hasInlineItemTypeChanged =
+        css::IsOutOfFlow(oldStyle.Position()) != css::IsOutOfFlow(newStyle.Position())
+        || (oldStyle.Floating() != css::computed::Float::None)
+             != (newStyle.Floating() != css::computed::Float::None)
+        || oldStyle.Display() != newStyle.Display();
       if (hasInlineItemTypeChanged)
       {
         return true;

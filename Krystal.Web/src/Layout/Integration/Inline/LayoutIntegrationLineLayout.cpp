@@ -25,6 +25,11 @@
 
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
+#include "Krystal.Web/Css/CSS2/Used/Float.hpp"
+#include "Krystal.Web/Css/Position/Computed/PositionQueries.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockFormattingState.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp"
@@ -62,7 +67,6 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
 #include "Krystal.Web/Rendering/Shapes/ShapeOutsideInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGBlock.hpp"
 
 #include <ranges>
@@ -167,7 +171,7 @@ namespace krys::web::layout_integration
       {
         // FIXME: RenderTreeUpdater::updateTextRenderer produces odd values for offset/length when
         // first-letter is present webkit.org/b/263343
-        if (rootBlockContainer.Style().HasPseudoStyle(PseudoElementType::FirstLetter))
+        if (rootBlockContainer.Style().HasPseudoStyle(css::PseudoElementType::FirstLetter))
         {
           return true;
         }
@@ -175,7 +179,7 @@ namespace krys::web::layout_integration
         {
           return rootBlockContainer.ContainingBlock()
                  && rootBlockContainer.ContainingBlock()->Style().HasPseudoStyle(
-                   PseudoElementType::FirstLetter);
+                   css::PseudoElementType::FirstLetter);
         }
         return false;
       };
@@ -550,7 +554,8 @@ namespace krys::web::layout_integration
     BoxTreeUpdater::UpdateStyle(renderer);
   }
 
-  bool LineLayout::RootStyleWillChange(const RenderBlockFlow &root, const RenderStyle &newStyle) noexcept
+  bool LineLayout::RootStyleWillChange(const RenderBlockFlow &root,
+                                       const css::ComputedStyle &newStyle) noexcept
   {
     if (!root.LayoutBox() || !root.LayoutBox()->IsElementBox())
     {
@@ -567,7 +572,7 @@ namespace krys::web::layout_integration
       .RootStyleWillChange(*root.LayoutBox(), newStyle);
   }
 
-  bool LineLayout::StyleWillChange(const RenderElement &renderer, const RenderStyle &newStyle,
+  bool LineLayout::StyleWillChange(const RenderElement &renderer, const css::ComputedStyle &newStyle,
                                    css::StyleDifference diff) noexcept
   {
     if (!renderer.LayoutBox())
@@ -599,7 +604,7 @@ namespace krys::web::layout_integration
 
   bool LineLayout::InsertedIntoTree(const RenderElement &parent, RenderObject &child) noexcept
   {
-    if (Flow().Style().IsSkippedRootOrSkippedContent())
+    if (Flow().Style().UsedContentVisibility() != css::computed::ContentVisibility::Visible)
     {
       return false;
     }
@@ -632,7 +637,7 @@ namespace krys::web::layout_integration
 
   bool LineLayout::RemovedFromTree(const RenderElement &parent, RenderObject &child) noexcept
   {
-    if (Flow().Style().IsSkippedRootOrSkippedContent())
+    if (Flow().Style().UsedContentVisibility() != css::computed::ContentVisibility::Visible)
     {
       return false;
     }
@@ -668,7 +673,7 @@ namespace krys::web::layout_integration
   bool LineLayout::UpdateTextContent(const RenderText &textRenderer, Maybe<size_t> offset,
                                      size_t oldLength) noexcept
   {
-    if (Flow().Style().IsSkippedRootOrSkippedContent())
+    if (Flow().Style().UsedContentVisibility() != css::computed::ContentVisibility::Visible)
     {
       return false;
     }
@@ -724,7 +729,7 @@ namespace krys::web::layout_integration
       // FIXME: Let's bail out on needsLayout() -see webkit.org/b/304002
       return true;
     }
-    if (rootRenderer->Style().IsSkippedRootOrSkippedContent())
+    if (rootRenderer->Style().UsedContentVisibility() != css::computed::ContentVisibility::Visible)
     {
       return true;
     }
@@ -1182,7 +1187,8 @@ namespace krys::web::layout_integration
       if (layoutBox.IsFloatingPositioned())
       {
         // FIXME: Find out what to do with discarded (see line-clamp) floats in render tree.
-        auto isInitialLetter = layoutBox.Style().GetPseudoElementType() == PseudoElementType::FirstLetter;
+        auto isInitialLetter =
+          layoutBox.Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter;
         auto &floatingObject = Flow().InsertFloatingBox(renderer);
         auto [marginBoxVisualRect, borderBoxVisualRect] =
           layout::IntegrationUtils::ToMarginAndBorderBoxVisualRect(
@@ -1241,9 +1247,9 @@ namespace krys::web::layout_integration
         auto previousStaticPosition = LayoutPoint {layer.StaticInlinePosition(), layer.StaticBlockPosition()};
         auto delta = borderBoxLogicalTopLeft - previousStaticPosition;
         auto hasStaticInlinePositioning =
-          layoutBox.Style().HasStaticInlinePosition(renderer.IsHorizontalWritingMode());
+          css::computed::HasStaticInlinePosition(layoutBox.Style(), renderer.IsHorizontalWritingMode());
 
-        if (layoutBox.Style().IsOriginalDisplayInlineType())
+        if (css::computed::IsInlineType(layoutBox.Style().OriginalDisplay()))
         {
           blockFlow.SetStaticInlinePositionForChild(renderer, borderBoxLogicalTopLeft.X());
           if (hasStaticInlinePositioning)
@@ -1355,8 +1361,8 @@ namespace krys::web::layout_integration
 
       auto &visualRect = floatingObject->FrameRect();
 
-      auto usedPosition = RenderStyle::GetUsedFloat(*floatingObject->Renderer());
-      auto logicalPosition = (usedPosition == UsedFloat::Left) == placedFloatsIsLeftToRight
+      auto usedPosition = css::used::Float(*floatingObject->Renderer());
+      auto logicalPosition = (usedPosition == css::used::FloatSide::Left) == placedFloatsIsLeftToRight
                                ? layout::PlacedFloats::Item::Position::Start
                                : layout::PlacedFloats::Item::Position::End;
 
@@ -1895,7 +1901,7 @@ namespace krys::web::layout_integration
     for (auto &layoutBox : layout::FormattingContextBoxes(RootLayoutBox()))
     {
       if (layoutBox.IsOutOfFlowPositioned()
-          && layoutBox.Style().HasStaticBlockPosition(isHorizontalWritingMode))
+          && css::computed::HasStaticBlockPosition(layoutBox.Style(), isHorizontalWritingMode))
       {
         if (auto *layerRenderer = DynamicDowncast<RenderLayerModelObject>(layoutBox.RendererForIntegration()))
         {

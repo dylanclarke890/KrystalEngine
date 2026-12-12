@@ -2,6 +2,7 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Inline/Computed/LineFitEdge.hpp"
 #include "Krystal.Web/Css/Inline/Computed/TextBoxEdge.hpp"
+#include "Krystal.Web/Css/Inline/Computed/TextEdge.hpp"
 #include "Krystal.Web/Css/Inline/Specified/LineFitEdge.hpp"
 #include "Krystal.Web/Css/Inline/Specified/TextBoxEdge.hpp"
 
@@ -9,22 +10,25 @@ namespace krys::web::css
 {
   namespace
   {
-    KRYS_NODISCARD TextEdgeOver ComputedTextEdgeOver(const specified::TextEdgeOver &over) noexcept
+    KRYS_NODISCARD css::computed::TextEdgeOver
+      ComputedTextEdgeOver(const specified::TextEdgeOver &over) noexcept
     {
       return krys::SwitchOn(
-        over, [](keywords::Text) { return TextEdgeOver::Text; },
-        [](keywords::Cap) { return TextEdgeOver::Cap; }, [](keywords::Ex) { return TextEdgeOver::Ex; },
-        [](keywords::Ideographic) { return TextEdgeOver::Ideographic; },
-        [](keywords::IdeographicInk) { return TextEdgeOver::IdeographicInk; });
+        over, [](keywords::Text) { return css::computed::TextEdgeOver::Text; },
+        [](keywords::Cap) { return css::computed::TextEdgeOver::Cap; },
+        [](keywords::Ex) { return css::computed::TextEdgeOver::Ex; },
+        [](keywords::Ideographic) { return css::computed::TextEdgeOver::Ideographic; },
+        [](keywords::IdeographicInk) { return css::computed::TextEdgeOver::IdeographicInk; });
     }
 
-    KRYS_NODISCARD TextEdgeUnder ComputedTextEdgeUnder(const specified::TextEdgeUnder &under) noexcept
+    KRYS_NODISCARD css::computed::TextEdgeUnder
+      ComputedTextEdgeUnder(const specified::TextEdgeUnder &under) noexcept
     {
       return krys::SwitchOn(
-        under, [](keywords::Text) { return TextEdgeUnder::Text; },
-        [](keywords::Alphabetic) { return TextEdgeUnder::Alphabetic; },
-        [](keywords::Ideographic) { return TextEdgeUnder::Ideographic; },
-        [](keywords::IdeographicInk) { return TextEdgeUnder::IdeographicInk; });
+        under, [](keywords::Text) { return css::computed::TextEdgeUnder::Text; },
+        [](keywords::Alphabetic) { return css::computed::TextEdgeUnder::Alphabetic; },
+        [](keywords::Ideographic) { return css::computed::TextEdgeUnder::Ideographic; },
+        [](keywords::IdeographicInk) { return css::computed::TextEdgeUnder::IdeographicInk; });
     }
 
     /// @brief The edges @p edge names, its under edge filled in when it's left out.
@@ -37,9 +41,11 @@ namespace krys::web::css
       }
       switch (over)
       {
-        case TextEdgeOver::Ideographic:    return {over, TextEdgeUnder::Ideographic};
-        case TextEdgeOver::IdeographicInk: return {over, TextEdgeUnder::IdeographicInk};
-        default:                           return {over, TextEdgeUnder::Text};
+        case css::computed::TextEdgeOver::Ideographic:
+          return {over, css::computed::TextEdgeUnder::Ideographic};
+        case css::computed::TextEdgeOver::IdeographicInk:
+          return {over, css::computed::TextEdgeUnder::IdeographicInk};
+        default: return {over, css::computed::TextEdgeUnder::Text};
       }
     }
 

@@ -19,19 +19,19 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderTextControlMultiLine.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextAreaElement.hpp"
 #include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestLocation.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <cmath>
 
 namespace krys::web
 {
   RenderTextControlMultiLine::RenderTextControlMultiLine(HTMLTextAreaElement &element,
-                                                         RenderStyle &&style) noexcept
+                                                         css::ComputedStyle &&style) noexcept
       : RenderTextControl(Type::TextControlMultiLine, element, krys::move(style))
   {
     krys_debug_assert(IsRenderTextControlMultiLine());

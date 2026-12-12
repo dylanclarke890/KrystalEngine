@@ -26,8 +26,13 @@
 
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/UI/Used/Outline.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
@@ -40,7 +45,6 @@
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCol.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
@@ -54,14 +58,14 @@ namespace krys::web
     // https://html.spec.whatwg.org/multipage/tables.html#attr-tdth-rowspan
     constexpr uint32 MaxRowspan = 65'534;
 
-    KRYS_NODISCARD CollapsedBorderValue MakeCollapsedBorder(const RenderElement &renderer,
-                                                            const BorderValue &border,
-                                                            IncludeBorderColor includeColor,
-                                                            css::PropertyId colorProperty,
-                                                            BorderPrecedence precedence) noexcept
+    KRYS_NODISCARD CollapsedBorder MakeCollapsedBorder(const RenderElement &renderer,
+                                                       const css::computed::BorderSide &border,
+                                                       IncludeBorderColor includeColor,
+                                                       css::PropertyId colorProperty,
+                                                       BorderPrecedence precedence) noexcept
     {
       const auto &style = renderer.Style();
-      return CollapsedBorderValue(
+      return CollapsedBorder(
         border,
         includeColor == IncludeBorderColor::Yes ? style.ColorResolvingCurrentColor(colorProperty) : Colour(),
         precedence, style.UsedZoomForLength());
@@ -98,8 +102,8 @@ namespace krys::web
     // 'inset'. (4) If border styles differ only in color, then a style set on a cell wins over one on a row,
     // which wins over a row group, column, column group and, lastly, table. It is undefined which color
     // is used when two elements of the same type disagree.
-    KRYS_NODISCARD bool CompareBorders(const CollapsedBorderValue &border1,
-                                       const CollapsedBorderValue &border2) noexcept
+    KRYS_NODISCARD bool CompareBorders(const CollapsedBorder &border1,
+                                       const CollapsedBorder &border2) noexcept
     {
       // Sanity check the values passed in. The null border have lowest priority.
       if (!border2.Exists())
@@ -147,15 +151,15 @@ namespace krys::web
       return border1.Precedence() < border2.Precedence();
     }
 
-    KRYS_NODISCARD CollapsedBorderValue ChooseBorder(const CollapsedBorderValue &border1,
-                                                     const CollapsedBorderValue &border2) noexcept
+    KRYS_NODISCARD CollapsedBorder ChooseBorder(const CollapsedBorder &border1,
+                                                const CollapsedBorder &border2) noexcept
     {
       const auto &border = CompareBorders(border1, border2) ? border2 : border1;
-      return border.Style() == css::computed::BorderStyle::Hidden ? CollapsedBorderValue() : border;
+      return border.Style() == css::computed::BorderStyle::Hidden ? CollapsedBorder() : border;
     }
   }
 
-  RenderTableCell::RenderTableCell(Element &element, RenderStyle &&style) noexcept
+  RenderTableCell::RenderTableCell(Element &element, css::ComputedStyle &&style) noexcept
       : RenderBlockFlow(Type::TableCell, element, krys::move(style))
   {
     // We only update the flags when notified of DOM changes in ColSpanOrRowSpanChanged()
@@ -164,7 +168,7 @@ namespace krys::web
     krys_debug_assert(IsRenderTableCell());
   }
 
-  RenderTableCell::RenderTableCell(Document &document, RenderStyle &&style) noexcept
+  RenderTableCell::RenderTableCell(Document &document, css::ComputedStyle &&style) noexcept
       : RenderBlockFlow(Type::TableCell, document, krys::move(style))
   {
     krys_debug_assert(IsRenderTableCell());
@@ -244,7 +248,7 @@ namespace krys::web
     }
 
     bool flippedInline = TableWritingMode().IsInlineFlipped();
-    LayoutUnit outlineSize {Style().OutlineSize()};
+    LayoutUnit outlineSize {css::used::OutlineSize(Style())};
     LayoutUnit left = std::max(BorderHalfLeft(true), outlineSize);
     LayoutUnit right = std::max(BorderHalfRight(true), outlineSize);
     LayoutUnit top = std::max(BorderHalfTop(true), outlineSize);
@@ -487,7 +491,8 @@ namespace krys::web
       SetOverridingBorderBoxLogicalHeight(*overridingLogicalHeight);
     }
 
-    if (!GetElement() || !Style().AutoWrap() || !GetElement()->HasAttribute(u8"nowrap"))
+    if (!GetElement() || Style().TextWrapMode() == css::computed::TextWrapMode::NoWrap
+        || !GetElement()->HasAttribute(u8"nowrap"))
     {
       return;
     }
@@ -534,7 +539,7 @@ namespace krys::web
     {
       auto resolveAlignedContent = alignContent.Resolve();
       // align-content overrides vertical-align
-      if (resolveAlignedContent.Position() == ContentPosition::Baseline)
+      if (resolveAlignedContent.Position() == css::computed::ContentPosition::Baseline)
       {
         alignment = css::keywords::Baseline {};
       }
@@ -859,7 +864,7 @@ namespace krys::web
     return false;
   }
 
-  void RenderTableCell::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderTableCell::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     krys_debug_assert(Style().Display() == css::computed::Display::TableCell);
     krys_debug_assert(!Row() || Row()->RowIndexWasSet());
@@ -904,9 +909,10 @@ namespace krys::web
     return Table()->ColToEffCol(Col() + ColSpan() - 1) == Table()->NumEffCols() - 1;
   }
 
-  CollapsedBorderValue RenderTableCell::EmptyBorder() const noexcept
+  CollapsedBorder RenderTableCell::EmptyBorder() const noexcept
   {
-    return CollapsedBorderValue(BorderValue(), Colour(), BorderPrecedence::Cell, Style().UsedZoomForLength());
+    return CollapsedBorder(css::computed::BorderSide(), Colour(), BorderPrecedence::Cell,
+                           Style().UsedZoomForLength());
   }
 
   void RenderTableCell::SetHasEmptyCollapsedBorder(CollapsedBorderSide side, bool empty) const noexcept
@@ -924,7 +930,7 @@ namespace krys::web
     }
   }
 
-  CollapsedBorderValue RenderTableCell::CollapsedStartBorder(IncludeBorderColor includeColor) const noexcept
+  CollapsedBorder RenderTableCell::CollapsedStartBorder(IncludeBorderColor includeColor) const noexcept
   {
     if (!Table() || !Section())
     {
@@ -950,8 +956,7 @@ namespace krys::web
     return result;
   }
 
-  CollapsedBorderValue
-    RenderTableCell::ComputeCollapsedStartBorder(IncludeBorderColor includeColor) const noexcept
+  CollapsedBorder RenderTableCell::ComputeCollapsedStartBorder(IncludeBorderColor includeColor) const noexcept
   {
     // For the start border, we need to check, in order of precedence:
     // (1) Our start border.
@@ -1109,7 +1114,7 @@ namespace krys::web
     return result;
   }
 
-  CollapsedBorderValue RenderTableCell::CollapsedEndBorder(IncludeBorderColor includeColor) const noexcept
+  CollapsedBorder RenderTableCell::CollapsedEndBorder(IncludeBorderColor includeColor) const noexcept
   {
     if (!Table() || !Section())
     {
@@ -1135,8 +1140,7 @@ namespace krys::web
     return result;
   }
 
-  CollapsedBorderValue
-    RenderTableCell::ComputeCollapsedEndBorder(IncludeBorderColor includeColor) const noexcept
+  CollapsedBorder RenderTableCell::ComputeCollapsedEndBorder(IncludeBorderColor includeColor) const noexcept
   {
     // For end border, we need to check, in order of precedence:
     // (1) Our end border.
@@ -1295,7 +1299,7 @@ namespace krys::web
     return result;
   }
 
-  CollapsedBorderValue RenderTableCell::CollapsedBeforeBorder(IncludeBorderColor includeColor) const noexcept
+  CollapsedBorder RenderTableCell::CollapsedBeforeBorder(IncludeBorderColor includeColor) const noexcept
   {
     if (!Table() || !Section())
     {
@@ -1321,7 +1325,7 @@ namespace krys::web
     return result;
   }
 
-  CollapsedBorderValue
+  CollapsedBorder
     RenderTableCell::ComputeCollapsedBeforeBorder(IncludeBorderColor includeColor) const noexcept
   {
     // For before border, we need to check, in order of precedence:
@@ -1454,7 +1458,7 @@ namespace krys::web
     return result;
   }
 
-  CollapsedBorderValue RenderTableCell::CollapsedAfterBorder(IncludeBorderColor includeColor) const noexcept
+  CollapsedBorder RenderTableCell::CollapsedAfterBorder(IncludeBorderColor includeColor) const noexcept
   {
     if (!Table() || !Section())
     {
@@ -1480,8 +1484,7 @@ namespace krys::web
     return result;
   }
 
-  CollapsedBorderValue
-    RenderTableCell::ComputeCollapsedAfterBorder(IncludeBorderColor includeColor) const noexcept
+  CollapsedBorder RenderTableCell::ComputeCollapsedAfterBorder(IncludeBorderColor includeColor) const noexcept
   {
     // For after border, we need to check, in order of precedence:
     // (1) Our after border.
@@ -1737,9 +1740,9 @@ namespace krys::web
     auto border = CollapsedStartBorder(IncludeBorderColor::No);
     if (border.Exists())
     {
-      return CollapsedBorderValue::AdjustedCollapsedBorderWidth(
-        border.Width().ToFloat(), GetDocument().DeviceScaleFactor(),
-        !(TableWritingMode().IsInlineFlipped() ^ outer));
+      return CollapsedBorder::AdjustedCollapsedBorderWidth(border.Width().ToFloat(),
+                                                           GetDocument().DeviceScaleFactor(),
+                                                           !(TableWritingMode().IsInlineFlipped() ^ outer));
     }
     return 0_lu;
   }
@@ -1749,9 +1752,9 @@ namespace krys::web
     auto border = CollapsedEndBorder(IncludeBorderColor::No);
     if (border.Exists())
     {
-      return CollapsedBorderValue::AdjustedCollapsedBorderWidth(border.Width().ToFloat(),
-                                                                GetDocument().DeviceScaleFactor(),
-                                                                TableWritingMode().IsInlineFlipped() ^ outer);
+      return CollapsedBorder::AdjustedCollapsedBorderWidth(border.Width().ToFloat(),
+                                                           GetDocument().DeviceScaleFactor(),
+                                                           TableWritingMode().IsInlineFlipped() ^ outer);
     }
     return 0_lu;
   }
@@ -1761,9 +1764,9 @@ namespace krys::web
     auto border = CollapsedBeforeBorder(IncludeBorderColor::No);
     if (border.Exists())
     {
-      return CollapsedBorderValue::AdjustedCollapsedBorderWidth(
-        border.Width().ToFloat(), GetDocument().DeviceScaleFactor(),
-        !(TableWritingMode().IsBlockFlipped() ^ outer));
+      return CollapsedBorder::AdjustedCollapsedBorderWidth(border.Width().ToFloat(),
+                                                           GetDocument().DeviceScaleFactor(),
+                                                           !(TableWritingMode().IsBlockFlipped() ^ outer));
     }
     return 0_lu;
   }
@@ -1773,9 +1776,9 @@ namespace krys::web
     auto border = CollapsedAfterBorder(IncludeBorderColor::No);
     if (border.Exists())
     {
-      return CollapsedBorderValue::AdjustedCollapsedBorderWidth(border.Width().ToFloat(),
-                                                                GetDocument().DeviceScaleFactor(),
-                                                                TableWritingMode().IsBlockFlipped() ^ outer);
+      return CollapsedBorder::AdjustedCollapsedBorderWidth(border.Width().ToFloat(),
+                                                           GetDocument().DeviceScaleFactor(),
+                                                           TableWritingMode().IsBlockFlipped() ^ outer);
     }
     return 0_lu;
   }
@@ -1824,21 +1827,21 @@ namespace krys::web
     return RenderBlock::HasLineIfEmpty();
   }
 
-  const BorderValue &
+  const css::computed::BorderSide &
     RenderTableCell::BorderAdjoiningCellAfter(KRYS_MAYBE_UNUSED const RenderTableCell &cell) const noexcept
   {
     krys_debug_assert(Table()->CellBefore(&cell) == this);
     return Style().BorderEnd(TableWritingMode());
   }
 
-  const BorderValue &
+  const css::computed::BorderSide &
     RenderTableCell::BorderAdjoiningCellBefore(KRYS_MAYBE_UNUSED const RenderTableCell &cell) const noexcept
   {
     krys_debug_assert(Table()->CellAfter(&cell) == this);
     return Style().BorderStart(TableWritingMode());
   }
 
-  const BorderValue &RenderTableCell::BorderAdjoiningTableEnd() const noexcept
+  const css::computed::BorderSide &RenderTableCell::BorderAdjoiningTableEnd() const noexcept
   {
 #if KRYS_DEBUG
     krys_debug_assert(IsFirstOrLastCellInRow());
@@ -1846,7 +1849,7 @@ namespace krys::web
     return Style().BorderEnd(TableWritingMode());
   }
 
-  const BorderValue &RenderTableCell::BorderAdjoiningTableStart() const noexcept
+  const css::computed::BorderSide &RenderTableCell::BorderAdjoiningTableStart() const noexcept
   {
 #if KRYS_DEBUG
     krys_debug_assert(IsFirstOrLastCellInRow());
@@ -1875,7 +1878,7 @@ namespace krys::web
     return offset;
   }
 
-  CollapsedBorderValue RenderTableCell::CachedCollapsedLeftBorder(WritingMode writingMode) const noexcept
+  CollapsedBorder RenderTableCell::CachedCollapsedLeftBorder(WritingMode writingMode) const noexcept
   {
     if (writingMode.IsHorizontal())
     {
@@ -1888,7 +1891,7 @@ namespace krys::web
              : Section()->CachedCollapsedBorder(*this, CollapsedBorderSide::After);
   }
 
-  CollapsedBorderValue RenderTableCell::CachedCollapsedRightBorder(WritingMode writingMode) const noexcept
+  CollapsedBorder RenderTableCell::CachedCollapsedRightBorder(WritingMode writingMode) const noexcept
   {
     if (writingMode.IsHorizontal())
     {
@@ -1901,7 +1904,7 @@ namespace krys::web
              : Section()->CachedCollapsedBorder(*this, CollapsedBorderSide::Before);
   }
 
-  CollapsedBorderValue RenderTableCell::CachedCollapsedTopBorder(WritingMode writingMode) const noexcept
+  CollapsedBorder RenderTableCell::CachedCollapsedTopBorder(WritingMode writingMode) const noexcept
   {
     if (writingMode.IsHorizontal())
     {
@@ -1914,7 +1917,7 @@ namespace krys::web
              : Section()->CachedCollapsedBorder(*this, CollapsedBorderSide::End);
   }
 
-  CollapsedBorderValue RenderTableCell::CachedCollapsedBottomBorder(WritingMode writingMode) const noexcept
+  CollapsedBorder RenderTableCell::CachedCollapsedBottomBorder(WritingMode writingMode) const noexcept
   {
     if (writingMode.IsHorizontal())
     {
@@ -1935,9 +1938,9 @@ namespace krys::web
 
   namespace
   {
-    struct CollapsedBorder
+    struct CollapsedBorderToPaint
     {
-      CollapsedBorderValue BorderValue;
+      CollapsedBorder Border;
       BoxSide Side {BoxSide::Top};
       bool ShouldPaint {false};
       LayoutUnit X1;
@@ -1950,13 +1953,13 @@ namespace krys::web
     class CollapsedBorders
     {
     public:
-      void AddBorder(const CollapsedBorderValue &borderValue, BoxSide borderSide, bool shouldPaint,
-                     LayoutUnit x1, LayoutUnit y1, LayoutUnit x2, LayoutUnit y2,
+      void AddBorder(const CollapsedBorder &borderValue, BoxSide borderSide, bool shouldPaint, LayoutUnit x1,
+                     LayoutUnit y1, LayoutUnit x2, LayoutUnit y2,
                      css::computed::BorderStyle borderStyle) noexcept
       {
         if (borderValue.Exists() && shouldPaint)
         {
-          _borders[_count].BorderValue = borderValue;
+          _borders[_count].Border = borderValue;
           _borders[_count].Side = borderSide;
           _borders[_count].ShouldPaint = shouldPaint;
           _borders[_count].X1 = x1;
@@ -1968,11 +1971,11 @@ namespace krys::web
         }
       }
 
-      KRYS_NODISCARD CollapsedBorder *NextBorder() noexcept
+      KRYS_NODISCARD CollapsedBorderToPaint *NextBorder() noexcept
       {
         for (uint32 i = 0; i < _count; i++)
         {
-          if (_borders[i].BorderValue.Exists() && _borders[i].ShouldPaint)
+          if (_borders[i].Border.Exists() && _borders[i].ShouldPaint)
           {
             _borders[i].ShouldPaint = false;
             return &_borders[i];
@@ -1983,12 +1986,11 @@ namespace krys::web
       }
 
     private:
-      Array<CollapsedBorder, 4> _borders {};
+      Array<CollapsedBorderToPaint, 4> _borders {};
       uint32 _count {0};
     };
 
-    void AddBorderStyle(List<CollapsedBorderValue> &borderValues,
-                        const CollapsedBorderValue &borderValue) noexcept
+    void AddBorderStyle(List<CollapsedBorder> &borderValues, const CollapsedBorder &borderValue) noexcept
     {
       if (!borderValue.Exists())
       {
@@ -2006,7 +2008,7 @@ namespace krys::web
     }
   }
 
-  void RenderTableCell::CollectBorderValues(List<CollapsedBorderValue> &borderValues) const noexcept
+  void RenderTableCell::CollectBorderValues(List<CollapsedBorder> &borderValues) const noexcept
   {
     AddBorderStyle(borderValues, CollapsedStartBorder());
     AddBorderStyle(borderValues, CollapsedEndBorder());
@@ -2014,7 +2016,7 @@ namespace krys::web
     AddBorderStyle(borderValues, CollapsedAfterBorder());
   }
 
-  void RenderTableCell::SortBorderValues(List<CollapsedBorderValue> &borderValues) noexcept
+  void RenderTableCell::SortBorderValues(List<CollapsedBorder> &borderValues) noexcept
   {
     std::ranges::sort(borderValues, CompareBorders);
   }
@@ -2024,7 +2026,7 @@ namespace krys::web
     krys_debug_assert(paintInfo.Phase == PaintPhase::CollapsedTableBorders);
 
     if (!paintInfo.ShouldPaintWithinRoot(*this)
-        || Style().UsedVisibility() != css::computed::Visibility::Visible)
+        || css::used::Visibility(Style()) != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -2048,10 +2050,10 @@ namespace krys::web
     }
 
     WritingMode writingMode = TableWritingMode();
-    CollapsedBorderValue leftVal = CachedCollapsedLeftBorder(writingMode);
-    CollapsedBorderValue rightVal = CachedCollapsedRightBorder(writingMode);
-    CollapsedBorderValue topVal = CachedCollapsedTopBorder(writingMode);
-    CollapsedBorderValue bottomVal = CachedCollapsedBottomBorder(writingMode);
+    CollapsedBorder leftVal = CachedCollapsedLeftBorder(writingMode);
+    CollapsedBorder rightVal = CachedCollapsedRightBorder(writingMode);
+    CollapsedBorder topVal = CachedCollapsedTopBorder(writingMode);
+    CollapsedBorder bottomVal = CachedCollapsedBottomBorder(writingMode);
 
     // Adjust our x/y/width/height so that we paint the collapsed borders at the correct location.
     LayoutUnit topWidth = topVal.Width();
@@ -2061,13 +2063,13 @@ namespace krys::web
 
     float deviceScaleFactor = GetDocument().DeviceScaleFactor();
     LayoutUnit leftHalfCollapsedBorder =
-      CollapsedBorderValue::AdjustedCollapsedBorderWidth(leftWidth, deviceScaleFactor, false);
+      CollapsedBorder::AdjustedCollapsedBorderWidth(leftWidth, deviceScaleFactor, false);
     LayoutUnit topHalfCollapsedBorder =
-      CollapsedBorderValue::AdjustedCollapsedBorderWidth(topWidth, deviceScaleFactor, false);
+      CollapsedBorder::AdjustedCollapsedBorderWidth(topWidth, deviceScaleFactor, false);
     LayoutUnit rightHalfCollapsedBorder =
-      CollapsedBorderValue::AdjustedCollapsedBorderWidth(rightWidth, deviceScaleFactor, true);
+      CollapsedBorder::AdjustedCollapsedBorderWidth(rightWidth, deviceScaleFactor, true);
     LayoutUnit bottomHalfCollapsedBorder =
-      CollapsedBorderValue::AdjustedCollapsedBorderWidth(bottomWidth, deviceScaleFactor, true);
+      CollapsedBorder::AdjustedCollapsedBorderWidth(bottomWidth, deviceScaleFactor, true);
 
     LayoutRect borderRect =
       LayoutRect(paintRect.X() - leftHalfCollapsedBorder, paintRect.Y() - topHalfCollapsedBorder,
@@ -2102,14 +2104,14 @@ namespace krys::web
 
     bool antialias = BorderPainter::ShouldAntialiasLines(graphicsContext);
 
-    for (CollapsedBorder *border = borders.NextBorder(); border; border = borders.NextBorder())
+    for (CollapsedBorderToPaint *border = borders.NextBorder(); border; border = borders.NextBorder())
     {
-      if (border->BorderValue.IsSameIgnoringColor(*Table()->CurrentBorderValue()))
+      if (border->Border.IsSameIgnoringColor(*Table()->CurrentBorderValue()))
       {
         BorderPainter::DrawLineForBoxSide(
           graphicsContext, GetDocument(),
           RectF(LayoutRect(LayoutPoint(border->X1, border->Y1), LayoutPoint(border->X2, border->Y2))),
-          border->Side, border->BorderValue.GetColor(), border->Style, 0, 0, antialias);
+          border->Side, border->Border.GetColor(), border->Style, 0, 0, antialias);
       }
     }
   }
@@ -2175,7 +2177,7 @@ namespace krys::web
       return;
     }
 
-    if (Style().UsedVisibility() != css::computed::Visibility::Visible)
+    if (css::used::Visibility(Style()) != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -2276,7 +2278,7 @@ namespace krys::web
 
     backgroundPainter.PaintBoxShadow(paintRect, Style(), css::computed::ShadowStyle::Inset);
 
-    if (!Style().HasBorder() || table->CollapseBorders())
+    if (!css::computed::HasBorder(Style()) || table->CollapseBorders())
     {
       return;
     }

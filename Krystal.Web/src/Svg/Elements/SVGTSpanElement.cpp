@@ -33,7 +33,7 @@ namespace krys::web
   {
   }
 
-  RenderPtr<RenderElement> SVGTSpanElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGTSpanElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<RenderSVGTSpan>(*this, krys::move(style));
   }
@@ -48,7 +48,7 @@ namespace krys::web
     return element && (Is<SVGAElement>(*element) || Is<SVGTSpanElement>(*element));
   }
 
-  bool SVGTSpanElement::RendererIsNeeded(const RenderStyle &style) noexcept
+  bool SVGTSpanElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
     if (auto *parent = DynamicDowncast<SVGElement>(ParentNode()))
     {

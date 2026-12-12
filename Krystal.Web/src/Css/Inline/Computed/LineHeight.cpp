@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Inline/Computed/LineHeight.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 

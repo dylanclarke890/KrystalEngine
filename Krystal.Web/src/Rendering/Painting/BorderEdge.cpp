@@ -25,8 +25,8 @@
 
 #include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -43,11 +43,12 @@ namespace krys::web
     _flooredToDevicePixelWidth = std::floorf(edgeWidth * devicePixelRatio) / devicePixelRatio;
   }
 
-  BorderEdges GetBorderEdges(const RenderStyle &style, float deviceScaleFactor, RectEdges<bool> closedEdges,
-                             LayoutSize inflation, bool setColorsToBlack) noexcept
+  BorderEdges GetBorderEdges(const css::ComputedStyle &style, float deviceScaleFactor,
+                             RectEdges<bool> closedEdges, LayoutSize inflation,
+                             bool setColorsToBlack) noexcept
   {
-    auto constructBorderEdge = [&](const RenderStyle &style, css::computed::LineWidth width, float inflation,
-                                   css::PropertyId borderColorProperty,
+    auto constructBorderEdge = [&](const css::ComputedStyle &style, css::computed::LineWidth width,
+                                   float inflation, css::PropertyId borderColorProperty,
                                    css::computed::BorderStyle borderStyle, bool isTransparent, bool isPresent)
     {
       auto color =
@@ -60,19 +61,20 @@ namespace krys::web
 
     return {constructBorderEdge(style, style.BorderTopWidth(), inflation.Height().ToFloat(),
                                 css::PropertyId::BorderTopColor, style.BorderTopStyle(),
-                                style.BorderTopIsTransparent(), closedEdges.Top()),
+                                style.BorderTop().IsTransparent(), closedEdges.Top()),
             constructBorderEdge(style, style.BorderRightWidth(), inflation.Width().ToFloat(),
                                 css::PropertyId::BorderRightColor, style.BorderRightStyle(),
-                                style.BorderRightIsTransparent(), closedEdges.Right()),
+                                style.BorderRight().IsTransparent(), closedEdges.Right()),
             constructBorderEdge(style, style.BorderBottomWidth(), inflation.Height().ToFloat(),
                                 css::PropertyId::BorderBottomColor, style.BorderBottomStyle(),
-                                style.BorderBottomIsTransparent(), closedEdges.Bottom()),
+                                style.BorderBottom().IsTransparent(), closedEdges.Bottom()),
             constructBorderEdge(style, style.BorderLeftWidth(), inflation.Width().ToFloat(),
                                 css::PropertyId::BorderLeftColor, style.BorderLeftStyle(),
-                                style.BorderLeftIsTransparent(), closedEdges.Left())};
+                                style.BorderLeft().IsTransparent(), closedEdges.Left())};
   }
 
-  BorderEdges GetBorderEdgesForOutline(const RenderStyle &style, css::computed::BorderStyle borderStyle,
+  BorderEdges GetBorderEdgesForOutline(const css::ComputedStyle &style,
+                                       css::computed::BorderStyle borderStyle,
                                        float deviceScaleFactor) noexcept
   {
     auto color = style.ColorResolvingCurrentColor(css::PropertyId::OutlineColor);

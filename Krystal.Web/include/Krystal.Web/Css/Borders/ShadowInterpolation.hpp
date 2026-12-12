@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 

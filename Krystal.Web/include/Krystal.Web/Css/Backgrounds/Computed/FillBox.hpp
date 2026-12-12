@@ -51,12 +51,12 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(FillBox) noexcept
   {
     return KeywordTable<FillBox>({
-      {FillBox::BorderBox, ValueId::BorderBox},
-      {FillBox::PaddingBox, ValueId::PaddingBox},
-      {FillBox::ContentBox, ValueId::ContentBox},
-      {FillBox::BorderArea, ValueId::BorderArea},
-      {FillBox::Text, ValueId::Text},
-      {FillBox::NoClip, ValueId::NoClip},
+      {FillBox::BorderBox, KeywordId::BorderBox},
+      {FillBox::PaddingBox, KeywordId::PaddingBox},
+      {FillBox::ContentBox, KeywordId::ContentBox},
+      {FillBox::BorderArea, KeywordId::BorderArea},
+      {FillBox::Text, KeywordId::Text},
+      {FillBox::NoClip, KeywordId::NoClip},
     });
   }
 }

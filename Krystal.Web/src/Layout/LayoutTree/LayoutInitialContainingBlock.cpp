@@ -27,8 +27,8 @@
 
 namespace krys::web::layout
 {
-  InitialContainingBlock::InitialContainingBlock(RenderStyle &&style,
-                                                 UniquePtr<RenderStyle> &&firstLineStyle) noexcept
+  InitialContainingBlock::InitialContainingBlock(css::ComputedStyle &&style,
+                                                 UniquePtr<css::ComputedStyle> &&firstLineStyle) noexcept
       : ElementBox({}, krys::move(style), krys::move(firstLineStyle), Box::InitialContainingBlockFlag)
   {
   }

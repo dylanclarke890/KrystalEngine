@@ -50,6 +50,7 @@ namespace krys
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   class MutableStyleProperties;
   class StyleRule;
 }
@@ -61,7 +62,6 @@ namespace krys::web
   class CSSStyleSheet;
   class Document;
   class Element;
-  class RenderStyle;
 
   // MatchOnlyUserAgentRules is used in media queries, where relative units
   // are interpreted according to the document root element style, and styled only
@@ -85,11 +85,11 @@ namespace krys::web::css
 
   struct StyleResolutionContext
   {
-    const RenderStyle *ParentStyle;
-    const RenderStyle *ParentBoxStyle {nullptr};
+    const ComputedStyle *ParentStyle;
+    const ComputedStyle *ParentBoxStyle {nullptr};
     // This needs to be provided during style resolution when up-to-date document element style is not
     // available via DOM.
-    const RenderStyle *DocumentElementStyle {nullptr};
+    const ComputedStyle *DocumentElementStyle {nullptr};
     css::SelectorMatchingState *SelectorMatchingState {nullptr};
     StyleTreeResolutionState *TreeResolutionState {nullptr};
 
@@ -134,7 +134,7 @@ namespace krys::web::css
     KeyframesRuleMap _keyframesRuleMap;
 
     mq::MediaQueryEvaluator _mediaQueryEvaluator;
-    UniquePtr<RenderStyle> _rootDefaultStyle;
+    UniquePtr<ComputedStyle> _rootDefaultStyle;
 
     MatchedDeclarationsCache _matchedDeclarationsCache;
 
@@ -193,16 +193,16 @@ namespace krys::web::css
 
     /// @brief Fills @p list with the keyframes of the `@keyframes` rule it names, each with its style.
     /// @return Whether there's such a rule.
-    bool KeyframeStylesForAnimation(Element &element, const RenderStyle &elementStyle,
+    bool KeyframeStylesForAnimation(Element &element, const ComputedStyle &elementStyle,
                                     const StyleResolutionContext &context, BlendingKeyframes &list,
                                     const TimingFunction *defaultTimingFunction) const noexcept;
 
     /// @brief The style of @p elementStyle with @p keyframe's declarations applied; adds the properties it
     /// animates to @p blendingKeyframe.
-    KRYS_NODISCARD UniquePtr<RenderStyle> StyleForKeyframe(Element &element, const RenderStyle &elementStyle,
-                                                           const StyleResolutionContext &context,
-                                                           const KeyframeRule &keyframe,
-                                                           BlendingKeyframe &blendingKeyframe) const noexcept;
+    KRYS_NODISCARD UniquePtr<ComputedStyle>
+      StyleForKeyframe(Element &element, const ComputedStyle &elementStyle,
+                       const StyleResolutionContext &context, const KeyframeRule &keyframe,
+                       BlendingKeyframe &blendingKeyframe) const noexcept;
 
     KRYS_NODISCARD List<RefPtr<const StyleRule>>
       StyleRulesForElement(const Element *element, uint32 rulesToInclude = AllButEmptyCSSRules) noexcept;
@@ -233,8 +233,8 @@ namespace krys::web::css
 
     /// @brief A style with the initial values and the document's default font (`medium`), for @p element
     /// (which may be null).
-    KRYS_NODISCARD static UniquePtr<RenderStyle> DefaultStyleForElement(const web::Document &document,
-                                                                        const Element *element) noexcept;
+    KRYS_NODISCARD static UniquePtr<ComputedStyle> DefaultStyleForElement(const web::Document &document,
+                                                                          const Element *element) noexcept;
 
     KRYS_NODISCARD bool UsesFirstLineRules() const noexcept
     {
@@ -265,7 +265,7 @@ namespace krys::web::css
       _isSharedBetweenShadowTrees = true;
     }
 
-    KRYS_NODISCARD const RenderStyle *RootDefaultStyle() const noexcept
+    KRYS_NODISCARD const ComputedStyle *RootDefaultStyle() const noexcept
     {
       return _rootDefaultStyle.get();
     }
@@ -275,7 +275,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD State InitializeStateAndStyle(const Element &element,
                                                  const StyleResolutionContext &context,
-                                                 UniquePtr<RenderStyle> &&initialStyle = {}) noexcept;
+                                                 UniquePtr<ComputedStyle> &&initialStyle = {}) noexcept;
 
     KRYS_NODISCARD StyleBuilderContext GetBuilderContext(State &state) const noexcept;
 

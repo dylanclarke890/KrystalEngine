@@ -32,7 +32,6 @@
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingConstraints.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::layout
 {

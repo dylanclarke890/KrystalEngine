@@ -41,11 +41,11 @@ namespace krys::web::css::parse_property
   bool ConsumeTextBoxShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                ShorthandResult &result) noexcept
   {
-    if (tokens.Peek().ValueId() == ValueId::Normal)
+    if (tokens.Peek().KeywordId() == KeywordId::Normal)
     {
       // if the single keyword normal is specified, it sets text-box-trim to none and text-box-edge to auto.
       result.Add(PropertyId::TextBoxTrim,
-                 PropertyParsing::CreateKeywordProperty(PropertyId::TextBoxTrim, ValueId::None));
+                 PropertyParsing::CreateKeywordProperty(PropertyId::TextBoxTrim, KeywordId::None));
       result.Add(PropertyId::TextBoxEdge, specified::TextBoxEdge {keywords::Auto {}});
 
       DiscardIdent(tokens);
@@ -80,7 +80,7 @@ namespace krys::web::css::parse_property
     // Omitting the text-box-trim value sets it to both (not the initial value)
     if (!textBoxTrim)
     {
-      textBoxTrim = PropertyParsing::CreateKeywordProperty(PropertyId::TextBoxTrim, ValueId::TrimBoth);
+      textBoxTrim = PropertyParsing::CreateKeywordProperty(PropertyId::TextBoxTrim, KeywordId::TrimBoth);
     }
 
     result.Add(PropertyId::TextBoxTrim, krys::move(textBoxTrim));

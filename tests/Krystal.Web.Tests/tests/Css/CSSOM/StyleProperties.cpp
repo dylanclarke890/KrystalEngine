@@ -3,7 +3,7 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 namespace krys::web::css::tests
 {
@@ -168,9 +168,9 @@ namespace krys::web::css::tests
 
     SECTION("Values")
     {
-      CHECK(properties->PropertyAsValueId(PropertyId::Display) == ValueId::Block);
-      CHECK(properties->PropertyAsValueId(PropertyId::BackgroundImage) == ValueId::None);
-      CHECK_FALSE(properties->PropertyAsValueId(PropertyId::Width));
+      CHECK(properties->PropertyAsKeywordId(PropertyId::Display) == KeywordId::Block);
+      CHECK(properties->PropertyAsKeywordId(PropertyId::BackgroundImage) == KeywordId::None);
+      CHECK_FALSE(properties->PropertyAsKeywordId(PropertyId::Width));
       CHECK(properties->PropertyAsColor(PropertyId::Color) == Colour(Colour::red));
       CHECK(properties->PropertyAsColor(PropertyId::BackgroundColor) == Colour(Colour::blue));
       CHECK_FALSE(properties->PropertyAsColor(PropertyId::Width));
@@ -237,9 +237,9 @@ namespace krys::web::css::tests
     SECTION("A keyword")
     {
       auto properties = MutableStyleProperties::Create();
-      CHECK(properties->SetProperty(PropertyId::Display, ValueId::Block));
-      CHECK_FALSE(properties->SetProperty(PropertyId::Display, ValueId::Block));
-      CHECK(properties->SetProperty(PropertyId::Display, ValueId::Flex, IsImportant::Yes));
+      CHECK(properties->SetProperty(PropertyId::Display, KeywordId::Block));
+      CHECK_FALSE(properties->SetProperty(PropertyId::Display, KeywordId::Block));
+      CHECK(properties->SetProperty(PropertyId::Display, KeywordId::Flex, IsImportant::Yes));
       CHECK(AsText(properties) == "display: flex !important;");
     }
 
@@ -262,7 +262,7 @@ namespace krys::web::css::tests
       CHECK(isTyped(PropertyId::Opacity));
 
       // A keyword only a user agent sheet can write.
-      CHECK(properties->SetProperty(PropertyId::TextAlign, ValueId::InternalCenter));
+      CHECK(properties->SetProperty(PropertyId::TextAlign, KeywordId::InternalCenter));
       CHECK(isTyped(PropertyId::TextAlign));
     }
 
@@ -270,8 +270,8 @@ namespace krys::web::css::tests
     {
       auto properties = ParseDeclarations(u8"margin-top: 3px; color: red");
       CHECK(properties->SetProperty(PropertyId::Margin, 1, UnitType::px));
-      CHECK(properties->SetProperty(PropertyId::BorderStyle, ValueId::Solid));
-      CHECK(properties->SetProperty(PropertyId::BorderColor, ValueId::Inherit));
+      CHECK(properties->SetProperty(PropertyId::BorderStyle, KeywordId::Solid));
+      CHECK(properties->SetProperty(PropertyId::BorderColor, KeywordId::Inherit));
       CHECK(properties->GetPropertyValue(PropertyId::Margin) == u8"1px");
       CHECK(properties->GetPropertyValue(PropertyId::MarginTop) == u8"1px");
       CHECK(properties->GetPropertyValue(PropertyId::BorderStyle) == u8"solid");
@@ -281,7 +281,7 @@ namespace krys::web::css::tests
     SECTION("Replacing a value keeps its position")
     {
       auto properties = ParseDeclarations(u8"width: 1px; color: red; height: 2px");
-      CHECK(properties->SetProperty(PropertyId::Color, ValueId::Blue));
+      CHECK(properties->SetProperty(PropertyId::Color, KeywordId::Blue));
       CHECK(AsText(properties) == "width: 1px; color: blue; height: 2px;");
     }
 

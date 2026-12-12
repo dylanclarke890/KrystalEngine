@@ -1861,7 +1861,8 @@ namespace krys::web
   }
 
   EnumSet<AnimationImpact>
-    WebAnimation::Resolve(RenderStyle &targetStyle, const css::StyleResolutionContext &resolutionContext,
+    WebAnimation::Resolve(css::ComputedStyle &targetStyle,
+                          const css::StyleResolutionContext &resolutionContext,
                           EndpointInclusiveActiveInterval endpointInclusiveActiveInterval) noexcept
   {
     if (!_shouldSkipUpdatingFinishedStateWhenResolving)
@@ -2083,12 +2084,12 @@ namespace krys::web
       {
         if (const auto *lastStyleChangeEventStyle = styleable->LastStyleChangeEventStyle())
         {
-          return RenderStyle::Clone(*lastStyleChangeEventStyle);
+          return css::ComputedStyle::Clone(*lastStyleChangeEventStyle);
         }
       }
       // If we don't have a style for the last style change event, then the current renderer style cannot be
       // animated.
-      return RenderStyle::Clone(renderer->Style());
+      return css::ComputedStyle::Clone(renderer->Style());
     }();
 
     css::ComputedStyleExtractor computedStyleExtractor {styledElement.get(), null};
@@ -2145,7 +2146,7 @@ namespace krys::web
       // animation list and then removing stuff, we iterate through the sorted animation list and stop when
       // we've found this animation's effect or when we've found an effect associated with an animation with a
       // higher composite order.
-      auto animatedStyle = RenderStyle::ClonePtr(unanimatedStyle);
+      auto animatedStyle = css::ComputedStyle::ClonePtr(unanimatedStyle);
       for (const auto &animation : sortedAnimations)
       {
         RefPtr effectInStack = ShareRefPtr(animation->GetKeyframeEffect());

@@ -26,16 +26,16 @@
 #include "Krystal.Web/Css/Masking/Computed/MaskBorder.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
 namespace krys::web::css::computed
 {
   MaskBorder::MaskBorder() noexcept
-      : Source {ComputedStyle::InitialMaskBorderSource()}, Slice {ComputedStyle::InitialMaskBorderSlice()},
-        Width {ComputedStyle::InitialMaskBorderWidth()}, Outset {ComputedStyle::InitialMaskBorderOutset()},
-        Repeat {ComputedStyle::InitialMaskBorderRepeat()}
+      : Source {css::computed::InitialMaskBorderSource()}, Slice {css::computed::InitialMaskBorderSlice()},
+        Width {css::computed::InitialMaskBorderWidth()}, Outset {css::computed::InitialMaskBorderOutset()},
+        Repeat {css::computed::InitialMaskBorderRepeat()}
   {
   }
 
@@ -50,7 +50,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   void Serialise<computed::MaskBorder>::operator()(StringBuilder &builder, const computed::MaskBorder &value,
-                                                   const RenderStyle &style) noexcept
+                                                   const ComputedStyle &style) noexcept
   {
     if (value.Source.IsNone())
     {

@@ -30,6 +30,8 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Css/Flexbox/Computed/FlexBasis.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
@@ -928,7 +930,8 @@ namespace krys::web
 
     KRYS_NODISCARD Maybe<LayoutUnit> ExplicitIntrinsicInnerLogicalHeight() const noexcept;
 
-    KRYS_NODISCARD static bool ComputeHasTransformRelatedProperty(const RenderStyle &styleToUse) noexcept;
+    KRYS_NODISCARD static bool
+      ComputeHasTransformRelatedProperty(const css::ComputedStyle &styleToUse) noexcept;
 
     KRYS_NODISCARD LayoutUnit ComputeIntrinsicLogicalWidthUsing(
       const css::computed::PreferredSize &logicalWidth, LayoutUnit availableLogicalWidth,
@@ -1130,27 +1133,28 @@ namespace krys::web
                                                                  BoxAxis physicalAxis) const noexcept;
 
   protected:
-    RenderBox(Type type, Element &element, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags = {},
+    RenderBox(Type type, Element &element, css::ComputedStyle &&style, EnumSet<TypeFlag> baseTypeFlags = {},
               TypeSpecificFlags typeSpecificFlags = {}) noexcept;
 
-    RenderBox(Type type, Document &document, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags = {},
+    RenderBox(Type type, Document &document, css::ComputedStyle &&style, EnumSet<TypeFlag> baseTypeFlags = {},
               TypeSpecificFlags typeSpecificFlags = {}) noexcept;
 
-    void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept override;
+    void StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept override;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void UpdateFromStyle() noexcept override;
 
   public:
     KRYS_NODISCARD bool RequiresLayer() const noexcept override;
 
-    void ApplyTransform(TransformationMatrix &transform, const RenderStyle &style, const RectF &boundingBox,
+    void ApplyTransform(TransformationMatrix &transform, const css::ComputedStyle &style,
+                        const RectF &boundingBox,
                         EnumSet<css::TransformResolverOption> options) const noexcept override;
 
     using RenderLayerModelObject::ApplyTransform;
 
-    KRYS_NODISCARD RectF ReferenceBoxRect(CSSBoxType boxType) const noexcept override;
+    KRYS_NODISCARD RectF ReferenceBoxRect(css::computed::GeometryBox boxType) const noexcept override;
 
     KRYS_NODISCARD virtual LayoutRect OverflowClipRect(
       const LayoutPoint &location,
@@ -1321,10 +1325,11 @@ namespace krys::web
   protected:
     void WillBeDestroyed() noexcept override;
 
-    void UpdateShapeOutsideInfoAfterStyleChange(const RenderStyle &style,
-                                                const RenderStyle *oldStyle) noexcept;
+    void UpdateShapeOutsideInfoAfterStyleChange(const css::ComputedStyle &style,
+                                                const css::ComputedStyle *oldStyle) noexcept;
 
-    void UpdateGridPositionAfterStyleChange(const RenderStyle &style, const RenderStyle *oldStyle) noexcept;
+    void UpdateGridPositionAfterStyleChange(const css::ComputedStyle &style,
+                                            const css::ComputedStyle *oldStyle) noexcept;
 
     ShapeOutsideInfo &EnsureShapeOutsideInfo() noexcept;
 
@@ -1424,10 +1429,10 @@ namespace krys::web
 
     KRYS_NODISCARD bool ShouldComputePreferredLogicalWidthsFromStyle() const noexcept;
 
-    KRYS_NODISCARD virtual ItemPosition
+    KRYS_NODISCARD virtual css::computed::ItemPosition
       SelfAlignmentNormalBehavior(const RenderBox * = nullptr) const noexcept
     {
-      return ItemPosition::Stretch;
+      return css::computed::ItemPosition::Stretch;
     }
 
     virtual void ComputeIntrinsicKeywordLogicalWidths(LayoutUnit &minLogicalWidth,

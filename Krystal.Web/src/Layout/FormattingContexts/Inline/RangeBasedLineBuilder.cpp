@@ -24,10 +24,10 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/RangeBasedLineBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout
 {
@@ -184,7 +184,7 @@ namespace krys::web::layout
         {
           return true;
         }
-        if (inlineBox.Style().BoxDecorationBreak() != css::ComputedStyle::InitialBoxDecorationBreak())
+        if (inlineBox.Style().BoxDecorationBreak() != css::computed::InitialBoxDecorationBreak())
         {
           return true;
         }

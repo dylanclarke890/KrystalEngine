@@ -8,6 +8,10 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/ChildChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/StyleInvalidator.hpp"
@@ -16,10 +20,12 @@
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/TypedOM/ComputedStylePropertyMapReadOnly.hpp"
 #include "Krystal.Web/Css/TypedOM/StylePropertyMap.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Dom/Collections/DOMStringMap.hpp"
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
@@ -103,8 +109,6 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/ResizeObserver/ResizeObserver.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include <ranges>
@@ -582,12 +586,12 @@ namespace krys::web
 
 #pragma region Element (CSSOM View extensions)
 
-  bool dom::IsInTopLayerOrBackdrop(const RenderStyle &style, const Element *element) noexcept
+  bool dom::IsInTopLayerOrBackdrop(const css::ComputedStyle &style, const Element *element) noexcept
   {
     // Elements in the top layer are rendered there while their overlay is auto.
     // https://drafts.csswg.org/css-position-4/#rendered-in-the-top-layer
     return (element && element->IsInTopLayer() && style.Overlay() == css::computed::Overlay::Auto)
-           || style.GetPseudoElementType() == PseudoElementType::Backdrop;
+           || style.GetPseudoElementType() == css::PseudoElementType::Backdrop;
   }
 
   namespace
@@ -1036,8 +1040,8 @@ namespace krys::web
     }
 
     auto scrollToOptions = NormalizeNonFiniteCoordinatesOrFallBackTo(
-      options, AdjustForAbsoluteZoom(renderer->ScrollLeft(), renderer->Style()),
-      AdjustForAbsoluteZoom(renderer->ScrollTop(), renderer->Style()));
+      options, css::used::AdjustForAbsoluteZoom(renderer->ScrollLeft(), renderer->Style()),
+      css::used::AdjustForAbsoluteZoom(renderer->ScrollTop(), renderer->Style()));
     PointI scrollPosition(ClampToInteger(*scrollToOptions.Left * renderer->Style().UsedZoom()),
                           ClampToInteger(*scrollToOptions.Top * renderer->Style().UsedZoom()));
 
@@ -1085,7 +1089,7 @@ namespace krys::web
 
     if (auto *renderer = RenderBoxOf(*this))
     {
-      return AdjustForAbsoluteZoom(renderer->ScrollTop(), renderer->Style());
+      return css::used::AdjustForAbsoluteZoom(renderer->ScrollTop(), renderer->Style());
     }
     return 0;
   }
@@ -1142,7 +1146,7 @@ namespace krys::web
 
     if (auto *renderer = RenderBoxOf(*this))
     {
-      return AdjustForAbsoluteZoom(renderer->ScrollLeft(), renderer->Style());
+      return css::used::AdjustForAbsoluteZoom(renderer->ScrollLeft(), renderer->Style());
     }
     return 0;
   }
@@ -1199,7 +1203,7 @@ namespace krys::web
 
     if (auto *renderer = RenderBoxOf(*this))
     {
-      return AdjustForAbsoluteZoom(renderer->ScrollWidth(), renderer->Style());
+      return css::used::AdjustForAbsoluteZoom(renderer->ScrollWidth(), renderer->Style());
     }
     return 0;
   }
@@ -1223,7 +1227,7 @@ namespace krys::web
 
     if (auto *renderer = RenderBoxOf(*this))
     {
-      return AdjustForAbsoluteZoom(renderer->ScrollHeight(), renderer->Style());
+      return css::used::AdjustForAbsoluteZoom(renderer->ScrollHeight(), renderer->Style());
     }
     return 0;
   }
@@ -1243,7 +1247,7 @@ namespace krys::web
         clientTop -= IntrinsicBorderForFieldsetOf(*renderer);
       }
       return ConvertToNonSubpixelValue(
-        AdjustLayoutUnitForAbsoluteZoom(clientTop, renderer->Style()).ToDouble());
+        css::used::AdjustLayoutUnitForAbsoluteZoom(clientTop, renderer->Style()).ToDouble());
     }
     return 0;
   }
@@ -1263,12 +1267,12 @@ namespace krys::web
       {
         clientLeft -= IntrinsicBorderForFieldsetOf(*renderer);
       }
-      if (renderer->Style().ShouldPlaceVerticalScrollbarOnLeft())
+      if (css::computed::ShouldPlaceVerticalScrollbarOnLeft(renderer->Style()))
       {
         clientLeft += renderer->VerticalScrollbarWidth();
       }
       return ConvertToNonSubpixelValue(
-        AdjustLayoutUnitForAbsoluteZoom(clientLeft, renderer->Style()).ToDouble());
+        css::used::AdjustLayoutUnitForAbsoluteZoom(clientLeft, renderer->Style()).ToDouble());
     }
     return 0;
   }
@@ -1295,7 +1299,7 @@ namespace krys::web
     if ((!inQuirksMode && document.DocumentElement() == this)
         || (inQuirksMode && IsHTMLElement() && document.BodyOrFrameset() == this))
     {
-      return AdjustForAbsoluteZoom(renderView.FrameView().LayoutWidth(), renderView.Style());
+      return css::used::AdjustForAbsoluteZoom(renderView.FrameView().LayoutWidth(), renderView.Style());
     }
 
     if (auto *renderer = RenderBoxOf(*this))
@@ -1317,7 +1321,7 @@ namespace krys::web
         clientWidth += renderer->BorderLeft() + renderer->BorderRight();
       }
       return ConvertToNonSubpixelValue(
-        AdjustLayoutUnitForAbsoluteZoom(clientWidth, renderer->Style()).ToDouble());
+        css::used::AdjustLayoutUnitForAbsoluteZoom(clientWidth, renderer->Style()).ToDouble());
     }
     return 0;
   }
@@ -1344,7 +1348,7 @@ namespace krys::web
     if ((!inQuirksMode && document.DocumentElement() == this)
         || (inQuirksMode && IsHTMLElement() && document.BodyOrFrameset() == this))
     {
-      return AdjustForAbsoluteZoom(renderView.FrameView().LayoutHeight(), renderView.Style());
+      return css::used::AdjustForAbsoluteZoom(renderView.FrameView().LayoutHeight(), renderView.Style());
     }
 
     if (auto *renderer = RenderBoxOf(*this))
@@ -1364,7 +1368,7 @@ namespace krys::web
         clientHeight += renderer->BorderTop() + renderer->BorderBottom();
       }
       return ConvertToNonSubpixelValue(
-        AdjustLayoutUnitForAbsoluteZoom(clientHeight, renderer->Style()).ToDouble());
+        css::used::AdjustLayoutUnitForAbsoluteZoom(clientHeight, renderer->Style()).ToDouble());
     }
     return 0;
   }
@@ -2112,7 +2116,7 @@ namespace krys::web
     {
       auto offsetWidth = LayoutUnit(RoundToInt(renderer->OffsetWidth()));
       return ConvertToNonSubpixelValue(
-        AdjustLayoutUnitForAbsoluteZoom(offsetWidth, renderer->Style()).ToDouble());
+        css::used::AdjustLayoutUnitForAbsoluteZoom(offsetWidth, renderer->Style()).ToDouble());
     }
     return 0;
   }
@@ -2127,7 +2131,7 @@ namespace krys::web
     {
       auto offsetHeight = LayoutUnit(RoundToInt(renderer->OffsetHeight()));
       return ConvertToNonSubpixelValue(
-        AdjustLayoutUnitForAbsoluteZoom(offsetHeight, renderer->Style()).ToDouble());
+        css::used::AdjustLayoutUnitForAbsoluteZoom(offsetHeight, renderer->Style()).ToDouble());
     }
     return 0;
   }
@@ -2279,7 +2283,7 @@ namespace krys::web
 
 #pragma region Style
 
-  const RenderStyle &
+  const css::ComputedStyle &
     Element::ResolvePseudoElementStyle(const css::PseudoElementIdentifier &pseudoElementIdentifier) noexcept
   {
     auto *parentStyle = ExistingComputedStyle();
@@ -2294,18 +2298,18 @@ namespace krys::web
       document->StyleForElementIgnoringPendingStylesheets(*this, parentStyle, pseudoElementIdentifier);
     if (!style)
     {
-      style = RenderStyle::CreatePtr();
-      style->InheritFrom(*parentStyle);
+      style = css::ComputedStyle::CreatePtr();
+      css::Inheritance::Inherit(*style, *parentStyle);
       style->SetPseudoElementIdentifier(pseudoElementIdentifier);
     }
 
     auto *computedStyle = style.get();
-    const_cast<RenderStyle *>(parentStyle)->AddCachedPseudoStyle(krys::move(style));
+    const_cast<css::ComputedStyle *>(parentStyle)->AddCachedPseudoStyle(krys::move(style));
     krys_debug_assert(parentStyle->GetCachedPseudoStyle(pseudoElementIdentifier));
     return *computedStyle;
   }
 
-  const RenderStyle *
+  const css::ComputedStyle *
     Element::ComputedStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     if (!IsConnected())
@@ -2340,7 +2344,7 @@ namespace krys::web
     return style;
   }
 
-  const RenderStyle *Element::ResolveComputedStyle(ResolveComputedStyleMode mode) noexcept
+  const css::ComputedStyle *Element::ResolveComputedStyle(ResolveComputedStyleMode mode) noexcept
   {
     krys_debug_assert(IsConnected());
 
@@ -2464,7 +2468,7 @@ namespace krys::web
     return computedStyle;
   }
 
-  const RenderStyle *Element::ExistingComputedStyle() const noexcept
+  const css::ComputedStyle *Element::ExistingComputedStyle() const noexcept
   {
     if (GetElementRareData())
     {
@@ -2482,12 +2486,12 @@ namespace krys::web
     return RenderOrDisplayContentsStyle();
   }
 
-  const RenderStyle *Element::RenderOrDisplayContentsStyle() const noexcept
+  const css::ComputedStyle *Element::RenderOrDisplayContentsStyle() const noexcept
   {
     return RenderOrDisplayContentsStyle(null);
   }
 
-  const RenderStyle *Element::RenderOrDisplayContentsStyle(
+  const css::ComputedStyle *Element::RenderOrDisplayContentsStyle(
     const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     if (pseudoElementIdentifier)
@@ -2508,7 +2512,7 @@ namespace krys::web
       return GetElementRareData()->DisplayContentsOrNoneStyle();
     }
 
-    return GetRenderStyle();
+    return BoxStyle();
   }
 
   void Element::ResetComputedStyle() noexcept
@@ -2583,7 +2587,7 @@ namespace krys::web
     return style && style->Display() == css::computed::Display::None;
   }
 
-  void Element::StoreDisplayContentsOrNoneStyle(UniquePtr<RenderStyle> style) noexcept
+  void Element::StoreDisplayContentsOrNoneStyle(UniquePtr<css::ComputedStyle> style) noexcept
   {
     // The render tree builder keeps the style of a display: contents or display: none element here, as it has
     // no renderer to hold it. It's apart from the computed style, which can change outside style resolution,
@@ -2604,12 +2608,12 @@ namespace krys::web
     GetElementRareData()->SetDisplayContentsOrNoneStyle(nullptr);
   }
 
-  RenderPtr<RenderElement> Element::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> Element::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return RenderElement::CreateFor(*this, krys::move(style));
   }
 
-  bool Element::RendererIsNeeded(const RenderStyle &style) noexcept
+  bool Element::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
     return style.Display() != css::computed::Display::None
            && style.Display() != css::computed::Display::Contents;
@@ -2678,7 +2682,7 @@ namespace krys::web
   }
 
   Maybe<css::UnadjustedStyle> Element::ResolveCustomStyle(const css::StyleResolutionContext &,
-                                                          const RenderStyle *) noexcept
+                                                          const css::ComputedStyle *) noexcept
   {
     krys_debug_assert(HasCustomStyleResolveCallbacks());
     return null;
@@ -2825,9 +2829,9 @@ namespace krys::web
     return GetElementRareData() ? GetElementRareData()->AfterPseudoElement() : nullptr;
   }
 
-  PseudoElement &Element::EnsurePseudoElement(PseudoElementType type) noexcept
+  PseudoElement &Element::EnsurePseudoElement(css::PseudoElementType type) noexcept
   {
-    if (type == PseudoElementType::Before)
+    if (type == css::PseudoElementType::Before)
     {
       if (!BeforePseudoElement())
       {
@@ -2836,7 +2840,7 @@ namespace krys::web
       return *BeforePseudoElement();
     }
 
-    krys_debug_assert(type == PseudoElementType::After);
+    krys_debug_assert(type == css::PseudoElementType::After);
     if (!AfterPseudoElement())
     {
       EnsureElementRareData().SetAfterPseudoElement(PseudoElement::Create(*this, type));
@@ -2847,11 +2851,11 @@ namespace krys::web
   RefPtr<PseudoElement>
     Element::PseudoElementIfExists(const css::PseudoElementIdentifier &pseudoElementIdentifier) noexcept
   {
-    if (pseudoElementIdentifier.Type == PseudoElementType::Before)
+    if (pseudoElementIdentifier.Type == css::PseudoElementType::Before)
     {
       return ShareRefPtr(BeforePseudoElement());
     }
-    if (pseudoElementIdentifier.Type == PseudoElementType::After)
+    if (pseudoElementIdentifier.Type == css::PseudoElementType::After)
     {
       return ShareRefPtr(AfterPseudoElement());
     }
@@ -3174,7 +3178,7 @@ namespace krys::web
     return EnsureAnimationRareData(pseudoElementIdentifier).RunningTransitionsByProperty();
   }
 
-  const RenderStyle *Element::LastStyleChangeEventStyle(
+  const css::ComputedStyle *Element::LastStyleChangeEventStyle(
     const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
@@ -3186,7 +3190,7 @@ namespace krys::web
 
   void
     Element::SetLastStyleChangeEventStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
-                                          UniquePtr<const RenderStyle> &&style) noexcept
+                                          UniquePtr<const css::ComputedStyle> &&style) noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
     {
@@ -4212,7 +4216,7 @@ namespace krys::web
       return;
     }
 
-    if (!IsDisabledFormControl() && renderer->Style().HasUsedAppearance())
+    if (!IsDisabledFormControl() && css::IsNativeAppearance(renderer->Style().UsedAppearance()))
     {
       renderer->Repaint();
     }
@@ -4230,7 +4234,7 @@ namespace krys::web
       NodeDocument().UserActionElements().SetHovered(*this, value);
     }
 
-    if (const auto *style = GetRenderStyle(); style && style->HasUsedAppearance())
+    if (const auto *style = BoxStyle(); style && css::IsNativeAppearance(style->UsedAppearance()))
     {
       if (auto *renderer = Renderer(); renderer && RenderTheme::Singleton().SupportsHover())
       {

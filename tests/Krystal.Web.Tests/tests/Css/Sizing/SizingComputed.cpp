@@ -1,5 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Flexbox/Computed/FlexBasis.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/AspectRatio.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/BoxSizing.hpp"
@@ -13,8 +15,6 @@
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::css::tests
 {
@@ -74,9 +74,9 @@ namespace krys::web::css::tests
 
     SECTION("Blending interpolates the logical ratio")
     {
-      RenderStyle aStyle {RenderStyle::Create()};
+      ComputedStyle aStyle {ComputedStyle::Create()};
       aStyle.SetAspectRatio(css::computed::Ratio {1, 1});
-      RenderStyle bStyle {RenderStyle::Create()};
+      ComputedStyle bStyle {ComputedStyle::Create()};
       bStyle.SetAspectRatio(css::computed::Ratio {4, 1});
       CHECK(aStyle.LogicalAspectRatio() == 1);
       CHECK(bStyle.LogicalAspectRatio() == 4);
@@ -132,7 +132,7 @@ namespace krys::web::css::tests
     using css::computed::BoxSizing;
 
     CHECK(Convert<BoxSizing, PropertyId::BoxSizing>(u8"border-box") == BoxSizing::BorderBox);
-    CHECK(css::FromValueId<BoxSizing>(css::ToValueId(BoxSizing::ContentBox)) == BoxSizing::ContentBox);
+    CHECK(css::FromKeywordId<BoxSizing>(css::ToKeywordId(BoxSizing::ContentBox)) == BoxSizing::ContentBox);
     CHECK(Serialised(BoxSizing::BorderBox) == "border-box");
   }
 }

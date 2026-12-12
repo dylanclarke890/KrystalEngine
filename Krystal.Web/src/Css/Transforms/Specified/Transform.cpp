@@ -39,7 +39,7 @@ namespace krys::web::css::traits
     Parse<specified::TranslateFunction>::operator()(TokenRange &tokens, PropertyParserState &state,
                                                     const NumberParsingOptions &options) noexcept
   {
-    if (tokens.Peek().FunctionId() != ValueId::Translate)
+    if (tokens.Peek().FunctionId() != KeywordId::Translate)
     {
       return null;
     }

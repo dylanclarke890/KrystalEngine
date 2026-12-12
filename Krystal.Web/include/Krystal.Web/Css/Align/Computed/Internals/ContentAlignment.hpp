@@ -27,7 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Align/Computed/Internals/PackedAlignment.hpp"
-#include "Krystal.Web/Rendering/Style/StyleContentAlignmentData.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/StyleContentAlignmentData.hpp"
 
 namespace krys::web::css::computed
 {
@@ -35,7 +35,7 @@ namespace krys::web::css::computed
     const AlignmentParts &parts, Maybe<StyleContentAlignmentData> valueForNormal) noexcept;
 
   /// @brief The base of `align-content` and `justify-content`.
-  template <ValueId... Cs>
+  template <KeywordId... Cs>
   struct ContentAlignment : PackedAlignment<Cs...>
   {
     using Base = ContentAlignment;

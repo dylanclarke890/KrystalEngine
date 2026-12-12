@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Editing/Commands/InsertParagraphSeparatorCommand.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
@@ -35,7 +36,6 @@
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web
 {
@@ -536,7 +536,8 @@ namespace krys::web
     // after the preserved newline, causing the newline to be turned into a nbsp.
     if (RefPtr<Text> textNode = ShareRefPtr(DynamicDowncast<Text>(leadingWhitespace.DeprecatedNode())))
     {
-      krys_debug_assert(!textNode->Renderer() || textNode->Renderer()->Style().CollapseWhiteSpace());
+      krys_debug_assert(!textNode->Renderer()
+                        || css::CollapsesWhiteSpace(textNode->Renderer()->Style().WhiteSpaceCollapse()));
       ReplaceTextInNodePreservingMarkers(*textNode,
                                          static_cast<uint32>(leadingWhitespace.DeprecatedEditingOffset()), 1,
                                          NonBreakingSpaceString());
@@ -628,7 +629,8 @@ namespace krys::web
       {
         // Clear out all whitespace and insert one non-breaking space
         krys_debug_assert(!positionAfterSplit.GetContainerNode()->Renderer()
-                          || positionAfterSplit.GetContainerNode()->Renderer()->Style().CollapseWhiteSpace());
+                          || css::CollapsesWhiteSpace(
+                            positionAfterSplit.GetContainerNode()->Renderer()->Style().WhiteSpaceCollapse()));
         DeleteInsignificantTextDownstream(positionAfterSplit);
         if (Is<Text>(*positionAfterSplit.DeprecatedNode()))
         {

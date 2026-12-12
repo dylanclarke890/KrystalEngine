@@ -10,6 +10,7 @@
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/Rule.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Rules/ScopeRuleSets.hpp"
 #include "Krystal.Web/Css/Resolution/Rules/SelectorMatchingState.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
@@ -206,7 +207,7 @@ namespace krys::web::css::tests
 
     SECTION("Mutable inline style can't be cached")
     {
-      REQUIRE(Downcast<StyledElement>(p).SetInlineStyleProperty(css::PropertyId::Color, css::ValueId::Red));
+      REQUIRE(Downcast<StyledElement>(p).SetInlineStyleProperty(css::PropertyId::Color, css::KeywordId::Red));
       auto mutableResult = MatchAll(p);
       REQUIRE(Find(mutableResult->AuthorDeclarations, u8"inline")->IsCacheable == IsCacheable::No);
       REQUIRE(mutableResult->IsCompletelyNonCacheable);
@@ -418,22 +419,22 @@ namespace krys::web::css::tests
       ElementRuleCollector collector(p, RuleSetsFor(p), nullptr);
       collector.MatchAllRules(true, false);
       REQUIRE(MatchedNames(collector.GetMatchResult().AuthorDeclarations) == Strings {"element"});
-      REQUIRE(collector.MatchedPseudoElements().contains(PseudoElementType::Before));
-      REQUIRE(collector.MatchedPseudoElements().contains(PseudoElementType::Marker));
-      REQUIRE(collector.MatchedPseudoElements().contains(PseudoElementType::Highlight));
-      REQUIRE_FALSE(collector.MatchedPseudoElements().contains(PseudoElementType::After));
+      REQUIRE(collector.MatchedPseudoElements().contains(css::PseudoElementType::Before));
+      REQUIRE(collector.MatchedPseudoElements().contains(css::PseudoElementType::Marker));
+      REQUIRE(collector.MatchedPseudoElements().contains(css::PseudoElementType::Highlight));
+      REQUIRE_FALSE(collector.MatchedPseudoElements().contains(css::PseudoElementType::After));
     }
 
     SECTION("A requested pseudo-element")
     {
-      auto before = MatchAll(p, PseudoElementRequest(PseudoElementType::Before));
+      auto before = MatchAll(p, PseudoElementRequest(css::PseudoElementType::Before));
       REQUIRE(MatchedNames(before->AuthorDeclarations) == Strings {"before"});
 
-      auto marker = MatchAll(p, PseudoElementRequest(PseudoElementType::Marker));
+      auto marker = MatchAll(p, PseudoElementRequest(css::PseudoElementType::Marker));
       REQUIRE(MatchedNames(marker->AuthorDeclarations) == Strings {"marker"});
       REQUIRE(Find(marker->AuthorDeclarations, u8"marker")->AllowlistType == PropertyAllowlist::Marker);
 
-      auto two = MatchAll(p, PseudoElementRequest(PseudoElementType::Highlight, u8"two"));
+      auto two = MatchAll(p, PseudoElementRequest(css::PseudoElementType::Highlight, u8"two"));
       REQUIRE(MatchedNames(two->AuthorDeclarations) == Strings {"two"});
     }
 
@@ -443,7 +444,7 @@ namespace krys::web::css::tests
       REQUIRE(keyframes);
 
       ElementRuleCollector collector(p, RuleSetsFor(p), nullptr);
-      collector.SetPseudoElementRequest(PseudoElementRequest(PseudoElementType::Marker));
+      collector.SetPseudoElementRequest(PseudoElementRequest(css::PseudoElementType::Marker));
       collector.AddAuthorKeyframeRules(*keyframes);
       auto &declarations = collector.GetMatchResult().AuthorDeclarations;
       REQUIRE(declarations.size() == 1u);

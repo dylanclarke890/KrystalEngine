@@ -25,14 +25,14 @@
 
 #include "Krystal.Web/Css/ScrollAnimations/CSSTimelineUpdates.hpp"
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/StyleOriginatedTimelinesController.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css
 {
-  void UpdateCSSScrollTimelines(const Styleable &styleable, const RenderStyle *currentStyle,
-                                const RenderStyle &afterChangeStyle) noexcept
+  void UpdateCSSScrollTimelines(const Styleable &styleable, const ComputedStyle *currentStyle,
+                                const ComputedStyle &afterChangeStyle) noexcept
   {
     auto updateAnonymousScrollTimelines = [&]
     {
@@ -101,8 +101,8 @@ namespace krys::web::css
     updateNamedScrollTimelines();
   }
 
-  void UpdateCSSViewTimelines(const Styleable &styleable, const RenderStyle *currentStyle,
-                              const RenderStyle &afterChangeStyle) noexcept
+  void UpdateCSSViewTimelines(const Styleable &styleable, const ComputedStyle *currentStyle,
+                              const ComputedStyle &afterChangeStyle) noexcept
   {
     auto updateAnonymousViewTimelines = [&]
     {

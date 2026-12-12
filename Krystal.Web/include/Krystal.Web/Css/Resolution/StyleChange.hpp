@@ -29,9 +29,9 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Numeric.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::css
@@ -41,16 +41,17 @@ namespace krys::web::css
   {
     NonInherited,
     Inherited,
-    FastPathInherited,
+    InheritedFastPath,
     Container,
     Renderer,
   };
 
   KRYS_NODISCARD constexpr EnumSet<StyleChange> InheritedChanges() noexcept
   {
-    return {StyleChange::Inherited, StyleChange::FastPathInherited};
+    return {StyleChange::Inherited, StyleChange::InheritedFastPath};
   }
 
   /// @brief The changes from `s1` to `s2`.
-  KRYS_NODISCARD EnumSet<StyleChange> DetermineChanges(const RenderStyle &s1, const RenderStyle &s2) noexcept;
+  KRYS_NODISCARD EnumSet<StyleChange> DetermineChanges(const ComputedStyle &s1,
+                                                       const ComputedStyle &s2) noexcept;
 }

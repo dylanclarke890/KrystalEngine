@@ -61,7 +61,7 @@ namespace krys::web
       return false;
     }
 
-    KRYS_NODISCARD css::specified::Image ToSpecified(const RenderStyle &) const noexcept final;
+    KRYS_NODISCARD css::specified::Image ToSpecified(const css::ComputedStyle &) const noexcept final;
 
     KRYS_NODISCARD SizeF FixedSize(const RenderElement &) const noexcept final
     {

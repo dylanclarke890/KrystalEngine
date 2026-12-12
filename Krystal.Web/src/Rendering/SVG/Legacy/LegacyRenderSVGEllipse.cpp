@@ -25,15 +25,16 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Svg/Elements/SVGCircleElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGEllipseElement.hpp"
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
 
 namespace krys::web
 {
-  LegacyRenderSVGEllipse::LegacyRenderSVGEllipse(SVGGraphicsElement &element, RenderStyle &&style) noexcept
+  LegacyRenderSVGEllipse::LegacyRenderSVGEllipse(SVGGraphicsElement &element,
+                                                 css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGShape(Type::LegacySVGEllipse, element, krys::move(style))
   {
   }
@@ -79,7 +80,7 @@ namespace krys::web
     _fillBoundingBox = RectF(_center.X() - _radii.Width(), _center.Y() - _radii.Height(), 2 * _radii.Width(),
                              2 * _radii.Height());
     auto strokeBoundingBox = _fillBoundingBox;
-    if (Style().HasStroke())
+    if (!Style().Stroke().IsNone())
     {
       strokeBoundingBox.Inflate(StrokeWidth() / 2);
     }
@@ -130,7 +131,7 @@ namespace krys::web
 
   void LegacyRenderSVGEllipse::StrokeShape(GraphicsContext &context) const noexcept
   {
-    if (!Style().HasStroke() || !Style().StrokeWidth().IsPossiblyPositive())
+    if (Style().Stroke().IsNone() || !Style().StrokeWidth().IsPossiblyPositive())
     {
       return;
     }

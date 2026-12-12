@@ -24,14 +24,14 @@
  */
 
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <utility>
 
 namespace krys::web::layout
 {
-  ElementBox::ElementBox(ElementAttributes &&attributes, RenderStyle &&style,
-                         UniquePtr<RenderStyle> &&firstLineStyle,
+  ElementBox::ElementBox(ElementAttributes &&attributes, css::ComputedStyle &&style,
+                         UniquePtr<css::ComputedStyle> &&firstLineStyle,
                          EnumSet<BaseTypeFlag> baseTypeFlags) noexcept
       : Box(krys::move(attributes), krys::move(style), krys::move(firstLineStyle),
             baseTypeFlags | ElementBoxFlag)
@@ -39,7 +39,7 @@ namespace krys::web::layout
   }
 
   ElementBox::ElementBox(ElementAttributes &&attributes, EnumSet<ListMarkerAttribute> listMarkerAttributes,
-                         RenderStyle &&style, UniquePtr<RenderStyle> &&firstLineStyle) noexcept
+                         css::ComputedStyle &&style, UniquePtr<css::ComputedStyle> &&firstLineStyle) noexcept
       : Box(krys::move(attributes), krys::move(style), krys::move(firstLineStyle), ElementBoxFlag),
         _replacedData(CreateUnique<ReplacedData>())
   {
@@ -48,7 +48,7 @@ namespace krys::web::layout
   }
 
   ElementBox::ElementBox(ElementAttributes &&attributes, ReplacedAttributes replacedAttributes,
-                         RenderStyle &&style, UniquePtr<RenderStyle> &&firstLineStyle) noexcept
+                         css::ComputedStyle &&style, UniquePtr<css::ComputedStyle> &&firstLineStyle) noexcept
       : Box(krys::move(attributes), krys::move(style), krys::move(firstLineStyle), ElementBoxFlag),
         _replacedData(CreateUnique<ReplacedData>())
   {

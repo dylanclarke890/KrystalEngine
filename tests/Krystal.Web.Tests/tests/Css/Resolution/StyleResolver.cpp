@@ -9,6 +9,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Rules/RuleSet.hpp"
 #include "Krystal.Web/Css/Resolution/Rules/RuleSetBuilder.hpp"
 #include "Krystal.Web/Css/Resolution/Rules/UserAgentStyle.hpp"
@@ -357,19 +358,19 @@ namespace krys::web::css::tests
     SECTION("Pseudo-elements")
     {
       auto p = Resolve(ById(u8"p"));
-      CHECK(p.Style->HasPseudoStyle(PseudoElementType::Before));
-      CHECK_FALSE(p.Style->HasPseudoStyle(PseudoElementType::After));
+      CHECK(p.Style->HasPseudoStyle(css::PseudoElementType::Before));
+      CHECK_FALSE(p.Style->HasPseudoStyle(css::PseudoElementType::After));
 
       auto before = GetResolver().StyleForPseudoElement(
-        ById(u8"p"), PseudoElementRequest {PseudoElementType::Before}, {.ParentStyle = p.Style.get()});
+        ById(u8"p"), PseudoElementRequest {css::PseudoElementType::Before}, {.ParentStyle = p.Style.get()});
       REQUIRE(before);
       CHECK(Serialised(*before->Style, before->Style->Width()) == "3px");
       REQUIRE(before->Style->GetPseudoElementIdentifier());
-      CHECK(before->Style->GetPseudoElementIdentifier()->Type == PseudoElementType::Before);
+      CHECK(before->Style->GetPseudoElementIdentifier()->Type == css::PseudoElementType::Before);
 
       // No rules match ::after (the user agent's ::after rules need `content`).
       auto after = GetResolver().StyleForPseudoElement(
-        ById(u8"p"), PseudoElementRequest {PseudoElementType::After}, {.ParentStyle = p.Style.get()});
+        ById(u8"p"), PseudoElementRequest {css::PseudoElementType::After}, {.ParentStyle = p.Style.get()});
       CHECK_FALSE(after);
     }
 
@@ -383,7 +384,7 @@ namespace krys::web::css::tests
       CHECK(GetResolver().StyleRulesForElement(nullptr).empty());
 
       auto before = GetResolver().PseudoStyleRulesForElement(
-        &ById(u8"p"), PseudoElementRequest {PseudoElementType::Before}, StyleResolver::AuthorCSSRules);
+        &ById(u8"p"), PseudoElementRequest {css::PseudoElementType::Before}, StyleResolver::AuthorCSSRules);
       CHECK(before.size() == 1u);
     }
 
@@ -423,8 +424,9 @@ namespace krys::web::css::tests
       auto &anchor = ById(u8"anchor");
       auto anchorStyle = Resolve(anchor);
       CHECK_FALSE(GetResolver().RuleSets().Features().ContentAttributeNamesInRules.contains(u8"data-x"));
-      auto before = GetResolver().StyleForPseudoElement(
-        anchor, PseudoElementRequest {PseudoElementType::Before}, {.ParentStyle = anchorStyle.Style.get()});
+      auto before =
+        GetResolver().StyleForPseudoElement(anchor, PseudoElementRequest {css::PseudoElementType::Before},
+                                            {.ParentStyle = anchorStyle.Style.get()});
       REQUIRE(before);
       CHECK(GetResolver().RuleSets().Features().ContentAttributeNamesInRules.contains(u8"data-x"));
     }
@@ -457,7 +459,7 @@ namespace krys::web::css::tests
       auto &root = *fixture.Document->DocumentElement();
       auto rootStyle = fixture.Resolve(root).Style;
       auto before = fixture.GetResolver().StyleForPseudoElement(
-        root, PseudoElementRequest {PseudoElementType::Before},
+        root, PseudoElementRequest {css::PseudoElementType::Before},
         {.ParentStyle = rootStyle.get(), .DocumentElementStyle = rootStyle.get()});
       REQUIRE(before);
       CHECK(before->Style->ComputedFontSize() == 40.0f);

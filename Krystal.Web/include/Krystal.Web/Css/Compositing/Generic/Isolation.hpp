@@ -22,8 +22,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(Isolation) noexcept
   {
     return KeywordTable<Isolation>({
-      {Isolation::Auto, ValueId::Auto},
-      {Isolation::Isolate, ValueId::Isolate},
+      {Isolation::Auto, KeywordId::Auto},
+      {Isolation::Isolate, KeywordId::Isolate},
     });
   }
 }

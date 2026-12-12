@@ -29,6 +29,9 @@
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderImage.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Borders/Used/BorderImageOutset.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -36,7 +39,6 @@
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/Painting/NinePieceImagePainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include <algorithm>
 #include <cmath>
@@ -162,7 +164,7 @@ namespace krys::web
   {
   }
 
-  Maybe<Path> BorderPainter::PathForBorderArea(const LayoutRect &rect, const RenderStyle &style,
+  Maybe<Path> BorderPainter::PathForBorderArea(const LayoutRect &rect, const css::ComputedStyle &style,
                                                float deviceScaleFactor, RectEdges<bool> closedEdges) noexcept
   {
     auto edges = GetBorderEdges(style, deviceScaleFactor, closedEdges);
@@ -203,7 +205,7 @@ namespace krys::web
     return true;
   }
 
-  void BorderPainter::PaintBorder(const LayoutRect &rect, const RenderStyle &style,
+  void BorderPainter::PaintBorder(const LayoutRect &rect, const css::ComputedStyle &style,
                                   BleedAvoidance bleedAvoidance, RectEdges<bool> closedEdges) const noexcept
   {
     auto &graphicsContext = _paintInfo.Context();
@@ -232,7 +234,7 @@ namespace krys::web
       }
 
       auto rectWithOutsets = rect;
-      Expand(rectWithOutsets, style.ImageOutsets(borderImage));
+      Expand(rectWithOutsets, css::used::ImageOutsets(style, borderImage));
       return !rectWithOutsets.IsEmpty();
     };
 
@@ -286,17 +288,18 @@ namespace krys::web
     bool outerEdgeIsRectangular = !shape.IsRounded() || shape.OuterShapeContains(_paintInfo.Rect);
     bool innerEdgeIsRectangular = shape.InnerShapeIsRectangular();
 
-    PaintSides(shape,
-               {
-                 style.HasBorderRadius() ? Maybe<BorderData::RadiiType>(style.BorderRadii()) : std::nullopt,
-                 edges,
-                 DecorationHasAllSolidEdges(edges),
-                 outerEdgeIsRectangular,
-                 innerEdgeIsRectangular,
-                 bleedAvoidance,
-                 closedEdges,
-                 appliedClipAlready,
-               });
+    PaintSides(shape, {
+                        css::computed::HasBorderRadius(style)
+                          ? Maybe<css::computed::BorderRadius>(style.BorderRadii())
+                          : std::nullopt,
+                        edges,
+                        DecorationHasAllSolidEdges(edges),
+                        outerEdgeIsRectangular,
+                        innerEdgeIsRectangular,
+                        bleedAvoidance,
+                        closedEdges,
+                        appliedClipAlready,
+                      });
   }
 
   void BorderPainter::PaintSides(const BorderShape &borderShape, const Sides &sides) const noexcept
@@ -476,7 +479,7 @@ namespace krys::web
   }
 
   template <typename T>
-  bool BorderPainter::PaintNinePieceImageImpl(const LayoutRect &rect, const RenderStyle &style,
+  bool BorderPainter::PaintNinePieceImageImpl(const LayoutRect &rect, const css::ComputedStyle &style,
                                               const T &ninePieceImage, CompositeOperator op) const noexcept
   {
     auto image = ninePieceImage.Source.TryStyleImage();
@@ -510,7 +513,7 @@ namespace krys::web
     float deviceScaleFactor = Document().DeviceScaleFactor();
 
     LayoutRect rectWithOutsets = rect;
-    Expand(rectWithOutsets, style.ImageOutsets(ninePieceImage));
+    Expand(rectWithOutsets, css::used::ImageOutsets(style, ninePieceImage));
     LayoutRect destination = LayoutRect(SnapRectToDevicePixels(rectWithOutsets, deviceScaleFactor));
 
     auto source = modelObject->CalculateImageIntrinsicDimensions(image.get(), destination.Size(),
@@ -524,14 +527,14 @@ namespace krys::web
     return true;
   }
 
-  bool BorderPainter::PaintNinePieceImage(const LayoutRect &rect, const RenderStyle &style,
+  bool BorderPainter::PaintNinePieceImage(const LayoutRect &rect, const css::ComputedStyle &style,
                                           const css::computed::BorderImage &borderImage,
                                           CompositeOperator op) const noexcept
   {
     return PaintNinePieceImageImpl(rect, style, borderImage, op);
   }
 
-  bool BorderPainter::PaintNinePieceImage(const LayoutRect &rect, const RenderStyle &style,
+  bool BorderPainter::PaintNinePieceImage(const LayoutRect &rect, const css::ComputedStyle &style,
                                           const css::computed::MaskBorder &maskBorder,
                                           CompositeOperator op) const noexcept
   {

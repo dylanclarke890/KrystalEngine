@@ -339,7 +339,7 @@ namespace krys::web::css
           return true;
         }
         if (_includedProperties.Types.contains(PropertyType::ExplicitlyInherited)
-            && current.ValueId() == ValueId::Inherit)
+            && current.KeywordId() == KeywordId::Inherit)
         {
           return true;
         }

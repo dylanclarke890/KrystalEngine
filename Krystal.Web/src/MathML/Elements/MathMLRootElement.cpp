@@ -30,7 +30,7 @@
 
 namespace krys::web
 {
-  RenderPtr<RenderElement> MathMLRootElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> MathMLRootElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     krys_debug_assert(HasTagName(TagName::msqrt) || HasTagName(TagName::mroot));
     return CreateRenderer<RenderMathMLRoot>(*this, krys::move(style));

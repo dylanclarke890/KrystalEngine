@@ -23,6 +23,10 @@
  */
 
 #include "Krystal.Web/Rendering/RenderInline.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Position/Computed/PositionQueries.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/Css/UI/Used/Outline.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
@@ -40,18 +44,17 @@
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
-  RenderInline::RenderInline(Type type, Element &element, RenderStyle &&style) noexcept
+  RenderInline::RenderInline(Type type, Element &element, css::ComputedStyle &&style) noexcept
       : RenderBoxModelObject(type, element, krys::move(style), TypeFlag::IsRenderInline, {})
   {
     SetChildrenInline(true);
     krys_debug_assert(IsRenderInline());
   }
 
-  RenderInline::RenderInline(Type type, Document &document, RenderStyle &&style) noexcept
+  RenderInline::RenderInline(Type type, Document &document, css::ComputedStyle &&style) noexcept
       : RenderBoxModelObject(type, document, krys::move(style), TypeFlag::IsRenderInline, {})
   {
     SetChildrenInline(true);
@@ -363,14 +366,14 @@ namespace krys::web
     LayoutSize logicalOffset;
     const auto &childStyle = child->Style();
     auto isHorizontal = GetWritingMode().IsHorizontal();
-    if (!childStyle.HasStaticInlinePosition(isHorizontal) || !childStyle.PositionArea().IsNone()
-        || childStyle.JustifySelf().IsAnchorCenter())
+    if (!css::computed::HasStaticInlinePosition(childStyle, isHorizontal)
+        || !childStyle.PositionArea().IsNone() || childStyle.JustifySelf().IsAnchorCenter())
     {
       logicalOffset.SetWidth(inlinePosition);
     }
 
-    if (!childStyle.HasStaticBlockPosition(isHorizontal) || !childStyle.PositionArea().IsNone()
-        || childStyle.AlignSelf().IsAnchorCenter())
+    if (!css::computed::HasStaticBlockPosition(childStyle, isHorizontal)
+        || !childStyle.PositionArea().IsNone() || childStyle.AlignSelf().IsAnchorCenter())
     {
       logicalOffset.SetHeight(blockPosition);
     }
@@ -433,7 +436,7 @@ namespace krys::web
     {
       auto *layoutState = View().FrameView().LayoutContext().LayoutState();
       auto offset = layoutState->PaintOffset();
-      if (Style().HasInFlowPosition() && Layer())
+      if (css::IsInFlowPositioned(Style().Position()) && Layer())
       {
         offset += Layer()->OffsetForInFlowPosition();
       }
@@ -564,7 +567,7 @@ namespace krys::web
       return false;
     };
     krys_debug_assert(!View().FrameView().LayoutContext().IsPaintOffsetCacheEnabled()
-                      || Style().GetPseudoElementType() == PseudoElementType::FirstLetter
+                      || Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter
                       || insideSelfPaintingInlineBox());
 #endif
 
@@ -591,13 +594,13 @@ namespace krys::web
         hitRepaintContainer = true;
         break;
       }
-      if (inlineFlow->Style().HasInFlowPosition() && inlineFlow->HasLayer())
+      if (css::IsInFlowPositioned(inlineFlow->Style().Position()) && inlineFlow->HasLayer())
       {
         repaintRect.Move(renderInline->Layer()->OffsetForInFlowPosition());
       }
     }
 
-    LayoutUnit outlineSize {Style().OutlineSize()};
+    LayoutUnit outlineSize {css::used::OutlineSize(Style())};
     repaintRect.Inflate(outlineSize);
 
     if (hitRepaintContainer || !containingBlock)
@@ -649,7 +652,7 @@ namespace krys::web
   {
     auto adjustedRects = rects;
     auto *layoutState = View().FrameView().LayoutContext().LayoutState();
-    if (Style().HasInFlowPosition() && Layer())
+    if (css::IsInFlowPositioned(Style().Position()) && Layer())
     {
       adjustedRects.Move(Layer()->OffsetForInFlowPosition());
     }
@@ -686,7 +689,7 @@ namespace krys::web
     }
 
     auto adjustedRects = rects;
-    if (Style().HasInFlowPosition() && Layer())
+    if (css::IsInFlowPositioned(Style().Position()) && Layer())
     {
       // Apply the in-flow position offset when invalidating a rectangle. The layer
       // is translated, but the render box isn't, so we need to do this to get the
@@ -731,7 +734,7 @@ namespace krys::web
            || Style().WillChange().CanCreateStackingContext() || HasRunningAcceleratedAnimations();
   }
 
-  void RenderInline::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
+  void RenderInline::StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept
   {
     RenderBoxModelObject::StyleWillChange(diff, newStyle);
 
@@ -744,7 +747,7 @@ namespace krys::web
       return;
     }
 
-    const RenderStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
+    const css::ComputedStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
     if (oldStyle)
     {
       RemoveOutOfFlowBoxesIfNeededOnStyleChange(*container, *oldStyle, newStyle);

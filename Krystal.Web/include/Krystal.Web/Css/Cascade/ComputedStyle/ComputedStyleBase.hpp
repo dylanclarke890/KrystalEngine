@@ -1,30 +1,4 @@
-﻿/*
- * Copyright (C) 2000 Lars Knoll (knoll@kde.org)
- *           (C) 2000 Antti Koivisto (koivisto@kde.org)
- *           (C) 2000 Dirk Mueller (mueller@kde.org)
- * Copyright (C) 2003-2023 Apple Inc. All rights reserved.
- * Copyright (C) 2014-2021 Google Inc. All rights reserved.
- * Copyright (C) 2006 Graham Dennis (graham.dennis@gmail.com)
- * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Memory/DataRef.hpp"
@@ -41,6 +15,8 @@
 #include "Krystal.Web/Css/Break/Computed/BoxDecorationBreak.hpp"
 #include "Krystal.Web/Css/Break/Computed/BreakBetween.hpp"
 #include "Krystal.Web/Css/Break/Computed/BreakInside.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/ComputedStyleInheritedFlags.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/ComputedStyleNonInheritedFlags.hpp"
 #include "Krystal.Web/Css/ColorAdjust/Computed/PrintColorAdjust.hpp"
 #include "Krystal.Web/Css/Compositing/Computed/Isolation.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContainerType.hpp"
@@ -70,6 +46,7 @@
 #include "Krystal.Web/Css/Position/Computed/Overlay.hpp"
 #include "Krystal.Web/Css/Position/Computed/PositionType.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Rhythm/Computed/BlockStepAlign.hpp"
 #include "Krystal.Web/Css/Rhythm/Computed/BlockStepInsert.hpp"
 #include "Krystal.Web/Css/Rhythm/Computed/BlockStepRound.hpp"
@@ -125,14 +102,22 @@
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
+
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
 
 namespace krys
 {
   class Colour;
-  class TransformationMatrix;
+}
+
+namespace krys::web::css::computed
+{
+  class CustomPropertyMap;
 }
 
 namespace krys::web
@@ -143,31 +128,13 @@ namespace krys::web
   class FontCascade;
   struct FontCascadeDescription;
   struct FontMetrics;
-  class FontSelectionValue;
-  class LayoutUnit;
-  class RenderElement;
-  class RenderStyle;
   class SVGRenderStyle;
-  class ScrollTimeline;
   class StyleInheritedData;
   class StyleNonInheritedData;
   class StyleRareInheritedData;
-  class ViewTimeline;
-
-  struct BorderData;
-  struct BorderValue;
-  struct CSSPropertiesBitSet;
-  struct CounterDirectiveLists;
-  struct GridTrackList;
-  struct OutlineValue;
-  struct TransformOperationData;
 
   template <typename>
   class RectEdges;
-  template <typename>
-  class RectCorners;
-
-  using IntOutsets = RectEdges<int>;
 
   namespace css
   {
@@ -192,11 +159,12 @@ namespace krys::web
     struct Animation;
     struct AspectRatio;
     struct BackgroundLayer;
-    struct BackgroundSize;
     struct BaselineShift;
     struct BlockEllipsis;
     struct BlockStepSize;
     struct BorderImage;
+    struct BorderSide;
+    struct Counters;
     struct BorderImageOutset;
     struct BorderImageRepeat;
     struct BorderImageSlice;
@@ -286,10 +254,8 @@ namespace krys::web
     struct ProgressTimelineAxes;
     struct ProgressTimelineNames;
     struct Quotes;
-    struct RepeatStyle;
     struct Rotate;
     struct Scale;
-    struct ScopedName;
     struct ScrollbarColor;
     struct ScrollbarGutter;
     struct ScrollMarginEdge;
@@ -372,7 +338,6 @@ namespace krys::web
     using ShapeImageThreshold = computed::Number<ClosedUnitRangeClampBoth, float>;
     using TextShadow = computed::Shadows<SingleTextShadow>;
     using TransformOriginX = computed::PositionX;
-    using TransformOriginXY = computed::Position;
     using TransformOriginY = computed::PositionY;
     using TransformOriginZ = computed::Length<>;
     using Transitions = computed::CoordinatedValueList<Transition>;
@@ -381,21 +346,10 @@ namespace krys::web
   namespace css
   {
     class ChangedAnimatablePropertiesFunctions;
-    class CustomPropertyData;
-    class CustomPropertyRegistry;
 
-    struct FontFamiliesView;
-    struct TextSizeAdjust;
     struct ZoomFactor;
 
-    enum class StyleChange : uint8;
-    enum class GridTrackSizingDirection : bool;
-
-    constexpr auto PublicPseudoIDBits = 13;
-    constexpr auto TextDecorationLineBits = 5;
-    constexpr auto TextTransformBits = 6;
-    constexpr auto PseudoElementTypeBits = 5;
-
+    /// @brief The pseudo-element styles resolved for an element, kept with its style.
     struct PseudoStyleCache
     {
       struct IdentifierHash
@@ -406,17 +360,40 @@ namespace krys::web
         }
       };
 
-      HashMap<PseudoElementIdentifier, UniquePtr<RenderStyle>, IdentifierHash> Styles;
+      HashMap<PseudoElementIdentifier, UniquePtr<ComputedStyle>, IdentifierHash> Styles;
     };
 
+    /// @brief The storage of a computed style: its groups, which styles share until one writes to them, the
+    /// flags it holds itself, and what isn't a property (the state of its element and the values the
+    /// adjuster works out).
+    /// @note The properties' accessors are generated in `ComputedStyleProperties`, which derives from this.
     class ComputedStyleBase
     {
+      friend class ChangedAnimatablePropertiesFunctions;
+      friend class ComputedStyle;
+      friend class Inheritance;
+
+    protected:
+      DataRef<StyleNonInheritedData> _nonInheritedData;
+      ComputedStyleNonInheritedFlags _nonInheritedFlags;
+      DataRef<StyleRareInheritedData> _rareInheritedData;
+      DataRef<StyleInheritedData> _inheritedData;
+      ComputedStyleInheritedFlags _inheritedFlags;
+      DataRef<SVGRenderStyle> _svgStyle;
+      // The styles of the element's pseudo-elements, which aren't shared or copied with the style.
+      UniquePtr<PseudoStyleCache> _cachedPseudoStyles;
+#if KRYS_DEBUG
+      bool _deletionHasBegun {false};
+#endif
+
     public:
+      /// @brief Selects the constructor that copies a style without its cached pseudo-element styles.
       enum CloneTag
       {
         Clone,
       };
 
+      /// @brief Selects the constructor that creates a style with every initial value.
       enum CreateDefaultStyleTag
       {
         CreateDefaultStyle,
@@ -431,6 +408,67 @@ namespace krys::web
       }
 #endif
 
+#pragma region The storage
+
+      KRYS_NODISCARD const StyleNonInheritedData &NonInheritedData() const noexcept
+      {
+        return _nonInheritedData;
+      }
+
+      KRYS_NODISCARD const ComputedStyleNonInheritedFlags &GetNonInheritedFlags() const noexcept
+      {
+        return _nonInheritedFlags;
+      }
+
+      KRYS_NODISCARD const StyleRareInheritedData &RareInheritedData() const noexcept
+      {
+        return _rareInheritedData;
+      }
+
+      KRYS_NODISCARD const StyleInheritedData &InheritedData() const noexcept
+      {
+        return _inheritedData;
+      }
+
+      KRYS_NODISCARD const ComputedStyleInheritedFlags &GetInheritedFlags() const noexcept
+      {
+        return _inheritedFlags;
+      }
+
+      KRYS_NODISCARD const SVGRenderStyle &SvgStyle() const noexcept
+      {
+        return _svgStyle;
+      }
+
+#pragma endregion
+
+#pragma region Element state
+
+      // These describe the element, not its style: copying another style's properties leaves them.
+
+      KRYS_NODISCARD inline bool IsLink() const noexcept;
+
+      inline void SetIsLink(bool) noexcept;
+
+      /// @brief Whether `:empty` matched the element.
+      KRYS_NODISCARD inline bool EmptyState() const noexcept;
+
+      inline void SetEmptyState(bool) noexcept;
+
+      /// @brief Whether `:first-child` matched the element.
+      KRYS_NODISCARD inline bool FirstChildState() const noexcept;
+
+      inline void SetFirstChildState() noexcept;
+
+      /// @brief Whether `:last-child` matched the element.
+      KRYS_NODISCARD inline bool LastChildState() const noexcept;
+
+      inline void SetLastChildState() noexcept;
+
+#pragma endregion
+
+#pragma region What the style depends on
+
       KRYS_NODISCARD inline bool UsesViewportUnits() const noexcept;
 
       inline void SetUsesViewportUnits() noexcept;
@@ -439,120 +477,65 @@ namespace krys::web
 
       inline void SetUsesContainerUnits() noexcept;
 
-      KRYS_NODISCARD inline bool UseTreeCountingFunctions() const noexcept;
+      /// @brief Whether a value used `sibling-index()` or `sibling-count()`.
+      KRYS_NODISCARD inline bool UsesTreeCountingFunctions() const noexcept;
 
       inline void SetUsesTreeCountingFunctions() noexcept;
 
-      KRYS_NODISCARD inline bool IsLink() const noexcept;
+      /// @brief Whether a value used an anchor function.
+      KRYS_NODISCARD inline bool UsesAnchorFunctions() const noexcept;
 
-      inline void SetIsLink(bool) noexcept;
+      inline void SetUsesAnchorFunctions() noexcept;
 
-      KRYS_NODISCARD inline bool EmptyState() const noexcept;
+      /// @brief The axes in which the anchor functions' results follow their anchor's scrolling.
+      KRYS_NODISCARD inline EnumSet<BoxAxis> AnchorFunctionScrollCompensatedAxes() const noexcept;
 
-      inline void SetEmptyState(bool) noexcept;
+      inline void SetAnchorFunctionScrollCompensatedAxes(EnumSet<BoxAxis>) noexcept;
 
-      KRYS_NODISCARD inline bool FirstChildState() const noexcept;
-
-      inline void SetFirstChildState() noexcept;
-
-      KRYS_NODISCARD inline bool LastChildState() const noexcept;
-
-      inline void SetLastChildState() noexcept;
-
+      /// @brief Whether a property that isn't inherited was given `inherit`.
       KRYS_NODISCARD inline bool HasExplicitlyInheritedProperties() const noexcept;
 
       inline void SetHasExplicitlyInheritedProperties() noexcept;
 
-      KRYS_NODISCARD inline bool DisallowsFastPathInheritance() const noexcept;
+      /// @brief Whether the children can't take just the fast-path inherited properties when only those
+      /// change.
+      KRYS_NODISCARD inline bool DisallowsInheritanceFastPath() const noexcept;
 
-      inline void SetDisallowsFastPathInheritance() noexcept;
+      inline void SetDisallowsInheritanceFastPath() noexcept;
 
+      /// @brief Whether an animation changes `display`.
       KRYS_NODISCARD inline bool HasDisplayAffectedByAnimations() const noexcept;
 
       inline void SetHasDisplayAffectedByAnimations() noexcept;
 
-      KRYS_NODISCARD inline bool TransformStyleForcedToFlat() const noexcept;
-
-      inline void SetTransformStyleForcedToFlat(bool) noexcept;
-
-      inline void SetUsesAnchorFunctions() noexcept;
-
-      KRYS_NODISCARD inline bool UsesAnchorFunctions() const noexcept;
-
-      inline void SetAnchorFunctionScrollCompensatedAxes(EnumSet<BoxAxis>) noexcept;
-
-      KRYS_NODISCARD inline EnumSet<BoxAxis> AnchorFunctionScrollCompensatedAxes() const noexcept;
-
-      inline void SetIsPopoverInvoker() noexcept;
-
-      KRYS_NODISCARD inline bool IsPopoverInvoker() const noexcept;
-
-      KRYS_NODISCARD inline bool NativeAppearanceDisabled() const noexcept;
-
-      inline void SetNativeAppearanceDisabled(bool) noexcept;
-
-      KRYS_NODISCARD inline web::LineBoxSizing LineBoxSizing() const noexcept;
-
-      inline void SetLineBoxSizing(web::LineBoxSizing) noexcept;
-
-      KRYS_NODISCARD inline bool InsideSubmitButton() const noexcept;
-
-      inline void SetInsideSubmitButton(bool) noexcept;
-
-      KRYS_NODISCARD inline EnumSet<EventListenerRegionType> EventListenerRegionTypes() const noexcept;
-
-      inline void SetEventListenerRegionTypes(EnumSet<EventListenerRegionType>) noexcept;
-
-      // No setter. Set via `ComputedStyleProperties::setBlendMode()`.
-      KRYS_NODISCARD inline bool IsInSubtreeWithBlendMode() const noexcept;
-
-      KRYS_NODISCARD inline bool IsForceHidden() const noexcept;
-
-      inline void SetIsForceHidden() noexcept;
-
-      KRYS_NODISCARD inline bool AutoRevealsWhenFound() const noexcept;
-
-      inline void SetAutoRevealsWhenFound() noexcept;
-
+      /// @brief Whether `content` uses `attr()`.
       KRYS_NODISCARD inline bool HasAttrContent() const noexcept;
 
       inline void SetHasAttrContent() noexcept;
 
-      KRYS_NODISCARD inline Maybe<size_t> UsedPositionOptionIndex() const noexcept;
+#pragma endregion
 
-      inline void SetUsedPositionOptionIndex(Maybe<size_t>) noexcept;
+#pragma region Used values
 
-      KRYS_NODISCARD inline bool EffectiveInert() const noexcept;
-
-      inline void SetEffectiveInert(bool) noexcept;
-
-      KRYS_NODISCARD inline bool
-        IsEffectivelyTransparent() const noexcept; // This or any ancestor has opacity 0.
-
-      inline void SetIsEffectivelyTransparent(bool) noexcept;
-
-      // No setter. Set via `ComputedStyleProperties::setDisplay()`.
-      KRYS_NODISCARD constexpr inline computed::Display OriginalDisplay() const noexcept;
-
-      // `effectiveDisplay()` getter is an alias of `ComputedStyleProperties::display()`.
+      /// @brief The used `display`, after the adjuster's blockification and similar.
       KRYS_NODISCARD inline computed::Display EffectiveDisplay() const noexcept;
 
       inline void SetEffectiveDisplay(computed::Display) noexcept;
+
+      /// @brief The computed `display`, before the adjuster's changes; set with `SetDisplay`.
+      KRYS_NODISCARD constexpr inline computed::Display OriginalDisplay() const noexcept;
 
       KRYS_NODISCARD inline computed::Appearance UsedAppearance() const noexcept;
 
       inline void SetUsedAppearance(computed::Appearance) noexcept;
 
-      // usedContentVisibility will return ContentVisibility::Hidden in a content-Visibility: hidden subtree
-      // (overriding content-Visibility: auto at all times), ContentVisibility::Auto in a content-Visibility:
-      // auto subtree (when the content is not user relevant and thus skipped), and ContentVisibility::Visible
-      // otherwise.
+      /// @brief `Hidden` in a `content-visibility: hidden` subtree, `Auto` in a skipped
+      /// `content-visibility: auto` one, and `Visible` otherwise.
       KRYS_NODISCARD inline computed::ContentVisibility UsedContentVisibility() const noexcept;
 
       inline void SetUsedContentVisibility(computed::ContentVisibility) noexcept;
 
-      // 'touch-action' behavior depends on values in ancestors. We use an additional inherited property to
-      // implement that.
+      /// @brief The `touch-action` allowed by the element and its ancestors together.
       KRYS_NODISCARD inline computed::TouchAction UsedTouchAction() const noexcept;
 
       inline void SetUsedTouchAction(computed::TouchAction) noexcept;
@@ -561,25 +544,81 @@ namespace krys::web
 
       inline void SetUsedZIndex(computed::ZIndex) noexcept;
 
-      // MARK: - Pseudo element/style
+      /// @brief Whether the element is inert, from `inert` or a modal dialog.
+      KRYS_NODISCARD inline bool EffectiveInert() const noexcept;
 
-      KRYS_NODISCARD inline Maybe<PseudoElementType> GetPseudoElementType() const noexcept;
+      inline void SetEffectiveInert(bool) noexcept;
 
-      const CSSOMStringAtom &PseudoElementNameArgument() const noexcept;
+      /// @brief Whether the element or an ancestor has an opacity of 0.
+      KRYS_NODISCARD inline bool IsEffectivelyTransparent() const noexcept;
+
+      inline void SetIsEffectivelyTransparent(bool) noexcept;
+
+      /// @brief Whether an ancestor has a blend mode; set with `SetBlendMode`.
+      KRYS_NODISCARD inline bool IsInSubtreeWithBlendMode() const noexcept;
+
+      /// @brief Whether the element is in a subtree hidden by `hidden=until-found`.
+      KRYS_NODISCARD inline bool IsForceHidden() const noexcept;
+
+      inline void SetIsForceHidden() noexcept;
+
+      /// @brief Whether finding text in the element reveals it.
+      KRYS_NODISCARD inline bool AutoRevealsWhenFound() const noexcept;
+
+      inline void SetAutoRevealsWhenFound() noexcept;
+
+      KRYS_NODISCARD inline bool InsideSubmitButton() const noexcept;
+
+      inline void SetInsideSubmitButton(bool) noexcept;
+
+      KRYS_NODISCARD inline web::LineBoxSizing LineBoxSizing() const noexcept;
+
+      inline void SetLineBoxSizing(web::LineBoxSizing) noexcept;
+
+      /// @brief The `position-try-fallbacks` option in use, or null for the base style.
+      KRYS_NODISCARD inline Maybe<size_t> UsedPositionOptionIndex() const noexcept;
+
+      inline void SetUsedPositionOptionIndex(Maybe<size_t>) noexcept;
+
+      /// @brief Whether a grouping property made the used `transform-style` flat.
+      KRYS_NODISCARD inline bool TransformStyleForcedToFlat() const noexcept;
+
+      inline void SetTransformStyleForcedToFlat(bool) noexcept;
+
+      KRYS_NODISCARD inline bool NativeAppearanceDisabled() const noexcept;
+
+      inline void SetNativeAppearanceDisabled(bool) noexcept;
+
+      /// @brief Whether the element invokes a popover.
+      KRYS_NODISCARD inline bool IsPopoverInvoker() const noexcept;
+
+      inline void SetIsPopoverInvoker() noexcept;
+
+#pragma endregion
+
+#pragma region Pseudo-elements
+
+      /// @brief The pseudo-element this is the style of, or null for an element's.
+      KRYS_NODISCARD inline Maybe<css::PseudoElementType> GetPseudoElementType() const noexcept;
+
+      /// @brief The argument of the pseudo-element this is the style of, such as `::highlight()`'s name.
+      KRYS_NODISCARD const CSSOMStringAtom &PseudoElementNameArgument() const noexcept;
 
       KRYS_NODISCARD Maybe<PseudoElementIdentifier> GetPseudoElementIdentifier() const noexcept;
 
       void SetPseudoElementIdentifier(Maybe<PseudoElementIdentifier>) noexcept;
 
+      /// @brief Whether rules matched any of the element's pseudo-elements.
       KRYS_NODISCARD inline bool HasAnyPublicPseudoStyles() const noexcept;
 
-      KRYS_NODISCARD inline bool HasPseudoStyle(PseudoElementType) const noexcept;
+      /// @brief Whether rules matched the element's pseudo-element @p type.
+      KRYS_NODISCARD inline bool HasPseudoStyle(css::PseudoElementType type) const noexcept;
 
-      inline void SetHasPseudoStyles(EnumSet<PseudoElementType>) noexcept;
+      inline void SetHasPseudoStyles(EnumSet<css::PseudoElementType>) noexcept;
 
-      KRYS_NODISCARD RenderStyle *GetCachedPseudoStyle(const PseudoElementIdentifier &) const noexcept;
+      KRYS_NODISCARD ComputedStyle *GetCachedPseudoStyle(const PseudoElementIdentifier &) const noexcept;
 
-      RenderStyle *AddCachedPseudoStyle(UniquePtr<RenderStyle>) noexcept;
+      ComputedStyle *AddCachedPseudoStyle(UniquePtr<ComputedStyle>) noexcept;
 
       KRYS_NODISCARD bool HasCachedPseudoStyles() const noexcept
       {
@@ -591,48 +630,58 @@ namespace krys::web
         return _cachedPseudoStyles.get();
       }
 
-      // MARK: - Custom properties
+#pragma endregion
 
-      inline const CustomPropertyData &InheritedCustomProperties() const noexcept;
+#pragma region Custom properties
 
-      inline const CustomPropertyData &NonInheritedCustomProperties() const noexcept;
+      KRYS_NODISCARD inline const computed::CustomPropertyMap &InheritedCustomProperties() const noexcept;
 
+      KRYS_NODISCARD inline const computed::CustomPropertyMap &NonInheritedCustomProperties() const noexcept;
+
+      /// @brief The custom property named @p name, or null when there's none.
       KRYS_NODISCARD const computed::CustomProperty *
-        CustomPropertyValue(const CSSOMStringAtom &) const noexcept;
+        CustomPropertyValue(const CSSOMStringAtom &name) const noexcept;
 
       void SetCustomPropertyValue(Ref<const computed::CustomProperty>, bool isInherited) noexcept;
 
-      KRYS_NODISCARD bool CustomPropertyValueEqual(const ComputedStyleBase &,
-                                                   const CSSOMStringAtom &) const noexcept;
+      KRYS_NODISCARD bool CustomPropertyValueEqual(const ComputedStyleBase &other,
+                                                   const CSSOMStringAtom &name) const noexcept;
 
       KRYS_NODISCARD bool CustomPropertiesEqual(const ComputedStyleBase &) const noexcept;
 
-      void DeduplicateCustomProperties(const ComputedStyleBase &) noexcept;
+      /// @brief Shares @p other's custom properties where they're equal to these.
+      void DeduplicateCustomProperties(const ComputedStyleBase &other) noexcept;
 
-      // MARK: - Custom paint
+      /// @brief Records that a paint worklet's image depends on the property named @p name.
+      void AddCustomPaintWatchProperty(const CSSOMStringAtom &name) noexcept;
 
-      void AddCustomPaintWatchProperty(const CSSOMStringAtom &) noexcept;
+#pragma endregion
 
-      // MARK: - Zoom
+#pragma region Zoom
 
       KRYS_NODISCARD inline float DeviceScaleFactor() const noexcept;
 
       inline void SetDeviceScaleFactor(float) noexcept;
 
+      /// @brief Whether lengths follow SVG's zoom rules, under which they aren't zoomed.
       KRYS_NODISCARD inline bool UseSVGZoomRulesForLength() const noexcept;
 
       inline void SetUseSVGZoomRulesForLength(bool) noexcept;
 
+      /// @brief The product of the element's and its ancestors' zoom.
       KRYS_NODISCARD inline float UsedZoom() const noexcept;
 
+      /// @brief Sets the used zoom, returning whether it changed.
       KRYS_NODISCARD inline bool SetUsedZoom(float) noexcept;
 
       /// @brief The zoom the computed lengths are used at: the used zoom, or 1 under SVG's zoom rules.
       KRYS_NODISCARD inline ZoomFactor UsedZoomForLength() const noexcept;
 
-      // MARK: - Fonts
+#pragma endregion
 
-      inline const FontCascade &GetFontCascade() const noexcept;
+#pragma region Fonts
+
+      KRYS_NODISCARD inline const FontCascade &GetFontCascade() const noexcept;
 
       KRYS_NODISCARD FontCascade &MutableFontCascadeWithoutUpdate() noexcept;
 
@@ -648,6 +697,8 @@ namespace krys::web
       template <typename TUpdate>
       void UpdateFontDescription(TUpdate update) noexcept;
 
+      /// @brief Sets the font description without updating the font cascade's fonts, returning whether it
+      /// changed.
       KRYS_NODISCARD bool SetFontDescriptionWithoutUpdate(FontCascadeDescription) noexcept;
 
       KRYS_NODISCARD const FontMetrics &MetricsOfPrimaryFont() const noexcept;
@@ -664,6 +715,8 @@ namespace krys::web
 
       void SetWordSpacingFromAnimation(computed::WordSpacing) noexcept;
 
+      // The font cascade keeps the used letter and word spacing too, which these copy into it.
+
       void SynchronizeLetterSpacingWithFontCascade() noexcept;
 
       void SynchronizeLetterSpacingWithFontCascadeWithoutUpdate() noexcept;
@@ -676,256 +729,135 @@ namespace krys::web
 
       KRYS_NODISCARD inline float UsedWordSpacing() const noexcept;
 
-      // MARK: Writing Modes
+#pragma endregion
 
-      // FIXME: Rename to something that doesn't conflict with a property name.
-      // Aggregates `writing-mode`, `direction` and `text-orientation`.
+#pragma region Writing modes
+
+      /// @brief The writing mode `writing-mode`, `direction` and `text-orientation` make together.
       KRYS_NODISCARD WritingMode GetWritingMode() const noexcept
       {
         return _inheritedFlags.WritingMode;
       }
 
-      // FIXME: *Deprecated* Deprecated due to confusion between physical inline directions and bidi /
-      // line-relative directions.
+      /// @brief Whether the bidi direction is left to right.
       KRYS_NODISCARD bool IsLeftToRightDirection() const noexcept
       {
         return GetWritingMode().IsBidiLTR();
       }
 
-      // MARK: Aggregates
+#pragma endregion
+
+#pragma region Values of several properties
+
+      KRYS_NODISCARD inline const computed::Animations &Animations() const noexcept;
 
       inline computed::Animations &EnsureAnimations() noexcept;
 
-      inline computed::BackgroundLayers &EnsureBackgroundLayers() noexcept;
-
-      inline computed::MaskLayers &EnsureMaskLayers() noexcept;
+      KRYS_NODISCARD inline const computed::Transitions &Transitions() const noexcept;
 
       inline computed::Transitions &EnsureTransitions() noexcept;
 
-      inline const BorderData &Border() const noexcept;
+      KRYS_NODISCARD inline const computed::BackgroundLayers &BackgroundLayers() const noexcept;
 
-      inline const BorderValue &BorderBottom() const noexcept;
-
-      inline const BorderValue &BorderLeft() const noexcept;
-
-      inline const BorderValue &BorderRight() const noexcept;
-
-      inline const BorderValue &BorderTop() const noexcept;
-
-      inline const BorderValue &ColumnRule() const noexcept;
-
-      inline const OutlineValue &Outline() const noexcept;
-
-      inline const computed::Animations &Animations() const noexcept;
-
-      inline const computed::BackgroundLayers &BackgroundLayers() const noexcept;
-
-      inline const computed::BorderImage &BorderImage() const noexcept;
-
-      inline const computed::BorderRadius &BorderRadii() const noexcept;
-
-      inline const computed::InsetBox &GetInsetBox() const noexcept;
-
-      inline const computed::MarginBox &GetMarginBox() const noexcept;
-
-      inline const computed::MaskBorder &MaskBorder() const noexcept;
-
-      inline const computed::MaskLayers &MaskLayers() const noexcept;
-
-      inline const computed::PaddingBox &GetPaddingBox() const noexcept;
-
-      inline const computed::PerspectiveOrigin &PerspectiveOrigin() const noexcept;
-
-      inline const computed::ScrollMarginBox &GetScrollMarginBox() const noexcept;
-
-      inline const computed::ScrollPaddingBox &GetScrollPaddingBox() const noexcept;
-
-      inline const computed::ScrollTimelines &GetScrollTimelines() const noexcept;
-
-      inline const computed::TransformOrigin &TransformOrigin() const noexcept;
-
-      inline const computed::Transitions &Transitions() const noexcept;
-
-      inline const computed::ViewTimelines &GetViewTimelines() const noexcept;
-
-      KRYS_NODISCARD inline computed::LineWidthBox BorderWidth() const noexcept;
+      inline computed::BackgroundLayers &EnsureBackgroundLayers() noexcept;
 
       inline void SetBackgroundLayers(computed::BackgroundLayers) noexcept;
 
-      inline void SetBorderImage(computed::BorderImage) noexcept;
+      KRYS_NODISCARD inline const computed::MaskLayers &MaskLayers() const noexcept;
 
-      inline void SetBorderRadius(computed::BorderRadiusValue) noexcept;
-
-      inline void SetBorderTop(BorderValue) noexcept;
-
-      inline void SetBorderRight(BorderValue) noexcept;
-
-      inline void SetBorderBottom(BorderValue) noexcept;
-
-      inline void SetBorderLeft(BorderValue) noexcept;
-
-      inline void SetInsetBox(computed::InsetBox) noexcept;
-
-      inline void SetMarginBox(computed::MarginBox) noexcept;
-
-      inline void SetMaskBorder(computed::MaskBorder) noexcept;
+      inline computed::MaskLayers &EnsureMaskLayers() noexcept;
 
       inline void SetMaskLayers(computed::MaskLayers) noexcept;
 
+      KRYS_NODISCARD inline const computed::BorderSide &BorderTop() const noexcept;
+
+      KRYS_NODISCARD inline const computed::BorderSide &BorderRight() const noexcept;
+
+      KRYS_NODISCARD inline const computed::BorderSide &BorderBottom() const noexcept;
+
+      KRYS_NODISCARD inline const computed::BorderSide &BorderLeft() const noexcept;
+
+      inline void SetBorderTop(computed::BorderSide) noexcept;
+
+      inline void SetBorderRight(computed::BorderSide) noexcept;
+
+      inline void SetBorderBottom(computed::BorderSide) noexcept;
+
+      inline void SetBorderLeft(computed::BorderSide) noexcept;
+
+      KRYS_NODISCARD inline computed::LineWidthBox BorderWidth() const noexcept;
+
+      KRYS_NODISCARD inline const computed::BorderRadius &BorderRadii() const noexcept;
+
+      /// @brief Sets each corner's radius to @p radius.
+      inline void SetBorderRadius(computed::BorderRadiusValue radius) noexcept;
+
+      /// @brief Whether the borders are the same: their sides, radii, corner shapes and image.
+      KRYS_NODISCARD inline bool BorderEqual(const ComputedStyleBase &) const noexcept;
+
+      KRYS_NODISCARD inline const computed::BorderImage &BorderImage() const noexcept;
+
+      inline void SetBorderImage(computed::BorderImage) noexcept;
+
+      KRYS_NODISCARD inline const computed::MaskBorder &MaskBorder() const noexcept;
+
+      inline void SetMaskBorder(computed::MaskBorder) noexcept;
+
+      KRYS_NODISCARD inline const computed::InsetBox &GetInsetBox() const noexcept;
+
+      inline void SetInsetBox(computed::InsetBox) noexcept;
+
+      KRYS_NODISCARD inline const computed::MarginBox &GetMarginBox() const noexcept;
+
+      inline void SetMarginBox(computed::MarginBox) noexcept;
+
+      KRYS_NODISCARD inline const computed::PaddingBox &GetPaddingBox() const noexcept;
+
       inline void SetPaddingBox(computed::PaddingBox) noexcept;
+
+      KRYS_NODISCARD inline const computed::ScrollMarginBox &GetScrollMarginBox() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ScrollPaddingBox &GetScrollPaddingBox() const noexcept;
+
+      KRYS_NODISCARD inline const computed::PerspectiveOrigin &PerspectiveOrigin() const noexcept;
 
       inline void SetPerspectiveOrigin(computed::PerspectiveOrigin) noexcept;
 
+      KRYS_NODISCARD inline const computed::TransformOrigin &TransformOrigin() const noexcept;
+
       inline void SetTransformOrigin(computed::TransformOrigin) noexcept;
 
-      // MARK: - Properties/descriptors that are not yet generated
+      KRYS_NODISCARD inline const computed::ScrollTimelines &GetScrollTimelines() const noexcept;
 
-      // `cursor`
+      KRYS_NODISCARD inline const computed::ViewTimelines &GetViewTimelines() const noexcept;
+
+#pragma endregion
+
+#pragma region Properties without generated accessors
+
+      /// @brief The keyword of `cursor`.
       KRYS_NODISCARD inline computed::CursorType GetCursorType() const noexcept;
 
-      // `counter-*`
-      KRYS_NODISCARD const CounterDirectiveLists &GetCounterDirectives() const noexcept;
+      /// @brief `counter-reset`, `counter-increment` and `counter-set`.
+      KRYS_NODISCARD const computed::Counters &GetCounters() const noexcept;
 
-      KRYS_NODISCARD CounterDirectiveLists &AccessCounterDirectives() noexcept;
+      KRYS_NODISCARD computed::Counters &AccessCounters() noexcept;
 
-      struct NonInheritedFlags
-      {
-        KRYS_NODISCARD bool operator==(const NonInheritedFlags &) const noexcept = default;
-
-        inline void CopyNonInheritedFrom(const NonInheritedFlags &) noexcept;
-
-        KRYS_NODISCARD inline bool HasAnyPublicPseudoStyles() const noexcept;
-
-        KRYS_NODISCARD bool HasPseudoStyle(web::PseudoElementType) const noexcept;
-
-        void SetHasPseudoStyles(EnumSet<web::PseudoElementType>) noexcept;
-
-        unsigned EffectiveDisplay : 5;
-        unsigned OriginalDisplay : 5;
-        unsigned OverflowX : 3;
-        unsigned OverflowY : 3;
-        unsigned Clear : 3;
-        unsigned Position : 3;
-        unsigned UnicodeBidi : 3;
-        unsigned Floating : 3;
-
-        unsigned UsesViewportUnits : 1;
-        unsigned UsesContainerUnits : 1;
-        unsigned UseTreeCountingFunctions : 1;
-        unsigned HasExplicitlyInheritedProperties : 1; // Explicitly inherits a non-inherited property.
-        unsigned DisallowsFastPathInheritance : 1;
-
-        // Non-property related state bits.
-        unsigned EmptyState : 1;
-        unsigned FirstChildState : 1;
-        unsigned LastChildState : 1;
-        unsigned IsLink : 1;
-        unsigned PseudoElementType : PseudoElementTypeBits;
-        unsigned PseudoBits : PublicPseudoIDBits;
-        unsigned TextDecorationLine
-          : TextDecorationLineBits; // Text decorations defined *only* by this element. PREFERRED_TYPE elided
-                                    // to avoid header inclusion.
-
-        // If you add more style bits here, you will also need to update
-        // ComputedStyleBase::NonInheritedFlags::copyNonInheritedFrom().
-      };
-
-      struct InheritedFlags
-      {
-        KRYS_NODISCARD bool operator==(const InheritedFlags &) const noexcept = default;
-
-        // Writing Mode = 8 bits (can be packed into 6 if needed)
-        WritingMode WritingMode;
-
-        // Text Formatting = 19 bits aligned onto 2 bytes + 4 trailing bits
-        uint8 WhiteSpaceCollapse : 3;
-        uint8 TextWrapMode : 1;
-        uint8 TextAlign : 4;
-        uint8 TextWrapStyle : 2;
-        uint8 TextTransform : TextTransformBits; // PREFERRED_TYPE elided to avoid header inclusion.
-        uint8 : 1;                               // byte alignment
-        uint8 TextDecorationLineInEffect
-          : TextDecorationLineBits; // PREFERRED_TYPE elided to avoid header inclusion.
-
-        // Cursors and Visibility = 13 bits aligned onto 4 bits + 1 byte + 1 bit
-        uint8 PointerEvents : 4;
-        uint8 Visibility : 2;
-        uint8 CursorType : 6;
-
-        // Display Type-Specific = 5 bits
-        uint8 ListStylePosition : 1;
-        uint8 EmptyCells : 1;
-        uint8 BorderCollapse : 1;
-        uint8 CaptionSide : 2;
-
-        // Color Stuff = 2 bits
-        uint8 HasExplicitlySetColor : 1;
-        uint8 PrintColorAdjust : 1;
-
-        // Total = 54 bits (fits in 8 bytes)
-      };
-
-      const StyleNonInheritedData &NonInheritedData() const
-      {
-        return _nonInheritedData;
-      }
-
-      const NonInheritedFlags &GetNonInheritedFlags() const
-      {
-        return _nonInheritedFlags;
-      }
-
-      const StyleRareInheritedData &RareInheritedData() const
-      {
-        return _rareInheritedData;
-      }
-
-      const StyleInheritedData &InheritedData() const
-      {
-        return _inheritedData;
-      }
-
-      const InheritedFlags &GetInheritedFlags() const
-      {
-        return _inheritedFlags;
-      }
-
-      const SVGRenderStyle &SvgStyle() const
-      {
-        return _svgStyle;
-      }
+#pragma endregion
 
     protected:
-      friend class ChangedAnimatablePropertiesFunctions;
-      friend class web::RenderStyle;
+      /// @brief Creates a style with every initial value.
+      explicit ComputedStyleBase(CreateDefaultStyleTag) noexcept;
+
+      /// @brief Creates a style sharing @p other's groups, without its cached pseudo-element styles.
+      ComputedStyleBase(const ComputedStyleBase &other, CloneTag) noexcept;
+
+      /// @brief Creates a style with @p a's storage, which takes @p b's.
+      ComputedStyleBase(ComputedStyleBase &a, ComputedStyleBase &&b) noexcept;
 
       ComputedStyleBase(ComputedStyleBase &&) noexcept;
 
       ComputedStyleBase &operator=(ComputedStyleBase &&) noexcept;
-
-      ComputedStyleBase(CreateDefaultStyleTag) noexcept;
-
-      ComputedStyleBase(const ComputedStyleBase &, CloneTag) noexcept;
-
-      ComputedStyleBase(ComputedStyleBase &, ComputedStyleBase &&) noexcept;
-
-      // non-inherited attributes
-      DataRef<StyleNonInheritedData> _nonInheritedData;
-      NonInheritedFlags _nonInheritedFlags;
-
-      // inherited attributes
-      DataRef<StyleRareInheritedData> _rareInheritedData;
-      DataRef<StyleInheritedData> _inheritedData;
-      InheritedFlags _inheritedFlags;
-
-      // list of associated pseudo Styles
-      UniquePtr<PseudoStyleCache> _cachedPseudoStyles;
-
-      DataRef<SVGRenderStyle> _svgStyle;
-
-#if KRYS_DEBUG
-      bool _deletionHasBegun {false};
-#endif
     };
   }
 }

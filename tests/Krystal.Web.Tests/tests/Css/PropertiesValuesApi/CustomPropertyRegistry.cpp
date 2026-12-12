@@ -4,6 +4,7 @@
 #include "Krystal.Web.Tests/Css/StyleTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
@@ -13,7 +14,6 @@
 #include "Krystal.Web/Html/Elements/HTMLStyleElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css::tests
 {
@@ -36,7 +36,7 @@ namespace krys::web::css::tests
       {
         return "<null>";
       }
-      return ToNarrow(property->PropertyValueSerialisation(RenderStyle::DefaultStyleSingleton()));
+      return ToNarrow(property->PropertyValueSerialisation(ComputedStyle::DefaultStyleSingleton()));
     }
 
     /// @brief A registration as an `@property` rule would make it.

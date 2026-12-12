@@ -24,13 +24,13 @@
  */
 
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Node.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::inline_iterator
 {
@@ -93,7 +93,7 @@ namespace krys::web::inline_iterator
     return runIterator;
   }
 
-  const RenderStyle &LineBox::Style() const noexcept
+  const css::ComputedStyle &LineBox::Style() const noexcept
   {
     return IsFirst() ? FormattingContextRoot().FirstLineStyle() : FormattingContextRoot().Style();
   }

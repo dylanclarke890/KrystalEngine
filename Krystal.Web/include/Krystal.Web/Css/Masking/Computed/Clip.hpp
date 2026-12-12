@@ -77,7 +77,7 @@ namespace krys::web::css::computed
   // <rect()> = rect( <clip-edge> , <clip-edge> , <clip-edge> , <clip-edge> )
   struct ClipRect
   {
-    FunctionNotation<ValueId::Rect, CommaSeparated<RectEdges<ClipEdge>>> Value;
+    FunctionNotation<KeywordId::Rect, CommaSeparated<RectEdges<ClipEdge>>> Value;
 
     ClipRect(keywords::Auto keyword) noexcept
         : Value {CommaSeparated<RectEdges<ClipEdge>> {RectEdges<ClipEdge> {ClipEdge {keyword}}}}

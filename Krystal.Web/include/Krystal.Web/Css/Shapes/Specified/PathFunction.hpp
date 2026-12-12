@@ -53,7 +53,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Path &) const noexcept = default;
   };
 
-  using PathFunction = FunctionNotation<ValueId::Path, Path>;
+  using PathFunction = FunctionNotation<KeywordId::Path, Path>;
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const Path &value) noexcept

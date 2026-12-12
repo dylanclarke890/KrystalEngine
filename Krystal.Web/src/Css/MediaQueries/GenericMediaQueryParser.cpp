@@ -359,8 +359,8 @@ namespace krys::web::css::mq
 
         case FeatureSchema::ValueType::Identifier:
         {
-          const auto *keyword = std::get_if<ValueId>(&value);
-          return keyword && std::ranges::contains(schema.ValueIdentifiers, *keyword);
+          const auto *keyword = std::get_if<KeywordId>(&value);
+          return keyword && std::ranges::contains(schema.KeywordIds, *keyword);
         }
 
         case FeatureSchema::ValueType::Ratio:

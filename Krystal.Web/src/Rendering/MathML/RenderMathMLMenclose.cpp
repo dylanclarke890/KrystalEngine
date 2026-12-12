@@ -26,12 +26,13 @@
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLMenclose.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 #include <numbers>
 
@@ -46,7 +47,8 @@ namespace krys::web
     constexpr uint16 LongDivLeftSpace = 10;
   }
 
-  RenderMathMLMenclose::RenderMathMLMenclose(MathMLMencloseElement &element, RenderStyle &&style) noexcept
+  RenderMathMLMenclose::RenderMathMLMenclose(MathMLMencloseElement &element,
+                                             css::ComputedStyle &&style) noexcept
       : RenderMathMLRow(Type::MathMLMenclose, element, krys::move(style))
   {
     krys_debug_assert(IsRenderMathMLMenclose());
@@ -247,7 +249,7 @@ namespace krys::web
     RenderMathMLRow::Paint(info, paintOffset);
 
     if (info.Context().PaintingDisabled() || info.Phase != PaintPhase::Foreground
-        || Style().UsedVisibility() != css::computed::Visibility::Visible)
+        || css::used::Visibility(Style()) != css::computed::Visibility::Visible)
     {
       return;
     }

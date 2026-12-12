@@ -32,9 +32,9 @@
 #include "Krystal.Web/Layout/FormattingContexts/FormattingConstraints.hpp"
 #include "Krystal.Web/Layout/LayoutUnits.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::layout
@@ -106,7 +106,7 @@ namespace krys::web::layout
     {
       struct Run
       {
-        Run(const InlineItem &inlineItem, const RenderStyle &style, InlineLayoutUnit offset,
+        Run(const InlineItem &inlineItem, const css::ComputedStyle &style, InlineLayoutUnit offset,
             InlineLayoutUnit contentWidth, InlineLayoutUnit textSpacingAdjustment = 0.f) noexcept
             : Item(inlineItem), Style(style), Offset(offset), TextSpacingAdjustment(textSpacingAdjustment),
               _contentWidth(contentWidth)
@@ -129,7 +129,7 @@ namespace krys::web::layout
         }
 
         const InlineItem &Item;
-        const RenderStyle &Style;
+        const css::ComputedStyle &Style;
         InlineLayoutUnit Offset {0};
         InlineLayoutUnit TextSpacingAdjustment {0};
 
@@ -227,10 +227,10 @@ namespace krys::web::layout
         return _hangingContentWidth && *_hangingContentWidth == LogicalWidth();
       }
 
-      void Append(const InlineItem &inlineItem, const RenderStyle &style, InlineLayoutUnit logicalWidth,
-                  InlineLayoutUnit textSpacingAdjustment = 0.f) noexcept;
+      void Append(const InlineItem &inlineItem, const css::ComputedStyle &style,
+                  InlineLayoutUnit logicalWidth, InlineLayoutUnit textSpacingAdjustment = 0.f) noexcept;
 
-      void AppendTextContent(const InlineTextItem &inlineTextItem, const RenderStyle &style,
+      void AppendTextContent(const InlineTextItem &inlineTextItem, const css::ComputedStyle &style,
                              InlineLayoutUnit logicalWidth) noexcept;
 
       void SetHangingContentWidth(InlineLayoutUnit logicalWidth) noexcept
@@ -268,8 +268,8 @@ namespace krys::web::layout
       }
 
     private:
-      void AppendToRunList(const InlineItem &inlineItem, const RenderStyle &style, InlineLayoutUnit offset,
-                           InlineLayoutUnit contentWidth,
+      void AppendToRunList(const InlineItem &inlineItem, const css::ComputedStyle &style,
+                           InlineLayoutUnit offset, InlineLayoutUnit contentWidth,
                            InlineLayoutUnit textSpacingAdjustment = 0.f) noexcept;
 
       void ResetTrailingTrimmableContent() noexcept;
@@ -372,7 +372,8 @@ namespace krys::web::layout
                                                      size_t overflowingRunIndex) const noexcept;
 
     KRYS_NODISCARD EnumSet<WordBreakRule>
-      WordBreakBehavior(const RenderStyle &style, bool hasWrapOpportunityAtPreviousPosition) const noexcept;
+      WordBreakBehavior(const css::ComputedStyle &style,
+                        bool hasWrapOpportunityAtPreviousPosition) const noexcept;
 
     KRYS_NODISCARD bool IsMinimumInIntrinsicWidthMode() const noexcept
     {

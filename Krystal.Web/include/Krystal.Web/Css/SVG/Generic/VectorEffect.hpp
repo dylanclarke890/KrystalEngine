@@ -46,8 +46,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(VectorEffect) noexcept
   {
     return KeywordTable<VectorEffect>({
-      {VectorEffect::None, ValueId::None},
-      {VectorEffect::NonScalingStroke, ValueId::NonScalingStroke},
+      {VectorEffect::None, KeywordId::None},
+      {VectorEffect::NonScalingStroke, KeywordId::NonScalingStroke},
     });
   }
 }

@@ -72,7 +72,7 @@ namespace krys::web::css
   }
 
   Maybe<List<krys::FilterFunction>> ToFilterFunctions(const computed::Filter &filter,
-                                                      const RenderStyle &style) noexcept
+                                                      const ComputedStyle &style) noexcept
   {
     auto zoom = style.UsedZoomForLength().Value;
     List<krys::FilterFunction> functions;
@@ -238,7 +238,7 @@ namespace krys::web::css
 namespace krys::web::css::traits
 {
   specified::FilterData ToSpecified<specified::FilterData>::operator()(const computed::FilterValue &value,
-                                                                       const RenderStyle &style) noexcept
+                                                                       const ComputedStyle &style) noexcept
   {
     using Kind = krys::FilterFunction::Kind;
     return krys::SwitchOn(
@@ -290,7 +290,7 @@ namespace krys::web::css::traits
   }
 
   specified::Filter ToSpecified<specified::Filter>::operator()(const computed::Filter &value,
-                                                               const RenderStyle &style) noexcept
+                                                               const ComputedStyle &style) noexcept
   {
     return krys::SwitchOn(
       value, [&](keywords::None keyword) -> specified::Filter { return keyword; },
@@ -320,7 +320,7 @@ namespace krys::web::css::traits
   }
 
   void Serialise<computed::Filter>::operator()(StringBuilder &builder, const computed::Filter &value,
-                                               const RenderStyle &style) noexcept
+                                               const ComputedStyle &style) noexcept
   {
     css::Serialise(builder, css::ToSpecified<specified::Filter>(value, style));
   }

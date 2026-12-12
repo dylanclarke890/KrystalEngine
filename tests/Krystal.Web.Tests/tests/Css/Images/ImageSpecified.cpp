@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 namespace krys::web::css::tests
 {
@@ -23,21 +23,21 @@ namespace krys::web::css::tests
                                                               .InitiatorType = krys::move(initiatorType)}};
     }
 
-    KRYS_NODISCARD css::specified::Image SpecifiedImageGradient(ValueId direction,
-                                                                ValueId from = ValueId::Red,
-                                                                ValueId to = ValueId::Blue) noexcept
+    KRYS_NODISCARD css::specified::Image SpecifiedImageGradient(KeywordId direction,
+                                                                KeywordId from = KeywordId::Red,
+                                                                KeywordId to = KeywordId::Blue) noexcept
     {
       using Method = css::specified::GradientColorInterpolationMethod;
       auto method =
         Method {.Method = {ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied},
                 .DefaultMethod = Method::Default::OKLab};
       css::specified::LinearGradient::GradientLineType line = css::specified::VerticalSide::Bottom;
-      if (direction == ValueId::Top)
+      if (direction == KeywordId::Top)
       {
         line = css::specified::VerticalSide::Top;
       }
       return css::specified::Image {
-        FunctionNotation<ValueId::LinearGradient, css::specified::LinearGradient> {
+        FunctionNotation<KeywordId::LinearGradient, css::specified::LinearGradient> {
           css::specified::LinearGradient {
             .ColourInterpolationMethod = method,
             .GradientLine = krys::move(line),
@@ -69,18 +69,18 @@ namespace krys::web::css::tests
     CHECK_FALSE(MayDependOnBaseUrlIn(SpecifiedImageAt(u8"#image")));
     CHECK_FALSE(MayDependOnBaseUrlIn(SpecifiedImageAt(u8"data:image/png;base64,AAAA")));
     CHECK_FALSE(MayDependOnBaseUrlIn(css::specified::Image {css::specified::ImageUrl::Invalid()}));
-    CHECK_FALSE(MayDependOnBaseUrlIn(SpecifiedImageGradient(ValueId::Bottom)));
+    CHECK_FALSE(MayDependOnBaseUrlIn(SpecifiedImageGradient(KeywordId::Bottom)));
   }
 
   TEST_CASE("Image: gradients", "[CSS][Images][Image]")
   {
     // The gradient serialises itself; the default direction is omitted.
-    CHECK(SerialiseForTest(SpecifiedImageGradient(ValueId::Bottom)) == u8"linear-gradient(red, blue)");
-    CHECK(SerialiseForTest(SpecifiedImageGradient(ValueId::Top)) == u8"linear-gradient(to top, red, blue)");
+    CHECK(SerialiseForTest(SpecifiedImageGradient(KeywordId::Bottom)) == u8"linear-gradient(red, blue)");
+    CHECK(SerialiseForTest(SpecifiedImageGradient(KeywordId::Top)) == u8"linear-gradient(to top, red, blue)");
 
-    auto a = SpecifiedImageGradient(ValueId::Top);
-    CHECK(a == SpecifiedImageGradient(ValueId::Top));
-    CHECK_FALSE(a == SpecifiedImageGradient(ValueId::Bottom));
-    CHECK_FALSE(a == SpecifiedImageGradient(ValueId::Top, ValueId::Red, ValueId::Green));
+    auto a = SpecifiedImageGradient(KeywordId::Top);
+    CHECK(a == SpecifiedImageGradient(KeywordId::Top));
+    CHECK_FALSE(a == SpecifiedImageGradient(KeywordId::Bottom));
+    CHECK_FALSE(a == SpecifiedImageGradient(KeywordId::Top, KeywordId::Red, KeywordId::Green));
   }
 }

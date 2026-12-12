@@ -33,10 +33,12 @@
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghands.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Cascade/StyleAdjuster.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
@@ -48,13 +50,11 @@
 #include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
+#include "Krystal.Web/Css/Variables/Computed/CustomPropertyMap.hpp"
 #include "Krystal.Web/Css/Variables/PendingSubstitution.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 
 namespace krys::web::css
 {
@@ -85,7 +85,7 @@ namespace krys::web::css
     return CombineFastHashes(key.Origin, key.ScopeOrdinal, key.CascadeLayerPriority);
   }
 
-  StyleBuilder::StyleBuilder(RenderStyle &style, StyleBuilderContext &&context,
+  StyleBuilder::StyleBuilder(ComputedStyle &style, StyleBuilderContext &&context,
                              const MatchResult &matchResult,
                              PropertyCascade::IncludedProperties &&includedProperties,
                              const HashSet<AnimatableCSSProperty> *animatedProperties,
@@ -397,7 +397,7 @@ namespace krys::web::css
       }
     }
 
-    auto keyword = toApply->IsGlobalKeyword() ? FromValueId<GlobalKeyword>(toApply->ValueId()) : null;
+    auto keyword = toApply->IsGlobalKeyword() ? FromKeywordId<GlobalKeyword>(toApply->KeywordId()) : null;
     bool isInherited = css::IsInheritedProperty(id);
     auto valueType = ValueTypeFor(keyword, isInherited, [&](const PropertyCascade &rollbackCascade)
                                   { return ApplyRollbackCascadeProperty(rollbackCascade, id); });

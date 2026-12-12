@@ -41,9 +41,11 @@
 #include "Krystal.Web/Css/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontWeight.hpp"
+#include "Krystal.Web/Css/Motion/Computed/MotionQueries.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Pseudo/PropertyAllowlist.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/PendingResources.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
@@ -190,8 +192,8 @@ namespace krys::web
         return null;
       }
 
-      auto [rangeValueId, value] = offsets[0];
-      auto rangeName = css::ConvertValueIdToSingleAnimationRangeName(rangeValueId);
+      auto [rangeKeywordId, value] = offsets[0];
+      auto rangeName = css::ConvertKeywordIdToSingleAnimationRangeName(rangeKeywordId);
       if (rangeName == css::computed::SingleAnimationRangeName::Normal)
       {
         return Variant<double, TimelineRangeOffset> {value};
@@ -1164,7 +1166,7 @@ namespace krys::web
       };
 
       const auto &specifiedOffset = keyframe.SpecifiedOffset();
-      css::KeyframeRule::Key key {css::ConvertSingleAnimationRangeNameToValueId(specifiedOffset.Name),
+      css::KeyframeRule::Key key {css::ConvertSingleAnimationRangeNameToKeywordId(specifiedOffset.Name),
                                   specifiedOffset.Value};
 
       for (const auto &keyframeRule : keyframeRules)
@@ -1478,7 +1480,7 @@ namespace krys::web
     return {};
   }
 
-  void KeyframeEffect::UpdateBlendingKeyframes(RenderStyle &elementStyle,
+  void KeyframeEffect::UpdateBlendingKeyframes(css::ComputedStyle &elementStyle,
                                                const css::StyleResolutionContext &resolutionContext) noexcept
   {
     UpdateComputedKeyframeOffsetsIfNeeded();
@@ -1686,7 +1688,7 @@ namespace krys::web
   }
 
   void KeyframeEffect::ComputeStyleOriginatedAnimationBlendingKeyframes(
-    const RenderStyle *oldStyle, const RenderStyle &newStyle,
+    const css::ComputedStyle *oldStyle, const css::ComputedStyle &newStyle,
     const css::StyleResolutionContext &resolutionContext) noexcept
   {
     krys_debug_assert(Animation() && Is<css::StyleOriginatedAnimation>(*Animation()));
@@ -1703,7 +1705,7 @@ namespace krys::web
   }
 
   void KeyframeEffect::ComputeCSSAnimationBlendingKeyframes(
-    const RenderStyle &unanimatedStyle, const css::StyleResolutionContext &resolutionContext) noexcept
+    const css::ComputedStyle &unanimatedStyle, const css::StyleResolutionContext &resolutionContext) noexcept
   {
     krys_debug_assert(Document());
 
@@ -1729,7 +1731,7 @@ namespace krys::web
       // Ensure resource loads for all the frames.
       for (const auto &keyframe : blendingKeyframes)
       {
-        if (auto *style = const_cast<RenderStyle *>(keyframe.Style()))
+        if (auto *style = const_cast<css::ComputedStyle *>(keyframe.Style()))
         {
           css::LoadPendingResources(*style, *Document());
         }
@@ -1746,8 +1748,8 @@ namespace krys::web
     Invalidate();
   }
 
-  void KeyframeEffect::ComputeCSSTransitionBlendingKeyframes(const RenderStyle &oldStyle,
-                                                             const RenderStyle &newStyle) noexcept
+  void KeyframeEffect::ComputeCSSTransitionBlendingKeyframes(const css::ComputedStyle &oldStyle,
+                                                             const css::ComputedStyle &newStyle) noexcept
   {
     krys_debug_assert(Document());
 
@@ -1758,7 +1760,7 @@ namespace krys::web
 
     auto property = DynamicDowncast<css::CSSTransition>(Animation())->Property();
 
-    auto toStyle = RenderStyle::ClonePtr(newStyle);
+    auto toStyle = css::ComputedStyle::ClonePtr(newStyle);
     if (_target)
     {
       css::LoadPendingResources(*toStyle, *Document());
@@ -1766,7 +1768,7 @@ namespace krys::web
 
     BlendingKeyframes blendingKeyframes(_blendingKeyframes.Identifier());
 
-    BlendingKeyframe fromBlendingKeyframe(0, RenderStyle::ClonePtr(oldStyle));
+    BlendingKeyframe fromBlendingKeyframe(0, css::ComputedStyle::ClonePtr(oldStyle));
     fromBlendingKeyframe.AddProperty(property);
     blendingKeyframes.Insert(krys::move(fromBlendingKeyframe));
 
@@ -1964,7 +1966,8 @@ namespace krys::web
   }
 
   EnumSet<AnimationImpact>
-    KeyframeEffect::Apply(RenderStyle &targetStyle, const css::StyleResolutionContext &resolutionContext,
+    KeyframeEffect::Apply(css::ComputedStyle &targetStyle,
+                          const css::StyleResolutionContext &resolutionContext,
                           EndpointInclusiveActiveInterval endpointInclusiveActiveInterval) noexcept
   {
     EnumSet<AnimationImpact> impact;
@@ -2011,7 +2014,7 @@ namespace krys::web
       return false;
     }
 
-    if (_pseudoElementIdentifier && _pseudoElementIdentifier->Type == PseudoElementType::Marker
+    if (_pseudoElementIdentifier && _pseudoElementIdentifier->Type == css::PseudoElementType::Marker
         && !css::IsValidMarkerStyleProperty(property))
     {
       return false;
@@ -2155,7 +2158,7 @@ namespace krys::web
     }
   }
 
-  void KeyframeEffect::GetAnimatedStyle(UniquePtr<RenderStyle> &animatedStyle) noexcept
+  void KeyframeEffect::GetAnimatedStyle(UniquePtr<css::ComputedStyle> &animatedStyle) noexcept
   {
     if (!Renderer() || !Animation())
     {
@@ -2172,11 +2175,11 @@ namespace krys::web
     {
       if (auto *style = TargetStyleable()->LastStyleChangeEventStyle())
       {
-        animatedStyle = RenderStyle::ClonePtr(*style);
+        animatedStyle = css::ComputedStyle::ClonePtr(*style);
       }
       else
       {
-        animatedStyle = RenderStyle::ClonePtr(Renderer()->Style());
+        animatedStyle = css::ComputedStyle::ClonePtr(Renderer()->Style());
       }
     }
 
@@ -2184,7 +2187,7 @@ namespace krys::web
     SetAnimatedPropertiesInStyle(*animatedStyle, computedTiming);
   }
 
-  void KeyframeEffect::SetAnimatedPropertiesInStyle(RenderStyle &targetStyle,
+  void KeyframeEffect::SetAnimatedPropertiesInStyle(css::ComputedStyle &targetStyle,
                                                     const ComputedEffectTiming &computedTiming) const noexcept
   {
     krys_debug_assert(computedTiming.Progress);
@@ -2219,8 +2222,8 @@ namespace krys::web
       return;
     }
 
-    BlendingKeyframe propertySpecificKeyframeWithZeroOffset(0, RenderStyle::ClonePtr(targetStyle));
-    BlendingKeyframe propertySpecificKeyframeWithOneOffset(1, RenderStyle::ClonePtr(targetStyle));
+    BlendingKeyframe propertySpecificKeyframeWithZeroOffset(0, css::ComputedStyle::ClonePtr(targetStyle));
+    BlendingKeyframe propertySpecificKeyframeWithOneOffset(1, css::ComputedStyle::ClonePtr(targetStyle));
 
     for (const auto &property : properties)
     {
@@ -2240,8 +2243,8 @@ namespace krys::web
         continue;
       }
 
-      auto startKeyframeStyle = RenderStyle::Clone(*startBlendingKeyframe->Style());
-      auto endKeyframeStyle = RenderStyle::Clone(*endBlendingKeyframe->Style());
+      auto startKeyframeStyle = css::ComputedStyle::Clone(*startBlendingKeyframe->Style());
+      auto endKeyframeStyle = css::ComputedStyle::Clone(*endBlendingKeyframe->Style());
 
       KeyframeInterpolation::CompositionCallback composeProperty =
         [&](const KeyframeInterpolation::Keyframe &keyframe, krys::CompositeOperation compositeOperation)
@@ -2440,7 +2443,7 @@ namespace krys::web
     {
       if (const auto *lastStyleChangeEventStyle = target->LastStyleChangeEventStyle())
       {
-        if (lastStyleChangeEventStyle->HasOffsetPath())
+        if (css::computed::HasOffsetPath(*lastStyleChangeEventStyle))
         {
           return true;
         }
@@ -2604,7 +2607,7 @@ namespace krys::web
   }
 
   Maybe<KeyframeEffect::RecomputationReason> KeyframeEffect::RecomputeKeyframesIfNecessary(
-    const RenderStyle *previousUnanimatedStyle, const RenderStyle &unanimatedStyle,
+    const css::ComputedStyle *previousUnanimatedStyle, const css::ComputedStyle &unanimatedStyle,
     const css::StyleResolutionContext &resolutionContext) noexcept
   {
     if (_animationType == WebAnimationType::CSSTransition)
@@ -2871,9 +2874,9 @@ namespace krys::web
         if (const auto *lastStyleChangeEventStyle =
               _target->LastStyleChangeEventStyle(_pseudoElementIdentifier))
         {
-          return RenderStyle::ClonePtr(*lastStyleChangeEventStyle);
+          return css::ComputedStyle::ClonePtr(*lastStyleChangeEventStyle);
         }
-        return RenderStyle::ClonePtr(renderer->Style());
+        return css::ComputedStyle::ClonePtr(renderer->Style());
       }();
 
       for (const auto &effect : effectStack->SortedEffects())
@@ -2969,13 +2972,13 @@ namespace krys::web
     return nullptr;
   }
 
-  const RenderStyle &KeyframeEffect::CurrentStyle() const noexcept
+  const css::ComputedStyle &KeyframeEffect::CurrentStyle() const noexcept
   {
     if (auto *renderer = Renderer())
     {
       return renderer->Style();
     }
-    return RenderStyle::DefaultStyleSingleton();
+    return css::ComputedStyle::DefaultStyleSingleton();
   }
 
   bool KeyframeEffect::ComputeExtentOfTransformAnimation(LayoutRect &bounds) const noexcept
@@ -2998,7 +3001,7 @@ namespace krys::web
     TransformOperationData transformOperationData(rendererBox, box);
     LayoutRect cumulativeBounds;
 
-    const auto *unanimatedStyle = [&]() -> const RenderStyle *
+    const auto *unanimatedStyle = [&]() -> const css::ComputedStyle *
     {
       if (auto target = TargetStyleable())
       {
@@ -3010,7 +3013,7 @@ namespace krys::web
       return &box->Style();
     }();
 
-    auto addStyleToCumulativeBounds = [&](const RenderStyle &style)
+    auto addStyleToCumulativeBounds = [&](const css::ComputedStyle &style)
     {
       auto keyframeBounds = bounds;
 
@@ -3060,7 +3063,7 @@ namespace krys::web
         continue;
       }
 
-      auto blendedStyleForKeyframe = RenderStyle::ClonePtr(*unanimatedStyle);
+      auto blendedStyleForKeyframe = css::ComputedStyle::ClonePtr(*unanimatedStyle);
 
       ComputedEffectTiming computedTiming;
       computedTiming.CurrentIteration = 0;
@@ -3481,7 +3484,7 @@ namespace krys::web
         return false;
       }
 
-      auto styleContainsFilter = [](const RenderStyle &style)
+      auto styleContainsFilter = [](const css::ComputedStyle &style)
       {
         return style.Filter().HasReferenceFilter() || style.BackdropFilter().HasReferenceFilter();
       };
@@ -3590,12 +3593,12 @@ namespace krys::web
     }
   }
 
-  void KeyframeEffect::LastStyleChangeEventStyleDidChange(const RenderStyle *previousStyle,
-                                                          const RenderStyle *currentStyle) noexcept
+  void KeyframeEffect::LastStyleChangeEventStyleDidChange(const css::ComputedStyle *previousStyle,
+                                                          const css::ComputedStyle *currentStyle) noexcept
   {
-    auto hasMotionPath = [](const RenderStyle *style)
+    auto hasMotionPath = [](const css::ComputedStyle *style)
     {
-      return style && style->HasOffsetPath();
+      return style && css::computed::HasOffsetPath(*style);
     };
 
     if (hasMotionPath(previousStyle) != hasMotionPath(currentStyle))

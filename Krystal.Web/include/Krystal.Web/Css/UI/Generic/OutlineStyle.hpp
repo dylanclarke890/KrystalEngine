@@ -55,16 +55,16 @@ namespace krys::web::css
   consteval auto EnumKeywords(OutlineStyle) noexcept
   {
     return KeywordTable<OutlineStyle>({
-      {OutlineStyle::Auto, ValueId::Auto},
-      {OutlineStyle::None, ValueId::None},
-      {OutlineStyle::Inset, ValueId::Inset},
-      {OutlineStyle::Groove, ValueId::Groove},
-      {OutlineStyle::Outset, ValueId::Outset},
-      {OutlineStyle::Ridge, ValueId::Ridge},
-      {OutlineStyle::Dotted, ValueId::Dotted},
-      {OutlineStyle::Dashed, ValueId::Dashed},
-      {OutlineStyle::Solid, ValueId::Solid},
-      {OutlineStyle::Double, ValueId::Double},
+      {OutlineStyle::Auto, KeywordId::Auto},
+      {OutlineStyle::None, KeywordId::None},
+      {OutlineStyle::Inset, KeywordId::Inset},
+      {OutlineStyle::Groove, KeywordId::Groove},
+      {OutlineStyle::Outset, KeywordId::Outset},
+      {OutlineStyle::Ridge, KeywordId::Ridge},
+      {OutlineStyle::Dotted, KeywordId::Dotted},
+      {OutlineStyle::Dashed, KeywordId::Dashed},
+      {OutlineStyle::Solid, KeywordId::Solid},
+      {OutlineStyle::Double, KeywordId::Double},
     });
   }
 }

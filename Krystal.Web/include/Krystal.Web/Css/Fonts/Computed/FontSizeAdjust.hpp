@@ -83,7 +83,7 @@ namespace krys::web::css::computed
       return _platform.Value ? Maybe<float> {*_platform.Value} : null;
     }
 
-    KRYS_NODISCARD Maybe<float> ResolvedMetricValue(const RenderStyle &) const noexcept;
+    KRYS_NODISCARD Maybe<float> ResolvedMetricValue(const ComputedStyle &) const noexcept;
 
     KRYS_NODISCARD web::FontSizeAdjust Platform() const noexcept
     {
@@ -109,7 +109,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::FontSizeAdjust>
   {
-    void operator()(StringBuilder &, const computed::FontSizeAdjust &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::FontSizeAdjust &, const ComputedStyle &) noexcept;
   };
 
   // NOTE: `FontSizeAdjust` is special-cased to allow resolution of `from-font`.

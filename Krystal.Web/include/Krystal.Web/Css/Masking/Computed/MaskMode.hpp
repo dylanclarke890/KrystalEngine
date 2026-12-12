@@ -42,9 +42,9 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(MaskMode) noexcept
   {
     return KeywordTable<MaskMode>({
-      {MaskMode::Alpha, ValueId::Alpha},
-      {MaskMode::Luminance, ValueId::Luminance},
-      {MaskMode::MatchSource, ValueId::MatchSource},
+      {MaskMode::Alpha, KeywordId::Alpha},
+      {MaskMode::Luminance, KeywordId::Luminance},
+      {MaskMode::MatchSource, KeywordId::MatchSource},
     });
   }
 }

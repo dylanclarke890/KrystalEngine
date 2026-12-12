@@ -51,11 +51,17 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(Overflow) noexcept
   {
     return KeywordTable<Overflow>({
-      {Overflow::Visible, ValueId::Visible},
-      {Overflow::Hidden, ValueId::Hidden},
-      {Overflow::Clip, ValueId::Clip},
-      {Overflow::Scroll, ValueId::Scroll},
-      {Overflow::Auto, ValueId::Auto},
+      {Overflow::Visible, KeywordId::Visible},
+      {Overflow::Hidden, KeywordId::Hidden},
+      {Overflow::Clip, KeywordId::Clip},
+      {Overflow::Scroll, KeywordId::Scroll},
+      {Overflow::Auto, KeywordId::Auto},
     });
+  }
+
+  /// @brief Whether @p overflow clips the box's content: `hidden`, `scroll` or `clip`.
+  KRYS_NODISCARD constexpr bool IsNonVisibleOverflow(Overflow overflow) noexcept
+  {
+    return overflow == Overflow::Hidden || overflow == Overflow::Scroll || overflow == Overflow::Clip;
   }
 }

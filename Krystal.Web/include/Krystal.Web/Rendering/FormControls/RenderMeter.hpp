@@ -33,7 +33,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderMeter);
 
   public:
-    RenderMeter(HTMLElement &, RenderStyle &&) noexcept;
+    RenderMeter(HTMLElement &, css::ComputedStyle &&) noexcept;
 
     ~RenderMeter() noexcept override;
 

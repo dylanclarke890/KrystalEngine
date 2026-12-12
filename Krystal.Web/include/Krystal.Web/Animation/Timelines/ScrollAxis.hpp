@@ -16,10 +16,10 @@ namespace krys::web
   consteval auto EnumKeywords(ScrollAxis) noexcept
   {
     return css::KeywordTable<ScrollAxis>({
-      {ScrollAxis::Block, css::ValueId::Block},
-      {ScrollAxis::Inline, css::ValueId::Inline},
-      {ScrollAxis::X, css::ValueId::X},
-      {ScrollAxis::Y, css::ValueId::Y},
+      {ScrollAxis::Block, css::KeywordId::Block},
+      {ScrollAxis::Inline, css::KeywordId::Inline},
+      {ScrollAxis::X, css::KeywordId::X},
+      {ScrollAxis::Y, css::KeywordId::Y},
     });
   }
 }

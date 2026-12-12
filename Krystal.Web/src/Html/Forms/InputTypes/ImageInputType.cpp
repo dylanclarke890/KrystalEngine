@@ -1,4 +1,6 @@
 ﻿#include "Krystal.Web/Html/Forms/InputTypes/ImageInputType.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFormElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
@@ -10,7 +12,6 @@
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImageResource.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 #include <limits>
 #include <string>
@@ -42,9 +43,9 @@ namespace krys::web::html
       if (auto *box = DynamicDowncast<RenderBox>(element.Renderer()))
       {
         auto contentRect = box->ContentBoxRect();
-        return static_cast<uint32>(
-          AdjustLayoutUnitForAbsoluteZoom(height ? contentRect.Height() : contentRect.Width(), box->Style())
-            .Round());
+        return static_cast<uint32>(css::used::AdjustLayoutUnitForAbsoluteZoom(
+                                     height ? contentRect.Height() : contentRect.Width(), box->Style())
+                                     .Round());
       }
 
       // 2. Let width and height be 0.
@@ -165,7 +166,7 @@ namespace krys::web::html
     return true;
   }
 
-  RenderPtr<RenderElement> ImageInputType::CreateInputRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> ImageInputType::CreateInputRenderer(css::ComputedStyle &&style) noexcept
   {
     krys_debug_assert(Element());
     return CreateRenderer<RenderImage>(RenderObject::Type::Image, *Element(), krys::move(style));

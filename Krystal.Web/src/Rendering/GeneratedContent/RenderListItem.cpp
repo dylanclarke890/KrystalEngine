@@ -22,23 +22,25 @@
  */
 
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOListElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLUListElement.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD CounterDirectives ListItemDirectives(const RenderStyle &style) noexcept
+    KRYS_NODISCARD css::computed::CounterEffects ListItemDirectives(const css::ComputedStyle &style) noexcept
     {
-      return style.GetCounterDirectives().DirectivesFor(u8"list-item");
+      return style.GetCounters().EffectsOn(u8"list-item");
     }
 
     KRYS_NODISCARD HTMLOListElement *AsOrderedList(Element *element) noexcept
@@ -160,7 +162,7 @@ namespace krys::web
     }
   }
 
-  RenderListItem::RenderListItem(Element &element, RenderStyle &&style) noexcept
+  RenderListItem::RenderListItem(Element &element, css::ComputedStyle &&style) noexcept
       : RenderBlockFlow(Type::ListItem, element, krys::move(style))
   {
     krys_debug_assert(IsRenderListItem());
@@ -183,20 +185,20 @@ namespace krys::web
     _marker = CreateWeakPtr(&marker);
   }
 
-  RenderStyle RenderListItem::ComputeMarkerStyle() const noexcept
+  css::ComputedStyle RenderListItem::ComputeMarkerStyle() const noexcept
   {
     if (!Is<PseudoElement>(GetElement()))
     {
-      if (auto *markerStyle = GetCachedPseudoStyle({PseudoElementType::Marker}, &Style()))
+      if (auto *markerStyle = GetCachedPseudoStyle({css::PseudoElementType::Marker}, &Style()))
       {
-        return RenderStyle::Clone(*markerStyle);
+        return css::ComputedStyle::Clone(*markerStyle);
       }
     }
 
     // The marker always inherits from the list item, regardless of where it might end
     // up (e.g., in some deeply nested line box). See CSS3 spec.
-    auto markerStyle = RenderStyle::Create();
-    markerStyle.InheritFrom(Style());
+    auto markerStyle = css::ComputedStyle::Create();
+    css::Inheritance::Inherit(markerStyle, Style());
 
     // In the case of a ::before or ::after pseudo-element, we manually apply the properties
     // otherwise set in the user-agent stylesheet since we don't support ::before::marker or
@@ -259,16 +261,16 @@ namespace krys::web
     }
 
     int32 defaultIncrement = orderedList && orderedList->IsReversed() ? -1 : 1;
-    auto valueForItem = [&](int32 previousValue, const CounterDirectives &directives)
+    auto valueForItem = [&](int32 previousValue, const css::computed::CounterEffects &directives)
     {
-      if (directives.SetValue)
+      if (directives.Set)
       {
-        return *directives.SetValue;
+        return *directives.Set;
       }
-      int32 increment = directives.IncrementValue.value_or(defaultIncrement);
-      if (directives.ResetValue)
+      int32 increment = directives.Increment.value_or(defaultIncrement);
+      if (directives.Reset)
       {
-        return *directives.ResetValue + increment;
+        return *directives.Reset + increment;
       }
       return previousValue + increment;
     };
@@ -281,9 +283,9 @@ namespace krys::web
       if (list && list->Renderer())
       {
         auto listDirectives = ListItemDirectives(list->Renderer()->Style());
-        if (listDirectives.ResetValue)
+        if (listDirectives.Reset)
         {
-          startValue = *listDirectives.ResetValue;
+          startValue = *listDirectives.Reset;
         }
         else
         {
@@ -302,7 +304,7 @@ namespace krys::web
       auto directives = ListItemDirectives(item->Style());
       item->_value = valueForItem(value, directives);
       // counter-reset creates a new nested counter, so it should not be counted towards the current counter.
-      if (!directives.ResetValue)
+      if (!directives.Reset)
       {
         value = *item->_value;
       }
@@ -318,7 +320,7 @@ namespace krys::web
     }
   }
 
-  void RenderListItem::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderListItem::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBlockFlow::StyleDidChange(diff, oldStyle);
 

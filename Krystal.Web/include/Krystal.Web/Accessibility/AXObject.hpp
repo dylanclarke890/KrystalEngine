@@ -69,6 +69,11 @@
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class AXObject;
@@ -79,7 +84,6 @@ namespace krys::web
   class FrameView;
   class Node;
   class RenderObject;
-  class RenderStyle;
 
   /// @brief Why an accessibility object is being detached from its cache.
   enum class AXDetachmentType : uint8
@@ -314,7 +318,7 @@ namespace krys::web
     KRYS_NODISCARD FrameView *DocumentFrameView() const noexcept;
 
     /// @brief The style of the object's renderer, or else its element's computed style.
-    KRYS_NODISCARD const RenderStyle *Style() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle *Style() const noexcept;
 
     // The tree.
 

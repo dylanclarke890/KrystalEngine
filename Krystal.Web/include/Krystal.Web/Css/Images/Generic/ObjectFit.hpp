@@ -49,11 +49,11 @@ namespace krys::web::css
   consteval auto EnumKeywords(ObjectFit) noexcept
   {
     return KeywordTable<ObjectFit>({
-      {ObjectFit::Fill, ValueId::Fill},
-      {ObjectFit::Contain, ValueId::Contain},
-      {ObjectFit::Cover, ValueId::Cover},
-      {ObjectFit::None, ValueId::None},
-      {ObjectFit::ScaleDown, ValueId::ScaleDown},
+      {ObjectFit::Fill, KeywordId::Fill},
+      {ObjectFit::Contain, KeywordId::Contain},
+      {ObjectFit::Cover, KeywordId::Cover},
+      {ObjectFit::None, KeywordId::None},
+      {ObjectFit::ScaleDown, KeywordId::ScaleDown},
     });
   }
 }

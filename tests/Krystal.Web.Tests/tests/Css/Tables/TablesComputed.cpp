@@ -26,7 +26,7 @@ namespace krys::web::css::tests
     CHECK(pair->Height() == 2_css_px);
     CHECK(Serialised(pair) == "4px 2px");
 
-    CHECK(ComputedStyle::InitialBorderSpacing() == css::computed::BorderSpacing {0_css_px});
+    CHECK(css::computed::InitialBorderSpacing() == css::computed::BorderSpacing {0_css_px});
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style table keywords", "[Style][Values][Tables]")
@@ -35,8 +35,8 @@ namespace krys::web::css::tests
 
     auto roundTrips = []<typename T>(std::initializer_list<T> values)
     {
-      return std::ranges::all_of(values,
-                                 [](T value) { return css::FromValueId<T>(css::ToValueId(value)) == value; });
+      return std::ranges::all_of(values, [](T value)
+                                 { return css::FromKeywordId<T>(css::ToKeywordId(value)) == value; });
     };
 
     SECTION("border-collapse")

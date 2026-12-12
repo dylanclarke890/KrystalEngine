@@ -31,6 +31,11 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class RenderBlock;
@@ -39,7 +44,6 @@ namespace krys::web
   class RenderElement;
   class RenderGrid;
   class RenderObject;
-  class RenderStyle;
   class RenderView;
 
   /// @brief Builds and tears down the render tree: attaches renderers to their parents, wrapping them in the
@@ -157,7 +161,7 @@ namespace krys::web
     void DestroyAndCleanUpAnonymousWrappers(RenderObject &rendererToDestroy,
                                             const RenderElement *subtreeDestroyRoot) noexcept;
 
-    void NormalizeTreeAfterStyleChange(RenderElement &renderer, RenderStyle &oldStyle) noexcept;
+    void NormalizeTreeAfterStyleChange(RenderElement &renderer, css::ComputedStyle &oldStyle) noexcept;
 
   private:
     static void MarkBoxForRelayoutAfterSplit(RenderBoxModelObject &box) noexcept;
@@ -220,7 +224,7 @@ namespace krys::web
 
     KRYS_NODISCARD static RenderPtr<RenderBox>
       CreateAnonymousBoxWithSameTypeAndWithStyle(const RenderBox &renderer,
-                                                 const RenderStyle &style) noexcept;
+                                                 const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD Table &TableBuilder() noexcept
     {

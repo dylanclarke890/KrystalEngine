@@ -29,6 +29,7 @@
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Masking/Specified/GeometryBox.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Rendering/PathOperation.hpp"
@@ -63,7 +64,7 @@ namespace krys::web::css::computed
       return _operation->Ray();
     }
 
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE CSSBoxType ReferenceBox() const noexcept
+    KRYS_NODISCARD KRYS_ALWAYS_INLINE css::computed::GeometryBox ReferenceBox() const noexcept
     {
       return _operation->ReferenceBox();
     }
@@ -73,7 +74,7 @@ namespace krys::web::css::computed
     {
       auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
 
-      if (ReferenceBox() == CSSBoxType::BoxMissing)
+      if (ReferenceBox() == css::computed::GeometryBox::BoxMissing)
       {
         return visitor(Ray());
       }
@@ -116,7 +117,7 @@ namespace krys::web::css::computed
       return _operation->Fragment();
     }
 
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE CSSBoxType ReferenceBox() const noexcept
+    KRYS_NODISCARD KRYS_ALWAYS_INLINE css::computed::GeometryBox ReferenceBox() const noexcept
     {
       return _operation->ReferenceBox();
     }
@@ -126,7 +127,7 @@ namespace krys::web::css::computed
     {
       auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
 
-      if (ReferenceBox() == CSSBoxType::BoxMissing)
+      if (ReferenceBox() == css::computed::GeometryBox::BoxMissing)
       {
         return visitor(Url());
       }
@@ -163,7 +164,7 @@ namespace krys::web::css::computed
       return _operation->GetShape();
     }
 
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE CSSBoxType ReferenceBox() const noexcept
+    KRYS_NODISCARD KRYS_ALWAYS_INLINE css::computed::GeometryBox ReferenceBox() const noexcept
     {
       return _operation->ReferenceBox();
     }
@@ -173,7 +174,7 @@ namespace krys::web::css::computed
     {
       auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
 
-      if (ReferenceBox() == CSSBoxType::BoxMissing)
+      if (ReferenceBox() == css::computed::GeometryBox::BoxMissing)
       {
         return visitor(GetShape());
       }
@@ -205,7 +206,7 @@ namespace krys::web::css::computed
     {
     }
 
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE CSSBoxType ReferenceBox() const noexcept
+    KRYS_NODISCARD KRYS_ALWAYS_INLINE css::computed::GeometryBox ReferenceBox() const noexcept
     {
       return _operation->ReferenceBox();
     }
@@ -269,10 +270,10 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   /// @brief The reference box a `<geometry-box>` names.
-  KRYS_NODISCARD CSSBoxType ToCSSBoxType(const specified::GeometryBox &box) noexcept;
+  KRYS_NODISCARD css::computed::GeometryBox ToCSSBoxType(const specified::GeometryBox &box) noexcept;
 
-  /// @brief The `<geometry-box>` naming @p box, or none for `CSSBoxType::BoxMissing`.
-  KRYS_NODISCARD Maybe<specified::GeometryBox> ToGeometryBox(CSSBoxType box) noexcept;
+  /// @brief The `<geometry-box>` naming @p box, or none for `css::computed::GeometryBox::BoxMissing`.
+  KRYS_NODISCARD Maybe<specified::GeometryBox> ToGeometryBox(css::computed::GeometryBox box) noexcept;
 
   /// @brief The path of a `<url>` referencing an SVG element in the tree scope of @p state's element.
   // FIXME: References aren't hooked up to support remote URLs yet, so only document-local ones work.

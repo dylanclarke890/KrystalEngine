@@ -59,35 +59,35 @@ namespace krys::web::layout
     KRYS_NODISCARD static bool IsEligibleForSimplifiedInlineLayoutByStyle(const Box &box) noexcept;
 
   private:
-    KRYS_NODISCARD InlineItemPosition PlaceInlineTextContent(const RenderStyle &rootStyle,
+    KRYS_NODISCARD InlineItemPosition PlaceInlineTextContent(const css::ComputedStyle &rootStyle,
                                                              const InlineItemRange &layoutRange) noexcept;
 
     KRYS_NODISCARD InlineItemPosition PlaceNonWrappingInlineTextContent(
-      const RenderStyle &rootStyle, const InlineItemRange &layoutRange) noexcept;
+      const css::ComputedStyle &rootStyle, const InlineItemRange &layoutRange) noexcept;
 
     KRYS_NODISCARD Maybe<LineLayoutResult>
       PlaceSingleCharacterContentIfApplicable(const LineInput &lineInput,
                                               bool isFirstFormattedLineCandidate) noexcept;
 
     KRYS_NODISCARD TextOnlyLineBreakResult HandleOverflowingTextContent(
-      const RenderStyle &rootStyle, const InlineContentBreaker::ContinuousContent &candidateContent,
+      const css::ComputedStyle &rootStyle, const InlineContentBreaker::ContinuousContent &candidateContent,
       const InlineItemRange &layoutRange) noexcept;
 
-    KRYS_NODISCARD TextOnlyLineBreakResult
-      CommitCandidateContent(const RenderStyle &rootStyle, const CandidateTextContent &candidateContent,
-                             const InlineItemRange &layoutRange) noexcept;
+    KRYS_NODISCARD TextOnlyLineBreakResult CommitCandidateContent(
+      const css::ComputedStyle &rootStyle, const CandidateTextContent &candidateContent,
+      const InlineItemRange &layoutRange) noexcept;
 
     void Initialize(const InlineItemRange &layoutRange, const InlineRect &initialLogicalRect,
                     const Maybe<PreviousLine> &previousLine, bool isFirstFormattedLineCandidate) noexcept;
 
-    void HandleLineEnding(const RenderStyle &rootStyle, InlineItemPosition placedContentEnd,
+    void HandleLineEnding(const css::ComputedStyle &rootStyle, InlineItemPosition placedContentEnd,
                           size_t layoutRangeEndIndex) noexcept;
 
-    KRYS_NODISCARD size_t RevertToTrailingItem(const RenderStyle &rootStyle,
+    KRYS_NODISCARD size_t RevertToTrailingItem(const css::ComputedStyle &rootStyle,
                                                const InlineItemRange &layoutRange,
                                                const InlineTextItem &trailingInlineItem) noexcept;
 
-    KRYS_NODISCARD size_t RevertToLastNonOverflowingItem(const RenderStyle &rootStyle,
+    KRYS_NODISCARD size_t RevertToLastNonOverflowingItem(const css::ComputedStyle &rootStyle,
                                                          const InlineItemRange &layoutRange) noexcept;
 
     KRYS_NODISCARD InlineLayoutUnit AvailableWidth() const noexcept;

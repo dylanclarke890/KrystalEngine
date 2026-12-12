@@ -133,7 +133,7 @@ namespace krys::web::css::specified
     using To = ToPosition;
     using By = ByCoordinatePair;
 
-    constexpr static auto Name = ValueId::Move;
+    constexpr static auto Name = KeywordId::Move;
 
     Variant<To, By> ToBy;
 
@@ -150,7 +150,7 @@ namespace krys::web::css::specified
     using To = ToPosition;
     using By = ByCoordinatePair;
 
-    constexpr static auto Name = ValueId::Line;
+    constexpr static auto Name = KeywordId::Line;
 
     Variant<To, By> ToBy;
 
@@ -165,7 +165,7 @@ namespace krys::web::css::specified
   // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2426552611
   struct HLineCommand
   {
-    constexpr static auto Name = ValueId::Hline;
+    constexpr static auto Name = KeywordId::Hline;
 
     struct To
     {
@@ -200,7 +200,7 @@ namespace krys::web::css::specified
   // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2426552611
   struct VLineCommand
   {
-    constexpr static auto Name = ValueId::Vline;
+    constexpr static auto Name = KeywordId::Vline;
 
     struct To
     {
@@ -236,7 +236,7 @@ namespace krys::web::css::specified
   // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
   struct CurveCommand
   {
-    constexpr static auto Name = ValueId::Curve;
+    constexpr static auto Name = KeywordId::Curve;
 
     struct To
     {
@@ -307,7 +307,7 @@ namespace krys::web::css::specified
   // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
   struct SmoothCommand
   {
-    constexpr static auto Name = ValueId::Smooth;
+    constexpr static auto Name = KeywordId::Smooth;
 
     struct To
     {
@@ -372,7 +372,7 @@ namespace krys::web::css::specified
     using By = ByCoordinatePair;
     using SizeOfEllipse = SpaceSeparated<Coalescing<WidthAndHeight<LengthPercentage<>>>>;
 
-    constexpr static auto Name = ValueId::Arc;
+    constexpr static auto Name = KeywordId::Arc;
 
     Variant<To, By> ToBy;
     SizeOfEllipse Size;
@@ -433,7 +433,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Shape &) const noexcept = default;
   };
 
-  using ShapeFunction = FunctionNotation<ValueId::Shape, Shape>;
+  using ShapeFunction = FunctionNotation<KeywordId::Shape, Shape>;
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const Shape &value) noexcept

@@ -4,10 +4,10 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::css::tests
 {
@@ -54,7 +54,7 @@ namespace krys::web::css::tests
     {
       Apply(PropertyId::Opacity, u8"0.5");
       ApplyInitial(PropertyId::Opacity);
-      CHECK(Style.Opacity() == ComputedStyle::InitialOpacity());
+      CHECK(Style.Opacity() == css::computed::InitialOpacity());
     }
 
     SECTION("The parent's value")
@@ -72,18 +72,18 @@ namespace krys::web::css::tests
 
     SECTION("Fast path inherited properties disallow fast path inheritance")
     {
-      CHECK_FALSE(Style.DisallowsFastPathInheritance());
+      CHECK_FALSE(Style.DisallowsInheritanceFastPath());
       Apply(PropertyId::Opacity, u8"0.5");
-      CHECK_FALSE(Style.DisallowsFastPathInheritance());
+      CHECK_FALSE(Style.DisallowsInheritanceFastPath());
       Apply(PropertyId::Visibility, u8"hidden");
-      CHECK(Style.DisallowsFastPathInheritance());
+      CHECK(Style.DisallowsInheritanceFastPath());
     }
 
     SECTION("The invalid id is ignored")
     {
       ApplyLonghand(PropertyId::Invalid, *State,
                     css::Property(PropertyId::Opacity, css::GlobalKeyword::Initial), ApplyValueType::Initial);
-      CHECK(Style.Opacity() == ComputedStyle::InitialOpacity());
+      CHECK(Style.Opacity() == css::computed::InitialOpacity());
     }
   }
 
@@ -107,9 +107,9 @@ namespace krys::web::css::tests
     SECTION("A system font keyword applies the initial value")
     {
       Apply(PropertyId::FontWeight, u8"bold");
-      Apply(css::Property::CreateSystemFont(PropertyId::FontWeight, css::ValueId::Caption),
+      Apply(css::Property::CreateSystemFont(PropertyId::FontWeight, css::KeywordId::Caption),
             ApplyValueType::Value);
-      CHECK(Style.FontWeight() == ComputedStyle::InitialFontWeight());
+      CHECK(Style.FontWeight() == css::computed::InitialFontWeight());
     }
   }
 

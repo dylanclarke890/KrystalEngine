@@ -58,7 +58,7 @@ namespace krys::web
 
     void RemoveInvalidDescendant(const HTMLElement &formControlElement) noexcept;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
     KRYS_NODISCARD bool IsDisabledFormControl() const noexcept final;
 

@@ -25,24 +25,25 @@
 
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
 
 namespace krys::web
 {
-  RenderTableRow::RenderTableRow(Element &element, RenderStyle &&style) noexcept
+  RenderTableRow::RenderTableRow(Element &element, css::ComputedStyle &&style) noexcept
       : RenderBox(Type::TableRow, element, krys::move(style))
   {
     SetInline(false);
     krys_debug_assert(IsRenderTableRow());
   }
 
-  RenderTableRow::RenderTableRow(Document &document, RenderStyle &&style) noexcept
+  RenderTableRow::RenderTableRow(Document &document, css::ComputedStyle &&style) noexcept
       : RenderBox(Type::TableRow, document, krys::move(style))
   {
     SetInline(false);
@@ -103,7 +104,8 @@ namespace krys::web
     Section()->SetNeedsCellRecalc();
   }
 
-  static bool BorderWidthChanged(const RenderStyle *oldStyle, const RenderStyle *newStyle) noexcept
+  static bool BorderWidthChanged(const css::ComputedStyle *oldStyle,
+                                 const css::ComputedStyle *newStyle) noexcept
   {
     return oldStyle->BorderLeftWidth() != newStyle->BorderLeftWidth()
            || oldStyle->BorderTopWidth() != newStyle->BorderTopWidth()
@@ -111,7 +113,7 @@ namespace krys::web
            || oldStyle->BorderBottomWidth() != newStyle->BorderBottomWidth();
   }
 
-  void RenderTableRow::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderTableRow::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     krys_debug_assert(Style().Display() == css::computed::Display::TableRow);
 
@@ -157,17 +159,17 @@ namespace krys::web
     }
   }
 
-  const BorderValue &RenderTableRow::BorderAdjoiningTableStart() const noexcept
+  const css::computed::BorderSide &RenderTableRow::BorderAdjoiningTableStart() const noexcept
   {
     return Style().BorderStart(Table()->GetWritingMode());
   }
 
-  const BorderValue &RenderTableRow::BorderAdjoiningTableEnd() const noexcept
+  const css::computed::BorderSide &RenderTableRow::BorderAdjoiningTableEnd() const noexcept
   {
     return Style().BorderEnd(Table()->GetWritingMode());
   }
 
-  const BorderValue &
+  const css::computed::BorderSide &
     RenderTableRow::BorderAdjoiningStartCell(KRYS_MAYBE_UNUSED const RenderTableCell &cell) const noexcept
   {
 #if KRYS_DEBUG
@@ -177,7 +179,7 @@ namespace krys::web
     return Style().BorderStart(Table()->GetWritingMode());
   }
 
-  const BorderValue &
+  const css::computed::BorderSide &
     RenderTableRow::BorderAdjoiningEndCell(KRYS_MAYBE_UNUSED const RenderTableCell &cell) const noexcept
   {
 #if KRYS_DEBUG
@@ -258,7 +260,7 @@ namespace krys::web
   {
     PaintPhase paintPhase = paintInfo.Phase;
     if ((paintPhase == PaintPhase::Outline || paintPhase == PaintPhase::SelfOutline)
-        && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       auto adjustedPaintOffset = paintOffset + Location();
       PaintOutline(paintInfo, LayoutRect(adjustedPaintOffset, Size()));

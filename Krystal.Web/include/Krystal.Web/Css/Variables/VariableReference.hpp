@@ -38,7 +38,7 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Variables/VariableData.hpp"
 
 namespace krys::web::css
@@ -57,7 +57,7 @@ namespace krys::web::css
     struct SimpleReference
     {
       CSSOMStringAtom Name;
-      ValueId FunctionId;
+      KeywordId FunctionId;
     };
 
     enum class FallbackResult : uint8
@@ -115,11 +115,11 @@ namespace krys::web::css
     KRYS_NODISCARD Maybe<List<Token>> ResolveTokenRange(TokenRange range,
                                                         StyleBuilder &builder) const noexcept;
 
-    KRYS_NODISCARD bool ResolveVariableReference(TokenRange range, ValueId functionId, List<Token> &tokens,
+    KRYS_NODISCARD bool ResolveVariableReference(TokenRange range, KeywordId functionId, List<Token> &tokens,
                                                  StyleBuilder &builder) const noexcept;
 
     KRYS_NODISCARD Pair<FallbackResult, List<Token>>
-      ResolveVariableFallback(const CSSOMStringAtom &variableName, TokenRange range, ValueId functionId,
+      ResolveVariableFallback(const CSSOMStringAtom &variableName, TokenRange range, KeywordId functionId,
                               StyleBuilder &builder) const noexcept;
 
     void CacheSimpleReference() noexcept;

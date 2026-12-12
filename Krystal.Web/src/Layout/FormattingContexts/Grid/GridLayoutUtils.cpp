@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/PlacedGridItem.hpp"
@@ -90,8 +91,8 @@ namespace krys::web::layout::grid_layout_utils
       // while still respecting the constraints imposed by min-height/min-width/max-height/max-width.
       const auto &marginStart = inlineAxisSizes.MarginStart;
       const auto &marginEnd = inlineAxisSizes.MarginEnd;
-      auto isStretched =
-        alignmentPosition == ItemPosition::Normal || alignmentPosition == ItemPosition::Stretch;
+      auto isStretched = alignmentPosition == css::computed::ItemPosition::Normal
+                         || alignmentPosition == css::computed::ItemPosition::Stretch;
       if (isStretched && !placedGridItem.HasPreferredAspectRatio() && !placedGridItem.IsReplacedElement()
           && !marginStart.IsAuto() && !marginEnd.IsAuto())
       {

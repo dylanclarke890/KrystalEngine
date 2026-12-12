@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::tests
 {
@@ -149,9 +149,9 @@ namespace krys::web::tests
     CHECK_FALSE(keyframes.HasKeyframeNotUsingRangeOffset());
 
     // Width had a 0% keyframe before; with no 0% keyframe now, its 0% keyframe is implicit.
-    BlendingKeyframe to(1, RenderStyle::CreatePtr());
+    BlendingKeyframe to(1, css::ComputedStyle::CreatePtr());
     to.AddProperty(css::PropertyId::Width);
-    BlendingKeyframe middle(0.5, RenderStyle::CreatePtr());
+    BlendingKeyframe middle(0.5, css::ComputedStyle::CreatePtr());
     middle.AddProperty(css::PropertyId::Opacity);
     keyframes.Insert(krys::move(to));
     keyframes.Insert(krys::move(middle));
@@ -166,7 +166,7 @@ namespace krys::web::tests
 
     auto keyframe = [](double offset, css::PropertyId property)
     {
-      BlendingKeyframe result(offset, RenderStyle::CreatePtr());
+      BlendingKeyframe result(offset, css::ComputedStyle::CreatePtr());
       result.AddProperty(property);
       return result;
     };

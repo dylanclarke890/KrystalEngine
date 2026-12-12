@@ -11,7 +11,7 @@ namespace krys::web::css::traits
   {
     auto copy = tokens;
     auto position = css::Parse<LegacyPosition>(copy, state, options);
-    if (!parse_property::ConsumeIdent<ValueId::Legacy>(copy))
+    if (!parse_property::ConsumeIdent<KeywordId::Legacy>(copy))
     {
       return null;
     }

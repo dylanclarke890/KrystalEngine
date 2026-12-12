@@ -140,7 +140,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr static computed::RepeatStyle InitialRepeat() noexcept
     {
-      return {.Values {web::FillRepeat::Repeat, web::FillRepeat::Repeat}};
+      return {.Values {css::computed::FillRepeat::Repeat, css::computed::FillRepeat::Repeat}};
     }
 
     KRYS_NODISCARD constexpr static computed::FillAttachment InitialAttachment() noexcept
@@ -176,7 +176,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool HasRepeatXY() const noexcept
     {
-      return _repeat == web::FillRepeat::Repeat;
+      return _repeat == css::computed::FillRepeat::Repeat;
     }
 
     KRYS_NODISCARD bool operator==(const BackgroundLayer &) const noexcept = default;

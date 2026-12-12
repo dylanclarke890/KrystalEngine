@@ -40,7 +40,7 @@ namespace krys::web::css::traits
                                                       const NumberParsingOptions &) noexcept
   {
     using specified::SingleAnimationName;
-    if (parse_property::ConsumeIdent<ValueId::None>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::None>(tokens))
     {
       return SingleAnimationName {keywords::None {}};
     }
@@ -51,8 +51,8 @@ namespace krys::web::css::traits
 
       // A string that is a valid <custom-ident> other than `none` becomes one.
       CSSOMStringAtom name {token.IdentCodePoints()};
-      auto valueId = ValueIdFromName(token.IdentCodePoints());
-      if (IsValidCustomIdentifier(valueId) && valueId != ValueId::None)
+      auto keywordId = KeywordIdFromName(token.IdentCodePoints());
+      if (IsValidCustomIdentifier(keywordId) && keywordId != KeywordId::None)
       {
         return SingleAnimationName {CustomIdentifier {krys::move(name)}};
       }

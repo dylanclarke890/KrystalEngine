@@ -3,11 +3,11 @@
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/StyleTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassStateInvalidation.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css::tests
 {
@@ -219,7 +219,7 @@ namespace krys::web::css::tests
       auto &b1 = fixture.ById(u8"b1");
       auto width = [&](Element &element)
       {
-        auto *style = element.GetRenderStyle();
+        auto *style = element.BoxStyle();
         REQUIRE(style);
         return ResolverFixture::Serialised(*style, style->Width());
       };
@@ -244,7 +244,7 @@ namespace krys::web::css::tests
       auto &t = fixture.ById(u8"t");
       auto height = [&]
       {
-        auto *style = t.GetRenderStyle();
+        auto *style = t.BoxStyle();
         REQUIRE(style);
         return ResolverFixture::Serialised(*style, style->Height());
       };

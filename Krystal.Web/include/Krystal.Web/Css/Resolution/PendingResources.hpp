@@ -25,15 +25,19 @@
 
 #pragma once
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Document;
-  class RenderStyle;
 }
 
 namespace krys::web::css
 {
   /// @brief Starts loading the images @p style uses that haven't loaded (backgrounds, generated content,
   /// cursors, list markers, border images, masks and `shape-outside`), and its first line style's.
-  void LoadPendingResources(RenderStyle &, web::Document &) noexcept;
+  void LoadPendingResources(ComputedStyle &, web::Document &) noexcept;
 }

@@ -47,9 +47,9 @@ namespace krys::web::css
   consteval auto EnumKeywords(FlexWrap) noexcept
   {
     return KeywordTable<FlexWrap>({
-      {FlexWrap::NoWrap, ValueId::Nowrap},
-      {FlexWrap::Wrap, ValueId::Wrap},
-      {FlexWrap::Reverse, ValueId::WrapReverse},
+      {FlexWrap::NoWrap, KeywordId::Nowrap},
+      {FlexWrap::Wrap, KeywordId::Wrap},
+      {FlexWrap::Reverse, KeywordId::WrapReverse},
     });
   }
 }

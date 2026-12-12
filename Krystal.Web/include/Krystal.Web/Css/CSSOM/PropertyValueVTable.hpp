@@ -18,7 +18,7 @@ namespace krys::web::css
   struct ComputedStyleDependencies;
 
   enum class PropertyId : uint16;
-  enum class ValueId : uint16;
+  enum class KeywordId : uint16;
 
   /// @brief What a declaration does with a value of its property's specified type, which it finds from the
   /// property's id. The functions are given the payloads of declarations of the type.
@@ -40,7 +40,7 @@ namespace krys::web::css
 
     CSSOMString (*CssText)(const std::byte *) noexcept;
     bool (*Equals)(const std::byte *, const std::byte *) noexcept;
-    ValueId (*Keyword)(const std::byte *) noexcept;
+    KeywordId (*Keyword)(const std::byte *) noexcept;
     Maybe<ValueNumber> (*Number)(const std::byte *) noexcept;
     bool (*MayDependOnBaseUrl)(const std::byte *) noexcept;
     bool (*TraverseSubresources)(const std::byte *, const Func<bool(const CachedResource &)> &) noexcept;

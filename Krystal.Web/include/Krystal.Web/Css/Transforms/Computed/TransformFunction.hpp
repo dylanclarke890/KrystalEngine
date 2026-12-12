@@ -42,11 +42,11 @@
 namespace krys::web
 {
   struct BlendingContext;
-  class RenderStyle;
 }
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   class StyleBuilderState;
 }
 
@@ -62,13 +62,13 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::TransformFunction>
   {
-    void operator()(StringBuilder &, const computed::TransformFunction &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::TransformFunction &, const ComputedStyle &) noexcept;
   };
 
   template <>
   struct Serialise<TransformationMatrix>
   {
-    void operator()(StringBuilder &, const TransformationMatrix &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const TransformationMatrix &, const ComputedStyle &) noexcept;
   };
 
   /// @brief A `matrix()`, or a `matrix3d()` if it isn't affine.

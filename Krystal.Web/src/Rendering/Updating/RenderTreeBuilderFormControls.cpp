@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilderFormControls.hpp"
 #include "Krystal.Web/Css/Content/Computed/Content.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
@@ -116,11 +117,11 @@ namespace krys::web
       return;
     }
 
-    auto type = PseudoElementType::Checkmark;
+    auto type = css::PseudoElementType::Checkmark;
     bool usesBaseAppearance = false;
     if (auto *select = DynamicDowncast<HTMLSelectElement>(*element))
     {
-      type = PseudoElementType::PickerIcon;
+      type = css::PseudoElementType::PickerIcon;
       usesBaseAppearance = select->ContentsUseBaseAppearance();
     }
     else if (auto *option = DynamicDowncast<HTMLOptionElement>(*element))
@@ -152,7 +153,7 @@ namespace krys::web
     // Kept while its content stays: an animation or transition of it goes on from frame to frame.
     if (existing && isNeeded && existing->Style().Content() == style->Content())
     {
-      existing->SetStyle(RenderStyle::Clone(*style));
+      existing->SetStyle(css::ComputedStyle::Clone(*style));
       return;
     }
     if (existing)
@@ -164,13 +165,13 @@ namespace krys::web
       return;
     }
 
-    auto generated = web::CreateRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow,
-                                                          renderer.GetDocument(), RenderStyle::Clone(*style));
+    auto generated = web::CreateRenderer<RenderBlockFlow>(
+      RenderObject::Type::BlockFlow, renderer.GetDocument(), css::ComputedStyle::Clone(*style));
     generated->InitializeStyle();
     auto &generatedRenderer = *generated;
     // A checkmark comes before the option's contents, and an icon after the select's.
     _builder.Attach(renderer, krys::move(generated),
-                    type == PseudoElementType::Checkmark ? renderer.FirstChild() : nullptr);
+                    type == css::PseudoElementType::Checkmark ? renderer.FirstChild() : nullptr);
     RenderTreeUpdater::CreateContentRenderers(_builder, generatedRenderer, generatedRenderer.Style());
   }
 }

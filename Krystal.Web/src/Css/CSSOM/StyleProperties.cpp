@@ -7,7 +7,7 @@
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Variables/PendingSubstitution.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include <algorithm>
@@ -105,10 +105,10 @@ namespace krys::web::css
     return parse_property::DeprecatedParseColorRawWithoutContext(declaration->CssText());
   }
 
-  Maybe<ValueId> StyleProperties::PropertyAsValueId(PropertyId property) const noexcept
+  Maybe<KeywordId> StyleProperties::PropertyAsKeywordId(PropertyId property) const noexcept
   {
     auto declaration = GetProperty(property);
-    return declaration ? Maybe<ValueId> {declaration->SerialisedValueId()} : null;
+    return declaration ? Maybe<KeywordId> {declaration->SerialisedKeywordId()} : null;
   }
 
   bool StyleProperties::PropertyIsImportant(PropertyId property) const noexcept

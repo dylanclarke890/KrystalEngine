@@ -51,12 +51,12 @@ namespace krys::web::css
   consteval auto EnumKeywords(LineBreak) noexcept
   {
     return KeywordTable<LineBreak>({
-      {LineBreak::Auto, ValueId::Auto},
-      {LineBreak::Loose, ValueId::Loose},
-      {LineBreak::Normal, ValueId::Normal},
-      {LineBreak::Strict, ValueId::Strict},
-      {LineBreak::InternalAfterWhiteSpace, ValueId::InternalAfterWhiteSpace},
-      {LineBreak::Anywhere, ValueId::Anywhere},
+      {LineBreak::Auto, KeywordId::Auto},
+      {LineBreak::Loose, KeywordId::Loose},
+      {LineBreak::Normal, KeywordId::Normal},
+      {LineBreak::Strict, KeywordId::Strict},
+      {LineBreak::InternalAfterWhiteSpace, KeywordId::InternalAfterWhiteSpace},
+      {LineBreak::Anywhere, KeywordId::Anywhere},
     });
   }
 }

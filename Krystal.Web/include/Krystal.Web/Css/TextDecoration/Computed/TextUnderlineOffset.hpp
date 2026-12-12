@@ -40,7 +40,7 @@ namespace krys::web::css::computed
       return HoldsAlternative<keywords::Auto>();
     }
 
-    KRYS_NODISCARD float Resolve(const RenderStyle &, float autoValue = 0.0f) const noexcept;
+    KRYS_NODISCARD float Resolve(const ComputedStyle &, float autoValue = 0.0f) const noexcept;
   };
 }
 

@@ -25,13 +25,15 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBoxBuilder.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Inline/Computed/TextEdge.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBoxVerticalAligner.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Ruby/RubyFormattingContext.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout
 {
@@ -54,22 +56,23 @@ namespace krys::web::layout
       return inlineBox.GetLineFitEdge().IsLeading();
     }
 
-    KRYS_NODISCARD InlineLayoutUnit AscentForTextEdgeOver(TextEdgeOver textEdgeOver,
+    KRYS_NODISCARD InlineLayoutUnit AscentForTextEdgeOver(css::computed::TextEdgeOver textEdgeOver,
                                                           const FontMetrics &fontMetrics,
                                                           FontBaseline fontBaseline,
                                                           const InlineLevelBox &inlineBox) noexcept
     {
       switch (textEdgeOver)
       {
-        case TextEdgeOver::Text: return InlineFormattingUtils::Ascent(fontMetrics, fontBaseline, inlineBox);
-        case TextEdgeOver::Cap:
+        case css::computed::TextEdgeOver::Text:
+          return InlineFormattingUtils::Ascent(fontMetrics, fontBaseline, inlineBox);
+        case css::computed::TextEdgeOver::Cap:
           return InlineFormattingUtils::SnapToInt(fontMetrics.CapHeight.value_or(0.f), inlineBox);
-        case TextEdgeOver::Ex:
+        case css::computed::TextEdgeOver::Ex:
           return InlineFormattingUtils::SnapToInt(fontMetrics.XHeight.value_or(0.f), inlineBox);
         // NOLINTNEXTLINE(bugprone-branch-clone): IdeographicInk is still to do.
-        case TextEdgeOver::Ideographic:
+        case css::computed::TextEdgeOver::Ideographic:
           return InlineFormattingUtils::Ascent(fontMetrics, FontBaseline::Ideographic, inlineBox);
-        case TextEdgeOver::IdeographicInk:
+        case css::computed::TextEdgeOver::IdeographicInk:
           // FIXME: Not implemented yet.
           return InlineFormattingUtils::Ascent(fontMetrics, FontBaseline::Ideographic, inlineBox);
       }
@@ -77,19 +80,20 @@ namespace krys::web::layout
       return {};
     }
 
-    KRYS_NODISCARD InlineLayoutUnit DescentForTextEdgeUnder(TextEdgeUnder textEdgeUnder,
+    KRYS_NODISCARD InlineLayoutUnit DescentForTextEdgeUnder(css::computed::TextEdgeUnder textEdgeUnder,
                                                             const FontMetrics &fontMetrics,
                                                             FontBaseline fontBaseline,
                                                             const InlineLevelBox &inlineBox) noexcept
     {
       switch (textEdgeUnder)
       {
-        case TextEdgeUnder::Text:       return InlineFormattingUtils::Descent(fontMetrics, fontBaseline, inlineBox);
-        case TextEdgeUnder::Alphabetic: return 0.f;
+        case css::computed::TextEdgeUnder::Text:
+          return InlineFormattingUtils::Descent(fontMetrics, fontBaseline, inlineBox);
+        case css::computed::TextEdgeUnder::Alphabetic: return 0.f;
         // NOLINTNEXTLINE(bugprone-branch-clone): IdeographicInk is still to do.
-        case TextEdgeUnder::Ideographic:
+        case css::computed::TextEdgeUnder::Ideographic:
           return InlineFormattingUtils::Descent(fontMetrics, FontBaseline::Ideographic, inlineBox);
-        case TextEdgeUnder::IdeographicInk:
+        case css::computed::TextEdgeUnder::IdeographicInk:
           // FIXME: Not implemented yet.
           return InlineFormattingUtils::Descent(fontMetrics, FontBaseline::Ideographic, inlineBox);
       }
@@ -176,7 +180,8 @@ namespace krys::web::layout
       {
         return *edgePair;
       }
-      return css::computed::TextEdgePair {TextEdgeOver::Text, TextEdgeUnder::Text};
+      return css::computed::TextEdgePair {css::computed::TextEdgeOver::Text,
+                                          css::computed::TextEdgeUnder::Text};
     }
   }
 
@@ -191,7 +196,7 @@ namespace krys::web::layout
     return GetFormattingContext().Root();
   }
 
-  const RenderStyle &LineBoxBuilder::RootStyle() const noexcept
+  const css::ComputedStyle &LineBoxBuilder::RootStyle() const noexcept
   {
     return IsFirstFormattedLine() ? RootBox().FirstLineStyle() : RootBox().Style();
   }
@@ -273,7 +278,7 @@ namespace krys::web::layout
 
   TextUtil::FallbackFontList LineBoxBuilder::CollectFallbackFonts(const InlineLevelBox &parentInlineBox,
                                                                   const Line::Run &run,
-                                                                  const RenderStyle &style) noexcept
+                                                                  const css::ComputedStyle &style) noexcept
   {
     krys_debug_assert(parentInlineBox.IsInlineBox());
     auto &inlineTextBox = Downcast<InlineTextBox>(run.LayoutBox());
@@ -529,8 +534,8 @@ namespace krys::web::layout
           // The baseline of an 'inline-block' is the baseline of its last line box in the normal flow, unless
           // it has either no in-flow line boxes or if its 'overflow' property has a computed value other than
           // 'visible', in which case the baseline is the bottom margin edge.
-          auto synthesizeBaseline =
-            !layoutBox.EstablishesInlineFormattingContext() || !layoutBox.Style().IsOverflowVisible();
+          auto synthesizeBaseline = !layoutBox.EstablishesInlineFormattingContext()
+                                    || !css::computed::IsOverflowVisible(layoutBox.Style());
           if (synthesizeBaseline)
           {
             return marginBoxHeight.ToFloat();
@@ -552,7 +557,7 @@ namespace krys::web::layout
     auto &rootInlineBox = lineBox.RootInlineBox();
     SetVerticalPropertiesForInlineLevelBox(lineBox, rootInlineBox);
 
-    auto styleToUse = [&](const Box &layoutBox) -> const RenderStyle &
+    auto styleToUse = [&](const Box &layoutBox) -> const css::ComputedStyle &
     {
       return IsFirstFormattedLine() ? layoutBox.FirstLineStyle() : layoutBox.Style();
     };
@@ -827,7 +832,7 @@ namespace krys::web::layout
 
     auto lineNeedsIdeographicBaseline = [&]
     {
-      auto styleToUse = [&](const InlineLevelBox &inlineLevelBox) -> const RenderStyle &
+      auto styleToUse = [&](const InlineLevelBox &inlineLevelBox) -> const css::ComputedStyle &
       {
         return IsFirstFormattedLine() ? inlineLevelBox.LayoutBox().FirstLineStyle()
                                       : inlineLevelBox.LayoutBox().Style();
@@ -838,7 +843,7 @@ namespace krys::web::layout
         return false;
       }
 
-      auto primaryFontRequiresIdeographicBaseline = [&](const RenderStyle &style)
+      auto primaryFontRequiresIdeographicBaseline = [&](const css::ComputedStyle &style)
       {
         return style.GetFontDescription().Orientation == FontOrientation::Vertical;
       };
@@ -951,12 +956,12 @@ namespace krys::web::layout
       {
         switch (textBoxEdge.Under)
         {
-          case TextEdgeUnder::Text: return 0.f;
-          case TextEdgeUnder::Alphabetic:
+          case css::computed::TextEdgeUnder::Text: return 0.f;
+          case css::computed::TextEdgeUnder::Alphabetic:
             return InlineFormattingUtils::Descent(primaryFontMetrics, FontBaseline::Alphabetic,
                                                   rootInlineBox);
-          case TextEdgeUnder::Ideographic:
-          case TextEdgeUnder::IdeographicInk:
+          case css::computed::TextEdgeUnder::Ideographic:
+          case css::computed::TextEdgeUnder::IdeographicInk:
             // FIXME: Not implemented yet.
             return 0.f;
         }
@@ -973,17 +978,17 @@ namespace krys::web::layout
       {
         switch (textBoxEdge.Over)
         {
-          case TextEdgeOver::Text: return 0.f;
-          case TextEdgeOver::Cap:
+          case css::computed::TextEdgeOver::Text: return 0.f;
+          case css::computed::TextEdgeOver::Cap:
             return InlineFormattingUtils::Ascent(primaryFontMetrics, FontBaseline::Alphabetic, rootInlineBox)
                    - InlineFormattingUtils::SnapToInt(primaryFontMetrics.CapHeight.value_or(0.f),
                                                       rootInlineBox);
-          case TextEdgeOver::Ex:
+          case css::computed::TextEdgeOver::Ex:
             return InlineFormattingUtils::Ascent(primaryFontMetrics, FontBaseline::Alphabetic, rootInlineBox)
                    - InlineFormattingUtils::SnapToInt(primaryFontMetrics.XHeight.value_or(0.f),
                                                       rootInlineBox);
-          case TextEdgeOver::Ideographic:
-          case TextEdgeOver::IdeographicInk:
+          case css::computed::TextEdgeOver::Ideographic:
+          case css::computed::TextEdgeOver::IdeographicInk:
             // FIXME: Not implemented yet.
             return 0.f;
         }

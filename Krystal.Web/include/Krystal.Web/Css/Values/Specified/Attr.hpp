@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -38,7 +38,7 @@ namespace krys::web::css::specified
 
   // <attr()> = attr( <attr-name> <attr-type>? , <declaration-value>? )
   // https://drafts.csswg.org/css-values-5/#funcdef-attr
-  using AttrFunction = FunctionNotation<ValueId::Attr, AttrParameters>;
+  using AttrFunction = FunctionNotation<KeywordId::Attr, AttrParameters>;
 }
 
 namespace krys::web::css::traits

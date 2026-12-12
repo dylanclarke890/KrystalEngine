@@ -24,13 +24,13 @@
  */
 
 #include "Krystal.Web/Css/Resolution/Invalidation/ChildChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Resolution/Rules/ScopeRuleSets.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css
 {
@@ -68,7 +68,7 @@ namespace krys::web::css
         return;
       }
 
-      auto *style = element.GetRenderStyle();
+      auto *style = element.BoxStyle();
       if (!style || (!style->EmptyState() || element.HasChildNodes()))
       {
         element.InvalidateStyleForSubtree();
@@ -133,7 +133,7 @@ namespace krys::web::css
 
     void InvalidateForFirstChildState(Element &child, bool state) noexcept
     {
-      auto *style = child.GetRenderStyle();
+      auto *style = child.BoxStyle();
       if (!style || style->FirstChildState() == state)
       {
         child.InvalidateStyleForSubtreeInternal();
@@ -142,7 +142,7 @@ namespace krys::web::css
 
     void InvalidateForLastChildState(Element &child, bool state) noexcept
     {
-      auto *style = child.GetRenderStyle();
+      auto *style = child.BoxStyle();
       if (!style || style->LastChildState() == state)
       {
         child.InvalidateStyleForSubtreeInternal();

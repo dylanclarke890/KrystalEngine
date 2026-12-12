@@ -30,7 +30,7 @@
 namespace krys::web
 {
   LegacyRenderSVGViewportContainer::LegacyRenderSVGViewportContainer(SVGSvgElement &element,
-                                                                     RenderStyle &&style) noexcept
+                                                                     css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGContainer(Type::LegacySVGViewportContainer, element, krys::move(style))
   {
     krys_debug_assert(IsLegacyRenderSVGViewportContainer());

@@ -26,6 +26,9 @@
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -42,8 +45,6 @@
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include <cmath>
 
@@ -54,7 +55,7 @@ namespace krys::web
     constexpr int32 EndOfLinePadding = 2;
   }
 
-  RenderMenuList::RenderMenuList(HTMLSelectElement &element, RenderStyle &&style) noexcept
+  RenderMenuList::RenderMenuList(HTMLSelectElement &element, css::ComputedStyle &&style) noexcept
       : RenderFlexibleBox(Type::MenuList, element, krys::move(style))
   {
     krys_debug_assert(IsRenderMenuList());
@@ -176,7 +177,7 @@ namespace krys::web
     }
   }
 
-  void RenderMenuList::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderMenuList::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     // NOLINTNEXTLINE(bugprone-parent-virtual-call): as WebKit.
     RenderBlock::StyleDidChange(diff, oldStyle);
@@ -259,7 +260,7 @@ namespace krys::web
       {
         text = option->TextIndentedToRespectGroupLabel();
         auto *style = option->ComputedStyle();
-        _optionStyle = style ? RenderStyle::ClonePtr(*style) : nullptr;
+        _optionStyle = style ? css::ComputedStyle::ClonePtr(*style) : nullptr;
       }
     }
 
@@ -621,9 +622,10 @@ namespace krys::web
     return PopupMenuStyle(
       styleToUse.ColorResolvingCurrentColor(css::PropertyId::Color),
       styleToUse.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor), styleToUse.GetFontCascade(),
-      {}, styleToUse.UsedVisibility() == css::computed::Visibility::Visible,
+      {}, css::used::Visibility(styleToUse) == css::computed::Visibility::Visible,
       styleToUse.Display() == css::computed::Display::None,
-      Style().HasUsedAppearance() && Style().UsedAppearance() == css::computed::Appearance::Menulist,
+      css::IsNativeAppearance(Style().UsedAppearance())
+        && Style().UsedAppearance() == css::computed::Appearance::Menulist,
       Style().GetWritingMode().BidiDirection(), IsOverride(Style().UnicodeBidi()),
       PopupMenuStyle::BackgroundColorType::DefaultBackgroundColor, PopupMenuStyle::PopupMenuType::SelectPopup,
       RenderTheme::Singleton().PopupMenuSize(styleToUse, absBounds));

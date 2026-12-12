@@ -21,8 +21,8 @@
 
 #include "Krystal.Web/Svg/Elements/SVGStopElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGGradientStop.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/Svg/SVGNames.hpp"
@@ -96,12 +96,12 @@ namespace krys::web
     SVGElement::SVGAttributeChanged(attributeName);
   }
 
-  RenderPtr<RenderElement> SVGStopElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGStopElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<RenderSVGGradientStop>(*this, krys::move(style));
   }
 
-  bool SVGStopElement::RendererIsNeeded(const RenderStyle &) noexcept
+  bool SVGStopElement::RendererIsNeeded(const css::ComputedStyle &) noexcept
   {
     return true;
   }

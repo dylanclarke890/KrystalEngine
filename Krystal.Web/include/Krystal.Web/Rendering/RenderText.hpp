@@ -34,6 +34,11 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web::layout
 {
   class InlineTextBox;
@@ -42,7 +47,6 @@ namespace krys::web::layout
 namespace krys::web
 {
   class RenderInline;
-  class RenderStyle;
   class Text;
 
   struct WordTrailingSpace;
@@ -212,10 +216,10 @@ namespace krys::web
 
     KRYS_NODISCARD Colour SelectionEmphasisMarkColor() const noexcept;
 
-    KRYS_NODISCARD UniquePtr<RenderStyle> SelectionPseudoStyle() const noexcept;
+    KRYS_NODISCARD UniquePtr<css::ComputedStyle> SelectionPseudoStyle() const noexcept;
 
     /// @brief The `::target-text` style of the text's nearest element.
-    KRYS_NODISCARD const RenderStyle *TargetTextPseudoStyle() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle *TargetTextPseudoStyle() const noexcept;
 
     KRYS_NODISCARD bool CanBeSelectionLeaf() const noexcept override
     {
@@ -298,7 +302,7 @@ namespace krys::web
     KRYS_NODISCARD utf8_string TextWithoutConvertingBackslashToYenSymbol() const noexcept;
 
     /// @brief Called with the style of the renderer's parent, which is the text's style, when it changes.
-    virtual void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept;
+    virtual void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept;
 
     KRYS_NODISCARD RenderInline *InlineWrapperForDisplayContents() const noexcept
     {
@@ -353,7 +357,7 @@ namespace krys::web
                                        GlyphOverflow &glyphOverflow,
                                        bool forcedMinMaxWidthComputation = false) noexcept;
 
-    KRYS_NODISCARD float MaxWordFragmentWidth(const RenderStyle &style, const FontCascade &font,
+    KRYS_NODISCARD float MaxWordFragmentWidth(const css::ComputedStyle &style, const FontCascade &font,
                                               utf8_stringview word, size_t minimumPrefixLength,
                                               size_t minimumSuffixLength, bool currentCharacterIsSpace,
                                               size_t characterIndex, float xPos, float entireWordWidth,
@@ -364,11 +368,11 @@ namespace krys::web
     KRYS_NODISCARD float WidthFromCache(const FontCascade &fontCascade, size_t start, size_t length,
                                         float xPos, HashSet<RefPtr<const Font>> *fallbackFonts,
                                         GlyphOverflow *glyphOverflow,
-                                        const RenderStyle &style) const noexcept;
+                                        const css::ComputedStyle &style) const noexcept;
 
     KRYS_NODISCARD float WidthFromCacheConsideringPossibleTrailingSpace(
-      const RenderStyle &style, const FontCascade &font, size_t startIndex, size_t wordLength, float xPos,
-      bool currentCharacterIsSpace, WordTrailingSpace &wordTrailingSpace,
+      const css::ComputedStyle &style, const FontCascade &font, size_t startIndex, size_t wordLength,
+      float xPos, bool currentCharacterIsSpace, WordTrailingSpace &wordTrailingSpace,
       HashSet<RefPtr<const Font>> &fallbackFonts, GlyphOverflow &glyphOverflow) const noexcept;
   };
 
@@ -377,7 +381,7 @@ namespace krys::web
                                         utf8_stringview previousCharacter = u8" ") noexcept;
 
   /// @brief Applies @p style's text transform to @p text, which follows @p previousCharacter.
-  KRYS_NODISCARD utf8_string ApplyTextTransform(const RenderStyle &style, utf8_string text,
+  KRYS_NODISCARD utf8_string ApplyTextTransform(const css::ComputedStyle &style, utf8_string text,
                                                 utf8_stringview previousCharacter = u8" ") noexcept;
 }
 

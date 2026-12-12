@@ -29,11 +29,15 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Element;
   class RenderElement;
-  class RenderStyle;
 }
 
 namespace krys::web::css
@@ -49,7 +53,7 @@ namespace krys::web::css
 
     PropertyValueType ValueType;
 
-    const RenderStyle &Style;
+    const ComputedStyle &Style;
 
     Ref<web::Element> Element;
     const Maybe<css::PseudoElementIdentifier> &PseudoElementIdentifier;

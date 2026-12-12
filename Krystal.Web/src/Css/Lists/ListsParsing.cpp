@@ -44,7 +44,7 @@ namespace krys::web::css::parse_property
 
     while (!tokens.IsAtEnd())
     {
-      if (tokens.Peek().ValueId() == ValueId::None)
+      if (tokens.Peek().KeywordId() == KeywordId::None)
       {
         ++noneCount;
         DiscardIdent(tokens);

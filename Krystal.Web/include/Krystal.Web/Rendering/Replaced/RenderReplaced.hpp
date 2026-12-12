@@ -132,16 +132,16 @@ namespace krys::web
     KRYS_NODISCARD bool ReplacedMaxLogicalHeightComputesAsNone() const noexcept;
 
   protected:
-    RenderReplaced(Type type, Element &element, RenderStyle &&style,
+    RenderReplaced(Type type, Element &element, css::ComputedStyle &&style,
                    EnumSet<ReplacedFlag> flags = {}) noexcept;
 
     KRYS_NODISCARD RepaintRects
       LocalRectsForRepaint(RepaintOutlineBounds repaintOutlineBounds) const noexcept override;
 
-    RenderReplaced(Type type, Element &element, RenderStyle &&style, const LayoutSize &intrinsicSize,
+    RenderReplaced(Type type, Element &element, css::ComputedStyle &&style, const LayoutSize &intrinsicSize,
                    EnumSet<ReplacedFlag> flags = {}) noexcept;
 
-    RenderReplaced(Type type, Document &document, RenderStyle &&style, const LayoutSize &intrinsicSize,
+    RenderReplaced(Type type, Document &document, css::ComputedStyle &&style, const LayoutSize &intrinsicSize,
                    EnumSet<ReplacedFlag> flags = {}) noexcept;
 
     void Layout() noexcept override;
@@ -162,7 +162,7 @@ namespace krys::web
       return 0_lu;
     }
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD virtual SizeF ComputeIntrinsicSize() const noexcept;
 

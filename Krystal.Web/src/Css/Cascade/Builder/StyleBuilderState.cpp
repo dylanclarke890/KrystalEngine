@@ -34,6 +34,8 @@
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
@@ -50,8 +52,6 @@
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
 #include "Krystal.Web/Loader/Cache/MemoryCache.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCachedImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
@@ -64,16 +64,17 @@
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include <algorithm>
 #include <numeric>
 
 namespace krys::web::css
 {
-  StyleBuilderState::StyleBuilderState(RenderStyle &style) noexcept : _style(style)
+  StyleBuilderState::StyleBuilderState(ComputedStyle &style) noexcept : _style(style)
   {
   }
 
-  StyleBuilderState::StyleBuilderState(RenderStyle &style, StyleBuilderContext &&context) noexcept
+  StyleBuilderState::StyleBuilderState(ComputedStyle &style, StyleBuilderContext &&context) noexcept
       : _style(style), _context(krys::move(context)), _cssToLengthConversionData(style, *this)
   {
   }
@@ -92,7 +93,7 @@ namespace krys::web::css
   // multiplies it with the zoom multiplier - so for SVG we need to disable that.
   // Though all CSS values that can be applied to outermost <svg> elements (width/height/border/padding...)
   // need to respect the scaling. RenderBox (the parent class of LegacyRenderSVGRoot) grabs values like
-  // width/height/border/padding/... from the RenderStyle -> for SVG these values would never scale,
+  // width/height/border/padding/... from the ComputedStyle -> for SVG these values would never scale,
   // if we'd pass a 1.0 zoom factor everywhere. So we only pass a zoom factor of 1.0 for specific
   // properties that are NOT allowed to scale within a zoomed SVG document (letter/word-spacing/font-size).
   bool StyleBuilderState::UseSVGZoomRules() const noexcept
@@ -136,7 +137,7 @@ namespace krys::web::css
       [&](const Indirect<specified::ImageSetFunction> &imageSet) -> RefPtr<StyleImage>
       {
         const auto &options = (*imageSet)->Options;
-        List<ImageWithScale> images;
+        List<ImageCandidate> images;
         images.reserve(options.size());
         for (const auto &option : options)
         {
@@ -145,7 +146,7 @@ namespace krys::web::css
           {
             type = option.Type->Parameters;
           }
-          images.push_back(ImageWithScale {CreateStyleImage(option.Source),
+          images.push_back(ImageCandidate {CreateStyleImage(option.Source),
                                            static_cast<float>(ToComputed(option.Density, *this).Value),
                                            krys::move(type)});
         }
@@ -216,8 +217,8 @@ namespace krys::web::css
 
   void StyleBuilderState::RegisterContentAttribute(const CSSOMStringAtom &attributeLocalName) noexcept
   {
-    if (Style().GetPseudoElementType() == PseudoElementType::Before
-        || Style().GetPseudoElementType() == PseudoElementType::After)
+    if (Style().GetPseudoElementType() == css::PseudoElementType::Before
+        || Style().GetPseudoElementType() == css::PseudoElementType::After)
     {
       _registeredContentAttributes.push_back(attributeLocalName);
     }
@@ -225,8 +226,8 @@ namespace krys::web::css
 
   void StyleBuilderState::AdjustStyleForInterCharacterRuby() noexcept
   {
-    if (!_style.IsInterCharacterRubyPosition() || !GetElement() || !Is<HTMLElement>(*GetElement())
-        || GetElement()->TagQualifiedName().TagName() != TagName::rt)
+    if (_style.RubyPosition() != css::computed::RubyPosition::InterCharacter || !GetElement()
+        || !Is<HTMLElement>(*GetElement()) || GetElement()->TagQualifiedName().TagName() != TagName::rt)
     {
       return;
     }
@@ -298,7 +299,8 @@ namespace krys::web::css
     // multiplying by our scale factor.
     float size = [&]
     {
-      if (ValueId sizeIdentifier = childFont.KeywordSizeAsIdentifier(); sizeIdentifier != ValueId::Invalid)
+      if (KeywordId sizeIdentifier = childFont.KeywordSizeAsIdentifier();
+          sizeIdentifier != KeywordId::Invalid)
       {
         return css::FontSizeForKeyword(static_cast<uint32>(sizeIdentifier), childFont.UseFixedDefaultSize(),
                                        GetDocument());

@@ -80,34 +80,142 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(Display) noexcept
   {
     return KeywordTable<Display>({
-      {Display::Inline, ValueId::Inline},
-      {Display::Block, ValueId::Block},
-      {Display::ListItem, ValueId::ListItem},
-      {Display::InlineBlock, ValueId::InlineBlock},
-      {Display::Table, ValueId::Table},
-      {Display::InlineTable, ValueId::InlineTable},
-      {Display::TableRowGroup, ValueId::TableRowGroup},
-      {Display::TableHeaderGroup, ValueId::TableHeaderGroup},
-      {Display::TableFooterGroup, ValueId::TableFooterGroup},
-      {Display::TableRow, ValueId::TableRow},
-      {Display::TableColumnGroup, ValueId::TableColumnGroup},
-      {Display::TableColumn, ValueId::TableColumn},
-      {Display::TableCell, ValueId::TableCell},
-      {Display::TableCaption, ValueId::TableCaption},
-      {Display::Flex, ValueId::Flex},
-      {Display::InlineFlex, ValueId::InlineFlex},
-      {Display::Contents, ValueId::Contents},
-      {Display::Grid, ValueId::Grid},
-      {Display::InlineGrid, ValueId::InlineGrid},
-      {Display::GridLanes, ValueId::GridLanes},
-      {Display::InlineGridLanes, ValueId::InlineGridLanes},
-      {Display::FlowRoot, ValueId::FlowRoot},
-      {Display::Ruby, ValueId::Ruby},
-      {Display::RubyBlock, ValueId::BlockRuby},
-      {Display::RubyBase, ValueId::RubyBase},
-      {Display::RubyAnnotation, ValueId::RubyText},
-      {Display::None, ValueId::None},
+      {Display::Inline, KeywordId::Inline},
+      {Display::Block, KeywordId::Block},
+      {Display::ListItem, KeywordId::ListItem},
+      {Display::InlineBlock, KeywordId::InlineBlock},
+      {Display::Table, KeywordId::Table},
+      {Display::InlineTable, KeywordId::InlineTable},
+      {Display::TableRowGroup, KeywordId::TableRowGroup},
+      {Display::TableHeaderGroup, KeywordId::TableHeaderGroup},
+      {Display::TableFooterGroup, KeywordId::TableFooterGroup},
+      {Display::TableRow, KeywordId::TableRow},
+      {Display::TableColumnGroup, KeywordId::TableColumnGroup},
+      {Display::TableColumn, KeywordId::TableColumn},
+      {Display::TableCell, KeywordId::TableCell},
+      {Display::TableCaption, KeywordId::TableCaption},
+      {Display::Flex, KeywordId::Flex},
+      {Display::InlineFlex, KeywordId::InlineFlex},
+      {Display::Contents, KeywordId::Contents},
+      {Display::Grid, KeywordId::Grid},
+      {Display::InlineGrid, KeywordId::InlineGrid},
+      {Display::GridLanes, KeywordId::GridLanes},
+      {Display::InlineGridLanes, KeywordId::InlineGridLanes},
+      {Display::FlowRoot, KeywordId::FlowRoot},
+      {Display::Ruby, KeywordId::Ruby},
+      {Display::RubyBlock, KeywordId::BlockRuby},
+      {Display::RubyBase, KeywordId::RubyBase},
+      {Display::RubyAnnotation, KeywordId::RubyText},
+      {Display::None, KeywordId::None},
     });
+  }
+
+  // What kinds of box a `display` value generates.
+  // https://drafts.csswg.org/css-display-3/#the-display-properties
+
+  /// @brief Whether @p display generates a box: it isn't `none` or `contents`.
+  KRYS_NODISCARD constexpr bool GeneratesBox(Display display) noexcept
+  {
+    return display != Display::None && display != Display::Contents;
+  }
+
+  /// @brief Whether @p display is inline-level.
+  KRYS_NODISCARD constexpr bool IsInlineType(Display display) noexcept
+  {
+    switch (display)
+    {
+      case Display::Inline:
+      case Display::InlineBlock:
+      case Display::InlineFlex:
+      case Display::InlineGrid:
+      case Display::InlineGridLanes:
+      case Display::InlineTable:
+      case Display::Ruby:
+      case Display::RubyBase:
+      case Display::RubyAnnotation:  return true;
+      default:                       return false;
+    }
+  }
+
+  /// @brief Whether @p display is block-level.
+  KRYS_NODISCARD constexpr bool IsBlockType(Display display) noexcept
+  {
+    switch (display)
+    {
+      case Display::Block:
+      case Display::Flex:
+      case Display::FlowRoot:
+      case Display::Grid:
+      case Display::GridLanes:
+      case Display::ListItem:
+      case Display::Table:
+      case Display::RubyBlock: return true;
+      default:                 return false;
+    }
+  }
+
+  /// @brief Whether @p display makes a flex or grid (or grid lanes) container.
+  KRYS_NODISCARD constexpr bool IsFlexOrGridContainer(Display display) noexcept
+  {
+    switch (display)
+    {
+      case Display::Flex:
+      case Display::InlineFlex:
+      case Display::Grid:
+      case Display::InlineGrid:
+      case Display::GridLanes:
+      case Display::InlineGridLanes: return true;
+      default:                       return false;
+    }
+  }
+
+  /// @brief Whether @p display makes a box that regions can flow through.
+  KRYS_NODISCARD constexpr bool IsRegionType(Display display) noexcept
+  {
+    return display == Display::Block || display == Display::InlineBlock || display == Display::TableCell
+           || display == Display::TableCaption || display == Display::ListItem;
+  }
+
+  /// @brief Whether @p display makes a table or a part of one.
+  KRYS_NODISCARD constexpr bool IsTableOrTablePart(Display display) noexcept
+  {
+    switch (display)
+    {
+      case Display::Table:
+      case Display::InlineTable:
+      case Display::TableCell:
+      case Display::TableCaption:
+      case Display::TableRowGroup:
+      case Display::TableHeaderGroup:
+      case Display::TableFooterGroup:
+      case Display::TableRow:
+      case Display::TableColumnGroup:
+      case Display::TableColumn:      return true;
+      default:                        return false;
+    }
+  }
+
+  /// @brief Whether @p display makes an internal table box: a part of a table other than its caption.
+  // https://drafts.csswg.org/css-display-3/#internal-table-box
+  KRYS_NODISCARD constexpr bool IsInternalTableBox(Display display) noexcept
+  {
+    return IsTableOrTablePart(display) && display != Display::Table && display != Display::InlineTable
+           && display != Display::TableCaption;
+  }
+
+  /// @brief Whether @p display makes a ruby container or an internal ruby box.
+  KRYS_NODISCARD constexpr bool IsRubyContainerOrInternalRubyBox(Display display) noexcept
+  {
+    return display == Display::Ruby || display == Display::RubyBase || display == Display::RubyAnnotation;
+  }
+
+  /// @brief Whether @p display makes a block container.
+  // https://drafts.csswg.org/css-display-3/#block-container
+  KRYS_NODISCARD constexpr bool GeneratesBlockContainer(Display display) noexcept
+  {
+    return display == Display::Block || display == Display::InlineBlock || display == Display::FlowRoot
+           || display == Display::ListItem || display == Display::TableCell
+           || display == Display::TableCaption;
   }
 }
 

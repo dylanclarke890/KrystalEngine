@@ -25,19 +25,20 @@
 
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/Shapes/LayoutShape.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <utility>
 
 namespace krys::web::layout
 {
-  Box::Box(ElementAttributes elementAttributes, RenderStyle &&style, UniquePtr<RenderStyle> &&firstLineStyle,
-           EnumSet<BaseTypeFlag> baseTypeFlags) noexcept
+  Box::Box(ElementAttributes elementAttributes, css::ComputedStyle &&style,
+           UniquePtr<css::ComputedStyle> &&firstLineStyle, EnumSet<BaseTypeFlag> baseTypeFlags) noexcept
       : _nodeType(elementAttributes.NodeType), _isAnonymous(static_cast<bool>(elementAttributes.IsAnonymous)),
         _baseTypeFlags(static_cast<uint8>(baseTypeFlags.ToRaw())), _style(krys::move(style))
   {
@@ -91,7 +92,8 @@ namespace krys::web::layout
     return ownedSelf;
   }
 
-  void Box::UpdateStyle(RenderStyle &&newStyle, UniquePtr<RenderStyle> &&newFirstLineStyle) noexcept
+  void Box::UpdateStyle(css::ComputedStyle &&newStyle,
+                        UniquePtr<css::ComputedStyle> &&newFirstLineStyle) noexcept
   {
     _style = krys::move(newStyle);
     if (newFirstLineStyle)
@@ -355,7 +357,8 @@ namespace krys::web::layout
       }
       return true;
     };
-    return _style.UsedContain().contains(css::computed::ContainValue::Layout) && supportsLayoutContainment();
+    return css::used::Contain(_style).contains(css::computed::ContainValue::Layout)
+           && supportsLayoutContainment();
   }
 
   bool Box::IsRubyAnnotationBox() const noexcept
@@ -365,7 +368,7 @@ namespace krys::web::layout
 
   bool Box::IsInterlinearRubyAnnotationBox() const noexcept
   {
-    return IsRubyAnnotationBox() && !_style.IsInterCharacterRubyPosition();
+    return IsRubyAnnotationBox() && _style.RubyPosition() != css::computed::RubyPosition::InterCharacter;
   }
 
   bool Box::IsInternalRubyBox() const noexcept
@@ -395,7 +398,8 @@ namespace krys::web::layout
       }
       return true;
     };
-    return _style.UsedContain().contains(css::computed::ContainValue::Size) && supportsSizeContainment();
+    return css::used::Contain(_style).contains(css::computed::ContainValue::Size)
+           && supportsSizeContainment();
   }
 
   bool Box::IsInternalTableBox() const noexcept

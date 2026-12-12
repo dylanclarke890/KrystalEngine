@@ -71,7 +71,7 @@ namespace krys::web
     bool _needsHeightsRecalculation {false};
 
   public:
-    RenderMultiColumnFlow(Document &document, RenderStyle &&style) noexcept;
+    RenderMultiColumnFlow(Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderMultiColumnFlow() noexcept override;
 

@@ -37,7 +37,7 @@ namespace krys::web::css::traits
     Parse<specified::ColorScheme>::operator()(TokenRange &tokens, PropertyParserState &,
                                               const NumberParsingOptions &) noexcept
   {
-    if (tokens.Peek().ValueId() == ValueId::Normal)
+    if (tokens.Peek().KeywordId() == KeywordId::Normal)
     {
       tokens.DiscardIncludingWhitespace();
 
@@ -48,7 +48,7 @@ namespace krys::web::css::traits
     auto copy = tokens;
     Maybe<specified::ColorScheme> result = specified::ColorScheme {.Schemes = {}, .Only = {}};
 
-    if (copy.Peek().ValueId() == ValueId::Only)
+    if (copy.Peek().KeywordId() == KeywordId::Only)
     {
       copy.DiscardIncludingWhitespace();
 
@@ -62,16 +62,16 @@ namespace krys::web::css::traits
         return null;
       }
 
-      auto id = copy.Peek().ValueId();
+      auto id = copy.Peek().KeywordId();
       switch (id)
       {
-        case ValueId::Normal:
+        case KeywordId::Normal:
         {
           // `normal` is only allowed as a single value, and was handled earlier.
           // Don't allow it in the list.
           return null;
         }
-        case ValueId::Only:
+        case KeywordId::Only:
         {
           // `only` can either appear first, handled before the loop, or last,
           // handled here.

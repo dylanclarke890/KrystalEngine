@@ -70,48 +70,48 @@ namespace krys::web
     {
       switch (css::specified::TransformFunctionName(function))
       {
-        case css::ValueId::TranslateX:
-        case css::ValueId::TranslateY:
-        case css::ValueId::TranslateZ:
-        case css::ValueId::Translate:
-        case css::ValueId::Translate3d:
+        case css::KeywordId::TranslateX:
+        case css::KeywordId::TranslateY:
+        case css::KeywordId::TranslateZ:
+        case css::KeywordId::Translate:
+        case css::KeywordId::Translate3d:
         {
           return UpcastComponent(CSSTranslate::Create(function));
         }
-        case css::ValueId::ScaleX:
-        case css::ValueId::ScaleY:
-        case css::ValueId::ScaleZ:
-        case css::ValueId::Scale:
-        case css::ValueId::Scale3d:
+        case css::KeywordId::ScaleX:
+        case css::KeywordId::ScaleY:
+        case css::KeywordId::ScaleZ:
+        case css::KeywordId::Scale:
+        case css::KeywordId::Scale3d:
         {
           return UpcastComponent(CSSScale::Create(function));
         }
-        case css::ValueId::RotateX:
-        case css::ValueId::RotateY:
-        case css::ValueId::RotateZ:
-        case css::ValueId::Rotate:
-        case css::ValueId::Rotate3d:
+        case css::KeywordId::RotateX:
+        case css::KeywordId::RotateY:
+        case css::KeywordId::RotateZ:
+        case css::KeywordId::Rotate:
+        case css::KeywordId::Rotate3d:
         {
           return UpcastComponent(CSSRotate::Create(function));
         }
-        case css::ValueId::SkewX:
+        case css::KeywordId::SkewX:
         {
           return UpcastComponent(CSSSkewX::Create(function));
         }
-        case css::ValueId::SkewY:
+        case css::KeywordId::SkewY:
         {
           return UpcastComponent(CSSSkewY::Create(function));
         }
-        case css::ValueId::Skew:
+        case css::KeywordId::Skew:
         {
           return UpcastComponent(CSSSkew::Create(function));
         }
-        case css::ValueId::Perspective:
+        case css::KeywordId::Perspective:
         {
           return UpcastComponent(CSSPerspective::Create(function));
         }
-        case css::ValueId::Matrix:
-        case css::ValueId::Matrix3d:
+        case css::KeywordId::Matrix:
+        case css::KeywordId::Matrix3d:
         {
           return UpcastComponent(CSSMatrixComponent::Create(function));
         }

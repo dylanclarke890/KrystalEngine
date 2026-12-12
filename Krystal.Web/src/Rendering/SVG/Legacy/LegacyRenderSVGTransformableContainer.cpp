@@ -28,8 +28,8 @@
 
 namespace krys::web
 {
-  LegacyRenderSVGTransformableContainer::LegacyRenderSVGTransformableContainer(SVGGraphicsElement &element,
-                                                                               RenderStyle &&style) noexcept
+  LegacyRenderSVGTransformableContainer::LegacyRenderSVGTransformableContainer(
+    SVGGraphicsElement &element, css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGContainer(Type::LegacySVGTransformableContainer, element, krys::move(style))
   {
     krys_debug_assert(IsLegacyRenderSVGTransformableContainer());

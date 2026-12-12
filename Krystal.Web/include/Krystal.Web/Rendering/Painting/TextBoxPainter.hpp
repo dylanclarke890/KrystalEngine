@@ -39,13 +39,17 @@
 #include "Krystal.Web/Rendering/Selection/TextBoxSelectableRange.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   struct CompositionUnderline;
   class Document;
   class FontCascade;
   struct PaintInfo;
-  class RenderStyle;
   class RenderText;
   struct StyledMarkedText;
   class TextPainter;
@@ -73,7 +77,7 @@ namespace krys::web
     const inline_iterator::InlineContentBoxPath _textBox;
     const RenderText &_renderer;
     const web::Document &_document;
-    const RenderStyle &_style;
+    const css::ComputedStyle &_style;
     const RectF _logicalRect;
     const TextRun _paintTextRun;
     PaintInfo &_paintInfo;
@@ -89,7 +93,8 @@ namespace krys::web
 
   public:
     TextBoxPainter(const layout_integration::InlineContent &inlineContent, const inline_display::Box &box,
-                   const RenderStyle &style, PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept;
+                   const css::ComputedStyle &style, PaintInfo &paintInfo,
+                   const LayoutPoint &paintOffset) noexcept;
 
     ~TextBoxPainter() noexcept;
 
@@ -163,7 +168,7 @@ namespace krys::web
     struct DecoratingBox
     {
       inline_iterator::InlineBoxIterator InlineBox;
-      const RenderStyle &Style;
+      const css::ComputedStyle &Style;
       TextDecorationPainter::Styles TextDecorationStyles;
       PointF Location;
     };

@@ -26,6 +26,8 @@
  */
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLFraction.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
@@ -33,7 +35,6 @@
 #include "Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLFractionElement.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -42,7 +43,7 @@ namespace krys::web
   using MathConstant = OpenTypeMathData::MathConstant;
 
   RenderMathMLFraction::RenderMathMLFraction(web::MathMLFractionElement &element,
-                                             RenderStyle &&style) noexcept
+                                             css::ComputedStyle &&style) noexcept
       : RenderMathMLRow(Type::MathMLFraction, element, krys::move(style))
   {
     krys_debug_assert(IsRenderMathMLFraction());
@@ -329,7 +330,7 @@ namespace krys::web
     RenderMathMLRow::Paint(info, paintOffset);
     LayoutUnit thickness = LineThickness();
     if (info.Context().PaintingDisabled() || info.Phase != PaintPhase::Foreground
-        || Style().UsedVisibility() != css::computed::Visibility::Visible || !IsValid() || !thickness)
+        || css::used::Visibility(Style()) != css::computed::Visibility::Visible || !IsValid() || !thickness)
     {
       return;
     }

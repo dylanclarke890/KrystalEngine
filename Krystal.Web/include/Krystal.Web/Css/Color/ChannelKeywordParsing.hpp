@@ -40,12 +40,13 @@ namespace krys::web::css::traits
                                                                const NumberParsingOptions &options) noexcept
     {
       const auto &token = tokens.Peek();
-      if (token.Type() != TokenType::Ident || !options.Symbols || !options.Symbols->Contains(token.ValueId()))
+      if (token.Type() != TokenType::Ident || !options.Symbols
+          || !options.Symbols->Contains(token.KeywordId()))
       {
         return null;
       }
 
-      return specified::ChannelKeyword {tokens.ConsumeIncludingWhitespace().ValueId()};
+      return specified::ChannelKeyword {tokens.ConsumeIncludingWhitespace().KeywordId()};
     }
   };
 }

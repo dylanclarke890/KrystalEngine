@@ -57,16 +57,16 @@ namespace krys::web::css
   consteval auto EnumKeywords(BreakBetween) noexcept
   {
     return KeywordTable<BreakBetween>({
-      {BreakBetween::Auto, ValueId::Auto},
-      {BreakBetween::Avoid, ValueId::Avoid},
-      {BreakBetween::AvoidColumn, ValueId::AvoidColumn},
-      {BreakBetween::AvoidPage, ValueId::AvoidPage},
-      {BreakBetween::Column, ValueId::Column},
-      {BreakBetween::Page, ValueId::Page},
-      {BreakBetween::LeftPage, ValueId::Left},
-      {BreakBetween::RightPage, ValueId::Right},
-      {BreakBetween::RectoPage, ValueId::Recto},
-      {BreakBetween::VersoPage, ValueId::Verso},
+      {BreakBetween::Auto, KeywordId::Auto},
+      {BreakBetween::Avoid, KeywordId::Avoid},
+      {BreakBetween::AvoidColumn, KeywordId::AvoidColumn},
+      {BreakBetween::AvoidPage, KeywordId::AvoidPage},
+      {BreakBetween::Column, KeywordId::Column},
+      {BreakBetween::Page, KeywordId::Page},
+      {BreakBetween::LeftPage, KeywordId::Left},
+      {BreakBetween::RightPage, KeywordId::Right},
+      {BreakBetween::RectoPage, KeywordId::Recto},
+      {BreakBetween::VersoPage, KeywordId::Verso},
     });
   }
 }

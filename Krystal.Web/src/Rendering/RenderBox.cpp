@@ -25,10 +25,26 @@
 
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Backgrounds/Computed/BackgroundsQueries.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Borders/Used/BorderImageOutset.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
+#include "Krystal.Web/Css/Contain/Used/Containment.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Masking/Computed/ClipPath.hpp"
+#include "Krystal.Web/Css/Multicol/Computed/MulticolQueries.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
+#include "Krystal.Web/Css/Position/Computed/PositionQueries.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/BasicShape.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
+#include "Krystal.Web/Css/UI/Used/Outline.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
@@ -80,8 +96,6 @@
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
 #include "Krystal.Web/Rendering/Shapes/ShapeOutsideInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
@@ -149,16 +163,16 @@ namespace krys::web
     bool s_hadNonVisibleOverflow = false;
   }
 
-  RenderBox::RenderBox(Type type, Element &element, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags,
-                       TypeSpecificFlags typeSpecificFlags) noexcept
+  RenderBox::RenderBox(Type type, Element &element, css::ComputedStyle &&style,
+                       EnumSet<TypeFlag> baseTypeFlags, TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderBoxModelObject(type, element, krys::move(style), baseTypeFlags | TypeFlag::IsBox,
                              typeSpecificFlags)
   {
     krys_debug_assert(IsRenderBox());
   }
 
-  RenderBox::RenderBox(Type type, Document &document, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags,
-                       TypeSpecificFlags typeSpecificFlags) noexcept
+  RenderBox::RenderBox(Type type, Document &document, css::ComputedStyle &&style,
+                       EnumSet<TypeFlag> baseTypeFlags, TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderBoxModelObject(type, document, krys::move(style), baseTypeFlags | TypeFlag::IsBox,
                              typeSpecificFlags)
   {
@@ -178,7 +192,7 @@ namespace krys::web
     // (Anchors unregister in RenderBoxModelObject::WillBeDestroyed.)
     if (HasInitializedStyle())
     {
-      if (Style().HasSnapPosition())
+      if (!Style().ScrollSnapAlign().IsNone())
       {
         View().UnregisterBoxWithScrollSnapPositions(*this);
       }
@@ -266,11 +280,11 @@ namespace krys::web
     krys_debug_assert(false);
   }
 
-  void RenderBox::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
+  void RenderBox::StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept
   {
     s_hadNonVisibleOverflow = HasNonVisibleOverflow();
 
-    const RenderStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
+    const css::ComputedStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
     if (oldStyle)
     {
       // The background of the root element or the body element could propagate up to
@@ -290,7 +304,7 @@ namespace krys::web
       if (diff == css::StyleDifferenceResult::Layout && Parent()
           && oldStyle->Position() != newStyle.Position())
       {
-        if (!oldStyle->HasOutOfFlowPosition() && newStyle.HasOutOfFlowPosition())
+        if (!css::IsOutOfFlow(oldStyle->Position()) && css::IsOutOfFlow(newStyle.Position()))
         {
           // We are about to go out of flow. Before that takes place, we need to mark the
           // current containing block chain for preferred widths recalculation.
@@ -313,11 +327,12 @@ namespace krys::web
           ScheduleLayout(MarkContainingBlocksForLayout());
         }
 
-        if (oldStyle->Position() != css::computed::PositionType::Static && newStyle.HasOutOfFlowPosition())
+        if (oldStyle->Position() != css::computed::PositionType::Static
+            && css::IsOutOfFlow(newStyle.Position()))
         {
           Parent()->SetChildNeedsLayout();
         }
-        if (IsFloating() && !IsOutOfFlowPositioned() && newStyle.HasOutOfFlowPosition())
+        if (IsFloating() && !IsOutOfFlowPositioned() && css::IsOutOfFlow(newStyle.Position()))
         {
           RemoveFloatingOrOutOfFlowChildFromBlockLists();
         }
@@ -325,11 +340,11 @@ namespace krys::web
     }
 
     // FIXME: Anchor-positioned boxes, once there are any.
-    if (newStyle.HasSnapPosition())
+    if (!newStyle.ScrollSnapAlign().IsNone())
     {
       View().RegisterBoxWithScrollSnapPositions(*this);
     }
-    else if (oldStyle && oldStyle->HasSnapPosition())
+    else if (oldStyle && !oldStyle->ScrollSnapAlign().IsNone())
     {
       View().UnregisterBoxWithScrollSnapPositions(*this);
     }
@@ -342,11 +357,11 @@ namespace krys::web
       View().UnregisterContainerQueryBox(*this);
     }
 
-    if (!newStyle.PositionTryFallbacks().IsNone() && newStyle.HasOutOfFlowPosition())
+    if (!newStyle.PositionTryFallbacks().IsNone() && css::IsOutOfFlow(newStyle.Position()))
     {
       View().RegisterPositionTryBox(*this);
     }
-    else if (oldStyle && !oldStyle->PositionTryFallbacks().IsNone() && oldStyle->HasOutOfFlowPosition())
+    else if (oldStyle && !oldStyle->PositionTryFallbacks().IsNone() && css::IsOutOfFlow(oldStyle->Position()))
     {
       View().UnregisterPositionTryBox(*this);
     }
@@ -364,7 +379,7 @@ namespace krys::web
     }
   }
 
-  void RenderBox::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderBox::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     // Horizontal writing mode definition is updated in RenderBoxModelObject::updateFromStyle,
     // (as part of the RenderBoxModelObject::styleDidChange call below). So, we can safely cache the
@@ -373,7 +388,7 @@ namespace krys::web
 
     RenderBoxModelObject::StyleDidChange(diff, oldStyle);
 
-    const RenderStyle &newStyle = Style();
+    const css::ComputedStyle &newStyle = Style();
     if (NeedsLayout() && oldStyle)
     {
       RenderBlock::RemovePercentHeightDescendant(*this);
@@ -382,7 +397,8 @@ namespace krys::web
       // special case, however, which is when the positioned object's margin-before is changed. In this case
       // the parent has to get a layout in order to run margin collapsing to determine the new static
       // position.
-      if (IsOutOfFlowPositioned() && newStyle.HasStaticBlockPosition(IsHorizontalWritingMode())
+      if (IsOutOfFlowPositioned()
+          && css::computed::HasStaticBlockPosition(newStyle, IsHorizontalWritingMode())
           && oldStyle->MarginBefore() != newStyle.MarginBefore() && Parent()
           && !Parent()->NormalChildNeedsLayout())
       {
@@ -460,15 +476,16 @@ namespace krys::web
     // we need to clear any override content size set by our container, because it would likely be incorrect
     // after the style change.
     if (IsOutOfFlowPositioned() && Parent()
-        && Parent()->Style().IsDisplayFlexibleOrGridFormattingContextBox())
+        && css::computed::IsFlexOrGridContainer(Parent()->Style().Display()))
     {
       ClearOverridingSize();
     }
 
-    if (oldStyle && oldStyle->HasOutOfFlowPosition() != Style().HasOutOfFlowPosition())
+    if (oldStyle && css::IsOutOfFlow(oldStyle->Position()) != css::IsOutOfFlow(Style().Position()))
     {
       ClearGridAreaContentSize();
-      if (auto *containingBlock = ContainingBlock(); containingBlock && oldStyle->HasOutOfFlowPosition())
+      if (auto *containingBlock = ContainingBlock();
+          containingBlock && css::IsOutOfFlow(oldStyle->Position()))
       {
         // When going from out-of-flow to inflow, the containing block gains new descendant content and its
         // preferred width becomes invalid.
@@ -485,7 +502,8 @@ namespace krys::web
     }
 
     if ((Layer() && diff == css::StyleDifferenceResult::Layout && HasNonVisibleOverflow())
-        || (oldStyle && oldStyle->IsOverflowVisible() != Style().IsOverflowVisible()))
+        || (oldStyle
+            && css::computed::IsOverflowVisible(*oldStyle) != css::computed::IsOverflowVisible(Style())))
     {
       View().FrameView().LayoutContext().InvalidateAnchorDependenciesForScroller(*this);
     }
@@ -505,7 +523,7 @@ namespace krys::web
       SetHasVisibleBoxDecorations(true);
     }
 
-    SetFloating(!IsOutOfFlowPositioned() && styleToUse.IsFloating());
+    SetFloating(!IsOutOfFlowPositioned() && styleToUse.Floating() != css::computed::Float::None);
 
     // We also handle <body> and <html>, whose overflow applies to the viewport.
     if (!(EffectiveOverflowX() == css::computed::Overflow::Visible
@@ -527,7 +545,8 @@ namespace krys::web
         if (htmlElement && Is<HTMLHtmlElement>(*htmlElement) && document.Body().get() == GetElement()
             && documentElementRenderer
             && documentElementRenderer->EffectiveOverflowX() == css::computed::Overflow::Visible
-            && styleToUse.UsedContain().IsNone() && documentElementRenderer->Style().UsedContain().IsNone())
+            && css::used::Contain(styleToUse).IsNone()
+            && css::used::Contain(documentElementRenderer->Style()).IsNone())
         {
           boxHasNonVisibleOverflow = false;
         }
@@ -553,9 +572,9 @@ namespace krys::web
     SetHasTransformRelatedProperty(ComputeHasTransformRelatedProperty(styleToUse));
   }
 
-  bool RenderBox::ComputeHasTransformRelatedProperty(const RenderStyle &styleToUse) noexcept
+  bool RenderBox::ComputeHasTransformRelatedProperty(const css::ComputedStyle &styleToUse) noexcept
   {
-    if (styleToUse.HasTransformRelatedProperty())
+    if (css::computed::HasTransformRelatedProperty(styleToUse))
     {
       return true;
     }
@@ -683,7 +702,7 @@ namespace krys::web
 
       bool bothEdgeScrollbarGutters = Style().ScrollbarGutter().IsStableBothEdges();
 
-      if (Style().ShouldPlaceVerticalScrollbarOnLeft() || bothEdgeScrollbarGutters)
+      if (css::computed::ShouldPlaceVerticalScrollbarOnLeft(Style()) || bothEdgeScrollbarGutters)
       {
         leftScrollbarSpace = verticalScrollbarWidth;
       }
@@ -712,10 +731,10 @@ namespace krys::web
 
   LayoutPoint RenderBox::ContentBoxLocation() const noexcept
   {
-    LayoutUnit verticalScrollbarSpace =
-      (Style().ShouldPlaceVerticalScrollbarOnLeft() || Style().ScrollbarGutter().IsStableBothEdges())
-        ? LayoutUnit(VerticalScrollbarWidth())
-        : 0_lu;
+    LayoutUnit verticalScrollbarSpace = (css::computed::ShouldPlaceVerticalScrollbarOnLeft(Style())
+                                         || Style().ScrollbarGutter().IsStableBothEdges())
+                                          ? LayoutUnit(VerticalScrollbarWidth())
+                                          : 0_lu;
     LayoutUnit horizontalScrollbarSpace =
       Style().ScrollbarGutter().IsStableBothEdges() ? LayoutUnit(HorizontalScrollbarHeight()) : 0_lu;
     return {BorderLeft() + PaddingLeft() + verticalScrollbarSpace,
@@ -829,7 +848,8 @@ namespace krys::web
     if (HasNonVisibleOverflow())
     {
       verticalScrollbarWidth = LayoutUnit(VerticalScrollbarWidth());
-      offsetForScrollbar = Style().ShouldPlaceVerticalScrollbarOnLeft() ? verticalScrollbarWidth : 0_lu;
+      offsetForScrollbar =
+        css::computed::ShouldPlaceVerticalScrollbarOnLeft(Style()) ? verticalScrollbarWidth : 0_lu;
       horizontalScrollbarHeight = LayoutUnit(HorizontalScrollbarHeight());
     }
 
@@ -1020,7 +1040,7 @@ namespace krys::web
     {
       auto *layoutState = View().FrameView().LayoutContext().LayoutState();
       auto offset = layoutState->PaintOffset() + LocationOffset();
-      if (Style().HasInFlowPosition() && Layer())
+      if (css::IsInFlowPositioned(Style().Position()) && Layer())
       {
         offset += Layer()->OffsetForInFlowPosition();
       }
@@ -1811,8 +1831,8 @@ namespace krys::web
     // FIXME: Here we use isSpecified() to present the definite value. This is not quite correct, for the
     // definite value should also include a size of the initial containing block and the “stretch-fit” sizing
     // of non-replaced blocks if they have definite values. See https://www.w3.org/TR/css-sizing-3/#definite
-    const RenderStyle &styleToUse = Style();
-    krys_debug_assert(styleToUse.HasAspectRatio() || IsRenderReplacedWithIntrinsicRatio());
+    const css::ComputedStyle &styleToUse = Style();
+    krys_debug_assert(styleToUse.AspectRatio().HasRatio() || IsRenderReplacedWithIntrinsicRatio());
     auto logicalSize =
       dimension == ConstrainDimension::Width ? styleToUse.LogicalWidth() : styleToUse.LogicalHeight();
     // https://www.w3.org/TR/css-sizing-4/#aspect-ratio-minimum
@@ -1905,7 +1925,7 @@ namespace krys::web
     }
     computedMinWidth = ComputeLogicalWidthUsing(logicalMinWidth, availableWidth, cb);
 
-    if (styleToUse.HasAspectRatio())
+    if (styleToUse.AspectRatio().HasRatio())
     {
       ConstrainLogicalMinMaxSizesByAspectRatio(computedMinWidth, computedMaxWidth, logicalWidth,
                                                minimumSizeType, ConstrainDimension::Width);
@@ -1953,7 +1973,7 @@ namespace krys::web
     auto computedLogicalMinHeight = ComputeLogicalHeightUsing(logicalMinHeight, intrinsicContentHeight);
     auto maxHeight = computedLogicalMaxHeight.value_or(LayoutUnit::Max());
     auto minHeight = computedLogicalMinHeight.value_or(LayoutUnit());
-    if (styleToUse.HasAspectRatio())
+    if (styleToUse.AspectRatio().HasRatio())
     {
       ConstrainLogicalMinMaxSizesByAspectRatio(minHeight, maxHeight, logicalHeight, minimumSizeType,
                                                ConstrainDimension::Height);
@@ -2620,7 +2640,7 @@ namespace krys::web
     // auto margins mean we don't stretch. Note that this function will only be
     // used for widths, so we don't have to check marginBefore/marginAfter.
     const auto &parentStyle = Parent()->Style();
-    krys_debug_assert(parentStyle.IsColumnFlexDirection());
+    krys_debug_assert(css::IsColumnDirection(parentStyle.FlexDirection()));
     if (Style().MarginStart().IsAuto() || Style().MarginEnd().IsAuto())
     {
       return false;
@@ -2631,17 +2651,17 @@ namespace krys::web
     if (!Style().AlignSelf().IsAuto())
     {
       return Style().AlignSelf().Resolve(StyleSelfAlignmentData {normalBehavior}).Position()
-             == ItemPosition::Stretch;
+             == css::computed::ItemPosition::Stretch;
     }
     return parentStyle.AlignItems().Resolve(StyleSelfAlignmentData {normalBehavior}).Position()
-           == ItemPosition::Stretch;
+           == css::computed::ItemPosition::Stretch;
   }
 
   bool RenderBox::IsStretchingColumnFlexItem() const noexcept
   {
     // We don't stretch multiline flexboxes because they need to apply line spacing (align-content) first.
     if (Is<RenderFlexibleBox>(*Parent()) && Parent()->Style().FlexWrap() == css::computed::FlexWrap::NoWrap
-        && Parent()->Style().IsColumnFlexDirection() && ColumnFlexItemHasStretchAlignment())
+        && css::IsColumnDirection(Parent()->Style().FlexDirection()) && ColumnFlexItemHasStretchAlignment())
     {
       return true;
     }
@@ -2677,13 +2697,13 @@ namespace krys::web
       if (!style.JustifySelf().IsAuto())
       {
         return style.JustifySelf().Resolve(StyleSelfAlignmentData {normalBehavior}).Position()
-               == ItemPosition::Stretch;
+               == css::computed::ItemPosition::Stretch;
       }
       return containingBlock->Style()
                .JustifyItems()
                .Resolve(StyleSelfAlignmentData {normalBehavior})
                .Position()
-             == ItemPosition::Stretch;
+             == css::computed::ItemPosition::Stretch;
     }
     if (auto *grid = DynamicDowncast<RenderGrid>(*this);
         grid && grid->IsSubgridInParentDirection(css::GridTrackSizingDirection::Rows))
@@ -2695,10 +2715,10 @@ namespace krys::web
     if (!style.AlignSelf().IsAuto())
     {
       return style.AlignSelf().Resolve(StyleSelfAlignmentData {normalBehavior}).Position()
-             == ItemPosition::Stretch;
+             == css::computed::ItemPosition::Stretch;
     }
     return containingBlock->Style().AlignItems().Resolve(StyleSelfAlignmentData {normalBehavior}).Position()
-           == ItemPosition::Stretch;
+           == css::computed::ItemPosition::Stretch;
   }
 
   // FIXME: Can/Should we move this inside specific layout classes (flex. grid)? Can we refactor
@@ -2720,7 +2740,7 @@ namespace krys::web
     }
     auto normalItemPosition = stretchingMode == StretchingMode::Any
                                 ? containingBlock->SelfAlignmentNormalBehavior(this)
-                                : ItemPosition::Normal;
+                                : css::computed::ItemPosition::Normal;
     if (containingBlock->IsHorizontalWritingMode() != IsHorizontalWritingMode())
     {
       if (auto *grid = DynamicDowncast<RenderGrid>(*this);
@@ -2732,13 +2752,13 @@ namespace krys::web
       if (!style.AlignSelf().IsAuto())
       {
         return style.AlignSelf().Resolve(StyleSelfAlignmentData {normalItemPosition}).Position()
-               == ItemPosition::Stretch;
+               == css::computed::ItemPosition::Stretch;
       }
       return containingBlock->Style()
                .AlignItems()
                .Resolve(StyleSelfAlignmentData {normalItemPosition})
                .Position()
-             == ItemPosition::Stretch;
+             == css::computed::ItemPosition::Stretch;
     }
     if (auto *grid = DynamicDowncast<RenderGrid>(*this);
         grid && grid->IsSubgridInParentDirection(css::GridTrackSizingDirection::Columns))
@@ -2749,13 +2769,13 @@ namespace krys::web
     if (!style.JustifySelf().IsAuto())
     {
       return style.JustifySelf().Resolve(StyleSelfAlignmentData {normalItemPosition}).Position()
-             == ItemPosition::Stretch;
+             == css::computed::ItemPosition::Stretch;
     }
     return containingBlock->Style()
              .JustifyItems()
              .Resolve(StyleSelfAlignmentData {normalItemPosition})
              .Position()
-           == ItemPosition::Stretch;
+           == css::computed::ItemPosition::Stretch;
   }
 
   bool RenderBox::SizesPreferredLogicalWidthToFitContent() const noexcept
@@ -2800,7 +2820,7 @@ namespace krys::web
     if (Is<RenderFlexibleBox>(*Parent()))
     {
       // For multiline columns, we need to apply align-content first, so we can't stretch now.
-      if (!Parent()->Style().IsColumnFlexDirection()
+      if (!css::IsColumnDirection(Parent()->Style().FlexDirection())
           || Parent()->Style().FlexWrap() != css::computed::FlexWrap::NoWrap)
       {
         return true;
@@ -3251,7 +3271,7 @@ namespace krys::web
       if (auto *renderImage = DynamicDowncast<RenderImage>(this))
       {
         auto computedFixedLogicalWidth = Style().LogicalWidth().TryFixed();
-        if (computedFixedLogicalWidth && !Style().HasAspectRatio())
+        if (computedFixedLogicalWidth && !Style().AspectRatio().HasRatio())
         {
           auto intrinsicRatio = renderImage->IntrinsicRatio();
           return ResolveHeightForRatio(
@@ -3801,7 +3821,7 @@ namespace krys::web
   bool RenderBox::ShouldInvalidatePreferredWidths() const noexcept
   {
     return Style().PaddingStart().IsPercentOrCalculated() || Style().PaddingEnd().IsPercentOrCalculated()
-           || (Style().HasAspectRatio()
+           || (Style().AspectRatio().HasRatio()
                && (HasRelativeLogicalHeight() || (IsFlexItem() && HasStretchedLogicalHeight())));
   }
 
@@ -4460,9 +4480,9 @@ namespace krys::web
 
   void RenderBox::AddVisualEffectOverflow() noexcept
   {
-    bool hasBoxShadow = Style().HasBoxShadow();
-    bool hasBorderImageOutsets = Style().HasBorderImageOutsets();
-    bool hasOutline = OutlineStyleForRepaint().HasOutlineInVisualOverflow();
+    bool hasBoxShadow = !Style().BoxShadow().IsNone();
+    bool hasBorderImageOutsets = css::computed::HasBorderImageOutsets(Style());
+    bool hasOutline = css::used::HasOutlineInVisualOverflow(OutlineStyleForRepaint());
     if (!hasBoxShadow && !hasBorderImageOutsets && !hasOutline)
     {
       return;
@@ -4547,7 +4567,7 @@ namespace krys::web
     }
 
     // We can't trust the bits on RenderObject, because this might be called while re-resolving style.
-    if (Style().HasInFlowPosition() && Layer())
+    if (css::IsInFlowPositioned(Style().Position()) && Layer())
     {
       adjustedRects.Move(Layer()->OffsetForInFlowPosition());
     }
@@ -4575,7 +4595,7 @@ namespace krys::web
     // RenderView::computeVisibleRectInContainer then converts the rect to physical coordinates. We also
     // convert to physical when we hit a repaint container boundary. Therefore the final rect returned is
     // always in the physical coordinate space of the container.
-    const RenderStyle &styleToUse = Style();
+    const css::ComputedStyle &styleToUse = Style();
     // Paint offset cache is only valid for root-relative, non-fixed position repainting
     if (View().FrameView().LayoutContext().IsPaintOffsetCacheEnabled() && !container
         && styleToUse.Position() != css::computed::PositionType::Fixed
@@ -4654,7 +4674,7 @@ namespace krys::web
         Downcast<RenderInline>(*localContainer).OffsetForInFlowPositionedInline(this);
       adjustedRects.Move(offsetForInFlowPosition);
     }
-    else if (styleToUse.HasInFlowPosition() && Layer())
+    else if (css::IsInFlowPositioned(styleToUse.Position()) && Layer())
     {
       // Apply the relative position offset when invalidating a rectangle.  The layer
       // is translated, but the render box isn't, so we need to do this to get the
@@ -4806,7 +4826,7 @@ namespace krys::web
     LayoutUnit overflowMaxY = borderBox.MaxY();
 
     // Compute box-shadow overflow first.
-    if (Style().HasBoxShadow())
+    if (!Style().BoxShadow().IsNone())
     {
       auto shadowOutsets =
         css::computed::ShadowOutsetExtent(Style().BoxShadow(), Style().UsedZoomForLength());
@@ -4823,9 +4843,9 @@ namespace krys::web
     }
 
     // Now compute border-image-outset overflow.
-    if (Style().HasBorderImageOutsets())
+    if (css::computed::HasBorderImageOutsets(Style()))
     {
-      auto borderOutsets = Style().BorderImageOutsets();
+      auto borderOutsets = css::used::BorderImageOutsets(Style());
       ConvertOutsetsToOverflowCoordinates(borderOutsets, Style().GetWritingMode());
 
       overflowMinX = std::min(overflowMinX, borderBox.X() - borderOutsets.Left());
@@ -4834,9 +4854,9 @@ namespace krys::web
       overflowMaxY = std::max(overflowMaxY, borderBox.MaxY() + borderOutsets.Bottom());
     }
 
-    if (OutlineStyleForRepaint().HasOutlineInVisualOverflow())
+    if (css::used::HasOutlineInVisualOverflow(OutlineStyleForRepaint()))
     {
-      LayoutUnit outlineSize {OutlineStyleForRepaint().OutlineSize()};
+      LayoutUnit outlineSize {css::used::OutlineSize(OutlineStyleForRepaint())};
       overflowMinX = std::min(overflowMinX, borderBox.X() - outlineSize);
       overflowMaxX = std::max(overflowMaxX, borderBox.MaxX() + outlineSize);
       overflowMinY = std::min(overflowMinY, borderBox.Y() - outlineSize);
@@ -4866,22 +4886,22 @@ namespace krys::web
     AddOverflowWithRendererOffset(*floatBox.Renderer(), floatBox.LocationOffsetOfBorderBox());
   }
 
-  static bool HasEquivalentGridPositioningStyle(const RenderStyle &style,
-                                                const RenderStyle &oldStyle) noexcept
+  static bool HasEquivalentGridPositioningStyle(const css::ComputedStyle &style,
+                                                const css::ComputedStyle &oldStyle) noexcept
   {
     return oldStyle.GridItemColumnStart() == style.GridItemColumnStart()
            && oldStyle.GridItemColumnEnd() == style.GridItemColumnEnd()
            && oldStyle.GridItemRowStart() == style.GridItemRowStart()
            && oldStyle.GridItemRowEnd() == style.GridItemRowEnd() && oldStyle.Order() == style.Order()
-           && oldStyle.HasOutOfFlowPosition() == style.HasOutOfFlowPosition()
+           && css::IsOutOfFlow(oldStyle.Position()) == css::IsOutOfFlow(style.Position())
            && (oldStyle.GridTemplateColumns().Subgrid == style.GridTemplateColumns().Subgrid
                || style.GridTemplateColumns().OrderedNamedLines.Map.empty())
            && (oldStyle.GridTemplateRows().Subgrid == style.GridTemplateRows().Subgrid
                || style.GridTemplateRows().OrderedNamedLines.Map.empty());
   }
 
-  void RenderBox::UpdateGridPositionAfterStyleChange(const RenderStyle &style,
-                                                     const RenderStyle *oldStyle) noexcept
+  void RenderBox::UpdateGridPositionAfterStyleChange(const css::ComputedStyle &style,
+                                                     const css::ComputedStyle *oldStyle) noexcept
   {
     if (!oldStyle)
     {
@@ -4895,7 +4915,7 @@ namespace krys::web
 
     // Positioned items don't participate on the layout of the grid,
     // so we don't need to mark the grid as dirty if they change positions.
-    if ((oldStyle->HasOutOfFlowPosition() && style.HasOutOfFlowPosition())
+    if ((css::IsOutOfFlow(oldStyle->Position()) && css::IsOutOfFlow(style.Position()))
         || HasEquivalentGridPositioningStyle(style, *oldStyle))
     {
       return;
@@ -4907,20 +4927,20 @@ namespace krys::web
     parentGrid->SetNeedsItemPlacement();
   }
 
-  void RenderBox::UpdateShapeOutsideInfoAfterStyleChange(const RenderStyle &style,
-                                                         const RenderStyle *oldStyle) noexcept
+  void RenderBox::UpdateShapeOutsideInfoAfterStyleChange(const css::ComputedStyle &style,
+                                                         const css::ComputedStyle *oldStyle) noexcept
   {
     css::computed::ShapeOutside shapeOutside = style.ShapeOutside();
     css::computed::ShapeOutside oldShapeOutside =
-      oldStyle ? oldStyle->ShapeOutside() : css::ComputedStyle::InitialShapeOutside();
+      oldStyle ? oldStyle->ShapeOutside() : css::computed::InitialShapeOutside();
 
     css::computed::ShapeMargin shapeMargin = style.ShapeMargin();
     css::computed::ShapeMargin oldShapeMargin =
-      oldStyle ? oldStyle->ShapeMargin() : css::ComputedStyle::InitialShapeMargin();
+      oldStyle ? oldStyle->ShapeMargin() : css::computed::InitialShapeMargin();
 
     css::computed::ShapeImageThreshold shapeImageThreshold = style.ShapeImageThreshold();
     css::computed::ShapeImageThreshold oldShapeImageThreshold =
-      oldStyle ? oldStyle->ShapeImageThreshold() : css::ComputedStyle::InitialShapeImageThreshold();
+      oldStyle ? oldStyle->ShapeImageThreshold() : css::computed::InitialShapeImageThreshold();
 
     // FIXME: A future optimization would do a deep comparison for equality. (bug 100811)
     if (shapeOutside == oldShapeOutside && shapeMargin == oldShapeMargin
@@ -5391,7 +5411,7 @@ namespace krys::web
     {
       // Subtract space occupied by scrollbars. They are at their physical edge in this coordinate
       // system, so order is important here: first flip, then subtract scrollbars.
-      if (IsHorizontalWritingMode() && Style().ShouldPlaceVerticalScrollbarOnLeft())
+      if (IsHorizontalWritingMode() && css::computed::ShouldPlaceVerticalScrollbarOnLeft(Style()))
       {
         rect.Move(LayoutUnit(VerticalScrollbarWidth()), 0_lu);
       }
@@ -5576,7 +5596,7 @@ namespace krys::web
     return IsBlockLevelReplacedOrAtomicInline()
            || (Is<HTMLFormControlElement>(GetElement()) && !Is<HTMLFieldSetElement>(GetElement()))
            || HasUnsplittableScrollingOverflow() || (Parent() && IsWritingModeRoot())
-           || (IsFloating() && Style().GetPseudoElementType() == PseudoElementType::FirstLetter
+           || (IsFloating() && Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter
                && Style().InitialLetter().Drop() > 0)
            || ShouldApplySizeContainment();
   }
@@ -5587,7 +5607,7 @@ namespace krys::web
 
   bool RenderBox::ShouldIgnoreAspectRatio() const noexcept
   {
-    return !Style().HasAspectRatio() || IsTablePart();
+    return !Style().AspectRatio().HasRatio() || IsTablePart();
   }
 
   static bool ShouldComputeLogicalWidthFromAspectRatioAndInsets(const RenderBox &renderer) noexcept
@@ -5712,7 +5732,7 @@ namespace krys::web
     {
       return replacedElement->ComputeIntrinsicAspectRatio();
     }
-    if (Style().HasAspectRatio())
+    if (Style().AspectRatio().HasRatio())
     {
       return Style().LogicalAspectRatio();
     }
@@ -5943,7 +5963,8 @@ namespace krys::web
     }
 
     bool hasWidthBorderBoxAspectRatio =
-      Style().HasAspectRatio() && Style().BoxSizingForAspectRatio() == css::computed::BoxSizing::BorderBox
+      Style().AspectRatio().HasRatio()
+      && Style().BoxSizingForAspectRatio() == css::computed::BoxSizing::BorderBox
       && Style().LogicalWidth().IsAuto();
 
     // Set the final width value.
@@ -5979,7 +6000,7 @@ namespace krys::web
     auto fallback = [&]() -> LayoutUnit
     {
       bool shrinkToFit = inlineConstraints.InsetFitsContent()
-                         || !inlineConstraints.AlignmentAppliesStretch(ItemPosition::Stretch);
+                         || !inlineConstraints.AlignmentAppliesStretch(css::computed::ItemPosition::Stretch);
       if (shrinkToFit)
       {
         auto preferredWidth = MaxPreferredLogicalWidth() - inlineConstraints.BordersPlusPadding();
@@ -6143,8 +6164,8 @@ namespace krys::web
         logicalHeight, blockConstraints.ContainingSize(), Style().UsedZoomForLength()));
     }
 
-    bool shrinkToFit =
-      blockConstraints.InsetFitsContent() || !blockConstraints.AlignmentAppliesStretch(ItemPosition::Stretch);
+    bool shrinkToFit = blockConstraints.InsetFitsContent()
+                       || !blockConstraints.AlignmentAppliesStretch(css::computed::ItemPosition::Stretch);
     if (!shrinkToFit)
     {
       return std::max<LayoutUnit>(0_lu, blockConstraints.AvailableContentSpace());
@@ -6216,30 +6237,32 @@ namespace krys::web
 
   bool RenderBox::RequiresLayer() const noexcept
   {
-    return RenderBoxModelObject::RequiresLayer() || HasNonVisibleOverflow() || Style().SpecifiesColumns()
-           || Style().UsedContain().contains(css::computed::ContainValue::Layout)
+    return RenderBoxModelObject::RequiresLayer() || HasNonVisibleOverflow()
+           || css::computed::SpecifiesColumns(Style())
+           || css::used::Contain(Style()).contains(css::computed::ContainValue::Layout)
            || !Style().UsedZIndex().IsAuto() || HasRunningAcceleratedAnimations();
   }
 
-  void RenderBox::ApplyTransform(TransformationMatrix &t, const RenderStyle &style, const RectF &boundingBox,
+  void RenderBox::ApplyTransform(TransformationMatrix &t, const css::ComputedStyle &style,
+                                 const RectF &boundingBox,
                                  EnumSet<css::TransformResolverOption> options) const noexcept
   {
     css::TransformResolver::ApplyTransform(t, style, TransformOperationData(boundingBox, this), options);
   }
 
-  RectF RenderBox::ReferenceBoxRect(CSSBoxType boxType) const noexcept
+  RectF RenderBox::ReferenceBoxRect(css::computed::GeometryBox boxType) const noexcept
   {
     switch (boxType)
     {
-      case CSSBoxType::ContentBox:
-      case CSSBoxType::FillBox:    return RectF(ContentBoxRect());
-      case CSSBoxType::PaddingBox: return RectF(PaddingBoxRect());
-      case CSSBoxType::MarginBox:  return RectF(MarginBoxRect());
+      case css::computed::GeometryBox::ContentBox:
+      case css::computed::GeometryBox::FillBox:    return RectF(ContentBoxRect());
+      case css::computed::GeometryBox::PaddingBox: return RectF(PaddingBoxRect());
+      case css::computed::GeometryBox::MarginBox:  return RectF(MarginBoxRect());
       // stroke-box, view-box compute to border-box for HTML elements.
-      case CSSBoxType::StrokeBox:
-      case CSSBoxType::ViewBox:
-      case CSSBoxType::BorderBox:
-      case CSSBoxType::BoxMissing: return RectF(BorderBoxRect());
+      case css::computed::GeometryBox::StrokeBox:
+      case css::computed::GeometryBox::ViewBox:
+      case css::computed::GeometryBox::BorderBox:
+      case css::computed::GeometryBox::BoxMissing: return RectF(BorderBoxRect());
     }
 
     krys_debug_assert(false);
@@ -6267,7 +6290,7 @@ namespace krys::web
     // Subtract out scrollbars if we have them.
     if (auto *scrollableArea = Layer() ? Layer()->GetScrollableArea() : nullptr)
     {
-      if (Style().ShouldPlaceVerticalScrollbarOnLeft())
+      if (css::computed::ShouldPlaceVerticalScrollbarOnLeft(Style()))
       {
         clipRect.Move(
           LayoutUnit(scrollableArea->VerticalScrollbarWidth(relevancy, IsHorizontalWritingMode())), 0_lu);
@@ -6331,10 +6354,10 @@ namespace krys::web
       return BleedAvoidance::None;
     }
 
-    const RenderStyle &style = Style();
+    const css::ComputedStyle &style = Style();
 
-    if (!style.HasBackground() || !style.HasBorder() || !style.HasBorderRadius()
-        || BorderImageIsLoadedAndCanBeRendered())
+    if (!css::computed::HasBackground(style) || !css::computed::HasBorder(style)
+        || !css::computed::HasBorderRadius(style) || BorderImageIsLoadedAndCanBeRendered())
     {
       return BleedAvoidance::None;
     }
@@ -6371,7 +6394,8 @@ namespace krys::web
       return BleedAvoidance::ShrinkBackground;
     }
 
-    if (!style.HasUsedAppearance() && BorderObscuresBackground() && BackgroundHasOpaqueTopLayer())
+    if (!css::IsNativeAppearance(style.UsedAppearance()) && BorderObscuresBackground()
+        && BackgroundHasOpaqueTopLayer())
     {
       return BleedAvoidance::BackgroundOverBorder;
     }
@@ -6450,7 +6474,7 @@ namespace krys::web
     // If we have a native theme appearance, paint that before painting our background.
     // The theme will tell us whether or not we should also paint the CSS background.
     bool borderOrBackgroundPaintingIsNeeded = true;
-    if (Style().HasUsedAppearance())
+    if (css::IsNativeAppearance(Style().UsedAppearance()))
     {
       if (auto *control = EnsureControlPartForRenderer())
       {
@@ -6473,7 +6497,7 @@ namespace krys::web
 
       backgroundPainter.PaintBackground(paintRect, bleedAvoidance);
 
-      if (Style().HasUsedAppearance())
+      if (css::IsNativeAppearance(Style().UsedAppearance()))
       {
         if (auto *control = EnsureControlPartForDecorations())
         {
@@ -6492,7 +6516,7 @@ namespace krys::web
     {
       bool paintCSSBorder = false;
 
-      if (!Style().HasUsedAppearance())
+      if (!css::IsNativeAppearance(Style().UsedAppearance()))
       {
         paintCSSBorder = true;
       }
@@ -6509,7 +6533,7 @@ namespace krys::web
         }
       }
 
-      if (paintCSSBorder && Style().HasVisibleBorderDecoration())
+      if (paintCSSBorder && css::computed::HasVisibleBorderDecoration(Style()))
       {
         borderPainter.PaintBorder(paintRect, Style(), bleedAvoidance);
       }
@@ -6557,7 +6581,7 @@ namespace krys::web
   void RenderBox::PaintMask(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
     if (!paintInfo.ShouldPaintWithinRoot(*this)
-        || Style().UsedVisibility() != css::computed::Visibility::Visible
+        || css::used::Visibility(Style()) != css::computed::Visibility::Visible
         || paintInfo.Phase != PaintPhase::Mask || paintInfo.Context().PaintingDisabled())
     {
       return;
@@ -6576,7 +6600,7 @@ namespace krys::web
       LayoutRect borderImageRect = BorderBoxRect();
 
       // Apply outsets to the border box.
-      Expand(borderImageRect, Style().MaskBorderOutsets());
+      Expand(borderImageRect, css::used::MaskBorderOutsets(Style()));
       return borderImageRect;
     }
 
@@ -6640,7 +6664,7 @@ namespace krys::web
   void RenderBox::PaintClippingMask(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
     if (!paintInfo.ShouldPaintWithinRoot(*this)
-        || Style().UsedVisibility() != css::computed::Visibility::Visible
+        || css::used::Visibility(Style()) != css::computed::Visibility::Visible
         || paintInfo.Phase != PaintPhase::ClippingMask || paintInfo.Context().PaintingDisabled())
     {
       return;
@@ -6700,7 +6724,7 @@ namespace krys::web
                            paintInfo.Phase),
       deviceScaleFactor);
     paintInfo.Context().Save();
-    if (Style().HasBorderRadius())
+    if (css::computed::HasBorderRadius(Style()))
     {
       ClipToPaddingBoxShape(paintInfo.Context(), accumulatedOffset, deviceScaleFactor);
     }
@@ -6778,7 +6802,7 @@ namespace krys::web
   bool RenderBox::HitTestBorderRadius(const HitTestLocation &hitTestLocation,
                                       const LayoutPoint &accumulatedOffset) const noexcept
   {
-    if (IsRenderView() || !Style().HasBorderRadius())
+    if (IsRenderView() || !css::computed::HasBorderRadius(Style()))
     {
       return true;
     }
@@ -6838,7 +6862,7 @@ namespace krys::web
       }
       if ((!renderer->FirstChild() && !renderer->IsInline() && !Is<RenderBlockFlow>(*renderer))
           || (source == HitTestSource::Script ? renderer->Style().Visibility()
-                                              : renderer->Style().UsedVisibility())
+                                              : css::used::Visibility(renderer->Style()))
                != css::computed::Visibility::Visible)
       {
         continue;
@@ -7007,7 +7031,7 @@ namespace krys::web
 
     bool didFullRepaint = false;
 
-    auto repaintForBackgroundAndMask = [&](const RenderStyle &style)
+    auto repaintForBackgroundAndMask = [&](const css::ComputedStyle &style)
     {
       if (!Parent())
       {
@@ -7026,7 +7050,7 @@ namespace krys::web
 
     repaintForBackgroundAndMask(Style());
 
-    if (auto *firstLineStyle = Style().GetCachedPseudoStyle({PseudoElementType::FirstLine}))
+    if (auto *firstLineStyle = Style().GetCachedPseudoStyle({css::PseudoElementType::FirstLine}))
     {
       repaintForBackgroundAndMask(*firstLineStyle);
     }
@@ -7151,6 +7175,6 @@ namespace krys::web
   bool IsSkippedContentRoot(const RenderBox &renderBox) noexcept
   {
     const auto *element = renderBox.GetElement();
-    return element && IsSkippedContentRoot(renderBox.Style(), *element);
+    return element && css::used::IsSkippedContentRoot(renderBox.Style(), *element);
   }
 }

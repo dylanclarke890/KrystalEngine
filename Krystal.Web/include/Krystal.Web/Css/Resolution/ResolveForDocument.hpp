@@ -25,15 +25,19 @@
 
 #pragma once
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Document;
-  class RenderStyle;
 }
 
 namespace krys::web::css
 {
   /// @brief The style of the document itself: the initial containing block's, which the document element
   /// inherits from.
-  RenderStyle ResolveForDocument(const Document &document) noexcept;
+  ComputedStyle ResolveForDocument(const Document &document) noexcept;
 }

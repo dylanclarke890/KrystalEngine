@@ -24,12 +24,13 @@
  */
 
 #include "Krystal.Web/Css/Pseudo/PropertyAllowlist.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 
 namespace krys::web::css
 {
-  PropertyAllowlist PropertyAllowlistForPseudoElement(PseudoElementType type) noexcept
+  PropertyAllowlist PropertyAllowlistForPseudoElement(css::PseudoElementType type) noexcept
   {
-    if (type == PseudoElementType::Marker)
+    if (type == css::PseudoElementType::Marker)
     {
       return PropertyAllowlist::Marker;
     }

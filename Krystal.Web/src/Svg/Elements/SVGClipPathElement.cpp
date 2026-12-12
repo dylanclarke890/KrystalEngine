@@ -80,7 +80,7 @@ namespace krys::web
     UpdateSVGRendererForElementChange();
   }
 
-  RenderPtr<RenderElement> SVGClipPathElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGClipPathElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGResourceClipper>(*this, krys::move(style));
   }

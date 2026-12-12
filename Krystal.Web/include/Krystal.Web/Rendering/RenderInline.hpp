@@ -52,9 +52,9 @@ namespace krys::web
       PositionForPoint(const LayoutPoint &point, HitTestSource source,
                        const RenderFragmentContainer *fragment = nullptr) noexcept final;
 
-    RenderInline(Type type, Element &element, RenderStyle &&style) noexcept;
+    RenderInline(Type type, Element &element, css::ComputedStyle &&style) noexcept;
 
-    RenderInline(Type type, Document &document, RenderStyle &&style) noexcept;
+    RenderInline(Type type, Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderInline() noexcept override;
 
@@ -173,7 +173,7 @@ namespace krys::web
     KRYS_NODISCARD LayoutUnit InnerPaddingBoxHeight() const noexcept;
 
   protected:
-    void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept override;
+    void StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept override;
 
     void UpdateFromStyle() noexcept override;
   };

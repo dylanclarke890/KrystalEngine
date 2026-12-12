@@ -45,7 +45,7 @@ namespace krys::web::css::traits
     {
       return TextEmphasisStyle {krys::move(*string)};
     }
-    if (parse_property::ConsumeIdent<ValueId::None>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::None>(tokens))
     {
       return TextEmphasisStyle {keywords::None {}};
     }

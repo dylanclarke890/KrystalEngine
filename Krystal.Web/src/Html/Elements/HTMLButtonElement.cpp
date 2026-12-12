@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLButtonElement.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -12,7 +13,6 @@
 #include "Krystal.Web/Html/Forms/DOMFormData.hpp"
 #include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderButton.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
@@ -308,11 +308,11 @@ namespace krys::web
 
 #pragma endregion
 
-  RenderPtr<RenderElement> HTMLButtonElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> HTMLButtonElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     // A flex or grid button lays its contents out as such; otherwise it's a button box.
     // https://html.spec.whatwg.org/multipage/rendering.html#button-layout
-    if (style.IsDisplayFlexibleOrGridFormattingContextBox())
+    if (css::computed::IsFlexOrGridContainer(style.Display()))
     {
       return HTMLFormControlElement::CreateElementRenderer(krys::move(style));
     }

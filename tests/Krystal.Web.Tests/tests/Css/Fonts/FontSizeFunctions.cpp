@@ -1,20 +1,20 @@
 ﻿#include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css::tests
 {
   namespace
   {
-    KRYS_NODISCARD uint32 Keyword(css::ValueId id) noexcept
+    KRYS_NODISCARD uint32 Keyword(css::KeywordId id) noexcept
     {
       return static_cast<uint32>(id);
     }
@@ -26,45 +26,45 @@ namespace krys::web::css::tests
 
     SECTION("Standards mode uses the strict table for the default size")
     {
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::XxSmall), false, settings) == 9);
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::XSmall), false, settings) == 10);
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::Small), false, settings) == 13);
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::Medium), false, settings) == 16);
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::Large), false, settings) == 18);
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::XLarge), false, settings) == 24);
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::XxLarge), false, settings) == 32);
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::XxxLarge), false, settings) == 48);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::XxSmall), false, settings) == 9);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::XSmall), false, settings) == 10);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::Small), false, settings) == 13);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::Medium), false, settings) == 16);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::Large), false, settings) == 18);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::XLarge), false, settings) == 24);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::XxLarge), false, settings) == 32);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::XxxLarge), false, settings) == 48);
     }
 
     SECTION("Quirks mode uses the quirks table")
     {
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::XSmall), false, settings, true) == 10);
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::Medium), false, settings, true) == 16);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::XSmall), false, settings, true) == 10);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::Medium), false, settings, true) == 16);
       // The fixed default size (13) picks a different row.
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::XxxLarge), true, settings, true) == 40);
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::XxxLarge), true, settings) == 39);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::XxxLarge), true, settings, true) == 40);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::XxxLarge), true, settings) == 39);
     }
 
     SECTION("Monospace uses the fixed default size")
     {
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::Medium), true, settings) == 13);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::Medium), true, settings) == 13);
     }
 
     SECTION("Sizes outside the table are scaled, but not below the minimum logical size")
     {
       SettingsValues large {.DefaultFontSize = 20};
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::Medium), false, large) == 20);
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::XxxLarge), false, large) == 60);
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::XxSmall), false, large) == 12);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::Medium), false, large) == 20);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::XxxLarge), false, large) == 60);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::XxSmall), false, large) == 12);
 
       large.MinimumLogicalFontSize = 14;
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::XxSmall), false, large) == 14);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::XxSmall), false, large) == 14);
     }
 
     SECTION("From the document")
     {
       auto document = CreateRef<HTMLDocument>();
-      CHECK(FontSizeForKeyword(Keyword(css::ValueId::Small), false, *document) == 13);
+      CHECK(FontSizeForKeyword(Keyword(css::KeywordId::Small), false, *document) == 13);
     }
   }
 
@@ -100,18 +100,18 @@ namespace krys::web::css::tests
 
     SECTION("Sizes are clamped")
     {
-      CHECK(ComputedFontSizeFromSpecifiedSize(MaximumAllowedFontSize, false, 2, MinimumFontSizeRule::None,
-                                              settings)
-            == MaximumAllowedFontSize);
-      CHECK(ComputedFontSizeFromSpecifiedSize(MaximumAllowedFontSize, false, 2, MinimumFontSizeRule::Absolute,
-                                              settings)
-            == MaximumAllowedFontSize);
+      CHECK(ComputedFontSizeFromSpecifiedSize(css::MaximumAllowedFontSize, false, 2,
+                                              MinimumFontSizeRule::None, settings)
+            == css::MaximumAllowedFontSize);
+      CHECK(ComputedFontSizeFromSpecifiedSize(css::MaximumAllowedFontSize, false, 2,
+                                              MinimumFontSizeRule::Absolute, settings)
+            == css::MaximumAllowedFontSize);
     }
 
     SECTION("From a style and document")
     {
       auto document = CreateRef<HTMLDocument>();
-      auto style = RenderStyle::Create();
+      auto style = ComputedStyle::Create();
       std::ignore = style.SetUsedZoom(2);
 
       auto computed = ComputedFontSizeFromSpecifiedSize(10, false, false, &style, *document);

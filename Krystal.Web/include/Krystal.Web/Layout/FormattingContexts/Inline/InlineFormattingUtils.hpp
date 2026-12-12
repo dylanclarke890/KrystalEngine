@@ -100,7 +100,7 @@ namespace krys::web::layout
                                                                            WritingMode writingMode) noexcept;
 
     KRYS_NODISCARD static InlineLayoutUnit
-      HorizontalAlignmentOffset(const RenderStyle &rootStyle, InlineLayoutUnit contentLogicalRight,
+      HorizontalAlignmentOffset(const css::ComputedStyle &rootStyle, InlineLayoutUnit contentLogicalRight,
                                 InlineLayoutUnit lineLogicalWidth, InlineLayoutUnit hangingTrailingWidth,
                                 bool isLastLineOrLineEndsWithForcedLineBreak,
                                 Maybe<text::TextDirection> inlineBaseDirectionOverride = null) noexcept;
@@ -120,7 +120,7 @@ namespace krys::web::layout
       TextEmphasisForInlineBox(const Box &layoutBox, const ElementBox &rootBox) noexcept;
 
     KRYS_NODISCARD static LineEndingTruncationPolicy
-      GetLineEndingTruncationPolicy(const RenderStyle &rootStyle, size_t numberOfContentfulLines,
+      GetLineEndingTruncationPolicy(const css::ComputedStyle &rootStyle, size_t numberOfContentfulLines,
                                     Maybe<size_t> numberOfVisibleLinesAllowed,
                                     bool currentLineIsContentful) noexcept;
 

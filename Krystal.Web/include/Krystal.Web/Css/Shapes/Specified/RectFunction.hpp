@@ -48,7 +48,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const RectShape &) const noexcept = default;
   };
 
-  using RectFunction = FunctionNotation<ValueId::Rect, RectShape>;
+  using RectFunction = FunctionNotation<KeywordId::Rect, RectShape>;
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const RectShape &value) noexcept

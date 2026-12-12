@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Css/Conditional/ContainerQueryEvaluator.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css::tests
 {
@@ -11,7 +11,7 @@ namespace krys::web::css::tests
     KRYS_NODISCARD std::string HeightOf(ResolverFixture &fixture, DOMStringView id)
     {
       (void)fixture.Document->UpdateLayout();
-      auto *style = fixture.ById(id).GetRenderStyle();
+      auto *style = fixture.ById(id).BoxStyle();
       REQUIRE(style);
       return ResolverFixture::Serialised(*style, style->Height());
     }
@@ -19,7 +19,7 @@ namespace krys::web::css::tests
     KRYS_NODISCARD std::string WidthOf(ResolverFixture &fixture, DOMStringView id)
     {
       (void)fixture.Document->UpdateLayout();
-      auto *style = fixture.ById(id).GetRenderStyle();
+      auto *style = fixture.ById(id).BoxStyle();
       REQUIRE(style);
       return ResolverFixture::Serialised(*style, style->Width());
     }

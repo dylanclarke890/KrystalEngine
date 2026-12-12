@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Css/CSSOM/CSSComputedStyleDeclaration.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Variables/Computed/CustomPropertyMap.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 
 namespace krys::web
 {
@@ -100,14 +100,14 @@ namespace krys::web
     {
       return {};
     }
-    // FIXME: FindKeyAtIndex searches the properties in turn, so reading every item takes quadratic time.
+    // FIXME: NameAt searches the properties in turn, so reading every item takes quadratic time.
     auto customIndex = index - static_cast<uint32>(longhands.size());
     const auto &inherited = style->InheritedCustomProperties();
     if (customIndex < inherited.Size())
     {
-      return inherited.FindKeyAtIndex(customIndex).ToString();
+      return inherited.NameAt(customIndex).ToString();
     }
-    return style->NonInheritedCustomProperties().FindKeyAtIndex(customIndex - inherited.Size()).ToString();
+    return style->NonInheritedCustomProperties().NameAt(customIndex - inherited.Size()).ToString();
   }
 
   CSSOMString CSSComputedStyleDeclaration::GetPropertyValue(const CSSOMString &propertyName) noexcept

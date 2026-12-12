@@ -20,6 +20,7 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGForeignObject.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -29,7 +30,6 @@
 #include "Krystal.Web/Rendering/LayoutRepainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
@@ -39,7 +39,7 @@
 namespace krys::web
 {
   LegacyRenderSVGForeignObject::LegacyRenderSVGForeignObject(SVGForeignObjectElement &element,
-                                                             RenderStyle &&style) noexcept
+                                                             css::ComputedStyle &&style) noexcept
       : RenderSVGBlock(Type::LegacySVGForeignObject, element, krys::move(style))
   {
     krys_debug_assert(IsLegacyRenderSVGForeignObject());
@@ -166,7 +166,7 @@ namespace krys::web
     }
 
     // Set box origin to the foreignObject x/y translation, so positioned objects in XHTML content get correct
-    // positions. A regular RenderBoxModelObject would pull this information from RenderStyle - in SVG those
+    // positions. A regular RenderBoxModelObject would pull this information from ComputedStyle - in SVG those
     // properties are ignored for non <svg> elements, so we mimic what happens when specifying them through
     // CSS.
     SetLocation(LayoutPoint(viewportLocation));

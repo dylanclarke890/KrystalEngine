@@ -42,7 +42,8 @@ namespace krys::web::css::parse_property
 
   Maybe<computed::Filter> ParseFilterValueListOrNoneRaw(const CSSOMString &string,
                                                         const ParserContext &context,
-                                                        const Document &document, RenderStyle &style) noexcept
+                                                        const Document &document,
+                                                        ComputedStyle &style) noexcept
   {
     InputStream inputStream {string};
     Tokenizer tokenizer(inputStream);

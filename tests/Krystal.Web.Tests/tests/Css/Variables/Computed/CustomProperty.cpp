@@ -2,14 +2,14 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/VariableTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Variables/Computed/CustomPropertyMap.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -18,7 +18,7 @@ namespace krys::web::css::tests
   {
     KRYS_NODISCARD std::string Serialised(const css::computed::CustomProperty &property) noexcept
     {
-      auto text = property.PropertyValueSerialisation(RenderStyle::DefaultStyleSingleton());
+      auto text = property.PropertyValueSerialisation(ComputedStyle::DefaultStyleSingleton());
       return {text.begin(), text.end()};
     }
   }
@@ -67,7 +67,7 @@ namespace krys::web::css::tests
                   u8"--y", css::computed::CustomPropertyValue {css::computed::Length<> {10}}));
   }
 
-  TEST_CASE("Custom property data", "[Style][CustomProperty]")
+  TEST_CASE("Custom property maps", "[Style][CustomProperty]")
   {
     auto value = [](float px)
     {
@@ -80,7 +80,7 @@ namespace krys::web::css::tests
         CSSOMStringAtom {name}, css::computed::CustomPropertyValue {css::computed::Length<> {px}});
     };
 
-    auto root = CustomPropertyData::Create();
+    auto root = css::computed::CustomPropertyMap::Create();
     CHECK(root->Size() == 0);
     root->Set(u8"--a", value(1));
     root->Set(u8"--b", named(u8"--b", 2));
@@ -105,32 +105,55 @@ namespace krys::web::css::tests
     // Iteration visits each property once, preferring the overriding value.
     uint32 count = 0;
     child->ForEach(
-      [&](const CustomPropertyData::Entry &entry)
+      [&](const CSSOMStringAtom &name, const css::computed::CustomProperty &property)
       {
         ++count;
-        if (entry.first == u8"--a")
+        if (name == u8"--a")
         {
-          CHECK(*entry.second == *value(5));
+          CHECK(property == *value(5));
         }
         return IterationStatus::Continue;
       });
     CHECK(count == 3);
-    CHECK(child->FindKeyAtIndex(3) == null);
-    CHECK_FALSE(child->FindKeyAtIndex(0) == null);
+    CHECK(child->NameAt(3) == null);
+    CHECK_FALSE(child->NameAt(0) == null);
 
     // Data with equal values under different parents compares equal.
-    auto other = CustomPropertyData::Create();
+    auto other = css::computed::CustomPropertyMap::Create();
     other->Set(u8"--a", value(5));
     other->Set(u8"--b", named(u8"--b", 2));
     other->Set(u8"--c", named(u8"--c", 3));
     CHECK(*other == *child);
+
+    // Copies of copies with many properties each stay correct past the layering depth.
+    auto deep = root->Copy();
+    for (int level = 0; level < 6; ++level)
+    {
+      for (int i = 0; i < 10; ++i)
+      {
+        utf8_string text = u8"--p";
+        text += static_cast<char8_t>(u8'0' + level);
+        text += static_cast<char8_t>(u8'a' + i);
+        auto name = CSSOMStringAtom {text};
+        deep->Set(name, css::computed::CustomProperty::CreateForValue(
+                          name, css::computed::CustomPropertyValue {css::computed::Length<> {float(level)}}));
+      }
+      deep = deep->Copy();
+    }
+    CHECK(deep->Size() == 62);
+    REQUIRE(deep->Get(u8"--p0d"));
+    CHECK(*deep->Get(u8"--a") == *value(1));
+    uint32 visited = 0;
+    deep->ForEach([&](const CSSOMStringAtom &, const css::computed::CustomProperty &)
+                  { return ++visited, IterationStatus::Continue; });
+    CHECK(visited == 62);
   }
 
   TEST_CASE("Custom property values: blending", "[Style][CustomProperty]")
   {
     using css::computed::CustomPropertyValue;
     using css::computed::CustomPropertyValueList;
-    const auto &style = RenderStyle::DefaultStyleSingleton();
+    const auto &style = ComputedStyle::DefaultStyleSingleton();
     const css::lerp::Context context {style, style, BlendingContext {0.5}};
 
     CustomPropertyValue a {css::computed::Length<> {10}};

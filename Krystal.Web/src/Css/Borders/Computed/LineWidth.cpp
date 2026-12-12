@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Borders/Computed/LineWidth.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Borders/Specified/LineWidth.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
@@ -93,14 +93,10 @@ namespace krys::web::css::traits
                                                                   const StyleBuilderState &state) noexcept
   {
     // Not snapped: `UsedLineWidth` snaps the zoomed width.
-    auto fromKeyword = [](float width) -> computed::LineWidth
-    {
-      return computed::LineWidth::Length {width};
-    };
-
     return krys::SwitchOn(
-      value, [&](keywords::Thin) { return fromKeyword(1.0f); },
-      [&](keywords::Medium) { return fromKeyword(3.0f); }, [&](keywords::Thick) { return fromKeyword(5.0f); },
+      value, [](keywords::Thin keyword) -> computed::LineWidth { return keyword; },
+      [](keywords::Medium keyword) -> computed::LineWidth { return keyword; },
+      [](keywords::Thick keyword) -> computed::LineWidth { return keyword; },
       [&](const auto &number) -> computed::LineWidth
       {
         specified::Length<NonNegative> length {number};
@@ -109,7 +105,7 @@ namespace krys::web::css::traits
   }
 
   void Serialise<computed::LineWidth>::operator()(StringBuilder &builder, const computed::LineWidth &value,
-                                                  const RenderStyle &style) noexcept
+                                                  const ComputedStyle &style) noexcept
   {
     auto zoom = style.UsedZoomForLength();
     css::Serialise(builder, computed::LineWidth::Length {UsedLineWidth(value, zoom) / zoom.Value});

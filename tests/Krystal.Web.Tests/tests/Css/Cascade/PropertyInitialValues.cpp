@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Cascade/PropertyInitialValues.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 namespace krys::web::css::tests
 {
@@ -30,11 +30,11 @@ namespace krys::web::css::tests
     CHECK(ToNarrow(InitialValueTextForLonghand(PropertyId::BaselineShift)) == "0px");
   }
 
-  TEST_CASE("InitialValueIdForLonghand", "[CSS][Properties][PropertyInitialValues]")
+  TEST_CASE("InitialKeywordIdForLonghand", "[CSS][Properties][PropertyInitialValues]")
   {
-    CHECK(InitialValueIdForLonghand(PropertyId::Display) == ValueId::Inline);
-    CHECK(InitialValueIdForLonghand(PropertyId::BorderTopStyle) == ValueId::None);
-    CHECK(InitialValueIdForLonghand(PropertyId::Opacity) == ValueId::Invalid);
+    CHECK(InitialKeywordIdForLonghand(PropertyId::Display) == KeywordId::Inline);
+    CHECK(InitialKeywordIdForLonghand(PropertyId::BorderTopStyle) == KeywordId::None);
+    CHECK(InitialKeywordIdForLonghand(PropertyId::Opacity) == KeywordId::Invalid);
   }
 
   TEST_CASE("HasInitialValue", "[CSS][Properties][PropertyInitialValues]")

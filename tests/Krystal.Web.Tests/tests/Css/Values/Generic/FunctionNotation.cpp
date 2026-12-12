@@ -5,10 +5,10 @@ namespace krys::web::css::tests
 {
   TEST_CASE("FunctionNotation", "[CSS][Generic]")
   {
-    using Function = FunctionNotation<ValueId::Calc, int>;
+    using Function = FunctionNotation<KeywordId::Calc, int>;
     STATIC_CHECK(TreatAsTupleLike<Function>);
     STATIC_CHECK(std::tuple_size_v<Function> == 1);
-    STATIC_CHECK(Function::Name == ValueId::Calc);
+    STATIC_CHECK(Function::Name == KeywordId::Calc);
 
     Function function {5};
     CHECK(*function == 5);

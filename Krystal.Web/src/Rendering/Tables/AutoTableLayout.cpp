@@ -21,13 +21,15 @@
  */
 
 #include "Krystal.Web/Rendering/Tables/AutoTableLayout.hpp"
+#include "Krystal.Web/Css/Backgrounds/Computed/BackgroundsQueries.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCol.hpp"
@@ -104,10 +106,10 @@ namespace krys::web
           }
 
           const auto &cellStyle = cell->Style();
-          bool cellHasContent = cell->FirstChild() || cellStyle.HasBorder()
+          bool cellHasContent = cell->FirstChild() || css::computed::HasBorder(cellStyle)
                                 || !cellStyle.GetPaddingBox()->AllOf([](const auto &paddingEdge)
                                                                      { return paddingEdge.IsKnownZero(); })
-                                || cellStyle.HasBackground();
+                                || css::computed::HasBackground(cellStyle);
           if (cellHasContent)
           {
             columnLayout.EmptyCellsOnly = false;

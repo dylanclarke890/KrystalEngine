@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase+SettersInlines.hpp"
+#include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 
 #define KRYS_SET_STYLE_PROPERTY_BASE(read, value, write)                                                     \
   do                                                                                                         \
@@ -137,14 +138,6 @@ namespace krys::web::css
     _nonInheritedFlags.EffectiveDisplay = static_cast<unsigned>(value);
   }
 
-  // FIXME: Support generating properties that have their storage spread out
-
-  inline void ComputedStyleProperties::SetSpecifiedZIndex(computed::ZIndex index) noexcept
-  {
-    KRYS_SET_NESTED_PAIR(_nonInheritedData, BoxData, HasAutoSpecifiedZIndex,
-                         static_cast<uint8>(index._isAuto), SpecifiedZIndexValue, index._value);
-  }
-
   inline void ComputedStyleProperties::SetCursor(computed::Cursor cursor) noexcept
   {
     _inheritedFlags.CursorType = static_cast<unsigned>(cursor.Predefined);
@@ -175,7 +168,7 @@ namespace krys::web::css
     }
     else
     {
-      size = std::min(MaximumAllowedFontSize, size);
+      size = std::min(css::MaximumAllowedFontSize, size);
     }
 
     UpdateFontDescription(

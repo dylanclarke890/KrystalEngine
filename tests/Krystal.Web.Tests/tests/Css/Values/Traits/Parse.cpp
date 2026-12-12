@@ -107,7 +107,7 @@ namespace krys::web::css::tests
   {
     ParserContext context {ParserMode::HTMLStandard};
     PropertyParserState state {.Context = context};
-    AllowedSymbols symbols {{{ValueId::R, UnitType::Number}}};
+    AllowedSymbols symbols {{{KeywordId::R, UnitType::Number}}};
 
     Tokens tokens {u8"r g"};
     auto range = tokens.Tokenizer.Tokens();
@@ -115,12 +115,12 @@ namespace krys::web::css::tests
       range, state, {.Symbols = &symbols});
     REQUIRE(symbol);
     REQUIRE(std::holds_alternative<css::specified::ChannelKeyword>(*symbol));
-    CHECK(std::get<css::specified::ChannelKeyword>(*symbol).Value == ValueId::R);
+    CHECK(std::get<css::specified::ChannelKeyword>(*symbol).Value == KeywordId::R);
 
     // Not in the table.
     CHECK_FALSE(css::Parse<css::specified::Number<All>, css::specified::ChannelKeyword>(
       range, state, {.Symbols = &symbols}));
-    CHECK(range.Peek().ValueId() == ValueId::G);
+    CHECK(range.Peek().KeywordId() == KeywordId::G);
   }
 
   TEST_CASE("Parse(lists, functions and identifiers)", "[CSS][Properties][Consumers]")
@@ -142,11 +142,11 @@ namespace krys::web::css::tests
     Tokens partial {u8"auto, 5"};
     range = partial.Tokenizer.Tokens();
     CHECK_FALSE(css::Parse<CommaSeparated<SmallList<Item, 0>>>(range, state));
-    CHECK(range.Peek().ValueId() == ValueId::Auto);
+    CHECK(range.Peek().KeywordId() == KeywordId::Auto);
 
     Tokens functions {u8"add(5) add(5 6) calc(5)"};
     range = functions.Tokenizer.Tokens();
-    using Add = FunctionNotation<ValueId::Add, css::specified::Integer<>>;
+    using Add = FunctionNotation<KeywordId::Add, css::specified::Integer<>>;
     auto add = css::Parse<Add>(range, state);
     REQUIRE(add);
     CHECK((*add)->GetLiteral()->Value == 5);

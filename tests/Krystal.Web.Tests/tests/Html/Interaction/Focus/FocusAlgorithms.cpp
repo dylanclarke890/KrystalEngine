@@ -1,13 +1,13 @@
 ﻿#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDialogElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Input/UIEvents/FocusEvent.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <string>
 
 namespace krys::web::html::tests
@@ -151,8 +151,8 @@ namespace krys::web::html::tests
     CHECK_FALSE(FocusAlgorithms::IsInert(fixture.ById(u8"inDialog")));
     CHECK(FocusAlgorithms::IsInert(fixture.ById(u8"inertInDialog")));
     CHECK(FocusAlgorithms::IsFocusableArea(fixture.ById(u8"inDialog")));
-    CHECK_FALSE(fixture.ById(u8"inDialog").GetRenderStyle()->EffectiveInert());
-    CHECK(fixture.ById(u8"outside").GetRenderStyle()->EffectiveInert());
+    CHECK_FALSE(fixture.ById(u8"inDialog").BoxStyle()->EffectiveInert());
+    CHECK(fixture.ById(u8"outside").BoxStyle()->EffectiveInert());
 
     // The dialog's own inert attribute does make it inert.
     REQUIRE_FALSE(dialog.SetAttribute(u8"inert", u8"").HasException());
@@ -192,7 +192,7 @@ namespace krys::web::html::tests
       CHECK(fixture.ById(u8"d").HasFocusWithin());
       CHECK(records == List<std::string> {"focus:a(null)", "focusin:a(null)"});
       document.UpdateStyleIfNeeded();
-      CHECK(a.GetRenderStyle()->Color() == Colour(Colour::blue));
+      CHECK(a.BoxStyle()->Color() == Colour(Colour::blue));
 
       records.clear();
       b.Focus();
@@ -246,7 +246,7 @@ namespace krys::web::html::tests
       // The focused area stays, but `:focus` doesn't match.
       CHECK(document.ActiveElement() == &a);
       document.UpdateStyleIfNeeded();
-      CHECK(a.GetRenderStyle()->Color() != Colour(Colour::blue));
+      CHECK(a.BoxStyle()->Color() != Colour(Colour::blue));
       document.SetFocusedAndActive(true);
     }
 
@@ -326,7 +326,7 @@ namespace krys::web::html::tests
       CHECK(document.ActiveElement() == &host);
       CHECK(shadow->ActiveElement() == first.get());
       document.UpdateStyleIfNeeded();
-      CHECK(host.GetRenderStyle()->Color() == Colour(Colour::blue));
+      CHECK(host.BoxStyle()->Color() == Colour(Colour::blue));
 
       // Focusing the host again keeps the focus where it is.
       HTML(*second).Focus();

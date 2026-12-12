@@ -128,7 +128,7 @@ namespace krys::web
     SVGGeometryElement::SVGAttributeChanged(attributeName);
   }
 
-  RenderPtr<RenderElement> SVGRectElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGRectElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGRect>(*this, krys::move(style));
   }

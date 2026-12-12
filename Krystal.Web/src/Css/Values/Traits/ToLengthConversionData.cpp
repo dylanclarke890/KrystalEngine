@@ -32,14 +32,14 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeFonts.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::css
 {
@@ -54,7 +54,7 @@ namespace krys::web::css
 
   ToLengthConversionData &ToLengthConversionData::operator=(ToLengthConversionData &&) noexcept = default;
 
-  ToLengthConversionData::ToLengthConversionData(const RenderStyle &style,
+  ToLengthConversionData::ToLengthConversionData(const ComputedStyle &style,
                                                  css::StyleBuilderState &builderState) noexcept
       : _style(&style), _rootStyle(builderState.RootElementStyle()),
         _parentStyle(&builderState.ParentStyle()), _renderView(builderState.GetDocument().GetRenderView()),
@@ -65,8 +65,8 @@ namespace krys::web::css
   {
   }
 
-  ToLengthConversionData::ToLengthConversionData(const RenderStyle &style, const RenderStyle *rootStyle,
-                                                 const RenderStyle *parentStyle,
+  ToLengthConversionData::ToLengthConversionData(const ComputedStyle &style, const ComputedStyle *rootStyle,
+                                                 const ComputedStyle *parentStyle,
                                                  const web::RenderView *renderView,
                                                  const Element *elementForContainerUnitResolution) noexcept
       : _style(&style), _rootStyle(rootStyle), _parentStyle(parentStyle), _renderView(renderView),
@@ -79,12 +79,12 @@ namespace krys::web::css
   namespace
   {
     /// @brief The initial style with the initial font resolved: the standard family at `medium`, 16px.
-    KRYS_NODISCARD RenderStyle CreateInitialStyleWithFont() noexcept
+    KRYS_NODISCARD ComputedStyle CreateInitialStyleWithFont() noexcept
     {
-      auto style = RenderStyle::Create();
+      auto style = ComputedStyle::Create();
       FontCascadeDescription description;
       description.Families[0] = generic_font_family_names::StandardFamily();
-      description.SetKeywordSizeFromIdentifier(ValueId::Medium);
+      description.SetKeywordSizeFromIdentifier(KeywordId::Medium);
       description.SpecifiedSize = 16.0f;
       description.SetComputedSize(16.0f);
       FontCascade fontCascade {krys::move(description), style.GetFontCascade()};
@@ -96,7 +96,7 @@ namespace krys::web::css
 
   const ToLengthConversionData &ToLengthConversionData::WithoutElement() noexcept
   {
-    static MainThreadNeverDestroyed<RenderStyle> initialStyle {CreateInitialStyleWithFont()};
+    static MainThreadNeverDestroyed<ComputedStyle> initialStyle {CreateInitialStyleWithFont()};
     static MainThreadNeverDestroyed<ToLengthConversionData> conversionData {
       *initialStyle.get(), initialStyle.get(), nullptr, nullptr};
     // Like a document's, the initial font's fonts are made again when the font cache changes.
@@ -131,7 +131,7 @@ namespace krys::web::css
     return Style()->ComputedLineHeight();
   }
 
-  const RenderStyle *ToLengthConversionData::RootStyleForFontUnits() const noexcept
+  const ComputedStyle *ToLengthConversionData::RootStyleForFontUnits() const noexcept
   {
     if (!_isRootElement)
     {
@@ -140,7 +140,7 @@ namespace krys::web::css
     return ComputingFontSize() ? _parentStyle : _style;
   }
 
-  const RenderStyle *ToLengthConversionData::RootStyleForLineHeightUnits() const noexcept
+  const ComputedStyle *ToLengthConversionData::RootStyleForLineHeightUnits() const noexcept
   {
     return _isRootElement && ComputingLineHeight() ? _parentStyle : RootStyleForFontUnits();
   }

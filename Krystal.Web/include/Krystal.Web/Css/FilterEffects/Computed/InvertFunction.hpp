@@ -26,6 +26,11 @@
 
 #include "Krystal.Core/Attributes.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys
 {
   struct FilterFunction;
@@ -33,8 +38,6 @@ namespace krys
 
 namespace krys::web
 {
-  class RenderStyle;
-
   namespace css::specified
   {
     struct Invert;

@@ -60,8 +60,8 @@ namespace krys::web
 
     static void DestroyCounterNode(RenderElement &owner, const CSSOMStringAtom &identifier) noexcept;
 
-    static void RendererStyleChanged(RenderElement &renderer, const RenderStyle *oldStyle,
-                                     const RenderStyle &newStyle) noexcept;
+    static void RendererStyleChanged(RenderElement &renderer, const css::ComputedStyle *oldStyle,
+                                     const css::ComputedStyle &newStyle) noexcept;
 
     void UpdateCounter() noexcept;
 
@@ -72,8 +72,8 @@ namespace krys::web
   private:
     void WillBeDestroyed() noexcept override;
 
-    static void RendererStyleChangedSlowCase(RenderElement &renderer, const RenderStyle *oldStyle,
-                                             const RenderStyle &newStyle) noexcept;
+    static void RendererStyleChangedSlowCase(RenderElement &renderer, const css::ComputedStyle *oldStyle,
+                                             const css::ComputedStyle &newStyle) noexcept;
 
     KRYS_NODISCARD Ref<css::CounterStyle> GetCounterStyle() const noexcept;
   };

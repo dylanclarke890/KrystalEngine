@@ -95,7 +95,8 @@ namespace krys::web
     SVGGradientElement::SVGAttributeChanged(attributeName);
   }
 
-  RenderPtr<RenderElement> SVGLinearGradientElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement>
+    SVGLinearGradientElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGResourceLinearGradient>(*this, krys::move(style));
   }

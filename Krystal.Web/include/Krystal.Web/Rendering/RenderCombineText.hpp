@@ -35,7 +35,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderCombineText);
 
   private:
-    UniquePtr<RenderStyle> _combineFontStyle;
+    UniquePtr<css::ComputedStyle> _combineFontStyle;
     float _combinedTextWidth {0};
     float _combinedTextAscent {0};
     float _combinedTextDescent {0};
@@ -87,7 +87,7 @@ namespace krys::web
       return u8"RenderCombineText";
     }
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
   private:
     void SetRenderedText(utf8_string text) noexcept override;

@@ -46,8 +46,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(BackfaceVisibility) noexcept
   {
     return KeywordTable<BackfaceVisibility>({
-      {BackfaceVisibility::Visible, ValueId::Visible},
-      {BackfaceVisibility::Hidden, ValueId::Hidden},
+      {BackfaceVisibility::Visible, KeywordId::Visible},
+      {BackfaceVisibility::Hidden, KeywordId::Hidden},
     });
   }
 }

@@ -91,7 +91,7 @@ namespace krys::web
     KRYS_NODISCARD const Length &MaxSize() noexcept;
 
   private:
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
     void OnChildrenChanged() noexcept final;
 

@@ -1,6 +1,9 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
@@ -32,8 +35,6 @@
 #include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
 #include "Krystal.Web/Platform/LocalizedStrings.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -180,7 +181,7 @@ namespace krys::web
     {
       buttons->UpdateCheckedState(*this);
     }
-    if (auto *renderer = Renderer(); renderer && renderer->Style().HasUsedAppearance())
+    if (auto *renderer = Renderer(); renderer && css::IsNativeAppearance(renderer->Style().UsedAppearance()))
     {
       renderer->Repaint();
     }
@@ -326,7 +327,7 @@ namespace krys::web
       *this, css::SelectorPseudoClass::Indeterminate, newValue);
     _isIndeterminate = newValue;
 
-    if (auto *renderer = Renderer(); renderer && renderer->Style().HasUsedAppearance())
+    if (auto *renderer = Renderer(); renderer && css::IsNativeAppearance(renderer->Style().UsedAppearance()))
     {
       renderer->Repaint();
     }
@@ -810,7 +811,7 @@ namespace krys::web
     return _inputType->FindClosestTickMarkValue(value);
   }
 
-  bool HTMLInputElement::IsReplaced(const RenderStyle *) const noexcept
+  bool HTMLInputElement::IsReplaced(const css::ComputedStyle *) const noexcept
   {
     return _inputType && _inputType->IsImageButton();
   }
@@ -1390,10 +1391,10 @@ namespace krys::web
     return _inputType->InnerTextElementCreatingShadowSubtreeIfNeeded();
   }
 
-  RenderStyle HTMLInputElement::CreateInnerTextStyle(const RenderStyle &style) noexcept
+  css::ComputedStyle HTMLInputElement::CreateInnerTextStyle(const css::ComputedStyle &style) noexcept
   {
-    auto textBlockStyle = RenderStyle::Create();
-    textBlockStyle.InheritFrom(style);
+    auto textBlockStyle = css::ComputedStyle::Create();
+    css::Inheritance::Inherit(textBlockStyle, style);
     AdjustInnerTextStyle(style, textBlockStyle);
 
     textBlockStyle.SetWhiteSpaceCollapse(css::computed::WhiteSpaceCollapse::Preserve);
@@ -1409,7 +1410,7 @@ namespace krys::web
     return textBlockStyle;
   }
 
-  bool HTMLInputElement::ShouldTruncateText(const RenderStyle &style) const noexcept
+  bool HTMLInputElement::ShouldTruncateText(const css::ComputedStyle &style) const noexcept
   {
     if (!IsTextField())
     {
@@ -1429,7 +1430,7 @@ namespace krys::web
     return _inputType->DecorationWidth(inputWidth);
   }
 
-  RenderPtr<RenderElement> HTMLInputElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> HTMLInputElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return _inputType->CreateInputRenderer(krys::move(style));
   }
@@ -1630,7 +1631,7 @@ namespace krys::web
     return HTMLTextFormControlElement::ShouldAutocomplete();
   }
 
-  bool HTMLInputElement::RendererIsNeeded(const RenderStyle &style) noexcept
+  bool HTMLInputElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
     return _inputType->RendererIsNeeded() && HTMLTextFormControlElement::RendererIsNeeded(style);
   }

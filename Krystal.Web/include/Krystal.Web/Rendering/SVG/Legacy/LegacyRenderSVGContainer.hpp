@@ -72,7 +72,8 @@ namespace krys::web
     }
 
   protected:
-    LegacyRenderSVGContainer(Type, SVGElement &, RenderStyle &&, EnumSet<SVGModelObjectFlag> = {}) noexcept;
+    LegacyRenderSVGContainer(Type, SVGElement &, css::ComputedStyle &&,
+                             EnumSet<SVGModelObjectFlag> = {}) noexcept;
 
     KRYS_NODISCARD utf8_stringview RenderName() const noexcept override
     {

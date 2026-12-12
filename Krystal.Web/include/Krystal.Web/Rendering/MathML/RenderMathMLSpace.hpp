@@ -41,7 +41,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderMathMLSpace);
 
   public:
-    RenderMathMLSpace(web::MathMLSpaceElement &element, RenderStyle &&style) noexcept;
+    RenderMathMLSpace(web::MathMLSpaceElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderMathMLSpace() noexcept override;
 
@@ -53,7 +53,7 @@ namespace krys::web
     }
 
   private:
-    KRYS_NODISCARD bool IsChildAllowed(const RenderObject &, const RenderStyle &) const noexcept final
+    KRYS_NODISCARD bool IsChildAllowed(const RenderObject &, const css::ComputedStyle &) const noexcept final
     {
       return false;
     }

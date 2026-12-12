@@ -50,8 +50,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(HorizontalSide) noexcept
   {
     return KeywordTable<HorizontalSide>({
-      {HorizontalSide::Left, ValueId::Left},
-      {HorizontalSide::Right, ValueId::Right},
+      {HorizontalSide::Left, KeywordId::Left},
+      {HorizontalSide::Right, KeywordId::Right},
     });
   }
 
@@ -69,8 +69,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(VerticalSide) noexcept
   {
     return KeywordTable<VerticalSide>({
-      {VerticalSide::Top, ValueId::Top},
-      {VerticalSide::Bottom, ValueId::Bottom},
+      {VerticalSide::Top, KeywordId::Top},
+      {VerticalSide::Bottom, KeywordId::Bottom},
     });
   }
 

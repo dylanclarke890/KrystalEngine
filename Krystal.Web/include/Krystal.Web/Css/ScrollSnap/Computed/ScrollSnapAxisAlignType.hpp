@@ -48,10 +48,10 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(ScrollSnapAxisAlignType) noexcept
   {
     return KeywordTable<ScrollSnapAxisAlignType>({
-      {ScrollSnapAxisAlignType::None, ValueId::None},
-      {ScrollSnapAxisAlignType::Start, ValueId::Start},
-      {ScrollSnapAxisAlignType::Center, ValueId::Center},
-      {ScrollSnapAxisAlignType::End, ValueId::End},
+      {ScrollSnapAxisAlignType::None, KeywordId::None},
+      {ScrollSnapAxisAlignType::Start, KeywordId::Start},
+      {ScrollSnapAxisAlignType::Center, KeywordId::Center},
+      {ScrollSnapAxisAlignType::End, KeywordId::End},
     });
   }
 }

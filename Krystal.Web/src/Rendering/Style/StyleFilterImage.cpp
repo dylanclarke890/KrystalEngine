@@ -38,7 +38,7 @@
 namespace krys::web
 {
   StyleFilterImage::StyleFilterImage(RefPtr<StyleImage> &&image, css::computed::Filter &&filter) noexcept
-      : StyleGeneratedImage {Type::FilterImage, StyleFilterImage::IsFixedSize}, _image {krys::move(image)},
+      : StyleGeneratedImage {Kind::Filter, StyleFilterImage::IsFixedSize}, _image {krys::move(image)},
         _filter {krys::move(filter)}
   {
   }
@@ -67,7 +67,7 @@ namespace krys::web
     return ArePointingToEqualData(_image, other._image);
   }
 
-  css::specified::Image StyleFilterImage::ToSpecified(const RenderStyle &style) const noexcept
+  css::specified::Image StyleFilterImage::ToSpecified(const css::ComputedStyle &style) const noexcept
   {
     return css::specified::Image {css::Indirect<css::specified::FilterImageFunction> {
       css::specified::FilterImageFunction {css::specified::FilterImage {

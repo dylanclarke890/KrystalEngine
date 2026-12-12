@@ -35,6 +35,10 @@
 #endif
 
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/Css/Lists/Computed/Counters.hpp"
 #include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
@@ -42,10 +46,6 @@
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationWrapperBase.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include <algorithm>
 #include <numeric>
 #include <ranges>
@@ -68,7 +68,7 @@ namespace krys::web::css::lerp
     {
     }
 
-    KRYS_NODISCARD bool Equals(const RenderStyle &from, const RenderStyle &to) const noexcept override
+    KRYS_NODISCARD bool Equals(const ComputedStyle &from, const ComputedStyle &to) const noexcept override
     {
       if (&from == &to)
       {
@@ -77,7 +77,7 @@ namespace krys::web::css::lerp
       return css::EqualsForBlending(this->Value(from), this->Value(to), Context {from, to});
     }
 
-    KRYS_NODISCARD bool CanInterpolate(const RenderStyle &from, const RenderStyle &to,
+    KRYS_NODISCARD bool CanInterpolate(const ComputedStyle &from, const ComputedStyle &to,
                                        CompositeOperation operation) const noexcept override
     {
       return css::CanBlend(this->Value(from), this->Value(to),
@@ -85,21 +85,21 @@ namespace krys::web::css::lerp
     }
 
     KRYS_NODISCARD bool
-      RequiresInterpolationForAccumulativeIteration(const RenderStyle &from,
-                                                    const RenderStyle &to) const noexcept override
+      RequiresInterpolationForAccumulativeIteration(const ComputedStyle &from,
+                                                    const ComputedStyle &to) const noexcept override
     {
       return css::RequiresInterpolationForAccumulativeIteration(this->Value(from), this->Value(to),
                                                                 Context {from, to});
     }
 
-    void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
+    void Interpolate(ComputedStyle &destination, const ComputedStyle &from, const ComputedStyle &to,
                      const Context &context) const noexcept override
     {
       (destination.*_setter)(css::Blend(this->Value(from), this->Value(to), context));
     }
 
   private:
-    KRYS_NODISCARD TGetter Value(const RenderStyle &style) const noexcept
+    KRYS_NODISCARD TGetter Value(const ComputedStyle &style) const noexcept
     {
       return (style.*_getter)();
     }
@@ -131,18 +131,18 @@ namespace krys::web::css::lerp
     {
     }
 
-    KRYS_NODISCARD bool Equals(const RenderStyle &a, const RenderStyle &b) const noexcept override
+    KRYS_NODISCARD bool Equals(const ComputedStyle &a, const ComputedStyle &b) const noexcept override
     {
       return &a == &b || Value(a) == Value(b);
     }
 
-    KRYS_NODISCARD bool CanInterpolate(const RenderStyle &, const RenderStyle &,
+    KRYS_NODISCARD bool CanInterpolate(const ComputedStyle &, const ComputedStyle &,
                                        CompositeOperation) const noexcept final
     {
       return false;
     }
 
-    void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
+    void Interpolate(ComputedStyle &destination, const ComputedStyle &from, const ComputedStyle &to,
                      const Context &context) const noexcept override
     {
       krys_debug_assert(!context.Progress || context.Progress == 1.0);
@@ -150,7 +150,7 @@ namespace krys::web::css::lerp
     }
 
   private:
-    KRYS_NODISCARD TGetter Value(const RenderStyle &style) const noexcept
+    KRYS_NODISCARD TGetter Value(const ComputedStyle &style) const noexcept
     {
       return (style.*_getter)();
     }
@@ -181,12 +181,12 @@ namespace krys::web::css::lerp
     {
     }
 
-    KRYS_NODISCARD bool Equals(const RenderStyle &a, const RenderStyle &b) const noexcept final
+    KRYS_NODISCARD bool Equals(const ComputedStyle &a, const ComputedStyle &b) const noexcept final
     {
       return a.SpecifiedFontSize() == b.SpecifiedFontSize();
     }
 
-    void Interpolate(RenderStyle &destination, const RenderStyle &fromStyle, const RenderStyle &toStyle,
+    void Interpolate(ComputedStyle &destination, const ComputedStyle &fromStyle, const ComputedStyle &toStyle,
                      const Context &context) const noexcept final
     {
       destination.SetFontSize(Blend(fromStyle.ComputedFontSize(), toStyle.ComputedFontSize(), context));
@@ -227,19 +227,19 @@ namespace krys::web::css::lerp
     {
     }
 
-    KRYS_NODISCARD bool Equals(const RenderStyle &a, const RenderStyle &b) const noexcept final
+    KRYS_NODISCARD bool Equals(const ComputedStyle &a, const ComputedStyle &b) const noexcept final
     {
       return &a == &b || (a.*_getter)() == (b.*_getter)();
     }
 
     KRYS_NODISCARD bool
-      RequiresInterpolationForAccumulativeIteration(const RenderStyle &,
-                                                    const RenderStyle &) const noexcept final
+      RequiresInterpolationForAccumulativeIteration(const ComputedStyle &,
+                                                    const ComputedStyle &) const noexcept final
     {
       return true;
     }
 
-    void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
+    void Interpolate(ComputedStyle &destination, const ComputedStyle &from, const ComputedStyle &to,
                      const Context &context) const noexcept final
     {
       (destination.*_setter)(web::Blend((from.*_getter)(), (to.*_getter)(), context));
@@ -251,33 +251,33 @@ namespace krys::web::css::lerp
   class CounterWrapper final : public WrapperBase
   {
   private:
-    List<CounterDirective> CounterDirectiveLists::*_list;
+    computed::CounterDirectives computed::Counters::*_list;
 
   public:
-    CounterWrapper(PropertyId property, List<CounterDirective> CounterDirectiveLists::*list) noexcept
+    CounterWrapper(PropertyId property, computed::CounterDirectives computed::Counters::*list) noexcept
         : WrapperBase(property), _list(list)
     {
     }
 
-    KRYS_NODISCARD bool CanInterpolate(const RenderStyle &, const RenderStyle &,
+    KRYS_NODISCARD bool CanInterpolate(const ComputedStyle &, const ComputedStyle &,
                                        CompositeOperation) const noexcept final
     {
       return false;
     }
 
-    KRYS_NODISCARD bool Equals(const RenderStyle &a, const RenderStyle &b) const noexcept final
+    KRYS_NODISCARD bool Equals(const ComputedStyle &a, const ComputedStyle &b) const noexcept final
     {
-      return a.GetCounterDirectives().*_list == b.GetCounterDirectives().*_list;
+      return a.GetCounters().*_list == b.GetCounters().*_list;
     }
 
-    void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
+    void Interpolate(ComputedStyle &destination, const ComputedStyle &from, const ComputedStyle &to,
                      const Context &context) const noexcept final
     {
       krys_debug_assert(context.IsDiscrete);
       krys_debug_assert(!context.Progress || context.Progress == 1);
 
-      auto list = (context.Progress ? to : from).GetCounterDirectives().*_list;
-      destination.AccessCounterDirectives().*_list = krys::move(list);
+      auto list = (context.Progress ? to : from).GetCounters().*_list;
+      destination.AccessCounters().*_list = krys::move(list);
     }
   };
 
@@ -311,7 +311,7 @@ namespace krys::web::css::lerp
     {
     }
 
-    KRYS_NODISCARD bool Equals(const RenderStyle &from, const RenderStyle &to) const noexcept final
+    KRYS_NODISCARD bool Equals(const ComputedStyle &from, const ComputedStyle &to) const noexcept final
     {
       if (&from == &to)
       {
@@ -332,7 +332,7 @@ namespace krys::web::css::lerp
                         });
     }
 
-    KRYS_NODISCARD bool CanInterpolate(const RenderStyle &from, const RenderStyle &to,
+    KRYS_NODISCARD bool CanInterpolate(const ComputedStyle &from, const ComputedStyle &to,
                                        CompositeOperation) const noexcept final
     {
       if constexpr (isDiscrete)
@@ -346,7 +346,7 @@ namespace krys::web::css::lerp
       }
     }
 
-    void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
+    void Interpolate(ComputedStyle &destination, const ComputedStyle &from, const ComputedStyle &to,
                      const Context &context) const noexcept final
     {
       // The destination may be one of the other styles, so it's only changed once they've been read.
@@ -455,7 +455,7 @@ namespace krys::web::css::lerp
     {
     }
 
-    KRYS_NODISCARD bool Equals(const RenderStyle &a, const RenderStyle &b) const noexcept final
+    KRYS_NODISCARD bool Equals(const ComputedStyle &a, const ComputedStyle &b) const noexcept final
     {
       if (&a == &b)
       {
@@ -466,7 +466,7 @@ namespace krys::web::css::lerp
                                  [&](WrapperBase *wrapper) { return wrapper->Equals(a, b); });
     }
 
-    void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
+    void Interpolate(ComputedStyle &destination, const ComputedStyle &from, const ComputedStyle &to,
                      const Context &context) const noexcept final
     {
       for (auto *wrapper : _longhandWrappers)

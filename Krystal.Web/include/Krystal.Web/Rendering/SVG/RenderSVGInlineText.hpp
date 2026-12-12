@@ -79,8 +79,8 @@ namespace krys::web
 
     void UpdateScaledFont() noexcept;
 
-    static bool ComputeNewScaledFontForStyle(const RenderObject &, const RenderStyle &, float &scalingFactor,
-                                             FontCascade &scaledFont) noexcept;
+    static bool ComputeNewScaledFontForStyle(const RenderObject &, const css::ComputedStyle &,
+                                             float &scalingFactor, FontCascade &scaledFont) noexcept;
 
     /// @brief Preserves floating point precision for the use in dumps. It knows how to round and does a
     /// better job than EnclosingRectI.
@@ -94,7 +94,7 @@ namespace krys::web
 
     KRYS_NODISCARD utf8_string OriginalText() const noexcept override;
 
-    void StyleDidChange(css::StyleDifference, const RenderStyle *) noexcept override;
+    void StyleDidChange(css::StyleDifference, const css::ComputedStyle *) noexcept override;
 
     KRYS_NODISCARD RectF ObjectBoundingBox() const noexcept override
     {

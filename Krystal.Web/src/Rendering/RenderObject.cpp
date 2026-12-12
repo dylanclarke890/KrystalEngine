@@ -30,6 +30,11 @@
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Contain/Used/Containment.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
+#include "Krystal.Web/Css/Transforms/Used/Perspective.hpp"
+#include "Krystal.Web/Css/UI/Used/Outline.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
@@ -73,8 +78,6 @@
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 
@@ -175,7 +178,7 @@ namespace krys::web
 
   bool RenderObject::IsAtomicInlineLevelBox() const noexcept
   {
-    return Style().IsDisplayInlineType()
+    return css::computed::IsInlineType(Style().Display())
            && !(Style().Display() == css::computed::Display::Inline && !IsBlockLevelReplacedOrAtomicInline());
   }
 
@@ -472,7 +475,7 @@ namespace krys::web
   {
     if (Is<RenderText>(*this))
     {
-      return Style().IsSkippedRootOrSkippedContent();
+      return Style().UsedContentVisibility() != css::computed::ContentVisibility::Visible;
     }
 
     if (auto *renderBox = DynamicDowncast<RenderBox>(*this); renderBox && renderBox->IsColumnSpanner())
@@ -480,20 +483,20 @@ namespace krys::web
       // Checking if parent is root or part of a skipped tree does not work in cases when the renderer is
       // moved out of its original position (e.g. column spanners).
       auto *element = renderBox->GetElement();
-      return renderBox->Style().IsSkippedRootOrSkippedContent()
-             && !(element && web::IsSkippedContentRoot(renderBox->Style(), *element));
+      return renderBox->Style().UsedContentVisibility() != css::computed::ContentVisibility::Visible
+             && !(element && css::used::IsSkippedContentRoot(renderBox->Style(), *element));
     }
-    return Parent() && Parent()->Style().IsSkippedRootOrSkippedContent();
+    return Parent() && Parent()->Style().UsedContentVisibility() != css::computed::ContentVisibility::Visible;
   }
 
   bool RenderObject::IsTransformed() const noexcept
   {
-    return HasTransformRelatedProperty() && Style().AffectsTransform();
+    return HasTransformRelatedProperty() && css::computed::AffectsTransform(Style());
   }
 
   bool RenderObject::HasTransformOrPerspective() const noexcept
   {
-    return HasTransformRelatedProperty() && (IsTransformed() || Style().HasPerspective());
+    return HasTransformRelatedProperty() && (IsTransformed() || !Style().Perspective().IsNone());
   }
 
   bool RenderObject::IsLegend() const noexcept
@@ -502,7 +505,7 @@ namespace krys::web
     return element && Is<HTMLLegendElement>(*element);
   }
 
-  const RenderStyle &RenderObject::FirstLineStyle() const noexcept
+  const css::ComputedStyle &RenderObject::FirstLineStyle() const noexcept
   {
     if (IsRenderText())
     {
@@ -511,7 +514,7 @@ namespace krys::web
     return Downcast<RenderElement>(*this).FirstLineStyle();
   }
 
-  const RenderStyle &RenderObject::OutlineStyleForRepaint() const noexcept
+  const css::ComputedStyle &RenderObject::OutlineStyleForRepaint() const noexcept
   {
     return Style();
   }
@@ -1014,7 +1017,7 @@ namespace krys::web
     {
       return true;
     }
-    if (containerObject && containerObject->Style().HasPerspective())
+    if (containerObject && !containerObject->Style().Perspective().IsNone())
     {
       return containerObject == Parent();
     }
@@ -1036,14 +1039,15 @@ namespace krys::web
 
     auto *perspectiveObject = Parent();
 
-    if (perspectiveObject && perspectiveObject->HasLayer() && perspectiveObject->Style().HasPerspective())
+    if (perspectiveObject && perspectiveObject->HasLayer()
+        && !perspectiveObject->Style().Perspective().IsNone())
     {
       // Perpsective on the container affects us, so we have to factor it in here.
       auto perspectiveOrigin =
         static_cast<const RenderLayerModelObject &>(*perspectiveObject).Layer()->PerspectiveOrigin();
 
       TransformationMatrix perspectiveMatrix;
-      perspectiveMatrix.ApplyPerspective(perspectiveObject->Style().UsedPerspective());
+      perspectiveMatrix.ApplyPerspective(css::used::Perspective(perspectiveObject->Style()));
 
       transform.TranslateRight3d(-perspectiveOrigin.X(), -perspectiveOrigin.Y(), 0);
       transform = perspectiveMatrix * transform;
@@ -1619,7 +1623,8 @@ namespace krys::web
       }
       // Issue repaint on the correct repaint container.
       LayoutRect adjustedRepaintRect = repaintRect;
-      adjustedRepaintRect.Inflate(LayoutUnit {originalRenderer->OutlineStyleForRepaint().OutlineSize()});
+      adjustedRepaintRect.Inflate(
+        LayoutUnit {css::used::OutlineSize(originalRenderer->OutlineStyleForRepaint())});
       if (!repaintRectNeedsConverting)
       {
         repaintContainer.RepaintRectangle(adjustedRepaintRect);
@@ -2221,7 +2226,7 @@ namespace krys::web
     return Style().GetWritingMode();
   }
 
-  const RenderStyle &RenderObject::Style() const noexcept
+  const css::ComputedStyle &RenderObject::Style() const noexcept
   {
     if (IsRenderText())
     {
@@ -2506,7 +2511,7 @@ namespace krys::web
       }
 
       ancestor->_stateFlags.Add(StateFlag::PreferredLogicalWidthsNeedUpdate);
-      if (ancestor->Style().HasOutOfFlowPosition())
+      if (css::IsOutOfFlow(ancestor->Style().Position()))
       {
         // A positioned object has no effect on the min/max width of its containing block ever.
         // We can optimize this case and not go up any further.

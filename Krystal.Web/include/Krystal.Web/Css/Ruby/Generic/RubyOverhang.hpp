@@ -22,8 +22,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(RubyOverhang) noexcept
   {
     return KeywordTable<RubyOverhang>({
-      {RubyOverhang::Auto, ValueId::Auto},
-      {RubyOverhang::None, ValueId::None},
+      {RubyOverhang::Auto, KeywordId::Auto},
+      {RubyOverhang::None, KeywordId::None},
     });
   }
 }

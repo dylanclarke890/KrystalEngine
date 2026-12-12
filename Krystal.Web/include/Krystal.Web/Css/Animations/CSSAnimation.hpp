@@ -79,7 +79,8 @@ namespace krys::web::css
     /// @attention @p backingStyleAnimation must name keyframes (not `none`).
     KRYS_NODISCARD static Ref<CSSAnimation> Create(const Styleable &owningElement,
                                                    computed::Animation &&backingStyleAnimation,
-                                                   const RenderStyle *oldStyle, const RenderStyle &newStyle,
+                                                   const ComputedStyle *oldStyle,
+                                                   const ComputedStyle &newStyle,
                                                    const StyleResolutionContext &resolutionContext) noexcept;
 
     KRYS_NODISCARD bool IsCSSAnimation() const noexcept final
@@ -107,7 +108,7 @@ namespace krys::web::css
     /// @brief Recomputes the keyframes, since the `@keyframes` rule they're from changed.
     void KeyframesRuleDidChange() noexcept;
 
-    void UpdateKeyframesIfNeeded(const RenderStyle *oldStyle, const RenderStyle &newStyle,
+    void UpdateKeyframesIfNeeded(const ComputedStyle *oldStyle, const ComputedStyle &newStyle,
                                  const StyleResolutionContext &resolutionContext) noexcept;
 
     void SyncStyleOriginatedTimeline() noexcept;

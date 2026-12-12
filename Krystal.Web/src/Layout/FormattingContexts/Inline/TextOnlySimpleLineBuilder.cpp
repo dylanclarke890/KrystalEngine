@@ -25,11 +25,11 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/TextOnlySimpleLineBuilder.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout
 {
@@ -58,7 +58,7 @@ namespace krys::web::layout
   namespace
   {
     KRYS_NODISCARD inline InlineLayoutUnit
-      MeasuredInlineTextItem(const InlineTextItem &inlineTextItem, const RenderStyle &style,
+      MeasuredInlineTextItem(const InlineTextItem &inlineTextItem, const css::ComputedStyle &style,
                              InlineLayoutUnit contentLogicalLeft) noexcept
     {
       krys_debug_assert(!inlineTextItem.Width());
@@ -253,7 +253,7 @@ namespace krys::web::layout
   }
 
   InlineItemPosition
-    TextOnlySimpleLineBuilder::PlaceInlineTextContent(const RenderStyle &rootStyle,
+    TextOnlySimpleLineBuilder::PlaceInlineTextContent(const css::ComputedStyle &rootStyle,
                                                       const InlineItemRange &layoutRange) noexcept
   {
     auto hasWrapOpportunityBeforeWhitespace =
@@ -349,7 +349,7 @@ namespace krys::web::layout
   }
 
   InlineItemPosition
-    TextOnlySimpleLineBuilder::PlaceNonWrappingInlineTextContent(const RenderStyle &rootStyle,
+    TextOnlySimpleLineBuilder::PlaceNonWrappingInlineTextContent(const css::ComputedStyle &rootStyle,
                                                                  const InlineItemRange &layoutRange) noexcept
   {
     krys_debug_assert(!TextUtil::IsWrappingAllowed(rootStyle));
@@ -411,7 +411,7 @@ namespace krys::web::layout
   }
 
   TextOnlyLineBreakResult
-    TextOnlySimpleLineBuilder::CommitCandidateContent(const RenderStyle &rootStyle,
+    TextOnlySimpleLineBuilder::CommitCandidateContent(const css::ComputedStyle &rootStyle,
                                                       const CandidateTextContent &candidateContent,
                                                       const InlineItemRange &layoutRange) noexcept
   {
@@ -461,7 +461,7 @@ namespace krys::web::layout
   }
 
   TextOnlyLineBreakResult TextOnlySimpleLineBuilder::HandleOverflowingTextContent(
-    const RenderStyle &rootStyle, const InlineContentBreaker::ContinuousContent &candidateContent,
+    const css::ComputedStyle &rootStyle, const InlineContentBreaker::ContinuousContent &candidateContent,
     const InlineItemRange &layoutRange) noexcept
   {
     using Action = InlineContentBreaker::Result::Action;
@@ -582,7 +582,7 @@ namespace krys::web::layout
     return {IsEndOfLine::Yes};
   }
 
-  void TextOnlySimpleLineBuilder::HandleLineEnding(const RenderStyle &rootStyle,
+  void TextOnlySimpleLineBuilder::HandleLineEnding(const css::ComputedStyle &rootStyle,
                                                    InlineItemPosition placedContentEnd,
                                                    size_t layoutRangeEndIndex) noexcept
   {
@@ -610,7 +610,7 @@ namespace krys::web::layout
                                        isLastInlineContent);
   }
 
-  size_t TextOnlySimpleLineBuilder::RevertToTrailingItem(const RenderStyle &rootStyle,
+  size_t TextOnlySimpleLineBuilder::RevertToTrailingItem(const css::ComputedStyle &rootStyle,
                                                          const InlineItemRange &layoutRange,
                                                          const InlineTextItem &trailingInlineItem) noexcept
   {
@@ -644,7 +644,7 @@ namespace krys::web::layout
   }
 
   size_t
-    TextOnlySimpleLineBuilder::RevertToLastNonOverflowingItem(const RenderStyle &rootStyle,
+    TextOnlySimpleLineBuilder::RevertToLastNonOverflowingItem(const css::ComputedStyle &rootStyle,
                                                               const InlineItemRange &layoutRange) noexcept
   {
     // Revert all the way back to a wrap opportunity when either a soft hyphen fits or no hyphen is required.
@@ -705,7 +705,7 @@ namespace krys::web::layout
 
   bool TextOnlySimpleLineBuilder::IsEligibleForSimplifiedInlineLayoutByStyle(const Box &box) noexcept
   {
-    auto isEligibleByStyle = [](const RenderStyle &style)
+    auto isEligibleByStyle = [](const css::ComputedStyle &style)
     {
       if (style.GetFontCascade().WordSpacing())
       {
@@ -719,7 +719,7 @@ namespace krys::web::layout
       {
         return false;
       }
-      if (style.TextIndent() != css::ComputedStyle::InitialTextIndent())
+      if (style.TextIndent() != css::computed::InitialTextIndent())
       {
         return false;
       }

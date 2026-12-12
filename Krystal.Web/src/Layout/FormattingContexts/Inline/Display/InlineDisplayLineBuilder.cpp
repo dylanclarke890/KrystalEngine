@@ -25,12 +25,12 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayLineBuilder.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBox.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include <ranges>
 
@@ -175,7 +175,7 @@ namespace krys::web::layout
 
     KRYS_NODISCARD float TruncateOverflowingDisplayBoxes(
       inline_display::Boxes &boxes, size_t startIndex, size_t endIndex, float lineBoxVisualLeft,
-      float lineBoxVisualRight, float ellipsisWidth, const RenderStyle &rootStyle,
+      float lineBoxVisualRight, float ellipsisWidth, const css::ComputedStyle &rootStyle,
       KRYS_MAYBE_UNUSED LineEndingTruncationPolicy lineEndingTruncationPolicy) noexcept
     {
       krys_debug_assert(endIndex && startIndex <= endIndex);

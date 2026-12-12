@@ -28,6 +28,10 @@
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/FillStroke/Used/Stroke.hpp"
+#include "Krystal.Web/Css/Text/Used/HyphenateCharacter.hpp"
+#include "Krystal.Web/Css/UI/Used/Outline.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
@@ -39,7 +43,6 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include <algorithm>
 #include <ranges>
@@ -99,18 +102,18 @@ namespace krys::web::layout
       return positionWithinInlineLevelBox;
     }
 
-    KRYS_NODISCARD inline bool ComputeInkOverflowForInlineLevelBox(const RenderStyle &style,
+    KRYS_NODISCARD inline bool ComputeInkOverflowForInlineLevelBox(const css::ComputedStyle &style,
                                                                    RectF &inkOverflow) noexcept
     {
       auto hasInkOverflow = false;
 
       auto inflateWithOutline = [&]
       {
-        if (!style.HasOutlineInVisualOverflow())
+        if (!css::used::HasOutlineInVisualOverflow(style))
         {
           return;
         }
-        inkOverflow.Inflate(style.OutlineSize());
+        inkOverflow.Inflate(css::used::OutlineSize(style));
         hasInkOverflow = true;
       };
       inflateWithOutline();
@@ -135,7 +138,7 @@ namespace krys::web::layout
     }
 
     KRYS_NODISCARD inline bool ComputeInkOverflowForInlineBox(const InlineLevelBox &inlineBox,
-                                                              const RenderStyle &style,
+                                                              const css::ComputedStyle &style,
                                                               RectF &inkOverflow) noexcept
     {
       krys_debug_assert(inlineBox.IsInlineBox());
@@ -462,7 +465,7 @@ namespace krys::web::layout
 
       auto addStrokeOverflow = [&]
       {
-        inkOverflow.Inflate(std::ceil(style.UsedStrokeWidth(_initialContaingBlockSize)));
+        inkOverflow.Inflate(std::ceil(css::used::StrokeWidth(style, _initialContaingBlockSize)));
       };
       addStrokeOverflow();
 
@@ -530,7 +533,7 @@ namespace krys::web::layout
         return null;
       }
       auto adjustedContent = utf8_string {utf8_stringview {content}.substr(text->Start, text->Length)};
-      adjustedContent += style.HyphenString().View();
+      adjustedContent += css::used::HyphenateCharacter(style).View();
       return adjustedContent;
     };
     auto shapingBoundary = [&]
@@ -762,7 +765,7 @@ namespace krys::web::layout
 
       if (lineRun.IsOpaque())
       {
-        if (layoutBox.Style().IsOriginalDisplayInlineType())
+        if (css::computed::IsInlineType(layoutBox.Style().OriginalDisplay()))
         {
           GetFormattingContext().GeometryForBox(layoutBox).SetTopLeft(
             LayoutPoint {LayoutUnit {lineBox.LogicalRect().Left()
@@ -1152,7 +1155,7 @@ namespace krys::web::layout
 
         if (lineRun.IsOpaque())
         {
-          if (layoutBox.Style().IsOriginalDisplayInlineType())
+          if (css::computed::IsInlineType(layoutBox.Style().OriginalDisplay()))
           {
             // Note that out-of-flow handling (render tree integraton) really only needs logical coords (not
             // even "content in inline diretion visual order").

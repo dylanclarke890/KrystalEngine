@@ -4,7 +4,6 @@
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFilterElement.hpp"
 #include "Krystal.Web/Svg/SVGFilterPrimitiveStandardAttributes.hpp"
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"

@@ -50,7 +50,7 @@ namespace krys::web
     bool _shouldCollectPatternAttributes {true};
 
   public:
-    LegacyRenderSVGResourcePattern(SVGPatternElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGResourcePattern(SVGPatternElement &, css::ComputedStyle &&) noexcept;
 
     ~LegacyRenderSVGResourcePattern() noexcept override;
 
@@ -63,7 +63,7 @@ namespace krys::web
 
     void RemoveClientFromCache(RenderElement &) noexcept override;
 
-    EnumSet<ApplyResult> ApplyResource(RenderElement &, const RenderStyle &, GraphicsContext *&,
+    EnumSet<ApplyResult> ApplyResource(RenderElement &, const css::ComputedStyle &, GraphicsContext *&,
                                        EnumSet<RenderSVGResourceMode>) noexcept override;
 
     void PostApplyResource(RenderElement &, GraphicsContext *&, EnumSet<RenderSVGResourceMode>, const Path *,

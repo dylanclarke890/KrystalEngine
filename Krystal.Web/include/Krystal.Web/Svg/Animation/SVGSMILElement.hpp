@@ -259,7 +259,7 @@ namespace krys::web
 
     void OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept override;
 
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &) noexcept override
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept override
     {
       return false;
     }

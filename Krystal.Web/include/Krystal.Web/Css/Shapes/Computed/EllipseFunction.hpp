@@ -47,7 +47,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const computed::Ellipse &) const noexcept = default;
   };
 
-  using EllipseFunction = FunctionNotation<ValueId::Ellipse, computed::Ellipse>;
+  using EllipseFunction = FunctionNotation<KeywordId::Ellipse, computed::Ellipse>;
 
   template <size_t I>
   const auto &get(const computed::Ellipse &value)

@@ -13,6 +13,7 @@
 #include "Krystal.Web/Animation/GetAnimationsOptions.hpp"
 #include "Krystal.Web/Animation/Keyframes/KeyframeInput.hpp"
 #include "Krystal.Web/Css/Contain/ContentRelevancy.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Collections/NamedNodeMap.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/Dom/Types/NodeOrString.hpp"
@@ -44,11 +45,12 @@ namespace krys::web::css::specified::calc
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   struct PseudoElementIdentifier;
+  enum class StyleChange : uint8;
   struct StyleResolutionContext;
   class StyleResolver;
   struct UnadjustedStyle;
-  enum class StyleChange : uint8;
 }
 
 namespace krys::web::html
@@ -156,7 +158,6 @@ namespace krys::web
   class PlatformMouseEvent;
   class PseudoElement;
   class RenderElement;
-  class RenderStyle;
   class RenderTreeUpdater;
   class ShadowRoot;
   class StylePropertyMap;
@@ -165,8 +166,6 @@ namespace krys::web
   struct IntersectionObserverData;
   struct KeyframeAnimationOptions;
   struct ResizeObserverData;
-
-  enum class PseudoElementType : uint8;
 
   /// @brief A node with a qualified name and attributes.
   /// @see https://dom.spec.whatwg.org/#interface-element
@@ -1003,24 +1002,24 @@ namespace krys::web
 
     /// @brief The computed style of the element or one of its pseudo-elements, resolved if it isn't known.
     /// Null if the element isn't connected.
-    KRYS_NODISCARD const RenderStyle *
+    KRYS_NODISCARD const css::ComputedStyle *
       ComputedStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept override;
 
     /// @brief Resolves the computed style of the element and of its composed tree ancestors whose styles are
     /// unknown or out of date, outside style resolution.
     /// @return Null in `RenderedOnly` mode if the element or an ancestor has `display: none`.
-    KRYS_NODISCARD const RenderStyle *
+    KRYS_NODISCARD const css::ComputedStyle *
       ResolveComputedStyle(ResolveComputedStyleMode mode = ResolveComputedStyleMode::Normal) noexcept;
 
     /// @brief The element's computed style if it's known: the one resolved outside style resolution, or else
     /// the one it's rendered with.
-    KRYS_NODISCARD const RenderStyle *ExistingComputedStyle() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle *ExistingComputedStyle() const noexcept;
 
     /// @brief The style the element is rendered with, including with `display: contents`.
-    KRYS_NODISCARD const RenderStyle *RenderOrDisplayContentsStyle() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle *RenderOrDisplayContentsStyle() const noexcept;
 
     /// @brief The same, for the element or one of its pseudo-elements.
-    KRYS_NODISCARD const RenderStyle *RenderOrDisplayContentsStyle(
+    KRYS_NODISCARD const css::ComputedStyle *RenderOrDisplayContentsStyle(
       const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
 
     /// @brief Drops the computed styles of the element and its descendants.
@@ -1041,17 +1040,18 @@ namespace krys::web
 
     /// @brief Keeps the style of an element with `display: contents` or `none`, which no renderer holds;
     /// clearing it as the element gets a renderer.
-    void StoreDisplayContentsOrNoneStyle(UniquePtr<RenderStyle> style) noexcept;
+    void StoreDisplayContentsOrNoneStyle(UniquePtr<css::ComputedStyle> style) noexcept;
 
     void ClearDisplayContentsOrNoneStyle() noexcept;
 
     /// @brief The renderer the element gets with @p style, or null if it gets none.
     // FIXME: The insertion position in the render tree, and media elements' and frame sets' overrides.
-    KRYS_NODISCARD virtual RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept;
+    KRYS_NODISCARD virtual RenderPtr<RenderElement>
+      CreateElementRenderer(css::ComputedStyle &&style) noexcept;
 
     /// @brief Whether the element would have a renderer with @p style.
     // FIXME: Media elements' overrides, once they have renderers.
-    KRYS_NODISCARD virtual bool RendererIsNeeded(const RenderStyle &style) noexcept;
+    KRYS_NODISCARD virtual bool RendererIsNeeded(const css::ComputedStyle &style) noexcept;
 
     /// @brief Whether @p child, a child of the element in the composed tree, gets a renderer when the element
     /// has one.
@@ -1140,7 +1140,7 @@ namespace krys::web
     /// @param shadowHostStyle The style of the shadow host of the element's tree, or null outside one.
     KRYS_NODISCARD virtual Maybe<css::UnadjustedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                         const RenderStyle *shadowHostStyle) noexcept;
+                         const css::ComputedStyle *shadowHostStyle) noexcept;
 
     /// @brief The element's style resolved from the style sheets, without adjusting it.
     KRYS_NODISCARD css::UnadjustedStyle
@@ -1196,7 +1196,7 @@ namespace krys::web
     KRYS_NODISCARD PseudoElement *AfterPseudoElement() const noexcept;
 
     /// @brief The element's `::before` or `::after` pseudo-element (@p type), created if it doesn't exist.
-    PseudoElement &EnsurePseudoElement(PseudoElementType type) noexcept;
+    PseudoElement &EnsurePseudoElement(css::PseudoElementType type) noexcept;
 
     /// @brief The pseudo-element @p pseudoElementIdentifier if it's a `::before` or `::after` that exists.
     KRYS_NODISCARD RefPtr<PseudoElement>
@@ -1438,11 +1438,11 @@ namespace krys::web
 
     /// @brief The style at the element's last style change event, which transitions start from.
     /// @see https://drafts.csswg.org/css-transitions-1/#style-change-event
-    KRYS_NODISCARD const RenderStyle *LastStyleChangeEventStyle(
+    KRYS_NODISCARD const css::ComputedStyle *LastStyleChangeEventStyle(
       const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
 
     void SetLastStyleChangeEventStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
-                                      UniquePtr<const RenderStyle> &&style) noexcept;
+                                      UniquePtr<const css::ComputedStyle> &&style) noexcept;
 
     /// @brief Whether the cascade overrode a property the element's animations set, so an animation-only
     /// update resolves its style again rather than reusing the last style change event's.
@@ -1900,7 +1900,7 @@ namespace krys::web
     /// @brief Whether the element is a replaced element (its content is outside the scope of CSS), given its
     /// style if there is one.
     /// @see https://html.spec.whatwg.org/multipage/rendering.html#replaced-elements
-    KRYS_NODISCARD virtual bool IsReplaced(const RenderStyle * = nullptr) const noexcept
+    KRYS_NODISCARD virtual bool IsReplaced(const css::ComputedStyle * = nullptr) const noexcept
     {
       return false;
     }
@@ -1958,7 +1958,7 @@ namespace krys::web
 
     /// @brief Resolves the style of a pseudo-element the element has no renderer for, caching it on the
     /// element's style.
-    KRYS_NODISCARD const RenderStyle &
+    KRYS_NODISCARD const css::ComputedStyle &
       ResolvePseudoElementStyle(const css::PseudoElementIdentifier &pseudoElementIdentifier) noexcept;
 
   protected:
@@ -2027,7 +2027,8 @@ namespace krys::web::dom
   void InvalidateForSiblingCombinators(Element *sibling) noexcept;
 
   /// @brief Whether an element with @p style is in the top layer, or is a `::backdrop`.
-  KRYS_NODISCARD bool IsInTopLayerOrBackdrop(const RenderStyle &style, const Element *element) noexcept;
+  KRYS_NODISCARD bool IsInTopLayerOrBackdrop(const css::ComputedStyle &style,
+                                             const Element *element) noexcept;
 }
 
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::Element)

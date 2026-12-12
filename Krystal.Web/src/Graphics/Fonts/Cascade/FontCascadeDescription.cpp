@@ -12,23 +12,23 @@ namespace krys::web
     return Families.size() == 1 && Families[0] == css::generic_font_family_names::MonospaceFamily();
   }
 
-  css::ValueId FontCascadeDescription::KeywordSizeAsIdentifier() const noexcept
+  css::KeywordId FontCascadeDescription::KeywordSizeAsIdentifier() const noexcept
   {
     krys_debug_assert(KeywordSize <= 8);
-    return KeywordSize ? static_cast<css::ValueId>(ToUnderlying(css::ValueId::XxSmall) + KeywordSize - 1)
-                       : css::ValueId::Invalid;
+    return KeywordSize ? static_cast<css::KeywordId>(ToUnderlying(css::KeywordId::XxSmall) + KeywordSize - 1)
+                       : css::KeywordId::Invalid;
   }
 
-  void FontCascadeDescription::SetKeywordSizeFromIdentifier(css::ValueId identifier) noexcept
+  void FontCascadeDescription::SetKeywordSizeFromIdentifier(css::KeywordId identifier) noexcept
   {
-    static_assert(ToUnderlying(css::ValueId::XxxLarge) - ToUnderlying(css::ValueId::XxSmall) + 1 == 8);
-    if (identifier == css::ValueId::Invalid)
+    static_assert(ToUnderlying(css::KeywordId::XxxLarge) - ToUnderlying(css::KeywordId::XxSmall) + 1 == 8);
+    if (identifier == css::KeywordId::Invalid)
     {
       KeywordSize = 0;
       return;
     }
-    krys_debug_assert(identifier >= css::ValueId::XxSmall && identifier <= css::ValueId::XxxLarge);
-    KeywordSize = static_cast<uint8>(ToUnderlying(identifier) - ToUnderlying(css::ValueId::XxSmall) + 1);
+    krys_debug_assert(identifier >= css::KeywordId::XxSmall && identifier <= css::KeywordId::XxxLarge);
+    KeywordSize = static_cast<uint8>(ToUnderlying(identifier) - ToUnderlying(css::KeywordId::XxSmall) + 1);
   }
 
   FontSelectionValue FontCascadeDescription::LighterWeight(FontSelectionValue weight) noexcept

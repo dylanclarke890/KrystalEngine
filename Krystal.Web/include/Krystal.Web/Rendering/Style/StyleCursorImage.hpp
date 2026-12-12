@@ -1,32 +1,8 @@
-﻿/*
- * Copyright (C) 2000 Lars Knoll (knoll@kde.org)
- *           (C) 2000 Antti Koivisto (koivisto@kde.org)
- *           (C) 2000 Dirk Mueller (mueller@kde.org)
- * Copyright (C) 2003, 2005-2008, 2016 Apple Inc. All rights reserved.
- * Copyright (C) 2020 Noam Rosenthal (noam@webkit.org)
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
-#include "Krystal.Web/Rendering/Style/StyleMultiImage.hpp"
+#include "Krystal.Web/Rendering/Style/StyleSelectingImage.hpp"
 
 namespace krys::web::css::specified
 {
@@ -35,20 +11,21 @@ namespace krys::web::css::specified
 
 namespace krys::web
 {
-  /// @brief An image in a `cursor` value, with its hot spot.
-  class StyleCursorImage final : public StyleMultiImage
+  /// @brief An image in a `cursor` value: a `url()` or an `image-set()`, with the point that clicks happen
+  /// at.
+  // https://drafts.csswg.org/css-ui-4/#cursor
+  class StyleCursorImage final : public StyleSelectingImage
   {
   private:
     Ref<StyleImage> _image;
     Maybe<PointI> _hotSpot;
-    css::computed::Url _originalUrl;
+    /// @brief The URL the image was written with; empty for an image set.
+    css::computed::Url _url;
 
   public:
-    KRYS_NODISCARD static Ref<StyleCursorImage> Create(const Ref<StyleImage> &, Maybe<PointI>,
-                                                       const css::computed::Url &) noexcept;
-
-    KRYS_NODISCARD static Ref<StyleCursorImage> Create(Ref<StyleImage> &&, Maybe<PointI>,
-                                                       css::computed::Url &&) noexcept;
+    /// @param url The URL @p image was written with, if it's a `url()`.
+    KRYS_NODISCARD static Ref<StyleCursorImage> Create(Ref<StyleImage> image, Maybe<PointI> hotSpot,
+                                                       css::computed::Url url) noexcept;
 
     ~StyleCursorImage() noexcept override;
 
@@ -56,26 +33,27 @@ namespace krys::web
 
     KRYS_NODISCARD bool Equals(const StyleCursorImage &) const noexcept;
 
+    /// @brief Whether the two were written with equal images, whatever they chose.
     KRYS_NODISCARD bool EqualInputImages(const StyleCursorImage &) const noexcept;
+
+    KRYS_NODISCARD css::specified::Image ToSpecified(const css::ComputedStyle &) const noexcept final;
+
+    /// @brief The image with its hot spot, as written.
+    KRYS_NODISCARD css::specified::CursorImage
+      ToSpecifiedCursorImage(const css::ComputedStyle &) const noexcept;
 
     KRYS_NODISCARD bool UsesDataProtocol() const noexcept final;
 
+    /// @brief The hot spot it was written with; without one, the image's own (or its top left) is used.
     KRYS_NODISCARD Maybe<PointI> HotSpot() const noexcept
     {
       return _hotSpot;
     }
 
-    /// @brief The image and the hot spot it was given, as their specified value.
-    KRYS_NODISCARD css::specified::CursorImage ToSpecifiedCursorImage(const RenderStyle &) const noexcept;
-
   private:
-    StyleCursorImage(const Ref<StyleImage> &, Maybe<PointI> hotSpot, const css::computed::Url &) noexcept;
+    StyleCursorImage(Ref<StyleImage>, Maybe<PointI>, css::computed::Url) noexcept;
 
-    StyleCursorImage(Ref<StyleImage> &&, Maybe<PointI> hotSpot, css::computed::Url &&) noexcept;
-
-    KRYS_NODISCARD css::specified::Image ToSpecified(const RenderStyle &) const noexcept final;
-
-    KRYS_NODISCARD ImageWithScale SelectBestFitImage(const Document &) noexcept final;
+    KRYS_NODISCARD ImageCandidate ChooseImage(const Document &) noexcept final;
   };
 }
 

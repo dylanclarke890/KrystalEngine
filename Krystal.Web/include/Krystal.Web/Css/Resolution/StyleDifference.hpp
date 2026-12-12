@@ -30,9 +30,9 @@
 #include "Krystal.Core/Numeric.hpp"
 #include <compare>
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::css
@@ -118,12 +118,21 @@ namespace krys::web::css
   };
 
   /// @brief What has to be updated for a renderer whose style changes from @p a to @p b.
-  KRYS_NODISCARD StyleDifference GetDifference(const RenderStyle &a, const RenderStyle &b) noexcept;
+  KRYS_NODISCARD StyleDifference GetDifference(const ComputedStyle &a, const ComputedStyle &b) noexcept;
 
   /// @brief Whether a layer has to be repainted for a style change from @p a to @p b.
-  KRYS_NODISCARD bool DifferenceRequiresLayerRepaint(const RenderStyle &a, const RenderStyle &b,
+  KRYS_NODISCARD bool DifferenceRequiresLayerRepaint(const ComputedStyle &a, const ComputedStyle &b,
                                                      bool isComposited) noexcept;
 
   /// @brief Whether the borders of @p a and @p b paint the same.
-  KRYS_NODISCARD bool BorderIsEquivalentForPainting(const RenderStyle &a, const RenderStyle &b) noexcept;
+  KRYS_NODISCARD bool BorderIsEquivalentForPainting(const ComputedStyle &a, const ComputedStyle &b) noexcept;
+
+  /// @brief Whether a change from @p before to @p after suppresses scroll anchoring.
+  // https://drafts.csswg.org/css-scroll-anchoring/#suppression-triggers
+  KRYS_NODISCARD bool ScrollAnchoringSuppressionStyleDidChange(const ComputedStyle &after,
+                                                               const ComputedStyle *before) noexcept;
+
+  /// @brief Whether a change from @p before to @p after takes the box out of flow or puts it back.
+  KRYS_NODISCARD bool OutOfFlowPositionStyleDidChange(const ComputedStyle &after,
+                                                      const ComputedStyle *before) noexcept;
 }

@@ -26,22 +26,22 @@
 
 #include "Krystal.Web/Css/Transitions/ChangedAnimatableProperties.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Transitions/ChangedAnimatablePropertiesGenerated.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web::css
 {
-  void ConservativelyCollectChangedAnimatableProperties(const RenderStyle &a, const RenderStyle &b,
+  void ConservativelyCollectChangedAnimatableProperties(const ComputedStyle &a, const ComputedStyle &b,
                                                         CSSPropertiesBitSet &changingProperties) noexcept
   {
-    // Check property values on RenderStyle for changes.
+    // Check property values on ComputedStyle for changes.
     ChangedAnimatablePropertiesGenerated::ConservativelyCollectChangedAnimatableProperties(
       a, b, changingProperties);
 
-    // Also, check some non-property and/or derived values on RenderStyle for changes.
+    // Also, check some non-property and/or derived values on ComputedStyle for changes.
 
     // `writingMode` changes conversion of logical -> physical properties, thus, we need to add all physical
     // properties.

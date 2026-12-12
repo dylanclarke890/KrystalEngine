@@ -1,91 +1,105 @@
-﻿/*
- * Copyright (C) 2000 Lars Knoll (knoll@kde.org)
- *           (C) 2000 Antti Koivisto (koivisto@kde.org)
- *           (C) 2000 Dirk Mueller (mueller@kde.org)
- * Copyright (C) 2003-2023 Apple Inc. All rights reserved.
- * Copyright (C) 2014-2021 Google Inc. All rights reserved.
- * Copyright (C) 2006 Graham Dennis (graham.dennis@gmail.com)
- * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties.hpp"
 
 namespace krys::web::css
 {
-  class ComputedStyle : public ComputedStyleProperties
+  class CustomPropertyRegistry;
+
+  enum class GridTrackSizingDirection : bool;
+
+  /// @brief A computed style: the generated property accessors and operations on the whole style, plus the
+  /// operations the cascade and the style adjuster use on parts of it.
+  class ComputedStyle final : public ComputedStyleProperties
   {
   public:
-    void InheritFrom(const ComputedStyle &) noexcept;
+    explicit ComputedStyle(CreateDefaultStyleTag tag) noexcept;
 
-    void InheritIgnoringCustomPropertiesFrom(const ComputedStyle &) noexcept;
+    ComputedStyle(const ComputedStyle &other, CloneTag tag) noexcept;
 
-    void InheritUnicodeBidiFrom(const ComputedStyle &) noexcept;
+    ComputedStyle(ComputedStyle &&) noexcept;
 
-    inline void InheritColumnPropertiesFrom(const ComputedStyle &) noexcept;
+    ComputedStyle &operator=(ComputedStyle &&) noexcept;
 
-    void FastPathInheritFrom(const ComputedStyle &) noexcept;
+#pragma region Creating and copying
 
-    void CopyNonInheritedFrom(const ComputedStyle &) noexcept;
+    /// @brief The style every element starts from: all initial values.
+    KRYS_NODISCARD static ComputedStyle &DefaultStyleSingleton() noexcept;
 
-    void CopyContentFrom(const ComputedStyle &) noexcept;
+    /// @brief A style with the initial values.
+    KRYS_NODISCARD static ComputedStyle Create() noexcept;
 
-    void CopyPseudoElementBitsFrom(const ComputedStyle &) noexcept;
+    KRYS_NODISCARD static UniquePtr<ComputedStyle> CreatePtr() noexcept;
 
-    // MARK: - Comparisons
+    /// @brief A style with the initial values, including those of the custom properties @p registry
+    /// registers.
+    KRYS_NODISCARD static UniquePtr<ComputedStyle>
+      CreatePtrWithRegisteredInitialValues(const CustomPropertyRegistry &registry) noexcept;
 
-    bool operator==(const ComputedStyle &) const noexcept;
+    /// @brief A copy of @p style, sharing its data until either is written, without its pseudo-element
+    /// styles.
+    KRYS_NODISCARD static ComputedStyle Clone(const ComputedStyle &style) noexcept;
 
-    KRYS_NODISCARD bool InheritedEqual(const ComputedStyle &) const noexcept;
+    /// @brief A copy of @p style, with copies of its pseudo-element styles.
+    KRYS_NODISCARD static ComputedStyle CloneIncludingPseudoElements(const ComputedStyle &style) noexcept;
 
-    KRYS_NODISCARD bool NonInheritedEqual(const ComputedStyle &) const noexcept;
+    KRYS_NODISCARD static UniquePtr<ComputedStyle> ClonePtr(const ComputedStyle &style) noexcept;
 
-    KRYS_NODISCARD bool FastPathInheritedEqual(const ComputedStyle &) const noexcept;
+    /// @brief This style with @p newStyle's data swapped in, sharing what's equal so that the data in use
+    /// stays shared.
+    KRYS_NODISCARD ComputedStyle Replace(ComputedStyle &&newStyle) noexcept;
 
-    KRYS_NODISCARD bool NonFastPathInheritedEqual(const ComputedStyle &) const noexcept;
+    /// @brief Adds copies of @p other's pseudo-element styles.
+    void CopyPseudoElementsFrom(const ComputedStyle &other) noexcept;
 
-    KRYS_NODISCARD bool DescendantAffectingNonInheritedPropertiesEqual(const ComputedStyle &) const noexcept;
+#pragma endregion
 
-    KRYS_NODISCARD bool BorderAndBackgroundEqual(const ComputedStyle &) const noexcept;
+#pragma region Inheriting and copying parts
 
-    KRYS_NODISCARD inline bool ContainerTypeAndNamesEqual(const ComputedStyle &) const noexcept;
+    /// @brief Takes @p other's `content` when it has content to generate.
+    void CopyContentFrom(const ComputedStyle &other) noexcept;
 
-    KRYS_NODISCARD inline bool ColumnSpanEqual(const ComputedStyle &) const noexcept;
+    /// @brief Takes the record of which pseudo-elements @p other has styles for.
+    void CopyPseudoElementBitsFrom(const ComputedStyle &other) noexcept;
 
-    KRYS_NODISCARD inline bool ScrollPaddingEqual(const ComputedStyle &) const noexcept;
+#pragma endregion
 
-    KRYS_NODISCARD inline bool FontCascadeEqual(const ComputedStyle &) const noexcept;
+#pragma region Comparing parts
 
-    KRYS_NODISCARD bool ScrollSnapDataEquivalent(const ComputedStyle &) const noexcept;
+    /// @brief Whether the properties that aren't inherited but that descendants' used values depend on
+    /// (`align-items`, `justify-items` and the used appearance) are the same.
+    KRYS_NODISCARD bool
+      DescendantAffectingNonInheritedPropertiesEqual(const ComputedStyle &other) const noexcept;
 
-    // MARK: - Style adjustment utilities
+    KRYS_NODISCARD bool BorderAndBackgroundEqual(const ComputedStyle &other) const noexcept;
 
-    void SetPageScaleTransform(float) noexcept;
+    KRYS_NODISCARD inline bool ContainerTypeAndNamesEqual(const ComputedStyle &other) const noexcept;
 
-    inline void AddToTextDecorationLineInEffect(computed::TextDecorationLine) noexcept;
+    KRYS_NODISCARD inline bool ColumnSpanEqual(const ComputedStyle &other) const noexcept;
 
+    KRYS_NODISCARD inline bool ScrollPaddingEqual(const ComputedStyle &other) const noexcept;
+
+    KRYS_NODISCARD inline bool FontCascadeEqual(const ComputedStyle &other) const noexcept;
+
+#pragma endregion
+
+#pragma region Adjusting
+
+    /// @brief Scales the style by @p scale about its top left corner, for the page scale.
+    void SetPageScaleTransform(float scale) noexcept;
+
+    /// @brief Adds @p line to the text decorations in effect, which descendants inherit.
+    inline void AddToTextDecorationLineInEffect(computed::TextDecorationLine line) noexcept;
+
+    /// @brief Adds `auto` to `contain-intrinsic-width`, as `content-visibility: auto` does.
     inline void ContainIntrinsicWidthAddAuto() noexcept;
 
+    /// @brief Adds `auto` to `contain-intrinsic-height`, as `content-visibility: auto` does.
     inline void ContainIntrinsicHeightAddAuto() noexcept;
 
-    inline void SetGridAutoFlowDirection(computed::GridAutoFlow::Direction) noexcept;
+    inline void SetGridAutoFlowDirection(computed::GridAutoFlow::Direction direction) noexcept;
+
+    // These prepare each coordinated value list for use: its lists repeated to the length of its base list.
 
     void AdjustAnimations() noexcept;
 
@@ -95,47 +109,90 @@ namespace krys::web::css
 
     void AdjustMaskLayers() noexcept;
 
+    /// @brief Creates the scroll timelines `scroll-timeline-name` and `scroll-timeline-axis` describe.
     void AdjustScrollTimelines() noexcept;
 
+    /// @brief Creates the view timelines the `view-timeline-*` properties describe.
     void AdjustViewTimelines() noexcept;
 
-    inline void ResetBorder() noexcept;
+#pragma endregion
 
-    inline void ResetBorderExceptRadius() noexcept;
+#pragma region Writing-mode-relative values
 
-    inline void ResetBorderTop() noexcept;
+    // The border sides in the flow-relative directions of @p writingMode, or of the style's own.
 
-    inline void ResetBorderRight() noexcept;
+    KRYS_NODISCARD const computed::BorderSide &BorderBefore(WritingMode writingMode) const noexcept;
 
-    inline void ResetBorderBottom() noexcept;
+    KRYS_NODISCARD const computed::BorderSide &BorderAfter(WritingMode writingMode) const noexcept;
 
-    inline void ResetBorderLeft() noexcept;
+    KRYS_NODISCARD const computed::BorderSide &BorderStart(WritingMode writingMode) const noexcept;
 
-    inline void ResetBorderRadius() noexcept;
+    KRYS_NODISCARD const computed::BorderSide &BorderEnd(WritingMode writingMode) const noexcept;
 
-    inline void ResetMargin() noexcept;
+    KRYS_NODISCARD inline const computed::BorderSide &BorderBefore() const noexcept;
 
-    inline void ResetPadding() noexcept;
+    KRYS_NODISCARD inline const computed::BorderSide &BorderAfter() const noexcept;
 
-    // MARK: - Derived Values
+    KRYS_NODISCARD inline const computed::BorderSide &BorderStart() const noexcept;
 
+    KRYS_NODISCARD inline const computed::BorderSide &BorderEnd() const noexcept;
+
+    /// @brief The term of `aspect-ratio` for the inline size.
+    KRYS_NODISCARD inline computed::Number<NonNegative> AspectRatioLogicalWidth() const noexcept;
+
+    /// @brief The term of `aspect-ratio` for the block size.
+    KRYS_NODISCARD inline computed::Number<NonNegative> AspectRatioLogicalHeight() const noexcept;
+
+    /// @brief The ratio of the inline size to the block size; `aspect-ratio` must have a ratio.
+    KRYS_NODISCARD inline double LogicalAspectRatio() const noexcept;
+
+    /// @brief The box the aspect ratio sizes: the content box for `auto && <ratio>`, which only applies to
+    /// boxes without a natural aspect ratio.
+    KRYS_NODISCARD inline computed::BoxSizing BoxSizingForAspectRatio() const noexcept;
+
+    // The grid properties for the columns or the rows.
+
+    KRYS_NODISCARD inline const computed::GapGutter &Gap(GridTrackSizingDirection direction) const noexcept;
+
+    KRYS_NODISCARD inline const computed::GridTrackSizes &
+      GridAutoList(GridTrackSizingDirection direction) const noexcept;
+
+    KRYS_NODISCARD inline const computed::GridTemplateList &
+      GridTemplateList(GridTrackSizingDirection direction) const noexcept;
+
+    KRYS_NODISCARD inline const computed::GridPosition &
+      GridItemStart(GridTrackSizingDirection direction) const noexcept;
+
+    KRYS_NODISCARD inline const computed::GridPosition &
+      GridItemEnd(GridTrackSizingDirection direction) const noexcept;
+
+#pragma endregion
+
+#pragma region Colours
+
+    /// @brief The colour of the colour property @p colorProperty, with `currentcolor` resolved. The colour of
+    /// `text-decoration-color: currentcolor` is that of a visible stroke, when the text has one.
+    KRYS_NODISCARD Colour ColorResolvingCurrentColor(PropertyId colorProperty) const noexcept;
+
+    /// @brief @p color with `currentcolor` resolved to this style's `color`.
+    KRYS_NODISCARD Colour ColorResolvingCurrentColor(const computed::Color &color) const noexcept;
+
+#pragma endregion
+
+#pragma region Line height
+
+    /// @brief The used line height, in pixels.
     KRYS_NODISCARD float ComputedLineHeight() const noexcept;
 
-    KRYS_NODISCARD float ComputeLineHeight(const computed::LineHeight &) const noexcept;
+    /// @brief The line height @p lineHeight gives with this style's font, in pixels.
+    KRYS_NODISCARD float ComputeLineHeight(const computed::LineHeight &lineHeight) const noexcept;
 
-    // MARK: - Non-property initial values.
+#pragma endregion
 
-    KRYS_NODISCARD constexpr static computed::ZIndex InitialUsedZIndex() noexcept;
+  private:
+    // Replaces @p a's data with @p b's, for `Replace`.
+    ComputedStyle(ComputedStyle &a, ComputedStyle &&b) noexcept;
 
-  protected:
-    ComputedStyle(ComputedStyle &&) noexcept;
-
-    ComputedStyle &operator=(ComputedStyle &&) noexcept;
-
-    ComputedStyle(CreateDefaultStyleTag) noexcept;
-
-    ComputedStyle(const ComputedStyle &, CloneTag) noexcept;
-
-    ComputedStyle(ComputedStyle &, ComputedStyle &&) noexcept;
+    KRYS_NODISCARD const computed::Color &UnresolvedColorForProperty(PropertyId colorProperty) const noexcept;
   };
 }

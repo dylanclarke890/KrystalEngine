@@ -91,7 +91,7 @@ namespace krys::web
     auto count = arguments.size();
     switch (css::specified::TransformFunctionName(function))
     {
-      case css::ValueId::RotateX:
+      case css::KeywordId::RotateX:
       {
         if (count == 1)
         {
@@ -99,7 +99,7 @@ namespace krys::web
         }
         break;
       }
-      case css::ValueId::RotateY:
+      case css::KeywordId::RotateY:
       {
         if (count == 1)
         {
@@ -107,7 +107,7 @@ namespace krys::web
         }
         break;
       }
-      case css::ValueId::RotateZ:
+      case css::KeywordId::RotateZ:
       {
         if (count == 1)
         {
@@ -115,7 +115,7 @@ namespace krys::web
         }
         break;
       }
-      case css::ValueId::Rotate:
+      case css::KeywordId::Rotate:
       {
         if (count == 1)
         {
@@ -123,7 +123,7 @@ namespace krys::web
         }
         break;
       }
-      case css::ValueId::Rotate3d:
+      case css::KeywordId::Rotate3d:
       {
         if (count == 4)
         {

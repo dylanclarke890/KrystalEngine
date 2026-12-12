@@ -20,7 +20,7 @@ namespace krys::web::css::tests
     {
       CHECK(Convert<computed::Display, PropertyId::Display>(u8"inline-flex")
             == computed::Display::InlineFlex);
-      CHECK(css::FromValueId<computed::Display>(css::ToValueId(computed::Display::FlowRoot))
+      CHECK(css::FromKeywordId<computed::Display>(css::ToKeywordId(computed::Display::FlowRoot))
             == computed::Display::FlowRoot);
       CHECK(Serialised(computed::Display::TableRowGroup) == "table-row-group");
     }

@@ -30,7 +30,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 namespace krys::web::css
 {
@@ -44,12 +44,12 @@ namespace krys::web::css
   {
     /// @grammar <keyframe-selector>
     /// @see https://drafts.csswg.org/css-animations-1/#typedef-keyframe-selector
-    KRYS_NODISCARD SmallList<Pair<ValueId, double>>
+    KRYS_NODISCARD SmallList<Pair<KeywordId, double>>
       ConsumeKeyframeKeyList(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     /// @grammar <keyframe-selector>
     /// @see https://drafts.csswg.org/css-animations-1/#typedef-keyframe-selector
-    KRYS_NODISCARD SmallList<Pair<ValueId, double>>
+    KRYS_NODISCARD SmallList<Pair<KeywordId, double>>
       ParseKeyframeKeyList(const CSSOMString &str, const ParserContext &context) noexcept;
 
     /// @brief Parses the `animation` shorthand into its longhands.

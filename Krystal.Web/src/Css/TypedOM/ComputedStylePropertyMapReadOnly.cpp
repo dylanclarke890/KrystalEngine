@@ -24,11 +24,11 @@
  */
 
 #include "Krystal.Web/Css/TypedOM/ComputedStylePropertyMapReadOnly.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
+#include "Krystal.Web/Css/Variables/Computed/CustomPropertyMap.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSStyleValueFactory.hpp"
@@ -72,7 +72,7 @@ namespace krys::web
     ComputedStylePropertyMapReadOnly::CustomPropertyValue(web::Document &document,
                                                           const CSSOMStringAtom &property) const noexcept
   {
-    UniquePtr<RenderStyle> ownedStyle;
+    UniquePtr<css::ComputedStyle> ownedStyle;
     const auto *style = css::ComputedStyleExtractor(_element.get()).ComputeStyleForCustomProperty(ownedStyle);
     const auto *value = style ? style->CustomPropertyValue(property) : nullptr;
     return value ? CSSStyleValueFactory::ReifyCustomProperty(document, *value, *style) : nullptr;
@@ -147,14 +147,14 @@ namespace krys::web
     for (const auto *customProperties : {&nonInheritedCustomProperties, &inheritedCustomProperties})
     {
       customProperties->ForEach(
-        [&](const auto &entry)
+        [&](const CSSOMStringAtom &name, const css::computed::CustomProperty &property)
         {
           List<Ref<CSSStyleValue>> values;
-          if (auto value = CSSStyleValueFactory::ReifyCustomProperty(document, *entry.second, *style))
+          if (auto value = CSSStyleValueFactory::ReifyCustomProperty(document, property, *style))
           {
             values.emplace_back(krys::move(value));
           }
-          entries.push_back(Entry {entry.first.ToString(), krys::move(values)});
+          entries.push_back(Entry {name.ToString(), krys::move(values)});
           return IterationStatus::Continue;
         });
     }

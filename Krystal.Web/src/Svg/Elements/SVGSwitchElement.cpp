@@ -29,7 +29,7 @@ namespace krys::web
     return false;
   }
 
-  RenderPtr<RenderElement> SVGSwitchElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGSwitchElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGTransformableContainer>(*this, krys::move(style));
   }

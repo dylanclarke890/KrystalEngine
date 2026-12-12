@@ -128,9 +128,9 @@ namespace krys::web::css::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Css blending: the context reaches members", "[Css][Blending]")
   {
-    auto red = RenderStyle::Create();
+    auto red = ComputedStyle::Create();
     red.SetColor(Colour {SRGBA<uint8> {255, 0, 0}});
-    auto blue = RenderStyle::Create();
+    auto blue = ComputedStyle::Create();
     blue.SetColor(Colour {SRGBA<uint8> {0, 0, 255}});
 
     // `currentcolor` is each style's own.

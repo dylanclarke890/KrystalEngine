@@ -35,11 +35,16 @@
 #include "Krystal.Web/Css/Sizing/Computed/MinimumSize.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Platform/Choosers/PopupMenuStyle.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
+
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
 
 namespace krys::web
 {
@@ -60,7 +65,6 @@ namespace krys::web
   class RenderMeter;
   class RenderObject;
   class RenderProgress;
-  class RenderStyle;
   class RenderText;
   struct Settings;
 
@@ -130,7 +134,8 @@ namespace krys::web
     // metrics and defaults given the contents of the style.  This includes sophisticated operations like
     // selection of control size based off the font, the disabling of appearance when CSS properties that
     // disable native appearance are set, or if the appearance is not supported by the theme.
-    void AdjustStyle(RenderStyle &, const RenderStyle &parentStyle, const web::Element *) noexcept;
+    void AdjustStyle(css::ComputedStyle &, const css::ComputedStyle &parentStyle,
+                     const web::Element *) noexcept;
 
     KRYS_NODISCARD virtual bool CanCreateControlPartForRenderer(const RenderElement &) const noexcept
     {
@@ -192,7 +197,7 @@ namespace krys::web
     }
 
     // Whether or not the control has been styled enough by the author to disable the native appearance.
-    KRYS_NODISCARD virtual bool IsControlStyled(const RenderStyle &) const noexcept;
+    KRYS_NODISCARD virtual bool IsControlStyled(const css::ComputedStyle &) const noexcept;
 
     // A general method asking if any control tinting is supported at all.
     KRYS_NODISCARD virtual bool SupportsControlTints() const noexcept
@@ -212,7 +217,8 @@ namespace krys::web
     }
 
     // A method asking if the theme is able to draw the focus ring.
-    KRYS_NODISCARD virtual bool SupportsFocusRing(const RenderElement &, const RenderStyle &) const noexcept;
+    KRYS_NODISCARD virtual bool SupportsFocusRing(const RenderElement &,
+                                                  const css::ComputedStyle &) const noexcept;
 
     // A method asking if the theme's controls actually care about redrawing when hovered.
     KRYS_NODISCARD virtual bool SupportsHover() const noexcept
@@ -220,7 +226,7 @@ namespace krys::web
       return false;
     }
 
-    KRYS_NODISCARD virtual bool SupportsBoxShadow(const RenderStyle &) const noexcept
+    KRYS_NODISCARD virtual bool SupportsBoxShadow(const css::ComputedStyle &) const noexcept
     {
       return false;
     }
@@ -240,7 +246,7 @@ namespace krys::web
       return false;
     }
 
-    KRYS_NODISCARD virtual bool SearchFieldShouldAppearAsTextField(const RenderStyle &,
+    KRYS_NODISCARD virtual bool SearchFieldShouldAppearAsTextField(const css::ComputedStyle &,
                                                                    const Settings &) const noexcept
     {
       return false;
@@ -307,21 +313,22 @@ namespace krys::web
     }
 
     // System fonts and colors for CSS.
-    KRYS_NODISCARD virtual Colour SystemColor(css::ValueId, css::ColorOptions) const noexcept;
+    KRYS_NODISCARD virtual Colour SystemColor(css::KeywordId, css::ColorOptions) const noexcept;
 
-    KRYS_NODISCARD virtual int32 MinimumMenuListSize(const RenderStyle &) const noexcept
+    KRYS_NODISCARD virtual int32 MinimumMenuListSize(const css::ComputedStyle &) const noexcept
     {
       return 0;
     }
 
-    virtual void AdjustSliderThumbSize(RenderStyle &, const web::Element *) const noexcept
+    virtual void AdjustSliderThumbSize(css::ComputedStyle &, const web::Element *) const noexcept
     {
     }
 
     KRYS_NODISCARD virtual css::computed::PaddingBox
-      PopupInternalPaddingBox(const RenderStyle &) const noexcept;
+      PopupInternalPaddingBox(const css::ComputedStyle &) const noexcept;
 
-    KRYS_NODISCARD virtual PopupMenuStyle::Size PopupMenuSize(const RenderStyle &, RectI &) const noexcept
+    KRYS_NODISCARD virtual PopupMenuStyle::Size PopupMenuSize(const css::ComputedStyle &,
+                                                              RectI &) const noexcept
     {
       return PopupMenuStyle::Size::Normal;
     }
@@ -430,17 +437,17 @@ namespace krys::web
     // FIXME: Remove when devolvable widgets are universally enabled.
     KRYS_NODISCARD static bool HasAppearanceForElementTypeFromUAStyle(const web::Element &) noexcept;
 
-    virtual void AdjustTextControlInnerContainerStyle(RenderStyle &, const RenderStyle &,
+    virtual void AdjustTextControlInnerContainerStyle(css::ComputedStyle &, const css::ComputedStyle &,
                                                       const web::Element *) const noexcept
     {
     }
 
-    virtual void AdjustTextControlInnerPlaceholderStyle(RenderStyle &, const RenderStyle &,
+    virtual void AdjustTextControlInnerPlaceholderStyle(css::ComputedStyle &, const css::ComputedStyle &,
                                                         const web::Element *) const noexcept
     {
     }
 
-    virtual void AdjustTextControlInnerTextStyle(RenderStyle &, const RenderStyle &,
+    virtual void AdjustTextControlInnerTextStyle(css::ComputedStyle &, const css::ComputedStyle &,
                                                  const web::Element *) const noexcept
     {
     }
@@ -450,13 +457,13 @@ namespace krys::web
       return Colour::black;
     }
 
-    KRYS_NODISCARD virtual bool MayNeedBleedAvoidance(const RenderStyle &) const noexcept
+    KRYS_NODISCARD virtual bool MayNeedBleedAvoidance(const css::ComputedStyle &) const noexcept
     {
       return true;
     }
 
     KRYS_NODISCARD virtual float
-      AdjustedMaximumLogicalWidthForControl(const RenderStyle &, const web::Element &,
+      AdjustedMaximumLogicalWidthForControl(const css::ComputedStyle &, const web::Element &,
                                             float maximumLogicalWidth) const noexcept
     {
       return maximumLogicalWidth;
@@ -543,28 +550,28 @@ namespace krys::web
     }
 
     // Methods for each appearance value.
-    virtual void AdjustCheckboxStyle(RenderStyle &, const web::Element *) const noexcept;
+    virtual void AdjustCheckboxStyle(css::ComputedStyle &, const web::Element *) const noexcept;
 
     virtual bool PaintCheckbox(const RenderElement &, const PaintInfo &, const RectF &) noexcept
     {
       return true;
     }
 
-    virtual void AdjustRadioStyle(RenderStyle &, const web::Element *) const noexcept;
+    virtual void AdjustRadioStyle(css::ComputedStyle &, const web::Element *) const noexcept;
 
     virtual bool PaintRadio(const RenderElement &, const PaintInfo &, const RectF &) noexcept
     {
       return true;
     }
 
-    virtual void AdjustButtonStyle(RenderStyle &, const web::Element *) const noexcept;
+    virtual void AdjustButtonStyle(css::ComputedStyle &, const web::Element *) const noexcept;
 
     virtual bool PaintButton(const RenderElement &, const PaintInfo &, const RectF &) noexcept
     {
       return true;
     }
 
-    virtual void AdjustColorWellStyle(RenderStyle &, const web::Element *) const noexcept;
+    virtual void AdjustColorWellStyle(css::ComputedStyle &, const web::Element *) const noexcept;
 
     virtual bool PaintColorWell(const RenderElement &, const PaintInfo &, const RectF &) noexcept
     {
@@ -575,15 +582,15 @@ namespace krys::web
     {
     }
 
-    virtual void AdjustColorWellSwatchStyle(RenderStyle &, const web::Element *) const noexcept
+    virtual void AdjustColorWellSwatchStyle(css::ComputedStyle &, const web::Element *) const noexcept
     {
     }
 
-    virtual void AdjustColorWellSwatchOverlayStyle(RenderStyle &, const web::Element *) const noexcept
+    virtual void AdjustColorWellSwatchOverlayStyle(css::ComputedStyle &, const web::Element *) const noexcept
     {
     }
 
-    virtual void AdjustColorWellSwatchWrapperStyle(RenderStyle &, const web::Element *) const noexcept
+    virtual void AdjustColorWellSwatchWrapperStyle(css::ComputedStyle &, const web::Element *) const noexcept
     {
     }
 
@@ -592,14 +599,14 @@ namespace krys::web
       return true;
     }
 
-    virtual void AdjustInnerSpinButtonStyle(RenderStyle &, const web::Element *) const noexcept;
+    virtual void AdjustInnerSpinButtonStyle(css::ComputedStyle &, const web::Element *) const noexcept;
 
     virtual bool PaintInnerSpinButton(const RenderElement &, const PaintInfo &, const RectF &) noexcept
     {
       return true;
     }
 
-    virtual void AdjustTextFieldStyle(RenderStyle &, const web::Element *) const noexcept
+    virtual void AdjustTextFieldStyle(css::ComputedStyle &, const web::Element *) const noexcept
     {
     }
 
@@ -612,7 +619,7 @@ namespace krys::web
     {
     }
 
-    virtual void AdjustTextAreaStyle(RenderStyle &, const web::Element *) const noexcept
+    virtual void AdjustTextAreaStyle(css::ComputedStyle &, const web::Element *) const noexcept
     {
     }
 
@@ -625,7 +632,7 @@ namespace krys::web
     {
     }
 
-    virtual void AdjustMenuListStyle(RenderStyle &, const web::Element *) const noexcept;
+    virtual void AdjustMenuListStyle(css::ComputedStyle &, const web::Element *) const noexcept;
 
     virtual bool PaintMenuList(const RenderElement &, const PaintInfo &, const RectF &) noexcept
     {
@@ -636,7 +643,7 @@ namespace krys::web
     {
     }
 
-    virtual void AdjustMenuListButtonStyle(RenderStyle &, const web::Element *) const noexcept
+    virtual void AdjustMenuListButtonStyle(css::ComputedStyle &, const web::Element *) const noexcept
     {
     }
 
@@ -649,14 +656,14 @@ namespace krys::web
       return true;
     }
 
-    virtual void AdjustMeterStyle(RenderStyle &, const web::Element *) const noexcept;
+    virtual void AdjustMeterStyle(css::ComputedStyle &, const web::Element *) const noexcept;
 
     virtual bool PaintMeter(const RenderElement &, const PaintInfo &, const RectF &) noexcept
     {
       return true;
     }
 
-    virtual void AdjustListButtonStyle(RenderStyle &, const web::Element *) const noexcept
+    virtual void AdjustListButtonStyle(css::ComputedStyle &, const web::Element *) const noexcept
     {
     }
 
@@ -665,7 +672,7 @@ namespace krys::web
       return true;
     }
 
-    virtual void AdjustProgressBarStyle(RenderStyle &, const web::Element *) const noexcept
+    virtual void AdjustProgressBarStyle(css::ComputedStyle &, const web::Element *) const noexcept
     {
     }
 
@@ -674,7 +681,7 @@ namespace krys::web
       return true;
     }
 
-    virtual void AdjustSliderTrackStyle(RenderStyle &, const web::Element *) const noexcept
+    virtual void AdjustSliderTrackStyle(css::ComputedStyle &, const web::Element *) const noexcept
     {
     }
 
@@ -683,14 +690,14 @@ namespace krys::web
       return true;
     }
 
-    virtual void AdjustSliderThumbStyle(RenderStyle &, const web::Element *) const noexcept;
+    virtual void AdjustSliderThumbStyle(css::ComputedStyle &, const web::Element *) const noexcept;
 
     virtual bool PaintSliderThumb(const RenderElement &, const PaintInfo &, const RectF &) noexcept
     {
       return true;
     }
 
-    virtual void AdjustSearchFieldStyle(RenderStyle &, const web::Element *) const noexcept
+    virtual void AdjustSearchFieldStyle(css::ComputedStyle &, const web::Element *) const noexcept
     {
     }
 
@@ -703,7 +710,7 @@ namespace krys::web
     {
     }
 
-    virtual void AdjustSearchFieldCancelButtonStyle(RenderStyle &, const web::Element *) const noexcept
+    virtual void AdjustSearchFieldCancelButtonStyle(css::ComputedStyle &, const web::Element *) const noexcept
     {
     }
 
@@ -712,7 +719,8 @@ namespace krys::web
       return true;
     }
 
-    virtual void AdjustSearchFieldDecorationPartStyle(RenderStyle &, const web::Element *) const noexcept
+    virtual void AdjustSearchFieldDecorationPartStyle(css::ComputedStyle &,
+                                                      const web::Element *) const noexcept
     {
     }
 
@@ -722,7 +730,7 @@ namespace krys::web
       return true;
     }
 
-    virtual void AdjustSearchFieldResultsDecorationPartStyle(RenderStyle &,
+    virtual void AdjustSearchFieldResultsDecorationPartStyle(css::ComputedStyle &,
                                                              const web::Element *) const noexcept
     {
     }
@@ -733,7 +741,8 @@ namespace krys::web
       return true;
     }
 
-    virtual void AdjustSearchFieldResultsButtonStyle(RenderStyle &, const web::Element *) const noexcept
+    virtual void AdjustSearchFieldResultsButtonStyle(css::ComputedStyle &,
+                                                     const web::Element *) const noexcept
     {
     }
 
@@ -787,15 +796,15 @@ namespace krys::web
     KRYS_NODISCARD EnumSet<ControlStyle::State>
       ExtractControlStyleStatesForRendererInternal(const RenderElement &) const noexcept;
 
-    void AdjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(RenderStyle &,
+    void AdjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(css::ComputedStyle &,
                                                                         const web::Element *) const noexcept;
 
-    KRYS_NODISCARD static css::computed::Appearance AutoAppearanceForElement(RenderStyle &,
+    KRYS_NODISCARD static css::computed::Appearance AutoAppearanceForElement(css::ComputedStyle &,
                                                                              const web::Element *) noexcept;
 
     KRYS_NODISCARD static css::computed::Appearance
-      AdjustAppearanceForElement(RenderStyle &, const RenderStyle &parentStyle, const web::Element *,
-                                 css::computed::Appearance) noexcept;
+      AdjustAppearanceForElement(css::ComputedStyle &, const css::ComputedStyle &parentStyle,
+                                 const web::Element *, css::computed::Appearance) noexcept;
 
     KRYS_NODISCARD Colour SpellingMarkerColor(css::ColorOptions) const noexcept;
 

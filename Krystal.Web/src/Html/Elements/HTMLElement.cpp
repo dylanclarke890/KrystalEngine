@@ -1181,7 +1181,7 @@ namespace krys::web
     else
     {
       // An empty lang says the language is unknown.
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalLocale, css::ValueId::Auto);
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalLocale, css::KeywordId::Auto);
     }
   }
 
@@ -1223,7 +1223,7 @@ namespace krys::web
     {
       if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"middle"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, css::ValueId::Center);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextAlign, css::KeywordId::Center);
       }
       else
       {
@@ -1232,7 +1232,7 @@ namespace krys::web
     }
     else if (localName == u8"contenteditable")
     {
-      auto userModifyValue = css::ValueId::ReadWrite;
+      auto userModifyValue = css::KeywordId::ReadWrite;
       auto state = html::EnumeratedAttribute<"contenteditable", HTMLElement>::ResolveState(value);
       switch (state)
       {
@@ -1242,7 +1242,7 @@ namespace krys::web
         }
         case html::ContentEditableAttributeState::False:
         {
-          userModifyValue = css::ValueId::ReadOnly;
+          userModifyValue = css::KeywordId::ReadOnly;
           break;
         }
         case html::ContentEditableAttributeState::PlaintextOnly:
@@ -1250,11 +1250,12 @@ namespace krys::web
         {
           if (state == html::ContentEditableAttributeState::PlaintextOnly)
           {
-            userModifyValue = css::ValueId::ReadWritePlaintextOnly;
+            userModifyValue = css::KeywordId::ReadWritePlaintextOnly;
           }
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::OverflowWrap, css::ValueId::BreakWord);
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::OverflowWrap,
+                                               css::KeywordId::BreakWord);
           AddPropertyToPresentationalHintStyle(style, css::PropertyId::LineBreak,
-                                               css::ValueId::InternalAfterWhiteSpace);
+                                               css::KeywordId::InternalAfterWhiteSpace);
           break;
         }
       }
@@ -1267,12 +1268,13 @@ namespace krys::web
         case html::DraggableAttributeState::True:
         {
           AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalUserDrag,
-                                               css::ValueId::Element);
+                                               css::KeywordId::Element);
           break;
         }
         case html::DraggableAttributeState::False:
         {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalUserDrag, css::ValueId::None);
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::InternalUserDrag,
+                                               css::KeywordId::None);
           break;
         }
         case html::DraggableAttributeState::Auto: break;
@@ -1311,7 +1313,7 @@ namespace krys::web
   {
     AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderWidth,
                                          ParseBorderWidthAttribute(value), css::UnitType::px);
-    AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderStyle, css::ValueId::Solid);
+    AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderStyle, css::KeywordId::Solid);
   }
 
   void HTMLElement::AddParsedWidthAndHeightToAspectRatioList(double width, double height,
@@ -1326,57 +1328,57 @@ namespace krys::web
                                                    css::MutableStyleProperties &style) noexcept
   {
     // Most keywords align vertically; left and right float the element.
-    auto floatValue = css::ValueId::Invalid;
-    auto verticalAlignValue = css::ValueId::Invalid;
+    auto floatValue = css::KeywordId::Invalid;
+    auto verticalAlignValue = css::KeywordId::Invalid;
 
     // NOLINTBEGIN(bugprone-branch-clone): one branch per keyword.
     if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"absmiddle")
         || infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"abscenter"))
     {
-      verticalAlignValue = css::ValueId::Middle;
+      verticalAlignValue = css::KeywordId::Middle;
     }
     else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"absbottom"))
     {
-      verticalAlignValue = css::ValueId::Bottom;
+      verticalAlignValue = css::KeywordId::Bottom;
     }
     else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"left"))
     {
-      floatValue = css::ValueId::Left;
-      verticalAlignValue = css::ValueId::Top;
+      floatValue = css::KeywordId::Left;
+      verticalAlignValue = css::KeywordId::Top;
     }
     else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"right"))
     {
-      floatValue = css::ValueId::Right;
-      verticalAlignValue = css::ValueId::Top;
+      floatValue = css::KeywordId::Right;
+      verticalAlignValue = css::KeywordId::Top;
     }
     else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"top"))
     {
-      verticalAlignValue = css::ValueId::Top;
+      verticalAlignValue = css::KeywordId::Top;
     }
     else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"middle"))
     {
-      verticalAlignValue = css::ValueId::InternalBaselineMiddle;
+      verticalAlignValue = css::KeywordId::InternalBaselineMiddle;
     }
     else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"center"))
     {
-      verticalAlignValue = css::ValueId::Middle;
+      verticalAlignValue = css::KeywordId::Middle;
     }
     else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"bottom"))
     {
-      verticalAlignValue = css::ValueId::Baseline;
+      verticalAlignValue = css::KeywordId::Baseline;
     }
     else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(alignment, u8"texttop"))
     {
-      verticalAlignValue = css::ValueId::TextTop;
+      verticalAlignValue = css::KeywordId::TextTop;
     }
     // NOLINTEND(bugprone-branch-clone)
 
-    if (floatValue != css::ValueId::Invalid)
+    if (floatValue != css::KeywordId::Invalid)
     {
       AddPropertyToPresentationalHintStyle(style, css::PropertyId::Float, floatValue);
     }
 
-    if (verticalAlignValue != css::ValueId::Invalid)
+    if (verticalAlignValue != css::KeywordId::Invalid)
     {
       AddPropertyToPresentationalHintStyle(style, css::PropertyId::VerticalAlign, verticalAlignValue);
     }

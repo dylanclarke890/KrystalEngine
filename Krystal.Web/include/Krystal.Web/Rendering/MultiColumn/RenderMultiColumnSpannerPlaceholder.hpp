@@ -55,13 +55,13 @@ namespace krys::web
   public:
     /// @brief Use CreateAnonymous.
     RenderMultiColumnSpannerPlaceholder(RenderMultiColumnFlow &fragmentedFlow, RenderBox &spanner,
-                                        RenderStyle &&style) noexcept;
+                                        css::ComputedStyle &&style) noexcept;
 
     ~RenderMultiColumnSpannerPlaceholder() noexcept override;
 
     KRYS_NODISCARD static RenderPtr<RenderMultiColumnSpannerPlaceholder>
       CreateAnonymous(RenderMultiColumnFlow &fragmentedFlow, RenderBox &spanner,
-                      const RenderStyle &parentStyle) noexcept;
+                      const css::ComputedStyle &parentStyle) noexcept;
 
     KRYS_NODISCARD RenderBox *Spanner() const noexcept
     {

@@ -36,12 +36,16 @@
 #include <limits>
 #include <utility>
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class ContainerNode;
   class Document;
   class Element;
-  class RenderStyle;
   class SVGElement;
   class Text;
 }
@@ -51,7 +55,7 @@ namespace krys::web::css
   /// @brief The new style of an element and how it changed.
   struct ElementStyleUpdate
   {
-    UniquePtr<RenderStyle> Style;
+    UniquePtr<ComputedStyle> Style;
     EnumSet<StyleChange> Changes;
     bool RecompositeLayer {false};
     bool MayNeedRebuildRoot {false};
@@ -63,7 +67,7 @@ namespace krys::web::css
   {
     uint32 Offset {0};
     uint32 Length {std::numeric_limits<uint32>::max()};
-    Maybe<UniquePtr<RenderStyle>> InheritedDisplayContentsStyle;
+    Maybe<UniquePtr<ComputedStyle>> InheritedDisplayContentsStyle;
   };
 
   /// @brief The result of a style resolution: the new styles of the elements and text nodes whose rendering
@@ -80,7 +84,7 @@ namespace krys::web::css
     // Node maps: the render tree updater holds element updates while it adds more.
     NodeHashMap<RefPtr<const Element>, ElementStyleUpdate> _elements;
     NodeHashMap<RefPtr<const Text>, TextStyleUpdate> _texts;
-    UniquePtr<RenderStyle> _initialContainingBlockUpdate;
+    UniquePtr<ComputedStyle> _initialContainingBlockUpdate;
 
   public:
     explicit StyleUpdate(web::Document &document) noexcept;
@@ -103,15 +107,15 @@ namespace krys::web::css
 
     KRYS_NODISCARD const TextStyleUpdate *GetTextUpdate(const Text &text) const noexcept;
 
-    KRYS_NODISCARD const RenderStyle *InitialContainingBlockUpdate() const noexcept
+    KRYS_NODISCARD const ComputedStyle *InitialContainingBlockUpdate() const noexcept
     {
       return _initialContainingBlockUpdate.get();
     }
 
     /// @brief The element's new style, or else the style it's rendered with.
-    KRYS_NODISCARD const RenderStyle *ElementStyle(const Element &element) const noexcept;
+    KRYS_NODISCARD const ComputedStyle *ElementStyle(const Element &element) const noexcept;
 
-    KRYS_NODISCARD RenderStyle *ElementStyle(const Element &element) noexcept;
+    KRYS_NODISCARD ComputedStyle *ElementStyle(const Element &element) noexcept;
 
     KRYS_NODISCARD const web::Document &Document() const noexcept
     {
@@ -136,7 +140,7 @@ namespace krys::web::css
 
     void AddSVGRendererUpdate(SVGElement &element) noexcept;
 
-    void AddInitialContainingBlockUpdate(UniquePtr<RenderStyle> style) noexcept;
+    void AddInitialContainingBlockUpdate(UniquePtr<ComputedStyle> style) noexcept;
 
   private:
     void AddPossibleRoot(Element *element) noexcept;

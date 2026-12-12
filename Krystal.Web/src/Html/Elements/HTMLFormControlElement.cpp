@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLFormControlElement.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
@@ -12,7 +13,6 @@
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Html/Interaction/PopoverData.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web
 {
@@ -151,7 +151,7 @@ namespace krys::web
   void HTMLFormControlElement::DisabledStateChanged() noexcept
   {
     html::ValidatedFormListedElement::DisabledStateChanged();
-    if (auto *renderer = Renderer(); renderer && renderer->Style().HasUsedAppearance())
+    if (auto *renderer = Renderer(); renderer && css::IsNativeAppearance(renderer->Style().UsedAppearance()))
     {
       renderer->Repaint();
     }

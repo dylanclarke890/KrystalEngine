@@ -11,15 +11,15 @@ namespace krys::web::css::traits
   {
     auto copy = tokens;
     specified::BaselinePosition position;
-    if (parse_property::ConsumeIdent<ValueId::Last>(copy))
+    if (parse_property::ConsumeIdent<KeywordId::Last>(copy))
     {
       position.Last = keywords::Last {};
     }
     else
     {
-      (void)parse_property::ConsumeIdent<ValueId::First>(copy);
+      (void)parse_property::ConsumeIdent<KeywordId::First>(copy);
     }
-    if (!parse_property::ConsumeIdent<ValueId::Baseline>(copy))
+    if (!parse_property::ConsumeIdent<KeywordId::Baseline>(copy))
     {
       return null;
     }

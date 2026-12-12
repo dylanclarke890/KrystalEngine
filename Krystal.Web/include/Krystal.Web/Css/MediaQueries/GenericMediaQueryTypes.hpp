@@ -35,7 +35,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
@@ -79,7 +79,7 @@ namespace krys::web::css::mq
   // <mf-value> = <number> | <dimension> | <ident> | <ratio>
   // https://drafts.csswg.org/mediaqueries-5/#typedef-mf-value
   /// @brief What a feature is compared with. A `style()` feature's is a custom property value.
-  using FeatureValue = Variant<ValueId, specified::Integer<>, specified::Number<>, specified::Length<>,
+  using FeatureValue = Variant<KeywordId, specified::Integer<>, specified::Number<>, specified::Length<>,
                                specified::Resolution<>, specified::Ratio, specified::CustomProperty>;
 
   /// @brief One side of a feature comparison: an operator and the value it compares against.
@@ -97,7 +97,7 @@ namespace krys::web::css::mq
     Maybe<Comparison> LeftComparison;
     Maybe<Comparison> RightComparison;
 
-    Maybe<ValueId> FunctionId;
+    Maybe<KeywordId> FunctionId;
 
     const FeatureSchema *Schema {nullptr};
   };
@@ -125,7 +125,7 @@ namespace krys::web::css::mq
     /// @brief The comparison between each pair of adjacent values.
     List<ComparisonOperator> Operators;
 
-    Maybe<ValueId> FunctionId;
+    Maybe<KeywordId> FunctionId;
 
     const FeatureSchema *Schema {nullptr};
   };
@@ -138,7 +138,7 @@ namespace krys::web::css::mq
     mq::LogicalOperator LogicalOperator {mq::LogicalOperator::And};
     List<QueryInParens> Queries;
 
-    Maybe<ValueId> FunctionId;
+    Maybe<KeywordId> FunctionId;
   };
 
   enum class EvaluationResult : uint8
@@ -193,7 +193,7 @@ namespace krys::web::css::mq
     Type FeatureType;
     ValueType FeatureValueType;
     EnumSet<MediaQueryDynamicDependency> Dependencies;
-    FixedList<ValueId> ValueIdentifiers;
+    FixedList<KeywordId> KeywordIds;
 
     KRYS_NODISCARD virtual EvaluationResult Evaluate(const Feature &,
                                                      const FeatureEvaluationContext &) const noexcept
@@ -209,9 +209,9 @@ namespace krys::web::css::mq
 
     FeatureSchema(CSSOMStringAtom name, Type type, ValueType valueType,
                   EnumSet<MediaQueryDynamicDependency> dependencies,
-                  FixedList<ValueId> valueIdentifiers = {}) noexcept
+                  FixedList<KeywordId> keywordIds = {}) noexcept
         : Name(krys::move(name)), FeatureType(type), FeatureValueType(valueType), Dependencies(dependencies),
-          ValueIdentifiers(krys::move(valueIdentifiers))
+          KeywordIds(krys::move(keywordIds))
     {
     }
 

@@ -22,12 +22,12 @@ namespace krys::web::css::traits
     Maybe<keywords::EachLine> eachLine;
     while (!copy.IsAtEnd())
     {
-      if (!hanging && parse_property::ConsumeIdent<ValueId::Hanging>(copy))
+      if (!hanging && parse_property::ConsumeIdent<KeywordId::Hanging>(copy))
       {
         hanging = keywords::Hanging {};
         continue;
       }
-      if (!eachLine && parse_property::ConsumeIdent<ValueId::EachLine>(copy))
+      if (!eachLine && parse_property::ConsumeIdent<KeywordId::EachLine>(copy))
       {
         eachLine = keywords::EachLine {};
         continue;

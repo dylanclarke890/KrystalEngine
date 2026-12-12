@@ -28,9 +28,18 @@
  */
 
 #include "Krystal.Web/Css/Cascade/StyleAdjuster.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
+#include "Krystal.Web/Css/Contain/Used/Containment.hpp"
+#include "Krystal.Web/Css/Masking/Computed/MaskingQueries.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
+#include "Krystal.Web/Css/Transforms/Used/TransformStyle.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
@@ -47,9 +56,6 @@
 #include "Krystal.Web/MathML/Elements/MathMLMathElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGForeignObjectElement.hpp"
 
@@ -68,7 +74,7 @@ namespace krys::web::css
     }
 
     // https://www.w3.org/TR/css-display-3/#transformations
-    KRYS_NODISCARD computed::Display EquivalentBlockDisplay(const RenderStyle &style) noexcept
+    KRYS_NODISCARD computed::Display EquivalentBlockDisplay(const ComputedStyle &style) noexcept
     {
       switch (auto display = style.Display())
       {
@@ -107,7 +113,7 @@ namespace krys::web::css
     }
 
     // https://www.w3.org/TR/css-display-3/#transformations
-    KRYS_NODISCARD computed::Display EquivalentInlineDisplay(const RenderStyle &style) noexcept
+    KRYS_NODISCARD computed::Display EquivalentInlineDisplay(const ComputedStyle &style) noexcept
     {
       switch (auto display = style.Display())
       {
@@ -146,10 +152,10 @@ namespace krys::web::css
       return computed::Display::Inline;
     }
 
-    KRYS_NODISCARD bool ShouldInheritTextDecorationsInEffect(const RenderStyle &style,
+    KRYS_NODISCARD bool ShouldInheritTextDecorationsInEffect(const ComputedStyle &style,
                                                              const Element *element) noexcept
     {
-      if (style.IsFloating() || style.HasOutOfFlowPosition())
+      if (style.Floating() != css::computed::Float::None || css::IsOutOfFlow(style.Position()))
       {
         return false;
       }
@@ -183,7 +189,7 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD computed::TouchAction
-      ComputeUsedTouchAction(const RenderStyle &style, computed::TouchAction usedTouchAction) noexcept
+      ComputeUsedTouchAction(const ComputedStyle &style, computed::TouchAction usedTouchAction) noexcept
     {
       // https://w3c.github.io/pointerevents/#determining-supported-touch-behavior
       // "A touch behavior is supported if it conforms to the touch-action property of each element between
@@ -194,11 +200,11 @@ namespace krys::web::css
         IsScrollableOverflow(style.OverflowX()) || IsScrollableOverflow(style.OverflowY());
       if (hasDefaultTouchBehavior)
       {
-        usedTouchAction = ComputedStyle::InitialTouchAction();
+        usedTouchAction = css::computed::InitialTouchAction();
       }
 
       auto touchAction = style.TouchAction();
-      if (touchAction == ComputedStyle::InitialTouchAction())
+      if (touchAction == css::computed::InitialTouchAction())
       {
         return usedTouchAction;
       }
@@ -234,15 +240,16 @@ namespace krys::web::css
       return overflow == computed::Overflow::Clip || overflow == computed::Overflow::Visible;
     }
 
-    KRYS_NODISCARD bool ShouldInlinifyForRuby(const RenderStyle &style,
-                                              const RenderStyle &parentBoxStyle) noexcept
+    KRYS_NODISCARD bool ShouldInlinifyForRuby(const ComputedStyle &style,
+                                              const ComputedStyle &parentBoxStyle) noexcept
     {
       auto parentDisplay = parentBoxStyle.Display();
       auto hasRubyParent =
         parentDisplay == computed::Display::Ruby || parentDisplay == computed::Display::RubyBlock
         || parentDisplay == computed::Display::RubyAnnotation || parentDisplay == computed::Display::RubyBase;
 
-      return hasRubyParent && !style.HasOutOfFlowPosition() && !style.IsFloating();
+      return hasRubyParent && !css::IsOutOfFlow(style.Position())
+             && style.Floating() == css::computed::Float::None;
     }
 
     KRYS_NODISCARD bool HasUnsupportedRubyDisplay(computed::Display display, const Element *element) noexcept
@@ -276,11 +283,13 @@ namespace krys::web::css
       return computed::UnicodeBidi::Isolate;
     }
 
-    KRYS_NODISCARD bool ShouldTreatAutoZIndexAsZero(const RenderStyle &style) noexcept
+    KRYS_NODISCARD bool ShouldTreatAutoZIndexAsZero(const ComputedStyle &style) noexcept
     {
-      return style.HasOpacity() || style.HasTransformRelatedProperty() || style.HasMask()
-             || style.HasClipPath() || style.HasFilter() || style.HasBackdropFilter() || style.HasBlendMode()
-             || style.HasIsolation() || style.Position() == computed::PositionType::Sticky
+      return !style.Opacity().IsOpaque() || css::computed::HasTransformRelatedProperty(style)
+             || css::computed::HasMask(style) || !style.ClipPath().IsNone() || !style.Filter().IsNone()
+             || !style.BackdropFilter().IsNone() || style.BlendMode() != krys::BlendMode::Normal
+             || style.Isolation() != css::computed::Isolation::Auto
+             || style.Position() == computed::PositionType::Sticky
              || style.Position() == computed::PositionType::Fixed
              || style.WillChange().CanCreateStackingContext();
     }
@@ -331,37 +340,14 @@ namespace krys::web::css
     }
   }
 
-  StyleAdjuster::StyleAdjuster(const Document &document, const RenderStyle &parentStyle,
-                               const RenderStyle *parentBoxStyle, Element *element) noexcept
+  StyleAdjuster::StyleAdjuster(const Document &document, const ComputedStyle &parentStyle,
+                               const ComputedStyle *parentBoxStyle, Element *element) noexcept
       : _document(ShareCheckedRef(document)), _parentStyle(parentStyle),
         _parentBoxStyle(parentBoxStyle ? *parentBoxStyle : _parentStyle), _element(ShareRefPtr(element))
   {
   }
 
-  bool StyleAdjuster::AdjustEventListenerRegionTypesForRootStyle(RenderStyle &rootStyle,
-                                                                 const Document &document) noexcept
-  {
-    auto regionTypes = ComputeEventListenerRegionTypes(document, rootStyle, document, {});
-    if (auto *window = document.Window())
-    {
-      regionTypes.Add(ComputeEventListenerRegionTypes(document, rootStyle, *window, {}));
-    }
-
-    bool changed = regionTypes != rootStyle.EventListenerRegionTypes();
-    rootStyle.SetEventListenerRegionTypes(regionTypes);
-    return changed;
-  }
-
-  EnumSet<EventListenerRegionType>
-    StyleAdjuster::ComputeEventListenerRegionTypes(const Document &, const RenderStyle &, const EventTarget &,
-                                                   EnumSet<EventListenerRegionType> parentTypes) noexcept
-  {
-    // Event listener regions (wheel, touch and interaction regions) are platform features that aren't
-    // enabled, so the types are the parent's.
-    return parentTypes;
-  }
-
-  void StyleAdjuster::AdjustFromBuilder(RenderStyle &style) noexcept
+  void StyleAdjuster::AdjustFromBuilder(ComputedStyle &style) noexcept
   {
     // Do some adjustments that don't depend on element or parent style and are safe to cache.
     // This allows copy-on-write to trigger before caching.
@@ -389,20 +375,21 @@ namespace krys::web::css
     style.AdjustViewTimelines();
   }
 
-  void StyleAdjuster::AdjustFirstLetterStyle(RenderStyle &style) noexcept
+  void StyleAdjuster::AdjustFirstLetterStyle(ComputedStyle &style) noexcept
   {
-    if (style.GetPseudoElementType() != PseudoElementType::FirstLetter)
+    if (style.GetPseudoElementType() != css::PseudoElementType::FirstLetter)
     {
       return;
     }
 
     // Force inline display (except for floating first-letters).
-    style.SetEffectiveDisplay(style.IsFloating() ? computed::Display::Block : computed::Display::Inline);
+    style.SetEffectiveDisplay(style.Floating() != css::computed::Float::None ? computed::Display::Block
+                                                                             : computed::Display::Inline);
   }
 
-  void StyleAdjuster::AdjustFirstLineStyle(RenderStyle &style) noexcept
+  void StyleAdjuster::AdjustFirstLineStyle(ComputedStyle &style) noexcept
   {
-    if (style.GetPseudoElementType() != PseudoElementType::FirstLine)
+    if (style.GetPseudoElementType() != css::PseudoElementType::FirstLine)
     {
       return;
     }
@@ -411,7 +398,8 @@ namespace krys::web::css
     style.SetEffectiveDisplay(computed::Display::Inline);
   }
 
-  void StyleAdjuster::AdjustAnimatedStyle(RenderStyle &style, EnumSet<AnimationImpact> impact) const noexcept
+  void StyleAdjuster::AdjustAnimatedStyle(ComputedStyle &style,
+                                          EnumSet<AnimationImpact> impact) const noexcept
   {
     // The animated style keeps its overlay, which a transition may hold at auto while the element leaves
     // the top layer.
@@ -430,7 +418,7 @@ namespace krys::web::css
     }
   }
 
-  void StyleAdjuster::Adjust(RenderStyle &style) const noexcept
+  void StyleAdjuster::Adjust(ComputedStyle &style) const noexcept
   {
     // The user agent's `* { overlay: none !important }` rule, and its `overlay: auto !important` rule for
     // each element in the top layer that isn't pending removal.
@@ -442,7 +430,7 @@ namespace krys::web::css
     AdjustInternal(style);
   }
 
-  void StyleAdjuster::AdjustInternal(RenderStyle &style) const noexcept
+  void StyleAdjuster::AdjustInternal(ComputedStyle &style) const noexcept
   {
     if (_element && Is<MathMLMathElement>(*_element))
     {
@@ -509,7 +497,7 @@ namespace krys::web::css
 
       // Absolute/fixed positioned elements, floating elements and the document element need block-like
       // outside display.
-      if (style.HasOutOfFlowPosition() || style.IsFloating()
+      if (css::IsOutOfFlow(style.Position()) || style.Floating() != css::computed::Float::None
           || (_element && documentElement.get() == _element.get()))
       {
         style.SetEffectiveDisplay(EquivalentBlockDisplay(style));
@@ -577,7 +565,7 @@ namespace krys::web::css
 
       // https://www.w3.org/TR/css-display/#transformations
       // "A parent with a grid or flex display value blockifies the box’s display type."
-      if (_parentBoxStyle.IsDisplayFlexibleOrGridFormattingContextBox())
+      if (css::computed::IsFlexOrGridContainer(_parentBoxStyle.Display()))
       {
         style.SetFloating(computed::Float::None);
         style.SetEffectiveDisplay(EquivalentBlockDisplay(style));
@@ -589,13 +577,13 @@ namespace krys::web::css
         style.SetEffectiveDisplay(EquivalentInlineDisplay(style));
       }
       // https://drafts.csswg.org/css-ruby-1/#bidi
-      if (style.IsRubyContainerOrInternalRubyBox())
+      if (css::computed::IsRubyContainerOrInternalRubyBox(style.Display()))
       {
         style.SetUnicodeBidi(ForceBidiIsolationForRuby(style.UnicodeBidi()));
       }
     }
 
-    auto hasAutoZIndex = [](const RenderStyle &style, const RenderStyle &parentBoxStyle)
+    auto hasAutoZIndex = [](const ComputedStyle &style, const ComputedStyle &parentBoxStyle)
     {
       if (style.SpecifiedZIndex().IsAuto())
       {
@@ -604,16 +592,16 @@ namespace krys::web::css
 
       // Make sure our z-index value is only applied if the object is positioned.
       return style.Position() == computed::PositionType::Static
-             && !parentBoxStyle.IsDisplayFlexibleOrGridFormattingContextBox();
+             && !css::computed::IsFlexOrGridContainer(parentBoxStyle.Display());
     };
 
     bool hasAutoSpecifiedZIndex = hasAutoZIndex(style, _parentBoxStyle);
 
     // FIXME: A hidden backface in a 3D context counts as a transform with the backface visibility
     // interoperability setting (off by default).
-    auto hasTransformRelatedProperty = [](const RenderStyle &style)
+    auto hasTransformRelatedProperty = [](const ComputedStyle &style)
     {
-      return style.HasTransformRelatedProperty();
+      return css::computed::HasTransformRelatedProperty(style);
     };
 
     // Auto z-index becomes 0 for the root element and transparent objects. This prevents
@@ -762,17 +750,19 @@ namespace krys::web::css
     }
 
     // Let the theme also have a crack at adjusting the style.
-    if (style.HasAppearance())
+    if (style.Appearance() != css::Appearance::None && style.Appearance() != css::Appearance::Base)
     {
       AdjustThemeStyle(style, _parentStyle);
     }
 
-    if (style.Preserves3D())
+    if (css::used::Preserves3D(style))
     {
-      bool forceToFlat = style.OverflowX() != computed::Overflow::Visible || style.HasOpacity()
-                         || style.OverflowY() != computed::Overflow::Visible || style.HasClip()
-                         || style.HasClipPath() || style.HasFilter() || style.HasIsolation()
-                         || style.HasMask() || style.HasBackdropFilter() || style.HasBlendMode();
+      bool forceToFlat = style.OverflowX() != computed::Overflow::Visible || !style.Opacity().IsOpaque()
+                         || style.OverflowY() != computed::Overflow::Visible || !style.Clip().IsAuto()
+                         || !style.ClipPath().IsNone() || !style.Filter().IsNone()
+                         || style.Isolation() != css::computed::Isolation::Auto
+                         || css::computed::HasMask(style) || !style.BackdropFilter().IsNone()
+                         || style.BlendMode() != krys::BlendMode::Normal;
       style.SetTransformStyleForcedToFlat(forceToFlat);
     }
 
@@ -786,8 +776,8 @@ namespace krys::web::css
 
     // If the inherited value of justify-items includes the 'legacy' keyword (plus 'left', 'right' or
     // 'center'), 'legacy' computes to the the inherited value. Otherwise, 'auto' computes to 'normal'.
-    if (_parentBoxStyle.JustifyItems().Resolve().PositionType() == ItemPositionType::Legacy
-        && style.JustifyItems().Resolve().Position() == ItemPosition::Legacy)
+    if (_parentBoxStyle.JustifyItems().Resolve().PositionType() == css::computed::ItemPositionType::Legacy
+        && style.JustifyItems().Resolve().Position() == css::computed::ItemPosition::Legacy)
     {
       style.SetJustifyItems(_parentBoxStyle.JustifyItems());
     }
@@ -828,14 +818,11 @@ namespace krys::web::css
       {
         style.SetEffectiveInert(false);
       }
-
-      style.SetEventListenerRegionTypes(ComputeEventListenerRegionTypes(
-        *_document, style, *element, _parentStyle.EventListenerRegionTypes()));
     }
 
     if (_parentStyle.ContentVisibility() != computed::ContentVisibility::Hidden)
     {
-      if (_element && IsSkippedContentRoot(style, *_element))
+      if (_element && css::used::IsSkippedContentRoot(style, *_element))
       {
         style.SetUsedContentVisibility(style.ContentVisibility());
       }
@@ -847,7 +834,7 @@ namespace krys::web::css
     }
   }
 
-  void StyleAdjuster::AdjustDisplayContentsStyle(RenderStyle &style) const noexcept
+  void StyleAdjuster::AdjustDisplayContentsStyle(ComputedStyle &style) const noexcept
   {
     bool isInTopLayer = dom::IsInTopLayerOrBackdrop(style, _element.get());
     if (isInTopLayer || (_element && _document->DocumentElement().get() == _element.get()))
@@ -856,8 +843,8 @@ namespace krys::web::css
       return;
     }
 
-    if (!_element && style.GetPseudoElementType() != PseudoElementType::Before
-        && style.GetPseudoElementType() != PseudoElementType::After)
+    if (!_element && style.GetPseudoElementType() != css::PseudoElementType::Before
+        && style.GetPseudoElementType() != css::PseudoElementType::After)
     {
       style.SetEffectiveDisplay(computed::Display::None);
       return;
@@ -869,19 +856,19 @@ namespace krys::web::css
     }
   }
 
-  void StyleAdjuster::AdjustSVGElementStyle(RenderStyle &style, const SVGElement &svgElement) noexcept
+  void StyleAdjuster::AdjustSVGElementStyle(ComputedStyle &style, const SVGElement &svgElement) noexcept
   {
     // Only the root <svg> element in an SVG document fragment tree honors css position
     if (!svgElement.IsOutermostSVGSVGElement())
     {
-      style.SetPosition(ComputedStyle::InitialPosition());
+      style.SetPosition(css::computed::InitialPosition());
     }
 
     // (Legacy)RenderSVGRoot handles zooming for the whole SVG subtree, so foreignObject content should
     // not be scaled again.
     if (Is<SVGForeignObjectElement>(svgElement))
     {
-      std::ignore = style.SetUsedZoom(Evaluate<float>(ComputedStyle::InitialZoom()));
+      std::ignore = style.SetUsedZoom(Evaluate<float>(css::computed::InitialZoom()));
     }
 
     // SVG text layout code expects us to be a block-level style element.
@@ -889,15 +876,16 @@ namespace krys::web::css
     // for both foreign object and svg text, in practice only block layout happens here.
     if ((Is<SVGForeignObjectElement>(svgElement)
          || svgElement.TagQualifiedName().LocalName().View() == u8"text")
-        && GeneratesBox(style))
+        && css::computed::GeneratesBox(style.Display()))
     {
       style.SetEffectiveDisplay(computed::Display::Block);
     }
   }
 
-  void StyleAdjuster::AdjustThemeStyle(RenderStyle &style, const RenderStyle &parentStyle) const noexcept
+  void StyleAdjuster::AdjustThemeStyle(ComputedStyle &style, const ComputedStyle &parentStyle) const noexcept
   {
-    krys_debug_assert(style.HasAppearance());
+    krys_debug_assert(
+      (style.Appearance() != css::Appearance::None && style.Appearance() != css::Appearance::Base));
     auto isOldWidthAuto = style.Width().IsAuto();
     auto isOldMinWidthAuto = style.MinWidth().IsAuto();
     auto isOldHeightAuto = style.Height().IsAuto();
@@ -905,7 +893,7 @@ namespace krys::web::css
 
     RenderTheme::Singleton().AdjustStyle(style, parentStyle, _element.get());
 
-    if (style.UsedContain().contains(computed::ContainValue::Size))
+    if (css::used::Contain(style).contains(computed::ContainValue::Size))
     {
       if (!style.ContainIntrinsicWidth().IsNone())
       {
@@ -950,11 +938,11 @@ namespace krys::web::css
     // background, is disabled."
     auto shouldPropagateFromBody = [&]
     {
-      if (bodyStyle && !bodyStyle->UsedContain().IsNone())
+      if (bodyStyle && !css::used::Contain(*bodyStyle).IsNone())
       {
         return false;
       }
-      return documentElementStyle->UsedContain().IsNone();
+      return css::used::Contain(*documentElementStyle).IsNone();
     }();
 
     auto writingMode = [&]
@@ -967,7 +955,7 @@ namespace krys::web::css
       {
         return documentElementStyle->GetWritingMode().ComputedWritingMode();
       }
-      return ComputedStyle::InitialWritingMode();
+      return css::computed::InitialWritingMode();
     }();
 
     auto direction = [&]
@@ -980,7 +968,7 @@ namespace krys::web::css
       {
         return bodyStyle->GetWritingMode().ComputedTextDirection();
       }
-      return ComputedStyle::InitialDirection();
+      return css::computed::InitialDirection();
     }();
 
     // https://drafts.csswg.org/css-writing-modes-3/#icb
@@ -989,7 +977,7 @@ namespace krys::web::css
     if (writingMode != viewWritingMode.ComputedWritingMode()
         || direction != viewWritingMode.ComputedTextDirection())
     {
-      auto newRootStyle = RenderStyle::ClonePtr(renderViewStyle);
+      auto newRootStyle = ComputedStyle::ClonePtr(renderViewStyle);
       newRootStyle->SetWritingMode(writingMode);
       newRootStyle->SetDirection(direction);
       update.AddInitialContainingBlockUpdate(krys::move(newRootStyle));
@@ -1003,7 +991,7 @@ namespace krys::web::css
       auto *documentElementUpdate = update.GetElementUpdate(*documentElement);
       if (!documentElementUpdate)
       {
-        update.AddElement(*documentElement, nullptr, {RenderStyle::ClonePtr(*documentElementStyle)});
+        update.AddElement(*documentElement, nullptr, {ComputedStyle::ClonePtr(*documentElementStyle)});
         documentElementUpdate = update.GetElementUpdate(*documentElement);
       }
       documentElementUpdate->Style->SetWritingMode(writingMode);
@@ -1012,23 +1000,23 @@ namespace krys::web::css
     }
   }
 
-  UniquePtr<RenderStyle>
-    StyleAdjuster::RestoreUsedDocumentElementStyleToComputed(const RenderStyle &style) noexcept
+  UniquePtr<ComputedStyle>
+    StyleAdjuster::RestoreUsedDocumentElementStyleToComputed(const ComputedStyle &style) noexcept
   {
-    if (style.GetWritingMode().ComputedWritingMode() == ComputedStyle::InitialWritingMode()
-        && style.GetWritingMode().ComputedTextDirection() == ComputedStyle::InitialDirection())
+    if (style.GetWritingMode().ComputedWritingMode() == css::computed::InitialWritingMode()
+        && style.GetWritingMode().ComputedTextDirection() == css::computed::InitialDirection())
     {
       return {};
     }
 
-    auto adjusted = RenderStyle::ClonePtr(style);
+    auto adjusted = ComputedStyle::ClonePtr(style);
     if (!style.HasExplicitlySetWritingMode())
     {
-      adjusted->SetWritingMode(ComputedStyle::InitialWritingMode());
+      adjusted->SetWritingMode(css::computed::InitialWritingMode());
     }
     if (!style.HasExplicitlySetDirection())
     {
-      adjusted->SetDirection(ComputedStyle::InitialDirection());
+      adjusted->SetDirection(css::computed::InitialDirection());
     }
 
     return adjusted;

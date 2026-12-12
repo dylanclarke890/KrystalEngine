@@ -24,13 +24,16 @@
  */
 
 #include "Krystal.Web/Rendering/PositionedLayoutConstraints.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include <utility>
 
@@ -43,7 +46,7 @@ namespace krys::web
   }
 
   PositionedLayoutConstraints::PositionedLayoutConstraints(const RenderBox &renderer,
-                                                           const RenderStyle &selfStyleOverride,
+                                                           const css::ComputedStyle &selfStyleOverride,
                                                            LogicalBoxAxis selfAxis) noexcept
       : _renderer(renderer),
         // Using containingBlock() would be wrong for relpositioned inlines.
@@ -132,7 +135,8 @@ namespace krys::web
 
   bool PositionedLayoutConstraints::NeedsAnchor() const noexcept
   {
-    return !_style.PositionArea().IsNone() || _alignment.Position() == ItemPosition::AnchorCenter;
+    return !_style.PositionArea().IsNone()
+           || _alignment.Position() == css::computed::ItemPosition::AnchorCenter;
   }
 
   bool PositionedLayoutConstraints::ContainingCoordsAreFlipped() const noexcept
@@ -167,15 +171,15 @@ namespace krys::web
     {
       _marginBefore = isHorizontal ? _style.MarginLeft() : _style.MarginTop();
       _marginAfter = isHorizontal ? _style.MarginRight() : _style.MarginBottom();
-      _insetBefore = _style.LogicalLeft();
-      _insetAfter = _style.LogicalRight();
+      _insetBefore = _style.InsetLogicalLeft();
+      _insetAfter = _style.InsetLogicalRight();
     }
     else
     {
       _marginBefore = _style.MarginBefore();
       _marginAfter = _style.MarginAfter();
-      _insetBefore = _style.LogicalTop();
-      _insetAfter = _style.LogicalBottom();
+      _insetBefore = _style.InsetBefore();
+      _insetAfter = _style.InsetAfter();
     }
 
     if (_defaultAnchorBox)
@@ -359,17 +363,18 @@ namespace krys::web
       {
         if (!itemStyle.AlignSelf().IsAuto())
         {
-          return itemStyle.AlignSelf().Resolve(StyleSelfAlignmentData {ItemPosition::Start});
+          return itemStyle.AlignSelf().Resolve(StyleSelfAlignmentData {css::computed::ItemPosition::Start});
         }
-        return parent->Style().AlignItems().Resolve(StyleSelfAlignmentData {ItemPosition::Start});
+        return parent->Style().AlignItems().Resolve(
+          StyleSelfAlignmentData {css::computed::ItemPosition::Start});
       }();
 
       switch (itemResolvedAlignSelf.Position())
       {
-        case ItemPosition::Center:
-        case ItemPosition::FlexEnd:
-        case ItemPosition::SelfEnd:
-        case ItemPosition::End:
+        case css::computed::ItemPosition::Center:
+        case css::computed::ItemPosition::FlexEnd:
+        case css::computed::ItemPosition::SelfEnd:
+        case css::computed::ItemPosition::End:
         {
           if (_container == parent)
           {
@@ -410,12 +415,12 @@ namespace krys::web
             return null;
           }
 
-          if (itemResolvedAlignSelf.PositionType() != ItemPositionType::NonLegacy)
+          if (itemResolvedAlignSelf.PositionType() != css::computed::ItemPositionType::NonLegacy)
           {
             return null;
           }
 
-          if (itemResolvedAlignSelf.Overflow() != OverflowAlignment::Default)
+          if (itemResolvedAlignSelf.Overflow() != css::computed::OverflowAlignment::Default)
           {
             return null;
           }
@@ -535,20 +540,20 @@ namespace krys::web
   {
     bool startIsBefore = this->StartIsBefore();
     bool isOverflowing = unusedSpace < 0_lu;
-    if (isOverflowing && OverflowAlignment::Safe == _alignment.Overflow())
+    if (isOverflowing && css::computed::OverflowAlignment::Safe == _alignment.Overflow())
     {
       return startIsBefore ? 0_lu : unusedSpace;
     }
 
-    ItemPosition resolvedAlignment = ResolveAlignmentValue();
-    krys_debug_assert(ItemPosition::Auto != resolvedAlignment);
+    css::computed::ItemPosition resolvedAlignment = ResolveAlignmentValue();
+    krys_debug_assert(css::computed::ItemPosition::Auto != resolvedAlignment);
 
     LayoutUnit shift;
-    if (ItemPosition::AnchorCenter == resolvedAlignment)
+    if (css::computed::ItemPosition::AnchorCenter == resolvedAlignment)
     {
       auto anchorCenterPosition = _anchorArea.Min() + (_anchorArea.Size() - itemSize) / 2;
       shift = anchorCenterPosition - _insetModifiedContainingRange.Min();
-      if (_alignment.Overflow() == OverflowAlignment::Safe)
+      if (_alignment.Overflow() == css::computed::OverflowAlignment::Safe)
       {
         if (startIsBefore)
         {
@@ -565,7 +570,7 @@ namespace krys::web
           }
         }
       }
-      if (!isOverflowing && OverflowAlignment::Default == _alignment.Overflow())
+      if (!isOverflowing && css::computed::OverflowAlignment::Default == _alignment.Overflow())
       {
         // Avoid introducing overflow of the IMCB.
         if (shift < 0)
@@ -585,8 +590,8 @@ namespace krys::web
       shift = startIsBefore ? alignmentSpace : unusedSpace - alignmentSpace;
     }
 
-    if (isOverflowing && ItemPosition::Normal != resolvedAlignment
-        && OverflowAlignment::Default == _alignment.Overflow())
+    if (isOverflowing && css::computed::ItemPosition::Normal != resolvedAlignment
+        && css::computed::OverflowAlignment::Default == _alignment.Overflow())
     {
       // Allow overflow, but try to stay within the containing block.
       // See https://www.w3.org/TR/css-align-3/#auto-safety-position
@@ -644,7 +649,7 @@ namespace krys::web
     return shift;
   }
 
-  ItemPosition PositionedLayoutConstraints::ResolveAlignmentValue() const noexcept
+  css::computed::ItemPosition PositionedLayoutConstraints::ResolveAlignmentValue() const noexcept
   {
     if (_useStaticPosition)
     {
@@ -655,27 +660,32 @@ namespace krys::web
 
       if (!parentStyle || !_style.AlignSelf().IsAuto())
       {
-        return _style.AlignSelf().Resolve(StyleSelfAlignmentData {ItemPosition::Start}).Position();
+        return _style.AlignSelf()
+          .Resolve(StyleSelfAlignmentData {css::computed::ItemPosition::Start})
+          .Position();
       }
-      return parentStyle->AlignItems().Resolve(StyleSelfAlignmentData {ItemPosition::Start}).Position();
+      return parentStyle->AlignItems()
+        .Resolve(StyleSelfAlignmentData {css::computed::ItemPosition::Start})
+        .Position();
     }
 
     auto alignmentPosition = [&]
     {
       auto itemPosition = _alignment.Position();
-      return (ItemPosition::Auto == itemPosition) ? ItemPosition::Normal : itemPosition;
+      return (css::computed::ItemPosition::Auto == itemPosition) ? css::computed::ItemPosition::Normal
+                                                                 : itemPosition;
     }();
 
     if (auto positionAreaValue = _style.PositionArea().TryValue();
-        positionAreaValue && ItemPosition::Normal == alignmentPosition)
+        positionAreaValue && css::computed::ItemPosition::Normal == alignmentPosition)
     {
       alignmentPosition =
         positionAreaValue->DefaultAlignmentForAxis(_physicalAxis, _containingWritingMode, _writingMode);
     }
 
-    if (!_defaultAnchorBox && alignmentPosition == ItemPosition::AnchorCenter)
+    if (!_defaultAnchorBox && alignmentPosition == css::computed::ItemPosition::AnchorCenter)
     {
-      return ItemPosition::Center;
+      return css::computed::ItemPosition::Center;
     }
     return alignmentPosition;
   }
@@ -700,15 +710,17 @@ namespace krys::web
              : Pair<bool, bool> {!overflowLimits.Left(), !overflowLimits.Right()};
   }
 
-  bool PositionedLayoutConstraints::AlignmentAppliesStretch(ItemPosition normalAlignment) const noexcept
+  bool PositionedLayoutConstraints::AlignmentAppliesStretch(
+    css::computed::ItemPosition normalAlignment) const noexcept
   {
     auto alignmentPosition = _alignment.Position();
     if (_style.PositionArea().IsNone()
-        && (ItemPosition::Auto == alignmentPosition || ItemPosition::Normal == alignmentPosition))
+        && (css::computed::ItemPosition::Auto == alignmentPosition
+            || css::computed::ItemPosition::Normal == alignmentPosition))
     {
       alignmentPosition = normalAlignment;
     }
-    return ItemPosition::Stretch == alignmentPosition;
+    return css::computed::ItemPosition::Stretch == alignmentPosition;
   }
 
   bool PositionedLayoutConstraints::InsetFitsContent() const noexcept
@@ -756,7 +768,7 @@ namespace krys::web
         _insetBefore = css::computed::InsetEdge::Fixed {0};
         _insetAfter = css::computed::InsetEdge::Fixed {0};
 
-        if (ItemPosition::Auto == _alignment.Position())
+        if (css::computed::ItemPosition::Auto == _alignment.Position())
         {
           if (LogicalBoxAxis::Inline == _containingAxis)
           {
@@ -770,13 +782,14 @@ namespace krys::web
             _alignment = _container->Style().AlignItems().Resolve();
           }
         }
-        if (ItemPosition::Auto == _alignment.Position() || ItemPosition::Normal == _alignment.Position())
+        if (css::computed::ItemPosition::Auto == _alignment.Position()
+            || css::computed::ItemPosition::Normal == _alignment.Position())
         {
-          _alignment.SetPosition(ItemPosition::Start);
+          _alignment.SetPosition(css::computed::ItemPosition::Start);
         }
-        if (OverflowAlignment::Default == _alignment.Overflow())
+        if (css::computed::OverflowAlignment::Default == _alignment.Overflow())
         {
-          _alignment.SetOverflow(OverflowAlignment::Unsafe);
+          _alignment.SetOverflow(css::computed::OverflowAlignment::Unsafe);
         }
 
         // Unclear if this is spec-compliant, but it is the current interop behavior.
@@ -1028,7 +1041,7 @@ namespace krys::web
     if (_writingMode.IsHorizontal())
     {
       const auto *containingBox = DynamicDowncast<RenderBox>(&Container());
-      if (containingBox && containingBox->Style().ShouldPlaceVerticalScrollbarOnLeft())
+      if (containingBox && css::computed::ShouldPlaceVerticalScrollbarOnLeft(containingBox->Style()))
       {
         computedValues.Position += LayoutUnit(containingBox->VerticalScrollbarWidth());
       }

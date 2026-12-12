@@ -32,7 +32,6 @@
 
 namespace krys::web
 {
-  struct BorderValue;
   class RenderTable;
   class RenderTableCell;
   class RenderTableSection;
@@ -61,9 +60,9 @@ namespace krys::web
     uint32 _rowIndex : 31 {UnsetRowIndex};
 
   public:
-    RenderTableRow(Element &element, RenderStyle &&style) noexcept;
+    RenderTableRow(Element &element, css::ComputedStyle &&style) noexcept;
 
-    RenderTableRow(Document &document, RenderStyle &&style) noexcept;
+    RenderTableRow(Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderTableRow() noexcept override;
 
@@ -92,13 +91,15 @@ namespace krys::web
       return _rowIndex;
     }
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningTableStart() const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderAdjoiningTableStart() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningTableEnd() const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderAdjoiningTableEnd() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningStartCell(const RenderTableCell &cell) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &
+      BorderAdjoiningStartCell(const RenderTableCell &cell) const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningEndCell(const RenderTableCell &cell) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &
+      BorderAdjoiningEndCell(const RenderTableCell &cell) const noexcept;
 
     void DidInsertTableCell(RenderTableCell &child, RenderObject *beforeChild) noexcept;
 
@@ -126,7 +127,7 @@ namespace krys::web
 
     void Layout() noexcept override;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void ComputeIntrinsicLogicalWidths(LayoutUnit &, LayoutUnit &) const noexcept override
     {

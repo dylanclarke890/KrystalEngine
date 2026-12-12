@@ -34,7 +34,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderTextControlMultiLine);
 
   public:
-    RenderTextControlMultiLine(HTMLTextAreaElement &element, RenderStyle &&style) noexcept;
+    RenderTextControlMultiLine(HTMLTextAreaElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderTextControlMultiLine() noexcept override;
 

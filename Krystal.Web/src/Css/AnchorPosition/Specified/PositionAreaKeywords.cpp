@@ -111,84 +111,84 @@ namespace krys::web::css::specified
       Axisless,
     };
 
-    KRYS_NODISCARD Maybe<KeywordType> GetKeywordType(ValueId id) noexcept
+    KRYS_NODISCARD Maybe<KeywordType> GetKeywordType(KeywordId id) noexcept
     {
       switch (id)
       {
-        case ValueId::Left:
-        case ValueId::Right:
-        case ValueId::SpanLeft:
-        case ValueId::SpanRight:
-        case ValueId::XStart:
-        case ValueId::XEnd:
-        case ValueId::SpanXStart:
-        case ValueId::SpanXEnd:
-        case ValueId::SelfXStart:
-        case ValueId::SelfXEnd:
-        case ValueId::SpanSelfXStart:
-        case ValueId::SpanSelfXEnd:
+        case KeywordId::Left:
+        case KeywordId::Right:
+        case KeywordId::SpanLeft:
+        case KeywordId::SpanRight:
+        case KeywordId::XStart:
+        case KeywordId::XEnd:
+        case KeywordId::SpanXStart:
+        case KeywordId::SpanXEnd:
+        case KeywordId::SelfXStart:
+        case KeywordId::SelfXEnd:
+        case KeywordId::SpanSelfXStart:
+        case KeywordId::SpanSelfXEnd:
         {
           return KeywordType::PhysicalX;
         }
-        case ValueId::Top:
-        case ValueId::Bottom:
-        case ValueId::SpanTop:
-        case ValueId::SpanBottom:
-        case ValueId::YStart:
-        case ValueId::YEnd:
-        case ValueId::SpanYStart:
-        case ValueId::SpanYEnd:
-        case ValueId::SelfYStart:
-        case ValueId::SelfYEnd:
-        case ValueId::SpanSelfYStart:
-        case ValueId::SpanSelfYEnd:
+        case KeywordId::Top:
+        case KeywordId::Bottom:
+        case KeywordId::SpanTop:
+        case KeywordId::SpanBottom:
+        case KeywordId::YStart:
+        case KeywordId::YEnd:
+        case KeywordId::SpanYStart:
+        case KeywordId::SpanYEnd:
+        case KeywordId::SelfYStart:
+        case KeywordId::SelfYEnd:
+        case KeywordId::SpanSelfYStart:
+        case KeywordId::SpanSelfYEnd:
         {
           return KeywordType::PhysicalY;
         }
-        case ValueId::BlockStart:
-        case ValueId::BlockEnd:
-        case ValueId::SpanBlockStart:
-        case ValueId::SpanBlockEnd:
+        case KeywordId::BlockStart:
+        case KeywordId::BlockEnd:
+        case KeywordId::SpanBlockStart:
+        case KeywordId::SpanBlockEnd:
         {
           return KeywordType::LogicalBlock;
         }
-        case ValueId::InlineStart:
-        case ValueId::InlineEnd:
-        case ValueId::SpanInlineStart:
-        case ValueId::SpanInlineEnd:
+        case KeywordId::InlineStart:
+        case KeywordId::InlineEnd:
+        case KeywordId::SpanInlineStart:
+        case KeywordId::SpanInlineEnd:
         {
           return KeywordType::LogicalInline;
         }
-        case ValueId::SelfBlockStart:
-        case ValueId::SelfBlockEnd:
-        case ValueId::SpanSelfBlockStart:
-        case ValueId::SpanSelfBlockEnd:
+        case KeywordId::SelfBlockStart:
+        case KeywordId::SelfBlockEnd:
+        case KeywordId::SpanSelfBlockStart:
+        case KeywordId::SpanSelfBlockEnd:
         {
           return KeywordType::SelfLogicalBlock;
         }
-        case ValueId::SelfInlineStart:
-        case ValueId::SelfInlineEnd:
-        case ValueId::SpanSelfInlineStart:
-        case ValueId::SpanSelfInlineEnd:
+        case KeywordId::SelfInlineStart:
+        case KeywordId::SelfInlineEnd:
+        case KeywordId::SpanSelfInlineStart:
+        case KeywordId::SpanSelfInlineEnd:
         {
           return KeywordType::SelfLogicalInline;
         }
-        case ValueId::Start:
-        case ValueId::End:
-        case ValueId::SpanStart:
-        case ValueId::SpanEnd:
+        case KeywordId::Start:
+        case KeywordId::End:
+        case KeywordId::SpanStart:
+        case KeywordId::SpanEnd:
         {
           return KeywordType::Ambiguous;
         }
-        case ValueId::SelfStart:
-        case ValueId::SelfEnd:
-        case ValueId::SpanSelfStart:
-        case ValueId::SpanSelfEnd:
+        case KeywordId::SelfStart:
+        case KeywordId::SelfEnd:
+        case KeywordId::SpanSelfStart:
+        case KeywordId::SpanSelfEnd:
         {
           return KeywordType::SelfAmbiguous;
         }
-        case ValueId::Center:
-        case ValueId::SpanAll:
+        case KeywordId::Center:
+        case KeywordId::SpanAll:
         {
           return KeywordType::Axisless;
         }
@@ -304,31 +304,31 @@ namespace krys::web::css::specified
       }
     }
 
-    KRYS_NODISCARD ValueId MakeAmbiguous(ValueId dim) noexcept
+    KRYS_NODISCARD KeywordId MakeAmbiguous(KeywordId dim) noexcept
     {
       switch (dim)
       {
-        case ValueId::BlockStart:          return ValueId::Start;
-        case ValueId::SpanBlockStart:      return ValueId::SpanStart;
-        case ValueId::SelfBlockStart:      return ValueId::SelfStart;
-        case ValueId::SpanSelfBlockStart:  return ValueId::SpanSelfStart;
+        case KeywordId::BlockStart:          return KeywordId::Start;
+        case KeywordId::SpanBlockStart:      return KeywordId::SpanStart;
+        case KeywordId::SelfBlockStart:      return KeywordId::SelfStart;
+        case KeywordId::SpanSelfBlockStart:  return KeywordId::SpanSelfStart;
 
-        case ValueId::BlockEnd:            return ValueId::End;
-        case ValueId::SpanBlockEnd:        return ValueId::SpanEnd;
-        case ValueId::SelfBlockEnd:        return ValueId::SelfEnd;
-        case ValueId::SpanSelfBlockEnd:    return ValueId::SpanSelfEnd;
+        case KeywordId::BlockEnd:            return KeywordId::End;
+        case KeywordId::SpanBlockEnd:        return KeywordId::SpanEnd;
+        case KeywordId::SelfBlockEnd:        return KeywordId::SelfEnd;
+        case KeywordId::SpanSelfBlockEnd:    return KeywordId::SpanSelfEnd;
 
-        case ValueId::InlineStart:         return ValueId::Start;
-        case ValueId::SpanInlineStart:     return ValueId::SpanStart;
-        case ValueId::SelfInlineStart:     return ValueId::SelfStart;
-        case ValueId::SpanSelfInlineStart: return ValueId::SpanSelfStart;
+        case KeywordId::InlineStart:         return KeywordId::Start;
+        case KeywordId::SpanInlineStart:     return KeywordId::SpanStart;
+        case KeywordId::SelfInlineStart:     return KeywordId::SelfStart;
+        case KeywordId::SpanSelfInlineStart: return KeywordId::SpanSelfStart;
 
-        case ValueId::InlineEnd:           return ValueId::End;
-        case ValueId::SpanInlineEnd:       return ValueId::SpanEnd;
-        case ValueId::SelfInlineEnd:       return ValueId::SelfEnd;
-        case ValueId::SpanSelfInlineEnd:   return ValueId::SpanSelfEnd;
+        case KeywordId::InlineEnd:           return KeywordId::End;
+        case KeywordId::SpanInlineEnd:       return KeywordId::SpanEnd;
+        case KeywordId::SelfInlineEnd:       return KeywordId::SelfEnd;
+        case KeywordId::SpanSelfInlineEnd:   return KeywordId::SpanSelfEnd;
 
-        case ValueId::Center:              return ValueId::Center;
+        case KeywordId::Center:              return KeywordId::Center;
 
         default:
         {
@@ -339,7 +339,7 @@ namespace krys::web::css::specified
     }
   }
 
-  Maybe<PositionAreaKeywords> MinimalPositionAreaKeywords(ValueId dimension1, ValueId dimension2,
+  Maybe<PositionAreaKeywords> MinimalPositionAreaKeywords(KeywordId dimension1, KeywordId dimension2,
                                                           PositionAreaValueType context) noexcept
   {
     auto maybeDim1Type = GetKeywordType(dimension1);
@@ -361,12 +361,12 @@ namespace krys::web::css::specified
       return null;
     }
 
-    if (dimension1 == ValueId::SpanAll && IsTypeAxisExplicit(dim2Type))
+    if (dimension1 == KeywordId::SpanAll && IsTypeAxisExplicit(dim2Type))
     {
       return PositionAreaKeywords {.First = {dimension2}};
     }
 
-    if (IsTypeAxisExplicit(dim1Type) && dimension2 == ValueId::SpanAll)
+    if (IsTypeAxisExplicit(dim1Type) && dimension2 == KeywordId::SpanAll)
     {
       return PositionAreaKeywords {.First = {dimension1}};
     }

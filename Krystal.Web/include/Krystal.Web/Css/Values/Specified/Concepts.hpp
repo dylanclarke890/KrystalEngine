@@ -27,7 +27,7 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitConcepts.hpp"
@@ -48,8 +48,8 @@ namespace krys::web::css
 namespace krys::web::css::specified
 {
   /// @brief Concept for use in generic contexts to filter on Constant keyword CSS types.
-  template <typename Keyword>
-  concept PrimitiveKeyword = SameType<Keyword, KeywordValueConstant<Keyword::Value>>;
+  template <typename T>
+  concept PrimitiveKeyword = SameType<T, Keyword<T::Value>>;
 
   // Forward declaration of PrimitiveNumeric needed to create a hard constraint for the Numeric concept
   // below.

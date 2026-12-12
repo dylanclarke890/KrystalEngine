@@ -3,6 +3,8 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web.Tests/Css/ColorTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
@@ -20,8 +22,6 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -48,7 +48,7 @@ namespace krys::web::css::tests
     struct ColorResolution
     {
       Ref<web::Document> Document {CreateRef<web::Document>()};
-      RenderStyle Style {RenderStyle::Create()};
+      ComputedStyle Style {ComputedStyle::Create()};
 
       css::computed::Color Convert(const css::specified::Color &value)
       {
@@ -184,44 +184,44 @@ namespace krys::web::css::tests
   TEST_CASE("Style colour(conversion of keywords)", "[Style][Values][Color]")
   {
     ColorResolution resolution;
-    auto keyword = [&](css::ValueId id)
+    auto keyword = [&](css::KeywordId id)
     {
       return resolution.Convert(css::specified::Color {css::specified::KeywordColor {id}});
     };
 
     SECTION("currentcolor stays unresolved")
     {
-      CHECK(keyword(css::ValueId::Currentcolor).IsCurrentColor());
+      CHECK(keyword(css::KeywordId::Currentcolor).IsCurrentColor());
     }
 
     SECTION("document colours")
     {
-      CHECK(keyword(css::ValueId::InternalDocumentTextColor).GetResolvedColor() == Colour::black);
+      CHECK(keyword(css::KeywordId::InternalDocumentTextColor).GetResolvedColor() == Colour::black);
 
-      auto link = css::specified::ColorFromKeyword(css::ValueId::WebkitLink, {});
-      CHECK(keyword(css::ValueId::WebkitLink).GetResolvedColor() == link);
+      auto link = css::specified::ColorFromKeyword(css::KeywordId::WebkitLink, {});
+      CHECK(keyword(css::KeywordId::WebkitLink).GetResolvedColor() == link);
 
-      CHECK(keyword(css::ValueId::WebkitActivelink).GetResolvedColor()
-            == css::specified::ColorFromKeyword(css::ValueId::WebkitActivelink, {}));
-      CHECK(keyword(css::ValueId::WebkitFocusRingColor).GetResolvedColor()
+      CHECK(keyword(css::KeywordId::WebkitActivelink).GetResolvedColor()
+            == css::specified::ColorFromKeyword(css::KeywordId::WebkitActivelink, {}));
+      CHECK(keyword(css::KeywordId::WebkitFocusRingColor).GetResolvedColor()
             == RenderTheme::Singleton().FocusRingColor({}));
     }
 
     SECTION("system colours follow the style's colour scheme")
     {
-      auto light = css::specified::ColorFromKeyword(css::ValueId::Linktext, {});
-      auto dark = css::specified::ColorFromKeyword(css::ValueId::Linktext, ColorOption::UseDarkAppearance);
+      auto light = css::specified::ColorFromKeyword(css::KeywordId::Linktext, {});
+      auto dark = css::specified::ColorFromKeyword(css::KeywordId::Linktext, ColorOption::UseDarkAppearance);
       REQUIRE(light != dark);
 
-      CHECK(keyword(css::ValueId::Linktext).GetResolvedColor() == light);
+      CHECK(keyword(css::KeywordId::Linktext).GetResolvedColor() == light);
 
       resolution.Style.SetColorScheme(
         css::computed::ColorScheme {css::SpaceSeparated<SmallList<css::CustomIdentifier, 0>> {
                                       css::CustomIdentifier {CSSOMStringAtom {u8"dark"}}},
                                     null});
-      CHECK(keyword(css::ValueId::Linktext).GetResolvedColor() == dark);
-      CHECK(keyword(css::ValueId::WebkitLink).GetResolvedColor()
-            == css::specified::ColorFromKeyword(css::ValueId::WebkitLink, ColorOption::UseDarkAppearance));
+      CHECK(keyword(css::KeywordId::Linktext).GetResolvedColor() == dark);
+      CHECK(keyword(css::KeywordId::WebkitLink).GetResolvedColor()
+            == css::specified::ColorFromKeyword(css::KeywordId::WebkitLink, ColorOption::UseDarkAppearance));
     }
 
     SECTION("light-dark() picks by the style's colour scheme")
@@ -344,7 +344,7 @@ namespace krys::web::css::tests
           == "rgb(0, 0, 255)");
 
     // Computed values serialise the used colour.
-    RenderStyle style {RenderStyle::Create()};
+    ComputedStyle style {ComputedStyle::Create()};
     style.SetColor(Colour {Green});
     CHECK(ToString(css::Serialise(css::computed::Color {}, style)) == "rgb(0, 128, 0)");
     CHECK(ToString(css::Serialise(css::computed::Color {SRGBRed}, style)) == "rgb(255, 0, 0)");
@@ -354,9 +354,9 @@ namespace krys::web::css::tests
     CHECK(cssColor.Resolved()->Value == Colour {Green});
   }
 
-  TEST_CASE("Style colour(RenderStyle)", "[Style][Values][Color]")
+  TEST_CASE("Style colour(ComputedStyle)", "[Style][Values][Color]")
   {
-    RenderStyle style {RenderStyle::Create()};
+    ComputedStyle style {ComputedStyle::Create()};
     CHECK(style.Color() == Colour::black);
 
     style.SetColor(Colour {SRGBRed});
@@ -366,9 +366,9 @@ namespace krys::web::css::tests
 
   TEST_CASE("Style colour(blending)", "[Style][Values][Color]")
   {
-    RenderStyle aStyle {RenderStyle::Create()};
+    ComputedStyle aStyle {ComputedStyle::Create()};
     aStyle.SetColor(Colour {SRGBRed});
-    RenderStyle bStyle {RenderStyle::Create()};
+    ComputedStyle bStyle {ComputedStyle::Create()};
     bStyle.SetColor(Colour {SRGBBlue});
 
     SECTION("equality")

@@ -30,11 +30,11 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/Align/Generic/LegacyPosition.hpp"
 #include "Krystal.Web/Css/Align/Generic/OverflowPosition.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include <cstddef>
 #include <utility>
 
@@ -95,13 +95,14 @@ namespace krys::web::css::computed
       [](keywords::Safe) { return OverflowPositionKind::Safe; });
   }
 
-  KRYS_NODISCARD constexpr OverflowAlignment ToOverflowAlignment(OverflowPositionKind overflow) noexcept
+  KRYS_NODISCARD constexpr css::computed::OverflowAlignment
+    ToOverflowAlignment(OverflowPositionKind overflow) noexcept
   {
     switch (overflow)
     {
-      case OverflowPositionKind::None:   return OverflowAlignment::Default;
-      case OverflowPositionKind::Unsafe: return OverflowAlignment::Unsafe;
-      case OverflowPositionKind::Safe:   return OverflowAlignment::Safe;
+      case OverflowPositionKind::None:   return css::computed::OverflowAlignment::Default;
+      case OverflowPositionKind::Unsafe: return css::computed::OverflowAlignment::Unsafe;
+      case OverflowPositionKind::Safe:   return css::computed::OverflowAlignment::Safe;
     }
     krys_unreachable();
   }
@@ -170,41 +171,41 @@ namespace krys::web::css::computed
     LegacyPosition,
   };
 
-  KRYS_NODISCARD constexpr AlignmentModifier ModifierOfAlignment(ValueId keyword) noexcept
+  KRYS_NODISCARD constexpr AlignmentModifier ModifierOfAlignment(KeywordId keyword) noexcept
   {
     switch (keyword)
     {
-      case ValueId::Auto:
-      case ValueId::Normal:
-      case ValueId::Stretch:
-      case ValueId::SpaceBetween:
-      case ValueId::SpaceAround:
-      case ValueId::SpaceEvenly:  return AlignmentModifier::None;
-      case ValueId::Baseline:     return AlignmentModifier::BaselinePreference;
-      case ValueId::Legacy:       return AlignmentModifier::LegacyPosition;
-      default:                    return AlignmentModifier::OverflowPosition;
+      case KeywordId::Auto:
+      case KeywordId::Normal:
+      case KeywordId::Stretch:
+      case KeywordId::SpaceBetween:
+      case KeywordId::SpaceAround:
+      case KeywordId::SpaceEvenly:  return AlignmentModifier::None;
+      case KeywordId::Baseline:     return AlignmentModifier::BaselinePreference;
+      case KeywordId::Legacy:       return AlignmentModifier::LegacyPosition;
+      default:                      return AlignmentModifier::OverflowPosition;
     }
   }
 
   /// @brief An alignment's keyword and what goes with it.
   struct AlignmentParts
   {
-    ValueId Keyword;
+    KeywordId Keyword;
     BaselineAlignmentPreferenceKind Baseline {BaselineAlignmentPreferenceKind::First};
     OverflowPositionKind Overflow {OverflowPositionKind::None};
     LegacyPositionKind Legacy {LegacyPositionKind::None};
   };
 
   /// @brief Whether @p C is one of @p Cs.
-  template <ValueId C, ValueId... Cs>
+  template <KeywordId C, KeywordId... Cs>
   constexpr inline bool IsAlignmentKeyword = ((C == Cs) || ...);
 
   /// @brief One of the keywords @p Cs and what goes with it, in a byte.
-  template <ValueId... Cs>
+  template <KeywordId... Cs>
   struct PackedAlignment
   {
   private:
-    constexpr static Array<ValueId, sizeof...(Cs)> Keywords {Cs...};
+    constexpr static Array<KeywordId, sizeof...(Cs)> Keywords {Cs...};
     static_assert(sizeof...(Cs) <= 16uz);
 
     /// @brief An index into `Keywords`.
@@ -213,75 +214,75 @@ namespace krys::web::css::computed
     uint8 _modifier : 2 {0};
 
   public:
-    template <ValueId C>
+    template <KeywordId C>
     requires IsAlignmentKeyword<C, Cs...>
-    constexpr PackedAlignment(KeywordValueConstant<C>) noexcept : _keyword {IndexOf(C)}
+    constexpr PackedAlignment(css::Keyword<C>) noexcept : _keyword {IndexOf(C)}
     {
     }
 
-    template <ValueId C>
+    template <KeywordId C>
     requires(IsAlignmentKeyword<C, Cs...> && ModifierOfAlignment(C) == AlignmentModifier::OverflowPosition)
-    constexpr PackedAlignment(KeywordValueConstant<C>, Maybe<OverflowPosition> overflow) noexcept
+    constexpr PackedAlignment(css::Keyword<C>, Maybe<OverflowPosition> overflow) noexcept
         : _keyword {IndexOf(C)}, _modifier {static_cast<uint8>(ComputeKind(overflow))}
     {
     }
 
     constexpr PackedAlignment(keywords::Baseline, Maybe<BaselineAlignmentPreference> preference) noexcept
-    requires IsAlignmentKeyword<ValueId::Baseline, Cs...>
-        : _keyword {IndexOf(ValueId::Baseline)}, _modifier {static_cast<uint8>(ComputeKind(preference))}
+    requires IsAlignmentKeyword<KeywordId::Baseline, Cs...>
+        : _keyword {IndexOf(KeywordId::Baseline)}, _modifier {static_cast<uint8>(ComputeKind(preference))}
     {
     }
 
     constexpr PackedAlignment(keywords::Legacy, Maybe<LegacyPosition> position) noexcept
-    requires IsAlignmentKeyword<ValueId::Legacy, Cs...>
-        : _keyword {IndexOf(ValueId::Legacy)}, _modifier {static_cast<uint8>(ComputeKind(position))}
+    requires IsAlignmentKeyword<KeywordId::Legacy, Cs...>
+        : _keyword {IndexOf(KeywordId::Legacy)}, _modifier {static_cast<uint8>(ComputeKind(position))}
     {
     }
 
     KRYS_NODISCARD constexpr bool IsAuto() const noexcept
-    requires IsAlignmentKeyword<ValueId::Auto, Cs...>
+    requires IsAlignmentKeyword<KeywordId::Auto, Cs...>
     {
-      return Keyword() == ValueId::Auto;
+      return Keyword() == KeywordId::Auto;
     }
 
     KRYS_NODISCARD constexpr bool IsNormal() const noexcept
     {
-      return Keyword() == ValueId::Normal;
+      return Keyword() == KeywordId::Normal;
     }
 
     KRYS_NODISCARD constexpr bool IsStretch() const noexcept
     {
-      return Keyword() == ValueId::Stretch;
+      return Keyword() == KeywordId::Stretch;
     }
 
     KRYS_NODISCARD constexpr bool IsCenter() const noexcept
     {
-      return Keyword() == ValueId::Center;
+      return Keyword() == KeywordId::Center;
     }
 
     KRYS_NODISCARD constexpr bool IsAnchorCenter() const noexcept
-    requires IsAlignmentKeyword<ValueId::AnchorCenter, Cs...>
+    requires IsAlignmentKeyword<KeywordId::AnchorCenter, Cs...>
     {
-      return Keyword() == ValueId::AnchorCenter;
+      return Keyword() == KeywordId::AnchorCenter;
     }
 
     KRYS_NODISCARD constexpr bool IsBaseline() const noexcept
-    requires IsAlignmentKeyword<ValueId::Baseline, Cs...>
+    requires IsAlignmentKeyword<KeywordId::Baseline, Cs...>
     {
-      return Keyword() == ValueId::Baseline;
+      return Keyword() == KeywordId::Baseline;
     }
 
     KRYS_NODISCARD constexpr bool IsFirstBaseline() const noexcept
-    requires IsAlignmentKeyword<ValueId::Baseline, Cs...>
+    requires IsAlignmentKeyword<KeywordId::Baseline, Cs...>
     {
       return IsBaseline() && Parts().Baseline == BaselineAlignmentPreferenceKind::First;
     }
 
     /// @brief Whether this is `legacy` without a position.
     KRYS_NODISCARD constexpr bool IsLegacyNone() const noexcept
-    requires IsAlignmentKeyword<ValueId::Legacy, Cs...>
+    requires IsAlignmentKeyword<KeywordId::Legacy, Cs...>
     {
-      return Keyword() == ValueId::Legacy && Parts().Legacy == LegacyPositionKind::None;
+      return Keyword() == KeywordId::Legacy && Parts().Legacy == LegacyPositionKind::None;
     }
 
     KRYS_NODISCARD constexpr AlignmentParts Parts() const noexcept
@@ -314,7 +315,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD constexpr bool operator==(const PackedAlignment &) const noexcept = default;
 
   private:
-    KRYS_NODISCARD consteval static uint8 IndexOf(ValueId keyword) noexcept
+    KRYS_NODISCARD consteval static uint8 IndexOf(KeywordId keyword) noexcept
     {
       uint8 index = 0;
       while (Keywords[index] != keyword)
@@ -324,7 +325,7 @@ namespace krys::web::css::computed
       return index;
     }
 
-    KRYS_NODISCARD constexpr ValueId Keyword() const noexcept
+    KRYS_NODISCARD constexpr KeywordId Keyword() const noexcept
     {
       return Keywords[_keyword];
     }
@@ -345,19 +346,19 @@ namespace krys::web::css::computed
       constexpr auto Modifier = ModifierOfAlignment(C);
       if constexpr (Modifier == AlignmentModifier::BaselinePreference)
       {
-        return VisitBaselineAlignmentPreference(KeywordValueConstant<C> {}, Parts().Baseline, visitor);
+        return VisitBaselineAlignmentPreference(css::Keyword<C> {}, Parts().Baseline, visitor);
       }
       else if constexpr (Modifier == AlignmentModifier::OverflowPosition)
       {
-        return VisitOverflowPosition(KeywordValueConstant<C> {}, Parts().Overflow, visitor);
+        return VisitOverflowPosition(css::Keyword<C> {}, Parts().Overflow, visitor);
       }
       else if constexpr (Modifier == AlignmentModifier::LegacyPosition)
       {
-        return VisitLegacyPosition(KeywordValueConstant<C> {}, Parts().Legacy, visitor);
+        return VisitLegacyPosition(css::Keyword<C> {}, Parts().Legacy, visitor);
       }
       else
       {
-        return visitor(KeywordValueConstant<C> {});
+        return visitor(css::Keyword<C> {});
       }
     }
   };

@@ -43,9 +43,9 @@
 #include <cmath>
 #include <tuple>
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::css::computed

@@ -93,17 +93,17 @@ namespace krys::web
       if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"left"))
       {
         AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginLeft, 0, css::UnitType::px);
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginRight, css::ValueId::Auto);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginRight, css::KeywordId::Auto);
       }
       else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"right"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginLeft, css::ValueId::Auto);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginLeft, css::KeywordId::Auto);
         AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginRight, 0, css::UnitType::px);
       }
       else
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginLeft, css::ValueId::Auto);
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginRight, css::ValueId::Auto);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginLeft, css::KeywordId::Auto);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginRight, css::KeywordId::Auto);
       }
       return;
     }
@@ -114,7 +114,7 @@ namespace krys::web
     }
     if (localName == u8"color")
     {
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderStyle, css::ValueId::Solid);
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderStyle, css::KeywordId::Solid);
       AddHTMLColorToStyle(style, css::PropertyId::BorderColor, value);
       AddHTMLColorToStyle(style, css::PropertyId::BackgroundColor, value);
       return;
@@ -123,7 +123,7 @@ namespace krys::web
     {
       if (!HasAttribute(u8"color"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderStyle, css::ValueId::Solid);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderStyle, css::KeywordId::Solid);
         auto darkGray = css::specified::Color {css::specified::ResolvedColor {Colour(Colour::darkGray)}};
         style.SetSpecifiedProperty(css::PropertyId::BorderColor, darkGray);
         style.SetSpecifiedProperty(css::PropertyId::BackgroundColor, darkGray);

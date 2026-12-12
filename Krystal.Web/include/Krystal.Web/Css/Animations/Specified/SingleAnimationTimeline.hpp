@@ -8,7 +8,7 @@
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
@@ -27,13 +27,14 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/scroll-animations-1/#funcdef-scroll
   /// @brief The default scroller (`nearest`) and axis (`block`) are left out.
   using ScrollFunction =
-    FunctionNotation<ValueId::Scroll, SpaceSeparated<std::tuple<Maybe<Scroller>, Maybe<ScrollTimelineAxis>>>>;
+    FunctionNotation<KeywordId::Scroll,
+                     SpaceSeparated<std::tuple<Maybe<Scroller>, Maybe<ScrollTimelineAxis>>>>;
 
   // <view()> = view( [ <axis> || <'view-timeline-inset'> ]? )
   // https://drafts.csswg.org/scroll-animations-1/#funcdef-view
   /// @brief The default axis (`block`) and insets (`auto`) are left out.
   using ViewFunction =
-    FunctionNotation<ValueId::View,
+    FunctionNotation<KeywordId::View,
                      SpaceSeparated<std::tuple<Maybe<ScrollTimelineAxis>, Maybe<SingleViewTimelineInset>>>>;
 
   // <single-animation-timeline> = auto | none | <dashed-ident> | <scroll()> | <view()>

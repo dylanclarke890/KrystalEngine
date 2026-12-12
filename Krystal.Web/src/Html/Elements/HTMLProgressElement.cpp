@@ -1,12 +1,12 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLProgressElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Forms/ShadowControlParts/ProgressShadowElement.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/ParserIdioms.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderProgress.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -108,9 +108,9 @@ namespace krys::web
     }
   }
 
-  RenderPtr<RenderElement> HTMLProgressElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> HTMLProgressElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
-    if (!style.HasUsedAppearance())
+    if (!css::IsNativeAppearance(style.UsedAppearance()))
     {
       return RenderElement::CreateFor(*this, krys::move(style));
     }

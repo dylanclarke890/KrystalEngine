@@ -111,12 +111,12 @@ namespace krys::web::layout
       return *_layoutBox;
     }
 
-    KRYS_NODISCARD const RenderStyle &Style() const noexcept
+    KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept
     {
       return LayoutBox().Style();
     }
 
-    KRYS_NODISCARD const RenderStyle &FirstLineStyle() const noexcept
+    KRYS_NODISCARD const css::ComputedStyle &FirstLineStyle() const noexcept
     {
       return LayoutBox().FirstLineStyle();
     }

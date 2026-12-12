@@ -34,14 +34,14 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderSVGGradientStop);
 
   public:
-    RenderSVGGradientStop(SVGStopElement &, RenderStyle &&) noexcept;
+    RenderSVGGradientStop(SVGStopElement &, css::ComputedStyle &&) noexcept;
 
     ~RenderSVGGradientStop() noexcept override;
 
     KRYS_NODISCARD SVGStopElement &GetElement() const noexcept;
 
   private:
-    void StyleDidChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference, const css::ComputedStyle *oldStyle) noexcept override;
 
     void Layout() noexcept override;
 

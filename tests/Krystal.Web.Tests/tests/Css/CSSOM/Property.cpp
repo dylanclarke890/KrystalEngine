@@ -90,7 +90,7 @@ namespace krys::web::css::tests
       CHECK(property.IsGlobalKeyword());
       CHECK_FALSE(property.HasSpecified());
       CHECK_FALSE(property.IsImplicitInitial());
-      CHECK(property.ValueId() == ValueId::RevertLayer);
+      CHECK(property.KeywordId() == KeywordId::RevertLayer);
       CHECK(CssText(property) == "revert-layer");
     }
 
@@ -99,19 +99,19 @@ namespace krys::web::css::tests
       auto implicit = Property::CreateImplicitInitial(PropertyId::BorderTopStyle);
       CHECK(implicit.IsImplicitInitial());
       CHECK(implicit.IsGlobalKeyword());
-      CHECK(implicit.ValueId() == ValueId::Initial);
-      CHECK(implicit.SerialisedValueId() == ValueId::None);
+      CHECK(implicit.KeywordId() == KeywordId::Initial);
+      CHECK(implicit.SerialisedKeywordId() == KeywordId::None);
       CHECK(CssText(implicit) == "none");
       CHECK(implicit.HasSameValueAs(Property(PropertyId::BorderTopStyle, GlobalKeyword::Initial)));
     }
 
     SECTION("System fonts")
     {
-      auto caption = Property::CreateSystemFont(PropertyId::FontSize, ValueId::Caption);
+      auto caption = Property::CreateSystemFont(PropertyId::FontSize, KeywordId::Caption);
       CHECK(caption.IsSystemFont());
       CHECK_FALSE(caption.IsGlobalKeyword());
-      CHECK(caption.ValueId() == ValueId::Caption);
-      CHECK_FALSE(caption == Property::CreateSystemFont(PropertyId::FontSize, ValueId::Menu));
+      CHECK(caption.KeywordId() == KeywordId::Caption);
+      CHECK_FALSE(caption == Property::CreateSystemFont(PropertyId::FontSize, KeywordId::Menu));
     }
 
     SECTION("References")
@@ -120,7 +120,7 @@ namespace krys::web::css::tests
       CHECK(property.HasVariableReferences());
       REQUIRE(property.TryVariableReference());
       CHECK_FALSE(property.TryPendingSubstitution());
-      CHECK_FALSE(property.IsValueId());
+      CHECK_FALSE(property.IsKeywordId());
       CHECK(CssText(property) == "var(--x)");
       // Copies share the reference.
       auto copy = property;
@@ -190,7 +190,7 @@ namespace krys::web::css::tests
 
     SECTION("Keywords and numbers")
     {
-      CHECK(ParseDeclaredProperty(PropertyId::Width, u8"auto").ValueId() == ValueId::Auto);
+      CHECK(ParseDeclaredProperty(PropertyId::Width, u8"auto").KeywordId() == KeywordId::Auto);
       CHECK_FALSE(ParseDeclaredProperty(PropertyId::Width, u8"auto").Number());
       auto number = ParseDeclaredProperty(PropertyId::Width, u8"2em").Number();
       REQUIRE(number);
@@ -233,13 +233,13 @@ namespace krys::web::css::tests
     REQUIRE(list.TryGet<Origins>());
     REQUIRE(list.IsList());
     REQUIRE(list.ItemCount() == 2uz);
-    CHECK(list.ValueId() == ValueId::Invalid);
+    CHECK(list.KeywordId() == KeywordId::Invalid);
 
     // An item is a list of one, which is its keyword.
     auto single = ParseDeclaredProperty(PropertyId::BackgroundOrigin, u8"border-box");
     CHECK(list.Item(0uz) == single);
-    CHECK(list.Item(0uz).ValueId() == ValueId::BorderBox);
-    CHECK(list.Item(1uz).ValueId() == ValueId::ContentBox);
+    CHECK(list.Item(0uz).KeywordId() == KeywordId::BorderBox);
+    CHECK(list.Item(1uz).KeywordId() == KeywordId::ContentBox);
 
     auto items = list.Items();
     REQUIRE(items.size() == 2uz);

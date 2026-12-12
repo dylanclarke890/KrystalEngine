@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Rendering/Updating/RenderTreePosition.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
@@ -95,7 +96,7 @@ namespace krys::web
       if (auto *pseudoElement = DynamicDowncast<PseudoElement>(node))
       {
         auto *host = pseudoElement->HostElement();
-        if (pseudoElement->GetPseudoElementType() == PseudoElementType::Before)
+        if (pseudoElement->GetPseudoElementType() == css::PseudoElementType::Before)
         {
           if (host != parentElement)
           {
@@ -103,7 +104,7 @@ namespace krys::web
           }
           return composedDescendants.begin();
         }
-        krys_debug_assert(pseudoElement->GetPseudoElementType() == PseudoElementType::After);
+        krys_debug_assert(pseudoElement->GetPseudoElementType() == css::PseudoElementType::After);
         elementStack.pop_back();
         if (host != parentElement)
         {

@@ -25,7 +25,8 @@
 
 #include <algorithm>
 
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBuilder.hpp"
@@ -34,7 +35,6 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/TextOnlySimpleLineBuilder.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout
 {
@@ -56,8 +56,7 @@ namespace krys::web::layout
       IsContentEligibleForNonLineBuilderMaximumWidth(const ElementBox &rootBox,
                                                      const InlineItemList &inlineItemList) noexcept
     {
-      if (inlineItemList.size() != 1
-          || rootBox.Style().TextIndent() != css::ComputedStyle::InitialTextIndent())
+      if (inlineItemList.size() != 1 || rootBox.Style().TextIndent() != css::computed::InitialTextIndent())
       {
         return false;
       }

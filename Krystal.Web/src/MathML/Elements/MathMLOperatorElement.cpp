@@ -262,7 +262,7 @@ namespace krys::web
     }
   }
 
-  RenderPtr<RenderElement> MathMLOperatorElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> MathMLOperatorElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<RenderMathMLOperator>(*this, krys::move(style));
   }

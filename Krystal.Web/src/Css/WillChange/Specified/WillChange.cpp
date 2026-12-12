@@ -38,22 +38,22 @@ namespace krys::web::css
   KRYS_NODISCARD static Maybe<specified::AnimateableFeature>
     ConsumeAnimateableFeature(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    switch (tokens.Peek().ValueId())
+    switch (tokens.Peek().KeywordId())
     {
-      case ValueId::Contents:
+      case KeywordId::Contents:
       {
         tokens.DiscardIncludingWhitespace();
         return keywords::Contents {};
       }
-      case ValueId::ScrollPosition:
+      case KeywordId::ScrollPosition:
       {
         tokens.DiscardIncludingWhitespace();
         return keywords::ScrollPosition {};
       }
-      case ValueId::None:
-      case ValueId::All:
-      case ValueId::Auto: return null;
-      default:            break;
+      case KeywordId::None:
+      case KeywordId::All:
+      case KeywordId::Auto: return null;
+      default:              break;
     }
 
     if (tokens.Peek().Type() != TokenType::Ident)
@@ -90,7 +90,7 @@ namespace krys::web::css::traits
   {
     using specified::WillChange;
 
-    if (parse_property::ConsumeIdent<ValueId::Auto>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::Auto>(tokens))
     {
       return WillChange {keywords::Auto {}};
     }

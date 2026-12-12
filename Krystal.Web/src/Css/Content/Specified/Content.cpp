@@ -50,7 +50,7 @@ namespace krys::web::css::parse_property
       {
         return false;
       }
-      if (style->Value == ToString(ValueId::Decimal))
+      if (style->Value == ToString(KeywordId::Decimal))
       {
         style = null;
       }
@@ -114,12 +114,12 @@ namespace krys::web::css::parse_property
     {
       return krys::SwitchOn(*quote, [](auto keyword) { return ContentItem {keyword}; });
     }
-    if (tokens.Peek().FunctionId() == ValueId::Counter)
+    if (tokens.Peek().FunctionId() == KeywordId::Counter)
     {
       auto counter = ConsumeCounterFunction(ConsumeFunction(tokens), state);
       return counter ? Maybe<ContentItem> {krys::move(*counter)} : null;
     }
-    if (tokens.Peek().FunctionId() == ValueId::Counters)
+    if (tokens.Peek().FunctionId() == KeywordId::Counters)
     {
       auto counters = ConsumeCountersFunction(ConsumeFunction(tokens), state);
       return counters ? Maybe<ContentItem> {krys::move(*counters)} : null;
@@ -136,11 +136,11 @@ namespace krys::web::css::traits
                                                                   const NumberParsingOptions &) noexcept
   {
     using specified::Content;
-    if (parse_property::ConsumeIdent<ValueId::Normal>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::Normal>(tokens))
     {
       return Content {keywords::Normal {}};
     }
-    if (parse_property::ConsumeIdent<ValueId::None>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::None>(tokens))
     {
       return Content {keywords::None {}};
     }

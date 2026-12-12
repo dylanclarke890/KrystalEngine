@@ -43,7 +43,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool CanCreateControlPartForDecorations(const RenderElement &) const noexcept final;
 
-    KRYS_NODISCARD bool IsControlStyled(const RenderStyle &) const noexcept final;
+    KRYS_NODISCARD bool IsControlStyled(const css::ComputedStyle &) const noexcept final;
 
     void SetAccentColor(const Colour &) noexcept;
 
@@ -55,7 +55,8 @@ namespace krys::web
       return true;
     }
 
-    KRYS_NODISCARD bool SupportsFocusRing(const RenderElement &, const RenderStyle &) const noexcept final;
+    KRYS_NODISCARD bool SupportsFocusRing(const RenderElement &,
+                                          const css::ComputedStyle &) const noexcept final;
 
     KRYS_NODISCARD bool SupportsSelectionForegroundColors(css::ColorOptions) const noexcept final
     {
@@ -91,32 +92,32 @@ namespace krys::web
 
     KRYS_NODISCARD Colour PlatformFocusRingColor(css::ColorOptions) const noexcept final;
 
-    KRYS_NODISCARD Colour SystemColor(css::ValueId, css::ColorOptions) const noexcept final;
+    KRYS_NODISCARD Colour SystemColor(css::KeywordId, css::ColorOptions) const noexcept final;
 
-    void AdjustTextFieldStyle(RenderStyle &, const web::Element *) const noexcept final;
+    void AdjustTextFieldStyle(css::ComputedStyle &, const web::Element *) const noexcept final;
 
-    void AdjustTextAreaStyle(RenderStyle &, const web::Element *) const noexcept final;
+    void AdjustTextAreaStyle(css::ComputedStyle &, const web::Element *) const noexcept final;
 
-    void AdjustSearchFieldStyle(RenderStyle &, const web::Element *) const noexcept final;
+    void AdjustSearchFieldStyle(css::ComputedStyle &, const web::Element *) const noexcept final;
 
     KRYS_NODISCARD bool PopsMenuBySpaceOrReturn() const noexcept final
     {
       return true;
     }
 
-    void AdjustMenuListStyle(RenderStyle &, const web::Element *) const noexcept override;
+    void AdjustMenuListStyle(css::ComputedStyle &, const web::Element *) const noexcept override;
 
-    void AdjustMenuListButtonStyle(RenderStyle &, const web::Element *) const noexcept override;
+    void AdjustMenuListButtonStyle(css::ComputedStyle &, const web::Element *) const noexcept override;
 
     KRYS_NODISCARD css::computed::PaddingBox
-      PopupInternalPaddingBox(const RenderStyle &) const noexcept final;
+      PopupInternalPaddingBox(const css::ComputedStyle &) const noexcept final;
 
     KRYS_NODISCARD MonotonicTime::duration
       AnimationRepeatIntervalForProgressBar(const RenderProgress &) const noexcept final;
 
     KRYS_NODISCARD RectI ProgressBarRectForBounds(const RenderProgress &, const RectI &) const noexcept final;
 
-    void AdjustSliderThumbSize(RenderStyle &, const web::Element *) const noexcept final;
+    void AdjustSliderThumbSize(css::ComputedStyle &, const web::Element *) const noexcept final;
 
     KRYS_NODISCARD SizeI SliderTickSize() const noexcept final;
 
@@ -124,7 +125,7 @@ namespace krys::web
 
     KRYS_NODISCARD int32 SliderTickOffsetFromTrackCenter() const noexcept final;
 
-    void AdjustListButtonStyle(RenderStyle &, const web::Element *) const noexcept final;
+    void AdjustListButtonStyle(css::ComputedStyle &, const web::Element *) const noexcept final;
 
     KRYS_NODISCARD css::computed::PreferredSizePair ControlSize(css::computed::Appearance,
                                                                 const FontCascade &,

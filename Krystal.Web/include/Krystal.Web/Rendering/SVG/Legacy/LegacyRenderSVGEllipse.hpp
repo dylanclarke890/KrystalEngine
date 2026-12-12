@@ -41,7 +41,7 @@ namespace krys::web
     SizeF _radii;
 
   public:
-    LegacyRenderSVGEllipse(SVGGraphicsElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGEllipse(SVGGraphicsElement &, css::ComputedStyle &&) noexcept;
 
     ~LegacyRenderSVGEllipse() noexcept override;
 

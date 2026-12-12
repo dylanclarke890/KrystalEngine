@@ -123,7 +123,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::BoxShadowList>
   {
-    void operator()(StringBuilder &, const computed::BoxShadowList &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::BoxShadowList &, const ComputedStyle &) noexcept;
   };
 
   template <>

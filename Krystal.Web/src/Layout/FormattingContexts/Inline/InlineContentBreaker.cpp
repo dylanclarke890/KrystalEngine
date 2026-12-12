@@ -29,12 +29,12 @@
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/Hyphenation.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineItem.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineTextItem.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout
 {
@@ -317,25 +317,25 @@ namespace krys::web::layout
       return value ? static_cast<size_t>(value->Value) : 0;
     }
 
-    KRYS_NODISCARD size_t LimitBeforeValue(const RenderStyle &style) noexcept
+    KRYS_NODISCARD size_t LimitBeforeValue(const css::ComputedStyle &style) noexcept
     {
       return LimitValue(style.HyphenateLimitChars().Before);
     }
 
-    KRYS_NODISCARD size_t LimitAfterValue(const RenderStyle &style) noexcept
+    KRYS_NODISCARD size_t LimitAfterValue(const css::ComputedStyle &style) noexcept
     {
       return LimitValue(style.HyphenateLimitChars().After);
     }
 
     KRYS_NODISCARD inline bool HasEnoughContentForHyphenation(size_t contentLength,
-                                                              const RenderStyle &style) noexcept
+                                                              const css::ComputedStyle &style) noexcept
     {
       return LimitValue(style.HyphenateLimitChars().Word) <= contentLength
              && LimitBeforeValue(style) + LimitAfterValue(style) <= contentLength;
     }
 
     KRYS_NODISCARD Maybe<size_t> FirstHyphenPosition(utf8_stringview content,
-                                                     const RenderStyle &style) noexcept
+                                                     const css::ComputedStyle &style) noexcept
     {
       // FIXME: We may produce slightly incorrect (less fine-grained) hyphenation here as the incoming content
       // may just be a partial word. (same applies to hyphenPosition below)
@@ -367,7 +367,7 @@ namespace krys::web::layout
     }
 
     KRYS_NODISCARD Maybe<size_t> LastHyphenPosition(utf8_stringview content,
-                                                    const RenderStyle &style) noexcept
+                                                    const css::ComputedStyle &style) noexcept
     {
       size_t contentLength = content.length();
       if (!HasEnoughContentForHyphenation(contentLength, style))
@@ -384,7 +384,8 @@ namespace krys::web::layout
       return {};
     }
 
-    KRYS_NODISCARD Maybe<size_t> HyphenPositionBefore(utf8_stringview content, const RenderStyle &style,
+    KRYS_NODISCARD Maybe<size_t> HyphenPositionBefore(utf8_stringview content,
+                                                      const css::ComputedStyle &style,
                                                       size_t beforePosition) noexcept
     {
       // Find the hyphen position as follows:
@@ -1257,7 +1258,7 @@ namespace krys::web::layout
   }
 
   EnumSet<InlineContentBreaker::WordBreakRule>
-    InlineContentBreaker::WordBreakBehavior(const RenderStyle &style,
+    InlineContentBreaker::WordBreakBehavior(const css::ComputedStyle &style,
                                             bool hasWrapOpportunityAtPreviousPosition) const noexcept
   {
     // Disregard any prohibition against line breaks mandated by the word-break property.
@@ -1329,7 +1330,7 @@ namespace krys::web::layout
   }
 
   void InlineContentBreaker::ContinuousContent::AppendToRunList(
-    const InlineItem &inlineItem, const RenderStyle &style, InlineLayoutUnit offset,
+    const InlineItem &inlineItem, const css::ComputedStyle &style, InlineLayoutUnit offset,
     InlineLayoutUnit contentWidth, InlineLayoutUnit textSpacingAdjustment) noexcept
   {
     _runs.emplace_back(inlineItem, style, offset, contentWidth, textSpacingAdjustment);
@@ -1346,7 +1347,8 @@ namespace krys::web::layout
     _isFullyTrimmable = false;
   }
 
-  void InlineContentBreaker::ContinuousContent::Append(const InlineItem &inlineItem, const RenderStyle &style,
+  void InlineContentBreaker::ContinuousContent::Append(const InlineItem &inlineItem,
+                                                       const css::ComputedStyle &style,
                                                        InlineLayoutUnit logicalWidth,
                                                        InlineLayoutUnit textSpacingAdjustment) noexcept
   {
@@ -1364,7 +1366,7 @@ namespace krys::web::layout
   }
 
   void InlineContentBreaker::ContinuousContent::AppendTextContent(const InlineTextItem &inlineTextItem,
-                                                                  const RenderStyle &style,
+                                                                  const css::ComputedStyle &style,
                                                                   InlineLayoutUnit logicalWidth) noexcept
   {
     _hasTextContent = true;

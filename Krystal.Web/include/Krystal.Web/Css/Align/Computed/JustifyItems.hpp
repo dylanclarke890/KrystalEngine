@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Align/Computed/Internals/SelfAlignment.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
@@ -45,9 +45,10 @@ namespace krys::web::css::computed
   // FIXME: Add support for `dialog`.
   // https://drafts.csswg.org/css-anchor-position-1/#anchor-center
   struct JustifyItems
-      : SelfAlignment<ValueId::Normal, ValueId::Stretch, ValueId::Baseline, ValueId::Center, ValueId::Start,
-                      ValueId::End, ValueId::SelfStart, ValueId::SelfEnd, ValueId::FlexStart,
-                      ValueId::FlexEnd, ValueId::Left, ValueId::Right, ValueId::AnchorCenter, ValueId::Legacy>
+      : SelfAlignment<KeywordId::Normal, KeywordId::Stretch, KeywordId::Baseline, KeywordId::Center,
+                      KeywordId::Start, KeywordId::End, KeywordId::SelfStart, KeywordId::SelfEnd,
+                      KeywordId::FlexStart, KeywordId::FlexEnd, KeywordId::Left, KeywordId::Right,
+                      KeywordId::AnchorCenter, KeywordId::Legacy>
   {
     using Base::Base;
   };

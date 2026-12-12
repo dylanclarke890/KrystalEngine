@@ -28,10 +28,10 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web
@@ -47,14 +47,15 @@ namespace krys::web
   enum class LineDirection : bool;
   class RenderBox;
 
-  KRYS_NODISCARD inline bool IsBaselinePosition(ItemPosition position) noexcept
+  KRYS_NODISCARD inline bool IsBaselinePosition(css::computed::ItemPosition position) noexcept
   {
-    return position == ItemPosition::Baseline || position == ItemPosition::LastBaseline;
+    return position == css::computed::ItemPosition::Baseline
+           || position == css::computed::ItemPosition::LastBaseline;
   }
 
-  KRYS_NODISCARD inline bool IsFirstBaselinePosition(ItemPosition position) noexcept
+  KRYS_NODISCARD inline bool IsFirstBaselinePosition(css::computed::ItemPosition position) noexcept
   {
-    return position == ItemPosition::Baseline;
+    return position == css::computed::ItemPosition::Baseline;
   }
 
   // These classes are used to implement the Baseline Alignment logic, as described in the CSS Box Alignment
@@ -81,7 +82,7 @@ namespace krys::web
 
   private:
     FlowDirection _blockFlow;
-    ItemPosition _preference;
+    css::computed::ItemPosition _preference;
     LayoutUnit _maxAscent;
     // Keyed by address: the subjects outlive the group (it's built during their container's layout).
     HashSet<const RenderBox *> _alignmentSubjects;
@@ -112,12 +113,12 @@ namespace krys::web
     }
 
   private:
-    BaselineGroup(FlowDirection blockFlow, ItemPosition alignmentSubjectPreference) noexcept;
+    BaselineGroup(FlowDirection blockFlow, css::computed::ItemPosition alignmentSubjectPreference) noexcept;
 
     // Determines whether a baseline-sharing group is compatible with an alignment subject,
     // based on its 'block-flow' and 'baseline-preference'
     KRYS_NODISCARD bool IsCompatible(FlowDirection alignmentSubjectBlockFlow,
-                                     ItemPosition alignmentSubjectPreference) const noexcept;
+                                     css::computed::ItemPosition alignmentSubjectPreference) const noexcept;
 
     // Determines whether the baseline-sharing group's associated block-flow is opposite (LR vs RL) to
     // particular alignment subject's writing-mode.
@@ -152,14 +153,14 @@ namespace krys::web
     LogicalBoxAxis _alignmentContextAxis;
 
   public:
-    BaselineAlignmentState(const RenderBox &alignmentSubject, ItemPosition preference, LayoutUnit ascent,
-                           LogicalBoxAxis alignmentContextAxis,
+    BaselineAlignmentState(const RenderBox &alignmentSubject, css::computed::ItemPosition preference,
+                           LayoutUnit ascent, LogicalBoxAxis alignmentContextAxis,
                            WritingMode alignmentContainerWritingMode) noexcept;
 
     KRYS_NODISCARD const BaselineGroup &SharedGroup(const RenderBox &alignmentSubject,
-                                                    ItemPosition preference) const noexcept;
+                                                    css::computed::ItemPosition preference) const noexcept;
 
-    void UpdateSharedGroup(const RenderBox &alignmentSubject, ItemPosition preference,
+    void UpdateSharedGroup(const RenderBox &alignmentSubject, css::computed::ItemPosition preference,
                            LayoutUnit ascent) noexcept;
 
     KRYS_NODISCARD List<BaselineGroup> &SharedGroups() noexcept
@@ -181,6 +182,6 @@ namespace krys::web
 
   private:
     KRYS_NODISCARD BaselineGroup &FindCompatibleSharedGroup(const RenderBox &alignmentSubject,
-                                                            ItemPosition preference) noexcept;
+                                                            css::computed::ItemPosition preference) noexcept;
   };
 }

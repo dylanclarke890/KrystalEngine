@@ -3,7 +3,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
@@ -53,7 +53,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const SingleAnimationRange &) const noexcept = default;
 
     /// @brief The range's name (`normal` included), if it has one.
-    KRYS_NODISCARD ValueId NameKeyword() const noexcept;
+    KRYS_NODISCARD KeywordId NameKeyword() const noexcept;
   };
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(SingleAnimationRange, Value);

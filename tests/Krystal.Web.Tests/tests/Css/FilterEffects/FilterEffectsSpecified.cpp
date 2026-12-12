@@ -23,7 +23,7 @@ namespace krys::web::css::tests
     css::specified::DropShadowFunction Shadow()
     {
       return css::specified::DropShadowFunction {
-        .Parameters = {.Color = css::specified::Color {css::specified::KeywordColor {ValueId::Red}},
+        .Parameters = {.Color = css::specified::Color {css::specified::KeywordColor {KeywordId::Red}},
                        .Location = {L {1_css_px}, L {2_css_px}},
                        .StdDeviation = NL {3_css_px}}};
     }

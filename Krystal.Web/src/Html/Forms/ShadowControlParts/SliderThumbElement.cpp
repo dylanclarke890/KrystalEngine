@@ -31,8 +31,11 @@
 
 #include "Krystal.Web/Html/Forms/ShadowControlParts/SliderThumbElement.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
@@ -49,8 +52,6 @@
 #include "Krystal.Web/Rendering/FormControls/RenderSlider.hpp"
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::html
 {
@@ -75,7 +76,7 @@ namespace krys::web::html
       KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderSliderContainer);
 
     public:
-      RenderSliderContainer(SliderContainerElement &element, RenderStyle &&style) noexcept
+      RenderSliderContainer(SliderContainerElement &element, css::ComputedStyle &&style) noexcept
           : RenderFlexibleBox(Type::SliderContainer, element, krys::move(style))
       {
       }
@@ -415,7 +416,7 @@ namespace krys::web::html
 
   Maybe<css::UnadjustedStyle>
     SliderThumbElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                                           const RenderStyle *hostStyle) noexcept
+                                           const css::ComputedStyle *hostStyle) noexcept
   {
     if (!hostStyle)
     {
@@ -550,7 +551,7 @@ namespace krys::web::html
       return true;
     }
     // A transformed slider may lie in any direction: it takes moves in all of them.
-    if (input->Renderer()->Style().HasTransformRelatedProperty())
+    if (css::computed::HasTransformRelatedProperty(input->Renderer()->Style()))
     {
       return true;
     }
@@ -565,7 +566,7 @@ namespace krys::web::html
     return element;
   }
 
-  RenderPtr<RenderElement> SliderContainerElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SliderContainerElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<RenderSliderContainer>(*this, krys::move(style));
   }

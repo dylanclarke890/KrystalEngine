@@ -25,10 +25,14 @@
 
 #pragma once
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   struct CSSPropertiesBitSet;
-  class RenderStyle;
 }
 
 namespace krys::web::css
@@ -36,6 +40,6 @@ namespace krys::web::css
   /// @brief Adds the properties whose values may differ between @p a and @p b to @p changingProperties.
   /// @note Conservatively answers what CSS properties we should visit for CSS transitions. We do not need to
   /// precisely check equivalence before saying "this property needs to be visited".
-  void ConservativelyCollectChangedAnimatableProperties(const RenderStyle &a, const RenderStyle &b,
+  void ConservativelyCollectChangedAnimatableProperties(const ComputedStyle &a, const ComputedStyle &b,
                                                         CSSPropertiesBitSet &changingProperties) noexcept;
 }

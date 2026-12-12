@@ -56,9 +56,9 @@ namespace krys::web
 
     KRYS_NODISCARD Maybe<LayoutRect> CachedLayerClippedOverflowRect() const noexcept;
 
-    void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept override;
+    void StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept override;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD virtual bool RequiresLayer() const noexcept = 0;
 
@@ -77,11 +77,11 @@ namespace krys::web
 
     virtual void UpdateLayerTransform() noexcept;
 
-    virtual void ApplyTransform(TransformationMatrix &transform, const RenderStyle &style,
+    virtual void ApplyTransform(TransformationMatrix &transform, const css::ComputedStyle &style,
                                 const RectF &boundingBox,
                                 EnumSet<css::TransformResolverOption> options) const noexcept = 0;
 
-    void ApplyTransform(TransformationMatrix &transform, const RenderStyle &style,
+    void ApplyTransform(TransformationMatrix &transform, const css::ComputedStyle &style,
                         const RectF &boundingBox) const noexcept;
 
     /// @brief Clips @p rects (in this renderer's coordinates, its contents scrolled) to its overflow clip, as
@@ -98,10 +98,10 @@ namespace krys::web
     }
 
   protected:
-    RenderLayerModelObject(Type type, Element &element, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags,
-                           TypeSpecificFlags typeSpecificFlags) noexcept;
+    RenderLayerModelObject(Type type, Element &element, css::ComputedStyle &&style,
+                           EnumSet<TypeFlag> baseTypeFlags, TypeSpecificFlags typeSpecificFlags) noexcept;
 
-    RenderLayerModelObject(Type type, Document &document, RenderStyle &&style,
+    RenderLayerModelObject(Type type, Document &document, css::ComputedStyle &&style,
                            EnumSet<TypeFlag> baseTypeFlags, TypeSpecificFlags typeSpecificFlags) noexcept;
 
     void CreateLayer() noexcept;

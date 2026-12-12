@@ -37,7 +37,7 @@ namespace krys::web
     RectF _viewport;
 
   public:
-    LegacyRenderSVGResourceMarker(SVGMarkerElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGResourceMarker(SVGMarkerElement &, css::ComputedStyle &&) noexcept;
 
     ~LegacyRenderSVGResourceMarker() noexcept override;
 
@@ -68,7 +68,7 @@ namespace krys::web
     KRYS_NODISCARD AffineTransform MarkerTransformation(const PointF &origin, float angle,
                                                         float strokeWidth) const noexcept;
 
-    EnumSet<ApplyResult> ApplyResource(RenderElement &, const RenderStyle &, GraphicsContext *&,
+    EnumSet<ApplyResult> ApplyResource(RenderElement &, const css::ComputedStyle &, GraphicsContext *&,
                                        EnumSet<RenderSVGResourceMode>) noexcept override
     {
       return {};

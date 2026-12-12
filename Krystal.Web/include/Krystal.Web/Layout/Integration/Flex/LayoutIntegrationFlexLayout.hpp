@@ -34,10 +34,14 @@
 #include "Krystal.Web/Layout/LayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class RenderBlock;
-  class RenderStyle;
 }
 
 namespace krys::web::layout
@@ -68,7 +72,7 @@ namespace krys::web::layout_integration
 
     void UpdateFormattingContextGeometries() noexcept;
 
-    void UpdateStyle(const RenderBlock &renderer, const RenderStyle &oldStyle) noexcept;
+    void UpdateStyle(const RenderBlock &renderer, const css::ComputedStyle &oldStyle) noexcept;
 
     KRYS_NODISCARD Pair<LayoutUnit, LayoutUnit> ComputeIntrinsicWidthConstraints() noexcept;
 

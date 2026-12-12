@@ -36,13 +36,9 @@
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-namespace krys::web
-{
-  class RenderStyle;
-}
-
 namespace krys::web::css
 {
+  class ComputedStyle;
   class StyleBuilderState;
 }
 

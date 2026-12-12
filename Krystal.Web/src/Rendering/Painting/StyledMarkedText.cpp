@@ -27,19 +27,21 @@
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 #include <utility>
 
 namespace krys::web
 {
   static void ComputeStyleForPseudoElementStyle(StyledMarkedText::Style &style,
-                                                const RenderStyle *pseudoElementStyle,
+                                                const css::ComputedStyle *pseudoElementStyle,
                                                 const PaintInfo &paintInfo) noexcept
   {
     if (!pseudoElementStyle)
@@ -48,8 +50,8 @@ namespace krys::web
     }
 
     style.BackgroundColor = pseudoElementStyle->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
-    style.TextStyles.FillColor = pseudoElementStyle->UsedStrokeColor();
-    style.TextStyles.StrokeColor = pseudoElementStyle->UsedStrokeColor();
+    style.TextStyles.FillColor = css::used::StrokeColor(*pseudoElementStyle);
+    style.TextStyles.StrokeColor = css::used::StrokeColor(*pseudoElementStyle);
     style.TextStyles.HasExplicitlySetFillColor = pseudoElementStyle->HasExplicitlySetColor();
 
     auto color = TextDecorationPainter::DecorationColor(*pseudoElementStyle, paintInfo.PaintBehavior);
@@ -76,7 +78,7 @@ namespace krys::web
   KRYS_NODISCARD static StyledMarkedText ResolveStyleForMarkedText(const MarkedText &markedText,
                                                                    const StyledMarkedText::Style &baseStyle,
                                                                    const RenderText &renderer,
-                                                                   const RenderStyle &lineStyle,
+                                                                   const css::ComputedStyle &lineStyle,
                                                                    const PaintInfo &paintInfo) noexcept
   {
     auto style = baseStyle;
@@ -96,7 +98,7 @@ namespace krys::web
       case MarkedText::Type::Highlight:
       {
         auto renderStyle = renderer.Parent()->GetUncachedPseudoStyle(
-          css::PseudoElementRequest(PseudoElementType::Highlight, markedText.HighlightName),
+          css::PseudoElementRequest(css::PseudoElementType::Highlight, markedText.HighlightName),
           &renderer.Style());
         ComputeStyleForPseudoElementStyle(style, renderStyle.get(), paintInfo);
         break;
@@ -152,7 +154,7 @@ namespace krys::web
 
   StyledMarkedText::Style
     StyledMarkedText::ComputeStyleForUnmarkedMarkedText(const RenderText &renderer,
-                                                        const RenderStyle &lineStyle, bool isFirstLine,
+                                                        const css::ComputedStyle &lineStyle, bool isFirstLine,
                                                         const PaintInfo &paintInfo) noexcept
   {
     StyledMarkedText::Style markedStyle;

@@ -26,15 +26,16 @@
  */
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLRow.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLRowElement.hpp"
 #include "Krystal.Web/Rendering/MathML/RenderMathMLOperator.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 #include <cmath>
 
 namespace krys::web
 {
-  RenderMathMLRow::RenderMathMLRow(Type type, web::MathMLRowElement &element, RenderStyle &&style) noexcept
+  RenderMathMLRow::RenderMathMLRow(Type type, web::MathMLRowElement &element,
+                                   css::ComputedStyle &&style) noexcept
       : RenderMathMLBlock(type, element, krys::move(style))
   {
     krys_debug_assert(IsRenderMathMLRow());

@@ -43,7 +43,7 @@ namespace krys::web::css::specified
   using DynamicRangeLimitMixParameters = CommaSeparated<SmallList<DynamicRangeLimitMixComponent, 0>>;
 
   using DynamicRangeLimitMixFunctionValue =
-    FunctionNotation<ValueId::DynamicRangeLimitMix, DynamicRangeLimitMixParameters>;
+    FunctionNotation<KeywordId::DynamicRangeLimitMix, DynamicRangeLimitMixParameters>;
 
   /// @brief Wraps the function so `DynamicRangeLimit.hpp` can forward-declare it.
   struct DynamicRangeLimitMixFunction

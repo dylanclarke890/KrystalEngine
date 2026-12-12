@@ -59,7 +59,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD constexpr bool operator==(const LinearEasingParameters &) const noexcept = default;
   };
 
-  using LinearEasingFunction = FunctionNotation<ValueId::Linear, LinearEasingParameters>;
+  using LinearEasingFunction = FunctionNotation<KeywordId::Linear, LinearEasingParameters>;
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(LinearEasingParameters, Stops)
 

@@ -169,9 +169,9 @@ namespace krys::web
 
     RefPtr<html::TextControlInnerTextElement> InnerTextElementCreatingShadowSubtreeIfNeeded() noexcept final;
 
-    KRYS_NODISCARD RenderStyle CreateInnerTextStyle(const RenderStyle &style) noexcept final;
+    KRYS_NODISCARD css::ComputedStyle CreateInnerTextStyle(const css::ComputedStyle &style) noexcept final;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
     /// @brief Focuses the text area, without clicking it.
     bool AccessKeyAction(bool sendMouseEvents) noexcept override;

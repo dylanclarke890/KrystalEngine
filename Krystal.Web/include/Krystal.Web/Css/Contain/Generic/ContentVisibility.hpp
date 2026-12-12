@@ -24,9 +24,9 @@ namespace krys::web::css
   consteval auto EnumKeywords(ContentVisibility) noexcept
   {
     return KeywordTable<ContentVisibility>({
-      {ContentVisibility::Visible, ValueId::Visible},
-      {ContentVisibility::Auto, ValueId::Auto},
-      {ContentVisibility::Hidden, ValueId::Hidden},
+      {ContentVisibility::Visible, KeywordId::Visible},
+      {ContentVisibility::Auto, KeywordId::Auto},
+      {ContentVisibility::Hidden, KeywordId::Hidden},
     });
   }
 }

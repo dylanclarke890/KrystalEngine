@@ -26,7 +26,10 @@
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleChange.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
@@ -34,29 +37,29 @@
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 
 namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD Maybe<RenderStyle> StyleForFirstLetter(const RenderElement &firstLetterContainer) noexcept
+    KRYS_NODISCARD Maybe<css::ComputedStyle>
+      StyleForFirstLetter(const RenderElement &firstLetterContainer) noexcept
     {
       const auto &styleContainer = firstLetterContainer.IsAnonymous()
                                      ? *firstLetterContainer.FirstNonAnonymousAncestor()
                                      : firstLetterContainer;
-      auto *style = styleContainer.Style().GetCachedPseudoStyle({PseudoElementType::FirstLetter});
+      auto *style = styleContainer.Style().GetCachedPseudoStyle({css::PseudoElementType::FirstLetter});
       if (!style)
       {
         return null;
       }
 
-      auto firstLetterStyle = RenderStyle::Clone(*style);
+      auto firstLetterStyle = css::ComputedStyle::Clone(*style);
 
       // If we have an initial letter drop that is >= 1, then we need to force floating to be on.
-      if (firstLetterStyle.InitialLetter().Drop() >= 1 && !firstLetterStyle.IsFloating())
+      if (firstLetterStyle.InitialLetter().Drop() >= 1
+          && firstLetterStyle.Floating() == css::computed::Float::None)
       {
         firstLetterStyle.SetFloating(firstLetterStyle.GetWritingMode().IsBidiLTR()
                                        ? css::computed::Float::Left
@@ -110,10 +113,11 @@ namespace krys::web
       }
 
       firstLetterStyle.SetPseudoElementIdentifier(
-        css::PseudoElementIdentifier {PseudoElementType::FirstLetter});
+        css::PseudoElementIdentifier {css::PseudoElementType::FirstLetter});
       // Force inline display (except for floating first-letters).
-      firstLetterStyle.SetDisplay(firstLetterStyle.IsFloating() ? css::computed::Display::Block
-                                                                : css::computed::Display::Inline);
+      firstLetterStyle.SetDisplay(firstLetterStyle.Floating() != css::computed::Float::None
+                                    ? css::computed::Display::Block
+                                    : css::computed::Display::Inline);
       // CSS2 says first-letter can't be positioned.
       firstLetterStyle.SetPosition(css::computed::PositionType::Static);
 
@@ -168,7 +172,7 @@ namespace krys::web
 
   void RenderTreeBuilder::FirstLetter::UpdateAfterDescendants(RenderBlock &block) noexcept
   {
-    if (!block.Style().HasPseudoStyle(PseudoElementType::FirstLetter))
+    if (!block.Style().HasPseudoStyle(css::PseudoElementType::FirstLetter))
     {
       return;
     }
@@ -193,7 +197,7 @@ namespace krys::web
 
     // If the child already has style, then it has already been created, so we just want
     // to update it.
-    if (firstLetter->Parent()->Style().GetPseudoElementType() == PseudoElementType::FirstLetter)
+    if (firstLetter->Parent()->Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter)
     {
       UpdateStyle(block, *firstLetter);
       return;

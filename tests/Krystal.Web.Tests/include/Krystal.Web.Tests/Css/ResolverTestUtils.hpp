@@ -3,6 +3,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
@@ -14,13 +15,16 @@
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <string>
+
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
 
 namespace krys::web
 {
   class Element;
-  class RenderStyle;
 }
 
 namespace krys::web::css::tests
@@ -90,14 +94,14 @@ namespace krys::web::css::tests
       auto parent = element.ParentElement();
       krys_assert(parent);
       auto parentStyle =
-        parent == documentElement.get() ? RenderStyle::ClonePtr(*rootStyle) : Resolve(*parent).Style;
+        parent == documentElement.get() ? ComputedStyle::ClonePtr(*rootStyle) : Resolve(*parent).Style;
       return GetResolver().StyleForElement(
         element, {.ParentStyle = parentStyle.get(), .DocumentElementStyle = rootStyle.get()}, behavior);
     }
 
     /// @brief Serialises a computed value of @p style.
     template <typename T>
-    KRYS_NODISCARD static std::string Serialised(const RenderStyle &style, const T &value) noexcept
+    KRYS_NODISCARD static std::string Serialised(const ComputedStyle &style, const T &value) noexcept
     {
       return css::tests::ToNarrow(css::Serialise(value, style));
     }

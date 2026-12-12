@@ -26,6 +26,7 @@
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -83,7 +84,7 @@ namespace krys::web
   // MARK: - ShapePathOperation
 
   Ref<ShapePathOperation> ShapePathOperation::Create(css::computed::BasicShape shape,
-                                                     CSSBoxType referenceBox) noexcept
+                                                     css::computed::GeometryBox referenceBox) noexcept
   {
     return AdoptRef(*new ShapePathOperation(krys::move(shape), referenceBox));
   }
@@ -124,7 +125,7 @@ namespace krys::web
 
   // MARK: - BoxPathOperation
 
-  Ref<BoxPathOperation> BoxPathOperation::Create(CSSBoxType referenceBox) noexcept
+  Ref<BoxPathOperation> BoxPathOperation::Create(css::computed::GeometryBox referenceBox) noexcept
   {
     return AdoptRef(*new BoxPathOperation(referenceBox));
   }
@@ -142,13 +143,13 @@ namespace krys::web
   // MARK: - RayPathOperation
 
   Ref<RayPathOperation> RayPathOperation::Create(css::computed::RayFunction &&ray,
-                                                 CSSBoxType referenceBox) noexcept
+                                                 css::computed::GeometryBox referenceBox) noexcept
   {
     return AdoptRef(*new RayPathOperation(krys::move(ray), referenceBox));
   }
 
   Ref<RayPathOperation> RayPathOperation::Create(const css::computed::RayFunction &ray,
-                                                 CSSBoxType referenceBox) noexcept
+                                                 css::computed::GeometryBox referenceBox) noexcept
   {
     return AdoptRef(*new RayPathOperation(ray, referenceBox));
   }

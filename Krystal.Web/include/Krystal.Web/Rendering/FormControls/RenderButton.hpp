@@ -42,7 +42,7 @@ namespace krys::web
     WeakPtr<RenderBlock> _inner;
 
   public:
-    RenderButton(HTMLFormControlElement &, RenderStyle &&) noexcept;
+    RenderButton(HTMLFormControlElement &, css::ComputedStyle &&) noexcept;
 
     ~RenderButton() noexcept override;
 
@@ -63,7 +63,7 @@ namespace krys::web
 
     KRYS_NODISCARD LayoutRect ControlClipRect(const LayoutPoint &) const noexcept override;
 
-    void UpdateAnonymousChildStyle(RenderStyle &) const noexcept override;
+    void UpdateAnonymousChildStyle(css::ComputedStyle &) const noexcept override;
 
     void SetText(const utf8_string &) noexcept;
 

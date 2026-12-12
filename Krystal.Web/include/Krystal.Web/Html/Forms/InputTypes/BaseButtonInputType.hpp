@@ -47,7 +47,7 @@ namespace krys::web::html
 
     KRYS_NODISCARD bool DirAutoUsesValue() const noexcept override;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateInputRenderer(RenderStyle &&style) noexcept override;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateInputRenderer(css::ComputedStyle &&style) noexcept override;
 
   protected:
     BaseButtonInputType(Type type, HTMLInputElement &element) noexcept

@@ -29,10 +29,11 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::css
 {
@@ -54,7 +55,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD UnadjustedStyle Copy(const UnadjustedStyle &other) noexcept
     {
-      return {.Style = RenderStyle::ClonePtr(*other.Style),
+      return {.Style = ComputedStyle::ClonePtr(*other.Style),
               .Relations = other.Relations ? CreateUnique<StyleRelationList>(*other.Relations)
                                            : UniquePtr<StyleRelationList> {},
               .MatchResult = other.MatchResult};
@@ -97,7 +98,7 @@ namespace krys::web::css
 
     auto &inlineStyle = *entry.InlineStyle;
 
-    // Only allow the same exact properties after a change. This way the previous values in RenderStyle are
+    // Only allow the same exact properties after a change. This way the previous values in ComputedStyle are
     // guranteed to get overwritten. Adding properties could be allowed without other changes. Removal would
     // require resetting the removed property to initial value in the style builder.
 
@@ -202,20 +203,20 @@ namespace krys::web::css
                               .StyleToUpdate = entry->UnadjustedStyle.Style.get()};
   }
 
-  void MatchResultCache::Update(CachedMatchResult &result, const RenderStyle &style) noexcept
+  void MatchResultCache::Update(CachedMatchResult &result, const ComputedStyle &style) noexcept
   {
-    *result.StyleToUpdate = RenderStyle::Clone(style);
+    *result.StyleToUpdate = ComputedStyle::Clone(style);
   }
 
-  void MatchResultCache::UpdateForFastPathInherit(const Element &element,
-                                                  const RenderStyle &parentStyle) noexcept
+  void MatchResultCache::UpdateForInheritFastPath(const Element &element,
+                                                  const ComputedStyle &parentStyle) noexcept
   {
     auto *entry = Find(element);
     if (!entry)
     {
       return;
     }
-    entry->UnadjustedStyle.Style->FastPathInheritFrom(parentStyle);
+    Inheritance::InheritFastPath(*entry->UnadjustedStyle.Style, parentStyle);
   }
 
   void MatchResultCache::Set(const Element &element, const UnadjustedStyle &unadjustedStyle) noexcept

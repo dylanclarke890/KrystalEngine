@@ -32,9 +32,9 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineItem.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Invalidation/InlineDamage.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::layout
@@ -64,9 +64,10 @@ namespace krys::web::layout
     InlineInvalidation(InlineDamage &inlineDamage, const InlineItemList &inlineItemList,
                        const inline_display::Content &displayContent) noexcept;
 
-    bool RootStyleWillChange(const ElementBox &formattingContextRoot, const RenderStyle &newStyle) noexcept;
+    bool RootStyleWillChange(const ElementBox &formattingContextRoot,
+                             const css::ComputedStyle &newStyle) noexcept;
 
-    bool StyleWillChange(const Box &layoutBox, const RenderStyle &newStyle,
+    bool StyleWillChange(const Box &layoutBox, const css::ComputedStyle &newStyle,
                          css::StyleDifference diff) noexcept;
 
     bool TextInserted(const InlineTextBox &newOrDamagedInlineTextBox, Maybe<size_t> offset = {}) noexcept;

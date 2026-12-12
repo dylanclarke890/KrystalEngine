@@ -8,11 +8,15 @@
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQuery.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Document;
   class MediaQueryList;
-  class RenderStyle;
 }
 
 namespace krys::web::css
@@ -69,6 +73,6 @@ namespace krys::web::css
   private:
     /// @brief The document element's style from the user agent's rules alone, which media features such as
     /// `em` lengths resolve against; null without a document element or frame.
-    KRYS_NODISCARD UniquePtr<RenderStyle> DocumentElementUserAgentStyle() const noexcept;
+    KRYS_NODISCARD UniquePtr<ComputedStyle> DocumentElementUserAgentStyle() const noexcept;
   };
 }

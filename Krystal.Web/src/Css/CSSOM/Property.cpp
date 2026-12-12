@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/UI/InternalAutoBase.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Variables/PendingSubstitution.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
@@ -24,7 +24,7 @@ namespace krys::web::css
   Property::Property(PropertyId id, GlobalKeyword keyword, css::IsImportant important) noexcept
       : Property(id, Content::GlobalKeyword, important)
   {
-    SetKeyword(ToValueId(keyword));
+    SetKeyword(ToKeywordId(keyword));
   }
 
   Property::Property(PropertyId id, Ref<VariableReference> value, css::IsImportant important) noexcept
@@ -48,12 +48,12 @@ namespace krys::web::css
   Property Property::CreateImplicitInitial(PropertyId id, css::IsImportant important) noexcept
   {
     Property property(id, Content::ImplicitInitial, important);
-    property.SetKeyword(css::ValueId::Initial);
+    property.SetKeyword(css::KeywordId::Initial);
     property.SetImplicit(css::IsImplicit::Yes);
     return property;
   }
 
-  Property Property::CreateSystemFont(PropertyId id, css::ValueId font, css::IsImportant important) noexcept
+  Property Property::CreateSystemFont(PropertyId id, css::KeywordId font, css::IsImportant important) noexcept
   {
     krys_debug_assert(parse_property::IsSystemFontShorthand(font));
     Property property(id, Content::SystemFont, important);
@@ -154,19 +154,19 @@ namespace krys::web::css
     return property;
   }
 
-  ValueId Property::Keyword() const noexcept
+  KeywordId Property::Keyword() const noexcept
   {
-    css::ValueId keyword {};
+    css::KeywordId keyword {};
     std::memcpy(&keyword, _payload.data(), sizeof(keyword));
     return keyword;
   }
 
-  void Property::SetKeyword(css::ValueId keyword) noexcept
+  void Property::SetKeyword(css::KeywordId keyword) noexcept
   {
     std::memcpy(_payload.data(), &keyword, sizeof(keyword));
   }
 
-  ValueId Property::ValueId() const noexcept
+  KeywordId Property::KeywordId() const noexcept
   {
     switch (_content)
     {
@@ -174,13 +174,13 @@ namespace krys::web::css
       case Content::ImplicitInitial:
       case Content::SystemFont:      return Keyword();
       case Content::Specified:       return VTable().Keyword(Specified());
-      default:                       return css::ValueId::Invalid;
+      default:                       return css::KeywordId::Invalid;
     }
   }
 
-  ValueId Property::SerialisedValueId() const noexcept
+  KeywordId Property::SerialisedKeywordId() const noexcept
   {
-    return IsImplicitInitial() ? InitialValueIdForLonghand(_id) : ValueId();
+    return IsImplicitInitial() ? InitialKeywordIdForLonghand(_id) : KeywordId();
   }
 
   Maybe<ValueNumber> Property::Number() const noexcept

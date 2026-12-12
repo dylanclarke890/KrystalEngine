@@ -24,12 +24,13 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingUtils.hpp"
+#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/LogicalFlexItem.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout
 {
@@ -52,13 +53,13 @@ namespace krys::web::layout
                    || flexDirection == css::computed::FlexDirection::ColumnReverse));
   }
 
-  ContentPosition
-    FlexFormattingUtils::LogicalJustifyContentPosition(const ElementBox &flexContainer,
-                                                       ContentPosition justifyContentPosition) noexcept
+  css::computed::ContentPosition FlexFormattingUtils::LogicalJustifyContentPosition(
+    const ElementBox &flexContainer, css::computed::ContentPosition justifyContentPosition) noexcept
   {
     krys_debug_assert(flexContainer.IsFlexBox());
 
-    if (justifyContentPosition != ContentPosition::Right && justifyContentPosition != ContentPosition::Left)
+    if (justifyContentPosition != css::computed::ContentPosition::Right
+        && justifyContentPosition != css::computed::ContentPosition::Left)
     {
       return justifyContentPosition;
     }
@@ -68,19 +69,22 @@ namespace krys::web::layout
     // (https://drafts.csswg.org/css-align/#positional-values) Currently, the only case where the property's
     // axis is not parallel with either left<->right axis is in a column flexbox.
     // https://drafts.csswg.org/css-align/#positional-values
-    if (flexContainerStyle.IsColumnFlexDirection() && flexContainerStyle.GetWritingMode().IsHorizontal())
+    if (css::IsColumnDirection(flexContainerStyle.FlexDirection())
+        && flexContainerStyle.GetWritingMode().IsHorizontal())
     {
-      return ContentPosition::Start;
+      return css::computed::ContentPosition::Start;
     }
 
-    auto isLeftToRightInAxisDirection = flexContainerStyle.IsRowFlexDirection()
+    auto isLeftToRightInAxisDirection = css::IsRowDirection(flexContainerStyle.FlexDirection())
                                           ? flexContainerStyle.GetWritingMode().IsLogicalLeftInlineStart()
                                           : flexContainerStyle.GetWritingMode().IsBlockLeftToRight();
-    if (justifyContentPosition == ContentPosition::Left)
+    if (justifyContentPosition == css::computed::ContentPosition::Left)
     {
-      return isLeftToRightInAxisDirection ? ContentPosition::Start : ContentPosition::End;
+      return isLeftToRightInAxisDirection ? css::computed::ContentPosition::Start
+                                          : css::computed::ContentPosition::End;
     }
-    return isLeftToRightInAxisDirection ? ContentPosition::End : ContentPosition::Start;
+    return isLeftToRightInAxisDirection ? css::computed::ContentPosition::End
+                                        : css::computed::ContentPosition::Start;
   }
 
   bool FlexFormattingUtils::IsMainReversedToContentDirection(const ElementBox &flexContainer) noexcept

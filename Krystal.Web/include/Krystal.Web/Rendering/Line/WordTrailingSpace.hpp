@@ -27,10 +27,10 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web
 {
@@ -45,12 +45,12 @@ namespace krys::web
       Initialized,
     };
 
-    const RenderStyle *_style;
+    const css::ComputedStyle *_style;
     WordTrailingSpaceState _state {WordTrailingSpaceState::Uninitialized};
     Maybe<float> _width;
 
   public:
-    explicit WordTrailingSpace(const RenderStyle &style,
+    explicit WordTrailingSpace(const css::ComputedStyle &style,
                                bool measuringWithTrailingWhitespaceEnabled = true) noexcept
         : _style(&style)
     {

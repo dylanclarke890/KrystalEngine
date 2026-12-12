@@ -35,7 +35,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderTableCaption);
 
   public:
-    RenderTableCaption(Element &element, RenderStyle &&style) noexcept;
+    RenderTableCaption(Element &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderTableCaption() noexcept override;
 

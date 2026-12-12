@@ -16,7 +16,7 @@ namespace krys::web::css::tests
     CHECK(style.ComputedFontSize() == 16);
     CHECK(style.GetFontDescription().SpecifiedSize == 16);
     CHECK(style.GetFontDescription().FirstFamily() == css::generic_font_family_names::StandardFamily());
-    CHECK(style.GetFontDescription().KeywordSizeAsIdentifier() == css::ValueId::Medium);
+    CHECK(style.GetFontDescription().KeywordSizeAsIdentifier() == css::KeywordId::Medium);
 
     SECTION("The document's initial containing block style")
     {

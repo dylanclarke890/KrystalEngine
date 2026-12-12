@@ -29,7 +29,6 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css
 {
@@ -83,7 +82,7 @@ namespace krys::web
   public:
     void Paint(PaintInfo &, const LayoutPoint &) noexcept final;
 
-    RenderListMarker(RenderListItem &listItem, RenderStyle &&style) noexcept;
+    RenderListMarker(RenderListItem &listItem, css::ComputedStyle &&style) noexcept;
 
     ~RenderListMarker() noexcept override;
 
@@ -154,9 +153,9 @@ namespace krys::web
       return false;
     }
 
-    void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept final;
+    void StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept final;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept final;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept final;
 
     void Layout() noexcept final;
 

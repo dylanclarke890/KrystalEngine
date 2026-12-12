@@ -33,15 +33,16 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/Css/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorSVGTextBox.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGImage.hpp"
@@ -135,6 +136,20 @@ namespace krys::web
     TextStream &operator<<(TextStream &ts, const SVGMarkerUnitsType &markerUnit) noexcept
     {
       ts << SVGPropertyTraits<SVGMarkerUnitsType>::ToString(markerUnit);
+      return ts;
+    }
+
+    // As SVG's `image-rendering` attribute writes it.
+    TextStream &operator<<(TextStream &ts, css::computed::ImageRendering imageRendering) noexcept
+    {
+      switch (imageRendering)
+      {
+        case css::computed::ImageRendering::Auto:            return ts << u8"auto";
+        case css::computed::ImageRendering::OptimizeSpeed:   return ts << u8"optimizeSpeed";
+        case css::computed::ImageRendering::OptimizeQuality: return ts << u8"optimizeQuality";
+        case css::computed::ImageRendering::CrispEdges:      return ts << u8"crispEdges";
+        case css::computed::ImageRendering::Pixelated:       return ts << u8"pixelated";
+      }
       return ts;
     }
 
@@ -265,7 +280,7 @@ namespace krys::web
       WriteNameValuePair(ts, u8"transform", renderer.LocalTransform());
     }
     WriteIfNotDefault(ts, u8"image rendering", style.ImageRendering(),
-                      css::ComputedStyle::InitialImageRendering());
+                      css::computed::InitialImageRendering());
     WriteIfNotDefault(ts, u8"opacity", style.Opacity().Value.Value, 1.0f);
 
     if (auto *shape = DynamicDowncast<LegacyRenderSVGShape>(renderer))
@@ -727,12 +742,12 @@ namespace krys::web
   void WriteResources(TextStream &ts, const RenderObject &renderer,
                       EnumSet<RenderAsTextFlag> behavior) noexcept
   {
-    const RenderStyle &style = renderer.Style();
+    const css::ComputedStyle &style = renderer.Style();
 
     // FIXME: We want to use SVGResourcesCache to determine which resources are present, instead of quering
     // the resource <-> id cache. For now leave the DRT output as is, but later on we should change this so
     // cycles are properly ignored in the DRT output.
-    if (style.HasPositionedMask())
+    if (css::computed::HasPositionedMask(style))
     {
       if (auto maskImage = style.MaskLayers().UsedFirst().GetImage().TryStyleImage())
       {
@@ -762,7 +777,7 @@ namespace krys::web
         ts << ' ' << clipper->ResourceBoundingBox(renderer, RepaintRectCalculation::Accurate) << '\n';
       }
     }
-    if (style.HasFilter())
+    if (!style.Filter().IsNone())
     {
       const auto &filterValues = style.Filter();
       if (filterValues.size() == 1)

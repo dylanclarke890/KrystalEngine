@@ -50,7 +50,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const computed::Polygon &) const noexcept = default;
   };
 
-  using PolygonFunction = FunctionNotation<ValueId::Polygon, computed::Polygon>;
+  using PolygonFunction = FunctionNotation<KeywordId::Polygon, computed::Polygon>;
 
   template <size_t I>
   const auto &get(const computed::Polygon &value)

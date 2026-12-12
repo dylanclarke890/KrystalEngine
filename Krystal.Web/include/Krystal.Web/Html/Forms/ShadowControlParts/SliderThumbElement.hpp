@@ -81,7 +81,7 @@ namespace krys::web::html
     void WillDetachRenderers() noexcept final;
 
     KRYS_NODISCARD Maybe<css::UnadjustedStyle> ResolveCustomStyle(const css::StyleResolutionContext &,
-                                                                  const RenderStyle *) noexcept final;
+                                                                  const css::ComputedStyle *) noexcept final;
 
     void StartDragging() noexcept;
 
@@ -119,7 +119,7 @@ namespace krys::web::html
     void DefaultEventHandler(Event &) noexcept final;
 
   private:
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
 
     void OnAdopt(Document &oldDocument) noexcept final;
 

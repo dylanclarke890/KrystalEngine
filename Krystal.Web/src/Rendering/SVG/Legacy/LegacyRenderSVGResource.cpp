@@ -23,12 +23,12 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.hpp"
@@ -47,7 +47,8 @@ namespace krys::web
   namespace
   {
     LegacyRenderSVGResource *RequestPaintingResource(RenderSVGResourceMode mode, RenderElement &renderer,
-                                                     const RenderStyle &style, Colour &fallbackColor) noexcept
+                                                     const css::ComputedStyle &style,
+                                                     Colour &fallbackColor) noexcept
     {
       bool applyToFill = mode == RenderSVGResourceMode::ApplyToFill;
 
@@ -63,7 +64,7 @@ namespace krys::web
 
         // But always use the initial fill paint server.
         auto *colorResource = LegacyRenderSVGResource::SharedSolidPaintingResource();
-        colorResource->SetColor(css::ComputedStyle::InitialFill().ColorDisregardingType().GetResolvedColor());
+        colorResource->SetColor(css::computed::InitialFill().ColorDisregardingType().GetResolvedColor());
         return colorResource;
       }
 
@@ -124,14 +125,14 @@ namespace krys::web
   }
 
   LegacyRenderSVGResource *LegacyRenderSVGResource::FillPaintingResource(RenderElement &renderer,
-                                                                         const RenderStyle &style,
+                                                                         const css::ComputedStyle &style,
                                                                          Colour &fallbackColor) noexcept
   {
     return RequestPaintingResource(RenderSVGResourceMode::ApplyToFill, renderer, style, fallbackColor);
   }
 
   LegacyRenderSVGResource *LegacyRenderSVGResource::StrokePaintingResource(RenderElement &renderer,
-                                                                           const RenderStyle &style,
+                                                                           const css::ComputedStyle &style,
                                                                            Colour &fallbackColor) noexcept
   {
     return RequestPaintingResource(RenderSVGResourceMode::ApplyToStroke, renderer, style, fallbackColor);

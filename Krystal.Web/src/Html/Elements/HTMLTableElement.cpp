@@ -587,7 +587,7 @@ namespace krys::web
       return true;
     }
 
-    KRYS_NODISCARD Ref<css::MutableStyleProperties> CreateBorderStyle(css::ValueId value) noexcept
+    KRYS_NODISCARD Ref<css::MutableStyleProperties> CreateBorderStyle(css::KeywordId value) noexcept
     {
       auto style = css::MutableStyleProperties::Create();
       style->SetProperty(css::PropertyId::BorderTopStyle, value);
@@ -602,17 +602,17 @@ namespace krys::web
       auto style = css::MutableStyleProperties::Create();
       if (rows)
       {
-        style->SetProperty(css::PropertyId::BorderTopWidth, css::ValueId::Thin);
-        style->SetProperty(css::PropertyId::BorderBottomWidth, css::ValueId::Thin);
-        style->SetProperty(css::PropertyId::BorderTopStyle, css::ValueId::Solid);
-        style->SetProperty(css::PropertyId::BorderBottomStyle, css::ValueId::Solid);
+        style->SetProperty(css::PropertyId::BorderTopWidth, css::KeywordId::Thin);
+        style->SetProperty(css::PropertyId::BorderBottomWidth, css::KeywordId::Thin);
+        style->SetProperty(css::PropertyId::BorderTopStyle, css::KeywordId::Solid);
+        style->SetProperty(css::PropertyId::BorderBottomStyle, css::KeywordId::Solid);
       }
       else
       {
-        style->SetProperty(css::PropertyId::BorderLeftWidth, css::ValueId::Thin);
-        style->SetProperty(css::PropertyId::BorderRightWidth, css::ValueId::Thin);
-        style->SetProperty(css::PropertyId::BorderLeftStyle, css::ValueId::Solid);
-        style->SetProperty(css::PropertyId::BorderRightStyle, css::ValueId::Solid);
+        style->SetProperty(css::PropertyId::BorderLeftWidth, css::KeywordId::Thin);
+        style->SetProperty(css::PropertyId::BorderRightWidth, css::KeywordId::Thin);
+        style->SetProperty(css::PropertyId::BorderLeftStyle, css::KeywordId::Solid);
+        style->SetProperty(css::PropertyId::BorderRightStyle, css::KeywordId::Solid);
       }
       return style;
     }
@@ -631,14 +631,14 @@ namespace krys::web
       if (_rulesAttr != TableRules::Unset)
       {
         static NeverDestroyed<Ref<css::MutableStyleProperties>> solidBorderStyle =
-          CreateBorderStyle(css::ValueId::Hidden);
+          CreateBorderStyle(css::KeywordId::Hidden);
         return solidBorderStyle->get();
       }
       return nullptr;
     }
 
     static NeverDestroyed<Ref<css::MutableStyleProperties>> outsetBorderStyle =
-      CreateBorderStyle(css::ValueId::Outset);
+      CreateBorderStyle(css::KeywordId::Outset);
     return outsetBorderStyle->get();
   }
 
@@ -683,34 +683,34 @@ namespace krys::web
     {
       case CellBorders::SolidColsOnly:
       {
-        style->SetProperty(css::PropertyId::BorderLeftWidth, css::ValueId::Thin);
-        style->SetProperty(css::PropertyId::BorderRightWidth, css::ValueId::Thin);
-        style->SetProperty(css::PropertyId::BorderLeftStyle, css::ValueId::Solid);
-        style->SetProperty(css::PropertyId::BorderRightStyle, css::ValueId::Solid);
-        (void)style->SetProperty(css::PropertyId::BorderColor, css::ValueId::Inherit);
+        style->SetProperty(css::PropertyId::BorderLeftWidth, css::KeywordId::Thin);
+        style->SetProperty(css::PropertyId::BorderRightWidth, css::KeywordId::Thin);
+        style->SetProperty(css::PropertyId::BorderLeftStyle, css::KeywordId::Solid);
+        style->SetProperty(css::PropertyId::BorderRightStyle, css::KeywordId::Solid);
+        (void)style->SetProperty(css::PropertyId::BorderColor, css::KeywordId::Inherit);
         break;
       }
       case CellBorders::SolidRowsOnly:
       {
-        style->SetProperty(css::PropertyId::BorderTopWidth, css::ValueId::Thin);
-        style->SetProperty(css::PropertyId::BorderBottomWidth, css::ValueId::Thin);
-        style->SetProperty(css::PropertyId::BorderTopStyle, css::ValueId::Solid);
-        style->SetProperty(css::PropertyId::BorderBottomStyle, css::ValueId::Solid);
-        (void)style->SetProperty(css::PropertyId::BorderColor, css::ValueId::Inherit);
+        style->SetProperty(css::PropertyId::BorderTopWidth, css::KeywordId::Thin);
+        style->SetProperty(css::PropertyId::BorderBottomWidth, css::KeywordId::Thin);
+        style->SetProperty(css::PropertyId::BorderTopStyle, css::KeywordId::Solid);
+        style->SetProperty(css::PropertyId::BorderBottomStyle, css::KeywordId::Solid);
+        (void)style->SetProperty(css::PropertyId::BorderColor, css::KeywordId::Inherit);
         break;
       }
       case CellBorders::Solid:
       {
         (void)style->SetProperty(css::PropertyId::BorderWidth, 1, css::UnitType::px);
-        (void)style->SetProperty(css::PropertyId::BorderStyle, css::ValueId::Solid);
-        (void)style->SetProperty(css::PropertyId::BorderColor, css::ValueId::Inherit);
+        (void)style->SetProperty(css::PropertyId::BorderStyle, css::KeywordId::Solid);
+        (void)style->SetProperty(css::PropertyId::BorderColor, css::KeywordId::Inherit);
         break;
       }
       case CellBorders::Inset:
       {
         (void)style->SetProperty(css::PropertyId::BorderWidth, 1, css::UnitType::px);
-        (void)style->SetProperty(css::PropertyId::BorderStyle, css::ValueId::Inset);
-        (void)style->SetProperty(css::PropertyId::BorderColor, css::ValueId::Inherit);
+        (void)style->SetProperty(css::PropertyId::BorderStyle, css::KeywordId::Inset);
+        (void)style->SetProperty(css::PropertyId::BorderColor, css::KeywordId::Inherit);
         break;
       }
       case CellBorders::No:
@@ -832,8 +832,9 @@ namespace krys::web
       {
         if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"center"))
         {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginInlineStart, css::ValueId::Auto);
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginInlineEnd, css::ValueId::Auto);
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginInlineStart,
+                                               css::KeywordId::Auto);
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::MarginInlineEnd, css::KeywordId::Auto);
         }
         else
         {
@@ -847,7 +848,8 @@ namespace krys::web
       // A valid rules attribute collapses the borders.
       if (_rulesAttr != TableRules::Unset)
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderCollapse, css::ValueId::Collapse);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderCollapse,
+                                             css::KeywordId::Collapse);
       }
       return;
     }
@@ -859,15 +861,15 @@ namespace krys::web
       bool borderLeft;
       if (GetBordersFromFrameAttributeValue(value, borderTop, borderRight, borderBottom, borderLeft))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderWidth, css::ValueId::Thin);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderWidth, css::KeywordId::Thin);
         AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderTopStyle,
-                                             borderTop ? css::ValueId::Solid : css::ValueId::Hidden);
+                                             borderTop ? css::KeywordId::Solid : css::KeywordId::Hidden);
         AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderBottomStyle,
-                                             borderBottom ? css::ValueId::Solid : css::ValueId::Hidden);
+                                             borderBottom ? css::KeywordId::Solid : css::KeywordId::Hidden);
         AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderLeftStyle,
-                                             borderLeft ? css::ValueId::Solid : css::ValueId::Hidden);
+                                             borderLeft ? css::KeywordId::Solid : css::KeywordId::Hidden);
         AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderRightStyle,
-                                             borderRight ? css::ValueId::Solid : css::ValueId::Hidden);
+                                             borderRight ? css::KeywordId::Solid : css::KeywordId::Hidden);
       }
       return;
     }

@@ -28,6 +28,11 @@
 
 #include "Krystal.Web/Html/Elements/HTMLDivElement.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::i18n
 {
   class Locale;
@@ -37,7 +42,6 @@ namespace krys::web
 {
   class DateComponents;
   class KeyboardEvent;
-  class RenderStyle;
 }
 
 namespace krys::web::html
@@ -142,7 +146,7 @@ namespace krys::web::html
     /// @brief Sets `aria-valuenow` and `aria-valuetext` to the field's value, or removes them without one.
     void UpdateAriaValueAttributes() noexcept;
 
-    virtual void AdjustMinInlineSize(RenderStyle &style) const noexcept = 0;
+    virtual void AdjustMinInlineSize(css::ComputedStyle &style) const noexcept = 0;
 
     KRYS_NODISCARD virtual int ValueAsInteger() const noexcept = 0;
 
@@ -160,7 +164,7 @@ namespace krys::web::html
   private:
     KRYS_NODISCARD Maybe<css::UnadjustedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                         const RenderStyle *shadowHostStyle) noexcept final;
+                         const css::ComputedStyle *shadowHostStyle) noexcept final;
 
     void DefaultKeyboardEventHandler(KeyboardEvent &event) noexcept;
 

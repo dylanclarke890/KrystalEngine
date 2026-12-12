@@ -1,36 +1,17 @@
-﻿/*
- * Copyright (C) 2000 Lars Knoll (knoll@kde.org)
- *           (C) 2000 Antti Koivisto (koivisto@kde.org)
- *           (C) 2000 Dirk Mueller (mueller@kde.org)
- * Copyright (C) 2003-2023 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
+
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
 
 namespace krys::web::css::specified
 {
@@ -43,31 +24,47 @@ namespace krys::web
   class CachedResourceLoader;
   class GraphicsContext;
   class RenderElement;
-  class RenderStyle;
   struct ResourceLoaderOptions;
 
-  /// @brief An opaque pointer identifying the image data behind a style image.
+  /// @brief Identifies the image data behind a style image, as image clients are told it changed.
   using WrappedImagePtr = const void *;
 
-  /// @brief The computed value of an `<image>`.
-  /// @note Sizing against a renderer and drawing default to an image of no size that draws nothing, for the
-  /// images that don't draw yet.
+  /// @brief An image's natural dimensions; a dimension of 0 is one the image doesn't have.
+  // https://drafts.csswg.org/css-images-3/#natural-dimensions
+  struct ImageNaturalDimensions
+  {
+    float Width {0};
+    float Height {0};
+    /// @brief The natural aspect ratio as a width and height; empty when there's none.
+    SizeF Ratio;
+  };
+
+  /// @brief The computed value of an `<image>`: something loaded, generated or chosen from candidates, which
+  /// renderers size and draw.
+  /// @note The defaults describe an image of no size that's always ready and draws nothing.
+  // https://drafts.csswg.org/css-images-3/#image-values
   class StyleImage : public RefCounted<StyleImage>, public CanMakeWeakPtr<StyleImage>
   {
   protected:
-    enum class Type : uint8
+    /// @brief The concrete class, for the `Is*` checks.
+    enum class Kind : uint8
     {
-      CachedImage,
-      CursorImage,
+      Url,
+      Cursor,
       ImageSet,
-      FilterImage,
-      CrossfadeImage,
-      GradientImage,
-      InvalidImage,
+      Filter,
+      Crossfade,
+      Gradient,
+      Invalid,
     };
 
   private:
-    Type _type;
+    Kind _kind;
+
+  protected:
+    explicit StyleImage(Kind kind) noexcept : _kind {kind}
+    {
+    }
 
   public:
     virtual ~StyleImage() noexcept = default;
@@ -77,23 +74,54 @@ namespace krys::web
       return Equals(other);
     }
 
-    KRYS_NODISCARD virtual bool Equals(const StyleImage &other) const noexcept = 0;
+    KRYS_NODISCARD virtual bool Equals(const StyleImage &) const noexcept = 0;
 
-    // Computed Style representation.
-    /// @brief The image as a specified value, for its computed value.
-    KRYS_NODISCARD virtual css::specified::Image ToSpecified(const RenderStyle &) const noexcept = 0;
+    /// @brief The value the image was computed from, for serialising it.
+    KRYS_NODISCARD virtual css::specified::Image ToSpecified(const css::ComputedStyle &) const noexcept = 0;
 
-    // Opaque representation.
+    /// @brief What image clients are told changed when the image does.
     KRYS_NODISCARD virtual WrappedImagePtr Data() const noexcept = 0;
 
-    // Loading.
+#pragma region Loading
+
+    /// @brief Whether `Load` still has to be called before the image is used.
     KRYS_NODISCARD virtual bool IsPending() const noexcept = 0;
 
+    /// @brief Requests the image's resources.
     virtual void Load(CachedResourceLoader &, const ResourceLoaderOptions &) noexcept = 0;
+
+    KRYS_NODISCARD virtual bool IsLoaded(const RenderElement *) const noexcept
+    {
+      return true;
+    }
 
     KRYS_NODISCARD virtual bool ErrorOccurred() const noexcept
     {
       return false;
+    }
+
+    /// @brief Whether there's image data, loaded or not.
+    KRYS_NODISCARD virtual bool HasImage() const noexcept
+    {
+      return false;
+    }
+
+    /// @brief The loaded image, if this is or has selected one.
+    KRYS_NODISCARD virtual CachedImage *GetCachedImage() const noexcept
+    {
+      return nullptr;
+    }
+
+    /// @brief Whether the image draws a loaded one: it is one, or it has selected one.
+    KRYS_NODISCARD bool HasCachedImage() const noexcept
+    {
+      return _kind == Kind::Url || SelectedImage()->IsCachedImage();
+    }
+
+    /// @brief The URL the image loads from, or an empty one.
+    KRYS_NODISCARD virtual css::computed::Url Url() const noexcept
+    {
+      return {};
     }
 
     KRYS_NODISCARD virtual bool UsesDataProtocol() const noexcept
@@ -101,66 +129,79 @@ namespace krys::web
       return false;
     }
 
-    KRYS_NODISCARD virtual bool HasImage() const noexcept
-    {
-      return false;
-    }
+#pragma endregion
 
-    KRYS_NODISCARD virtual css::computed::Url Url() const noexcept
-    {
-      return {};
-    }
+#pragma region Clients
 
-    // Clients.
-    virtual void AddClient(RenderElement &) noexcept = 0;
+    /// @brief Starts telling @p renderer when the image changes.
+    virtual void AddClient(RenderElement &renderer) noexcept = 0;
 
-    virtual void RemoveClient(RenderElement &) noexcept = 0;
+    virtual void RemoveClient(RenderElement &renderer) noexcept = 0;
 
-    KRYS_NODISCARD virtual bool HasClient(RenderElement &) const noexcept = 0;
+    KRYS_NODISCARD virtual bool HasClient(RenderElement &renderer) const noexcept = 0;
 
-    // Size / scale.
+#pragma endregion
+
+#pragma region Sizing
+
+    /// @brief Whether the image takes the size of the area it's drawn into.
     KRYS_NODISCARD virtual bool UsesImageContainerSize() const noexcept = 0;
 
     KRYS_NODISCARD virtual bool ImageHasRelativeWidth() const noexcept = 0;
 
     KRYS_NODISCARD virtual bool ImageHasRelativeHeight() const noexcept = 0;
 
-    KRYS_NODISCARD virtual float ImageScaleFactor() const noexcept
-    {
-      return 1;
-    }
-
     KRYS_NODISCARD virtual bool ImageHasNaturalDimensions() const noexcept
     {
       return true;
     }
 
-    KRYS_NODISCARD virtual bool IsLoaded(const RenderElement *) const noexcept
+    KRYS_NODISCARD virtual ImageNaturalDimensions NaturalDimensions(const RenderElement *) const noexcept
     {
-      return true;
+      return {};
     }
 
+    /// @brief The image's size for @p renderer, zoomed by @p multiplier.
     KRYS_NODISCARD virtual SizeF ImageSize(const RenderElement *, float /* multiplier */) const noexcept
     {
       return {};
     }
 
-    virtual void ComputeIntrinsicDimensions(const RenderElement *, float &intrinsicWidth,
-                                            float &intrinsicHeight, SizeF &intrinsicRatio) noexcept
+    /// @brief How many image pixels there are to a CSS pixel, as an `image-set()` candidate's resolution.
+    KRYS_NODISCARD virtual float ImageScaleFactor() const noexcept
     {
-      intrinsicWidth = 0;
-      intrinsicHeight = 0;
-      intrinsicRatio = {};
+      return 1;
     }
 
-    // Image.
-    KRYS_NODISCARD virtual RefPtr<Image> GetImage(const RenderElement *, const SizeF &,
+    /// @brief Tells the image the size it's drawn into for @p renderer, for images that take that size.
+    virtual void SetContainerContextForRenderer(const RenderElement &, const SizeF & /* containerSize */,
+                                                float /* containerZoom */) noexcept
+    {
+    }
+
+#pragma endregion
+
+#pragma region Drawing
+
+    KRYS_NODISCARD virtual bool CanRender(const RenderElement *, float /* multiplier */) const noexcept
+    {
+      return true;
+    }
+
+    /// @brief The image to draw for a renderer, at @p size, into @p destinationContext.
+    KRYS_NODISCARD virtual RefPtr<Image> GetImage(const RenderElement *, const SizeF & /* size */,
                                                   const GraphicsContext & /* destinationContext */,
                                                   bool /* isForFirstLine */ = false) const noexcept
     {
       return nullptr;
     }
 
+    KRYS_NODISCARD virtual bool KnownToBeOpaque(const RenderElement &) const noexcept
+    {
+      return false;
+    }
+
+    /// @brief The image drawn in this one's place: the candidate an image set chose, or this one.
     KRYS_NODISCARD virtual StyleImage *SelectedImage() noexcept
     {
       return this;
@@ -171,79 +212,57 @@ namespace krys::web
       return this;
     }
 
-    KRYS_NODISCARD virtual CachedImage *GetCachedImage() const noexcept
+#pragma endregion
+
+#pragma region Kinds
+
+    /// @brief Whether this is a `url()` image (`StyleCachedImage`).
+    KRYS_NODISCARD bool IsCachedImage() const noexcept
     {
-      return nullptr;
+      return _kind == Kind::Url;
     }
 
-    // Rendering.
-    KRYS_NODISCARD virtual bool CanRender(const RenderElement *, float /* multiplier */) const noexcept
+    KRYS_NODISCARD bool IsCursorImage() const noexcept
     {
-      return true;
+      return _kind == Kind::Cursor;
     }
 
-    virtual void SetContainerContextForRenderer(const RenderElement &, const SizeF &, float) noexcept
+    KRYS_NODISCARD bool IsImageSet() const noexcept
     {
+      return _kind == Kind::ImageSet;
     }
 
-    KRYS_NODISCARD virtual bool KnownToBeOpaque(const RenderElement &) const noexcept
+    KRYS_NODISCARD bool IsFilterImage() const noexcept
     {
-      return false;
+      return _kind == Kind::Filter;
     }
 
-    // Derived type.
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsCachedImage() const noexcept
+    KRYS_NODISCARD bool IsCrossfadeImage() const noexcept
     {
-      return _type == Type::CachedImage;
+      return _kind == Kind::Crossfade;
     }
 
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsCursorImage() const noexcept
+    KRYS_NODISCARD bool IsGradientImage() const noexcept
     {
-      return _type == Type::CursorImage;
+      return _kind == Kind::Gradient;
     }
 
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsImageSet() const noexcept
+    KRYS_NODISCARD bool IsInvalidImage() const noexcept
     {
-      return _type == Type::ImageSet;
+      return _kind == Kind::Invalid;
     }
 
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsGeneratedImage() const noexcept
+    /// @brief Whether this is drawn from its description (`StyleGeneratedImage`) rather than loaded.
+    KRYS_NODISCARD bool IsGeneratedImage() const noexcept
     {
-      return IsFilterImage() || IsCrossfadeImage() || IsGradientImage() || IsInvalidImage();
+      return _kind >= Kind::Filter;
     }
 
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsFilterImage() const noexcept
-    {
-      return _type == Type::FilterImage;
-    }
-
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsCrossfadeImage() const noexcept
-    {
-      return _type == Type::CrossfadeImage;
-    }
-
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsGradientImage() const noexcept
-    {
-      return _type == Type::GradientImage;
-    }
-
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsInvalidImage() const noexcept
-    {
-      return _type == Type::InvalidImage;
-    }
-
-    KRYS_NODISCARD bool HasCachedImage() const noexcept
-    {
-      return _type == Type::CachedImage || SelectedImage()->IsCachedImage();
-    }
-
-  protected:
-    explicit StyleImage(Type type) noexcept : _type {type}
-    {
-    }
+#pragma endregion
   };
 }
 
+/// @brief Lets `Is`, `Downcast` and `DynamicDowncast` check a `StyleImage` with @p predicate.
 #define KRYS_SPECIALIZE_TYPE_TRAITS_STYLE_IMAGE(ToClassName, predicate)                                      \
   KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::ToClassName)                                             \
     KRYS_NODISCARD static bool IsType(const krys::web::StyleImage &image) noexcept                           \

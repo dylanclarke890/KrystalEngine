@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/TestParserUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 
 namespace krys::web::css::tests
@@ -319,13 +320,13 @@ namespace krys::web::css::tests
     SelectorParserContext context;
 
     CHECK(SelectorParser::ParsePseudoElement(u8"::before", context)
-          == Pair<bool, Maybe<Identifier>> {true, Identifier {PseudoElementType::Before}});
+          == Pair<bool, Maybe<Identifier>> {true, Identifier {css::PseudoElementType::Before}});
     CHECK(SelectorParser::ParsePseudoElement(u8":after", context)
-          == Pair<bool, Maybe<Identifier>> {true, Identifier {PseudoElementType::After}});
+          == Pair<bool, Maybe<Identifier>> {true, Identifier {css::PseudoElementType::After}});
     CHECK(SelectorParser::ParsePseudoElement(u8"::details-content", context)
           == Pair<bool, Maybe<Identifier>> {true, {}});
     CHECK(SelectorParser::ParsePseudoElement(u8"::highlight(x)", context)
-          == Pair<bool, Maybe<Identifier>> {true, Identifier {PseudoElementType::Highlight, u8"x"}});
+          == Pair<bool, Maybe<Identifier>> {true, Identifier {css::PseudoElementType::Highlight, u8"x"}});
     CHECK(!SelectorParser::ParsePseudoElement(u8"::highlight", context).first);
     CHECK(!SelectorParser::ParsePseudoElement(u8"::highlight(x y)", context).first);
     CHECK(!SelectorParser::ParsePseudoElement(u8":hover", context).first);

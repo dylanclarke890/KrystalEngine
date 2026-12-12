@@ -35,6 +35,8 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Computed/AbsoluteColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/ColorMix.hpp"
@@ -46,8 +48,6 @@
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::css::computed
 {
@@ -302,7 +302,7 @@ namespace krys::web::css
   }
 
   computed::Color ToComputedColor(const specified::Color &value, Ref<const Document> document,
-                                  const RenderStyle &style,
+                                  const ComputedStyle &style,
                                   const ToLengthConversionData &conversionData) noexcept
   {
     auto resolutionState = ColorResolutionState {
@@ -324,7 +324,7 @@ namespace krys::web::css
 namespace krys::web::css::traits
 {
   specified::Color ToSpecified<specified::Color>::operator()(const computed::Color &value,
-                                                             const RenderStyle &style) noexcept
+                                                             const ComputedStyle &style) noexcept
   {
     return specified::Color {specified::ResolvedColor {style.ColorResolvingCurrentColor(value)}};
   }
@@ -336,7 +336,7 @@ namespace krys::web::css::traits
   }
 
   void Serialise<computed::Color>::operator()(StringBuilder &builder, const computed::Color &value,
-                                              const RenderStyle &style) noexcept
+                                              const ComputedStyle &style) noexcept
   {
     // A computed colour serialises as its used value, with currentcolor resolved.
     builder.Append(SerialisationForCss(style.ColorResolvingCurrentColor(value)));

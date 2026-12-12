@@ -43,6 +43,11 @@
 #include "Krystal.Web/Platform/DateComponents.hpp"
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class BeforeTextInsertedEvent;
@@ -55,7 +60,6 @@ namespace krys::web
   class MouseEvent;
   class Node;
   class RenderElement;
-  class RenderStyle;
 }
 
 namespace krys::web::html
@@ -517,7 +521,7 @@ namespace krys::web::html
 
     RefPtr<TextControlInnerTextElement> InnerTextElementCreatingShadowSubtreeIfNeeded() noexcept;
 
-    KRYS_NODISCARD virtual RenderPtr<RenderElement> CreateInputRenderer(RenderStyle &&style) noexcept;
+    KRYS_NODISCARD virtual RenderPtr<RenderElement> CreateInputRenderer(css::ComputedStyle &&style) noexcept;
 
     virtual void UpdateInnerTextValue() noexcept
     {

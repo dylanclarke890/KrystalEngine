@@ -48,7 +48,7 @@ namespace krys::web::css::parse_property
     //                         | steps( <integer [2,∞]>, jump-none )
     // https://drafts.csswg.org/css-easing-2/#funcdef-steps
 
-    krys_debug_assert(tokens.Peek().FunctionId() == ValueId::Steps);
+    krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::Steps);
     auto rangeCopy = tokens;
     auto args = ConsumeFunction(rangeCopy);
 
@@ -65,19 +65,19 @@ namespace krys::web::css::parse_property
 
     if (ConsumeComma(args))
     {
-      switch (args.ConsumeIncludingWhitespace().ValueId())
+      switch (args.ConsumeIncludingWhitespace().KeywordId())
       {
-        case ValueId::JumpStart:
+        case KeywordId::JumpStart:
         {
           parameters = {specified::StepsEasingParameters::JumpStart {krys::move(*steps)}};
           break;
         }
-        case ValueId::JumpEnd:
+        case KeywordId::JumpEnd:
         {
           parameters = {specified::StepsEasingParameters::JumpEnd {krys::move(*steps)}};
           break;
         }
-        case ValueId::JumpNone:
+        case KeywordId::JumpNone:
         {
           // "The first parameter specifies the number of intervals in the function. It must be a
           //  positive integer greater than 0 unless the second parameter is jump-none in which
@@ -95,17 +95,17 @@ namespace krys::web::css::parse_property
           break;
         }
 
-        case ValueId::JumpBoth:
+        case KeywordId::JumpBoth:
         {
           parameters = {specified::StepsEasingParameters::JumpBoth {krys::move(*steps)}};
           break;
         }
-        case ValueId::Start:
+        case KeywordId::Start:
         {
           parameters = {specified::StepsEasingParameters::Start {krys::move(*steps)}};
           break;
         }
-        case ValueId::End:
+        case KeywordId::End:
         {
           parameters = {specified::StepsEasingParameters::End {krys::move(*steps)}};
           break;
@@ -170,7 +170,7 @@ namespace krys::web::css::parse_property
     // <linear()> = linear( [ <number> && <percentage>{0,2} ]# )
     // https://drafts.csswg.org/css-easing-2/#funcdef-linear
 
-    krys_debug_assert(tokens.Peek().FunctionId() == ValueId::Linear);
+    krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::Linear);
     auto rangeCopy = tokens;
     auto args = ConsumeFunction(rangeCopy);
 
@@ -215,7 +215,7 @@ namespace krys::web::css::parse_property
     // <cubic-bezier()> = cubic-bezier( [ <number [0,1]>, <number> ]#{2} )
     // https://drafts.csswg.org/css-easing-2/#funcdef-cubic-bezier
 
-    krys_debug_assert(tokens.Peek().FunctionId() == ValueId::CubicBezier);
+    krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::CubicBezier);
     auto rangeCopy = tokens;
     auto args = ConsumeFunction(rangeCopy);
 
@@ -279,40 +279,40 @@ namespace krys::web::css::traits
     Parse<specified::EasingFunction>::operator()(TokenRange &tokens, PropertyParserState &state,
                                                  const NumberParsingOptions &) noexcept
   {
-    switch (tokens.Peek().ValueId())
+    switch (tokens.Peek().KeywordId())
     {
-      case ValueId::Linear:
+      case KeywordId::Linear:
       {
         tokens.DiscardIncludingWhitespace();
         return specified::EasingFunction {keywords::Linear {}};
       }
-      case ValueId::Ease:
+      case KeywordId::Ease:
       {
         tokens.DiscardIncludingWhitespace();
         return specified::EasingFunction {keywords::Ease {}};
       }
-      case ValueId::EaseIn:
+      case KeywordId::EaseIn:
       {
         tokens.DiscardIncludingWhitespace();
         return specified::EasingFunction {keywords::EaseIn {}};
       }
-      case ValueId::EaseOut:
+      case KeywordId::EaseOut:
       {
         tokens.DiscardIncludingWhitespace();
         return specified::EasingFunction {keywords::EaseOut {}};
       }
-      case ValueId::EaseInOut:
+      case KeywordId::EaseInOut:
       {
         tokens.DiscardIncludingWhitespace();
         return specified::EasingFunction {keywords::EaseInOut {}};
       }
-      case ValueId::StepStart:
+      case KeywordId::StepStart:
       {
         tokens.DiscardIncludingWhitespace();
         return specified::EasingFunction {specified::StepsEasingFunction {
           .Parameters = {specified::StepsEasingParameters::Start {specified::Integer<Positive> {1}}}}};
       }
-      case ValueId::StepEnd:
+      case KeywordId::StepEnd:
       {
         tokens.DiscardIncludingWhitespace();
         return specified::EasingFunction {specified::StepsEasingFunction {
@@ -326,15 +326,15 @@ namespace krys::web::css::traits
 
     switch (tokens.Peek().FunctionId())
     {
-      case ValueId::Linear:
+      case KeywordId::Linear:
       {
         return parse_property::ConsumeLinearEasingFunction(tokens, state);
       }
-      case ValueId::CubicBezier:
+      case KeywordId::CubicBezier:
       {
         return parse_property::ConsumeCubicBezierEasingFunction(tokens, state);
       }
-      case ValueId::Steps:
+      case KeywordId::Steps:
       {
         return parse_property::ConsumeStepsEasingFunction(tokens, state);
       }

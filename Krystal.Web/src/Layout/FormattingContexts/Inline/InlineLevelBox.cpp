@@ -25,11 +25,11 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLevelBox.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Inline/Computed/VerticalAlign.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout
 {
@@ -51,8 +51,8 @@ namespace krys::web::layout
     }
   }
 
-  InlineLevelBox::InlineLevelBox(const Box &layoutBox, const RenderStyle &style, InlineLayoutUnit logicalLeft,
-                                 InlineLayoutSize logicalSize, Type type,
+  InlineLevelBox::InlineLevelBox(const Box &layoutBox, const css::ComputedStyle &style,
+                                 InlineLayoutUnit logicalLeft, InlineLayoutSize logicalSize, Type type,
                                  EnumSet<PositionWithinLayoutBox> positionWithinLayoutBox) noexcept
       : _layoutBox(&layoutBox), _logicalRect({}, logicalLeft, logicalSize.Width(), logicalSize.Height()),
         // Normally we set inline box's has-content state as we come across child content, but ruby
@@ -69,20 +69,21 @@ namespace krys::web::layout
       style.VerticalAlign(), [this] { return PreferredLineHeight(); }, style.UsedZoomForLength());
   }
 
-  InlineLevelBox InlineLevelBox::CreateAtomicInlineBox(const Box &layoutBox, const RenderStyle &style,
+  InlineLevelBox InlineLevelBox::CreateAtomicInlineBox(const Box &layoutBox, const css::ComputedStyle &style,
                                                        InlineLayoutUnit logicalLeft,
                                                        InlineLayoutUnit logicalWidth) noexcept
   {
     return {layoutBox, style, logicalLeft, {logicalWidth, {}}, Type::AtomicInlineBox};
   }
 
-  InlineLevelBox InlineLevelBox::CreateGenericInlineLevelBox(const Box &layoutBox, const RenderStyle &style,
+  InlineLevelBox InlineLevelBox::CreateGenericInlineLevelBox(const Box &layoutBox,
+                                                             const css::ComputedStyle &style,
                                                              InlineLayoutUnit logicalLeft) noexcept
   {
     return {layoutBox, style, logicalLeft, {}, Type::GenericInlineLevelBox};
   }
 
-  InlineLevelBox InlineLevelBox::CreateInlineBox(const Box &layoutBox, const RenderStyle &style,
+  InlineLevelBox InlineLevelBox::CreateInlineBox(const Box &layoutBox, const css::ComputedStyle &style,
                                                  InlineLayoutUnit logicalLeft, InlineLayoutUnit logicalWidth,
                                                  LineSpanningInlineBox isLineSpanning) noexcept
   {
@@ -94,13 +95,13 @@ namespace krys::web::layout
             {}};
   }
 
-  InlineLevelBox InlineLevelBox::CreateLineBreakBox(const Box &layoutBox, const RenderStyle &style,
+  InlineLevelBox InlineLevelBox::CreateLineBreakBox(const Box &layoutBox, const css::ComputedStyle &style,
                                                     InlineLayoutUnit logicalLeft) noexcept
   {
     return {layoutBox, style, logicalLeft, {}, Type::LineBreakBox};
   }
 
-  InlineLevelBox InlineLevelBox::CreateRootInlineBox(const Box &layoutBox, const RenderStyle &style,
+  InlineLevelBox InlineLevelBox::CreateRootInlineBox(const Box &layoutBox, const css::ComputedStyle &style,
                                                      InlineLayoutUnit logicalLeft,
                                                      InlineLayoutUnit logicalWidth) noexcept
   {

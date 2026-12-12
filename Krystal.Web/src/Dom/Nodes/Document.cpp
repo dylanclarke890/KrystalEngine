@@ -12,6 +12,8 @@
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/ColorAdjust/ColorAdjustParsing.hpp"
 #include "Krystal.Web/Css/ColorAdjust/Computed/ColorScheme.hpp"
@@ -23,7 +25,9 @@
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Fonts/DocumentFontLoader.hpp"
 #include "Krystal.Web/Css/HighlightApi/HighlightRegistry.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Resolution/ResolveForDocument.hpp"
@@ -34,8 +38,10 @@
 #include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/StyleOriginatedTimelinesController.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/SizingQueries.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
+#include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
 #include "Krystal.Web/Dom/Collections/LiveNodeList.hpp"
@@ -146,8 +152,6 @@
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdater.hpp"
 #include "Krystal.Web/ResizeObserver/ResizeObserver.hpp"
@@ -207,20 +211,20 @@ namespace krys::web
           continue;
         }
         krys_debug_assert(!IsSkippedContentRoot(*box));
-        krys_debug_assert(box->Style().HasAutoLengthContainIntrinsicSize());
+        krys_debug_assert(css::computed::HasAutoLengthContainIntrinsicSize(box->Style()));
 
         auto &contentBoxSize = entry->ContentBoxSize().front();
         if (box->Style().LogicalContainIntrinsicWidth().HasAuto())
         {
           auto adjustedWidth =
-            LayoutUnit {ApplyZoom(static_cast<float>(contentBoxSize->InlineSize()), box->Style())};
+            LayoutUnit {css::used::ApplyZoom(static_cast<float>(contentBoxSize->InlineSize()), box->Style())};
           target->SetLastRememberedLogicalWidth(adjustedWidth);
         }
 
         if (box->Style().LogicalContainIntrinsicHeight().HasAuto())
         {
           auto adjustedHeight =
-            LayoutUnit {ApplyZoom(static_cast<float>(contentBoxSize->BlockSize()), box->Style())};
+            LayoutUnit {css::used::ApplyZoom(static_cast<float>(contentBoxSize->BlockSize()), box->Style())};
           target->SetLastRememberedLogicalHeight(adjustedHeight);
         }
       }
@@ -630,15 +634,15 @@ namespace krys::web
         return false;
       }
       auto *documentElementStyle = documentElement->ComputedStyle(null);
-      if (!documentElementStyle || documentElementStyle->IsOverflowVisible())
+      if (!documentElementStyle || css::computed::IsOverflowVisible(*documentElementStyle))
       {
         return false;
       }
       auto *bodyStyle = body.ComputedStyle(null);
-      return bodyStyle && !bodyStyle->IsOverflowVisible();
+      return bodyStyle && !css::computed::IsOverflowVisible(*bodyStyle);
     }
 
-    KRYS_NODISCARD float ZoomForClient(const RenderStyle &style) noexcept
+    KRYS_NODISCARD float ZoomForClient(const css::ComputedStyle &style) noexcept
     {
       return style.UsedZoom();
     }
@@ -1627,13 +1631,13 @@ namespace krys::web
     SetBodyColorAttribute(*this, u8"link", krys::move(value));
   }
 
-  Colour Document::LinkColor(const RenderStyle &style) const noexcept
+  Colour Document::LinkColor(const css::ComputedStyle &style) const noexcept
   {
     if (_linkColor.IsValid())
     {
       return _linkColor;
     }
-    return css::specified::ColorFromKeyword(css::ValueId::WebkitLink, StyleColorOptions(&style));
+    return css::specified::ColorFromKeyword(css::KeywordId::WebkitLink, StyleColorOptions(&style));
   }
 
   DOMString Document::VlinkColor() const noexcept
@@ -3265,7 +3269,7 @@ namespace krys::web
     _initialContainingBlockStyle = nullptr;
 
     // The view gets a blank style here; the rebuild below gives it the document's.
-    _renderView = CreateRenderer<web::RenderView>(*this, RenderStyle::Create());
+    _renderView = CreateRenderer<web::RenderView>(*this, css::ComputedStyle::Create());
     Node::SetRenderer(_renderView.get());
 
     _renderView->SetIsInWindow(true);
@@ -3538,7 +3542,9 @@ namespace krys::web
         }
 
         if (context
-            && (!context->Renderer() || !context->Renderer()->Style().IsSkippedRootOrSkippedContent()))
+            && (!context->Renderer()
+                || !(context->Renderer()->Style().UsedContentVisibility()
+                     != css::computed::ContentVisibility::Visible)))
         {
           return false;
         }
@@ -3654,7 +3660,8 @@ namespace krys::web
     return ScrollingElement();
   }
 
-  void Document::ConvertAbsoluteToClientQuads(List<QuadF> &quads, const RenderStyle &style) const noexcept
+  void Document::ConvertAbsoluteToClientQuads(List<QuadF> &quads,
+                                              const css::ComputedStyle &style) const noexcept
   {
     auto *frameView = View();
     if (!frameView)
@@ -3676,7 +3683,8 @@ namespace krys::web
     }
   }
 
-  void Document::ConvertAbsoluteToClientRects(List<RectF> &rects, const RenderStyle &style) const noexcept
+  void Document::ConvertAbsoluteToClientRects(List<RectF> &rects,
+                                              const css::ComputedStyle &style) const noexcept
   {
     auto *frameView = View();
     if (!frameView)
@@ -3698,7 +3706,7 @@ namespace krys::web
     }
   }
 
-  void Document::ConvertAbsoluteToClientRect(RectF &rect, const RenderStyle &style) const noexcept
+  void Document::ConvertAbsoluteToClientRect(RectF &rect, const css::ComputedStyle &style) const noexcept
   {
     auto *frameView = View();
     if (!frameView)
@@ -4545,16 +4553,16 @@ namespace krys::web
     }
   }
 
-  const RenderStyle *Document::InitialContainingBlockStyle() const noexcept
+  const css::ComputedStyle *Document::InitialContainingBlockStyle() const noexcept
   {
     if (!_initialContainingBlockStyle)
     {
-      _initialContainingBlockStyle = RenderStyle::ClonePtr(css::ResolveForDocument(*this));
+      _initialContainingBlockStyle = css::ComputedStyle::ClonePtr(css::ResolveForDocument(*this));
     }
     return _initialContainingBlockStyle.get();
   }
 
-  const RenderStyle &Document::RenderViewStyle() const noexcept
+  const css::ComputedStyle &Document::RenderViewStyle() const noexcept
   {
     if (_renderView)
     {
@@ -4611,7 +4619,7 @@ namespace krys::web
                                  : EnumSet<css::StyleChange> {css::StyleChange::Renderer};
         if (!documentChanges.empty())
         {
-          _initialContainingBlockStyle = RenderStyle::ClonePtr(newStyle);
+          _initialContainingBlockStyle = css::ComputedStyle::ClonePtr(newStyle);
           // The used style may end up differing from the computed style due to propagation of properties from
           // elements.
           if (_renderView)
@@ -4620,7 +4628,7 @@ namespace krys::web
           }
           else
           {
-            _renderViewStyle = RenderStyle::ClonePtr(newStyle);
+            _renderViewStyle = css::ComputedStyle::ClonePtr(newStyle);
           }
         }
 
@@ -4783,15 +4791,15 @@ namespace krys::web
                                [&](const auto &entry) { return entry.get() == &element; });
   }
 
-  UniquePtr<RenderStyle> Document::StyleForElementIgnoringPendingStylesheets(
-    Element &element, const RenderStyle *parentStyle,
+  UniquePtr<css::ComputedStyle> Document::StyleForElementIgnoringPendingStylesheets(
+    Element &element, const css::ComputedStyle *parentStyle,
     const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     krys_debug_assert(&element.NodeDocument() == this);
     krys_debug_assert(!pseudoElementIdentifier || parentStyle);
     krys_debug_assert(css::PostResolutionCallbacksAreSuspended());
 
-    Maybe<RenderStyle> updatedDocumentStyle;
+    Maybe<css::ComputedStyle> updatedDocumentStyle;
     if (!parentStyle && _needsFullStyleRebuild)
     {
       updatedDocumentStyle.emplace(css::ResolveForDocument(*this));
@@ -4805,7 +4813,7 @@ namespace krys::web
     if (pseudoElementIdentifier)
     {
       auto type = pseudoElementIdentifier->Type;
-      if ((type == PseudoElementType::FirstLetter || type == PseudoElementType::FirstLine)
+      if ((type == css::PseudoElementType::FirstLetter || type == css::PseudoElementType::FirstLine)
           && elementStyle.Style && !css::SupportsFirstLineAndLetterPseudoElement(*elementStyle.Style))
       {
         return {};
@@ -5110,13 +5118,13 @@ namespace krys::web
     return *_exposedComputedCSSPropertyIds;
   }
 
-  Colour Document::ActiveLinkColor(const RenderStyle &style) const noexcept
+  Colour Document::ActiveLinkColor(const css::ComputedStyle &style) const noexcept
   {
     if (_activeLinkColor.IsValid())
     {
       return _activeLinkColor;
     }
-    return css::specified::ColorFromKeyword(css::ValueId::WebkitActivelink, StyleColorOptions(&style));
+    return css::specified::ColorFromKeyword(css::KeywordId::WebkitActivelink, StyleColorOptions(&style));
   }
 
   void Document::ResetLinkColor() noexcept
@@ -5129,17 +5137,19 @@ namespace krys::web
     _activeLinkColor = {};
   }
 
-  EnumSet<web::ColorScheme> Document::ResolvedColorScheme(const RenderStyle *style) const noexcept
+  EnumSet<css::computed::ColorSchemeValue>
+    Document::ResolvedColorScheme(const css::ComputedStyle *style) const noexcept
   {
     bool isNormal = !style || style->ColorScheme().IsNormal();
     return isNormal ? _colorScheme : style->ColorScheme().GetColorScheme();
   }
 
-  bool Document::UseDarkAppearance(const RenderStyle *style) const noexcept
+  bool Document::UseDarkAppearance(const css::ComputedStyle *style) const noexcept
   {
     auto colorScheme = ResolvedColorScheme(style);
 
-    if (colorScheme.contains(web::ColorScheme::Dark) && !colorScheme.contains(web::ColorScheme::Light))
+    if (colorScheme.contains(css::computed::ColorSchemeValue::Dark)
+        && !colorScheme.contains(css::computed::ColorSchemeValue::Light))
     {
       return true;
     }
@@ -5155,7 +5165,7 @@ namespace krys::web
       return pageUsesDarkAppearance;
     }
 
-    if (colorScheme.contains(web::ColorScheme::Dark))
+    if (colorScheme.contains(css::computed::ColorSchemeValue::Dark))
     {
       return pageUsesDarkAppearance;
     }
@@ -5163,7 +5173,7 @@ namespace krys::web
     return false;
   }
 
-  css::ColorOptions Document::StyleColorOptions(const RenderStyle *style) const noexcept
+  css::ColorOptions Document::StyleColorOptions(const css::ComputedStyle *style) const noexcept
   {
     auto options = css::ColorOptions {};
     if (GetSettings().UseSystemAppearance)
@@ -5179,7 +5189,7 @@ namespace krys::web
 
   void Document::ProcessColorScheme(DOMStringView colorSchemeString) noexcept
   {
-    EnumSet<web::ColorScheme> colorScheme;
+    EnumSet<css::computed::ColorSchemeValue> colorScheme;
     bool allowsTransformations = true;
     bool autoEncountered = false;
 
@@ -5201,11 +5211,11 @@ namespace krys::web
 
                                if (text::IsASCIICaselessEqual(key, u8"light"))
                                {
-                                 colorScheme.Add(web::ColorScheme::Light);
+                                 colorScheme.Add(css::computed::ColorSchemeValue::Light);
                                }
                                else if (text::IsASCIICaselessEqual(key, u8"dark"))
                                {
-                                 colorScheme.Add(web::ColorScheme::Dark);
+                                 colorScheme.Add(css::computed::ColorSchemeValue::Dark);
                                }
                                else if (text::IsASCIICaselessEqual(key, u8"only"))
                                {
@@ -5216,7 +5226,7 @@ namespace krys::web
     // A lone `only` is taken as `only light`.
     if (colorScheme.empty() && !allowsTransformations)
     {
-      colorScheme.Add(web::ColorScheme::Light);
+      colorScheme.Add(css::computed::ColorSchemeValue::Light);
     }
 
     _colorScheme = colorScheme;

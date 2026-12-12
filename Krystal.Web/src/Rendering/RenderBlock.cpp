@@ -22,6 +22,18 @@
  */
 
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
+#include "Krystal.Web/Css/Contain/Used/Containment.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
+#include "Krystal.Web/Css/CSS2/Used/Clear.hpp"
+#include "Krystal.Web/Css/CSS2/Used/Float.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
+#include "Krystal.Web/Css/Multicol/Computed/MulticolQueries.hpp"
+#include "Krystal.Web/Css/Position/Computed/PositionQueries.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
@@ -52,21 +64,19 @@
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Selection/LogicalSelectionOffsetCachesInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 
 namespace krys::web
 {
-  RenderBlock::RenderBlock(Type type, Element &element, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags,
-                           TypeSpecificFlags typeSpecificFlags) noexcept
+  RenderBlock::RenderBlock(Type type, Element &element, css::ComputedStyle &&style,
+                           EnumSet<TypeFlag> baseTypeFlags, TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderBox(type, element, krys::move(style), baseTypeFlags | TypeFlag::IsRenderBlock,
                   typeSpecificFlags)
   {
     krys_debug_assert(IsRenderBlock());
   }
 
-  RenderBlock::RenderBlock(Type type, Document &document, RenderStyle &&style,
+  RenderBlock::RenderBlock(Type type, Document &document, css::ComputedStyle &&style,
                            EnumSet<TypeFlag> baseTypeFlags, TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderBox(type, document, krys::move(style), baseTypeFlags | TypeFlag::IsRenderBlock,
                   typeSpecificFlags)
@@ -536,7 +546,7 @@ namespace krys::web
   {
     LayoutUnit logicalLeftOffset =
       Style().GetWritingMode().IsHorizontal() ? BorderLeft() + PaddingLeft() : BorderTop() + PaddingTop();
-    if (IsHorizontalWritingMode() && Style().ShouldPlaceVerticalScrollbarOnLeft())
+    if (IsHorizontalWritingMode() && css::computed::ShouldPlaceVerticalScrollbarOnLeft(Style()))
     {
       logicalLeftOffset += LayoutUnit(VerticalScrollbarWidth());
     }
@@ -547,7 +557,7 @@ namespace krys::web
   {
     LayoutUnit logicalRightOffset =
       Style().GetWritingMode().IsHorizontal() ? BorderLeft() + PaddingLeft() : BorderTop() + PaddingTop();
-    if (IsHorizontalWritingMode() && Style().ShouldPlaceVerticalScrollbarOnLeft())
+    if (IsHorizontalWritingMode() && css::computed::ShouldPlaceVerticalScrollbarOnLeft(Style()))
     {
       logicalRightOffset += LayoutUnit(VerticalScrollbarWidth());
     }
@@ -661,7 +671,7 @@ namespace krys::web
       auto isOutOfFlowPositionedWithSpecifiedHeight =
         IsOutOfFlowPositioned()
         && (!style.LogicalHeight().IsAuto()
-            || (!style.LogicalTop().IsAuto() && !style.LogicalBottom().IsAuto()));
+            || (!style.InsetBefore().IsAuto() && !style.InsetAfter().IsAuto()));
       if (isOutOfFlowPositionedWithSpecifiedHeight)
       {
         // Don't allow this to affect the block' size() member variable, since this
@@ -715,7 +725,7 @@ namespace krys::web
       while (true)
       {
         bool canHaveFirstLetterRenderer =
-          firstLetterBlock->Style().HasPseudoStyle(PseudoElementType::FirstLetter)
+          firstLetterBlock->Style().HasPseudoStyle(css::PseudoElementType::FirstLetter)
           && firstLetterBlock->CanHaveGeneratedChildren()
           && IsRenderBlockFlowOrRenderButton(*firstLetterBlock);
         if (canHaveFirstLetterRenderer)
@@ -741,7 +751,7 @@ namespace krys::web
     RenderBlock::FirstLetterAndContainer(RenderObject *skipThisAsFirstLetter) noexcept
   {
     // Don't recur
-    if (Style().GetPseudoElementType() == PseudoElementType::FirstLetter)
+    if (Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter)
     {
       return {};
     }
@@ -775,7 +785,7 @@ namespace krys::web
       }
       else if (current.IsFloatingOrOutOfFlowPositioned())
       {
-        if (current.Style().GetPseudoElementType() == PseudoElementType::FirstLetter)
+        if (current.Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter)
         {
           firstLetter = current.FirstChild();
           break;
@@ -791,7 +801,7 @@ namespace krys::web
       {
         return {};
       }
-      else if (current.Style().HasPseudoStyle(PseudoElementType::FirstLetter)
+      else if (current.Style().HasPseudoStyle(css::PseudoElementType::FirstLetter)
                && current.CanHaveGeneratedChildren())
       {
         // We found a lower-level node with first-letter, which supersedes the higher-level style
@@ -813,7 +823,7 @@ namespace krys::web
   }
 
   bool RenderBlock::EstablishesIndependentFormattingContextIgnoringDisplayType(
-    const RenderStyle &style) const noexcept
+    const css::ComputedStyle &style) const noexcept
   {
     if (!GetElement())
     {
@@ -823,16 +833,18 @@ namespace krys::web
 
     auto isBlockBoxWithPotentiallyScrollableOverflow = [&]
     {
-      return style.IsDisplayBlockLevel() && style.DoesDisplayGenerateBlockContainer()
-             && HasNonVisibleOverflow() && style.OverflowX() != css::computed::Overflow::Clip
+      return css::computed::IsBlockType(style.Display())
+             && css::computed::GeneratesBlockContainer(style.Display()) && HasNonVisibleOverflow()
+             && style.OverflowX() != css::computed::Overflow::Clip
              && style.OverflowX() != css::computed::Overflow::Visible;
     };
 
-    return style.IsFloating() || style.HasOutOfFlowPosition() || isBlockBoxWithPotentiallyScrollableOverflow()
-           || style.UsedContain().contains(css::computed::ContainValue::Layout)
+    return style.Floating() != css::computed::Float::None || css::IsOutOfFlow(style.Position())
+           || isBlockBoxWithPotentiallyScrollableOverflow()
+           || css::used::Contain(style).contains(css::computed::ContainValue::Layout)
            || style.ContainerType() != css::computed::ContainerType::Normal
-           || web::ShouldApplyPaintContainment(style, *GetElement())
-           || (style.IsDisplayBlockLevel() && !style.BlockStepSize().IsNone());
+           || css::used::ShouldApplyPaintContainment(style, *GetElement())
+           || (css::computed::IsBlockType(style.Display()) && !style.BlockStepSize().IsNone());
   }
 
   bool RenderBlock::EstablishesIndependentFormattingContext() const noexcept
@@ -861,7 +873,7 @@ namespace krys::web
     return false;
   }
 
-  TextRun RenderBlock::ConstructTextRun(utf8_stringview stringView, const RenderStyle &style,
+  TextRun RenderBlock::ConstructTextRun(utf8_stringview stringView, const css::ComputedStyle &style,
                                         ExpansionBehavior expansion, EnumSet<TextRunFlag> flags) noexcept
   {
     auto textDirection = text::TextDirection::LTR;
@@ -882,14 +894,14 @@ namespace krys::web
                     .ExpansionBehavior = expansion};
   }
 
-  TextRun RenderBlock::ConstructTextRun(const RenderText &text, const RenderStyle &style,
+  TextRun RenderBlock::ConstructTextRun(const RenderText &text, const css::ComputedStyle &style,
                                         ExpansionBehavior expansion) noexcept
   {
     return ConstructTextRun(utf8_stringview {text.Text()}, style, expansion);
   }
 
   TextRun RenderBlock::ConstructTextRun(const RenderText &text, size_t offset, size_t length,
-                                        const RenderStyle &style, ExpansionBehavior expansion) noexcept
+                                        const css::ComputedStyle &style, ExpansionBehavior expansion) noexcept
   {
     krys_debug_assert(offset + length <= text.Text().size());
     return ConstructTextRun(utf8_stringview {text.Text()}.substr(offset, length), style, expansion);
@@ -909,23 +921,24 @@ namespace krys::web
     {
       return true;
     }
-    return IsNonReplacedAtomicInlineLevelBox() || style.IsDisplayFlexibleOrGridFormattingContextBox()
+    return IsNonReplacedAtomicInlineLevelBox() || css::computed::IsFlexOrGridContainer(style.Display())
            || IsInFlowFlexChild() || IsRenderTable() || IsRenderTableCell() || IsRenderTableCaption()
            || IsFieldset() || IsDocumentElementRenderer() || IsRenderFragmentedFlow()
-           || IsLegacyRenderSVGForeignObject() || style.SpecifiesColumns()
+           || IsLegacyRenderSVGForeignObject() || css::computed::SpecifiesColumns(style)
            || style.ColumnSpan() == css::computed::ColumnSpan::All
            || style.Display() == css::computed::Display::FlowRoot
            || EstablishesIndependentFormattingContext();
   }
 
-  void RenderBlock::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
+  void RenderBlock::StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept
   {
-    const RenderStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
-    SetBlockLevelReplacedOrAtomicInline(newStyle.IsDisplayInlineType());
+    const css::ComputedStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
+    SetBlockLevelReplacedOrAtomicInline(css::computed::IsInlineType(newStyle.Display()));
     if (oldStyle)
     {
       RemoveOutOfFlowBoxesIfNeededOnStyleChange(*this, *oldStyle, newStyle);
-      if (IsLegend() && !oldStyle->IsFloating() && newStyle.IsFloating())
+      if (IsLegend() && oldStyle->Floating() == css::computed::Float::None
+          && newStyle.Floating() != css::computed::Float::None)
       {
         SetIsExcludedFromNormalLayout(false);
       }
@@ -933,7 +946,8 @@ namespace krys::web
     RenderBox::StyleWillChange(diff, newStyle);
   }
 
-  bool RenderBlock::ScrollbarWidthDidChange(const RenderStyle &oldStyle, const RenderStyle &newStyle,
+  bool RenderBlock::ScrollbarWidthDidChange(const css::ComputedStyle &oldStyle,
+                                            const css::ComputedStyle &newStyle,
                                             ScrollbarOrientation orientation) const noexcept
   {
     return (orientation == ScrollbarOrientation::Vertical ? IncludeVerticalScrollbarSize()
@@ -941,8 +955,8 @@ namespace krys::web
            && oldStyle.ScrollbarWidth() != newStyle.ScrollbarWidth();
   }
 
-  bool RenderBlock::PaddingBoxLogicaHeightChanged(const RenderStyle &oldStyle,
-                                                  const RenderStyle &newStyle) const noexcept
+  bool RenderBlock::PaddingBoxLogicaHeightChanged(const css::ComputedStyle &oldStyle,
+                                                  const css::ComputedStyle &newStyle) const noexcept
   {
     auto scrollbarHeightDidChange = [&](auto orientation)
     {
@@ -961,8 +975,8 @@ namespace krys::web
            || scrollbarHeightDidChange(ScrollbarOrientation::Vertical);
   }
 
-  bool RenderBlock::ContentBoxLogicalWidthChanged(const RenderStyle &oldStyle,
-                                                  const RenderStyle &newStyle) const noexcept
+  bool RenderBlock::ContentBoxLogicalWidthChanged(const css::ComputedStyle &oldStyle,
+                                                  const css::ComputedStyle &newStyle) const noexcept
   {
     if (newStyle.GetWritingMode().IsHorizontal())
     {
@@ -980,7 +994,7 @@ namespace krys::web
            || ScrollbarWidthDidChange(oldStyle, newStyle, ScrollbarOrientation::Horizontal);
   }
 
-  void RenderBlock::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderBlock::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBox::StyleDidChange(diff, oldStyle);
 
@@ -1238,7 +1252,7 @@ namespace krys::web
 
   void RenderBlock::AddVisualOverflowFromTheme() noexcept
   {
-    if (!Style().HasUsedAppearance())
+    if (!css::IsNativeAppearance(Style().UsedAppearance()))
     {
       return;
     }
@@ -1427,8 +1441,10 @@ namespace krys::web
       return;
     }
 
-    bool hasStaticBlockPosition = positionedChild.Style().HasStaticBlockPosition(IsHorizontalWritingMode());
-    bool hasStaticInlinePosition = positionedChild.Style().HasStaticInlinePosition(IsHorizontalWritingMode());
+    bool hasStaticBlockPosition =
+      css::computed::HasStaticBlockPosition(positionedChild.Style(), IsHorizontalWritingMode());
+    bool hasStaticInlinePosition =
+      css::computed::HasStaticInlinePosition(positionedChild.Style(), IsHorizontalWritingMode());
     if (!hasStaticBlockPosition && !hasStaticInlinePosition)
     {
       return;
@@ -1496,7 +1512,7 @@ namespace krys::web
     // should not incur a performance penalty.
     // Those in an inline box go by where its lines ended up, which can have changed without them.
     if (relayoutChildren == RelayoutChildren::Yes
-        || (outOfFlowBox.Style().HasStaticBlockPosition(IsHorizontalWritingMode())
+        || (css::computed::HasStaticBlockPosition(outOfFlowBox.Style(), IsHorizontalWritingMode())
             && outOfFlowBox.Parent() != this)
         || Is<RenderInline>(outOfFlowBox.Container()))
     {
@@ -2194,13 +2210,13 @@ namespace krys::web
       if (childBox.IsFloating() || childAvoidsFloats)
       {
         LayoutUnit floatTotalWidth = floatLeftWidth + floatRightWidth;
-        auto childUsedClear = RenderStyle::GetUsedClear(childBox);
-        if (childUsedClear == UsedClear::Left || childUsedClear == UsedClear::Both)
+        auto childUsedClear = css::used::Clear(childBox);
+        if (childUsedClear == css::used::ClearSide::Left || childUsedClear == css::used::ClearSide::Both)
         {
           maxLogicalWidth = std::max(floatTotalWidth, maxLogicalWidth);
           floatLeftWidth = 0_lu;
         }
-        if (childUsedClear == UsedClear::Right || childUsedClear == UsedClear::Both)
+        if (childUsedClear == css::used::ClearSide::Right || childUsedClear == css::used::ClearSide::Both)
         {
           maxLogicalWidth = std::max(floatTotalWidth, maxLogicalWidth);
           floatRightWidth = 0_lu;
@@ -2266,7 +2282,7 @@ namespace krys::web
 
       if (childBox.IsFloating())
       {
-        if (RenderStyle::GetUsedFloat(childBox) == UsedFloat::Left)
+        if (css::used::Float(childBox) == css::used::FloatSide::Left)
         {
           floatLeftWidth += logicalWidth;
         }
@@ -2537,7 +2553,7 @@ namespace krys::web
     {
       auto *layer = Layer();
       if (HasNonVisibleOverflow() && layer && layer->GetScrollableArea()
-          && Style().UsedVisibility() == css::computed::Visibility::Visible
+          && css::used::Visibility(Style()) == css::computed::Visibility::Visible
           && paintInfo.ShouldPaintWithinRoot(*this) && !paintInfo.PaintRootBackgroundOnly())
       {
         layer->GetScrollableArea()->PaintOverflowControls(paintInfo.Context(), paintInfo.PaintBehavior,
@@ -2651,7 +2667,7 @@ namespace krys::web
 
     // 1. paint background, borders etc
     if ((paintPhase == PaintPhase::BlockBackground || paintPhase == PaintPhase::ChildBlockBackground)
-        && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       if (HasVisibleBoxDecorations())
       {
@@ -2667,14 +2683,15 @@ namespace krys::web
       PaintExcludedChildrenInBorder(paintInfo, paintOffset);
     }
 
-    if (paintPhase == PaintPhase::Mask && Style().UsedVisibility() == css::computed::Visibility::Visible)
+    if (paintPhase == PaintPhase::Mask
+        && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       PaintMask(paintInfo, paintOffset);
       return;
     }
 
     if (paintPhase == PaintPhase::ClippingMask
-        && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       PaintClippingMask(paintInfo, paintOffset);
       return;
@@ -2693,7 +2710,7 @@ namespace krys::web
     scrolledOffset.MoveBy(-GetScrollPosition());
 
     if ((paintPhase == PaintPhase::BlockBackground || paintPhase == PaintPhase::ChildBlockBackground)
-        && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       PaintColumnRules(paintInfo, scrolledOffset);
     }
@@ -2734,7 +2751,7 @@ namespace krys::web
 
     // 5. paint outline.
     if ((paintPhase == PaintPhase::Outline || paintPhase == PaintPhase::SelfOutline) && HasOutline()
-        && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       // Don't paint focus ring for anonymous block continuation because the
       // inline element having outline-style:auto paints the whole focus ring.
@@ -2826,7 +2843,7 @@ namespace krys::web
     {
       switch (*type)
       {
-        case PseudoElementType::Backdrop:
+        case css::PseudoElementType::Backdrop:
           // If we're a ::backdrop pseudo-element, we should hit-test to the element that generated it.
           // This matches the behavior that other browsers have.
           for (auto &element : GetDocument().TopLayerElements())
@@ -2961,7 +2978,7 @@ namespace krys::web
   {
     if (ChildrenInline() && !IsRenderTable())
     {
-      if (Style().IsSkippedRootOrSkippedContent())
+      if (Style().UsedContentVisibility() != css::computed::ContentVisibility::Visible)
       {
         return false;
       }
@@ -3059,7 +3076,7 @@ namespace krys::web
     KRYS_NODISCARD bool IsChildHitTestCandidate(const RenderBox &box, HitTestSource source) noexcept
     {
       auto visibility =
-        source == HitTestSource::Script ? box.Style().Visibility() : box.Style().UsedVisibility();
+        source == HitTestSource::Script ? box.Style().Visibility() : css::used::Visibility(box.Style());
       return box.Height() && visibility == css::computed::Visibility::Visible && !box.IsOutOfFlowPositioned()
              && !box.IsRenderFragmentedFlow();
     }
@@ -3233,7 +3250,7 @@ namespace krys::web
   bool RenderBlock::ShouldPaintSelectionGaps() const noexcept
   {
     return SelectionState() != HighlightState::None
-           && Style().UsedVisibility() == css::computed::Visibility::Visible && IsSelectionRoot();
+           && css::used::Visibility(Style()) == css::computed::Visibility::Visible && IsSelectionRoot();
   }
 
   bool RenderBlock::IsSelectionRoot() const noexcept

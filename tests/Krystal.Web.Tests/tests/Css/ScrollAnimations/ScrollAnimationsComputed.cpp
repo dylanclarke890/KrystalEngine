@@ -72,9 +72,9 @@ namespace krys::web::css::tests
     CHECK(
       css::computed::SingleAnimationRange {css::keywords::Normal {}, css::keywords::Normal {}}.IsDefault());
 
-    CHECK(ConvertSingleAnimationRangeNameToValueId(css::computed::SingleAnimationRangeName::EntryCrossing)
-          == css::ValueId::EntryCrossing);
-    CHECK(ConvertValueIdToSingleAnimationRangeName(css::ValueId::Exit)
+    CHECK(ConvertSingleAnimationRangeNameToKeywordId(css::computed::SingleAnimationRangeName::EntryCrossing)
+          == css::KeywordId::EntryCrossing);
+    CHECK(ConvertKeywordIdToSingleAnimationRangeName(css::KeywordId::Exit)
           == css::computed::SingleAnimationRangeName::Exit);
     CHECK(ConvertRangeStringToSingleTimelineRangeName(u8"contain")
           == css::computed::SingleAnimationRangeName::Contain);

@@ -101,7 +101,7 @@ namespace krys::web::css::traits
       return krys::SwitchOn(*keyword, [](auto limit) { return specified::DynamicRangeLimit {limit}; });
     }
 
-    if (tokens.Peek().FunctionId() != ValueId::DynamicRangeLimitMix)
+    if (tokens.Peek().FunctionId() != KeywordId::DynamicRangeLimitMix)
     {
       return null;
     }

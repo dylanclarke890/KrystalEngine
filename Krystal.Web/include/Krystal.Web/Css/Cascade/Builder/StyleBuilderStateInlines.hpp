@@ -27,6 +27,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontPalette.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Css/Text/Computed/TextAutospace.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextSpacingTrim.hpp"
 #include "Krystal.Web/Css/Viewport/Computed/Zoom.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::css
 {
@@ -97,7 +97,7 @@ namespace krys::web::css
     ((fontCascade.*updates)(), ...);
   }
 
-  inline void StyleBuilderState::SetFontDescriptionKeywordSizeFromIdentifier(ValueId identifier) noexcept
+  inline void StyleBuilderState::SetFontDescriptionKeywordSizeFromIdentifier(KeywordId identifier) noexcept
   {
     if (_style.GetFontDescription().KeywordSizeAsIdentifier() == identifier)
     {

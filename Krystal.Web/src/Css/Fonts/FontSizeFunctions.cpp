@@ -29,13 +29,13 @@
 #include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include <array>
 #include <cmath>
 #include <limits>
@@ -90,11 +90,11 @@ namespace krys::web::css
 
     // Also clamp to a reasonable maximum to prevent insane font sizes from causing crashes on various
     // platforms. (I'm looking at you, Windows.)
-    return std::min(MaximumAllowedFontSize, zoomedSize);
+    return std::min(css::MaximumAllowedFontSize, zoomedSize);
   }
 
   ComputedFontSize ComputedFontSizeFromSpecifiedSize(float specifiedSize, bool isAbsoluteSize,
-                                                     bool useSVGZoomRules, const RenderStyle *style,
+                                                     bool useSVGZoomRules, const ComputedStyle *style,
                                                      const Document &document) noexcept
   {
     // The text zoom is part of the computed font size, and the `zoom` property only of the used one.
@@ -164,13 +164,13 @@ namespace krys::web::css
     {
       // Look up the entry in the table.
       int32 row = mediumSize - fontSizeTableMin;
-      int32 col = static_cast<int32>(keywordID) - static_cast<int32>(ValueId::XxSmall);
+      int32 col = static_cast<int32>(keywordID) - static_cast<int32>(KeywordId::XxSmall);
       return static_cast<float>(inQuirksMode ? quirksFontSizeTable[row][col] : strictFontSizeTable[row][col]);
     }
 
     // Value is outside the range of the table. Apply the scale factor instead.
     float minLogicalSize = std::max<float>(static_cast<float>(settings.MinimumLogicalFontSize), 1);
-    return std::max(fontSizeFactors[keywordID - static_cast<uint32>(ValueId::XxSmall)]
+    return std::max(fontSizeFactors[keywordID - static_cast<uint32>(KeywordId::XxSmall)]
                       * static_cast<float>(mediumSize),
                     minLogicalSize);
   }

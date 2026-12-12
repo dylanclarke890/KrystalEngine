@@ -32,7 +32,7 @@ namespace krys::web::css::tests
 
     auto current = ConvertPaint(*this, u8"currentcolor");
     CHECK(ContainsCurrentColor(current));
-    CHECK(Style.DisallowsFastPathInheritance());
+    CHECK(Style.DisallowsInheritanceFastPath());
 
     auto url = ConvertPaint(*this, u8"url(#gradient)");
     CHECK(url.IsUrl());

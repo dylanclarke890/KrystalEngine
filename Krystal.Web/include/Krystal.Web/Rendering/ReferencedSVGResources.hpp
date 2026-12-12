@@ -34,6 +34,11 @@
 #include "Krystal.Web/Infra/TagName.hpp"
 #include <utility>
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web::css::computed
 {
   struct FilterReference;
@@ -48,7 +53,6 @@ namespace krys::web
   class LegacyRenderSVGResourceClipper;
   class LegacyRenderSVGResourceContainer;
   class RenderElement;
-  class RenderStyle;
   class SVGElement;
   class SVGFilterElement;
 
@@ -71,7 +75,7 @@ namespace krys::web
 
     ~ReferencedSVGResources() noexcept;
 
-    KRYS_NODISCARD static SVGElementIdentifierAndTagPairs ReferencedSVGResourceIDs(const RenderStyle &,
+    KRYS_NODISCARD static SVGElementIdentifierAndTagPairs ReferencedSVGResourceIDs(const css::ComputedStyle &,
                                                                                    const Document &) noexcept;
 
     void UpdateReferencedResources(DocumentOrShadowRoot &, const SVGElementIdentifierAndTagPairs &) noexcept;

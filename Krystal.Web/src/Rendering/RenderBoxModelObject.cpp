@@ -27,6 +27,9 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Backgrounds/Computed/BackgroundsQueries.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/ImageObserver.hpp"
@@ -47,7 +50,6 @@
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
@@ -66,7 +68,7 @@ namespace krys::web
     }
   }
 
-  RenderBoxModelObject::RenderBoxModelObject(Type type, Element &element, RenderStyle &&style,
+  RenderBoxModelObject::RenderBoxModelObject(Type type, Element &element, css::ComputedStyle &&style,
                                              EnumSet<TypeFlag> baseTypeFlags,
                                              TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderLayerModelObject(type, element, krys::move(style), baseTypeFlags | TypeFlag::IsBoxModelObject,
@@ -75,7 +77,7 @@ namespace krys::web
     krys_debug_assert(IsRenderBoxModelObject());
   }
 
-  RenderBoxModelObject::RenderBoxModelObject(Type type, Document &document, RenderStyle &&style,
+  RenderBoxModelObject::RenderBoxModelObject(Type type, Document &document, css::ComputedStyle &&style,
                                              EnumSet<TypeFlag> baseTypeFlags,
                                              TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderLayerModelObject(type, document, krys::move(style), baseTypeFlags | TypeFlag::IsBoxModelObject,
@@ -125,7 +127,8 @@ namespace krys::web
     RenderLayerModelObject::WillBeDestroyed();
   }
 
-  void RenderBoxModelObject::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
+  void RenderBoxModelObject::StyleWillChange(css::StyleDifference diff,
+                                             const css::ComputedStyle &newStyle) noexcept
   {
     const auto *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
 
@@ -166,8 +169,8 @@ namespace krys::web
 
   bool RenderBoxModelObject::HasVisibleBoxDecorationStyle() const noexcept
   {
-    return Style().HasBackground() || Style().HasVisibleBorderDecoration() || Style().HasUsedAppearance()
-           || Style().HasBoxShadow();
+    return css::computed::HasBackground(Style()) || css::computed::HasVisibleBorderDecoration(Style())
+           || css::IsNativeAppearance(Style().UsedAppearance()) || !Style().BoxShadow().IsNone();
   }
 
   void RenderBoxModelObject::UpdateFromStyle() noexcept
@@ -178,7 +181,7 @@ namespace krys::web
     // we only check for bits that could possibly be set to true.
     const auto &styleToUse = Style();
     SetHasVisibleBoxDecorations(HasVisibleBoxDecorationStyle());
-    SetInline(styleToUse.IsDisplayInlineType());
+    SetInline(css::computed::IsInlineType(styleToUse.Display()));
     SetPositionState(styleToUse.Position());
     SetHorizontalWritingMode(styleToUse.GetWritingMode().IsHorizontal());
     SetPaintContainmentApplies(ShouldApplyPaintContainment());
@@ -1072,7 +1075,7 @@ namespace krys::web
            || HasHiddenBackface();
   }
 
-  void RenderBoxModelObject::ApplyTransform(TransformationMatrix &, const RenderStyle &, const RectF &,
+  void RenderBoxModelObject::ApplyTransform(TransformationMatrix &, const css::ComputedStyle &, const RectF &,
                                             EnumSet<css::TransformResolverOption>) const noexcept
   {
     // applyTransform() is only used through RenderLayer*, which only invokes this for RenderBox derived
@@ -1081,9 +1084,9 @@ namespace krys::web
     krys_debug_assert(false);
   }
 
-  void RenderBoxModelObject::RemoveOutOfFlowBoxesIfNeededOnStyleChange(RenderBlock &delegateBlock,
-                                                                       const RenderStyle &oldStyle,
-                                                                       const RenderStyle &newStyle) noexcept
+  void RenderBoxModelObject::RemoveOutOfFlowBoxesIfNeededOnStyleChange(
+    RenderBlock &delegateBlock, const css::ComputedStyle &oldStyle,
+    const css::ComputedStyle &newStyle) noexcept
   {
     auto wasContainingBlockForFixedContent = CanContainFixedPositionObjects(&oldStyle);
     auto wasContainingBlockForAbsoluteContent = CanContainAbsolutelyPositionedObjects(&oldStyle);
@@ -1205,12 +1208,8 @@ namespace krys::web
       return LayoutSize(positioningAreaSize.Width(), positioningAreaSize.Height());
     }
 
-    float intrinsicWidth = 0;
-    float intrinsicHeight = 0;
-    SizeF intrinsicRatio;
-    image->ComputeIntrinsicDimensions(this, intrinsicWidth, intrinsicHeight, intrinsicRatio);
-
-    LayoutSize resolvedSize {LayoutUnit(intrinsicWidth), LayoutUnit(intrinsicHeight)};
+    auto natural = image->NaturalDimensions(this);
+    LayoutSize resolvedSize {LayoutUnit(natural.Width), LayoutUnit(natural.Height)};
     LayoutSize minimumSize(resolvedSize.Width() > 0 ? 1 : 0, resolvedSize.Height() > 0 ? 1 : 0);
 
     if (scaleByUsedZoom == ScaleByUsedZoom::Yes)
@@ -1232,16 +1231,16 @@ namespace krys::web
     //   establishes the coordinate system for the 'background-position' property.
     if (resolvedSize.Width() > 0 || resolvedSize.Height() > 0)
     {
-      return ResolveAgainstIntrinsicWidthOrHeightAndRatio(positioningAreaSize, LayoutSize(intrinsicRatio),
+      return ResolveAgainstIntrinsicWidthOrHeightAndRatio(positioningAreaSize, LayoutSize(natural.Ratio),
                                                           resolvedSize.Width(), resolvedSize.Height());
     }
 
     // If the image has no intrinsic dimensions and has an intrinsic ratio the dimensions must be assumed to
     // be the largest dimensions at that ratio such that neither dimension exceeds the dimensions of the
     // rectangle that establishes the coordinate system for the 'background-position' property.
-    if (!intrinsicRatio.IsEmpty())
+    if (!natural.Ratio.IsEmpty())
     {
-      return ResolveAgainstIntrinsicRatio(positioningAreaSize, LayoutSize(intrinsicRatio));
+      return ResolveAgainstIntrinsicRatio(positioningAreaSize, LayoutSize(natural.Ratio));
     }
 
     // If the image has no intrinsic ratio either, then the dimensions must be assumed to be the rectangle
@@ -1397,7 +1396,7 @@ namespace krys::web
 
   bool RenderBoxModelObject::BorderObscuresBackground() const noexcept
   {
-    if (!Style().HasBorder())
+    if (!css::computed::HasBorder(Style()))
     {
       return false;
     }

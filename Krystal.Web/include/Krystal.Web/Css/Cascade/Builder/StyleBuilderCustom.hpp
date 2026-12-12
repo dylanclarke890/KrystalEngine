@@ -30,14 +30,17 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontSize.hpp"
+#include "Krystal.Web/Css/Lists/Computed/Counters.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterIncrement.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterReset.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterSet.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Properties/PropertySpecified.hpp"
 #include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
@@ -54,9 +57,6 @@
 #include "Krystal.Web/Css/WritingModes/Specified/WritingMode.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
 #include <algorithm>
 #include <cmath>
@@ -93,14 +93,15 @@ namespace krys::web::css
 
     /// @brief Applies what the system font @p keyword, set by a `font` shorthand such as `font: caption`,
     /// sets the longhand @p id to; returns false for the longhands it leaves at their initial value.
-    KRYS_NODISCARD static bool ApplySystemFont(PropertyId id, StyleBuilderState &, ValueId keyword) noexcept;
+    KRYS_NODISCARD static bool ApplySystemFont(PropertyId id, StyleBuilderState &,
+                                               KeywordId keyword) noexcept;
 
   private:
     static void ResetUsedZoom(StyleBuilderState &) noexcept;
 
     static void SetFontFamilies(StyleBuilderState &, computed::FontFamily) noexcept;
 
-    using CounterList = List<CounterDirective> CounterDirectiveLists::*;
+    using CounterList = computed::CounterDirectives computed::Counters::*;
 
     static void ApplyInitialCounter(StyleBuilderState &, CounterList) noexcept;
 
@@ -207,7 +208,7 @@ namespace krys::web::css
   inline void StyleBuilderCustom::ApplyInitialZoom(StyleBuilderState &builderState) noexcept
   {
     ResetUsedZoom(builderState);
-    builderState.SetZoom(ComputedStyle::InitialZoom());
+    builderState.SetZoom(css::computed::InitialZoom());
   }
 
   inline void StyleBuilderCustom::ApplyInheritZoom(StyleBuilderState &builderState) noexcept
@@ -272,7 +273,7 @@ namespace krys::web::css
 
   inline void StyleBuilderCustom::ApplyInitialWordSpacing(StyleBuilderState &builderState) noexcept
   {
-    builderState.Style().SetWordSpacing(ComputedStyle::InitialWordSpacing());
+    builderState.Style().SetWordSpacing(css::computed::InitialWordSpacing());
     builderState.SetFontDirty();
   }
 
@@ -292,7 +293,7 @@ namespace krys::web::css
 
   inline void StyleBuilderCustom::ApplyInitialLetterSpacing(StyleBuilderState &builderState) noexcept
   {
-    builderState.Style().SetLetterSpacing(ComputedStyle::InitialLetterSpacing());
+    builderState.Style().SetLetterSpacing(css::computed::InitialLetterSpacing());
     builderState.SetFontDirty();
   }
 
@@ -325,8 +326,8 @@ namespace krys::web::css
     // We need to adjust the size to account for the generic family change from monospace to non-monospace.
     if (fontDescription.UseFixedDefaultSize())
     {
-      if (ValueId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
-          sizeIdentifier != ValueId::Invalid)
+      if (KeywordId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
+          sizeIdentifier != KeywordId::Invalid)
       {
         builderState.SetFontDescriptionFontSize(
           css::FontSizeForKeyword(static_cast<uint32>(sizeIdentifier), false, builderState.GetDocument()));
@@ -357,8 +358,8 @@ namespace krys::web::css
 
     if (fontDescription.UseFixedDefaultSize() != oldFamilyUsedFixedDefaultSize)
     {
-      if (ValueId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
-          sizeIdentifier != ValueId::Invalid)
+      if (KeywordId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
+          sizeIdentifier != KeywordId::Invalid)
       {
         builderState.SetFontDescriptionFontSize(css::FontSizeForKeyword(
           static_cast<uint32>(sizeIdentifier), !oldFamilyUsedFixedDefaultSize, builderState.GetDocument()));
@@ -373,7 +374,7 @@ namespace krys::web::css
   }
 
   inline bool StyleBuilderCustom::ApplySystemFont(PropertyId id, StyleBuilderState &builderState,
-                                                  ValueId keyword) noexcept
+                                                  KeywordId keyword) noexcept
   {
     krys_debug_assert(parse_property::IsSystemFontShorthand(keyword));
     const auto &font = builderState.GetDocument()
@@ -394,12 +395,12 @@ namespace krys::web::css
         }
         return true;
       case PropertyId::FontSize:
-        builderState.SetFontDescriptionKeywordSizeFromIdentifier(ValueId::Invalid);
+        builderState.SetFontDescriptionKeywordSizeFromIdentifier(KeywordId::Invalid);
         builderState.SetFontDescriptionIsAbsoluteSize(true);
         if (font.Size >= 0)
         {
           builderState.SetFontDescriptionFontSize(
-            std::min(MaximumAllowedFontSize, static_cast<float>(font.Size)));
+            std::min(css::MaximumAllowedFontSize, static_cast<float>(font.Size)));
         }
         return true;
       case PropertyId::FontWeight: builderState.SetFontDescriptionWeight(font.Weight); return true;
@@ -410,17 +411,16 @@ namespace krys::web::css
   inline void StyleBuilderCustom::ApplyInitialCounter(StyleBuilderState &builderState,
                                                       CounterList list) noexcept
   {
-    if (!(builderState.Style().GetCounterDirectives().*list).empty())
+    if (!(builderState.Style().GetCounters().*list).empty())
     {
-      (builderState.Style().AccessCounterDirectives().*list).clear();
+      (builderState.Style().AccessCounters().*list).clear();
     }
   }
 
   inline void StyleBuilderCustom::ApplyInheritCounter(StyleBuilderState &builderState,
                                                       CounterList list) noexcept
   {
-    builderState.Style().AccessCounterDirectives().*list =
-      builderState.ParentStyle().GetCounterDirectives().*list;
+    builderState.Style().AccessCounters().*list = builderState.ParentStyle().GetCounters().*list;
   }
 
   inline void StyleBuilderCustom::ApplyValueCounter(StyleBuilderState &builderState, CounterList list,
@@ -433,17 +433,17 @@ namespace krys::web::css
       return;
     }
 
-    List<CounterDirective> directives;
+    computed::CounterDirectives directives;
     for (const auto &directive : *specified)
     {
       const auto &name = directive.Name.Value;
       auto counterValue = static_cast<int32>(ToComputed(directive.Value, builderState).Value);
-      auto existing = std::ranges::find(directives, name, &CounterDirective::Name);
+      auto existing = std::ranges::find(directives, name, &computed::CounterDirective::Name);
       if (existing == directives.end())
       {
         directives.push_back({.Name = name, .Value = counterValue});
       }
-      else if (list == &CounterDirectiveLists::Increment)
+      else if (list == &computed::Counters::Increment)
       {
         existing->Value = SaturatedSum(existing->Value, counterValue);
       }
@@ -454,62 +454,62 @@ namespace krys::web::css
         existing->Value = counterValue;
       }
     }
-    builderState.Style().AccessCounterDirectives().*list = krys::move(directives);
+    builderState.Style().AccessCounters().*list = krys::move(directives);
   }
 
   inline void StyleBuilderCustom::ApplyInitialCounterIncrement(StyleBuilderState &builderState) noexcept
   {
-    ApplyInitialCounter(builderState, &CounterDirectiveLists::Increment);
+    ApplyInitialCounter(builderState, &computed::Counters::Increment);
   }
 
   inline void StyleBuilderCustom::ApplyInheritCounterIncrement(StyleBuilderState &builderState) noexcept
   {
-    ApplyInheritCounter(builderState, &CounterDirectiveLists::Increment);
+    ApplyInheritCounter(builderState, &computed::Counters::Increment);
   }
 
   inline void
     StyleBuilderCustom::ApplyValueCounterIncrement(StyleBuilderState &builderState,
                                                    const specified::CounterIncrement &value) noexcept
   {
-    ApplyValueCounter(builderState, &CounterDirectiveLists::Increment, value.Value);
+    ApplyValueCounter(builderState, &computed::Counters::Increment, value.Value);
   }
 
   inline void StyleBuilderCustom::ApplyInitialCounterReset(StyleBuilderState &builderState) noexcept
   {
-    ApplyInitialCounter(builderState, &CounterDirectiveLists::Reset);
+    ApplyInitialCounter(builderState, &computed::Counters::Reset);
   }
 
   inline void StyleBuilderCustom::ApplyInheritCounterReset(StyleBuilderState &builderState) noexcept
   {
-    ApplyInheritCounter(builderState, &CounterDirectiveLists::Reset);
+    ApplyInheritCounter(builderState, &computed::Counters::Reset);
   }
 
   inline void StyleBuilderCustom::ApplyValueCounterReset(StyleBuilderState &builderState,
                                                          const specified::CounterReset &value) noexcept
   {
-    ApplyValueCounter(builderState, &CounterDirectiveLists::Reset, value.Value);
+    ApplyValueCounter(builderState, &computed::Counters::Reset, value.Value);
   }
 
   inline void StyleBuilderCustom::ApplyInitialCounterSet(StyleBuilderState &builderState) noexcept
   {
-    ApplyInitialCounter(builderState, &CounterDirectiveLists::Set);
+    ApplyInitialCounter(builderState, &computed::Counters::Set);
   }
 
   inline void StyleBuilderCustom::ApplyInheritCounterSet(StyleBuilderState &builderState) noexcept
   {
-    ApplyInheritCounter(builderState, &CounterDirectiveLists::Set);
+    ApplyInheritCounter(builderState, &computed::Counters::Set);
   }
 
   inline void StyleBuilderCustom::ApplyValueCounterSet(StyleBuilderState &builderState,
                                                        const specified::CounterSet &value) noexcept
   {
-    ApplyValueCounter(builderState, &CounterDirectiveLists::Set, value.Value);
+    ApplyValueCounter(builderState, &computed::Counters::Set, value.Value);
   }
 
   inline void StyleBuilderCustom::ApplyInitialFontSize(StyleBuilderState &builderState) noexcept
   {
     auto fontDescription = builderState.GetFontDescription();
-    float size = css::FontSizeForKeyword(static_cast<uint32>(ValueId::Medium),
+    float size = css::FontSizeForKeyword(static_cast<uint32>(KeywordId::Medium),
                                          fontDescription.UseFixedDefaultSize(), builderState.GetDocument());
 
     if (size < 0)
@@ -517,7 +517,7 @@ namespace krys::web::css
       return;
     }
 
-    fontDescription.SetKeywordSizeFromIdentifier(ValueId::Medium);
+    fontDescription.SetKeywordSizeFromIdentifier(KeywordId::Medium);
     builderState.SetFontSize(fontDescription, size);
     builderState.SetFontDescription(krys::move(fontDescription));
   }
@@ -555,7 +555,7 @@ namespace krys::web::css
 
   inline float StyleBuilderCustom::DetermineRubyTextSizeMultiplier(StyleBuilderState &builderState) noexcept
   {
-    if (!builderState.Style().IsInterCharacterRubyPosition())
+    if (builderState.Style().RubyPosition() != css::computed::RubyPosition::InterCharacter)
     {
       return 0.5f;
     }
@@ -638,7 +638,7 @@ namespace krys::web::css
                                                      const specified::FontSize &value) noexcept
   {
     auto &fontDescription = builderState.GetFontDescription();
-    builderState.SetFontDescriptionKeywordSizeFromIdentifier(ValueId::Invalid);
+    builderState.SetFontDescriptionKeywordSizeFromIdentifier(KeywordId::Invalid);
 
     float parentSize = builderState.ParentStyle().GetFontDescription().SpecifiedSize;
     bool parentIsAbsoluteSize = builderState.ParentStyle().GetFontDescription().IsAbsoluteSize;
@@ -654,7 +654,7 @@ namespace krys::web::css
       [&](keywords::Math) { return relativeToParent(DetermineMathDepthScale(builderState) * parentSize); },
       [&](keywords::InternalRubyText)
       { return relativeToParent(DetermineRubyTextSizeMultiplier(builderState) * parentSize); },
-      [&]<ValueId C>(KeywordValueConstant<C>)
+      [&]<KeywordId C>(Keyword<C>)
       {
         builderState.SetFontDescriptionIsAbsoluteSize(false);
         builderState.SetFontDescriptionKeywordSizeFromIdentifier(C);
@@ -675,7 +675,7 @@ namespace krys::web::css
       return;
     }
 
-    builderState.SetFontDescriptionFontSize(std::min(MaximumAllowedFontSize, size));
+    builderState.SetFontDescriptionFontSize(std::min(css::MaximumAllowedFontSize, size));
   }
 
   // For the color property, "currentcolor" is actually the inherited computed color.
@@ -685,15 +685,15 @@ namespace krys::web::css
     auto color = ToComputed<computed::Color>(value, builderState);
     builderState.Style().SetColor(color.ResolveColor(builderState.ParentStyle().Color()));
 
-    builderState.Style().SetDisallowsFastPathInheritance();
+    builderState.Style().SetDisallowsInheritanceFastPath();
     builderState.Style().SetHasExplicitlySetColor(builderState.IsAuthorOrigin());
   }
 
   inline void StyleBuilderCustom::ApplyInitialColor(StyleBuilderState &builderState) noexcept
   {
-    builderState.Style().SetColor(ComputedStyle::InitialColor());
+    builderState.Style().SetColor(css::computed::InitialColor());
 
-    builderState.Style().SetDisallowsFastPathInheritance();
+    builderState.Style().SetDisallowsInheritanceFastPath();
     builderState.Style().SetHasExplicitlySetColor(builderState.IsAuthorOrigin());
   }
 
@@ -701,7 +701,7 @@ namespace krys::web::css
   {
     builderState.Style().SetColor(builderState.ParentStyle().Color());
 
-    builderState.Style().SetDisallowsFastPathInheritance();
+    builderState.Style().SetDisallowsInheritanceFastPath();
     builderState.Style().SetHasExplicitlySetColor(builderState.IsAuthorOrigin());
   }
 

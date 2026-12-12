@@ -1150,9 +1150,9 @@ namespace krys::web
 
     auto style = css::MutableStyleProperties::Create();
     (void)style->SetProperty(css::PropertyId::Direction,
-                             direction == WritingDirection::LeftToRight   ? css::ValueId::Ltr
-                             : direction == WritingDirection::RightToLeft ? css::ValueId::Rtl
-                                                                          : css::ValueId::Inherit);
+                             direction == WritingDirection::LeftToRight   ? css::KeywordId::Ltr
+                             : direction == WritingDirection::RightToLeft ? css::KeywordId::Rtl
+                                                                          : css::KeywordId::Inherit);
     ApplyParagraphStyleToSelection(style.get(), EditAction::SetBlockWritingDirection);
   }
 

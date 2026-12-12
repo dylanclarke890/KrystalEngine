@@ -42,7 +42,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const HueRotate &) const noexcept = default;
   };
 
-  using HueRotateFunction = FunctionNotation<ValueId::HueRotate, HueRotate>;
+  using HueRotateFunction = FunctionNotation<KeywordId::HueRotate, HueRotate>;
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(HueRotate, Value)
 }

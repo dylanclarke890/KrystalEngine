@@ -27,6 +27,7 @@
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Node.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
@@ -46,7 +47,6 @@
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
@@ -582,7 +582,7 @@ namespace krys::web
     }
 
     newChild->SetNeedsLayoutAndPreferredWidthsUpdate();
-    auto isOutOfFlowBox = newChild->Style().HasOutOfFlowPosition();
+    auto isOutOfFlowBox = css::IsOutOfFlow(newChild->Style().Position());
     if (!isOutOfFlowBox)
     {
       parent.SetNeedsPreferredWidthsUpdate();
@@ -779,17 +779,17 @@ namespace krys::web
   }
 
   void RenderTreeBuilder::NormalizeTreeAfterStyleChange(RenderElement &renderer,
-                                                        RenderStyle &oldStyle) noexcept
+                                                        css::ComputedStyle &oldStyle) noexcept
   {
     if (!renderer.Parent())
     {
       return;
     }
 
-    bool wasFloating = oldStyle.IsFloating();
-    bool wasOutOfFlowPositioned = oldStyle.HasOutOfFlowPosition();
-    bool isFloating = renderer.Style().IsFloating();
-    bool isOutOfFlowPositioned = renderer.Style().HasOutOfFlowPosition();
+    bool wasFloating = oldStyle.Floating() != css::computed::Float::None;
+    bool wasOutOfFlowPositioned = css::IsOutOfFlow(oldStyle.Position());
+    bool isFloating = renderer.Style().Floating() != css::computed::Float::None;
+    bool isOutOfFlowPositioned = css::IsOutOfFlow(renderer.Style().Position());
     bool startsAffectingParent = false;
     bool noLongerAffectsParent = false;
     auto handleFragmentedFlowStateChange = [&]
@@ -1071,7 +1071,8 @@ namespace krys::web
     Maybe<bool> shouldAllChildrenBeInline;
     for (auto *current = blockParent->FirstChild(); current; current = current->NextSibling())
     {
-      if (current->Style().IsFloating() || current->Style().HasOutOfFlowPosition())
+      if (current->Style().Floating() != css::computed::Float::None
+          || css::IsOutOfFlow(current->Style().Position()))
       {
         continue;
       }
@@ -1420,7 +1421,7 @@ namespace krys::web
 
   RenderPtr<RenderBox>
     RenderTreeBuilder::CreateAnonymousBoxWithSameTypeAndWithStyle(const RenderBox &renderer,
-                                                                  const RenderStyle &style) noexcept
+                                                                  const css::ComputedStyle &style) noexcept
   {
     if (Is<RenderTableCell>(renderer))
     {

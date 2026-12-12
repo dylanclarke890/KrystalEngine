@@ -46,10 +46,10 @@
 
 namespace krys::web::css::parse_property
 {
-  bool IsAnimationRangeKeyword(ValueId id) noexcept
+  bool IsAnimationRangeKeyword(KeywordId id) noexcept
   {
-    return IdentMatches<ValueId::Normal, ValueId::Cover, ValueId::Contain, ValueId::Entry, ValueId::Exit,
-                        ValueId::EntryCrossing, ValueId::ExitCrossing>(id);
+    return IdentMatches<KeywordId::Normal, KeywordId::Cover, KeywordId::Contain, KeywordId::Entry,
+                        KeywordId::Exit, KeywordId::EntryCrossing, KeywordId::ExitCrossing>(id);
   }
 
   namespace

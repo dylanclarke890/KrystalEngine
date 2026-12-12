@@ -241,11 +241,11 @@ namespace krys::web
       return *_height;
     }
 
-    KRYS_NODISCARD bool IsReplaced(const RenderStyle * = nullptr) const noexcept final;
+    KRYS_NODISCARD bool IsReplaced(const css::ComputedStyle * = nullptr) const noexcept final;
 
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &) noexcept override;
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept override;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&) noexcept override;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept override;
 
   private:
     void OnInsert() noexcept override;

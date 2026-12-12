@@ -52,7 +52,7 @@ namespace krys::web::html
   protected:
     explicit ProgressShadowElement(Document &) noexcept;
 
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &) noexcept override;
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept override;
   };
 
   /// @brief The `::-webkit-progress-inner-element` part, rendered as a `RenderProgress`.
@@ -66,9 +66,9 @@ namespace krys::web::html
     KRYS_NODISCARD static Ref<ProgressInnerElement> Create(Document &) noexcept;
 
   private:
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&) noexcept override;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept override;
 
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &) noexcept override;
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept override;
   };
 
   /// @brief The `::-webkit-progress-bar` part.

@@ -27,22 +27,40 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css::computed
 {
+  /// @brief The scroll container a `scroll()` timeline follows.
+  // https://drafts.csswg.org/scroll-animations-1/#typedef-scroller
+  enum class Scroller : uint8
+  {
+    Nearest,
+    Root,
+    Self,
+  };
+
+  consteval auto EnumKeywords(Scroller) noexcept
+  {
+    return KeywordTable<Scroller>({
+      {Scroller::Nearest, KeywordId::Nearest},
+      {Scroller::Root, KeywordId::Root},
+      {Scroller::Self, KeywordId::Self},
+    });
+  }
+
   // <scroll()> = scroll( [ <scroller> || <axis> ]? )
   // https://www.w3.org/TR/scroll-animations-1/#funcdef-scroll
   struct ScrollFunctionParameters
   {
-    web::Scroller Scroller;
+    css::computed::Scroller Scroller;
     ScrollAxis Axis;
 
     KRYS_NODISCARD bool operator==(const ScrollFunctionParameters &) const noexcept = default;
   };
 
-  using ScrollFunction = FunctionNotation<ValueId::Scroll, ScrollFunctionParameters>;
+  using ScrollFunction = FunctionNotation<KeywordId::Scroll, ScrollFunctionParameters>;
 }
 
 namespace krys::web::css::traits

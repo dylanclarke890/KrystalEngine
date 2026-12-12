@@ -26,7 +26,6 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys
 {

@@ -24,11 +24,12 @@
  */
 
 #include "Krystal.Web/Css/Resolution/StyleChange.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 
 namespace krys::web::css
 {
-  EnumSet<StyleChange> DetermineChanges(const RenderStyle &s1, const RenderStyle &s2) noexcept
+  EnumSet<StyleChange> DetermineChanges(const ComputedStyle &s1, const ComputedStyle &s2) noexcept
   {
     EnumSet<StyleChange> result;
 
@@ -36,13 +37,13 @@ namespace krys::web::css
     {
       result.Add(StyleChange::NonInherited);
     }
-    if (!s1.NonFastPathInheritedEqual(s2))
+    if (!s1.InheritedEqual(s2))
     {
       result.Add(StyleChange::Inherited);
     }
-    if (!s1.FastPathInheritedEqual(s2))
+    if (!s1.InheritedEqualFastPath(s2))
     {
-      result.Add(StyleChange::FastPathInherited);
+      result.Add(StyleChange::InheritedFastPath);
     }
 
     if (!s1.DescendantAffectingNonInheritedPropertiesEqual(s2))
@@ -63,7 +64,8 @@ namespace krys::web::css
         return false;
       }
       // Spanning in ignored for floating and out-of-flow boxes.
-      return s1.IsFloating() != s2.IsFloating() || s1.HasOutOfFlowPosition() != s2.HasOutOfFlowPosition();
+      return (s1.Floating() != css::computed::Float::None) != (s2.Floating() != css::computed::Float::None)
+             || css::IsOutOfFlow(s1.Position()) != css::IsOutOfFlow(s2.Position());
     };
 
     auto needsRendererUpdate = [&]
@@ -72,8 +74,8 @@ namespace krys::web::css
       {
         return true;
       }
-      if (s1.HasPseudoStyle(PseudoElementType::FirstLetter)
-          != s2.HasPseudoStyle(PseudoElementType::FirstLetter))
+      if (s1.HasPseudoStyle(css::PseudoElementType::FirstLetter)
+          != s2.HasPseudoStyle(css::PseudoElementType::FirstLetter))
       {
         return true;
       }
@@ -83,7 +85,8 @@ namespace krys::web::css
       }
       // When text-combine is on, we use RenderCombineText, otherwise RenderText.
       // https://bugs.webkit.org/show_bug.cgi?id=55069
-      if (s1.HasTextCombine() != s2.HasTextCombine())
+      if ((s1.TextCombine() != css::computed::TextCombineUpright::None)
+          != (s2.TextCombine() != css::computed::TextCombineUpright::None))
       {
         return true;
       }

@@ -27,7 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Align/Computed/Internals/PackedAlignment.hpp"
-#include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
 
 namespace krys::web::css::computed
 {
@@ -35,7 +35,7 @@ namespace krys::web::css::computed
     ResolveSelfAlignment(const AlignmentParts &parts, Maybe<StyleSelfAlignmentData> valueForDefault) noexcept;
 
   /// @brief The base of `align-self`, `justify-self`, `align-items` and `justify-items`.
-  template <ValueId... Cs>
+  template <KeywordId... Cs>
   struct SelfAlignment : PackedAlignment<Cs...>
   {
     using Base = SelfAlignment;

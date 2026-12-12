@@ -141,7 +141,7 @@ namespace krys::web::css
     }
 
     /// @brief Sets @p property to @p identifier as a UA sheet would, so it may be one authors can't write.
-    bool SetProperty(PropertyId property, ValueId identifier,
+    bool SetProperty(PropertyId property, KeywordId identifier,
                      IsImportant important = IsImportant::No) noexcept;
 
     /// @brief Sets @p property to the number @p value with @p unit, as a UA sheet would.

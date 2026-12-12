@@ -185,7 +185,7 @@ namespace krys::web::tests
     CHECK(description.Families.size() == 1);
     CHECK(description.FirstFamily() == null);
     CHECK(description.KeywordSize == 0);
-    CHECK(description.KeywordSizeAsIdentifier() == css::ValueId::Invalid);
+    CHECK(description.KeywordSizeAsIdentifier() == css::KeywordId::Invalid);
     CHECK(description.FontKerning == Kerning::Auto);
 
     SECTION("relative weights")
@@ -203,12 +203,12 @@ namespace krys::web::tests
 
     SECTION("keyword sizes")
     {
-      description.SetKeywordSizeFromIdentifier(css::ValueId::XxSmall);
+      description.SetKeywordSizeFromIdentifier(css::KeywordId::XxSmall);
       CHECK(description.KeywordSize == 1);
-      description.SetKeywordSizeFromIdentifier(css::ValueId::XxxLarge);
+      description.SetKeywordSizeFromIdentifier(css::KeywordId::XxxLarge);
       CHECK(description.KeywordSize == 8);
-      CHECK(description.KeywordSizeAsIdentifier() == css::ValueId::XxxLarge);
-      description.SetKeywordSizeFromIdentifier(css::ValueId::Invalid);
+      CHECK(description.KeywordSizeAsIdentifier() == css::KeywordId::XxxLarge);
+      description.SetKeywordSizeFromIdentifier(css::KeywordId::Invalid);
       CHECK(description.KeywordSize == 0);
     }
 

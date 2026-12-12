@@ -48,9 +48,9 @@ namespace krys::web::css
   consteval auto EnumKeywords(ScrollbarWidth) noexcept
   {
     return KeywordTable<ScrollbarWidth>({
-      {ScrollbarWidth::Auto, ValueId::Auto},
-      {ScrollbarWidth::Thin, ValueId::Thin},
-      {ScrollbarWidth::None, ValueId::None},
+      {ScrollbarWidth::Auto, KeywordId::Auto},
+      {ScrollbarWidth::Thin, KeywordId::Thin},
+      {ScrollbarWidth::None, KeywordId::None},
     });
   }
 }

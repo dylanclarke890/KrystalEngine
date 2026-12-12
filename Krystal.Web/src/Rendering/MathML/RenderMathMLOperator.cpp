@@ -26,12 +26,12 @@
  */
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLOperator.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLOperatorElement.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -43,7 +43,7 @@ namespace krys::web
   }
 
   RenderMathMLOperator::RenderMathMLOperator(web::MathMLOperatorElement &element,
-                                             RenderStyle &&style) noexcept
+                                             css::ComputedStyle &&style) noexcept
       : RenderMathMLToken(Type::MathMLOperator, element, krys::move(style))
   {
     UpdateTokenContent();
@@ -327,7 +327,8 @@ namespace krys::web
     return IsStretchy() || (TextContent() && IsLargeOperatorInDisplayStyle()) || TextContent() == MinusSign;
   }
 
-  void RenderMathMLOperator::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderMathMLOperator::StyleDidChange(css::StyleDifference diff,
+                                            const css::ComputedStyle *oldStyle) noexcept
   {
     RenderMathMLBlock::StyleDidChange(diff, oldStyle);
     _mathOperator.Reset(Style());

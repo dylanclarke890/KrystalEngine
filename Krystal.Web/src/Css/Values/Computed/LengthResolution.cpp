@@ -24,6 +24,8 @@
 
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Conditional/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
@@ -39,8 +41,6 @@
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web::css
@@ -55,7 +55,7 @@ namespace krys::web::css
   }
 
   static double LengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis logicalAxis, const SizeF &size,
-                                                           const RenderStyle *style) noexcept
+                                                           const ComputedStyle *style) noexcept
   {
     if (!style)
     {
@@ -80,7 +80,7 @@ namespace krys::web::css
       return 0;
     }
 
-    return LengthOfViewportPhysicalAxisForLogicalAxis(logicalAxis, size, rootElement->GetRenderStyle());
+    return LengthOfViewportPhysicalAxisForLogicalAxis(logicalAxis, size, rootElement->BoxStyle());
   }
 
   double ComputeUnzoomedNonCalcLengthDouble(double value, LengthUnit lengthUnit, PropertyId propertyToCompute,
@@ -246,7 +246,7 @@ namespace krys::web::css
   }
 
   /// @brief The used line height @p lineHeight of @p style without the zoom its font is at.
-  static double UnzoomedLineHeight(double lineHeight, const RenderStyle &style) noexcept
+  static double UnzoomedLineHeight(double lineHeight, const ComputedStyle &style) noexcept
   {
     return lineHeight / style.GetFontDescription().UsedZoomFactor;
   }
@@ -584,7 +584,7 @@ namespace krys::web::css
     return value * conversionData.Zoom();
   }
 
-  bool EqualForLengthResolution(const RenderStyle &styleA, const RenderStyle &styleB) noexcept
+  bool EqualForLengthResolution(const ComputedStyle &styleA, const ComputedStyle &styleB) noexcept
   {
     // These properties affect results of `ComputeNonCalcLengthDouble` above.
 

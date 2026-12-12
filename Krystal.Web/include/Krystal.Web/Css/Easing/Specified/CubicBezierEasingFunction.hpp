@@ -44,7 +44,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD constexpr bool operator==(const CubicBezierEasingParameters &) const noexcept = default;
   };
 
-  using CubicBezierEasingFunction = FunctionNotation<ValueId::CubicBezier, CubicBezierEasingParameters>;
+  using CubicBezierEasingFunction = FunctionNotation<KeywordId::CubicBezier, CubicBezierEasingParameters>;
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(CubicBezierEasingParameters, Value)
 }

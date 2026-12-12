@@ -34,6 +34,8 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
+#include "Krystal.Web/Css/Scrollbars/Used/ScrollbarColor.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 
@@ -80,7 +82,7 @@ namespace krys::web
     ScrollPosition _scrollPosition;
 
   public:
-    RenderListBox(HTMLSelectElement &element, RenderStyle &&style) noexcept;
+    RenderListBox(HTMLSelectElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderListBox() noexcept override;
 
@@ -161,7 +163,7 @@ namespace krys::web
                        Element **stopElement = nullptr,
                        ScrollIsAnimated animated = ScrollIsAnimated::No) noexcept override;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void ComputeIntrinsicLogicalWidths(LayoutUnit &minLogicalWidth,
                                        LayoutUnit &maxLogicalWidth) const noexcept override;
@@ -253,7 +255,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool ShouldPlaceVerticalScrollbarOnLeft() const noexcept final
     {
-      return Style().ShouldPlaceVerticalScrollbarOnLeft();
+      return css::computed::ShouldPlaceVerticalScrollbarOnLeft(Style());
     }
 
     KRYS_NODISCARD bool UseDarkAppearanceForScrollbars() const noexcept final;
@@ -267,7 +269,7 @@ namespace krys::web
 
     KRYS_NODISCARD Maybe<ScrollbarColor> ScrollbarColorStyle() const noexcept final
     {
-      return Style().UsedScrollbarColor();
+      return css::used::ScrollbarColor(Style());
     }
 
 #pragma endregion

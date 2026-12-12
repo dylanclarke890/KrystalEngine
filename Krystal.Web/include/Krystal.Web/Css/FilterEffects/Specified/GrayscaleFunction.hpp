@@ -42,7 +42,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Grayscale &) const noexcept = default;
   };
 
-  using GrayscaleFunction = FunctionNotation<ValueId::Grayscale, Grayscale>;
+  using GrayscaleFunction = FunctionNotation<KeywordId::Grayscale, Grayscale>;
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(Grayscale, Value)
 }

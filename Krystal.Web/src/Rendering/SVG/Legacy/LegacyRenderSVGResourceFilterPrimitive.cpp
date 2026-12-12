@@ -27,7 +27,7 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilterPrimitive.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFEDiffuseLightingElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFEDropShadowElement.hpp"
@@ -39,7 +39,7 @@
 namespace krys::web
 {
   LegacyRenderSVGResourceFilterPrimitive::LegacyRenderSVGResourceFilterPrimitive(
-    SVGFilterPrimitiveStandardAttributes &filterPrimitiveElement, RenderStyle &&style) noexcept
+    SVGFilterPrimitiveStandardAttributes &filterPrimitiveElement, css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGHiddenContainer(Type::LegacySVGResourceFilterPrimitive, filterPrimitiveElement,
                                        krys::move(style))
   {
@@ -52,7 +52,7 @@ namespace krys::web
   }
 
   void LegacyRenderSVGResourceFilterPrimitive::StyleDidChange(css::StyleDifference diff,
-                                                              const RenderStyle *oldStyle) noexcept
+                                                              const css::ComputedStyle *oldStyle) noexcept
   {
     LegacyRenderSVGHiddenContainer::StyleDidChange(diff, oldStyle);
 

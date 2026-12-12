@@ -21,8 +21,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(EmptyCells) noexcept
   {
     return KeywordTable<EmptyCells>({
-      {EmptyCells::Show, ValueId::Show},
-      {EmptyCells::Hide, ValueId::Hide},
+      {EmptyCells::Show, KeywordId::Show},
+      {EmptyCells::Hide, KeywordId::Hide},
     });
   }
 }

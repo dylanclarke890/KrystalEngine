@@ -42,6 +42,7 @@
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   struct StyleResolutionContext;
   struct Styleable;
 }
@@ -53,7 +54,6 @@ namespace krys::web
   class AnimationTimeline;
   class Document;
   class KeyframeEffect;
-  class RenderStyle;
 
   /// @brief An animation: it plays an animation effect, and gives it its time from a timeline.
   /// @see https://drafts.csswg.org/web-animations-1/#animations
@@ -426,7 +426,7 @@ namespace krys::web
     KRYS_NODISCARD Seconds TimeToNextTick() const noexcept;
 
     /// @brief Applies the animation's effect to @p targetStyle.
-    EnumSet<AnimationImpact> Resolve(RenderStyle &targetStyle,
+    EnumSet<AnimationImpact> Resolve(css::ComputedStyle &targetStyle,
                                      const css::StyleResolutionContext &resolutionContext,
                                      EndpointInclusiveActiveInterval endpointInclusiveActiveInterval =
                                        EndpointInclusiveActiveInterval::No) noexcept;

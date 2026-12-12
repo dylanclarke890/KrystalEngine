@@ -26,14 +26,14 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRect.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Svg/Elements/SVGRectElement.hpp"
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
 
 namespace krys::web
 {
-  LegacyRenderSVGRect::LegacyRenderSVGRect(SVGRectElement &element, RenderStyle &&style) noexcept
+  LegacyRenderSVGRect::LegacyRenderSVGRect(SVGRectElement &element, css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGShape(Type::LegacySVGRect, element, krys::move(style))
   {
   }
@@ -90,7 +90,7 @@ namespace krys::web
             boundingBoxSize);
 
     auto strokeBoundingBox = _fillBoundingBox;
-    if (style.HasStroke())
+    if (!style.Stroke().IsNone())
     {
       strokeBoundingBox.Inflate(StrokeWidth() / 2);
     }
@@ -111,7 +111,7 @@ namespace krys::web
 
   void LegacyRenderSVGRect::StrokeShape(GraphicsContext &context) const noexcept
   {
-    if (!Style().HasStroke() || !Style().StrokeWidth().IsPossiblyPositive())
+    if (Style().Stroke().IsNone() || !Style().StrokeWidth().IsPossiblyPositive())
     {
       return;
     }

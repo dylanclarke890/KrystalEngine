@@ -22,9 +22,9 @@ namespace krys::web::css
   consteval auto EnumKeywords(UserDrag) noexcept
   {
     return KeywordTable<UserDrag>({
-      {UserDrag::Auto, ValueId::Auto},
-      {UserDrag::None, ValueId::None},
-      {UserDrag::Element, ValueId::Element},
+      {UserDrag::Auto, KeywordId::Auto},
+      {UserDrag::None, KeywordId::None},
+      {UserDrag::Element, KeywordId::Element},
     });
   }
 }

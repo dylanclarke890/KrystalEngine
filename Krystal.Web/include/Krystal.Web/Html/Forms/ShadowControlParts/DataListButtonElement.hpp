@@ -67,6 +67,6 @@ namespace krys::web::html
   private:
     KRYS_NODISCARD Maybe<css::UnadjustedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                         const RenderStyle *shadowHostStyle) noexcept override;
+                         const css::ComputedStyle *shadowHostStyle) noexcept override;
   };
 }

@@ -32,11 +32,10 @@
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
-#include "Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp"
+#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 
 namespace krys::web
 {
-  struct BorderValue;
   enum class CollapsedBorderSide : uint8;
   class HTMLTableCellElement;
   class RenderTable;
@@ -79,9 +78,9 @@ namespace krys::web
     mutable Maybe<LayoutUnit> _orthogonalCellContentIntrinsicHeight;
 
   public:
-    RenderTableCell(Element &element, RenderStyle &&style) noexcept;
+    RenderTableCell(Element &element, css::ComputedStyle &&style) noexcept;
 
-    RenderTableCell(Document &document, RenderStyle &&style) noexcept;
+    RenderTableCell(Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderTableCell() noexcept override;
 
@@ -223,13 +222,15 @@ namespace krys::web
     /// @brief The table's writing mode, which table layout always uses.
     KRYS_NODISCARD WritingMode TableWritingMode() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningTableStart() const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderAdjoiningTableStart() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningTableEnd() const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderAdjoiningTableEnd() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningCellBefore(const RenderTableCell &cell) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &
+      BorderAdjoiningCellBefore(const RenderTableCell &cell) const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningCellAfter(const RenderTableCell &cell) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &
+      BorderAdjoiningCellAfter(const RenderTableCell &cell) const noexcept;
 
 #if KRYS_DEBUG
     KRYS_NODISCARD bool IsFirstOrLastCellInRow() const noexcept;
@@ -252,16 +253,16 @@ namespace krys::web
       return _isComputingPreferredSize;
     }
 
-    KRYS_NODISCARD CollapsedBorderValue
+    KRYS_NODISCARD CollapsedBorder
       CollapsedStartBorder(IncludeBorderColor includeColor = IncludeBorderColor::Yes) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue
+    KRYS_NODISCARD CollapsedBorder
       CollapsedEndBorder(IncludeBorderColor includeColor = IncludeBorderColor::Yes) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue
+    KRYS_NODISCARD CollapsedBorder
       CollapsedBeforeBorder(IncludeBorderColor includeColor = IncludeBorderColor::Yes) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue
+    KRYS_NODISCARD CollapsedBorder
       CollapsedAfterBorder(IncludeBorderColor includeColor = IncludeBorderColor::Yes) const noexcept;
 
     KRYS_NODISCARD utf8_stringview RenderName() const noexcept override
@@ -282,10 +283,10 @@ namespace krys::web
     void PaintBoxDecorations(PaintInfo &, const LayoutPoint &) noexcept override;
 
     /// @brief Adds the cell's collapsed borders not yet in @p borderValues.
-    void CollectBorderValues(List<CollapsedBorderValue> &borderValues) const noexcept;
+    void CollectBorderValues(List<CollapsedBorder> &borderValues) const noexcept;
 
     /// @brief Sorts @p borderValues from the lowest precedence to the highest.
-    static void SortBorderValues(List<CollapsedBorderValue> &borderValues) noexcept;
+    static void SortBorderValues(List<CollapsedBorder> &borderValues) noexcept;
 
     KRYS_NODISCARD Maybe<RepaintRects>
       ComputeVisibleRectsInContainer(const RepaintRects &rects, const RenderLayerModelObject *container,
@@ -299,7 +300,7 @@ namespace krys::web
       LocalRectsForRepaint(RepaintOutlineBounds repaintOutlineBounds) const noexcept override;
 
   private:
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void ComputePreferredLogicalWidths() noexcept override;
 
@@ -343,31 +344,30 @@ namespace krys::web
 
     KRYS_NODISCARD bool HasEndBorderAdjoiningTable() const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue
+    KRYS_NODISCARD CollapsedBorder
       ComputeCollapsedStartBorder(IncludeBorderColor includeColor) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue
-      ComputeCollapsedEndBorder(IncludeBorderColor includeColor) const noexcept;
+    KRYS_NODISCARD CollapsedBorder ComputeCollapsedEndBorder(IncludeBorderColor includeColor) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue
+    KRYS_NODISCARD CollapsedBorder
       ComputeCollapsedBeforeBorder(IncludeBorderColor includeColor) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue
+    KRYS_NODISCARD CollapsedBorder
       ComputeCollapsedAfterBorder(IncludeBorderColor includeColor) const noexcept;
 
     KRYS_NODISCARD css::computed::PreferredSize
       LogicalWidthFromColumns(RenderTableCol *firstColForThisCell,
                               const css::computed::PreferredSize &widthFromStyle) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue EmptyBorder() const noexcept;
+    KRYS_NODISCARD CollapsedBorder EmptyBorder() const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue CachedCollapsedLeftBorder(WritingMode writingMode) const noexcept;
+    KRYS_NODISCARD CollapsedBorder CachedCollapsedLeftBorder(WritingMode writingMode) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue CachedCollapsedRightBorder(WritingMode writingMode) const noexcept;
+    KRYS_NODISCARD CollapsedBorder CachedCollapsedRightBorder(WritingMode writingMode) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue CachedCollapsedTopBorder(WritingMode writingMode) const noexcept;
+    KRYS_NODISCARD CollapsedBorder CachedCollapsedTopBorder(WritingMode writingMode) const noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue CachedCollapsedBottomBorder(WritingMode writingMode) const noexcept;
+    KRYS_NODISCARD CollapsedBorder CachedCollapsedBottomBorder(WritingMode writingMode) const noexcept;
 
     KRYS_NODISCARD const HTMLTableCellElement *TableCellElement() const noexcept;
 

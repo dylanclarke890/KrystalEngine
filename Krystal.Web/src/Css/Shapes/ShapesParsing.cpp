@@ -35,7 +35,7 @@ namespace krys::web::css::parse_property
 {
   Maybe<specified::BorderRadius> ConsumeRound(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    if (!ConsumeIdent<ValueId::Round>(tokens))
+    if (!ConsumeIdent<KeywordId::Round>(tokens))
     {
       return specified::BorderRadius::DefaultValue();
     }

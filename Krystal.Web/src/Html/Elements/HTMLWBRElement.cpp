@@ -38,7 +38,7 @@ namespace krys::web
     return Downcast<RenderLineBreak>(HTMLElement::Renderer());
   }
 
-  RenderPtr<RenderElement> HTMLWBRElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> HTMLWBRElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<RenderLineBreak>(*this, krys::move(style));
   }

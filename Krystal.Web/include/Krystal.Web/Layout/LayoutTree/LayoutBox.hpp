@@ -36,8 +36,8 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Layout/LayoutUnits.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web
@@ -109,7 +109,7 @@ namespace krys::web::layout
     public:
       layout::CellSpan TableCellSpan;
       Maybe<LayoutUnit> ColumnWidth;
-      UniquePtr<RenderStyle> FirstLineStyle;
+      UniquePtr<css::ComputedStyle> FirstLineStyle;
       RefPtr<const LayoutShape> Shape;
     };
 
@@ -124,7 +124,7 @@ namespace krys::web::layout
     // Either first anonymous block box child or simple anonymous block container (e.g flex item).
     bool _isAnonymousTextIndentCandidateForIntegration : 1 {false};
 
-    RenderStyle _style;
+    css::ComputedStyle _style;
 
     CheckedPtr<ElementBox> _parent;
 
@@ -391,14 +391,15 @@ namespace krys::web::layout
 
     KRYS_NODISCARD bool IsOverflowVisible() const noexcept;
 
-    void UpdateStyle(RenderStyle &&newStyle, UniquePtr<RenderStyle> &&newFirstLineStyle) noexcept;
+    void UpdateStyle(css::ComputedStyle &&newStyle,
+                     UniquePtr<css::ComputedStyle> &&newFirstLineStyle) noexcept;
 
-    KRYS_NODISCARD const RenderStyle &Style() const noexcept
+    KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept
     {
       return _style;
     }
 
-    KRYS_NODISCARD const RenderStyle &FirstLineStyle() const noexcept
+    KRYS_NODISCARD const css::ComputedStyle &FirstLineStyle() const noexcept
     {
       return HasRareData() && RareData().FirstLineStyle ? *RareData().FirstLineStyle : _style;
     }
@@ -444,8 +445,8 @@ namespace krys::web::layout
     KRYS_NODISCARD UniquePtr<Box> RemoveFromParent() noexcept;
 
   protected:
-    Box(ElementAttributes elementAttributes, RenderStyle &&style, UniquePtr<RenderStyle> &&firstLineStyle,
-        EnumSet<BaseTypeFlag> baseTypeFlags) noexcept;
+    Box(ElementAttributes elementAttributes, css::ComputedStyle &&style,
+        UniquePtr<css::ComputedStyle> &&firstLineStyle, EnumSet<BaseTypeFlag> baseTypeFlags) noexcept;
 
   private:
     KRYS_NODISCARD bool HasRareData() const noexcept

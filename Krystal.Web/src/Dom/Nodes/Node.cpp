@@ -1,7 +1,11 @@
 ﻿#include "Krystal.Web/Dom/Nodes/Node.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
+#include "Krystal.Web/Css/UI/Used/UserModify.hpp"
+#include "Krystal.Web/Css/UI/Used/UserSelect.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeAncestorIterator.hpp"
@@ -33,8 +37,6 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Svg/Elements/SVGUseElement.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 #include <tuple>
@@ -542,7 +544,7 @@ namespace krys::web
     return DynamicDowncast<web::RenderBox>(_renderer);
   }
 
-  const RenderStyle *Node::GetRenderStyle() const noexcept
+  const css::ComputedStyle *Node::BoxStyle() const noexcept
   {
     auto *renderer = Renderer();
     if (!renderer)
@@ -552,12 +554,12 @@ namespace krys::web
     return &renderer->Style();
   }
 
-  const RenderStyle *Node::ComputedStyle() noexcept
+  const css::ComputedStyle *Node::ComputedStyle() noexcept
   {
     return ComputedStyle(null);
   }
 
-  const RenderStyle *
+  const css::ComputedStyle *
     Node::ComputedStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     auto composedParent = ShareRefPtr(ParentElementInComposedTree());
@@ -639,17 +641,17 @@ namespace krys::web
   namespace
   {
     KRYS_NODISCARD Node::Editability
-      ComputeEditabilityFromComputedStyle(const RenderStyle &style,
+      ComputeEditabilityFromComputedStyle(const css::ComputedStyle &style,
                                           Node::UserSelectAllTreatment treatment) noexcept
     {
       // `user-select: all` content is selected as one unit, so editing treats it as read-only.
       if (treatment == Node::UserSelectAllTreatment::NotEditable
-          && style.UsedUserSelect() == css::computed::UserSelect::All)
+          && css::used::UserSelect(style) == css::computed::UserSelect::All)
       {
         return Node::Editability::ReadOnly;
       }
 
-      switch (style.UsedUserModify())
+      switch (css::used::UserModify(style))
       {
         case css::computed::UserModify::ReadOnly:               return Node::Editability::ReadOnly;
         case css::computed::UserModify::ReadWrite:              return Node::Editability::CanEditRichly;
@@ -659,7 +661,7 @@ namespace krys::web
     }
   }
 
-  Node::Editability Node::ComputeEditabilityWithStyle(const RenderStyle *incomingStyle,
+  Node::Editability Node::ComputeEditabilityWithStyle(const css::ComputedStyle *incomingStyle,
                                                       UserSelectAllTreatment treatment,
                                                       ShouldUpdateStyle shouldUpdateStyle) const noexcept
   {
@@ -685,7 +687,7 @@ namespace krys::web
 
     // The style given, or the document's, or that of the node's element (a text node's is its parent's in the
     // composed tree), resolved for the purpose if the element has none.
-    auto *style = [&]() -> const RenderStyle *
+    auto *style = [&]() -> const css::ComputedStyle *
     {
       if (incomingStyle)
       {
@@ -693,7 +695,7 @@ namespace krys::web
       }
       if (IsDocumentNode())
       {
-        return GetRenderStyle();
+        return BoxStyle();
       }
       auto *element = DynamicDowncast<Element>(*this);
       if (!element)
@@ -750,11 +752,11 @@ namespace krys::web
 
     if (auto *renderer = Renderer())
     {
-      const RenderStyle &style = renderer->Style();
+      const css::ComputedStyle &style = renderer->Style();
 
       // A selection can start in `user-select: none` content, but on a draggable element, dragging wins.
       if (style.UserDrag() == css::computed::UserDrag::Element
-          && style.UsedUserSelect() == css::computed::UserSelect::None)
+          && css::used::UserSelect(style) == css::computed::UserSelect::None)
       {
         return false;
       }

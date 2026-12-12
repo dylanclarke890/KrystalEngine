@@ -4,6 +4,7 @@
 #include "Krystal.Web/Css/Contain/Computed/ContainerName.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContentVisibility.hpp"
+#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -27,7 +28,7 @@ namespace krys::web::css::tests
     auto list = Convert<Contain, PropertyId::Contain>(u8"inline-size layout");
     CHECK(list == Contain {ContainValue::InlineSize, ContainValue::Layout});
     CHECK(Serialised(list) == "inline-size layout");
-    CHECK(css::FromValueId<ContainValue>(css::ToValueId(ContainValue::Paint)) == ContainValue::Paint);
+    CHECK(css::FromKeywordId<ContainValue>(css::ToKeywordId(ContainValue::Paint)) == ContainValue::Paint);
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style container queries' keywords", "[Style][Values][Contain]")
@@ -36,8 +37,8 @@ namespace krys::web::css::tests
 
     auto containRoundTrips = []<typename T>(std::initializer_list<T> values)
     {
-      return std::ranges::all_of(values,
-                                 [](T value) { return css::FromValueId<T>(css::ToValueId(value)) == value; });
+      return std::ranges::all_of(values, [](T value)
+                                 { return css::FromKeywordId<T>(css::ToKeywordId(value)) == value; });
     };
 
     SECTION("container-name")
@@ -82,5 +83,24 @@ namespace krys::web::css::tests
           == ContentVisibility::Visible);
     CHECK(css::Blend(ContentVisibility::Visible, ContentVisibility::Auto, BlendingContext {0.6, true})
           == ContentVisibility::Auto);
+  }
+
+  TEST_CASE("Used containment", "[Style][Values][Contain]")
+  {
+    using css::computed::ContainerType;
+    using css::computed::ContainValue;
+    css::computed::Contain paint {krys::EnumSet<ContainValue> {ContainValue::Paint}};
+    CHECK(css::used::Contain(paint, ContainerType::Normal) == paint);
+
+    auto size = css::used::Contain(paint, ContainerType::Size);
+    CHECK(size.contains(ContainValue::Paint));
+    CHECK(size.contains(ContainValue::Style));
+    CHECK(size.contains(ContainValue::Size));
+    CHECK_FALSE(size.contains(ContainValue::InlineSize));
+
+    auto inlineSize = css::used::Contain(css::keywords::None {}, ContainerType::InlineSize);
+    CHECK(inlineSize.contains(ContainValue::InlineSize));
+    CHECK(inlineSize.contains(ContainValue::Style));
+    CHECK_FALSE(inlineSize.contains(ContainValue::Size));
   }
 }

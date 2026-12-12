@@ -26,11 +26,11 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css::specified
 {
@@ -39,6 +39,26 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
+  /// @brief How a background or mask layer repeats along one axis.
+  // https://drafts.csswg.org/css-backgrounds-3/#typedef-repetition
+  enum class FillRepeat : uint8
+  {
+    Repeat,
+    NoRepeat,
+    Round,
+    Space,
+  };
+
+  consteval auto EnumKeywords(FillRepeat) noexcept
+  {
+    return KeywordTable<FillRepeat>({
+      {FillRepeat::Repeat, KeywordId::Repeat},
+      {FillRepeat::NoRepeat, KeywordId::NoRepeat},
+      {FillRepeat::Round, KeywordId::Round},
+      {FillRepeat::Space, KeywordId::Space},
+    });
+  }
+
   // <repeat-style> = repeat-x@(alias=[repeat no-repeat]) | repeat-y@(alias=[no-repeat repeat]) | [repeat |
   // space | round | no-repeat]{1,2} https://www.w3.org/TR/css-backgrounds-3/#typedef-repeat-style
   struct RepeatStyle

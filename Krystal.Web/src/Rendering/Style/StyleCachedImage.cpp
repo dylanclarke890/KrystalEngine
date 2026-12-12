@@ -1,30 +1,6 @@
-﻿/*
- * Copyright (C) 2000 Lars Knoll (knoll@kde.org)
- *           (C) 2000 Antti Koivisto (koivisto@kde.org)
- *           (C) 2000 Dirk Mueller (mueller@kde.org)
- * Copyright (C) 2003-2023 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#include "Krystal.Web/Rendering/Style/StyleCachedImage.hpp"
+﻿#include "Krystal.Web/Rendering/Style/StyleCachedImage.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceRequest.hpp"
 #include "Krystal.Web/Rendering/ReferencedSVGResources.hpp"
@@ -37,28 +13,28 @@
 namespace krys::web
 {
   Ref<StyleCachedImage> StyleCachedImage::Create(css::computed::Url url, CSSOMStringAtom initiatorType,
-                                                 CachedResourceHandle<CachedImage> cachedImage,
+                                                 CachedResourceHandle<CachedImage> resource,
                                                  float scaleFactor) noexcept
   {
-    return AdoptRef(*new StyleCachedImage(krys::move(url), krys::move(initiatorType), krys::move(cachedImage),
-                                          scaleFactor));
+    return AdoptRef(
+      *new StyleCachedImage(krys::move(url), krys::move(initiatorType), krys::move(resource), scaleFactor));
   }
 
-  Ref<StyleCachedImage> StyleCachedImage::CopyOverridingScaleFactor(StyleCachedImage &other,
+  Ref<StyleCachedImage> StyleCachedImage::CopyOverridingScaleFactor(StyleCachedImage &image,
                                                                     float scaleFactor) noexcept
   {
-    if (other._scaleFactor == scaleFactor)
+    if (image._scaleFactor == scaleFactor)
     {
-      return ShareRef(other);
+      return ShareRef(image);
     }
-    return StyleCachedImage::Create(other._url, other._initiatorType, other._cachedImage, scaleFactor);
+    return Create(image._url, image._initiatorType, image._resource, scaleFactor);
   }
 
   StyleCachedImage::StyleCachedImage(css::computed::Url url, CSSOMStringAtom initiatorType,
-                                     CachedResourceHandle<CachedImage> cachedImage,
-                                     float scaleFactor) noexcept
-      : StyleImage {Type::CachedImage}, _url {krys::move(url)}, _initiatorType {krys::move(initiatorType)},
-        _isPending {!cachedImage}, _scaleFactor {scaleFactor}, _cachedImage {krys::move(cachedImage)}
+                                     CachedResourceHandle<CachedImage> resource, float scaleFactor) noexcept
+      : StyleImage {Kind::Url}, _url {krys::move(url)}, _initiatorType {krys::move(initiatorType)},
+        _scaleFactor {scaleFactor}, _resource {krys::move(resource)},
+        _requested {static_cast<bool>(_resource)}
   {
   }
 
@@ -66,229 +42,150 @@ namespace krys::web
 
   bool StyleCachedImage::Equals(const StyleImage &other) const noexcept
   {
-    const auto *otherCachedImage = DynamicDowncast<StyleCachedImage>(other);
-    return otherCachedImage && Equals(*otherCachedImage);
+    const auto *image = DynamicDowncast<StyleCachedImage>(other);
+    return image && Equals(*image);
   }
 
   bool StyleCachedImage::Equals(const StyleCachedImage &other) const noexcept
   {
-    if (&other == this)
+    if (this == &other)
     {
       return true;
     }
-    if (_scaleFactor != other._scaleFactor)
-    {
-      return false;
-    }
-    if (_url == other._url)
-    {
-      return true;
-    }
-    if (_cachedImage && _cachedImage == other._cachedImage)
-    {
-      return true;
-    }
-    return false;
+    // The same URL, or two URLs that the loader gave the same resource.
+    bool sameImage = _url == other._url || (_resource && _resource == other._resource);
+    return sameImage && _scaleFactor == other._scaleFactor;
   }
 
-  css::computed::Url StyleCachedImage::Url() const noexcept
+  css::specified::Image StyleCachedImage::ToSpecified(const css::ComputedStyle &style) const noexcept
   {
-    return _url;
+    return css::specified::Image {css::specified::ImageUrl {
+      .Location = css::ToSpecified<css::specified::Url>(_url, style),
+      .InitiatorType = _initiatorType,
+    }};
   }
 
-  LegacyRenderSVGResourceContainer *
-    StyleCachedImage::UncheckedRenderSVGResource(DocumentOrShadowRoot &treeScope,
-                                                 const DOMStringAtom &fragment) const noexcept
-  {
-    auto *renderSVGResource = ReferencedSVGResources::ReferencedRenderResource(treeScope, fragment);
-    _isRenderSVGResource = renderSVGResource != nullptr;
-    return renderSVGResource;
-  }
-
-  LegacyRenderSVGResourceContainer *
-    StyleCachedImage::UncheckedRenderSVGResource(const RenderElement *renderer) const noexcept
-  {
-    if (!renderer)
-    {
-      return nullptr;
-    }
-
-    if (!_url.Resolved.String().contains(u8'#'))
-    {
-      _isRenderSVGResource = false;
-      return nullptr;
-    }
-
-    if (!_cachedImage)
-    {
-      auto fragmentIdentifier =
-        SVGURIReference::FragmentIdentifierFromIRIString(_url, renderer->GetDocument());
-      return UncheckedRenderSVGResource(renderer->TreeScopeForSVGReferences(), fragmentIdentifier);
-    }
-
-    auto *image = DynamicDowncast<SVGImage>(_cachedImage->GetImage());
-    if (!image)
-    {
-      return nullptr;
-    }
-
-    auto rootElement = image->RootElement();
-    if (!rootElement)
-    {
-      return nullptr;
-    }
-
-    return UncheckedRenderSVGResource(rootElement->TreeScopeForSVGReferences(),
-                                      DOMStringAtom(_url.Resolved.FragmentIdentifier()));
-  }
-
-  LegacyRenderSVGResourceContainer *
-    StyleCachedImage::LegacyRenderSVGResource(const RenderElement *renderer) const noexcept
-  {
-    if (_isRenderSVGResource && !*_isRenderSVGResource)
-    {
-      return nullptr;
-    }
-    return UncheckedRenderSVGResource(renderer);
-  }
-
-  bool StyleCachedImage::IsRenderSVGResource(const RenderElement *renderer) const noexcept
-  {
-    return LegacyRenderSVGResource(renderer);
-  }
+#pragma region Loading
 
   void StyleCachedImage::Load(CachedResourceLoader &loader, const ResourceLoaderOptions &options) noexcept
   {
-    krys_debug_assert(_isPending);
-    _isPending = false;
+    krys_debug_assert_msg(!_requested, "The image is already requested.");
     krys_debug_assert(loader.GetDocument());
+    _requested = true;
 
-    ResourceLoaderOptions loadOptions = options;
-    css::specified::ApplyModifiersToLoaderOptions(_url.Modifiers, loadOptions);
-
-    CachedResourceRequest request(net::ResourceRequest(_url.Resolved), loadOptions);
+    auto requestOptions = options;
+    css::specified::ApplyModifiersToLoaderOptions(_url.Modifiers, requestOptions);
+    CachedResourceRequest request {net::ResourceRequest {_url.Resolved}, requestOptions};
     request.SetInitiatorType(_initiatorType.View().empty() ? CachedResourceRequestInitiatorTypes::CSS
                                                            : _initiatorType.View());
-    auto requested = loader.RequestImage(krys::move(request));
-    _cachedImage = requested ? *requested : CachedResourceHandle<CachedImage>();
-  }
-
-  WrappedImagePtr StyleCachedImage::Data() const noexcept
-  {
-    return _cachedImage.get();
-  }
-
-  CachedImage *StyleCachedImage::GetCachedImage() const noexcept
-  {
-    return _cachedImage.get();
-  }
-
-  css::specified::Image StyleCachedImage::ToSpecified(const RenderStyle &style) const noexcept
-  {
-    return css::specified::Image {css::specified::ImageUrl {
-      .Location = css::ToSpecified<css::specified::Url>(_url, style), .InitiatorType = _initiatorType}};
-  }
-
-  bool StyleCachedImage::CanRender(const RenderElement *renderer, float multiplier) const noexcept
-  {
-    if (IsRenderSVGResource(renderer))
+    if (auto resource = loader.RequestImage(krys::move(request)))
     {
-      return true;
+      _resource = *resource;
     }
-    if (!_cachedImage)
-    {
-      return false;
-    }
-    return _cachedImage->CanRender(renderer, multiplier);
-  }
-
-  bool StyleCachedImage::IsPending() const noexcept
-  {
-    return _isPending;
   }
 
   bool StyleCachedImage::IsLoaded(const RenderElement *renderer) const noexcept
   {
-    if (IsRenderSVGResource(renderer))
+    if (SVGResource(renderer))
     {
       return true;
     }
-    if (!_cachedImage)
-    {
-      return false;
-    }
-    return !_cachedImage->IsLoading();
+    return _resource && !_resource->IsLoading();
   }
 
   bool StyleCachedImage::ErrorOccurred() const noexcept
   {
-    if (!_cachedImage)
-    {
-      return false;
-    }
-    return _cachedImage->ErrorOccurred();
+    return _resource && _resource->ErrorOccurred();
   }
 
-  SizeF StyleCachedImage::ImageSize(const RenderElement *renderer, float multiplier) const noexcept
+  bool StyleCachedImage::HasImage() const noexcept
   {
-    if (IsRenderSVGResource(renderer))
+    return _resource && _resource->HasImage();
+  }
+
+  bool StyleCachedImage::UsesDataProtocol() const noexcept
+  {
+    return _url.Resolved.ProtocolIsData();
+  }
+
+#pragma endregion
+
+#pragma region Clients
+
+  // The resource tells its clients when it changes; a renderer is one through its image client.
+
+  void StyleCachedImage::AddClient(RenderElement &renderer) noexcept
+  {
+    krys_debug_assert_msg(_requested, "Clients are added once the image is requested.");
+    if (_resource)
     {
-      return _containerSize;
+      _resource->AddClient(renderer.GetCachedImageClient());
     }
-    if (!_cachedImage)
+  }
+
+  void StyleCachedImage::RemoveClient(RenderElement &renderer) noexcept
+  {
+    krys_debug_assert_msg(_requested, "Clients are removed once the image is requested.");
+    if (_resource)
     {
-      return {};
+      _resource->RemoveClient(renderer.GetCachedImageClient());
     }
-    return SizeF(_cachedImage->ImageSizeForRenderer(renderer, multiplier)) / _scaleFactor;
+  }
+
+  bool StyleCachedImage::HasClient(RenderElement &renderer) const noexcept
+  {
+    krys_debug_assert_msg(_requested, "Clients are looked up once the image is requested.");
+    return _resource && _resource->HasClient(renderer.GetCachedImageClient());
+  }
+
+#pragma endregion
+
+#pragma region Sizing
+
+  bool StyleCachedImage::UsesImageContainerSize() const noexcept
+  {
+    return _resource && _resource->UsesImageContainerSize();
   }
 
   bool StyleCachedImage::ImageHasRelativeWidth() const noexcept
   {
-    if (!_cachedImage)
-    {
-      return false;
-    }
-    return _cachedImage->ImageHasRelativeWidth();
+    return _resource && _resource->ImageHasRelativeWidth();
   }
 
   bool StyleCachedImage::ImageHasRelativeHeight() const noexcept
   {
-    if (!_cachedImage)
-    {
-      return false;
-    }
-    return _cachedImage->ImageHasRelativeHeight();
+    return _resource && _resource->ImageHasRelativeHeight();
   }
 
-  void StyleCachedImage::ComputeIntrinsicDimensions(const RenderElement *renderer, float &intrinsicWidth,
-                                                    float &intrinsicHeight, SizeF &intrinsicRatio) noexcept
+  ImageNaturalDimensions StyleCachedImage::NaturalDimensions(const RenderElement *renderer) const noexcept
   {
-    // In case of an SVG resource, we should return the container size.
-    if (IsRenderSVGResource(renderer))
+    ImageNaturalDimensions dimensions;
+    if (SVGResource(renderer))
     {
-      SizeF size = FloorSizeToDevicePixels(LayoutSize(_containerSize),
-                                           renderer ? renderer->GetDocument().DeviceScaleFactor() : 1);
-      intrinsicWidth = size.Width();
-      intrinsicHeight = size.Height();
-      intrinsicRatio = size;
-      return;
+      // An SVG resource takes the size of the area it's drawn into, in whole device pixels.
+      auto size = FloorSizeToDevicePixels(LayoutSize(_containerSize),
+                                          renderer ? renderer->GetDocument().DeviceScaleFactor() : 1);
+      dimensions = {.Width = size.Width(), .Height = size.Height(), .Ratio = size};
     }
-
-    if (!_cachedImage)
+    else if (_resource)
     {
-      return;
+      _resource->ComputeIntrinsicDimensions(dimensions.Width, dimensions.Height, dimensions.Ratio);
     }
-
-    _cachedImage->ComputeIntrinsicDimensions(intrinsicWidth, intrinsicHeight, intrinsicRatio);
+    return dimensions;
   }
 
-  bool StyleCachedImage::UsesImageContainerSize() const noexcept
+  SizeF StyleCachedImage::ImageSize(const RenderElement *renderer, float multiplier) const noexcept
   {
-    if (!_cachedImage)
+    if (SVGResource(renderer))
     {
-      return false;
+      return _containerSize;
     }
-    return _cachedImage->UsesImageContainerSize();
+    if (!_resource)
+    {
+      return {};
+    }
+    // A higher resolution image covers fewer CSS pixels.
+    return SizeF(_resource->ImageSizeForRenderer(renderer, multiplier)) / _scaleFactor;
   }
 
   void StyleCachedImage::SetContainerContextForRenderer(const RenderElement &renderer,
@@ -296,83 +193,80 @@ namespace krys::web
                                                         float containerZoom) noexcept
   {
     _containerSize = containerSize;
-    if (!_cachedImage)
+    if (_resource)
     {
-      return;
+      _resource->SetContainerContextForClient(renderer.GetCachedImageClient(), LayoutSize(containerSize),
+                                              containerZoom, _url.Resolved);
     }
-    _cachedImage->SetContainerContextForClient(renderer.GetCachedImageClient(), LayoutSize(containerSize),
-                                               containerZoom, _url.Resolved);
   }
 
-  void StyleCachedImage::AddClient(RenderElement &renderer) noexcept
-  {
-    krys_debug_assert(!_isPending);
-    if (!_cachedImage)
-    {
-      return;
-    }
-    _cachedImage->AddClient(renderer.GetCachedImageClient());
-  }
+#pragma endregion
 
-  void StyleCachedImage::RemoveClient(RenderElement &renderer) noexcept
-  {
-    krys_debug_assert(!_isPending);
-    if (!_cachedImage)
-    {
-      return;
-    }
-    _cachedImage->RemoveClient(renderer.GetCachedImageClient());
-  }
+#pragma region Drawing
 
-  bool StyleCachedImage::HasClient(RenderElement &renderer) const noexcept
+  bool StyleCachedImage::CanRender(const RenderElement *renderer, float multiplier) const noexcept
   {
-    krys_debug_assert(!_isPending);
-    if (!_cachedImage)
+    if (SVGResource(renderer))
     {
-      return false;
+      return true;
     }
-    return _cachedImage->HasClient(renderer.GetCachedImageClient());
-  }
-
-  bool StyleCachedImage::HasImage() const noexcept
-  {
-    if (!_cachedImage)
-    {
-      return false;
-    }
-    return _cachedImage->HasImage();
+    return _resource && _resource->CanRender(renderer, multiplier);
   }
 
   RefPtr<Image> StyleCachedImage::GetImage(const RenderElement *renderer, const SizeF &,
                                            const GraphicsContext &, bool) const noexcept
   {
-    krys_debug_assert(!_isPending);
-
-    if (auto *renderSVGResource = LegacyRenderSVGResource(renderer))
+    krys_debug_assert_msg(_requested, "The image is drawn once it's requested.");
+    if (auto *resource = SVGResource(renderer))
     {
-      return SVGResourceImage::Create(*renderSVGResource, _url);
+      return SVGResourceImage::Create(*resource, _url);
     }
-
-    if (!_cachedImage)
-    {
-      return nullptr;
-    }
-
-    return ShareRefPtr(_cachedImage->ImageForRenderer(renderer));
-  }
-
-  float StyleCachedImage::ImageScaleFactor() const noexcept
-  {
-    return _scaleFactor;
+    return _resource ? ShareRefPtr(_resource->ImageForRenderer(renderer)) : nullptr;
   }
 
   bool StyleCachedImage::KnownToBeOpaque(const RenderElement &renderer) const noexcept
   {
-    return _cachedImage && _cachedImage->CurrentFrameKnownToBeOpaque(&renderer);
+    return _resource && _resource->CurrentFrameKnownToBeOpaque(&renderer);
   }
 
-  bool StyleCachedImage::UsesDataProtocol() const noexcept
+#pragma endregion
+
+  LegacyRenderSVGResourceContainer *
+    StyleCachedImage::SVGResource(const RenderElement *renderer) const noexcept
   {
-    return _url.Resolved.ProtocolIsData();
+    if (!renderer || _namesSVGResource == false)
+    {
+      return nullptr;
+    }
+
+    // Only a URL with a fragment can name a resource.
+    if (!_url.Resolved.String().contains(u8'#'))
+    {
+      _namesSVGResource = false;
+      return nullptr;
+    }
+
+    // Before the image loads (or without one), the fragment names a resource in the renderer's own document;
+    // after, one in the SVG image's.
+    LegacyRenderSVGResourceContainer *resource = nullptr;
+    if (!_resource)
+    {
+      auto fragment = SVGURIReference::FragmentIdentifierFromIRIString(_url, renderer->GetDocument());
+      resource =
+        ReferencedSVGResources::ReferencedRenderResource(renderer->TreeScopeForSVGReferences(), fragment);
+    }
+    else
+    {
+      auto *svgImage = DynamicDowncast<SVGImage>(_resource->GetImage());
+      auto root = svgImage ? svgImage->RootElement() : nullptr;
+      if (!root)
+      {
+        return nullptr;
+      }
+      resource = ReferencedSVGResources::ReferencedRenderResource(
+        root->TreeScopeForSVGReferences(), DOMStringAtom {_url.Resolved.FragmentIdentifier()});
+    }
+    _namesSVGResource = resource != nullptr;
+    return resource;
   }
 }

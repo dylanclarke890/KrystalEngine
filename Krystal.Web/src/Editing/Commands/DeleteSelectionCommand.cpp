@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Editing/Commands/DeleteSelectionCommand.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 
 namespace krys::web
@@ -103,7 +103,7 @@ namespace krys::web
         return true;
       }
 
-      if (style.IsFloating())
+      if (style.Floating() != css::computed::Float::None)
       {
         return true;
       }
@@ -1034,7 +1034,8 @@ namespace krys::web
     {
       if (auto *textNode = DynamicDowncast<Text>(*_leadingWhitespace.DeprecatedNode()))
       {
-        krys_debug_assert(!textNode->Renderer() || textNode->Renderer()->Style().CollapseWhiteSpace());
+        krys_debug_assert(!textNode->Renderer()
+                          || css::CollapsesWhiteSpace(textNode->Renderer()->Style().WhiteSpaceCollapse()));
         replaceWithNonBreakingSpace(*textNode,
                                     static_cast<uint32>(_leadingWhitespace.DeprecatedEditingOffset()));
       }
@@ -1043,7 +1044,8 @@ namespace krys::web
     {
       if (auto *textNode = DynamicDowncast<Text>(*_trailingWhitespace.DeprecatedNode()))
       {
-        krys_debug_assert(!textNode->Renderer() || textNode->Renderer()->Style().CollapseWhiteSpace());
+        krys_debug_assert(!textNode->Renderer()
+                          || css::CollapsesWhiteSpace(textNode->Renderer()->Style().WhiteSpaceCollapse()));
         replaceWithNonBreakingSpace(*textNode,
                                     static_cast<uint32>(_trailingWhitespace.DeprecatedEditingOffset()));
       }

@@ -45,7 +45,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderMathMLFraction);
 
   public:
-    RenderMathMLFraction(web::MathMLFractionElement &element, RenderStyle &&style) noexcept;
+    RenderMathMLFraction(web::MathMLFractionElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderMathMLFraction() noexcept override;
 

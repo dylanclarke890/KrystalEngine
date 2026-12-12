@@ -20,7 +20,7 @@ namespace krys::web::css
   /// specialises it for every property id with one of the kinds below, and may add:
   /// - `HasExplicitlySet` and `SetHasExplicitlySet`, the style's flag that a value set the property, with
   ///   `ExplicitlySetOnlyByValues` when initial and inherit leave it alone (inherited properties).
-  /// - `DisallowsFastPathInheritance`: applying the property stops descendants inheriting by the fast path.
+  /// - `DisallowsInheritanceFastPath`: applying the property stops descendants inheriting by the fast path.
   /// - `CustomApplyInitial`, `CustomApplyInherit` and `CustomApplyValue`: `StyleBuilderCustom` functions that
   ///   apply that kind of value instead.
   template <PropertyId Id>

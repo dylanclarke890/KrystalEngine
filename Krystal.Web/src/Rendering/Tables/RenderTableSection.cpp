@@ -25,6 +25,9 @@
  */
 
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -38,7 +41,6 @@
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCol.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
@@ -131,14 +133,14 @@ namespace krys::web
     }
   }
 
-  RenderTableSection::RenderTableSection(Element &element, RenderStyle &&style) noexcept
+  RenderTableSection::RenderTableSection(Element &element, css::ComputedStyle &&style) noexcept
       : RenderBox(Type::TableSection, element, krys::move(style))
   {
     SetInline(false);
     krys_debug_assert(IsRenderTableSection());
   }
 
-  RenderTableSection::RenderTableSection(Document &document, RenderStyle &&style) noexcept
+  RenderTableSection::RenderTableSection(Document &document, css::ComputedStyle &&style) noexcept
       : RenderBox(Type::TableSection, document, krys::move(style))
   {
     SetInline(false);
@@ -163,7 +165,8 @@ namespace krys::web
     return Downcast<RenderTable>(Parent());
   }
 
-  void RenderTableSection::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderTableSection::StyleDidChange(css::StyleDifference diff,
+                                          const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBox::StyleDidChange(diff, oldStyle);
     PropagateStyleToAnonymousChildren(StylePropagationType::AllChildren);
@@ -1039,8 +1042,8 @@ namespace krys::web
       return -1_lu;
     }
 
-    return CollapsedBorderValue::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
-                                                              side == BlockBorderSide::BorderAfter);
+    return CollapsedBorder::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
+                                                         side == BlockBorderSide::BorderAfter);
   }
 
   LayoutUnit RenderTableSection::CalcInlineDirectionOuterBorder(InlineBorderSide side) const noexcept
@@ -1131,10 +1134,10 @@ namespace krys::web
       return -1_lu;
     }
 
-    return CollapsedBorderValue::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
-                                                              (side == InlineBorderSide::BorderStart)
-                                                                ? writingMode.IsInlineFlipped()
-                                                                : !writingMode.IsInlineFlipped());
+    return CollapsedBorder::AdjustedCollapsedBorderWidth(borderWidth, GetDocument().DeviceScaleFactor(),
+                                                         (side == InlineBorderSide::BorderStart)
+                                                           ? writingMode.IsInlineFlipped()
+                                                           : !writingMode.IsInlineFlipped());
   }
 
   void RenderTableSection::RecalcOuterBorder() noexcept
@@ -1193,7 +1196,7 @@ namespace krys::web
       return _rowPos.front() + firstLineBaseline;
     }
 
-    return BaselineFromCellContentEdges(ItemPosition::Baseline);
+    return BaselineFromCellContentEdges(css::computed::ItemPosition::Baseline);
   }
 
   Maybe<LayoutUnit> RenderTableSection::LastLineBaseline() const noexcept
@@ -1208,13 +1211,16 @@ namespace krys::web
       return _rowPos[_grid.size() - 1] + lastLineBaseline;
     }
 
-    return BaselineFromCellContentEdges(ItemPosition::LastBaseline);
+    return BaselineFromCellContentEdges(css::computed::ItemPosition::LastBaseline);
   }
 
-  Maybe<LayoutUnit> RenderTableSection::BaselineFromCellContentEdges(ItemPosition alignment) const noexcept
+  Maybe<LayoutUnit>
+    RenderTableSection::BaselineFromCellContentEdges(css::computed::ItemPosition alignment) const noexcept
   {
-    krys_debug_assert(alignment == ItemPosition::Baseline || alignment == ItemPosition::LastBaseline);
-    const auto &row = alignment == ItemPosition::Baseline ? _grid.front().Row : _grid.back().Row;
+    krys_debug_assert(alignment == css::computed::ItemPosition::Baseline
+                      || alignment == css::computed::ItemPosition::LastBaseline);
+    const auto &row =
+      alignment == css::computed::ItemPosition::Baseline ? _grid.front().Row : _grid.back().Row;
     Maybe<LayoutUnit> result;
     for (const auto &cs : row)
     {
@@ -1327,17 +1333,17 @@ namespace krys::web
     return result + 1;
   }
 
-  const BorderValue &RenderTableSection::BorderAdjoiningTableStart() const noexcept
+  const css::computed::BorderSide &RenderTableSection::BorderAdjoiningTableStart() const noexcept
   {
     return Style().BorderStart(Table()->GetWritingMode());
   }
 
-  const BorderValue &RenderTableSection::BorderAdjoiningTableEnd() const noexcept
+  const css::computed::BorderSide &RenderTableSection::BorderAdjoiningTableEnd() const noexcept
   {
     return Style().BorderEnd(Table()->GetWritingMode());
   }
 
-  const BorderValue &
+  const css::computed::BorderSide &
     RenderTableSection::BorderAdjoiningStartCell(KRYS_MAYBE_UNUSED const RenderTableCell &cell) const noexcept
   {
 #if KRYS_DEBUG
@@ -1346,7 +1352,7 @@ namespace krys::web
     return Style().BorderStart(Table()->GetWritingMode());
   }
 
-  const BorderValue &
+  const css::computed::BorderSide &
     RenderTableSection::BorderAdjoiningEndCell(KRYS_MAYBE_UNUSED const RenderTableCell &cell) const noexcept
   {
 #if KRYS_DEBUG
@@ -1423,15 +1429,15 @@ namespace krys::web
   }
 
   void RenderTableSection::SetCachedCollapsedBorder(const RenderTableCell &cell, CollapsedBorderSide side,
-                                                    const CollapsedBorderValue &border) noexcept
+                                                    const CollapsedBorder &border) noexcept
   {
     krys_debug_assert(Table()->CollapseBorders());
     krys_debug_assert(border.Width());
     _cellsCollapsedBorders[&cell][static_cast<size_t>(side)] = border;
   }
 
-  CollapsedBorderValue RenderTableSection::CachedCollapsedBorder(const RenderTableCell &cell,
-                                                                 CollapsedBorderSide side) const noexcept
+  CollapsedBorder RenderTableSection::CachedCollapsedBorder(const RenderTableCell &cell,
+                                                            CollapsedBorderSide side) const noexcept
   {
     krys_debug_assert(Table()->CollapseBorders() && Table()->CollapsedBordersAreValid());
 
@@ -1443,8 +1449,8 @@ namespace krys::web
         return *border;
       }
     }
-    return CollapsedBorderValue(BorderValue(), Colour(), BorderPrecedence::Cell,
-                                cell.Style().UsedZoomForLength());
+    return CollapsedBorder(css::computed::BorderSide(), Colour(), BorderPrecedence::Cell,
+                           cell.Style().UsedZoomForLength());
   }
 
   void RenderTableSection::SetLogicalPositionForCell(RenderTableCell *cell,
@@ -1514,7 +1520,7 @@ namespace krys::web
     }
 
     if ((phase == PaintPhase::Outline || phase == PaintPhase::SelfOutline)
-        && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       PaintOutline(paintInfo, LayoutRect(adjustedPaintOffset, Size()));
     }
@@ -1833,7 +1839,7 @@ namespace krys::web
       return;
     }
 
-    const RenderStyle &sectionStyle = Style();
+    const css::ComputedStyle &sectionStyle = Style();
     bool antialias = BorderPainter::ShouldAntialiasLines(paintInfo.Context());
     LayoutRect rowGroupRect = LayoutRect(paintOffset, Size());
     rowGroupRect.MoveBy(

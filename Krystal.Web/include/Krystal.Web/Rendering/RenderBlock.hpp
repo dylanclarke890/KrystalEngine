@@ -109,24 +109,24 @@ namespace krys::web
     KRYS_NODISCARD Pair<RenderObject *, RenderElement *>
       FirstLetterAndContainer(RenderObject *skipThisAsFirstLetter = nullptr) noexcept;
 
-    KRYS_NODISCARD bool
-      EstablishesIndependentFormattingContextIgnoringDisplayType(const RenderStyle &style) const noexcept;
+    KRYS_NODISCARD bool EstablishesIndependentFormattingContextIgnoringDisplayType(
+      const css::ComputedStyle &style) const noexcept;
 
     KRYS_NODISCARD bool EstablishesIndependentFormattingContext() const noexcept;
 
     KRYS_NODISCARD bool CreatesNewFormattingContext() const noexcept;
 
     KRYS_NODISCARD static TextRun
-      ConstructTextRun(utf8_stringview stringView, const RenderStyle &style,
+      ConstructTextRun(utf8_stringview stringView, const css::ComputedStyle &style,
                        ExpansionBehavior expansion = ExpansionBehavior::DefaultBehavior(),
                        EnumSet<TextRunFlag> flags = {}) noexcept;
 
     KRYS_NODISCARD static TextRun
-      ConstructTextRun(const RenderText &text, const RenderStyle &style,
+      ConstructTextRun(const RenderText &text, const css::ComputedStyle &style,
                        ExpansionBehavior expansion = ExpansionBehavior::DefaultBehavior()) noexcept;
 
     KRYS_NODISCARD static TextRun
-      ConstructTextRun(const RenderText &text, size_t offset, size_t length, const RenderStyle &style,
+      ConstructTextRun(const RenderText &text, size_t offset, size_t length, const css::ComputedStyle &style,
                        ExpansionBehavior expansion = ExpansionBehavior::DefaultBehavior()) noexcept;
 
     virtual void LayoutBlock(RelayoutChildren relayoutChildren, LayoutUnit pageLogicalHeight = 0_lu) noexcept;
@@ -649,11 +649,11 @@ namespace krys::web
 #pragma endregion
 
   protected:
-    RenderBlock(Type type, Element &element, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags = {},
+    RenderBlock(Type type, Element &element, css::ComputedStyle &&style, EnumSet<TypeFlag> baseTypeFlags = {},
                 TypeSpecificFlags typeSpecificFlags = {}) noexcept;
 
-    RenderBlock(Type type, Document &document, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags = {},
-                TypeSpecificFlags typeSpecificFlags = {}) noexcept;
+    RenderBlock(Type type, Document &document, css::ComputedStyle &&style,
+                EnumSet<TypeFlag> baseTypeFlags = {}, TypeSpecificFlags typeSpecificFlags = {}) noexcept;
 
     void WillBeDestroyed() noexcept override;
 
@@ -667,9 +667,9 @@ namespace krys::web
 
     void MarkFixedPositionBoxForLayoutIfNeeded(RenderBox &positionedChild) noexcept;
 
-    void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept override;
+    void StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept override;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     bool SimplifiedLayout() noexcept;
 
@@ -725,13 +725,14 @@ namespace krys::web
 
     KRYS_NODISCARD virtual bool ChildrenPreventSelfCollapsing() const noexcept;
 
-    KRYS_NODISCARD bool ContentBoxLogicalWidthChanged(const RenderStyle &oldStyle,
-                                                      const RenderStyle &newStyle) const noexcept;
+    KRYS_NODISCARD bool ContentBoxLogicalWidthChanged(const css::ComputedStyle &oldStyle,
+                                                      const css::ComputedStyle &newStyle) const noexcept;
 
-    KRYS_NODISCARD bool PaddingBoxLogicaHeightChanged(const RenderStyle &oldStyle,
-                                                      const RenderStyle &newStyle) const noexcept;
+    KRYS_NODISCARD bool PaddingBoxLogicaHeightChanged(const css::ComputedStyle &oldStyle,
+                                                      const css::ComputedStyle &newStyle) const noexcept;
 
-    KRYS_NODISCARD bool ScrollbarWidthDidChange(const RenderStyle &oldStyle, const RenderStyle &newStyle,
+    KRYS_NODISCARD bool ScrollbarWidthDidChange(const css::ComputedStyle &oldStyle,
+                                                const css::ComputedStyle &newStyle,
                                                 ScrollbarOrientation orientation) const noexcept;
   };
 }

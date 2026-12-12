@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
@@ -32,7 +33,6 @@
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web
 {
@@ -56,7 +56,7 @@ namespace krys::web::css::computed
   struct ShapeOutside
   {
     using Shape = BasicShape;
-    using ShapeBox = CSSBoxType;
+    using ShapeBox = css::computed::GeometryBox;
 
     struct ShapeAndShapeBox
     {
@@ -122,10 +122,10 @@ namespace krys::web::css::computed
       return value ? value->GetShape() : nullptr;
     }
 
-    KRYS_NODISCARD CSSBoxType EffectiveCSSBox() const noexcept
+    KRYS_NODISCARD css::computed::GeometryBox EffectiveCSSBox() const noexcept
     {
       RefPtr value = _value;
-      return value ? value->EffectiveCSSBox() : CSSBoxType::BoxMissing;
+      return value ? value->EffectiveCSSBox() : css::computed::GeometryBox::BoxMissing;
     }
 
     KRYS_NODISCARD RefPtr<StyleImage> GetImage() const noexcept
@@ -158,7 +158,7 @@ namespace krys::web::css::computed
 
       inline const computed::BasicShape *GetShape() const;
 
-      KRYS_NODISCARD inline CSSBoxType EffectiveCSSBox() const noexcept;
+      KRYS_NODISCARD inline css::computed::GeometryBox EffectiveCSSBox() const noexcept;
 
       KRYS_NODISCARD inline RefPtr<StyleImage> GetImage() const noexcept;
 
@@ -208,17 +208,19 @@ namespace krys::web::css::computed
       [](const computed::ShapeOutside::Image &image) -> RefPtr<StyleImage> { return image.Value.Value; });
   }
 
-  CSSBoxType computed::ShapeOutside::Value::EffectiveCSSBox() const noexcept
+  css::computed::GeometryBox computed::ShapeOutside::Value::EffectiveCSSBox() const noexcept
   {
     return krys::SwitchOn(
-      Contents, [](const computed::ShapeOutside::Shape &) { return CSSBoxType::MarginBox; },
+      Contents, [](const computed::ShapeOutside::Shape &) { return css::computed::GeometryBox::MarginBox; },
       [](const computed::ShapeOutside::ShapeBox &box)
-      { return box == CSSBoxType::BoxMissing ? CSSBoxType::MarginBox : box; },
+      { return box == css::computed::GeometryBox::BoxMissing ? css::computed::GeometryBox::MarginBox : box; },
       [](const computed::ShapeOutside::ShapeAndShapeBox &shapeAndShapeBox)
       {
-        return shapeAndShapeBox.Box == CSSBoxType::BoxMissing ? CSSBoxType::MarginBox : shapeAndShapeBox.Box;
+        return shapeAndShapeBox.Box == css::computed::GeometryBox::BoxMissing
+                 ? css::computed::GeometryBox::MarginBox
+                 : shapeAndShapeBox.Box;
       },
-      [](const computed::ShapeOutside::Image &) { return CSSBoxType::ContentBox; });
+      [](const computed::ShapeOutside::Image &) { return css::computed::GeometryBox::ContentBox; });
   }
 }
 

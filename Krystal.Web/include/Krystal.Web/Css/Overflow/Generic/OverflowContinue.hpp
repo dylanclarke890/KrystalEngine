@@ -48,8 +48,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(OverflowContinue) noexcept
   {
     return KeywordTable<OverflowContinue>({
-      {OverflowContinue::Auto, ValueId::Auto},
-      {OverflowContinue::Discard, ValueId::Discard},
+      {OverflowContinue::Auto, KeywordId::Auto},
+      {OverflowContinue::Discard, KeywordId::Discard},
     });
   }
 }

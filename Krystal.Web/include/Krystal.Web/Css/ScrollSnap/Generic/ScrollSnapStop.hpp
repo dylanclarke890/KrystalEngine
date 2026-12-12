@@ -46,8 +46,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(ScrollSnapStop) noexcept
   {
     return KeywordTable<ScrollSnapStop>({
-      {ScrollSnapStop::Normal, ValueId::Normal},
-      {ScrollSnapStop::Always, ValueId::Always},
+      {ScrollSnapStop::Normal, KeywordId::Normal},
+      {ScrollSnapStop::Always, KeywordId::Always},
     });
   }
 }

@@ -128,7 +128,7 @@ namespace krys::web
     }
 
     /// @brief A canvas is always replaced: the host draws into it, as scripts would.
-    KRYS_NODISCARD bool IsReplaced(const RenderStyle * = nullptr) const noexcept override
+    KRYS_NODISCARD bool IsReplaced(const css::ComputedStyle * = nullptr) const noexcept override
     {
       return true;
     }
@@ -183,7 +183,8 @@ namespace krys::web
                                                 const DOMStringAtom &namespaceURI, DOMStringView value,
                                                 css::MutableStyleProperties &style) noexcept override;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept override;
+    KRYS_NODISCARD RenderPtr<RenderElement>
+      CreateElementRenderer(css::ComputedStyle &&style) noexcept override;
 
   private:
     KRYS_NODISCARD html::CanvasRenderingContext2D *

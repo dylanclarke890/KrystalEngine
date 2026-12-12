@@ -34,7 +34,7 @@ namespace krys::web::css::traits
   Maybe<CustomIdentifier> Parse<CustomIdentifier>::operator()(TokenRange &tokens, PropertyParserState &,
                                                               const NumberParsingOptions &) noexcept
   {
-    if (tokens.Peek().Type() != TokenType::Ident || !IsValidCustomIdentifier(tokens.Peek().ValueId()))
+    if (tokens.Peek().Type() != TokenType::Ident || !IsValidCustomIdentifier(tokens.Peek().KeywordId()))
     {
       return null;
     }

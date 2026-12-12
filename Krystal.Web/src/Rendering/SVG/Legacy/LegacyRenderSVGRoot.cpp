@@ -25,6 +25,7 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
@@ -54,7 +54,7 @@ namespace krys::web
     constexpr int DefaultHeight = 150;
   }
 
-  LegacyRenderSVGRoot::LegacyRenderSVGRoot(SVGSvgElement &element, RenderStyle &&style) noexcept
+  LegacyRenderSVGRoot::LegacyRenderSVGRoot(SVGSvgElement &element, css::ComputedStyle &&style) noexcept
       : RenderReplaced(Type::LegacySVGRoot, element, krys::move(style), ReplacedFlag::UsesBoundaryCaching)
   {
     krys_debug_assert(IsLegacyRenderSVGRoot());
@@ -259,8 +259,8 @@ namespace krys::web
     // the outermost svg is clipped if auto, and svg document roots are always clipped
     // When the svg is stand-alone (isDocumentElement() == true) the viewport clipping should always
     // be applied, noting that the window scrollbars should be hidden if overflow=hidden.
-    return IsNonVisibleOverflow(EffectiveOverflowX()) || Style().OverflowX() == css::computed::Overflow::Auto
-           || this->IsDocumentElementRenderer();
+    return css::computed::IsNonVisibleOverflow(EffectiveOverflowX())
+           || Style().OverflowX() == css::computed::Overflow::Auto || this->IsDocumentElementRenderer();
   }
 
   void LegacyRenderSVGRoot::PaintReplaced(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
@@ -383,7 +383,8 @@ namespace krys::web
     RenderReplaced::WillBeRemovedFromTree();
   }
 
-  void LegacyRenderSVGRoot::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void LegacyRenderSVGRoot::StyleDidChange(css::StyleDifference diff,
+                                           const css::ComputedStyle *oldStyle) noexcept
   {
     if (diff == css::StyleDifferenceResult::Layout)
     {

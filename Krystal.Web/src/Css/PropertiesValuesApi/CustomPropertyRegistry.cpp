@@ -27,18 +27,18 @@
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web::css
 {
   CustomPropertyRegistry::CustomPropertyRegistry(StyleScope &scope) noexcept
-      : _scope(scope), _initialValuePrototypeStyle(RenderStyle::CreatePtr())
+      : _scope(scope), _initialValuePrototypeStyle(ComputedStyle::CreatePtr())
   {
   }
 
@@ -159,13 +159,13 @@ namespace krys::web::css
     Invalidate(null);
   }
 
-  const RenderStyle &CustomPropertyRegistry::InitialValuePrototypeStyle() const noexcept
+  const ComputedStyle &CustomPropertyRegistry::InitialValuePrototypeStyle() const noexcept
   {
     if (_hasInvalidPrototypeStyle)
     {
       _hasInvalidPrototypeStyle = false;
 
-      auto oldStyle = std::exchange(_initialValuePrototypeStyle, RenderStyle::CreatePtr());
+      auto oldStyle = std::exchange(_initialValuePrototypeStyle, ComputedStyle::CreatePtr());
 
       auto initializeToStyle = [&](auto &map)
       {
@@ -233,7 +233,7 @@ namespace krys::web::css
 
     // We don't need to provide a real context style since only computationally independent values are allowed
     // (no 'em' etc).
-    auto placeholderStyle = RenderStyle::Create();
+    auto placeholderStyle = ComputedStyle::Create();
     auto dummyState =
       CreateUnique<StyleBuilderState>(placeholderStyle, StyleBuilderContext {.Document = ShareRef(document)});
 

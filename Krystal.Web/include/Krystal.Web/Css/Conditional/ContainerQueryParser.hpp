@@ -39,7 +39,7 @@ namespace krys::web::css::cq
     KRYS_NODISCARD static Maybe<ContainerQueryList>
       ConsumeContainerQueryList(TokenRange &tokens, const ParserContext &context) noexcept;
 
-    KRYS_NODISCARD static bool IsValidFunctionId(ValueId functionId) noexcept;
+    KRYS_NODISCARD static bool IsValidFunctionId(KeywordId functionId) noexcept;
 
     /// @brief A `<style-range>`, inside `style()`.
     KRYS_NODISCARD static Maybe<mq::StyleRange>

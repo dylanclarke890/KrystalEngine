@@ -28,7 +28,8 @@
 
 namespace krys::web
 {
-  RenderFragmentContainerSet::RenderFragmentContainerSet(Type type, Document &document, RenderStyle &&style,
+  RenderFragmentContainerSet::RenderFragmentContainerSet(Type type, Document &document,
+                                                         css::ComputedStyle &&style,
                                                          RenderFragmentedFlow &fragmentedFlow) noexcept
       : RenderFragmentContainer(type, document, krys::move(style), &fragmentedFlow)
   {

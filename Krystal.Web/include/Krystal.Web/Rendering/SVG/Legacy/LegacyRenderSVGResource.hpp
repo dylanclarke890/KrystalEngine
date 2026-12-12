@@ -27,6 +27,11 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Rendering/RepaintRectCalculation.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys
 {
   class Colour;
@@ -39,7 +44,6 @@ namespace krys::web
   class Path;
   class RenderElement;
   class RenderObject;
-  class RenderStyle;
 
   enum class RenderSVGResourceType : uint8
   {
@@ -99,7 +103,8 @@ namespace krys::web
     virtual void RemoveClientFromCacheAndMarkForInvalidation(RenderElement &,
                                                              bool markForInvalidation = true) noexcept = 0;
 
-    virtual EnumSet<ApplyResult> ApplyResource(RenderElement &, const RenderStyle &, GraphicsContext *&,
+    virtual EnumSet<ApplyResult> ApplyResource(RenderElement &, const css::ComputedStyle &,
+                                               GraphicsContext *&,
                                                EnumSet<RenderSVGResourceMode>) noexcept = 0;
 
     virtual void PostApplyResource(RenderElement &, GraphicsContext *&, EnumSet<RenderSVGResourceMode>,
@@ -114,11 +119,11 @@ namespace krys::web
 
     // Helper utilities used in the render tree to access resources used for painting shapes/text (gradients &
     // patterns & solid colors only)
-    KRYS_NODISCARD static LegacyRenderSVGResource *FillPaintingResource(RenderElement &, const RenderStyle &,
-                                                                        Colour &fallbackColor) noexcept;
+    KRYS_NODISCARD static LegacyRenderSVGResource *
+      FillPaintingResource(RenderElement &, const css::ComputedStyle &, Colour &fallbackColor) noexcept;
 
     KRYS_NODISCARD static LegacyRenderSVGResource *
-      StrokePaintingResource(RenderElement &, const RenderStyle &, Colour &fallbackColor) noexcept;
+      StrokePaintingResource(RenderElement &, const css::ComputedStyle &, Colour &fallbackColor) noexcept;
 
     KRYS_NODISCARD static LegacyRenderSVGResourceSolidColor *SharedSolidPaintingResource() noexcept;
 

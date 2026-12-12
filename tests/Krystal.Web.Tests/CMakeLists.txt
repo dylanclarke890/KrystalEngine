@@ -210,7 +210,9 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Cascade/Builder/StyleBuilderCustom.cpp
   tests/Css/Cascade/Builder/StyleBuilderLonghands.cpp
   tests/Css/Cascade/Builder/StyleBuilderState.cpp
+  tests/Css/Cascade/ComputedStyle/ComputedStyle.cpp
   tests/Css/Cascade/ComputedStyle/ComputedStyleInitial.cpp
+  tests/Css/Cascade/ComputedStyle/Storage/StyleDataGroups.cpp
   tests/Css/Cascade/CSSLayerBlockRule.cpp
   tests/Css/Cascade/CSSLayerStatementRule.cpp
   tests/Css/Cascade/CSSScopeRule.cpp
@@ -309,6 +311,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Overflow/OverflowComputed.cpp
   tests/Css/PointerEvents/PointerEventsComputed.cpp
   tests/Css/Position/PositionComputed.cpp
+  tests/Css/Pseudo/PseudoElementType.cpp
   tests/Css/PropertiesValuesApi/CSSPropertyRule.cpp
   tests/Css/PropertiesValuesApi/CustomPropertyParsing.cpp
   tests/Css/PropertiesValuesApi/CustomPropertyRegistry.cpp
@@ -432,6 +435,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Viewport/ViewportComputed.cpp
   tests/Css/WillChange/WillChangeComputed.cpp
   tests/Css/WillChange/WillChangeSpecified.cpp
+  tests/Css/WritingModes/WritingModesComputed.cpp
   tests/Geometry/DOMMatrix.cpp
   tests/Geometry/DOMPoint.cpp
   tests/Geometry/DOMQuad.cpp
@@ -838,12 +842,8 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/Replaced/RenderImage.cpp
   tests/Rendering/Selection/RenderSelection.cpp
   tests/Rendering/Shapes/ShapeOutsideInfo.cpp
-  tests/Rendering/Style/BorderValues.cpp
   tests/Rendering/Style/GridSpan.cpp
-  tests/Rendering/Style/RenderStyle.cpp
-  tests/Rendering/Style/RenderStyleConstants.cpp
   tests/Rendering/Style/StyleCrossfadeImage.cpp
-  tests/Rendering/Style/StyleDataGroups.cpp
   tests/Rendering/Style/StyleFilterImage.cpp
   tests/Rendering/SVG/Legacy/LegacyRenderSVGContainer.cpp
   tests/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.cpp
@@ -857,6 +857,7 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/SVG/RenderSVGText.cpp
   tests/Rendering/SVG/SVGMarkerData.cpp
   tests/Rendering/SVG/SVGRenderingContext.cpp
+  tests/Rendering/Tables/CollapsedBorder.cpp
   tests/Rendering/Tables/RenderTable.cpp
   tests/Rendering/Updating/RenderTreeBuilder.cpp
   tests/Rendering/Updating/RenderTreeBuilderFirstLetter.cpp
@@ -942,6 +943,7 @@ set(KRYSTAL_WEB_TESTS_SVG_SOURCES
 set(KRYSTAL_WEB_TESTS_TEXT_SOURCES
   tests/Text/TextFlags.cpp
   tests/Text/TextSpacing.cpp
+  tests/Text/WritingMode.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_XML_SOURCES

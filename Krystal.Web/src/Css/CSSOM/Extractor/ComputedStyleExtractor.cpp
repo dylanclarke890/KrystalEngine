@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
@@ -45,7 +46,6 @@
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 
 namespace krys::web::css
@@ -94,7 +94,7 @@ namespace krys::web::css
 
       auto isQueryContainer = [&](Element &element)
       {
-        const auto *style = element.GetRenderStyle();
+        const auto *style = element.BoxStyle();
         return style && style->ContainerType() != computed::ContainerType::Normal;
       };
 
@@ -127,10 +127,9 @@ namespace krys::web::css
       return true;
     }
 
-    KRYS_NODISCARD const RenderStyle *
-      ComputeRenderStyleForProperty(Element &element,
-                                    const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier,
-                                    PropertyId propertyID, UniquePtr<RenderStyle> &ownedStyle) noexcept
+    KRYS_NODISCARD const ComputedStyle *
+      ComputeStyleForProperty(Element &element, const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier,
+                              PropertyId propertyID, UniquePtr<ComputedStyle> &ownedStyle) noexcept
     {
       if (lerp::IsAccelerated(propertyID))
       {
@@ -145,7 +144,7 @@ namespace krys::web::css
       return element.ComputedStyle(pseudoElementIdentifier);
     }
 
-    KRYS_NODISCARD bool IsLayoutDependent(PropertyId propertyID, const RenderStyle *style,
+    KRYS_NODISCARD bool IsLayoutDependent(PropertyId propertyID, const ComputedStyle *style,
                                           const RenderElement *renderer) noexcept
     {
       auto isNonReplacedInline = [](auto &renderer)
@@ -153,7 +152,7 @@ namespace krys::web::css
         return renderer.IsInline() && !renderer.IsBlockLevelReplacedOrAtomicInline();
       };
 
-      auto formattingContextRootStyle = [](auto &renderer) -> const RenderStyle &
+      auto formattingContextRootStyle = [](auto &renderer) -> const ComputedStyle &
       {
         const RenderElement *ancestorToUse =
           (renderer.IsFlexItem() || renderer.IsGridItem()) ? renderer.Parent() : renderer.ContainingBlock();
@@ -258,10 +257,10 @@ namespace krys::web::css
               renderBox);
           }
           return false;
-        case PropertyId::PaddingTop:          return paddingIsLayoutDependent(&RenderStyle::PaddingTop);
-        case PropertyId::PaddingRight:        return paddingIsLayoutDependent(&RenderStyle::PaddingRight);
-        case PropertyId::PaddingBottom:       return paddingIsLayoutDependent(&RenderStyle::PaddingBottom);
-        case PropertyId::PaddingLeft:         return paddingIsLayoutDependent(&RenderStyle::PaddingLeft);
+        case PropertyId::PaddingTop:          return paddingIsLayoutDependent(&ComputedStyle::PaddingTop);
+        case PropertyId::PaddingRight:        return paddingIsLayoutDependent(&ComputedStyle::PaddingRight);
+        case PropertyId::PaddingBottom:       return paddingIsLayoutDependent(&ComputedStyle::PaddingBottom);
+        case PropertyId::PaddingLeft:         return paddingIsLayoutDependent(&ComputedStyle::PaddingLeft);
         case PropertyId::GridTemplateColumns:
         case PropertyId::GridTemplateRows:
         case PropertyId::GridTemplate:
@@ -309,7 +308,7 @@ namespace krys::web::css
     }
 
     if (auto sizeIdentifier = style->GetFontDescription().KeywordSizeAsIdentifier();
-        sizeIdentifier != ValueId::Invalid)
+        sizeIdentifier != KeywordId::Invalid)
     {
       return CSSOMString(ToString(sizeIdentifier));
     }
@@ -386,8 +385,8 @@ namespace krys::web::css
     return true;
   }
 
-  const RenderStyle *
-    ComputedStyleExtractor::ComputeStyleForCustomProperty(UniquePtr<RenderStyle> &ownedStyle) const noexcept
+  const ComputedStyle *
+    ComputedStyleExtractor::ComputeStyleForCustomProperty(UniquePtr<ComputedStyle> &ownedStyle) const noexcept
   {
     RefPtr element = _element;
     if (!element)
@@ -398,7 +397,7 @@ namespace krys::web::css
     UpdateStyleIfNeededForProperty(*element, PropertyId::Custom);
 
     const auto *style =
-      ComputeRenderStyleForProperty(*element, _pseudoElementIdentifier, PropertyId::Custom, ownedStyle);
+      ComputeStyleForProperty(*element, _pseudoElementIdentifier, PropertyId::Custom, ownedStyle);
     if (!style)
     {
       return nullptr;
@@ -413,7 +412,7 @@ namespace krys::web::css
   CSSOMString ComputedStyleExtractor::CustomPropertyValueSerialisation(
     const CSSOMStringAtom &propertyName) const noexcept
   {
-    UniquePtr<RenderStyle> ownedStyle;
+    UniquePtr<ComputedStyle> ownedStyle;
     if (const auto *style = ComputeStyleForCustomProperty(ownedStyle))
     {
       return CustomPropertyValueSerialisationInStyle(*style, propertyName);
@@ -422,7 +421,7 @@ namespace krys::web::css
   }
 
   CSSOMString ComputedStyleExtractor::CustomPropertyValueSerialisationInStyle(
-    const RenderStyle &style, const CSSOMStringAtom &propertyName) noexcept
+    const ComputedStyle &style, const CSSOMStringAtom &propertyName) noexcept
   {
     if (const auto *value = style.CustomPropertyValue(propertyName))
     {
@@ -431,8 +430,9 @@ namespace krys::web::css
     return {};
   }
 
-  const RenderStyle *ComputedStyleExtractor::ComputeStyle(PropertyId propertyID, UpdateLayout updateLayout,
-                                                          UniquePtr<RenderStyle> &ownedStyle) const noexcept
+  const ComputedStyle *
+    ComputedStyleExtractor::ComputeStyle(PropertyId propertyID, UpdateLayout updateLayout,
+                                         UniquePtr<ComputedStyle> &ownedStyle) const noexcept
   {
     RefPtr element = _element;
     if (!element)
@@ -446,7 +446,7 @@ namespace krys::web::css
       return nullptr;
     }
 
-    const RenderStyle *style = nullptr;
+    const ComputedStyle *style = nullptr;
     auto forcedLayout = ForcedLayout::No;
 
     if (updateLayout == UpdateLayout::Yes)
@@ -464,7 +464,7 @@ namespace krys::web::css
         }
       }
 
-      style = ComputeRenderStyleForProperty(*element, _pseudoElementIdentifier, propertyID, ownedStyle);
+      style = ComputeStyleForProperty(*element, _pseudoElementIdentifier, propertyID, ownedStyle);
 
       forcedLayout = [&]
       {
@@ -494,7 +494,7 @@ namespace krys::web::css
 
     if (updateLayout == UpdateLayout::No || forcedLayout != ForcedLayout::No)
     {
-      style = ComputeRenderStyleForProperty(*element, _pseudoElementIdentifier, propertyID, ownedStyle);
+      style = ComputeStyleForProperty(*element, _pseudoElementIdentifier, propertyID, ownedStyle);
     }
 
     return style;
@@ -517,7 +517,7 @@ namespace krys::web::css
     PropertyId propertyID, UpdateLayout updateLayout,
     ComputedStyleExtractorState::PropertyValueType valueType) const noexcept
   {
-    UniquePtr<RenderStyle> ownedStyle;
+    UniquePtr<ComputedStyle> ownedStyle;
     const auto *style = ComputeStyle(propertyID, updateLayout, ownedStyle);
     if (!style)
     {
@@ -548,7 +548,7 @@ namespace krys::web::css
   }
 
   CSSOMString ComputedStyleExtractor::PropertyValueSerialisationInStyle(
-    const RenderStyle &style, PropertyId propertyID, const RenderElement *renderer,
+    const ComputedStyle &style, PropertyId propertyID, const RenderElement *renderer,
     ComputedStyleExtractorState::PropertyValueType valueType) const noexcept
   {
     krys_debug_assert(css::IsExposed(propertyID));
@@ -573,11 +573,11 @@ namespace krys::web::css
     {
       return false;
     }
-    if (property.Id() == PropertyId::FontSize && property.IsValueId())
+    if (property.Id() == PropertyId::FontSize && property.IsKeywordId())
     {
       _element->NodeDocument().UpdateLayoutIgnorePendingStylesheets();
       const auto *style = _element->ComputedStyle(_pseudoElementIdentifier);
-      if (style && style->GetFontDescription().KeywordSizeAsIdentifier() == property.ValueId())
+      if (style && style->GetFontDescription().KeywordSizeAsIdentifier() == property.KeywordId())
       {
         return true;
       }

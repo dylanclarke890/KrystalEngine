@@ -26,10 +26,13 @@
 
 #include "Krystal.Core/Attributes.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
-  class RenderStyle;
-
   namespace css::specified
   {
     struct FilterReference;
@@ -47,7 +50,7 @@ namespace krys::web::css
   class StyleBuilderState;
 
   KRYS_NODISCARD specified::FilterReference ToSpecifiedFilterReference(const computed::FilterReference &,
-                                                                       const RenderStyle &) noexcept;
+                                                                       const ComputedStyle &) noexcept;
 
   KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::FilterReference &,
                                                          const StyleBuilderState &) noexcept;

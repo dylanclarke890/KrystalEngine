@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
@@ -14,7 +15,6 @@
 #include "Krystal.Web/Platform/Events/PlatformKeyboardEvent.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControlSingleLine.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::tests
 {
@@ -126,10 +126,10 @@ namespace krys::web::tests
     (void)fixture.Document->UpdateLayout();
 
     // A page styles the standard parts.
-    CHECK(field.PlaceholderElement()->GetRenderStyle()->Color() == Colour(Colour::blue));
+    CHECK(field.PlaceholderElement()->BoxStyle()->Color() == Colour(Colour::blue));
 
     // The internal parts are named only in the user agent sheet: a page's rule naming one isn't valid.
-    CHECK(search.CancelButtonElement()->GetRenderStyle()->Color() != Colour(Colour::red));
+    CHECK(search.CancelButtonElement()->BoxStyle()->Color() != Colour(Colour::red));
     CHECK_FALSE(
       css::SelectorParser::ParseSelectorList(u8"input::-webkit-search-cancel-button", {}).has_value());
     css::SelectorParserContext userAgentContext;

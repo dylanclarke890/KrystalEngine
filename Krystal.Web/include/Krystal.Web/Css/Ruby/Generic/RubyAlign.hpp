@@ -24,10 +24,10 @@ namespace krys::web::css
   consteval auto EnumKeywords(RubyAlign) noexcept
   {
     return KeywordTable<RubyAlign>({
-      {RubyAlign::Start, ValueId::Start},
-      {RubyAlign::Center, ValueId::Center},
-      {RubyAlign::SpaceBetween, ValueId::SpaceBetween},
-      {RubyAlign::SpaceAround, ValueId::SpaceAround},
+      {RubyAlign::Start, KeywordId::Start},
+      {RubyAlign::Center, KeywordId::Center},
+      {RubyAlign::SpaceBetween, KeywordId::SpaceBetween},
+      {RubyAlign::SpaceAround, KeywordId::SpaceAround},
     });
   }
 }

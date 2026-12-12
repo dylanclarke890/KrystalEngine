@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Content/Computed/Content.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Content/Specified/Content.hpp"
@@ -47,7 +47,7 @@ namespace krys::web::css::traits
       }
       else
       {
-        const_cast<RenderStyle &>(state.ParentStyle()).SetHasAttrContent();
+        const_cast<ComputedStyle &>(state.ParentStyle()).SetHasAttrContent();
       }
 
       const auto &name = attr.Parameters.Name.Value;
@@ -66,8 +66,8 @@ namespace krys::web::css::traits
 
     auto computedStyle = [](const Maybe<CustomIdentifier> &style)
     {
-      return computed::CounterStyle {style ? *style
-                                           : CustomIdentifier {CSSOMStringAtom {ToString(ValueId::Decimal)}}};
+      return computed::CounterStyle {
+        style ? *style : CustomIdentifier {CSSOMStringAtom {ToString(KeywordId::Decimal)}}};
     };
 
     auto computedItem = [&](const specified::ContentItem &item) -> Computed::ListItem
@@ -95,11 +95,14 @@ namespace krys::web::css::traits
           return Computed::Counter {get<0>(counters.Parameters).Value, get<1>(counters.Parameters),
                                     computedStyle(get<2>(counters.Parameters))};
         },
-        [](keywords::OpenQuote) -> Computed::ListItem { return Computed::Quote {QuoteType::OpenQuote}; },
-        [](keywords::CloseQuote) -> Computed::ListItem { return Computed::Quote {QuoteType::CloseQuote}; },
-        [](keywords::NoOpenQuote) -> Computed::ListItem { return Computed::Quote {QuoteType::NoOpenQuote}; },
+        [](keywords::OpenQuote) -> Computed::ListItem
+        { return Computed::Quote {css::computed::QuoteType::OpenQuote}; },
+        [](keywords::CloseQuote) -> Computed::ListItem
+        { return Computed::Quote {css::computed::QuoteType::CloseQuote}; },
+        [](keywords::NoOpenQuote) -> Computed::ListItem
+        { return Computed::Quote {css::computed::QuoteType::NoOpenQuote}; },
         [](keywords::NoCloseQuote) -> Computed::ListItem
-        { return Computed::Quote {QuoteType::NoCloseQuote}; });
+        { return Computed::Quote {css::computed::QuoteType::NoCloseQuote}; });
     };
 
     return krys::SwitchOn(

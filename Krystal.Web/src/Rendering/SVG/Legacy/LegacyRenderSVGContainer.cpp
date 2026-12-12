@@ -25,6 +25,8 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
@@ -34,7 +36,6 @@
 #include "Krystal.Web/Rendering/LayoutRepainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
@@ -71,7 +72,8 @@ namespace krys::web
     }
   }
 
-  LegacyRenderSVGContainer::LegacyRenderSVGContainer(Type type, SVGElement &element, RenderStyle &&style,
+  LegacyRenderSVGContainer::LegacyRenderSVGContainer(Type type, SVGElement &element,
+                                                     css::ComputedStyle &&style,
                                                      EnumSet<SVGModelObjectFlag> svgFlags) noexcept
       : LegacyRenderSVGModelObject(type, element, krys::move(style),
                                    svgFlags | SVGModelObjectFlag::IsContainer
@@ -196,7 +198,7 @@ namespace krys::web
     // SVG outlines are painted in the foreground phase (LegacyRenderSVGRoot skips the outline phases).
     if (paintInfo.Phase == PaintPhase::Foreground
         && css::Evaluate<float>(Style().OutlineWidth(), Style().UsedZoomForLength())
-        && Style().UsedVisibility() == css::computed::Visibility::Visible)
+        && css::used::Visibility(Style()) == css::computed::Visibility::Visible)
     {
       RectI paintRectInParent = EnclosingRectI(LocalToParentTransform().MapRect(repaintRect));
       PaintOutline(paintInfo, paintRectInParent);

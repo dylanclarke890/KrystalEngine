@@ -2382,10 +2382,10 @@ namespace krys::web
     }
   }
 
-  Colour CaretBase::ComputeCaretColor(const RenderStyle &elementStyle, const Node *node) noexcept
+  Colour CaretBase::ComputeCaretColor(const css::ComputedStyle &elementStyle, const Node *node) noexcept
   {
     auto *parentElement = node ? node->ParentElement() : nullptr;
-    const RenderStyle *parentStyle =
+    const css::ComputedStyle *parentStyle =
       parentElement && parentElement->Renderer() ? &parentElement->Renderer()->Style() : nullptr;
     if (elementStyle.CaretColor().IsAuto() && parentStyle)
     {

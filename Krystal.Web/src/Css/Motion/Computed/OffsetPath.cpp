@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Motion/Computed/OffsetPath.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
@@ -54,7 +55,8 @@ namespace krys::web::css::traits
       offsetPath.Value, [](keywords::None) -> computed::OffsetPath { return keywords::None {}; },
       [&](const specified::OffsetPath::PathAndBox &pathAndBox) -> computed::OffsetPath
       {
-        auto box = pathAndBox.Box ? css::ToCSSBoxType(*pathAndBox.Box) : CSSBoxType::BoxMissing;
+        auto box =
+          pathAndBox.Box ? css::ToCSSBoxType(*pathAndBox.Box) : css::computed::GeometryBox::BoxMissing;
         if (!pathAndBox.Path)
         {
           return offsetPathOf(BoxPathOperation::Create(box));
@@ -77,7 +79,7 @@ namespace krys::web::css::traits
   }
 
   void Serialise<computed::OffsetPath>::operator()(StringBuilder &builder, const computed::OffsetPath &value,
-                                                   const RenderStyle &style) noexcept
+                                                   const ComputedStyle &style) noexcept
   {
     return krys::SwitchOn(
       value, [&](const computed::BasicShapePath &path)

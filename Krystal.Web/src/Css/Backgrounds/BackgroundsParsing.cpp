@@ -249,7 +249,7 @@ namespace krys::web::css::parse_property
           {
             if (property == PropertyId::BackgroundClip)
             {
-              clipIsBorderArea = value->ValueId() == ValueId::BorderArea;
+              clipIsBorderArea = value->KeywordId() == KeywordId::BorderArea;
             }
 
             parsedLonghand[i] = true;

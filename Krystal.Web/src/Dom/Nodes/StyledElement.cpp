@@ -167,7 +167,7 @@ namespace krys::web
     return mutableProperties;
   }
 
-  bool StyledElement::SetInlineStyleProperty(css::PropertyId property, css::ValueId identifier,
+  bool StyledElement::SetInlineStyleProperty(css::PropertyId property, css::KeywordId identifier,
                                              css::IsImportant important) noexcept
   {
     EnsureMutableInlineStyle()->SetProperty(property, identifier, important);
@@ -301,7 +301,7 @@ namespace krys::web
 
   void StyledElement::AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style,
                                                            css::PropertyId property,
-                                                           css::ValueId identifier) noexcept
+                                                           css::KeywordId identifier) noexcept
   {
     (void)style.SetProperty(property, identifier);
   }

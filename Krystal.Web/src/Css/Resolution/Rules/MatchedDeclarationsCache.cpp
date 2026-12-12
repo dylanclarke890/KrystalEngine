@@ -30,14 +30,14 @@
 #include "Krystal.Web/Css/Resolution/Rules/MatchedDeclarationsCache.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web::css
@@ -49,8 +49,8 @@ namespace krys::web::css
 
   MatchedDeclarationsCache::~MatchedDeclarationsCache() noexcept = default;
 
-  bool MatchedDeclarationsCache::IsCacheable(const Element &element, const RenderStyle &style,
-                                             const RenderStyle &parentStyle) noexcept
+  bool MatchedDeclarationsCache::IsCacheable(const Element &element, const ComputedStyle &style,
+                                             const ComputedStyle &parentStyle) noexcept
   {
     // FIXME: Writing mode and direction properties modify state when applying to document element by calling
     // Document::setWritingMode/DirectionSetOnDocumentElement. We can't skip the applying by caching.
@@ -70,12 +70,12 @@ namespace krys::web::css
     {
       return false;
     }
-    if (style.Zoom() != ComputedStyle::InitialZoom())
+    if (style.Zoom() != css::computed::InitialZoom())
     {
       return false;
     }
-    if (style.GetWritingMode().ComputedWritingMode() != ComputedStyle::InitialWritingMode()
-        || style.GetWritingMode().ComputedTextDirection() != ComputedStyle::InitialDirection())
+    if (style.GetWritingMode().ComputedWritingMode() != css::computed::InitialWritingMode()
+        || style.GetWritingMode().ComputedTextDirection() != css::computed::InitialDirection())
     {
       return false;
     }
@@ -83,7 +83,7 @@ namespace krys::web::css
     {
       return false;
     }
-    if (style.UseTreeCountingFunctions())
+    if (style.UsesTreeCountingFunctions())
     {
       return false;
     }
@@ -115,23 +115,23 @@ namespace krys::web::css
   }
 
   bool MatchedDeclarationsCache::Entry::IsUsableAfterHighPriorityProperties(
-    const web::RenderStyle &style) const noexcept
+    const ComputedStyle &style) const noexcept
   {
-    if (style.UsedZoom() != RenderStyle->UsedZoom())
+    if (style.UsedZoom() != Style->UsedZoom())
     {
       return false;
     }
 
-    if (style.ColorScheme() != RenderStyle->ColorScheme())
+    if (style.ColorScheme() != Style->ColorScheme())
     {
       return false;
     }
 
-    return EqualForLengthResolution(style, *RenderStyle);
+    return EqualForLengthResolution(style, *Style);
   }
 
-  uint32 MatchedDeclarationsCache::ComputeHash(const MatchResult &matchResult,
-                                               const CustomPropertyData &inheritedCustomProperties) noexcept
+  uint32 MatchedDeclarationsCache::ComputeHash(
+    const MatchResult &matchResult, const computed::CustomPropertyMap &inheritedCustomProperties) noexcept
   {
     if (matchResult.IsCompletelyNonCacheable)
     {
@@ -155,8 +155,8 @@ namespace krys::web::css
   }
 
   auto MatchedDeclarationsCache::Find(uint32 hash, const MatchResult &matchResult,
-                                      const CustomPropertyData &inheritedCustomProperties,
-                                      const RenderStyle &parentStyle) noexcept -> Maybe<Result>
+                                      const computed::CustomPropertyMap &inheritedCustomProperties,
+                                      const ComputedStyle &parentStyle) noexcept -> Maybe<Result>
   {
     if (!hash)
     {
@@ -177,12 +177,13 @@ namespace krys::web::css
         continue;
       }
 
-      if (&entry.ParentRenderStyle->InheritedCustomProperties() != &inheritedCustomProperties)
+      if (&entry.ParentStyle->InheritedCustomProperties() != &inheritedCustomProperties)
       {
         continue;
       }
 
-      if (parentStyle.InheritedEqual(*entry.ParentRenderStyle))
+      if (parentStyle.InheritedEqual(*entry.ParentStyle)
+          && parentStyle.InheritedEqualFastPath(*entry.ParentStyle))
       {
         return Result {.Entry = entry, .InheritedEqual = true};
       }
@@ -195,8 +196,8 @@ namespace krys::web::css
     return {};
   }
 
-  void MatchedDeclarationsCache::Add(const RenderStyle &style, const RenderStyle &parentStyle, uint32 hash,
-                                     const MatchResult &matchResult) noexcept
+  void MatchedDeclarationsCache::Add(const ComputedStyle &style, const ComputedStyle &parentStyle,
+                                     uint32 hash, const MatchResult &matchResult) noexcept
   {
     constexpr uint32 additionsBetweenSweeps = 100;
     if (++_additionsSinceLastSweep >= additionsBetweenSweeps && !_sweepTimer.IsActive())
@@ -206,8 +207,8 @@ namespace krys::web::css
     }
 
     krys_debug_assert(hash);
-    // Note that we don't cache the original RenderStyle instance. It may be further modified.
-    // The RenderStyle in the cache is really just a holder for the substructures and never used as-is.
+    // Note that we don't cache the original ComputedStyle instance. It may be further modified.
+    // The ComputedStyle in the cache is really just a holder for the substructures and never used as-is.
     constexpr size_t maxEntriesPerHash = 4;
     auto [it, inserted] = _entries.try_emplace(hash);
     if (inserted)
@@ -216,8 +217,8 @@ namespace krys::web::css
     }
     if (it->second.size() < maxEntriesPerHash)
     {
-      it->second.push_back(
-        Entry {ShareRefPtr(&matchResult), RenderStyle::ClonePtr(style), RenderStyle::ClonePtr(parentStyle)});
+      it->second.push_back(Entry {ShareRefPtr(&matchResult), ComputedStyle::ClonePtr(style),
+                                  ComputedStyle::ClonePtr(parentStyle)});
     }
   }
 
@@ -243,7 +244,7 @@ namespace krys::web::css
 
   void MatchedDeclarationsCache::ClearEntriesAffectedByViewportUnits() noexcept
   {
-    RemoveAllMatching([&](const Entry &entry) -> bool { return entry.RenderStyle->UsesViewportUnits(); });
+    RemoveAllMatching([&](const Entry &entry) -> bool { return entry.Style->UsesViewportUnits(); });
   }
 
   void MatchedDeclarationsCache::Sweep() noexcept

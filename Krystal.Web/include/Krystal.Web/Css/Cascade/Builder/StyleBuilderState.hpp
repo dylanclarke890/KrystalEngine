@@ -30,12 +30,12 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/CanMakeCheckedPtr.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/Css/Resolution/StyleTreeResolutionState.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include <bitset>
 
@@ -103,8 +103,8 @@ namespace krys::web::css
   struct StyleBuilderContext
   {
     RefPtr<const web::Document> Document;
-    const RenderStyle *ParentStyle {};
-    const RenderStyle *RootElementStyle {};
+    const ComputedStyle *ParentStyle {};
+    const ComputedStyle *RootElementStyle {};
     RefPtr<const web::Element> Element;
     StyleTreeResolutionState *TreeResolutionState {};
     Maybe<StyleBuilderPositionTryFallback> PositionTryFallback;
@@ -121,7 +121,7 @@ namespace krys::web::css
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(StyleBuilderState);
 
   private:
-    RenderStyle &_style;
+    ComputedStyle &_style;
     StyleBuilderContext _context;
 
     const ToLengthConversionData _cssToLengthConversionData;
@@ -135,28 +135,28 @@ namespace krys::web::css
     List<CSSOMStringAtom> _registeredContentAttributes;
 
   public:
-    explicit StyleBuilderState(RenderStyle &) noexcept;
+    explicit StyleBuilderState(ComputedStyle &) noexcept;
 
-    StyleBuilderState(RenderStyle &, StyleBuilderContext &&) noexcept;
+    StyleBuilderState(ComputedStyle &, StyleBuilderContext &&) noexcept;
 
     ~StyleBuilderState() noexcept;
 
-    KRYS_NODISCARD RenderStyle &Style() noexcept
+    KRYS_NODISCARD ComputedStyle &Style() noexcept
     {
       return _style;
     }
 
-    KRYS_NODISCARD const RenderStyle &Style() const noexcept
+    KRYS_NODISCARD const ComputedStyle &Style() const noexcept
     {
       return _style;
     }
 
-    KRYS_NODISCARD const RenderStyle &ParentStyle() const noexcept
+    KRYS_NODISCARD const ComputedStyle &ParentStyle() const noexcept
     {
       return *_context.ParentStyle;
     }
 
-    KRYS_NODISCARD const RenderStyle *RootElementStyle() const noexcept
+    KRYS_NODISCARD const ComputedStyle *RootElementStyle() const noexcept
     {
       return _context.RootElementStyle;
     }
@@ -258,7 +258,7 @@ namespace krys::web::css
 
     void SetFontSize(FontCascadeDescription &, float size) noexcept;
 
-    inline void SetFontDescriptionKeywordSizeFromIdentifier(ValueId) noexcept;
+    inline void SetFontDescriptionKeywordSizeFromIdentifier(KeywordId) noexcept;
 
     inline void SetFontDescriptionIsAbsoluteSize(bool) noexcept;
 

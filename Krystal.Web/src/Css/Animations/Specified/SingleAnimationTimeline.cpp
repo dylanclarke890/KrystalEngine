@@ -109,21 +109,21 @@ namespace krys::web::css::traits
       return SingleAnimationTimeline {krys::move(timeline)};
     };
 
-    if (tokens.Peek().FunctionId() == ValueId::Scroll)
+    if (tokens.Peek().FunctionId() == KeywordId::Scroll)
     {
       auto scroll = parse_property::ConsumeScrollFunction(tokens, state);
       return scroll ? timelineOf(krys::move(*scroll)) : null;
     }
-    if (tokens.Peek().FunctionId() == ValueId::View)
+    if (tokens.Peek().FunctionId() == KeywordId::View)
     {
       auto view = parse_property::ConsumeViewFunction(tokens, state);
       return view ? timelineOf(krys::move(*view)) : null;
     }
-    if (parse_property::ConsumeIdent<ValueId::Auto>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::Auto>(tokens))
     {
       return timelineOf(keywords::Auto {});
     }
-    if (parse_property::ConsumeIdent<ValueId::None>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::None>(tokens))
     {
       return timelineOf(keywords::None {});
     }

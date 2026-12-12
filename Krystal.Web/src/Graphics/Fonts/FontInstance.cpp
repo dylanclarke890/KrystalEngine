@@ -1,12 +1,12 @@
 ﻿#include "Krystal.Web/Graphics/Fonts/FontInstance.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCreationContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include <hb-ot.h>
 #include <hb.h>
 
@@ -164,6 +164,6 @@ namespace krys::web
     {
       return;
     }
-    instance.Size = std::min(computedSize * *fontSizeAdjust.Value / *aspect, MaximumAllowedFontSize);
+    instance.Size = std::min(computedSize * *fontSizeAdjust.Value / *aspect, css::MaximumAllowedFontSize);
   }
 }

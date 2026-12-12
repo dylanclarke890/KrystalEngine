@@ -23,9 +23,9 @@
  */
 
 #include "Krystal.Web/Css/Borders/Computed/BoxShadow.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
@@ -113,7 +113,7 @@ namespace krys::web::css::traits
 
   void Serialise<computed::BoxShadowList>::operator()(StringBuilder &builder,
                                                       const computed::BoxShadowList &value,
-                                                      const RenderStyle &style) noexcept
+                                                      const ComputedStyle &style) noexcept
   {
     SerialiseOnRangeLike(builder, value | std::views::reverse, ToCssText(ValueSeparator::Comma), style);
   }

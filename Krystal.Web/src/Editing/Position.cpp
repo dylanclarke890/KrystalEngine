@@ -27,6 +27,8 @@
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/UI/Used/UserSelect.hpp"
 #include "Krystal.Web/Dom/Nodes/CharacterData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
@@ -53,7 +55,6 @@
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderLineBreak.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGTextElement.hpp"
 #include <climits>
@@ -1174,7 +1175,7 @@ namespace krys::web
       return false;
     }
     return node->Renderer()
-           && (node->Renderer()->Style().UsedUserSelect() == css::computed::UserSelect::None);
+           && css::used::UserSelect(node->Renderer()->Style()) == css::computed::UserSelect::None;
   }
 
   bool Position::NodeIsUserSelectAll(const Node *node) noexcept
@@ -1184,7 +1185,7 @@ namespace krys::web
       return false;
     }
     auto *renderer = node->Renderer();
-    return renderer && renderer->Style().UsedUserSelect() == css::computed::UserSelect::All;
+    return renderer && css::used::UserSelect(renderer->Style()) == css::computed::UserSelect::All;
   }
 
   RefPtr<Node> Position::RootUserSelectAllForNode(Node *node) noexcept

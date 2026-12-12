@@ -1,6 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Box/Computed/Margin.hpp"
 #include "Krystal.Web/Css/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Css/Box/Computed/Padding.hpp"
@@ -107,5 +108,12 @@ namespace krys::web::css::tests
           == css::computed::PaddingEdge {3_css_px});
     CHECK(Convert<css::computed::PaddingEdge, PropertyId::PaddingLeft>(u8"10%")
           == css::computed::PaddingEdge {10_css_percentage});
+  }
+
+  TEST_CASE("Geometry boxes named by transform boxes", "[Style][Values][Box]")
+  {
+    CHECK(computed::ToGeometryBox(computed::TransformBox::FillBox) == computed::GeometryBox::FillBox);
+    CHECK(computed::ToGeometryBox(computed::TransformBox::ViewBox) == computed::GeometryBox::ViewBox);
+    CHECK(computed::ToGeometryBox(computed::TransformBox::ContentBox) == computed::GeometryBox::ContentBox);
   }
 }

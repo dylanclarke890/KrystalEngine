@@ -28,13 +28,14 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Box/Computed/Margin.hpp"
 #include "Krystal.Web/Css/Position/Computed/Inset.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRange.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 
 namespace krys::web
 {
@@ -50,7 +51,7 @@ namespace krys::web
     const LogicalBoxAxis _selfAxis;
     const LogicalBoxAxis _containingAxis;
     const BoxAxis _physicalAxis;
-    const RenderStyle &_style;
+    const css::ComputedStyle &_style;
     StyleSelfAlignmentData _alignment;
     const RenderBoxModelObject *const _defaultAnchorBox {nullptr}; // Only set if needed.
 
@@ -73,7 +74,7 @@ namespace krys::web
   public:
     PositionedLayoutConstraints(const RenderBox &renderer, LogicalBoxAxis selfAxis) noexcept;
 
-    PositionedLayoutConstraints(const RenderBox &renderer, const RenderStyle &selfStyleOverride,
+    PositionedLayoutConstraints(const RenderBox &renderer, const css::ComputedStyle &selfStyleOverride,
                                 LogicalBoxAxis selfAxis) noexcept;
 
     void ComputeInsets() noexcept;
@@ -139,9 +140,10 @@ namespace krys::web
       return _alignment;
     }
 
-    KRYS_NODISCARD ItemPosition ResolveAlignmentValue() const noexcept; // Convert auto/normal as necessary.
+    KRYS_NODISCARD css::computed::ItemPosition
+      ResolveAlignmentValue() const noexcept; // Convert auto/normal as necessary.
 
-    KRYS_NODISCARD bool AlignmentAppliesStretch(ItemPosition normalAlignment) const noexcept;
+    KRYS_NODISCARD bool AlignmentAppliesStretch(css::computed::ItemPosition normalAlignment) const noexcept;
 
     KRYS_NODISCARD bool IsOrthogonal() const noexcept
     {

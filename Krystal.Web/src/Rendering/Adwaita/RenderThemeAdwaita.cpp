@@ -25,6 +25,9 @@
  */
 
 #include "Krystal.Web/Rendering/Adwaita/RenderThemeAdwaita.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/UserAgentStyleSheets.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -34,13 +37,13 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderProgress.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 namespace krys::web
 {
+  using namespace css::literals;
+
   using namespace adwaita;
-  using css::ValueId;
+  using css::KeywordId;
 
   RenderTheme &RenderTheme::Singleton() noexcept
   {
@@ -88,7 +91,8 @@ namespace krys::web
     return renderer.Style().UsedAppearance() == css::computed::Appearance::MenulistButton;
   }
 
-  bool RenderThemeAdwaita::SupportsFocusRing(const RenderElement &, const RenderStyle &style) const noexcept
+  bool RenderThemeAdwaita::SupportsFocusRing(const RenderElement &,
+                                             const css::ComputedStyle &style) const noexcept
   {
     switch (style.UsedAppearance())
     {
@@ -170,61 +174,61 @@ namespace krys::web
     return css::ThemeAdwaitaUserAgentStyleSheet;
   }
 
-  Colour RenderThemeAdwaita::SystemColor(ValueId cssValueID, css::ColorOptions options) const noexcept
+  Colour RenderThemeAdwaita::SystemColor(KeywordId keywordId, css::ColorOptions options) const noexcept
   {
     const bool useDarkAppearance = options.contains(css::ColorOption::UseDarkAppearance);
 
-    switch (cssValueID)
+    switch (keywordId)
     {
-      case ValueId::Activebuttontext:
-      case ValueId::Buttontext:
+      case KeywordId::Activebuttontext:
+      case KeywordId::Buttontext:
         if (useDarkAppearance)
         {
           return {ButtonTextColorDark, ColourFlag::Semantic};
         }
         return {ButtonTextColorLight, ColourFlag::Semantic};
 
-      case ValueId::Graytext:
+      case KeywordId::Graytext:
         if (useDarkAppearance)
         {
           return {ButtonTextDisabledColorDark, ColourFlag::Semantic};
         }
         return {ButtonTextDisabledColorLight, ColourFlag::Semantic};
 
-      case ValueId::Canvas:
+      case KeywordId::Canvas:
         if (useDarkAppearance)
         {
           return {SRGBA<uint8> {30, 30, 30}, ColourFlag::Semantic};
         }
         return {Colour::white, ColourFlag::Semantic};
 
-      case ValueId::Field:
+      case KeywordId::Field:
         if (useDarkAppearance)
         {
           return {TextFieldBackgroundColorDark, ColourFlag::Semantic};
         }
         return {TextFieldBackgroundColorLight, ColourFlag::Semantic};
 
-      case ValueId::Canvastext:
-      case ValueId::Fieldtext:
-      case ValueId::Text:
+      case KeywordId::Canvastext:
+      case KeywordId::Fieldtext:
+      case KeywordId::Text:
         if (useDarkAppearance)
         {
           return {Colour::white, ColourFlag::Semantic};
         }
         return {Colour::black, ColourFlag::Semantic};
 
-      case ValueId::Highlight:
+      case KeywordId::Highlight:
         // Hardcoded to avoid exposing a user appearance preference to the web for fingerprinting.
         return {SRGBA<uint8> {52, 132, 228}, ColourFlag::Semantic};
 
-      case ValueId::Highlighttext: return {Colour::white, ColourFlag::Semantic};
+      case KeywordId::Highlighttext: return {Colour::white, ColourFlag::Semantic};
 
-      default:                     return RenderTheme::SystemColor(cssValueID, options);
+      default:                       return RenderTheme::SystemColor(keywordId, options);
     }
   }
 
-  bool RenderThemeAdwaita::IsControlStyled(const RenderStyle &style) const noexcept
+  bool RenderThemeAdwaita::IsControlStyled(const css::ComputedStyle &style) const noexcept
   {
     auto appearance = style.UsedAppearance();
     if (appearance == css::computed::Appearance::TextField
@@ -237,39 +241,42 @@ namespace krys::web
     return RenderTheme::IsControlStyled(style);
   }
 
-  void RenderThemeAdwaita::AdjustTextFieldStyle(RenderStyle &style, const web::Element *) const noexcept
+  void RenderThemeAdwaita::AdjustTextFieldStyle(css::ComputedStyle &style,
+                                                const web::Element *) const noexcept
   {
-    if (!style.HasExplicitlySetBorderRadius())
+    if (!css::computed::HasExplicitlySetBorderRadius(style))
     {
       style.SetBorderRadius(css::computed::BorderRadiusValue {5_css_px, 5_css_px});
     }
   }
 
-  void RenderThemeAdwaita::AdjustTextAreaStyle(RenderStyle &style, const web::Element *element) const noexcept
+  void RenderThemeAdwaita::AdjustTextAreaStyle(css::ComputedStyle &style,
+                                               const web::Element *element) const noexcept
   {
     AdjustTextFieldStyle(style, element);
   }
 
-  void RenderThemeAdwaita::AdjustSearchFieldStyle(RenderStyle &style,
+  void RenderThemeAdwaita::AdjustSearchFieldStyle(css::ComputedStyle &style,
                                                   const web::Element *element) const noexcept
   {
     AdjustTextFieldStyle(style, element);
   }
 
-  void RenderThemeAdwaita::AdjustMenuListStyle(RenderStyle &style, const web::Element *element) const noexcept
+  void RenderThemeAdwaita::AdjustMenuListStyle(css::ComputedStyle &style,
+                                               const web::Element *element) const noexcept
   {
     RenderTheme::AdjustMenuListStyle(style, element);
-    style.SetLineHeight(css::ComputedStyle::InitialLineHeight());
+    style.SetLineHeight(css::computed::InitialLineHeight());
   }
 
-  void RenderThemeAdwaita::AdjustMenuListButtonStyle(RenderStyle &style,
+  void RenderThemeAdwaita::AdjustMenuListButtonStyle(css::ComputedStyle &style,
                                                      const web::Element *element) const noexcept
   {
     AdjustMenuListStyle(style, element);
   }
 
   css::computed::PaddingBox
-    RenderThemeAdwaita::PopupInternalPaddingBox(const RenderStyle &style) const noexcept
+    RenderThemeAdwaita::PopupInternalPaddingBox(const css::ComputedStyle &style) const noexcept
   {
     if (style.UsedAppearance() == css::computed::Appearance::None)
     {
@@ -310,7 +317,8 @@ namespace krys::web
             isHorizontal ? ProgressBarSize : bounds.Height()};
   }
 
-  void RenderThemeAdwaita::AdjustSliderThumbSize(RenderStyle &style, const web::Element *) const noexcept
+  void RenderThemeAdwaita::AdjustSliderThumbSize(css::ComputedStyle &style,
+                                                 const web::Element *) const noexcept
   {
     auto appearance = style.UsedAppearance();
     if (appearance != css::computed::Appearance::SliderThumbHorizontal
@@ -339,7 +347,8 @@ namespace krys::web
     return -16;
   }
 
-  void RenderThemeAdwaita::AdjustListButtonStyle(RenderStyle &style, const web::Element *) const noexcept
+  void RenderThemeAdwaita::AdjustListButtonStyle(css::ComputedStyle &style,
+                                                 const web::Element *) const noexcept
   {
     // Add a margin to place the button at end of the input field.
     if (style.IsLeftToRightDirection())

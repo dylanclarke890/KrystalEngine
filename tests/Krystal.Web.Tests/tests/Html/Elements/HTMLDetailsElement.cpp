@@ -3,6 +3,7 @@
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -16,7 +17,6 @@
 #include "Krystal.Web/Loader/FrameLoader.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::html::tests
 {
@@ -138,7 +138,7 @@ namespace krys::web::html::tests
     {
       REQUIRE(content.Renderer());
       CHECK(content.Renderer()->IsSkippedContent());
-      CHECK(ContentSlot(details).GetRenderStyle()->UsedContentVisibility()
+      CHECK(ContentSlot(details).BoxStyle()->UsedContentVisibility()
             == css::computed::ContentVisibility::Hidden);
 
       details.Open(true);

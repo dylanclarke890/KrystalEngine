@@ -83,7 +83,7 @@ namespace krys::web::css::traits
     krys_debug_assert(!value.empty());
 
     bool needsSpace = false;
-    auto appendOption = [&](computed::TextDecorationLine::Flag option, ValueId valueID)
+    auto appendOption = [&](computed::TextDecorationLine::Flag option, KeywordId keywordId)
     {
       if (value.contains(option))
       {
@@ -91,14 +91,14 @@ namespace krys::web::css::traits
         {
           builder.Append(u8' ');
         }
-        builder.Append(ToLower(valueID));
+        builder.Append(ToLower(keywordId));
         needsSpace = true;
       }
     };
-    appendOption(computed::TextDecorationLine::Flag::Underline, ValueId::Underline);
-    appendOption(computed::TextDecorationLine::Flag::Overline, ValueId::Overline);
-    appendOption(computed::TextDecorationLine::Flag::LineThrough, ValueId::LineThrough);
+    appendOption(computed::TextDecorationLine::Flag::Underline, KeywordId::Underline);
+    appendOption(computed::TextDecorationLine::Flag::Overline, KeywordId::Overline);
+    appendOption(computed::TextDecorationLine::Flag::LineThrough, KeywordId::LineThrough);
     // Blink value is ignored for rendering but not for the computed value.
-    appendOption(computed::TextDecorationLine::Flag::Blink, ValueId::Blink);
+    appendOption(computed::TextDecorationLine::Flag::Blink, KeywordId::Blink);
   }
 }

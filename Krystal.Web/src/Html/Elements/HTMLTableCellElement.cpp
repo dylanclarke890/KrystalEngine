@@ -247,8 +247,8 @@ namespace krys::web
     if (localName == u8"nowrap")
     {
       AddPropertyToPresentationalHintStyle(style, css::PropertyId::WhiteSpaceCollapse,
-                                           css::ValueId::Collapse);
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextWrapMode, css::ValueId::Nowrap);
+                                           css::KeywordId::Collapse);
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextWrapMode, css::KeywordId::Nowrap);
       return;
     }
     // Both map to their dimension properties, ignoring zero.

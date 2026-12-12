@@ -32,7 +32,6 @@
 
 namespace krys::web
 {
-  struct BorderValue;
   class RenderTable;
   class RenderTableCell;
 
@@ -50,9 +49,9 @@ namespace krys::web
     {
     }
 
-    RenderTableCol(Element &element, RenderStyle &&style) noexcept;
+    RenderTableCol(Element &element, css::ComputedStyle &&style) noexcept;
 
-    RenderTableCol(Document &document, RenderStyle &&style) noexcept;
+    RenderTableCol(Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderTableCol() noexcept override;
 
@@ -100,13 +99,15 @@ namespace krys::web
     /// @return The next column or column group.
     KRYS_NODISCARD RenderTableCol *NextColumn() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningCellStartBorder() const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderAdjoiningCellStartBorder() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningCellEndBorder() const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderAdjoiningCellEndBorder() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningCellBefore(const RenderTableCell &cell) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &
+      BorderAdjoiningCellBefore(const RenderTableCell &cell) const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningCellAfter(const RenderTableCell &cell) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &
+      BorderAdjoiningCellAfter(const RenderTableCell &cell) const noexcept;
 
     KRYS_NODISCARD LayoutUnit OffsetLeft() const noexcept override;
 
@@ -120,7 +121,7 @@ namespace krys::web
     void UpdateFromElement() noexcept override;
 
     KRYS_NODISCARD bool IsChildAllowed(const RenderObject &child,
-                                       const RenderStyle &style) const noexcept override;
+                                       const css::ComputedStyle &style) const noexcept override;
 
     KRYS_NODISCARD bool CanHaveChildren() const noexcept override;
 
@@ -157,7 +158,7 @@ namespace krys::web
       return false;
     }
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD RenderTable *Table() const noexcept;
   };

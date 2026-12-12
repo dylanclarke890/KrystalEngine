@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 namespace krys::web::css::specified
 {
@@ -81,7 +81,7 @@ namespace krys::web::css::specified
     }
 
     // FIXME: This should probably check all tokens.
-    return token.ValueId() == ValueId::Currentcolor;
+    return token.KeywordId() == KeywordId::Currentcolor;
   }
 }
 
@@ -93,6 +93,6 @@ namespace krys::web::css::traits
     krys::SwitchOn(
       value.Value, [&](const Ref<VariableReference> &reference) { builder.Append(reference->CssText()); },
       [&](const Ref<VariableData> &data) { builder.Append(data->Serialise()); },
-      [&](GlobalKeyword keyword) { builder.Append(ToLower(ToValueId(keyword))); });
+      [&](GlobalKeyword keyword) { builder.Append(ToLower(ToKeywordId(keyword))); });
   }
 }

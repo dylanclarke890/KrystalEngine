@@ -1,7 +1,9 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLImageElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQueryEvaluator.hpp"
+#include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
@@ -20,7 +22,6 @@
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <limits>
 
 namespace krys::web
@@ -180,7 +181,8 @@ namespace krys::web
       return 0;
     }
     LayoutRect contentRect = box->ContentBoxRect();
-    return static_cast<uint32>(AdjustLayoutUnitForAbsoluteZoom(contentRect.Width(), box->Style()).Round());
+    return static_cast<uint32>(
+      css::used::AdjustLayoutUnitForAbsoluteZoom(contentRect.Width(), box->Style()).Round());
   }
 
   void HTMLImageElement::Width(uint32 value) noexcept
@@ -219,7 +221,8 @@ namespace krys::web
       return 0;
     }
     LayoutRect contentRect = box->ContentBoxRect();
-    return static_cast<uint32>(AdjustLayoutUnitForAbsoluteZoom(contentRect.Height(), box->Style()).Round());
+    return static_cast<uint32>(
+      css::used::AdjustLayoutUnitForAbsoluteZoom(contentRect.Height(), box->Style()).Round());
   }
 
   void HTMLImageElement::Height(uint32 value) noexcept
@@ -476,9 +479,9 @@ namespace krys::web
     return DecodingMode::Auto;
   }
 
-  bool HTMLImageElement::IsReplaced(const RenderStyle *style) const noexcept
+  bool HTMLImageElement::IsReplaced(const css::ComputedStyle *style) const noexcept
   {
-    return !style || !style->HasContent();
+    return !style || !style->Content().IsData();
   }
 
   Maybe<DOMString> HTMLImageElement::AltText() const noexcept
@@ -584,9 +587,9 @@ namespace krys::web
     return HasAttribute(u8"srcset") || PictureElement();
   }
 
-  RenderPtr<RenderElement> HTMLImageElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> HTMLImageElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
-    if (style.HasContent())
+    if (style.Content().IsData())
     {
       return RenderElement::CreateFor(*this, krys::move(style));
     }
@@ -1000,7 +1003,7 @@ namespace krys::web
     }
     else
     {
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::Width, css::ValueId::Auto);
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::Width, css::KeywordId::Auto);
     }
 
     if (heightAttrFromSource)
@@ -1009,7 +1012,7 @@ namespace krys::web
     }
     else
     {
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::Height, css::ValueId::Auto);
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::Height, css::KeywordId::Auto);
     }
 
     if (widthAttrFromSource && heightAttrFromSource)
@@ -1018,7 +1021,7 @@ namespace krys::web
     }
     else
     {
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::AspectRatio, css::ValueId::Auto);
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::AspectRatio, css::KeywordId::Auto);
     }
   }
 

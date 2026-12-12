@@ -51,12 +51,24 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleAttributeMutationScope.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Masking/Computed/ClipPath.hpp"
+#include "Krystal.Web/Css/Multicol/Computed/MulticolQueries.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
+#include "Krystal.Web/Css/Transforms/Used/TransformStyle.hpp"
+#include "Krystal.Web/Css/UI/Computed/UIQueries.hpp"
+#include "Krystal.Web/Css/UI/Used/UserSelect.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -89,8 +101,6 @@
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
 #include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include <algorithm>
@@ -574,7 +584,7 @@ namespace krys::web
             continue;
           }
 
-          if (renderer.Style().UsedUserSelect() != css::computed::UserSelect::None)
+          if (css::used::UserSelect(renderer.Style()) != css::computed::UserSelect::None)
           {
             request.SetHasPaintedContent();
           }
@@ -602,7 +612,8 @@ namespace krys::web
           continue;
         }
 
-        if (childRenderElement->HasVisibleBoxDecorations() || childRenderElement->Style().HasOutline())
+        if (childRenderElement->HasVisibleBoxDecorations()
+            || css::computed::HasOutline(childRenderElement->Style()))
         {
           request.SetHasPaintedContent();
           if (request.IsSatisfied())
@@ -752,7 +763,8 @@ namespace krys::web
       // into the render tree, before we can determine the visible content status.
 
       // We need the parent to know if we have skipped content or content-visibility root.
-      if (renderer.Style().IsSkippedRootOrSkippedContent() && !renderer.Parent())
+      if (renderer.Style().UsedContentVisibility() != css::computed::ContentVisibility::Visible
+          && !renderer.Parent())
       {
         return false;
       }
@@ -762,7 +774,7 @@ namespace krys::web
     if (needsVisibleContentStatusUpdate)
     {
       _visibleContentStatusDirty = false;
-      _hasVisibleContent = renderer.Style().UsedVisibility() == css::computed::Visibility::Visible;
+      _hasVisibleContent = css::used::Visibility(renderer.Style()) == css::computed::Visibility::Visible;
     }
   }
 
@@ -944,7 +956,7 @@ namespace krys::web
     {
       DirtyAncestorChainHasBlendingDescendants();
     }
-    if (Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible)
+    if (css::used::Visibility(Renderer().Style()) != css::computed::Visibility::Visible)
     {
       DirtyVisibleContentStatus();
     }
@@ -1090,8 +1102,8 @@ namespace krys::web
            || renderer.HasBackdropFilter() || renderer.HasBlendMode() || renderer.IsTransparent()
            || renderer.IsPositioned() // Note that this only creates stacking context in conjunction with
                                       // explicit z-index.
-           || renderer.Style().HasIsolation() || renderer.ShouldApplyPaintContainment()
-           || !renderer.Style().UsedZIndex().IsAuto()
+           || renderer.Style().Isolation() != css::computed::Isolation::Auto
+           || renderer.ShouldApplyPaintContainment() || !renderer.Style().UsedZIndex().IsAuto()
            || renderer.Style().WillChange().CanCreateStackingContext() || layer.EstablishesTopLayer();
   }
 
@@ -1104,7 +1116,7 @@ namespace krys::web
 
     // FIXME: Video too, once there is any.
     return Renderer().HasNonVisibleOverflow() || Renderer().IsRenderHTMLCanvas()
-           || (Renderer().Style().SpecifiesColumns() && !IsRenderViewLayer())
+           || (css::computed::SpecifiesColumns(Renderer().Style()) && !IsRenderViewLayer())
            || Renderer().IsRenderFragmentedFlow();
   }
 
@@ -2066,7 +2078,7 @@ namespace krys::web
 
     // We can't use hasVisibleContent(), because that will be true if our renderer is hidden, but some child
     // is visible and that child doesn't cover the entire rect.
-    if (Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible)
+    if (css::used::Visibility(Renderer().Style()) != css::computed::Visibility::Visible)
     {
       return false;
     }
@@ -2556,7 +2568,8 @@ namespace krys::web
     if (_visibleContentStatusDirty)
     {
       // We need the parent to know if we have skipped content or content-visibility root.
-      if (Renderer().Style().IsSkippedRootOrSkippedContent() && !Renderer().Parent())
+      if (Renderer().Style().UsedContentVisibility() != css::computed::ContentVisibility::Visible
+          && !Renderer().Parent())
       {
         return;
       }
@@ -2590,7 +2603,7 @@ namespace krys::web
       return false;
     }
 
-    if (Renderer().Style().UsedVisibility() == css::computed::Visibility::Visible)
+    if (css::used::Visibility(Renderer().Style()) == css::computed::Visibility::Visible)
     {
       return true;
     }
@@ -2614,7 +2627,7 @@ namespace krys::web
       if (auto *renderElement = DynamicDowncast<RenderElement>(renderer);
           renderElement && !renderElement->HasLayer())
       {
-        if (renderElement->Style().UsedVisibility() == css::computed::Visibility::Visible)
+        if (css::used::Visibility(renderElement->Style()) == css::computed::Visibility::Visible)
         {
           return true;
         }
@@ -2762,7 +2775,7 @@ namespace krys::web
 
   bool RenderLayer::HasVisibleBoxDecorationsOrBackground() const noexcept
   {
-    return Renderer().HasVisibleBoxDecorations() || Renderer().Style().HasOutline();
+    return Renderer().HasVisibleBoxDecorations() || css::computed::HasOutline(Renderer().Style());
   }
 
   bool RenderLayer::HasVisibleBoxDecorations() const noexcept
@@ -2790,7 +2803,7 @@ namespace krys::web
 
 #pragma region Style
 
-  void RenderLayer::StyleChanged(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderLayer::StyleChanged(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     SetIsNormalFlowOnly(ShouldBeNormalFlowOnly());
     SetCanBeBackdropRoot(ComputeCanBeBackdropRoot());
@@ -2826,7 +2839,7 @@ namespace krys::web
     // could likely be folded along with the rest.
     if (oldStyle)
     {
-      bool visibilityChanged = oldStyle->UsedVisibility() != Renderer().Style().UsedVisibility();
+      bool visibilityChanged = css::used::Visibility(*oldStyle) != css::used::Visibility(Renderer().Style());
       if (oldStyle->UsedZIndex() != Renderer().Style().UsedZIndex()
           || oldStyle->UsedContentVisibility() != Renderer().Style().UsedContentVisibility()
           || visibilityChanged)
@@ -2841,14 +2854,16 @@ namespace krys::web
       // Visibility and scrollability are input to canUseCompositedScrolling().
       if (_scrollableArea)
       {
-        if (visibilityChanged || oldStyle->IsOverflowVisible() != Renderer().Style().IsOverflowVisible())
+        if (visibilityChanged
+            || css::computed::IsOverflowVisible(*oldStyle)
+                 != css::computed::IsOverflowVisible(Renderer().Style()))
         {
           _scrollableArea->ComputeHasCompositedScrollableOverflow(
             diff <= css::StyleDifferenceResult::RepaintLayer ? LayoutUpToDate::Yes : LayoutUpToDate::No);
         }
       }
 
-      if (oldStyle->IsOverflowVisible() != Renderer().Style().IsOverflowVisible())
+      if (css::computed::IsOverflowVisible(*oldStyle) != css::computed::IsOverflowVisible(Renderer().Style()))
       {
         SetSelfAndDescendantsNeedPositionUpdate();
       }
@@ -2858,7 +2873,7 @@ namespace krys::web
         SetNeedsPositionUpdate();
       }
 
-      if (oldStyle->Preserves3D() != Preserves3D())
+      if (css::used::Preserves3D(*oldStyle) != Preserves3D())
       {
         Dirty3DTransformedDescendantStatus();
       }
@@ -2890,7 +2905,7 @@ namespace krys::web
     UpdateTransform();
     UpdateFilterPaintingStrategy();
 
-    if (oldStyle && oldStyle->HasViewportConstrainedPosition() != IsViewportConstrained())
+    if (oldStyle && css::IsViewportConstrained(oldStyle->Position()) != IsViewportConstrained())
     {
       DirtyAncestorChainHasViewportConstrainedDescendantStatus();
     }
@@ -2900,7 +2915,7 @@ namespace krys::web
 
 #pragma region Transforms
 
-  void RenderLayer::UpdateTransformFromStyle(TransformationMatrix &transform, const RenderStyle &style,
+  void RenderLayer::UpdateTransformFromStyle(TransformationMatrix &transform, const css::ComputedStyle &style,
                                              EnumSet<css::TransformResolverOption> options) const noexcept
   {
     // https://drafts.csswg.org/css-anchor-position-1/#default-scroll-shift
@@ -3006,7 +3021,7 @@ namespace krys::web
     }
 
     const auto &style = Renderer().Style();
-    if (!style.HasPerspective())
+    if (style.Perspective().IsNone())
     {
       return {};
     }
@@ -3156,7 +3171,7 @@ namespace krys::web
     }
     if (auto pseudoElementType = Renderer().Style().GetPseudoElementType())
     {
-      auto parentPseudoId = ParentPseudoElement(*pseudoElementType);
+      auto parentPseudoId = css::ParentPseudoElement(*pseudoElementType);
       return parentPseudoId && *parentPseudoId == ancestor->Renderer().Style().GetPseudoElementType();
     }
     return false;
@@ -3172,12 +3187,12 @@ namespace krys::web
 
   bool RenderLayer::Preserves3D() const noexcept
   {
-    return Renderer().Style().Preserves3D();
+    return css::used::Preserves3D(Renderer().Style());
   }
 
   bool RenderLayer::HasPerspective() const noexcept
   {
-    return Renderer().Style().HasPerspective();
+    return !Renderer().Style().Perspective().IsNone();
   }
 
   bool RenderLayer::PaintsWithTransform(EnumSet<PaintBehavior> paintBehavior) const noexcept
@@ -3391,7 +3406,7 @@ namespace krys::web
   }
 
   void RenderLayer::UpdateFiltersAfterStyleChange(css::StyleDifference diff,
-                                                  const RenderStyle *oldStyle) noexcept
+                                                  const css::ComputedStyle *oldStyle) noexcept
   {
     if (Renderer().Style().Filter().HasReferenceFilter())
     {
@@ -3991,7 +4006,7 @@ namespace krys::web
                                          .BoundingBox());
         }
         newOverflowClip.MoveBy(offset);
-        newOverflowClip.SetAffectedByRadius(Renderer().Style().HasBorderRadius());
+        newOverflowClip.SetAffectedByRadius(css::computed::HasBorderRadius(Renderer().Style()));
         clipRects.SetOverflowClipRect(Intersection(newOverflowClip, clipRects.OverflowClipRect()));
         if (Renderer().CanContainAbsolutelyPositionedObjects())
         {
@@ -4021,7 +4036,8 @@ namespace krys::web
         }
       }
     }
-    else if (Renderer().HasNonVisibleOverflow() && Transform() && Renderer().Style().HasBorderRadius())
+    else if (Renderer().HasNonVisibleOverflow() && Transform()
+             && css::computed::HasBorderRadius(Renderer().Style()))
     {
       clipRects.SetOverflowClipRectAffectedByRadius();
     }
@@ -4200,7 +4216,7 @@ namespace krys::web
       return foregroundRect;
     }
 
-    if (Transform() && Renderer().Style().HasBorderRadius())
+    if (Transform() && css::computed::HasBorderRadius(Renderer().Style()))
     {
       foregroundRect.SetAffectedByRadius(true);
     }
@@ -4830,7 +4846,7 @@ namespace krys::web
 
     LayoutSize adjustedOldOffset =
       LayoutSize(LayoutUnit(oldOffset.Width() / zoomFactor), LayoutUnit(oldOffset.Height() / zoomFactor));
-    if (renderer->Style().ShouldPlaceVerticalScrollbarOnLeft())
+    if (css::computed::ShouldPlaceVerticalScrollbarOnLeft(renderer->Style()))
     {
       newOffset.SetWidth(-newOffset.Width());
       adjustedOldOffset.SetWidth(-adjustedOldOffset.Width());
@@ -4902,7 +4918,7 @@ namespace krys::web
   SizeI RenderLayer::OffsetFromResizeCorner(const PointI &localPoint) const noexcept
   {
     auto resizerRect = OverflowControlsRects().Resizer;
-    auto resizeCorner = Renderer().Style().ShouldPlaceVerticalScrollbarOnLeft()
+    auto resizeCorner = css::computed::ShouldPlaceVerticalScrollbarOnLeft(Renderer().Style())
                           ? resizerRect.MinXMaxYCorner()
                           : resizerRect.MaxXMaxYCorner();
     return SizeI(localPoint.X() - resizeCorner.X(), localPoint.Y() - resizeCorner.Y());
@@ -4935,7 +4951,8 @@ namespace krys::web
     // Scrollbars sit inside the border box.
     auto overflowControlsPositioningRect = SnappedRectI(renderBox.PaddingBoxRectIncludingScrollbar());
 
-    bool placeVerticalScrollbarOnTheLeft = renderBox.Style().ShouldPlaceVerticalScrollbarOnLeft();
+    bool placeVerticalScrollbarOnTheLeft =
+      css::computed::ShouldPlaceVerticalScrollbarOnLeft(renderBox.Style());
     bool haveResizer = Renderer().Style().Resize() != css::computed::Resize::None
                        && !Renderer().Style().GetPseudoElementType();
 
@@ -5004,7 +5021,7 @@ namespace krys::web
       ClearClipRects();
     }
 
-    if (Renderer().Style().HasViewportConstrainedPosition())
+    if (css::IsViewportConstrained(Renderer().Style().Position()))
     {
       flags.Add(UpdateLayerPositionsAfterScrollFlag::HasSeenViewportConstrainedAncestor);
     }
@@ -5277,7 +5294,8 @@ namespace krys::web
            || paintFlags.contains(PaintLayerFlag::CollectingEventRegion);
   }
 
-  RectF RenderLayer::ReferenceBoxRectForClipPath(CSSBoxType boxType, const LayoutSize &offsetFromRoot,
+  RectF RenderLayer::ReferenceBoxRectForClipPath(css::computed::GeometryBox boxType,
+                                                 const LayoutSize &offsetFromRoot,
                                                  const LayoutRect &rootRelativeBounds) const noexcept
   {
     bool isReferenceBox = Renderer().IsRenderBox();
@@ -5398,7 +5416,8 @@ namespace krys::web
           break;
         }
 
-        if (layer->Renderer().HasNonVisibleOverflow() && layer->Renderer().Style().HasBorderRadius()
+        if (layer->Renderer().HasNonVisibleOverflow()
+            && css::computed::HasBorderRadius(layer->Renderer().Style())
             && AncestorLayerIsInContainingBlockChain(*layer))
         {
           auto adjustedClipRect =
@@ -5649,8 +5668,8 @@ namespace krys::web
       // Use the border box as the reference box, even though this is not clearly specified:
       // https://github.com/w3c/csswg-drafts/issues/5786. clippedContentBounds is used as the reference box
       // for inlines, which is also poorly specified: https://github.com/w3c/csswg-drafts/issues/6383.
-      auto referenceBox =
-        ReferenceBoxRectForClipPath(CSSBoxType::BorderBox, offsetFromRoot, clippedContentBounds);
+      auto referenceBox = ReferenceBoxRectForClipPath(css::computed::GeometryBox::BorderBox, offsetFromRoot,
+                                                      clippedContentBounds);
       auto snappedReferenceBox = SnapRectToDevicePixelsIfNeeded(referenceBox, Renderer());
       auto offset = snappedReferenceBox.Location();
 

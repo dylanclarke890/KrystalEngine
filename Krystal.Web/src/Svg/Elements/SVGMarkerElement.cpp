@@ -185,7 +185,7 @@ namespace krys::web
     InvalidateMarkerResource();
   }
 
-  RenderPtr<RenderElement> SVGMarkerElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGMarkerElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGResourceMarker>(*this, krys::move(style));
   }

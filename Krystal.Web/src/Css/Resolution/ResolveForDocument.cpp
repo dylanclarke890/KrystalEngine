@@ -28,6 +28,8 @@
 
 #include "Krystal.Web/Css/Resolution/ResolveForDocument.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/StyleAdjuster.hpp"
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
@@ -36,15 +38,13 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Svg/SVGDocument.hpp"
 
 namespace krys::web::css
 {
-  RenderStyle ResolveForDocument(const Document &document) noexcept
+  ComputedStyle ResolveForDocument(const Document &document) noexcept
   {
-    auto documentStyle = RenderStyle::Create();
+    auto documentStyle = ComputedStyle::Create();
 
     documentStyle.SetDisplay(computed::Display::Block);
     if (auto *frame = document.Frame())
@@ -57,17 +57,15 @@ namespace krys::web::css
     documentStyle.SetUserModify(document.InDesignMode() ? computed::UserModify::ReadWrite
                                                         : computed::UserModify::ReadOnly);
 
-    StyleAdjuster::AdjustEventListenerRegionTypesForRootStyle(documentStyle, document);
-
     auto fontDescription = [&]()
     {
       FontCascadeDescription fontDescription;
       fontDescription.Locale = FontLocale {StringAtom(document.ContentLanguage())};
       fontDescription.Families[0] = generic_font_family_names::StandardFamily();
 
-      fontDescription.SetKeywordSizeFromIdentifier(ValueId::Medium);
+      fontDescription.SetKeywordSizeFromIdentifier(KeywordId::Medium);
       int32 size =
-        static_cast<int32>(FontSizeForKeyword(static_cast<uint32>(ValueId::Medium), false, document));
+        static_cast<int32>(FontSizeForKeyword(static_cast<uint32>(KeywordId::Medium), false, document));
       fontDescription.SpecifiedSize = static_cast<float>(size);
       bool useSVGZoomRules = Is<SVGDocument>(document);
       auto computedFontSize = ComputedFontSizeFromSpecifiedSize(

@@ -54,11 +54,11 @@ namespace krys::web::css::lerp
 namespace krys::web
 {
   struct BlendingContext;
-  class RenderStyle;
 }
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   class StyleBuilderState;
 }
 
@@ -113,7 +113,7 @@ namespace krys::web::css::traits
   template <>
   struct ToSpecified<specified::Filter>
   {
-    KRYS_NODISCARD specified::Filter operator()(const computed::Filter &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD specified::Filter operator()(const computed::Filter &, const ComputedStyle &) noexcept;
   };
 
   template <>
@@ -125,7 +125,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::Filter>
   {
-    void operator()(StringBuilder &, const computed::Filter &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::Filter &, const ComputedStyle &) noexcept;
   };
 
   template <>
@@ -155,7 +155,7 @@ namespace krys::web::css
   /// @brief The filter functions @p filter applies, its shadows' colours resolved in @p style and its lengths
   /// used at its zoom; none when it refers to an SVG filter, which only painting applies.
   KRYS_NODISCARD Maybe<List<krys::FilterFunction>> ToFilterFunctions(const computed::Filter &filter,
-                                                                     const RenderStyle &style) noexcept;
+                                                                     const ComputedStyle &style) noexcept;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Filter)

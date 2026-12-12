@@ -31,6 +31,8 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
+#include "Krystal.Web/Css/CSS2/Used/Float.hpp"
 #include "Krystal.Web/Layout/Floats/FloatingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/AbstractLineBuilder.hpp"
 
@@ -74,7 +76,7 @@ namespace krys::web::layout
     struct RectAndFloatConstraints
     {
       InlineRect LogicalRect;
-      EnumSet<UsedFloat> ConstrainedSideSet;
+      EnumSet<css::used::FloatSide> ConstrainedSideSet;
     };
 
     struct InitialLetterOffsets
@@ -93,7 +95,7 @@ namespace krys::web::layout
     LineLayoutResult::SuspendedFloatList _suspendedFloats;
     Maybe<InlineLayoutUnit> _overflowingLogicalWidth;
     SmallList<InlineItem, 1> _lineSpanningInlineBoxes;
-    EnumSet<UsedFloat> _lineIsConstrainedByFloat;
+    EnumSet<css::used::FloatSide> _lineIsConstrainedByFloat;
     Maybe<InlineLayoutUnit> _initialLetterClearGap;
     TextSpacingContext _textSpacingContext {};
 

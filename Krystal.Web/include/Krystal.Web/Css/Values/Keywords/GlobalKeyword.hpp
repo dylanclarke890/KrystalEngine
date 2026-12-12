@@ -29,7 +29,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 namespace krys::web::css
 {
@@ -46,16 +46,16 @@ namespace krys::web::css
   consteval auto EnumKeywords(GlobalKeyword) noexcept
   {
     return KeywordTable<GlobalKeyword>({
-      {GlobalKeyword::Initial, ValueId::Initial},
-      {GlobalKeyword::Inherit, ValueId::Inherit},
-      {GlobalKeyword::Unset, ValueId::Unset},
-      {GlobalKeyword::Revert, ValueId::Revert},
-      {GlobalKeyword::RevertLayer, ValueId::RevertLayer},
+      {GlobalKeyword::Initial, KeywordId::Initial},
+      {GlobalKeyword::Inherit, KeywordId::Inherit},
+      {GlobalKeyword::Unset, KeywordId::Unset},
+      {GlobalKeyword::Revert, KeywordId::Revert},
+      {GlobalKeyword::RevertLayer, KeywordId::RevertLayer},
     });
   }
 
-  KRYS_NODISCARD constexpr bool IsGlobalKeyword(ValueId keyword) noexcept
+  KRYS_NODISCARD constexpr bool IsGlobalKeyword(KeywordId keyword) noexcept
   {
-    return FromValueId<GlobalKeyword>(keyword).has_value();
+    return FromKeywordId<GlobalKeyword>(keyword).has_value();
   }
 }

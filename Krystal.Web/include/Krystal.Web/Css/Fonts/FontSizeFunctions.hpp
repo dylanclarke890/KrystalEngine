@@ -28,17 +28,24 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Document;
   struct FontMetrics;
   struct FontSizeAdjust;
-  class RenderStyle;
   struct SettingsValues;
 }
 
 namespace krys::web::css
 {
+  /// @brief The largest font size used, which keeps platforms from failing on larger ones.
+  constexpr float MaximumAllowedFontSize = 1000000.0f;
+
   enum class MinimumFontSizeRule : uint8
   {
     None,
@@ -57,7 +64,8 @@ namespace krys::web::css
                                                          const SettingsValues &) noexcept;
 
   KRYS_NODISCARD ComputedFontSize ComputedFontSizeFromSpecifiedSize(float specifiedSize, bool isAbsoluteSize,
-                                                                    bool useSVGZoomRules, const RenderStyle *,
+                                                                    bool useSVGZoomRules,
+                                                                    const ComputedStyle *,
                                                                     const Document &) noexcept;
 
   KRYS_NODISCARD float ComputedFontSizeFromSpecifiedSizeForSVGInlineText(float specifiedSize,

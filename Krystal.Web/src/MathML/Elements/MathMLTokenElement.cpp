@@ -51,7 +51,7 @@ namespace krys::web
     }
   }
 
-  RenderPtr<RenderElement> MathMLTokenElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> MathMLTokenElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     krys_debug_assert(HasTagName(TagName::mi) || HasTagName(TagName::mn) || HasTagName(TagName::ms)
                       || HasTagName(TagName::mtext));
@@ -89,7 +89,7 @@ namespace krys::web
     {
       if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"normal"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextTransform, css::ValueId::None);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextTransform, css::KeywordId::None);
       }
       return;
     }

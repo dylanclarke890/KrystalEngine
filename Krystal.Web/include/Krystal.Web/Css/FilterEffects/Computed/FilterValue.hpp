@@ -41,13 +41,9 @@
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 
-namespace krys::web
-{
-  class RenderStyle;
-}
-
 namespace krys::web::css
 {
+  class ComputedStyle;
   class StyleBuilderState;
 }
 
@@ -152,7 +148,7 @@ namespace krys::web::css::traits
   struct ToSpecified<specified::FilterData>
   {
     KRYS_NODISCARD specified::FilterData operator()(const computed::FilterValue &,
-                                                    const RenderStyle &) noexcept;
+                                                    const ComputedStyle &) noexcept;
   };
 
   template <>

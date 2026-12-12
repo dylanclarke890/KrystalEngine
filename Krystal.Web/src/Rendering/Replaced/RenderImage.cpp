@@ -30,6 +30,8 @@
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Content/Computed/ContentQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -47,7 +49,6 @@
 #include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImageResourceStyleImage.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/Svg/Graphics/SVGImage.hpp"
@@ -83,7 +84,7 @@ namespace krys::web
     }
   }
 
-  RenderImage::RenderImage(Type type, Element &element, RenderStyle &&style, StyleImage *styleImage,
+  RenderImage::RenderImage(Type type, Element &element, css::ComputedStyle &&style, StyleImage *styleImage,
                            float imageDevicePixelRatio) noexcept
       : RenderReplaced(type, element, krys::move(style), LayoutSize(), ReplacedFlag::IsImage),
         _imageResource(CreateImageResource(styleImage)), _imageDevicePixelRatio(imageDevicePixelRatio)
@@ -91,7 +92,7 @@ namespace krys::web
     UpdateAltText();
   }
 
-  RenderImage::RenderImage(Type type, Document &document, RenderStyle &&style,
+  RenderImage::RenderImage(Type type, Document &document, css::ComputedStyle &&style,
                            StyleImage *styleImage) noexcept
       : RenderReplaced(type, document, krys::move(style), LayoutSize(), ReplacedFlag::IsImage),
         _imageResource(CreateImageResource(styleImage))
@@ -171,7 +172,7 @@ namespace krys::web
     return ImageSizeChangeType::ForAltText;
   }
 
-  void RenderImage::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
+  void RenderImage::StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept
   {
     if (!HasInitializedStyle())
     {
@@ -180,7 +181,7 @@ namespace krys::web
     RenderReplaced::StyleWillChange(diff, newStyle);
   }
 
-  void RenderImage::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderImage::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     RenderReplaced::StyleDidChange(diff, oldStyle);
     if (_needsToSetSizeForAltText)
@@ -840,7 +841,7 @@ namespace krys::web
     // We check for null and not empty because we don't want to override empty-string
     // alt text provided by either of the above branches.
     _altTextIsFromAttribute = altText.has_value();
-    _altText = altText ? krys::move(*altText) : utf8_string(Style().AltFromContent());
+    _altText = altText ? krys::move(*altText) : utf8_string(css::computed::AltFromContent(Style()));
   }
 
   void RenderImage::Layout() noexcept

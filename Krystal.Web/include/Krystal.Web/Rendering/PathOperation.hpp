@@ -31,12 +31,12 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Motion/Computed/RayFunction.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 
 namespace krys::web
@@ -58,7 +58,7 @@ namespace krys::web
 
   protected:
     const Type _type;
-    CSSBoxType _referenceBox;
+    css::computed::GeometryBox _referenceBox;
 
   public:
     virtual ~PathOperation() noexcept = default;
@@ -90,12 +90,12 @@ namespace krys::web
       return _type;
     }
 
-    void SetReferenceBox(CSSBoxType type) noexcept
+    void SetReferenceBox(css::computed::GeometryBox type) noexcept
     {
       _referenceBox = type;
     }
 
-    KRYS_NODISCARD CSSBoxType ReferenceBox() const noexcept
+    KRYS_NODISCARD css::computed::GeometryBox ReferenceBox() const noexcept
     {
       return _referenceBox;
     }
@@ -106,7 +106,8 @@ namespace krys::web
     }
 
   protected:
-    explicit PathOperation(Type type, CSSBoxType referenceBox = CSSBoxType::BoxMissing) noexcept
+    explicit PathOperation(
+      Type type, css::computed::GeometryBox referenceBox = css::computed::GeometryBox::BoxMissing) noexcept
         : _type(type), _referenceBox(referenceBox)
     {
     }
@@ -163,8 +164,9 @@ namespace krys::web
     css::computed::BasicShape _shape;
 
   public:
-    KRYS_NODISCARD static Ref<ShapePathOperation> Create(css::computed::BasicShape,
-                                                         CSSBoxType = CSSBoxType::BoxMissing) noexcept;
+    KRYS_NODISCARD static Ref<ShapePathOperation>
+      Create(css::computed::BasicShape,
+             css::computed::GeometryBox = css::computed::GeometryBox::BoxMissing) noexcept;
 
     KRYS_NODISCARD Ref<PathOperation> Clone() const noexcept override;
 
@@ -193,7 +195,7 @@ namespace krys::web
     KRYS_NODISCARD bool Equals(const PathOperation &other) const noexcept override;
 
   private:
-    ShapePathOperation(css::computed::BasicShape &&shape, CSSBoxType referenceBox) noexcept
+    ShapePathOperation(css::computed::BasicShape &&shape, css::computed::GeometryBox referenceBox) noexcept
         : PathOperation(Type::Shape, referenceBox), _shape(krys::move(shape))
     {
     }
@@ -203,7 +205,7 @@ namespace krys::web
   class BoxPathOperation final : public PathOperation
   {
   public:
-    KRYS_NODISCARD static Ref<BoxPathOperation> Create(CSSBoxType) noexcept;
+    KRYS_NODISCARD static Ref<BoxPathOperation> Create(css::computed::GeometryBox) noexcept;
 
     KRYS_NODISCARD Ref<PathOperation> Clone() const noexcept override;
 
@@ -215,7 +217,8 @@ namespace krys::web
     }
 
   private:
-    explicit BoxPathOperation(CSSBoxType referenceBox) noexcept : PathOperation(Type::Box, referenceBox)
+    explicit BoxPathOperation(css::computed::GeometryBox referenceBox) noexcept
+        : PathOperation(Type::Box, referenceBox)
     {
     }
   };
@@ -227,11 +230,13 @@ namespace krys::web
     css::computed::RayFunction _ray;
 
   public:
-    KRYS_NODISCARD static Ref<RayPathOperation> Create(css::computed::RayFunction &&,
-                                                       CSSBoxType = CSSBoxType::BoxMissing) noexcept;
+    KRYS_NODISCARD static Ref<RayPathOperation>
+      Create(css::computed::RayFunction &&,
+             css::computed::GeometryBox = css::computed::GeometryBox::BoxMissing) noexcept;
 
-    KRYS_NODISCARD static Ref<RayPathOperation> Create(const css::computed::RayFunction &,
-                                                       CSSBoxType = CSSBoxType::BoxMissing) noexcept;
+    KRYS_NODISCARD static Ref<RayPathOperation>
+      Create(const css::computed::RayFunction &,
+             css::computed::GeometryBox = css::computed::GeometryBox::BoxMissing) noexcept;
 
     KRYS_NODISCARD Ref<PathOperation> Clone() const noexcept override;
 
@@ -250,7 +255,7 @@ namespace krys::web
     KRYS_NODISCARD bool Equals(const PathOperation &other) const noexcept override;
 
   private:
-    RayPathOperation(css::computed::RayFunction ray, CSSBoxType referenceBox) noexcept
+    RayPathOperation(css::computed::RayFunction ray, css::computed::GeometryBox referenceBox) noexcept
         : PathOperation(Type::Ray, referenceBox), _ray(krys::move(ray))
     {
     }

@@ -28,15 +28,17 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Content/Computed/ContentQueries.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/StyleOriginatedTimelinesController.hpp"
 #include "Krystal.Web/Css/Transitions/CSSTransition.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css
 {
@@ -54,7 +56,7 @@ namespace krys::web::css
 
     switch (*pseudoElementType)
     {
-      case PseudoElementType::Marker:
+      case css::PseudoElementType::Marker:
       {
         auto *ancestor = renderer.Parent();
         while (ancestor)
@@ -63,21 +65,21 @@ namespace krys::web::css
           if (renderListItem && ancestor->GetElement() && renderListItem->MarkerRenderer() == &renderer)
           {
             return Styleable(*ancestor->GetElement(),
-                             css::PseudoElementIdentifier {PseudoElementType::Marker});
+                             css::PseudoElementIdentifier {css::PseudoElementType::Marker});
           }
           ancestor = ancestor->Parent();
         }
         break;
       }
-      case PseudoElementType::Checkmark:
-      case PseudoElementType::PickerIcon:
+      case css::PseudoElementType::Checkmark:
+      case css::PseudoElementType::PickerIcon:
         if (auto *parent = renderer.Parent(); parent && parent->GetElement())
         {
           return Styleable(*parent->GetElement(), css::PseudoElementIdentifier {*pseudoElementType});
         }
         break;
-      case PseudoElementType::After:
-      case PseudoElementType::Before:
+      case css::PseudoElementType::After:
+      case css::PseudoElementType::Before:
         if (auto *pseudoElement = DynamicDowncast<PseudoElement>(renderer.GetElement()))
         {
           if (auto *host = pseudoElement->HostElement())
@@ -86,12 +88,13 @@ namespace krys::web::css
           }
         }
         break;
-      case PseudoElementType::Backdrop:
+      case css::PseudoElementType::Backdrop:
         for (auto &topLayerElement : renderer.GetDocument().TopLayerElements())
         {
           if (topLayerElement->Renderer() && topLayerElement->Renderer()->BackdropRenderer() == &renderer)
           {
-            return Styleable(*topLayerElement, css::PseudoElementIdentifier {PseudoElementType::Backdrop});
+            return Styleable(*topLayerElement,
+                             css::PseudoElementIdentifier {css::PseudoElementType::Backdrop});
           }
         }
         break;
@@ -211,36 +214,36 @@ namespace krys::web::css
 
     switch (PseudoElementIdentifier->Type)
     {
-      case PseudoElementType::After:
+      case css::PseudoElementType::After:
         if (auto *afterPseudoElement = Element.AfterPseudoElement())
         {
           return afterPseudoElement->Renderer();
         }
         break;
-      case PseudoElementType::Before:
+      case css::PseudoElementType::Before:
         if (auto *beforePseudoElement = Element.BeforePseudoElement())
         {
           return beforePseudoElement->Renderer();
         }
         break;
-      case PseudoElementType::Marker:
+      case css::PseudoElementType::Marker:
         if (auto *renderListItem = DynamicDowncast<RenderListItem>(Element.Renderer()))
         {
           auto *markerRenderer = renderListItem->MarkerRenderer();
-          if (markerRenderer && !markerRenderer->Style().HasUsedContentNone())
+          if (markerRenderer && !css::computed::HasUsedContentNone(markerRenderer->Style()))
           {
             return markerRenderer;
           }
         }
         break;
-      case PseudoElementType::Backdrop:
+      case css::PseudoElementType::Backdrop:
         if (auto *hostRenderer = Element.Renderer())
         {
           return hostRenderer->BackdropRenderer();
         }
         break;
-      case PseudoElementType::Checkmark:
-      case PseudoElementType::PickerIcon:
+      case css::PseudoElementType::Checkmark:
+      case css::PseudoElementType::PickerIcon:
         if (auto *hostRenderer = Element.Renderer())
         {
           for (auto *child = hostRenderer->FirstChild(); child; child = child->NextSibling())
@@ -259,9 +262,9 @@ namespace krys::web::css
     return nullptr;
   }
 
-  UniquePtr<RenderStyle> Styleable::ComputeAnimatedStyle() const noexcept
+  UniquePtr<ComputedStyle> Styleable::ComputeAnimatedStyle() const noexcept
   {
-    UniquePtr<RenderStyle> animatedStyle;
+    UniquePtr<ComputedStyle> animatedStyle;
 
     auto *effectStack = GetKeyframeEffectStack();
     if (!effectStack)
@@ -349,8 +352,8 @@ namespace krys::web::css
   }
 
   EnumSet<AnimationImpact>
-    Styleable::ApplyKeyframeEffects(RenderStyle &targetStyle, AnimatableCSSPropertySet &affectedProperties,
-                                    const RenderStyle *previousLastStyleChangeEventStyle,
+    Styleable::ApplyKeyframeEffects(ComputedStyle &targetStyle, AnimatableCSSPropertySet &affectedProperties,
+                                    const ComputedStyle *previousLastStyleChangeEventStyle,
                                     const StyleResolutionContext &resolutionContext) const noexcept
   {
     return EnsureKeyframeEffectStack().ApplyKeyframeEffects(

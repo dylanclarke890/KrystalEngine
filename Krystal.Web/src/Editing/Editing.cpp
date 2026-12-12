@@ -30,6 +30,7 @@
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
@@ -61,7 +62,6 @@
 #include "Krystal.Web/Rendering/HitTesting/HitTestSource.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 
@@ -920,7 +920,7 @@ namespace krys::web
     }
 
     auto *textNode = DynamicDowncast<Text>(*position.AnchorNode());
-    if (!textNode || !textNode->Renderer()->Style().PreserveNewline())
+    if (!textNode || !css::PreservesNewlines(textNode->Renderer()->Style().WhiteSpaceCollapse()))
     {
       return false;
     }

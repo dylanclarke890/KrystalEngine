@@ -64,22 +64,22 @@ Status: n/a (heading only)
 #### [4.2.1. Applicable Properties](https://drafts.csswg.org/css-highlight-api-1/#applicable-properties)
 
 Status: reviewed (2026-11-25)
-> Code: shared with css-pseudo-4's highlight pseudo-elements (RenderStyle's highlight pseudo styles, StyledMarkedText).
+> Code: shared with css-pseudo-4's highlight pseudo-elements (ComputedStyle's highlight pseudo styles, StyledMarkedText).
 
 #### [4.2.2. Default Styles](https://drafts.csswg.org/css-highlight-api-1/#default-styles)
 
 Status: reviewed (2026-11-25)
-> Code: shared with css-pseudo-4's highlight pseudo-elements (RenderStyle's highlight pseudo styles, StyledMarkedText).
+> Code: shared with css-pseudo-4's highlight pseudo-elements (ComputedStyle's highlight pseudo styles, StyledMarkedText).
 
 #### [4.2.3. Cascading and Inheritance](https://drafts.csswg.org/css-highlight-api-1/#c-and-h)
 
 Status: reviewed (2026-11-25)
-> Code: shared with css-pseudo-4's highlight pseudo-elements (RenderStyle's highlight pseudo styles, StyledMarkedText).
+> Code: shared with css-pseudo-4's highlight pseudo-elements (ComputedStyle's highlight pseudo styles, StyledMarkedText).
 
 #### [4.2.4. Painting](https://drafts.csswg.org/css-highlight-api-1/#painting)
 
 Status: reviewed (2026-11-25)
-> Code: shared with css-pseudo-4's highlight pseudo-elements (RenderStyle's highlight pseudo styles, StyledMarkedText).
+> Code: shared with css-pseudo-4's highlight pseudo-elements (ComputedStyle's highlight pseudo styles, StyledMarkedText).
 
 #### [4.2.5. Priority of Overlapping Highlights](https://drafts.csswg.org/css-highlight-api-1/#priorities)
 

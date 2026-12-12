@@ -30,6 +30,16 @@ namespace krys
     PlusLighter,
   };
 
+  consteval BlendMode MinEnumValue(BlendMode) noexcept
+  {
+    return BlendMode::Normal;
+  }
+
+  consteval BlendMode MaxEnumValue(BlendMode) noexcept
+  {
+    return BlendMode::PlusLighter;
+  }
+
   /// @brief The CSS name of @p blendMode, such as `color-dodge`.
   KRYS_NODISCARD constexpr std::string_view BlendModeName(BlendMode blendMode) noexcept
   {

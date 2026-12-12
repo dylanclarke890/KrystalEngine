@@ -19,10 +19,12 @@
 
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/Css/Masking/Computed/MaskingQueries.hpp"
+#include "Krystal.Web/Css/SVG/Computed/SVGQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
@@ -230,7 +232,7 @@ namespace krys::web
   }
 
   UniquePtr<SVGResources> SVGResources::BuildCachedResources(const RenderElement &renderer,
-                                                             const RenderStyle &style) noexcept
+                                                             const css::ComputedStyle &style) noexcept
   {
     krys_debug_assert(renderer.GetElement());
     if (!renderer.GetElement())
@@ -272,7 +274,7 @@ namespace krys::web
         }
       }
 
-      if (style.HasFilter())
+      if (!style.Filter().IsNone())
       {
         const auto &filterValues = style.Filter();
         if (filterValues.size() == 1)
@@ -292,7 +294,7 @@ namespace krys::web
         }
       }
 
-      if (style.HasPositionedMask())
+      if (css::computed::HasPositionedMask(style))
       {
         // FIXME: We should support all the values in the CSS mask property, but for now just use the first
         // mask-image if it's a reference.
@@ -311,7 +313,7 @@ namespace krys::web
       }
     }
 
-    if (IsMarkerTag(tagName) && style.HasMarkers())
+    if (IsMarkerTag(tagName) && css::computed::HasMarkers(style))
     {
       auto buildCachedMarkerResource = [&](const css::computed::SVGMarkerResource &markerResource,
                                            bool (SVGResources::*setMarker)(LegacyRenderSVGResourceMarker *))
@@ -333,7 +335,7 @@ namespace krys::web
 
     if (IsFillAndStrokeTag(tagName))
     {
-      if (style.HasFill())
+      if (!style.Fill().IsNone())
       {
         bool hasPendingResource = false;
         DOMStringAtom id = null;
@@ -347,7 +349,7 @@ namespace krys::web
         }
       }
 
-      if (style.HasStroke())
+      if (!style.Stroke().IsNone())
       {
         bool hasPendingResource = false;
         DOMStringAtom id = null;

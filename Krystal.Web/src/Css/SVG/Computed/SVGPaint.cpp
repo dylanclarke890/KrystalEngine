@@ -23,8 +23,8 @@
  */
 
 #include "Krystal.Web/Css/SVG/Computed/SVGPaint.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/SVG/Specified/SVGPaint.hpp"
@@ -50,9 +50,9 @@ namespace krys::web::css::traits
   {
     auto toColor = [&](const specified::Color &color) -> computed::Color
     {
-      if (color.Keyword() == specified::KeywordColor {ValueId::Currentcolor})
+      if (color.Keyword() == specified::KeywordColor {KeywordId::Currentcolor})
       {
-        state.Style().SetDisallowsFastPathInheritance();
+        state.Style().SetDisallowsInheritanceFastPath();
         return computed::Color::GetCurrentColor();
       }
       return css::ToComputed<computed::Color>(color, state);

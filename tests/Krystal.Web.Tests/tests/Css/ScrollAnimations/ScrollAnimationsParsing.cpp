@@ -86,9 +86,9 @@ namespace krys::web::css::parse_property::tests
 
   TEST_CASE("IsAnimationRangeKeyword: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(IsAnimationRangeKeyword(ValueId::Cover));
-    CHECK(IsAnimationRangeKeyword(ValueId::EntryCrossing));
-    CHECK(IsAnimationRangeKeyword(ValueId::Normal));
-    CHECK_FALSE(IsAnimationRangeKeyword(ValueId::Auto));
+    CHECK(IsAnimationRangeKeyword(KeywordId::Cover));
+    CHECK(IsAnimationRangeKeyword(KeywordId::EntryCrossing));
+    CHECK(IsAnimationRangeKeyword(KeywordId::Normal));
+    CHECK_FALSE(IsAnimationRangeKeyword(KeywordId::Auto));
   }
 }

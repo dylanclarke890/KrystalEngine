@@ -151,7 +151,7 @@ namespace krys::web
     }
   }
 
-  Maybe<css::ValueId> HTMLFontElement::CSSValueFromFontSizeNumber(DOMStringView string) noexcept
+  Maybe<css::KeywordId> HTMLFontElement::CSSValueFromFontSizeNumber(DOMStringView string) noexcept
   {
     auto number = ParseFontSize(string);
     if (!number)
@@ -165,31 +165,31 @@ namespace krys::web
     {
       case 1:
       {
-        return css::ValueId::XSmall;
+        return css::KeywordId::XSmall;
       }
       case 2:
       {
-        return css::ValueId::Small;
+        return css::KeywordId::Small;
       }
       case 3:
       {
-        return css::ValueId::Medium;
+        return css::KeywordId::Medium;
       }
       case 4:
       {
-        return css::ValueId::Large;
+        return css::KeywordId::Large;
       }
       case 5:
       {
-        return css::ValueId::XLarge;
+        return css::KeywordId::XLarge;
       }
       case 6:
       {
-        return css::ValueId::XxLarge;
+        return css::KeywordId::XxLarge;
       }
       default:
       {
-        return css::ValueId::XxxLarge;
+        return css::KeywordId::XxxLarge;
       }
     }
   }

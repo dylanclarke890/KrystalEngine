@@ -49,11 +49,11 @@ namespace krys::web::css
   consteval auto EnumKeywords(ImageRendering) noexcept
   {
     return KeywordTable<ImageRendering>({
-      {ImageRendering::Auto, ValueId::Auto},
-      {ImageRendering::OptimizeSpeed, ValueId::OptimizeSpeed},
-      {ImageRendering::OptimizeQuality, ValueId::OptimizeQuality},
-      {ImageRendering::CrispEdges, ValueId::CrispEdges},
-      {ImageRendering::Pixelated, ValueId::Pixelated},
+      {ImageRendering::Auto, KeywordId::Auto},
+      {ImageRendering::OptimizeSpeed, KeywordId::OptimizeSpeed},
+      {ImageRendering::OptimizeQuality, KeywordId::OptimizeQuality},
+      {ImageRendering::CrispEdges, KeywordId::CrispEdges},
+      {ImageRendering::Pixelated, KeywordId::Pixelated},
     });
   }
 }

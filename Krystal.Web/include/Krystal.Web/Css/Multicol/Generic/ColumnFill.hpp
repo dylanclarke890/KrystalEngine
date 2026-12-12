@@ -46,8 +46,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(ColumnFill) noexcept
   {
     return KeywordTable<ColumnFill>({
-      {ColumnFill::Balance, ValueId::Balance},
-      {ColumnFill::Auto, ValueId::Auto},
+      {ColumnFill::Balance, KeywordId::Balance},
+      {ColumnFill::Auto, KeywordId::Auto},
     });
   }
 }

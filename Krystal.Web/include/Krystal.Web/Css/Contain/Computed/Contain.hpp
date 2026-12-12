@@ -26,6 +26,7 @@
 
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
@@ -59,11 +60,11 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(ContainValue) noexcept
   {
     return KeywordTable<ContainValue>({
-      {ContainValue::Size, ValueId::Size},
-      {ContainValue::InlineSize, ValueId::InlineSize},
-      {ContainValue::Layout, ValueId::Layout},
-      {ContainValue::Style, ValueId::Style},
-      {ContainValue::Paint, ValueId::Paint},
+      {ContainValue::Size, KeywordId::Size},
+      {ContainValue::InlineSize, KeywordId::InlineSize},
+      {ContainValue::Layout, KeywordId::Layout},
+      {ContainValue::Style, KeywordId::Style},
+      {ContainValue::Paint, KeywordId::Paint},
     });
   }
 

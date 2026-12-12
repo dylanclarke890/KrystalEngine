@@ -137,7 +137,7 @@ namespace krys::web
     UpdateSVGRendererForElementChange();
   }
 
-  RenderPtr<RenderElement> SVGFilterElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGFilterElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGResourceFilter>(*this, krys::move(style));
   }

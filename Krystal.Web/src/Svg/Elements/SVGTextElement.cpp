@@ -33,7 +33,7 @@ namespace krys::web
   {
   }
 
-  RenderPtr<RenderElement> SVGTextElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGTextElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<RenderSVGText>(*this, krys::move(style));
   }

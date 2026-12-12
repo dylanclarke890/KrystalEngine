@@ -169,7 +169,7 @@ namespace krys::web::css
                                ParsedPropertyList &properties) noexcept
     {
       if (!state.Context.cssInternalAutoBaseParsingEnabled
-          || tokens.Peek().FunctionId() != ValueId::InternalAutoBase)
+          || tokens.Peek().FunctionId() != KeywordId::InternalAutoBase)
       {
         return false;
       }
@@ -269,7 +269,7 @@ namespace krys::web::css
 
   Maybe<GlobalKeyword> PropertyParser::ParseGlobalKeyword(TokenRange tokens) noexcept
   {
-    auto keyword = tokens.ConsumeIncludingWhitespace().ValueId();
-    return tokens.IsAtEnd() ? FromValueId<GlobalKeyword>(keyword) : null;
+    auto keyword = tokens.ConsumeIncludingWhitespace().KeywordId();
+    return tokens.IsAtEnd() ? FromKeywordId<GlobalKeyword>(keyword) : null;
   }
 }

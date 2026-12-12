@@ -49,7 +49,7 @@ namespace krys::web::css::computed
       return Identifier.Value == other;
     }
 
-    KRYS_NODISCARD bool operator==(ValueId other) const noexcept
+    KRYS_NODISCARD bool operator==(KeywordId other) const noexcept
     {
       return Identifier.Value == CSSOMStringAtom {css::ToString(other)};
     }

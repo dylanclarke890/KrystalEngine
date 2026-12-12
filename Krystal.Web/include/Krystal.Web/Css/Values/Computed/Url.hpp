@@ -31,13 +31,9 @@
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
-namespace krys::web
-{
-  class RenderStyle;
-}
-
 namespace krys::web::css
 {
+  class ComputedStyle;
   class StyleBuilderState;
 }
 
@@ -94,7 +90,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::Url>
   {
-    void operator()(StringBuilder &, const computed::Url &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::Url &, const ComputedStyle &) noexcept;
   };
 }
 

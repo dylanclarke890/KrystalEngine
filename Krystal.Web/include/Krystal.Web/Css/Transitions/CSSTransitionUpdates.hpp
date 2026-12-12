@@ -27,16 +27,16 @@
 
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
-  class RenderStyle;
+  class ComputedStyle;
 }
 
 namespace krys::web::css
 {
   /// @brief Starts, reverses and cancels @p styleable's CSS transitions for a style change event.
   /// @see https://drafts.csswg.org/css-transitions-1/#starting
-  void UpdateCSSTransitions(const Styleable &styleable, const RenderStyle &currentStyle,
-                            const RenderStyle &newStyle,
+  void UpdateCSSTransitions(const Styleable &styleable, const ComputedStyle &currentStyle,
+                            const ComputedStyle &newStyle,
                             WeakStyleOriginatedAnimations &newStyleOriginatedAnimations) noexcept;
 }

@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include <tuple>
@@ -19,10 +19,10 @@ namespace krys::web::css::specified
 
   // minmax( <inflexible-breadth> , <track-breadth> )
   using GridTrackMinMax =
-    FunctionNotation<ValueId::Minmax, CommaSeparated<std::tuple<GridInflexibleBreadth, GridTrackBreadth>>>;
+    FunctionNotation<KeywordId::Minmax, CommaSeparated<std::tuple<GridInflexibleBreadth, GridTrackBreadth>>>;
 
   // fit-content( <length-percentage [0,∞]> )
-  using GridTrackFitContent = FunctionNotation<ValueId::FitContent, LengthPercentage<NonNegative>>;
+  using GridTrackFitContent = FunctionNotation<KeywordId::FitContent, LengthPercentage<NonNegative>>;
 
   // <track-size> = <track-breadth> | minmax( <inflexible-breadth> , <track-breadth> ) |
   //                fit-content( <length-percentage [0,∞]> )

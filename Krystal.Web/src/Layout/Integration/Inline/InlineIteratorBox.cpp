@@ -24,7 +24,9 @@
  */
 
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorBox.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Text/Computed/TabSize.hpp"
+#include "Krystal.Web/Css/Text/Used/HyphenateCharacter.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
@@ -33,7 +35,6 @@
 #include "Krystal.Web/Rendering/RenderLineBreak.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::inline_iterator
 {
@@ -63,7 +64,8 @@ namespace krys::web::inline_iterator
       .XPos = logicalLeft(),
       .Expansion = expansion.HorizontalExpansion,
       .ExpansionBehavior = expansion.Behavior,
-      .TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace(), style.UsedZoomForLength()),
+      .TabSize = css::UsedTabSize(style.TabSize(), css::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+                                  style.UsedZoomForLength()),
       .CharacterScanForCodePath = characterScanForCodePath};
     return textRun;
   }
@@ -76,7 +78,7 @@ namespace krys::web::inline_iterator
     {
       if (textContent.HasHyphen())
       {
-        return static_cast<uint32>(box.Style().HyphenString().View().size());
+        return static_cast<uint32>(css::used::HyphenateCharacter(box.Style()).View().size());
       }
       if (Downcast<layout::InlineTextBox>(box.LayoutBox()).IsCombined())
       {

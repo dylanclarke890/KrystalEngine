@@ -51,59 +51,59 @@ namespace krys
   consteval auto EnumKeywords(BlendMode) noexcept
   {
     return web::css::KeywordTable<BlendMode>({
-      {BlendMode::Normal, web::css::ValueId::Normal},
-      {BlendMode::Multiply, web::css::ValueId::Multiply},
-      {BlendMode::Screen, web::css::ValueId::Screen},
-      {BlendMode::Darken, web::css::ValueId::Darken},
-      {BlendMode::Lighten, web::css::ValueId::Lighten},
-      {BlendMode::Overlay, web::css::ValueId::Overlay},
-      {BlendMode::ColorDodge, web::css::ValueId::ColorDodge},
-      {BlendMode::ColorBurn, web::css::ValueId::ColorBurn},
-      {BlendMode::HardLight, web::css::ValueId::HardLight},
-      {BlendMode::SoftLight, web::css::ValueId::SoftLight},
-      {BlendMode::Difference, web::css::ValueId::Difference},
-      {BlendMode::Exclusion, web::css::ValueId::Exclusion},
-      {BlendMode::Hue, web::css::ValueId::Hue},
-      {BlendMode::Saturation, web::css::ValueId::Saturation},
-      {BlendMode::Color, web::css::ValueId::Color},
-      {BlendMode::Luminosity, web::css::ValueId::Luminosity},
-      {BlendMode::PlusDarker, web::css::ValueId::PlusDarker},
-      {BlendMode::PlusLighter, web::css::ValueId::PlusLighter},
+      {BlendMode::Normal, web::css::KeywordId::Normal},
+      {BlendMode::Multiply, web::css::KeywordId::Multiply},
+      {BlendMode::Screen, web::css::KeywordId::Screen},
+      {BlendMode::Darken, web::css::KeywordId::Darken},
+      {BlendMode::Lighten, web::css::KeywordId::Lighten},
+      {BlendMode::Overlay, web::css::KeywordId::Overlay},
+      {BlendMode::ColorDodge, web::css::KeywordId::ColorDodge},
+      {BlendMode::ColorBurn, web::css::KeywordId::ColorBurn},
+      {BlendMode::HardLight, web::css::KeywordId::HardLight},
+      {BlendMode::SoftLight, web::css::KeywordId::SoftLight},
+      {BlendMode::Difference, web::css::KeywordId::Difference},
+      {BlendMode::Exclusion, web::css::KeywordId::Exclusion},
+      {BlendMode::Hue, web::css::KeywordId::Hue},
+      {BlendMode::Saturation, web::css::KeywordId::Saturation},
+      {BlendMode::Color, web::css::KeywordId::Color},
+      {BlendMode::Luminosity, web::css::KeywordId::Luminosity},
+      {BlendMode::PlusDarker, web::css::KeywordId::PlusDarker},
+      {BlendMode::PlusLighter, web::css::KeywordId::PlusLighter},
     });
   }
 
   consteval auto EnumKeywords(CompositeOperation) noexcept
   {
     return web::css::KeywordTable<CompositeOperation>({
-      {CompositeOperation::Replace, web::css::ValueId::Replace},
-      {CompositeOperation::Add, web::css::ValueId::Add},
-      {CompositeOperation::Accumulate, web::css::ValueId::Accumulate},
+      {CompositeOperation::Replace, web::css::KeywordId::Replace},
+      {CompositeOperation::Add, web::css::KeywordId::Add},
+      {CompositeOperation::Accumulate, web::css::KeywordId::Accumulate},
     });
   }
 
   consteval auto EnumKeywords(LineCap) noexcept
   {
     return web::css::KeywordTable<LineCap>({
-      {LineCap::Butt, web::css::ValueId::Butt},
-      {LineCap::Round, web::css::ValueId::Round},
-      {LineCap::Square, web::css::ValueId::Square},
+      {LineCap::Butt, web::css::KeywordId::Butt},
+      {LineCap::Round, web::css::KeywordId::Round},
+      {LineCap::Square, web::css::KeywordId::Square},
     });
   }
 
   consteval auto EnumKeywords(LineJoin) noexcept
   {
     return web::css::KeywordTable<LineJoin>({
-      {LineJoin::Miter, web::css::ValueId::Miter},
-      {LineJoin::Round, web::css::ValueId::Round},
-      {LineJoin::Bevel, web::css::ValueId::Bevel},
+      {LineJoin::Miter, web::css::KeywordId::Miter},
+      {LineJoin::Round, web::css::KeywordId::Round},
+      {LineJoin::Bevel, web::css::KeywordId::Bevel},
     });
   }
 
   consteval auto EnumKeywords(WindRule) noexcept
   {
     return web::css::KeywordTable<WindRule>({
-      {WindRule::NonZero, web::css::ValueId::Nonzero},
-      {WindRule::EvenOdd, web::css::ValueId::Evenodd},
+      {WindRule::NonZero, web::css::KeywordId::Nonzero},
+      {WindRule::EvenOdd, web::css::KeywordId::Evenodd},
     });
   }
 }
@@ -113,8 +113,8 @@ namespace krys::text
   consteval auto EnumKeywords(TextDirection) noexcept
   {
     return web::css::KeywordTable<TextDirection>({
-      {TextDirection::LTR, web::css::ValueId::Ltr},
-      {TextDirection::RTL, web::css::ValueId::Rtl},
+      {TextDirection::LTR, web::css::KeywordId::Ltr},
+      {TextDirection::RTL, web::css::KeywordId::Rtl},
     });
   }
 }
@@ -124,131 +124,131 @@ namespace krys::web
   consteval auto EnumKeywords(FontOpticalSizing) noexcept
   {
     return css::KeywordTable<FontOpticalSizing>({
-      {FontOpticalSizing::None, css::ValueId::None},
-      {FontOpticalSizing::Auto, css::ValueId::Auto},
+      {FontOpticalSizing::None, css::KeywordId::None},
+      {FontOpticalSizing::Auto, css::KeywordId::Auto},
     });
   }
 
   consteval auto EnumKeywords(FontSizeAdjust::Metric) noexcept
   {
     return css::KeywordTable<FontSizeAdjust::Metric>({
-      {FontSizeAdjust::Metric::ExHeight, css::ValueId::ExHeight},
-      {FontSizeAdjust::Metric::CapHeight, css::ValueId::CapHeight},
-      {FontSizeAdjust::Metric::ChWidth, css::ValueId::ChWidth},
-      {FontSizeAdjust::Metric::IcWidth, css::ValueId::IcWidth},
-      {FontSizeAdjust::Metric::IcHeight, css::ValueId::IcHeight},
+      {FontSizeAdjust::Metric::ExHeight, css::KeywordId::ExHeight},
+      {FontSizeAdjust::Metric::CapHeight, css::KeywordId::CapHeight},
+      {FontSizeAdjust::Metric::ChWidth, css::KeywordId::ChWidth},
+      {FontSizeAdjust::Metric::IcWidth, css::KeywordId::IcWidth},
+      {FontSizeAdjust::Metric::IcHeight, css::KeywordId::IcHeight},
     });
   }
 
   consteval auto EnumKeywords(FontSynthesisLonghandValue) noexcept
   {
     return css::KeywordTable<FontSynthesisLonghandValue>({
-      {FontSynthesisLonghandValue::None, css::ValueId::None},
-      {FontSynthesisLonghandValue::Auto, css::ValueId::Auto},
+      {FontSynthesisLonghandValue::None, css::KeywordId::None},
+      {FontSynthesisLonghandValue::Auto, css::KeywordId::Auto},
     });
   }
 
   consteval auto EnumKeywords(FontVariantCaps) noexcept
   {
     return css::KeywordTable<FontVariantCaps>({
-      {FontVariantCaps::Normal, css::ValueId::Normal},
-      {FontVariantCaps::Small, css::ValueId::SmallCaps},
-      {FontVariantCaps::AllSmall, css::ValueId::AllSmallCaps},
-      {FontVariantCaps::Petite, css::ValueId::PetiteCaps},
-      {FontVariantCaps::AllPetite, css::ValueId::AllPetiteCaps},
-      {FontVariantCaps::Unicase, css::ValueId::Unicase},
-      {FontVariantCaps::Titling, css::ValueId::TitlingCaps},
+      {FontVariantCaps::Normal, css::KeywordId::Normal},
+      {FontVariantCaps::Small, css::KeywordId::SmallCaps},
+      {FontVariantCaps::AllSmall, css::KeywordId::AllSmallCaps},
+      {FontVariantCaps::Petite, css::KeywordId::PetiteCaps},
+      {FontVariantCaps::AllPetite, css::KeywordId::AllPetiteCaps},
+      {FontVariantCaps::Unicase, css::KeywordId::Unicase},
+      {FontVariantCaps::Titling, css::KeywordId::TitlingCaps},
     });
   }
 
   consteval auto EnumKeywords(FontVariantEmoji) noexcept
   {
     return css::KeywordTable<FontVariantEmoji>({
-      {FontVariantEmoji::Normal, css::ValueId::Normal},
-      {FontVariantEmoji::Text, css::ValueId::Text},
-      {FontVariantEmoji::Emoji, css::ValueId::Emoji},
-      {FontVariantEmoji::Unicode, css::ValueId::Unicode},
+      {FontVariantEmoji::Normal, css::KeywordId::Normal},
+      {FontVariantEmoji::Text, css::KeywordId::Text},
+      {FontVariantEmoji::Emoji, css::KeywordId::Emoji},
+      {FontVariantEmoji::Unicode, css::KeywordId::Unicode},
     });
   }
 
   consteval auto EnumKeywords(FontVariantPosition) noexcept
   {
     return css::KeywordTable<FontVariantPosition>({
-      {FontVariantPosition::Normal, css::ValueId::Normal},
-      {FontVariantPosition::Subscript, css::ValueId::Sub},
-      {FontVariantPosition::Superscript, css::ValueId::Super},
+      {FontVariantPosition::Normal, css::KeywordId::Normal},
+      {FontVariantPosition::Subscript, css::KeywordId::Sub},
+      {FontVariantPosition::Superscript, css::KeywordId::Super},
     });
   }
 
   consteval auto EnumKeywords(Kerning) noexcept
   {
     return css::KeywordTable<Kerning>({
-      {Kerning::Auto, css::ValueId::Auto},
-      {Kerning::Normal, css::ValueId::Normal},
-      {Kerning::NoShift, css::ValueId::None},
+      {Kerning::Auto, css::KeywordId::Auto},
+      {Kerning::Normal, css::KeywordId::Normal},
+      {Kerning::NoShift, css::KeywordId::None},
     });
   }
 
   consteval auto EnumKeywords(OverflowAnchor) noexcept
   {
     return css::KeywordTable<OverflowAnchor>({
-      {OverflowAnchor::Auto, css::ValueId::Auto},
-      {OverflowAnchor::None, css::ValueId::None},
+      {OverflowAnchor::Auto, css::KeywordId::Auto},
+      {OverflowAnchor::None, css::KeywordId::None},
     });
   }
 
   consteval auto EnumKeywords(OverscrollBehavior) noexcept
   {
     return css::KeywordTable<OverscrollBehavior>({
-      {OverscrollBehavior::Auto, css::ValueId::Auto},
-      {OverscrollBehavior::Contain, css::ValueId::Contain},
-      {OverscrollBehavior::None, css::ValueId::None},
+      {OverscrollBehavior::Auto, css::KeywordId::Auto},
+      {OverscrollBehavior::Contain, css::KeywordId::Contain},
+      {OverscrollBehavior::None, css::KeywordId::None},
     });
   }
 
   consteval auto EnumKeywords(StyleWritingMode) noexcept
   {
     return css::KeywordTable<StyleWritingMode>({
-      {StyleWritingMode::HorizontalTb, css::ValueId::HorizontalTb},
-      {StyleWritingMode::SidewaysLr, css::ValueId::SidewaysLr},
-      {StyleWritingMode::SidewaysRl, css::ValueId::SidewaysRl},
-      {StyleWritingMode::VerticalLr, css::ValueId::VerticalLr},
-      {StyleWritingMode::VerticalRl, css::ValueId::VerticalRl},
+      {StyleWritingMode::HorizontalTb, css::KeywordId::HorizontalTb},
+      {StyleWritingMode::SidewaysLr, css::KeywordId::SidewaysLr},
+      {StyleWritingMode::SidewaysRl, css::KeywordId::SidewaysRl},
+      {StyleWritingMode::VerticalLr, css::KeywordId::VerticalLr},
+      {StyleWritingMode::VerticalRl, css::KeywordId::VerticalRl},
       // Also accepted, but not how it's written out.
-      {StyleWritingMode::HorizontalTb, css::ValueId::Lr},
-      {StyleWritingMode::HorizontalTb, css::ValueId::LrTb},
-      {StyleWritingMode::HorizontalTb, css::ValueId::Rl},
-      {StyleWritingMode::HorizontalTb, css::ValueId::RlTb},
-      {StyleWritingMode::VerticalRl, css::ValueId::Tb},
-      {StyleWritingMode::VerticalRl, css::ValueId::TbRl},
+      {StyleWritingMode::HorizontalTb, css::KeywordId::Lr},
+      {StyleWritingMode::HorizontalTb, css::KeywordId::LrTb},
+      {StyleWritingMode::HorizontalTb, css::KeywordId::Rl},
+      {StyleWritingMode::HorizontalTb, css::KeywordId::RlTb},
+      {StyleWritingMode::VerticalRl, css::KeywordId::Tb},
+      {StyleWritingMode::VerticalRl, css::KeywordId::TbRl},
     });
   }
 
   consteval auto EnumKeywords(TextOrientation) noexcept
   {
     return css::KeywordTable<TextOrientation>({
-      {TextOrientation::Mixed, css::ValueId::Mixed},
-      {TextOrientation::Upright, css::ValueId::Upright},
-      {TextOrientation::Sideways, css::ValueId::Sideways},
+      {TextOrientation::Mixed, css::KeywordId::Mixed},
+      {TextOrientation::Upright, css::KeywordId::Upright},
+      {TextOrientation::Sideways, css::KeywordId::Sideways},
     });
   }
 
   consteval auto EnumKeywords(TextRenderingMode) noexcept
   {
     return css::KeywordTable<TextRenderingMode>({
-      {TextRenderingMode::Auto, css::ValueId::Auto},
-      {TextRenderingMode::OptimizeSpeed, css::ValueId::OptimizeSpeed},
-      {TextRenderingMode::OptimizeLegibility, css::ValueId::OptimizeLegibility},
-      {TextRenderingMode::GeometricPrecision, css::ValueId::GeometricPrecision},
+      {TextRenderingMode::Auto, css::KeywordId::Auto},
+      {TextRenderingMode::OptimizeSpeed, css::KeywordId::OptimizeSpeed},
+      {TextRenderingMode::OptimizeLegibility, css::KeywordId::OptimizeLegibility},
+      {TextRenderingMode::GeometricPrecision, css::KeywordId::GeometricPrecision},
     });
   }
 
   consteval auto EnumKeywords(TextSpacingTrim::TrimType) noexcept
   {
     return css::KeywordTable<TextSpacingTrim::TrimType>({
-      {TextSpacingTrim::TrimType::SpaceAll, css::ValueId::SpaceAll},
-      {TextSpacingTrim::TrimType::TrimAll, css::ValueId::TrimAll},
-      {TextSpacingTrim::TrimType::Auto, css::ValueId::Auto},
+      {TextSpacingTrim::TrimType::SpaceAll, css::KeywordId::SpaceAll},
+      {TextSpacingTrim::TrimType::TrimAll, css::KeywordId::TrimAll},
+      {TextSpacingTrim::TrimType::Auto, css::KeywordId::Auto},
     });
   }
 }

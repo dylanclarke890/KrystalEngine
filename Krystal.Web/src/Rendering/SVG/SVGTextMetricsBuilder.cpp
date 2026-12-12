@@ -19,12 +19,12 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextMetricsBuilder.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCache.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
 #include "Krystal.Web/Graphics/TextRuns/GlyphBuffer.hpp"
 #include "Krystal.Web/Graphics/TextRuns/WidthIterator.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
@@ -149,7 +149,7 @@ namespace krys::web
         // firstLineStyle. When supporting first-line, we also need to update firstLineStyle's FontCascade to
         // be aligned with scaledFont in RenderSVGInlineText.
         _canUseSimplifiedTextMeasuring = layout::TextUtil::CanUseSimplifiedTextMeasuring(
-          _run.Text, scaledFont, text.Style().CollapseWhiteSpace(), nullptr);
+          _run.Text, scaledFont, css::CollapsesWhiteSpace(text.Style().WhiteSpaceCollapse()), nullptr);
         text.SetCanUseSimplifiedTextMeasuring(_canUseSimplifiedTextMeasuring);
       }
     }

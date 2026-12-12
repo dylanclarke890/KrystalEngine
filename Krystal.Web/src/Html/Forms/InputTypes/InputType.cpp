@@ -714,7 +714,7 @@ namespace krys::web::html
     return InnerTextElement();
   }
 
-  RenderPtr<RenderElement> InputType::CreateInputRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> InputType::CreateInputRenderer(css::ComputedStyle &&style) noexcept
   {
     krys_debug_assert(Element());
     return RenderElement::CreateFor(*Element(), krys::move(style));

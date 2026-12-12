@@ -25,6 +25,9 @@
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGImage.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
+#include "Krystal.Web/Css/SVG/Used/PointerEvents.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
@@ -39,7 +42,6 @@
 #include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImageResource.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
@@ -51,7 +53,7 @@
 
 namespace krys::web
 {
-  LegacyRenderSVGImage::LegacyRenderSVGImage(SVGImageElement &element, RenderStyle &&style) noexcept
+  LegacyRenderSVGImage::LegacyRenderSVGImage(SVGImageElement &element, css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGModelObject(Type::LegacySVGImage, element, krys::move(style),
                                    {SVGModelObjectFlag::UsesBoundaryCaching}),
         _imageResource(CreateUnique<RenderImageResource>())
@@ -219,7 +221,8 @@ namespace krys::web
   void LegacyRenderSVGImage::Paint(PaintInfo &paintInfo, const LayoutPoint &) noexcept
   {
     if (paintInfo.Context().PaintingDisabled() || paintInfo.Phase != PaintPhase::Foreground
-        || Style().UsedVisibility() == css::computed::Visibility::Hidden || !ImageResource().GetCachedImage())
+        || css::used::Visibility(Style()) == css::computed::Visibility::Hidden
+        || !ImageResource().GetCachedImage())
     {
       return;
     }
@@ -285,7 +288,7 @@ namespace krys::web
     }
 
     PointerEventsHitRules hitRules(PointerEventsHitRules::HitTestingTargetType::SVGImage, request,
-                                   Style().UsedPointerEvents());
+                                   css::used::PointerEvents(Style()));
     if (VisibleToHitTesting(&request) || !hitRules.RequireVisible)
     {
       static SVGVisitedRendererTracking::VisitedSet visitedSet;

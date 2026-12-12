@@ -29,7 +29,7 @@
 
 namespace krys::web
 {
-  RenderMathMLSpace::RenderMathMLSpace(web::MathMLSpaceElement &element, RenderStyle &&style) noexcept
+  RenderMathMLSpace::RenderMathMLSpace(web::MathMLSpaceElement &element, css::ComputedStyle &&style) noexcept
       : RenderMathMLBlock(Type::MathMLSpace, element, krys::move(style))
   {
     krys_debug_assert(IsRenderMathMLSpace());

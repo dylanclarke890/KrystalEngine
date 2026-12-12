@@ -450,9 +450,9 @@ namespace krys::web::css::specified::calc
     builder.Append(u8"calc(");
   }
 
-  static void SerialiseRoundPrefix(StringBuilder &builder, ValueId strategy) noexcept
+  static void SerialiseRoundPrefix(StringBuilder &builder, KeywordId strategy) noexcept
   {
-    builder.Append(ToString(ValueId::Round));
+    builder.Append(ToString(KeywordId::Round));
     builder.Append(u8'(');
     builder.Append(ToString(strategy));
     builder.Append(u8", ");
@@ -528,7 +528,7 @@ namespace krys::web::css::specified::calc
         {
           builder.Append(std::get<CSSOMStringAtom>(options.Identifier).View());
           builder.Append(u8' ');
-          builder.Append(ToString(ValueId::ElementShared));
+          builder.Append(ToString(KeywordId::ElementShared));
           builder.Append(u8", ");
         }
         else if (hasIdentifier)
@@ -538,13 +538,13 @@ namespace krys::web::css::specified::calc
         }
         else if (options.ElementShared)
         {
-          builder.Append(ToString(ValueId::ElementShared));
+          builder.Append(ToString(KeywordId::ElementShared));
           builder.Append(u8", ");
         }
       },
       [&](const Random::SharingFixed &fixed)
       {
-        builder.Append(ToString(ValueId::Fixed));
+        builder.Append(ToString(KeywordId::Fixed));
         builder.Append(u8' ');
         Serialise(builder, fixed.Value);
         builder.Append(u8", ");
@@ -571,7 +571,7 @@ namespace krys::web::css::specified::calc
     }
 
     krys::SwitchOn(
-      anchor->Side, [&](ValueId valueId) { builder.Append(ToString(valueId)); },
+      anchor->Side, [&](KeywordId keywordId) { builder.Append(ToString(keywordId)); },
       [&](const Child &percentage)
       {
         // As anchor() is not actually a "math function", calc() can't be omitted in arguments.

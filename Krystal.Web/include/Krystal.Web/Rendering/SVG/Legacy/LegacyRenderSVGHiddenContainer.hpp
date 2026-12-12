@@ -30,7 +30,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(LegacyRenderSVGHiddenContainer);
 
   public:
-    LegacyRenderSVGHiddenContainer(Type, SVGElement &, RenderStyle &&,
+    LegacyRenderSVGHiddenContainer(Type, SVGElement &, css::ComputedStyle &&,
                                    EnumSet<SVGModelObjectFlag> = {}) noexcept;
 
   protected:

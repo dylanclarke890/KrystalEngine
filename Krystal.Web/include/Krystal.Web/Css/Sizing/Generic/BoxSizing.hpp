@@ -21,8 +21,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(BoxSizing) noexcept
   {
     return KeywordTable<BoxSizing>({
-      {BoxSizing::ContentBox, ValueId::ContentBox},
-      {BoxSizing::BorderBox, ValueId::BorderBox},
+      {BoxSizing::ContentBox, KeywordId::ContentBox},
+      {BoxSizing::BorderBox, KeywordId::BorderBox},
     });
   }
 }

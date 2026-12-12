@@ -50,11 +50,11 @@ namespace krys::web::css
   consteval auto EnumKeywords(TextDecorationStyle) noexcept
   {
     return KeywordTable<TextDecorationStyle>({
-      {TextDecorationStyle::Solid, ValueId::Solid},
-      {TextDecorationStyle::Double, ValueId::Double},
-      {TextDecorationStyle::Dotted, ValueId::Dotted},
-      {TextDecorationStyle::Dashed, ValueId::Dashed},
-      {TextDecorationStyle::Wavy, ValueId::Wavy},
+      {TextDecorationStyle::Solid, KeywordId::Solid},
+      {TextDecorationStyle::Double, KeywordId::Double},
+      {TextDecorationStyle::Dotted, KeywordId::Dotted},
+      {TextDecorationStyle::Dashed, KeywordId::Dashed},
+      {TextDecorationStyle::Wavy, KeywordId::Wavy},
     });
   }
 }

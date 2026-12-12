@@ -48,7 +48,11 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarWidth.hpp"
+#include "Krystal.Web/Css/Scrollbars/Used/ScrollbarColor.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
@@ -74,7 +78,6 @@
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -135,7 +138,7 @@ namespace krys::web
 
   bool RenderLayerScrollableArea::ShouldPlaceVerticalScrollbarOnLeft() const noexcept
   {
-    return _layer.Renderer().Style().ShouldPlaceVerticalScrollbarOnLeft();
+    return css::computed::ShouldPlaceVerticalScrollbarOnLeft(_layer.Renderer().Style());
   }
 
   void RenderLayerScrollableArea::SetPostLayoutScrollPosition(Maybe<ScrollPosition> position) noexcept
@@ -565,7 +568,7 @@ namespace krys::web
     // Overflow scrolls on layers whenever the page composites, as asyncOverflowScrollingEnabled has it for
     // the compositing drawing areas.
     auto &renderer = _layer.Renderer();
-    bool isVisible = renderer.Style().UsedVisibility() == css::computed::Visibility::Visible;
+    bool isVisible = css::used::Visibility(renderer.Style()) == css::computed::Visibility::Visible;
     if (_layer.Compositor().HasAcceleratedCompositing())
     {
       return isVisible && ScrollsOverflow();
@@ -916,7 +919,7 @@ namespace krys::web
   {
     if (_layer.GetRenderBox())
     {
-      return _layer.Renderer().Style().UsedScrollbarColor();
+      return css::used::ScrollbarColor(_layer.Renderer().Style());
     }
     return null;
   }
@@ -1138,7 +1141,8 @@ namespace krys::web
     }
   }
 
-  void RenderLayerScrollableArea::UpdateScrollbarsAfterStyleChange(const RenderStyle *oldStyle) noexcept
+  void
+    RenderLayerScrollableArea::UpdateScrollbarsAfterStyleChange(const css::ComputedStyle *oldStyle) noexcept
   {
     // Overflow is a box concept.
     RenderBox *box = _layer.GetRenderBox();
@@ -1159,8 +1163,8 @@ namespace krys::web
 
     if (hadVerticalScrollbar != hasVerticalScrollbar
         || (hasVerticalScrollbar && oldStyle
-            && oldStyle->ShouldPlaceVerticalScrollbarOnLeft()
-                 != box->Style().ShouldPlaceVerticalScrollbarOnLeft()))
+            && css::computed::ShouldPlaceVerticalScrollbarOnLeft(*oldStyle)
+                 != css::computed::ShouldPlaceVerticalScrollbarOnLeft(box->Style())))
     {
       ComputeScrollOrigin();
     }
@@ -1409,7 +1413,7 @@ namespace krys::web
       // border edge. Make the rectangle relative to the scrollable area.
       localExposeRect.MoveBy(-LayoutPoint(box->BorderLeft(), box->BorderTop()));
 
-      if (box->Style().ShouldPlaceVerticalScrollbarOnLeft())
+      if (css::computed::ShouldPlaceVerticalScrollbarOnLeft(box->Style()))
       {
         // For `direction: rtl; writing-mode: horizontal-{tb,bt}` and `writing-mode: vertical-rl`
         // boxes, the scroll bar is on the left side. The visible rect starts from the right side

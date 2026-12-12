@@ -30,12 +30,12 @@
 
 namespace krys::web::css
 {
-  template <ValueId FilterFunction>
+  template <KeywordId FilterFunction>
   struct CSSFilterFunctionDescriptor;
 
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-blur
   template <>
-  struct CSSFilterFunctionDescriptor<ValueId::Blur>
+  struct CSSFilterFunctionDescriptor<KeywordId::Blur>
   {
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = false;
@@ -48,7 +48,7 @@ namespace krys::web::css
 
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-brightness
   template <>
-  struct CSSFilterFunctionDescriptor<ValueId::Brightness>
+  struct CSSFilterFunctionDescriptor<KeywordId::Brightness>
   {
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;
@@ -61,7 +61,7 @@ namespace krys::web::css
 
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-contrast
   template <>
-  struct CSSFilterFunctionDescriptor<ValueId::Contrast>
+  struct CSSFilterFunctionDescriptor<KeywordId::Contrast>
   {
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;
@@ -74,7 +74,7 @@ namespace krys::web::css
 
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-drop-shadow
   template <>
-  struct CSSFilterFunctionDescriptor<ValueId::DropShadow>
+  struct CSSFilterFunctionDescriptor<KeywordId::DropShadow>
   {
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = false;
@@ -91,7 +91,7 @@ namespace krys::web::css
 
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-grayscale
   template <>
-  struct CSSFilterFunctionDescriptor<ValueId::Grayscale>
+  struct CSSFilterFunctionDescriptor<KeywordId::Grayscale>
   {
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;
@@ -104,7 +104,7 @@ namespace krys::web::css
 
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-hue-rotate
   template <>
-  struct CSSFilterFunctionDescriptor<ValueId::HueRotate>
+  struct CSSFilterFunctionDescriptor<KeywordId::HueRotate>
   {
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;
@@ -117,7 +117,7 @@ namespace krys::web::css
 
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-invert
   template <>
-  struct CSSFilterFunctionDescriptor<ValueId::Invert>
+  struct CSSFilterFunctionDescriptor<KeywordId::Invert>
   {
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;
@@ -130,7 +130,7 @@ namespace krys::web::css
 
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-opacity
   template <>
-  struct CSSFilterFunctionDescriptor<ValueId::Opacity>
+  struct CSSFilterFunctionDescriptor<KeywordId::Opacity>
   {
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;
@@ -143,7 +143,7 @@ namespace krys::web::css
 
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-saturate
   template <>
-  struct CSSFilterFunctionDescriptor<ValueId::Saturate>
+  struct CSSFilterFunctionDescriptor<KeywordId::Saturate>
   {
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;
@@ -156,7 +156,7 @@ namespace krys::web::css
 
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-sepia
   template <>
-  struct CSSFilterFunctionDescriptor<ValueId::Sepia>
+  struct CSSFilterFunctionDescriptor<KeywordId::Sepia>
   {
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;

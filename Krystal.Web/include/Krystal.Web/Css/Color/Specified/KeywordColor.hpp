@@ -29,7 +29,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/ColorOptions.hpp"
 #include "Krystal.Web/Css/Color/ColorType.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
@@ -42,26 +42,26 @@ namespace krys::web::css::specified
 {
   struct KeywordColor
   {
-    ValueId Value;
+    KeywordId Value;
 
     KRYS_NODISCARD constexpr bool operator==(const KeywordColor &) const noexcept = default;
   };
 
-  KRYS_NODISCARD bool IsAbsoluteColorKeyword(ValueId) noexcept;
+  KRYS_NODISCARD bool IsAbsoluteColorKeyword(KeywordId) noexcept;
 
-  KRYS_NODISCARD bool IsCurrentColorKeyword(ValueId) noexcept;
+  KRYS_NODISCARD bool IsCurrentColorKeyword(KeywordId) noexcept;
 
-  KRYS_NODISCARD bool IsSystemColorKeyword(ValueId) noexcept;
+  KRYS_NODISCARD bool IsSystemColorKeyword(KeywordId) noexcept;
 
-  KRYS_NODISCARD bool IsDeprecatedSystemColorKeyword(ValueId) noexcept;
+  KRYS_NODISCARD bool IsDeprecatedSystemColorKeyword(KeywordId) noexcept;
 
-  KRYS_NODISCARD bool IsColorKeyword(ValueId) noexcept;
+  KRYS_NODISCARD bool IsColorKeyword(KeywordId) noexcept;
 
-  KRYS_NODISCARD bool IsColorKeyword(ValueId, EnumSet<ColorType> allowedColorTypes) noexcept;
+  KRYS_NODISCARD bool IsColorKeyword(KeywordId, EnumSet<ColorType> allowedColorTypes) noexcept;
 
-  KRYS_NODISCARD Colour ColorFromAbsoluteKeyword(ValueId) noexcept;
+  KRYS_NODISCARD Colour ColorFromAbsoluteKeyword(KeywordId) noexcept;
 
-  KRYS_NODISCARD Colour ColorFromKeyword(ValueId, ColorOptions) noexcept;
+  KRYS_NODISCARD Colour ColorFromKeyword(KeywordId, ColorOptions) noexcept;
 
   KRYS_NODISCARD Colour CreateColor(const KeywordColor &, PlatformColorResolutionState &) noexcept;
 

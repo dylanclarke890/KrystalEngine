@@ -34,13 +34,14 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderSVGInline);
 
   public:
-    RenderSVGInline(Type, SVGGraphicsElement &, RenderStyle &&) noexcept;
+    RenderSVGInline(Type, SVGGraphicsElement &, css::ComputedStyle &&) noexcept;
 
     ~RenderSVGInline() noexcept override;
 
     KRYS_NODISCARD SVGGraphicsElement &GraphicsElement() const noexcept;
 
-    KRYS_NODISCARD bool IsChildAllowed(const RenderObject &, const RenderStyle &) const noexcept override;
+    KRYS_NODISCARD bool IsChildAllowed(const RenderObject &,
+                                       const css::ComputedStyle &) const noexcept override;
 
     void GetElement() const = delete;
 
@@ -91,7 +92,7 @@ namespace krys::web
 
     void WillBeDestroyed() noexcept final;
 
-    void StyleDidChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept final;
+    void StyleDidChange(css::StyleDifference, const css::ComputedStyle *oldStyle) noexcept final;
   };
 }
 

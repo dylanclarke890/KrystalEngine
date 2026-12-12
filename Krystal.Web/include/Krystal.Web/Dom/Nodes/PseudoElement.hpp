@@ -31,8 +31,8 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web
 {
@@ -44,7 +44,7 @@ namespace krys::web
 
   private:
     WeakPtr<Element> _hostElement;
-    PseudoElementType _pseudoElementType;
+    css::PseudoElementType _pseudoElementType;
 
   public:
     KRYS_NODISCARD bool CanContainRangeEndPoint() const noexcept override
@@ -57,12 +57,12 @@ namespace krys::web
       return false;
     }
 
-    PseudoElement(Element &host, PseudoElementType pseudoElementType) noexcept;
+    PseudoElement(Element &host, css::PseudoElementType pseudoElementType) noexcept;
 
     ~PseudoElement() noexcept override;
 
     KRYS_NODISCARD static Ref<PseudoElement> Create(Element &host,
-                                                    PseudoElementType pseudoElementType) noexcept;
+                                                    css::PseudoElementType pseudoElementType) noexcept;
 
     KRYS_NODISCARD Element *HostElement() const noexcept
     {
@@ -71,12 +71,12 @@ namespace krys::web
 
     void ClearHostElement() noexcept;
 
-    KRYS_NODISCARD PseudoElementType GetPseudoElementType() const noexcept
+    KRYS_NODISCARD css::PseudoElementType GetPseudoElementType() const noexcept
     {
       return _pseudoElementType;
     }
 
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &style) noexcept override;
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &style) noexcept override;
   };
 }
 

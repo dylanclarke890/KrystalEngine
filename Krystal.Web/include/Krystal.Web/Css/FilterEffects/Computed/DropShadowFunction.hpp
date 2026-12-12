@@ -26,10 +26,13 @@
 
 #include "Krystal.Core/Attributes.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
-  class RenderStyle;
-
   namespace css::specified
   {
     struct DropShadow;
@@ -43,7 +46,7 @@ namespace krys::web::css
   class StyleBuilderState;
 
   KRYS_NODISCARD specified::DropShadow ToSpecifiedDropShadow(const computed::DropShadowFilter &,
-                                                             const RenderStyle &) noexcept;
+                                                             const ComputedStyle &) noexcept;
 
   KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::DropShadow &,
                                                          const StyleBuilderState &) noexcept;

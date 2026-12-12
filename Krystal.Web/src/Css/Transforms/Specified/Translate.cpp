@@ -46,7 +46,7 @@ namespace krys::web::css::traits
       tokens = copy;
       return Translate {krys::move(value)};
     };
-    if (parse_property::ConsumeIdent<ValueId::None>(copy))
+    if (parse_property::ConsumeIdent<KeywordId::None>(copy))
     {
       return create(keywords::None {});
     }

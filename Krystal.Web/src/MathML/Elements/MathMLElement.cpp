@@ -212,11 +212,11 @@ namespace krys::web
     {
       if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"false"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::MathStyle, css::ValueId::Compact);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::MathStyle, css::KeywordId::Compact);
       }
       else if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"true"))
       {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::MathStyle, css::ValueId::Normal);
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::MathStyle, css::KeywordId::Normal);
       }
       return;
     }

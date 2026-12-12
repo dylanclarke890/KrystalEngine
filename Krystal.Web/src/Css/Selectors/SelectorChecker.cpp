@@ -3,6 +3,7 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/CSSOM/Rule.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Rules/RuleFeature.hpp"
 #include "Krystal.Web/Css/Resolution/Rules/SelectorMatchingState.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
@@ -487,7 +488,7 @@ namespace krys::web::css
       context.MustMatchHostPseudoClass = true;
     }
 
-    EnumSet<PseudoElementType> collectedPseudoElements;
+    EnumSet<css::PseudoElementType> collectedPseudoElements;
     auto result = MatchRecursively(checkingContext, context, collectedPseudoElements);
     if (result.Outcome != MatchOutcome::SelectorMatches)
     {
@@ -523,15 +524,16 @@ namespace krys::web::css
       LocalContext context(*selectorList->FirstSelectorComponent(), element, null);
       context.InFunctionalPseudoClass = true;
       context.PseudoElementEffective = false;
-      EnumSet<PseudoElementType> ignoredPseudoElements;
+      EnumSet<css::PseudoElementType> ignoredPseudoElements;
       return MatchRecursively(checkingContext, context, ignoredPseudoElements).Outcome
              == MatchOutcome::SelectorMatches;
     }
     return true;
   }
 
-  auto SelectorChecker::MatchRecursively(CheckingContext &checkingContext, LocalContext &context,
-                                         EnumSet<PseudoElementType> &collectedPseudoElements) const noexcept
+  auto
+    SelectorChecker::MatchRecursively(CheckingContext &checkingContext, LocalContext &context,
+                                      EnumSet<css::PseudoElementType> &collectedPseudoElements) const noexcept
     -> MatchResult
   {
     auto matchType = MatchType::Element;
@@ -607,7 +609,7 @@ namespace krys::web::css
     // Matches the rest of the selector against nextContext's element. Pseudo-elements can't match there.
     const auto matchLeft = [&]
     {
-      EnumSet<PseudoElementType> ignoredPseudoElements;
+      EnumSet<css::PseudoElementType> ignoredPseudoElements;
       auto result = MatchRecursively(checkingContext, nextContext, ignoredPseudoElements);
       krys_debug_assert(!nextContext.PseudoElementEffective && !ignoredPseudoElements);
       return result;
@@ -694,7 +696,7 @@ namespace krys::web::css
       case SelectorRelation::Compounding:
       {
         // Nothing may follow a pseudo-element in a compound, except `::selection`.
-        nextContext.HasSelectionPseudo = collectedPseudoElements.contains(PseudoElementType::Selection);
+        nextContext.HasSelectionPseudo = collectedPseudoElements.contains(css::PseudoElementType::Selection);
         if ((context.IsMatchElement || checkingContext.ResolvingMode == Mode::CollectingRules)
             && collectedPseudoElements && !nextContext.HasSelectionPseudo)
         {
@@ -732,7 +734,7 @@ namespace krys::web::css
         }
         nextContext.Element = next;
         nextContext.IsSubjectOrAdjacentElement = false;
-        EnumSet<PseudoElementType> ignoredPseudoElements;
+        EnumSet<css::PseudoElementType> ignoredPseudoElements;
         return MatchResult::UpdateWithMatchType(
           MatchRecursively(checkingContext, nextContext, ignoredPseudoElements), matchType);
       }
@@ -1055,7 +1057,7 @@ namespace krys::web::css
           subcontext.PseudoElementEffective = false;
           subcontext.CurrentSelector = &subselector;
           subcontext.FirstSelectorOfTheFragment = selectorList->FirstSelectorComponent();
-          EnumSet<PseudoElementType> ignoredPseudoElements;
+          EnumSet<css::PseudoElementType> ignoredPseudoElements;
           if (MatchRecursively(checkingContext, subcontext, ignoredPseudoElements).Outcome
               == MatchOutcome::SelectorMatches)
           {
@@ -1080,7 +1082,7 @@ namespace krys::web::css
           subcontext.CurrentSelector = &subselector;
           subcontext.FirstSelectorOfTheFragment = &subselector;
           subcontext.RequestedPseudoElement = null;
-          EnumSet<PseudoElementType> subCollectedPseudoElements;
+          EnumSet<css::PseudoElementType> subCollectedPseudoElements;
           auto result = MatchRecursively(checkingContext, subcontext, subCollectedPseudoElements);
           context.MatchedHostPseudoClass |= subcontext.MatchedHostPseudoClass;
           // An argument matching through a pseudo-element doesn't count: these can't match pseudo-elements.
@@ -1345,7 +1347,7 @@ namespace krys::web::css
       subcontext.FirstSelectorOfTheFragment = &subselector;
       subcontext.InFunctionalPseudoClass = true;
       subcontext.PseudoElementEffective = false;
-      EnumSet<PseudoElementType> ignoredPseudoElements;
+      EnumSet<css::PseudoElementType> ignoredPseudoElements;
       return MatchRecursively(checkingContext, subcontext, ignoredPseudoElements).Outcome
              == MatchOutcome::SelectorMatches;
     };
@@ -1382,7 +1384,7 @@ namespace krys::web::css
         {
           return true;
         }
-        return requestedPseudoElement->Type == PseudoElementType::Highlight && selector.ArgumentList()
+        return requestedPseudoElement->Type == css::PseudoElementType::Highlight && selector.ArgumentList()
                && (*selector.ArgumentList())[0] == requestedPseudoElement->NameArgument;
       }
 
@@ -1404,7 +1406,7 @@ namespace krys::web::css
       subcontext.FirstSelectorOfTheFragment = &subselector;
       subcontext.InFunctionalPseudoClass = true;
       subcontext.PseudoElementEffective = false;
-      EnumSet<PseudoElementType> ignoredPseudoElements;
+      EnumSet<css::PseudoElementType> ignoredPseudoElements;
       if (MatchRecursively(checkingContext, subcontext, ignoredPseudoElements).Outcome
           == MatchOutcome::SelectorMatches)
       {
@@ -1502,7 +1504,7 @@ namespace krys::web::css
       LocalContext hasContext(hasSelector, elementToCheck, null);
       hasContext.InFunctionalPseudoClass = true;
       hasContext.PseudoElementEffective = false;
-      EnumSet<PseudoElementType> ignoredPseudoElements;
+      EnumSet<css::PseudoElementType> ignoredPseudoElements;
       const bool matched = MatchRecursively(hasCheckingContext, hasContext, ignoredPseudoElements).Outcome
                            == MatchOutcome::SelectorMatches;
       matchedInsideScope |= hasCheckingContext.MatchedInsideScope;

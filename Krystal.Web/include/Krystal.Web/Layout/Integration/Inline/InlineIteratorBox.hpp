@@ -210,7 +210,7 @@ namespace krys::web::inline_iterator
       return _path.FormattingContextRoot();
     }
 
-    KRYS_NODISCARD const RenderStyle &Style() const noexcept
+    KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept
     {
       return _path.Style();
     }

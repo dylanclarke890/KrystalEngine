@@ -35,12 +35,12 @@ namespace krys::web::css
 {
   class CSSAnimation;
   class CSSTransition;
+  class ComputedStyle;
 }
 
 namespace krys::web
 {
   class KeyframeEffectStack;
-  class RenderStyle;
 
   using CSSAnimationCollection = ListHashSet<Ref<css::CSSAnimation>>;
   using AnimatableCSSPropertyToTransitionMap =
@@ -53,7 +53,7 @@ namespace krys::web
 
   private:
     UniquePtr<web::KeyframeEffectStack> _keyframeEffectStack;
-    UniquePtr<const RenderStyle> _lastStyleChangeEventStyle;
+    UniquePtr<const css::ComputedStyle> _lastStyleChangeEventStyle;
     AnimationCollection _animations;
     CSSAnimationCollection _animationsCreatedByMarkup;
     AnimatableCSSPropertyToTransitionMap _completedTransitionsByProperty;
@@ -98,12 +98,12 @@ namespace krys::web
 
     /// @brief The style of the last style change event, before animations were applied.
     /// @see https://drafts.csswg.org/css-transitions-1/#before-change-style
-    KRYS_NODISCARD const RenderStyle *LastStyleChangeEventStyle() const noexcept
+    KRYS_NODISCARD const css::ComputedStyle *LastStyleChangeEventStyle() const noexcept
     {
       return _lastStyleChangeEventStyle.get();
     }
 
-    void SetLastStyleChangeEventStyle(UniquePtr<const RenderStyle> &&style) noexcept;
+    void SetLastStyleChangeEventStyle(UniquePtr<const css::ComputedStyle> &&style) noexcept;
 
     void CSSAnimationsDidUpdate() noexcept
     {

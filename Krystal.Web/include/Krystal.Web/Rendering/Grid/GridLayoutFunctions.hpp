@@ -28,10 +28,10 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web
@@ -101,7 +101,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool
       IsGridItemInlineSizeDependentOnBlockConstraints(const RenderBox &gridItem, const RenderGrid &parentGrid,
-                                                      ItemPosition gridItemAlignSelf) noexcept;
+                                                      css::computed::ItemPosition gridItemAlignSelf) noexcept;
 
     KRYS_NODISCARD bool IsOrthogonalParent(const RenderGrid &grid, const RenderElement &parent) noexcept;
 
@@ -133,8 +133,8 @@ namespace krys::web
     KRYS_NODISCARD ExtraMarginsFromSubgrids ExtraMarginForSubgridAncestors(
       css::GridTrackSizingDirection direction, const RenderBox &gridItem) noexcept;
 
-    KRYS_NODISCARD uint32 AlignmentContextForBaselineAlignment(const GridSpan &span,
-                                                               const ItemPosition &alignment) noexcept;
+    KRYS_NODISCARD uint32 AlignmentContextForBaselineAlignment(
+      const GridSpan &span, const css::computed::ItemPosition &alignment) noexcept;
 
     KRYS_NODISCARD bool HasAutoMarginsInColumnAxis(const RenderBox &gridItem,
                                                    WritingMode parentWritingMode) noexcept;
@@ -149,11 +149,11 @@ namespace krys::web
                                              WritingMode parentWritingMode) noexcept;
 
     KRYS_NODISCARD bool AllowedToStretchGridItemAlongColumnAxis(const RenderBox &gridItem,
-                                                                ItemPosition alignSelf,
+                                                                css::computed::ItemPosition alignSelf,
                                                                 WritingMode writingMode) noexcept;
 
     KRYS_NODISCARD bool AllowedToStretchGridItemAlongRowAxis(const RenderBox &gridItem,
-                                                             ItemPosition justifySelf,
+                                                             css::computed::ItemPosition justifySelf,
                                                              WritingMode writingMode) noexcept;
 
     KRYS_NODISCARD LayoutUnit AvailableAlignmentSpaceForGridItemBeforeStretching(

@@ -37,14 +37,9 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
-  enum class GlobalKeyword : uint8;
-
-  namespace specified
-  {
-    struct CustomProperty;
-  }
+  struct CustomProperty;
 }
 
 namespace krys::web::css::computed
@@ -54,6 +49,8 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
+  enum class GlobalKeyword : uint8;
+
   struct MatchResult;
 
   /// @brief Builds a style from the declarations matched for an element: cascades them, then applies the
@@ -104,7 +101,7 @@ namespace krys::web::css
 
   public:
     StyleBuilder(
-      RenderStyle &, StyleBuilderContext &&, const MatchResult &,
+      ComputedStyle &, StyleBuilderContext &&, const MatchResult &,
       PropertyCascade::IncludedProperties &&includedProperties = PropertyCascade::NormalProperties(),
       const HashSet<AnimatableCSSProperty> *animatedProperties = nullptr,
       const HashSet<AnimatableCSSProperty> *transitioningProperties = nullptr) noexcept;

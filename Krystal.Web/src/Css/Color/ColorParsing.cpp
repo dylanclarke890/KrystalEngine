@@ -381,7 +381,7 @@ namespace krys::web::css::parse_property
     KRYS_NODISCARD Maybe<specified::Color> ConsumeRelativeFunctionParameters(TokenRange &args,
                                                                              ColorParserState &state) noexcept
     {
-      krys_debug_assert(args.Peek().ValueId() == ValueId::From);
+      krys_debug_assert(args.Peek().KeywordId() == KeywordId::From);
       DiscardIdent(args);
 
       auto originColor = ConsumeColor(args, state);
@@ -402,13 +402,13 @@ namespace krys::web::css::parse_property
                                                                   ColorParserState &state) noexcept
     {
       krys_debug_assert(
-        tokens.Peek().FunctionId() == ValueId::Lch || tokens.Peek().FunctionId() == ValueId::Oklch
-        || tokens.Peek().FunctionId() == ValueId::Lab || tokens.Peek().FunctionId() == ValueId::Oklab
-        || tokens.Peek().FunctionId() == ValueId::Hwb);
+        tokens.Peek().FunctionId() == KeywordId::Lch || tokens.Peek().FunctionId() == KeywordId::Oklch
+        || tokens.Peek().FunctionId() == KeywordId::Lab || tokens.Peek().FunctionId() == KeywordId::Oklab
+        || tokens.Peek().FunctionId() == KeywordId::Hwb);
 
       auto args = ConsumeFunction(tokens);
 
-      if (args.Peek().ValueId() == ValueId::From)
+      if (args.Peek().KeywordId() == KeywordId::From)
       {
         return ConsumeRelativeFunctionParameters<Descriptor>(args, state);
       }
@@ -420,11 +420,11 @@ namespace krys::web::css::parse_property
     KRYS_NODISCARD Maybe<specified::Color> ConsumeRGBFunction(TokenRange &tokens,
                                                               ColorParserState &state) noexcept
     {
-      krys_debug_assert(tokens.Peek().FunctionId() == ValueId::Rgb
-                        || tokens.Peek().FunctionId() == ValueId::Rgba);
+      krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::Rgb
+                        || tokens.Peek().FunctionId() == KeywordId::Rgba);
       auto args = ConsumeFunction(tokens);
 
-      if (args.Peek().ValueId() == ValueId::From)
+      if (args.Peek().KeywordId() == KeywordId::From)
       {
         using Descriptor = RGBFunctionModernRelative;
 
@@ -477,11 +477,11 @@ namespace krys::web::css::parse_property
     KRYS_NODISCARD Maybe<specified::Color> ConsumeHSLFunction(TokenRange &tokens,
                                                               ColorParserState &state) noexcept
     {
-      krys_debug_assert(tokens.Peek().FunctionId() == ValueId::Hsl
-                        || tokens.Peek().FunctionId() == ValueId::Hsla);
+      krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::Hsl
+                        || tokens.Peek().FunctionId() == KeywordId::Hsla);
       auto args = ConsumeFunction(tokens);
 
-      if (args.Peek().ValueId() == ValueId::From)
+      if (args.Peek().KeywordId() == KeywordId::From)
       {
         using Descriptor = HSLFunctionModern;
 
@@ -532,45 +532,45 @@ namespace krys::web::css::parse_property
     // MARK: - color()
 
     template <typename Functor>
-    KRYS_NODISCARD auto CallWithColorFunction(ValueId id, Functor functor) noexcept
+    KRYS_NODISCARD auto CallWithColorFunction(KeywordId id, Functor functor) noexcept
       -> decltype(functor.template operator()<ColorRGBFunction<ExtendedSRGBA<float>>>())
     {
       switch (id)
       {
-        case ValueId::A98Rgb:
+        case KeywordId::A98Rgb:
         {
           return functor.template operator()<ColorRGBFunction<ExtendedA98RGB<float>>>();
         }
-        case ValueId::DisplayP3:
+        case KeywordId::DisplayP3:
         {
           return functor.template operator()<ColorRGBFunction<ExtendedDisplayP3<float>>>();
         }
-        case ValueId::DisplayP3Linear:
+        case KeywordId::DisplayP3Linear:
         {
           return functor.template operator()<ColorRGBFunction<ExtendedLinearDisplayP3<float>>>();
         }
-        case ValueId::ProphotoRgb:
+        case KeywordId::ProphotoRgb:
         {
           return functor.template operator()<ColorRGBFunction<ExtendedProPhotoRGB<float>>>();
         }
-        case ValueId::Rec2020:
+        case KeywordId::Rec2020:
         {
           return functor.template operator()<ColorRGBFunction<ExtendedRec2020<float>>>();
         }
-        case ValueId::SRGB:
+        case KeywordId::SRGB:
         {
           return functor.template operator()<ColorRGBFunction<ExtendedSRGBA<float>>>();
         }
-        case ValueId::SrgbLinear:
+        case KeywordId::SrgbLinear:
         {
           return functor.template operator()<ColorRGBFunction<ExtendedLinearSRGBA<float>>>();
         }
-        case ValueId::XyzD50:
+        case KeywordId::XyzD50:
         {
           return functor.template operator()<ColorXYZFunction<XYZA<float, WhitePoint::D50>>>();
         }
-        case ValueId::Xyz:
-        case ValueId::XyzD65:
+        case KeywordId::Xyz:
+        case KeywordId::XyzD65:
         {
           return functor.template operator()<ColorXYZFunction<XYZA<float, WhitePoint::D65>>>();
         }
@@ -585,7 +585,7 @@ namespace krys::web::css::parse_property
     KRYS_NODISCARD auto ConsumeColorSpace(TokenRange &args, Functor functor) noexcept
       -> decltype(functor.template operator()<ColorRGBFunction<ExtendedSRGBA<float>>>())
     {
-      return CallWithColorFunction(args.Peek().ValueId(),
+      return CallWithColorFunction(args.Peek().KeywordId(),
                                    [&]<typename Descriptor>()
                                    {
                                      DiscardIdent(args);
@@ -597,10 +597,10 @@ namespace krys::web::css::parse_property
     KRYS_NODISCARD Maybe<specified::Color> ConsumeColorFunction(TokenRange &tokens,
                                                                 ColorParserState &state) noexcept
     {
-      krys_debug_assert(tokens.Peek().FunctionId() == ValueId::Color);
+      krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::Color);
       auto args = ConsumeFunction(tokens);
 
-      if (args.Peek().ValueId() == ValueId::From)
+      if (args.Peek().KeywordId() == KeywordId::From)
       {
         DiscardIdent(args);
 
@@ -664,13 +664,13 @@ namespace krys::web::css::parse_property
       // color-mix() = color-mix( <color-interpolation-method> , [ <color> && <percentage [0,100]>? ]#{2})
       // https://drafts.csswg.org/css-color-5/#color-mix
 
-      krys_debug_assert(tokens.Peek().FunctionId() == ValueId::ColorMix);
+      krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::ColorMix);
 
       auto args = ConsumeFunction(tokens);
 
       Maybe<ColourInterpolationMethod> colorInterpolationMethod =
         specified::DefaultInterpolationMethodForColorMix;
-      if (args.Peek().ValueId() == ValueId::In)
+      if (args.Peek().KeywordId() == KeywordId::In)
       {
         colorInterpolationMethod = ConsumeColorInterpolationMethod(args, state.PropertyParserState);
         if (!colorInterpolationMethod)
@@ -736,7 +736,7 @@ namespace krys::web::css::parse_property
       // contrast-color() = contrast-color( <color> )
       // https://drafts.csswg.org/css-color-5/#funcdef-contrast-color
 
-      krys_debug_assert(tokens.Peek().FunctionId() == ValueId::ContrastColor);
+      krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::ContrastColor);
 
       auto args = ConsumeFunction(tokens);
 
@@ -762,7 +762,7 @@ namespace krys::web::css::parse_property
       // light-dark() = light-dark( <color>, <color> )
       // https://drafts.csswg.org/css-color-5/#light-dark
 
-      krys_debug_assert(tokens.Peek().FunctionId() == ValueId::LightDark);
+      krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::LightDark);
 
       auto args = ConsumeFunction(tokens);
 
@@ -804,59 +804,59 @@ namespace krys::web::css::parse_property
       Maybe<specified::Color> color;
       switch (functionId)
       {
-        case ValueId::Rgb:
-        case ValueId::Rgba:
+        case KeywordId::Rgb:
+        case KeywordId::Rgba:
         {
           color = ConsumeRGBFunction(colorRange, state);
           break;
         }
-        case ValueId::Hsl:
-        case ValueId::Hsla:
+        case KeywordId::Hsl:
+        case KeywordId::Hsla:
         {
           color = ConsumeHSLFunction(colorRange, state);
           break;
         }
-        case ValueId::Hwb:
+        case KeywordId::Hwb:
         {
           color = ConsumeGenericFunction<HWBFunction>(colorRange, state);
           break;
         }
-        case ValueId::Lab:
+        case KeywordId::Lab:
         {
           color = ConsumeGenericFunction<LabFunction>(colorRange, state);
           break;
         }
-        case ValueId::Lch:
+        case KeywordId::Lch:
         {
           color = ConsumeGenericFunction<LCHFunction>(colorRange, state);
           break;
         }
-        case ValueId::Oklab:
+        case KeywordId::Oklab:
         {
           color = ConsumeGenericFunction<OKLabFunction>(colorRange, state);
           break;
         }
-        case ValueId::Oklch:
+        case KeywordId::Oklch:
         {
           color = ConsumeGenericFunction<OKLCHFunction>(colorRange, state);
           break;
         }
-        case ValueId::Color:
+        case KeywordId::Color:
         {
           color = ConsumeColorFunction(colorRange, state);
           break;
         }
-        case ValueId::ColorMix:
+        case KeywordId::ColorMix:
         {
           color = ConsumeColorMixFunction(colorRange, state);
           break;
         }
-        case ValueId::ContrastColor:
+        case KeywordId::ContrastColor:
         {
           color = ConsumeContrastColorFunction(colorRange, state);
           break;
         }
-        case ValueId::LightDark:
+        case KeywordId::LightDark:
         {
           color = ConsumeLightDarkFunction(colorRange, state);
           break;
@@ -956,7 +956,7 @@ namespace krys::web::css::parse_property
     {
       ColorParserStateNester nester {state};
 
-      auto keyword = tokens.Peek().ValueId();
+      auto keyword = tokens.Peek().KeywordId();
       if (specified::IsColorKeyword(keyword, state.AllowedColorTypes))
       {
         if (!IsColorKeywordAllowed(keyword, state.PropertyParserState.Context))
@@ -977,11 +977,11 @@ namespace krys::web::css::parse_property
     }
   }
 
-  bool IsColorKeywordAllowed(ValueId id, const ParserContext &context) noexcept
+  bool IsColorKeywordAllowed(KeywordId id, const ParserContext &context) noexcept
   {
     switch (id)
     {
-      case ValueId::WebkitFocusRingColor:
+      case KeywordId::WebkitFocusRingColor:
       {
         switch (context.Mode)
         {
@@ -996,7 +996,7 @@ namespace krys::web::css::parse_property
           }
         }
       }
-      case ValueId::InternalDocumentTextColor:
+      case KeywordId::InternalDocumentTextColor:
       {
         switch (context.Mode)
         {

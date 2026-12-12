@@ -50,11 +50,29 @@ namespace krys::web::css
   consteval auto EnumKeywords(PositionType) noexcept
   {
     return KeywordTable<PositionType>({
-      {PositionType::Static, ValueId::Static},
-      {PositionType::Relative, ValueId::Relative},
-      {PositionType::Absolute, ValueId::Absolute},
-      {PositionType::Sticky, ValueId::Sticky},
-      {PositionType::Fixed, ValueId::Fixed},
+      {PositionType::Static, KeywordId::Static},
+      {PositionType::Relative, KeywordId::Relative},
+      {PositionType::Absolute, KeywordId::Absolute},
+      {PositionType::Sticky, KeywordId::Sticky},
+      {PositionType::Fixed, KeywordId::Fixed},
     });
+  }
+
+  /// @brief Whether @p position takes the box out of flow: `absolute` or `fixed`.
+  KRYS_NODISCARD constexpr bool IsOutOfFlow(PositionType position) noexcept
+  {
+    return position == PositionType::Absolute || position == PositionType::Fixed;
+  }
+
+  /// @brief Whether @p position offsets the box from its place in flow: `relative` or `sticky`.
+  KRYS_NODISCARD constexpr bool IsInFlowPositioned(PositionType position) noexcept
+  {
+    return position == PositionType::Relative || position == PositionType::Sticky;
+  }
+
+  /// @brief Whether @p position places the box relative to the viewport or a scroller: `fixed` or `sticky`.
+  KRYS_NODISCARD constexpr bool IsViewportConstrained(PositionType position) noexcept
+  {
+    return position == PositionType::Fixed || position == PositionType::Sticky;
   }
 }

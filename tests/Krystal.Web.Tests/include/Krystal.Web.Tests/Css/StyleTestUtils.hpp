@@ -2,13 +2,13 @@
 
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Html/Elements/HTMLStyleElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web::css::tests
 {
@@ -37,9 +37,9 @@ namespace krys::web::css::tests
   }
 
   /// @brief The style @p element was rendered with, which it must have.
-  KRYS_NODISCARD inline const RenderStyle &Rendered(const Element &element)
+  KRYS_NODISCARD inline const ComputedStyle &Rendered(const Element &element)
   {
-    auto *style = element.GetRenderStyle();
+    auto *style = element.BoxStyle();
     REQUIRE(style);
     return *style;
   }

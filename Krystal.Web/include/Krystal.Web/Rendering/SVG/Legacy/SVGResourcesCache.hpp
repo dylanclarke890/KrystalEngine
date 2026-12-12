@@ -24,12 +24,16 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class LegacyRenderSVGResourceContainer;
   class RenderElement;
   class RenderObject;
-  class RenderStyle;
   class SVGResources;
 
   /// @brief The resources each SVG renderer uses, kept by the document.
@@ -61,8 +65,8 @@ namespace krys::web
     static void ClientLayoutChanged(RenderElement &) noexcept;
 
     // Called from all SVG renderers styleDidChange() methods.
-    static void ClientStyleChanged(RenderElement &, css::StyleDifference, const RenderStyle *oldStyle,
-                                   const RenderStyle &newStyle) noexcept;
+    static void ClientStyleChanged(RenderElement &, css::StyleDifference, const css::ComputedStyle *oldStyle,
+                                   const css::ComputedStyle &newStyle) noexcept;
 
     // Called from LegacyRenderSVGResourceContainer::willBeDestroyed().
     static void ResourceDestroyed(LegacyRenderSVGResourceContainer &) noexcept;
@@ -74,20 +78,21 @@ namespace krys::web
 
     private:
       RenderElement &_renderer;
-      const RenderStyle &_scopedStyle;
+      const css::ComputedStyle &_scopedStyle;
       bool _needsNewStyle {false};
 
     public:
-      SetStyleForScope(RenderElement &, const RenderStyle &scopedStyle, const RenderStyle &newStyle) noexcept;
+      SetStyleForScope(RenderElement &, const css::ComputedStyle &scopedStyle,
+                       const css::ComputedStyle &newStyle) noexcept;
 
       ~SetStyleForScope() noexcept;
 
     private:
-      void SetStyle(const RenderStyle &) noexcept;
+      void SetStyle(const css::ComputedStyle &) noexcept;
     };
 
   private:
-    void AddResourcesFromRenderer(RenderElement &, const RenderStyle &) noexcept;
+    void AddResourcesFromRenderer(RenderElement &, const css::ComputedStyle &) noexcept;
 
     void RemoveResourcesFromRenderer(RenderElement &) noexcept;
   };

@@ -39,12 +39,12 @@ namespace krys::web::css
     Ref protectedDocument = state.Document;
     switch (unresolved.Value)
     {
-      case ValueId::InternalDocumentTextColor: return {protectedDocument->TextColor()};
-      case ValueId::WebkitLink:                return {protectedDocument->LinkColor(state.Style)};
-      case ValueId::WebkitActivelink:          return {protectedDocument->ActiveLinkColor(state.Style)};
-      case ValueId::WebkitFocusRingColor:
+      case KeywordId::InternalDocumentTextColor: return {protectedDocument->TextColor()};
+      case KeywordId::WebkitLink:                return {protectedDocument->LinkColor(state.Style)};
+      case KeywordId::WebkitActivelink:          return {protectedDocument->ActiveLinkColor(state.Style)};
+      case KeywordId::WebkitFocusRingColor:
         return {RenderTheme::Singleton().FocusRingColor(protectedDocument->StyleColorOptions(&state.Style))};
-      case ValueId::Currentcolor: return {computed::CurrentColor()};
+      case KeywordId::Currentcolor: return {computed::CurrentColor()};
       default:
         return {
           specified::ColorFromKeyword(unresolved.Value, protectedDocument->StyleColorOptions(&state.Style))};

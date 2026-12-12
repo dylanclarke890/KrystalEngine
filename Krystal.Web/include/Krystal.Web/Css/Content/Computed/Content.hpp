@@ -31,13 +31,13 @@
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include <tuple>
 
 namespace krys::web::css
@@ -52,6 +52,26 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
+  /// @brief A `<quote>` in `content`.
+  // https://drafts.csswg.org/css-content-3/#typedef-quote
+  enum class QuoteType : uint8
+  {
+    OpenQuote,
+    CloseQuote,
+    NoOpenQuote,
+    NoCloseQuote,
+  };
+
+  consteval auto EnumKeywords(QuoteType) noexcept
+  {
+    return KeywordTable<QuoteType>({
+      {QuoteType::OpenQuote, KeywordId::OpenQuote},
+      {QuoteType::CloseQuote, KeywordId::CloseQuote},
+      {QuoteType::NoOpenQuote, KeywordId::NoOpenQuote},
+      {QuoteType::NoCloseQuote, KeywordId::NoCloseQuote},
+    });
+  }
+
   // <leader()>            = leader( <leader-type> )
   // <target>              = <target-counter()> | <target-counters()> | <target-text()>
   // <counter>             = <counter()> | <counters()>
@@ -187,24 +207,24 @@ namespace krys::web::css::computed
     auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
 
     using CounterFunction =
-      FunctionNotation<ValueId::Counter,
+      FunctionNotation<KeywordId::Counter,
                        CommaSeparated<std::tuple<CustomIdentifier, Maybe<computed::CounterStyle>>>>;
     using CountersFunction = FunctionNotation<
-      ValueId::Counters,
+      KeywordId::Counters,
       CommaSeparated<std::tuple<CustomIdentifier, CSSOMStringAtom, Maybe<computed::CounterStyle>>>>;
 
     if (Separator.View().empty())
     {
       return visitor(CounterFunction {
         .Parameters = {CustomIdentifier {Identifier},
-                       Style != CustomIdentifier {CSSOMStringAtom {css::ToString(ValueId::Decimal)}}
+                       Style != CustomIdentifier {CSSOMStringAtom {css::ToString(KeywordId::Decimal)}}
                          ? Maybe<computed::CounterStyle> {Style}
                          : null}});
     }
 
     return visitor(CountersFunction {
       .Parameters = {CustomIdentifier {Identifier}, Separator,
-                     Style != CustomIdentifier {CSSOMStringAtom {css::ToString(ValueId::Decimal)}}
+                     Style != CustomIdentifier {CSSOMStringAtom {css::ToString(KeywordId::Decimal)}}
                        ? Maybe<computed::CounterStyle> {Style}
                        : null}});
   }

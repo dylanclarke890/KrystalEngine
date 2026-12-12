@@ -40,7 +40,7 @@ namespace krys::web::css::traits
                                                             const NumberParsingOptions &) noexcept
   {
     using specified::Clip;
-    if (parse_property::ConsumeIdent<ValueId::Auto>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::Auto>(tokens))
     {
       return Clip {keywords::Auto {}};
     }
@@ -48,7 +48,7 @@ namespace krys::web::css::traits
     // rect() = rect( [ <length> | auto ]#{4} | [ <length> | auto ]{4} )
     // "<top>, <right>, <bottom>, and <left> may either have a <length> value or auto."
     // https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
-    if (tokens.Peek().FunctionId() != ValueId::Rect)
+    if (tokens.Peek().FunctionId() != KeywordId::Rect)
     {
       return null;
     }
@@ -58,7 +58,7 @@ namespace krys::web::css::traits
 
     auto consumeEdge = [&] -> Maybe<specified::ClipEdge>
     {
-      if (parse_property::ConsumeIdent<ValueId::Auto>(args))
+      if (parse_property::ConsumeIdent<KeywordId::Auto>(args))
       {
         return specified::ClipEdge {keywords::Auto {}};
       }

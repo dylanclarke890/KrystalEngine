@@ -170,7 +170,7 @@ namespace krys::web
     MathMLRowElement::AttributeChanged(name, oldValue, value);
   }
 
-  RenderPtr<RenderElement> MathMLMencloseElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> MathMLMencloseElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     krys_debug_assert(HasTagName(TagName::menclose));
     return CreateRenderer<RenderMathMLMenclose>(*this, krys::move(style));

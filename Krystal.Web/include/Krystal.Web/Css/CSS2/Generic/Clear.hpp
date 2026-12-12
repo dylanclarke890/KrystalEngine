@@ -26,12 +26,12 @@ namespace krys::web::css
   consteval auto EnumKeywords(Clear) noexcept
   {
     return KeywordTable<Clear>({
-      {Clear::None, ValueId::None},
-      {Clear::Left, ValueId::Left},
-      {Clear::Right, ValueId::Right},
-      {Clear::InlineStart, ValueId::InlineStart},
-      {Clear::InlineEnd, ValueId::InlineEnd},
-      {Clear::Both, ValueId::Both},
+      {Clear::None, KeywordId::None},
+      {Clear::Left, KeywordId::Left},
+      {Clear::Right, KeywordId::Right},
+      {Clear::InlineStart, KeywordId::InlineStart},
+      {Clear::InlineEnd, KeywordId::InlineEnd},
+      {Clear::Both, KeywordId::Both},
     });
   }
 }

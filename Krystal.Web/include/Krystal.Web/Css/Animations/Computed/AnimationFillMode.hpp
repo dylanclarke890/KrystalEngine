@@ -48,10 +48,10 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(AnimationFillMode) noexcept
   {
     return KeywordTable<AnimationFillMode>({
-      {AnimationFillMode::None, ValueId::None},
-      {AnimationFillMode::Forwards, ValueId::Forwards},
-      {AnimationFillMode::Backwards, ValueId::Backwards},
-      {AnimationFillMode::Both, ValueId::Both},
+      {AnimationFillMode::None, KeywordId::None},
+      {AnimationFillMode::Forwards, KeywordId::Forwards},
+      {AnimationFillMode::Backwards, KeywordId::Backwards},
+      {AnimationFillMode::Both, KeywordId::Both},
     });
   }
 }

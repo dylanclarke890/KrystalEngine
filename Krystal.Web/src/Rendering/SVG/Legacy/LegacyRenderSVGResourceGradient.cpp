@@ -22,14 +22,14 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceGradient.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 
 namespace krys::web
 {
   LegacyRenderSVGResourceGradient::LegacyRenderSVGResourceGradient(Type type, SVGGradientElement &node,
-                                                                   RenderStyle &&style) noexcept
+                                                                   css::ComputedStyle &&style) noexcept
       : LegacyRenderSVGResourceContainer(type, node, krys::move(style))
   {
   }
@@ -143,8 +143,8 @@ namespace krys::web
 
   namespace
   {
-    void ApplyGradientResource(RenderElement &renderer, const RenderStyle &style, GraphicsContext &context,
-                               const GradientData &gradientData,
+    void ApplyGradientResource(RenderElement &renderer, const css::ComputedStyle &style,
+                               GraphicsContext &context, const GradientData &gradientData,
                                EnumSet<RenderSVGResourceMode> resourceMode) noexcept
     {
       if (resourceMode.contains(RenderSVGResourceMode::ApplyToText))
@@ -183,7 +183,7 @@ namespace krys::web
       PathOrShapeGradientApplier() noexcept = default;
 
     private:
-      bool ApplyResource(RenderElement &renderer, const RenderStyle &style, GraphicsContext *&context,
+      bool ApplyResource(RenderElement &renderer, const css::ComputedStyle &style, GraphicsContext *&context,
                          const GradientData &gradientData,
                          EnumSet<RenderSVGResourceMode> resourceMode) noexcept final
       {
@@ -203,7 +203,8 @@ namespace krys::web
     };
   }
 
-  auto LegacyRenderSVGResourceGradient::ApplyResource(RenderElement &renderer, const RenderStyle &style,
+  auto LegacyRenderSVGResourceGradient::ApplyResource(RenderElement &renderer,
+                                                      const css::ComputedStyle &style,
                                                       GraphicsContext *&context,
                                                       EnumSet<RenderSVGResourceMode> resourceMode) noexcept
     -> EnumSet<ApplyResult>

@@ -34,7 +34,6 @@
 #include "Krystal.Web/Css/Transitions/Computed/SingleTransitionProperty.hpp"
 #include "Krystal.Web/Css/Transitions/Computed/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css::computed
 {

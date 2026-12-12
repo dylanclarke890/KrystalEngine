@@ -79,7 +79,7 @@ namespace krys::web::html
 
     KRYS_NODISCARD uint32 Width() const noexcept final;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateInputRenderer(RenderStyle &&style) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateInputRenderer(css::ComputedStyle &&style) noexcept final;
 
     void DidBecomeElementType() noexcept final;
 

@@ -56,7 +56,7 @@ namespace krys::web
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
 
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &) noexcept final
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept final
     {
       return false;
     }

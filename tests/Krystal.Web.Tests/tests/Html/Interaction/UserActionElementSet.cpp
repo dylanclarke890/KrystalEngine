@@ -2,9 +2,9 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/StyleTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::html::tests
 {
@@ -17,7 +17,7 @@ namespace krys::web::html::tests
   {
     KRYS_NODISCARD std::string Width(const Element &element)
     {
-      auto *style = element.GetRenderStyle();
+      auto *style = element.BoxStyle();
       REQUIRE(style);
       return ResolverFixture::Serialised(*style, style->Width());
     }
@@ -177,7 +177,7 @@ namespace krys::web::html::tests
     document.UpdateStyleIfNeeded();
     // In quirks mode a lone `:hover` only matches links.
     CHECK_FALSE(IsBlue(p));
-    CHECK(ResolverFixture::Serialised(*p.GetRenderStyle(), p.GetRenderStyle()->Width()) == "5px");
+    CHECK(ResolverFixture::Serialised(*p.BoxStyle(), p.BoxStyle()->Width()) == "5px");
 
     document.UpdateHoverActiveState(Move, &a);
     document.UpdateStyleIfNeeded();
@@ -198,11 +198,11 @@ namespace krys::web::html::tests
     auto &i = fixture.ById(u8"i");
     auto width = [](Element &element)
     {
-      return ResolverFixture::Serialised(*element.GetRenderStyle(), element.GetRenderStyle()->Width());
+      return ResolverFixture::Serialised(*element.BoxStyle(), element.BoxStyle()->Width());
     };
     auto height = [](Element &element)
     {
-      return ResolverFixture::Serialised(*element.GetRenderStyle(), element.GetRenderStyle()->Height());
+      return ResolverFixture::Serialised(*element.BoxStyle(), element.BoxStyle()->Height());
     };
 
     SECTION(":focus, :focus-within and :focus-visible")

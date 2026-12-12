@@ -272,14 +272,14 @@ namespace krys::web::css::mq
     return leftResult & rightResult;
   }
 
-  EvaluationResult EvaluateIdentifierFeature(const Feature &feature, ValueId currentValue,
+  EvaluationResult EvaluateIdentifierFeature(const Feature &feature, KeywordId currentValue,
                                              const ToLengthConversionData &) noexcept
   {
     if (!feature.RightComparison)
     {
-      return ToEvaluationResult(currentValue != ValueId::None && currentValue != ValueId::NoPreference);
+      return ToEvaluationResult(currentValue != KeywordId::None && currentValue != KeywordId::NoPreference);
     }
 
-    return ToEvaluationResult(std::get<ValueId>(feature.RightComparison->Value) == currentValue);
+    return ToEvaluationResult(std::get<KeywordId>(feature.RightComparison->Value) == currentValue);
   }
 }

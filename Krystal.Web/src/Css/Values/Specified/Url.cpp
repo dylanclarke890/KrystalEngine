@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -40,7 +40,7 @@ namespace krys::web::css::traits
   {
     // https://drafts.csswg.org/cssom/#serialize-a-url
 
-    builder.Append(ToLower(ValueId::Url));
+    builder.Append(ToLower(KeywordId::Url));
     builder.Append(u8'(');
 
     SerialiseString(value.Specified, builder);
@@ -86,7 +86,7 @@ namespace krys::web::css::parse_property
       }
       return url;
     }
-    if (copy.Peek().FunctionId() != ValueId::Url)
+    if (copy.Peek().FunctionId() != KeywordId::Url)
     {
       return null;
     }

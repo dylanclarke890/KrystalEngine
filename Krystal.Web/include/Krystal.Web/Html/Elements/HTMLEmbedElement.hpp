@@ -65,7 +65,7 @@ namespace krys::web
       return true;
     }
 
-    KRYS_NODISCARD bool IsReplaced(const RenderStyle * = nullptr) const noexcept override
+    KRYS_NODISCARD bool IsReplaced(const css::ComputedStyle * = nullptr) const noexcept override
     {
       return true;
     }

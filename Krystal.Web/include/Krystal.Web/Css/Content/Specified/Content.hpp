@@ -8,7 +8,7 @@
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Attr.hpp"
@@ -25,12 +25,13 @@ namespace krys::web::css::specified
   /// @brief The default style (`decimal`) is left out.
   // FIXME: Hold symbols() once <counter-style> supports it.
   using CounterFunction =
-    FunctionNotation<ValueId::Counter, CommaSeparated<std::tuple<CustomIdentifier, Maybe<CustomIdentifier>>>>;
+    FunctionNotation<KeywordId::Counter,
+                     CommaSeparated<std::tuple<CustomIdentifier, Maybe<CustomIdentifier>>>>;
 
   // <counters()> = counters( <counter-name>, <string>, <counter-style>? )
   // https://drafts.csswg.org/css-lists-3/#funcdef-counters
   using CountersFunction =
-    FunctionNotation<ValueId::Counters,
+    FunctionNotation<KeywordId::Counters,
                      CommaSeparated<std::tuple<CustomIdentifier, CSSOMStringAtom, Maybe<CustomIdentifier>>>>;
 
   // FIXME: Support `contents`, <leader()> and <target>.

@@ -47,8 +47,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(FieldSizing) noexcept
   {
     return KeywordTable<FieldSizing>({
-      {FieldSizing::Fixed, ValueId::Fixed},
-      {FieldSizing::Content, ValueId::Content},
+      {FieldSizing::Fixed, KeywordId::Fixed},
+      {FieldSizing::Content, KeywordId::Content},
     });
   }
 }

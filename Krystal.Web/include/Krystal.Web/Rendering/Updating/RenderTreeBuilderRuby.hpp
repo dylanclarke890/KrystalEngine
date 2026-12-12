@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 
 namespace krys::web
@@ -51,6 +51,6 @@ namespace krys::web
   };
 
   /// @brief The style of an anonymous ruby container or ruby base: bidi-isolated, and ruby bases don't wrap.
-  KRYS_NODISCARD RenderStyle CreateAnonymousStyleForRuby(const RenderStyle &parentStyle,
-                                                         css::computed::Display display) noexcept;
+  KRYS_NODISCARD css::ComputedStyle CreateAnonymousStyleForRuby(const css::ComputedStyle &parentStyle,
+                                                                css::computed::Display display) noexcept;
 }

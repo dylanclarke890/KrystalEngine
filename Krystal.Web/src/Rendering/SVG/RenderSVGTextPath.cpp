@@ -25,7 +25,7 @@
 
 namespace krys::web
 {
-  RenderSVGTextPath::RenderSVGTextPath(SVGTextPathElement &element, RenderStyle &&style) noexcept
+  RenderSVGTextPath::RenderSVGTextPath(SVGTextPathElement &element, css::ComputedStyle &&style) noexcept
       : RenderSVGInline(Type::SVGTextPath, element, krys::move(style))
   {
     krys_debug_assert(IsRenderSVGTextPath());

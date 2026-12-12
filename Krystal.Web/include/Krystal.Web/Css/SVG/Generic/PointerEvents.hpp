@@ -33,17 +33,17 @@ namespace krys::web::css
   consteval auto EnumKeywords(PointerEvents) noexcept
   {
     return KeywordTable<PointerEvents>({
-      {PointerEvents::None, ValueId::None},
-      {PointerEvents::Auto, ValueId::Auto},
-      {PointerEvents::Stroke, ValueId::Stroke},
-      {PointerEvents::Fill, ValueId::Fill},
-      {PointerEvents::Painted, ValueId::Painted},
-      {PointerEvents::Visible, ValueId::Visible},
-      {PointerEvents::VisibleStroke, ValueId::VisibleStroke},
-      {PointerEvents::VisibleFill, ValueId::VisibleFill},
-      {PointerEvents::VisiblePainted, ValueId::VisiblePainted},
-      {PointerEvents::BoundingBox, ValueId::BoundingBox},
-      {PointerEvents::All, ValueId::All},
+      {PointerEvents::None, KeywordId::None},
+      {PointerEvents::Auto, KeywordId::Auto},
+      {PointerEvents::Stroke, KeywordId::Stroke},
+      {PointerEvents::Fill, KeywordId::Fill},
+      {PointerEvents::Painted, KeywordId::Painted},
+      {PointerEvents::Visible, KeywordId::Visible},
+      {PointerEvents::VisibleStroke, KeywordId::VisibleStroke},
+      {PointerEvents::VisibleFill, KeywordId::VisibleFill},
+      {PointerEvents::VisiblePainted, KeywordId::VisiblePainted},
+      {PointerEvents::BoundingBox, KeywordId::BoundingBox},
+      {PointerEvents::All, KeywordId::All},
     });
   }
 }

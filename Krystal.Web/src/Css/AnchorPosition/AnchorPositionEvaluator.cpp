@@ -23,6 +23,8 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
@@ -31,7 +33,10 @@
 #include "Krystal.Web/Css/Align/Specified/JustifySelf.hpp"
 #include "Krystal.Web/Css/Align/Specified/PositionWithOverflow.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
@@ -50,8 +55,6 @@
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <algorithm>
 #include <ranges>
 
@@ -356,24 +359,24 @@ namespace krys::web::css
   // Physical sides (left/right/top/bottom) can only be used in certain inset properties. "For example, left
   // is usable in left, right, or the logical inset properties that refer to the horizontal axis." See:
   // https://drafts.csswg.org/css-anchor-position-1/#typedef-anchor-side
-  static bool AnchorSideMatchesInsetProperty(ValueId anchorSideID, BoxAxis physicalAxis) noexcept
+  static bool AnchorSideMatchesInsetProperty(KeywordId anchorSideID, BoxAxis physicalAxis) noexcept
   {
     switch (anchorSideID)
     {
-      case ValueId::Inside:
-      case ValueId::Outside:
-      case ValueId::Start:
-      case ValueId::End:
-      case ValueId::SelfStart:
-      case ValueId::SelfEnd:
-      case ValueId::Center:
-      case ValueId::Invalid: // percentage
+      case KeywordId::Inside:
+      case KeywordId::Outside:
+      case KeywordId::Start:
+      case KeywordId::End:
+      case KeywordId::SelfStart:
+      case KeywordId::SelfEnd:
+      case KeywordId::Center:
+      case KeywordId::Invalid: // percentage
         return true;
-      case ValueId::Top:
-      case ValueId::Bottom: return BoxAxis::Vertical == physicalAxis;
-      case ValueId::Left:
-      case ValueId::Right:  return BoxAxis::Horizontal == physicalAxis;
-      default:              krys_debug_assert(false); return false;
+      case KeywordId::Top:
+      case KeywordId::Bottom: return BoxAxis::Vertical == physicalAxis;
+      case KeywordId::Left:
+      case KeywordId::Right:  return BoxAxis::Horizontal == physicalAxis;
+      default:                krys_debug_assert(false); return false;
     }
   }
 
@@ -540,7 +543,7 @@ namespace krys::web::css
 
     if (const auto *containingBox = DynamicDowncast<RenderBox>(containingBlock))
     {
-      if (containingBox->Style().ShouldPlaceVerticalScrollbarOnLeft())
+      if (css::computed::ShouldPlaceVerticalScrollbarOnLeft(containingBox->Style()))
       {
         anchorLocation.Move(-containingBox->VerticalScrollbarWidth(), 0);
       }
@@ -672,24 +675,24 @@ namespace krys::web::css
 
     auto anchorPercentage = [&]() -> double
     {
-      if (const auto *anchorSideID = std::get_if<ValueId>(&anchorSide))
+      if (const auto *anchorSideID = std::get_if<KeywordId>(&anchorSide))
       {
         switch (*anchorSideID)
         {
-          case ValueId::Center:    return 0.5;
-          case ValueId::Start:     return 0;
-          case ValueId::End:       return 1;
-          case ValueId::SelfStart: return constraints.IsOpposing() ? 1 : 0;
-          case ValueId::SelfEnd:   return constraints.IsOpposing() ? 0 : 1;
+          case KeywordId::Center:    return 0.5;
+          case KeywordId::Start:     return 0;
+          case KeywordId::End:       return 1;
+          case KeywordId::SelfStart: return constraints.IsOpposing() ? 1 : 0;
+          case KeywordId::SelfEnd:   return constraints.IsOpposing() ? 0 : 1;
 
-          case ValueId::Top:       return constraints.ContainingWritingMode().IsAnyTopToBottom() ? 0 : 1;
-          case ValueId::Bottom:    return constraints.ContainingWritingMode().IsAnyTopToBottom() ? 1 : 0;
-          case ValueId::Left:      return constraints.ContainingWritingMode().IsAnyLeftToRight() ? 0 : 1;
-          case ValueId::Right:     return constraints.ContainingWritingMode().IsAnyLeftToRight() ? 1 : 0;
+          case KeywordId::Top:       return constraints.ContainingWritingMode().IsAnyTopToBottom() ? 0 : 1;
+          case KeywordId::Bottom:    return constraints.ContainingWritingMode().IsAnyTopToBottom() ? 1 : 0;
+          case KeywordId::Left:      return constraints.ContainingWritingMode().IsAnyLeftToRight() ? 0 : 1;
+          case KeywordId::Right:     return constraints.ContainingWritingMode().IsAnyLeftToRight() ? 1 : 0;
 
-          case ValueId::Inside:
+          case KeywordId::Inside:
             return IsInsetPropertyContainerStartSide(insetPropertyID, constraints) != isFlipped ? 0 : 1;
-          case ValueId::Outside:
+          case KeywordId::Outside:
             return IsInsetPropertyContainerStartSide(insetPropertyID, constraints) != isFlipped ? 1 : 0;
 
           default: krys_debug_assert(false); return 0;
@@ -736,8 +739,8 @@ namespace krys::web::css
 
       // FIXME: Support remaining box generating pseudo-elements (like ::marker).
       auto pseudoElement = style.GetPseudoElementType();
-      if (pseudoElement && *pseudoElement != PseudoElementType::Before
-          && *pseudoElement != PseudoElementType::After)
+      if (pseudoElement && *pseudoElement != css::PseudoElementType::Before
+          && *pseudoElement != css::PseudoElementType::After)
       {
         return false;
       }
@@ -849,7 +852,7 @@ namespace krys::web::css
       }
 
       // ...on an absolutely-positioned element.
-      if (!style.HasOutOfFlowPosition())
+      if (!css::IsOutOfFlow(style.Position()))
       {
         return false;
       }
@@ -857,7 +860,7 @@ namespace krys::web::css
       // If its <anchor-side> specifies a physical keyword, it’s being used in an inset property in that axis.
       // (For example, left can only be used in left, right, or a logical inset property in the horizontal
       // axis.)
-      if (const auto *sideID = std::get_if<ValueId>(&side);
+      if (const auto *sideID = std::get_if<KeywordId>(&side);
           sideID
           && !AnchorSideMatchesInsetProperty(
             *sideID, MapInsetPropertyToPhysicalAxis(propertyID, style.GetWritingMode())))
@@ -952,8 +955,8 @@ namespace krys::web::css
 
   // Convert anchor size dimension to the physical dimension (width or height).
   static BoxAxis AnchorSizeDimensionToPhysicalDimension(specified::AnchorSizeDimension dimension,
-                                                        const RenderStyle &style,
-                                                        const RenderStyle &containerStyle) noexcept
+                                                        const ComputedStyle &style,
+                                                        const ComputedStyle &containerStyle) noexcept
   {
     switch (dimension)
     {
@@ -990,7 +993,7 @@ namespace krys::web::css
       }
 
       // ...on an absolutely-positioned element.
-      if (!style.HasOutOfFlowPosition())
+      if (!css::IsOutOfFlow(style.Position()))
       {
         return false;
       }
@@ -1127,7 +1130,7 @@ namespace krys::web::css
     for (const auto *currentAncestor = anchorElement; currentAncestor;
          currentAncestor = currentAncestor->ParentElementInComposedTree())
     {
-      const auto *currentAncestorStyle = currentAncestor->GetRenderStyle();
+      const auto *currentAncestorStyle = currentAncestor->BoxStyle();
       if (!currentAncestorStyle)
       {
         continue;
@@ -1631,14 +1634,14 @@ namespace krys::web::css
   }
 
   void AnchorPositionEvaluator::UpdateAnchorPositionedStateForDefaultAnchorAndPositionVisibility(
-    web::Element &element, const RenderStyle &style, AnchorPositionedStates &states) noexcept
+    web::Element &element, const ComputedStyle &style, AnchorPositionedStates &states) noexcept
   {
     auto shouldResolveDefaultAnchor = IsAnchorPositioned(style);
 
     // `position-visibility: no-overflow` should also work for non-anchor positioned out-of-flow boxes. Create
     // an empty anchor positioning state for it so we perform the required layout interleaving.
     auto hasPositionVisibilityNoOverflow =
-      GeneratesBox(style) && style.HasOutOfFlowPosition()
+      css::computed::GeneratesBox(style.Display()) && css::IsOutOfFlow(style.Position())
       && style.PositionVisibility().contains(computed::PositionVisibilityValue::NoOverflow);
 
     if (!shouldResolveDefaultAnchor && !hasPositionVisibilityNoOverflow)
@@ -1691,14 +1694,14 @@ namespace krys::web::css
     return map;
   }
 
-  bool AnchorPositionEvaluator::IsAnchorPositioned(const RenderStyle &style) noexcept
+  bool AnchorPositionEvaluator::IsAnchorPositioned(const ComputedStyle &style) noexcept
   {
     return IsStyleTimeAnchorPositioned(style) || IsLayoutTimeAnchorPositioned(style);
   }
 
-  bool AnchorPositionEvaluator::IsStyleTimeAnchorPositioned(const RenderStyle &style) noexcept
+  bool AnchorPositionEvaluator::IsStyleTimeAnchorPositioned(const ComputedStyle &style) noexcept
   {
-    if (!GeneratesBox(style) || !style.HasOutOfFlowPosition())
+    if (!css::computed::GeneratesBox(style.Display()) || !css::IsOutOfFlow(style.Position()))
     {
       return false;
     }
@@ -1706,9 +1709,9 @@ namespace krys::web::css
     return style.UsesAnchorFunctions();
   }
 
-  bool AnchorPositionEvaluator::IsLayoutTimeAnchorPositioned(const RenderStyle &style) noexcept
+  bool AnchorPositionEvaluator::IsLayoutTimeAnchorPositioned(const ComputedStyle &style) noexcept
   {
-    if (!GeneratesBox(style) || !style.HasOutOfFlowPosition())
+    if (!css::computed::GeneratesBox(style.Display()) || !css::IsOutOfFlow(style.Position()))
     {
       return false;
     }
@@ -1800,8 +1803,8 @@ namespace krys::web::css
     return propertyID;
   }
 
-  KRYS_NODISCARD static ValueId
-    ResolvePositionTryFallbackValueForSelfPosition(PropertyId propertyID, ValueId position,
+  KRYS_NODISCARD static KeywordId
+    ResolvePositionTryFallbackValueForSelfPosition(PropertyId propertyID, KeywordId position,
                                                    WritingMode writingMode,
                                                    const StyleBuilderPositionTryFallback &fallback) noexcept
   {
@@ -1810,25 +1813,25 @@ namespace krys::web::css
 
     krys_debug_assert(propertyID == PropertyId::AlignSelf || propertyID == PropertyId::JustifySelf);
 
-    auto flipSidedPosition = [](ValueId position) -> ValueId
+    auto flipSidedPosition = [](KeywordId position) -> KeywordId
     {
       // Swap to the "opposite" position if the current position is "sided".
       // If there is no opposite value, nothing is changed.
       switch (position)
       {
-        case ValueId::Start:     return ValueId::End;
-        case ValueId::End:       return ValueId::Start;
-        case ValueId::SelfStart: return ValueId::SelfEnd;
-        case ValueId::SelfEnd:   return ValueId::SelfStart;
-        case ValueId::FlexStart: return ValueId::FlexEnd;
-        case ValueId::FlexEnd:   return ValueId::FlexStart;
-        case ValueId::Left:      return ValueId::Right;
-        case ValueId::Right:     return ValueId::Left;
-        default:                 return position;
+        case KeywordId::Start:     return KeywordId::End;
+        case KeywordId::End:       return KeywordId::Start;
+        case KeywordId::SelfStart: return KeywordId::SelfEnd;
+        case KeywordId::SelfEnd:   return KeywordId::SelfStart;
+        case KeywordId::FlexStart: return KeywordId::FlexEnd;
+        case KeywordId::FlexEnd:   return KeywordId::FlexStart;
+        case KeywordId::Left:      return KeywordId::Right;
+        case KeywordId::Right:     return KeywordId::Left;
+        default:                   return position;
       }
     };
 
-    auto flipStart = [](WritingMode writingMode, ValueId position) -> ValueId
+    auto flipStart = [](WritingMode writingMode, KeywordId position) -> KeywordId
     {
       // `justify-self` additionally takes `left`/`right`, `align-self` doesn't. When applying `flip-start`,
       // `justify-self` gets swapped with `align-self`. So if we're resolving `justify-self` (which later gets
@@ -1836,9 +1839,9 @@ namespace krys::web::css
       // `self-start`/`self-end`.
       switch (position)
       {
-        case ValueId::Left:  return writingMode.IsBidiLTR() ? ValueId::SelfStart : ValueId::SelfEnd;
-        case ValueId::Right: return writingMode.IsBidiLTR() ? ValueId::SelfEnd : ValueId::SelfStart;
-        default:             return position;
+        case KeywordId::Left:  return writingMode.IsBidiLTR() ? KeywordId::SelfStart : KeywordId::SelfEnd;
+        case KeywordId::Right: return writingMode.IsBidiLTR() ? KeywordId::SelfEnd : KeywordId::SelfStart;
+        default:               return position;
       }
     };
 
@@ -1896,7 +1899,7 @@ namespace krys::web::css
         using A = remove_cvref_t<decltype(alternative)>;
         if constexpr (specified::IsPositionWithOverflow<A>)
         {
-          auto position = css::FromValueId<Position>(flip(css::ToValueId(alternative.Position)));
+          auto position = css::FromKeywordId<Position>(flip(css::ToKeywordId(alternative.Position)));
           if (!position)
           {
             return null;
@@ -1914,7 +1917,7 @@ namespace krys::web::css
     PropertyId declared, PropertyId applied, const Property &property, WritingMode writingMode,
     const StyleBuilderPositionTryFallback &fallback) noexcept
   {
-    auto flip = [&](ValueId position)
+    auto flip = [&](KeywordId position)
     {
       return ResolvePositionTryFallbackValueForSelfPosition(declared, position, writingMode, fallback);
     };
@@ -1960,7 +1963,7 @@ namespace krys::web::css
       return false;
     }
 
-    if (defaultAnchor->Style().UsedVisibility() == computed::Visibility::Hidden)
+    if (css::used::Visibility(defaultAnchor->Style()) == computed::Visibility::Hidden)
     {
       return true;
     }
@@ -2042,7 +2045,7 @@ namespace krys::web::css
     return {ShareRefPtr(&element), null};
   }
 
-  bool AnchorPositionEvaluator::IsAnchor(const RenderStyle &style) noexcept
+  bool AnchorPositionEvaluator::IsAnchor(const ComputedStyle &style) noexcept
   {
     if (!style.AnchorNames().IsNone())
     {
@@ -2052,7 +2055,7 @@ namespace krys::web::css
     return IsImplicitAnchor(style);
   }
 
-  bool AnchorPositionEvaluator::IsImplicitAnchor(const RenderStyle &style) noexcept
+  bool AnchorPositionEvaluator::IsImplicitAnchor(const ComputedStyle &style) noexcept
   {
     // The invoker is an implicit anchor for the popover.
     // https://drafts.csswg.org/css-anchor-position-1/#implicit
@@ -2063,7 +2066,7 @@ namespace krys::web::css
 
     // "The implicit anchor element of a pseudo-element is its originating element, unless otherwise
     // specified." https://drafts.csswg.org/css-anchor-position-1/#implicit
-    auto isImplicitAnchorForPseudoElement = [&](PseudoElementType pseudoElementType)
+    auto isImplicitAnchorForPseudoElement = [&](css::PseudoElementType pseudoElementType)
     {
       const auto *pseudoElementStyle = style.GetCachedPseudoStyle({pseudoElementType});
       if (!pseudoElementStyle)
@@ -2078,11 +2081,11 @@ namespace krys::web::css
 
       return pseudoElementStyle->UsesAnchorFunctions() || IsLayoutTimeAnchorPositioned(*pseudoElementStyle);
     };
-    return isImplicitAnchorForPseudoElement(PseudoElementType::Before)
-           || isImplicitAnchorForPseudoElement(PseudoElementType::After);
+    return isImplicitAnchorForPseudoElement(css::PseudoElementType::Before)
+           || isImplicitAnchorForPseudoElement(css::PseudoElementType::After);
   }
 
-  computed::ScopedName AnchorPositionEvaluator::DefaultAnchorName(const RenderStyle &style) noexcept
+  computed::ScopedName AnchorPositionEvaluator::DefaultAnchorName(const ComputedStyle &style) noexcept
   {
     if (auto name = style.PositionAnchor().TryName())
     {
@@ -2145,7 +2148,7 @@ namespace krys::web::css
     return lastSuccessfulPositionOptionMap;
   }
 
-  void AnchorPositionEvaluator::AddAnchorFunctionScrollCompensatedAxis(RenderStyle &style,
+  void AnchorPositionEvaluator::AddAnchorFunctionScrollCompensatedAxis(ComputedStyle &style,
                                                                        const RenderBox &anchored,
                                                                        const RenderBoxModelObject &anchor,
                                                                        BoxAxis axis) noexcept

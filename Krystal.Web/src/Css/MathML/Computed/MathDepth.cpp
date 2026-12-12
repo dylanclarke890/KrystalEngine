@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/MathML/Computed/MathDepth.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/MathML/Specified/MathDepth.hpp"
@@ -40,7 +40,7 @@ namespace krys::web::css::traits
       { return {parentDepth + (state.ParentStyle().MathStyle() == computed::MathStyle::Compact)}; },
       [&](const specified::Integer<> &depth) -> computed::MathDepth
       { return {css::ToComputed(depth, state).Value}; },
-      [&](const FunctionNotation<ValueId::Add, specified::Integer<>> &add) -> computed::MathDepth
+      [&](const FunctionNotation<KeywordId::Add, specified::Integer<>> &add) -> computed::MathDepth
       { return {parentDepth + css::ToComputed(*add, state).Value}; });
   }
 }

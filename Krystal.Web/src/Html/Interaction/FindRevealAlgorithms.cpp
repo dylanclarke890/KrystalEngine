@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Html/Interaction/FindRevealAlgorithms.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -33,7 +34,6 @@
 #include "Krystal.Web/Dom/Trees/SlotAlgorithms.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDetailsElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::html
 {
@@ -68,7 +68,7 @@ namespace krys::web::html
     (void)node.NodeDocument().UpdateStyleIfNeeded();
 
     // Bail out if there is neither a hidden=until-found or details ancestor.
-    if (auto *style = node.GetRenderStyle(); style && !style->AutoRevealsWhenFound())
+    if (auto *style = node.BoxStyle(); style && !style->AutoRevealsWhenFound())
     {
       return false;
     }

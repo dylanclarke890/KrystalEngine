@@ -60,6 +60,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
@@ -71,7 +72,11 @@
 #include "Krystal.Web/Rendering/Layers/LayerFragment.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
+
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
 
 namespace krys
 {
@@ -103,7 +108,6 @@ namespace krys::web
   class RenderLayerModelObject;
   class RenderLayerScrollableArea;
   class RenderObject;
-  class RenderStyle;
 
   enum IncludeSelfOrNot
   {
@@ -944,7 +948,7 @@ namespace krys::web
              || _hasAlwaysIncludedInZOrderListsDescendantsStatusDirty;
     }
 
-    void StyleChanged(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept;
+    void StyleChanged(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept;
 
     KRYS_NODISCARD bool IsSelfPaintingLayer() const noexcept
     {
@@ -1283,7 +1287,8 @@ namespace krys::web
     KRYS_NODISCARD bool ShouldApplyClipPath(EnumSet<PaintBehavior>, EnumSet<PaintLayerFlag>) const noexcept;
 
     /// @brief The reference box a `clip-path` resolves against, relative to the painting root.
-    KRYS_NODISCARD RectF ReferenceBoxRectForClipPath(CSSBoxType boxType, const LayoutSize &offsetFromRoot,
+    KRYS_NODISCARD RectF ReferenceBoxRectForClipPath(css::computed::GeometryBox boxType,
+                                                     const LayoutSize &offsetFromRoot,
                                                      const LayoutRect &rootRelativeBounds) const noexcept;
 
 #pragma endregion
@@ -1391,7 +1396,7 @@ namespace krys::web
 
     // updateTransformFromStyle computes a transform according to the passed options (e.g. transform-origin
     // baked in or excluded) and the given style.
-    void UpdateTransformFromStyle(TransformationMatrix &transform, const RenderStyle &style,
+    void UpdateTransformFromStyle(TransformationMatrix &transform, const css::ComputedStyle &style,
                                   EnumSet<css::TransformResolverOption> options) const noexcept;
 
     // currentTransform computes a transform which takes accelerated animations into account. The
@@ -2118,7 +2123,7 @@ namespace krys::web
 
     void ClearLayerClipPath() noexcept;
 
-    void UpdateFiltersAfterStyleChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept;
+    void UpdateFiltersAfterStyleChange(css::StyleDifference, const css::ComputedStyle *oldStyle) noexcept;
 
     void UpdateFilterPaintingStrategy() noexcept;
 

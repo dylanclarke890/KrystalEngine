@@ -28,9 +28,13 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
-  class RenderStyle;
   class RenderText;
 
   namespace inline_iterator
@@ -68,10 +72,10 @@ namespace krys::web
   };
 
   /// @brief The ink overflow of the text decorations of text with @p style.
-  KRYS_NODISCARD GlyphOverflow InkOverflowForDecorations(const RenderStyle &style) noexcept;
+  KRYS_NODISCARD GlyphOverflow InkOverflowForDecorations(const css::ComputedStyle &style) noexcept;
 
   KRYS_NODISCARD GlyphOverflow InkOverflowForDecorations(
-    const RenderStyle &style, TextUnderlinePositionUnder textUnderlinePositionUnder) noexcept;
+    const css::ComputedStyle &style, TextUnderlinePositionUnder textUnderlinePositionUnder) noexcept;
 
   /// @brief The ink overflow of the text decorations of @p renderer's text box from @p textBoxLogicalTop to
   /// @p textBoxLogicalBottom on @p lineBox.
@@ -81,17 +85,17 @@ namespace krys::web
 
   /// @brief Whether underlines are aligned as for `text-underline-position: under` in a decorating box with
   /// @p decoratingBoxStyle.
-  KRYS_NODISCARD bool IsAlignedForUnder(const RenderStyle &decoratingBoxStyle) noexcept;
+  KRYS_NODISCARD bool IsAlignedForUnder(const css::ComputedStyle &decoratingBoxStyle) noexcept;
 
   /// @brief How far below the top of @p inlineBox's content an underline of its decorations (with @p style)
   /// is drawn.
   KRYS_NODISCARD float UnderlineOffsetForTextBoxPainting(const inline_iterator::InlineBox &inlineBox,
-                                                         const RenderStyle &style) noexcept;
+                                                         const css::ComputedStyle &style) noexcept;
 
   /// @brief How far below the top of @p inlineBox's content an overline of its decorations (with @p style) is
   /// drawn: only moved in vertical typographic modes.
   KRYS_NODISCARD float OverlineOffsetForTextBoxPainting(const inline_iterator::InlineBox &inlineBox,
-                                                        const RenderStyle &style) noexcept;
+                                                        const css::ComputedStyle &style) noexcept;
 
-  KRYS_NODISCARD float TextBoxEdgeAdjustmentForUnderline(const RenderStyle &style) noexcept;
+  KRYS_NODISCARD float TextBoxEdgeAdjustmentForUnderline(const css::ComputedStyle &style) noexcept;
 }

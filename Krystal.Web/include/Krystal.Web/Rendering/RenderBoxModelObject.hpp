@@ -97,7 +97,8 @@ namespace krys::web
 
     void SetSelectionState(HighlightState state) noexcept override;
 
-    void ApplyTransform(TransformationMatrix &transform, const RenderStyle &style, const RectF &boundingBox,
+    void ApplyTransform(TransformationMatrix &transform, const css::ComputedStyle &style,
+                        const RectF &boundingBox,
                         EnumSet<css::TransformResolverOption> options) const noexcept override;
 
     using RenderLayerModelObject::ApplyTransform;
@@ -344,18 +345,19 @@ namespace krys::web
                                                                true}) const noexcept;
 
   protected:
-    void RemoveOutOfFlowBoxesIfNeededOnStyleChange(RenderBlock &delegateBlock, const RenderStyle &oldStyle,
-                                                   const RenderStyle &newStyle) noexcept;
+    void RemoveOutOfFlowBoxesIfNeededOnStyleChange(RenderBlock &delegateBlock,
+                                                   const css::ComputedStyle &oldStyle,
+                                                   const css::ComputedStyle &newStyle) noexcept;
 
-    RenderBoxModelObject(Type type, Element &element, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags,
-                         TypeSpecificFlags typeSpecificFlags) noexcept;
+    RenderBoxModelObject(Type type, Element &element, css::ComputedStyle &&style,
+                         EnumSet<TypeFlag> baseTypeFlags, TypeSpecificFlags typeSpecificFlags) noexcept;
 
-    RenderBoxModelObject(Type type, Document &document, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags,
-                         TypeSpecificFlags typeSpecificFlags) noexcept;
+    RenderBoxModelObject(Type type, Document &document, css::ComputedStyle &&style,
+                         EnumSet<TypeFlag> baseTypeFlags, TypeSpecificFlags typeSpecificFlags) noexcept;
 
     void WillBeDestroyed() noexcept override;
 
-    void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept override;
+    void StyleWillChange(css::StyleDifference diff, const css::ComputedStyle &newStyle) noexcept override;
 
     void UpdateFromStyle() noexcept override;
 

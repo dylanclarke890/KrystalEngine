@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Rendering/Selection/CaretRectComputation.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderLineBreak.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include <algorithm>
 #include <cmath>
@@ -61,7 +61,7 @@ namespace krys::web
       // However, as soon as some content is entered, the line boxes will be
       // constructed and this kludge is not called any more. So only the caret size
       // of an empty :first-line'd block is wrong. I think we can live with that.
-      const RenderStyle &currentStyle = renderer.FirstLineStyle();
+      const css::ComputedStyle &currentStyle = renderer.FirstLineStyle();
       const WritingMode writingMode = currentStyle.GetWritingMode();
 
       enum CaretAlignment

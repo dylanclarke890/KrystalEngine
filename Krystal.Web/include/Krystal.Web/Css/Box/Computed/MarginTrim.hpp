@@ -53,10 +53,10 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(MarginTrimSide) noexcept
   {
     return KeywordTable<MarginTrimSide>({
-      {MarginTrimSide::BlockStart, ValueId::BlockStart},
-      {MarginTrimSide::InlineStart, ValueId::InlineStart},
-      {MarginTrimSide::BlockEnd, ValueId::BlockEnd},
-      {MarginTrimSide::InlineEnd, ValueId::InlineEnd},
+      {MarginTrimSide::BlockStart, KeywordId::BlockStart},
+      {MarginTrimSide::InlineStart, KeywordId::InlineStart},
+      {MarginTrimSide::BlockEnd, KeywordId::BlockEnd},
+      {MarginTrimSide::InlineEnd, KeywordId::InlineEnd},
     });
   }
 

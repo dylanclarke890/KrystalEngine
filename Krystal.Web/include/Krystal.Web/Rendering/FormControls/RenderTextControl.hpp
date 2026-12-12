@@ -45,7 +45,7 @@ namespace krys::web
     KRYS_NODISCARD HTMLTextFormControlElement &TextFormControlElement() const noexcept;
 
   protected:
-    RenderTextControl(Type type, HTMLTextFormControlElement &element, RenderStyle &&style) noexcept;
+    RenderTextControl(Type type, HTMLTextFormControlElement &element, css::ComputedStyle &&style) noexcept;
 
     // This convenience function should not be made public because innerTextElement may outlive the render
     // tree.
@@ -53,7 +53,7 @@ namespace krys::web
 
     KRYS_NODISCARD int32 ScrollbarThickness() const noexcept;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void HitInnerTextElement(HitTestResult &result, const LayoutPoint &pointInContainer,
                              const LayoutPoint &accumulatedOffset) noexcept;
@@ -101,7 +101,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderTextControlInnerContainer);
 
   public:
-    RenderTextControlInnerContainer(Element &element, RenderStyle &&style) noexcept;
+    RenderTextControlInnerContainer(Element &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderTextControlInnerContainer() noexcept override;
 

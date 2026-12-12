@@ -30,7 +30,7 @@
 
 namespace krys::web
 {
-  RenderPtr<RenderElement> MathMLScriptsElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> MathMLScriptsElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     krys_debug_assert(HasTagName(TagName::msub) || HasTagName(TagName::msup) || HasTagName(TagName::msubsup)
                       || HasTagName(TagName::mmultiscripts));

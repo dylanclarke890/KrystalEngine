@@ -33,61 +33,61 @@ namespace krys::web::css
 {
   namespace
   {
-    KRYS_NODISCARD constexpr bool IsVGAPaletteColor(ValueId id) noexcept
+    KRYS_NODISCARD constexpr bool IsVGAPaletteColor(KeywordId id) noexcept
     {
       // https://drafts.csswg.org/css-color-4/#named-colors
       // "16 of CSS's named colors come from the VGA palette originally, and were then adopted into HTML"
-      return id >= ValueId::Aqua && id <= ValueId::Grey;
+      return id >= KeywordId::Aqua && id <= KeywordId::Grey;
     }
 
-    KRYS_NODISCARD constexpr bool IsNonVGANamedColor(ValueId id) noexcept
+    KRYS_NODISCARD constexpr bool IsNonVGANamedColor(KeywordId id) noexcept
     {
       // https://drafts.csswg.org/css-color-4/#named-colors
-      return id >= ValueId::Aliceblue && id <= ValueId::Yellowgreen;
+      return id >= KeywordId::Aliceblue && id <= KeywordId::Yellowgreen;
     }
   }
 }
 
 namespace krys::web::css::specified
 {
-  bool IsAbsoluteColorKeyword(ValueId id) noexcept
+  bool IsAbsoluteColorKeyword(KeywordId id) noexcept
   {
     // https://drafts.csswg.org/css-color-4/#typedef-absolute-color
-    return IsVGAPaletteColor(id) || IsNonVGANamedColor(id) || id == ValueId::Alpha
-           || id == ValueId::Transparent;
+    return IsVGAPaletteColor(id) || IsNonVGANamedColor(id) || id == KeywordId::Alpha
+           || id == KeywordId::Transparent;
   }
 
-  bool IsCurrentColorKeyword(ValueId id) noexcept
+  bool IsCurrentColorKeyword(KeywordId id) noexcept
   {
-    return id == ValueId::Currentcolor;
+    return id == KeywordId::Currentcolor;
   }
 
-  bool IsSystemColorKeyword(ValueId id) noexcept
+  bool IsSystemColorKeyword(KeywordId id) noexcept
   {
     // https://drafts.csswg.org/css-color-4/#css-system-colors
-    return (id >= ValueId::Canvas && id <= ValueId::InternalDocumentTextColor) || id == ValueId::Text
+    return (id >= KeywordId::Canvas && id <= KeywordId::InternalDocumentTextColor) || id == KeywordId::Text
            || IsDeprecatedSystemColorKeyword(id);
   }
 
-  bool IsDeprecatedSystemColorKeyword(ValueId id) noexcept
+  bool IsDeprecatedSystemColorKeyword(KeywordId id) noexcept
   {
     // https://drafts.csswg.org/css-color-4/#deprecated-system-colors
-    return (id >= ValueId::Activeborder && id <= ValueId::Windowtext) || id == ValueId::Menu;
+    return (id >= KeywordId::Activeborder && id <= KeywordId::Windowtext) || id == KeywordId::Menu;
   }
 
-  bool IsColorKeyword(ValueId id, EnumSet<ColorType> allowedColorTypes) noexcept
+  bool IsColorKeyword(KeywordId id, EnumSet<ColorType> allowedColorTypes) noexcept
   {
     return (allowedColorTypes.contains(ColorType::Absolute) && IsAbsoluteColorKeyword(id))
            || (allowedColorTypes.contains(ColorType::Current) && IsCurrentColorKeyword(id))
            || (allowedColorTypes.contains(ColorType::System) && IsSystemColorKeyword(id));
   }
 
-  bool IsColorKeyword(ValueId id) noexcept
+  bool IsColorKeyword(KeywordId id) noexcept
   {
     return IsAbsoluteColorKeyword(id) || IsCurrentColorKeyword(id) || IsSystemColorKeyword(id);
   }
 
-  Colour ColorFromAbsoluteKeyword(ValueId keyword) noexcept
+  Colour ColorFromAbsoluteKeyword(KeywordId keyword) noexcept
   {
     krys_debug_assert(IsAbsoluteColorKeyword(keyword));
 
@@ -101,7 +101,7 @@ namespace krys::web::css::specified
     return {};
   }
 
-  Colour ColorFromKeyword(ValueId keyword, ColorOptions options) noexcept
+  Colour ColorFromKeyword(KeywordId keyword, ColorOptions options) noexcept
   {
     if (IsAbsoluteColorKeyword(keyword))
     {
@@ -115,12 +115,12 @@ namespace krys::web::css::specified
   {
     switch (unresolved.Value)
     {
-      case ValueId::InternalDocumentTextColor: return state.InternalDocumentTextColor();
-      case ValueId::WebkitLink:                return state.WebkitLink();
-      case ValueId::WebkitActivelink:          return state.WebkitActiveLink();
-      case ValueId::WebkitFocusRingColor:      return state.WebkitFocusRingColor();
-      case ValueId::Currentcolor:              return state.CurrentColor();
-      default:                                 return ColorFromKeyword(unresolved.Value, state.KeywordOptions);
+      case KeywordId::InternalDocumentTextColor: return state.InternalDocumentTextColor();
+      case KeywordId::WebkitLink:                return state.WebkitLink();
+      case KeywordId::WebkitActivelink:          return state.WebkitActiveLink();
+      case KeywordId::WebkitFocusRingColor:      return state.WebkitFocusRingColor();
+      case KeywordId::Currentcolor:              return state.CurrentColor();
+      default:                                   return ColorFromKeyword(unresolved.Value, state.KeywordOptions);
     }
   }
 

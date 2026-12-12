@@ -32,7 +32,6 @@
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css::specified
 {
@@ -56,6 +55,8 @@ namespace krys::web::css::computed
   //          : When Type=0 (None = 0, SpellingError = 1, GrammarError = 2)
   struct TextDecorationLine
   {
+    using RawType = uint8;
+
     enum class Type : uint8
     {
       SingleValue = 0,
@@ -345,10 +346,10 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(TextDecorationLine::Flag) noexcept
   {
     return KeywordTable<TextDecorationLine::Flag>({
-      {TextDecorationLine::Flag::Underline, ValueId::Underline},
-      {TextDecorationLine::Flag::Overline, ValueId::Overline},
-      {TextDecorationLine::Flag::LineThrough, ValueId::LineThrough},
-      {TextDecorationLine::Flag::Blink, ValueId::Blink},
+      {TextDecorationLine::Flag::Underline, KeywordId::Underline},
+      {TextDecorationLine::Flag::Overline, KeywordId::Overline},
+      {TextDecorationLine::Flag::LineThrough, KeywordId::LineThrough},
+      {TextDecorationLine::Flag::Blink, KeywordId::Blink},
     });
   }
 }

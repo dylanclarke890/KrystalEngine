@@ -23,7 +23,7 @@
 namespace krys::web
 {
   LegacyRenderSVGHiddenContainer::LegacyRenderSVGHiddenContainer(
-    Type type, SVGElement &element, RenderStyle &&style, EnumSet<SVGModelObjectFlag> svgFlags) noexcept
+    Type type, SVGElement &element, css::ComputedStyle &&style, EnumSet<SVGModelObjectFlag> svgFlags) noexcept
       : LegacyRenderSVGContainer(type, element, krys::move(style),
                                  svgFlags | SVGModelObjectFlag::IsHiddenContainer)
   {

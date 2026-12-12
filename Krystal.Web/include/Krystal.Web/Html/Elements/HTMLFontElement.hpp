@@ -35,7 +35,7 @@ namespace krys::web
 
     /// @brief The `font-size` keyword for a legacy font size (`1` to `7`, or relative with `+` or `-`).
     /// @see https://html.spec.whatwg.org/multipage/rendering.html#rules-for-parsing-a-legacy-font-size
-    KRYS_NODISCARD static Maybe<css::ValueId> CSSValueFromFontSizeNumber(DOMStringView string) noexcept;
+    KRYS_NODISCARD static Maybe<css::KeywordId> CSSValueFromFontSizeNumber(DOMStringView string) noexcept;
 
 #pragma endregion
 

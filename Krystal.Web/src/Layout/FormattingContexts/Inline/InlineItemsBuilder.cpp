@@ -29,6 +29,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/Bidi.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
@@ -37,7 +38,6 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextBreakingPositionCache.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
 
 namespace krys::web::layout
@@ -87,7 +87,7 @@ namespace krys::web::layout
 
     KRYS_NODISCARD uint32 MoveToNextBreakablePosition(
       uint32 startPosition, text::CachedLineBreakIteratorFactory &lineBreakIteratorFactory,
-      const RenderStyle &style) noexcept
+      const css::ComputedStyle &style) noexcept
     {
       auto textLength = static_cast<uint32>(lineBreakIteratorFactory.StringView().length());
       auto startPositionForNextBreakablePosition = startPosition;
@@ -341,7 +341,7 @@ namespace krys::web::layout
                              blockLevelBidiContextIndex);
     }
 
-    inline void BuildBidiParagraph(const RenderStyle &rootStyle, const InlineItemList &inlineItemList,
+    inline void BuildBidiParagraph(const css::ComputedStyle &rootStyle, const InlineItemList &inlineItemList,
                                    StringBuilder &paragraphContentBuilder,
                                    InlineItemOffsetList &inlineItemOffsetList) noexcept
     {
@@ -620,7 +620,8 @@ namespace krys::web::layout
       size_t inlineBoxStartOnBoundaryIndex =
         inlineBoxStartIndexesOnInlineItemsList.size() - 1 - (currentCharacterDepth - boundaryDepth);
       size_t boundaryIndex = inlineBoxStartIndexesOnInlineItemsList[inlineBoxStartOnBoundaryIndex];
-      const RenderStyle &boundaryOwnerStyle = inlineItemList[boundaryIndex].LayoutBox().Parent().Style();
+      const css::ComputedStyle &boundaryOwnerStyle =
+        inlineItemList[boundaryIndex].LayoutBox().Parent().Style();
       auto boundaryTextAutospace = boundaryOwnerStyle.TextAutospace();
       if (!boundaryTextAutospace.IsNoAutospace() && !content.empty()
           && boundaryTextAutospace.ShouldApplySpacing(text::CodePointAt(content, 0),

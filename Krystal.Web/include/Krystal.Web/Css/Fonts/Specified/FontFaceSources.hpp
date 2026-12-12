@@ -56,7 +56,7 @@ namespace krys::web
 namespace krys::web::css::specified
 {
   // local( <family-name> )
-  using FontFaceSrcLocal = FunctionNotation<ValueId::Local, CSSOMStringAtom>;
+  using FontFaceSrcLocal = FunctionNotation<KeywordId::Local, CSSOMStringAtom>;
 
   // <url> [ format( <font-format> ) ]? [ tech( <font-tech># ) ]?
   /// @brief A font file, with its format (empty if not given) and technologies. It keeps the font loaded for

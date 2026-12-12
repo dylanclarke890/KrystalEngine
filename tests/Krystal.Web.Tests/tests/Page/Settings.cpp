@@ -1,12 +1,12 @@
 ﻿#include "Krystal.Web/Page/Settings.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/DOMImplementation.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web::tests
@@ -32,7 +32,7 @@ namespace krys::web::tests
       document.UpdateStyleIfNeeded();
       auto fontSize = [&]
       {
-        auto *style = fixture.ById(u8"p").GetRenderStyle();
+        auto *style = fixture.ById(u8"p").BoxStyle();
         REQUIRE(style);
         return style->ComputedFontSize();
       };
@@ -78,7 +78,7 @@ namespace krys::web::tests
     CHECK(contents.RuleCount() == 4);
 
     document.UpdateStyleIfNeeded();
-    auto *style = fixture.ById(u8"p").GetRenderStyle();
+    auto *style = fixture.ById(u8"p").BoxStyle();
     REQUIRE(style);
     CHECK(style->Display() == css::computed::Display::GridLanes);
     CHECK(ResolverFixture::Serialised(*style, style->Width()) == "1px");

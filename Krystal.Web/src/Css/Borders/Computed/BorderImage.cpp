@@ -25,15 +25,15 @@
 
 #include "Krystal.Web/Css/Borders/Computed/BorderImage.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 
 namespace krys::web::css::computed
 {
   BorderImage::BorderImage() noexcept
-      : Source {ComputedStyle::InitialBorderImageSource()}, Slice {ComputedStyle::InitialBorderImageSlice()},
-        Width {ComputedStyle::InitialBorderImageWidth()}, Outset {ComputedStyle::InitialBorderImageOutset()},
-        Repeat {ComputedStyle::InitialBorderImageRepeat()}
+      : Source {css::computed::InitialBorderImageSource()}, Slice {css::computed::InitialBorderImageSlice()},
+        Width {css::computed::InitialBorderImageWidth()}, Outset {css::computed::InitialBorderImageOutset()},
+        Repeat {css::computed::InitialBorderImageRepeat()}
   {
   }
 
@@ -49,7 +49,7 @@ namespace krys::web::css::traits
 {
   void Serialise<computed::BorderImage>::operator()(StringBuilder &builder,
                                                     const computed::BorderImage &value,
-                                                    const RenderStyle &style) noexcept
+                                                    const ComputedStyle &style) noexcept
   {
     if (value.Source.IsNone())
     {

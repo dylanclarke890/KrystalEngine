@@ -34,10 +34,13 @@
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridTypes.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/UnplacedGridItem.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
-  class RenderStyle;
-
   namespace css
   {
     struct ZoomFactor;
@@ -225,6 +228,6 @@ namespace krys::web::layout
 
     KRYS_NODISCARD const ElementBox &GridContainer() const noexcept;
 
-    KRYS_NODISCARD const RenderStyle &GridContainerStyle() const noexcept;
+    KRYS_NODISCARD const css::ComputedStyle &GridContainerStyle() const noexcept;
   };
 }

@@ -26,13 +26,14 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Types/Func.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/MediaQueries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQuery.hpp"
+#include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css::mq::features
 {
@@ -154,17 +155,17 @@ namespace krys::web::css::mq::features
     ValueFunction _valueFunction;
   };
 
-  using MatchingIdentifiers = SmallList<ValueId, 1>;
+  using MatchingIdentifiers = SmallList<KeywordId, 1>;
 
   struct IdentifierSchema : public FeatureSchema
   {
     using ValueFunction = Func<MatchingIdentifiers(const FeatureEvaluationContext &)>;
 
-    IdentifierSchema(const CSSOMStringAtom &name, FixedList<ValueId> &&valueIdentifiers,
+    IdentifierSchema(const CSSOMStringAtom &name, FixedList<KeywordId> &&keywordIds,
                      EnumSet<MediaQueryDynamicDependency> dependencies,
                      ValueFunction &&valueFunction) noexcept
         : FeatureSchema(name, FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
-                        dependencies, krys::move(valueIdentifiers)),
+                        dependencies, krys::move(keywordIds)),
           _valueFunction(krys::move(valueFunction))
     {
     }
@@ -172,11 +173,11 @@ namespace krys::web::css::mq::features
     KRYS_NODISCARD EvaluationResult Evaluate(const Feature &feature,
                                              const FeatureEvaluationContext &context) const noexcept override
     {
-      auto valueIds = _valueFunction(context);
-      for (auto valueId : valueIds)
+      auto keywordIds = _valueFunction(context);
+      for (auto keywordId : keywordIds)
       {
-        krys_debug_assert(std::ranges::contains(ValueIdentifiers, valueId));
-        if (EvaluateIdentifierFeature(feature, valueId, context.ConversionData) == EvaluationResult::True)
+        krys_debug_assert(std::ranges::contains(KeywordIds, keywordId));
+        if (EvaluateIdentifierFeature(feature, keywordId, context.ConversionData) == EvaluationResult::True)
         {
           return EvaluationResult::True;
         }
@@ -239,15 +240,15 @@ namespace krys::web::css::mq::features
     MatchingIdentifiers identifiers;
     if (pointerCharacteristics.contains(PointerCharacteristic::Fine))
     {
-      identifiers.push_back(ValueId::Fine);
+      identifiers.push_back(KeywordId::Fine);
     }
     if (pointerCharacteristics.contains(PointerCharacteristic::Coarse))
     {
-      identifiers.push_back(ValueId::Coarse);
+      identifiers.push_back(KeywordId::Coarse);
     }
     if (identifiers.empty())
     {
-      identifiers.push_back(ValueId::None);
+      identifiers.push_back(KeywordId::None);
     }
     return identifiers;
   }
@@ -257,10 +258,10 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &AnyHoverFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"any-hover", FixedList {ValueId::None, ValueId::Hover}, Dependencies {}, [](auto &context)
+      u8"any-hover", FixedList {KeywordId::None, KeywordId::Hover}, Dependencies {}, [](auto &context)
       {
         bool isSupported = WebClientOf(context).HoverSupportedByAnyAvailablePointingDevice();
-        return MatchingIdentifiers {isSupported ? ValueId::Hover : ValueId::None};
+        return MatchingIdentifiers {isSupported ? KeywordId::Hover : KeywordId::None};
       }};
     return schema;
   }
@@ -268,7 +269,7 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &AnyPointerFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"any-pointer", FixedList {ValueId::None, ValueId::Fine, ValueId::Coarse}, Dependencies {},
+      u8"any-pointer", FixedList {KeywordId::None, KeywordId::Fine, KeywordId::Coarse}, Dependencies {},
       [](auto &context)
       { return IdentifiersForPointerCharacteristics(WebClientOf(context).AllAvailablePointingDevices()); }};
     return schema;
@@ -296,17 +297,17 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &ColorGamutFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"color-gamut", FixedList {ValueId::SRGB, ValueId::P3, ValueId::Rec2020}, Dependencies {},
+      u8"color-gamut", FixedList {KeywordId::SRGB, KeywordId::P3, KeywordId::Rec2020}, Dependencies {},
       [](auto &context)
       {
-        MatchingIdentifiers identifiers {ValueId::SRGB};
+        MatchingIdentifiers identifiers {KeywordId::SRGB};
         if (WebClientOf(context).ScreenSupportsExtendedColor())
         {
-          identifiers.push_back(ValueId::P3);
+          identifiers.push_back(KeywordId::P3);
         }
         if (WebClientOf(context).ScreenSupportsRec2020Color())
         {
-          identifiers.push_back(ValueId::Rec2020);
+          identifiers.push_back(KeywordId::Rec2020);
         }
         return identifiers;
       }};
@@ -347,12 +348,12 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &DynamicRangeFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"dynamic-range", FixedList {ValueId::Standard, ValueId::High}, Dependencies {}, [](auto &context)
+      u8"dynamic-range", FixedList {KeywordId::Standard, KeywordId::High}, Dependencies {}, [](auto &context)
       {
-        MatchingIdentifiers identifiers {ValueId::Standard};
+        MatchingIdentifiers identifiers {KeywordId::Standard};
         if (WebClientOf(context).ScreenSupportsHighDynamicRange())
         {
-          identifiers.push_back(ValueId::High);
+          identifiers.push_back(KeywordId::High);
         }
         return identifiers;
       }};
@@ -362,8 +363,8 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &ForcedColorsFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"forced-colors", FixedList {ValueId::None, ValueId::Active}, Dependencies {},
-      [](auto &) { return MatchingIdentifiers {ValueId::None}; }};
+      u8"forced-colors", FixedList {KeywordId::None, KeywordId::Active}, Dependencies {},
+      [](auto &) { return MatchingIdentifiers {KeywordId::None}; }};
     return schema;
   }
 
@@ -382,7 +383,7 @@ namespace krys::web::css::mq::features
         auto height = ViewOf(context).LayoutHeight();
         if (auto *renderView = context.Document->GetRenderView())
         {
-          height = AdjustForAbsoluteZoom(height, renderView->Style());
+          height = css::used::AdjustForAbsoluteZoom(height, renderView->Style());
         }
         return LayoutUnit {height};
       }};
@@ -392,10 +393,10 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &HoverFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"hover", FixedList {ValueId::None, ValueId::Hover}, Dependencies {}, [](auto &context)
+      u8"hover", FixedList {KeywordId::None, KeywordId::Hover}, Dependencies {}, [](auto &context)
       {
         bool isSupported = WebClientOf(context).HoverSupportedByPrimaryPointingDevice();
-        return MatchingIdentifiers {isSupported ? ValueId::Hover : ValueId::None};
+        return MatchingIdentifiers {isSupported ? KeywordId::Hover : KeywordId::None};
       }};
     return schema;
   }
@@ -403,11 +404,11 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &InvertedColorsFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"inverted-colors", FixedList {ValueId::None, ValueId::Inverted}, Dependency::Accessibility,
+      u8"inverted-colors", FixedList {KeywordId::None, KeywordId::Inverted}, Dependency::Accessibility,
       [](auto &context)
       {
         bool isInverted = WebClientOf(context).ColorsAreInverted();
-        return MatchingIdentifiers {isInverted ? ValueId::Inverted : ValueId::None};
+        return MatchingIdentifiers {isInverted ? KeywordId::Inverted : KeywordId::None};
       }};
     return schema;
   }
@@ -426,13 +427,13 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &OrientationFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"orientation", FixedList {ValueId::Landscape, ValueId::Portrait}, Dependency::Viewport,
+      u8"orientation", FixedList {KeywordId::Landscape, KeywordId::Portrait}, Dependency::Viewport,
       [](auto &context)
       {
         auto layoutSize = ViewOf(context).GetLayoutSize();
         // Square viewport is portrait.
         bool isPortrait = layoutSize.Height() >= layoutSize.Width();
-        return MatchingIdentifiers {isPortrait ? ValueId::Portrait : ValueId::Landscape};
+        return MatchingIdentifiers {isPortrait ? KeywordId::Portrait : KeywordId::Landscape};
       }};
     return schema;
   }
@@ -440,7 +441,7 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &PointerFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"pointer", FixedList {ValueId::None, ValueId::Fine, ValueId::Coarse}, Dependencies {},
+      u8"pointer", FixedList {KeywordId::None, KeywordId::Fine, KeywordId::Coarse}, Dependencies {},
       [](auto &context)
       { return IdentifiersForPointerCharacteristics(WebClientOf(context).PrimaryPointingDevice()); }};
     return schema;
@@ -449,11 +450,12 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &PrefersContrastFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"prefers-contrast", FixedList {ValueId::NoPreference, ValueId::More, ValueId::Less, ValueId::Custom},
+      u8"prefers-contrast",
+      FixedList {KeywordId::NoPreference, KeywordId::More, KeywordId::Less, KeywordId::Custom},
       Dependency::Accessibility, [](auto &context)
       {
         bool userPrefersContrast = WebClientOf(context).UserPrefersContrast();
-        return MatchingIdentifiers {userPrefersContrast ? ValueId::More : ValueId::NoPreference};
+        return MatchingIdentifiers {userPrefersContrast ? KeywordId::More : KeywordId::NoPreference};
       }};
     return schema;
   }
@@ -461,11 +463,11 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &PrefersReducedMotionFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"prefers-reduced-motion", FixedList {ValueId::NoPreference, ValueId::Reduce},
+      u8"prefers-reduced-motion", FixedList {KeywordId::NoPreference, KeywordId::Reduce},
       Dependency::Accessibility, [](auto &context)
       {
         bool userPrefersReducedMotion = WebClientOf(context).UserPrefersReducedMotion();
-        return MatchingIdentifiers {userPrefersReducedMotion ? ValueId::Reduce : ValueId::NoPreference};
+        return MatchingIdentifiers {userPrefersReducedMotion ? KeywordId::Reduce : KeywordId::NoPreference};
       }};
     return schema;
   }
@@ -480,7 +482,7 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &ScanFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"scan", FixedList {ValueId::Interlace, ValueId::Progressive}, Dependencies {},
+      u8"scan", FixedList {KeywordId::Interlace, KeywordId::Progressive}, Dependencies {},
       [](auto &) { return MatchingIdentifiers {}; }};
     return schema;
   }
@@ -488,11 +490,11 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &ScriptingFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"scripting", FixedList {ValueId::None, ValueId::InitialOnly, ValueId::Enabled}, Dependencies {},
+      u8"scripting", FixedList {KeywordId::None, KeywordId::InitialOnly, KeywordId::Enabled}, Dependencies {},
       [](auto &)
       {
         // Scripting is always enabled: the application plays the part of scripts.
-        return MatchingIdentifiers {ValueId::Enabled};
+        return MatchingIdentifiers {KeywordId::Enabled};
       }};
     return schema;
   }
@@ -500,15 +502,16 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &UpdateFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"update", FixedList {ValueId::None, ValueId::Slow, ValueId::Fast}, Dependencies {}, [](auto &context)
+      u8"update", FixedList {KeywordId::None, KeywordId::Slow, KeywordId::Fast}, Dependencies {},
+      [](auto &context)
       {
         if (ViewOf(context).MediaType() == PrintAtom())
         {
-          return MatchingIdentifiers {ValueId::None};
+          return MatchingIdentifiers {KeywordId::None};
         }
 
         // FIXME: Potentially add a hook for ports to change this value.
-        return MatchingIdentifiers {ValueId::Fast};
+        return MatchingIdentifiers {KeywordId::Fast};
       }};
     return schema;
   }
@@ -521,7 +524,7 @@ namespace krys::web::css::mq::features
         auto width = ViewOf(context).LayoutWidth();
         if (auto *renderView = context.Document->GetRenderView())
         {
-          width = AdjustForAbsoluteZoom(width, renderView->Style());
+          width = css::used::AdjustForAbsoluteZoom(width, renderView->Style());
         }
         return LayoutUnit {width};
       }};
@@ -532,7 +535,7 @@ namespace krys::web::css::mq::features
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
       u8"display-mode",
-      FixedList {ValueId::Fullscreen, ValueId::Standalone, ValueId::MinimalUi, ValueId::Browser},
+      FixedList {KeywordId::Fullscreen, KeywordId::Standalone, KeywordId::MinimalUi, KeywordId::Browser},
       Dependencies {}, [](auto &context)
       {
         auto identifier = [&]
@@ -540,10 +543,10 @@ namespace krys::web::css::mq::features
           auto *frame = FrameOf(context);
           switch (frame ? frame->DisplayMode() : ApplicationDisplayMode::Browser)
           {
-            case ApplicationDisplayMode::Fullscreen: return ValueId::Fullscreen;
-            case ApplicationDisplayMode::Standalone: return ValueId::Standalone;
-            case ApplicationDisplayMode::MinimalUI:  return ValueId::MinimalUi;
-            case ApplicationDisplayMode::Browser:    return ValueId::Browser;
+            case ApplicationDisplayMode::Fullscreen: return KeywordId::Fullscreen;
+            case ApplicationDisplayMode::Standalone: return KeywordId::Standalone;
+            case ApplicationDisplayMode::MinimalUI:  return KeywordId::MinimalUi;
+            case ApplicationDisplayMode::Browser:    return KeywordId::Browser;
           }
           krys_unreachable();
         }();
@@ -556,12 +559,12 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &OverflowBlockFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"overflow-block", FixedList {ValueId::None, ValueId::Scroll, ValueId::Paged}, Dependencies {},
+      u8"overflow-block", FixedList {KeywordId::None, KeywordId::Scroll, KeywordId::Paged}, Dependencies {},
       [](auto &context)
       {
         // FIXME: Match none when scrollEnabled is set to false by UIKit.
         auto &view = ViewOf(context);
-        return MatchingIdentifiers {view.MediaType() == PrintAtom() ? ValueId::Paged : ValueId::Scroll};
+        return MatchingIdentifiers {view.MediaType() == PrintAtom() ? KeywordId::Paged : KeywordId::Scroll};
       }};
     return schema;
   }
@@ -569,10 +572,10 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &OverflowInlineFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"overflow-inline", FixedList {ValueId::None, ValueId::Scroll}, Dependencies {}, [](auto &)
+      u8"overflow-inline", FixedList {KeywordId::None, KeywordId::Scroll}, Dependencies {}, [](auto &)
       {
         // FIXME: Match none when scrollEnabled is set to false by UIKit.
-        return MatchingIdentifiers {ValueId::Scroll};
+        return MatchingIdentifiers {KeywordId::Scroll};
       }};
     return schema;
   }
@@ -580,12 +583,12 @@ namespace krys::web::css::mq::features
   KRYS_NODISCARD static const IdentifierSchema &PrefersColorSchemeFeatureSchema() noexcept
   {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
-      u8"prefers-color-scheme", FixedList {ValueId::Light, ValueId::Dark}, Dependency::Appearance,
+      u8"prefers-color-scheme", FixedList {KeywordId::Light, KeywordId::Dark}, Dependency::Appearance,
       [](auto &context)
       {
         auto *frame = FrameOf(context);
         bool useDarkAppearance = frame && frame->UseDarkAppearance();
-        return MatchingIdentifiers {useDarkAppearance ? ValueId::Dark : ValueId::Light};
+        return MatchingIdentifiers {useDarkAppearance ? KeywordId::Dark : KeywordId::Light};
       }};
     return schema;
   }

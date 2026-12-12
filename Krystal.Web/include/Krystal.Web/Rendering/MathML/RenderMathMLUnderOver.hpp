@@ -44,7 +44,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderMathMLUnderOver);
 
   public:
-    RenderMathMLUnderOver(web::MathMLUnderOverElement &element, RenderStyle &&style) noexcept;
+    RenderMathMLUnderOver(web::MathMLUnderOverElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderMathMLUnderOver() noexcept override;
 

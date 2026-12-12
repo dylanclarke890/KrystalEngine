@@ -9,7 +9,8 @@ namespace krys::web::css::traits
     Parse<specified::VerticalAlign>::operator()(TokenRange &tokens, PropertyParserState &state,
                                                 const NumberParsingOptions &options) noexcept
   {
-    if (tokens.Peek().ValueId() == ValueId::InternalBaselineMiddle && !IsUASheetBehavior(state.Context.Mode))
+    if (tokens.Peek().KeywordId() == KeywordId::InternalBaselineMiddle
+        && !IsUASheetBehavior(state.Context.Mode))
     {
       return null;
     }

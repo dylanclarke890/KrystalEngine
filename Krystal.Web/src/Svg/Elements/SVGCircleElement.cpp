@@ -95,7 +95,7 @@ namespace krys::web
     SVGGeometryElement::SVGAttributeChanged(attributeName);
   }
 
-  RenderPtr<RenderElement> SVGCircleElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> SVGCircleElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGEllipse>(*this, krys::move(style));
   }

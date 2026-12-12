@@ -29,7 +29,7 @@
 
 #include "Krystal.Web/Css/TypedOM/Transform/CSSSkewY.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix.hpp"
@@ -57,7 +57,7 @@ namespace krys::web
       return reified.ReleaseException();
     }
     auto arguments = reified.ReleaseValue();
-    if (css::specified::TransformFunctionName(function) != css::ValueId::SkewY || arguments.size() != 1)
+    if (css::specified::TransformFunctionName(function) != css::KeywordId::SkewY || arguments.size() != 1)
     {
       return Exception {ExceptionCode::TypeError};
     }

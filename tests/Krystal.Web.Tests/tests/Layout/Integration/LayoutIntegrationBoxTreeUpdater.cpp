@@ -4,6 +4,7 @@
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/RenderTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp"
 #include "Krystal.Web/Layout/LayoutTree/FormattingContextBoxIterator.hpp"
@@ -17,7 +18,6 @@
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::tests
 {
@@ -220,7 +220,7 @@ namespace krys::web::tests
 
     SECTION("Updating styles and text")
     {
-      auto oldSpanStyle = RenderStyle::Clone(BoxTreeBoxOf(fixture, u8"s").Style());
+      auto oldSpanStyle = css::ComputedStyle::Clone(BoxTreeBoxOf(fixture, u8"s").Style());
       fixture.ById(u8"s").SetAttribute(u8"style", u8"color: red");
       fixture.ById(u8"bold").SetAttribute(u8"style", u8"color: green");
       (void)fixture.Document->UpdateLayout();

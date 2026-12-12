@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Editing/Commands/ApplyStyleCommand.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
@@ -45,14 +46,13 @@
 #include "Krystal.Web/Html/Elements/HTMLSpanElement.hpp"
 #include "Krystal.Web/Rendering/RenderLineBreak.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include <algorithm>
 #include <utility>
 
 namespace krys::web
 {
+  using css::KeywordId;
   using css::PropertyId;
-  using css::ValueId;
   using dom::TreeQueries;
   using dom::TreeTraversal;
 
@@ -102,10 +102,10 @@ namespace krys::web
       return style->MutableCopy();
     }
 
-    KRYS_NODISCARD ValueId ComputedUnicodeBidi(web::Node *node) noexcept
+    KRYS_NODISCARD KeywordId ComputedUnicodeBidi(web::Node *node) noexcept
     {
       auto unicodeBidi = css::ComputedStyleExtractor(node).GetProperty(PropertyId::UnicodeBidi);
-      return unicodeBidi ? unicodeBidi->SerialisedValueId() : ValueId::Invalid;
+      return unicodeBidi ? unicodeBidi->SerialisedKeywordId() : KeywordId::Invalid;
     }
 
     KRYS_NODISCARD ContainerNode *DummySpanAncestorForNode(web::Node *node) noexcept
@@ -129,7 +129,7 @@ namespace krys::web
       for (RefPtr<web::Node> currentNode = ShareRefPtr(startNode);
            currentNode && currentNode != enclosingNode; currentNode = ShareRefPtr(currentNode->ParentNode()))
       {
-        if (Is<HTMLElement>(*currentNode) && ComputedUnicodeBidi(currentNode.get()) == ValueId::Embed)
+        if (Is<HTMLElement>(*currentNode) && ComputedUnicodeBidi(currentNode.get()) == KeywordId::Embed)
         {
           return currentNode;
         }
@@ -470,12 +470,12 @@ namespace krys::web
 
     RefPtr<web::Node> highestAncestorWithUnicodeBidi;
     RefPtr<web::Node> nextHighestAncestorWithUnicodeBidi;
-    ValueId highestAncestorUnicodeBidi = ValueId::Invalid;
+    KeywordId highestAncestorUnicodeBidi = KeywordId::Invalid;
     for (RefPtr<web::Node> ancestor = ShareRefPtr(node->ParentNode()); ancestor != block;
          ancestor = ShareRefPtr(ancestor->ParentNode()))
     {
       auto unicodeBidi = ComputedUnicodeBidi(ancestor.get());
-      if (unicodeBidi != ValueId::Invalid && unicodeBidi != ValueId::Normal)
+      if (unicodeBidi != KeywordId::Invalid && unicodeBidi != KeywordId::Normal)
       {
         highestAncestorUnicodeBidi = unicodeBidi;
         nextHighestAncestorWithUnicodeBidi = highestAncestorWithUnicodeBidi;
@@ -490,7 +490,8 @@ namespace krys::web
 
     RefPtr<HTMLElement> unsplitAncestor;
 
-    if (allowedDirection != WritingDirection::Natural && highestAncestorUnicodeBidi != ValueId::BidiOverride)
+    if (allowedDirection != WritingDirection::Natural
+        && highestAncestorUnicodeBidi != KeywordId::BidiOverride)
     {
       if (RefPtr<HTMLElement> highestAncestorElementWithUnicodeBidi =
             DynamicDowncast<HTMLElement>(highestAncestorWithUnicodeBidi))
@@ -551,7 +552,7 @@ namespace krys::web
       }
 
       auto unicodeBidi = ComputedUnicodeBidi(element.get());
-      if (unicodeBidi == ValueId::Invalid || unicodeBidi == ValueId::Normal)
+      if (unicodeBidi == KeywordId::Invalid || unicodeBidi == KeywordId::Normal)
       {
         continue;
       }
@@ -569,7 +570,7 @@ namespace krys::web
       else
       {
         auto inlineStyle = CopyStyleOrCreateEmpty(element->InlineStyle());
-        (void)inlineStyle->SetProperty(PropertyId::UnicodeBidi, ValueId::Normal);
+        (void)inlineStyle->SetProperty(PropertyId::UnicodeBidi, KeywordId::Normal);
         (void)inlineStyle->RemoveProperty(PropertyId::Direction);
         SetNodeAttribute(*element, u8"style", inlineStyle->AsText());
         if (IsSpanWithoutAttributesOrUnstyledStyleSpan(*element))
@@ -1201,7 +1202,7 @@ namespace krys::web
       return;
     }
     if (auto *lineBreak = DynamicDowncast<RenderLineBreak>(*node.Renderer());
-        lineBreak && !lineBreak->Style().PreserveNewline())
+        lineBreak && !css::PreservesNewlines(lineBreak->Style().WhiteSpaceCollapse()))
     {
       return;
     }

@@ -57,6 +57,20 @@ namespace krys::web::css::computed
     {
     }
 
+    // The widths the keywords name: thin is 1px, medium 3px and thick 5px.
+
+    constexpr LineWidth(keywords::Thin) noexcept : Value {1.0f}
+    {
+    }
+
+    constexpr LineWidth(keywords::Medium) noexcept : Value {3.0f}
+    {
+    }
+
+    constexpr LineWidth(keywords::Thick) noexcept : Value {5.0f}
+    {
+    }
+
     KRYS_NODISCARD constexpr bool IsZero() const noexcept
     {
       return Value.IsZero();
@@ -95,7 +109,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::LineWidth>
   {
-    void operator()(StringBuilder &, const computed::LineWidth &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::LineWidth &, const ComputedStyle &) noexcept;
   };
 }
 

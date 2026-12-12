@@ -26,9 +26,12 @@
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdater.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/SizingQueries.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeAncestorIterator.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -46,7 +49,6 @@
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdaterGeneratedContent.hpp"
@@ -113,7 +115,8 @@ namespace krys::web
       // Documents without a render view are still styled; they keep the style the render view would have.
       if (styleUpdate->InitialContainingBlockUpdate())
       {
-        _document->_renderViewStyle = RenderStyle::ClonePtr(*styleUpdate->InitialContainingBlockUpdate());
+        _document->_renderViewStyle =
+          css::ComputedStyle::ClonePtr(*styleUpdate->InitialContainingBlockUpdate());
       }
       return;
     }
@@ -213,7 +216,7 @@ namespace krys::web
       _styleUpdate->AddElement(
         element, parent,
         css::ElementStyleUpdate {
-          CreateUnique<RenderStyle>(RenderStyle::CloneIncludingPseudoElements(*existingStyle)),
+          CreateUnique<css::ComputedStyle>(css::ComputedStyle::CloneIncludingPseudoElements(*existingStyle)),
           css::StyleChange::Renderer});
       return true;
     };
@@ -424,7 +427,8 @@ namespace krys::web
   {
     if (update)
     {
-      GetGeneratedContent().UpdateBeforeOrAfterPseudoElement(element, *update, PseudoElementType::Before);
+      GetGeneratedContent().UpdateBeforeOrAfterPseudoElement(element, *update,
+                                                             css::PseudoElementType::Before);
     }
 
     if (auto *before = element.BeforePseudoElement())
@@ -438,7 +442,7 @@ namespace krys::web
   {
     if (update)
     {
-      GetGeneratedContent().UpdateBeforeOrAfterPseudoElement(element, *update, PseudoElementType::After);
+      GetGeneratedContent().UpdateBeforeOrAfterPseudoElement(element, *update, css::PseudoElementType::After);
     }
 
     auto *renderer = element.Renderer();
@@ -464,10 +468,10 @@ namespace krys::web
     }
   }
 
-  void RenderTreeUpdater::UpdateRendererStyle(RenderElement &renderer, RenderStyle &&newStyle,
+  void RenderTreeUpdater::UpdateRendererStyle(RenderElement &renderer, css::ComputedStyle &&newStyle,
                                               css::StyleDifferenceResult minimalStyleDifference) noexcept
   {
-    auto oldStyle = RenderStyle::Clone(renderer.Style());
+    auto oldStyle = css::ComputedStyle::Clone(renderer.Style());
     renderer.SetStyle(krys::move(newStyle), minimalStyleDifference);
     _builder->NormalizeTreeAfterStyleChange(renderer, oldStyle);
   }
@@ -494,12 +498,12 @@ namespace krys::web
       return;
     }
 
-    auto elementUpdateStyle = RenderStyle::CloneIncludingPseudoElements(*elementUpdate.Style);
+    auto elementUpdateStyle = css::ComputedStyle::CloneIncludingPseudoElements(*elementUpdate.Style);
 
     bool shouldTearDownRenderers = [&]
     {
       if (element.IsInTopLayer() && elementUpdate.Changes.contains(css::StyleChange::Inherited)
-          && elementUpdate.Style->IsSkippedRootOrSkippedContent())
+          && elementUpdate.Style->UsedContentVisibility() != css::computed::ContentVisibility::Visible)
       {
         return true;
       }
@@ -533,7 +537,8 @@ namespace krys::web
     bool hasDisplayContentsOrNone = hasDisplayContents || hasDisplayNonePreventingRendererCreation;
     if (hasDisplayContentsOrNone)
     {
-      element.StoreDisplayContentsOrNoneStyle(CreateUnique<RenderStyle>(krys::move(elementUpdateStyle)));
+      element.StoreDisplayContentsOrNoneStyle(
+        CreateUnique<css::ComputedStyle>(krys::move(elementUpdateStyle)));
     }
     else
     {
@@ -558,7 +563,8 @@ namespace krys::web
         if (!hasDisplayContentsOrNone)
         {
           auto *box = element.GetRenderBox();
-          if (box && box->Style().HasAutoLengthContainIntrinsicSize() && !IsSkippedContentRoot(*box))
+          if (box && css::computed::HasAutoLengthContainIntrinsicSize(box->Style())
+              && !IsSkippedContentRoot(*box))
           {
             _document->ObserveForContainIntrinsicSize(element);
           }
@@ -569,10 +575,10 @@ namespace krys::web
         }
       });
 
-    bool shouldCreateNewRenderer =
-      !element.Renderer() && !hasDisplayContentsOrNone
-      && !(element.IsInTopLayer()
-           && GetRenderTreePosition().Parent().Style().IsSkippedRootOrSkippedContent());
+    bool shouldCreateNewRenderer = !element.Renderer() && !hasDisplayContentsOrNone
+                                   && !(element.IsInTopLayer()
+                                        && (GetRenderTreePosition().Parent().Style().UsedContentVisibility()
+                                            != css::computed::ContentVisibility::Visible));
     if (shouldCreateNewRenderer)
     {
       element.WillAttachRenderers();
@@ -605,7 +611,7 @@ namespace krys::web
     UpdateRendererStyle(*renderer, krys::move(elementUpdateStyle), css::StyleDifferenceResult::Equal);
   }
 
-  void RenderTreeUpdater::CreateRenderer(web::Element &element, RenderStyle &&style) noexcept
+  void RenderTreeUpdater::CreateRenderer(web::Element &element, css::ComputedStyle &&style) noexcept
   {
     auto computeInsertionPosition = [this, &element]() -> RenderTreePosition &
     {
@@ -682,7 +688,8 @@ namespace krys::web
     {
       return false;
     }
-    if (parentRenderer.Style().PreserveNewline()) // pre/pre-wrap/pre-line always make renderers.
+    if (css::PreservesNewlines(
+          parentRenderer.Style().WhiteSpaceCollapse())) // pre/pre-wrap/pre-line always make renderers.
     {
       return true;
     }
@@ -757,9 +764,9 @@ namespace krys::web
     {
       // Wrap text renderer into anonymous inline so we can give it a style.
       // This is to support "<div style='display:contents;color:green'>text</div>" type cases
-      auto newDisplayContentsAnonymousWrapper =
-        web::CreateRenderer<RenderInline>(RenderObject::Type::Inline, textNode.NodeDocument(),
-                                          RenderStyle::Clone(**textUpdate->InheritedDisplayContentsStyle));
+      auto newDisplayContentsAnonymousWrapper = web::CreateRenderer<RenderInline>(
+        RenderObject::Type::Inline, textNode.NodeDocument(),
+        css::ComputedStyle::Clone(**textUpdate->InheritedDisplayContentsStyle));
       newDisplayContentsAnonymousWrapper->InitializeStyle();
       auto &displayContentsAnonymousWrapper = *newDisplayContentsAnonymousWrapper;
       _builder->Attach(renderTreePosition.Parent(), krys::move(newDisplayContentsAnonymousWrapper),
@@ -836,7 +843,7 @@ namespace krys::web
   {
     if (_styleUpdate->InitialContainingBlockUpdate())
     {
-      GetRenderView().SetStyle(RenderStyle::Clone(*_styleUpdate->InitialContainingBlockUpdate()));
+      GetRenderView().SetStyle(css::ComputedStyle::Clone(*_styleUpdate->InitialContainingBlockUpdate()));
     }
   }
 
@@ -1099,19 +1106,19 @@ namespace krys::web
           {
             if (renderListItem->MarkerRenderer())
             {
-              css::Styleable(element, css::PseudoElementIdentifier {PseudoElementType::Marker})
+              css::Styleable(element, css::PseudoElementIdentifier {css::PseudoElementType::Marker})
                 .CancelStyleOriginatedAnimations();
             }
           }
           // Nor can they have a ::checkmark or ::picker-icon.
           if (Is<HTMLOptionElement>(element))
           {
-            css::Styleable(element, css::PseudoElementIdentifier {PseudoElementType::Checkmark})
+            css::Styleable(element, css::PseudoElementIdentifier {css::PseudoElementType::Checkmark})
               .CancelStyleOriginatedAnimations();
           }
           else if (Is<HTMLSelectElement>(element))
           {
-            css::Styleable(element, css::PseudoElementIdentifier {PseudoElementType::PickerIcon})
+            css::Styleable(element, css::PseudoElementIdentifier {css::PseudoElementType::PickerIcon})
               .CancelStyleOriginatedAnimations();
           }
         }

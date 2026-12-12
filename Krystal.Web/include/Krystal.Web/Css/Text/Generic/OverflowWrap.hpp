@@ -47,9 +47,9 @@ namespace krys::web::css
   consteval auto EnumKeywords(OverflowWrap) noexcept
   {
     return KeywordTable<OverflowWrap>({
-      {OverflowWrap::Normal, ValueId::Normal},
-      {OverflowWrap::BreakWord, ValueId::BreakWord},
-      {OverflowWrap::Anywhere, ValueId::Anywhere},
+      {OverflowWrap::Normal, KeywordId::Normal},
+      {OverflowWrap::BreakWord, KeywordId::BreakWord},
+      {OverflowWrap::Anywhere, KeywordId::Anywhere},
     });
   }
 }

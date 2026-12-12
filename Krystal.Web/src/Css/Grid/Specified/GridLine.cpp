@@ -42,13 +42,13 @@ namespace krys::web::css::traits
                                                                     const NumberParsingOptions &) noexcept
   {
     using specified::GridLine;
-    if (parse_property::ConsumeIdent<ValueId::Auto>(tokens))
+    if (parse_property::ConsumeIdent<KeywordId::Auto>(tokens))
     {
       return GridLine {keywords::Auto {}};
     }
 
     auto copy = tokens;
-    bool hasSpan = parse_property::ConsumeIdent<ValueId::Span>(copy).has_value();
+    bool hasSpan = parse_property::ConsumeIdent<KeywordId::Span>(copy).has_value();
     auto number = css::Parse<specified::Integer<>>(copy, state);
     auto name = parse_property::ConsumeGridLineName(copy, state);
     if (!number && name)
@@ -61,7 +61,7 @@ namespace krys::web::css::traits
     }
     if (!hasSpan)
     {
-      hasSpan = parse_property::ConsumeIdent<ValueId::Span>(copy).has_value();
+      hasSpan = parse_property::ConsumeIdent<KeywordId::Span>(copy).has_value();
     }
 
     auto literal = number ? number->GetLiteral() : null;

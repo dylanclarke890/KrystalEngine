@@ -34,10 +34,14 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   struct PaintInfo;
-  class RenderStyle;
 
   /// @brief The glyphs of an operator character: its base glyph, a larger size variant, or a glyph assembly
   /// stretched to a size, measured and painted.
@@ -107,9 +111,9 @@ namespace krys::web
   public:
     MathOperator() noexcept = default;
 
-    void SetOperator(const RenderStyle &style, char32 baseCharacter, Type operatorType) noexcept;
+    void SetOperator(const css::ComputedStyle &style, char32 baseCharacter, Type operatorType) noexcept;
 
-    void Reset(const RenderStyle &style) noexcept;
+    void Reset(const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD LayoutUnit Width() const noexcept
     {
@@ -136,33 +140,33 @@ namespace krys::web
       return _italicCorrection;
     }
 
-    void StretchTo(const RenderStyle &style, LayoutUnit targetSize) noexcept;
+    void StretchTo(const css::ComputedStyle &style, LayoutUnit targetSize) noexcept;
 
-    void Paint(const RenderStyle &style, PaintInfo &info, const LayoutPoint &paintOffset,
+    void Paint(const css::ComputedStyle &style, PaintInfo &info, const LayoutPoint &paintOffset,
                float deviceScaleFactor) noexcept;
 
   private:
     KRYS_NODISCARD LayoutUnit StretchSize() const noexcept;
 
-    KRYS_NODISCARD static bool GetGlyph(const RenderStyle &style, char32 character,
+    KRYS_NODISCARD static bool GetGlyph(const css::ComputedStyle &style, char32 character,
                                         GlyphData &glyph) noexcept;
 
-    KRYS_NODISCARD bool GetBaseGlyph(const RenderStyle &style, GlyphData &baseGlyph) const noexcept
+    KRYS_NODISCARD bool GetBaseGlyph(const css::ComputedStyle &style, GlyphData &baseGlyph) const noexcept
     {
       return GetGlyph(style, _baseCharacter, baseGlyph);
     }
 
     void SetSizeVariant(const GlyphData &sizeVariant) noexcept;
 
-    void SetGlyphAssembly(const RenderStyle &style, const GlyphAssemblyData &assemblyData) noexcept;
+    void SetGlyphAssembly(const css::ComputedStyle &style, const GlyphAssemblyData &assemblyData) noexcept;
 
-    void GetMathVariantsWithFallback(const RenderStyle &style, bool isVertical,
+    void GetMathVariantsWithFallback(const css::ComputedStyle &style, bool isVertical,
                                      List<text::Glyph> &sizeVariants,
                                      List<OpenTypeMathData::AssemblyPart> &assemblyParts) const noexcept;
 
-    void CalculateDisplayStyleLargeOperator(const RenderStyle &style) noexcept;
+    void CalculateDisplayStyleLargeOperator(const css::ComputedStyle &style) noexcept;
 
-    void CalculateStretchyData(const RenderStyle &style, bool calculateMaxPreferredWidth,
+    void CalculateStretchyData(const css::ComputedStyle &style, bool calculateMaxPreferredWidth,
                                LayoutUnit targetSize = 0_lu) noexcept;
 
     KRYS_NODISCARD static bool
@@ -172,16 +176,16 @@ namespace krys::web
     static LayoutRect PaintGlyph(PaintInfo &info, const GlyphData &data, const LayoutPoint &origin,
                                  GlyphPaintTrimming trim) noexcept;
 
-    void FillWithVerticalExtensionGlyph(const RenderStyle &style, PaintInfo &info, const LayoutPoint &from,
-                                        const LayoutPoint &to) noexcept;
+    void FillWithVerticalExtensionGlyph(const css::ComputedStyle &style, PaintInfo &info,
+                                        const LayoutPoint &from, const LayoutPoint &to) noexcept;
 
-    void FillWithHorizontalExtensionGlyph(const RenderStyle &style, PaintInfo &info, const LayoutPoint &from,
-                                          const LayoutPoint &to) noexcept;
+    void FillWithHorizontalExtensionGlyph(const css::ComputedStyle &style, PaintInfo &info,
+                                          const LayoutPoint &from, const LayoutPoint &to) noexcept;
 
-    void PaintVerticalGlyphAssembly(const RenderStyle &style, PaintInfo &info,
+    void PaintVerticalGlyphAssembly(const css::ComputedStyle &style, PaintInfo &info,
                                     const LayoutPoint &paintOffset) noexcept;
 
-    void PaintHorizontalGlyphAssembly(const RenderStyle &style, PaintInfo &info,
+    void PaintHorizontalGlyphAssembly(const css::ComputedStyle &style, PaintInfo &info,
                                       const LayoutPoint &paintOffset) noexcept;
   };
 }

@@ -79,21 +79,21 @@ namespace krys::web::css
   consteval auto EnumKeywords(Appearance) noexcept
   {
     return KeywordTable<Appearance>({
-      {Appearance::None, ValueId::None},
-      {Appearance::Auto, ValueId::Auto},
-      {Appearance::Base, ValueId::Base},
-      {Appearance::BaseSelect, ValueId::BaseSelect},
-      {Appearance::Checkbox, ValueId::Checkbox},
-      {Appearance::Radio, ValueId::Radio},
-      {Appearance::Button, ValueId::Button},
-      {Appearance::Listbox, ValueId::Listbox},
-      {Appearance::Menulist, ValueId::Menulist},
-      {Appearance::MenulistButton, ValueId::MenulistButton},
-      {Appearance::Meter, ValueId::Meter},
-      {Appearance::ProgressBar, ValueId::ProgressBar},
-      {Appearance::SearchField, ValueId::Searchfield},
-      {Appearance::TextArea, ValueId::Textarea},
-      {Appearance::TextField, ValueId::Textfield},
+      {Appearance::None, KeywordId::None},
+      {Appearance::Auto, KeywordId::Auto},
+      {Appearance::Base, KeywordId::Base},
+      {Appearance::BaseSelect, KeywordId::BaseSelect},
+      {Appearance::Checkbox, KeywordId::Checkbox},
+      {Appearance::Radio, KeywordId::Radio},
+      {Appearance::Button, KeywordId::Button},
+      {Appearance::Listbox, KeywordId::Listbox},
+      {Appearance::Menulist, KeywordId::Menulist},
+      {Appearance::MenulistButton, KeywordId::MenulistButton},
+      {Appearance::Meter, KeywordId::Meter},
+      {Appearance::ProgressBar, KeywordId::ProgressBar},
+      {Appearance::SearchField, KeywordId::Searchfield},
+      {Appearance::TextArea, KeywordId::Textarea},
+      {Appearance::TextField, KeywordId::Textfield},
     });
   }
 
@@ -101,4 +101,11 @@ namespace krys::web::css
   constexpr int AppearanceBitWidth = 7;
 
   TextStream &operator<<(TextStream &ts, Appearance appearance) noexcept;
+
+  /// @brief Whether @p appearance draws a native widget: it isn't `none` or a `base` appearance.
+  KRYS_NODISCARD constexpr bool IsNativeAppearance(Appearance appearance) noexcept
+  {
+    return appearance != Appearance::None && appearance != Appearance::Base
+           && appearance != Appearance::BaseSelect;
+  }
 }

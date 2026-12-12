@@ -25,12 +25,13 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridLayout.hpp"
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/PlacedGridItem.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web::layout
@@ -220,17 +221,17 @@ namespace krys::web::layout
       switch (placedGridItem.InlineAxisAlignment().Position())
       {
         // NOLINTNEXTLINE(bugprone-branch-clone): the cases are grouped by reason.
-        case ItemPosition::FlexStart:
-        case ItemPosition::SelfStart:
-        case ItemPosition::Start:     return {};
+        case css::computed::ItemPosition::FlexStart:
+        case css::computed::ItemPosition::SelfStart:
+        case css::computed::ItemPosition::Start:     return {};
 
         // https://www.w3.org/TR/css-align-3/#justify-grid
         // Sizes as either stretch (typical non-replaced elements) or start (typical replaced elements);
         // see Grid Item Sizing in [CSS-GRID-1]. The resulting box is then start-aligned.
         //
         // Stretching should be handled by GridLayout::layoutGridItems.
-        case ItemPosition::Normal:
-        case ItemPosition::Stretch:   return {};
+        case css::computed::ItemPosition::Normal:
+        case css::computed::ItemPosition::Stretch:   return {};
         default:
           // FIXME: Not implemented yet.
           krys_debug_assert(false);
@@ -258,13 +259,13 @@ namespace krys::web::layout
       switch (placedGridItem.BlockAxisAlignment().Position())
       {
         // NOLINTNEXTLINE(bugprone-branch-clone): the cases are grouped by reason.
-        case ItemPosition::FlexStart:
-        case ItemPosition::SelfStart:
-        case ItemPosition::Start:     return {};
+        case css::computed::ItemPosition::FlexStart:
+        case css::computed::ItemPosition::SelfStart:
+        case css::computed::ItemPosition::Start:     return {};
 
         // Items have a fixed block size, so normal and stretch size as start and the box is start-aligned.
-        case ItemPosition::Normal:
-        case ItemPosition::Stretch:   return {};
+        case css::computed::ItemPosition::Normal:
+        case css::computed::ItemPosition::Stretch:   return {};
         default:
           // FIXME: Not implemented yet.
           krys_debug_assert(false);
@@ -435,7 +436,7 @@ namespace krys::web::layout
     return _gridFormattingContext.Root();
   }
 
-  const RenderStyle &GridLayout::GridContainerStyle() const noexcept
+  const css::ComputedStyle &GridLayout::GridContainerStyle() const noexcept
   {
     return GridContainer().Style();
   }

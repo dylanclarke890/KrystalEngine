@@ -21,8 +21,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(TableLayout) noexcept
   {
     return KeywordTable<TableLayout>({
-      {TableLayout::Auto, ValueId::Auto},
-      {TableLayout::Fixed, ValueId::Fixed},
+      {TableLayout::Auto, KeywordId::Auto},
+      {TableLayout::Fixed, KeywordId::Fixed},
     });
   }
 }

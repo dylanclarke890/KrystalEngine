@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Page/FrameView.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOMView/MediaQueryList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2D.hpp"
@@ -10,7 +11,6 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
 
 namespace krys::web::tests
@@ -40,9 +40,9 @@ namespace krys::web::tests
         return *Frame->View();
       }
 
-      KRYS_NODISCARD const RenderStyle &Rendered(DOMStringView id)
+      KRYS_NODISCARD const css::ComputedStyle &Rendered(DOMStringView id)
       {
-        auto *style = ById(id).GetRenderStyle();
+        auto *style = ById(id).BoxStyle();
         REQUIRE(style);
         return *style;
       }
@@ -138,7 +138,7 @@ namespace krys::web::tests
       CHECK_FALSE(document->HasLivingRenderTree());
       // Its style is still resolved, without a view, but it has no renderers.
       document->UpdateStyleIfNeeded();
-      CHECK_FALSE(document->GetElementById(u8"p")->GetRenderStyle());
+      CHECK_FALSE(document->GetElementById(u8"p")->BoxStyle());
       CHECK(document->GetElementById(u8"p")->ComputedStyle());
     }
   }
@@ -304,11 +304,11 @@ namespace krys::web::tests
         auto &style = fixture.Rendered(id);
         return FrameViewFixture::Serialised(style, edge(style));
       };
-      auto left = [](const RenderStyle &style)
+      auto left = [](const css::ComputedStyle &style)
       {
         return style.MarginLeft();
       };
-      auto right = [](const RenderStyle &style)
+      auto right = [](const css::ComputedStyle &style)
       {
         return style.MarginRight();
       };
@@ -429,7 +429,7 @@ namespace krys::web::tests
     {
       return Downcast<StyleImageSet>(*fixture.Rendered(u8"set").ListStyleImage().TryStyleImage());
     };
-    CHECK(imageSet().SelectBestFitImage(document).ScaleFactor == 1);
+    CHECK(imageSet().ChooseImage(document).ScaleFactor == 1);
 
     auto hiDPI = document.Window()->MatchMedia(u8"(resolution: 2x)");
     CHECK_FALSE(hiDPI->Matches());
@@ -444,7 +444,7 @@ namespace krys::web::tests
     CHECK(document.DeviceScaleFactor() == 2);
     CHECK(document.RenderViewStyle().DeviceScaleFactor() == 2);
     // An image set picks the image for the device scale factor.
-    CHECK(imageSet().SelectBestFitImage(document).ScaleFactor == 2);
+    CHECK(imageSet().ChooseImage(document).ScaleFactor == 2);
 
     document.EvaluateMediaQueriesAndReportChanges();
     CHECK(hiDPI->Matches());

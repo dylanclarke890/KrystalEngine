@@ -67,7 +67,7 @@ namespace krys::web
       return reified.ReleaseException();
     }
     auto arguments = reified.ReleaseValue();
-    if (css::specified::TransformFunctionName(function) != css::ValueId::Skew || arguments.empty()
+    if (css::specified::TransformFunctionName(function) != css::KeywordId::Skew || arguments.empty()
         || arguments.size() > 2)
     {
       return Exception {ExceptionCode::TypeError};

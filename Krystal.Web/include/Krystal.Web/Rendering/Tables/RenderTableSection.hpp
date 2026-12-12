@@ -32,14 +32,14 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp"
+#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 
 namespace krys::web
 {
-  struct BorderValue;
   class RenderTableCell;
   class RenderTableRow;
 
@@ -115,7 +115,7 @@ namespace krys::web
     };
 
   private:
-    using CachedCollapsedBorders = Array<Maybe<CollapsedBorderValue>, 4>;
+    using CachedCollapsedBorders = Array<Maybe<CollapsedBorder>, 4>;
 
     List<RowStruct> _grid;
     List<LayoutUnit> _rowPos;
@@ -143,9 +143,9 @@ namespace krys::web
     bool _needsCellRecalc {false};
 
   public:
-    RenderTableSection(Element &element, RenderStyle &&style) noexcept;
+    RenderTableSection(Element &element, css::ComputedStyle &&style) noexcept;
 
-    RenderTableSection(Document &document, RenderStyle &&style) noexcept;
+    RenderTableSection(Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderTableSection() noexcept override;
 
@@ -157,7 +157,8 @@ namespace krys::web
 
     KRYS_NODISCARD Maybe<LayoutUnit> LastLineBaseline() const noexcept override;
 
-    KRYS_NODISCARD Maybe<LayoutUnit> BaselineFromCellContentEdges(ItemPosition alignment) const noexcept;
+    KRYS_NODISCARD Maybe<LayoutUnit>
+      BaselineFromCellContentEdges(css::computed::ItemPosition alignment) const noexcept;
 
     void AddCell(RenderTableCell *cell, RenderTableRow *row) noexcept;
 
@@ -169,13 +170,15 @@ namespace krys::web
 
     KRYS_NODISCARD RenderTable *Table() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningTableStart() const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderAdjoiningTableStart() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningTableEnd() const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderAdjoiningTableEnd() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningStartCell(const RenderTableCell &cell) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &
+      BorderAdjoiningStartCell(const RenderTableCell &cell) const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningEndCell(const RenderTableCell &cell) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &
+      BorderAdjoiningEndCell(const RenderTableCell &cell) const noexcept;
 
     KRYS_NODISCARD CellStruct &CellAt(uint32 row, uint32 col) noexcept
     {
@@ -279,10 +282,10 @@ namespace krys::web
     void RemoveCachedCollapsedBorders(const RenderTableCell &cell) noexcept;
 
     void SetCachedCollapsedBorder(const RenderTableCell &cell, CollapsedBorderSide side,
-                                  const CollapsedBorderValue &border) noexcept;
+                                  const CollapsedBorder &border) noexcept;
 
-    KRYS_NODISCARD CollapsedBorderValue CachedCollapsedBorder(const RenderTableCell &cell,
-                                                              CollapsedBorderSide side) const noexcept;
+    KRYS_NODISCARD CollapsedBorder CachedCollapsedBorder(const RenderTableCell &cell,
+                                                         CollapsedBorderSide side) const noexcept;
 
     /// @return The *consumed* extra logical height.
     KRYS_NODISCARD bool HasOverflowingCell() const noexcept
@@ -334,7 +337,7 @@ namespace krys::web
     void ImageChanged(WrappedImagePtr, const RectI * = nullptr) noexcept override;
 
   private:
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     void WillBeRemovedFromTree() noexcept override;
 

@@ -145,7 +145,7 @@ namespace krys::web
     // (No `contentDocument`, `contentWindow` or `getSVGDocument()`: an object loads no nested document, as
     // subframes aren't planned; see OVERVIEW.md.)
 
-    KRYS_NODISCARD bool IsReplaced(const RenderStyle * = nullptr) const noexcept override
+    KRYS_NODISCARD bool IsReplaced(const css::ComputedStyle * = nullptr) const noexcept override
     {
       return true;
     }

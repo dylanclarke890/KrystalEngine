@@ -32,6 +32,7 @@
 
 #pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
@@ -45,7 +46,7 @@
 #include "Krystal.Web/Css/Color/Computed/ResolvedColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
@@ -58,6 +59,7 @@ namespace krys::web::css::lerp
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   class StyleBuilderState;
   class ToLengthConversionData;
 }
@@ -65,7 +67,6 @@ namespace krys::web::css
 namespace krys::web
 {
   class Document;
-  class RenderStyle;
 }
 
 namespace krys::web::css
@@ -250,7 +251,7 @@ namespace krys::web::css::traits
   template <>
   struct ToSpecified<specified::Color>
   {
-    KRYS_NODISCARD specified::Color operator()(const computed::Color &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD specified::Color operator()(const computed::Color &, const ComputedStyle &) noexcept;
   };
 
   template <>
@@ -262,7 +263,8 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::Color>
   {
-    void operator()(StringBuilder &builder, const computed::Color &value, const RenderStyle &style) noexcept;
+    void operator()(StringBuilder &builder, const computed::Color &value,
+                    const ComputedStyle &style) noexcept;
   };
 
   template <>
@@ -290,7 +292,7 @@ namespace krys::web::css
                                                  ColorResolutionState &state) noexcept;
 
   KRYS_NODISCARD computed::Color ToComputedColor(const specified::Color &value, Ref<const Document> document,
-                                                 const RenderStyle &style,
+                                                 const ComputedStyle &style,
                                                  const ToLengthConversionData &conversionData) noexcept;
 
   KRYS_NODISCARD computed::Color ToComputedColor(const specified::Color &value,
@@ -315,3 +317,13 @@ namespace krys
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Color)
+
+namespace krys::web::css::computed
+{
+  /// @brief The initial `color`: `CanvasText`, which is black in the light colour scheme every style starts
+  /// in.
+  KRYS_NODISCARD inline Colour InitialColor() noexcept
+  {
+    return Colour::black;
+  }
+}

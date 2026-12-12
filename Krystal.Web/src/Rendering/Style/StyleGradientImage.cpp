@@ -33,7 +33,7 @@
 namespace krys::web
 {
   StyleGradientImage::StyleGradientImage(css::computed::Gradient &&gradient) noexcept
-      : StyleGeneratedImage {Type::GradientImage, StyleGradientImage::IsFixedSize},
+      : StyleGeneratedImage {Kind::Gradient, StyleGradientImage::IsFixedSize},
         _gradient {krys::move(gradient)}, _knownCacheableBarringFilter {css::StopsAreCacheable(_gradient)}
   {
   }
@@ -51,7 +51,7 @@ namespace krys::web
     return _gradient == other._gradient;
   }
 
-  css::specified::Image StyleGradientImage::ToSpecified(const RenderStyle &style) const noexcept
+  css::specified::Image StyleGradientImage::ToSpecified(const css::ComputedStyle &style) const noexcept
   {
     return css::specified::Image {css::ToSpecified<css::specified::Gradient>(_gradient, style)};
   }

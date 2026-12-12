@@ -58,7 +58,7 @@ namespace krys::web::css::parse_property
     Maybe<Factor> flexShrink;
     Maybe<FlexBasis> flexBasis;
 
-    if (tokens.Peek().ValueId() == ValueId::None)
+    if (tokens.Peek().KeywordId() == KeywordId::None)
     {
       flexGrow = Factor {0.0};
       flexShrink = Factor {0.0};

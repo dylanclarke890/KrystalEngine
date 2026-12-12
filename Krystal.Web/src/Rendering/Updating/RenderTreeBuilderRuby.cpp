@@ -24,11 +24,12 @@
  */
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilderRuby.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilderInline.hpp"
 
 namespace krys::web
@@ -37,12 +38,12 @@ namespace krys::web
   {
   }
 
-  RenderStyle CreateAnonymousStyleForRuby(const RenderStyle &parentStyle,
-                                          css::computed::Display display) noexcept
+  css::ComputedStyle CreateAnonymousStyleForRuby(const css::ComputedStyle &parentStyle,
+                                                 css::computed::Display display) noexcept
   {
     krys_debug_assert(display == css::computed::Display::Ruby || display == css::computed::Display::RubyBase);
 
-    auto style = RenderStyle::CreateAnonymousStyleWithDisplay(parentStyle, display);
+    auto style = CreateAnonymousStyleWithDisplay(parentStyle, display);
     style.SetUnicodeBidi(css::computed::UnicodeBidi::Isolate);
     if (display == css::computed::Display::RubyBase)
     {

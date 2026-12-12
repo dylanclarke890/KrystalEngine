@@ -23,17 +23,17 @@
 #include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/Painting/TextBoxPainter.hpp"
 #include "Krystal.Web/Rendering/RenderCombineText.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web
 {
-  ShadowApplier::ShadowApplier(const RenderStyle &renderStyle, GraphicsContext &context,
+  ShadowApplier::ShadowApplier(const css::ComputedStyle &renderStyle, GraphicsContext &context,
                                const css::computed::SingleTextShadow *shadow, const RectF &textRect,
                                bool isLastShadowIteration, bool lastShadowIterationShouldDrawText,
                                bool opaque, bool ignoreWritingMode) noexcept
@@ -100,10 +100,10 @@ namespace krys::web
     }
   }
 
-  TextPainter::TextPainter(GraphicsContext &context, const FontCascade &font, const RenderStyle &renderStyle,
-                           TextPaintStyle textPaintStyle, const css::computed::TextShadow &shadow,
-                           StringAtom emphasisMark, float emphasisMarkOffset,
-                           const RenderCombineText *combinedText) noexcept
+  TextPainter::TextPainter(GraphicsContext &context, const FontCascade &font,
+                           const css::ComputedStyle &renderStyle, TextPaintStyle textPaintStyle,
+                           const css::computed::TextShadow &shadow, StringAtom emphasisMark,
+                           float emphasisMarkOffset, const RenderCombineText *combinedText) noexcept
       : _context(context), _font(font), _renderStyle(renderStyle), _style(krys::move(textPaintStyle)),
         _emphasisMark(krys::move(emphasisMark)), _shadow(shadow), _emphasisMarkOffset(emphasisMarkOffset),
         _combinedText(combinedText)

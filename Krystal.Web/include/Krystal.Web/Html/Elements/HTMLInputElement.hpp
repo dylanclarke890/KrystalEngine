@@ -435,7 +435,7 @@ namespace krys::web
     /// @brief The value of the datalist suggestion closest to @p value, for a slider's thumb to snap to.
     KRYS_NODISCARD Maybe<Decimal> FindClosestTickMarkValue(const Decimal &value) noexcept;
 
-    KRYS_NODISCARD bool IsReplaced(const RenderStyle * = nullptr) const noexcept override;
+    KRYS_NODISCARD bool IsReplaced(const css::ComputedStyle * = nullptr) const noexcept override;
 
     /// @brief Sets the value as the user would, firing `input` and `change`.
     void SetValueForUser(DOMStringView value) noexcept;
@@ -658,11 +658,11 @@ namespace krys::web
 
     RefPtr<html::TextControlInnerTextElement> InnerTextElementCreatingShadowSubtreeIfNeeded() noexcept final;
 
-    KRYS_NODISCARD RenderStyle CreateInnerTextStyle(const RenderStyle &style) noexcept final;
+    KRYS_NODISCARD css::ComputedStyle CreateInnerTextStyle(const css::ComputedStyle &style) noexcept final;
 
     /// @brief Whether the field's text ends in an ellipsis: when `text-overflow` says so and it isn't
     /// focused.
-    KRYS_NODISCARD bool ShouldTruncateText(const RenderStyle &style) const noexcept;
+    KRYS_NODISCARD bool ShouldTruncateText(const css::ComputedStyle &style) const noexcept;
 
     /// @brief Sets @p preferredSize to the field's size in characters.
     /// @return Whether the size includes the field's decorations.
@@ -677,7 +677,7 @@ namespace krys::web
       return IsTextField();
     }
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
     void DidAttachRenderers() noexcept final;
 
@@ -730,7 +730,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool ShouldAutocomplete() const noexcept final;
 
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &style) noexcept final;
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &style) noexcept final;
 
     void LegacyPreActivationBehavior(Event &event) noexcept final;
 

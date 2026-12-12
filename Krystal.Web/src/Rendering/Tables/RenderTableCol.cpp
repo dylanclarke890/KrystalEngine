@@ -24,16 +24,16 @@
  */
 
 #include "Krystal.Web/Rendering/Tables/RenderTableCol.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableColElement.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
 
 namespace krys::web
 {
-  RenderTableCol::RenderTableCol(Element &element, RenderStyle &&style) noexcept
+  RenderTableCol::RenderTableCol(Element &element, css::ComputedStyle &&style) noexcept
       : RenderBox(Type::TableCol, element, krys::move(style))
   {
     // init RenderObject attributes
@@ -42,7 +42,7 @@ namespace krys::web
     krys_debug_assert(IsRenderTableCol());
   }
 
-  RenderTableCol::RenderTableCol(Document &document, RenderStyle &&style) noexcept
+  RenderTableCol::RenderTableCol(Document &document, css::ComputedStyle &&style) noexcept
       : RenderBox(Type::TableCol, document, krys::move(style))
   {
     SetInline(true);
@@ -52,7 +52,7 @@ namespace krys::web
   // Do not add any code in below destructor. Add it to willBeDestroyed() instead.
   RenderTableCol::~RenderTableCol() noexcept = default;
 
-  void RenderTableCol::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderTableCol::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     RenderBox::StyleDidChange(diff, oldStyle);
     auto *table = Table();
@@ -145,7 +145,8 @@ namespace krys::web
     return Style().Display() == css::computed::Display::TableColumnGroup;
   }
 
-  bool RenderTableCol::IsChildAllowed(const RenderObject &child, const RenderStyle &style) const noexcept
+  bool RenderTableCol::IsChildAllowed(const RenderObject &child,
+                                      const css::ComputedStyle &style) const noexcept
   {
     // We cannot use isTableColumn here as style() may return 0.
     return style.Display() == css::computed::Display::TableColumn && child.IsRenderTableCol();
@@ -220,17 +221,17 @@ namespace krys::web
     return nullptr;
   }
 
-  const BorderValue &RenderTableCol::BorderAdjoiningCellStartBorder() const noexcept
+  const css::computed::BorderSide &RenderTableCol::BorderAdjoiningCellStartBorder() const noexcept
   {
     return Style().BorderStart(Table()->GetWritingMode());
   }
 
-  const BorderValue &RenderTableCol::BorderAdjoiningCellEndBorder() const noexcept
+  const css::computed::BorderSide &RenderTableCol::BorderAdjoiningCellEndBorder() const noexcept
   {
     return Style().BorderEnd(Table()->GetWritingMode());
   }
 
-  const BorderValue &
+  const css::computed::BorderSide &
     RenderTableCol::BorderAdjoiningCellBefore(KRYS_MAYBE_UNUSED const RenderTableCell &cell) const noexcept
   {
     auto *table = Table();
@@ -238,7 +239,7 @@ namespace krys::web
     return Style().BorderStart(table->GetWritingMode());
   }
 
-  const BorderValue &
+  const css::computed::BorderSide &
     RenderTableCol::BorderAdjoiningCellAfter(KRYS_MAYBE_UNUSED const RenderTableCell &cell) const noexcept
   {
     auto *table = Table();

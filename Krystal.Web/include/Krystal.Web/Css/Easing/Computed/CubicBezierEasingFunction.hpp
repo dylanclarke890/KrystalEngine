@@ -28,10 +28,13 @@
 #include "Krystal.Maths/TimingFunction.hpp"
 #include "Krystal.Web/Css/Easing/Specified/CubicBezierEasingFunction.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
-  class RenderStyle;
-
   namespace css
   {
     class StyleBuilderState;

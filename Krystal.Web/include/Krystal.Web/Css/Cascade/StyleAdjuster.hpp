@@ -31,14 +31,17 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
+
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
 
 namespace krys::web
 {
   class Document;
   class Element;
   class EventTarget;
-  class RenderStyle;
   class SVGElement;
 }
 
@@ -51,47 +54,39 @@ namespace krys::web::css
   class StyleAdjuster
   {
     CheckedRef<const Document> _document;
-    const RenderStyle &_parentStyle;
-    const RenderStyle &_parentBoxStyle;
+    const ComputedStyle &_parentStyle;
+    const ComputedStyle &_parentBoxStyle;
     RefPtr<Element> _element;
 
   public:
-    StyleAdjuster(const Document &document, const RenderStyle &parentStyle, const RenderStyle *parentBoxStyle,
-                  Element *element) noexcept;
+    StyleAdjuster(const Document &document, const ComputedStyle &parentStyle,
+                  const ComputedStyle *parentBoxStyle, Element *element) noexcept;
 
-    static void AdjustFromBuilder(RenderStyle &style) noexcept;
+    static void AdjustFromBuilder(ComputedStyle &style) noexcept;
 
-    void Adjust(RenderStyle &style) const noexcept;
+    void Adjust(ComputedStyle &style) const noexcept;
 
-    void AdjustAnimatedStyle(RenderStyle &style, EnumSet<AnimationImpact> impact) const noexcept;
+    void AdjustAnimatedStyle(ComputedStyle &style, EnumSet<AnimationImpact> impact) const noexcept;
 
-    static void AdjustFirstLetterStyle(RenderStyle &style) noexcept;
+    static void AdjustFirstLetterStyle(ComputedStyle &style) noexcept;
 
-    static void AdjustFirstLineStyle(RenderStyle &style) noexcept;
+    static void AdjustFirstLineStyle(ComputedStyle &style) noexcept;
 
-    static void AdjustSVGElementStyle(RenderStyle &style, const SVGElement &svgElement) noexcept;
-
-    static bool AdjustEventListenerRegionTypesForRootStyle(RenderStyle &rootStyle,
-                                                           const Document &document) noexcept;
+    static void AdjustSVGElementStyle(ComputedStyle &style, const SVGElement &svgElement) noexcept;
 
     /// @brief Propagates the writing mode and direction of the document element (or `<body>`) to the initial
     /// containing block and the document element's used style.
     static void PropagateToDocumentElementAndInitialContainingBlock(StyleUpdate &update,
                                                                     const Document &document) noexcept;
 
-    KRYS_NODISCARD static UniquePtr<RenderStyle>
-      RestoreUsedDocumentElementStyleToComputed(const RenderStyle &style) noexcept;
+    KRYS_NODISCARD static UniquePtr<ComputedStyle>
+      RestoreUsedDocumentElementStyleToComputed(const ComputedStyle &style) noexcept;
 
   private:
-    void AdjustInternal(RenderStyle &style) const noexcept;
+    void AdjustInternal(ComputedStyle &style) const noexcept;
 
-    void AdjustDisplayContentsStyle(RenderStyle &style) const noexcept;
+    void AdjustDisplayContentsStyle(ComputedStyle &style) const noexcept;
 
-    void AdjustThemeStyle(RenderStyle &style, const RenderStyle &parentStyle) const noexcept;
-
-    KRYS_NODISCARD static EnumSet<EventListenerRegionType>
-      ComputeEventListenerRegionTypes(const Document &document, const RenderStyle &style,
-                                      const EventTarget &eventTarget,
-                                      EnumSet<EventListenerRegionType> parentTypes) noexcept;
+    void AdjustThemeStyle(ComputedStyle &style, const ComputedStyle &parentStyle) const noexcept;
   };
 }

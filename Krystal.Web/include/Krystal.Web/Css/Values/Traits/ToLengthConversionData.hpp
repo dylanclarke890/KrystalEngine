@@ -41,12 +41,12 @@ namespace krys::web
 {
   class Element;
   class FontCascade;
-  class RenderStyle;
   class RenderView;
 }
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   class StyleBuilderState;
 }
 
@@ -55,9 +55,9 @@ namespace krys::web::css
   class ToLengthConversionData
   {
   private:
-    const RenderStyle *_style {nullptr};
-    const RenderStyle *_rootStyle {nullptr};
-    const RenderStyle *_parentStyle {nullptr};
+    const ComputedStyle *_style {nullptr};
+    const ComputedStyle *_rootStyle {nullptr};
+    const ComputedStyle *_parentStyle {nullptr};
     const web::RenderView *_renderView {nullptr};
     RefPtr<const Element> _elementForContainerUnitResolution;
     float _zoom {1.f};
@@ -78,10 +78,10 @@ namespace krys::web::css
     ToLengthConversionData &operator=(ToLengthConversionData &&) noexcept;
 
     /// @brief This is used during style building.
-    ToLengthConversionData(const RenderStyle &, css::StyleBuilderState &) noexcept;
+    ToLengthConversionData(const ComputedStyle &, css::StyleBuilderState &) noexcept;
 
-    ToLengthConversionData(const RenderStyle &, const RenderStyle *rootStyle, const RenderStyle *parentStyle,
-                           const web::RenderView *,
+    ToLengthConversionData(const ComputedStyle &, const ComputedStyle *rootStyle,
+                           const ComputedStyle *parentStyle, const web::RenderView *,
                            const Element *elementForContainerUnitResolution = nullptr) noexcept;
 
     ~ToLengthConversionData() noexcept;
@@ -91,17 +91,17 @@ namespace krys::web::css
     /// @see https://drafts.csswg.org/css-values-4/#font-relative-lengths
     KRYS_NODISCARD static const ToLengthConversionData &WithoutElement() noexcept;
 
-    KRYS_NODISCARD const RenderStyle *Style() const noexcept
+    KRYS_NODISCARD const ComputedStyle *Style() const noexcept
     {
       return _style;
     }
 
-    KRYS_NODISCARD const RenderStyle *RootStyle() const noexcept
+    KRYS_NODISCARD const ComputedStyle *RootStyle() const noexcept
     {
       return _rootStyle;
     }
 
-    KRYS_NODISCARD const RenderStyle *ParentStyle() const noexcept
+    KRYS_NODISCARD const ComputedStyle *ParentStyle() const noexcept
     {
       return _parentStyle;
     }
@@ -145,11 +145,11 @@ namespace krys::web::css
     /// @brief The style whose font the root font-relative units, such as `rem`, use; null without a root.
     /// The root element's own properties use its own font, but for `font-size`, which uses the initial one.
     /// @see https://drafts.csswg.org/css-values-4/#font-relative-lengths
-    KRYS_NODISCARD const RenderStyle *RootStyleForFontUnits() const noexcept;
+    KRYS_NODISCARD const ComputedStyle *RootStyleForFontUnits() const noexcept;
 
     /// @brief The style whose line height `rlh` uses. As `RootStyleForFontUnits()`, but the root element's
     /// `line-height` uses the initial one too.
-    KRYS_NODISCARD const RenderStyle *RootStyleForLineHeightUnits() const noexcept;
+    KRYS_NODISCARD const ComputedStyle *RootStyleForLineHeightUnits() const noexcept;
 
     KRYS_NODISCARD SizeF DefaultViewportFactor() const noexcept;
 

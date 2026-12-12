@@ -18,16 +18,17 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceSolidColor.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 
 namespace krys::web
 {
-  auto LegacyRenderSVGResourceSolidColor::ApplyResource(RenderElement &renderer, const RenderStyle &style,
+  auto LegacyRenderSVGResourceSolidColor::ApplyResource(RenderElement &renderer,
+                                                        const css::ComputedStyle &style,
                                                         GraphicsContext *&context,
                                                         EnumSet<RenderSVGResourceMode> resourceMode) noexcept
     -> EnumSet<ApplyResult>

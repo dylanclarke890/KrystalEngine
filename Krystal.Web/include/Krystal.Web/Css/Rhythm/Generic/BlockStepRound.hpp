@@ -47,9 +47,9 @@ namespace krys::web::css
   consteval auto EnumKeywords(BlockStepRound) noexcept
   {
     return KeywordTable<BlockStepRound>({
-      {BlockStepRound::Up, ValueId::Up},
-      {BlockStepRound::Down, ValueId::Down},
-      {BlockStepRound::Nearest, ValueId::Nearest},
+      {BlockStepRound::Up, KeywordId::Up},
+      {BlockStepRound::Down, KeywordId::Down},
+      {BlockStepRound::Nearest, KeywordId::Nearest},
     });
   }
 }

@@ -62,7 +62,7 @@ namespace krys::web
     void ChildBecameNonInline(RenderBlock &parent, RenderElement &child) noexcept;
 
     KRYS_NODISCARD static RenderPtr<RenderBlockFlow>
-      CreateAnonymousBlockWithStyle(Document &document, const RenderStyle &style) noexcept;
+      CreateAnonymousBlockWithStyle(Document &document, const css::ComputedStyle &style) noexcept;
 
   private:
     static void MoveAllChildrenToInternal(RenderBoxModelObject &from, RenderElement &newParent) noexcept;

@@ -7,6 +7,8 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
@@ -15,14 +17,16 @@
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <string>
+
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
 
 namespace krys::web
 {
   class Element;
-  class RenderStyle;
 }
 
 namespace krys::web::css::tests
@@ -35,8 +39,9 @@ namespace krys::web::css::tests
   {
     Ref<HTMLDocument> Document {CreateRef<HTMLDocument>()};
     // Both start with the document's default font (16px), as resolved styles do.
-    RenderStyle ParentStyle {RenderStyle::Clone(*StyleResolver::DefaultStyleForElement(*Document, nullptr))};
-    RenderStyle Style {RenderStyle::Clone(*StyleResolver::DefaultStyleForElement(*Document, nullptr))};
+    ComputedStyle ParentStyle {
+      ComputedStyle::Clone(*StyleResolver::DefaultStyleForElement(*Document, nullptr))};
+    ComputedStyle Style {ComputedStyle::Clone(*StyleResolver::DefaultStyleForElement(*Document, nullptr))};
     RefPtr<const web::Element> Element;
     Maybe<StyleBuilderPositionTryFallback> PositionTryFallback;
     UniquePtr<StyleBuilderState> State;

@@ -73,16 +73,16 @@ namespace krys::web
     void CollapseAndDestroyAnonymousSiblingRows(const RenderTableRow &willBeDestroyed) noexcept;
 
     KRYS_NODISCARD static RenderPtr<RenderTable>
-      CreateAnonymousTableWithStyle(Document &document, const RenderStyle &style) noexcept;
+      CreateAnonymousTableWithStyle(Document &document, const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD static RenderPtr<RenderTableSection>
-      CreateAnonymousTableSectionWithStyle(Document &document, const RenderStyle &style) noexcept;
+      CreateAnonymousTableSectionWithStyle(Document &document, const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD static RenderPtr<RenderTableRow>
-      CreateAnonymousTableRowWithStyle(Document &document, const RenderStyle &style) noexcept;
+      CreateAnonymousTableRowWithStyle(Document &document, const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD static RenderPtr<RenderTableCell>
-      CreateAnonymousTableCellWithStyle(Document &document, const RenderStyle &style) noexcept;
+      CreateAnonymousTableCellWithStyle(Document &document, const css::ComputedStyle &style) noexcept;
 
   private:
     template <typename Parent, typename Child>

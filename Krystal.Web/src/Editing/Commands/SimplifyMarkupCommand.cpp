@@ -24,13 +24,13 @@
  */
 
 #include "Krystal.Web/Editing/Commands/SimplifyMarkupCommand.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web
 {
@@ -66,7 +66,7 @@ namespace krys::web
       }
 
       RefPtr<ContainerNode> startingNode = ShareRefPtr(node->ParentNode());
-      const auto *startingStyle = startingNode->GetRenderStyle();
+      const auto *startingStyle = startingNode->BoxStyle();
       if (!startingStyle)
       {
         continue;
@@ -106,8 +106,7 @@ namespace krys::web
           break;
         }
 
-        if (css::GetDifference(*currentNode->GetRenderStyle(), *startingStyle)
-            == css::StyleDifferenceResult::Equal)
+        if (css::GetDifference(*currentNode->BoxStyle(), *startingStyle) == css::StyleDifferenceResult::Equal)
         {
           topNodeWithStartingStyle = currentNode;
         }

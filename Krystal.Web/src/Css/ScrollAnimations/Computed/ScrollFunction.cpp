@@ -33,9 +33,9 @@ namespace krys::web::css
   {
     const auto &scroller = get<0>(value.Parameters);
     const auto &axis = get<1>(value.Parameters);
-    return computed::ScrollFunction {
-      computed::ScrollFunctionParameters {scroller ? ToComputed<Scroller>(*scroller) : Scroller::Nearest,
-                                          axis ? ToComputed<ScrollAxis>(*axis) : ScrollAxis::Block}};
+    return computed::ScrollFunction {computed::ScrollFunctionParameters {
+      scroller ? ToComputed<css::computed::Scroller>(*scroller) : css::computed::Scroller::Nearest,
+      axis ? ToComputed<ScrollAxis>(*axis) : ScrollAxis::Block}};
   }
 }
 
@@ -44,7 +44,7 @@ namespace krys::web::css::traits
   void Serialise<computed::ScrollFunctionParameters>::operator()(
     StringBuilder &builder, const computed::ScrollFunctionParameters &value) noexcept
   {
-    auto hasScroller = value.Scroller != Scroller::Nearest;
+    auto hasScroller = value.Scroller != css::computed::Scroller::Nearest;
     auto hasAxis = value.Axis != ScrollAxis::Block;
 
     bool needsSpace = false;

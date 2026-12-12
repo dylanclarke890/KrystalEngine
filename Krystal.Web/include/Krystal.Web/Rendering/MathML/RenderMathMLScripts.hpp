@@ -44,7 +44,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderMathMLScripts);
 
   public:
-    RenderMathMLScripts(Type type, MathMLScriptsElement &element, RenderStyle &&style) noexcept;
+    RenderMathMLScripts(Type type, MathMLScriptsElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderMathMLScripts() noexcept override;
 

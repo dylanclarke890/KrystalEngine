@@ -47,11 +47,12 @@ namespace krys::web::html
     KRYS_NODISCARD static Ref<TextControlInnerContainer> Create(Document &document) noexcept;
 
   private:
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept override;
+    KRYS_NODISCARD RenderPtr<RenderElement>
+      CreateElementRenderer(css::ComputedStyle &&style) noexcept override;
 
     KRYS_NODISCARD Maybe<css::UnadjustedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                         const RenderStyle *shadowHostStyle) noexcept override;
+                         const css::ComputedStyle *shadowHostStyle) noexcept override;
   };
 
   /// @brief The block in a text field's inner container that holds the inner text, and grows to fill it.
@@ -67,7 +68,7 @@ namespace krys::web::html
   private:
     KRYS_NODISCARD Maybe<css::UnadjustedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                         const RenderStyle *shadowHostStyle) noexcept override;
+                         const css::ComputedStyle *shadowHostStyle) noexcept override;
   };
 
   /// @brief The editing host that holds a text control's text: text nodes, and a `<br>` after a trailing line
@@ -99,11 +100,12 @@ namespace krys::web::html
   private:
     void UpdateInnerTextElementEditabilityImpl(bool isEditable) noexcept;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept override;
+    KRYS_NODISCARD RenderPtr<RenderElement>
+      CreateElementRenderer(css::ComputedStyle &&style) noexcept override;
 
     KRYS_NODISCARD Maybe<css::UnadjustedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                         const RenderStyle *shadowHostStyle) noexcept override;
+                         const css::ComputedStyle *shadowHostStyle) noexcept override;
   };
 
   /// @brief A text control's placeholder text (the `::placeholder` part), shown while the control is empty.
@@ -119,7 +121,7 @@ namespace krys::web::html
   private:
     KRYS_NODISCARD Maybe<css::UnadjustedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                         const RenderStyle *shadowHostStyle) noexcept override;
+                         const css::ComputedStyle *shadowHostStyle) noexcept override;
   };
 
   /// @brief The decoration at the start of a search field (the `::-webkit-search-results-decoration` part).
@@ -150,7 +152,7 @@ namespace krys::web::html
   private:
     KRYS_NODISCARD Maybe<css::UnadjustedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                         const RenderStyle *shadowHostStyle) noexcept override;
+                         const css::ComputedStyle *shadowHostStyle) noexcept override;
   };
 
   /// @brief The button at the end of a search field that clears it (the `::-webkit-search-cancel-button`
@@ -169,7 +171,7 @@ namespace krys::web::html
   private:
     KRYS_NODISCARD Maybe<css::UnadjustedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                         const RenderStyle *shadowHostStyle) noexcept override;
+                         const css::ComputedStyle *shadowHostStyle) noexcept override;
   };
 }
 

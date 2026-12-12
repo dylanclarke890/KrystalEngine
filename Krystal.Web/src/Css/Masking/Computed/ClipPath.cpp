@@ -24,6 +24,7 @@
 
 #include "Krystal.Web/Css/Masking/Computed/ClipPath.hpp"
 
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Masking/Specified/ClipPath.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
@@ -45,7 +46,8 @@ namespace krys::web::css::traits
       { return clipPathOf(css::ReferencePathOperationFor(state, url)); },
       [&](const specified::ClipPath::ShapeAndBox &shapeAndBox) -> computed::ClipPath
       {
-        auto box = shapeAndBox.Box ? css::ToCSSBoxType(*shapeAndBox.Box) : CSSBoxType::BoxMissing;
+        auto box =
+          shapeAndBox.Box ? css::ToCSSBoxType(*shapeAndBox.Box) : css::computed::GeometryBox::BoxMissing;
         if (shapeAndBox.Shape)
         {
           return clipPathOf(ShapePathOperation::Create(

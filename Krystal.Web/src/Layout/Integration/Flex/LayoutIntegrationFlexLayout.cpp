@@ -24,7 +24,10 @@
  */
 
 #include "Krystal.Web/Layout/Integration/Flex/LayoutIntegrationFlexLayout.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingConstraints.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp"
@@ -38,15 +41,14 @@
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout_integration
 {
   namespace
   {
-    KRYS_NODISCARD inline bool MayHaveScrollbarOrScrollableOverflow(const RenderStyle &style) noexcept
+    KRYS_NODISCARD inline bool MayHaveScrollbarOrScrollableOverflow(const css::ComputedStyle &style) noexcept
     {
-      return !style.IsOverflowVisible() || !style.ScrollbarGutter().IsAuto();
+      return !css::computed::IsOverflowVisible(style) || !style.ScrollbarGutter().IsAuto();
     }
 
     KRYS_NODISCARD inline layout::ConstraintsForFlexContent
@@ -185,7 +187,7 @@ namespace krys::web::layout_integration
       return false;
     }
 
-    if (flexBoxStyle.MarginTrim() != css::ComputedStyle::InitialMarginTrim())
+    if (flexBoxStyle.MarginTrim() != css::computed::InitialMarginTrim())
     {
       return false;
     }
@@ -215,8 +217,8 @@ namespace krys::web::layout_integration
       return false;
     }
 
-    if (flexBoxStyle.MinHeight() != css::ComputedStyle::InitialMinHeight()
-        || flexBoxStyle.MaxHeight() != css::ComputedStyle::InitialMaxHeight())
+    if (flexBoxStyle.MinHeight() != css::computed::InitialMinHeight()
+        || flexBoxStyle.MaxHeight() != css::computed::InitialMaxHeight())
     {
       return false;
     }
@@ -269,13 +271,13 @@ namespace krys::web::layout_integration
         return false;
       }
 
-      if (flexItemStyle.MinHeight() != css::ComputedStyle::InitialMinHeight()
-          || flexItemStyle.MaxHeight() != css::ComputedStyle::InitialMaxHeight())
+      if (flexItemStyle.MinHeight() != css::computed::InitialMinHeight()
+          || flexItemStyle.MaxHeight() != css::computed::InitialMaxHeight())
       {
         return false;
       }
 
-      if (flexItemStyle.UsedContain().contains(css::computed::ContainValue::Size))
+      if (css::used::Contain(flexItemStyle).contains(css::computed::ContainValue::Size))
       {
         return false;
       }
@@ -286,7 +288,7 @@ namespace krys::web::layout_integration
       }
 
       auto *flexItemBox = DynamicDowncast<RenderBox>(flexItem);
-      if ((flexItemBox && flexItemBox->HasIntrinsicAspectRatio()) || flexItemStyle.HasAspectRatio())
+      if ((flexItemBox && flexItemBox->HasIntrinsicAspectRatio()) || flexItemStyle.AspectRatio().HasRatio())
       {
         return false;
       }
@@ -319,7 +321,7 @@ namespace krys::web::layout_integration
       GetLayoutState().GeometryForBox(FlexBox()).ContentBoxWidth(), {});
   }
 
-  void FlexLayout::UpdateStyle(const RenderBlock &, const RenderStyle &) noexcept
+  void FlexLayout::UpdateStyle(const RenderBlock &, const css::ComputedStyle &) noexcept
   {
   }
 

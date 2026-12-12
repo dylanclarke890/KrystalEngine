@@ -25,6 +25,9 @@
 
 #include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
 #include "Krystal.Maths/Geometry/PointGraph.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/UI/Computed/UIQueries.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -41,8 +44,6 @@
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/OutlineValue.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGModelObject.hpp"
 
 namespace krys::web
@@ -57,14 +58,14 @@ namespace krys::web
     // `outline-style: auto` is drawn in the outline colour, as on platforms other than Cocoa, GTK and WPE
     // (usePlatformFocusRingColorForOutlineStyleAuto is false), and shrink-wrapped around rounded boxes, as on
     // Cocoa, GTK and WPE (useShrinkWrappedFocusRingForOutlineStyleAuto is true).
-    void DrawFocusRing(GraphicsContext &context, const Path &path, const RenderStyle &style,
+    void DrawFocusRing(GraphicsContext &context, const Path &path, const css::ComputedStyle &style,
                        const Colour &color) noexcept
     {
       context.DrawFocusRing(path, css::Evaluate<float>(style.OutlineWidth(), style.UsedZoomForLength()),
                             color);
     }
 
-    void DrawFocusRing(GraphicsContext &context, const List<RectF> &rects, const RenderStyle &style,
+    void DrawFocusRing(GraphicsContext &context, const List<RectF> &rects, const css::ComputedStyle &style,
                        const Colour &color) noexcept
     {
       context.DrawFocusRing(rects, css::Evaluate<float>(style.OutlineOffset(), style.UsedZoomForLength()),
@@ -126,7 +127,7 @@ namespace krys::web
       return;
     }
 
-    auto hasBorderRadius = styleToUse.HasBorderRadius();
+    auto hasBorderRadius = css::computed::HasBorderRadius(styleToUse);
     auto closedEdges = RectEdges<bool> {true};
 
     auto outlineEdgeWidths = RectEdges<LayoutUnit> {outlineWidth};
@@ -139,16 +140,17 @@ namespace krys::web
     auto haveAllSolidEdges = BorderPainter::DecorationHasAllSolidEdges(edges);
 
     BorderPainter {renderer, _paintInfo}.PaintSides(
-      outlineShape, {
-                      hasBorderRadius ? Maybe<BorderData::RadiiType>(styleToUse.BorderRadii()) : std::nullopt,
-                      edges,
-                      haveAllSolidEdges,
-                      outlineShape.OuterShapeIsRectangular(),
-                      outlineShape.InnerShapeIsRectangular(),
-                      bleedAvoidance,
-                      closedEdges,
-                      appliedClipAlready,
-                    });
+      outlineShape,
+      {
+        hasBorderRadius ? Maybe<css::computed::BorderRadius>(styleToUse.BorderRadii()) : std::nullopt,
+        edges,
+        haveAllSolidEdges,
+        outlineShape.OuterShapeIsRectangular(),
+        outlineShape.InnerShapeIsRectangular(),
+        bleedAvoidance,
+        closedEdges,
+        appliedClipAlready,
+      });
   }
 
   void OutlinePainter::PaintOutline(const RenderInline &renderer,
@@ -166,7 +168,7 @@ namespace krys::web
       return;
     }
 
-    if (_paintInfo.Context().PaintingDisabled() || !styleToUse.HasOutline())
+    if (_paintInfo.Context().PaintingDisabled() || !css::computed::HasOutline(styleToUse))
     {
       return;
     }
@@ -293,7 +295,7 @@ namespace krys::web
       pixelSnappedFocusRingRects.push_back(SnapRectToDevicePixels(rect, deviceScaleFactor));
     }
     auto focusRingColor = style.ColorResolvingCurrentColor(css::PropertyId::OutlineColor);
-    if (style.HasBorderRadius())
+    if (css::computed::HasBorderRadius(style))
     {
       auto path =
         PathWithShrinkWrappedRects(pixelSnappedFocusRingRects, style.BorderRadii(), outlineOffset,

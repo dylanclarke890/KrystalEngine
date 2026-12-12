@@ -50,12 +50,12 @@ namespace krys::web::css
   consteval auto EnumKeywords(TextGroupAlign) noexcept
   {
     return KeywordTable<TextGroupAlign>({
-      {TextGroupAlign::None, ValueId::None},
-      {TextGroupAlign::Start, ValueId::Start},
-      {TextGroupAlign::End, ValueId::End},
-      {TextGroupAlign::Left, ValueId::Left},
-      {TextGroupAlign::Right, ValueId::Right},
-      {TextGroupAlign::Center, ValueId::Center},
+      {TextGroupAlign::None, KeywordId::None},
+      {TextGroupAlign::Start, KeywordId::Start},
+      {TextGroupAlign::End, KeywordId::End},
+      {TextGroupAlign::Left, KeywordId::Left},
+      {TextGroupAlign::Right, KeywordId::Right},
+      {TextGroupAlign::Center, KeywordId::Center},
     });
   }
 }

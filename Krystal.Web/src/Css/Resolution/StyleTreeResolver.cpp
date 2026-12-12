@@ -33,11 +33,16 @@
 #include "Krystal.Web/Css/Animations/CSSAnimationUpdates.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
 #include "Krystal.Web/Css/Cascade/StyleAdjuster.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/Rules/MatchResultCache.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleRelations.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ScrollAnimationsQueries.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/CSSTimelineUpdates.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/StyleOriginatedTimelinesController.hpp"
 #include "Krystal.Web/Css/Transitions/CSSTransitionUpdates.hpp"
@@ -57,8 +62,6 @@
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/Rendering/PositionedLayoutConstraints.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <ranges>
 
 namespace krys::web::css
@@ -114,7 +117,7 @@ namespace krys::web::css
   {
   }
 
-  StyleTreeResolver::Parent::Parent(web::Element &element, const RenderStyle &style,
+  StyleTreeResolver::Parent::Parent(web::Element &element, const ComputedStyle &style,
                                     EnumSet<StyleChange> changes,
                                     StyleTreeResolver::DescendantsToResolve descendantsToResolve,
                                     css::IsInDisplayNoneTree isInDisplayNoneTree) noexcept
@@ -142,8 +145,8 @@ namespace krys::web::css
   // Takes an old style (from previous style resolution) and new style (from current style resolution),
   // determine if the last successful position option should be invalidated. This follows the criterias in the
   // spec: https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
-  static bool ShouldInvalidateLastSuccessfulPositionOptionIndex(const RenderStyle *oldStyle,
-                                                                const RenderStyle *newStyle) noexcept
+  static bool ShouldInvalidateLastSuccessfulPositionOptionIndex(const ComputedStyle *oldStyle,
+                                                                const ComputedStyle *newStyle) noexcept
   {
     if (oldStyle && newStyle)
     {
@@ -166,12 +169,12 @@ namespace krys::web::css
   ResolvedStyle StyleTreeResolver::StyleForStyleable(const Styleable &styleable,
                                                      ResolutionType resolutionType,
                                                      const StyleResolutionContext &resolutionContext,
-                                                     const RenderStyle *existingStyle) noexcept
+                                                     const ComputedStyle *existingStyle) noexcept
   {
     if (resolutionType == ResolutionType::AnimationOnly && styleable.LastStyleChangeEventStyle()
         && !styleable.HasPropertiesOverridenAfterAnimation())
     {
-      return {RenderStyle::ClonePtr(*styleable.LastStyleChangeEventStyle())};
+      return {ComputedStyle::ClonePtr(*styleable.LastStyleChangeEventStyle())};
     }
 
     auto &element = styleable.Element;
@@ -181,13 +184,13 @@ namespace krys::web::css
       return krys::move(*optionStyle);
     }
 
-    if (resolutionType == ResolutionType::FastPathInherit)
+    if (resolutionType == ResolutionType::InheritFastPath)
     {
       // If the only reason we are computing the style is that some parent inherited properties changed, we
       // can just copy them.
-      auto style = RenderStyle::ClonePtr(*existingStyle);
-      style->FastPathInheritFrom(GetParent().Style);
-      _document->StyleScope().GetMatchResultCache().UpdateForFastPathInherit(element, GetParent().Style);
+      auto style = ComputedStyle::ClonePtr(*existingStyle);
+      Inheritance::InheritFastPath(*style, GetParent().Style);
+      _document->StyleScope().GetMatchResultCache().UpdateForInheritFastPath(element, GetParent().Style);
       return {krys::move(style)};
     }
 
@@ -296,7 +299,7 @@ namespace krys::web::css
     subtreeRoot.ClearChildNeedsStyleRecalc();
   }
 
-  static bool AffectsRenderedSubtree(web::Element &element, const RenderStyle &newStyle) noexcept
+  static bool AffectsRenderedSubtree(web::Element &element, const ComputedStyle &newStyle) noexcept
   {
     if (newStyle.Display() != computed::Display::None)
     {
@@ -314,7 +317,7 @@ namespace krys::web::css
   }
 
   auto StyleTreeResolver::ComputeDescendantsToResolve(const ElementStyleUpdate &update,
-                                                      const RenderStyle *existingStyle,
+                                                      const ComputedStyle *existingStyle,
                                                       StyleValidity validity) const noexcept
     -> DescendantsToResolve
   {
@@ -367,8 +370,8 @@ namespace krys::web::css
     return DescendantsToResolve::None;
   }
 
-  static bool StyleChangeAffectsRelativeUnits(const RenderStyle &style,
-                                              const RenderStyle *existingStyle) noexcept
+  static bool StyleChangeAffectsRelativeUnits(const ComputedStyle &style,
+                                              const ComputedStyle *existingStyle) noexcept
   {
     if (!existingStyle)
     {
@@ -378,7 +381,7 @@ namespace krys::web::css
            || existingStyle->ComputedLineHeight() != style.ComputedLineHeight();
   }
 
-  auto StyleTreeResolver::ResolveElement(web::Element &element, const RenderStyle *existingStyle,
+  auto StyleTreeResolver::ResolveElement(web::Element &element, const ComputedStyle *existingStyle,
                                          ResolutionType resolutionType) noexcept
     -> Pair<ElementStyleUpdate, DescendantsToResolve>
   {
@@ -391,7 +394,7 @@ namespace krys::web::css
 
     if (resolutionType == ResolutionType::RebuildUsingExisting)
     {
-      return {ElementStyleUpdate {RenderStyle::ClonePtr(*existingStyle), {StyleChange::Renderer}},
+      return {ElementStyleUpdate {ComputedStyle::ClonePtr(*existingStyle), {StyleChange::Renderer}},
               DescendantsToResolve::RebuildAllUsingExisting};
     }
 
@@ -463,7 +466,7 @@ namespace krys::web::css
 
     auto resolveAndAddPseudoElementStyle = [&](const PseudoElementIdentifier &pseudoElementIdentifier)
     {
-      const RenderStyle *existingPseudoStyle =
+      const ComputedStyle *existingPseudoStyle =
         existingStyle ? existingStyle->GetCachedPseudoStyle(pseudoElementIdentifier) : nullptr;
       auto pseudoElementUpdate = ResolvePseudoElement(element, pseudoElementIdentifier, update,
                                                       GetParent().IsInDisplayNoneTree, existingPseudoStyle);
@@ -483,7 +486,7 @@ namespace krys::web::css
           return {};
         }
         // If ::first-letter goes aways rebuild the renderers.
-        if (pseudoElementIdentifier.Type == PseudoElementType::FirstLetter)
+        if (pseudoElementIdentifier.Type == css::PseudoElementType::FirstLetter)
         {
           return {StyleChange::Renderer};
         }
@@ -502,23 +505,23 @@ namespace krys::web::css
       return pseudoElementUpdate->Changes;
     };
 
-    if (!resolveAndAddPseudoElementStyle({PseudoElementType::FirstLine}).empty())
+    if (!resolveAndAddPseudoElementStyle({css::PseudoElementType::FirstLine}).empty())
     {
       descendantsToResolve = DescendantsToResolve::All;
     }
-    if (!resolveAndAddPseudoElementStyle({PseudoElementType::FirstLetter}).empty())
+    if (!resolveAndAddPseudoElementStyle({css::PseudoElementType::FirstLetter}).empty())
     {
       descendantsToResolve = DescendantsToResolve::All;
     }
 
-    (void)resolveAndAddPseudoElementStyle({PseudoElementType::Marker});
-    (void)resolveAndAddPseudoElementStyle({PseudoElementType::Before});
-    (void)resolveAndAddPseudoElementStyle({PseudoElementType::After});
-    (void)resolveAndAddPseudoElementStyle({PseudoElementType::Backdrop});
-    (void)resolveAndAddPseudoElementStyle({PseudoElementType::Checkmark});
+    (void)resolveAndAddPseudoElementStyle({css::PseudoElementType::Marker});
+    (void)resolveAndAddPseudoElementStyle({css::PseudoElementType::Before});
+    (void)resolveAndAddPseudoElementStyle({css::PseudoElementType::After});
+    (void)resolveAndAddPseudoElementStyle({css::PseudoElementType::Backdrop});
+    (void)resolveAndAddPseudoElementStyle({css::PseudoElementType::Checkmark});
     if (Is<HTMLSelectElement>(element))
     {
-      (void)resolveAndAddPseudoElementStyle({PseudoElementType::PickerIcon});
+      (void)resolveAndAddPseudoElementStyle({css::PseudoElementType::PickerIcon});
     }
 
     return {krys::move(update), descendantsToResolve};
@@ -527,18 +530,18 @@ namespace krys::web::css
   Maybe<ElementStyleUpdate> StyleTreeResolver::ResolvePseudoElement(
     web::Element &element, const PseudoElementIdentifier &pseudoElementIdentifier,
     const ElementStyleUpdate &elementUpdate, IsInDisplayNoneTree isInDisplayNoneTree,
-    const RenderStyle *existingStyle) noexcept
+    const ComputedStyle *existingStyle) noexcept
   {
     if (elementUpdate.Style->Display() == computed::Display::None)
     {
       return null;
     }
 
-    if (pseudoElementIdentifier.Type == PseudoElementType::Backdrop && !element.IsInTopLayer())
+    if (pseudoElementIdentifier.Type == css::PseudoElementType::Backdrop && !element.IsInTopLayer())
     {
       return null;
     }
-    if (pseudoElementIdentifier.Type == PseudoElementType::Marker
+    if (pseudoElementIdentifier.Type == css::PseudoElementType::Marker
         && elementUpdate.Style->Display() != computed::Display::ListItem)
     {
       return null;
@@ -553,7 +556,7 @@ namespace krys::web::css
       return nullptr;
     };
 
-    if (pseudoElementIdentifier.Type == PseudoElementType::FirstLine
+    if (pseudoElementIdentifier.Type == css::PseudoElementType::FirstLine
         && !GetScope().Resolver->UsesFirstLineRules())
     {
       // For user-agent shadow tree elements, also check the enclosing (document) scope
@@ -566,7 +569,7 @@ namespace krys::web::css
       }
     }
 
-    if (pseudoElementIdentifier.Type == PseudoElementType::FirstLetter
+    if (pseudoElementIdentifier.Type == css::PseudoElementType::FirstLetter
         && !GetScope().Resolver->UsesFirstLetterRules())
     {
       auto *resolver = userAgentShadowTreeEnclosingResolver();
@@ -581,8 +584,8 @@ namespace krys::web::css
       return ResolveAncestorPseudoElement(element, pseudoElementIdentifier, elementUpdate);
     }
 
-    if ((pseudoElementIdentifier.Type == PseudoElementType::FirstLine
-         || pseudoElementIdentifier.Type == PseudoElementType::FirstLetter)
+    if ((pseudoElementIdentifier.Type == css::PseudoElementType::FirstLine
+         || pseudoElementIdentifier.Type == css::PseudoElementType::FirstLetter)
         && !SupportsFirstLineAndLetterPseudoElement(*elementUpdate.Style))
     {
       return null;
@@ -590,9 +593,9 @@ namespace krys::web::css
 
     auto resolutionContext = MakeResolutionContextForPseudoElement(elementUpdate, pseudoElementIdentifier);
 
-    bool pseudoSupportsPositionTry = pseudoElementIdentifier.Type == PseudoElementType::Before
-                                     || pseudoElementIdentifier.Type == PseudoElementType::After
-                                     || pseudoElementIdentifier.Type == PseudoElementType::Backdrop;
+    bool pseudoSupportsPositionTry = pseudoElementIdentifier.Type == css::PseudoElementType::Before
+                                     || pseudoElementIdentifier.Type == css::PseudoElementType::After
+                                     || pseudoElementIdentifier.Type == css::PseudoElementType::Backdrop;
 
     Styleable styleable {element, pseudoElementIdentifier};
 
@@ -632,8 +635,8 @@ namespace krys::web::css
     auto animatedUpdate = CreateAnimatedElementUpdate(
       krys::move(*resolvedStyle), styleable, elementUpdate.Changes, resolutionContext, isInDisplayNoneTree);
 
-    if (pseudoElementIdentifier.Type == PseudoElementType::Before
-        || pseudoElementIdentifier.Type == PseudoElementType::After)
+    if (pseudoElementIdentifier.Type == css::PseudoElementType::Before
+        || pseudoElementIdentifier.Type == css::PseudoElementType::After)
     {
       if (GetScope().Resolver->UsesFirstLineRules())
       {
@@ -644,14 +647,14 @@ namespace krys::web::css
           auto firstLineStyle = GetScope().Resolver->StyleForPseudoElement(
             element, PseudoElementRequest(pseudoElementIdentifier), *firstLineContext);
           firstLineStyle->Style->SetPseudoElementIdentifier(
-            PseudoElementIdentifier {PseudoElementType::FirstLine});
+            PseudoElementIdentifier {css::PseudoElementType::FirstLine});
           animatedUpdate.Style->AddCachedPseudoStyle(krys::move(firstLineStyle->Style));
         }
       }
       if (GetScope().Resolver->UsesFirstLetterRules())
       {
         auto beforeAfterContext =
-          MakeResolutionContextForPseudoElement(animatedUpdate, {PseudoElementType::FirstLetter});
+          MakeResolutionContextForPseudoElement(animatedUpdate, {css::PseudoElementType::FirstLetter});
         if (auto firstLetterStyle =
               ResolveAncestorFirstLetterPseudoElement(element, elementUpdate, beforeAfterContext))
         {
@@ -674,14 +677,14 @@ namespace krys::web::css
     {
       // ::first-line and ::first-letter defined on an ancestor element may need to be resolved for the
       // current element.
-      if (pseudoElementIdentifier.Type == PseudoElementType::FirstLine)
+      if (pseudoElementIdentifier.Type == css::PseudoElementType::FirstLine)
       {
         return ResolveAncestorFirstLinePseudoElement(element, elementUpdate);
       }
-      if (pseudoElementIdentifier.Type == PseudoElementType::FirstLetter)
+      if (pseudoElementIdentifier.Type == css::PseudoElementType::FirstLetter)
       {
         auto resolutionContext =
-          MakeResolutionContextForPseudoElement(elementUpdate, {PseudoElementType::FirstLetter});
+          MakeResolutionContextForPseudoElement(elementUpdate, {css::PseudoElementType::FirstLetter});
         return ResolveAncestorFirstLetterPseudoElement(element, elementUpdate, resolutionContext);
       }
       return null;
@@ -701,14 +704,14 @@ namespace krys::web::css
                                        changes, resolutionContext);
   }
 
-  static bool IsChildInBlockFormattingContext(const RenderStyle &style) noexcept
+  static bool IsChildInBlockFormattingContext(const ComputedStyle &style) noexcept
   {
     // FIXME: Incomplete. There should be shared code with layout for this.
     if (style.Display() != computed::Display::Block && style.Display() != computed::Display::ListItem)
     {
       return false;
     }
-    if (style.HasOutOfFlowPosition())
+    if (css::IsOutOfFlow(style.Position()))
     {
       return false;
     }
@@ -742,7 +745,8 @@ namespace krys::web::css
       }
 
       auto elementStyle = GetScope().Resolver->StyleForElement(element, *resolutionContext);
-      elementStyle.Style->SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::FirstLine});
+      elementStyle.Style->SetPseudoElementIdentifier(
+        PseudoElementIdentifier {css::PseudoElementType::FirstLine});
 
       return elementStyle;
     }
@@ -770,7 +774,7 @@ namespace krys::web::css
         {
           return nullptr;
         }
-        if (parent.Style.HasPseudoStyle(PseudoElementType::FirstLine))
+        if (parent.Style.HasPseudoStyle(css::PseudoElementType::FirstLine))
         {
           return parent.Element;
         }
@@ -789,12 +793,12 @@ namespace krys::web::css
     }
 
     auto resolutionContext =
-      MakeResolutionContextForPseudoElement(elementUpdate, {PseudoElementType::FirstLine});
+      MakeResolutionContextForPseudoElement(elementUpdate, {css::PseudoElementType::FirstLine});
     // Can't use the cached state since the element being resolved is not the current one.
     resolutionContext.SelectorMatchingState = nullptr;
 
     return GetScope().Resolver->StyleForPseudoElement(
-      *firstLineElement, PseudoElementRequest(PseudoElementType::FirstLine), resolutionContext);
+      *firstLineElement, PseudoElementRequest(css::PseudoElementType::FirstLine), resolutionContext);
   }
 
   Maybe<ResolvedStyle> StyleTreeResolver::ResolveAncestorFirstLetterPseudoElement(
@@ -803,7 +807,7 @@ namespace krys::web::css
   {
     auto findFirstLetterElement = [&]() -> web::Element *
     {
-      if (elementUpdate.Style->HasPseudoStyle(PseudoElementType::FirstLetter)
+      if (elementUpdate.Style->HasPseudoStyle(css::PseudoElementType::FirstLetter)
           && SupportsFirstLineAndLetterPseudoElement(*elementUpdate.Style))
       {
         return &element;
@@ -837,7 +841,7 @@ namespace krys::web::css
         {
           return nullptr;
         }
-        if (parent.Style.HasPseudoStyle(PseudoElementType::FirstLetter))
+        if (parent.Style.HasPseudoStyle(css::PseudoElementType::FirstLetter))
         {
           return parent.Element;
         }
@@ -859,7 +863,7 @@ namespace krys::web::css
     resolutionContext.SelectorMatchingState = nullptr;
 
     return GetScope().Resolver->StyleForPseudoElement(
-      *firstLetterElement, PseudoElementRequest(PseudoElementType::FirstLetter), resolutionContext);
+      *firstLetterElement, PseudoElementRequest(css::PseudoElementType::FirstLetter), resolutionContext);
   }
 
   StyleResolutionContext StyleTreeResolver::MakeResolutionContext() noexcept
@@ -871,9 +875,9 @@ namespace krys::web::css
   StyleResolutionContext StyleTreeResolver::MakeResolutionContextForPseudoElement(
     const ElementStyleUpdate &elementUpdate, const PseudoElementIdentifier &pseudoElementIdentifier) noexcept
   {
-    auto parentStyle = [&]() -> const RenderStyle *
+    auto parentStyle = [&]() -> const ComputedStyle *
     {
-      if (auto parentPseudoId = ParentPseudoElement(pseudoElementIdentifier.Type))
+      if (auto parentPseudoId = css::ParentPseudoElement(pseudoElementIdentifier.Type))
       {
         if (auto *parentPseudoStyle =
               elementUpdate.Style->GetCachedPseudoStyle(PseudoElementIdentifier {*parentPseudoId}))
@@ -890,9 +894,9 @@ namespace krys::web::css
 
   Maybe<StyleResolutionContext>
     StyleTreeResolver::MakeResolutionContextForInheritedFirstLine(const ElementStyleUpdate &elementUpdate,
-                                                                  const RenderStyle &inheritStyle) noexcept
+                                                                  const ComputedStyle &inheritStyle) noexcept
   {
-    auto *parentFirstLineStyle = inheritStyle.GetCachedPseudoStyle({PseudoElementType::FirstLine});
+    auto *parentFirstLineStyle = inheritStyle.GetCachedPseudoStyle({css::PseudoElementType::FirstLine});
     if (!parentFirstLineStyle)
     {
       return null;
@@ -904,7 +908,7 @@ namespace krys::web::css
                                    &_treeResolutionState};
   }
 
-  const RenderStyle *StyleTreeResolver::DocumentElementStyle() const noexcept
+  const ComputedStyle *StyleTreeResolver::DocumentElementStyle() const noexcept
   {
     if (_newDocumentElementStyle)
     {
@@ -916,7 +920,7 @@ namespace krys::web::css
       return _computedDocumentElementStyle.get();
     }
 
-    return _document->DocumentElement()->GetRenderStyle();
+    return _document->DocumentElement()->BoxStyle();
   }
 
   auto StyleTreeResolver::BoxGeneratingParent() const noexcept -> const Parent *
@@ -936,13 +940,13 @@ namespace krys::web::css
     krys_unreachable();
   }
 
-  const RenderStyle *StyleTreeResolver::ParentBoxStyle() const noexcept
+  const ComputedStyle *StyleTreeResolver::ParentBoxStyle() const noexcept
   {
     auto *parent = BoxGeneratingParent();
     return parent ? &parent->Style : nullptr;
   }
 
-  const RenderStyle *
+  const ComputedStyle *
     StyleTreeResolver::ParentBoxStyleForPseudoElement(const ElementStyleUpdate &elementUpdate) const noexcept
   {
     switch (elementUpdate.Style->Display())
@@ -960,16 +964,16 @@ namespace krys::web::css
     auto &element = styleable.Element;
     auto *currentStyle = element.RenderOrDisplayContentsStyle(styleable.PseudoElementIdentifier);
 
-    UniquePtr<RenderStyle> startingStyle;
+    UniquePtr<ComputedStyle> startingStyle;
 
-    auto *oldStyle = [&]() -> const RenderStyle *
+    auto *oldStyle = [&]() -> const ComputedStyle *
     {
       if (auto *styleBefore = BeforeResolutionStyle(element, styleable.PseudoElementIdentifier))
       {
         return styleBefore;
       }
 
-      if (resolvedStyle.Style->HasTransitions())
+      if (!resolvedStyle.Style->Transitions().IsInitial())
       {
         // https://drafts.csswg.org/css-transitions-2/#at-ruledef-starting-style
         // "If an element does not have a before-change style for a given style change event, the starting
@@ -993,17 +997,20 @@ namespace krys::web::css
         return;
       }
 
-      if (oldStyle && (oldStyle->HasTransitions() || resolvedStyle.Style->HasTransitions()))
+      if (oldStyle
+          && (!oldStyle->Transitions().IsInitial() || !resolvedStyle.Style->Transitions().IsInitial()))
       {
         UpdateCSSTransitions(styleable, *oldStyle, *resolvedStyle.Style, newStyleOriginatedAnimations);
       }
 
-      if ((oldStyle && oldStyle->HasScrollTimelines()) || resolvedStyle.Style->HasScrollTimelines())
+      if ((oldStyle && css::computed::HasScrollTimelines(*oldStyle))
+          || css::computed::HasScrollTimelines(*resolvedStyle.Style))
       {
         UpdateCSSScrollTimelines(styleable, oldStyle, *resolvedStyle.Style);
       }
 
-      if ((oldStyle && oldStyle->HasViewTimelines()) || resolvedStyle.Style->HasViewTimelines())
+      if ((oldStyle && css::computed::HasViewTimelines(*oldStyle))
+          || css::computed::HasViewTimelines(*resolvedStyle.Style))
       {
         UpdateCSSViewTimelines(styleable, oldStyle, *resolvedStyle.Style);
       }
@@ -1021,14 +1028,14 @@ namespace krys::web::css
       // define the after-change style to use CSS Animations as defined in the previous style change event. As
       // such, we update CSS Animations after CSS Transitions such that when CSS Transitions are updated the
       // CSS Animations data is the same as during the previous style change event.
-      if ((oldStyle && oldStyle->HasAnimations()) || resolvedStyle.Style->HasAnimations())
+      if ((oldStyle && !oldStyle->Animations().IsInitial()) || !resolvedStyle.Style->Animations().IsInitial())
       {
         UpdateCSSAnimations(styleable, oldStyle, *resolvedStyle.Style, resolutionContext,
                             newStyleOriginatedAnimations, isInDisplayNoneTree);
       }
     };
 
-    auto applyAnimations = [&]() -> Pair<UniquePtr<RenderStyle>, EnumSet<AnimationImpact>>
+    auto applyAnimations = [&]() -> Pair<UniquePtr<ComputedStyle>, EnumSet<AnimationImpact>>
     {
       if (hasUnresolvedAnchorPosition)
       {
@@ -1042,7 +1049,7 @@ namespace krys::web::css
         // we manually patch display to be the old value if:
         // 1. the old style's display is not none, and
         // 2. the new style has display: none and specifies a transition on display.
-        if (oldStyle && oldStyle->HasTransitions() && oldStyle->Display() != computed::Display::None
+        if (oldStyle && !oldStyle->Transitions().IsInitial() && oldStyle->Display() != computed::Display::None
             && StyleHasDisplayTransition(*newStyle) && newStyle->Display() == computed::Display::None)
         {
           newStyle->SetDisplay(oldStyle->Display());
@@ -1060,15 +1067,16 @@ namespace krys::web::css
       }
 
       auto previousLastStyleChangeEventStyle =
-        styleable.LastStyleChangeEventStyle() ? RenderStyle::ClonePtr(*styleable.LastStyleChangeEventStyle())
-                                              : nullptr;
+        styleable.LastStyleChangeEventStyle()
+          ? ComputedStyle::ClonePtr(*styleable.LastStyleChangeEventStyle())
+          : nullptr;
 
       // Record the style prior to applying animations for this style change event.
-      styleable.SetLastStyleChangeEventStyle(RenderStyle::ClonePtr(*resolvedStyle.Style));
+      styleable.SetLastStyleChangeEventStyle(ComputedStyle::ClonePtr(*resolvedStyle.Style));
 
       // Apply all keyframe effects to the new style.
       AnimatableCSSPropertySet animatedProperties;
-      auto animatedStyle = RenderStyle::ClonePtr(*resolvedStyle.Style);
+      auto animatedStyle = ComputedStyle::ClonePtr(*resolvedStyle.Style);
 
       auto animationImpact = styleable.ApplyKeyframeEffects(
         *animatedStyle, animatedProperties, previousLastStyleChangeEventStyle.get(), resolutionContext);
@@ -1188,7 +1196,7 @@ namespace krys::web::css
     return {krys::move(newStyle), changes, shouldRecompositeLayer, mayNeedRebuildRoot};
   }
 
-  UniquePtr<RenderStyle>
+  UniquePtr<ComputedStyle>
     StyleTreeResolver::ResolveStartingStyle(const ResolvedStyle &resolvedStyle, const Styleable &styleable,
                                             const StyleResolutionContext &resolutionContext) noexcept
   {
@@ -1209,7 +1217,7 @@ namespace krys::web::css
                                           resolutionContext);
   }
 
-  UniquePtr<RenderStyle> StyleTreeResolver::ResolveAfterChangeStyleForNonAnimated(
+  UniquePtr<ComputedStyle> StyleTreeResolver::ResolveAfterChangeStyleForNonAnimated(
     const ResolvedStyle &resolvedStyle, const Styleable &styleable,
     const StyleResolutionContext &resolutionContext) noexcept
   {
@@ -1244,16 +1252,16 @@ namespace krys::web::css
                                           PropertyCascade::NormalPropertyTypes(), null, resolutionContext);
   }
 
-  UniquePtr<RenderStyle> StyleTreeResolver::ResolveAgainInDifferentContext(
-    const ResolvedStyle &resolvedStyle, const Styleable &styleable, const RenderStyle &parentStyle,
+  UniquePtr<ComputedStyle> StyleTreeResolver::ResolveAgainInDifferentContext(
+    const ResolvedStyle &resolvedStyle, const Styleable &styleable, const ComputedStyle &parentStyle,
     EnumSet<PropertyCascade::PropertyType> properties,
     Maybe<StyleBuilderPositionTryFallback> &&positionTryFallback,
     const StyleResolutionContext &resolutionContext) noexcept
   {
     krys_debug_assert(resolvedStyle.MatchResult);
 
-    auto newStyle = RenderStyle::CreatePtr();
-    newStyle->InheritFrom(parentStyle);
+    auto newStyle = ComputedStyle::CreatePtr();
+    Inheritance::Inherit(*newStyle, parentStyle);
     newStyle->SetPseudoElementIdentifier(resolvedStyle.Style->GetPseudoElementIdentifier());
     newStyle->CopyPseudoElementBitsFrom(*resolvedStyle.Style);
 
@@ -1283,7 +1291,7 @@ namespace krys::web::css
     return newStyle;
   }
 
-  const RenderStyle &
+  const ComputedStyle &
     StyleTreeResolver::ParentAfterChangeStyle(const Styleable &styleable,
                                               const StyleResolutionContext &resolutionContext) const noexcept
   {
@@ -1298,7 +1306,7 @@ namespace krys::web::css
   }
 
   HashSet<AnimatableCSSProperty> StyleTreeResolver::ApplyCascadeAfterAnimation(
-    RenderStyle &animatedStyle, const AnimatableCSSPropertySet &animatedProperties,
+    ComputedStyle &animatedStyle, const AnimatableCSSPropertySet &animatedProperties,
     const AnimatableCSSPropertySet &transitioningProperties, const MatchResult &matchResult,
     const web::Element &element, const StyleResolutionContext &resolutionContext) noexcept
   {
@@ -1323,7 +1331,7 @@ namespace krys::web::css
     return styleBuilder.OverriddenAnimatedProperties();
   }
 
-  void StyleTreeResolver::PushParent(web::Element &element, const RenderStyle &style,
+  void StyleTreeResolver::PushParent(web::Element &element, const ComputedStyle &style,
                                      EnumSet<StyleChange> changes, DescendantsToResolve descendantsToResolve,
                                      IsInDisplayNoneTree isInDisplayNoneTree) noexcept
   {
@@ -1397,7 +1405,7 @@ namespace krys::web::css
   }
 
   auto StyleTreeResolver::DetermineResolutionType(const web::Element &element,
-                                                  const RenderStyle *existingStyle,
+                                                  const ComputedStyle *existingStyle,
                                                   DescendantsToResolve parentDescendantsToResolve,
                                                   EnumSet<StyleChange> parentChanges) noexcept
     -> Maybe<ResolutionType>
@@ -1444,17 +1452,17 @@ namespace krys::web::css
         return existingStyle ? ResolutionType::RebuildUsingExisting : ResolutionType::Full;
       case DescendantsToResolve::Children:
       {
-        auto canFastPathInherit = [&]
+        auto canInheritFastPath = [&]
         {
           if (parentChanges.contains(StyleChange::Inherited))
           {
             return false;
           }
-          if (!parentChanges.contains(StyleChange::FastPathInherited))
+          if (!parentChanges.contains(StyleChange::InheritedFastPath))
           {
             return false;
           }
-          if (!existingStyle || existingStyle->DisallowsFastPathInheritance())
+          if (!existingStyle || existingStyle->DisallowsInheritanceFastPath())
           {
             return false;
           }
@@ -1467,7 +1475,7 @@ namespace krys::web::css
           }
           return true;
         };
-        return canFastPathInherit() ? ResolutionType::FastPathInherit : ResolutionType::Full;
+        return canInheritFastPath() ? ResolutionType::InheritFastPath : ResolutionType::Full;
       }
       case DescendantsToResolve::All: return ResolutionType::Full;
       case DescendantsToResolve::ChildrenWithExplicitInherit:
@@ -1520,21 +1528,22 @@ namespace krys::web::css
     return false;
   }
 
-  static UniquePtr<RenderStyle>
-    CreateInheritedDisplayContentsStyleIfNeeded(const RenderStyle &parentElementStyle,
-                                                const RenderStyle *parentBoxStyle) noexcept
+  static UniquePtr<ComputedStyle>
+    CreateInheritedDisplayContentsStyleIfNeeded(const ComputedStyle &parentElementStyle,
+                                                const ComputedStyle *parentBoxStyle) noexcept
   {
     if (parentElementStyle.Display() != computed::Display::Contents)
     {
       return nullptr;
     }
-    if (parentBoxStyle && parentBoxStyle->InheritedEqual(parentElementStyle))
+    if (parentBoxStyle && parentBoxStyle->InheritedEqual(parentElementStyle)
+        && parentBoxStyle->InheritedEqualFastPath(parentElementStyle))
     {
       return nullptr;
     }
     // Compute style for imaginary unstyled <span> around the text node.
-    auto style = RenderStyle::CreatePtr();
-    style->InheritFrom(parentElementStyle);
+    auto style = ComputedStyle::CreatePtr();
+    Inheritance::Inherit(*style, parentElementStyle);
     return style;
   }
 
@@ -1580,7 +1589,8 @@ namespace krys::web::css
           {
             return true;
           }
-          if (!text->Renderer() && containsOnlyASCIIWhitespace && parent.Style.PreserveNewline())
+          if (!text->Renderer() && containsOnlyASCIIWhitespace
+              && css::PreservesNewlines(parent.Style.WhiteSpaceCollapse()))
           {
             // FIXME: This really needs to be done only when parent.style.preserveNewline() changes value.
             return true;
@@ -1658,7 +1668,7 @@ namespace krys::web::css
         }
         if (style && &element == _document->DocumentElement().get())
         {
-          _computedDocumentElementStyle = RenderStyle::ClonePtr(*style);
+          _computedDocumentElementStyle = ComputedStyle::ClonePtr(*style);
         }
         ClearNeedsStyleResolution(element);
       }
@@ -1699,7 +1709,7 @@ namespace krys::web::css
           HasLoadingStylesheet(_document->StyleScope(), element, !shouldIterateChildren);
       }
 
-      if (!parent.ResolvedFirstLineAndLetterChild && style && GeneratesBox(*style)
+      if (!parent.ResolvedFirstLineAndLetterChild && style && css::computed::GeneratesBox(style->Display())
           && SupportsFirstLineAndLetterPseudoElement(*style))
       {
         parent.ResolvedFirstLineAndLetterChild = true;
@@ -1723,7 +1733,7 @@ namespace krys::web::css
     PopParentsToDepth(1);
   }
 
-  const RenderStyle *StyleTreeResolver::ExistingStyle(const web::Element &element) noexcept
+  const ComputedStyle *StyleTreeResolver::ExistingStyle(const web::Element &element) noexcept
   {
     auto *style = element.RenderOrDisplayContentsStyle();
 
@@ -1766,7 +1776,7 @@ namespace krys::web::css
     _deferredDescendantResolutionStates.erase(it);
   }
 
-  auto StyleTreeResolver::UpdateStateForQueryContainer(web::Element &element, const RenderStyle *style,
+  auto StyleTreeResolver::UpdateStateForQueryContainer(web::Element &element, const ComputedStyle *style,
                                                        DescendantsToResolve &descendantsToResolve) noexcept
     -> LayoutInterleavingAction
   {
@@ -1948,10 +1958,10 @@ namespace krys::web::css
     return krys::move(_update);
   }
 
-  const RenderStyle *StyleTreeResolver::BeforeResolutionStyle(
+  const ComputedStyle *StyleTreeResolver::BeforeResolutionStyle(
     const web::Element &element, const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
-    auto resolvePseudoStyle = [&](const RenderStyle *style) -> const RenderStyle *
+    auto resolvePseudoStyle = [&](const ComputedStyle *style) -> const ComputedStyle *
     {
       if (!pseudoElementIdentifier)
       {
@@ -1982,12 +1992,12 @@ namespace krys::web::css
     }
     if (auto *style = element.RenderOrDisplayContentsStyle())
     {
-      it->second = CreateUnique<RenderStyle>(RenderStyle::CloneIncludingPseudoElements(*style));
+      it->second = CreateUnique<ComputedStyle>(ComputedStyle::CloneIncludingPseudoElements(*style));
     }
   }
 
   auto StyleTreeResolver::UpdateAnchorPositioningState(web::Element &element,
-                                                       const RenderStyle *style) noexcept
+                                                       const ComputedStyle *style) noexcept
     -> LayoutInterleavingAction
   {
     if (!style)
@@ -1995,7 +2005,7 @@ namespace krys::web::css
       return LayoutInterleavingAction::None;
     }
 
-    auto update = [&](const RenderStyle *style)
+    auto update = [&](const ComputedStyle *style)
     {
       if (!style)
       {
@@ -2006,8 +2016,8 @@ namespace krys::web::css
     };
 
     update(style);
-    update(style->GetCachedPseudoStyle({PseudoElementType::Before}));
-    update(style->GetCachedPseudoStyle({PseudoElementType::After}));
+    update(style->GetCachedPseudoStyle({css::PseudoElementType::Before}));
+    update(style->GetCachedPseudoStyle({css::PseudoElementType::After}));
 
     auto needsInterleavedLayout = HasUnresolvedAnchorPosition({element, null});
     if (needsInterleavedLayout)
@@ -2050,7 +2060,7 @@ namespace krys::web::css
       return;
     }
 
-    if (!resolvedStyle.Style->HasOutOfFlowPosition())
+    if (!css::IsOutOfFlow(resolvedStyle.Style->Position()))
     {
       return;
     }
@@ -2065,14 +2075,14 @@ namespace krys::web::css
 
     auto generatePositionOptions = [&]
     {
-      ResolvedStyle clonedResolvedStyle {.Style = RenderStyle::ClonePtr(*resolvedStyle.Style),
+      ResolvedStyle clonedResolvedStyle {.Style = ComputedStyle::ClonePtr(*resolvedStyle.Style),
                                          .Relations = {},
                                          .MatchResult = resolvedStyle.MatchResult};
       PositionOptions options {.OriginalResolvedStyle = krys::move(clonedResolvedStyle)};
 
       auto scrollContainerSizeOnGeneration = ScrollContainerSizeForPositionOptions(styleable);
       options.OptionStyles.push_back(
-        {RenderStyle::ClonePtr(*resolvedStyle.Style), null, scrollContainerSizeOnGeneration});
+        {ComputedStyle::ClonePtr(*resolvedStyle.Style), null, scrollContainerSizeOnGeneration});
 
       size_t i = 0;
       for (const auto &fallback : resolvedStyle.Style->PositionTryFallbacks())
@@ -2104,7 +2114,7 @@ namespace krys::web::css
     _positionOptions.emplace(krys::move(positionOptionsKey), krys::move(options));
   }
 
-  UniquePtr<RenderStyle>
+  UniquePtr<ComputedStyle>
     StyleTreeResolver::GeneratePositionOption(const computed::PositionTryFallback &fallback,
                                               const ResolvedStyle &resolvedStyle, const Styleable &styleable,
                                               const StyleResolutionContext &resolutionContext) noexcept
@@ -2156,18 +2166,18 @@ namespace krys::web::css
                                           resolutionContext);
   }
 
-  const RenderStyle &StyleTreeResolver::PositionOptions::OriginalStyle() const noexcept
+  const ComputedStyle &StyleTreeResolver::PositionOptions::OriginalStyle() const noexcept
   {
     krys_debug_assert(!OptionStyles.empty());
     krys_debug_assert(OptionStyles[0].Style);
     return *OptionStyles[0].Style;
   }
 
-  UniquePtr<RenderStyle> StyleTreeResolver::PositionOptions::CurrentOption() const noexcept
+  UniquePtr<ComputedStyle> StyleTreeResolver::PositionOptions::CurrentOption() const noexcept
   {
     krys_debug_assert(Index < OptionStyles.size());
     krys_debug_assert(OptionStyles[Index].Style);
-    return RenderStyle::ClonePtr(*OptionStyles[Index].Style);
+    return ComputedStyle::ClonePtr(*OptionStyles[Index].Style);
   }
 
   void StyleTreeResolver::SortPositionOptionsIfNeeded(PositionOptions &options,
@@ -2285,7 +2295,7 @@ namespace krys::web::css
 
       options.Chosen = true;
       options.Index = 0;
-      return ResolvedStyle {RenderStyle::ClonePtr(options.OriginalStyle())};
+      return ResolvedStyle {ComputedStyle::ClonePtr(options.OriginalStyle())};
     }
 
     // On the first try, we force apply the original style (which _could_ be different from the existing
@@ -2358,7 +2368,8 @@ namespace krys::web::css
     return ResolvedStyle {options.CurrentOption()};
   }
 
-  void StyleTreeResolver::UpdateForPositionVisibility(RenderStyle &style, const Styleable &styleable) noexcept
+  void StyleTreeResolver::UpdateForPositionVisibility(ComputedStyle &style,
+                                                      const Styleable &styleable) noexcept
   {
     if (!HasResolvedAnchorPosition(styleable))
     {
@@ -2430,8 +2441,8 @@ namespace krys::web::css
            && it->second->Stage >= AnchorPositionResolutionStage::Resolved;
   }
 
-  void StyleTreeResolver::CollectChangedAnchorNames(const RenderStyle &newStyle,
-                                                    const RenderStyle *currentStyle) noexcept
+  void StyleTreeResolver::CollectChangedAnchorNames(const ComputedStyle &newStyle,
+                                                    const ComputedStyle *currentStyle) noexcept
   {
     // A changed anchor name is either a name being added, a name being removed, or a name whose
     // interpretation changes. This may change which elements get anchored to it.
@@ -2439,7 +2450,7 @@ namespace krys::web::css
     if (!currentStyle || currentStyle->AnchorNames() != newStyle.AnchorNames())
     {
       // This could check which individual names differ but usually there is just one.
-      auto addChanged = [&](const RenderStyle &style)
+      auto addChanged = [&](const ComputedStyle &style)
       {
         for (const auto &name : style.AnchorNames())
         {
@@ -2457,7 +2468,7 @@ namespace krys::web::css
     // there is an existing style.
     if (currentStyle && currentStyle->AnchorScope() != newStyle.AnchorScope())
     {
-      auto addChanged = [&](const RenderStyle &style)
+      auto addChanged = [&](const ComputedStyle &style)
       {
         switch (style.AnchorScope().Type)
         {

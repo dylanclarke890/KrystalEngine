@@ -13,7 +13,7 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
@@ -96,10 +96,10 @@ namespace krys::web::css::tests
     auto red = Parse(u8"red");
     REQUIRE(red);
     REQUIRE(red->Keyword());
-    CHECK(red->Keyword()->Value == ValueId::Red);
+    CHECK(red->Keyword()->Value == KeywordId::Red);
 
-    CHECK(Parse(u8"currentcolor").value().Keyword()->Value == ValueId::Currentcolor);
-    CHECK(Parse(u8"Canvas").value().Keyword()->Value == ValueId::Canvas);
+    CHECK(Parse(u8"currentcolor").value().Keyword()->Value == KeywordId::Currentcolor);
+    CHECK(Parse(u8"Canvas").value().Keyword()->Value == KeywordId::Canvas);
     CHECK_FALSE(Parse(u8"foo"));
 
     SECTION("Allowed colour types")
@@ -116,12 +116,12 @@ namespace krys::web::css::tests
       CHECK(Parse(u8"-webkit-focus-ring-color", {.Context = ParserContext {ParserMode::HTMLQuirks}}));
       CHECK(Parse(u8"-webkit-focus-ring-color", {.Context = ParserContext {ParserMode::UASheet}}));
 
+      CHECK_FALSE(IsColorKeywordAllowed(KeywordId::InternalDocumentTextColor,
+                                        ParserContext {ParserMode::HTMLStandard}));
       CHECK_FALSE(
-        IsColorKeywordAllowed(ValueId::InternalDocumentTextColor, ParserContext {ParserMode::HTMLStandard}));
-      CHECK_FALSE(
-        IsColorKeywordAllowed(ValueId::InternalDocumentTextColor, ParserContext {ParserMode::HTMLQuirks}));
-      CHECK(IsColorKeywordAllowed(ValueId::InternalDocumentTextColor, ParserContext {ParserMode::UASheet}));
-      CHECK(IsColorKeywordAllowed(ValueId::Red, ParserContext {ParserMode::HTMLStandard}));
+        IsColorKeywordAllowed(KeywordId::InternalDocumentTextColor, ParserContext {ParserMode::HTMLQuirks}));
+      CHECK(IsColorKeywordAllowed(KeywordId::InternalDocumentTextColor, ParserContext {ParserMode::UASheet}));
+      CHECK(IsColorKeywordAllowed(KeywordId::Red, ParserContext {ParserMode::HTMLStandard}));
     }
   }
 
@@ -378,7 +378,7 @@ namespace krys::web::css::tests
     PropertyParserState propertyState {.Context = context};
     auto mixed = ConsumeColorRaw(tokens, propertyState, {}, state);
     CHECK(Bytes(mixed) == SRGBA<uint8> {128, 128, 128});
-    CHECK(tokens.Peek().ValueId() == ValueId::Red);
+    CHECK(tokens.Peek().KeywordId() == KeywordId::Red);
   }
 
   TEST_CASE("Colour parsing(<color-interpolation-method>)", "[CSS][Properties][Consumers][Color]")
@@ -448,8 +448,8 @@ namespace krys::web::css::tests
       auto value = parse(u8"currentcolor");
       REQUIRE(value);
       REQUIRE(value->TryGet<specified::Color>());
-      CHECK(value->Get<specified::Color>().Keyword() == specified::KeywordColor {ValueId::Currentcolor});
-      CHECK(value->ValueId() == ValueId::Currentcolor);
+      CHECK(value->Get<specified::Color>().Keyword() == specified::KeywordColor {KeywordId::Currentcolor});
+      CHECK(value->KeywordId() == KeywordId::Currentcolor);
       CHECK(CssText(*value) == "currentcolor");
     }
 
@@ -458,7 +458,7 @@ namespace krys::web::css::tests
       auto hex = parse(u8"#ff8000");
       REQUIRE(hex);
       CHECK(hex->Get<specified::Color>().IsResolved());
-      CHECK_FALSE(hex->IsValueId());
+      CHECK_FALSE(hex->IsKeywordId());
       CHECK(CssText(*hex) == "rgb(255, 128, 0)");
       CHECK(CssText(*parse(u8"rgb(0 128 255)")) == "rgb(0, 128, 255)");
     }

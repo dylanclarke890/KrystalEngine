@@ -3,6 +3,7 @@
 #include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Fonts/FontFaceSet.hpp"
@@ -10,7 +11,6 @@
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResource.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include <filesystem>
 #include <string>
 
@@ -49,7 +49,7 @@ namespace krys::web::css::tests
     KRYS_NODISCARD Ref<const Font> PrimaryFont(PageInFrameFixture &fixture, DOMStringView id) noexcept
     {
       (void)fixture.Document->UpdateLayout();
-      auto *style = fixture.ById(id).GetRenderStyle();
+      auto *style = fixture.ById(id).BoxStyle();
       REQUIRE(style);
       return style->GetFontCascade().PrimaryFont();
     }
@@ -58,7 +58,7 @@ namespace krys::web::css::tests
     KRYS_NODISCARD const Font &GlyphFont(PageInFrameFixture &fixture, DOMStringView id) noexcept
     {
       (void)fixture.Document->UpdateLayout();
-      auto *style = fixture.ById(id).GetRenderStyle();
+      auto *style = fixture.ById(id).BoxStyle();
       REQUIRE(style);
       auto glyphData = style->GetFontCascade().GlyphDataForCharacter(U'X', false);
       REQUIRE(glyphData.Font);

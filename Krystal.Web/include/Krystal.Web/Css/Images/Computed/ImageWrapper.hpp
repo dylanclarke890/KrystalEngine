@@ -30,14 +30,14 @@
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web::css::lerp
 {
   struct Context;
-}
-
-namespace krys::web
-{
-  class RenderStyle;
 }
 
 namespace krys::web::css::computed
@@ -59,7 +59,7 @@ namespace krys::web::css::traits
   template <>
   struct Serialise<computed::ImageWrapper>
   {
-    void operator()(StringBuilder &, const computed::ImageWrapper &, const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::ImageWrapper &, const ComputedStyle &) noexcept;
   };
 
   template <>

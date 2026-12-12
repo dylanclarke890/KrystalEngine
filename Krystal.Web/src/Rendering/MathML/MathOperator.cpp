@@ -29,11 +29,12 @@
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Text/Glyph.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -93,7 +94,8 @@ namespace krys::web
       {0x222B, 0x2320, 0x23AE, 0x2321, 0x0},  // integral sign
     }};
 
-    KRYS_NODISCARD GlyphData GlyphDataForCodePointOrFallbackGlyph(const RenderStyle &style, char32 codePoint,
+    KRYS_NODISCARD GlyphData GlyphDataForCodePointOrFallbackGlyph(const css::ComputedStyle &style,
+                                                                  char32 codePoint,
                                                                   text::Glyph fallbackGlyph) noexcept
     {
       if (codePoint)
@@ -125,14 +127,15 @@ namespace krys::web
     }};
   }
 
-  void MathOperator::SetOperator(const RenderStyle &style, char32 baseCharacter, Type operatorType) noexcept
+  void MathOperator::SetOperator(const css::ComputedStyle &style, char32 baseCharacter,
+                                 Type operatorType) noexcept
   {
     _baseCharacter = baseCharacter;
     _operatorType = operatorType;
     Reset(style);
   }
 
-  void MathOperator::Reset(const RenderStyle &style) noexcept
+  void MathOperator::Reset(const css::ComputedStyle &style) noexcept
   {
     _stretchType = StretchType::Unstretched;
     _maxPreferredWidth = 0;
@@ -169,7 +172,7 @@ namespace krys::web
     return _operatorType == Type::VerticalOperator ? _ascent + _descent : _width;
   }
 
-  bool MathOperator::GetGlyph(const RenderStyle &style, char32 character, GlyphData &glyph) noexcept
+  bool MathOperator::GetGlyph(const css::ComputedStyle &style, char32 character, GlyphData &glyph) noexcept
   {
     const auto &fontCascade = style.GetFontCascade();
     glyph = fontCascade.GlyphDataForCharacter(character, style.GetWritingMode().IsBidiRTL());
@@ -186,7 +189,7 @@ namespace krys::web
     GetAscentAndDescentForGlyph(sizeVariant, _ascent, _descent);
   }
 
-  void MathOperator::SetGlyphAssembly(const RenderStyle &style,
+  void MathOperator::SetGlyphAssembly(const css::ComputedStyle &style,
                                       const GlyphAssemblyData &assemblyData) noexcept
   {
     krys_debug_assert(_operatorType == Type::VerticalOperator || _operatorType == Type::HorizontalOperator);
@@ -225,7 +228,7 @@ namespace krys::web
   }
 
   void MathOperator::GetMathVariantsWithFallback(
-    const RenderStyle &style, bool isVertical, List<text::Glyph> &sizeVariants,
+    const css::ComputedStyle &style, bool isVertical, List<text::Glyph> &sizeVariants,
     List<OpenTypeMathData::AssemblyPart> &assemblyParts) const noexcept
   {
     // In general, we first try and find contruction for the base glyph.
@@ -265,7 +268,7 @@ namespace krys::web
     }
   }
 
-  void MathOperator::CalculateDisplayStyleLargeOperator(const RenderStyle &style) noexcept
+  void MathOperator::CalculateDisplayStyleLargeOperator(const css::ComputedStyle &style) noexcept
   {
     krys_debug_assert(_operatorType == Type::DisplayOperator);
 
@@ -429,7 +432,7 @@ namespace krys::web
     return true;
   }
 
-  void MathOperator::CalculateStretchyData(const RenderStyle &style, bool calculateMaxPreferredWidth,
+  void MathOperator::CalculateStretchyData(const css::ComputedStyle &style, bool calculateMaxPreferredWidth,
                                            LayoutUnit targetSize) noexcept
   {
     krys_debug_assert(_operatorType == Type::VerticalOperator || _operatorType == Type::HorizontalOperator);
@@ -561,7 +564,7 @@ namespace krys::web
     SetGlyphAssembly(style, assemblyData);
   }
 
-  void MathOperator::StretchTo(const RenderStyle &style, LayoutUnit targetSize) noexcept
+  void MathOperator::StretchTo(const css::ComputedStyle &style, LayoutUnit targetSize) noexcept
   {
     krys_debug_assert(_operatorType == Type::VerticalOperator || _operatorType == Type::HorizontalOperator);
     CalculateStretchyData(style, false, targetSize);
@@ -635,7 +638,7 @@ namespace krys::web
     return glyphPaintRect;
   }
 
-  void MathOperator::FillWithVerticalExtensionGlyph(const RenderStyle &style, PaintInfo &info,
+  void MathOperator::FillWithVerticalExtensionGlyph(const css::ComputedStyle &style, PaintInfo &info,
                                                     const LayoutPoint &from, const LayoutPoint &to) noexcept
   {
     krys_debug_assert(_operatorType == Type::VerticalOperator);
@@ -688,7 +691,7 @@ namespace krys::web
     }
   }
 
-  void MathOperator::FillWithHorizontalExtensionGlyph(const RenderStyle &style, PaintInfo &info,
+  void MathOperator::FillWithHorizontalExtensionGlyph(const css::ComputedStyle &style, PaintInfo &info,
                                                       const LayoutPoint &from, const LayoutPoint &to) noexcept
   {
     krys_debug_assert(_operatorType == Type::HorizontalOperator);
@@ -740,7 +743,7 @@ namespace krys::web
     }
   }
 
-  void MathOperator::PaintVerticalGlyphAssembly(const RenderStyle &style, PaintInfo &info,
+  void MathOperator::PaintVerticalGlyphAssembly(const css::ComputedStyle &style, PaintInfo &info,
                                                 const LayoutPoint &paintOffset) noexcept
   {
     krys_debug_assert(_operatorType == Type::VerticalOperator);
@@ -798,7 +801,7 @@ namespace krys::web
     }
   }
 
-  void MathOperator::PaintHorizontalGlyphAssembly(const RenderStyle &style, PaintInfo &info,
+  void MathOperator::PaintHorizontalGlyphAssembly(const css::ComputedStyle &style, PaintInfo &info,
                                                   const LayoutPoint &paintOffset) noexcept
   {
     krys_debug_assert(_operatorType == Type::HorizontalOperator);
@@ -851,11 +854,11 @@ namespace krys::web
     }
   }
 
-  void MathOperator::Paint(const RenderStyle &style, PaintInfo &info, const LayoutPoint &paintOffset,
+  void MathOperator::Paint(const css::ComputedStyle &style, PaintInfo &info, const LayoutPoint &paintOffset,
                            float deviceScaleFactor) noexcept
   {
     if (info.Context().PaintingDisabled() || info.Phase != PaintPhase::Foreground
-        || style.UsedVisibility() != css::computed::Visibility::Visible)
+        || css::used::Visibility(style) != css::computed::Visibility::Visible)
     {
       return;
     }

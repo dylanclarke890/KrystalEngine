@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
@@ -33,11 +34,10 @@
 #include "Krystal.Web/Rendering/ReferencedSVGResources.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
-  RenderLayerModelObject::RenderLayerModelObject(Type type, Element &element, RenderStyle &&style,
+  RenderLayerModelObject::RenderLayerModelObject(Type type, Element &element, css::ComputedStyle &&style,
                                                  EnumSet<TypeFlag> baseTypeFlags,
                                                  TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderElement(type, element, krys::move(style), baseTypeFlags | TypeFlag::IsLayerModelObject,
@@ -46,7 +46,7 @@ namespace krys::web
     krys_debug_assert(IsRenderLayerModelObject());
   }
 
-  RenderLayerModelObject::RenderLayerModelObject(Type type, Document &document, RenderStyle &&style,
+  RenderLayerModelObject::RenderLayerModelObject(Type type, Document &document, css::ComputedStyle &&style,
                                                  EnumSet<TypeFlag> baseTypeFlags,
                                                  TypeSpecificFlags typeSpecificFlags) noexcept
       : RenderElement(type, document, krys::move(style), baseTypeFlags | TypeFlag::IsLayerModelObject,
@@ -72,7 +72,7 @@ namespace krys::web
   {
     if (IsPositioned())
     {
-      if (Style().HasViewportConstrainedPosition())
+      if (css::IsViewportConstrained(Style().Position()))
       {
         View().FrameView().RemoveViewportConstrainedObject(*this);
       }
@@ -98,7 +98,7 @@ namespace krys::web
   }
 
   void RenderLayerModelObject::StyleWillChange(css::StyleDifference diff,
-                                               const RenderStyle &newStyle) noexcept
+                                               const css::ComputedStyle &newStyle) noexcept
   {
     s_wasFloating = IsFloating();
     s_hadLayer = HasLayer();
@@ -134,7 +134,8 @@ namespace krys::web
     RenderElement::StyleWillChange(diff, newStyle);
   }
 
-  void RenderLayerModelObject::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderLayerModelObject::StyleDidChange(css::StyleDifference diff,
+                                              const css::ComputedStyle *oldStyle) noexcept
   {
     UpdateFromStyle();
     RenderElement::StyleDidChange(diff, oldStyle);
@@ -155,9 +156,12 @@ namespace krys::web
     // Position changes and other types of display changes are handled elsewhere.
     if ((oldStyle && IsOutOfFlowPositioned() && Parent() && (Parent() != ContainingBlock()))
         && (Style().Position() == oldStyle->Position())
-        && (Style().IsOriginalDisplayInlineType() != oldStyle->IsOriginalDisplayInlineType())
-        && ((Style().IsOriginalDisplayBlockType()) || (Style().IsOriginalDisplayInlineType()))
-        && ((oldStyle->IsOriginalDisplayBlockType()) || (oldStyle->IsOriginalDisplayInlineType())))
+        && (css::computed::IsInlineType(Style().OriginalDisplay())
+            != css::computed::IsInlineType(oldStyle->OriginalDisplay()))
+        && (css::computed::IsBlockType(Style().OriginalDisplay())
+            || css::computed::IsInlineType(Style().OriginalDisplay()))
+        && (css::computed::IsBlockType(oldStyle->OriginalDisplay())
+            || css::computed::IsInlineType(oldStyle->OriginalDisplay())))
     {
       Parent()->SetChildNeedsLayout();
     }
@@ -184,7 +188,7 @@ namespace krys::web
     }
     else if (Layer() && Layer()->Parent())
     {
-      if (oldStyle && oldStyle->HasBlendMode())
+      if (oldStyle && oldStyle->BlendMode() != krys::BlendMode::Normal)
       {
         Layer()->WillRemoveChildWithBlendMode();
       }
@@ -219,8 +223,8 @@ namespace krys::web
       }
     }
 
-    bool newStyleIsViewportConstrained = Style().HasViewportConstrainedPosition();
-    bool oldStyleIsViewportConstrained = oldStyle && oldStyle->HasViewportConstrainedPosition();
+    bool newStyleIsViewportConstrained = css::IsViewportConstrained(Style().Position());
+    bool oldStyleIsViewportConstrained = oldStyle && css::IsViewportConstrained(oldStyle->Position());
     if (newStyleIsViewportConstrained != oldStyleIsViewportConstrained)
     {
       if (newStyleIsViewportConstrained && Layer())
@@ -284,7 +288,8 @@ namespace krys::web
     }
   }
 
-  void RenderLayerModelObject::ApplyTransform(TransformationMatrix &transform, const RenderStyle &style,
+  void RenderLayerModelObject::ApplyTransform(TransformationMatrix &transform,
+                                              const css::ComputedStyle &style,
                                               const RectF &boundingBox) const noexcept
   {
     // FIXME: Shouldn't this be using Style::TransformResolver::individualTransformOperations?

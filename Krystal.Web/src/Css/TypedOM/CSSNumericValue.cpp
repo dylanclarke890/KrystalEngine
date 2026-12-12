@@ -610,8 +610,8 @@ namespace krys::web
       case css::TokenType::Function:
       {
         auto functionId = componentValueRange.Peek().FunctionId();
-        if (functionId == css::ValueId::Calc || functionId == css::ValueId::Min
-            || functionId == css::ValueId::Max || functionId == css::ValueId::Clamp)
+        if (functionId == css::KeywordId::Calc || functionId == css::KeywordId::Min
+            || functionId == css::KeywordId::Max || functionId == css::KeywordId::Clamp)
         {
           // FIXME: The spec is unclear on what context to use when parsing in CSSNumericValue so for the
           // time-being, we use `NumericKind::LengthPercentage`, as it is the most permissive.

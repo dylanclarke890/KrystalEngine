@@ -26,8 +26,11 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
@@ -36,7 +39,6 @@
 #include "Krystal.Web/Rendering/GeneratedContent/CounterNode.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -77,7 +79,7 @@ namespace krys::web
       {
         if (auto *style = ancestor->ExistingComputedStyle())
         {
-          if (style->UsedContain().contains(css::computed::ContainValue::Style))
+          if (css::used::Contain(*style).contains(css::computed::ContainValue::Style))
           {
             break;
           }
@@ -165,7 +167,7 @@ namespace krys::web
         parent = PreviousSiblingOrParentElement(*parent);
       }
       if (parent && parent->Renderer()
-          && parent->Renderer()->Style().UsedContain().contains(css::computed::ContainValue::Style))
+          && css::used::Contain(parent->Renderer()->Style()).contains(css::computed::ContainValue::Style))
       {
         return nullptr;
       }
@@ -209,14 +211,14 @@ namespace krys::web
       return next ? next->Renderer() : nullptr;
     }
 
-    KRYS_NODISCARD CounterDirectives ListItemCounterDirectives(RenderElement &renderer) noexcept
+    KRYS_NODISCARD css::computed::CounterEffects ListItemCounterEffects(RenderElement &renderer) noexcept
     {
       if (auto *item = DynamicDowncast<RenderListItem>(renderer))
       {
         return {
-          .ResetValue = null,
-          .IncrementValue = item->IsInReversedOrderedList() ? -1 : 1,
-          .SetValue = null,
+          .Reset = null,
+          .Increment = item->IsInReversedOrderedList() ? -1 : 1,
+          .Set = null,
         };
       }
       if (auto *element = renderer.GetElement())
@@ -225,17 +227,17 @@ namespace krys::web
         if (auto *list = htmlElement ? DynamicDowncast<HTMLOListElement>(*htmlElement) : nullptr)
         {
           return {
-            .ResetValue = list->StartValue(),
-            .IncrementValue = list->IsReversed() ? 1 : -1,
-            .SetValue = null,
+            .Reset = list->StartValue(),
+            .Increment = list->IsReversed() ? 1 : -1,
+            .Set = null,
           };
         }
         if (IsHTMLListElement(*element))
         {
           return {
-            .ResetValue = 0,
-            .IncrementValue = null,
-            .SetValue = null,
+            .Reset = 0,
+            .Increment = null,
+            .Set = null,
           };
         }
       }
@@ -264,9 +266,9 @@ namespace krys::web
       {
         switch (*pseudoElementType)
         {
-          case PseudoElementType::Before:
-          case PseudoElementType::After:  break;
-          default:                        return null; // Counters are forbidden from all other pseudo elements.
+          case css::PseudoElementType::Before:
+          case css::PseudoElementType::After:  break;
+          default:                             return null; // Counters are forbidden from all other pseudo elements.
         }
       }
       else
@@ -279,52 +281,51 @@ namespace krys::web
         }
       }
 
-      auto directives = style.GetCounterDirectives().DirectivesFor(identifier.View());
+      auto directives = style.GetCounters().EffectsOn(identifier.View());
 
       if (identifier == u8"list-item")
       {
-        auto itemDirectives = ListItemCounterDirectives(renderer);
-        if (!directives.ResetValue)
+        auto itemDirectives = ListItemCounterEffects(renderer);
+        if (!directives.Reset)
         {
-          directives.ResetValue = itemDirectives.ResetValue;
+          directives.Reset = itemDirectives.Reset;
         }
-        if (!directives.IncrementValue)
+        if (!directives.Increment)
         {
-          directives.IncrementValue = itemDirectives.IncrementValue;
+          directives.Increment = itemDirectives.Increment;
         }
-        if (!directives.SetValue)
+        if (!directives.Set)
         {
-          directives.SetValue = itemDirectives.SetValue;
+          directives.Set = itemDirectives.Set;
         }
       }
 
       EnumSet<CounterNode::Type> type;
 
-      if (directives.SetValue)
+      if (directives.Set)
       {
         type.Add(CounterNode::Type::Set);
       }
-      if (directives.ResetValue)
+      if (directives.Reset)
       {
         type.Add(CounterNode::Type::Reset);
       }
-      if (directives.IncrementValue)
+      if (directives.Increment)
       {
         type.Add(CounterNode::Type::Increment);
       }
 
-      if (directives.SetValue)
+      if (directives.Set)
       {
-        return CounterPlan {type, *directives.SetValue};
+        return CounterPlan {type, *directives.Set};
       }
-      if (directives.ResetValue)
+      if (directives.Reset)
       {
-        return CounterPlan {
-          type, SaturatedSum<int32>(*directives.ResetValue, directives.IncrementValue.value_or(0))};
+        return CounterPlan {type, SaturatedSum<int32>(*directives.Reset, directives.Increment.value_or(0))};
       }
-      if (directives.IncrementValue)
+      if (directives.Increment)
       {
-        return CounterPlan {type, *directives.IncrementValue};
+        return CounterPlan {type, *directives.Increment};
       }
       return null;
     }
@@ -372,7 +373,7 @@ namespace krys::web
         RenderElement *current = currentRenderer;
         while (current && !current->HasCounterNodeMap())
         {
-          if (!current->Style().GetCounterDirectives().IsEmpty())
+          if (!current->Style().GetCounters().IsEmpty())
           {
             previousRenderers.push_back(current);
           }
@@ -676,7 +677,8 @@ namespace krys::web
           return;
         }
         auto containerStyle = beforeAfterContainer->Style().GetPseudoElementType();
-        if (containerStyle == PseudoElementType::Before || containerStyle == PseudoElementType::After)
+        if (containerStyle == css::PseudoElementType::Before
+            || containerStyle == css::PseudoElementType::After)
         {
           break;
         }
@@ -726,11 +728,10 @@ namespace krys::web
     // will be called.
   }
 
-  void RenderCounter::RendererStyleChanged(RenderElement &renderer, const RenderStyle *oldStyle,
-                                           const RenderStyle &newStyle) noexcept
+  void RenderCounter::RendererStyleChanged(RenderElement &renderer, const css::ComputedStyle *oldStyle,
+                                           const css::ComputedStyle &newStyle) noexcept
   {
-    if ((!oldStyle || oldStyle->GetCounterDirectives().IsEmpty())
-        && newStyle.GetCounterDirectives().IsEmpty())
+    if ((!oldStyle || oldStyle->GetCounters().IsEmpty()) && newStyle.GetCounters().IsEmpty())
     {
       return;
     }
@@ -738,8 +739,9 @@ namespace krys::web
     RendererStyleChangedSlowCase(renderer, oldStyle, newStyle);
   }
 
-  void RenderCounter::RendererStyleChangedSlowCase(RenderElement &renderer, const RenderStyle *oldStyle,
-                                                   const RenderStyle &newStyle) noexcept
+  void RenderCounter::RendererStyleChangedSlowCase(RenderElement &renderer,
+                                                   const css::ComputedStyle *oldStyle,
+                                                   const css::ComputedStyle &newStyle) noexcept
   {
     Element *element = renderer.GeneratingElement();
     if (!element || !element->Renderer())
@@ -747,14 +749,14 @@ namespace krys::web
       return; // cannot have generated content or if it can have, it will be handled during attaching
     }
 
-    const auto &newDirectives = newStyle.GetCounterDirectives();
-    if (!oldStyle || oldStyle->GetCounterDirectives().IsEmpty() || newDirectives.IsEmpty())
+    const auto &newDirectives = newStyle.GetCounters();
+    if (!oldStyle || oldStyle->GetCounters().IsEmpty() || newDirectives.IsEmpty())
     {
       if (renderer.HasCounterNodeMap())
       {
         RenderCounter::DestroyCounterNodes(renderer);
       }
-      for (const auto &name : newDirectives.CounterNames())
+      for (const auto &name : newDirectives.Names())
       {
         // We must create this node here, because the added node may be a node with no display such as
         // as those created by the increment or reset directives and the re-layout that will happen will
@@ -764,14 +766,14 @@ namespace krys::web
       return;
     }
 
-    const auto &oldDirectives = oldStyle->GetCounterDirectives();
-    const auto oldNames = oldDirectives.CounterNames();
-    const auto newNames = newDirectives.CounterNames();
+    const auto &oldDirectives = oldStyle->GetCounters();
+    const auto oldNames = oldDirectives.Names();
+    const auto newNames = newDirectives.Names();
     for (const auto &name : newNames)
     {
       if (std::ranges::contains(oldNames, name))
       {
-        if (oldDirectives.DirectivesFor(name.View()) == newDirectives.DirectivesFor(name.View()))
+        if (oldDirectives.EffectsOn(name.View()) == newDirectives.EffectsOn(name.View()))
         {
           continue;
         }

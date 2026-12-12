@@ -95,7 +95,7 @@ namespace krys::web::css::specified::calc::tests
 
   TEST_CASE("TreeSerialisation(leaves without calc)", "[CSS][Calc][TreeSerialisation]")
   {
-    CHECK(SerialiseTree(Child {Symbol {.Id = ValueId::R, .Unit = UnitType::Number}}) == u8"calc(r)");
+    CHECK(SerialiseTree(Child {Symbol {.Id = KeywordId::R, .Unit = UnitType::Number}}) == u8"calc(r)");
     CHECK(SerialiseTree(Child {SiblingIndex {}}) == u8"sibling-index()");
     CHECK(SerialiseTree(Child {SiblingCount {}}) == u8"sibling-count()");
 
@@ -126,7 +126,7 @@ namespace krys::web::css::specified::calc::tests
           == u8"random(fixed 0.5, 1px, 5px)");
 
     CHECK(SerialiseTree(OperationNode(Anchor {
-            .ElementName = u8"--a", .Side = AnchorSide {ValueId::Top}, .Fallback = Num(4.0, UnitType::px)}))
+            .ElementName = u8"--a", .Side = AnchorSide {KeywordId::Top}, .Fallback = Num(4.0, UnitType::px)}))
           == u8"anchor(--a top, 4px)");
     CHECK(SerialiseTree(
             OperationNode(Anchor {.ElementName = null, .Side = AnchorSide {Num(50.0, UnitType::Percentage)}}))

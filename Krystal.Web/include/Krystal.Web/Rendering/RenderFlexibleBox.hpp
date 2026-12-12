@@ -37,6 +37,8 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
 #include "Krystal.Web/Rendering/Iterators/OrderIterator.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 
@@ -73,7 +75,7 @@ namespace krys::web
 
       KRYS_NODISCARD LayoutUnit FlexedMarginBoxSize() const noexcept;
 
-      KRYS_NODISCARD const RenderStyle &Style() const noexcept;
+      KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept;
 
       KRYS_NODISCARD LayoutUnit ConstrainSizeByMinMax(LayoutUnit size) const noexcept;
 
@@ -163,9 +165,9 @@ namespace krys::web
     Maybe<bool> _hasFlexFormattingContextLayout;
 
   public:
-    RenderFlexibleBox(Type type, Element &element, RenderStyle &&style) noexcept;
+    RenderFlexibleBox(Type type, Element &element, css::ComputedStyle &&style) noexcept;
 
-    RenderFlexibleBox(Type type, Document &document, RenderStyle &&style) noexcept;
+    RenderFlexibleBox(Type type, Document &document, css::ComputedStyle &&style) noexcept;
 
     ~RenderFlexibleBox() noexcept override;
 
@@ -185,7 +187,7 @@ namespace krys::web
 
     KRYS_NODISCARD Maybe<LayoutUnit> LastLineBaseline() const noexcept override;
 
-    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD bool IsHorizontalFlow() const noexcept;
 
@@ -241,7 +243,7 @@ namespace krys::web
     }
 
     KRYS_NODISCARD static Maybe<text::TextDirection>
-      LeftRightAxisDirectionFromStyle(const RenderStyle &style) noexcept;
+      LeftRightAxisDirectionFromStyle(const css::ComputedStyle &style) noexcept;
 
     KRYS_NODISCARD bool HasModernLayout() const noexcept
     {
@@ -387,9 +389,10 @@ namespace krys::web
 
     void AdjustAlignmentForFlexItem(RenderBox &flexItem, LayoutUnit delta) noexcept;
 
-    KRYS_NODISCARD ItemPosition AlignmentForFlexItem(const RenderBox &flexItem) const noexcept;
+    KRYS_NODISCARD css::computed::ItemPosition AlignmentForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD OverflowAlignment OverflowAlignmentForFlexItem(const RenderBox &flexItem) const noexcept;
+    KRYS_NODISCARD css::computed::OverflowAlignment
+      OverflowAlignmentForFlexItem(const RenderBox &flexItem) const noexcept;
 
     template <typename TSize>
     KRYS_NODISCARD bool

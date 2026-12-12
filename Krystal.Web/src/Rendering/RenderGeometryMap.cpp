@@ -25,12 +25,12 @@
 
 #include "Krystal.Web/Rendering/RenderGeometryMap.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
 #include "Krystal.Web/Rendering/Fragmentation/RenderFragmentedFlow.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
@@ -171,7 +171,7 @@ namespace krys::web
     {
       for (const RenderElement *current = &renderer;; current = current->Parent())
       {
-        const RenderStyle &style = current->Style();
+        const css::ComputedStyle &style = current->Style();
         if (current->IsFixedPositioned() || style.GetWritingMode().IsBlockFlipped())
         {
           return false;

@@ -44,11 +44,11 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(PositionTryFallbackTactic) noexcept
   {
     return KeywordTable<PositionTryFallbackTactic>({
-      {PositionTryFallbackTactic::FlipBlock, ValueId::FlipBlock},
-      {PositionTryFallbackTactic::FlipInline, ValueId::FlipInline},
-      {PositionTryFallbackTactic::FlipStart, ValueId::FlipStart},
-      {PositionTryFallbackTactic::FlipX, ValueId::FlipX},
-      {PositionTryFallbackTactic::FlipY, ValueId::FlipY},
+      {PositionTryFallbackTactic::FlipBlock, KeywordId::FlipBlock},
+      {PositionTryFallbackTactic::FlipInline, KeywordId::FlipInline},
+      {PositionTryFallbackTactic::FlipStart, KeywordId::FlipStart},
+      {PositionTryFallbackTactic::FlipX, KeywordId::FlipX},
+      {PositionTryFallbackTactic::FlipY, KeywordId::FlipY},
     });
   }
 }

@@ -31,6 +31,23 @@
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackdropFilterData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackgroundData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFilterData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFlexibleBoxData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFontData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleGridData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleGridItemData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleInheritedData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMiscNonInheritedData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleNonInheritedData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleRareInheritedData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleRareNonInheritedData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontPalette.hpp"
@@ -56,23 +73,6 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
-#include "Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleBackgroundData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleBoxData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleFilterData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleFlexibleBoxData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleFontData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleGridData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleGridItemData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleMultiColData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
-#include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 
 namespace krys::web::css
 {
@@ -81,11 +81,6 @@ namespace krys::web::css
   inline computed::Cursor ComputedStyleProperties::Cursor() const noexcept
   {
     return {_rareInheritedData->CursorImages, static_cast<computed::CursorType>(_inheritedFlags.CursorType)};
-  }
-
-  inline computed::ZIndex ComputedStyleProperties::SpecifiedZIndex() const noexcept
-  {
-    return _nonInheritedData->BoxData->SpecifiedZIndex();
   }
 
   // FIXME: Support writing mode properties.
@@ -110,27 +105,33 @@ namespace krys::web::css
 
   inline computed::LineWidth ComputedStyleProperties::BorderBottomWidth() const noexcept
   {
-    return Border().BorderBottomWidth();
+    return BorderBottom().ComputedWidth();
   }
 
   inline computed::LineWidth ComputedStyleProperties::BorderLeftWidth() const noexcept
   {
-    return Border().BorderLeftWidth();
+    return BorderLeft().ComputedWidth();
   }
 
   inline computed::LineWidth ComputedStyleProperties::BorderRightWidth() const noexcept
   {
-    return Border().BorderRightWidth();
+    return BorderRight().ComputedWidth();
   }
 
   inline computed::LineWidth ComputedStyleProperties::BorderTopWidth() const noexcept
   {
-    return Border().BorderTopWidth();
+    return BorderTop().ComputedWidth();
   }
 
   inline computed::LineWidth ComputedStyleProperties::ColumnRuleWidth() const noexcept
   {
-    return _nonInheritedData->MiscData->MultiCol->ColumnRuleWidth();
+    // Computed value: 0 if `column-rule-style` is `none` or `hidden`.
+    // https://drafts.csswg.org/css-multicol-1/#crw
+    if (ColumnRuleStyle() <= computed::BorderStyle::Hidden)
+    {
+      return computed::LineWidth {0_css_px};
+    }
+    return _nonInheritedData->MiscData->MultiCol->ColumnRule.Width;
   }
 
   // FIXME: Support font properties.

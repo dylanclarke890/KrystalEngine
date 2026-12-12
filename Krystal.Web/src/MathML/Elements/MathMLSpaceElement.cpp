@@ -78,7 +78,7 @@ namespace krys::web
     MathMLPresentationElement::AttributeChanged(name, oldValue, value);
   }
 
-  RenderPtr<RenderElement> MathMLSpaceElement::CreateElementRenderer(RenderStyle &&style) noexcept
+  RenderPtr<RenderElement> MathMLSpaceElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     krys_debug_assert(HasTagName(TagName::mspace));
     return CreateRenderer<RenderMathMLSpace>(*this, krys::move(style));

@@ -48,10 +48,10 @@ namespace krys::web::css
   consteval auto EnumKeywords(TextWrapStyle) noexcept
   {
     return KeywordTable<TextWrapStyle>({
-      {TextWrapStyle::Auto, ValueId::Auto},
-      {TextWrapStyle::Balance, ValueId::Balance},
-      {TextWrapStyle::Pretty, ValueId::Pretty},
-      {TextWrapStyle::Stable, ValueId::Stable},
+      {TextWrapStyle::Auto, KeywordId::Auto},
+      {TextWrapStyle::Balance, KeywordId::Balance},
+      {TextWrapStyle::Pretty, KeywordId::Pretty},
+      {TextWrapStyle::Stable, KeywordId::Stable},
     });
   }
 }

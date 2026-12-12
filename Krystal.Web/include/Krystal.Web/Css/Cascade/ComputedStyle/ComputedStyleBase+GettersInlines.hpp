@@ -29,6 +29,24 @@
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderImage.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackdropFilterData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackgroundData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBorderImageData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFilterData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFlexibleBoxData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFontData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleGridData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleGridItemData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleInheritedData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMaskBorderData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMiscNonInheritedData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleNonInheritedData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleRareInheritedData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleRareNonInheritedData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontPalette.hpp"
@@ -43,47 +61,16 @@
 #include "Krystal.Web/Css/Fonts/Computed/FontWidth.hpp"
 #include "Krystal.Web/Css/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Css/Masking/Computed/MaskBorder.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Text/Computed/ContentLanguage.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextAlign.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextAutospace.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextSpacingTrim.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
-#include "Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleBackgroundData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleBorderImageData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleBoxData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleFilterData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleFlexibleBoxData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleFontData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleGridData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleGridItemData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleMaskBorderData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleMultiColData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
 
 namespace krys::web::css
 {
-  // MARK: - ComputedStyleBase::NonInheritedFlags
-
-  inline bool
-    ComputedStyleBase::NonInheritedFlags::HasPseudoStyle(web::PseudoElementType pseudo) const noexcept
-  {
-    krys_debug_assert(AllPublicPseudoElementTypes.contains(pseudo));
-    return EnumSet<web::PseudoElementType>::FromRaw(PseudoBits).contains(pseudo);
-  }
-
-  inline bool ComputedStyleBase::NonInheritedFlags::HasAnyPublicPseudoStyles() const noexcept
-  {
-    return !!PseudoBits;
-  }
-
   // MARK: - Non-property getters
 
   inline bool ComputedStyleBase::UsesViewportUnits() const noexcept
@@ -96,9 +83,9 @@ namespace krys::web::css
     return _nonInheritedFlags.UsesContainerUnits;
   }
 
-  inline bool ComputedStyleBase::UseTreeCountingFunctions() const noexcept
+  inline bool ComputedStyleBase::UsesTreeCountingFunctions() const noexcept
   {
-    return _nonInheritedFlags.UseTreeCountingFunctions;
+    return _nonInheritedFlags.UsesTreeCountingFunctions;
   }
 
   inline bool ComputedStyleBase::IsLink() const noexcept
@@ -126,9 +113,9 @@ namespace krys::web::css
     return _nonInheritedFlags.HasExplicitlyInheritedProperties;
   }
 
-  inline bool ComputedStyleBase::DisallowsFastPathInheritance() const noexcept
+  inline bool ComputedStyleBase::DisallowsInheritanceFastPath() const noexcept
   {
-    return _nonInheritedFlags.DisallowsFastPathInheritance;
+    return _nonInheritedFlags.DisallowsInheritanceFastPath;
   }
 
   inline bool ComputedStyleBase::EffectiveInert() const noexcept
@@ -196,11 +183,6 @@ namespace krys::web::css
     return _nonInheritedData->RareData->NativeAppearanceDisabled;
   }
 
-  inline EnumSet<EventListenerRegionType> ComputedStyleBase::EventListenerRegionTypes() const noexcept
-  {
-    return _rareInheritedData->EventListenerRegionTypes;
-  }
-
   inline bool ComputedStyleBase::HasAttrContent() const noexcept
   {
     return _nonInheritedData->MiscData->HasAttrContent;
@@ -238,13 +220,13 @@ namespace krys::web::css
 
   inline computed::ZIndex ComputedStyleBase::UsedZIndex() const noexcept
   {
-    return _nonInheritedData->BoxData->UsedZIndex();
+    return _nonInheritedData->BoxData->UsedZIndex;
   }
 
-  inline Maybe<PseudoElementType> ComputedStyleBase::GetPseudoElementType() const noexcept
+  inline Maybe<css::PseudoElementType> ComputedStyleBase::GetPseudoElementType() const noexcept
   {
     return _nonInheritedFlags.PseudoElementType
-             ? Maybe(static_cast<web::PseudoElementType>(_nonInheritedFlags.PseudoElementType - 1))
+             ? Maybe(static_cast<css::PseudoElementType>(_nonInheritedFlags.PseudoElementType - 1))
              : null;
   }
 
@@ -253,24 +235,25 @@ namespace krys::web::css
     return _nonInheritedData->RareData->PseudoElementNameArgument;
   }
 
-  inline bool ComputedStyleBase::HasPseudoStyle(PseudoElementType pseudo) const noexcept
+  inline bool ComputedStyleBase::HasPseudoStyle(css::PseudoElementType pseudo) const noexcept
   {
-    return _nonInheritedFlags.HasPseudoStyle(pseudo);
+    krys_debug_assert(css::AllPublicPseudoElementTypes.contains(pseudo));
+    return EnumSet<css::PseudoElementType>::FromRaw(_nonInheritedFlags.PseudoBits).contains(pseudo);
   }
 
   inline bool ComputedStyleBase::HasAnyPublicPseudoStyles() const noexcept
   {
-    return _nonInheritedFlags.HasAnyPublicPseudoStyles();
+    return _nonInheritedFlags.PseudoBits != 0;
   }
 
   // MARK: - Custom properties
 
-  inline const CustomPropertyData &ComputedStyleBase::InheritedCustomProperties() const noexcept
+  inline const computed::CustomPropertyMap &ComputedStyleBase::InheritedCustomProperties() const noexcept
   {
     return *_rareInheritedData->CustomProperties;
   }
 
-  inline const CustomPropertyData &ComputedStyleBase::NonInheritedCustomProperties() const noexcept
+  inline const computed::CustomPropertyMap &ComputedStyleBase::NonInheritedCustomProperties() const noexcept
   {
     return *_nonInheritedData->RareData->CustomProperties;
   }
@@ -383,7 +366,7 @@ namespace krys::web::css
 
   inline const computed::BorderImage &ComputedStyleBase::BorderImage() const noexcept
   {
-    return _nonInheritedData->SurroundData->Border.BorderImage->BorderImage;
+    return _nonInheritedData->SurroundData->BorderImage->BorderImage;
   }
 
   inline const computed::TransformOrigin &ComputedStyleBase::TransformOrigin() const noexcept
@@ -396,49 +379,44 @@ namespace krys::web::css
     return _nonInheritedData->RareData->PerspectiveOrigin;
   }
 
-  inline const OutlineValue &ComputedStyleBase::Outline() const noexcept
-  {
-    return _nonInheritedData->BackgroundData->Outline;
-  }
-
-  inline const BorderData &ComputedStyleBase::Border() const noexcept
-  {
-    return _nonInheritedData->SurroundData->Border;
-  }
-
   inline computed::LineWidthBox ComputedStyleBase::BorderWidth() const noexcept
   {
-    return Border().BorderWidth();
+    return {BorderTop().ComputedWidth(), BorderRight().ComputedWidth(), BorderBottom().ComputedWidth(),
+            BorderLeft().ComputedWidth()};
   }
 
   inline const computed::BorderRadius &ComputedStyleBase::BorderRadii() const noexcept
   {
-    return Border().Radii;
+    return _nonInheritedData->SurroundData->BorderRadii;
   }
 
-  inline const BorderValue &ComputedStyleBase::BorderBottom() const noexcept
+  inline bool ComputedStyleBase::BorderEqual(const ComputedStyleBase &other) const noexcept
   {
-    return Border().Bottom();
+    const auto &a = *_nonInheritedData->SurroundData;
+    const auto &b = *other._nonInheritedData->SurroundData;
+    return a.BorderTop == b.BorderTop && a.BorderRight == b.BorderRight && a.BorderBottom == b.BorderBottom
+           && a.BorderLeft == b.BorderLeft && a.BorderRadii == b.BorderRadii
+           && a.CornerShapes == b.CornerShapes && a.BorderImage == b.BorderImage;
   }
 
-  inline const BorderValue &ComputedStyleBase::BorderLeft() const noexcept
+  inline const computed::BorderSide &ComputedStyleBase::BorderBottom() const noexcept
   {
-    return Border().Left();
+    return _nonInheritedData->SurroundData->BorderBottom;
   }
 
-  inline const BorderValue &ComputedStyleBase::BorderRight() const noexcept
+  inline const computed::BorderSide &ComputedStyleBase::BorderLeft() const noexcept
   {
-    return Border().Right();
+    return _nonInheritedData->SurroundData->BorderLeft;
   }
 
-  inline const BorderValue &ComputedStyleBase::BorderTop() const noexcept
+  inline const computed::BorderSide &ComputedStyleBase::BorderRight() const noexcept
   {
-    return Border().Top();
+    return _nonInheritedData->SurroundData->BorderRight;
   }
 
-  inline const BorderValue &ComputedStyleBase::ColumnRule() const noexcept
+  inline const computed::BorderSide &ComputedStyleBase::BorderTop() const noexcept
   {
-    return _nonInheritedData->MiscData->MultiCol->ColumnRule;
+    return _nonInheritedData->SurroundData->BorderTop;
   }
 
   // MARK: - Properties/descriptors that are not yet generated

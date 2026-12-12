@@ -8,7 +8,7 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Collections/NamedNodeMap.hpp"
@@ -324,7 +324,7 @@ namespace krys::web::dom::tests
     auto document = CreateRef<HTMLDocument>();
     auto element = CreateDiv(*document);
 
-    REQUIRE(element->SetInlineStyleProperty(css::PropertyId::Display, css::ValueId::None));
+    REQUIRE(element->SetInlineStyleProperty(css::PropertyId::Display, css::KeywordId::None));
     REQUIRE(element->SetInlineStyleProperty(css::PropertyId::Width, 10.0, css::UnitType::px));
     REQUIRE(element->SetInlineStyleProperty(css::PropertyId::Color, CSSOMString(u8"red")));
     REQUIRE(element->SetInlineStyleProperty(

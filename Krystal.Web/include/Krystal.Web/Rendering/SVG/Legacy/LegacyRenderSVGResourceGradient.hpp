@@ -67,8 +67,8 @@ namespace krys::web
 
     virtual ~GradientApplier() noexcept = default;
 
-    virtual bool ApplyResource(RenderElement &, const RenderStyle &, GraphicsContext *&, const GradientData &,
-                               EnumSet<RenderSVGResourceMode>) noexcept = 0;
+    virtual bool ApplyResource(RenderElement &, const css::ComputedStyle &, GraphicsContext *&,
+                               const GradientData &, EnumSet<RenderSVGResourceMode>) noexcept = 0;
 
     virtual void PostApplyResource(RenderElement &, GraphicsContext *&, const GradientData &,
                                    SVGUnitTypes::SVGUnitType gradientUnits,
@@ -102,7 +102,7 @@ namespace krys::web
 
     void RemoveClientFromCache(RenderElement &) noexcept final;
 
-    EnumSet<ApplyResult> ApplyResource(RenderElement &, const RenderStyle &, GraphicsContext *&,
+    EnumSet<ApplyResult> ApplyResource(RenderElement &, const css::ComputedStyle &, GraphicsContext *&,
                                        EnumSet<RenderSVGResourceMode>) noexcept final;
 
     void PostApplyResource(RenderElement &, GraphicsContext *&, EnumSet<RenderSVGResourceMode>, const Path *,
@@ -116,7 +116,7 @@ namespace krys::web
     void GetElement() const = delete;
 
   protected:
-    LegacyRenderSVGResourceGradient(Type, SVGGradientElement &, RenderStyle &&) noexcept;
+    LegacyRenderSVGResourceGradient(Type, SVGGradientElement &, css::ComputedStyle &&) noexcept;
 
     KRYS_NODISCARD static GradientSpreadMethod PlatformSpreadMethodFromSVGType(SVGSpreadMethodType) noexcept;
 

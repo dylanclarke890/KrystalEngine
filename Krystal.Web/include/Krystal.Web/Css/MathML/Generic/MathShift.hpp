@@ -46,8 +46,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(MathShift) noexcept
   {
     return KeywordTable<MathShift>({
-      {MathShift::Normal, ValueId::Normal},
-      {MathShift::Compact, ValueId::Compact},
+      {MathShift::Normal, KeywordId::Normal},
+      {MathShift::Compact, KeywordId::Compact},
     });
   }
 }

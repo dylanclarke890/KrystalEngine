@@ -27,7 +27,7 @@ namespace krys::web
       return false;
     }
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(RenderStyle &&style) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
   protected:
     KRYS_NODISCARD bool

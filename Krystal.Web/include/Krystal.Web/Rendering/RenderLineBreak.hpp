@@ -42,7 +42,7 @@ namespace krys::web
     {
     }
 
-    RenderLineBreak(web::HTMLElement &element, RenderStyle &&style) noexcept;
+    RenderLineBreak(web::HTMLElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderLineBreak() noexcept override;
 

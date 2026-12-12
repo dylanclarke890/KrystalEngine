@@ -24,6 +24,9 @@
  */
 
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxGeometryUpdater.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFormControlElement.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
@@ -53,7 +56,6 @@
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
 #include "Krystal.Web/Rendering/Shapes/ShapeOutsideInfo.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
@@ -207,7 +209,7 @@ namespace krys::web::layout_integration
         // it has either no in-flow line boxes or if its 'overflow' property has a computed value other than
         // 'visible'. see https://www.w3.org/TR/CSS22/visudet.html
         if (blockFlow->Style().Display() == css::computed::Display::InlineBlock
-            && !blockFlow->Style().IsOverflowVisible())
+            && !css::computed::IsOverflowVisible(blockFlow->Style()))
         {
           return true;
         }
@@ -410,7 +412,7 @@ namespace krys::web::layout_integration
       {
         // For "leaf" theme objects like checkbox, let the theme decide what the baseline position is.
         auto &theme = RenderTheme::Singleton();
-        if (renderBox.Style().HasUsedAppearance()
+        if (css::IsNativeAppearance(renderBox.Style().UsedAppearance())
             && !theme.IsControlContainer(renderBox.Style().UsedAppearance()))
         {
           return LayoutUnit(theme.BaselinePosition(renderBox));
@@ -532,7 +534,7 @@ namespace krys::web::layout_integration
           return false;
         }
         auto hasAppareance =
-          blockFlow->Style().HasUsedAppearance()
+          css::IsNativeAppearance(blockFlow->Style().UsedAppearance())
           && !RenderTheme::Singleton().IsControlContainer(blockFlow->Style().UsedAppearance());
         return hasAppareance || !blockFlow->ChildrenInline() || blockFlow->HasContentfulInlineOrBlockLine()
                || blockFlow->HasLineIfEmpty();
@@ -964,7 +966,8 @@ namespace krys::web::layout_integration
     padding.Vertical += IntrinsicPaddingForTableCell(rootRenderer);
 
     auto scrollbarSize = ScrollbarLogicalSize(rootRenderer);
-    auto shouldPlaceVerticalScrollbarOnLeft = rootRenderer.Style().ShouldPlaceVerticalScrollbarOnLeft();
+    auto shouldPlaceVerticalScrollbarOnLeft =
+      css::computed::ShouldPlaceVerticalScrollbarOnLeft(rootRenderer.Style());
 
     auto contentBoxWidth =
       writingMode.IsHorizontal() ? rootRenderer.ContentBoxWidth() : rootRenderer.ContentBoxHeight();

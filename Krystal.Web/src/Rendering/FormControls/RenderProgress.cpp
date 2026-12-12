@@ -19,15 +19,15 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderProgress.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLProgressElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <cmath>
 
 namespace krys::web
 {
-  RenderProgress::RenderProgress(HTMLElement &element, RenderStyle &&style) noexcept
+  RenderProgress::RenderProgress(HTMLElement &element, css::ComputedStyle &&style) noexcept
       : RenderBlockFlow(Type::Progress, element, krys::move(style)),
         _position(HTMLProgressElement::InvalidPosition),
         _animationTimer(*this, &RenderProgress::AnimationTimerFired)
@@ -111,8 +111,8 @@ namespace krys::web
   {
     auto repeatInterval = RenderTheme::Singleton().AnimationRepeatIntervalForProgressBar(*this);
 
-    bool animating =
-      Style().HasUsedAppearance() && repeatInterval > MonotonicTime::duration::zero() && !IsDeterminate();
+    bool animating = css::IsNativeAppearance(Style().UsedAppearance())
+                     && repeatInterval > MonotonicTime::duration::zero() && !IsDeterminate();
     if (animating == _animating)
     {
       return;

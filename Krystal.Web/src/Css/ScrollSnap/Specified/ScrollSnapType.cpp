@@ -42,8 +42,8 @@ namespace krys::web::css::traits
 
     // The default strictness, proximity, is left out so that the value serialises canonically.
     specified::ScrollSnapTypeAxis type {.Axis = krys::move(*axis)};
-    if (auto strictness = parse_property::ConsumeIdent<ValueId::Mandatory, ValueId::Proximity>(tokens);
-        strictness == ValueId::Mandatory)
+    if (auto strictness = parse_property::ConsumeIdent<KeywordId::Mandatory, KeywordId::Proximity>(tokens);
+        strictness == KeywordId::Mandatory)
     {
       type.Strictness = keywords::Mandatory {};
     }

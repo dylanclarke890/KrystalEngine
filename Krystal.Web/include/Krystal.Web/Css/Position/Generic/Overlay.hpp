@@ -22,8 +22,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(Overlay) noexcept
   {
     return KeywordTable<Overlay>({
-      {Overlay::None, ValueId::None},
-      {Overlay::Auto, ValueId::Auto},
+      {Overlay::None, KeywordId::None},
+      {Overlay::Auto, KeywordId::Auto},
     });
   }
 }

@@ -1,5 +1,6 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
@@ -32,7 +33,7 @@ namespace krys::web::css::tests
     auto box = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(u8"margin-box");
     CHECK(Serialised(box) == "margin-box");
     CHECK(box.GetShape() == nullptr);
-    CHECK(box.EffectiveCSSBox() == CSSBoxType::MarginBox);
+    CHECK(box.EffectiveCSSBox() == css::computed::GeometryBox::MarginBox);
 
     SECTION("The text of the computed value parses into the same value")
     {
@@ -50,7 +51,7 @@ namespace krys::web::css::tests
       auto circle = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(
         u8"circle(50px at 50px 100px) content-box");
       CHECK(Serialised(circle) == "circle(50px at 50px 100px) content-box");
-      CHECK(circle.EffectiveCSSBox() == CSSBoxType::ContentBox);
+      CHECK(circle.EffectiveCSSBox() == css::computed::GeometryBox::ContentBox);
       CHECK(ShapePath(circle).BoundingRect() == RectF {0, 50, 100, 100});
     }
 

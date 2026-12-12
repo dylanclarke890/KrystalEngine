@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
@@ -66,38 +66,38 @@ namespace krys::web::css::specified::calc
                                               const ParserOptions &options,
                                               const SimplificationOptions &simplificationOptions) noexcept;
 
-  /// @brief Returns whether the provided ValueId is one of the functions that should be parsed as a calc().
-  KRYS_NODISCARD constexpr bool IsCalcFunction(ValueId functionId) noexcept
+  /// @brief Returns whether the provided KeywordId is one of the functions that should be parsed as a calc().
+  KRYS_NODISCARD constexpr bool IsCalcFunction(KeywordId functionId) noexcept
   {
     switch (functionId)
     {
-      case ValueId::Calc:
-      case ValueId::Min:
-      case ValueId::Max:
-      case ValueId::Clamp:
-      case ValueId::Pow:
-      case ValueId::Sqrt:
-      case ValueId::Hypot:
-      case ValueId::Sin:
-      case ValueId::Cos:
-      case ValueId::Tan:
-      case ValueId::Exp:
-      case ValueId::Log:
-      case ValueId::Asin:
-      case ValueId::Acos:
-      case ValueId::Atan:
-      case ValueId::Atan2:
-      case ValueId::Abs:
-      case ValueId::Sign:
-      case ValueId::Round:
-      case ValueId::Mod:
-      case ValueId::Rem:
-      case ValueId::Progress:
-      case ValueId::Random:
-      case ValueId::SiblingCount:
-      case ValueId::SiblingIndex:
-      case ValueId::Anchor:
-      case ValueId::AnchorSize:
+      case KeywordId::Calc:
+      case KeywordId::Min:
+      case KeywordId::Max:
+      case KeywordId::Clamp:
+      case KeywordId::Pow:
+      case KeywordId::Sqrt:
+      case KeywordId::Hypot:
+      case KeywordId::Sin:
+      case KeywordId::Cos:
+      case KeywordId::Tan:
+      case KeywordId::Exp:
+      case KeywordId::Log:
+      case KeywordId::Asin:
+      case KeywordId::Acos:
+      case KeywordId::Atan:
+      case KeywordId::Atan2:
+      case KeywordId::Abs:
+      case KeywordId::Sign:
+      case KeywordId::Round:
+      case KeywordId::Mod:
+      case KeywordId::Rem:
+      case KeywordId::Progress:
+      case KeywordId::Random:
+      case KeywordId::SiblingCount:
+      case KeywordId::SiblingIndex:
+      case KeywordId::Anchor:
+      case KeywordId::AnchorSize:
       {
         return true;
       }

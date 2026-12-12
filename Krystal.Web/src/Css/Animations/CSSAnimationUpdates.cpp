@@ -26,11 +26,11 @@
 #include "Krystal.Web/Css/Animations/CSSAnimationUpdates.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css
 {
@@ -75,8 +75,8 @@ namespace krys::web::css
     }
   }
 
-  void UpdateCSSAnimations(const Styleable &styleable, const RenderStyle *currentStyle,
-                           const RenderStyle &afterChangeStyle,
+  void UpdateCSSAnimations(const Styleable &styleable, const ComputedStyle *currentStyle,
+                           const ComputedStyle &afterChangeStyle,
                            const StyleResolutionContext &resolutionContext,
                            WeakStyleOriginatedAnimations &newStyleOriginatedAnimations,
                            IsInDisplayNoneTree isInDisplayNoneTree) noexcept
@@ -102,7 +102,8 @@ namespace krys::web::css
     const auto &currentAnimationList = afterChangeStyle.Animations();
     const auto &previousAnimationList = keyframeEffectStack.CSSAnimationList();
     if (!styleable.Element.HasPendingKeyframesUpdate(styleable.PseudoElementIdentifier)
-        && previousAnimationList && !previousAnimationList->IsInitial() && afterChangeStyle.HasAnimations()
+        && previousAnimationList && !previousAnimationList->IsInitial()
+        && !afterChangeStyle.Animations().IsInitial()
         && *previousAnimationList == afterChangeStyle.Animations()
         && !AnimationListContainsNewlyValidAnimation(styleable, afterChangeStyle.Animations()))
     {

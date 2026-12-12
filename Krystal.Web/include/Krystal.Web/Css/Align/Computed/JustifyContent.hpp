@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Align/Computed/Internals/ContentAlignment.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
@@ -40,10 +40,10 @@ namespace krys::web::css::computed
   // <'justify-content'> = normal | <content-distribution>
   //                       | <overflow-position>? [ <content-position> | left | right ]
   // https://drafts.csswg.org/css-align/#propdef-justify-content
-  struct JustifyContent
-      : ContentAlignment<ValueId::Normal, ValueId::SpaceBetween, ValueId::SpaceAround, ValueId::SpaceEvenly,
-                         ValueId::Stretch, ValueId::Center, ValueId::Start, ValueId::End, ValueId::FlexStart,
-                         ValueId::FlexEnd, ValueId::Left, ValueId::Right>
+  struct JustifyContent : ContentAlignment<KeywordId::Normal, KeywordId::SpaceBetween, KeywordId::SpaceAround,
+                                           KeywordId::SpaceEvenly, KeywordId::Stretch, KeywordId::Center,
+                                           KeywordId::Start, KeywordId::End, KeywordId::FlexStart,
+                                           KeywordId::FlexEnd, KeywordId::Left, KeywordId::Right>
   {
     using Base::Base;
   };

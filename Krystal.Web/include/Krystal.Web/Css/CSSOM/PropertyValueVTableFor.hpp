@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
@@ -24,38 +24,38 @@ namespace krys::web::css
 {
   namespace detail
   {
-    template <ValueId C>
-    KRYS_NODISCARD constexpr ValueId TypedKeyword(const KeywordValueConstant<C> &) noexcept
+    template <KeywordId C>
+    KRYS_NODISCARD constexpr KeywordId TypedKeyword(const Keyword<C> &) noexcept
     {
       return C;
     }
 
     /// @brief A function isn't a keyword, even when its only argument is.
-    template <ValueId C, typename T>
-    KRYS_NODISCARD constexpr ValueId TypedKeyword(const FunctionNotation<C, T> &) noexcept
+    template <KeywordId C, typename T>
+    KRYS_NODISCARD constexpr KeywordId TypedKeyword(const FunctionNotation<C, T> &) noexcept
     {
-      return ValueId::Invalid;
+      return KeywordId::Invalid;
     }
 
     /// @brief The keyword @p value is, if it's only a keyword (through variants and single-value wrappers);
-    /// otherwise `ValueId::Invalid`.
+    /// otherwise `KeywordId::Invalid`.
     template <typename T>
-    KRYS_NODISCARD ValueId TypedKeyword(const T &value) noexcept
+    KRYS_NODISCARD KeywordId TypedKeyword(const T &value) noexcept
     {
       if constexpr (requires { value.Keyword(); })
       {
         auto keyword = value.Keyword();
-        return keyword ? keyword->Value : ValueId::Invalid;
+        return keyword ? keyword->Value : KeywordId::Invalid;
       }
       else if constexpr (KeywordEnum<T>)
       {
         static_assert(HasSingleKeywords<T>(),
                       "A specified value has to keep the keyword it was written with");
-        return ToValueId(value);
+        return ToKeywordId(value);
       }
       else if constexpr (IsItemList<T>)
       {
-        return value.size() == 1uz ? TypedKeyword(value[0]) : ValueId::Invalid;
+        return value.size() == 1uz ? TypedKeyword(value[0]) : KeywordId::Invalid;
       }
       else if constexpr (VariantLike<T>)
       {
@@ -69,12 +69,12 @@ namespace krys::web::css
         }
         else
         {
-          return ValueId::Invalid;
+          return KeywordId::Invalid;
         }
       }
       else
       {
-        return ValueId::Invalid;
+        return KeywordId::Invalid;
       }
     }
 
@@ -150,7 +150,7 @@ namespace krys::web::css
         return PropertyValueStorage::Get<T>(a) == PropertyValueStorage::Get<T>(b);
       }
 
-      KRYS_NODISCARD static ValueId Keyword(const std::byte *payload) noexcept
+      KRYS_NODISCARD static KeywordId Keyword(const std::byte *payload) noexcept
       {
         return detail::TypedKeyword(PropertyValueStorage::Get<T>(payload));
       }

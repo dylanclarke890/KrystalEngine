@@ -19,7 +19,7 @@ namespace krys::web::css::tests
 
     css::specified::SingleBoxShadow Full()
     {
-      return css::specified::SingleBoxShadow {.Color = ColorKeyword(ValueId::Red),
+      return css::specified::SingleBoxShadow {.Color = ColorKeyword(KeywordId::Red),
                                               .Location = {L {1_css_px}, L {2_css_px}},
                                               .Blur = NL {3_css_px},
                                               .Spread = L {4_css_px},
@@ -37,7 +37,7 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(css::specified::SingleBoxShadow {
             .Location = {L {1_css_px}, L {2_css_px}}, .Spread = L {4_css_px}, .Inset = keywords::Inset {}})
           == u8"1px 2px 4px inset");
-    CHECK(SerialiseForTest(css::specified::SingleBoxShadow {.Color = ColorKeyword(ValueId::Red),
+    CHECK(SerialiseForTest(css::specified::SingleBoxShadow {.Color = ColorKeyword(KeywordId::Red),
                                                             .Location = {L {1_css_em}, L {2_css_em}},
                                                             .Blur = NL {0_css_px}})
           == u8"red 1em 2em 0px");

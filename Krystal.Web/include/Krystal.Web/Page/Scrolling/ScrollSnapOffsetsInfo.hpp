@@ -34,14 +34,17 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include <utility>
+
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
 
 namespace krys::web
 {
   class Element;
   class RenderBox;
-  class RenderStyle;
   class ScrollableArea;
   class WritingMode;
 

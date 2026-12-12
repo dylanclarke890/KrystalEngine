@@ -107,7 +107,7 @@ namespace krys::web
       return _isDefault;
     }
 
-    KRYS_NODISCARD bool RendererIsNeeded(const RenderStyle &style) noexcept final;
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &style) noexcept final;
 
     void DefaultEventHandler(Event &event) noexcept final;
 

@@ -28,13 +28,19 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
+#include "Krystal.Web/Css/Backgrounds/Computed/BackgroundsQueries.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Rotate.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Scale.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Transform.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Translate.hpp"
 #include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
+#include "Krystal.Web/Css/Transforms/Used/TransformStyle.hpp"
+#include "Krystal.Web/Css/UI/Computed/UIQueries.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
@@ -53,7 +59,6 @@
 #include "Krystal.Web/Rendering/Replaced/RenderHTMLCanvas.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 namespace krys::web
@@ -500,12 +505,12 @@ namespace krys::web
     }
   }
 
-  void RenderLayerBacking::UpdateOpacity(const RenderStyle &style) noexcept
+  void RenderLayerBacking::UpdateOpacity(const css::ComputedStyle &style) noexcept
   {
     _graphicsLayer->SetOpacity(CompositingOpacity(style.Opacity().Value.Value));
   }
 
-  void RenderLayerBacking::UpdateTransform(const RenderStyle &style) noexcept
+  void RenderLayerBacking::UpdateTransform(const css::ComputedStyle &style) noexcept
   {
     TransformationMatrix t;
     if (_owningLayer.IsTransformed())
@@ -605,7 +610,7 @@ namespace krys::web
       }
     };
 
-    if (!Renderer().Style().HasPerspective())
+    if (Renderer().Style().Perspective().IsNone())
     {
       removeChildrenTransformFromLayers();
       return;
@@ -652,14 +657,14 @@ namespace krys::web
     removeChildrenTransformFromLayers(layerForPerspective);
   }
 
-  void RenderLayerBacking::UpdateFilters(const RenderStyle &style) noexcept
+  void RenderLayerBacking::UpdateFilters(const css::ComputedStyle &style) noexcept
   {
     // A filter referring to an SVG filter is painted.
     _canCompositeFilters = _graphicsLayer->SetFilters(
       css::ToFilterFunctions(style.Filter(), style).value_or(List<krys::FilterFunction> {}));
   }
 
-  void RenderLayerBacking::UpdateBackdropFilters(const RenderStyle &style) noexcept
+  void RenderLayerBacking::UpdateBackdropFilters(const css::ComputedStyle &style) noexcept
   {
     _canCompositeBackdropFilters = _graphicsLayer->SetBackdropFilters(
       css::ToFilterFunctions(style.BackdropFilter(), style).value_or(List<krys::FilterFunction> {}));
@@ -679,7 +684,7 @@ namespace krys::web
     }
 
     RoundedRect backdropFiltersRect;
-    if (renderBox->Style().HasBorderRadius() && !renderBox->HasClip())
+    if (css::computed::HasBorderRadius(renderBox->Style()) && !renderBox->HasClip())
     {
       auto borderShape = BorderShape::ShapeForBorderRect(renderBox->Style(), renderBox->BorderBoxRect());
       auto roundedBoxRect = borderShape.DeprecatedRoundedRect();
@@ -726,7 +731,7 @@ namespace krys::web
     return true;
   }
 
-  void RenderLayerBacking::UpdateBlendMode(const RenderStyle &style) noexcept
+  void RenderLayerBacking::UpdateBlendMode(const css::ComputedStyle &style) noexcept
   {
     // FIXME: where is the blend mode updated when _ancestorClippingStacks come and go?
     if (_ancestorClippingStack)
@@ -750,7 +755,7 @@ namespace krys::web
     return GetCanvasCompositingStrategy(Renderer()) == CanvasCompositingStrategy::CanvasAsLayerContents;
   }
 
-  void RenderLayerBacking::UpdateContentsScalingFilters(const RenderStyle &style) noexcept
+  void RenderLayerBacking::UpdateContentsScalingFilters(const css::ComputedStyle &style) noexcept
   {
     // The filters sample the contents layer: a composited image's, or a canvas's.
     auto minificationFilter = GraphicsLayer::ScalingFilter::Linear;
@@ -874,7 +879,7 @@ namespace krys::web
     // need to ensure that the compositing layer has non-zero size so that we can apply the transform-origin
     // via the GraphicsLayer anchorPoint (which is expressed as a fractional value).
     if (layerBounds.IsEmpty()
-        && (HasNonZeroTransformOrigin(Renderer()) || Renderer().Style().HasPerspective()))
+        && (HasNonZeroTransformOrigin(Renderer()) || !Renderer().Style().Perspective().IsNone()))
     {
       layerBounds.SetWidth(1);
       layerBounds.SetHeight(1);
@@ -1316,7 +1321,7 @@ namespace krys::web
     krys_debug_assert(!_owningLayer.DescendantDependentFlagsAreDirty());
     krys_debug_assert(!Renderer().View().NeedsLayout());
 
-    const RenderStyle &style = Renderer().Style();
+    const css::ComputedStyle &style = Renderer().Style();
     const auto deviceScaleFactor = DeviceScaleFactor();
 
     auto styleable = css::Styleable::FromRenderer(Renderer());
@@ -1352,7 +1357,7 @@ namespace krys::web
 
     auto primaryLayerPosition = PointF(primaryGraphicsLayerRect.Location());
 
-    bool preserves3D = style.Preserves3D();
+    bool preserves3D = css::used::Preserves3D(style);
 
     if (_viewportAnchorLayer)
     {
@@ -1447,7 +1452,7 @@ namespace krys::web
 
       auto computeMasksToBoundsRect = [&]
       {
-        if (Renderer().Style().HasClipPath() || Renderer().Style().HasBorderRadius())
+        if (!Renderer().Style().ClipPath().IsNone() || css::computed::HasBorderRadius(Renderer().Style()))
         {
           auto borderShape =
             BorderShape::ShapeForBorderRect(Renderer().Style(), _owningLayer.RendererBorderBoxRect());
@@ -1671,7 +1676,7 @@ namespace krys::web
                                        || HasVisibleNonCompositedDescendants());
     if (_scrollContainerLayer)
     {
-      _scrollContainerLayer->SetContentsVisible(Renderer().Style().UsedVisibility()
+      _scrollContainerLayer->SetContentsVisible(css::used::Visibility(Renderer().Style())
                                                 == css::computed::Visibility::Visible);
     }
   }
@@ -2521,15 +2526,16 @@ namespace krys::web
   {
     // FIXME: Code is duplicated in RenderLayer. Also, we should probably not consider filters a box
     // decoration here.
-    KRYS_NODISCARD bool HasVisibleBoxDecorations(const RenderStyle &style) noexcept
+    KRYS_NODISCARD bool HasVisibleBoxDecorations(const css::ComputedStyle &style) noexcept
     {
-      return style.HasVisibleBorder() || style.HasBorderRadius() || style.HasOutline()
-             || style.HasUsedAppearance() || style.HasBoxShadow() || style.HasFilter();
+      return css::computed::HasVisibleBorder(style) || css::computed::HasBorderRadius(style)
+             || css::computed::HasOutline(style) || css::IsNativeAppearance(style.UsedAppearance())
+             || !style.BoxShadow().IsNone() || !style.Filter().IsNone();
     }
 
     KRYS_NODISCARD bool CanDirectlyCompositeBackgroundBackgroundImage(const RenderElement &renderer) noexcept
     {
-      const RenderStyle &style = renderer.Style();
+      const css::ComputedStyle &style = renderer.Style();
 
       if (!GraphicsLayer::SupportsContentsTiling())
       {
@@ -2578,14 +2584,14 @@ namespace krys::web
 
     KRYS_NODISCARD bool HasPaintedBoxDecorationsOrBackgroundImage(const RenderElement &renderer) noexcept
     {
-      const RenderStyle &style = renderer.Style();
+      const css::ComputedStyle &style = renderer.Style();
 
       if (HasVisibleBoxDecorations(style))
       {
         return true;
       }
 
-      if (!style.HasBackgroundImage())
+      if (!css::computed::HasBackgroundImage(style))
       {
         return false;
       }
@@ -2593,9 +2599,9 @@ namespace krys::web
       return !CanDirectlyCompositeBackgroundBackgroundImage(renderer);
     }
 
-    KRYS_NODISCARD bool HasPerspectiveOrPreserves3D(const RenderStyle &style) noexcept
+    KRYS_NODISCARD bool HasPerspectiveOrPreserves3D(const css::ComputedStyle &style) noexcept
     {
-      return style.HasPerspective() || style.Preserves3D();
+      return !style.Perspective().IsNone() || css::used::Preserves3D(style);
     }
   }
 
@@ -2664,7 +2670,7 @@ namespace krys::web
     }
 
     const auto &style = Renderer().Style();
-    if (!contentsInfo.IsSimpleContainer() || !style.HasBackgroundImage())
+    if (!contentsInfo.IsSimpleContainer() || !css::computed::HasBackgroundImage(style))
     {
       _graphicsLayer->SetContentsToImage(nullptr);
       return;
@@ -2733,7 +2739,7 @@ namespace krys::web
     KRYS_NODISCARD bool
       SupportsDirectlyCompositedBoxDecorations(const RenderLayerModelObject &renderer) noexcept
     {
-      const RenderStyle &style = renderer.Style();
+      const css::ComputedStyle &style = renderer.Style();
       if (renderer.HasClip())
       {
         return false;
@@ -3814,7 +3820,7 @@ namespace krys::web
 
     for (const auto &currentKeyframe : keyframes)
     {
-      const RenderStyle *keyframeStyle = currentKeyframe.Style();
+      const css::ComputedStyle *keyframeStyle = currentKeyframe.Style();
       double offset = currentKeyframe.Offset();
 
       if (!keyframeStyle)

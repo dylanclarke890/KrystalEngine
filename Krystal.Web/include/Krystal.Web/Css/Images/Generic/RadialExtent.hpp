@@ -23,10 +23,10 @@ namespace krys::web::css
   consteval auto EnumKeywords(RadialExtent) noexcept
   {
     return KeywordTable<RadialExtent>({
-      {RadialExtent::ClosestCorner, ValueId::ClosestCorner},
-      {RadialExtent::ClosestSide, ValueId::ClosestSide},
-      {RadialExtent::FarthestCorner, ValueId::FarthestCorner},
-      {RadialExtent::FarthestSide, ValueId::FarthestSide},
+      {RadialExtent::ClosestCorner, KeywordId::ClosestCorner},
+      {RadialExtent::ClosestSide, KeywordId::ClosestSide},
+      {RadialExtent::FarthestCorner, KeywordId::FarthestCorner},
+      {RadialExtent::FarthestSide, KeywordId::FarthestSide},
     });
   }
 }

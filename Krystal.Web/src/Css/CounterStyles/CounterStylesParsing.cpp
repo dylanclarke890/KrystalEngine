@@ -34,11 +34,11 @@
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static bool IsPredefinedCounterStyle(ValueId valueId) noexcept
+  KRYS_NODISCARD static bool IsPredefinedCounterStyle(KeywordId keywordId) noexcept
   {
     // https://drafts.csswg.org/css-counter-styles-3/#predefined-counters
 
-    return valueId >= ValueId::Disc && valueId <= ValueId::EthiopicNumeric;
+    return keywordId >= KeywordId::Disc && keywordId <= KeywordId::EthiopicNumeric;
   }
 
   Maybe<CustomIdentifier> ConsumeCounterStyleName(TokenRange &tokens, PropertyParserState &state) noexcept
@@ -46,8 +46,8 @@ namespace krys::web::css::parse_property
     // <counter-style-name> is a <custom-ident> that is not an ASCII case-insensitive match for "none".
     // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style-name
 
-    auto valueId = tokens.Peek().ValueId();
-    if (valueId == ValueId::None)
+    auto keywordId = tokens.Peek().KeywordId();
+    if (keywordId == KeywordId::None)
     {
       return null;
     }
@@ -58,7 +58,7 @@ namespace krys::web::css::parse_property
       return null;
     }
     // A predefined style's name is lowercase.
-    if (IsPredefinedCounterStyle(valueId))
+    if (IsPredefinedCounterStyle(keywordId))
     {
       name->Value = CSSOMStringAtom {krys::text::ToASCIILower(name->Value.View())};
     }
@@ -89,22 +89,22 @@ namespace krys::web::css::parse_property
     }
 
     // Ensure this token is a valid <custom-ident>.
-    if (nameToken.Type() != TokenType::Ident || !IsValidCustomIdentifier(nameToken.ValueId()))
+    if (nameToken.Type() != TokenType::Ident || !IsValidCustomIdentifier(nameToken.KeywordId()))
     {
       return null;
     }
 
-    auto id = nameToken.ValueId();
-    if (IdentMatches<ValueId::None>(id)
+    auto id = nameToken.KeywordId();
+    if (IdentMatches<KeywordId::None>(id)
         || (!IsUASheetBehavior(mode)
-            && IdentMatches<ValueId::Decimal, ValueId::Disc, ValueId::Circle, ValueId::Square,
-                            ValueId::DisclosureOpen, ValueId::DisclosureClosed>(id)))
+            && IdentMatches<KeywordId::Decimal, KeywordId::Disc, KeywordId::Circle, KeywordId::Square,
+                            KeywordId::DisclosureOpen, KeywordId::DisclosureClosed>(id)))
     {
       return null;
     }
 
     auto name = nameToken.IdentCodePoints();
-    return IsPredefinedCounterStyle(nameToken.ValueId()) ? CSSOMStringAtom(krys::text::ToASCIILower(name))
-                                                         : CSSOMStringAtom(name);
+    return IsPredefinedCounterStyle(nameToken.KeywordId()) ? CSSOMStringAtom(krys::text::ToASCIILower(name))
+                                                           : CSSOMStringAtom(name);
   }
 }

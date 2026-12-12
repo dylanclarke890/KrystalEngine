@@ -28,11 +28,11 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdater.hpp"
 
 namespace krys::web
 {
-  enum class PseudoElementType : uint8;
   class RenderElement;
   class RenderQuote;
 
@@ -50,12 +50,12 @@ namespace krys::web
   public:
     /// @brief Adds the renderers of the `content` of @p style to @p pseudoRenderer.
     static void CreateContentRenderers(RenderTreeBuilder &builder, RenderElement &pseudoRenderer,
-                                       const RenderStyle &style) noexcept;
+                                       const css::ComputedStyle &style) noexcept;
 
     explicit GeneratedContent(RenderTreeUpdater &updater) noexcept;
 
     void UpdateBeforeOrAfterPseudoElement(Element &current, const css::ElementStyleUpdate &elementUpdate,
-                                          PseudoElementType pseudoElementType) noexcept;
+                                          css::PseudoElementType pseudoElementType) noexcept;
 
     void UpdateRemainingQuotes() noexcept;
 
@@ -71,6 +71,10 @@ namespace krys::web
   private:
     void UpdateQuotesUpTo(RenderQuote *lastQuote) noexcept;
 
-    KRYS_NODISCARD bool NeedsPseudoElement(const RenderStyle *style) noexcept;
+    KRYS_NODISCARD bool NeedsPseudoElement(const css::ComputedStyle *style) noexcept;
   };
+
+  /// @brief Whether a `::before` or `::after` with @p style needs a renderer: it has a style, generates a box
+  /// and has content.
+  KRYS_NODISCARD bool PseudoElementRendererIsNeeded(const css::ComputedStyle *style) noexcept;
 }

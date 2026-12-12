@@ -132,7 +132,7 @@ namespace krys::web
                         RenderElement *backgroundObject = nullptr,
                         BaseBackgroundColorUsage = BaseBackgroundColorUse) const noexcept;
 
-    void PaintBoxShadow(const LayoutRect &, const RenderStyle &, css::computed::ShadowStyle,
+    void PaintBoxShadow(const LayoutRect &, const css::ComputedStyle &, css::computed::ShadowStyle,
                         RectEdges<bool> closedEdges = {true}) const noexcept;
 
     KRYS_NODISCARD static bool PaintsOwnBackground(const RenderBoxModelObject &) noexcept;

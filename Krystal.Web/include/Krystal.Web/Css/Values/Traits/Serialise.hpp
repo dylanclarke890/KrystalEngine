@@ -43,14 +43,14 @@ namespace krys::web::css
     ///   void operator()(StringBuilder &, const T &) noexcept;
     /// };
     ///
-    /// A computed type that needs the style it's from takes a `const RenderStyle &` after the value.
+    /// A computed type that needs the style it's from takes a `const ComputedStyle &` after the value.
     template <typename T>
     struct Serialise;
   }
 
   struct SerialiseInvoker
   {
-    /// @param context What @p value or the values in it may need, such as the `RenderStyle` of a computed
+    /// @param context What @p value or the values in it may need, such as the `ComputedStyle` of a computed
     /// value. Types whose trait doesn't take it are serialised without it.
     template <typename T, typename... TContext>
     void operator()(StringBuilder &builder, const T &value, TContext &&...context) const noexcept

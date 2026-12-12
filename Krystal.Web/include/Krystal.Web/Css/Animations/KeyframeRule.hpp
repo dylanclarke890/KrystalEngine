@@ -29,7 +29,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/CSSOM/Rule.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 namespace krys::web::css
 {
@@ -40,8 +40,8 @@ namespace krys::web::css
     /// @brief A keyframe selector: an offset, optionally within a named timeline range.
     struct Key
     {
-      /// @brief The timeline range (`contain`, `cover`, `entry`, ...), or `ValueId::Invalid` for none.
-      ValueId RangeName;
+      /// @brief The timeline range (`contain`, `cover`, `entry`, ...), or `KeywordId::Invalid` for none.
+      KeywordId RangeName;
       double Offset;
 
       void WriteToString(StringBuilder &builder) const noexcept;
@@ -62,7 +62,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD static Ref<KeyframeRule> Create(Ref<StyleProperties> &&properties) noexcept;
 
-    KRYS_NODISCARD static Ref<KeyframeRule> Create(Span<const Pair<ValueId, double>> keys,
+    KRYS_NODISCARD static Ref<KeyframeRule> Create(Span<const Pair<KeywordId, double>> keys,
                                                    Ref<StyleProperties> &&properties) noexcept;
 
     /// @attention Keyframes are never copied.

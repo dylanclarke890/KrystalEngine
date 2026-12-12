@@ -93,11 +93,11 @@ namespace krys::web::css::specified::calc::tests
 
   TEST_CASE("TreeParser(IsCalcFunction)", "[CSS][Calc][TreeParser]")
   {
-    CHECK(IsCalcFunction(ValueId::Calc));
-    CHECK(IsCalcFunction(ValueId::Clamp));
-    CHECK(IsCalcFunction(ValueId::AnchorSize));
-    CHECK_FALSE(IsCalcFunction(ValueId::Rgb));
-    CHECK_FALSE(IsCalcFunction(ValueId::Invalid));
+    CHECK(IsCalcFunction(KeywordId::Calc));
+    CHECK(IsCalcFunction(KeywordId::Clamp));
+    CHECK(IsCalcFunction(KeywordId::AnchorSize));
+    CHECK_FALSE(IsCalcFunction(KeywordId::Rgb));
+    CHECK_FALSE(IsCalcFunction(KeywordId::Invalid));
   }
 
   TEST_CASE("TreeParser(Arithmetic)", "[CSS][Calc][TreeParser]")
@@ -214,11 +214,11 @@ namespace krys::web::css::specified::calc::tests
     auto options = WithKind(css::NumericKind::Number);
     CHECK_FALSE(ParseValue(u8"calc(alpha * 2)", options));
 
-    options.Symbols = css::AllowedSymbols {{{ValueId::Alpha, UnitType::Number}}};
+    options.Symbols = css::AllowedSymbols {{{KeywordId::Alpha, UnitType::Number}}};
     auto value = ParseValue(u8"calc(alpha * 2)", options);
     REQUIRE(value);
     CHECK(value->DoubleValue(NoConversionDataRequiredTag {},
-                             SymbolTable {{ValueId::Alpha, UnitType::Number, 0.25}})
+                             SymbolTable {{KeywordId::Alpha, UnitType::Number, 0.25}})
           == 0.5);
 
     // Constants are still available.
@@ -431,7 +431,7 @@ namespace krys::web::css::specified::calc::tests
       [](const auto &) -> const Anchor * { return nullptr; });
     REQUIRE(anchor);
     CHECK(anchor->ElementName == u8"--a");
-    CHECK(anchor->Side == AnchorSide {ValueId::Top});
+    CHECK(anchor->Side == AnchorSide {KeywordId::Top});
     CHECK_FALSE(anchor->Fallback);
 
     CHECK(ParseValue(u8"anchor(top --a)", options));

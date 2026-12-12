@@ -65,13 +65,13 @@ namespace krys::web
     }
 
     const auto &e = entries;
-    if (css::specified::TransformFunctionName(function) == css::ValueId::Matrix && e.size() == 6)
+    if (css::specified::TransformFunctionName(function) == css::KeywordId::Matrix && e.size() == 6)
     {
       auto matrix = DOMMatrixReadOnly::Create(TransformationMatrix(e[0], e[1], e[2], e[3], e[4], e[5]),
                                               DOMMatrixReadOnly::Is2D::Yes);
       return Create(*matrix);
     }
-    if (css::specified::TransformFunctionName(function) == css::ValueId::Matrix3d && e.size() == 16)
+    if (css::specified::TransformFunctionName(function) == css::KeywordId::Matrix3d && e.size() == 16)
     {
       auto matrix =
         DOMMatrixReadOnly::Create(TransformationMatrix(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8],

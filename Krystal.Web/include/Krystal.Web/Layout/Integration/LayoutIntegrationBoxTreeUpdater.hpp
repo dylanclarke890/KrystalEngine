@@ -29,13 +29,17 @@
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web
 {
   class Document;
   class RenderBlock;
   class RenderElement;
   class RenderObject;
-  class RenderStyle;
   class RenderText;
 }
 
@@ -95,8 +99,8 @@ namespace krys::web::layout_integration
 
     KRYS_NODISCARD static UniquePtr<layout::Box> CreateLayoutBox(RenderObject &renderer) noexcept;
 
-    static void AdjustStyleIfNeeded(const RenderElement &renderer, RenderStyle &style,
-                                    RenderStyle *firstLineStyle) noexcept;
+    static void AdjustStyleIfNeeded(const RenderElement &renderer, css::ComputedStyle &style,
+                                    css::ComputedStyle *firstLineStyle) noexcept;
 
     void BuildTreeForInlineContent() noexcept;
 

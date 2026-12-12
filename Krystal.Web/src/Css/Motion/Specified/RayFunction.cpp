@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css::traits
@@ -51,7 +51,7 @@ namespace krys::web::css::traits
     if (value.Position)
     {
       builder.Append(u8' ');
-      builder.Append(ToLower(ValueId::At));
+      builder.Append(ToLower(KeywordId::At));
       builder.Append(u8' ');
       css::Serialise(builder, *value.Position);
     }

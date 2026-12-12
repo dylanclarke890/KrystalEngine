@@ -48,8 +48,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(TextOverflow) noexcept
   {
     return KeywordTable<TextOverflow>({
-      {TextOverflow::Clip, ValueId::Clip},
-      {TextOverflow::Ellipsis, ValueId::Ellipsis},
+      {TextOverflow::Clip, KeywordId::Clip},
+      {TextOverflow::Ellipsis, KeywordId::Ellipsis},
     });
   }
 }

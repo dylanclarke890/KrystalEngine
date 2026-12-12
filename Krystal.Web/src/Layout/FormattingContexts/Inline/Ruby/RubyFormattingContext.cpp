@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Ruby/RubyFormattingContext.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineContentAligner.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
@@ -32,7 +33,6 @@
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationUtils.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <ranges>
 
 namespace krys::web::layout
@@ -65,8 +65,9 @@ namespace krys::web::layout
       }
       // inter-character: If the writing mode of the enclosing ruby container is vertical, this value has the
       // same effect as over.
-      return rubyBaseLayoutBox.Style().IsInterCharacterRubyPosition() ? css::computed::RubyPosition::Over
-                                                                      : computedRubyPosition;
+      return rubyBaseLayoutBox.Style().RubyPosition() == css::computed::RubyPosition::InterCharacter
+               ? css::computed::RubyPosition::Over
+               : computedRubyPosition;
     }
 
     KRYS_NODISCARD inline InlineRect
@@ -697,7 +698,7 @@ namespace krys::web::layout
 
     if (auto *annotationBox = rubyBaseLayoutBox.AssociatedRubyAnnotationBox())
     {
-      return annotationBox->Style().IsInterCharacterRubyPosition();
+      return annotationBox->Style().RubyPosition() == css::computed::RubyPosition::InterCharacter;
     }
     return false;
   }

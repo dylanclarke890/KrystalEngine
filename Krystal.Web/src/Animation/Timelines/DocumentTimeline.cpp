@@ -30,6 +30,7 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
@@ -39,7 +40,6 @@
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web
 {
@@ -300,13 +300,13 @@ namespace krys::web
       return false;
     }
 
-    const auto &style = [&]() -> const RenderStyle &
+    const auto &style = [&]() -> const css::ComputedStyle &
     {
       if (auto *renderer = target->Renderer())
       {
         return renderer->Style();
       }
-      return RenderStyle::DefaultStyleSingleton();
+      return css::ComputedStyle::DefaultStyleSingleton();
     }();
 
     auto resolvedProperty = [&](AnimatableCSSProperty property) -> AnimatableCSSProperty

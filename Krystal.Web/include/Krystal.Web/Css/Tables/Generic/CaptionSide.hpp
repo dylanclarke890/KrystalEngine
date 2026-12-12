@@ -22,8 +22,8 @@ namespace krys::web::css
   consteval auto EnumKeywords(CaptionSide) noexcept
   {
     return KeywordTable<CaptionSide>({
-      {CaptionSide::Top, ValueId::Top},
-      {CaptionSide::Bottom, ValueId::Bottom},
+      {CaptionSide::Top, KeywordId::Top},
+      {CaptionSide::Bottom, KeywordId::Bottom},
     });
   }
 }

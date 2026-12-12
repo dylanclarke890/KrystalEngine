@@ -23,11 +23,12 @@
 #include "Krystal.Web/Rendering/GeneratedContent/RenderQuote.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Content/Computed/Content.hpp"
 #include "Krystal.Web/Css/Content/Computed/Quotes.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include <array>
 #include <compare>
@@ -309,7 +310,7 @@ namespace krys::web
     }
   }
 
-  RenderQuote::RenderQuote(Document &document, RenderStyle &&style, QuoteType quote) noexcept
+  RenderQuote::RenderQuote(Document &document, css::ComputedStyle &&style, css::computed::QuoteType quote) noexcept
       : RenderInline(Type::Quote, document, krys::move(style)), _type(quote)
   {
     krys_debug_assert(IsRenderQuote());
@@ -330,7 +331,7 @@ namespace krys::web
     RenderInline::WillBeRemovedFromTree();
   }
 
-  void RenderQuote::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
+  void RenderQuote::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     RenderInline::StyleDidChange(diff, oldStyle);
     if (diff >= css::StyleDifferenceResult::Layout)
@@ -366,10 +367,10 @@ namespace krys::web
     bool isOpenQuote = false;
     switch (_type)
     {
-      case QuoteType::NoOpenQuote:
-      case QuoteType::NoCloseQuote: return {};
-      case QuoteType::OpenQuote:    isOpenQuote = true; [[fallthrough]];
-      case QuoteType::CloseQuote:
+      case css::computed::QuoteType::NoOpenQuote:
+      case css::computed::QuoteType::NoCloseQuote: return {};
+      case css::computed::QuoteType::OpenQuote:    isOpenQuote = true; [[fallthrough]];
+      case css::computed::QuoteType::CloseQuote:
       {
         const auto &quotes = Style().Quotes();
         if (!quotes.IsAuto())
@@ -398,10 +399,10 @@ namespace krys::web
   {
     switch (_type)
     {
-      case QuoteType::OpenQuote:
-      case QuoteType::NoOpenQuote:  return true;
-      case QuoteType::CloseQuote:
-      case QuoteType::NoCloseQuote: return false;
+      case css::computed::QuoteType::OpenQuote:
+      case css::computed::QuoteType::NoOpenQuote:  return true;
+      case css::computed::QuoteType::CloseQuote:
+      case css::computed::QuoteType::NoCloseQuote: return false;
     }
     krys_debug_assert(false);
     return false;

@@ -469,24 +469,24 @@ namespace krys::web
 
     static void ConnectClippingStackLayers(LayerAncestorClippingStack &clippingStack) noexcept;
 
-    void UpdateOpacity(const RenderStyle &style) noexcept;
+    void UpdateOpacity(const css::ComputedStyle &style) noexcept;
 
-    void UpdateTransform(const RenderStyle &style) noexcept;
+    void UpdateTransform(const css::ComputedStyle &style) noexcept;
 
     void UpdateChildrenTransformAndAnchorPoint(const LayoutRect &primaryGraphicsLayerRect,
                                                LayoutSize offsetFromParentGraphicsLayer) noexcept;
 
-    void UpdateFilters(const RenderStyle &style) noexcept;
+    void UpdateFilters(const css::ComputedStyle &style) noexcept;
 
-    void UpdateBackdropFilters(const RenderStyle &style) noexcept;
+    void UpdateBackdropFilters(const css::ComputedStyle &style) noexcept;
 
     void UpdateBackdropFiltersGeometry() noexcept;
 
     bool UpdateBackdropRoot() noexcept;
 
-    void UpdateBlendMode(const RenderStyle &style) noexcept;
+    void UpdateBlendMode(const css::ComputedStyle &style) noexcept;
 
-    void UpdateContentsScalingFilters(const RenderStyle &style) noexcept;
+    void UpdateContentsScalingFilters(const css::ComputedStyle &style) noexcept;
 
     /// @brief Whether the layer's contents are a canvas context's display delegate.
     KRYS_NODISCARD bool ShouldSetContentsDisplayDelegate() const noexcept;

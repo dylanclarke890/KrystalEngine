@@ -76,7 +76,7 @@ namespace krys::web
 
   class RenderTreeAsText
   {
-    // FIXME: This is a cheesy hack to allow easy access to RenderStyle colors.  It won't be needed if we
+    // FIXME: This is a cheesy hack to allow easy access to ComputedStyle colors.  It won't be needed if we
     // convert it to use visitedDependentColor instead. (This just involves rebaselining many results though,
     // so for now it's not being done).
 

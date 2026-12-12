@@ -408,7 +408,7 @@ namespace krys::web::css::specified::calc
     auto side = krys::SwitchOn(
       anchor.Side, [&](const Child &percentage) -> AnchorPositionEvaluator::Side
       { return Evaluate(percentage, options).value_or(0) / 100; },
-      [&](ValueId sideId) -> AnchorPositionEvaluator::Side { return sideId; });
+      [&](KeywordId sideId) -> AnchorPositionEvaluator::Side { return sideId; });
 
     Maybe<computed::ScopedName> anchorScopedName;
     if (anchor.ElementName != null)

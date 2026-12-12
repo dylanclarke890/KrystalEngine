@@ -25,6 +25,8 @@
 
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationInlineContentPainter.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationInlineContent.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
@@ -35,7 +37,6 @@
 #include "Krystal.Web/Rendering/Painting/TextBoxPainter.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::layout_integration
 {
@@ -53,7 +54,7 @@ namespace krys::web::layout_integration
   void InlineContentPainter::PaintEllipsis(size_t lineIndex) noexcept
   {
     if ((_paintInfo.Phase != PaintPhase::Foreground && _paintInfo.Phase != PaintPhase::TextClip)
-        || Root().Style().UsedVisibility() != css::computed::Visibility::Visible)
+        || css::used::Visibility(Root().Style()) != css::computed::Visibility::Visible)
     {
       return;
     }

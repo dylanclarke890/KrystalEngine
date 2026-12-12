@@ -48,9 +48,9 @@ namespace krys::web::css::computed
   consteval auto EnumKeywords(FillAttachment) noexcept
   {
     return KeywordTable<FillAttachment>({
-      {FillAttachment::ScrollBackground, ValueId::Scroll},
-      {FillAttachment::LocalBackground, ValueId::Local},
-      {FillAttachment::FixedBackground, ValueId::Fixed},
+      {FillAttachment::ScrollBackground, KeywordId::Scroll},
+      {FillAttachment::LocalBackground, KeywordId::Local},
+      {FillAttachment::FixedBackground, KeywordId::Fixed},
     });
   }
 }

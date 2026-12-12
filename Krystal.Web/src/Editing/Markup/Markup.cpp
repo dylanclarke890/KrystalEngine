@@ -29,6 +29,7 @@
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/Comment.hpp"
@@ -63,15 +64,14 @@
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Xml/XMLDocumentParser.hpp"
 #include <algorithm>
 #include <ranges>
 
 namespace krys::web
 {
+  using css::KeywordId;
   using css::PropertyId;
-  using css::ValueId;
   using dom::TreeQueries;
   using dom::TreeTraversal;
 
@@ -153,7 +153,7 @@ namespace krys::web
       {
         return false;
       }
-      return style->PropertyAsValueId(propertyID).value_or(ValueId::None) == ValueId::None;
+      return style->PropertyAsKeywordId(propertyID).value_or(KeywordId::None) == KeywordId::None;
     }
 
     enum class MSOListMode : bool
@@ -498,7 +498,7 @@ namespace krys::web
         // Make sure spans are inline style in paste side e.g. span { display: block }.
         wrappingStyle->ForceDisplayInline();
         // FIXME: Should this be included in forceDisplayInline?
-        (void)wrappingStyle->Style()->SetProperty(PropertyId::Float, ValueId::None);
+        (void)wrappingStyle->Style()->SetProperty(PropertyId::Float, KeywordId::None);
 
         AppendStyleNodeOpenTag(out, wrappingStyle->Style(), false,
                                [&]() -> Maybe<text::TextDirection>
@@ -1234,14 +1234,14 @@ namespace krys::web
               auto *style = fullySelectedRootStyle->Style();
               if (!PropertyMissingOrEqualToNone(style, PropertyId::TextDecorationLine))
               {
-                (void)style->SetProperty(PropertyId::TextDecorationLine, ValueId::None);
-                (void)style->SetProperty(PropertyId::TextDecorationThickness, ValueId::Auto);
-                (void)style->SetProperty(PropertyId::TextDecorationStyle, ValueId::Solid);
-                (void)style->SetProperty(PropertyId::TextDecorationColor, ValueId::Currentcolor);
+                (void)style->SetProperty(PropertyId::TextDecorationLine, KeywordId::None);
+                (void)style->SetProperty(PropertyId::TextDecorationThickness, KeywordId::Auto);
+                (void)style->SetProperty(PropertyId::TextDecorationStyle, KeywordId::Solid);
+                (void)style->SetProperty(PropertyId::TextDecorationColor, KeywordId::Currentcolor);
               }
               if (!PropertyMissingOrEqualToNone(style, PropertyId::InternalTextDecorationsInEffect))
               {
-                (void)style->SetProperty(PropertyId::InternalTextDecorationsInEffect, ValueId::None);
+                (void)style->SetProperty(PropertyId::InternalTextDecorationsInEffect, KeywordId::None);
               }
               accumulator.WrapWithStyleNode(style, true);
             }
@@ -1273,7 +1273,7 @@ namespace krys::web
           accumulator.Append(u8"<div style=\"clear: both;\"></div>");
         }
         auto positionRelativeStyle = StyleFromMatchedRulesAndInlineDecl(*body);
-        (void)positionRelativeStyle->Style()->SetProperty(PropertyId::Position, ValueId::Relative);
+        (void)positionRelativeStyle->Style()->SetProperty(PropertyId::Position, KeywordId::Relative);
         accumulator.WrapWithStyleNode(positionRelativeStyle->Style(), true);
       }
 
@@ -1351,7 +1351,8 @@ namespace krys::web
     {
       auto *container =
         VisiblePosition(CreateDeprecatedLegacyPosition(context.Start)).DeepEquivalent().GetContainerNode();
-      return container && container->Renderer() && container->Renderer()->Style().PreserveNewline();
+      return container && container->Renderer()
+             && css::PreservesNewlines(container->Renderer()->Style().WhiteSpaceCollapse());
     }
 
     List<Ref<Element>> CollectElementsToRemoveFromFragment(ContainerNode &container) noexcept

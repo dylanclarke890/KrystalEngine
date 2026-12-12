@@ -188,54 +188,54 @@ namespace krys::web::css::tests
     CHECK(token.HashType() == HashTokenType::Id);
   }
 
-  TEST_CASE("Token::ValueId", "[CSS][Token]")
+  TEST_CASE("Token::KeywordId", "[CSS][Token]")
   {
-    CHECK(TokenizeOne(u8"red").ValueId() == ValueId::Red);
-    CHECK(TokenizeOne(u8"auto").ValueId() == ValueId::Auto);
-    CHECK(TokenizeOne(u8"not-a-keyword").ValueId() == ValueId::Invalid);
+    CHECK(TokenizeOne(u8"red").KeywordId() == KeywordId::Red);
+    CHECK(TokenizeOne(u8"auto").KeywordId() == KeywordId::Auto);
+    CHECK(TokenizeOne(u8"not-a-keyword").KeywordId() == KeywordId::Invalid);
 
     // Only ident tokens have a value keyword.
-    CHECK(TokenizeOne(u8"red(").ValueId() == ValueId::Invalid);
-    CHECK(TokenizeOne(u8"\"red\"").ValueId() == ValueId::Invalid);
-    CHECK(TokenizeOne(u8"#red").ValueId() == ValueId::Invalid);
-    CHECK(TokenizeOne(u8"1").ValueId() == ValueId::Invalid);
+    CHECK(TokenizeOne(u8"red(").KeywordId() == KeywordId::Invalid);
+    CHECK(TokenizeOne(u8"\"red\"").KeywordId() == KeywordId::Invalid);
+    CHECK(TokenizeOne(u8"#red").KeywordId() == KeywordId::Invalid);
+    CHECK(TokenizeOne(u8"1").KeywordId() == KeywordId::Invalid);
   }
 
-  TEST_CASE("Token::ValueId(case-insensitive)", "[CSS][Token]")
+  TEST_CASE("Token::KeywordId(case-insensitive)", "[CSS][Token]")
   {
     // Keywords are ASCII case-insensitive.
-    CHECK(TokenizeOne(u8"RED").ValueId() == ValueId::Red);
-    CHECK(TokenizeOne(u8"Auto").ValueId() == ValueId::Auto);
+    CHECK(TokenizeOne(u8"RED").KeywordId() == KeywordId::Red);
+    CHECK(TokenizeOne(u8"Auto").KeywordId() == KeywordId::Auto);
   }
 
-  TEST_CASE("Token::ValueId(cached)", "[CSS][Token]")
+  TEST_CASE("Token::KeywordId(cached)", "[CSS][Token]")
   {
     Token token {TokenType::Ident, utf32_stringview(U"red")};
-    CHECK(token.ValueId() == ValueId::Red);
-    CHECK(token.ValueId() == ValueId::Red);
+    CHECK(token.KeywordId() == KeywordId::Red);
+    CHECK(token.KeywordId() == KeywordId::Red);
 
     // Changing the text invalidates the cached keyword.
     token.IdentCodePoints(U"auto");
-    CHECK(token.ValueId() == ValueId::Auto);
+    CHECK(token.KeywordId() == KeywordId::Auto);
 
     // Copies keep the cached keyword.
     auto copy = token;
-    CHECK(copy.ValueId() == ValueId::Auto);
+    CHECK(copy.KeywordId() == KeywordId::Auto);
   }
 
   TEST_CASE("Token::FunctionId", "[CSS][Token]")
   {
-    CHECK(TokenizeOne(u8"calc(").FunctionId() == ValueId::Calc);
-    CHECK(TokenizeOne(u8"rgb(").FunctionId() == ValueId::Rgb);
-    CHECK(TokenizeOne(u8"not-a-function(").FunctionId() == ValueId::Invalid);
+    CHECK(TokenizeOne(u8"calc(").FunctionId() == KeywordId::Calc);
+    CHECK(TokenizeOne(u8"rgb(").FunctionId() == KeywordId::Rgb);
+    CHECK(TokenizeOne(u8"not-a-function(").FunctionId() == KeywordId::Invalid);
 
     // Only function tokens have a function keyword.
-    CHECK(TokenizeOne(u8"calc").FunctionId() == ValueId::Invalid);
+    CHECK(TokenizeOne(u8"calc").FunctionId() == KeywordId::Invalid);
   }
 
   TEST_CASE("Token::FunctionId(case-insensitive)", "[CSS][Token]")
   {
-    CHECK(TokenizeOne(u8"CALC(").FunctionId() == ValueId::Calc);
+    CHECK(TokenizeOne(u8"CALC(").FunctionId() == KeywordId::Calc);
   }
 
   TEST_CASE("Token::PropertyId", "[CSS][Token]")

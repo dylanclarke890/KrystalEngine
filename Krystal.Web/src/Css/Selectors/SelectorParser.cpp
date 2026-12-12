@@ -33,6 +33,7 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorInlines.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorPseudoTypeMap.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
@@ -1858,7 +1859,7 @@ namespace krys::web::css
         {
           return {};
         }
-        return {true, PseudoElementIdentifier {PseudoElementType::Highlight,
+        return {true, PseudoElementIdentifier {css::PseudoElementType::Highlight,
                                                CSSOMStringAtom(ident.IdentCodePoints())}};
       }
       default:

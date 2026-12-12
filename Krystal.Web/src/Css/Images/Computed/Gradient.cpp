@@ -26,8 +26,8 @@
  */
 
 #include "Krystal.Web/Css/Images/Computed/Gradient.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <tuple>
 
 #include "Krystal.Colour/ColourInterpolation.hpp"
@@ -41,19 +41,19 @@
 namespace krys::web::css
 {
   // MARK: - IsRepeatingGradient
-  template <ValueId>
+  template <KeywordId>
   constexpr bool IsRepeatingGradient = false;
 
   template <>
-  constexpr bool IsRepeatingGradient<ValueId::RepeatingLinearGradient> = true;
+  constexpr bool IsRepeatingGradient<KeywordId::RepeatingLinearGradient> = true;
 
   template <>
-  constexpr bool IsRepeatingGradient<ValueId::RepeatingRadialGradient> = true;
+  constexpr bool IsRepeatingGradient<KeywordId::RepeatingRadialGradient> = true;
 
   template <>
-  constexpr bool IsRepeatingGradient<ValueId::RepeatingConicGradient> = true;
+  constexpr bool IsRepeatingGradient<KeywordId::RepeatingConicGradient> = true;
 
-  template <ValueId Name, typename T>
+  template <KeywordId Name, typename T>
   KRYS_NODISCARD constexpr static bool IsRepeating(const FunctionNotation<Name, T> &) noexcept
   {
     return IsRepeatingGradient<Name>;
@@ -62,13 +62,13 @@ namespace krys::web::css
   // MARK: - Conversion: CSS -> Style
   // MARK: - Platform Gradient Resolution
   KRYS_NODISCARD static Colour ResolveColorStopColor(const computed::Color &styleColor,
-                                                     const RenderStyle &style) noexcept
+                                                     const ComputedStyle &style) noexcept
   {
     return style.ColorResolvingCurrentColor(styleColor);
   }
 
   KRYS_NODISCARD static Colour ResolveColorStopColor(const Markable<computed::Color> &styleColor,
-                                                     const RenderStyle &style) noexcept
+                                                     const ComputedStyle &style) noexcept
   {
     if (!styleColor)
     {
@@ -387,7 +387,7 @@ namespace krys::web::css
   template <typename GradientAdapter, typename StyleGradient>
   KRYS_NODISCARD List<GradientStop> ComputeStops(GradientAdapter &gradientAdapter,
                                                  const StyleGradient &styleGradient,
-                                                 const RenderStyle &style) noexcept
+                                                 const ComputedStyle &style) noexcept
   {
     size_t numberOfStops = styleGradient.Parameters.Stops.size();
     List<ResolvedGradientStop> stops(numberOfStops);
@@ -902,10 +902,10 @@ namespace krys::web::css
   }
 
   // MARK: - Linear create.
-  template <ValueId Name>
+  template <KeywordId Name>
   KRYS_NODISCARD static Ref<web::Gradient>
     CreatePlatformGradient(const FunctionNotation<Name, computed::LinearGradient> &linear, const SizeF &size,
-                           const RenderStyle &style) noexcept
+                           const ComputedStyle &style) noexcept
   {
     krys_debug_assert(!size.IsEmpty());
 
@@ -959,10 +959,10 @@ namespace krys::web::css
   }
 
   // MARK: - Radial create.
-  template <ValueId Name>
+  template <KeywordId Name>
   KRYS_NODISCARD static Ref<web::Gradient>
     CreatePlatformGradient(const FunctionNotation<Name, computed::RadialGradient> &radial, const SizeF &size,
-                           const RenderStyle &style) noexcept
+                           const ComputedStyle &style) noexcept
   {
     krys_debug_assert(!size.IsEmpty());
 
@@ -1083,10 +1083,10 @@ namespace krys::web::css
   }
 
   // MARK: - Conic create.
-  template <ValueId Name>
+  template <KeywordId Name>
   KRYS_NODISCARD static Ref<web::Gradient>
     CreatePlatformGradient(const FunctionNotation<Name, computed::ConicGradient> &conic, const SizeF &size,
-                           const RenderStyle &style) noexcept
+                           const ComputedStyle &style) noexcept
   {
     krys_debug_assert(!size.IsEmpty());
 
@@ -1115,7 +1115,7 @@ namespace krys::web::css
   // MARK: - createPlatformGradient
   KRYS_NODISCARD Ref<web::Gradient> CreatePlatformGradient(const computed::Gradient &gradient,
                                                            const SizeF &size,
-                                                           const RenderStyle &style) noexcept
+                                                           const ComputedStyle &style) noexcept
   {
     return krys::SwitchOn(gradient,
                           [&](auto &gradient) { return CreatePlatformGradient(gradient, size, style); });
@@ -1146,13 +1146,13 @@ namespace krys::web::css
 
   // MARK: - isOpaque
   template <typename T>
-  KRYS_NODISCARD static bool IsOpaque(const T &gradient, const RenderStyle &style) noexcept
+  KRYS_NODISCARD static bool IsOpaque(const T &gradient, const ComputedStyle &style) noexcept
   {
     return std::ranges::all_of(gradient.Parameters.Stops, [&](auto &stop)
                                { return ResolveColorStopColor(stop.Color, style).IsOpaque(); });
   }
 
-  KRYS_NODISCARD bool IsOpaque(const computed::Gradient &gradient, const RenderStyle &style) noexcept
+  KRYS_NODISCARD bool IsOpaque(const computed::Gradient &gradient, const ComputedStyle &style) noexcept
   {
     return krys::SwitchOn(gradient, [&](auto &gradient) { return IsOpaque(gradient, style); });
   }
