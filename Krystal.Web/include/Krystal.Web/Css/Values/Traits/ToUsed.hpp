@@ -44,6 +44,10 @@ namespace krys::web::css
     ///   Y operator()(const computed::X &, ...) noexcept;
     /// };
     ///
+    /// A type with keywords that are used as something other than 0 (`auto` as the percentages' basis) also
+    /// has a `KeywordsAsZero` with the same parameters, for where they're 0 instead (minimum sizes). Without
+    /// one, `ToUsedKeywordsAsZero` is the same as `ToUsed`.
+    ///
     /// It's chosen by both types, as many computed types are used as the same one (`LayoutUnit`, `float`).
     template <typename TFrom, typename TTo>
     struct ToUsed;
@@ -102,6 +106,34 @@ namespace krys::web::css
   template <typename TTo>
   constexpr detail::ToUsedInvoker<TTo> ToUsed {};
 
+  namespace detail
+  {
+    /// @brief Calls `traits::ToUsed`'s `KeywordsAsZero`, or the trait itself if it has none.
+    template <typename TTo>
+    struct ToUsedKeywordsAsZeroInvoker
+    {
+      template <typename TFrom, typename... TContext>
+      KRYS_NODISCARD TTo operator()(const TFrom &value, TContext &&...context) const noexcept
+      {
+        if constexpr (requires {
+                        traits::ToUsed<TFrom, TTo> {}.KeywordsAsZero(value,
+                                                                     std::forward<TContext>(context)...);
+                      })
+        {
+          return traits::ToUsed<TFrom, TTo> {}.KeywordsAsZero(value, std::forward<TContext>(context)...);
+        }
+        else
+        {
+          return css::ToUsed<TTo>(value, std::forward<TContext>(context)...);
+        }
+      }
+    };
+  }
+
+  /// @brief The same as `ToUsed`, but with keywords as 0.
+  template <typename TTo>
+  constexpr detail::ToUsedKeywordsAsZeroInvoker<TTo> ToUsedKeywordsAsZero {};
+
   namespace traits
   {
     /// @brief A variant-like value is used as the alternative it holds.
@@ -114,6 +146,14 @@ namespace krys::web::css
         return krys::SwitchOn(value, [&](const auto &alternative)
                               { return css::ToUsed<TTo>(alternative, std::forward<TRest>(rest)...); });
       }
+
+      template <typename... TRest>
+      KRYS_NODISCARD TTo KeywordsAsZero(const TFrom &value, TRest &&...rest) noexcept
+      {
+        return krys::SwitchOn(
+          value, [&](const auto &alternative)
+          { return css::ToUsedKeywordsAsZero<TTo>(alternative, std::forward<TRest>(rest)...); });
+      }
     };
 
     /// @brief A value that wraps one is used as it.
@@ -125,6 +165,12 @@ namespace krys::web::css
       KRYS_NODISCARD TTo operator()(const TFrom &value, TRest &&...rest) noexcept
       {
         return css::ToUsed<TTo>(GetPart<0>(value), std::forward<TRest>(rest)...);
+      }
+
+      template <typename... TRest>
+      KRYS_NODISCARD TTo KeywordsAsZero(const TFrom &value, TRest &&...rest) noexcept
+      {
+        return css::ToUsedKeywordsAsZero<TTo>(GetPart<0>(value), std::forward<TRest>(rest)...);
       }
     };
   }

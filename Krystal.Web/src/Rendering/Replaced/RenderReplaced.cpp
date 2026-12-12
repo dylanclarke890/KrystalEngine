@@ -708,9 +708,9 @@ namespace krys::web
 
     // This solves above equation for 'width' (== logicalWidth).
     auto marginStart =
-      css::EvaluateMinimum<LayoutUnit>(Style().MarginStart(), logicalWidth, Style().UsedZoomForLength());
+      css::ToUsedKeywordsAsZero<LayoutUnit>(Style().MarginStart(), logicalWidth, Style().UsedZoomForLength());
     auto marginEnd =
-      css::EvaluateMinimum<LayoutUnit>(Style().MarginEnd(), logicalWidth, Style().UsedZoomForLength());
+      css::ToUsedKeywordsAsZero<LayoutUnit>(Style().MarginEnd(), logicalWidth, Style().UsedZoomForLength());
 
     return std::max(
       0_lu, (logicalWidth

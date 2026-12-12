@@ -2379,7 +2379,8 @@ namespace krys::web
     // When resolving the margins, we use the content size for resolving percent and calc (for percents in
     // calc expressions) margins. Fortunately, percent margins are always computed with respect to the block's
     // width, even for margin-top and margin-bottom.
-    return css::EvaluateMinimum<LayoutUnit>(margin, ContentBoxLogicalWidth(), Style().UsedZoomForLength());
+    return css::ToUsedKeywordsAsZero<LayoutUnit>(margin, ContentBoxLogicalWidth(),
+                                                 Style().UsedZoomForLength());
   }
 
   void RenderFlexibleBox::PrepareOrderIteratorAndMargins() noexcept
@@ -3738,7 +3739,7 @@ namespace krys::web
 
     auto availableSize =
       usesRowGap ? AvailableLogicalHeightForPercentageComputation().value_or(0_lu) : ContentBoxLogicalWidth();
-    return css::EvaluateMinimum<LayoutUnit>(gap, availableSize, Style().UsedZoomForLength());
+    return css::ToUsedKeywordsAsZero<LayoutUnit>(gap, availableSize, Style().UsedZoomForLength());
   }
 
   bool RenderFlexibleBox::LayoutUsingFlexFormattingContext() noexcept

@@ -178,10 +178,11 @@ namespace krys::web::css::tests
     CHECK(css::ToUsed<float>(TestSize {50_css_percentage}, getReference, ZoomFactor {1.0f, 1.0f}) == 50.0f);
     CHECK(calls == 1);
 
-    CHECK(
-      EvaluateMinimum<LayoutUnit>(TestSize {css::keywords::Auto {}}, LayoutUnit(100), ZoomFactor {1.0f, 1.0f})
-      == LayoutUnit(0));
-    CHECK(EvaluateMinimum<LayoutUnit>(TestSize {50_css_percentage}, LayoutUnit(100), ZoomFactor {1.0f, 1.0f})
+    CHECK(css::ToUsedKeywordsAsZero<LayoutUnit>(TestSize {css::keywords::Auto {}}, LayoutUnit(100),
+                                                ZoomFactor {1.0f, 1.0f})
+          == LayoutUnit(0));
+    CHECK(css::ToUsedKeywordsAsZero<LayoutUnit>(TestSize {50_css_percentage}, LayoutUnit(100),
+                                                ZoomFactor {1.0f, 1.0f})
           == LayoutUnit(50));
   }
 

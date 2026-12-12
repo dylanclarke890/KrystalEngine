@@ -115,22 +115,24 @@ namespace krys::web
 
   LayoutUnit PositionedLayoutConstraints::MarginBeforeValue() const noexcept
   {
-    return css::EvaluateMinimum<LayoutUnit>(_marginBefore, _containingInlineSize, _style.UsedZoomForLength());
+    return css::ToUsedKeywordsAsZero<LayoutUnit>(_marginBefore, _containingInlineSize,
+                                                 _style.UsedZoomForLength());
   }
 
   LayoutUnit PositionedLayoutConstraints::MarginAfterValue() const noexcept
   {
-    return css::EvaluateMinimum<LayoutUnit>(_marginAfter, _containingInlineSize, _style.UsedZoomForLength());
+    return css::ToUsedKeywordsAsZero<LayoutUnit>(_marginAfter, _containingInlineSize,
+                                                 _style.UsedZoomForLength());
   }
 
   LayoutUnit PositionedLayoutConstraints::InsetBeforeValue() const noexcept
   {
-    return css::EvaluateMinimum<LayoutUnit>(_insetBefore, ContainingSize(), _style.UsedZoomForLength());
+    return css::ToUsedKeywordsAsZero<LayoutUnit>(_insetBefore, ContainingSize(), _style.UsedZoomForLength());
   }
 
   LayoutUnit PositionedLayoutConstraints::InsetAfterValue() const noexcept
   {
-    return css::EvaluateMinimum<LayoutUnit>(_insetAfter, ContainingSize(), _style.UsedZoomForLength());
+    return css::ToUsedKeywordsAsZero<LayoutUnit>(_insetAfter, ContainingSize(), _style.UsedZoomForLength());
   }
 
   bool PositionedLayoutConstraints::NeedsAnchor() const noexcept

@@ -349,12 +349,12 @@ namespace krys::web::css
       // and the right-edge of the containing box, when display == Display::Block. Let's calculate the
       // absolute value of the specified margin-right % instead of relying on RenderBox's marginRight()
       // value.
-      Serialise(
-        builder,
-        UsedLengthInCSSPixels(EvaluateMinimum<float>(value, box->ContainingBlockLogicalWidthForContent(),
-                                                     state.Style.UsedZoomForLength()),
-                              state.Style),
-        state.Style);
+      Serialise(builder,
+                UsedLengthInCSSPixels(
+                  css::ToUsedKeywordsAsZero<float>(value, box->ContainingBlockLogicalWidthForContent(),
+                                                   state.Style.UsedZoomForLength()),
+                  state.Style),
+                state.Style);
       return;
     }
 

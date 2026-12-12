@@ -1397,8 +1397,8 @@ namespace krys::web
 
     if (IsFloating())
     {
-      marginStart = css::EvaluateMinimum<LayoutUnit>(marginStartLength, containerWidth, zoomFactor);
-      marginEnd = css::EvaluateMinimum<LayoutUnit>(marginEndLength, containerWidth, zoomFactor);
+      marginStart = css::ToUsedKeywordsAsZero<LayoutUnit>(marginStartLength, containerWidth, zoomFactor);
+      marginEnd = css::ToUsedKeywordsAsZero<LayoutUnit>(marginEndLength, containerWidth, zoomFactor);
       return;
     }
 
@@ -1407,10 +1407,10 @@ namespace krys::web
       // Inline blocks/tables don't have their margins increased.
       marginStart = ComputeOrTrimInlineMargin(
         containingBlock, css::computed::MarginTrimSide::InlineStart,
-        [&] { return css::EvaluateMinimum<LayoutUnit>(marginStartLength, containerWidth, zoomFactor); });
+        [&] { return css::ToUsedKeywordsAsZero<LayoutUnit>(marginStartLength, containerWidth, zoomFactor); });
       marginEnd = ComputeOrTrimInlineMargin(
         containingBlock, css::computed::MarginTrimSide::InlineStart,
-        [&] { return css::EvaluateMinimum<LayoutUnit>(marginEndLength, containerWidth, zoomFactor); });
+        [&] { return css::ToUsedKeywordsAsZero<LayoutUnit>(marginEndLength, containerWidth, zoomFactor); });
       return;
     }
 
@@ -1456,10 +1456,10 @@ namespace krys::web
           containingBlock, css::computed::MarginTrimSide::InlineStart,
           [&]
           {
-            auto marginStartWidth =
-              css::EvaluateMinimum<LayoutUnit>(marginStartLength, containerWidthForMarginAuto, zoomFactor);
+            auto marginStartWidth = css::ToUsedKeywordsAsZero<LayoutUnit>(
+              marginStartLength, containerWidthForMarginAuto, zoomFactor);
             auto marginEndWidth =
-              css::EvaluateMinimum<LayoutUnit>(marginEndLength, containerWidthForMarginAuto, zoomFactor);
+              css::ToUsedKeywordsAsZero<LayoutUnit>(marginEndLength, containerWidthForMarginAuto, zoomFactor);
             auto centeredMarginBoxStart = std::max<LayoutUnit>(
               0_lu, (containerWidthForMarginAuto - childWidth - marginStartWidth - marginEndWidth) / 2);
             return centeredMarginBoxStart + marginStartWidth;
@@ -1469,7 +1469,7 @@ namespace krys::web
           [&]
           {
             auto marginEndWidth =
-              css::EvaluateMinimum<LayoutUnit>(marginEndLength, containerWidthForMarginAuto, zoomFactor);
+              css::ToUsedKeywordsAsZero<LayoutUnit>(marginEndLength, containerWidthForMarginAuto, zoomFactor);
             return containerWidthForMarginAuto - childWidth - marginStart + marginEndWidth;
           });
         return true;
@@ -1511,10 +1511,10 @@ namespace krys::web
     // case auto margins will just turn into 0.
     marginStart = ComputeOrTrimInlineMargin(
       containingBlock, css::computed::MarginTrimSide::InlineStart,
-      [&] { return css::EvaluateMinimum<LayoutUnit>(marginStartLength, containerWidth, zoomFactor); });
+      [&] { return css::ToUsedKeywordsAsZero<LayoutUnit>(marginStartLength, containerWidth, zoomFactor); });
     marginEnd = ComputeOrTrimInlineMargin(
       containingBlock, css::computed::MarginTrimSide::InlineEnd,
-      [&] { return css::EvaluateMinimum<LayoutUnit>(marginEndLength, containerWidth, zoomFactor); });
+      [&] { return css::ToUsedKeywordsAsZero<LayoutUnit>(marginEndLength, containerWidth, zoomFactor); });
   }
 
   void RenderBox::ComputeBlockDirectionMargins(const RenderBlock &containingBlock, LayoutUnit &marginBefore,
@@ -1565,11 +1565,12 @@ namespace krys::web
     }
 
     return marginSide == css::computed::MarginTrimSide::BlockStart
-             ? css::EvaluateMinimum<LayoutUnit>(
+             ? css::ToUsedKeywordsAsZero<LayoutUnit>(
                  Style().MarginBefore(containingBlock.Style().GetWritingMode()), availableSpace,
                  Style().UsedZoomForLength())
-             : css::EvaluateMinimum<LayoutUnit>(Style().MarginAfter(containingBlock.Style().GetWritingMode()),
-                                                availableSpace, Style().UsedZoomForLength());
+             : css::ToUsedKeywordsAsZero<LayoutUnit>(
+                 Style().MarginAfter(containingBlock.Style().GetWritingMode()), availableSpace,
+                 Style().UsedZoomForLength());
   }
 
 #pragma endregion
@@ -2290,9 +2291,9 @@ namespace krys::web
     if (IsInline() && Is<RenderReplaced>(*this))
     {
       // just calculate margins
-      computedValues.Margins.Start = css::EvaluateMinimum<LayoutUnit>(
+      computedValues.Margins.Start = css::ToUsedKeywordsAsZero<LayoutUnit>(
         styleToUse.MarginStart(), containerLogicalWidth, styleToUse.UsedZoomForLength());
-      computedValues.Margins.End = css::EvaluateMinimum<LayoutUnit>(
+      computedValues.Margins.End = css::ToUsedKeywordsAsZero<LayoutUnit>(
         styleToUse.MarginEnd(), containerLogicalWidth, styleToUse.UsedZoomForLength());
       if (treatAsReplaced)
       {
@@ -2339,15 +2340,15 @@ namespace krys::web
         containingBlock, css::computed::MarginTrimSide::BlockStart,
         [&]
         {
-          return css::EvaluateMinimum<LayoutUnit>(styleToUse.MarginStart(), containerLogicalWidth,
-                                                  styleToUse.UsedZoomForLength());
+          return css::ToUsedKeywordsAsZero<LayoutUnit>(styleToUse.MarginStart(), containerLogicalWidth,
+                                                       styleToUse.UsedZoomForLength());
         });
       computedValues.Margins.End = ComputeOrTrimInlineMargin(
         containingBlock, css::computed::MarginTrimSide::BlockEnd,
         [&]
         {
-          return css::EvaluateMinimum<LayoutUnit>(styleToUse.MarginEnd(), containerLogicalWidth,
-                                                  styleToUse.UsedZoomForLength());
+          return css::ToUsedKeywordsAsZero<LayoutUnit>(styleToUse.MarginEnd(), containerLogicalWidth,
+                                                       styleToUse.UsedZoomForLength());
         });
     }
     else
@@ -2431,14 +2432,14 @@ namespace krys::web
     marginStart = ComputeOrTrimInlineMargin(*container, css::computed::MarginTrimSide::InlineStart,
                                             [&]
                                             {
-                                              return css::EvaluateMinimum<LayoutUnit>(
+                                              return css::ToUsedKeywordsAsZero<LayoutUnit>(
                                                 marginStartLength, availableSizeForResolvingMargin,
                                                 Style().UsedZoomForLength());
                                             });
     marginEnd = ComputeOrTrimInlineMargin(*container, css::computed::MarginTrimSide::InlineEnd,
                                           [&]
                                           {
-                                            return css::EvaluateMinimum<LayoutUnit>(
+                                            return css::ToUsedKeywordsAsZero<LayoutUnit>(
                                               marginEndLength, availableSizeForResolvingMargin,
                                               Style().UsedZoomForLength());
                                           });

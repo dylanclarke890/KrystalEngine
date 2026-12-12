@@ -103,7 +103,7 @@ namespace krys::web::layout_integration
         return {};
       }
 
-      return css::EvaluateMinimum<LayoutUnit>(marginEdge, *availableWidth, zoomFactor);
+      return css::ToUsedKeywordsAsZero<LayoutUnit>(marginEdge, *availableWidth, zoomFactor);
     }
 
     KRYS_NODISCARD LayoutUnit UsedValueOrZero(const css::computed::PaddingEdge &paddingEdge,
@@ -120,7 +120,7 @@ namespace krys::web::layout_integration
         return {};
       }
 
-      return css::EvaluateMinimum<LayoutUnit>(paddingEdge, *availableWidth, usedZoom);
+      return css::ToUsedKeywordsAsZero<LayoutUnit>(paddingEdge, *availableWidth, usedZoom);
     }
 
     inline void AdjustBorderForTableAndFieldset(const RenderBoxModelObject &renderer,

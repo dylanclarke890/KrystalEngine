@@ -4797,12 +4797,12 @@ namespace krys::web
   {
     // Use the resizer size as the strict minimum size
     auto resizerRect = OverflowControlsRects().Resizer;
-    auto minWidth =
-      css::EvaluateMinimum<LayoutUnit>(Renderer().Style().MinWidth(), Renderer().ContainingBlock()->Width(),
-                                       Renderer().Style().UsedZoomForLength());
-    auto minHeight =
-      css::EvaluateMinimum<LayoutUnit>(Renderer().Style().MinHeight(), Renderer().ContainingBlock()->Height(),
-                                       Renderer().Style().UsedZoomForLength());
+    auto minWidth = css::ToUsedKeywordsAsZero<LayoutUnit>(Renderer().Style().MinWidth(),
+                                                          Renderer().ContainingBlock()->Width(),
+                                                          Renderer().Style().UsedZoomForLength());
+    auto minHeight = css::ToUsedKeywordsAsZero<LayoutUnit>(Renderer().Style().MinHeight(),
+                                                           Renderer().ContainingBlock()->Height(),
+                                                           Renderer().Style().UsedZoomForLength());
     minWidth = std::max(LayoutUnit(minWidth / zoomFactor), LayoutUnit(resizerRect.Width()));
     minHeight = std::max(LayoutUnit(minHeight / zoomFactor), LayoutUnit(resizerRect.Height()));
     return LayoutSize(minWidth, minHeight);

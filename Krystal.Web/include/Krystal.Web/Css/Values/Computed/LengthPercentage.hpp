@@ -141,7 +141,8 @@ namespace krys::web::css
 
   namespace traits
   {
-    /// @brief Takes the length that percentages are of, or a function for it. It's the result for keywords.
+    /// @brief Takes the length that percentages are of, or a function for it. It's the result for keywords,
+    /// which `KeywordsAsZero` makes 0 instead.
     template <computed::LengthPercentageValue T, typename Result>
     struct ToUsed<T, Result>
     {
@@ -163,46 +164,24 @@ namespace krys::web::css
         };
         return detail_length_percentage::Evaluate<Result>(value, getReference, zoom, getReference);
       }
+
+      /// @brief The same, but 0 for keywords.
+      template <typename F, typename TZoom>
+      requires InvocableReturns<Result, const F &>
+      KRYS_NODISCARD Result KeywordsAsZero(const T &value, const F &reference, TZoom zoom) noexcept
+      requires(requires(const typename T::Fixed &fixed) { fixed.ResolveZoom(zoom); })
+      {
+        return detail_length_percentage::Evaluate<LayoutUnit>(value, reference, zoom,
+                                                              [] { return LayoutUnit(0); });
+      }
+
+      template <typename TZoom>
+      KRYS_NODISCARD Result KeywordsAsZero(const T &value, Result reference, TZoom zoom) noexcept
+      requires(requires(const typename T::Fixed &fixed) { fixed.ResolveZoom(zoom); })
+      {
+        return detail_length_percentage::Evaluate<LayoutUnit>(
+          value, [&] { return LayoutUnit(reference); }, zoom, [] { return LayoutUnit(0); });
+      }
     };
   }
-
-  template <typename, typename>
-  struct MinimumEvaluation;
-
-  template <typename Result>
-  struct EvaluationMinimumInvoker
-  {
-    template <typename StyleType, typename Reference, typename Zoom>
-    KRYS_NODISCARD decltype(auto) operator()(const StyleType &value, Reference &&reference,
-                                             Zoom &&zoom) const noexcept
-    {
-      return MinimumEvaluation<StyleType, Result> {}(value, std::forward<Reference>(reference),
-                                                     std::forward<Zoom>(zoom));
-    }
-  };
-
-  template <typename Result>
-  constexpr EvaluationMinimumInvoker<Result> EvaluateMinimum {};
-
-  /// @brief The same as `ToUsed`, but 0 for keywords.
-  template <computed::LengthPercentageValue T, typename Result>
-  struct MinimumEvaluation<T, Result>
-  {
-    template <typename F, typename TZoom>
-    requires InvocableReturns<Result, const F &>
-    KRYS_NODISCARD Result operator()(const T &value, const F &reference, TZoom zoom) noexcept
-    requires(requires(const typename T::Fixed &fixed) { fixed.ResolveZoom(zoom); })
-    {
-      return detail_length_percentage::Evaluate<LayoutUnit>(value, reference, zoom,
-                                                            [] { return LayoutUnit(0); });
-    }
-
-    template <typename TZoom>
-    KRYS_NODISCARD Result operator()(const T &value, Result reference, TZoom zoom) noexcept
-    requires(requires(const typename T::Fixed &fixed) { fixed.ResolveZoom(zoom); })
-    {
-      return detail_length_percentage::Evaluate<LayoutUnit>(
-        value, [&] { return LayoutUnit(reference); }, zoom, [] { return LayoutUnit(0); });
-    }
-  };
 }

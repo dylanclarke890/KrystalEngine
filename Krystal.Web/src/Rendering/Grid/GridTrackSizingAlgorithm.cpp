@@ -178,7 +178,7 @@ namespace krys::web
     KRYS_NODISCARD LayoutUnit EvaluateTrackLength(const auto &length, Maybe<LayoutUnit> availableSpace,
                                                   css::ZoomFactor zoom) noexcept
     {
-      return css::EvaluateMinimum<LayoutUnit>(length, availableSpace.value_or(0_lu), zoom);
+      return css::ToUsedKeywordsAsZero<LayoutUnit>(length, availableSpace.value_or(0_lu), zoom);
     }
   }
 
@@ -2910,8 +2910,8 @@ namespace krys::web
                                                          AvailableSpace(GridTrackSizingDirection::Columns)));
           _renderGrid->SetMarginBeforeForChild(
             const_cast<RenderGrid &>(*subgrid),
-            css::EvaluateMinimum<LayoutUnit>(subgridRowStartMargin, spanSize,
-                                             subgridStyle.UsedZoomForLength()));
+            css::ToUsedKeywordsAsZero<LayoutUnit>(subgridRowStartMargin, spanSize,
+                                                  subgridStyle.UsedZoomForLength()));
         }
       }
     };

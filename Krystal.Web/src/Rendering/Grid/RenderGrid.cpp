@@ -940,7 +940,8 @@ namespace krys::web
       return Downcast<RenderGrid>(Parent())->GridGap(parentDirection);
     }
 
-    return css::EvaluateMinimum<LayoutUnit>(gap, availableSize.value_or(0_lu), Style().UsedZoomForLength());
+    return css::ToUsedKeywordsAsZero<LayoutUnit>(gap, availableSize.value_or(0_lu),
+                                                 Style().UsedZoomForLength());
   }
 
   LayoutUnit RenderGrid::GridGap(GridTrackSizingDirection direction) const noexcept
@@ -1286,8 +1287,8 @@ namespace krys::web
 
       auto evaluate = [&](const css::computed::GridTrackBreadth &breadth)
       {
-        return css::EvaluateMinimum<LayoutUnit>(breadth.Length(), *availableSize,
-                                                Style().UsedZoomForLength());
+        return css::ToUsedKeywordsAsZero<LayoutUnit>(breadth.Length(), *availableSize,
+                                                     Style().UsedZoomForLength());
       };
       auto contributingTrackSize = [&]
       {
@@ -1315,7 +1316,7 @@ namespace krys::web
         track.MaxTrackBreadth().IsLength() && !track.MaxTrackBreadth().IsContentSized();
       krys_debug_assert(hasDefiniteMaxTrackBreadth
                         || (track.MinTrackBreadth().IsLength() && !track.MinTrackBreadth().IsContentSized()));
-      tracksSize += css::EvaluateMinimum<LayoutUnit>(
+      tracksSize += css::ToUsedKeywordsAsZero<LayoutUnit>(
         hasDefiniteMaxTrackBreadth ? track.MaxTrackBreadth().Length() : track.MinTrackBreadth().Length(),
         availableSize.value(), Style().UsedZoomForLength());
     }

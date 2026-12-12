@@ -807,10 +807,11 @@ namespace krys::web
 
     // Sticky positioned element ignore any override logical width on the containing block (as they don't call
     // containingBlockLogicalWidthForContent). It's unclear whether this is totally fine.
-    LayoutBoxExtent minMargin(css::EvaluateMinimum<LayoutUnit>(Style().MarginTop(), maxWidth, zoomFactor),
-                              css::EvaluateMinimum<LayoutUnit>(Style().MarginRight(), maxWidth, zoomFactor),
-                              css::EvaluateMinimum<LayoutUnit>(Style().MarginBottom(), maxWidth, zoomFactor),
-                              css::EvaluateMinimum<LayoutUnit>(Style().MarginLeft(), maxWidth, zoomFactor));
+    LayoutBoxExtent minMargin(
+      css::ToUsedKeywordsAsZero<LayoutUnit>(Style().MarginTop(), maxWidth, zoomFactor),
+      css::ToUsedKeywordsAsZero<LayoutUnit>(Style().MarginRight(), maxWidth, zoomFactor),
+      css::ToUsedKeywordsAsZero<LayoutUnit>(Style().MarginBottom(), maxWidth, zoomFactor),
+      css::ToUsedKeywordsAsZero<LayoutUnit>(Style().MarginLeft(), maxWidth, zoomFactor));
 
     // Compute the container-relative area within which the sticky element is allowed to move.
     Contract(containerContentRect, minMargin);

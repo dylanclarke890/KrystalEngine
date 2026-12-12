@@ -751,7 +751,7 @@ namespace krys::web
         {
           auto cellLogicalWidth =
             std::max<float>(columnLayout.EffectiveMinLogicalWidth,
-                            css::EvaluateMinimum<float>(
+                            css::ToUsedKeywordsAsZero<float>(
                               logicalWidth, tableLogicalWidth,
                               css::ZoomFactor {columnLayout.UsedZoom, _table->Style().DeviceScaleFactor()}));
           available += columnLayout.ComputedLogicalWidth - cellLogicalWidth;

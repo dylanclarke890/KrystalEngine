@@ -351,8 +351,9 @@ namespace krys::web
       // Subtract out any fixed margins from our available width for auto width tables.
       auto usedZoom = Style().UsedZoomForLength();
       auto marginStart =
-        css::EvaluateMinimum<LayoutUnit>(Style().MarginStart(), availableLogicalWidth, usedZoom);
-      auto marginEnd = css::EvaluateMinimum<LayoutUnit>(Style().MarginEnd(), availableLogicalWidth, usedZoom);
+        css::ToUsedKeywordsAsZero<LayoutUnit>(Style().MarginStart(), availableLogicalWidth, usedZoom);
+      auto marginEnd =
+        css::ToUsedKeywordsAsZero<LayoutUnit>(Style().MarginEnd(), availableLogicalWidth, usedZoom);
       auto marginTotal = marginStart + marginEnd;
 
       // Subtract out our margins to get the available content width.
@@ -417,8 +418,9 @@ namespace krys::web
     {
       auto usedZoom = Style().UsedZoomForLength();
       SetMarginStart(
-        css::EvaluateMinimum<LayoutUnit>(Style().MarginStart(), availableLogicalWidth, usedZoom));
-      SetMarginEnd(css::EvaluateMinimum<LayoutUnit>(Style().MarginEnd(), availableLogicalWidth, usedZoom));
+        css::ToUsedKeywordsAsZero<LayoutUnit>(Style().MarginStart(), availableLogicalWidth, usedZoom));
+      SetMarginEnd(
+        css::ToUsedKeywordsAsZero<LayoutUnit>(Style().MarginEnd(), availableLogicalWidth, usedZoom));
     }
   }
 
@@ -443,7 +445,8 @@ namespace krys::web
       borders = BorderStart() + BorderEnd() + (CollapseBorders() ? 0_lu : PaddingStart() + PaddingEnd());
     }
 
-    return css::EvaluateMinimum<LayoutUnit>(styleLogicalWidth, availableWidth, Style().UsedZoomForLength())
+    return css::ToUsedKeywordsAsZero<LayoutUnit>(styleLogicalWidth, availableWidth,
+                                                 Style().UsedZoomForLength())
            + borders;
   }
 
