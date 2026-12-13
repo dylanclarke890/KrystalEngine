@@ -79,7 +79,7 @@ namespace krys::web
       {
         if (auto *style = ancestor->ExistingComputedStyle())
         {
-          if (css::used::Contain(*style).contains(css::computed::ContainValue::Style))
+          if (css::used::Contain(*style).Contains(css::computed::ContainValue::Style))
           {
             break;
           }
@@ -167,7 +167,7 @@ namespace krys::web
         parent = PreviousSiblingOrParentElement(*parent);
       }
       if (parent && parent->Renderer()
-          && css::used::Contain(parent->Renderer()->Style()).contains(css::computed::ContainValue::Style))
+          && css::used::Contain(parent->Renderer()->Style()).Contains(css::computed::ContainValue::Style))
       {
         return nullptr;
       }

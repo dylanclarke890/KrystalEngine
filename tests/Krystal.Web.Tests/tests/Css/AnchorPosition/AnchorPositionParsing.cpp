@@ -1,12 +1,40 @@
 ﻿#include "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorName.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorScope.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/PositionAnchor.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryOrder.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
+  using css::tests::ConsumeToText;
   using css::tests::CssText;
   using css::tests::ParseToText;
+
+  TEST_CASE("parse_property(ConsumePositionTryFallbacks)", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ConsumeToText(u8"none", ConsumePositionTryFallbacks) == "none");
+    CHECK(ConsumeToText(u8"--foo", ConsumePositionTryFallbacks) == "--foo");
+    CHECK(ConsumeToText(u8"flip-block", ConsumePositionTryFallbacks) == "flip-block");
+    CHECK(ConsumeToText(u8"--foo flip-x flip-y", ConsumePositionTryFallbacks) == "--foo flip-x flip-y");
+
+    // The rule name comes first, whichever order it's written in.
+    CHECK(ConsumeToText(u8"flip-inline --foo", ConsumePositionTryFallbacks) == "--foo flip-inline");
+
+    // <'position-area'>
+    CHECK(ConsumeToText(u8"top left", ConsumePositionTryFallbacks) == "left top");
+    CHECK(ConsumeToText(u8"--a, flip-start, bottom", ConsumePositionTryFallbacks)
+          == "--a, flip-start, bottom");
+
+    CHECK(ConsumeToText(u8"flip-x flip-x", ConsumePositionTryFallbacks) == "<null>");
+    CHECK(ConsumeToText(u8"foo", ConsumePositionTryFallbacks) == "<null>");
+    CHECK(ConsumeToText(u8"--a, none", ConsumePositionTryFallbacks) == "<null>");
+    CHECK(ConsumeToText(u8"--a,", ConsumePositionTryFallbacks) == "<null>");
+  }
 
   TEST_CASE("position-area: parsing", "[CSS][Properties][Consumers]")
   {
@@ -21,35 +49,77 @@ namespace krys::web::css::parse_property::tests
     CHECK(ParseToText<specified::PositionArea>(u8"start span-end") == "start span-end");
     CHECK(ParseToText<specified::PositionArea>(u8"center center") == "center");
 
-    CHECK(ParseToText<specified::PositionArea>(u8"left right") == "<null>");
-    CHECK(ParseToText<specified::PositionArea>(u8"top start") == "<null>");
+    // A valid prefix is taken, leaving the rest, which makes the declaration invalid.
+    CHECK(ParseToText<specified::PositionArea>(u8"left right") == "<partial>");
+    CHECK(ParseToText<specified::PositionArea>(u8"top start") == "<partial>");
     CHECK(ParseToText<specified::PositionArea>(u8"foo") == "<null>");
     CHECK(ParseToText<specified::PositionArea>(u8"5") == "<null>");
   }
 
-  TEST_CASE("MinimalPositionAreaKeywords", "[CSS][Properties][Consumers]")
+  TEST_CASE("position-area: center and span-all belong to every alternative", "[CSS][Properties][Consumers]")
   {
-    auto text = [](KeywordId dimension1, KeywordId dimension2,
-                   specified::PositionAreaValueType context) -> std::string
+    // They fill whichever axis the other keyword leaves, in either order.
+    CHECK(ParseToText<specified::PositionArea>(u8"center left") == "left center");
+    CHECK(ParseToText<specified::PositionArea>(u8"center start") == "center start");
+    CHECK(ParseToText<specified::PositionArea>(u8"block-start center") == "block-start center");
+    CHECK(ParseToText<specified::PositionArea>(u8"center self-inline-end") == "center self-inline-end");
+    CHECK(ParseToText<specified::PositionArea>(u8"span-all block-start") == "block-start");
+    CHECK(ParseToText<specified::PositionArea>(u8"self-end span-all") == "self-end span-all");
+
+    // Alone, they're valid in any alternative.
+    CHECK(ParseToText<specified::PositionArea>(u8"center") == "center");
+    CHECK(ParseToText<specified::PositionArea>(u8"span-all center") == "span-all center");
+
+    // A keyword of one alternative doesn't pair with another's: the first is taken alone.
+    CHECK(ParseToText<specified::PositionArea>(u8"left block-start") == "<partial>");
+    CHECK(ParseToText<specified::PositionArea>(u8"start self-end") == "<partial>");
+    CHECK(ParseToText<specified::PositionArea>(u8"block-start block-end") == "<partial>");
+    CHECK(ParseToText<specified::PositionArea>(u8"center center center") == "<partial>");
+  }
+
+  TEST_CASE("Anchor positioning's specified values follow their grammars", "[CSS][Properties][Consumers]")
+  {
+    SECTION("anchor-name and anchor-scope")
     {
-      auto keywords = specified::MinimalPositionAreaKeywords(dimension1, dimension2, context);
-      REQUIRE(keywords);
-      return CssText(Property(PropertyId::PositionArea, specified::PositionArea {*keywords}));
-    };
+      CHECK(ParseToText<specified::AnchorName>(u8"none") == "none");
+      CHECK(ParseToText<specified::AnchorName>(u8"--a, --b") == "--a, --b");
+      CHECK(ParseToText<specified::AnchorName>(u8"a") == "<null>");
+      CHECK(ParseToText<specified::AnchorScope>(u8"all") == "all");
+      CHECK(ParseToText<specified::AnchorScope>(u8"--a") == "--a");
+    }
 
-    CHECK(text(KeywordId::BlockStart, KeywordId::InlineEnd, specified::PositionAreaValueType::Specified)
-          == "block-start inline-end");
+    SECTION("position-anchor")
+    {
+      CHECK(ParseToText<specified::PositionAnchor>(u8"auto") == "auto");
+      CHECK(ParseToText<specified::PositionAnchor>(u8"--a") == "--a");
+      CHECK(ParseToText<specified::PositionAnchor>(u8"none") == "<null>");
+    }
 
-    // Computed values drop the explicit axis when both keywords are logical.
-    CHECK(text(KeywordId::InlineEnd, KeywordId::BlockStart, specified::PositionAreaValueType::Computed)
-          == "start end");
-    CHECK(text(KeywordId::Center, KeywordId::SpanSelfInlineStart, specified::PositionAreaValueType::Computed)
-          == "center span-self-start");
+    SECTION("position-visibility")
+    {
+      CHECK(ParseToText<specified::PositionVisibility>(u8"always") == "always");
+      CHECK(ParseToText<specified::PositionVisibility>(u8"no-overflow anchors-valid")
+            == "anchors-valid no-overflow");
+      CHECK(ParseToText<specified::PositionVisibility>(u8"always no-overflow") == "<partial>");
+    }
 
-    // Physical keywords keep their axis.
-    CHECK(text(KeywordId::Top, KeywordId::Left, specified::PositionAreaValueType::Computed) == "left top");
+    SECTION("position-try-order")
+    {
+      CHECK(ParseToText<specified::PositionTryOrder>(u8"normal") == "normal");
+      CHECK(ParseToText<specified::PositionTryOrder>(u8"most-block-size") == "most-block-size");
+      CHECK(ParseToText<specified::PositionTryOrder>(u8"most") == "<null>");
+    }
 
-    CHECK_FALSE(specified::MinimalPositionAreaKeywords(KeywordId::Auto, KeywordId::Top,
-                                                       specified::PositionAreaValueType::Specified));
+    SECTION("A position-try-fallbacks item")
+    {
+      CHECK(ParseToText<specified::PositionTryFallback>(u8"--a") == "--a");
+      CHECK(ParseToText<specified::PositionTryFallback>(u8"flip-x --a") == "--a flip-x");
+      CHECK(ParseToText<specified::PositionTryFallback>(u8"left top") == "left top");
+      // The flips keep their order, which they're composed in.
+      CHECK(ParseToText<specified::PositionTryFallback>(u8"flip-start flip-block")
+            == "flip-start flip-block");
+      CHECK(ParseToText<specified::PositionTryFallback>(u8"flip-x flip-x") == "<null>");
+      CHECK(ParseToText<specified::PositionTryFallback>(u8"none") == "<null>");
+    }
   }
 }

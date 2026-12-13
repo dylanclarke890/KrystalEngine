@@ -25,10 +25,9 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Computed/Storage/EnumSetOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -77,5 +76,3 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::HangingPunctuation operator()(const specified::HangingPunctuation &) noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::HangingPunctuation)

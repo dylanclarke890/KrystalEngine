@@ -83,19 +83,19 @@ namespace krys::web::css::traits
   {
     using Tactic = computed::PositionTryFallbackTactic;
     return krys::SwitchOn(
-      value.Value, [](keywords::None) { return computed::PositionTryFallback {}; },
-      [&](const specified::TryRuleAndTactics &fallback)
+      value, [](keywords::None) { return computed::PositionTryFallback {}; },
+      [&](const specified::TryRuleAndTactic &fallback)
       {
         computed::PositionTryFallback result;
-        if (fallback.Rule)
+        if (fallback.Rule())
         {
           result.RuleAndTacticsFallback.Rule =
-            computed::ScopedName {fallback.Rule->Value, state.StyleScopeOrdinal()};
+            computed::ScopedName {fallback.Rule()->Value, state.StyleScopeOrdinal()};
         }
-        if (fallback.Tactics)
+        if (fallback.Tactic())
         {
           auto tactics = SpaceSeparated<SmallList<Tactic, 0>> {};
-          for (const auto &tactic : *fallback.Tactics)
+          for (const auto &tactic : *fallback.Tactic()->Keywords)
           {
             tactics->push_back(krys::SwitchOn(
               tactic, [](keywords::FlipBlock) { return Tactic::FlipBlock; }, [](keywords::FlipInline)
@@ -106,11 +106,11 @@ namespace krys::web::css::traits
         }
         return result;
       },
-      [](const specified::PositionAreaKeywords &keywords)
+      [](const specified::PositionAreaValue &area)
       {
         // Turn the inlined position-area fallback into properties object that can be applied similarly to
         // @position-try declarations.
-        Property property {PropertyId::PositionArea, specified::PositionArea {keywords}};
+        Property property {PropertyId::PositionArea, specified::PositionArea {area}};
         computed::PositionTryFallback result;
         result.PositionAreaFallback.Properties = ImmutableStyleProperties::CreateDeduplicating(
           Span<const Property> {&property, 1}, ParserMode::HTMLStandard);

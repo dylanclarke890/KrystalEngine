@@ -30,6 +30,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSize.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
@@ -76,11 +77,6 @@ namespace krys::web::css::computed::calc
   struct Sqrt;
   struct Sum;
   struct Tan;
-}
-
-namespace krys::web::css::specified
-{
-  enum class AnchorSizeDimension : uint8;
 }
 
 namespace krys::web::css
@@ -1131,9 +1127,9 @@ namespace krys::web::css::specified::calc
   {
     constexpr static auto Id = KeywordId::Anchor;
 
-    // <anchor()> = anchor( <anchor-element>? && <anchor-side>, <length-percentage>? )
+    // anchor() = anchor( <anchor-name>? && <anchor-side>, <length-percentage>? )
 
-    // Can't use Style::ScopedName here, since the scope ordinal is not available at
+    // Can't use computed::ScopedName here, since the scope ordinal is not available at
     // parsing time.
     CSSOMStringAtom ElementName;
     AnchorSide Side;
@@ -1153,14 +1149,14 @@ namespace krys::web::css::specified::calc
   {
     constexpr static auto Id = KeywordId::AnchorSize;
 
-    // anchor-size() = anchor-size( [ <anchor-element> || <anchor-size> ]? , <length-percentage>? )
-    // <anchor-element> = <dashed-ident>
+    // anchor-size() = anchor-size( [ <anchor-name> || <anchor-size> ]? , <length-percentage>? )
+    // <anchor-name> = <dashed-ident>
     // <anchor-size> = width | height | block | inline | self-block | self-inline
 
-    // Can't use Style::ScopedName here, since the scope ordinal is not available at
+    // Can't use computed::ScopedName here, since the scope ordinal is not available at
     // parsing time.
-    CSSOMStringAtom ElementName;                     // <anchor-element>
-    Maybe<specified::AnchorSizeDimension> Dimension; // <anchor-size>
+    CSSOMStringAtom ElementName;            // <anchor-name>
+    Maybe<specified::AnchorSize> Dimension; // <anchor-size>
     Maybe<Child> Fallback;
 
     // FIXME (webkit.org/b/280798): Give anchor() and anchor-size() their children here.

@@ -24,6 +24,7 @@
 
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorScrollAdjuster.hpp"
 #include "Krystal.Web/Css/Backgrounds/Computed/BackgroundsQueries.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
@@ -2640,10 +2641,10 @@ namespace krys::web
            != css::computed::HasTransformRelatedProperty(newStyle)
       || oldStyle.WillChange() != newStyle.WillChange()
       || !oldStyle.BackdropFilter().IsNone() != !newStyle.BackdropFilter().IsNone()
-      || css::used::Contain(oldStyle).contains(css::computed::ContainValue::Layout)
-           != css::used::Contain(newStyle).contains(css::computed::ContainValue::Layout)
-      || css::used::Contain(oldStyle).contains(css::computed::ContainValue::Size)
-           != css::used::Contain(newStyle).contains(css::computed::ContainValue::Size);
+      || css::used::Contain(oldStyle).Contains(css::computed::ContainValue::Layout)
+           != css::used::Contain(newStyle).Contains(css::computed::ContainValue::Layout)
+      || css::used::Contain(oldStyle).Contains(css::computed::ContainValue::Size)
+           != css::used::Contain(newStyle).Contains(css::computed::ContainValue::Size);
     if (!mayNotBeContainingBlockForDescendantsAnymore)
     {
       return;
@@ -2941,9 +2942,9 @@ namespace krys::web
       return;
     }
     Layout();
-    if (css::AnchorPositionEvaluator::IsAnchorPositioned(Style()))
+    if (css::IsAnchorPositioned(Style()))
     {
-      css::AnchorPositionEvaluator::CaptureScrollSnapshots(Downcast<RenderBox>(*this));
+      css::CaptureScrollSnapshots(Downcast<RenderBox>(*this));
     }
   }
 

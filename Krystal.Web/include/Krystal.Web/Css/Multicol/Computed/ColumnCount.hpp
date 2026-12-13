@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Css/Multicol/Specified/ColumnCount.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
 
 namespace krys::web::css::computed
 {
@@ -57,5 +57,3 @@ namespace krys::web::css::traits
                                                     const BlendingContext &) noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ColumnCount)

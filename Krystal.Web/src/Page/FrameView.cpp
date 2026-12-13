@@ -6,7 +6,8 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Net/UrlParser.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorResolution.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorScrollAdjuster.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQuery.hpp"
@@ -2067,7 +2068,7 @@ namespace krys::web
       const auto *renderBox = DynamicDowncast<RenderBox>(&renderer);
       krys_debug_assert(renderBox);
 
-      if (!renderBox || !css::AnchorPositionEvaluator::IsAnchorPositioned(renderBox->Style()))
+      if (!renderBox || !css::IsAnchorPositioned(renderBox->Style()))
       {
         return;
       }
@@ -2874,7 +2875,7 @@ namespace krys::web
   {
     if (auto *view = GetRenderViewForUpdate())
     {
-      css::AnchorPositionEvaluator::UpdateScrollAdjustments(*view);
+      css::UpdateScrollAdjustments(*view);
     }
   }
 

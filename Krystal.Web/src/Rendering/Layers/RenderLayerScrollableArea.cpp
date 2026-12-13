@@ -47,7 +47,7 @@
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
-#include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorScrollAdjuster.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
@@ -527,7 +527,7 @@ namespace krys::web
 
   void RenderLayerScrollableArea::UpdateAnchorPositionedAfterScroll() noexcept
   {
-    css::AnchorPositionEvaluator::UpdateScrollAdjustments(_layer.Renderer().View());
+    css::UpdateScrollAdjustments(_layer.Renderer().View());
   }
 
   int32 RenderLayerScrollableArea::ScrollWidth() const noexcept

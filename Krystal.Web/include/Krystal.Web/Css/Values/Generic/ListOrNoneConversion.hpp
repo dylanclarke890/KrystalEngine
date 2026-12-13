@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (c) 2024 Apple Inc. All rights reserved.
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,25 +25,41 @@
 #pragma once
 
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 
-namespace krys::web::css::specified
+/// @file
+/// @brief The conversion of types derived from `ListOrNone`.
+
+namespace krys::web::css::traits
 {
-  struct PositionTryFallback;
-}
-
-namespace krys::web::css
-{
-  struct PropertyParserState;
-  class TokenRange;
-
-  namespace parse_property
+  template <ListOrNoneDerived T>
+  struct ToComputed<T>
   {
-    // MARK: <'position-try-fallbacks'>
-    // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
-    KRYS_NODISCARD Maybe<CommaSeparated<SmallList<specified::PositionTryFallback, 0>>>
-      ConsumePositionTryFallbacks(TokenRange &tokens, PropertyParserState &state) noexcept;
-  }
+    template <typename TValue>
+    KRYS_NODISCARD T operator()(const CommaSeparated<SmallList<TValue, 0>> &value,
+                                StyleBuilderState &state) noexcept
+    {
+      // An item is a OneOf, or a wrapper of a variant in its `Value`.
+      const auto &first = [&]() -> const auto &
+      {
+        if constexpr (requires { value[0].Value; })
+        {
+          return value[0].Value;
+        }
+        else
+        {
+          return value[0];
+        }
+      };
+      if (value.size() == 1uz && krys::HoldsAlternative<keywords::None>(first()))
+      {
+        return keywords::None {};
+      }
+      return css::ToComputed<typename T::List>(value, state);
+    }
+  };
 }

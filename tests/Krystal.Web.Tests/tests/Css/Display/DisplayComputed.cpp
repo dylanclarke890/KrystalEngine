@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/Display/Computed/Order.hpp"
 #include "Krystal.Web/Css/Display/Computed/Visibility.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 

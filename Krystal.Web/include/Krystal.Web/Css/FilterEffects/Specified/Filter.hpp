@@ -97,5 +97,3 @@ namespace krys::web::css::traits
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::FilterData)
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::Filter)

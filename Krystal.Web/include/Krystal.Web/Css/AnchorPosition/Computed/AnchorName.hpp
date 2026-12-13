@@ -29,12 +29,6 @@
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-
-namespace krys::web::css
-{
-  class StyleBuilderState;
-}
 
 namespace krys::web::css::specified
 {
@@ -43,14 +37,12 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <anchor-name-list> = <single-anchor-name>#
-  using AnchorNameList = CommaSeparated<FixedList<ScopedName>>;
-
-  // <'anchor-name'> = none | <anchor-name-list>
+  /// @brief The names a box can be found by as an anchor, as specified with their tree scopes.
+  // <'anchor-name'> = none | <anchor-name>#, where <anchor-name> = <dashed-ident>
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
-  struct AnchorName : ListOrNone<AnchorNameList>
+  struct AnchorName : ListOrNone<CommaSeparated<FixedList<ScopedName>>>
   {
-    using ListOrNone<AnchorNameList>::ListOrNone;
+    using ListOrNone::ListOrNone;
   };
 }
 
@@ -63,5 +55,3 @@ namespace krys::web::css::traits
                                                    const StyleBuilderState &) noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::AnchorName)

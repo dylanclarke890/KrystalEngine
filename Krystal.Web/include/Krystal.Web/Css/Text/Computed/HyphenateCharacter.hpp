@@ -26,9 +26,8 @@
 #pragma once
 
 #include "Krystal.Web/Css/Text/Specified/HyphenateCharacter.hpp"
+#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
-#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::computed
 {
@@ -52,5 +51,3 @@ namespace krys::web::css::computed
     }
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::HyphenateCharacter)

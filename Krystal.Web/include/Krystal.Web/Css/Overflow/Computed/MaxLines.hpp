@@ -26,8 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Overflow/Specified/MaxLines.hpp"
-#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
 
 namespace krys::web::css::computed
 {
@@ -44,5 +43,3 @@ namespace krys::web::css::computed
     }
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaxLines)

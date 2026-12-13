@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/Css/UI/Computed/OutlineStyle.hpp"
 #include "Krystal.Web/Css/UI/Computed/Resize.hpp"
-#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 
 namespace krys::web::css::tests

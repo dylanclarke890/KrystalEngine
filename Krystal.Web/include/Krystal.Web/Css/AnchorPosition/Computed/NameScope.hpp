@@ -50,17 +50,18 @@ namespace krys::web::css
 
 namespace krys::web::css::specified
 {
-  struct NameScope;
+  struct AnchorScope;
+  struct TimelineScope;
 }
 
 namespace krys::web::css::computed
 {
-  // <name-scope> = none | all | <dashed-ident>#
-  // Used by:
-  // <'timeline-scope'>
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-timeline-scope
-  // <'anchor-scope'>
+  /// @brief The computed `anchor-scope` or `timeline-scope`, whose grammars are the same: the names, with
+  /// the tree scope they were given in.
+  // <'anchor-scope'> = none | all | <anchor-name>#, where <anchor-name> = <dashed-ident>
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-scope
+  // <'timeline-scope'> = none | all | <dashed-ident>#
+  // https://drafts.csswg.org/scroll-animations-1/#propdef-timeline-scope
   struct NameScope
   {
     enum class Type : uint8
@@ -124,7 +125,10 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::NameScope>
   {
-    KRYS_NODISCARD computed::NameScope operator()(const specified::NameScope &,
+    KRYS_NODISCARD computed::NameScope operator()(const specified::AnchorScope &,
+                                                  const StyleBuilderState &) noexcept;
+
+    KRYS_NODISCARD computed::NameScope operator()(const specified::TimelineScope &,
                                                   const StyleBuilderState &) noexcept;
   };
 }

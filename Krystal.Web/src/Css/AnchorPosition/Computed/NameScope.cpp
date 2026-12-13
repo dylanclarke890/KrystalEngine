@@ -26,26 +26,45 @@
 #include "Krystal.Web/Css/AnchorPosition/Computed/NameScope.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/NameScope.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorScope.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/TimelineScope.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::traits
 {
-  computed::NameScope ToComputed<computed::NameScope>::operator()(const specified::NameScope &value,
+  namespace
+  {
+    using SpecifiedNameScope =
+      specified::OneOf<keywords::None, keywords::All, CommaSeparated<SmallList<DashedIdentifier, 0>>>;
+
+    KRYS_NODISCARD computed::NameScope ComputedNameScope(const SpecifiedNameScope &value,
+                                                         const StyleBuilderState &state) noexcept
+    {
+      return krys::SwitchOn(
+        value, [](keywords::None) -> computed::NameScope { return keywords::None {}; },
+        [&](keywords::All) -> computed::NameScope { return {keywords::All {}, state.StyleScopeOrdinal()}; },
+        [&](const CommaSeparated<SmallList<DashedIdentifier, 0>> &names) -> computed::NameScope
+        {
+          CommaSeparated<ListHashSet<CustomIdentifier>> set;
+          for (const auto &name : names)
+          {
+            set->insert(name);
+          }
+          return {krys::move(set), state.StyleScopeOrdinal()};
+        });
+    }
+  }
+
+  computed::NameScope ToComputed<computed::NameScope>::operator()(const specified::AnchorScope &value,
                                                                   const StyleBuilderState &state) noexcept
   {
-    return krys::SwitchOn(
-      value.Value, [](keywords::None) -> computed::NameScope { return keywords::None {}; },
-      [&](keywords::All) -> computed::NameScope { return {keywords::All {}, state.StyleScopeOrdinal()}; },
-      [&](const CommaSeparated<SmallList<DashedIdentifier, 0>> &names) -> computed::NameScope
-      {
-        CommaSeparated<ListHashSet<CustomIdentifier>> set;
-        for (const auto &name : names)
-        {
-          set->insert(name);
-        }
-        return {krys::move(set), state.StyleScopeOrdinal()};
-      });
+    return ComputedNameScope(value, state);
+  }
+
+  computed::NameScope ToComputed<computed::NameScope>::operator()(const specified::TimelineScope &value,
+                                                                  const StyleBuilderState &state) noexcept
+  {
+    return ComputedNameScope(value, state);
   }
 }

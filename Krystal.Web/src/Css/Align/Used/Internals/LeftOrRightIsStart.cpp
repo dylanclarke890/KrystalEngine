@@ -1,9 +1,9 @@
-﻿#include "Krystal.Web/Css/Align/Used/Internals/AlignmentContext.hpp"
+﻿#include "Krystal.Web/Css/Align/Used/Internals/LeftOrRightIsStart.hpp"
 
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
-namespace krys::web::css::used
+namespace krys::web::css::used::detail
 {
   bool LeftOrRightIsStart(bool left, LogicalBoxAxis axis, WritingMode writingMode) noexcept
   {

@@ -26,6 +26,7 @@
 #include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/Internals/LeftOrRightIsStart.hpp"
 
 namespace krys::web::css::used
 {
@@ -47,8 +48,8 @@ namespace krys::web::css::used
       }
       case KeywordId::Left:
       case KeywordId::Right:
-        return startOrEnd(LeftOrRightIsStart(keyword == KeywordId::Left, context.ContainerAxis,
-                                             context.ContainerWritingMode));
+        return startOrEnd(detail::LeftOrRightIsStart(keyword == KeywordId::Left, context.ContainerAxis,
+                                                     context.ContainerWritingMode));
       default: return *FromKeywordId<ContentPosition>(keyword);
     }
   }

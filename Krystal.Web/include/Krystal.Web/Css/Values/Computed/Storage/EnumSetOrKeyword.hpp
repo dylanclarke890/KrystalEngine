@@ -25,16 +25,18 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <initializer_list>
 #include <utility>
 
-namespace krys::web::css
+namespace krys::web::css::computed
 {
   /// @brief A set of keywords, or the single keyword @p TKeyword, which is stored as the empty set.
   /// @tparam TDerived The type that derives from it.
@@ -91,7 +93,7 @@ namespace krys::web::css
       return _value.empty();
     }
 
-    KRYS_NODISCARD constexpr bool contains(value_type value) const noexcept
+    KRYS_NODISCARD constexpr bool Contains(value_type value) const noexcept
     {
       return _value.contains(value);
     }
@@ -114,5 +116,19 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD constexpr bool operator==(const EnumSetOrKeyword &) const noexcept = default;
+  };
+
+  /// @brief A type that derives from `EnumSetOrKeyword`.
+  template <typename T>
+  concept EnumSetOrKeywordDerived =
+    DerivedFrom<T, EnumSetOrKeyword<T, typename T::value_type, typename T::Keyword>>;
+}
+
+namespace krys::web::css::traits
+{
+  /// @brief A class derived from `EnumSetOrKeyword` is handled as its keyword or its set.
+  template <computed::EnumSetOrKeywordDerived T>
+  struct Shape<T> : VariantShape
+  {
   };
 }

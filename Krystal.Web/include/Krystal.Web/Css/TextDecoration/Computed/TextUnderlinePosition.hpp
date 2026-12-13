@@ -25,10 +25,9 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Computed/Storage/EnumSetOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -77,21 +76,21 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr bool IsFromFont() const noexcept
     {
-      return contains(TextUnderlinePositionValue::FromFont);
+      return Contains(TextUnderlinePositionValue::FromFont);
     }
 
     KRYS_NODISCARD constexpr bool IsUnder() const noexcept
     {
-      return contains(TextUnderlinePositionValue::Under);
+      return Contains(TextUnderlinePositionValue::Under);
     }
 
     KRYS_NODISCARD constexpr Side VerticalTypographySide() const noexcept
     {
-      if (contains(TextUnderlinePositionValue::Left))
+      if (Contains(TextUnderlinePositionValue::Left))
       {
         return Side::Left;
       }
-      if (contains(TextUnderlinePositionValue::Right))
+      if (Contains(TextUnderlinePositionValue::Right))
       {
         return Side::Right;
       }
@@ -109,5 +108,3 @@ namespace krys::web::css::traits
       operator()(const specified::TextUnderlinePosition &) noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextUnderlinePosition)

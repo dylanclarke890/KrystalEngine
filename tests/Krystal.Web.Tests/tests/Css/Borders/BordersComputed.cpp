@@ -8,7 +8,8 @@
 #include "Krystal.Web/Css/Borders/Computed/CornerShapeValue.hpp"
 #include "Krystal.Web/Css/Borders/Computed/LineWidth.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrNoneConversion.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 

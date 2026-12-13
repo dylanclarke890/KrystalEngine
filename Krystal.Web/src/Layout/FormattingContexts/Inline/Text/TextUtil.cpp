@@ -734,7 +734,7 @@ namespace krys::web::layout
                                              const krys::web::css::ComputedStyle &style) noexcept
   {
     if (!inlineTextItem.Length()
-        || !style.HangingPunctuation().contains(css::computed::HangingPunctuationValue::First))
+        || !style.HangingPunctuation().Contains(css::computed::HangingPunctuationValue::First))
     {
       return false;
     }
@@ -763,7 +763,7 @@ namespace krys::web::layout
                                            const krys::web::css::ComputedStyle &style) noexcept
   {
     if (!inlineTextItem.Length()
-        || !style.HangingPunctuation().contains(css::computed::HangingPunctuationValue::Last))
+        || !style.HangingPunctuation().Contains(css::computed::HangingPunctuationValue::Last))
     {
       return false;
     }

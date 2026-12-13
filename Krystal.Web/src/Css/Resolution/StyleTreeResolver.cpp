@@ -29,7 +29,10 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryOrder.hpp"
+#include "Krystal.Web/Css/AnchorPosition/DefaultAnchor.hpp"
+#include "Krystal.Web/Css/AnchorPosition/PositionFallbackSelection.hpp"
 #include "Krystal.Web/Css/AnchorPosition/PositionTryRule.hpp"
+#include "Krystal.Web/Css/AnchorPosition/PositionVisibilityChecks.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimationUpdates.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
@@ -1827,8 +1830,8 @@ namespace krys::web::css
 
     if (didInterleavedLayout)
     {
-      AnchorPositionEvaluator::UpdateAnchorPositioningStatesAfterInterleavedLayout(
-        *_document, _treeResolutionState.AnchorPositionedStates);
+      css::UpdateAnchorPositioningStatesAfterInterleavedLayout(*_document,
+                                                               _treeResolutionState.AnchorPositionedStates);
     }
 
     if (!documentElement->ChildNeedsStyleRecalc() && !documentElement->NeedsStyleRecalc())
@@ -2011,7 +2014,7 @@ namespace krys::web::css
       {
         return;
       }
-      AnchorPositionEvaluator::UpdateAnchorPositionedStateForDefaultAnchorAndPositionVisibility(
+      css::UpdateAnchorPositionedStateForDefaultAnchorAndPositionVisibility(
         element, *style, _treeResolutionState.AnchorPositionedStates);
     };
 
@@ -2339,7 +2342,7 @@ namespace krys::web::css
       return ResolvedStyle {options.CurrentOption()};
     }
 
-    if (!AnchorPositionEvaluator::OverflowsInsetModifiedContainingBlock(*renderer))
+    if (!css::OverflowsInsetModifiedContainingBlock(*renderer))
     {
       // We don't overflow anymore so this is a good style.
       options.Chosen = true;
@@ -2384,23 +2387,23 @@ namespace krys::web::css
         return false;
       }
 
-      if (style.PositionVisibility().contains(computed::PositionVisibilityValue::AnchorsVisible))
+      if (style.PositionVisibility().Contains(computed::PositionVisibilityValue::AnchorsVisible))
       {
         // "If the box has a default anchor box but that anchor box is invisible or clipped by intervening
         // boxes, the box’s visibility property computes to force-hidden."
-        if (AnchorPositionEvaluator::IsDefaultAnchorInvisibleOrClippedByInterveningBoxes(*anchored))
+        if (css::IsDefaultAnchorInvisibleOrClippedByInterveningBoxes(*anchored))
         {
           return true;
         }
       }
-      if (style.PositionVisibility().contains(computed::PositionVisibilityValue::NoOverflow))
+      if (style.PositionVisibility().Contains(computed::PositionVisibilityValue::NoOverflow))
       {
-        if (AnchorPositionEvaluator::OverflowsInsetModifiedContainingBlock(*anchored))
+        if (css::OverflowsInsetModifiedContainingBlock(*anchored))
         {
           return true;
         }
       }
-      if (style.PositionVisibility().contains(computed::PositionVisibilityValue::AnchorsValid))
+      if (style.PositionVisibility().Contains(computed::PositionVisibilityValue::AnchorsValid))
       {
         auto stateIt = _treeResolutionState.AnchorPositionedStates.find(
           {ShareRefPtr<const web::Element>(&styleable.Element), styleable.PseudoElementIdentifier});

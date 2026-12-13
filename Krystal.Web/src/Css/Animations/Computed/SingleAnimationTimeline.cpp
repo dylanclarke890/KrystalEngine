@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
 
 namespace krys::web::css::traits
 {

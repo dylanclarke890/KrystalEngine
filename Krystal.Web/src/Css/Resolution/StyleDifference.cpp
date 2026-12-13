@@ -356,12 +356,12 @@ namespace krys::web::css
                                            static_cast<computed::ContainerType>(a.ContainerType));
     auto usedContainB = css::used::Contain(computed::Contain::FromRaw(b.Contain),
                                            static_cast<computed::ContainerType>(b.ContainerType));
-    if (usedContainA.contains(computed::ContainValue::Size)
-          != usedContainB.contains(computed::ContainValue::Size)
-        || usedContainA.contains(computed::ContainValue::InlineSize)
-             != usedContainB.contains(computed::ContainValue::InlineSize)
-        || usedContainA.contains(computed::ContainValue::Layout)
-             != usedContainB.contains(computed::ContainValue::Layout))
+    if (usedContainA.Contains(computed::ContainValue::Size)
+          != usedContainB.Contains(computed::ContainValue::Size)
+        || usedContainA.Contains(computed::ContainValue::InlineSize)
+             != usedContainB.Contains(computed::ContainValue::InlineSize)
+        || usedContainA.Contains(computed::ContainValue::Layout)
+             != usedContainB.Contains(computed::ContainValue::Layout))
     {
       return true;
     }

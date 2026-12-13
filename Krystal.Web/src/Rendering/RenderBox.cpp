@@ -204,8 +204,7 @@ namespace krys::web
       {
         View().UnregisterPositionTryBox(*this);
       }
-      if (css::AnchorPositionEvaluator::IsAnchorPositioned(
-            Style())) // Keep this in sync with StyleDidChange().
+      if (css::IsAnchorPositioned(Style())) // Keep this in sync with StyleDidChange().
       {
         View().FrameView().LayoutContext().UnregisterAnchorScrollAdjusterFor(*this);
       }
@@ -493,8 +492,7 @@ namespace krys::web
       }
     }
 
-    if (oldStyle && css::AnchorPositionEvaluator::IsAnchorPositioned(*oldStyle)
-        && !css::AnchorPositionEvaluator::IsAnchorPositioned(Style()))
+    if (oldStyle && css::IsAnchorPositioned(*oldStyle) && !css::IsAnchorPositioned(Style()))
     {
       // Only out-of-flow code manages these, so if we're changing we need to clear them.
       // Keep this in sync with WillBeDestroyed().
@@ -1333,7 +1331,7 @@ namespace krys::web
   bool RenderBox::ShouldTrimChildMargin(css::computed::MarginTrimSide type,
                                         const RenderBox &child) const noexcept
   {
-    return Style().MarginTrim().contains(type) && IsChildEligibleForMarginTrim(type, child);
+    return Style().MarginTrim().Contains(type) && IsChildEligibleForMarginTrim(type, child);
   }
 
   void RenderBox::MarkMarginAsTrimmed(css::computed::MarginTrimSide newTrimmedMargin) noexcept
@@ -6202,7 +6200,7 @@ namespace krys::web
   {
     return RenderBoxModelObject::RequiresLayer() || HasNonVisibleOverflow()
            || css::computed::SpecifiesColumns(Style())
-           || css::used::Contain(Style()).contains(css::computed::ContainValue::Layout)
+           || css::used::Contain(Style()).Contains(css::computed::ContainValue::Layout)
            || !Style().UsedZIndex().IsAuto() || HasRunningAcceleratedAnimations();
   }
 

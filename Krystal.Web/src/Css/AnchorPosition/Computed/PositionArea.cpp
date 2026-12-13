@@ -23,17 +23,18 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/PositionAreaKeywords.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/PositionAreaValue.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
-#include "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Used/PositionArea.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
@@ -185,119 +186,6 @@ namespace krys::web::css::computed
   {
     krys_debug_assert(css::AxisIsBlockOrX(_blockOrXAxis.Axis()));
     krys_debug_assert(css::AxisIsInlineOrY(_inlineOrYAxis.Axis()));
-  }
-
-  PositionAreaSpan PositionAreaValue::SpanForAxis(BoxAxis physicalAxis, WritingMode containerWritingMode,
-                                                  WritingMode selfWritingMode) const noexcept
-  {
-    bool useSelfWritingMode = _blockOrXAxis.Self() == PositionAreaSelf::Yes;
-    auto writingMode = useSelfWritingMode ? selfWritingMode : containerWritingMode;
-    return physicalAxis == MapPositionAreaAxisToPhysicalAxis(_blockOrXAxis.Axis(), writingMode)
-             ? _blockOrXAxis
-             : _inlineOrYAxis;
-  }
-
-  PositionAreaSpan PositionAreaValue::SpanForAxis(LogicalBoxAxis logicalAxis,
-                                                  WritingMode containerWritingMode,
-                                                  WritingMode selfWritingMode) const noexcept
-  {
-    bool useSelfWritingMode = _blockOrXAxis.Self() == PositionAreaSelf::Yes;
-    auto writingMode = useSelfWritingMode ? selfWritingMode : containerWritingMode;
-    return logicalAxis == MapPositionAreaAxisToLogicalAxis(_blockOrXAxis.Axis(), writingMode)
-             ? _blockOrXAxis
-             : _inlineOrYAxis;
-  }
-
-  PositionAreaTrack PositionAreaValue::CoordMatchedTrackForAxis(BoxAxis physicalAxis,
-                                                                WritingMode containerWritingMode,
-                                                                WritingMode selfWritingMode) const noexcept
-  {
-    auto relevantSpan = SpanForAxis(physicalAxis, containerWritingMode, selfWritingMode);
-    auto positionAxis = relevantSpan.Axis();
-    auto track = relevantSpan.Track();
-
-    bool shouldFlip = false;
-    if (LogicalBoxAxis::Inline == MapAxisPhysicalToLogical(containerWritingMode, physicalAxis))
-    {
-      if (IsPositionAreaDirectionLogical(positionAxis))
-      {
-        shouldFlip = containerWritingMode.IsInlineFlipped();
-        if (relevantSpan.Self() == PositionAreaSelf::Yes
-            && !containerWritingMode.IsInlineMatchingAny(selfWritingMode))
-        {
-          shouldFlip = !shouldFlip;
-        }
-      }
-    }
-    else
-    {
-      shouldFlip = !IsPositionAreaDirectionLogical(positionAxis) && containerWritingMode.IsBlockFlipped();
-      if (relevantSpan.Self() == PositionAreaSelf::Yes
-          && !containerWritingMode.IsBlockMatchingAny(selfWritingMode))
-      {
-        shouldFlip = !shouldFlip;
-      }
-    }
-
-    return shouldFlip ? FlipPositionAreaTrack(track) : track;
-  }
-
-  css::used::SelfPosition
-    PositionAreaValue::DefaultAlignmentForAxis(BoxAxis physicalAxis, WritingMode containerWritingMode,
-                                               WritingMode selfWritingMode) const noexcept
-  {
-    auto relevantSpan = SpanForAxis(physicalAxis, containerWritingMode, selfWritingMode);
-
-    css::used::SelfPosition alignment {css::used::SelfPosition::Start};
-    switch (relevantSpan.Track())
-    {
-      case PositionAreaTrack::Start:
-      case PositionAreaTrack::SpanStart: alignment = css::used::SelfPosition::End; break;
-      case PositionAreaTrack::End:
-      case PositionAreaTrack::SpanEnd:   alignment = css::used::SelfPosition::Start; break;
-      case PositionAreaTrack::Center:    return css::used::SelfPosition::Center;
-      case PositionAreaTrack::SpanAll:   return css::used::SelfPosition::AnchorCenter;
-    }
-
-    // Remap for self alignment.
-    auto axis = relevantSpan.Axis();
-    bool shouldFlip = false;
-    if (relevantSpan.Self() == PositionAreaSelf::Yes && containerWritingMode != selfWritingMode)
-    {
-      auto logicalAxis = MapPositionAreaAxisToLogicalAxis(axis, selfWritingMode);
-      if (containerWritingMode.IsOrthogonal(selfWritingMode))
-      {
-        if (LogicalBoxAxis::Inline == logicalAxis)
-        {
-          shouldFlip = !selfWritingMode.IsInlineMatchingAny(containerWritingMode);
-        }
-        else
-        {
-          shouldFlip = !selfWritingMode.IsBlockMatchingAny(containerWritingMode);
-        }
-      }
-      else if (LogicalBoxAxis::Inline == logicalAxis)
-      {
-        shouldFlip = selfWritingMode.IsInlineOpposing(containerWritingMode);
-      }
-      else
-      {
-        shouldFlip = selfWritingMode.IsBlockOpposing(containerWritingMode);
-      }
-    }
-
-    if (IsPositionAreaDirectionLogical(axis))
-    {
-      return shouldFlip ? css::Flip(alignment) : alignment;
-    }
-
-    krys_debug_assert(PositionAreaAxis::Horizontal == axis || PositionAreaAxis::Vertical == axis);
-
-    if ((PositionAreaAxis::Horizontal == axis) == containerWritingMode.IsHorizontal())
-    {
-      return containerWritingMode.IsInlineFlipped() ? css::Flip(alignment) : alignment;
-    }
-    return containerWritingMode.IsBlockFlipped() ? css::Flip(alignment) : alignment;
   }
 }
 
@@ -492,27 +380,66 @@ namespace krys::web::css
     }
   }
 
-  // Expand a one keyword position-area to the equivalent keyword pair value.
-  KRYS_NODISCARD static std::pair<KeywordId, KeywordId> PositionAreaExpandKeyword(KeywordId dim) noexcept
+  // The keyword for each axis of @p value, the block or X axis's first. An axis left out is span-all beside a
+  // keyword explicit about its axis, and otherwise that keyword again.
+  KRYS_NODISCARD static Pair<KeywordId, KeywordId>
+    PositionAreaKeywordPair(const specified::PositionAreaValue &value) noexcept
   {
-    auto maybeAxis = PositionAreaKeywordToAxis(dim);
-    if (maybeAxis)
+    auto [first, second] =
+      krys::SwitchOn(value,
+                     []<typename TArea>(const TArea &area) -> Pair<Maybe<KeywordId>, Maybe<KeywordId>>
+                     {
+                       auto keyword = [](const auto &part) -> Maybe<KeywordId>
+                       {
+                         if (part)
+                         {
+                           return css::ToKeywordId(*part);
+                         }
+                         return null;
+                       };
+                       if constexpr (requires { area.First(); })
+                       {
+                         return {css::ToKeywordId(area.First()), keyword(area.Second())};
+                       }
+                       else
+                       {
+                         return {keyword(area.template Get<0>()), keyword(area.template Get<1>())};
+                       }
+                     });
+
+    auto otherAxis = [](KeywordId given)
     {
-      // Keyword is axis unambiguous, second keyword is span-all.
-
-      // Y/inline axis keyword goes after in the pair.
-      auto axis = *maybeAxis;
-      if (axis == computed::PositionAreaAxis::Vertical || axis == computed::PositionAreaAxis::Y
-          || axis == computed::PositionAreaAxis::Inline)
-      {
-        return {KeywordId::SpanAll, dim};
-      }
-
-      return {dim, KeywordId::SpanAll};
+      return PositionAreaKeywordToAxis(given) ? KeywordId::SpanAll : given;
+    };
+    if (!first)
+    {
+      return {otherAxis(*second), *second};
     }
+    if (!second)
+    {
+      return {*first, otherAxis(*first)};
+    }
+    return {*first, *second};
+  }
 
-    // Keyword is axis ambiguous, it's repeated.
-    return {dim, dim};
+  // @p span's keyword without its axis: start, end, span-start, span-end or their self- forms, center or
+  // span-all.
+  KRYS_NODISCARD static KeywordId
+    AmbiguousKeywordForPositionAreaSpan(computed::PositionAreaSpan span) noexcept
+  {
+    auto self = span.Self() == computed::PositionAreaSelf::Yes;
+    switch (span.Track())
+    {
+      case computed::PositionAreaTrack::Start: return self ? KeywordId::SelfStart : KeywordId::Start;
+      case computed::PositionAreaTrack::SpanStart:
+        return self ? KeywordId::SpanSelfStart : KeywordId::SpanStart;
+      case computed::PositionAreaTrack::End:     return self ? KeywordId::SelfEnd : KeywordId::End;
+      case computed::PositionAreaTrack::SpanEnd: return self ? KeywordId::SpanSelfEnd : KeywordId::SpanEnd;
+      case computed::PositionAreaTrack::Center:  return KeywordId::Center;
+      case computed::PositionAreaTrack::SpanAll: return KeywordId::SpanAll;
+    }
+    krys_debug_assert_msg(false, "Unreachable");
+    return KeywordId::Center;
   }
 
   // Flip a PositionAreaValue across a logical axis (block or inline), given the current writing mode.
@@ -583,17 +510,13 @@ namespace krys::web::css::traits
     ToComputed<computed::PositionArea>::operator()(const specified::PositionArea &value,
                                                    const StyleBuilderState &state) noexcept
   {
-    const auto *keywords = std::get_if<specified::PositionAreaKeywords>(&value.Value);
-    if (!keywords)
+    const auto *areaValue = std::get_if<specified::PositionAreaValue>(&value);
+    if (!areaValue)
     {
       return keywords::None {};
     }
 
-    // The parsing logic guarantees the keyword pair is in the correct order
-    // (horizontal/x/block axis before vertical/Y/inline axis)
-    auto dimPair = keywords->Second
-                     ? Pair<KeywordId, KeywordId> {keywords->First.Value, keywords->Second->Value}
-                     : PositionAreaExpandKeyword(keywords->First.Value);
+    auto dimPair = PositionAreaKeywordPair(*areaValue);
 
     auto dim1Axis = PositionAreaKeywordToAxis(dimPair.first);
     auto dim2Axis = PositionAreaKeywordToAxis(dimPair.second);
@@ -652,12 +575,165 @@ namespace krys::web::css::traits
   void Serialise<computed::PositionAreaValue>::operator()(StringBuilder &builder,
                                                           const computed::PositionAreaValue &value) noexcept
   {
-    auto blockOrXAxisKeyword = css::KeywordForPositionAreaSpan(value.BlockOrXAxis());
-    auto inlineOrYAxisKeyword = css::KeywordForPositionAreaSpan(value.InlineOrYAxis());
+    // https://drafts.csswg.org/css-anchor-position-1/#position-area-computed
+    auto first = value.BlockOrXAxis();
+    auto second = value.InlineOrYAxis();
+    auto isExplicitAboutAxis = [](computed::PositionAreaSpan span)
+    {
+      return span.Track() != computed::PositionAreaTrack::Center
+             && span.Track() != computed::PositionAreaTrack::SpanAll;
+    };
 
-    auto keywords = specified::MinimalPositionAreaKeywords(blockOrXAxisKeyword, inlineOrYAxisKeyword,
-                                                           specified::PositionAreaValueType::Computed);
-    krys_debug_assert(keywords);
-    css::Serialise(builder, *keywords);
+    // span-all beside a keyword explicit about its axis is left out.
+    if (first.Track() == computed::PositionAreaTrack::SpanAll && isExplicitAboutAxis(second))
+    {
+      builder.Append(ToString(css::KeywordForPositionAreaSpan(second)));
+      return;
+    }
+    if (isExplicitAboutAxis(first) && second.Track() == computed::PositionAreaTrack::SpanAll)
+    {
+      builder.Append(ToString(css::KeywordForPositionAreaSpan(first)));
+      return;
+    }
+
+    // Logical axes are given by order, as `start end` rather than `block-start inline-end`.
+    auto logical =
+      computed::IsPositionAreaAxisLogical(first.Axis()) && computed::IsPositionAreaAxisLogical(second.Axis());
+    auto firstKeyword =
+      logical ? css::AmbiguousKeywordForPositionAreaSpan(first) : css::KeywordForPositionAreaSpan(first);
+    auto secondKeyword =
+      logical ? css::AmbiguousKeywordForPositionAreaSpan(second) : css::KeywordForPositionAreaSpan(second);
+    builder.Append(ToString(firstKeyword));
+    if (secondKeyword != firstKeyword)
+    {
+      builder.Append(u8' ');
+      builder.Append(ToString(secondKeyword));
+    }
+  }
+}
+
+namespace krys::web::css::traits
+{
+  // The span of @p value in @p physicalAxis.
+  KRYS_NODISCARD static computed::PositionAreaSpan
+    SpanForAxis(const computed::PositionAreaValue &value, BoxAxis physicalAxis,
+                const used::PositionAreaContext &context) noexcept
+  {
+    bool useSelfWritingMode = value.BlockOrXAxis().Self() == computed::PositionAreaSelf::Yes;
+    auto writingMode = useSelfWritingMode ? context.SelfWritingMode : context.ContainerWritingMode;
+    return physicalAxis
+               == computed::MapPositionAreaAxisToPhysicalAxis(value.BlockOrXAxis().Axis(), writingMode)
+             ? value.BlockOrXAxis()
+             : value.InlineOrYAxis();
+  }
+
+  // The track of @p value in @p physicalAxis, its start and end those of the container's coordinates.
+  KRYS_NODISCARD static computed::PositionAreaTrack
+    CoordMatchedTrackForAxis(const computed::PositionAreaValue &value, BoxAxis physicalAxis,
+                             const used::PositionAreaContext &context) noexcept
+  {
+    const auto &containerWritingMode = context.ContainerWritingMode;
+    const auto &selfWritingMode = context.SelfWritingMode;
+    auto relevantSpan = SpanForAxis(value, physicalAxis, context);
+    auto positionAxis = relevantSpan.Axis();
+    auto track = relevantSpan.Track();
+
+    bool shouldFlip = false;
+    if (LogicalBoxAxis::Inline == MapAxisPhysicalToLogical(containerWritingMode, physicalAxis))
+    {
+      if (computed::IsPositionAreaDirectionLogical(positionAxis))
+      {
+        shouldFlip = containerWritingMode.IsInlineFlipped();
+        if (relevantSpan.Self() == computed::PositionAreaSelf::Yes
+            && !containerWritingMode.IsInlineMatchingAny(selfWritingMode))
+        {
+          shouldFlip = !shouldFlip;
+        }
+      }
+    }
+    else
+    {
+      shouldFlip =
+        !computed::IsPositionAreaDirectionLogical(positionAxis) && containerWritingMode.IsBlockFlipped();
+      if (relevantSpan.Self() == computed::PositionAreaSelf::Yes
+          && !containerWritingMode.IsBlockMatchingAny(selfWritingMode))
+      {
+        shouldFlip = !shouldFlip;
+      }
+    }
+
+    return shouldFlip ? computed::FlipPositionAreaTrack(track) : track;
+  }
+
+  // What `normal` self-alignment behaves as in @p physicalAxis.
+  // https://drafts.csswg.org/css-anchor-position-1/#position-area-alignment
+  KRYS_NODISCARD static used::SelfPosition
+    DefaultAlignmentForAxis(const computed::PositionAreaValue &value, BoxAxis physicalAxis,
+                            const used::PositionAreaContext &context) noexcept
+  {
+    const auto &containerWritingMode = context.ContainerWritingMode;
+    const auto &selfWritingMode = context.SelfWritingMode;
+    auto relevantSpan = SpanForAxis(value, physicalAxis, context);
+
+    css::used::SelfPosition alignment {css::used::SelfPosition::Start};
+    switch (relevantSpan.Track())
+    {
+      case computed::PositionAreaTrack::Start:
+      case computed::PositionAreaTrack::SpanStart: alignment = css::used::SelfPosition::End; break;
+      case computed::PositionAreaTrack::End:
+      case computed::PositionAreaTrack::SpanEnd:   alignment = css::used::SelfPosition::Start; break;
+      case computed::PositionAreaTrack::Center:    return css::used::SelfPosition::Center;
+      case computed::PositionAreaTrack::SpanAll:   return css::used::SelfPosition::AnchorCenter;
+    }
+
+    // Remap for self alignment.
+    auto axis = relevantSpan.Axis();
+    bool shouldFlip = false;
+    if (relevantSpan.Self() == computed::PositionAreaSelf::Yes && containerWritingMode != selfWritingMode)
+    {
+      auto logicalAxis = computed::MapPositionAreaAxisToLogicalAxis(axis, selfWritingMode);
+      if (containerWritingMode.IsOrthogonal(selfWritingMode))
+      {
+        if (LogicalBoxAxis::Inline == logicalAxis)
+        {
+          shouldFlip = !selfWritingMode.IsInlineMatchingAny(containerWritingMode);
+        }
+        else
+        {
+          shouldFlip = !selfWritingMode.IsBlockMatchingAny(containerWritingMode);
+        }
+      }
+      else if (LogicalBoxAxis::Inline == logicalAxis)
+      {
+        shouldFlip = selfWritingMode.IsInlineOpposing(containerWritingMode);
+      }
+      else
+      {
+        shouldFlip = selfWritingMode.IsBlockOpposing(containerWritingMode);
+      }
+    }
+
+    if (computed::IsPositionAreaDirectionLogical(axis))
+    {
+      return shouldFlip ? css::Flip(alignment) : alignment;
+    }
+
+    krys_debug_assert(computed::PositionAreaAxis::Horizontal == axis
+                      || computed::PositionAreaAxis::Vertical == axis);
+
+    if ((computed::PositionAreaAxis::Horizontal == axis) == containerWritingMode.IsHorizontal())
+    {
+      return containerWritingMode.IsInlineFlipped() ? css::Flip(alignment) : alignment;
+    }
+    return containerWritingMode.IsBlockFlipped() ? css::Flip(alignment) : alignment;
+  }
+
+  used::PositionArea ToUsed<computed::PositionAreaValue, used::PositionArea>::operator()(
+    const computed::PositionAreaValue &value, const used::PositionAreaContext &context) noexcept
+  {
+    return {CoordMatchedTrackForAxis(value, BoxAxis::Horizontal, context),
+            CoordMatchedTrackForAxis(value, BoxAxis::Vertical, context),
+            DefaultAlignmentForAxis(value, BoxAxis::Horizontal, context),
+            DefaultAlignmentForAxis(value, BoxAxis::Vertical, context)};
   }
 }

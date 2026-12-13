@@ -8,10 +8,19 @@
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/TimelineScope.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
   using css::tests::ParseToText;
+
+  TEST_CASE("timeline-scope: parsing", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ParseToText<specified::TimelineScope>(u8"none") == "none");
+    CHECK(ParseToText<specified::TimelineScope>(u8"all") == "all");
+    CHECK(ParseToText<specified::TimelineScope>(u8"--a, --b") == "--a, --b");
+    CHECK(ParseToText<specified::TimelineScope>(u8"a") == "<null>");
+  }
 
   TEST_CASE("single-animation-timeline) scroll(: parsing", "[CSS][Properties][Consumers]")
   {

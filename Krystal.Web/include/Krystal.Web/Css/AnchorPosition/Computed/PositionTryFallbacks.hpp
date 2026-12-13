@@ -28,19 +28,16 @@
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallback.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::computed
 {
-  // <position-try-fallback-list> = <position-try-fallback>#
+  /// @brief The position options, one per comma-separated entry.
   using PositionTryFallbackList = CommaSeparated<FixedList<PositionTryFallback>>;
 
-  // <'position-try-fallbacks'> = none | <position-try-callback-list>
+  // <'position-try-fallbacks'> = none | [ [ <dashed-ident> || <try-tactic> ] | <position-area> ]#
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
   struct PositionTryFallbacks : ListOrNone<PositionTryFallbackList>
   {
     using ListOrNone<PositionTryFallbackList>::ListOrNone;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionTryFallbacks)

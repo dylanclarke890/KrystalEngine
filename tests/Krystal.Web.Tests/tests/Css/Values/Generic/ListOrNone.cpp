@@ -7,10 +7,16 @@
 
 namespace krys::web::css::tests
 {
+  struct ListOrNoneTestDerived : ListOrNone<SmallList<int, 0>>
+  {
+    using ListOrNone::ListOrNone;
+  };
+
   TEST_CASE("ListOrNone", "[CSS][Generic]")
   {
     using Type = ListOrNone<SpaceSeparated<SmallList<int, 0>>>;
-    STATIC_CHECK(TreatAsVariantLike<Type>);
+    STATIC_CHECK(VariantLike<Type>);
+    STATIC_CHECK(VariantLike<ListOrNoneTestDerived>);
     auto sizeOrNone = [](const Type &value)
     {
       return value.SwitchOn([](keywords::None) { return -1; },

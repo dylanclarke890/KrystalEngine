@@ -29,6 +29,8 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorScrollAdjuster.hpp"
+#include "Krystal.Web/Css/AnchorPosition/PositionFallbackSelection.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
@@ -1304,7 +1306,7 @@ namespace krys::web::css
       return false;
     }
 
-    auto anchorMap = AnchorPositionEvaluator::MakeAnchorPositionedForAnchorMap(_anchorPositionedToAnchorMap);
+    auto anchorMap = css::MakeAnchorPositionedForAnchorMap(_anchorPositionedToAnchorMap);
 
     auto makeAnchorPosition = [&](const RenderBoxModelObject &anchorRenderer)
     {
@@ -1357,7 +1359,7 @@ namespace krys::web::css
     for (auto &toInvalidate : anchoredElementsToInvalidate)
     {
       auto *renderer = toInvalidate->Renderer();
-      if (renderer && AnchorPositionEvaluator::IsLayoutTimeAnchorPositioned(renderer->Style()))
+      if (renderer && css::IsLayoutTimeAnchorPositioned(renderer->Style()))
       {
         renderer->SetNeedsLayout();
       }
@@ -1381,7 +1383,7 @@ namespace krys::web::css
 
     for (const auto *box : renderView->PositionTryBoxes())
     {
-      if (!AnchorPositionEvaluator::OverflowsInsetModifiedContainingBlock(*box))
+      if (!css::OverflowsInsetModifiedContainingBlock(*box))
       {
         continue;
       }
@@ -1411,7 +1413,7 @@ namespace krys::web::css
     if (auto *renderView = _document->GetRenderView())
     {
       // Is this necessary? Or will the combination of layout and scroll invalidation handle it sufficiently?
-      AnchorPositionEvaluator::UpdateScrollAdjustments(*renderView);
+      css::UpdateScrollAdjustments(*renderView);
     }
 
     std::erase_if(_anchorPositionedToAnchorMap, [](const auto &elementAndState)

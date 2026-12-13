@@ -8,9 +8,11 @@
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbacks.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionVisibility.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Used/PositionArea.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
-#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrNoneConversion.hpp"
 
 namespace krys::web::css::tests
 {
@@ -30,6 +32,7 @@ namespace krys::web::css::tests
   {
     Build(PropertyId::AnchorName, u8"none");
     CHECK(Style.AnchorNames().IsNone());
+    CHECK(Serialised(Style.AnchorNames()) == "none");
     Build(PropertyId::AnchorName, u8"--a, --b");
     CHECK(Serialised(Style.AnchorNames()) == "--a, --b");
 
@@ -59,6 +62,64 @@ namespace krys::web::css::tests
     CHECK(Serialised(Convert<css::computed::PositionArea, PropertyId::PositionArea>(u8"span-all center"))
           == "span-all center");
     CHECK(Serialised(Convert<css::computed::PositionArea, PropertyId::PositionArea>(u8"start")) == "start");
+
+    auto computed = [&](utf8_stringview css)
+    {
+      return Serialised(Convert<css::computed::PositionArea, PropertyId::PositionArea>(css));
+    };
+    // Logical axes are given by the keywords' order.
+    CHECK(computed(u8"inline-end block-start") == "start end");
+    CHECK(computed(u8"center span-self-inline-start") == "center span-self-start");
+    CHECK(computed(u8"block-start center") == "start center");
+    // span-all beside a keyword explicit about its axis is left out, and a keyword alone is that keyword.
+    CHECK(computed(u8"block-start span-all") == "block-start");
+    CHECK(computed(u8"top") == "top");
+    CHECK(computed(u8"self-y-end") == "self-y-end");
+    // Physical keywords keep their axis.
+    CHECK(computed(u8"top left") == "left top");
+    CHECK(computed(u8"center left") == "left center");
+    CHECK(computed(u8"center") == "center");
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Used position-area", "[Style][Values][AnchorPosition]")
+  {
+    using css::computed::PositionAreaTrack;
+    using css::used::SelfPosition;
+    auto ltr = WritingMode {};
+    auto rtl = WritingMode {StyleWritingMode::HorizontalTb, text::TextDirection::RTL, TextOrientation::Mixed};
+    auto used = [&](utf8_stringview css, WritingMode writingMode)
+    {
+      auto area = Convert<css::computed::PositionArea, PropertyId::PositionArea>(css);
+      return css::ToUsed<css::used::PositionArea>(*area.TryValue(),
+                                                  css::used::PositionAreaContext {writingMode, writingMode});
+    };
+
+    // Physical keywords are tracks in the container's coordinates, and normal aligns towards the anchor.
+    CHECK(used(u8"left top", ltr)
+          == css::used::PositionArea {PositionAreaTrack::Start, PositionAreaTrack::Start, SelfPosition::End,
+                                      SelfPosition::End});
+    // In right to left, the alignment towards the anchor is the inline start.
+    CHECK(used(u8"left top", rtl)
+          == css::used::PositionArea {PositionAreaTrack::Start, PositionAreaTrack::Start, SelfPosition::Start,
+                                      SelfPosition::End});
+    // Logical keywords follow the container's writing mode.
+    CHECK(used(u8"inline-start block-end", rtl)
+          == css::used::PositionArea {PositionAreaTrack::End, PositionAreaTrack::End, SelfPosition::End,
+                                      SelfPosition::Start});
+    CHECK(used(u8"center", ltr)
+          == css::used::PositionArea {PositionAreaTrack::Center, PositionAreaTrack::Center,
+                                      SelfPosition::Center, SelfPosition::Center});
+    CHECK(used(u8"span-all", ltr)
+          == css::used::PositionArea {PositionAreaTrack::SpanAll, PositionAreaTrack::SpanAll,
+                                      SelfPosition::AnchorCenter, SelfPosition::AnchorCenter});
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Style PositionTryOrder", "[Style][Values][AnchorPosition]")
+  {
+    Build(PropertyId::PositionTryOrder, u8"most-inline-size");
+    CHECK(Style.PositionTryOrder() == css::computed::PositionTryOrder::MostInlineSize);
+    Build(PropertyId::PositionTryOrder, u8"normal");
+    CHECK(Style.PositionTryOrder() == css::computed::PositionTryOrder::Normal);
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style PositionTryFallbacks", "[Style][Values][AnchorPosition]")

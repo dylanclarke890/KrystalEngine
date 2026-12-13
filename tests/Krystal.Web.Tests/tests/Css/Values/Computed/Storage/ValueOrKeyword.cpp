@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
+﻿#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
@@ -19,7 +19,7 @@ namespace krys::web::css::tests
       }
     };
 
-    struct TestIntOrAuto : ValueOrKeyword<int, keywords::Auto, NegativeIsEmptyTraits>
+    struct TestIntOrAuto : computed::ValueOrKeyword<int, keywords::Auto, NegativeIsEmptyTraits>
     {
       // NOLINTNEXTLINE(cppcoreguidelines-rvalue-reference-param-not-moved): the base moves it.
       using Base::Base;

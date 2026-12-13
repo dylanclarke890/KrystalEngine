@@ -33,49 +33,35 @@
 
 namespace krys::web::css::traits
 {
-  Maybe<specified::TryRuleAndTactics>
-    Parse<specified::TryRuleAndTactics>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                    const NumberParsingOptions &options) noexcept
+  Maybe<specified::TryTactic>
+    Parse<specified::TryTactic>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                            const NumberParsingOptions &options) noexcept
   {
     auto copy = tokens;
-    auto rule = css::Parse<DashedIdentifier>(copy, state, options);
-
-    // The tactics keep their order, which they're applied in.
-    SpaceSeparated<SmallList<specified::TryTactic, 0>> tactics;
-    while (auto tactic = css::Parse<specified::TryTactic>(copy, state, options))
+    specified::TryTactic tactic;
+    while (auto keyword = css::Parse<specified::TryTacticKeyword>(copy, state, options))
     {
-      if (std::ranges::contains(tactics, *tactic))
+      if (std::ranges::contains(*tactic.Keywords, *keyword))
       {
         return null;
       }
-      tactics->push_back(krys::move(*tactic));
+      tactic.Keywords->push_back(krys::move(*keyword));
     }
 
-    if (!rule)
-    {
-      rule = css::Parse<DashedIdentifier>(copy, state, options);
-    }
-    if (!rule && tactics.empty())
+    if (tactic.Keywords->empty())
     {
       return null;
     }
-
     tokens = copy;
-    specified::TryRuleAndTactics fallback {.Rule = krys::move(rule)};
-    if (!tactics.empty())
-    {
-      fallback.Tactics = krys::move(tactics);
-    }
-    return fallback;
+    return tactic;
   }
 
   Maybe<specified::PositionTryFallback>
     Parse<specified::PositionTryFallback>::operator()(TokenRange &tokens, PropertyParserState &state,
                                                       const NumberParsingOptions &options) noexcept
   {
-    // `none` is only valid on its own, which the property checks.
     auto fallback =
-      css::Parse<specified::TryRuleAndTactics, specified::PositionAreaKeywords>(tokens, state, options);
+      css::Parse<specified::TryRuleAndTactic, specified::PositionAreaValue>(tokens, state, options);
     if (!fallback)
     {
       return null;

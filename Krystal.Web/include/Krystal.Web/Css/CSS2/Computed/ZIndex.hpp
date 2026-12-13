@@ -96,9 +96,9 @@ namespace krys::web::css::computed
   private:
     // NOTE: This type is stored represented using an explicit `bool` and `Value`, rather than a `Variant`,
     // to allow compact storage and efficient construction in `StyleBoxData`. It is not using a
-    // `css::ValueOrKeyword` to preserve the entire `int` value range for `z-index`. If we determine its ok
-    // for `z-index` to only have `MAX_INT - 1` values, we can switch this out for `css::ValueOrKeyword`
-    // with a custom `MarkableTraits`.
+    // `computed::ValueOrKeyword` to preserve the entire `int` value range for `z-index`. If we determine its
+    // ok for `z-index` to only have `MAX_INT - 1` values, we can switch this out for
+    // `computed::ValueOrKeyword` with a custom `MarkableTraits`.
     friend class ComputedStyleBase;
     friend class ComputedStyleProperties;
     friend class ComputedStyle;

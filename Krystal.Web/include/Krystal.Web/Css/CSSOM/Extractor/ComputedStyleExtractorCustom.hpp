@@ -312,7 +312,7 @@ namespace krys::web::css
     // also probably too expensive to perform an arbitrary walk up the tree to check for the existence
     // of an ancestor containing block with the property, so the rare data bit decides for those.
     const bool canBeTrimmed =
-      isFlexOrGridItem ? container->Style().MarginTrim().contains(computed::MarginTrimSide::InlineEnd)
+      isFlexOrGridItem ? container->Style().MarginTrim().Contains(computed::MarginTrimSide::InlineEnd)
                        : renderer.IsBlockLevelBox() && container->IsHorizontalWritingMode();
     if (!canBeTrimmed)
     {

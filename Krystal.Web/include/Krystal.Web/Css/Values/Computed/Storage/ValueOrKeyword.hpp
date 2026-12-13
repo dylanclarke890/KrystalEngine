@@ -34,7 +34,7 @@
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <utility>
 
-namespace krys::web::css
+namespace krys::web::css::computed
 {
   /// @brief Wraps a `markable` type and enforces the invariant that it is either created with a non-empty
   /// value or the provided keyword.
@@ -105,10 +105,16 @@ namespace krys::web::css
     constexpr bool operator==(const ValueOrKeyword &) const noexcept = default;
   };
 
-  template <typename T, typename K, typename Traits>
-  constexpr inline auto TreatAsVariantLike<ValueOrKeyword<T, K, Traits>> = true;
-
   /// @brief A type that derives from `ValueOrKeyword`.
   template <typename T>
   concept ValueOrKeywordDerived = IsBaseOfTemplate<ValueOrKeyword, T>;
+}
+
+namespace krys::web::css::traits
+{
+  /// @brief A `ValueOrKeyword`, or a class derived from one, is handled as its keyword or its value.
+  template <computed::ValueOrKeywordDerived T>
+  struct Shape<T> : VariantShape
+  {
+  };
 }

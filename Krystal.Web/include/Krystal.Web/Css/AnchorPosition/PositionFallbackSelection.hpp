@@ -24,18 +24,25 @@
 
 #pragma once
 
-#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorResolution.hpp"
 
-namespace krys::web::css::specified
+namespace krys::web
 {
-  // https://drafts.csswg.org/css-anchor-position-1/#typedef-anchor-size
-  enum class AnchorSizeDimension : uint8
-  {
-    Width,
-    Height,
-    Block,
-    Inline,
-    SelfBlock,
-    SelfInline,
-  };
+  class RenderBox;
+}
+
+namespace krys::web::css
+{
+  /// @brief Whether @p anchoredBox overflows its inset-modified containing block, so the next position option
+  /// is tried.
+  // https://drafts.csswg.org/css-anchor-position-1/#fallback-apply
+  KRYS_NODISCARD bool OverflowsInsetModifiedContainingBlock(const RenderBox &anchoredBox) noexcept;
+
+  /// @brief The index of the position option each of @p positionTryBoxes is using.
+  // https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
+  KRYS_NODISCARD HashMap<AnchorPositionedKey, size_t, AnchorPositionedKeyHash>
+    RecordLastSuccessfulPositionOptions(const HashSet<const RenderBox *> &positionTryBoxes) noexcept;
 }

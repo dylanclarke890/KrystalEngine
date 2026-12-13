@@ -22,6 +22,7 @@
  */
 
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorScrollAdjuster.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Contain/Used/Contain.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
@@ -841,7 +842,7 @@ namespace krys::web
 
     return style.Floating() != css::computed::Float::None || css::IsOutOfFlow(style.Position())
            || isBlockBoxWithPotentiallyScrollableOverflow()
-           || css::used::Contain(style).contains(css::computed::ContainValue::Layout)
+           || css::used::Contain(style).Contains(css::computed::ContainValue::Layout)
            || style.ContainerType() != css::computed::ContainerType::Normal
            || css::used::ShouldApplyPaintContainment(style, *GetElement())
            || (css::computed::IsBlockType(style.Display()) && !style.BlockStepSize().IsNone());
@@ -1533,9 +1534,9 @@ namespace krys::web
     // do a full layout.
     if (outOfFlowBox.NeedsOutOfFlowMovementLayoutOnly() && outOfFlowBox.TryLayoutDoingOutOfFlowMovementOnly())
     {
-      if (css::AnchorPositionEvaluator::IsAnchorPositioned(outOfFlowBox.Style()))
+      if (css::IsAnchorPositioned(outOfFlowBox.Style()))
       {
-        css::AnchorPositionEvaluator::CaptureScrollSnapshots(outOfFlowBox);
+        css::CaptureScrollSnapshots(outOfFlowBox);
       }
       outOfFlowBox.ClearNeedsLayout();
     }

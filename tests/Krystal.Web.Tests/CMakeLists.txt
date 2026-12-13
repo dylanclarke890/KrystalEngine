@@ -146,6 +146,7 @@ set(KRYSTAL_WEB_TESTS_CLIPBOARDAPI_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_CSS_HEADERS
+  include/Krystal.Web.Tests/Css/AnchorPositionTestUtils.hpp
   include/Krystal.Web.Tests/Css/BuilderTestUtils.hpp
   include/Krystal.Web.Tests/Css/CalcTestUtils.hpp
   include/Krystal.Web.Tests/Css/ColorTestUtils.hpp
@@ -189,11 +190,15 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Align/AlignComputed.cpp
   tests/Css/Align/AlignUsed.cpp
   tests/Css/AnchorPosition/AnchorPositionComputed.cpp
-  tests/Css/AnchorPosition/AnchorPositionEvaluator.cpp
+  tests/Css/AnchorPosition/AnchorFunctions.cpp
+  tests/Css/AnchorPosition/AnchorResolution.cpp
+  tests/Css/AnchorPosition/AnchorScrollAdjuster.cpp
   tests/Css/AnchorPosition/AnchorPositionParsing.cpp
   tests/Css/AnchorPosition/Computed/NameScope.cpp
   tests/Css/AnchorPosition/CSSPositionTryRule.cpp
-  tests/Css/AnchorPosition/PositionTryParsing.cpp
+  tests/Css/AnchorPosition/DefaultAnchor.cpp
+  tests/Css/AnchorPosition/PositionFallbackSelection.cpp
+  tests/Css/AnchorPosition/PositionVisibilityChecks.cpp
   tests/Css/Animations/AnimationsComputed.cpp
   tests/Css/Animations/AnimationsParsing.cpp
   tests/Css/Animations/CSSKeyframesRule.cpp
@@ -378,9 +383,10 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Computed/NumberConversion.cpp
   tests/Css/Values/Computed/NumberEvaluation.cpp
   tests/Css/Values/Computed/Position.cpp
+  tests/Css/Values/Computed/Storage/EnumSetOrKeyword.cpp
+  tests/Css/Values/Computed/Storage/ValueOrKeyword.cpp
   tests/Css/Values/Computed/Url.cpp
   tests/Css/Values/Generic/CustomIdentifier.cpp
-  tests/Css/Values/Generic/EnumSetOrKeyword.cpp
   tests/Css/Values/Generic/FunctionNotation.cpp
   tests/Css/Values/Generic/Indirect.cpp
   tests/Css/Values/Generic/ListOrDefault.cpp
@@ -388,7 +394,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Generic/PropertyIdentifier.cpp
   tests/Css/Values/Generic/SharedFixedList.cpp
   tests/Css/Values/Generic/String.cpp
-  tests/Css/Values/Generic/ValueOrKeyword.cpp
   tests/Css/Values/Generic/WidthAndHeight.cpp
   tests/Css/Values/Generic/XAndY.cpp
   tests/Css/Values/Interpolation/Interpolation.cpp

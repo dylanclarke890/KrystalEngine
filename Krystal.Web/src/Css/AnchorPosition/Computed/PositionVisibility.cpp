@@ -31,7 +31,7 @@ namespace krys::web::css::traits
     ToComputed<computed::PositionVisibility>::operator()(const specified::PositionVisibility &value) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](keywords::Always keyword) -> computed::PositionVisibility { return keyword; },
+      value, [](keywords::Always keyword) -> computed::PositionVisibility { return keyword; },
       [](const specified::PositionVisibilityKeywords &keywords) -> computed::PositionVisibility
       {
         computed::PositionVisibility::Set result;

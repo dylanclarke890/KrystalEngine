@@ -27,11 +27,11 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionAreaSpan.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToUsed.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
@@ -44,11 +44,10 @@ namespace krys::web::css::specified
   struct PositionArea;
 }
 
-namespace krys::web
+namespace krys::web::css::used
 {
-  enum class BoxAxis : uint8;
-  enum class LogicalBoxAxis : uint8;
-  class WritingMode;
+  class PositionArea;
+  struct PositionAreaContext;
 }
 
 namespace krys::web::css::computed
@@ -71,20 +70,6 @@ namespace krys::web::css::computed
     {
       return _inlineOrYAxis;
     }
-
-    KRYS_NODISCARD PositionAreaSpan SpanForAxis(BoxAxis physicalAxis, WritingMode containerWritingMode,
-                                                WritingMode selfWritingMode) const noexcept;
-
-    KRYS_NODISCARD PositionAreaSpan SpanForAxis(LogicalBoxAxis logicalAxis, WritingMode containerWritingMode,
-                                                WritingMode selfWritingMode) const noexcept;
-
-    // Start/end based on container's coordinate-increasing direction (RenderBox coordinates)
-    KRYS_NODISCARD PositionAreaTrack CoordMatchedTrackForAxis(BoxAxis, WritingMode containerWritingMode,
-                                                              WritingMode selfWritingMode) const noexcept;
-
-    KRYS_NODISCARD css::used::SelfPosition
-      DefaultAlignmentForAxis(BoxAxis, WritingMode containerWritingMode,
-                              WritingMode selfWritingMode) const noexcept;
 
     KRYS_NODISCARD constexpr bool operator==(const PositionAreaValue &) const noexcept = default;
 
@@ -149,6 +134,14 @@ namespace krys::web::css::traits
   struct Serialise<computed::PositionAreaValue>
   {
     void operator()(StringBuilder &, const computed::PositionAreaValue &) noexcept;
+  };
+
+  /// @brief The track and default alignment in each physical axis.
+  template <>
+  struct ToUsed<computed::PositionAreaValue, used::PositionArea>
+  {
+    KRYS_NODISCARD used::PositionArea operator()(const computed::PositionAreaValue &value,
+                                                 const used::PositionAreaContext &context) noexcept;
   };
 }
 

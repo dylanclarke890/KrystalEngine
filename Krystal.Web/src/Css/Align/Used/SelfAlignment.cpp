@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 
+#include "Krystal.Web/Css/Align/Used/Internals/LeftOrRightIsStart.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
@@ -60,7 +61,8 @@ namespace krys::web::css::used
       }
       case KeywordId::Left:
       case KeywordId::Right:
-        return startOrEnd(LeftOrRightIsStart(keyword == KeywordId::Left, context.ContainerAxis, container));
+        return startOrEnd(
+          detail::LeftOrRightIsStart(keyword == KeywordId::Left, context.ContainerAxis, container));
       default: return *FromKeywordId<SelfPosition>(keyword);
     }
   }
