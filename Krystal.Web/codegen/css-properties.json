@@ -10133,7 +10133,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::NameScope",
-        "parser-function": "Parse<css::specified::NameScope>"
+        "parser-function": "Parse<css::specified::TimelineScope>"
       },
       "specification": {
         "module": "scroll-animations",
@@ -10226,7 +10226,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::NameScope",
-        "parser-function": "Parse<css::specified::NameScope>"
+        "parser-function": "Parse<css::specified::AnchorScope>"
       },
       "specification": {
         "module": "css-anchor-position",

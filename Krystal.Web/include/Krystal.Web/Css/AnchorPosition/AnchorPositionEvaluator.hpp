@@ -36,7 +36,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSize.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
@@ -269,7 +269,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD static Maybe<double> EvaluateSize(StyleBuilderState &,
                                                      Maybe<computed::ScopedName> elementName,
-                                                     Maybe<specified::AnchorSizeDimension>) noexcept;
+                                                     Maybe<specified::AnchorSize>) noexcept;
 
     static void UpdateAnchorPositioningStatesAfterInterleavedLayout(Document &,
                                                                     AnchorPositionedStates &) noexcept;

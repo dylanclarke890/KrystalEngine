@@ -585,8 +585,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/AnchorPosition/CSSPositionTryRule.hpp
   include/Krystal.Web/Css/AnchorPosition/PositionTryParsing.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/AnchorName.hpp
-  include/Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp
-  include/Krystal.Web/Css/AnchorPosition/Specified/NameScope.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/AnchorScope.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/AnchorSize.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionAnchor.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp
@@ -1149,6 +1149,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/TimelineScope.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInset.hpp
   include/Krystal.Web/Css/Scrollbars/Computed/ScrollbarColor.hpp
   include/Krystal.Web/Css/Scrollbars/Computed/ScrollbarWidth.hpp

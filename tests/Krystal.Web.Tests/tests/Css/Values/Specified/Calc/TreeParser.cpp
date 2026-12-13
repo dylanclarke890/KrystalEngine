@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSize.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
@@ -471,7 +471,7 @@ namespace krys::web::css::specified::calc::tests
       { return &*node; }, [](const auto &) -> const AnchorSize * { return nullptr; });
     REQUIRE(anchorSize);
     CHECK(anchorSize->ElementName == u8"--a");
-    CHECK(anchorSize->Dimension == css::specified::AnchorSizeDimension::Height);
+    CHECK(anchorSize->Dimension == css::specified::AnchorSize {css::keywords::Height {}});
     CHECK(anchorSize->Fallback);
 
     CHECK(ParseValue(u8"anchor-size()", options));

@@ -8,10 +8,10 @@
 
 namespace krys::web::css::specified
 {
-  /// @brief The names that a box's subtree keeps to itself.
-  // <'anchor-scope'> = <'timeline-scope'> = none | all | <dashed-ident>#
+  /// @brief The anchor names that a box's subtree keeps to itself.
+  // <'anchor-scope'> = none | all | <anchor-name>#
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-scope
-  struct NameScope : OneOf<keywords::None, keywords::All, CommaSeparated<SmallList<DashedIdentifier, 0>>>
+  struct AnchorScope : OneOf<keywords::None, keywords::All, CommaSeparated<SmallList<DashedIdentifier, 0>>>
   {
     using OneOf::OneOf;
   };

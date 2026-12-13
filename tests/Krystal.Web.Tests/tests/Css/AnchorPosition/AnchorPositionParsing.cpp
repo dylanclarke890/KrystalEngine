@@ -2,7 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/AnchorName.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/NameScope.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorScope.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionAnchor.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp"
@@ -66,8 +66,8 @@ namespace krys::web::css::parse_property::tests
       CHECK(ParseToText<specified::AnchorName>(u8"none") == "none");
       CHECK(ParseToText<specified::AnchorName>(u8"--a, --b") == "--a, --b");
       CHECK(ParseToText<specified::AnchorName>(u8"a") == "<null>");
-      CHECK(ParseToText<specified::NameScope>(u8"all") == "all");
-      CHECK(ParseToText<specified::NameScope>(u8"--a") == "--a");
+      CHECK(ParseToText<specified::AnchorScope>(u8"all") == "all");
+      CHECK(ParseToText<specified::AnchorScope>(u8"--a") == "--a");
     }
 
     SECTION("position-anchor")

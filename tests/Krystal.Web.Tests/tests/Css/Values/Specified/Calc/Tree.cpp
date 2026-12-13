@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSize.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
@@ -192,11 +192,12 @@ namespace krys::web::css::specified::calc::tests
     CHECK(symbolDependencies.ViewportDimensions);
 
     ComputedStyleDependencies anchorDependencies;
-    auto anchor = CreateTree(CreateChild(AnchorSize {.ElementName = null,
-                                                     .Dimension = css::specified::AnchorSizeDimension::Width,
-                                                     .Fallback = Em(1.0)},
-                                         Type::CreateLength()),
-                             Type::CreateLength());
+    auto anchor =
+      CreateTree(CreateChild(AnchorSize {.ElementName = null,
+                                         .Dimension = css::specified::AnchorSize {css::keywords::Width {}},
+                                         .Fallback = Em(1.0)},
+                             Type::CreateLength()),
+                 Type::CreateLength());
     CollectDependencies(anchor, anchorDependencies);
     CHECK(anchorDependencies.Anchors);
     CHECK(anchorDependencies.Properties == List<PropertyId> {PropertyId::FontSize});

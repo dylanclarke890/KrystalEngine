@@ -30,6 +30,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSize.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
@@ -76,11 +77,6 @@ namespace krys::web::css::computed::calc
   struct Sqrt;
   struct Sum;
   struct Tan;
-}
-
-namespace krys::web::css::specified
-{
-  enum class AnchorSizeDimension : uint8;
 }
 
 namespace krys::web::css
@@ -1159,8 +1155,8 @@ namespace krys::web::css::specified::calc
 
     // Can't use Style::ScopedName here, since the scope ordinal is not available at
     // parsing time.
-    CSSOMStringAtom ElementName;                     // <anchor-element>
-    Maybe<specified::AnchorSizeDimension> Dimension; // <anchor-size>
+    CSSOMStringAtom ElementName;            // <anchor-element>
+    Maybe<specified::AnchorSize> Dimension; // <anchor-size>
     Maybe<Child> Fallback;
 
     // FIXME (webkit.org/b/280798): Give anchor() and anchor-size() their children here.

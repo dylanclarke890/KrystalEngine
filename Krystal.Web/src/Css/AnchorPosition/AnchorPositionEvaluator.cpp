@@ -908,11 +908,10 @@ namespace krys::web::css
     return insetValue / style.UsedZoom();
   }
 
-  // Returns the default anchor size dimension to use when it is not specified in anchor-size(). This matches
-  // the axis of the property that anchor-size() is used in.
-  static specified::AnchorSizeDimension DefaultDimensionForPropertyID(PropertyId propertyID) noexcept
+  // The <anchor-size> that anchor-size() uses when it doesn't give one: the axis of the property it's in.
+  static specified::AnchorSize DefaultAnchorSizeForProperty(PropertyId propertyId) noexcept
   {
-    switch (propertyID)
+    switch (propertyId)
     {
       case PropertyId::Width:
       case PropertyId::MinWidth:
@@ -920,7 +919,7 @@ namespace krys::web::css
       case PropertyId::Left:
       case PropertyId::Right:
       case PropertyId::MarginLeft:
-      case PropertyId::MarginRight:       return specified::AnchorSizeDimension::Width;
+      case PropertyId::MarginRight:       return keywords::Width {};
 
       case PropertyId::Height:
       case PropertyId::MinHeight:
@@ -928,7 +927,7 @@ namespace krys::web::css
       case PropertyId::Top:
       case PropertyId::Bottom:
       case PropertyId::MarginTop:
-      case PropertyId::MarginBottom:      return specified::AnchorSizeDimension::Height;
+      case PropertyId::MarginBottom:      return keywords::Height {};
 
       case PropertyId::BlockSize:
       case PropertyId::MinBlockSize:
@@ -936,7 +935,7 @@ namespace krys::web::css
       case PropertyId::InsetBlockStart:
       case PropertyId::InsetBlockEnd:
       case PropertyId::MarginBlockStart:
-      case PropertyId::MarginBlockEnd:    return specified::AnchorSizeDimension::Block;
+      case PropertyId::MarginBlockEnd:    return keywords::Block {};
 
       case PropertyId::InlineSize:
       case PropertyId::MinInlineSize:
@@ -944,42 +943,35 @@ namespace krys::web::css
       case PropertyId::InsetInlineStart:
       case PropertyId::InsetInlineEnd:
       case PropertyId::MarginInlineStart:
-      case PropertyId::MarginInlineEnd:   return specified::AnchorSizeDimension::Inline;
+      case PropertyId::MarginInlineEnd:   return keywords::Inline {};
 
       default:
         krys_debug_assert_msg(false,
                               "anchor-size() being used in disallowed CSS property, which should not happen");
-        return specified::AnchorSizeDimension::Width;
+        return keywords::Width {};
     }
   }
 
-  // Convert anchor size dimension to the physical dimension (width or height).
-  static BoxAxis AnchorSizeDimensionToPhysicalDimension(specified::AnchorSizeDimension dimension,
-                                                        const ComputedStyle &style,
-                                                        const ComputedStyle &containerStyle) noexcept
+  // The physical axis of @p size: logical sizes map through the containing block's writing mode, and the
+  // self- ones through the box's own.
+  static BoxAxis PhysicalAxisOfAnchorSize(const specified::AnchorSize &size, const ComputedStyle &style,
+                                          const ComputedStyle &containerStyle) noexcept
   {
-    switch (dimension)
-    {
-      case specified::AnchorSizeDimension::Width:  return BoxAxis::Horizontal;
-      case specified::AnchorSizeDimension::Height: return BoxAxis::Vertical;
-      case specified::AnchorSizeDimension::Block:
-        return MapAxisLogicalToPhysical(containerStyle.GetWritingMode(), LogicalBoxAxis::Block);
-      case specified::AnchorSizeDimension::Inline:
-        return MapAxisLogicalToPhysical(containerStyle.GetWritingMode(), LogicalBoxAxis::Inline);
-      case specified::AnchorSizeDimension::SelfBlock:
-        return MapAxisLogicalToPhysical(style.GetWritingMode(), LogicalBoxAxis::Block);
-      case specified::AnchorSizeDimension::SelfInline:
-        return MapAxisLogicalToPhysical(style.GetWritingMode(), LogicalBoxAxis::Inline);
-    }
-
-    krys_debug_assert(false);
-    return BoxAxis::Horizontal;
+    return krys::SwitchOn(
+      size, [](keywords::Width) { return BoxAxis::Horizontal; },
+      [](keywords::Height) { return BoxAxis::Vertical; }, [&](keywords::Block)
+      { return MapAxisLogicalToPhysical(containerStyle.GetWritingMode(), LogicalBoxAxis::Block); },
+      [&](keywords::Inline)
+      { return MapAxisLogicalToPhysical(containerStyle.GetWritingMode(), LogicalBoxAxis::Inline); },
+      [&](keywords::SelfBlock)
+      { return MapAxisLogicalToPhysical(style.GetWritingMode(), LogicalBoxAxis::Block); },
+      [&](keywords::SelfInline)
+      { return MapAxisLogicalToPhysical(style.GetWritingMode(), LogicalBoxAxis::Inline); });
   }
 
-  Maybe<double>
-    AnchorPositionEvaluator::EvaluateSize(StyleBuilderState &builderState,
-                                          Maybe<computed::ScopedName> elementName,
-                                          Maybe<specified::AnchorSizeDimension> dimension) noexcept
+  Maybe<double> AnchorPositionEvaluator::EvaluateSize(StyleBuilderState &builderState,
+                                                      Maybe<computed::ScopedName> elementName,
+                                                      Maybe<specified::AnchorSize> dimension) noexcept
   {
     auto propertyID = builderState.CssPropertyId();
     const auto &style = builderState.Style();
@@ -1026,9 +1018,9 @@ namespace krys::web::css
     const auto *anchorPositionedContainerRenderer = anchorPositionedRenderer->Container();
     krys_debug_assert(anchorPositionedContainerRenderer);
 
-    auto resolvedDimension = dimension.value_or(DefaultDimensionForPropertyID(propertyID));
-    auto physicalDimension = AnchorSizeDimensionToPhysicalDimension(
-      resolvedDimension, anchorPositionedRenderer->Style(), anchorPositionedContainerRenderer->Style());
+    auto resolvedDimension = dimension.value_or(DefaultAnchorSizeForProperty(propertyID));
+    auto physicalDimension = PhysicalAxisOfAnchorSize(resolvedDimension, anchorPositionedRenderer->Style(),
+                                                      anchorPositionedContainerRenderer->Style());
 
     if (const auto &fallback = builderState.GetPositionTryFallback())
     {

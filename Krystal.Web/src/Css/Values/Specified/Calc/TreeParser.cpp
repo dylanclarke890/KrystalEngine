@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSize.hpp"
 #include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
@@ -1083,20 +1083,6 @@ namespace krys::web::css::specified::calc
     return TypedChild {CreateChild(krys::move(anchor), type), type};
   }
 
-  KRYS_NODISCARD static Maybe<specified::AnchorSizeDimension> ToAnchorSizeDimension(KeywordId value) noexcept
-  {
-    switch (value)
-    {
-      case KeywordId::Width:      return specified::AnchorSizeDimension::Width;
-      case KeywordId::Height:     return specified::AnchorSizeDimension::Height;
-      case KeywordId::Block:      return specified::AnchorSizeDimension::Block;
-      case KeywordId::Inline:     return specified::AnchorSizeDimension::Inline;
-      case KeywordId::SelfBlock:  return specified::AnchorSizeDimension::SelfBlock;
-      case KeywordId::SelfInline: return specified::AnchorSizeDimension::SelfInline;
-      default:                    return null;
-    }
-  }
-
   KRYS_NODISCARD static Maybe<TypedChild> ConsumeAnchorSize(TokenRange &tokens, int depth,
                                                             ParserState &state) noexcept
   {
@@ -1113,9 +1099,7 @@ namespace krys::web::css::specified::calc
     auto maybeAnchorElement = css::Parse<DashedIdentifier>(tokens, state.PropertyParserState);
 
     // then parse <anchor-size>
-    auto maybeAnchorSize =
-      parse_property::ConsumeIdent<KeywordId::Width, KeywordId::Height, KeywordId::Block, KeywordId::Inline,
-                                   KeywordId::SelfBlock, KeywordId::SelfInline>(tokens);
+    auto maybeAnchorSize = css::Parse<specified::AnchorSize>(tokens, state.PropertyParserState);
 
     // if we could parse <anchor-size> but not <anchor-element>, it's possible <anchor-element> is specified
     // after <anchor-size>, so re-parse <anchor-element>
@@ -1178,7 +1162,7 @@ namespace krys::web::css::specified::calc
 
     auto anchorSize = AnchorSize {
       .ElementName = maybeAnchorElement ? krys::move(maybeAnchorElement->Value) : CSSOMStringAtom {null},
-      .Dimension = maybeAnchorSize ? ToAnchorSizeDimension(*maybeAnchorSize) : null,
+      .Dimension = krys::move(maybeAnchorSize),
       .Fallback = fallback ? Maybe<Child> {krys::move(fallback->Child)} : null,
     };
 

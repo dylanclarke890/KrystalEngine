@@ -50,7 +50,8 @@ namespace krys::web::css
 
 namespace krys::web::css::specified
 {
-  struct NameScope;
+  struct AnchorScope;
+  struct TimelineScope;
 }
 
 namespace krys::web::css::computed
@@ -124,7 +125,10 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::NameScope>
   {
-    KRYS_NODISCARD computed::NameScope operator()(const specified::NameScope &,
+    KRYS_NODISCARD computed::NameScope operator()(const specified::AnchorScope &,
+                                                  const StyleBuilderState &) noexcept;
+
+    KRYS_NODISCARD computed::NameScope operator()(const specified::TimelineScope &,
                                                   const StyleBuilderState &) noexcept;
   };
 }
