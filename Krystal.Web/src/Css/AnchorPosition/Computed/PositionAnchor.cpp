@@ -9,7 +9,7 @@ namespace krys::web::css::traits
                                                      const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](keywords::Auto) -> computed::PositionAnchor { return keywords::Auto {}; },
+      value, [](keywords::Auto) -> computed::PositionAnchor { return keywords::Auto {}; },
       [&](const CustomIdentifier &name) -> computed::PositionAnchor
       { return computed::ScopedName {name.Value, state.StyleScopeOrdinal()}; });
   }

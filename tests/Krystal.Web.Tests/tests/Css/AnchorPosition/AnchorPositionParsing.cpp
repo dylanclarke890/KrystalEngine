@@ -1,7 +1,12 @@
 ﻿#include "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorName.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/NameScope.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/PositionAnchor.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
@@ -51,5 +56,44 @@ namespace krys::web::css::parse_property::tests
 
     CHECK_FALSE(specified::MinimalPositionAreaKeywords(KeywordId::Auto, KeywordId::Top,
                                                        specified::PositionAreaValueType::Specified));
+  }
+
+  TEST_CASE("Anchor positioning's specified values follow their grammars", "[CSS][Properties][Consumers]")
+  {
+    SECTION("anchor-name and anchor-scope")
+    {
+      CHECK(ParseToText<specified::AnchorName>(u8"none") == "none");
+      CHECK(ParseToText<specified::AnchorName>(u8"--a, --b") == "--a, --b");
+      CHECK(ParseToText<specified::AnchorName>(u8"a") == "<null>");
+      CHECK(ParseToText<specified::NameScope>(u8"all") == "all");
+      CHECK(ParseToText<specified::NameScope>(u8"--a") == "--a");
+    }
+
+    SECTION("position-anchor")
+    {
+      CHECK(ParseToText<specified::PositionAnchor>(u8"auto") == "auto");
+      CHECK(ParseToText<specified::PositionAnchor>(u8"--a") == "--a");
+      CHECK(ParseToText<specified::PositionAnchor>(u8"none") == "<null>");
+    }
+
+    SECTION("position-visibility")
+    {
+      CHECK(ParseToText<specified::PositionVisibility>(u8"always") == "always");
+      CHECK(ParseToText<specified::PositionVisibility>(u8"no-overflow anchors-valid")
+            == "anchors-valid no-overflow");
+      CHECK(ParseToText<specified::PositionVisibility>(u8"always no-overflow") == "<partial>");
+    }
+
+    SECTION("A position-try-fallbacks item")
+    {
+      CHECK(ParseToText<specified::PositionTryFallback>(u8"--a") == "--a");
+      CHECK(ParseToText<specified::PositionTryFallback>(u8"flip-x --a") == "--a flip-x");
+      CHECK(ParseToText<specified::PositionTryFallback>(u8"left top") == "left top");
+      // The flips keep their order, which they're composed in.
+      CHECK(ParseToText<specified::PositionTryFallback>(u8"flip-start flip-block")
+            == "flip-start flip-block");
+      CHECK(ParseToText<specified::PositionTryFallback>(u8"flip-x flip-x") == "<null>");
+      CHECK(ParseToText<specified::PositionTryFallback>(u8"none") == "<null>");
+    }
   }
 }

@@ -1,32 +1,16 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
+  /// @brief The anchor a positioned box uses by default.
   // <'position-anchor'> = auto | <dashed-ident>
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-anchor
-  struct PositionAnchor
+  struct PositionAnchor : OneOf<keywords::Auto, DashedIdentifier>
   {
-    Variant<keywords::Auto, DashedIdentifier> Value;
-
-    KRYS_NODISCARD bool operator==(const PositionAnchor &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(PositionAnchor, Value);
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::PositionAnchor> : ParseParts<specified::PositionAnchor>
-  {
+    using OneOf::OneOf;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::PositionAnchor);

@@ -3,15 +3,11 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -23,27 +19,23 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const PositionAreaKeyword &) const noexcept = default;
   };
 
-  /// @brief One keyword, or two with the block or X axis's first, as few as serialise the area.
-  struct PositionAreaKeywords
+  /// @brief One keyword, or two with the block or X axis's first, as few as serialise the area. Its own
+  /// parsing checks the pair against the grammar's groups and minimises it.
+  // https://drafts.csswg.org/css-anchor-position-1/#typedef-position-area
+  struct PositionAreaKeywords : Sequence<PositionAreaKeyword, Maybe<PositionAreaKeyword>>
   {
-    PositionAreaKeyword First;
-    Maybe<PositionAreaKeyword> Second;
+    using Sequence::Sequence;
 
-    KRYS_NODISCARD bool operator==(const PositionAreaKeywords &) const noexcept = default;
+    KRYS_NODISCARD constexpr const PositionAreaKeyword &First() const noexcept
+    {
+      return Get<0>();
+    }
+
+    KRYS_NODISCARD constexpr const Maybe<PositionAreaKeyword> &Second() const noexcept
+    {
+      return Get<1>();
+    }
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const PositionAreaKeywords &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.First;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Second;
-    }
-  }
 
   enum class PositionAreaValueType
   {
@@ -81,11 +73,6 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Serialise<specified::PositionAreaKeywords> : SerialiseSeparated<ValueSeparator::Space>
-  {
-  };
-
-  template <>
   struct Serialise<specified::PositionAreaKeyword>
   {
     void operator()(StringBuilder &builder, const specified::PositionAreaKeyword &value) noexcept
@@ -103,5 +90,3 @@ namespace krys::web::css::traits
     }
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::PositionAreaKeywords, 2)

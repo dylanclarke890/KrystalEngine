@@ -65,7 +65,19 @@ namespace krys::web::css::traits
     KRYS_NODISCARD T operator()(const CommaSeparated<SmallList<TValue, 0>> &value,
                                 StyleBuilderState &state) noexcept
     {
-      if (value.size() == 1uz && krys::HoldsAlternative<keywords::None>(value[0].Value))
+      // An item is a OneOf, or a wrapper of a variant in its `Value`.
+      const auto &first = [&]() -> const auto &
+      {
+        if constexpr (requires { value[0].Value; })
+        {
+          return value[0].Value;
+        }
+        else
+        {
+          return value[0];
+        }
+      };
+      if (value.size() == 1uz && krys::HoldsAlternative<keywords::None>(first()))
       {
         return keywords::None {};
       }

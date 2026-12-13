@@ -363,12 +363,12 @@ namespace krys::web::css::specified
 
     if (dimension1 == KeywordId::SpanAll && IsTypeAxisExplicit(dim2Type))
     {
-      return PositionAreaKeywords {.First = {dimension2}};
+      return PositionAreaKeywords {PositionAreaKeyword {dimension2}, null};
     }
 
     if (IsTypeAxisExplicit(dim1Type) && dimension2 == KeywordId::SpanAll)
     {
-      return PositionAreaKeywords {.First = {dimension1}};
+      return PositionAreaKeywords {PositionAreaKeyword {dimension1}, null};
     }
 
     // Ensure the X/block axis keyword goes first in the pair.
@@ -399,9 +399,9 @@ namespace krys::web::css::specified
     // The same keyword twice is one.
     if (dimension1 == dimension2)
     {
-      return PositionAreaKeywords {.First = {dimension1}};
+      return PositionAreaKeywords {PositionAreaKeyword {dimension1}, null};
     }
-    return PositionAreaKeywords {.First = {dimension1}, .Second = PositionAreaKeyword {dimension2}};
+    return PositionAreaKeywords {PositionAreaKeyword {dimension1}, PositionAreaKeyword {dimension2}};
   }
 }
 
@@ -418,7 +418,8 @@ namespace krys::web::css::traits
       return null;
     }
 
-    Maybe<specified::PositionAreaKeywords> area {{.First = {*first}}};
+    Maybe<specified::PositionAreaKeywords> area {
+      specified::PositionAreaKeywords {specified::PositionAreaKeyword {*first}, null}};
     if (auto second = parse_property::ConsumeIdent(copy))
     {
       area =

@@ -36,7 +36,7 @@ namespace krys::web::css::traits
                                                                   const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](keywords::None) -> computed::NameScope { return keywords::None {}; },
+      value, [](keywords::None) -> computed::NameScope { return keywords::None {}; },
       [&](keywords::All) -> computed::NameScope { return {keywords::All {}, state.StyleScopeOrdinal()}; },
       [&](const CommaSeparated<SmallList<DashedIdentifier, 0>> &names) -> computed::NameScope
       {

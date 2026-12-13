@@ -10,7 +10,7 @@ namespace krys::web::css::traits
                                                                     const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](keywords::None) -> computed::AnchorName { return keywords::None {}; },
+      value, [](keywords::None) -> computed::AnchorName { return keywords::None {}; },
       [&](const CommaSeparated<SmallList<DashedIdentifier, 0>> &names) -> computed::AnchorName
       {
         return computed::AnchorNameList(

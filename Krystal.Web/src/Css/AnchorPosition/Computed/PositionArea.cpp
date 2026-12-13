@@ -583,7 +583,7 @@ namespace krys::web::css::traits
     ToComputed<computed::PositionArea>::operator()(const specified::PositionArea &value,
                                                    const StyleBuilderState &state) noexcept
   {
-    const auto *keywords = std::get_if<specified::PositionAreaKeywords>(&value.Value);
+    const auto *keywords = std::get_if<specified::PositionAreaKeywords>(&value);
     if (!keywords)
     {
       return keywords::None {};
@@ -591,9 +591,9 @@ namespace krys::web::css::traits
 
     // The parsing logic guarantees the keyword pair is in the correct order
     // (horizontal/x/block axis before vertical/Y/inline axis)
-    auto dimPair = keywords->Second
-                     ? Pair<KeywordId, KeywordId> {keywords->First.Value, keywords->Second->Value}
-                     : PositionAreaExpandKeyword(keywords->First.Value);
+    auto dimPair = keywords->Second()
+                     ? Pair<KeywordId, KeywordId> {keywords->First().Value, keywords->Second()->Value}
+                     : PositionAreaExpandKeyword(keywords->First().Value);
 
     auto dim1Axis = PositionAreaKeywordToAxis(dimPair.first);
     auto dim2Axis = PositionAreaKeywordToAxis(dimPair.second);
