@@ -64,6 +64,12 @@ namespace krys::web::css
       traits::ToUsed<TFrom, TTo> {}(std::declval<const TFrom &>(), std::declval<T1>(), std::declval<T2>());
     };
 
+    template <typename TFrom, typename TTo, typename T1, typename T2, typename T3>
+    concept HasToUsedWithThreeArguments = requires {
+      traits::ToUsed<TFrom, TTo> {}(std::declval<const TFrom &>(), std::declval<T1>(), std::declval<T2>(),
+                                    std::declval<T3>());
+    };
+
     /// @brief Calls `traits::ToUsed`, dropping the arguments it doesn't take from the end.
     template <typename TTo>
     struct ToUsedInvoker
@@ -97,6 +103,20 @@ namespace krys::web::css
         else
         {
           return operator()(value, std::forward<T1>(t1));
+        }
+      }
+
+      template <typename TFrom, typename T1, typename T2, typename T3>
+      KRYS_NODISCARD TTo operator()(const TFrom &value, T1 &&t1, T2 &&t2, T3 &&t3) const noexcept
+      {
+        if constexpr (HasToUsedWithThreeArguments<TFrom, TTo, T1, T2, T3>)
+        {
+          return traits::ToUsed<TFrom, TTo> {}(value, std::forward<T1>(t1), std::forward<T2>(t2),
+                                               std::forward<T3>(t3));
+        }
+        else
+        {
+          return operator()(value, std::forward<T1>(t1), std::forward<T2>(t2));
         }
       }
     };

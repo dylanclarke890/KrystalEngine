@@ -2364,8 +2364,9 @@ namespace krys::web
     {
       gridStyle = &Style();
     }
-    return css::ToUsed<css::used::SelfAlignment>(gridItem.Style().AlignSelf(), gridStyle->AlignItems(),
-                                                 normalBehavior);
+    return css::ToUsed<css::used::SelfAlignment>(
+      gridItem.Style().AlignSelf(), gridStyle->AlignItems(), normalBehavior,
+      css::used::SelfAlignmentContext {LogicalBoxAxis::Block, GetWritingMode(), gridItem.GetWritingMode()});
   }
 
   css::used::SelfAlignment
@@ -2385,8 +2386,9 @@ namespace krys::web
     {
       gridStyle = &Style();
     }
-    return css::ToUsed<css::used::SelfAlignment>(gridItem.Style().JustifySelf(), gridStyle->JustifyItems(),
-                                                 normalBehavior);
+    return css::ToUsed<css::used::SelfAlignment>(
+      gridItem.Style().JustifySelf(), gridStyle->JustifyItems(), normalBehavior,
+      css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, GetWritingMode(), gridItem.GetWritingMode()});
   }
 
   bool RenderGrid::AspectRatioPrefersInline(const RenderBox &gridItem, bool blockFlowIsColumnAxis) noexcept
@@ -2730,41 +2732,14 @@ namespace krys::web
       return GridAxisPosition::GridAxisStart;
     }
 
-    bool hasSameDirection =
-      IsHorizontalWritingMode()
-        ? GetWritingMode().IsBlockTopToBottom() == gridItem.GetWritingMode().IsAnyTopToBottom()
-        : GetWritingMode().IsBlockLeftToRight() == gridItem.GetWritingMode().IsAnyLeftToRight();
+    bool hasSameDirection = GetWritingMode().IsBlockMatchingAny(gridItem.GetWritingMode());
 
+    // self-*, left, right and flow-* are resolved to start or end in the grid's block axis.
     switch (const auto gridItemAlignSelf = AlignSelfForGridItem(gridItem).Position())
     {
-      case css::used::ItemPosition::SelfStart:
-        // self-start is based on the grid item's block-flow direction.
-        return hasSameDirection ? GridAxisPosition::GridAxisStart : GridAxisPosition::GridAxisEnd;
-      case css::used::ItemPosition::SelfEnd:
-        // self-end is based on the grid item's block-flow direction.
-        return hasSameDirection ? GridAxisPosition::GridAxisEnd : GridAxisPosition::GridAxisStart;
-      // NOLINTNEXTLINE(bugprone-branch-clone): left and right are explained separately.
-      case css::used::ItemPosition::Left:
-        // Aligns the alignment subject to be flush with the alignment container's 'line-left' edge.
-        // The alignment axis (column axis) is always orthogonal to the inline axis, hence this value behaves
-        // as 'start'.
-        return GridAxisPosition::GridAxisStart;
-      case css::used::ItemPosition::Right:
-        // Aligns the alignment subject to be flush with the alignment container's 'line-right' edge.
-        // The alignment axis (column axis) is always orthogonal to the inline axis, hence this value behaves
-        // as 'start'.
-        return GridAxisPosition::GridAxisStart;
       case css::used::ItemPosition::Center:
       case css::used::ItemPosition::AnchorCenter: return GridAxisPosition::GridAxisCenter;
-      case css::used::ItemPosition::FlowStart:    // Only used in flex layout, otherwise equivalent to
-                                                  // 'start'. Aligns the alignment subject to be flush with
-                                                  // the alignment container's 'start' edge (block-start) in
-                                                  // the column axis.
       case css::used::ItemPosition::Start:        return GridAxisPosition::GridAxisStart;
-      case css::used::ItemPosition::FlowEnd:      // Only used in flex layout, otherwise equivalent to 'end'.
-                                                  // Aligns the alignment subject to be flush with the
-        // alignment container's 'end' edge (block-end) in the column
-        // axis.
       case css::used::ItemPosition::End:          return GridAxisPosition::GridAxisEnd;
       case css::used::ItemPosition::Stretch:      return GridAxisPosition::GridAxisStart;
       case css::used::ItemPosition::Baseline:
@@ -2785,7 +2760,13 @@ namespace krys::web
         }
         return fallbackAlignment();
       }
-      case css::used::ItemPosition::Normal: break;
+      case css::used::ItemPosition::Normal:
+      case css::used::ItemPosition::SelfStart:
+      case css::used::ItemPosition::SelfEnd:
+      case css::used::ItemPosition::FlowStart:
+      case css::used::ItemPosition::FlowEnd:
+      case css::used::ItemPosition::Left:
+      case css::used::ItemPosition::Right:     break;
     }
 
     krys_debug_assert(false);
@@ -2800,38 +2781,14 @@ namespace krys::web
       return GridAxisPosition::GridAxisStart;
     }
 
-    bool hasSameDirection =
-      IsHorizontalWritingMode()
-        ? GetWritingMode().IsInlineLeftToRight() == gridItem.GetWritingMode().IsAnyLeftToRight()
-        : GetWritingMode().IsInlineTopToBottom() == gridItem.GetWritingMode().IsAnyTopToBottom();
+    bool hasSameDirection = GetWritingMode().IsInlineMatchingAny(gridItem.GetWritingMode());
 
+    // self-*, left, right and flow-* are resolved to start or end in the grid's inline axis.
     switch (JustifySelfForGridItem(gridItem).Position())
     {
-      case css::used::ItemPosition::SelfStart:
-        // self-start is based on the grid item's inline-flow direction.
-        return hasSameDirection ? GridAxisPosition::GridAxisStart : GridAxisPosition::GridAxisEnd;
-      case css::used::ItemPosition::SelfEnd:
-        // self-end is based on the grid item's inline-flow direction.
-        return hasSameDirection ? GridAxisPosition::GridAxisEnd : GridAxisPosition::GridAxisStart;
-      case css::used::ItemPosition::Left:
-        // Aligns the alignment subject to be flush with the alignment container's 'line-left' edge.
-        // We want the physical 'left' side, so we have to take account, container's inline-flow direction.
-        return GetWritingMode().IsBidiLTR() ? GridAxisPosition::GridAxisStart : GridAxisPosition::GridAxisEnd;
-      case css::used::ItemPosition::Right:
-        // Aligns the alignment subject to be flush with the alignment container's 'line-right' edge.
-        // We want the physical 'right' side, so we have to take account, container's inline-flow direction.
-        return GetWritingMode().IsBidiLTR() ? GridAxisPosition::GridAxisEnd : GridAxisPosition::GridAxisStart;
       case css::used::ItemPosition::Center:
       case css::used::ItemPosition::AnchorCenter: return GridAxisPosition::GridAxisCenter;
-      case css::used::ItemPosition::FlowStart:    // Only used in flex layout, otherwise equivalent to
-                                                  // 'start'. Aligns the alignment subject to be flush with
-                                                  // the alignment container's 'start' edge (inline-start) in
-                                                  // the row axis.
       case css::used::ItemPosition::Start:        return GridAxisPosition::GridAxisStart;
-      case css::used::ItemPosition::FlowEnd:      // Only used in flex layout, otherwise equivalent to 'end'.
-                                                  // Aligns the alignment subject to be flush with the
-        // alignment container's 'end' edge (inline-end) in the row
-        // axis.
       case css::used::ItemPosition::End:          return GridAxisPosition::GridAxisEnd;
       case css::used::ItemPosition::Stretch:      return GridAxisPosition::GridAxisStart;
       case css::used::ItemPosition::Baseline:
@@ -2850,7 +2807,13 @@ namespace krys::web
           return GridAxisPosition::GridAxisStart;
         }
         return hasSameDirection ? GridAxisPosition::GridAxisEnd : GridAxisPosition::GridAxisStart;
-      case css::used::ItemPosition::Normal: break;
+      case css::used::ItemPosition::Normal:
+      case css::used::ItemPosition::SelfStart:
+      case css::used::ItemPosition::SelfEnd:
+      case css::used::ItemPosition::FlowStart:
+      case css::used::ItemPosition::FlowEnd:
+      case css::used::ItemPosition::Left:
+      case css::used::ItemPosition::Right:     break;
     }
 
     krys_debug_assert(false);

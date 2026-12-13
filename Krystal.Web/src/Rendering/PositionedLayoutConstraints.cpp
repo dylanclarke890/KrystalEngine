@@ -60,11 +60,14 @@ namespace krys::web
         _style(selfStyleOverride),
         // `auto` behaves as `normal` for absolutely positioned boxes; grid containers' children take their
         // `*-items` below.
-        _alignment(_containingAxis == LogicalBoxAxis::Inline
-                     ? css::ToUsed<css::used::SelfAlignment>(selfStyleOverride.JustifySelf(),
-                                                             css::used::ItemPosition::Normal)
-                     : css::ToUsed<css::used::SelfAlignment>(selfStyleOverride.AlignSelf(),
-                                                             css::used::ItemPosition::Normal)),
+        _alignment(
+          _containingAxis == LogicalBoxAxis::Inline
+            ? css::ToUsed<css::used::SelfAlignment>(
+                selfStyleOverride.JustifySelf(), css::used::ItemPosition::Normal,
+                css::used::SelfAlignmentContext {_containingAxis, _containingWritingMode, _writingMode})
+            : css::ToUsed<css::used::SelfAlignment>(
+                selfStyleOverride.AlignSelf(), css::used::ItemPosition::Normal,
+                css::used::SelfAlignmentContext {_containingAxis, _containingWritingMode, _writingMode})),
         _defaultAnchorBox(NeedsAnchor() ? css::AnchorPositionEvaluator::DefaultAnchorForBox(renderer)
                                         : nullptr),
         _marginBefore(css::computed::MarginEdge::Fixed {0}),
@@ -764,12 +767,14 @@ namespace krys::web
         if (LogicalBoxAxis::Inline == _containingAxis)
         {
           _alignment = css::ToUsed<css::used::SelfAlignment>(
-            _style.JustifySelf(), _container->Style().JustifyItems(), css::used::ItemPosition::Normal);
+            _style.JustifySelf(), _container->Style().JustifyItems(), css::used::ItemPosition::Normal,
+            css::used::SelfAlignmentContext {_containingAxis, _containingWritingMode, _writingMode});
         }
         else
         {
           _alignment = css::ToUsed<css::used::SelfAlignment>(
-            _style.AlignSelf(), _container->Style().AlignItems(), css::used::ItemPosition::Normal);
+            _style.AlignSelf(), _container->Style().AlignItems(), css::used::ItemPosition::Normal,
+            css::used::SelfAlignmentContext {_containingAxis, _containingWritingMode, _writingMode});
         }
         if (css::used::ItemPosition::Normal == _alignment.Position())
         {

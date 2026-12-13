@@ -32,50 +32,51 @@
 
 namespace krys::web::css::used
 {
+  ItemPosition PositionInContext(ItemPosition position, const SelfAlignmentContext &context) noexcept
+  {
+    const auto &container = context.ContainerWritingMode;
+    const auto &subject = context.SubjectWritingMode;
+    auto inInline = LogicalBoxAxis::Inline == context.ContainerAxis;
+    auto startOrEnd = [](bool start)
+    {
+      return start ? ItemPosition::Start : ItemPosition::End;
+    };
+    switch (position)
+    {
+      case ItemPosition::FlowStart: return ItemPosition::Start;
+      case ItemPosition::FlowEnd:   return ItemPosition::End;
+      case ItemPosition::SelfStart:
+      case ItemPosition::SelfEnd:
+      {
+        auto matches =
+          inInline ? container.IsInlineMatchingAny(subject) : container.IsBlockMatchingAny(subject);
+        return startOrEnd(matches == (position == ItemPosition::SelfStart));
+      }
+      case ItemPosition::Left:
+      case ItemPosition::Right:
+      {
+        auto leftIsStart = inInline ? container.IsBidiLTR() : container.IsBlockLeftToRight();
+        return startOrEnd(leftIsStart == (position == ItemPosition::Left));
+      }
+      default: return position;
+    }
+  }
+
   LayoutUnit SelfAlignment::AdjustmentFromStartEdge(LayoutUnit extraSpace, ItemPosition alignmentPosition,
                                                     LogicalBoxAxis containerAxis,
                                                     WritingMode containerWritingMode,
                                                     WritingMode selfWritingMode) noexcept
   {
-    switch (alignmentPosition)
+    switch (PositionInContext(alignmentPosition, {containerAxis, containerWritingMode, selfWritingMode}))
     {
       case ItemPosition::Normal:
       case ItemPosition::Stretch:
-      case ItemPosition::Start:
-      case ItemPosition::FlowStart:    return 0_lu;
+      case ItemPosition::Start:        return 0_lu;
 
       case ItemPosition::Center:
       case ItemPosition::AnchorCenter: return extraSpace / 2;
 
-      case ItemPosition::End:
-      case ItemPosition::FlowEnd:      return extraSpace;
-
-      case ItemPosition::SelfStart:
-        if (LogicalBoxAxis::Inline == containerAxis)
-        {
-          return containerWritingMode.IsInlineMatchingAny(selfWritingMode) ? 0_lu : extraSpace;
-        }
-        return containerWritingMode.IsBlockMatchingAny(selfWritingMode) ? 0_lu : extraSpace;
-      case ItemPosition::SelfEnd:
-        if (LogicalBoxAxis::Inline == containerAxis)
-        {
-          return containerWritingMode.IsInlineMatchingAny(selfWritingMode) ? extraSpace : 0_lu;
-        }
-        return containerWritingMode.IsBlockMatchingAny(selfWritingMode) ? extraSpace : 0_lu;
-
-      case ItemPosition::Left:
-        if (LogicalBoxAxis::Inline == containerAxis)
-        {
-          return containerWritingMode.IsBidiLTR() ? 0_lu : extraSpace;
-        }
-        return containerWritingMode.IsBlockLeftToRight() ? 0_lu : extraSpace;
-
-      case ItemPosition::Right:
-        if (LogicalBoxAxis::Inline == containerAxis)
-        {
-          return containerWritingMode.IsBidiLTR() ? extraSpace : 0_lu;
-        }
-        return containerWritingMode.IsBlockLeftToRight() ? extraSpace : 0_lu;
+      case ItemPosition::End:          return extraSpace;
 
       case ItemPosition::Baseline:
         // Self-start if self block axis; else fall back to start.

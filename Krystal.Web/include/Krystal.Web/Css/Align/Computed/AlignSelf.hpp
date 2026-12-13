@@ -248,5 +248,21 @@ namespace krys::web::css::traits
     /// @brief For a box without a parent, or absolutely positioned, where `auto` behaves as `normal`.
     KRYS_NODISCARD used::SelfAlignment operator()(const computed::AlignSelf &value,
                                                   used::SelfAlignment normal) noexcept;
+
+    /// @brief With `self-*`, `left`, `right` and `flow-*` resolved to start or end in @p context.
+    KRYS_NODISCARD used::SelfAlignment operator()(const computed::AlignSelf &value,
+                                                  const computed::AlignItems &parentItems,
+                                                  used::SelfAlignment normal,
+                                                  const used::SelfAlignmentContext &context) noexcept
+    {
+      return (*this)(value, parentItems, normal).InContext(context);
+    }
+
+    KRYS_NODISCARD used::SelfAlignment operator()(const computed::AlignSelf &value,
+                                                  used::SelfAlignment normal,
+                                                  const used::SelfAlignmentContext &context) noexcept
+    {
+      return (*this)(value, normal).InContext(context);
+    }
   };
 }

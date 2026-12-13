@@ -28,16 +28,33 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
+#include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web
 {
   class LayoutUnit;
-  class WritingMode;
   enum class LogicalBoxAxis : uint8;
 }
 
 namespace krys::web::css::used
 {
+  /// @brief What a box is aligned in, which `self-start`, `self-end`, `left`, `right`, `flow-start` and
+  /// `flow-end` are resolved against.
+  struct SelfAlignmentContext
+  {
+    /// @brief The alignment container's axis that the box is aligned in.
+    LogicalBoxAxis ContainerAxis;
+    WritingMode ContainerWritingMode;
+    /// @brief The aligned box's.
+    WritingMode SubjectWritingMode;
+  };
+
+  /// @brief @p position as `Start` or `End` in @p context's axis if it's relative to something else:
+  /// `self-start` and `self-end` to the box's own writing mode, `left` and `right` to the physical edges
+  /// (line-left and line-right in the inline axis), and `flow-start` and `flow-end` outside flex layout.
+  KRYS_NODISCARD ItemPosition PositionInContext(ItemPosition position,
+                                                const SelfAlignmentContext &context) noexcept;
+
   class SelfAlignment
   {
   public:
@@ -87,13 +104,21 @@ namespace krys::web::css::used
       return Position() == ItemPosition::Normal;
     }
 
-    // Must resolve Auto before calling. Normal treated as Start.
-    // Returns position adjustment from container's start edge.
+    /// @brief How far from the container's start edge a box with @p extraSpace left over is put. Normal is
+    /// treated as start.
     KRYS_NODISCARD static LayoutUnit AdjustmentFromStartEdge(LayoutUnit extraSpace,
                                                              ItemPosition alignmentPosition,
                                                              LogicalBoxAxis containerAxis,
                                                              WritingMode containerWritingMode,
                                                              WritingMode selfWritingMode) noexcept;
+
+    /// @brief This with its position resolved by `PositionInContext`.
+    KRYS_NODISCARD SelfAlignment InContext(const SelfAlignmentContext &context) const noexcept
+    {
+      auto resolved = *this;
+      resolved.SetPosition(PositionInContext(Position(), context));
+      return resolved;
+    }
 
     KRYS_NODISCARD bool operator==(const SelfAlignment &) const noexcept = default;
 
