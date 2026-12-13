@@ -97,4 +97,3 @@ namespace krys::web::css::traits
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::StrokeDasharrayValue)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::StrokeDasharray)

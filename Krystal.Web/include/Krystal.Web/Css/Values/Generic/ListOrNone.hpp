@@ -128,9 +128,6 @@ namespace krys::web::css
     }
   };
 
-  template <typename T>
-  constexpr inline auto TreatAsVariantLike<ListOrNone<T>> = true;
-
   /// @brief A type that derives from `ListOrNone`.
   template <typename T>
   concept ListOrNoneDerived = IsBaseOfTemplate<ListOrNone, T>;
@@ -138,6 +135,12 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
+  /// @brief A `ListOrNone`, or a class derived from one, is handled as `none` or its list.
+  template <ListOrNoneDerived T>
+  struct Shape<T> : VariantShape
+  {
+  };
+
   template <typename T>
   struct Parse<ListOrNone<T>>
   {

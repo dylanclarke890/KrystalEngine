@@ -31,6 +31,7 @@ namespace krys::web::css::tests
   {
     Build(PropertyId::AnchorName, u8"none");
     CHECK(Style.AnchorNames().IsNone());
+    CHECK(Serialised(Style.AnchorNames()) == "none");
     Build(PropertyId::AnchorName, u8"--a, --b");
     CHECK(Serialised(Style.AnchorNames()) == "--a, --b");
 

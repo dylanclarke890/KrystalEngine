@@ -28,7 +28,6 @@
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallback.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::computed
 {
@@ -42,5 +41,3 @@ namespace krys::web::css::computed
     using ListOrNone<PositionTryFallbackList>::ListOrNone;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionTryFallbacks)
