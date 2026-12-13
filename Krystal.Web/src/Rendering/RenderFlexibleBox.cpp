@@ -369,15 +369,6 @@ namespace krys::web
       {
         // NOLINTNEXTLINE(bugprone-branch-clone): the note applies to the second group only.
         case css::used::ItemPosition::Normal: krys_debug_assert(false); break;
-        case css::used::ItemPosition::FlowStart:
-        case css::used::ItemPosition::FlowEnd:
-        case css::used::ItemPosition::SelfStart:
-        case css::used::ItemPosition::SelfEnd:
-        case css::used::ItemPosition::Left:
-        case css::used::ItemPosition::Right:
-          // AlignmentForFlexItem resolves these to start or end.
-          krys_debug_assert(false);
-          break;
         case css::used::ItemPosition::Stretch:
           // Actual stretching must be handled by the caller. Since wrap-reverse
           // flips cross start and cross end, stretch children should be aligned
@@ -736,7 +727,9 @@ namespace krys::web
     }
 
     auto oldStyleAlignItemsIsStretch =
-      css::ToUsed<css::used::SelfAlignment>(oldStyle->AlignItems(), SelfAlignmentNormalBehavior()).Position()
+      css::ToUsed<css::used::SelfAlignment>(oldStyle->AlignItems(), SelfAlignmentNormalBehavior(),
+                                            CrossAxisAlignmentContext(GetWritingMode()))
+        .Position()
       == css::used::ItemPosition::Stretch;
     for (auto &flexItem : ChildrenOfType<RenderBox>(*this))
     {
@@ -747,12 +740,14 @@ namespace krys::web
       if (oldStyleAlignItemsIsStretch)
       {
         auto normalBehavior = SelfAlignmentNormalBehavior();
+        auto context = CrossAxisAlignmentContext(flexItem.GetWritingMode());
 
-        auto previousAlignment = css::ToUsed<css::used::SelfAlignment>(flexItem.Style().AlignSelf(),
-                                                                       oldStyle->AlignItems(), normalBehavior)
-                                   .Position();
-        auto newAlignment = css::ToUsed<css::used::SelfAlignment>(flexItem.Style().AlignSelf(),
-                                                                  Style().AlignItems(), normalBehavior)
+        auto previousAlignment =
+          css::ToUsed<css::used::SelfAlignment>(flexItem.Style().AlignSelf(), oldStyle->AlignItems(),
+                                                normalBehavior, context)
+            .Position();
+        auto newAlignment = css::ToUsed<css::used::SelfAlignment>(
+                              flexItem.Style().AlignSelf(), Style().AlignItems(), normalBehavior, context)
                               .Position();
 
         if (previousAlignment == css::used::ItemPosition::Stretch && previousAlignment != newAlignment)
@@ -2903,10 +2898,16 @@ namespace krys::web
     // which wrap-reverse swaps.
     auto alignment = css::ToUsed<css::used::SelfAlignment>(
       flexItem.Style().AlignSelf(), Style().AlignItems(), SelfAlignmentNormalBehavior(),
-      css::used::SelfAlignmentContext {IsColumnFlow() ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block,
-                                       GetWritingMode(), flexItem.GetWritingMode(), IsWrapReverse()});
+      CrossAxisAlignmentContext(flexItem.GetWritingMode()));
     krys_debug_assert(!alignment.IsNormal());
     return alignment;
+  }
+
+  css::used::SelfAlignmentContext
+    RenderFlexibleBox::CrossAxisAlignmentContext(WritingMode itemWritingMode) const noexcept
+  {
+    return {IsColumnFlow() ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block, GetWritingMode(),
+            itemWritingMode, IsWrapReverse()};
   }
 
   css::used::ContentAlignment RenderFlexibleBox::UsedJustifyContent() const noexcept

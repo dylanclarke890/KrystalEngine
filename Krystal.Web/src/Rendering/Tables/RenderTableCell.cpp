@@ -537,8 +537,9 @@ namespace krys::web
     auto alignment = Style().VerticalAlign();
     if (auto alignContent = Style().AlignContent(); !alignContent.IsNormal())
     {
-      auto resolveAlignedContent =
-        css::ToUsed<css::used::ContentAlignment>(alignContent, css::used::ContentPosition::Normal);
+      auto resolveAlignedContent = css::ToUsed<css::used::ContentAlignment>(
+        alignContent, css::used::ContentPosition::Normal,
+        css::used::ContentAlignmentContext {LogicalBoxAxis::Block, GetWritingMode()});
       // align-content overrides vertical-align
       if (resolveAlignedContent.Position() == css::used::ContentPosition::Baseline)
       {
@@ -1802,8 +1803,9 @@ namespace krys::web
 
     // Shrink our intrinsic padding as much as possible to accommodate the scrollbar.
     if ((Style().VerticalAlign().IsMiddle() && Style().AlignContent().IsNormal())
-        || css::ToUsed<css::used::ContentAlignment>(Style().AlignContent(),
-                                                    css::used::ContentPosition::Normal)
+        || css::ToUsed<css::used::ContentAlignment>(
+             Style().AlignContent(), css::used::ContentPosition::Normal,
+             css::used::ContentAlignmentContext {LogicalBoxAxis::Block, GetWritingMode()})
              .IsCentered())
     {
       auto totalHeight = LogicalHeight();

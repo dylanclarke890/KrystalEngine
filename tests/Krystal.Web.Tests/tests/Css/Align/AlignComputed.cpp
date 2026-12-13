@@ -15,6 +15,7 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 
 namespace krys::web::css::tests
 {
@@ -160,23 +161,26 @@ namespace krys::web::css::tests
     using css::used::OverflowAlignment;
     using css::used::SelfAlignment;
 
+    auto rtl = WritingMode {StyleWritingMode::HorizontalTb, text::TextDirection::RTL, TextOrientation::Mixed};
+
     SECTION("self alignments")
     {
       SelfAlignment normal {ItemPosition::End};
+      auto context = css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, WritingMode {}, WritingMode {}};
       auto used = [&](const auto &value)
       {
-        return css::ToUsed<SelfAlignment>(value, normal);
+        return css::ToUsed<SelfAlignment>(value, normal, context);
       };
 
       // `auto` behaves as the parent's `*-items`, or as `normal` without one.
       CHECK(css::ToUsed<SelfAlignment>(computed::AlignSelf {keywords::Auto {}},
-                                       computed::AlignItems {keywords::Center {}}, normal)
+                                       computed::AlignItems {keywords::Center {}}, normal, context)
             == SelfAlignment {ItemPosition::Center});
       CHECK(css::ToUsed<SelfAlignment>(computed::AlignSelf {keywords::Start {}},
-                                       computed::AlignItems {keywords::Center {}}, normal)
+                                       computed::AlignItems {keywords::Center {}}, normal, context)
             == SelfAlignment {ItemPosition::Start});
       CHECK(css::ToUsed<SelfAlignment>(computed::JustifySelf {keywords::Auto {}},
-                                       computed::JustifyItems {keywords::Normal {}}, normal)
+                                       computed::JustifyItems {keywords::Normal {}}, normal, context)
             == normal);
       CHECK(used(computed::AlignSelf {keywords::Auto {}}) == normal);
 
@@ -185,22 +189,39 @@ namespace krys::web::css::tests
       CHECK(used(computed::AlignItems {keywords::Baseline {}}) == SelfAlignment {ItemPosition::Baseline});
       CHECK(used(computed::AlignItems {keywords::Baseline {}, keywords::Last {}})
             == SelfAlignment {ItemPosition::LastBaseline});
-      CHECK(used(computed::JustifySelf {keywords::Right {}, keywords::Safe {}})
-            == SelfAlignment {ItemPosition::Right, OverflowAlignment::Safe});
       CHECK(used(computed::AlignSelf {keywords::Normal {}, keywords::Safe {}})
             == SelfAlignment {normal.Position(), OverflowAlignment::Safe});
       CHECK(used(computed::JustifyItems {keywords::Legacy {}}) == normal);
       CHECK(used(computed::JustifyItems {keywords::Legacy {}, keywords::Center {}})
             == SelfAlignment {ItemPosition::Center, OverflowAlignment::Default,
                               css::used::ItemPositionType::Legacy});
+
+      // Positions relative to something else are resolved to start or end in the context.
+      CHECK(used(computed::JustifySelf {keywords::Right {}, keywords::Safe {}})
+            == SelfAlignment {ItemPosition::End, OverflowAlignment::Safe});
+      CHECK(used(computed::JustifySelf {keywords::Left {}}) == SelfAlignment {ItemPosition::Start});
+      CHECK(used(computed::JustifySelf {keywords::FlexEnd {}}) == SelfAlignment {ItemPosition::End});
+      CHECK(used(computed::JustifySelf {keywords::SelfStart {}}) == SelfAlignment {ItemPosition::Start});
+      CHECK(used(computed::JustifyItems {keywords::Legacy {}, keywords::Right {}})
+            == SelfAlignment {ItemPosition::End, OverflowAlignment::Default,
+                              css::used::ItemPositionType::Legacy});
+
+      context.ContainerWritingMode = rtl;
+      CHECK(used(computed::JustifySelf {keywords::Left {}}) == SelfAlignment {ItemPosition::End});
+      CHECK(used(computed::JustifySelf {keywords::SelfStart {}}) == SelfAlignment {ItemPosition::End});
+
+      context.FlowReversed = true;
+      CHECK(used(computed::AlignSelf {keywords::FlexStart {}}) == SelfAlignment {ItemPosition::End});
+      CHECK(used(computed::AlignSelf {keywords::Start {}}) == SelfAlignment {ItemPosition::Start});
     }
 
     SECTION("content alignments")
     {
       css::used::ContentAlignment normal {css::used::ContentPosition::End};
+      auto context = css::used::ContentAlignmentContext {LogicalBoxAxis::Inline, WritingMode {}};
       auto used = [&](const auto &value)
       {
-        return css::ToUsed<css::used::ContentAlignment>(value, normal);
+        return css::ToUsed<css::used::ContentAlignment>(value, normal, context);
       };
       CHECK(used(computed::AlignContent {keywords::Normal {}}) == normal);
       CHECK(used(computed::AlignContent {keywords::Baseline {}, keywords::Last {}})
@@ -209,9 +230,16 @@ namespace krys::web::css::tests
             == css::used::ContentAlignment {css::used::ContentPosition::Normal,
                                             css::used::ContentDistribution::SpaceEvenly});
       CHECK(used(computed::JustifyContent {keywords::Left {}, keywords::Unsafe {}})
-            == css::used::ContentAlignment {css::used::ContentPosition::Left,
+            == css::used::ContentAlignment {css::used::ContentPosition::Start,
                                             css::used::ContentDistribution::Default,
                                             OverflowAlignment::Unsafe});
+
+      context.ContainerWritingMode = rtl;
+      CHECK(used(computed::JustifyContent {keywords::Left {}}).Position() == css::used::ContentPosition::End);
+
+      context.FlowReversed = true;
+      CHECK(used(computed::JustifyContent {keywords::FlexStart {}}).Position()
+            == css::used::ContentPosition::End);
     }
   }
 

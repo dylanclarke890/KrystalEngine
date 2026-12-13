@@ -45,7 +45,7 @@ namespace krys::web::css::used
     return true;
   }
 
-  ItemPosition PositionInContext(ItemPosition position, const SelfAlignmentContext &context) noexcept
+  ItemPosition PositionInContext(KeywordId keyword, const SelfAlignmentContext &context) noexcept
   {
     const auto &container = context.ContainerWritingMode;
     const auto &subject = context.SubjectWritingMode;
@@ -54,23 +54,21 @@ namespace krys::web::css::used
     {
       return start ? ItemPosition::Start : ItemPosition::End;
     };
-    switch (position)
+    switch (keyword)
     {
-      case ItemPosition::FlowStart:
-      case ItemPosition::FlowEnd:
-        return startOrEnd((position == ItemPosition::FlowStart) != context.FlowReversed);
-      case ItemPosition::SelfStart:
-      case ItemPosition::SelfEnd:
+      case KeywordId::FlowStart:
+      case KeywordId::FlowEnd:   return startOrEnd((keyword == KeywordId::FlowStart) != context.FlowReversed);
+      case KeywordId::SelfStart:
+      case KeywordId::SelfEnd:
       {
         auto matches =
           inInline ? container.IsInlineMatchingAny(subject) : container.IsBlockMatchingAny(subject);
-        return startOrEnd(matches == (position == ItemPosition::SelfStart));
+        return startOrEnd(matches == (keyword == KeywordId::SelfStart));
       }
-      case ItemPosition::Left:
-      case ItemPosition::Right:
-        return startOrEnd(
-          LeftOrRightIsStart(position == ItemPosition::Left, context.ContainerAxis, container));
-      default: return position;
+      case KeywordId::Left:
+      case KeywordId::Right:
+        return startOrEnd(LeftOrRightIsStart(keyword == KeywordId::Left, context.ContainerAxis, container));
+      default: return *FromKeywordId<ItemPosition>(keyword);
     }
   }
 
@@ -79,7 +77,7 @@ namespace krys::web::css::used
                                                     WritingMode containerWritingMode,
                                                     WritingMode selfWritingMode) noexcept
   {
-    switch (PositionInContext(alignmentPosition, {containerAxis, containerWritingMode, selfWritingMode}))
+    switch (alignmentPosition)
     {
       case ItemPosition::Normal:
       case ItemPosition::Stretch:

@@ -241,28 +241,15 @@ namespace krys::web::css::traits
   {
     /// @param parentItems The parent box's `align-items`.
     /// @param normal What `normal` behaves as in the formatting context.
+    /// @param context What `self-*`, `left`, `right` and `flow-*` are resolved to start or end in.
     KRYS_NODISCARD used::SelfAlignment operator()(const computed::AlignSelf &value,
                                                   const computed::AlignItems &parentItems,
-                                                  used::SelfAlignment normal) noexcept;
+                                                  used::SelfAlignment normal,
+                                                  const used::SelfAlignmentContext &context) noexcept;
 
     /// @brief For a box without a parent, or absolutely positioned, where `auto` behaves as `normal`.
     KRYS_NODISCARD used::SelfAlignment operator()(const computed::AlignSelf &value,
-                                                  used::SelfAlignment normal) noexcept;
-
-    /// @brief With `self-*`, `left`, `right` and `flow-*` resolved to start or end in @p context.
-    KRYS_NODISCARD used::SelfAlignment operator()(const computed::AlignSelf &value,
-                                                  const computed::AlignItems &parentItems,
                                                   used::SelfAlignment normal,
-                                                  const used::SelfAlignmentContext &context) noexcept
-    {
-      return (*this)(value, parentItems, normal).InContext(context);
-    }
-
-    KRYS_NODISCARD used::SelfAlignment operator()(const computed::AlignSelf &value,
-                                                  used::SelfAlignment normal,
-                                                  const used::SelfAlignmentContext &context) noexcept
-    {
-      return (*this)(value, normal).InContext(context);
-    }
+                                                  const used::SelfAlignmentContext &context) noexcept;
   };
 }

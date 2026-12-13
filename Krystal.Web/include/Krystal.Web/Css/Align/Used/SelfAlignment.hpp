@@ -38,11 +38,11 @@ namespace krys::web
 
 namespace krys::web::css::used
 {
-  /// @brief @p position as `Start` or `End` in @p context's axis if it's relative to something else:
-  /// `self-start` and `self-end` to the box's own writing mode, `left` and `right` to the physical edges
-  /// (line-left and line-right in the inline axis), and `flow-start` and `flow-end` to the flow's start and
+  /// @brief The used position of the alignment @p keyword in @p context: `self-start` and `self-end` are
+  /// resolved to `Start` or `End` by the box's own writing mode, `left` and `right` by the physical edges
+  /// (line-left and line-right in the inline axis), and `flow-start` and `flow-end` by the flow's start and
   /// end.
-  KRYS_NODISCARD ItemPosition PositionInContext(ItemPosition position,
+  KRYS_NODISCARD ItemPosition PositionInContext(KeywordId keyword,
                                                 const SelfAlignmentContext &context) noexcept;
 
   class SelfAlignment
@@ -101,14 +101,6 @@ namespace krys::web::css::used
                                                              LogicalBoxAxis containerAxis,
                                                              WritingMode containerWritingMode,
                                                              WritingMode selfWritingMode) noexcept;
-
-    /// @brief This with its position resolved by `PositionInContext`.
-    KRYS_NODISCARD SelfAlignment InContext(const SelfAlignmentContext &context) const noexcept
-    {
-      auto resolved = *this;
-      resolved.SetPosition(PositionInContext(Position(), context));
-      return resolved;
-    }
 
     KRYS_NODISCARD bool operator==(const SelfAlignment &) const noexcept = default;
 

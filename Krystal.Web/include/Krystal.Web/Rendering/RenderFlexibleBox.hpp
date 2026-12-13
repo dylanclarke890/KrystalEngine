@@ -393,6 +393,10 @@ namespace krys::web
     /// the writing mode's, which `flex-start`, `flex-end`, `self-start` and `self-end` become.
     KRYS_NODISCARD css::used::SelfAlignment AlignmentForFlexItem(const RenderBox &flexItem) const noexcept;
 
+    /// @brief What an item with @p itemWritingMode is aligned in along the cross axis.
+    KRYS_NODISCARD css::used::SelfAlignmentContext
+      CrossAxisAlignmentContext(WritingMode itemWritingMode) const noexcept;
+
     /// @brief `justify-content`, its position resolved to start or end of the writing mode in the main axis
     /// where it's relative to something else.
     KRYS_NODISCARD css::used::ContentAlignment UsedJustifyContent() const noexcept;

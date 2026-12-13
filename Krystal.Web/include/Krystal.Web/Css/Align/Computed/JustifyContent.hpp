@@ -198,15 +198,9 @@ namespace krys::web::css::traits
   struct ToUsed<computed::JustifyContent, used::ContentAlignment>
   {
     /// @param normal What `normal` behaves as in the formatting context.
-    KRYS_NODISCARD used::ContentAlignment operator()(const computed::JustifyContent &value,
-                                                     used::ContentAlignment normal) noexcept;
-
-    /// @brief With `left`, `right` and `flow-*` resolved to start or end in @p context.
+    /// @param context What `left`, `right` and `flow-*` are resolved to start or end in.
     KRYS_NODISCARD used::ContentAlignment operator()(const computed::JustifyContent &value,
                                                      used::ContentAlignment normal,
-                                                     const used::ContentAlignmentContext &context) noexcept
-    {
-      return (*this)(value, normal).InContext(context);
-    }
+                                                     const used::ContentAlignmentContext &context) noexcept;
   };
 }

@@ -29,27 +29,25 @@
 
 namespace krys::web::css::used
 {
-  ContentPosition PositionInContext(ContentPosition position, const ContentAlignmentContext &context) noexcept
+  ContentPosition PositionInContext(KeywordId keyword, const ContentAlignmentContext &context) noexcept
   {
     auto startOrEnd = [](bool start)
     {
       return start ? ContentPosition::Start : ContentPosition::End;
     };
-    switch (position)
+    switch (keyword)
     {
-      case ContentPosition::FlowStart:
-      case ContentPosition::FlowEnd:
-        return startOrEnd((position == ContentPosition::FlowStart) != context.FlowReversed);
-      case ContentPosition::Left:
-      case ContentPosition::Right:
-        return startOrEnd(LeftOrRightIsStart(position == ContentPosition::Left, context.ContainerAxis,
+      case KeywordId::FlowStart:
+      case KeywordId::FlowEnd:   return startOrEnd((keyword == KeywordId::FlowStart) != context.FlowReversed);
+      case KeywordId::Left:
+      case KeywordId::Right:
+        return startOrEnd(LeftOrRightIsStart(keyword == KeywordId::Left, context.ContainerAxis,
                                              context.ContainerWritingMode));
-      default: return position;
+      default: return *FromKeywordId<ContentPosition>(keyword);
     }
   }
 
-  bool ContentAlignment::IsStartward(Maybe<text::TextDirection> leftRightAxisDirection,
-                                     bool isFlexReverse) const noexcept
+  bool ContentAlignment::IsStartward() const noexcept
   {
     switch (static_cast<ContentPosition>(_position))
     {
@@ -58,66 +56,19 @@ namespace krys::web::css::used
         {
           case ContentDistribution::Default:
           case ContentDistribution::Stretch:
-          case ContentDistribution::SpaceBetween: return !isFlexReverse;
+          case ContentDistribution::SpaceBetween: return true;
           default:                                return false;
         }
       case ContentPosition::Start:
-      case ContentPosition::Baseline:     return true;
-      case ContentPosition::End:
-      case ContentPosition::LastBaseline:
-      case ContentPosition::Center:       return false;
-      case ContentPosition::FlowStart:    return !isFlexReverse;
-      case ContentPosition::FlowEnd:      return isFlexReverse;
-      case ContentPosition::Left:
-        if (leftRightAxisDirection)
-        {
-          return leftRightAxisDirection == text::TextDirection::LTR;
-        }
-        return true;
-      case ContentPosition::Right:
-        if (leftRightAxisDirection)
-        {
-          return leftRightAxisDirection == text::TextDirection::RTL;
-        }
-        return true;
-      default: krys_debug_assert("Invalid ContentPosition"); return true;
+      case ContentPosition::Baseline: return true;
+      default:                        return false;
     }
   }
 
-  bool ContentAlignment::IsEndward(Maybe<text::TextDirection> leftRightAxisDirection,
-                                   bool isFlexReverse) const noexcept
+  bool ContentAlignment::IsEndward() const noexcept
   {
-    switch (static_cast<ContentPosition>(_position))
-    {
-      case ContentPosition::Normal:
-        switch (static_cast<ContentDistribution>(_distribution))
-        {
-          case ContentDistribution::Default:
-          case ContentDistribution::Stretch:
-          case ContentDistribution::SpaceBetween: return isFlexReverse;
-          default:                                return false;
-        }
-      case ContentPosition::Start:
-      case ContentPosition::Baseline:
-      case ContentPosition::Center:       return false;
-      case ContentPosition::End:
-      case ContentPosition::LastBaseline: return true;
-      case ContentPosition::FlowStart:    return isFlexReverse;
-      case ContentPosition::FlowEnd:      return !isFlexReverse;
-      case ContentPosition::Left:
-        if (leftRightAxisDirection)
-        {
-          return leftRightAxisDirection == text::TextDirection::RTL;
-        }
-        return false;
-      case ContentPosition::Right:
-        if (leftRightAxisDirection)
-        {
-          return leftRightAxisDirection == text::TextDirection::LTR;
-        }
-        return false;
-      default: krys_debug_assert("Invalid ContentPosition"); return false;
-    }
+    auto position = static_cast<ContentPosition>(_position);
+    return position == ContentPosition::End || position == ContentPosition::LastBaseline;
   }
 
   bool ContentAlignment::IsCentered() const noexcept

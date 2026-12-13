@@ -64,15 +64,15 @@ namespace krys::web::css::traits
     }
   }
 
-  used::SelfAlignment
-    ToUsed<computed::JustifySelf, used::SelfAlignment>::operator()(const computed::JustifySelf &value,
-                                                                   used::SelfAlignment normal) noexcept
+  used::SelfAlignment ToUsed<computed::JustifySelf, used::SelfAlignment>::operator()(
+    const computed::JustifySelf &value, used::SelfAlignment normal,
+    const used::SelfAlignmentContext &context) noexcept
   {
     using Kind = computed::JustifySelf::Kind;
     switch (value.Alternative())
     {
       case Kind::Positioned:
-        return computed::detail::UsedSelfAlignment(*value.Positioned(), value.Overflow(), normal);
+        return computed::detail::UsedSelfAlignment(*value.Positioned(), value.Overflow(), normal, context);
       case Kind::Auto:         return normal;
       case Kind::Stretch:      return {used::ItemPosition::Stretch};
       case Kind::Baseline:     return computed::detail::UsedSelfAlignment(*value.Baseline());
@@ -81,15 +81,14 @@ namespace krys::web::css::traits
     krys_unreachable();
   }
 
-  used::SelfAlignment
-    ToUsed<computed::JustifySelf, used::SelfAlignment>::operator()(const computed::JustifySelf &value,
-                                                                   const computed::JustifyItems &parentItems,
-                                                                   used::SelfAlignment normal) noexcept
+  used::SelfAlignment ToUsed<computed::JustifySelf, used::SelfAlignment>::operator()(
+    const computed::JustifySelf &value, const computed::JustifyItems &parentItems, used::SelfAlignment normal,
+    const used::SelfAlignmentContext &context) noexcept
   {
     if (value.IsAuto())
     {
-      return css::ToUsed<used::SelfAlignment>(parentItems, normal);
+      return css::ToUsed<used::SelfAlignment>(parentItems, normal, context);
     }
-    return (*this)(value, normal);
+    return (*this)(value, normal, context);
   }
 }

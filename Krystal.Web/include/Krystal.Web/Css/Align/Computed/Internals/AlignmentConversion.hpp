@@ -87,7 +87,8 @@ namespace krys::web::css::computed::detail
   /// @param normal What `normal` behaves as.
   template <KeywordEnum TPosition>
   KRYS_NODISCARD used::SelfAlignment UsedSelfAlignment(TPosition position, Maybe<OverflowPosition> overflow,
-                                                       used::SelfAlignment normal) noexcept
+                                                       used::SelfAlignment normal,
+                                                       const used::SelfAlignmentContext &context) noexcept
   {
     auto keyword = ToKeywordId(position);
     if (keyword == KeywordId::Normal)
@@ -100,7 +101,7 @@ namespace krys::web::css::computed::detail
       }
       return alignment;
     }
-    return {*FromKeywordId<used::ItemPosition>(keyword), UsedOverflow(overflow)};
+    return {used::PositionInContext(keyword, context), UsedOverflow(overflow)};
   }
 
   KRYS_NODISCARD inline used::SelfAlignment UsedSelfAlignment(BaselinePreference preference) noexcept
@@ -110,10 +111,11 @@ namespace krys::web::css::computed::detail
   }
 
   template <KeywordEnum TPosition>
-  KRYS_NODISCARD used::ContentAlignment UsedContentAlignment(TPosition position,
-                                                             Maybe<OverflowPosition> overflow) noexcept
+  KRYS_NODISCARD used::ContentAlignment
+    UsedContentAlignment(TPosition position, Maybe<OverflowPosition> overflow,
+                         const used::ContentAlignmentContext &context) noexcept
   {
-    return {*FromKeywordId<used::ContentPosition>(ToKeywordId(position)), used::ContentDistribution::Default,
+    return {used::PositionInContext(ToKeywordId(position), context), used::ContentDistribution::Default,
             UsedOverflow(overflow)};
   }
 

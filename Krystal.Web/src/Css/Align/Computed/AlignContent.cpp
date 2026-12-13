@@ -62,15 +62,15 @@ namespace krys::web::css::traits
     }
   }
 
-  used::ContentAlignment
-    ToUsed<computed::AlignContent, used::ContentAlignment>::operator()(const computed::AlignContent &value,
-                                                                       used::ContentAlignment normal) noexcept
+  used::ContentAlignment ToUsed<computed::AlignContent, used::ContentAlignment>::operator()(
+    const computed::AlignContent &value, used::ContentAlignment normal,
+    const used::ContentAlignmentContext &context) noexcept
   {
     using Kind = computed::AlignContent::Kind;
     switch (value.Alternative())
     {
       case Kind::Positioned:
-        return computed::detail::UsedContentAlignment(*value.Positioned(), value.Overflow());
+        return computed::detail::UsedContentAlignment(*value.Positioned(), value.Overflow(), context);
       case Kind::Normal:       return normal;
       case Kind::Baseline:     return computed::detail::UsedContentAlignment(*value.Baseline());
       case Kind::Distribution: return computed::detail::UsedContentAlignment(*value.Distribution());

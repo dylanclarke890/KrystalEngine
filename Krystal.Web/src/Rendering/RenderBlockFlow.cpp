@@ -1049,8 +1049,9 @@ namespace krys::web
                                                    LayoutUnit &repaintLogicalTop,
                                                    LayoutUnit &repaintLogicalBottom) noexcept
   {
-    auto alignment =
-      css::ToUsed<css::used::ContentAlignment>(Style().AlignContent(), css::used::ContentPosition::Normal);
+    auto alignment = css::ToUsed<css::used::ContentAlignment>(
+      Style().AlignContent(), css::used::ContentPosition::Normal,
+      css::used::ContentAlignmentContext {LogicalBoxAxis::Block, GetWritingMode()});
 
     // Exit if no alignment necessary.
     if (alignment.IsNormal() || alignment.IsStartward())

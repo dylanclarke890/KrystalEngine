@@ -257,7 +257,9 @@ namespace krys::web::css::traits
   struct ToUsed<computed::JustifyItems, used::SelfAlignment>
   {
     /// @param normal What `normal` behaves as in the formatting context.
+    /// @param context What `self-*`, `left`, `right` and `flow-*` are resolved to start or end in.
     KRYS_NODISCARD used::SelfAlignment operator()(const computed::JustifyItems &value,
-                                                  used::SelfAlignment normal) noexcept;
+                                                  used::SelfAlignment normal,
+                                                  const used::SelfAlignmentContext &context) noexcept;
   };
 }

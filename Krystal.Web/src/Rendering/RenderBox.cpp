@@ -2648,8 +2648,10 @@ namespace krys::web
 
     auto normalBehavior = ContainingBlock()->SelfAlignmentNormalBehavior();
 
-    return css::ToUsed<css::used::SelfAlignment>(Style().AlignSelf(), parentStyle.AlignItems(),
-                                                 css::used::SelfAlignment {normalBehavior})
+    return css::ToUsed<css::used::SelfAlignment>(
+             Style().AlignSelf(), parentStyle.AlignItems(), css::used::SelfAlignment {normalBehavior},
+             css::used::SelfAlignmentContext {LogicalBoxAxis::Block, Parent()->GetWritingMode(),
+                                              GetWritingMode()})
              .Position()
            == css::used::ItemPosition::Stretch;
   }
@@ -2691,9 +2693,11 @@ namespace krys::web
       }
 
       auto normalBehavior = containingBlock->SelfAlignmentNormalBehavior(this);
-      return css::ToUsed<css::used::SelfAlignment>(style.JustifySelf(),
-                                                   containingBlock->Style().JustifyItems(),
-                                                   css::used::SelfAlignment {normalBehavior})
+      return css::ToUsed<css::used::SelfAlignment>(
+               style.JustifySelf(), containingBlock->Style().JustifyItems(),
+               css::used::SelfAlignment {normalBehavior},
+               css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, containingBlock->GetWritingMode(),
+                                                GetWritingMode()})
                .Position()
              == css::used::ItemPosition::Stretch;
     }
@@ -2704,8 +2708,11 @@ namespace krys::web
     }
 
     auto normalBehavior = containingBlock->SelfAlignmentNormalBehavior(this);
-    return css::ToUsed<css::used::SelfAlignment>(style.AlignSelf(), containingBlock->Style().AlignItems(),
-                                                 css::used::SelfAlignment {normalBehavior})
+    return css::ToUsed<css::used::SelfAlignment>(
+             style.AlignSelf(), containingBlock->Style().AlignItems(),
+             css::used::SelfAlignment {normalBehavior},
+             css::used::SelfAlignmentContext {LogicalBoxAxis::Block, containingBlock->GetWritingMode(),
+                                              GetWritingMode()})
              .Position()
            == css::used::ItemPosition::Stretch;
   }
@@ -2738,8 +2745,11 @@ namespace krys::web
         return true;
       }
 
-      return css::ToUsed<css::used::SelfAlignment>(style.AlignSelf(), containingBlock->Style().AlignItems(),
-                                                   css::used::SelfAlignment {normalItemPosition})
+      return css::ToUsed<css::used::SelfAlignment>(
+               style.AlignSelf(), containingBlock->Style().AlignItems(),
+               css::used::SelfAlignment {normalItemPosition},
+               css::used::SelfAlignmentContext {LogicalBoxAxis::Block, containingBlock->GetWritingMode(),
+                                                GetWritingMode()})
                .Position()
              == css::used::ItemPosition::Stretch;
     }
@@ -2749,8 +2759,11 @@ namespace krys::web
       return true;
     }
 
-    return css::ToUsed<css::used::SelfAlignment>(style.JustifySelf(), containingBlock->Style().JustifyItems(),
-                                                 css::used::SelfAlignment {normalItemPosition})
+    return css::ToUsed<css::used::SelfAlignment>(
+             style.JustifySelf(), containingBlock->Style().JustifyItems(),
+             css::used::SelfAlignment {normalItemPosition},
+             css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, containingBlock->GetWritingMode(),
+                                              GetWritingMode()})
              .Position()
            == css::used::ItemPosition::Stretch;
   }

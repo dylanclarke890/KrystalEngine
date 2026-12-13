@@ -33,10 +33,10 @@
 
 namespace krys::web::css::used
 {
-  /// @brief @p position as `Start` or `End` in @p context's axis if it's relative to something else: `left`
-  /// and `right` to the physical edges (line-left and line-right in the inline axis), and `flow-start` and
-  /// `flow-end` to the flow's start and end.
-  KRYS_NODISCARD ContentPosition PositionInContext(ContentPosition position,
+  /// @brief The used position of the alignment @p keyword in @p context: `left` and `right` are resolved to
+  /// `Start` or `End` by the physical edges (line-left and line-right in the inline axis), and `flow-start`
+  /// and `flow-end` by the flow's start and end.
+  KRYS_NODISCARD ContentPosition PositionInContext(KeywordId keyword,
                                                    const ContentAlignmentContext &context) noexcept;
 
   class ContentAlignment
@@ -90,24 +90,14 @@ namespace krys::web::css::used
              && ContentDistribution::Default == static_cast<ContentDistribution>(_distribution);
     }
 
-    KRYS_NODISCARD bool IsStartward(Maybe<text::TextDirection> leftRightAxisDirection = null,
-                                    bool isFlexReverse = false) const noexcept;
+    /// @brief Whether the content is put at the start, as `normal` and the distributions that fall back to
+    /// start are.
+    KRYS_NODISCARD bool IsStartward() const noexcept;
 
-    KRYS_NODISCARD bool IsEndward(Maybe<text::TextDirection> leftRightAxisDirection = null,
-                                  bool isFlexReverse = false) const noexcept;
+    /// @brief Whether the content is put at the end.
+    KRYS_NODISCARD bool IsEndward() const noexcept;
 
-    // leftRightAxisDirection is only needed for justify-content (invalid for align-content).
-    // Pass null if neither the inline axis nor the physical left-right axis matches the justify-content axis
-    // (e.g. in flexbox).
     KRYS_NODISCARD bool IsCentered() const noexcept;
-
-    /// @brief This with its position resolved by `PositionInContext`.
-    KRYS_NODISCARD ContentAlignment InContext(const ContentAlignmentContext &context) const noexcept
-    {
-      auto resolved = *this;
-      resolved.SetPosition(PositionInContext(Position(), context));
-      return resolved;
-    }
 
     KRYS_NODISCARD bool operator==(const ContentAlignment &) const noexcept = default;
 

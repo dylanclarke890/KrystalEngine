@@ -80,23 +80,23 @@ namespace krys::web::css::traits
     }
   }
 
-  used::SelfAlignment
-    ToUsed<computed::JustifyItems, used::SelfAlignment>::operator()(const computed::JustifyItems &value,
-                                                                    used::SelfAlignment normal) noexcept
+  used::SelfAlignment ToUsed<computed::JustifyItems, used::SelfAlignment>::operator()(
+    const computed::JustifyItems &value, used::SelfAlignment normal,
+    const used::SelfAlignmentContext &context) noexcept
   {
     using Kind = computed::JustifyItems::Kind;
     switch (value.Alternative())
     {
       case Kind::Positioned:
-        return computed::detail::UsedSelfAlignment(*value.Positioned(), value.Overflow(), normal);
+        return computed::detail::UsedSelfAlignment(*value.Positioned(), value.Overflow(), normal, context);
       case Kind::Normal:   return normal;
       case Kind::Stretch:  return {used::ItemPosition::Stretch};
       case Kind::Baseline: return computed::detail::UsedSelfAlignment(*value.Baseline());
       case Kind::Legacy:
         if (auto position = value.Legacy())
         {
-          return {*FromKeywordId<used::ItemPosition>(ToKeywordId(*position)),
-                  used::OverflowAlignment::Default, used::ItemPositionType::Legacy};
+          return {used::PositionInContext(ToKeywordId(*position), context), used::OverflowAlignment::Default,
+                  used::ItemPositionType::Legacy};
         }
         return normal;
     }

@@ -176,7 +176,9 @@ namespace krys::web
       }
     }
 
-    if (css::ToUsed<css::used::SelfAlignment>(oldStyle->AlignItems(), SelfAlignmentNormalBehavior(this))
+    if (css::ToUsed<css::used::SelfAlignment>(
+          oldStyle->AlignItems(), SelfAlignmentNormalBehavior(this),
+          css::used::SelfAlignmentContext {LogicalBoxAxis::Block, GetWritingMode(), GetWritingMode()})
           .Position()
         == css::used::ItemPosition::Stretch)
     {
@@ -2760,13 +2762,7 @@ namespace krys::web
         }
         return fallbackAlignment();
       }
-      case css::used::ItemPosition::Normal:
-      case css::used::ItemPosition::SelfStart:
-      case css::used::ItemPosition::SelfEnd:
-      case css::used::ItemPosition::FlowStart:
-      case css::used::ItemPosition::FlowEnd:
-      case css::used::ItemPosition::Left:
-      case css::used::ItemPosition::Right:     break;
+      case css::used::ItemPosition::Normal: break;
     }
 
     krys_debug_assert(false);
@@ -2807,13 +2803,7 @@ namespace krys::web
           return GridAxisPosition::GridAxisStart;
         }
         return hasSameDirection ? GridAxisPosition::GridAxisEnd : GridAxisPosition::GridAxisStart;
-      case css::used::ItemPosition::Normal:
-      case css::used::ItemPosition::SelfStart:
-      case css::used::ItemPosition::SelfEnd:
-      case css::used::ItemPosition::FlowStart:
-      case css::used::ItemPosition::FlowEnd:
-      case css::used::ItemPosition::Left:
-      case css::used::ItemPosition::Right:     break;
+      case css::used::ItemPosition::Normal: break;
     }
 
     krys_debug_assert(false);

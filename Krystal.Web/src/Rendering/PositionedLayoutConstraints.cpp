@@ -372,14 +372,13 @@ namespace krys::web
       {
         return css::ToUsed<css::used::SelfAlignment>(
           itemStyle.AlignSelf(), parent->Style().AlignItems(),
-          css::used::SelfAlignment {css::used::ItemPosition::Start});
+          css::used::SelfAlignment {css::used::ItemPosition::Start},
+          css::used::SelfAlignmentContext {LogicalBoxAxis::Block, parent->GetWritingMode(), _writingMode});
       }();
 
       switch (itemResolvedAlignSelf.Position())
       {
         case css::used::ItemPosition::Center:
-        case css::used::ItemPosition::FlowEnd:
-        case css::used::ItemPosition::SelfEnd:
         case css::used::ItemPosition::End:
         {
           if (_container == parent)
@@ -666,9 +665,14 @@ namespace krys::web
       auto start = css::used::SelfAlignment {css::used::ItemPosition::Start};
       if (!parentStyle)
       {
-        return css::ToUsed<css::used::SelfAlignment>(_style.AlignSelf(), start).Position();
+        return css::ToUsed<css::used::SelfAlignment>(
+                 _style.AlignSelf(), start,
+                 css::used::SelfAlignmentContext {_containingAxis, _containingWritingMode, _writingMode})
+          .Position();
       }
-      return css::ToUsed<css::used::SelfAlignment>(_style.AlignSelf(), parentStyle->AlignItems(), start)
+      return css::ToUsed<css::used::SelfAlignment>(
+               _style.AlignSelf(), parentStyle->AlignItems(), start,
+               css::used::SelfAlignmentContext {_containingAxis, parentStyle->GetWritingMode(), _writingMode})
         .Position();
     }
 

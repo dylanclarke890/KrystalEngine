@@ -24,7 +24,6 @@
  */
 
 #include "Krystal.Web/Css/Align/Computed/AlignItems.hpp"
-
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
@@ -61,15 +60,15 @@ namespace krys::web::css::traits
     }
   }
 
-  used::SelfAlignment
-    ToUsed<computed::AlignItems, used::SelfAlignment>::operator()(const computed::AlignItems &value,
-                                                                  used::SelfAlignment normal) noexcept
+  used::SelfAlignment ToUsed<computed::AlignItems, used::SelfAlignment>::operator()(
+    const computed::AlignItems &value, used::SelfAlignment normal,
+    const used::SelfAlignmentContext &context) noexcept
   {
     using Kind = computed::AlignItems::Kind;
     switch (value.Alternative())
     {
       case Kind::Positioned:
-        return computed::detail::UsedSelfAlignment(*value.Positioned(), value.Overflow(), normal);
+        return computed::detail::UsedSelfAlignment(*value.Positioned(), value.Overflow(), normal, context);
       case Kind::Normal:   return normal;
       case Kind::Stretch:  return {used::ItemPosition::Stretch};
       case Kind::Baseline: return computed::detail::UsedSelfAlignment(*value.Baseline());
