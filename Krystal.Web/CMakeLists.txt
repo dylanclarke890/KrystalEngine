@@ -402,6 +402,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Specified/Types/OverflowPosition.hpp
   include/Krystal.Web/Css/Align/Specified/Types/PositionalAlignment.hpp
   include/Krystal.Web/Css/Align/Specified/Types/SelfPosition.hpp
+  include/Krystal.Web/Css/Align/Used/Internals/AlignmentContext.hpp
   include/Krystal.Web/Css/Align/Used/Internals/AlignmentFromComputed.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp
   include/Krystal.Web/Css/AnchorPosition/Generic/PositionTryOrder.hpp
@@ -561,7 +562,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Computed/JustifyContent.hpp
   include/Krystal.Web/Css/Align/Computed/JustifyItems.hpp
   include/Krystal.Web/Css/Align/Computed/JustifySelf.hpp
-  include/Krystal.Web/Css/Align/Used/AlignmentContext.hpp
   include/Krystal.Web/Css/Align/Used/ContentAlignment.hpp
   include/Krystal.Web/Css/Align/Used/ContentDistribution.hpp
   include/Krystal.Web/Css/Align/Used/ContentPosition.hpp

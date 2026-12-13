@@ -35,11 +35,4 @@ namespace krys::web::css::used
       {ItemPosition::AnchorCenter, KeywordId::AnchorCenter},
     });
   }
-
-  /// @brief Whether `justify-items` was given `legacy`, which descendants inherit.
-  enum class ItemPositionType : bool
-  {
-    NonLegacy,
-    Legacy,
-  };
 }

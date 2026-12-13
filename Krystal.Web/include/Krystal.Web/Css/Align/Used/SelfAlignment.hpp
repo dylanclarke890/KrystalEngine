@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Web/Css/Align/Used/AlignmentContext.hpp"
+#include "Krystal.Web/Css/Align/Used/Internals/AlignmentContext.hpp"
 #include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 
@@ -45,28 +45,23 @@ namespace krys::web::css::used
   KRYS_NODISCARD ItemPosition PositionInContext(KeywordId keyword,
                                                 const SelfAlignmentContext &context) noexcept;
 
+  /// @brief The used value of `align-self`, `justify-self`, `align-items` or `justify-items`: a position
+  /// and its overflow alignment.
+  // https://drafts.csswg.org/css-align-3/#self-alignment
   class SelfAlignment
   {
   public:
     constexpr SelfAlignment() noexcept = default;
 
-    // Style data for Self-Alignment and Default-Alignment properties: align-{self, items}, justify-{self,
-    // items}. [ <self-position> && <overflow-position>? ] | [ legacy && [ left | right | center ] ]
-    constexpr SelfAlignment(ItemPosition position, OverflowAlignment overflow = OverflowAlignment::Default,
-                            ItemPositionType positionType = ItemPositionType::NonLegacy) noexcept
-        : _position(ToUnderlying(position)), _positionType(ToUnderlying(positionType)),
-          _overflow(ToUnderlying(overflow))
+    constexpr SelfAlignment(ItemPosition position,
+                            OverflowAlignment overflow = OverflowAlignment::Default) noexcept
+        : _position(ToUnderlying(position)), _overflow(ToUnderlying(overflow))
     {
     }
 
     void SetPosition(ItemPosition position) noexcept
     {
       _position = ToUnderlying(position);
-    }
-
-    void SetPositionType(ItemPositionType positionType) noexcept
-    {
-      _positionType = ToUnderlying(positionType);
     }
 
     void SetOverflow(OverflowAlignment overflow) noexcept
@@ -77,11 +72,6 @@ namespace krys::web::css::used
     KRYS_NODISCARD ItemPosition Position() const noexcept
     {
       return static_cast<ItemPosition>(_position);
-    }
-
-    KRYS_NODISCARD ItemPositionType PositionType() const noexcept
-    {
-      return static_cast<ItemPositionType>(_positionType);
     }
 
     KRYS_NODISCARD OverflowAlignment Overflow() const noexcept
@@ -106,7 +96,6 @@ namespace krys::web::css::used
 
   private:
     uint8 _position : 4 {0};
-    uint8 _positionType : 1 {0}; // Whether or not alignment uses the 'legacy' keyword.
     uint8 _overflow : 2 {0};
   };
 }

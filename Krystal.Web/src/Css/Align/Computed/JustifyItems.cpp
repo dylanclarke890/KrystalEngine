@@ -97,8 +97,7 @@ namespace krys::web::css::traits
       case Kind::Legacy:
         if (auto position = value.Legacy())
         {
-          return {used::PositionInContext(ToKeywordId(*position), context), used::OverflowAlignment::Default,
-                  used::ItemPositionType::Legacy};
+          return {used::PositionInContext(ToKeywordId(*position), context)};
         }
         return normal;
     }

@@ -196,8 +196,7 @@ namespace krys::web::css::tests
             == SelfAlignment {normal.Position(), OverflowAlignment::Safe});
       CHECK(used(computed::JustifyItems {keywords::Legacy {}}) == normal);
       CHECK(used(computed::JustifyItems {keywords::Legacy {}, keywords::Center {}})
-            == SelfAlignment {ItemPosition::Center, OverflowAlignment::Default,
-                              css::used::ItemPositionType::Legacy});
+            == SelfAlignment {ItemPosition::Center});
 
       // Positions relative to something else are resolved to start or end in the context.
       CHECK(used(computed::JustifySelf {keywords::Right {}, keywords::Safe {}})
@@ -206,8 +205,7 @@ namespace krys::web::css::tests
       CHECK(used(computed::JustifySelf {keywords::FlexEnd {}}) == SelfAlignment {ItemPosition::End});
       CHECK(used(computed::JustifySelf {keywords::SelfStart {}}) == SelfAlignment {ItemPosition::Start});
       CHECK(used(computed::JustifyItems {keywords::Legacy {}, keywords::Right {}})
-            == SelfAlignment {ItemPosition::End, OverflowAlignment::Default,
-                              css::used::ItemPositionType::Legacy});
+            == SelfAlignment {ItemPosition::End});
 
       context.ContainerWritingMode = rtl;
       CHECK(used(computed::JustifySelf {keywords::Left {}}) == SelfAlignment {ItemPosition::End});

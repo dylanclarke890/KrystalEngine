@@ -25,9 +25,9 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Align/Used/AlignmentContext.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/Internals/AlignmentContext.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 

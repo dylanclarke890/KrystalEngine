@@ -420,11 +420,6 @@ namespace krys::web
             return null;
           }
 
-          if (itemResolvedAlignSelf.PositionType() != css::used::ItemPositionType::NonLegacy)
-          {
-            return null;
-          }
-
           if (itemResolvedAlignSelf.Overflow() != css::used::OverflowAlignment::Default)
           {
             return null;
