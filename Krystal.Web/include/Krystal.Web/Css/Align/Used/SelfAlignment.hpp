@@ -47,11 +47,15 @@ namespace krys::web::css::used
     WritingMode ContainerWritingMode;
     /// @brief The aligned box's.
     WritingMode SubjectWritingMode;
+    /// @brief Whether `flow-start` and `flow-end` are the axis's end and start: a flex container's cross
+    /// start and end with `wrap-reverse`.
+    bool FlowReversed {false};
   };
 
   /// @brief @p position as `Start` or `End` in @p context's axis if it's relative to something else:
   /// `self-start` and `self-end` to the box's own writing mode, `left` and `right` to the physical edges
-  /// (line-left and line-right in the inline axis), and `flow-start` and `flow-end` outside flex layout.
+  /// (line-left and line-right in the inline axis), and `flow-start` and `flow-end` to the flow's start and
+  /// end.
   KRYS_NODISCARD ItemPosition PositionInContext(ItemPosition position,
                                                 const SelfAlignmentContext &context) noexcept;
 

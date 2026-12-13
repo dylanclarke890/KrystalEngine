@@ -683,10 +683,7 @@ namespace krys::web::layout
       {
         auto &flexItem = flexItems[flexItemIndex];
         auto &crossAxis = flexItem.CrossAxis();
-        auto alignValue = css::ToUsed<css::used::SelfAlignment>(flexItem.Style().AlignSelf(),
-                                                                FlexContainerStyle().AlignItems(),
-                                                                css::used::ItemPosition::Normal)
-                            .Position();
+        auto alignValue = crossAxis.AlignSelf.Position();
         // If a flex item has align-self: stretch, its computed cross size property is auto, and neither of
         // its cross-axis margins are auto, the used outer cross size is the used cross size of its flex line,
         // clamped according to the item's used min and max cross sizes. Otherwise, the used cross size is the
@@ -926,6 +923,7 @@ namespace krys::web::layout
     const LinesCrossSizeList &flexLinesCrossSizeList) const noexcept
   {
     auto crossPositionAndMargins = PositionAndMarginsList(flexItems.size());
+    auto isReversedInCrossAxis = FlexFormattingUtils::AreFlexLinesReversedInCrossAxis(FlexContainer());
 
     for (size_t lineIndex = 0; lineIndex < lineRanges.size(); ++lineIndex)
     {
@@ -997,15 +995,14 @@ namespace krys::web::layout
                                                        crossPositionAndMargins[flexItemIndex].Margin());
           auto flexItemOuterCrossPosition = LayoutUnit {};
 
-          auto flexItemAlign = css::ToUsed<css::used::SelfAlignment>(
-            flexItem.Style().AlignSelf(), FlexContainerStyle().AlignItems(), css::used::ItemPosition::Normal);
+          const auto &flexItemAlign = flexItem.CrossAxis().AlignSelf;
           auto alignSelfPosition = flexItemAlign.Position();
           auto setFallbackValuesIfApplicable = [&]
           {
             if (flexItemOuterCrossSize > flexLinesCrossSizeList[lineIndex]
                 && flexItemAlign.Overflow() == css::used::OverflowAlignment::Safe)
             {
-              alignSelfPosition = css::used::ItemPosition::FlowStart;
+              alignSelfPosition = css::used::ItemPosition::Start;
             }
           };
           setFallbackValuesIfApplicable();
@@ -1021,12 +1018,12 @@ namespace krys::web::layout
               flexItemOuterCrossPosition = flexLinesCrossSizeList[lineIndex] / 2 - flexItemOuterCrossSize / 2;
               break;
             case css::used::ItemPosition::Start:
-            case css::used::ItemPosition::SelfStart:
-            case css::used::ItemPosition::FlowStart: flexItemOuterCrossPosition = LayoutUnit {}; break;
             case css::used::ItemPosition::End:
-            case css::used::ItemPosition::SelfEnd:
-            case css::used::ItemPosition::FlowEnd:
-              flexItemOuterCrossPosition = flexLinesCrossSizeList[lineIndex] - flexItemOuterCrossSize;
+              // Positions here are from the cross start, which wrap-reverse puts at the writing mode's end.
+              flexItemOuterCrossPosition =
+                (alignSelfPosition == css::used::ItemPosition::Start) != isReversedInCrossAxis
+                  ? LayoutUnit {}
+                  : flexLinesCrossSizeList[lineIndex] - flexItemOuterCrossSize;
               break;
             default:
               // FIXME: Not implemented yet.

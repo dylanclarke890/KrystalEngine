@@ -43,8 +43,9 @@ namespace krys::web::css::used
     };
     switch (position)
     {
-      case ItemPosition::FlowStart: return ItemPosition::Start;
-      case ItemPosition::FlowEnd:   return ItemPosition::End;
+      case ItemPosition::FlowStart:
+      case ItemPosition::FlowEnd:
+        return startOrEnd((position == ItemPosition::FlowStart) != context.FlowReversed);
       case ItemPosition::SelfStart:
       case ItemPosition::SelfEnd:
       {

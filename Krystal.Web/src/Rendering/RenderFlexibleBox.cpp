@@ -64,11 +64,12 @@ namespace krys::web
                                                     LayoutUnit mainAxisBorderAndPadding,
                                                     LayoutUnit mainAxisMargin,
                                                     std::pair<LayoutUnit, LayoutUnit> minMaxSizes,
+                                                    css::used::SelfAlignment alignment,
                                                     bool everHadLayout) noexcept
       : Renderer(&flexItem), FlexBaseContentSize(flexBaseContentSize),
         MainAxisBorderAndPadding(mainAxisBorderAndPadding), MainAxisMargin(mainAxisMargin),
         MinMaxSizes(minMaxSizes), HypotheticalMainContentSize(ConstrainSizeByMinMax(flexBaseContentSize)),
-        EverHadLayout(everHadLayout)
+        Alignment(alignment), EverHadLayout(everHadLayout)
   {
     krys_debug_assert(!flexItem.IsOutOfFlowPositioned());
   }
@@ -396,13 +397,13 @@ namespace krys::web
       {
         // NOLINTNEXTLINE(bugprone-branch-clone): the note applies to the second group only.
         case css::used::ItemPosition::Normal: krys_debug_assert(false); break;
-        case css::used::ItemPosition::Start:
-        case css::used::ItemPosition::End:
+        case css::used::ItemPosition::FlowStart:
+        case css::used::ItemPosition::FlowEnd:
         case css::used::ItemPosition::SelfStart:
         case css::used::ItemPosition::SelfEnd:
         case css::used::ItemPosition::Left:
         case css::used::ItemPosition::Right:
-          // AlignmentForFlexItem should have transformed this position value to something we handle below.
+          // AlignmentForFlexItem resolves these to start or end.
           krys_debug_assert(false);
           break;
         case css::used::ItemPosition::Stretch:
@@ -417,8 +418,8 @@ namespace krys::web
             return availableFreeSpace;
           }
           break;
-        case css::used::ItemPosition::FlowStart:    break;
-        case css::used::ItemPosition::FlowEnd:      return availableFreeSpace;
+        case css::used::ItemPosition::Start:        break;
+        case css::used::ItemPosition::End:          return availableFreeSpace;
         case css::used::ItemPosition::Center:
         case css::used::ItemPosition::AnchorCenter: return availableFreeSpace / 2;
         case css::used::ItemPosition::Baseline:
@@ -1814,7 +1815,7 @@ namespace krys::web
     // 1. If a single-line flex container has a definite cross size, the automatic preferred outer cross size
     // of any stretched flex items is the flex container's inner cross size (clamped to the flex item's min
     // and max cross size) and is considered definite.
-    if (!IsMultiline() && AlignmentForFlexItem(flexItem) == css::used::ItemPosition::Stretch
+    if (!IsMultiline() && AlignmentForFlexItem(flexItem).Position() == css::used::ItemPosition::Stretch
         && !HasAutoMarginsInCrossAxis(flexItem) && PreferredCrossSizeLengthForFlexItem(flexItem).IsAuto())
     {
       if (IsColumnFlow())
@@ -2327,7 +2328,7 @@ namespace krys::web
                writingModeForSynthesis, direction, BaselineSynthesisEdge::BorderBox)
              + FlowAwareMarginBeforeForFlexItem(flexItem);
     }
-    auto ascent = AlignmentForFlexItem(flexItem) == css::used::ItemPosition::LastBaseline
+    auto ascent = AlignmentForFlexItem(flexItem).Position() == css::used::ItemPosition::LastBaseline
                     ? flexItem.LastLineBaseline()
                     : flexItem.FirstLineBaseline();
     if (!ascent)
@@ -2532,7 +2533,7 @@ namespace krys::web
     {
       if (MainAxisIsFlexItemInlineAxis(flexItem))
       {
-        return AlignmentForFlexItem(flexItem) == css::used::ItemPosition::Stretch;
+        return AlignmentForFlexItem(flexItem).Position() == css::used::ItemPosition::Stretch;
       }
 
       if (flexItem.Style().FlexGrow() == css::computed::InitialFlexGrow()
@@ -2638,7 +2639,8 @@ namespace krys::web
     LayoutUnit margin =
       IsHorizontalFlow() ? flexItem.HorizontalMarginExtent() : flexItem.VerticalMarginExtent();
     return FlexLayoutItem(flexItem, innerFlexBaseSize, borderAndPadding, margin,
-                          ComputeFlexItemMinMaxSizes(flexItem), everHadLayout);
+                          ComputeFlexItemMinMaxSizes(flexItem), AlignmentForFlexItem(flexItem),
+                          everHadLayout);
   }
 
   void RenderFlexibleBox::FreezeViolations(List<FlexLayoutItem *> &violations, LayoutUnit &availableFreeSpace,
@@ -2804,11 +2806,11 @@ namespace krys::web
     RenderFlexibleBox::StaticCrossAxisPositionForPositionedFlexItem(const RenderBox &flexItem) noexcept
   {
     auto availableSpace = AvailableAlignmentSpaceForFlexItem(CrossAxisContentExtent(), flexItem);
-    auto safety = OverflowAlignmentForFlexItem(flexItem);
-    auto align = AlignmentForFlexItem(flexItem);
-    if (availableSpace < 0 && safety == css::used::OverflowAlignment::Safe)
+    auto alignment = AlignmentForFlexItem(flexItem);
+    auto align = alignment.Position();
+    if (availableSpace < 0 && alignment.Overflow() == css::used::OverflowAlignment::Safe)
     {
-      align = css::used::ItemPosition::FlowStart;
+      align = css::used::ItemPosition::Start;
     }
     return AlignmentOffset(availableSpace, align, {}, {}, IsWrapReverse());
   }
@@ -2925,66 +2927,17 @@ namespace krys::web
     }
   }
 
-  css::used::OverflowAlignment
-    RenderFlexibleBox::OverflowAlignmentForFlexItem(const RenderBox &flexItem) const noexcept
+  css::used::SelfAlignment RenderFlexibleBox::AlignmentForFlexItem(const RenderBox &flexItem) const noexcept
   {
-    auto normalBehavior = SelfAlignmentNormalBehavior();
-    return css::ToUsed<css::used::SelfAlignment>(flexItem.Style().AlignSelf(), Style().AlignItems(),
-                                                 normalBehavior)
-      .Overflow();
-  }
-
-  css::used::ItemPosition RenderFlexibleBox::AlignmentForFlexItem(const RenderBox &flexItem) const noexcept
-  {
-    auto align = [&]
-    {
-      auto normalBehavior = SelfAlignmentNormalBehavior();
-      return css::ToUsed<css::used::SelfAlignment>(flexItem.Style().AlignSelf(), Style().AlignItems(),
-                                                   normalBehavior)
-        .Position();
-    }();
-
-    krys_debug_assert(align != css::used::ItemPosition::Normal);
-    // Left and Right are only for justify-*.
-    krys_debug_assert(align != css::used::ItemPosition::Left && align != css::used::ItemPosition::Right);
-
-    // We can safely return here because start/end are not affected by a reversed flex-wrap because the
-    // alignment container is the flex line, and in a wrap reversed flex container the start and end within
-    // a flex line are still the same. Contrary to this flex-start/flex-end depend on the flex container
-    // start/end edges which are flipped in the case of wrap-reverse.
-    if (align == css::used::ItemPosition::Start)
-    {
-      return css::used::ItemPosition::FlowStart;
-    }
-    if (align == css::used::ItemPosition::End)
-    {
-      return css::used::ItemPosition::FlowEnd;
-    }
-
-    if (align == css::used::ItemPosition::SelfStart || align == css::used::ItemPosition::SelfEnd)
-    {
-      bool hasSameDirection =
-        IsHorizontalFlow()
-          ? GetWritingMode().IsAnyTopToBottom() == flexItem.GetWritingMode().IsAnyTopToBottom()
-          : GetWritingMode().IsAnyLeftToRight() == flexItem.GetWritingMode().IsAnyLeftToRight();
-      return hasSameDirection == (align == css::used::ItemPosition::SelfStart)
-               ? css::used::ItemPosition::FlowStart
-               : css::used::ItemPosition::FlowEnd;
-    }
-
-    if (IsWrapReverse())
-    {
-      if (align == css::used::ItemPosition::FlowStart)
-      {
-        align = css::used::ItemPosition::FlowEnd;
-      }
-      else if (align == css::used::ItemPosition::FlowEnd)
-      {
-        align = css::used::ItemPosition::FlowStart;
-      }
-    }
-
-    return align;
+    // start and end aren't affected by wrap-reverse: the alignment container is the flex line, whose start
+    // and end are the writing mode's. flex-start and flex-end are the flex container's cross start and end,
+    // which wrap-reverse swaps.
+    auto alignment = css::ToUsed<css::used::SelfAlignment>(
+      flexItem.Style().AlignSelf(), Style().AlignItems(), SelfAlignmentNormalBehavior(),
+      css::used::SelfAlignmentContext {IsColumnFlow() ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block,
+                                       GetWritingMode(), flexItem.GetWritingMode(), IsWrapReverse()});
+    krys_debug_assert(!alignment.IsNormal());
+    return alignment;
   }
 
   void RenderFlexibleBox::ResetAutoMarginsAndLogicalTopInCrossAxis(RenderBox &flexItem) noexcept
@@ -3026,7 +2979,7 @@ namespace krys::web
     // - We are horizontal and the child is in vertical writing mode
     // - We are vertical and the child is in horizontal writing mode
     // Otherwise, we need to stretch if the cross axis size is auto.
-    if (AlignmentForFlexItem(flexItem) != css::used::ItemPosition::Stretch)
+    if (AlignmentForFlexItem(flexItem).Position() != css::used::ItemPosition::Stretch)
     {
       return false;
     }
@@ -3247,7 +3200,7 @@ namespace krys::web
 
       LayoutUnit flexItemCrossAxisMarginBoxExtent;
 
-      auto alignment = AlignmentForFlexItem(flexItem);
+      auto alignment = flexLayoutItem.Alignment.Position();
       if ((alignment == css::used::ItemPosition::Baseline
            || alignment == css::used::ItemPosition::LastBaseline)
           && !HasAutoMarginsInCrossAxis(flexItem))
@@ -3450,8 +3403,8 @@ namespace krys::web
         auto &flexItem = *flexLayoutItem.Renderer;
         krys_debug_assert(!flexItem.IsOutOfFlowPositioned());
 
-        auto safety = OverflowAlignmentForFlexItem(flexItem);
-        auto position = AlignmentForFlexItem(flexItem);
+        auto safety = flexLayoutItem.Alignment.Overflow();
+        auto position = flexLayoutItem.Alignment.Position();
         if (UpdateAutoMarginsInCrossAxis(
               flexItem, std::max(0_lu, AvailableAlignmentSpaceForFlexItem(lineCrossAxisExtent, flexItem)))
             || position == css::used::ItemPosition::Baseline
@@ -3467,8 +3420,7 @@ namespace krys::web
         LayoutUnit availableSpace = AvailableAlignmentSpaceForFlexItem(lineCrossAxisExtent, flexItem);
         if (availableSpace < 0 && safety == css::used::OverflowAlignment::Safe)
         {
-          position = css::used::ItemPosition::FlowStart; // See Start == FlexStart assumption in
-                                                         // alignmentForFlexItem().
+          position = css::used::ItemPosition::Start;
         }
         LayoutUnit offset = AlignmentOffset(availableSpace, position, {}, {}, IsWrapReverse());
         AdjustAlignmentForFlexItem(flexItem, offset);
@@ -3523,7 +3475,7 @@ namespace krys::web
       for (const auto *constFlexItem : baselineSharingGroup)
       {
         auto &flexItem = const_cast<RenderBox &>(*constFlexItem);
-        auto position = AlignmentForFlexItem(flexItem);
+        auto position = AlignmentForFlexItem(flexItem).Position();
         krys_debug_assert(position == css::used::ItemPosition::Baseline
                           || position == css::used::ItemPosition::LastBaseline);
         auto offset = AlignmentOffset(AvailableAlignmentSpaceForFlexItem(lineCrossAxisExtent, flexItem),
@@ -3550,7 +3502,7 @@ namespace krys::web
           auto &flexItem = const_cast<RenderBox &>(*constFlexItem);
           if (shouldAdjustItemTowardsCrossAxisEnd(
                 flexItemWritingModeForBaselineAlignment(flexItem).BlockDirection(),
-                AlignmentForFlexItem(flexItem))
+                AlignmentForFlexItem(flexItem).Position())
               && !HasAutoMarginsInCrossAxis(flexItem))
           {
             AdjustAlignmentForFlexItem(flexItem, minMarginAfterBaseline);
@@ -3768,7 +3720,7 @@ namespace krys::web
       {
         continue;
       }
-      auto flexItemPosition = AlignmentForFlexItem(*flexItem);
+      auto flexItemPosition = AlignmentForFlexItem(*flexItem).Position();
       if ((flexItemPosition == css::used::ItemPosition::Baseline
            || flexItemPosition == css::used::ItemPosition::LastBaseline)
           && MainAxisIsFlexItemInlineAxis(*flexItem) && !HasAutoMarginsInCrossAxis(*flexItem))
@@ -3800,7 +3752,7 @@ namespace krys::web
       {
         continue;
       }
-      auto flexItemPosition = AlignmentForFlexItem(*flexItem);
+      auto flexItemPosition = AlignmentForFlexItem(*flexItem).Position();
       if ((flexItemPosition == css::used::ItemPosition::Baseline
            || flexItemPosition == css::used::ItemPosition::LastBaseline)
           && MainAxisIsFlexItemInlineAxis(*flexItem) && !HasAutoMarginsInCrossAxis(*flexItem))

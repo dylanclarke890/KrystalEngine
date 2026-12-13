@@ -241,6 +241,23 @@ layer at (0,0) size 800x100
       CHECK(LaidOutBoxOf(fixture, u8"c").FrameRect() == LayoutRect(30, 10, 40, 10));
     }
 
+    SECTION("Cross-axis alignment, wrap-reversed")
+    {
+      ResolverFixture fixture {layout::tests::AhemDocument(
+        u8"#f { display: flex; flex-wrap: wrap-reverse; width: 100px; height: 100px } #f > div { flex: 0 0 "
+        u8"20px; height: 10px } #a { align-self: flex-start } #b { align-self: start } #c { align-self: "
+        u8"flex-end } #d { align-self: end }",
+        u8"<div id=f><div id=a>a</div><div id=b>b</div><div id=c>c</div><div id=d>d</div></div>")};
+
+      // wrap-reverse puts the cross start, which flex-start and flex-end follow, at the bottom; start and
+      // end are the writing mode's.
+      CHECK(FlexBoxOf(fixture, u8"f").HasModernLayout());
+      CHECK(LaidOutBoxOf(fixture, u8"a").FrameRect() == LayoutRect(0, 90, 20, 10));
+      CHECK(LaidOutBoxOf(fixture, u8"b").FrameRect() == LayoutRect(20, 0, 20, 10));
+      CHECK(LaidOutBoxOf(fixture, u8"c").FrameRect() == LayoutRect(40, 0, 20, 10));
+      CHECK(LaidOutBoxOf(fixture, u8"d").FrameRect() == LayoutRect(60, 90, 20, 10));
+    }
+
     SECTION("Unsupported content")
     {
       ResolverFixture fixture {

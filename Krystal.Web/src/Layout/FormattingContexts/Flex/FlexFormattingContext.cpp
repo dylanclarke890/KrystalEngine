@@ -24,6 +24,8 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp"
+#include "Krystal.Web/Css/Align/Computed/AlignItems.hpp"
+#include "Krystal.Web/Css/Align/Computed/AlignSelf.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Layout/LayoutState.hpp"
@@ -222,6 +224,11 @@ namespace krys::web::layout
 
           crossAxis.HasSizeAuto =
             isMainAxisParallelWithInlineAxis ? style.Height().IsAuto() : style.Width().IsAuto();
+          crossAxis.AlignSelf = css::ToUsed<css::used::SelfAlignment>(
+            style.AlignSelf(), Root().Style().AlignItems(), css::used::ItemPosition::Normal,
+            css::used::SelfAlignmentContext {
+              isMainAxisParallelWithInlineAxis ? LogicalBoxAxis::Block : LogicalBoxAxis::Inline,
+              Root().Style().GetWritingMode(), style.GetWritingMode(), isReversedInCrossAxis});
           crossAxis.BorderAndPadding = isMainAxisParallelWithInlineAxis
                                          ? flexItemGeometry.VerticalBorderAndPadding()
                                          : flexItemGeometry.HorizontalBorderAndPadding();
