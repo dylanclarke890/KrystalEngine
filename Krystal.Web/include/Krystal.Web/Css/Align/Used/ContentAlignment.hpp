@@ -27,11 +27,28 @@
 
 #include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
-#include "Krystal.Web/Css/Align/Used/Internals/AlignmentContext.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
+#include "Krystal.Web/Text/WritingMode.hpp"
+
+namespace krys::web
+{
+  enum class LogicalBoxAxis : uint8;
+}
 
 namespace krys::web::css::used
 {
+  /// @brief What a box's content is aligned in, which `left`, `right`, `flow-start` and `flow-end` are
+  /// resolved against.
+  struct ContentAlignmentContext
+  {
+    /// @brief The box's axis that its content is aligned in.
+    LogicalBoxAxis ContainerAxis;
+    WritingMode ContainerWritingMode;
+    /// @brief Whether `flow-start` and `flow-end` are the axis's end and start: a flex container's main
+    /// start and end when its direction is reversed, or its cross start and end with `wrap-reverse`.
+    bool FlowReversed {false};
+  };
+
   /// @brief The used position of the alignment @p keyword in @p context: `left` and `right` are resolved to
   /// `Start` or `End` by the physical edges (line-left and line-right in the inline axis), and `flow-start`
   /// and `flow-end` by the flow's start and end.

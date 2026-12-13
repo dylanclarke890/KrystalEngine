@@ -28,6 +28,8 @@
 #include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Used/PositionArea.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -40,6 +42,20 @@
 
 namespace krys::web
 {
+  // The used `position-area`, if it isn't `none`.
+  KRYS_NODISCARD static Maybe<css::used::PositionArea> UsedPositionArea(const css::ComputedStyle &style,
+                                                                        WritingMode containingWritingMode,
+                                                                        WritingMode writingMode) noexcept
+  {
+    auto value = style.PositionArea().TryValue();
+    if (!value)
+    {
+      return null;
+    }
+    return css::ToUsed<css::used::PositionArea>(
+      *value, css::used::PositionAreaContext {containingWritingMode, writingMode});
+  }
+
   PositionedLayoutConstraints::PositionedLayoutConstraints(const RenderBox &renderer,
                                                            LogicalBoxAxis selfAxis) noexcept
       : PositionedLayoutConstraints(renderer, renderer.Style(), selfAxis)
@@ -69,6 +85,7 @@ namespace krys::web
             : css::ToUsed<css::used::SelfAlignment>(
                 selfStyleOverride.AlignSelf(), css::used::SelfPosition::Normal,
                 css::used::SelfAlignmentContext {_containingAxis, _containingWritingMode, _writingMode})),
+        _positionArea(UsedPositionArea(selfStyleOverride, _containingWritingMode, _writingMode)),
         _defaultAnchorBox(NeedsAnchor() ? css::AnchorPositionEvaluator::DefaultAnchorForBox(renderer)
                                         : nullptr),
         _marginBefore(css::computed::MarginEdge::Fixed {0}),
@@ -320,14 +337,13 @@ namespace krys::web
                                                                  LayoutRange anchorArea,
                                                                  BoxAxis containerAxis) noexcept
   {
-    krys_debug_assert(!_style.PositionArea().IsNone());
+    krys_debug_assert(_positionArea);
     krys_debug_assert(_defaultAnchorBox);
     krys_debug_assert(NeedsAnchor());
     krys_debug_assert(anchorArea.Size() >= 0);
 
     auto adjustedRange = rangeToAdjust;
-    switch (_style.PositionArea().TryValue()->CoordMatchedTrackForAxis(containerAxis, _containingWritingMode,
-                                                                       _writingMode))
+    switch (_positionArea->Track(containerAxis))
     {
       case css::computed::PositionAreaTrack::Start:
         adjustedRange.ShiftMaxEdgeTo(anchorArea.Min());
@@ -675,11 +691,9 @@ namespace krys::web
 
     auto alignmentPosition = _alignment.Position();
 
-    if (auto positionAreaValue = _style.PositionArea().TryValue();
-        positionAreaValue && css::used::SelfPosition::Normal == alignmentPosition)
+    if (_positionArea && css::used::SelfPosition::Normal == alignmentPosition)
     {
-      alignmentPosition =
-        positionAreaValue->DefaultAlignmentForAxis(_physicalAxis, _containingWritingMode, _writingMode);
+      alignmentPosition = _positionArea->DefaultAlignment(_physicalAxis);
     }
 
     if (!_defaultAnchorBox && alignmentPosition == css::used::SelfPosition::AnchorCenter)

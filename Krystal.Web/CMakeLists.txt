@@ -402,8 +402,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Specified/Types/OverflowPosition.hpp
   include/Krystal.Web/Css/Align/Specified/Types/PositionalAlignment.hpp
   include/Krystal.Web/Css/Align/Specified/Types/SelfPosition.hpp
-  include/Krystal.Web/Css/Align/Used/Internals/AlignmentContext.hpp
   include/Krystal.Web/Css/Align/Used/Internals/AlignmentFromComputed.hpp
+  include/Krystal.Web/Css/Align/Used/Internals/LeftOrRightIsStart.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionAreaKeywords.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionTryOrder.hpp
@@ -568,6 +568,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Used/SelfAlignment.hpp
   include/Krystal.Web/Css/Align/Used/SelfPosition.hpp
   include/Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp
+  include/Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/NameScope.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/PositionAnchor.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp
@@ -582,7 +583,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/AnchorPosition/Computed/PositionVisibility.hpp
   include/Krystal.Web/Css/AnchorPosition/CSSPositionTryDescriptors.hpp
   include/Krystal.Web/Css/AnchorPosition/CSSPositionTryRule.hpp
-  include/Krystal.Web/Css/AnchorPosition/PositionTryParsing.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/AnchorName.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/AnchorScope.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/AnchorSize.hpp
@@ -590,6 +590,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp
+  include/Krystal.Web/Css/AnchorPosition/Used/PositionArea.hpp
   include/Krystal.Web/Css/Animations/AnimationsParsing.hpp
   include/Krystal.Web/Css/Animations/Computed/Animation.hpp
   include/Krystal.Web/Css/Animations/Computed/AnimationDirection.hpp
@@ -1764,9 +1765,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Align/Computed/JustifyItems.cpp
   src/Css/Align/Computed/JustifySelf.cpp
   src/Css/Align/Used/ContentAlignment.cpp
-  src/Css/Align/Used/Internals/AlignmentContext.cpp
+  src/Css/Align/Used/Internals/LeftOrRightIsStart.cpp
   src/Css/Align/Used/SelfAlignment.cpp
   src/Css/AnchorPosition/AnchorPositionEvaluator.cpp
+  src/Css/AnchorPosition/AnchorPositionParsing.cpp
   src/Css/AnchorPosition/Computed/AnchorName.cpp
   src/Css/AnchorPosition/Computed/NameScope.cpp
   src/Css/AnchorPosition/Computed/PositionAnchor.cpp
@@ -1778,7 +1780,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/AnchorPosition/Computed/PositionTryFallback.cpp
   src/Css/AnchorPosition/CSSPositionTryDescriptors.cpp
   src/Css/AnchorPosition/CSSPositionTryRule.cpp
-  src/Css/AnchorPosition/PositionTryParsing.cpp
   src/Css/Animations/AnimationsParsing.cpp
   src/Css/Animations/Computed/Animation.cpp
   src/Css/Animations/Computed/SingleAnimationName.cpp

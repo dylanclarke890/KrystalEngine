@@ -23,6 +23,7 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Used/PositionArea.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 
@@ -101,9 +102,9 @@ namespace krys::web
     auto containingWritingMode = anchored.Container()->Style().GetWritingMode();
     if (auto positionAreaValue = style.PositionArea().TryValue())
     {
-      if (positionAreaValue->CoordMatchedTrackForAxis(BoxAxis::Horizontal, containingWritingMode,
-                                                      style.GetWritingMode())
-          != css::computed::PositionAreaTrack::SpanAll)
+      auto positionArea = css::ToUsed<css::used::PositionArea>(
+        *positionAreaValue, css::used::PositionAreaContext {containingWritingMode, style.GetWritingMode()});
+      if (positionArea.Track(BoxAxis::Horizontal) != css::computed::PositionAreaTrack::SpanAll)
       {
         _needsXAdjustment = true;
       }
@@ -120,9 +121,7 @@ namespace krys::web
           _needsXAdjustment |= alignment.IsAuto() || alignment.IsNormal() || alignment.IsAnchorCenter();
         }
       }
-      if (positionAreaValue->CoordMatchedTrackForAxis(BoxAxis::Vertical, containingWritingMode,
-                                                      style.GetWritingMode())
-          != css::computed::PositionAreaTrack::SpanAll)
+      if (positionArea.Track(BoxAxis::Vertical) != css::computed::PositionAreaTrack::SpanAll)
       {
         _needsYAdjustment = true;
       }

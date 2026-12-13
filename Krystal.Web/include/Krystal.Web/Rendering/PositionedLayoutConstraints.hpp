@@ -30,6 +30,7 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Used/PositionArea.hpp"
 #include "Krystal.Web/Css/Box/Computed/Margin.hpp"
 #include "Krystal.Web/Css/Position/Computed/Inset.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
@@ -53,6 +54,7 @@ namespace krys::web
     const BoxAxis _physicalAxis;
     const css::ComputedStyle &_style;
     css::used::SelfAlignment _alignment;
+    Maybe<css::used::PositionArea> _positionArea;                  // Its value, if it's not `none`.
     const RenderBoxModelObject *const _defaultAnchorBox {nullptr}; // Only set if needed.
 
     LayoutRange _anchorArea; // Only valid if defaultAnchor exists.
