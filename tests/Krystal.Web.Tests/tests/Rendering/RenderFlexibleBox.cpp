@@ -241,6 +241,59 @@ layer at (0,0) size 800x100
       CHECK(LaidOutBoxOf(fixture, u8"c").FrameRect() == LayoutRect(30, 10, 40, 10));
     }
 
+    SECTION("Cross-axis alignment, wrap-reversed")
+    {
+      ResolverFixture fixture {layout::tests::AhemDocument(
+        u8"#f { display: flex; flex-wrap: wrap-reverse; width: 100px; height: 100px } #f > div { flex: 0 0 "
+        u8"20px; height: 10px } #a { align-self: flex-start } #b { align-self: start } #c { align-self: "
+        u8"flex-end } #d { align-self: end }",
+        u8"<div id=f><div id=a>a</div><div id=b>b</div><div id=c>c</div><div id=d>d</div></div>")};
+
+      // wrap-reverse puts the cross start, which flex-start and flex-end follow, at the bottom; start and
+      // end are the writing mode's.
+      CHECK(FlexBoxOf(fixture, u8"f").HasModernLayout());
+      CHECK(LaidOutBoxOf(fixture, u8"a").FrameRect() == LayoutRect(0, 90, 20, 10));
+      CHECK(LaidOutBoxOf(fixture, u8"b").FrameRect() == LayoutRect(20, 0, 20, 10));
+      CHECK(LaidOutBoxOf(fixture, u8"c").FrameRect() == LayoutRect(40, 0, 20, 10));
+      CHECK(LaidOutBoxOf(fixture, u8"d").FrameRect() == LayoutRect(60, 90, 20, 10));
+    }
+
+    SECTION("Main-axis content alignment, row-reversed")
+    {
+      ResolverFixture fixture {layout::tests::AhemDocument(
+        u8".f { display: flex; flex-direction: row-reverse; width: 100px; height: 10px } .f > div { flex: 0 "
+        u8"0 "
+        u8"20px; height: 10px } #fa { justify-content: flex-start } #fb { justify-content: start } #fc { "
+        u8"justify-content: left } #fd { justify-content: right }",
+        u8"<div class=f id=fa><div id=a>a</div></div><div class=f id=fb><div id=b>b</div></div><div class=f "
+        u8"id=fc><div id=c>c</div></div><div class=f id=fd><div id=d>d</div></div>")};
+
+      // row-reverse puts the main start, which flex-start follows, on the right; start, left and right are
+      // the writing mode's and the physical sides.
+      CHECK(FlexBoxOf(fixture, u8"fa").HasModernLayout());
+      CHECK(LaidOutBoxOf(fixture, u8"a").FrameRect() == LayoutRect(80, 0, 20, 10));
+      CHECK(LaidOutBoxOf(fixture, u8"b").FrameRect() == LayoutRect(0, 0, 20, 10));
+      CHECK(LaidOutBoxOf(fixture, u8"c").FrameRect() == LayoutRect(0, 0, 20, 10));
+      CHECK(LaidOutBoxOf(fixture, u8"d").FrameRect() == LayoutRect(80, 0, 20, 10));
+    }
+
+    SECTION("Cross-axis content alignment, wrap-reversed")
+    {
+      ResolverFixture fixture {layout::tests::AhemDocument(
+        u8".f { display: flex; flex-wrap: wrap-reverse; width: 100px; height: 100px } .f > div { flex: 0 0 "
+        u8"60px; height: 10px } #fa { align-content: flex-start } #fb { align-content: start }",
+        u8"<div class=f id=fa><div id=a1>a</div><div id=a2>a</div></div><div class=f id=fb><div "
+        u8"id=b1>b</div><div id=b2>b</div></div>")};
+
+      // wrap-reverse stacks the lines from the bottom, so flex-start packs them there; start packs them at
+      // the writing mode's top, still in reverse order.
+      CHECK(FlexBoxOf(fixture, u8"fa").HasModernLayout());
+      CHECK(LaidOutBoxOf(fixture, u8"a1").FrameRect() == LayoutRect(0, 90, 60, 10));
+      CHECK(LaidOutBoxOf(fixture, u8"a2").FrameRect() == LayoutRect(0, 80, 60, 10));
+      CHECK(LaidOutBoxOf(fixture, u8"b1").FrameRect() == LayoutRect(0, 10, 60, 10));
+      CHECK(LaidOutBoxOf(fixture, u8"b2").FrameRect() == LayoutRect(0, 0, 60, 10));
+    }
+
     SECTION("Unsupported content")
     {
       ResolverFixture fixture {

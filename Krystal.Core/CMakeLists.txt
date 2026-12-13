@@ -31,6 +31,12 @@ target_compile_options(Krystal.Core
 # Third-party - unordered_dense (header-only; public, since HashMap and HashSet are built on it)
 find_package(unordered_dense CONFIG REQUIRED)
 
+# Third-party - tuplet (header-only; public, since AggregateTuple is built on it). Without
+# [[msvc::no_unique_address]]: MSVC corrupts a variant that shares its address with an empty element.
+find_package(tuplet CONFIG REQUIRED)
+target_link_libraries(Krystal.Core PUBLIC tuplet::tuplet)
+target_compile_definitions(Krystal.Core PUBLIC TUPLET_NO_UNIQUE_ADDRESS=0)
+
 # Third-party - RapidJSON
 find_package(RapidJSON CONFIG REQUIRED)
 
@@ -197,6 +203,7 @@ target_sources(Krystal.Core
       include/Krystal.Core/Time/Timer.hpp
 
       # Types
+      include/Krystal.Core/Types/AggregateTuple.hpp
       include/Krystal.Core/Types/BoolOr.hpp
       include/Krystal.Core/Types/CompactVariant.hpp
       include/Krystal.Core/Types/Decimal.hpp
@@ -210,6 +217,7 @@ target_sources(Krystal.Core
       include/Krystal.Core/Types/NTTPString.hpp
       include/Krystal.Core/Types/Pair.hpp
       include/Krystal.Core/Types/SharedBuffer.hpp
+      include/Krystal.Core/Types/Tuple.hpp
       include/Krystal.Core/Types/TypeList.hpp
       include/Krystal.Core/Types/Variant.hpp
 

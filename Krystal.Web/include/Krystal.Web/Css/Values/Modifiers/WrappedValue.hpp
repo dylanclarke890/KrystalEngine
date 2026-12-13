@@ -27,6 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 #include <cstddef>
 #include <initializer_list>
 #include <iterator>
@@ -115,7 +116,7 @@ namespace krys::web::css::detail
     {
       return false;
     }
-    else if constexpr (sizeof...(TArgs) != std::tuple_size_v<T>)
+    else if constexpr (sizeof...(TArgs) != PartCount<T>)
     {
       return false;
     }
@@ -123,7 +124,7 @@ namespace krys::web::css::detail
     {
       return []<size_t... I>(std::index_sequence<I...>)
       {
-        return (ConvertibleTo<TArgs, std::tuple_element_t<I, T>> && ...);
+        return (ConvertibleTo<TArgs, PartType<I, T>> && ...);
       }(std::index_sequence_for<TArgs...> {});
     }
   }
@@ -149,7 +150,7 @@ namespace krys::web::css::detail
     template <size_t... I, typename... TArgs>
     KRYS_NODISCARD constexpr static T Create(std::index_sequence<I...>, TArgs &&...parts) noexcept
     {
-      return T {static_cast<std::tuple_element_t<I, T>>(std::forward<TArgs>(parts))...};
+      return T {static_cast<PartType<I, T>>(std::forward<TArgs>(parts))...};
     }
   };
 
@@ -175,7 +176,7 @@ namespace krys::web::css::detail
     }
 
     constexpr WrappedRange(value_type &&value) noexcept
-    requires OneOf<T, FixedList<value_type>, SharedFixedList<value_type>>
+    requires SameAsAnyOf<T, FixedList<value_type>, SharedFixedList<value_type>>
         : WrappedValue<T>(T {krys::move(value)})
     {
     }

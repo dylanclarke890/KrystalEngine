@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/PlacedGridItem.hpp"
@@ -43,7 +43,7 @@ namespace krys::web::layout::grid_layout_utils
     // Only handle fixed length gaps for now
     if (auto fixedGap = gap.TryFixed())
     {
-      return css::Evaluate<LayoutUnit>(*fixedGap, zoom);
+      return css::ToUsed<LayoutUnit>(*fixedGap, zoom);
     }
 
     krys_debug_assert(false);
@@ -70,7 +70,7 @@ namespace krys::web::layout::grid_layout_utils
     const auto &preferredSize = inlineAxisSizes.PreferredSize;
     if (auto fixedInlineSize = preferredSize.TryFixed())
     {
-      return css::Evaluate<LayoutUnit>(*fixedInlineSize, placedGridItem.UsedZoom()) + borderAndPadding;
+      return css::ToUsed<LayoutUnit>(*fixedInlineSize, placedGridItem.UsedZoom()) + borderAndPadding;
     }
 
     if (preferredSize.IsAuto())
@@ -91,8 +91,8 @@ namespace krys::web::layout::grid_layout_utils
       // while still respecting the constraints imposed by min-height/min-width/max-height/max-width.
       const auto &marginStart = inlineAxisSizes.MarginStart;
       const auto &marginEnd = inlineAxisSizes.MarginEnd;
-      auto isStretched = alignmentPosition == css::computed::ItemPosition::Normal
-                         || alignmentPosition == css::computed::ItemPosition::Stretch;
+      auto isStretched = alignmentPosition == css::used::SelfPosition::Normal
+                         || alignmentPosition == css::used::SelfPosition::Stretch;
       if (isStretched && !placedGridItem.HasPreferredAspectRatio() && !placedGridItem.IsReplacedElement()
           && !marginStart.IsAuto() && !marginEnd.IsAuto())
       {
@@ -103,7 +103,7 @@ namespace krys::web::layout::grid_layout_utils
         auto minimumSize = LayoutUnit {};
         if (auto fixedMinimumSize = inlineAxisSizes.MinimumSize.TryFixed())
         {
-          minimumSize = css::Evaluate<LayoutUnit>(*fixedMinimumSize, usedZoom);
+          minimumSize = css::ToUsed<LayoutUnit>(*fixedMinimumSize, usedZoom);
         }
         auto maximumSize = [&]
         {
@@ -112,11 +112,11 @@ namespace krys::web::layout::grid_layout_utils
           {
             return LayoutUnit::Max();
           }
-          return css::Evaluate<LayoutUnit>(*computedMaximumSize.TryFixed(), usedZoom);
+          return css::ToUsed<LayoutUnit>(*computedMaximumSize.TryFixed(), usedZoom);
         };
 
-        auto stretchedWidth = columnsSize() - css::Evaluate<LayoutUnit>(*marginStart.TryFixed(), usedZoom)
-                              - css::Evaluate<LayoutUnit>(*marginEnd.TryFixed(), usedZoom) - borderAndPadding;
+        auto stretchedWidth = columnsSize() - css::ToUsed<LayoutUnit>(*marginStart.TryFixed(), usedZoom)
+                              - css::ToUsed<LayoutUnit>(*marginEnd.TryFixed(), usedZoom) - borderAndPadding;
         return std::max(minimumSize, std::min(maximumSize(), stretchedWidth));
       }
 
@@ -135,7 +135,7 @@ namespace krys::web::layout::grid_layout_utils
     const auto &blockAxisSizes = placedGridItem.BlockAxisSizes();
     if (auto fixedBlockSize = blockAxisSizes.PreferredSize.TryFixed())
     {
-      return css::Evaluate<LayoutUnit>(*fixedBlockSize, placedGridItem.UsedZoom());
+      return css::ToUsed<LayoutUnit>(*fixedBlockSize, placedGridItem.UsedZoom());
     }
 
     // FIXME: Not implemented yet.

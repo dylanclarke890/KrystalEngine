@@ -61,17 +61,18 @@ namespace krys::web::css
   {
     auto boundingSize = boundingBox.Size();
 
-    auto left = Evaluate<float>(value.Insets->Left(), boundingSize.Width(), zoom);
-    auto top = Evaluate<float>(value.Insets->Top(), boundingSize.Height(), zoom);
-    auto rect = RectF {
-      left + boundingBox.X(), top + boundingBox.Y(),
-      std::max<float>(
-        boundingSize.Width() - left - Evaluate<float>(value.Insets->Right(), boundingSize.Width(), zoom), 0),
-      std::max<float>(boundingSize.Height() - top
-                        - Evaluate<float>(value.Insets->Bottom(), boundingSize.Height(), zoom),
-                      0)};
+    auto left = css::ToUsed<float>(value.Insets->Left(), boundingSize.Width(), zoom);
+    auto top = css::ToUsed<float>(value.Insets->Top(), boundingSize.Height(), zoom);
+    auto rect =
+      RectF {left + boundingBox.X(), top + boundingBox.Y(),
+             std::max<float>(boundingSize.Width() - left
+                               - css::ToUsed<float>(value.Insets->Right(), boundingSize.Width(), zoom),
+                             0),
+             std::max<float>(boundingSize.Height() - top
+                               - css::ToUsed<float>(value.Insets->Bottom(), boundingSize.Height(), zoom),
+                             0)};
 
-    auto radii = Evaluate<RoundedRect::Radii>(value.Radii, boundingSize, zoom);
+    auto radii = css::ToUsed<RoundedRect::Radii>(value.Radii, boundingSize, zoom);
     radii.Scale(CalcBorderRadiiConstraintScaleFor(rect, radii));
 
     return CachedRoundedInsetPath(RoundedRect {rect, radii});

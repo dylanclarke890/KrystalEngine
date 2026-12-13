@@ -3,7 +3,6 @@
 #include "Krystal.Web/Css/Align/Specified/AlignContent.hpp"
 #include "Krystal.Web/Css/Align/Specified/AlignItems.hpp"
 #include "Krystal.Web/Css/Align/Specified/AlignSelf.hpp"
-#include "Krystal.Web/Css/Align/Specified/GapGutter.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifyContent.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifyItems.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifySelf.hpp"
@@ -18,6 +17,10 @@ namespace krys::web::css::tests
     CHECK(ParseToText<specified::AlignContent>(u8"center") == "center");
     CHECK(ParseToText<specified::AlignContent>(u8"space-between") == "space-between");
     CHECK(ParseToText<specified::AlignContent>(u8"safe center") == "safe center");
+    CHECK(ParseToText<specified::AlignContent>(u8"flow-start") == "flow-start");
+    CHECK(ParseToText<specified::AlignContent>(u8"unsafe flow-end") == "unsafe flow-end");
+    // flex-start and flex-end, the legacy value aliases of flow-start and flow-end, are kept as written.
+    CHECK(ParseToText<specified::AlignContent>(u8"flex-start") == "flex-start");
     CHECK(ParseToText<specified::AlignContent>(u8"unsafe flex-end") == "unsafe flex-end");
     CHECK(ParseToText<specified::AlignContent>(u8"baseline") == "baseline");
     CHECK(ParseToText<specified::AlignContent>(u8"first baseline") == "baseline");
@@ -38,6 +41,7 @@ namespace krys::web::css::tests
   {
     CHECK(ParseToText<specified::JustifyContent>(u8"left") == "left");
     CHECK(ParseToText<specified::JustifyContent>(u8"unsafe right") == "unsafe right");
+    CHECK(ParseToText<specified::JustifyContent>(u8"safe flow-end") == "safe flow-end");
     CHECK(ParseToText<specified::JustifyContent>(u8"stretch") == "stretch");
     CHECK(ParseToText<specified::JustifyContent>(u8"baseline") == "<null>");
   }
@@ -53,8 +57,14 @@ namespace krys::web::css::tests
     CHECK(ParseToText<specified::AlignItems>(u8"normal") == "normal");
     CHECK(ParseToText<specified::AlignItems>(u8"last baseline") == "last baseline");
 
+    CHECK(ParseToText<specified::AlignSelf>(u8"flex-end") == "flex-end");
+    CHECK(ParseToText<specified::AlignSelf>(u8"safe normal") == "safe normal");
+    CHECK(ParseToText<specified::AlignItems>(u8"safe normal") == "<null>");
+
+    // anchor-center is a value of the -self properties only, and takes no <overflow-position>.
     CHECK(ParseToText<specified::AlignSelf>(u8"anchor-center") == "anchor-center");
-    CHECK(ParseToText<specified::AlignItems>(u8"safe anchor-center") == "safe anchor-center");
+    CHECK(ParseToText<specified::AlignSelf>(u8"safe anchor-center") == "<null>");
+    CHECK(ParseToText<specified::AlignItems>(u8"anchor-center") == "<null>");
   }
 
   TEST_CASE("justify-self and justify-items: parsing", "[CSS][Align]")
@@ -62,6 +72,9 @@ namespace krys::web::css::tests
     CHECK(ParseToText<specified::JustifySelf>(u8"left") == "left");
     CHECK(ParseToText<specified::JustifySelf>(u8"unsafe right") == "unsafe right");
     CHECK(ParseToText<specified::JustifySelf>(u8"auto") == "auto");
+    CHECK(ParseToText<specified::JustifySelf>(u8"unsafe normal") == "unsafe normal");
+    CHECK(ParseToText<specified::JustifySelf>(u8"anchor-center") == "anchor-center");
+    CHECK(ParseToText<specified::JustifyItems>(u8"anchor-center") == "<null>");
 
     CHECK(ParseToText<specified::JustifyItems>(u8"legacy") == "legacy");
     CHECK(ParseToText<specified::JustifyItems>(u8"legacy left") == "legacy left");
@@ -72,14 +85,5 @@ namespace krys::web::css::tests
     CHECK(ParseToText<specified::JustifyItems>(u8"self-start") == "self-start");
     CHECK(ParseToText<specified::JustifyItems>(u8"auto") == "<null>");
     CHECK(ParseToText<specified::JustifyItems>(u8"legacy start") == "<partial>");
-  }
-
-  TEST_CASE("row-gap and column-gap: parsing", "[CSS][Align]")
-  {
-    CHECK(ParseToText<specified::GapGutter>(u8"normal") == "normal");
-    CHECK(ParseToText<specified::GapGutter>(u8"10px") == "10px");
-    CHECK(ParseToText<specified::GapGutter>(u8"5%") == "5%");
-    CHECK(ParseToText<specified::GapGutter>(u8"-1px") == "<null>");
-    CHECK(ParseToText<specified::GapGutter>(u8"auto") == "<null>");
   }
 }

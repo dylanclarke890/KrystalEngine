@@ -27,6 +27,7 @@
 #include "Krystal.Web/Css/Images/Specified/Gradient.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Color/ColorInterpolationMethodParsing.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include <tuple>
 
 namespace krys::web::css
 {
@@ -172,7 +172,7 @@ namespace krys::web::css::traits
         css::Serialise(builder, vertical);
         wroteSomething = true;
       },
-      [&](const SpaceSeparated<std::tuple<specified::HorizontalSide, specified::VerticalSide>> &pair)
+      [&](const SpaceSeparated<Tuple<specified::HorizontalSide, specified::VerticalSide>> &pair)
       {
         builder.Append(u8"to ");
         css::Serialise(builder, pair);
@@ -515,8 +515,8 @@ namespace krys::web::css::traits
       }
       if (horizontal && vertical)
       {
-        return SpaceSeparated<std::tuple<specified::HorizontalSide, specified::VerticalSide>> {*horizontal,
-                                                                                               *vertical};
+        return SpaceSeparated<Tuple<specified::HorizontalSide, specified::VerticalSide>> {*horizontal,
+                                                                                          *vertical};
       }
       return horizontal ? GradientLine {*horizontal} : GradientLine {*vertical};
     };

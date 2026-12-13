@@ -28,6 +28,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
@@ -75,6 +76,9 @@ namespace krys::web::layout
       Maybe<LayoutUnit> MarginStart;
       Maybe<LayoutUnit> MarginEnd;
       LayoutUnit BorderAndPadding;
+      /// @brief The item's `align-self`, its position resolved to start or end of the writing mode in the
+      /// cross axis where it's relative to something else.
+      css::used::SelfAlignment AlignSelf;
       bool HasSizeAuto {false};
     };
 

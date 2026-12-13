@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Hashing/StableHash.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include <optional>
 #include <string>
 #include <variant>
@@ -78,7 +79,7 @@ namespace krys::tests
   TEST_CASE("FastHash: pairs, tuples, optionals and variants", "[Hashing]")
   {
     CHECK(FastHash<std::pair<int, int>> {}({1, 2}) == CombineFastHashes(1, 2));
-    CHECK(FastHash<std::tuple<int, int, int>> {}({1, 2, 3}) == CombineFastHashes(1, 2, 3));
+    CHECK(FastHash<Tuple<int, int, int>> {}({1, 2, 3}) == CombineFastHashes(1, 2, 3));
     CHECK(FastHash<std::optional<int>> {}(std::nullopt) != FastHash<std::optional<int>> {}(0));
     CHECK(FastHash<std::variant<int, uint32>> {}(1) != FastHash<std::variant<int, uint32>> {}(1u));
   }

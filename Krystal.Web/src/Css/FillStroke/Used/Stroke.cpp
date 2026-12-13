@@ -18,7 +18,7 @@ namespace krys::web::css::used
     auto zoom = style.UsedZoomForLength();
     return krys::SwitchOn(
       style.StrokeWidth(),
-      [&](const computed::StrokeWidth::Fixed &fixed) { return Evaluate<float>(fixed, zoom); },
+      [&](const computed::StrokeWidth::Fixed &fixed) { return css::ToUsed<float>(fixed, zoom); },
       [&](const computed::StrokeWidth::Percentage &percentage)
       {
         // Percentages are of the scaled viewport size: the root mean square of its width and height.
@@ -27,7 +27,7 @@ namespace krys::web::css::used
       [&](const computed::StrokeWidth::Calc &calc)
       {
         // FIXME: Percentages in calc() are of the viewport width, not the scaled viewport size.
-        return Evaluate<float>(calc, static_cast<float>(viewportSize.Width()), zoom);
+        return css::ToUsed<float>(calc, static_cast<float>(viewportSize.Width()), zoom);
       });
   }
 

@@ -141,7 +141,7 @@ namespace krys::web
                                            SVGLengthMode lengthMode) noexcept
   {
     return size.SwitchOn(
-      [&](const typename TSize::Fixed &fixed) -> float { return css::Evaluate<float>(fixed, usedZoom); },
+      [&](const typename TSize::Fixed &fixed) -> float { return css::ToUsed<float>(fixed, usedZoom); },
       [&](const typename TSize::Percentage &percentage) -> float
       {
         auto result = ConvertValueFromPercentageToUserUnits(percentage.Value / 100, lengthMode);
@@ -154,7 +154,7 @@ namespace krys::web
       [&](const typename TSize::Calc &calc) -> float
       {
         auto viewportSize = this->ViewportSize().value_or(SizeF {});
-        return css::Evaluate<float>(calc, DimensionForLengthMode(lengthMode, viewportSize), usedZoom);
+        return css::ToUsed<float>(calc, DimensionForLengthMode(lengthMode, viewportSize), usedZoom);
       },
       [&](const auto &) -> float { return 0; });
   }

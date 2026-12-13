@@ -45,20 +45,10 @@ namespace krys::web::css::traits
 
     SerialiseString(value.Specified, builder);
 
-    if (value.Modifiers.CrossOrigin)
+    if (value.Modifiers)
     {
       builder.Append(u8' ');
-      css::Serialise(builder, *value.Modifiers.CrossOrigin);
-    }
-    if (value.Modifiers.Integrity)
-    {
-      builder.Append(u8' ');
-      css::Serialise(builder, *value.Modifiers.Integrity);
-    }
-    if (value.Modifiers.ReferrerPolicy)
-    {
-      builder.Append(u8' ');
-      css::Serialise(builder, *value.Modifiers.ReferrerPolicy);
+      css::Serialise(builder, *value.Modifiers);
     }
 
     builder.Append(u8')');
@@ -103,9 +93,12 @@ namespace krys::web::css::parse_property
     {
       auto modifiers = Parse<specified::UrlModifiers>(args, state);
       if (!modifiers || !args.IsAtEnd()
-          || (modifiers->CrossOrigin && !allowed.contains(AllowedUrlModifier::CrossOrigin))
-          || (modifiers->Integrity && !allowed.contains(AllowedUrlModifier::Integrity))
-          || (modifiers->ReferrerPolicy && !allowed.contains(AllowedUrlModifier::ReferrerPolicy)))
+          || (modifiers->Get<specified::UrlCrossOriginFunction>()
+              && !allowed.contains(AllowedUrlModifier::CrossOrigin))
+          || (modifiers->Get<specified::UrlIntegrityFunction>()
+              && !allowed.contains(AllowedUrlModifier::Integrity))
+          || (modifiers->Get<specified::UrlReferrerPolicyFunction>()
+              && !allowed.contains(AllowedUrlModifier::ReferrerPolicy)))
       {
         return null;
       }

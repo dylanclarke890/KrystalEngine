@@ -62,28 +62,31 @@ namespace krys::web::css
     return SnapAsBorderWidth(value.Value.UnresolvedValue() * zoom.Value, zoom.DeviceScaleFactor);
   }
 
-  FloatBoxExtent
-    Evaluation<computed::LineWidthBox, FloatBoxExtent>::operator()(const computed::LineWidthBox &value,
-                                                                   ZoomFactor zoom) noexcept
+  namespace traits
   {
-    return {
-      Evaluate<float>(value->Top(), zoom),
-      Evaluate<float>(value->Right(), zoom),
-      Evaluate<float>(value->Bottom(), zoom),
-      Evaluate<float>(value->Left(), zoom),
-    };
-  }
+    FloatBoxExtent
+      ToUsed<computed::LineWidthBox, FloatBoxExtent>::operator()(const computed::LineWidthBox &value,
+                                                                 ZoomFactor zoom) noexcept
+    {
+      return {
+        css::ToUsed<float>(value->Top(), zoom),
+        css::ToUsed<float>(value->Right(), zoom),
+        css::ToUsed<float>(value->Bottom(), zoom),
+        css::ToUsed<float>(value->Left(), zoom),
+      };
+    }
 
-  LayoutBoxExtent
-    Evaluation<computed::LineWidthBox, LayoutBoxExtent>::operator()(const computed::LineWidthBox &value,
-                                                                    ZoomFactor zoom) noexcept
-  {
-    return {
-      Evaluate<LayoutUnit>(value->Top(), zoom),
-      Evaluate<LayoutUnit>(value->Right(), zoom),
-      Evaluate<LayoutUnit>(value->Bottom(), zoom),
-      Evaluate<LayoutUnit>(value->Left(), zoom),
-    };
+    LayoutBoxExtent
+      ToUsed<computed::LineWidthBox, LayoutBoxExtent>::operator()(const computed::LineWidthBox &value,
+                                                                  ZoomFactor zoom) noexcept
+    {
+      return {
+        css::ToUsed<LayoutUnit>(value->Top(), zoom),
+        css::ToUsed<LayoutUnit>(value->Right(), zoom),
+        css::ToUsed<LayoutUnit>(value->Bottom(), zoom),
+        css::ToUsed<LayoutUnit>(value->Left(), zoom),
+      };
+    }
   }
 }
 

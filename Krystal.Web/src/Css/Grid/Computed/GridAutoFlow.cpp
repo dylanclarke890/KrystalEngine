@@ -38,16 +38,17 @@ namespace krys::web::css::traits
       value.Value, [](keywords::Normal) -> Computed { return keywords::Normal {}; },
       [](const specified::GridAutoFlowKeywords &flow) -> Computed
       {
-        if (!flow.Direction)
+        if (!flow.Get<specified::GridAutoFlowDirection>())
         {
           return keywords::Dense {};
         }
-        if (krys::HoldsAlternative<keywords::Column>(*flow.Direction))
+        if (krys::HoldsAlternative<keywords::Column>(*flow.Get<specified::GridAutoFlowDirection>()))
         {
-          return flow.Dense ? Computed {keywords::Column {}, keywords::Dense {}}
-                            : Computed {keywords::Column {}};
+          return flow.Get<keywords::Dense>() ? Computed {keywords::Column {}, keywords::Dense {}}
+                                             : Computed {keywords::Column {}};
         }
-        return flow.Dense ? Computed {keywords::Row {}, keywords::Dense {}} : Computed {keywords::Row {}};
+        return flow.Get<keywords::Dense>() ? Computed {keywords::Row {}, keywords::Dense {}}
+                                           : Computed {keywords::Row {}};
       });
   }
 }

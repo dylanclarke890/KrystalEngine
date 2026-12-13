@@ -26,7 +26,8 @@
 
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
@@ -449,7 +450,7 @@ namespace krys::web
         return colWidth;
       }
 
-      colWidthSum += css::Evaluate<LayoutUnit>(*fixedColWidth, tableCol->Style().UsedZoomForLength());
+      colWidthSum += css::ToUsed<LayoutUnit>(*fixedColWidth, tableCol->Style().UsedZoomForLength());
       tableCol = tableCol->NextColumn();
       // If no next <col> tag found for the span we just return what we have for now.
       if (!tableCol)
@@ -506,7 +507,7 @@ namespace krys::web
       // even in strict mode, so do not make this a quirk. Affected the top
       // of hiptop.com.
       _minPreferredLogicalWidth =
-        std::max(css::Evaluate<LayoutUnit>(*fixedLogicalWidth, usedZoom), _minPreferredLogicalWidth);
+        std::max(css::ToUsed<LayoutUnit>(*fixedLogicalWidth, usedZoom), _minPreferredLogicalWidth);
     }
   }
 
@@ -537,9 +538,11 @@ namespace krys::web
     auto alignment = Style().VerticalAlign();
     if (auto alignContent = Style().AlignContent(); !alignContent.IsNormal())
     {
-      auto resolveAlignedContent = alignContent.Resolve();
+      auto resolveAlignedContent = css::ToUsed<css::used::ContentAlignment>(
+        alignContent, css::used::ContentPosition::Normal,
+        css::used::ContentAlignmentContext {LogicalBoxAxis::Block, GetWritingMode()});
       // align-content overrides vertical-align
-      if (resolveAlignedContent.Position() == css::computed::ContentPosition::Baseline)
+      if (resolveAlignedContent.Position() == css::used::ContentPosition::Baseline)
       {
         alignment = css::keywords::Baseline {};
       }
@@ -651,7 +654,7 @@ namespace krys::web
       return usedLogicalSize;
     }
 
-    auto computedLogicaSize = css::Evaluate<LayoutUnit>(specifiedSize, 0_lu, Style().UsedZoomForLength());
+    auto computedLogicaSize = css::ToUsed<LayoutUnit>(specifiedSize, 0_lu, Style().UsedZoomForLength());
     // In strict mode, box-sizing: content-box do the right thing and actually add in the border and padding.
     // Call ComputedCSSPadding* directly to avoid including implicitPadding.
     if (!GetDocument().InQuirksMode() && Style().BoxSizing() != css::computed::BoxSizing::BorderBox)
@@ -1801,7 +1804,10 @@ namespace krys::web
 
     // Shrink our intrinsic padding as much as possible to accommodate the scrollbar.
     if ((Style().VerticalAlign().IsMiddle() && Style().AlignContent().IsNormal())
-        || Style().AlignContent().Resolve().IsCentered())
+        || css::ToUsed<css::used::ContentAlignment>(
+             Style().AlignContent(), css::used::ContentPosition::Normal,
+             css::used::ContentAlignmentContext {LogicalBoxAxis::Block, GetWritingMode()})
+             .IsCentered())
     {
       auto totalHeight = LogicalHeight();
       auto heightWithoutIntrinsicPadding = totalHeight - IntrinsicPaddingBefore() - IntrinsicPaddingAfter();

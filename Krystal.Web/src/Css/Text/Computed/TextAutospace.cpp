@@ -36,11 +36,11 @@ namespace krys::web::css::traits
       value.Value,
       [](const specified::TextAutospaceKeywords &combination) -> computed::TextAutospace
       {
-        if (combination.IdeographAlpha && combination.IdeographNumeric)
+        if (combination.Get<keywords::IdeographAlpha>() && combination.Get<keywords::IdeographNumeric>())
         {
           return {keywords::IdeographAlpha {}, keywords::IdeographNumeric {}};
         }
-        if (combination.IdeographAlpha)
+        if (combination.Get<keywords::IdeographAlpha>())
         {
           return keywords::IdeographAlpha {};
         }

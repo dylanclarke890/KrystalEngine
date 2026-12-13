@@ -24,15 +24,58 @@
  */
 
 #include "Krystal.Web/Css/Align/Computed/AlignItems.hpp"
-
-#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
+#include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentSerialisation.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentToComputed.hpp"
 #include "Krystal.Web/Css/Align/Specified/AlignItems.hpp"
+#include "Krystal.Web/Css/Align/Used/Internals/AlignmentFromComputed.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::traits
 {
   computed::AlignItems
     ToComputed<computed::AlignItems>::operator()(const specified::AlignItems &value) noexcept
   {
-    return computed::ComputedAlignment<computed::AlignItems>(value);
+    using computed::AlignItems;
+    return krys::SwitchOn(
+      value, [](keywords::Normal keyword) -> AlignItems { return keyword; },
+      [](keywords::Stretch keyword) -> AlignItems { return keyword; },
+      [](const specified::BaselinePosition &value) -> AlignItems
+      { return {keywords::Baseline {}, computed::detail::ComputedBaselinePreference(value)}; },
+      [](const specified::PositionalAlignment<specified::SelfPosition> &value) -> AlignItems
+      { return computed::detail::ComputedPositioned<AlignItems>(value); });
+  }
+
+  void Serialise<computed::AlignItems>::operator()(StringBuilder &builder,
+                                                   const computed::AlignItems &value) noexcept
+  {
+    using Kind = computed::AlignItems::Kind;
+    switch (value.Alternative())
+    {
+      case Kind::Positioned:
+        computed::detail::SerialisePositioned(builder, *value.Positioned(), value.Overflow());
+        return;
+      case Kind::Normal:   builder.Append(u8"normal"); return;
+      case Kind::Stretch:  builder.Append(u8"stretch"); return;
+      case Kind::Baseline: computed::detail::SerialiseBaseline(builder, *value.Baseline()); return;
+    }
+  }
+
+  used::SelfAlignment ToUsed<computed::AlignItems, used::SelfAlignment>::operator()(
+    const computed::AlignItems &value, used::SelfAlignment normal,
+    const used::SelfAlignmentContext &context) noexcept
+  {
+    using Kind = computed::AlignItems::Kind;
+    switch (value.Alternative())
+    {
+      case Kind::Positioned:
+        return used::detail::ToSelfAlignment(*value.Positioned(), value.Overflow(), normal, context);
+      case Kind::Normal:   return normal;
+      case Kind::Stretch:  return {used::SelfPosition::Stretch};
+      case Kind::Baseline: return used::detail::ToSelfAlignment(*value.Baseline());
+    }
+    krys_unreachable();
   }
 }

@@ -26,8 +26,8 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include <tuple>
 
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
@@ -143,7 +143,7 @@ namespace krys::web::css::traits
       },
       [&](const specified::TextEmphasisMark &mark) -> Computed
       { return Computed::Shape {.Mark = css::ToComputed<css::computed::TextEmphasisMark>(mark)}; },
-      [&](const SpaceSeparated<std::tuple<specified::TextEmphasisFill, specified::TextEmphasisMark>> &shape)
+      [&](const SpaceSeparated<Tuple<specified::TextEmphasisFill, specified::TextEmphasisMark>> &shape)
         -> Computed
       {
         return Computed::Shape {.Fill = css::ToComputed<css::computed::TextEmphasisFill>(get<0>(shape)),

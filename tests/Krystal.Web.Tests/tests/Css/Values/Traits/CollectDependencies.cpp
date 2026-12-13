@@ -1,16 +1,16 @@
 ﻿#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include <tuple>
 
 namespace krys::web::css::tests
 {
   TEST_CASE("CollectDependencies: what each value adds", "[CSS][Types]")
   {
     auto dependencies = CollectDependencies(
-      SpaceSeparated<std::tuple<keywords::Auto, CustomIdentifier, Maybe<css::specified::ChannelKeyword>>> {
+      SpaceSeparated<Tuple<keywords::Auto, CustomIdentifier, Maybe<css::specified::ChannelKeyword>>> {
         keywords::Auto {}, CustomIdentifier {u8"a"}, null});
     CHECK(dependencies.IsComputationallyIndependent());
 

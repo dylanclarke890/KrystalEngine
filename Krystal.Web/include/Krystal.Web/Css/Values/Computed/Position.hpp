@@ -194,10 +194,10 @@ namespace krys::web::css::traits
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Evaluation<computed::Position, PointF>
+  struct ToUsed<computed::Position, PointF>
   {
     KRYS_NODISCARD PointF operator()(const computed::Position &, SizeF, ZoomFactor) noexcept;
   };

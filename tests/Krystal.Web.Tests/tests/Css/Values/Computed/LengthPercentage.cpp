@@ -131,7 +131,7 @@ namespace krys::web::css::tests
     CHECK(quirky.HasSameType(fixed));
     CHECK(quirky.TryFixed() == css::computed::Length<> {10.0f});
     CHECK(quirky.IsPossiblyPositive());
-    CHECK(Evaluate<float>(quirky, 100.0f, ZoomFactor {1.0f, 1.0f}) == 10.0f);
+    CHECK(css::ToUsed<float>(quirky, 100.0f, ZoomFactor {1.0f, 1.0f}) == 10.0f);
 
     // Only the ends of an animation keep it.
     const QuirkyTestSize quirky20 {css::computed::Length<> {20.0f}, true};
@@ -142,12 +142,12 @@ namespace krys::web::css::tests
 
   TEST_CASE("Style LengthPercentageOrKeyword evaluation", "[Style][LengthPercentage]")
   {
-    CHECK(Evaluate<float>(TestSize {10_css_px}, 100.0f, ZoomFactor {1.0f, 1.0f}) == 10.0f);
-    CHECK(Evaluate<float>(TestSize {50_css_percentage}, 100.0f, ZoomFactor {1.0f, 1.0f}) == 50.0f);
+    CHECK(css::ToUsed<float>(TestSize {10_css_px}, 100.0f, ZoomFactor {1.0f, 1.0f}) == 10.0f);
+    CHECK(css::ToUsed<float>(TestSize {50_css_percentage}, 100.0f, ZoomFactor {1.0f, 1.0f}) == 50.0f);
     CHECK(
-      Evaluate<float>(TestSize {CalcOf(10, 50)}, [] { return 100.0f; }, ZoomFactor {1.0f, 1.0f}) == 60.0f);
-    CHECK(Evaluate<float>(TestSize {css::keywords::Auto {}}, 100.0f, ZoomFactor {1.0f, 1.0f}) == 100.0f);
-    CHECK(Evaluate<LayoutUnit>(TestSize {50_css_percentage}, LayoutUnit(20), ZoomFactor {1.0f, 1.0f})
+      css::ToUsed<float>(TestSize {CalcOf(10, 50)}, [] { return 100.0f; }, ZoomFactor {1.0f, 1.0f}) == 60.0f);
+    CHECK(css::ToUsed<float>(TestSize {css::keywords::Auto {}}, 100.0f, ZoomFactor {1.0f, 1.0f}) == 100.0f);
+    CHECK(css::ToUsed<LayoutUnit>(TestSize {50_css_percentage}, LayoutUnit(20), ZoomFactor {1.0f, 1.0f})
           == LayoutUnit(10));
 
     // Percentages are exact to the layout unit, with keywords or without. The first is too small if 70 is
@@ -155,13 +155,13 @@ namespace krys::web::css::tests
     auto check = [](int32 reference, css::computed::Percentage<css::All, float> percentage, int32 expected)
     {
       const auto length = LayoutUnit::FromRawValue(reference);
-      CHECK(Evaluate<LayoutUnit>(TestSize {percentage}, length, ZoomFactor {1.0f, 1.0f}).RawValue()
+      CHECK(css::ToUsed<LayoutUnit>(TestSize {percentage}, length, ZoomFactor {1.0f, 1.0f}).RawValue()
             == expected);
-      CHECK(
-        Evaluate<LayoutUnit>(css::computed::LengthPercentage<> {percentage}, length, ZoomFactor {1.0f, 1.0f})
-          .RawValue()
-        == expected);
-      CHECK(Evaluate<LayoutUnit>(percentage, length).RawValue() == expected);
+      CHECK(css::ToUsed<LayoutUnit>(css::computed::LengthPercentage<> {percentage}, length,
+                                    ZoomFactor {1.0f, 1.0f})
+              .RawValue()
+            == expected);
+      CHECK(css::ToUsed<LayoutUnit>(percentage, length).RawValue() == expected);
     };
     check(360, 70.0f, 252);
     check(8'500, 66.6f, 5'660);
@@ -173,15 +173,16 @@ namespace krys::web::css::tests
       ++calls;
       return 100.0f;
     };
-    CHECK(Evaluate<float>(TestSize {10_css_px}, getReference, ZoomFactor {1.0f, 1.0f}) == 10.0f);
+    CHECK(css::ToUsed<float>(TestSize {10_css_px}, getReference, ZoomFactor {1.0f, 1.0f}) == 10.0f);
     CHECK(calls == 0);
-    CHECK(Evaluate<float>(TestSize {50_css_percentage}, getReference, ZoomFactor {1.0f, 1.0f}) == 50.0f);
+    CHECK(css::ToUsed<float>(TestSize {50_css_percentage}, getReference, ZoomFactor {1.0f, 1.0f}) == 50.0f);
     CHECK(calls == 1);
 
-    CHECK(
-      EvaluateMinimum<LayoutUnit>(TestSize {css::keywords::Auto {}}, LayoutUnit(100), ZoomFactor {1.0f, 1.0f})
-      == LayoutUnit(0));
-    CHECK(EvaluateMinimum<LayoutUnit>(TestSize {50_css_percentage}, LayoutUnit(100), ZoomFactor {1.0f, 1.0f})
+    CHECK(css::ToUsedKeywordsAsZero<LayoutUnit>(TestSize {css::keywords::Auto {}}, LayoutUnit(100),
+                                                ZoomFactor {1.0f, 1.0f})
+          == LayoutUnit(0));
+    CHECK(css::ToUsedKeywordsAsZero<LayoutUnit>(TestSize {50_css_percentage}, LayoutUnit(100),
+                                                ZoomFactor {1.0f, 1.0f})
           == LayoutUnit(50));
   }
 
@@ -211,11 +212,11 @@ namespace krys::web::css::tests
 
     auto mixed = css::Blend(fixed10, percent40, half);
     REQUIRE(mixed.IsCalculated());
-    CHECK(Evaluate<float>(mixed, 100.0f, ZoomFactor {1.0f, 1.0f}) == 25.0f);
+    CHECK(css::ToUsed<float>(mixed, 100.0f, ZoomFactor {1.0f, 1.0f}) == 25.0f);
 
     auto added = css::Blend(fixed10, percent40, BlendingContext(0.5, false, CompositeOperation::Add));
     REQUIRE(added.IsCalculated());
-    CHECK(Evaluate<float>(added, 100.0f, ZoomFactor {1.0f, 1.0f}) == 50.0f);
+    CHECK(css::ToUsed<float>(added, 100.0f, ZoomFactor {1.0f, 1.0f}) == 50.0f);
   }
 
   TEST_CASE("Style LengthPercentage blending", "[Style][LengthPercentage]")

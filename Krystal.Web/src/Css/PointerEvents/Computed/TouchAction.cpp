@@ -65,15 +65,15 @@ namespace krys::web::css::traits
       [](const specified::TouchActionKeywords &combination) -> computed::TouchAction
       {
         computed::TouchActionValueEnumSet result;
-        if (combination.PanX)
+        if (combination.Get<keywords::PanX>())
         {
           result->Add(TouchActionValue::PanX);
         }
-        if (combination.PanY)
+        if (combination.Get<keywords::PanY>())
         {
           result->Add(TouchActionValue::PanY);
         }
-        if (combination.PinchZoom)
+        if (combination.Get<keywords::PinchZoom>())
         {
           result->Add(TouchActionValue::PinchZoom);
         }

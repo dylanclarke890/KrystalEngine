@@ -50,7 +50,8 @@ namespace krys::web::css::specified
   {
     CSSOMString Specified;
     net::Url Resolved;
-    UrlModifiers Modifiers;
+    /// @brief `<url-modifier>*`: null when there are none.
+    Maybe<UrlModifiers> Modifiers;
 
     /// @brief The absence of a URL (e.g. for `none`).
     KRYS_NODISCARD static Url None() noexcept

@@ -16,6 +16,9 @@ namespace krys::detail_concepts
   struct IsSpecializationOf<Templ<T...>, Templ> : std::true_type
   {
   };
+
+  template <template <typename...> class Templ, typename... T>
+  Templ<T...> SpecializationBaseOf(const Templ<T...> &);
 }
 
 namespace krys
@@ -49,6 +52,9 @@ namespace krys
 
   template <typename T>
   concept IsPointer = std::is_pointer_v<T>;
+
+  template <typename T>
+  concept IsMemberObjectPointer = std::is_member_object_pointer_v<T>;
 
   template <typename T>
   concept IsEnum = std::is_enum_v<T>;
@@ -169,7 +175,7 @@ namespace krys
   concept SameType = std::is_same_v<T, U>;
 
   template <typename T, typename... Types>
-  concept OneOf = std::disjunction_v<std::is_same<T, Types>...>;
+  concept SameAsAnyOf = std::disjunction_v<std::is_same<T, Types>...>;
 
   template <typename T>
   concept Reference = std::is_reference_v<T>;
@@ -226,6 +232,16 @@ namespace krys
   template <typename T, template <typename...> class Templ>
   concept IsSpecializationOf = ::krys::detail_concepts::IsSpecializationOf<remove_cvref_t<T>, Templ>::value;
 
+  /// @brief Whether @p T is a specialization of @p Templ, or a class derived from one.
+  template <typename T, template <typename...> class Templ>
+  concept DerivedFromSpecializationOf =
+    requires(const T &value) { ::krys::detail_concepts::SpecializationBaseOf<Templ>(value); };
+
+  /// @brief The specialization of @p Templ that @p T is, or derives from.
+  template <typename T, template <typename...> class Templ>
+  using SpecializationBase =
+    decltype(::krys::detail_concepts::SpecializationBaseOf<Templ>(std::declval<const T &>()));
+
   template <typename TFrom, typename TTo>
   concept NonDerivedCompatiblePointer = ConvertibleTo<TFrom (*)[], TTo (*)[]>;
 
@@ -260,7 +276,7 @@ namespace krys
     SameType<std::integer_sequence<bool, true, Bs...>, std::integer_sequence<bool, Bs..., true>>;
 
   template <typename T>
-  concept IsChar = OneOf<T, char, schar, uchar, char8, char16, char32, wchar>;
+  concept IsChar = SameAsAnyOf<T, char, schar, uchar, char8, char16, char32, wchar>;
 
   template <typename T>
   concept IsCharOrByte = IsChar<T> || SameType<T, byte>;

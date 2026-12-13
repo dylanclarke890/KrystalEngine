@@ -31,8 +31,9 @@
 #include "Krystal.Web/Css/Values/Generic/SharedFixedList.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
-#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToSpecified.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 

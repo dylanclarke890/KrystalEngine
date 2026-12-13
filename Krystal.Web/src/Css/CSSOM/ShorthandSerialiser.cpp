@@ -1252,11 +1252,13 @@ namespace krys::web::css
       }
       switch (id)
       {
-        case KeywordId::Dense: return flow->Dense.has_value();
+        case KeywordId::Dense: return flow->Get<keywords::Dense>().has_value();
         case KeywordId::Row:
-          return flow->Direction && krys::HoldsAlternative<keywords::Row>(*flow->Direction);
+          return flow->Get<specified::GridAutoFlowDirection>()
+                 && krys::HoldsAlternative<keywords::Row>(*flow->Get<specified::GridAutoFlowDirection>());
         case KeywordId::Column:
-          return flow->Direction && krys::HoldsAlternative<keywords::Column>(*flow->Direction);
+          return flow->Get<specified::GridAutoFlowDirection>()
+                 && krys::HoldsAlternative<keywords::Column>(*flow->Get<specified::GridAutoFlowDirection>());
         default: return false;
       }
     }

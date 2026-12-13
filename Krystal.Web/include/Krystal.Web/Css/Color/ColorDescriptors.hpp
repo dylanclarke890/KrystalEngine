@@ -29,6 +29,7 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourTypes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/TypeList.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
@@ -118,12 +119,12 @@ namespace krys::web::css
     ApplyTypeList<GetStyleColorParseTypeComponentTypeList<Descriptor, Index>, VariantOrSingle>;
 
   /// @brief e.g. for StyleColorParseType<ColorRGBFunction<T>> ->
-  /// std::tuple<Variant<css::Percentage, css::Number, keywords::None>, ...>
+  /// Tuple<Variant<css::Percentage, css::Number, keywords::None>, ...>
   template <typename Descriptor>
-  using StyleColorParseType = std::tuple<GetStyleColorParseTypeComponentResult<Descriptor, 0>,
-                                         GetStyleColorParseTypeComponentResult<Descriptor, 1>,
-                                         GetStyleColorParseTypeComponentResult<Descriptor, 2>,
-                                         Maybe<GetStyleColorParseTypeComponentResult<Descriptor, 3>>>;
+  using StyleColorParseType = Tuple<GetStyleColorParseTypeComponentResult<Descriptor, 0>,
+                                    GetStyleColorParseTypeComponentResult<Descriptor, 1>,
+                                    GetStyleColorParseTypeComponentResult<Descriptor, 2>,
+                                    Maybe<GetStyleColorParseTypeComponentResult<Descriptor, 3>>>;
 
   template <typename Descriptor>
   KRYS_NODISCARD constexpr bool
@@ -155,13 +156,12 @@ namespace krys::web::css
     ApplyTypeList<GetCSSColorParseTypeWithCalcComponentTypeList<Descriptor, Index>, VariantOrSingle>;
 
   /// @brief e.g. for CSSColorParseTypeWithCalc<ColorRGBFunction<T>>
-  /// -> std::tuple<Variant<css::Percentage<>, css::Number<>, keywords::None>, ...>
+  /// -> Tuple<Variant<css::Percentage<>, css::Number<>, keywords::None>, ...>
   template <typename Descriptor>
-  using CSSColorParseTypeWithCalc =
-    std::tuple<GetCSSColorParseTypeWithCalcComponentResult<Descriptor, 0>,
-               GetCSSColorParseTypeWithCalcComponentResult<Descriptor, 1>,
-               GetCSSColorParseTypeWithCalcComponentResult<Descriptor, 2>,
-               Maybe<GetCSSColorParseTypeWithCalcComponentResult<Descriptor, 3>>>;
+  using CSSColorParseTypeWithCalc = Tuple<GetCSSColorParseTypeWithCalcComponentResult<Descriptor, 0>,
+                                          GetCSSColorParseTypeWithCalcComponentResult<Descriptor, 1>,
+                                          GetCSSColorParseTypeWithCalcComponentResult<Descriptor, 2>,
+                                          Maybe<GetCSSColorParseTypeWithCalcComponentResult<Descriptor, 3>>>;
 
   template <typename Descriptor>
   KRYS_NODISCARD bool
@@ -198,13 +198,13 @@ namespace krys::web::css
                   VariantOrSingle>;
 
   // e.g. for CSSColorParseTypeWithCalcAndSymbols<ColorRGBFunction<T>> ->
-  // std::tuple<Variant<css::Percentage<>, css::Number<>, keywords::None, css::ChannelKeyword>, ...>
+  // Tuple<Variant<css::Percentage<>, css::Number<>, keywords::None, css::ChannelKeyword>, ...>
   template <typename Descriptor>
   using CSSColorParseTypeWithCalcAndSymbols =
-    std::tuple<GetCSSColorParseTypeWithCalcAndSymbolsComponentResult<Descriptor, 0>,
-               GetCSSColorParseTypeWithCalcAndSymbolsComponentResult<Descriptor, 1>,
-               GetCSSColorParseTypeWithCalcAndSymbolsComponentResult<Descriptor, 2>,
-               Maybe<GetCSSColorParseTypeWithCalcAndSymbolsComponentResult<Descriptor, 3>>>;
+    Tuple<GetCSSColorParseTypeWithCalcAndSymbolsComponentResult<Descriptor, 0>,
+          GetCSSColorParseTypeWithCalcAndSymbolsComponentResult<Descriptor, 1>,
+          GetCSSColorParseTypeWithCalcAndSymbolsComponentResult<Descriptor, 2>,
+          Maybe<GetCSSColorParseTypeWithCalcAndSymbolsComponentResult<Descriptor, 3>>>;
 
   template <typename Descriptor>
   KRYS_NODISCARD bool ComponentsContainsUnevaluatedCalc(

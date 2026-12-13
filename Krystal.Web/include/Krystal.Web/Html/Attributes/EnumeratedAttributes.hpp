@@ -322,7 +322,7 @@ namespace krys::web::html
     /// (`ReflectEnumerated`'s step 4). Without one, it's null for a `DOMString?` and the empty string for a
     /// `DOMString`.
     /// @see https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#limited-to-only-known-values
-    template <OneOf<DOMString, Maybe<DOMString>> TResult>
+    template <SameAsAnyOf<DOMString, Maybe<DOMString>> TResult>
     KRYS_NODISCARD static TResult ResolveCanonicalKeyword(Maybe<DOMStringView> contentAttributeValue) noexcept
     {
       Maybe<State> state = ResolveState(contentAttributeValue);

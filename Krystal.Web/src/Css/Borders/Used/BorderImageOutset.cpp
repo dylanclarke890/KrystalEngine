@@ -23,7 +23,7 @@ namespace krys::web::css::used
       auto zoom = style.UsedZoomForLength();
       auto width = [&](const auto &lineWidth)
       {
-        return Evaluate<LayoutUnit>(lineWidth, zoom);
+        return css::ToUsed<LayoutUnit>(lineWidth, zoom);
       };
       const auto &outsets = image.Outset.Values;
       return {

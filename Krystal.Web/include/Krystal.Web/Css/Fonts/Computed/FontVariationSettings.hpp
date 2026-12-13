@@ -29,8 +29,8 @@
 #include "Krystal.Web/Css/Fonts/Specified/FontVariationSettings.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
-#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
 
 namespace krys::web

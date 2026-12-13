@@ -1,0 +1,65 @@
+﻿#pragma once
+
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Concepts.hpp"
+#include "Krystal.Core/Move.hpp"
+#include "Krystal.Core/Types/AggregateTuple.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/TypeTraits.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
+#include <cstddef>
+#include <tuple>
+#include <utility>
+
+namespace krys::web::css::specified::detail
+{
+  /// @brief The index of the first of @p Ts that is @p T.
+  template <typename T, typename... Ts>
+  consteval size_t IndexOfPart() noexcept
+  {
+    constexpr bool matches[] = {SameType<T, Ts>...};
+    for (size_t i = 0; i < sizeof...(Ts); ++i)
+    {
+      if (matches[i])
+      {
+        return i;
+      }
+    }
+    return sizeof...(Ts);
+  }
+
+  /// @brief Where a part @p T is parsed to when the parts come in any order: itself if it's a `Maybe` (a `?`
+  /// in the grammar, which can be missing), or else a `Maybe` of it, set once it's found.
+  template <typename T>
+  using AnyOrderSlot = conditional_t<OptionalLike<T>, T, Maybe<T>>;
+
+  /// @brief The value of the slot @p slot that a part was parsed to.
+  template <typename T>
+  KRYS_NODISCARD constexpr T TakeFromSlot(AnyOrderSlot<T> &slot) noexcept
+  {
+    if constexpr (OptionalLike<T>)
+    {
+      return krys::move(slot);
+    }
+    else
+    {
+      return krys::move(*slot);
+    }
+  }
+
+  /// @brief The tuple shape of a combinator @p T, whose parts are its `Parts`.
+  template <typename T>
+  struct PartsShape
+  {
+    constexpr static auto Kind = ShapeKind::Tuple;
+    constexpr static size_t Size =
+      std::tuple_size_v<remove_cvref_t<decltype(std::declval<const T &>().Parts)>>;
+
+    template <size_t I, typename U>
+    KRYS_NODISCARD constexpr static const auto &Get(const U &value) noexcept
+    {
+      return get<I>(value.Parts);
+    }
+  };
+}

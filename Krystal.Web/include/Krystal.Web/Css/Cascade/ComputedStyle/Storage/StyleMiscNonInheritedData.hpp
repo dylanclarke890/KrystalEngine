@@ -87,11 +87,11 @@ namespace krys::web
     css::computed::BoxShadow BoxShadow;
     css::computed::AspectRatio AspectRatio;
 
-    css::computed::AlignContent AlignContent;
     css::computed::AlignItems AlignItems;
+    css::computed::AlignContent AlignContent;
     css::computed::AlignSelf AlignSelf;
-    css::computed::JustifyContent JustifyContent;
     css::computed::JustifyItems JustifyItems;
+    css::computed::JustifyContent JustifyContent;
     css::computed::JustifySelf JustifySelf;
 
     css::computed::ObjectPosition ObjectPosition;

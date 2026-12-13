@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Align/AlignParsing.hpp"
+#include "Krystal.Web/Css/Align/Specified/JustifyContent.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
@@ -32,6 +33,14 @@
 
 namespace krys::web::css::parse_property
 {
+  namespace
+  {
+    KRYS_NODISCARD bool IsBaselinePositionStart(KeywordId keyword) noexcept
+    {
+      return keyword == KeywordId::Baseline || keyword == KeywordId::First || keyword == KeywordId::Last;
+    }
+  }
+
   bool ConsumeAlignShorthand(TokenRange &tokens, PropertyParserState &state,
                              const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {
@@ -39,7 +48,7 @@ namespace krys::web::css::parse_property
     //   <'place-content'> https://drafts.csswg.org/css-align/#propdef-place-content
     //   <'place-items'>   https://drafts.csswg.org/css-align/#propdef-place-items
     //   <'place-self'>    https://drafts.csswg.org/css-align/#propdef-place-self
-    //   <'gap'>           https://drafts.csswg.org/css-align/#propdef-gap
+    //   <'gap'>           https://drafts.csswg.org/css-gaps-1/#propdef-gap
 
     krys_debug_assert(shorthand.Id() == state.CurrentProperty);
     krys_debug_assert(shorthand.Size() == 2);
@@ -53,10 +62,21 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    // If there are no more tokens, that prop2 should use re-use the original tokens. This is the equivalent
-    // of copying and validating prop1.
     if (tokens.IsAtEnd())
     {
+      // An omitted justify-content after a <baseline-position>, which it doesn't take, is start.
+      if (shorthand.Id() == PropertyId::PlaceContent && IsBaselinePositionStart(rangeCopy.Peek().KeywordId()))
+      {
+        using JustifyContentPosition = specified::PositionalAlignment<
+          specified::OneOf<specified::ContentPosition, keywords::Left, keywords::Right>>;
+        result.Add(longhands[0], krys::move(prop1));
+        result.Add(longhands[1], specified::JustifyContent {
+                                   JustifyContentPosition {Maybe<specified::OverflowPosition> {},
+                                                           specified::ContentPosition {keywords::Start {}}}});
+        return true;
+      }
+
+      // The omitted second value is the first, parsed as the second longhand.
       tokens = rangeCopy;
     }
 

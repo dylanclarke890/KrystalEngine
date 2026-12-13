@@ -78,7 +78,7 @@ namespace krys::web
                                            LayoutUnit extent, css::ZoomFactor zoom) noexcept
     {
       return length.SwitchOn([&](const typename TWidthValue::LengthPercentage &value)
-                             { return css::Evaluate<LayoutUnit>(value, extent, zoom); },
+                             { return css::ToUsed<LayoutUnit>(value, extent, zoom); },
                              [&](const typename TWidthValue::Number &value)
                              { return LayoutUnit {value.Value * width.ToFloat()}; },
                              [&](const css::keywords::Auto &) { return slice; });
@@ -106,7 +106,7 @@ namespace krys::web
       return value.SwitchOn([&](const typename TSliceValue::Number &number)
                             { return LayoutUnit(number.Value); },
                             [&](const typename TSliceValue::Percentage &percentage)
-                            { return css::Evaluate<LayoutUnit>(percentage, extent); });
+                            { return css::ToUsed<LayoutUnit>(percentage, extent); });
     }
 
     template <typename TSliceValues>
@@ -291,7 +291,7 @@ namespace krys::web
         ComputeSlices(source, ninePieceImage.Slice, static_cast<int32>(styleImage->ImageScaleFactor()));
       auto destinationSlices =
         ComputeSlices(destination.Size(), ninePieceImage.Width,
-                      css::Evaluate<FloatBoxExtent>(style.BorderWidth(), style.UsedZoomForLength()),
+                      css::ToUsed<FloatBoxExtent>(style.BorderWidth(), style.UsedZoomForLength()),
                       sourceSlices, style.UsedZoomForLength());
 
       ScaleSlicesIfNeeded(destination.Size(), destinationSlices, deviceScaleFactor);

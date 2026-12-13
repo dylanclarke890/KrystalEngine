@@ -24,17 +24,85 @@
  */
 
 #include "Krystal.Web/Css/Align/Computed/AlignSelf.hpp"
-#include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Align/Computed/AlignItems.hpp"
 
-#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
+#include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentSerialisation.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentToComputed.hpp"
 #include "Krystal.Web/Css/Align/Specified/AlignSelf.hpp"
+#include "Krystal.Web/Css/Align/Used/Internals/AlignmentFromComputed.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+
+namespace krys::web::css::computed
+{
+  bool AlignSelf::ResolvesToStretch(const AlignItems &parentItems, bool normalIsStretch) const noexcept
+  {
+    if (IsAuto())
+    {
+      return parentItems.ResolvesToStretch(normalIsStretch);
+    }
+    return IsStretch() || (Positioned() == Position::Normal && normalIsStretch);
+  }
+}
 
 namespace krys::web::css::traits
 {
   computed::AlignSelf ToComputed<computed::AlignSelf>::operator()(const specified::AlignSelf &value) noexcept
   {
-    return computed::ComputedAlignment<computed::AlignSelf>(value);
+    using computed::AlignSelf;
+    return krys::SwitchOn(
+      value, [](keywords::Auto keyword) -> AlignSelf { return keyword; },
+      [](const specified::AlignSelfPosition &value) -> AlignSelf
+      { return computed::detail::ComputedPositioned<AlignSelf>(value); },
+      [](keywords::Stretch keyword) -> AlignSelf { return keyword; },
+      [](const specified::BaselinePosition &value) -> AlignSelf
+      { return {keywords::Baseline {}, computed::detail::ComputedBaselinePreference(value)}; },
+      [](keywords::AnchorCenter keyword) -> AlignSelf { return keyword; });
+  }
+
+  void Serialise<computed::AlignSelf>::operator()(StringBuilder &builder,
+                                                  const computed::AlignSelf &value) noexcept
+  {
+    using Kind = computed::AlignSelf::Kind;
+    switch (value.Alternative())
+    {
+      case Kind::Positioned:
+        computed::detail::SerialisePositioned(builder, *value.Positioned(), value.Overflow());
+        return;
+      case Kind::Auto:         builder.Append(u8"auto"); return;
+      case Kind::Stretch:      builder.Append(u8"stretch"); return;
+      case Kind::Baseline:     computed::detail::SerialiseBaseline(builder, *value.Baseline()); return;
+      case Kind::AnchorCenter: builder.Append(u8"anchor-center"); return;
+    }
+  }
+
+  used::SelfAlignment ToUsed<computed::AlignSelf, used::SelfAlignment>::operator()(
+    const computed::AlignSelf &value, used::SelfAlignment normal,
+    const used::SelfAlignmentContext &context) noexcept
+  {
+    using Kind = computed::AlignSelf::Kind;
+    switch (value.Alternative())
+    {
+      case Kind::Positioned:
+        return used::detail::ToSelfAlignment(*value.Positioned(), value.Overflow(), normal, context);
+      case Kind::Auto:         return normal;
+      case Kind::Stretch:      return {used::SelfPosition::Stretch};
+      case Kind::Baseline:     return used::detail::ToSelfAlignment(*value.Baseline());
+      case Kind::AnchorCenter: return {used::SelfPosition::AnchorCenter};
+    }
+    krys_unreachable();
+  }
+
+  used::SelfAlignment ToUsed<computed::AlignSelf, used::SelfAlignment>::operator()(
+    const computed::AlignSelf &value, const computed::AlignItems &parentItems, used::SelfAlignment normal,
+    const used::SelfAlignmentContext &context) noexcept
+  {
+    if (value.IsAuto())
+    {
+      return css::ToUsed<used::SelfAlignment>(parentItems, normal, context);
+    }
+    return (*this)(value, normal, context);
   }
 }

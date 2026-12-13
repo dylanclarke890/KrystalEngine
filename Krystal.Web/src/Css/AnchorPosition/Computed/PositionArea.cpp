@@ -28,8 +28,8 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
@@ -63,10 +63,10 @@ namespace krys::web::css
     }
   }
 
-  KRYS_NODISCARD static css::computed::ItemPosition Flip(css::computed::ItemPosition alignment) noexcept
+  KRYS_NODISCARD static css::used::SelfPosition Flip(css::used::SelfPosition alignment) noexcept
   {
-    return css::computed::ItemPosition::Start == alignment ? css::computed::ItemPosition::End
-                                                           : css::computed::ItemPosition::Start;
+    return css::used::SelfPosition::Start == alignment ? css::used::SelfPosition::End
+                                                       : css::used::SelfPosition::Start;
   }
 
   KRYS_NODISCARD static KeywordId KeywordForPositionAreaSpan(computed::PositionAreaSpan span) noexcept
@@ -242,21 +242,21 @@ namespace krys::web::css::computed
     return shouldFlip ? FlipPositionAreaTrack(track) : track;
   }
 
-  css::computed::ItemPosition
+  css::used::SelfPosition
     PositionAreaValue::DefaultAlignmentForAxis(BoxAxis physicalAxis, WritingMode containerWritingMode,
                                                WritingMode selfWritingMode) const noexcept
   {
     auto relevantSpan = SpanForAxis(physicalAxis, containerWritingMode, selfWritingMode);
 
-    css::computed::ItemPosition alignment {css::computed::ItemPosition::Start};
+    css::used::SelfPosition alignment {css::used::SelfPosition::Start};
     switch (relevantSpan.Track())
     {
       case PositionAreaTrack::Start:
-      case PositionAreaTrack::SpanStart: alignment = css::computed::ItemPosition::End; break;
+      case PositionAreaTrack::SpanStart: alignment = css::used::SelfPosition::End; break;
       case PositionAreaTrack::End:
-      case PositionAreaTrack::SpanEnd:   alignment = css::computed::ItemPosition::Start; break;
-      case PositionAreaTrack::Center:    return css::computed::ItemPosition::Center;
-      case PositionAreaTrack::SpanAll:   return css::computed::ItemPosition::AnchorCenter;
+      case PositionAreaTrack::SpanEnd:   alignment = css::used::SelfPosition::Start; break;
+      case PositionAreaTrack::Center:    return css::used::SelfPosition::Center;
+      case PositionAreaTrack::SpanAll:   return css::used::SelfPosition::AnchorCenter;
     }
 
     // Remap for self alignment.

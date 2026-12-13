@@ -68,7 +68,7 @@ namespace krys::web::css::specified
     template <typename T>
     using ParseAs = detail::ParseFirstOf<T, Ts...>;
 
-    template <OneOf<Ts...> T>
+    template <SameAsAnyOf<Ts...> T>
     NumericVariant(const T &value) noexcept : _storage {StorageOf(value)}
     {
     }
@@ -76,13 +76,13 @@ namespace krys::web::css::specified
     /// @brief The number that can be made from @p args, such as a literal or a unit and a value, if only one
     /// can.
     template <typename... TArgs>
-    requires(!(sizeof...(TArgs) == 1uz && (OneOf<TArgs, Ts..., NumericVariant> && ...))
+    requires(!(sizeof...(TArgs) == 1uz && (SameAsAnyOf<TArgs, Ts..., NumericVariant> && ...))
              && (static_cast<int>(Numeric<Ts> && ConstructibleFrom<Ts, const TArgs &...>) + ...) == 1)
     NumericVariant(const TArgs &...args) noexcept : _storage {StorageOfNumberFrom(args...)}
     {
     }
 
-    template <OneOf<Ts...>... Us>
+    template <SameAsAnyOf<Ts...>... Us>
     NumericVariant(const Variant<Us...> &value) noexcept
         : _storage {krys::SwitchOn(value, [](const auto &alternative) { return StorageOf(alternative); })}
     {
@@ -91,7 +91,7 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const NumericVariant &) const noexcept = default;
 
     /// @brief The alternative @p T, if it's the one held; otherwise null.
-    template <OneOf<Ts...> T>
+    template <SameAsAnyOf<Ts...> T>
     KRYS_NODISCARD Maybe<T> TryGet() const noexcept
     {
       return HoldsAlternative<T>() ? Maybe<T> {As<T>()} : null;
@@ -99,7 +99,7 @@ namespace krys::web::css::specified
 
     // MARK: Variant-Like Conformance
 
-    template <OneOf<Ts...> T>
+    template <SameAsAnyOf<Ts...> T>
     KRYS_NODISCARD bool HoldsAlternative() const noexcept
     {
       return _storage.Tag() >= FirstTag<T>() && _storage.Tag() < FirstTag<T>() + TagCount<T>();

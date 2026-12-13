@@ -26,9 +26,9 @@
  */
 
 #include "Krystal.Web/Rendering/Grid/GridTrackSizingAlgorithm.hpp"
-#include "Krystal.Web/Css/Align/Computed/ContentDistribution.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/StyleContentAlignmentData.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/GridPositionsResolver.hpp"
@@ -178,7 +178,7 @@ namespace krys::web
     KRYS_NODISCARD LayoutUnit EvaluateTrackLength(const auto &length, Maybe<LayoutUnit> availableSpace,
                                                   css::ZoomFactor zoom) noexcept
     {
-      return css::EvaluateMinimum<LayoutUnit>(length, availableSpace.value_or(0_lu), zoom);
+      return css::ToUsedKeywordsAsZero<LayoutUnit>(length, availableSpace.value_or(0_lu), zoom);
     }
   }
 
@@ -2789,7 +2789,7 @@ namespace krys::web
     auto currentFreeSpace = _strategy->FreeSpaceForStretchAutoTracksStep();
     if (_autoSizedTracksForStretchIndex.empty() || currentFreeSpace <= 0
         || (_renderGrid->ContentAlignment(_direction).Distribution()
-            != css::computed::ContentDistribution::Stretch))
+            != css::used::ContentDistribution::Stretch))
     {
       return;
     }
@@ -2910,8 +2910,8 @@ namespace krys::web
                                                          AvailableSpace(GridTrackSizingDirection::Columns)));
           _renderGrid->SetMarginBeforeForChild(
             const_cast<RenderGrid &>(*subgrid),
-            css::EvaluateMinimum<LayoutUnit>(subgridRowStartMargin, spanSize,
-                                             subgridStyle.UsedZoomForLength()));
+            css::ToUsedKeywordsAsZero<LayoutUnit>(subgridRowStartMargin, spanSize,
+                                                  subgridStyle.UsedZoomForLength()));
         }
       }
     };

@@ -152,9 +152,15 @@ namespace krys::web::css
       }
       case PropertyId::OffsetRotate:
       {
-        if (const auto *rotate = property.TryGet<specified::OffsetRotate>(); rotate && rotate->IsInitial())
+        // The initial value, `auto`, with no angle or a zero one.
+        if (const auto *rotate = property.TryGet<specified::OffsetRotate>())
         {
-          return true;
+          const auto &modifier = rotate->Get<specified::OffsetRotateModifier>();
+          const auto &angle = rotate->Get<specified::Angle<>>();
+          if (modifier && HoldsAlternative<keywords::Auto>(*modifier) && (!angle || angle->IsKnownZero()))
+          {
+            return true;
+          }
         }
         break;
       }

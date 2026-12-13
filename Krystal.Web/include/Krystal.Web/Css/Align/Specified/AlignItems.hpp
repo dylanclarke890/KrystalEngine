@@ -1,14 +1,10 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Align/Specified/BaselinePosition.hpp"
-#include "Krystal.Web/Css/Align/Specified/PositionWithOverflow.hpp"
-#include "Krystal.Web/Css/Align/Specified/SelfPosition.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/BaselinePosition.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/PositionalAlignment.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/SelfPosition.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
@@ -16,21 +12,8 @@ namespace krys::web::css::specified
   // <'align-items'> = normal | stretch | <baseline-position> | <overflow-position>? <self-position>
   // https://drafts.csswg.org/css-align/#propdef-align-items
   struct AlignItems
+      : OneOf<keywords::Normal, keywords::Stretch, BaselinePosition, PositionalAlignment<SelfPosition>>
   {
-    Variant<keywords::Normal, keywords::Stretch, BaselinePosition, PositionWithOverflow<SelfPosition>> Value;
-
-    KRYS_NODISCARD bool operator==(const AlignItems &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(AlignItems, Value);
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::AlignItems> : ParseParts<specified::AlignItems>
-  {
+    using OneOf::OneOf;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::AlignItems);

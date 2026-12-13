@@ -53,7 +53,7 @@ namespace krys::web
     {
       auto color =
         setColorsToBlack ? Colour(Colour::black) : style.ColorResolvingCurrentColor(borderColorProperty);
-      auto evaluatedWidth = css::Evaluate<float>(width, style.UsedZoomForLength());
+      auto evaluatedWidth = css::ToUsed<float>(width, style.UsedZoomForLength());
       auto inflatedWidth = evaluatedWidth ? evaluatedWidth + inflation : evaluatedWidth;
       return BorderEdge(inflatedWidth, color, borderStyle, !setColorsToBlack && isTransparent, isPresent,
                         deviceScaleFactor);
@@ -79,7 +79,7 @@ namespace krys::web
   {
     auto color = style.ColorResolvingCurrentColor(css::PropertyId::OutlineColor);
     auto isTransparent = color.IsValid() && !color.IsVisible();
-    auto size = css::Evaluate<float>(style.OutlineWidth(), style.UsedZoomForLength());
+    auto size = css::ToUsed<float>(style.OutlineWidth(), style.UsedZoomForLength());
     return {BorderEdge {size, color, borderStyle, isTransparent, true, deviceScaleFactor},
             BorderEdge {size, color, borderStyle, isTransparent, true, deviceScaleFactor},
             BorderEdge {size, color, borderStyle, isTransparent, true, deviceScaleFactor},

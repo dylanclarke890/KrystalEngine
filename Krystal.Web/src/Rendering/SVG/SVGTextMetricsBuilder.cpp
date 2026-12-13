@@ -19,6 +19,7 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextMetricsBuilder.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCache.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
@@ -166,9 +167,9 @@ namespace krys::web
     bool ProcessRenderer {false};
   };
 
-  std::tuple<uint32, char32>
-    SVGTextMetricsBuilder::MeasureTextRenderer(RenderSVGInlineText &text, const MeasureTextData &data,
-                                               std::tuple<uint32, char32> state) noexcept
+  Tuple<uint32, char32> SVGTextMetricsBuilder::MeasureTextRenderer(RenderSVGInlineText &text,
+                                                                   const MeasureTextData &data,
+                                                                   Tuple<uint32, char32> state) noexcept
   {
     SVGTextLayoutAttributes *attributes = text.LayoutAttributes();
     krys_debug_assert(attributes);
@@ -246,7 +247,7 @@ namespace krys::web
           i += characterLength;
         }
 
-        return std::tuple {valueListPosition + characterIndex - skippedCharacters, lastCharacter};
+        return Tuple {valueListPosition + characterIndex - skippedCharacters, lastCharacter};
       }
     }
 
@@ -261,10 +262,10 @@ namespace krys::web
   }
 
   template <typename TIterator>
-  std::tuple<uint32, char32>
+  Tuple<uint32, char32>
     SVGTextMetricsBuilder::MeasureTextRendererWithIterator(TIterator &iterator, RenderSVGInlineText &text,
                                                            const MeasureTextData &data,
-                                                           std::tuple<uint32, char32> state) noexcept
+                                                           Tuple<uint32, char32> state) noexcept
   {
     auto [valueListPosition, lastCharacter] = state;
     bool preserveWhiteSpace =
@@ -307,7 +308,7 @@ namespace krys::web
       lastCharacter = currentCharacter;
     }
 
-    return std::tuple {valueListPosition + characterIndex - skippedCharacters, lastCharacter};
+    return Tuple {valueListPosition + characterIndex - skippedCharacters, lastCharacter};
   }
 
   void SVGTextMetricsBuilder::WalkTree(RenderElement &start, RenderSVGInlineText *stopAtLeaf,
@@ -322,7 +323,7 @@ namespace krys::web
       {
         data.ProcessRenderer = !stopAtLeaf || stopAtLeaf == text;
         std::tie(valueListPosition, lastCharacter) =
-          MeasureTextRenderer(*text, data, std::tuple {valueListPosition, lastCharacter});
+          MeasureTextRenderer(*text, data, Tuple {valueListPosition, lastCharacter});
         if (stopAtLeaf && stopAtLeaf == text)
         {
           return;

@@ -1,15 +1,11 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Align/Specified/BaselinePosition.hpp"
-#include "Krystal.Web/Css/Align/Specified/ContentDistribution.hpp"
-#include "Krystal.Web/Css/Align/Specified/ContentPosition.hpp"
-#include "Krystal.Web/Css/Align/Specified/PositionWithOverflow.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/BaselinePosition.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/ContentDistribution.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/PositionalAlignment.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
@@ -18,22 +14,8 @@ namespace krys::web::css::specified
   //                     | <overflow-position>? <content-position>
   // https://drafts.csswg.org/css-align/#propdef-align-content
   struct AlignContent
+      : OneOf<keywords::Normal, BaselinePosition, ContentDistribution, PositionalAlignment<ContentPosition>>
   {
-    Variant<keywords::Normal, BaselinePosition, ContentDistribution, PositionWithOverflow<ContentPosition>>
-      Value;
-
-    KRYS_NODISCARD bool operator==(const AlignContent &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(AlignContent, Value);
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::AlignContent> : ParseParts<specified::AlignContent>
-  {
+    using OneOf::OneOf;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::AlignContent);

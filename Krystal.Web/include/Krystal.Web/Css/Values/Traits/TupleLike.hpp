@@ -25,18 +25,20 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
-#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToSpecified.hpp"
 #include "Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp"
 #include <array>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -52,15 +54,16 @@ namespace krys::web::css
 {
   /// @brief Whether a type is handled part by part, with a fixed number of them. Types that
   /// set it need `get` and the standard tuple traits.
-  /// @note The `KRYS_DEFINE_*_TUPLE_LIKE_CONFORMANCE` macros set it.
+  /// @note The `KRYS_DEFINE_*_TUPLE_LIKE_CONFORMANCE` macros set it. New types specialise `traits::Shape`
+  /// with a `TupleShape` instead, which needs neither.
   template <typename>
   constexpr bool TreatAsTupleLike = false;
 
   template <typename T>
-  concept TupleLike = TreatAsTupleLike<T>;
+  concept TupleLike = TreatAsTupleLike<T> || ShapeOf<T> == ShapeKind::Tuple;
 
   template <typename... Ts>
-  constexpr inline bool TreatAsTupleLike<std::tuple<Ts...>> = true;
+  constexpr inline bool TreatAsTupleLike<Tuple<Ts...>> = true;
 
   template <typename T, size_t N>
   constexpr inline bool TreatAsTupleLike<std::array<T, N>> = true;
@@ -92,47 +95,48 @@ namespace krys::web::css
         Serialise(builder, element, context...);
       });
 
-    krys::apply([&](const auto &...x) { (..., caller(x)); }, value);
+    ApplyToParts([&](const auto &...x) { (..., caller(x)); }, value);
   }
 
   template <typename TTuple, typename... TContext>
   void SerialiseOnTupleLikeCoalescing(StringBuilder &builder, const TTuple &value, CSSOMStringView separator,
                                       TContext &&...context) noexcept
   {
-    if constexpr (std::tuple_size_v<TTuple> == 2)
+    if constexpr (PartCount<TTuple> == 2)
     {
-      if (get<0>(value) != get<1>(value))
+      if (GetPart<0>(value) != GetPart<1>(value))
       {
-        SerialiseOnTupleLike(builder, std::tuple {get<0>(value), get<1>(value)}, separator,
+        SerialiseOnTupleLike(builder, Tuple {GetPart<0>(value), GetPart<1>(value)}, separator,
                              std::forward<TContext>(context)...);
         return;
       }
 
-      Serialise(builder, get<0>(value), std::forward<TContext>(context)...);
+      Serialise(builder, GetPart<0>(value), std::forward<TContext>(context)...);
     }
-    else if constexpr (std::tuple_size_v<TTuple> == 4)
+    else if constexpr (PartCount<TTuple> == 4)
     {
-      if (get<3>(value) != get<1>(value))
+      if (GetPart<3>(value) != GetPart<1>(value))
       {
-        SerialiseOnTupleLike(builder, std::tuple {get<0>(value), get<1>(value), get<2>(value), get<3>(value)},
+        SerialiseOnTupleLike(
+          builder, Tuple {GetPart<0>(value), GetPart<1>(value), GetPart<2>(value), GetPart<3>(value)},
+          separator, std::forward<TContext>(context)...);
+        return;
+      }
+
+      if (GetPart<2>(value) != GetPart<0>(value))
+      {
+        SerialiseOnTupleLike(builder, Tuple {GetPart<0>(value), GetPart<1>(value), GetPart<2>(value)},
                              separator, std::forward<TContext>(context)...);
         return;
       }
 
-      if (get<2>(value) != get<0>(value))
+      if (GetPart<1>(value) != GetPart<0>(value))
       {
-        SerialiseOnTupleLike(builder, std::tuple {get<0>(value), get<1>(value), get<2>(value)}, separator,
+        SerialiseOnTupleLike(builder, Tuple {GetPart<0>(value), GetPart<1>(value)}, separator,
                              std::forward<TContext>(context)...);
         return;
       }
-
-      if (get<1>(value) != get<0>(value))
-      {
-        SerialiseOnTupleLike(builder, std::tuple {get<0>(value), get<1>(value)}, separator,
-                             std::forward<TContext>(context)...);
-        return;
-      }
-      Serialise(builder, get<0>(value), std::forward<TContext>(context)...);
+      Serialise(builder, GetPart<0>(value), std::forward<TContext>(context)...);
     }
   }
 
@@ -146,10 +150,9 @@ namespace krys::web::css
       template <typename... TContext>
       void operator()(StringBuilder &builder, const T &value, TContext &&...context) noexcept
       {
-        static_assert(std::tuple_size_v<T> == 1uz,
+        static_assert(PartCount<T> == 1uz,
                       "A value with several parts needs a trait that says what's between them");
-        using std::get;
-        css::Serialise(builder, get<0>(value), std::forward<TContext>(context)...);
+        css::Serialise(builder, GetPart<0>(value), std::forward<TContext>(context)...);
       }
     };
 
@@ -158,7 +161,8 @@ namespace krys::web::css
     {
       void operator()(ComputedStyleDependencies &dependencies, const T &value) noexcept
       {
-        krys::apply([&](const auto &...part) { (..., css::CollectDependencies(dependencies, part)); }, value);
+        ApplyToParts([&](const auto &...part) { (..., css::CollectDependencies(dependencies, part)); },
+                     value);
       }
     };
 
@@ -167,8 +171,8 @@ namespace krys::web::css
     {
       KRYS_NODISCARD bool operator()(const T &value) const noexcept
       {
-        return krys::apply([](const auto &...part) { return (css::MayDependOnBaseUrlIn(part) || ...); },
-                           value);
+        return ApplyToParts([](const auto &...part) { return (css::MayDependOnBaseUrlIn(part) || ...); },
+                            value);
       }
     };
 
@@ -178,8 +182,8 @@ namespace krys::web::css
       KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
                                      const T &value) const noexcept
       {
-        return krys::apply([&](const auto &...part)
-                           { return (css::TraverseSubresourcesIn(handler, part) || ...); }, value);
+        return ApplyToParts([&](const auto &...part)
+                            { return (css::TraverseSubresourcesIn(handler, part) || ...); }, value);
       }
     };
   }
@@ -191,7 +195,7 @@ namespace krys::web::css
     {
       if constexpr (TupleLike<TValue>)
       {
-        return std::tuple_size_v<TValue> == std::tuple_size_v<T>;
+        return PartCount<TValue> == PartCount<T>;
       }
       else
       {
@@ -209,9 +213,8 @@ namespace krys::web::css
     {
       return [&]<size_t... I>(std::index_sequence<I...>)
       {
-        using std::get;
-        return (predicate(get<I>(from), get<I>(to)) && ...);
-      }(std::make_index_sequence<std::tuple_size_v<T>> {});
+        return (predicate(GetPart<I>(from), GetPart<I>(to)) && ...);
+      }(std::make_index_sequence<PartCount<T>> {});
     }
 
     /// @brief Converts part by part, or for a wrapper, from the value it wraps.
@@ -225,16 +228,13 @@ namespace krys::web::css
         {
           return [&]<size_t... I>(std::index_sequence<I...>)
           {
-            using std::get;
-            return T {
-              Convert<TConversion, remove_cvref_t<std::tuple_element_t<I, T>>>(get<I>(value), context...)...};
-          }(std::make_index_sequence<std::tuple_size_v<T>> {});
+            return T {Convert<TConversion, remove_cvref_t<PartType<I, T>>>(GetPart<I>(value), context...)...};
+          }(std::make_index_sequence<PartCount<T>> {});
         }
         else
         {
-          static_assert(std::tuple_size_v<T> == 1uz,
-                        "Only wrappers convert from a value without their parts");
-          return T {Convert<TConversion, remove_cvref_t<std::tuple_element_t<0, T>>>(value, context...)};
+          static_assert(PartCount<T> == 1uz, "Only wrappers convert from a value without their parts");
+          return T {Convert<TConversion, remove_cvref_t<PartType<0, T>>>(value, context...)};
         }
       }
     };
@@ -284,9 +284,8 @@ namespace krys::web::css
       {
         return [&]<size_t... I>(std::index_sequence<I...>)
         {
-          using std::get;
-          return T {css::Blend(get<I>(from), get<I>(to), context)...};
-        }(std::make_index_sequence<std::tuple_size_v<T>> {});
+          return T {css::Blend(GetPart<I>(from), GetPart<I>(to), context)...};
+        }(std::make_index_sequence<PartCount<T>> {});
       }
     };
   }

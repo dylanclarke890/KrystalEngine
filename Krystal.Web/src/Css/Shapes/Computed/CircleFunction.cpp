@@ -63,7 +63,7 @@ namespace krys::web::css
   KRYS_NODISCARD PointF ResolvePosition(const computed::Circle &value, SizeF boxSize,
                                         ZoomFactor zoom) noexcept
   {
-    return value.Position ? Evaluate<PointF>(*value.Position, boxSize, zoom)
+    return value.Position ? css::ToUsed<PointF>(*value.Position, boxSize, zoom)
                           : PointF {boxSize.Width() / 2, boxSize.Height() / 2};
   }
 
@@ -72,7 +72,7 @@ namespace krys::web::css
   {
     return krys::SwitchOn(
       value.Radius, [&](const computed::Circle::Length &length) -> float
-      { return Evaluate<float>(length, boxSize.DiagonalLength() / std::numbers::sqrt2_v<float>, zoom); },
+      { return css::ToUsed<float>(length, boxSize.DiagonalLength() / std::numbers::sqrt2_v<float>, zoom); },
       [&](const computed::Circle::Extent &extent) -> float
       {
         switch (extent)

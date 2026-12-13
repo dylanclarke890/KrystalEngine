@@ -37,7 +37,7 @@
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/StyleSelfAlignmentData.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Text/Computed/ContentLanguage.hpp"
@@ -308,7 +308,7 @@ namespace krys::web::css
     auto fontSize = fontCascade.Size();
 
     auto newLetterSpacing =
-      Evaluate<float>(_inheritedData->FontData->LetterSpacing, fontSize, UsedZoomForLength());
+      css::ToUsed<float>(_inheritedData->FontData->LetterSpacing, fontSize, UsedZoomForLength());
 
     if (newLetterSpacing != fontCascade.LetterSpacing())
     {
@@ -335,7 +335,7 @@ namespace krys::web::css
     auto fontSize = fontCascade.Size();
 
     auto newLetterSpacing =
-      Evaluate<float>(_inheritedData->FontData->LetterSpacing, fontSize, UsedZoomForLength());
+      css::ToUsed<float>(_inheritedData->FontData->LetterSpacing, fontSize, UsedZoomForLength());
 
     if (newLetterSpacing != fontCascade.LetterSpacing())
     {
@@ -362,7 +362,7 @@ namespace krys::web::css
     auto fontSize = fontCascade.Size();
 
     auto newWordSpacing =
-      Evaluate<float>(_inheritedData->FontData->WordSpacing, fontSize, UsedZoomForLength());
+      css::ToUsed<float>(_inheritedData->FontData->WordSpacing, fontSize, UsedZoomForLength());
 
     if (newWordSpacing != fontCascade.WordSpacing())
     {

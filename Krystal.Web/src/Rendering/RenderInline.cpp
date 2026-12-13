@@ -209,7 +209,7 @@ namespace krys::web
                                             const css::computed::MarginEdge &margin,
                                             const css::ZoomFactor &zoomFactor) noexcept
     {
-      return css::EvaluateMinimum<LayoutUnit>(
+      return css::ToUsedKeywordsAsZero<LayoutUnit>(
         margin,
         [&] { return std::max<LayoutUnit>(0_lu, renderer->ContainingBlock()->ContentBoxLogicalWidth()); },
         zoomFactor);

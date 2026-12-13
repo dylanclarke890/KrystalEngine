@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Values/Computed/DimensionPercentageVariant.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
-#include "Krystal.Web/Css/Values/Traits/Evaluation.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToUsed.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include <type_traits>
@@ -139,67 +139,49 @@ namespace krys::web::css
     }
   }
 
-  /// @brief Takes the length that percentages are of, or a function for it. It's the result for keywords.
-  template <computed::LengthPercentageValue T, typename Result>
-  struct Evaluation<T, Result>
+  namespace traits
   {
-    template <typename F, typename TZoom>
-    requires InvocableReturns<Result, const F &>
-    KRYS_NODISCARD Result operator()(const T &value, const F &reference, TZoom zoom) noexcept
-    requires(requires(const typename T::Fixed &fixed) { fixed.ResolveZoom(zoom); })
+    /// @brief Takes the length that percentages are of, or a function for it. It's the result for keywords,
+    /// which `KeywordsAsZero` makes 0 instead.
+    template <computed::LengthPercentageValue T, typename Result>
+    struct ToUsed<T, Result>
     {
-      return detail_length_percentage::Evaluate<Result>(value, reference, zoom, reference);
-    }
-
-    template <typename TZoom>
-    KRYS_NODISCARD Result operator()(const T &value, Result reference, TZoom zoom) noexcept
-    requires(requires(const typename T::Fixed &fixed) { fixed.ResolveZoom(zoom); })
-    {
-      auto getReference = [&]
+      template <typename F, typename TZoom>
+      requires InvocableReturns<Result, const F &>
+      KRYS_NODISCARD Result operator()(const T &value, const F &reference, TZoom zoom) noexcept
+      requires(requires(const typename T::Fixed &fixed) { fixed.ResolveZoom(zoom); })
       {
-        return reference;
-      };
-      return detail_length_percentage::Evaluate<Result>(value, getReference, zoom, getReference);
-    }
-  };
+        return detail_length_percentage::Evaluate<Result>(value, reference, zoom, reference);
+      }
 
-  template <typename, typename>
-  struct MinimumEvaluation;
+      template <typename TZoom>
+      KRYS_NODISCARD Result operator()(const T &value, Result reference, TZoom zoom) noexcept
+      requires(requires(const typename T::Fixed &fixed) { fixed.ResolveZoom(zoom); })
+      {
+        auto getReference = [&]
+        {
+          return reference;
+        };
+        return detail_length_percentage::Evaluate<Result>(value, getReference, zoom, getReference);
+      }
 
-  template <typename Result>
-  struct EvaluationMinimumInvoker
-  {
-    template <typename StyleType, typename Reference, typename Zoom>
-    KRYS_NODISCARD decltype(auto) operator()(const StyleType &value, Reference &&reference,
-                                             Zoom &&zoom) const noexcept
-    {
-      return MinimumEvaluation<StyleType, Result> {}(value, std::forward<Reference>(reference),
-                                                     std::forward<Zoom>(zoom));
-    }
-  };
+      /// @brief The same, but 0 for keywords.
+      template <typename F, typename TZoom>
+      requires InvocableReturns<Result, const F &>
+      KRYS_NODISCARD Result KeywordsAsZero(const T &value, const F &reference, TZoom zoom) noexcept
+      requires(requires(const typename T::Fixed &fixed) { fixed.ResolveZoom(zoom); })
+      {
+        return detail_length_percentage::Evaluate<LayoutUnit>(value, reference, zoom,
+                                                              [] { return LayoutUnit(0); });
+      }
 
-  template <typename Result>
-  constexpr EvaluationMinimumInvoker<Result> EvaluateMinimum {};
-
-  /// @brief The same as `Evaluation`, but 0 for keywords.
-  template <computed::LengthPercentageValue T, typename Result>
-  struct MinimumEvaluation<T, Result>
-  {
-    template <typename F, typename TZoom>
-    requires InvocableReturns<Result, const F &>
-    KRYS_NODISCARD Result operator()(const T &value, const F &reference, TZoom zoom) noexcept
-    requires(requires(const typename T::Fixed &fixed) { fixed.ResolveZoom(zoom); })
-    {
-      return detail_length_percentage::Evaluate<LayoutUnit>(value, reference, zoom,
-                                                            [] { return LayoutUnit(0); });
-    }
-
-    template <typename TZoom>
-    KRYS_NODISCARD Result operator()(const T &value, Result reference, TZoom zoom) noexcept
-    requires(requires(const typename T::Fixed &fixed) { fixed.ResolveZoom(zoom); })
-    {
-      return detail_length_percentage::Evaluate<LayoutUnit>(
-        value, [&] { return LayoutUnit(reference); }, zoom, [] { return LayoutUnit(0); });
-    }
-  };
+      template <typename TZoom>
+      KRYS_NODISCARD Result KeywordsAsZero(const T &value, Result reference, TZoom zoom) noexcept
+      requires(requires(const typename T::Fixed &fixed) { fixed.ResolveZoom(zoom); })
+      {
+        return detail_length_percentage::Evaluate<LayoutUnit>(
+          value, [&] { return LayoutUnit(reference); }, zoom, [] { return LayoutUnit(0); });
+      }
+    };
+  }
 }

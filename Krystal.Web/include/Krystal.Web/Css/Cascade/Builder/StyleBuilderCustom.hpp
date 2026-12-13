@@ -666,8 +666,9 @@ namespace krys::web::css
         builderState.SetFontDescriptionIsAbsoluteSize(parentIsAbsoluteSize
                                                       || !IsRelativeToParentFontSize(length));
         // The font size is computed without the zoom, which the font gets when it's used.
-        return Evaluate<float>(ToComputed(length, builderState.CssToLengthConversionData().CopyForFontSize()),
-                               parentSize, ZoomFactor {1.0f, 1.0f});
+        return css::ToUsed<float>(
+          ToComputed(length, builderState.CssToLengthConversionData().CopyForFontSize()), parentSize,
+          ZoomFactor {1.0f, 1.0f});
       });
 
     if (size < 0)

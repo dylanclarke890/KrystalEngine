@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/Backgrounds/Computed/BackgroundsQueries.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Borders/Used/BorderImageOutset.hpp"
@@ -1397,8 +1397,8 @@ namespace krys::web
 
     if (IsFloating())
     {
-      marginStart = css::EvaluateMinimum<LayoutUnit>(marginStartLength, containerWidth, zoomFactor);
-      marginEnd = css::EvaluateMinimum<LayoutUnit>(marginEndLength, containerWidth, zoomFactor);
+      marginStart = css::ToUsedKeywordsAsZero<LayoutUnit>(marginStartLength, containerWidth, zoomFactor);
+      marginEnd = css::ToUsedKeywordsAsZero<LayoutUnit>(marginEndLength, containerWidth, zoomFactor);
       return;
     }
 
@@ -1407,10 +1407,10 @@ namespace krys::web
       // Inline blocks/tables don't have their margins increased.
       marginStart = ComputeOrTrimInlineMargin(
         containingBlock, css::computed::MarginTrimSide::InlineStart,
-        [&] { return css::EvaluateMinimum<LayoutUnit>(marginStartLength, containerWidth, zoomFactor); });
+        [&] { return css::ToUsedKeywordsAsZero<LayoutUnit>(marginStartLength, containerWidth, zoomFactor); });
       marginEnd = ComputeOrTrimInlineMargin(
         containingBlock, css::computed::MarginTrimSide::InlineStart,
-        [&] { return css::EvaluateMinimum<LayoutUnit>(marginEndLength, containerWidth, zoomFactor); });
+        [&] { return css::ToUsedKeywordsAsZero<LayoutUnit>(marginEndLength, containerWidth, zoomFactor); });
       return;
     }
 
@@ -1456,10 +1456,10 @@ namespace krys::web
           containingBlock, css::computed::MarginTrimSide::InlineStart,
           [&]
           {
-            auto marginStartWidth =
-              css::EvaluateMinimum<LayoutUnit>(marginStartLength, containerWidthForMarginAuto, zoomFactor);
+            auto marginStartWidth = css::ToUsedKeywordsAsZero<LayoutUnit>(
+              marginStartLength, containerWidthForMarginAuto, zoomFactor);
             auto marginEndWidth =
-              css::EvaluateMinimum<LayoutUnit>(marginEndLength, containerWidthForMarginAuto, zoomFactor);
+              css::ToUsedKeywordsAsZero<LayoutUnit>(marginEndLength, containerWidthForMarginAuto, zoomFactor);
             auto centeredMarginBoxStart = std::max<LayoutUnit>(
               0_lu, (containerWidthForMarginAuto - childWidth - marginStartWidth - marginEndWidth) / 2);
             return centeredMarginBoxStart + marginStartWidth;
@@ -1469,7 +1469,7 @@ namespace krys::web
           [&]
           {
             auto marginEndWidth =
-              css::EvaluateMinimum<LayoutUnit>(marginEndLength, containerWidthForMarginAuto, zoomFactor);
+              css::ToUsedKeywordsAsZero<LayoutUnit>(marginEndLength, containerWidthForMarginAuto, zoomFactor);
             return containerWidthForMarginAuto - childWidth - marginStart + marginEndWidth;
           });
         return true;
@@ -1478,7 +1478,7 @@ namespace krys::web
       // Case Two: The object is being pushed to the start of the containing block's available logical width.
       if (marginEndLength.IsAuto() && childWidth < containerWidthForMarginAuto)
       {
-        marginStart = css::Evaluate<LayoutUnit>(marginStartLength, containerWidthForMarginAuto, zoomFactor);
+        marginStart = css::ToUsed<LayoutUnit>(marginStartLength, containerWidthForMarginAuto, zoomFactor);
         marginEnd = containerWidthForMarginAuto - childWidth - marginStart;
         return true;
       }
@@ -1493,8 +1493,8 @@ namespace krys::web
       if ((marginStartLength.IsAuto() || pushToEndFromTextAlign) && childWidth < containerWidthForMarginAuto)
       {
         marginEnd = ComputeOrTrimInlineMargin(
-          containingBlock, css::computed::MarginTrimSide::InlineEnd, [&]
-          { return css::Evaluate<LayoutUnit>(marginEndLength, containerWidthForMarginAuto, zoomFactor); });
+          containingBlock, css::computed::MarginTrimSide::InlineEnd,
+          [&] { return css::ToUsed<LayoutUnit>(marginEndLength, containerWidthForMarginAuto, zoomFactor); });
         marginStart =
           ComputeOrTrimInlineMargin(containingBlock, css::computed::MarginTrimSide::InlineStart,
                                     [&] { return containerWidthForMarginAuto - childWidth - marginEnd; });
@@ -1511,10 +1511,10 @@ namespace krys::web
     // case auto margins will just turn into 0.
     marginStart = ComputeOrTrimInlineMargin(
       containingBlock, css::computed::MarginTrimSide::InlineStart,
-      [&] { return css::EvaluateMinimum<LayoutUnit>(marginStartLength, containerWidth, zoomFactor); });
+      [&] { return css::ToUsedKeywordsAsZero<LayoutUnit>(marginStartLength, containerWidth, zoomFactor); });
     marginEnd = ComputeOrTrimInlineMargin(
       containingBlock, css::computed::MarginTrimSide::InlineEnd,
-      [&] { return css::EvaluateMinimum<LayoutUnit>(marginEndLength, containerWidth, zoomFactor); });
+      [&] { return css::ToUsedKeywordsAsZero<LayoutUnit>(marginEndLength, containerWidth, zoomFactor); });
   }
 
   void RenderBox::ComputeBlockDirectionMargins(const RenderBlock &containingBlock, LayoutUnit &marginBefore,
@@ -1565,11 +1565,12 @@ namespace krys::web
     }
 
     return marginSide == css::computed::MarginTrimSide::BlockStart
-             ? css::EvaluateMinimum<LayoutUnit>(
+             ? css::ToUsedKeywordsAsZero<LayoutUnit>(
                  Style().MarginBefore(containingBlock.Style().GetWritingMode()), availableSpace,
                  Style().UsedZoomForLength())
-             : css::EvaluateMinimum<LayoutUnit>(Style().MarginAfter(containingBlock.Style().GetWritingMode()),
-                                                availableSpace, Style().UsedZoomForLength());
+             : css::ToUsedKeywordsAsZero<LayoutUnit>(
+                 Style().MarginAfter(containingBlock.Style().GetWritingMode()), availableSpace,
+                 Style().UsedZoomForLength());
   }
 
 #pragma endregion
@@ -1758,7 +1759,7 @@ namespace krys::web
     const css::computed::Length<css::NonNegative> &logicalWidth) const noexcept
   {
     return AdjustBorderBoxLogicalWidthForBoxSizing(
-      css::Evaluate<LayoutUnit>(logicalWidth, Style().UsedZoomForLength()));
+      css::ToUsed<LayoutUnit>(logicalWidth, Style().UsedZoomForLength()));
   }
 
   LayoutUnit
@@ -1786,7 +1787,7 @@ namespace krys::web
     const css::computed::Length<css::NonNegative> &logicalWidth) const noexcept
   {
     return AdjustContentBoxLogicalWidthForBoxSizing(
-      css::Evaluate<LayoutUnit>(logicalWidth, Style().UsedZoomForLength()));
+      css::ToUsed<LayoutUnit>(logicalWidth, Style().UsedZoomForLength()));
   }
 
   LayoutUnit
@@ -1999,9 +2000,8 @@ namespace krys::web
           percentageLogicalMaxHeight && percentageLogicalHeight)
       {
         auto availableLogicalHeight = logicalHeight / percentageLogicalHeight->Value * 100;
-        logicalHeight =
-          std::min(logicalHeight, css::Evaluate<LayoutUnit>(*percentageLogicalMaxHeight,
-                                                            LayoutUnit(availableLogicalHeight)));
+        logicalHeight = std::min(logicalHeight, css::ToUsed<LayoutUnit>(*percentageLogicalMaxHeight,
+                                                                        LayoutUnit(availableLogicalHeight)));
       }
       else
       {
@@ -2018,8 +2018,8 @@ namespace krys::web
         percentageLogicalMinHeight && percentageLogicalHeight)
     {
       auto availableLogicalHeight = logicalHeight / percentageLogicalHeight->Value * 100;
-      logicalHeight = std::max(logicalHeight, css::Evaluate<LayoutUnit>(*percentageLogicalMinHeight,
-                                                                        LayoutUnit(availableLogicalHeight)));
+      logicalHeight = std::max(logicalHeight, css::ToUsed<LayoutUnit>(*percentageLogicalMinHeight,
+                                                                      LayoutUnit(availableLogicalHeight)));
     }
     else
     {
@@ -2291,9 +2291,9 @@ namespace krys::web
     if (IsInline() && Is<RenderReplaced>(*this))
     {
       // just calculate margins
-      computedValues.Margins.Start = css::EvaluateMinimum<LayoutUnit>(
+      computedValues.Margins.Start = css::ToUsedKeywordsAsZero<LayoutUnit>(
         styleToUse.MarginStart(), containerLogicalWidth, styleToUse.UsedZoomForLength());
-      computedValues.Margins.End = css::EvaluateMinimum<LayoutUnit>(
+      computedValues.Margins.End = css::ToUsedKeywordsAsZero<LayoutUnit>(
         styleToUse.MarginEnd(), containerLogicalWidth, styleToUse.UsedZoomForLength());
       if (treatAsReplaced)
       {
@@ -2340,15 +2340,15 @@ namespace krys::web
         containingBlock, css::computed::MarginTrimSide::BlockStart,
         [&]
         {
-          return css::EvaluateMinimum<LayoutUnit>(styleToUse.MarginStart(), containerLogicalWidth,
-                                                  styleToUse.UsedZoomForLength());
+          return css::ToUsedKeywordsAsZero<LayoutUnit>(styleToUse.MarginStart(), containerLogicalWidth,
+                                                       styleToUse.UsedZoomForLength());
         });
       computedValues.Margins.End = ComputeOrTrimInlineMargin(
         containingBlock, css::computed::MarginTrimSide::BlockEnd,
         [&]
         {
-          return css::EvaluateMinimum<LayoutUnit>(styleToUse.MarginEnd(), containerLogicalWidth,
-                                                  styleToUse.UsedZoomForLength());
+          return css::ToUsedKeywordsAsZero<LayoutUnit>(styleToUse.MarginEnd(), containerLogicalWidth,
+                                                       styleToUse.UsedZoomForLength());
         });
     }
     else
@@ -2432,14 +2432,14 @@ namespace krys::web
     marginStart = ComputeOrTrimInlineMargin(*container, css::computed::MarginTrimSide::InlineStart,
                                             [&]
                                             {
-                                              return css::EvaluateMinimum<LayoutUnit>(
+                                              return css::ToUsedKeywordsAsZero<LayoutUnit>(
                                                 marginStartLength, availableSizeForResolvingMargin,
                                                 Style().UsedZoomForLength());
                                             });
     marginEnd = ComputeOrTrimInlineMargin(*container, css::computed::MarginTrimSide::InlineEnd,
                                           [&]
                                           {
-                                            return css::EvaluateMinimum<LayoutUnit>(
+                                            return css::ToUsedKeywordsAsZero<LayoutUnit>(
                                               marginEndLength, availableSizeForResolvingMargin,
                                               Style().UsedZoomForLength());
                                           });
@@ -2577,7 +2577,7 @@ namespace krys::web
       // FIXME: If the containing block flow is perpendicular to our direction we need to use the available
       // logical height instead.
       return AdjustBorderBoxLogicalWidthForBoxSizing(
-        css::Evaluate<LayoutUnit>(logicalWidth, availableLogicalWidth, Style().UsedZoomForLength()));
+        css::ToUsed<LayoutUnit>(logicalWidth, availableLogicalWidth, Style().UsedZoomForLength()));
     }
 
     if (logicalWidth.IsIntrinsic())
@@ -2646,15 +2646,9 @@ namespace krys::web
       return false;
     }
 
-    auto normalBehavior = ContainingBlock()->SelfAlignmentNormalBehavior();
-
-    if (!Style().AlignSelf().IsAuto())
-    {
-      return Style().AlignSelf().Resolve(StyleSelfAlignmentData {normalBehavior}).Position()
-             == css::computed::ItemPosition::Stretch;
-    }
-    return parentStyle.AlignItems().Resolve(StyleSelfAlignmentData {normalBehavior}).Position()
-           == css::computed::ItemPosition::Stretch;
+    auto normalIsStretch =
+      ContainingBlock()->SelfAlignmentNormalBehavior() == css::used::SelfPosition::Stretch;
+    return Style().AlignSelf().ResolvesToStretch(parentStyle.AlignItems(), normalIsStretch);
   }
 
   bool RenderBox::IsStretchingColumnFlexItem() const noexcept
@@ -2693,17 +2687,9 @@ namespace krys::web
         return true;
       }
 
-      auto normalBehavior = containingBlock->SelfAlignmentNormalBehavior(this);
-      if (!style.JustifySelf().IsAuto())
-      {
-        return style.JustifySelf().Resolve(StyleSelfAlignmentData {normalBehavior}).Position()
-               == css::computed::ItemPosition::Stretch;
-      }
-      return containingBlock->Style()
-               .JustifyItems()
-               .Resolve(StyleSelfAlignmentData {normalBehavior})
-               .Position()
-             == css::computed::ItemPosition::Stretch;
+      auto normalIsStretch =
+        containingBlock->SelfAlignmentNormalBehavior(this) == css::used::SelfPosition::Stretch;
+      return style.JustifySelf().ResolvesToStretch(containingBlock->Style().JustifyItems(), normalIsStretch);
     }
     if (auto *grid = DynamicDowncast<RenderGrid>(*this);
         grid && grid->IsSubgridInParentDirection(css::GridTrackSizingDirection::Rows))
@@ -2711,14 +2697,9 @@ namespace krys::web
       return true;
     }
 
-    auto normalBehavior = containingBlock->SelfAlignmentNormalBehavior(this);
-    if (!style.AlignSelf().IsAuto())
-    {
-      return style.AlignSelf().Resolve(StyleSelfAlignmentData {normalBehavior}).Position()
-             == css::computed::ItemPosition::Stretch;
-    }
-    return containingBlock->Style().AlignItems().Resolve(StyleSelfAlignmentData {normalBehavior}).Position()
-           == css::computed::ItemPosition::Stretch;
+    auto normalIsStretch =
+      containingBlock->SelfAlignmentNormalBehavior(this) == css::used::SelfPosition::Stretch;
+    return style.AlignSelf().ResolvesToStretch(containingBlock->Style().AlignItems(), normalIsStretch);
   }
 
   // FIXME: Can/Should we move this inside specific layout classes (flex. grid)? Can we refactor
@@ -2738,9 +2719,9 @@ namespace krys::web
       // container.
       return false;
     }
-    auto normalItemPosition = stretchingMode == StretchingMode::Any
-                                ? containingBlock->SelfAlignmentNormalBehavior(this)
-                                : css::computed::ItemPosition::Normal;
+    auto normalIsStretch =
+      stretchingMode == StretchingMode::Any
+      && containingBlock->SelfAlignmentNormalBehavior(this) == css::used::SelfPosition::Stretch;
     if (containingBlock->IsHorizontalWritingMode() != IsHorizontalWritingMode())
     {
       if (auto *grid = DynamicDowncast<RenderGrid>(*this);
@@ -2749,16 +2730,7 @@ namespace krys::web
         return true;
       }
 
-      if (!style.AlignSelf().IsAuto())
-      {
-        return style.AlignSelf().Resolve(StyleSelfAlignmentData {normalItemPosition}).Position()
-               == css::computed::ItemPosition::Stretch;
-      }
-      return containingBlock->Style()
-               .AlignItems()
-               .Resolve(StyleSelfAlignmentData {normalItemPosition})
-               .Position()
-             == css::computed::ItemPosition::Stretch;
+      return style.AlignSelf().ResolvesToStretch(containingBlock->Style().AlignItems(), normalIsStretch);
     }
     if (auto *grid = DynamicDowncast<RenderGrid>(*this);
         grid && grid->IsSubgridInParentDirection(css::GridTrackSizingDirection::Columns))
@@ -2766,16 +2738,7 @@ namespace krys::web
       return true;
     }
 
-    if (!style.JustifySelf().IsAuto())
-    {
-      return style.JustifySelf().Resolve(StyleSelfAlignmentData {normalItemPosition}).Position()
-             == css::computed::ItemPosition::Stretch;
-    }
-    return containingBlock->Style()
-             .JustifyItems()
-             .Resolve(StyleSelfAlignmentData {normalItemPosition})
-             .Position()
-           == css::computed::ItemPosition::Stretch;
+    return style.JustifySelf().ResolvesToStretch(containingBlock->Style().JustifyItems(), normalIsStretch);
   }
 
   bool RenderBox::SizesPreferredLogicalWidthToFitContent() const noexcept
@@ -3534,12 +3497,12 @@ namespace krys::web
     }
 
     auto result =
-      css::Evaluate<LayoutUnit>(logicalHeight,
-                                *availableHeight - rootMarginBorderPaddingHeight
-                                  + (IsRenderTable() && IsOutOfFlowPositioned()
-                                       ? containingBlock->PaddingBefore() + containingBlock->PaddingAfter()
-                                       : 0_lu),
-                                Style().UsedZoomForLength());
+      css::ToUsed<LayoutUnit>(logicalHeight,
+                              *availableHeight - rootMarginBorderPaddingHeight
+                                + (IsRenderTable() && IsOutOfFlowPositioned()
+                                     ? containingBlock->PaddingBefore() + containingBlock->PaddingAfter()
+                                     : 0_lu),
+                              Style().UsedZoomForLength());
 
     // |overridingLogicalHeight| is the maximum height made available by the
     // cell to its percent height children when we decide they can determine the
@@ -3717,7 +3680,7 @@ namespace krys::web
     {
       PositionedLayoutConstraints constraints(*this, LogicalBoxAxis::Block);
       return AdjustContentBoxLogicalHeightForBoxSizing(
-        css::Evaluate<LayoutUnit>(logicalHeight, constraints.ContainingSize(), Style().UsedZoomForLength()));
+        css::ToUsed<LayoutUnit>(logicalHeight, constraints.ContainingSize(), Style().UsedZoomForLength()));
     }
 
     if (auto computedContentAndScrollbarLogicalHeight =
@@ -4789,14 +4752,14 @@ namespace krys::web
       auto borderWidths = BorderWidths();
       Contract(clipRect, borderWidths);
       auto scrollMarginEdges = LayoutBoxExtent {
-        css::Evaluate<LayoutUnit>((*context.ScrollMargin)->Top(), clipRect.Height(),
-                                  Style().UsedZoomForLength()),
-        css::Evaluate<LayoutUnit>((*context.ScrollMargin)->Right(), clipRect.Width(),
-                                  Style().UsedZoomForLength()),
-        css::Evaluate<LayoutUnit>((*context.ScrollMargin)->Bottom(), clipRect.Height(),
-                                  Style().UsedZoomForLength()),
-        css::Evaluate<LayoutUnit>((*context.ScrollMargin)->Left(), clipRect.Width(),
-                                  Style().UsedZoomForLength()),
+        css::ToUsed<LayoutUnit>((*context.ScrollMargin)->Top(), clipRect.Height(),
+                                Style().UsedZoomForLength()),
+        css::ToUsed<LayoutUnit>((*context.ScrollMargin)->Right(), clipRect.Width(),
+                                Style().UsedZoomForLength()),
+        css::ToUsed<LayoutUnit>((*context.ScrollMargin)->Bottom(), clipRect.Height(),
+                                Style().UsedZoomForLength()),
+        css::ToUsed<LayoutUnit>((*context.ScrollMargin)->Left(), clipRect.Width(),
+                                Style().UsedZoomForLength()),
       };
 
       Expand(clipRect, scrollMarginEdges);
@@ -6000,7 +5963,7 @@ namespace krys::web
     auto fallback = [&]() -> LayoutUnit
     {
       bool shrinkToFit = inlineConstraints.InsetFitsContent()
-                         || !inlineConstraints.AlignmentAppliesStretch(css::computed::ItemPosition::Stretch);
+                         || !inlineConstraints.AlignmentAppliesStretch(css::used::SelfPosition::Stretch);
       if (shrinkToFit)
       {
         auto preferredWidth = MaxPreferredLogicalWidth() - inlineConstraints.BordersPlusPadding();
@@ -6023,7 +5986,7 @@ namespace krys::web
 
     if (logicalWidth.IsSpecified())
     {
-      return AdjustContentBoxLogicalWidthForBoxSizing(css::Evaluate<LayoutUnit>(
+      return AdjustContentBoxLogicalWidthForBoxSizing(css::ToUsed<LayoutUnit>(
         logicalWidth, inlineConstraints.ContainingSize(), Style().UsedZoomForLength()));
     }
     if (logicalWidth.IsFitContent() || logicalWidth.IsFillAvailable() || logicalWidth.IsMinContent()
@@ -6160,12 +6123,12 @@ namespace krys::web
           LogicalWidth(), Style().AspectRatio(), IsRenderReplaced());
         return std::max(LayoutUnit(), resolvedLogicalHeight - blockConstraints.BordersPlusPadding());
       }
-      return AdjustContentBoxLogicalHeightForBoxSizing(css::Evaluate<LayoutUnit>(
+      return AdjustContentBoxLogicalHeightForBoxSizing(css::ToUsed<LayoutUnit>(
         logicalHeight, blockConstraints.ContainingSize(), Style().UsedZoomForLength()));
     }
 
     bool shrinkToFit = blockConstraints.InsetFitsContent()
-                       || !blockConstraints.AlignmentAppliesStretch(css::computed::ItemPosition::Stretch);
+                       || !blockConstraints.AlignmentAppliesStretch(css::used::SelfPosition::Stretch);
     if (!shrinkToFit)
     {
       return std::max<LayoutUnit>(0_lu, blockConstraints.AvailableContentSpace());
@@ -6208,8 +6171,8 @@ namespace krys::web
                                                   blockConstraints.BordersPlusPadding())
           .value_or(0_lu));
     }
-    return AdjustContentBoxLogicalHeightForBoxSizing(css::Evaluate<LayoutUnit>(
-      logicalHeight, blockConstraints.ContainingSize(), Style().UsedZoomForLength()));
+    return AdjustContentBoxLogicalHeightForBoxSizing(
+      css::ToUsed<LayoutUnit>(logicalHeight, blockConstraints.ContainingSize(), Style().UsedZoomForLength()));
   }
 
   LayoutUnit RenderBox::ComputeOutOfFlowPositionedLogicalHeightUsing(
@@ -6231,8 +6194,8 @@ namespace krys::web
                                                   blockConstraints.BordersPlusPadding())
           .value_or(0_lu));
     }
-    return AdjustContentBoxLogicalHeightForBoxSizing(css::Evaluate<LayoutUnit>(
-      logicalHeight, blockConstraints.ContainingSize(), Style().UsedZoomForLength()));
+    return AdjustContentBoxLogicalHeightForBoxSizing(
+      css::ToUsed<LayoutUnit>(logicalHeight, blockConstraints.ContainingSize(), Style().UsedZoomForLength()));
   }
 
   bool RenderBox::RequiresLayer() const noexcept

@@ -126,26 +126,29 @@ namespace krys::web::css
   /// @see https://drafts.csswg.org/css-backgrounds-4/#snap-as-a-border-width
   KRYS_NODISCARD float UsedLineWidth(const computed::LineWidth &value, ZoomFactor zoom) noexcept;
 
-  template <typename Result>
-  struct Evaluation<computed::LineWidth, Result>
+  namespace traits
   {
-    KRYS_NODISCARD Result operator()(const computed::LineWidth &value, ZoomFactor zoom) noexcept
+    template <typename Result>
+    struct ToUsed<computed::LineWidth, Result>
     {
-      return Result(UsedLineWidth(value, zoom));
-    }
-  };
+      KRYS_NODISCARD Result operator()(const computed::LineWidth &value, ZoomFactor zoom) noexcept
+      {
+        return Result(UsedLineWidth(value, zoom));
+      }
+    };
 
-  template <>
-  struct Evaluation<computed::LineWidthBox, FloatBoxExtent>
-  {
-    KRYS_NODISCARD FloatBoxExtent operator()(const computed::LineWidthBox &, ZoomFactor) noexcept;
-  };
+    template <>
+    struct ToUsed<computed::LineWidthBox, FloatBoxExtent>
+    {
+      KRYS_NODISCARD FloatBoxExtent operator()(const computed::LineWidthBox &, ZoomFactor) noexcept;
+    };
 
-  template <>
-  struct Evaluation<computed::LineWidthBox, LayoutBoxExtent>
-  {
-    KRYS_NODISCARD LayoutBoxExtent operator()(const computed::LineWidthBox &, ZoomFactor) noexcept;
-  };
+    template <>
+    struct ToUsed<computed::LineWidthBox, LayoutBoxExtent>
+    {
+      KRYS_NODISCARD LayoutBoxExtent operator()(const computed::LineWidthBox &, ZoomFactor) noexcept;
+    };
+  }
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::LineWidth)

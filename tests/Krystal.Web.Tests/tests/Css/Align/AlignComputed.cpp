@@ -3,18 +3,20 @@
 #include "Krystal.Web/Css/Align/Computed/AlignContent.hpp"
 #include "Krystal.Web/Css/Align/Computed/AlignItems.hpp"
 #include "Krystal.Web/Css/Align/Computed/AlignSelf.hpp"
-#include "Krystal.Web/Css/Align/Computed/ContentDistribution.hpp"
-#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
-#include "Krystal.Web/Css/Align/Computed/GapGutter.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifyContent.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifyItems.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifySelf.hpp"
-#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 
 namespace krys::web::css::tests
 {
@@ -49,8 +51,11 @@ namespace krys::web::css::tests
     SECTION("align-self and justify-self")
     {
       CHECK(RoundTripAlignment<css::computed::AlignSelf, PropertyId::AlignSelf>(*this, u8"auto") == "auto");
+      // flex-start computes to flow-start, whose legacy value alias it is.
       CHECK(RoundTripAlignment<css::computed::AlignSelf, PropertyId::AlignSelf>(*this, u8"safe flex-start")
-            == "safe flex-start");
+            == "safe flow-start");
+      CHECK(RoundTripAlignment<css::computed::AlignSelf, PropertyId::AlignSelf>(*this, u8"safe normal")
+            == "safe normal");
       CHECK(RoundTripAlignment<css::computed::JustifySelf, PropertyId::JustifySelf>(*this, u8"self-end")
             == "self-end");
       CHECK(RoundTripAlignment<css::computed::JustifySelf, PropertyId::JustifySelf>(*this, u8"anchor-center")
@@ -71,59 +76,180 @@ namespace krys::web::css::tests
       CHECK(RoundTripAlignment<css::computed::JustifyContent, PropertyId::JustifyContent>(*this, u8"normal")
             == "normal");
     }
-
-    SECTION("gaps")
-    {
-      CHECK(Convert<css::computed::GapGutter, PropertyId::ColumnGap>(u8"normal").IsNormal());
-      CHECK(RoundTripAlignment<css::computed::GapGutter, PropertyId::RowGap>(*this, u8"12px") == "12px");
-      CHECK(RoundTripAlignment<css::computed::GapGutter, PropertyId::RowGap>(*this, u8"10%") == "10%");
-    }
   }
 
-  TEST_CASE("Computed alignments resolve for layout", "[Style][Values][Align]")
+  TEST_CASE_METHOD(BuilderFixture, "align-self holds only its computed values", "[Style][Values][Align]")
+  {
+    using computed::AlignSelf;
+    STATIC_REQUIRE(sizeof(AlignSelf) == 1uz);
+    // An overflow position only goes with a position.
+    STATIC_REQUIRE(ConstructibleFrom<AlignSelf, keywords::Center, keywords::Safe>);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<AlignSelf, keywords::Stretch, keywords::Safe>);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<AlignSelf, keywords::Baseline, keywords::Safe>);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<AlignSelf, keywords::Left>);
+
+    auto safeFlexStart = Convert<AlignSelf, PropertyId::AlignSelf>(u8"safe flex-start");
+    CHECK(safeFlexStart.Alternative() == AlignSelf::Kind::Positioned);
+    CHECK(safeFlexStart.Positioned() == AlignSelf::Position::FlowStart);
+    CHECK(safeFlexStart.Overflow() == computed::OverflowPosition::Safe);
+    CHECK(safeFlexStart == AlignSelf {keywords::FlowStart {}, keywords::Safe {}});
+
+    auto lastBaseline = Convert<AlignSelf, PropertyId::AlignSelf>(u8"last baseline");
+    CHECK(lastBaseline.Baseline() == computed::BaselinePreference::Last);
+    CHECK_FALSE(lastBaseline.Positioned().has_value());
+    CHECK_FALSE(lastBaseline.Overflow().has_value());
+
+    CHECK(Convert<AlignSelf, PropertyId::AlignSelf>(u8"auto").IsAuto());
+    CHECK(Convert<AlignSelf, PropertyId::AlignSelf>(u8"normal").IsNormal());
+    CHECK(Convert<AlignSelf, PropertyId::AlignSelf>(u8"stretch").IsStretch());
+    CHECK(Convert<AlignSelf, PropertyId::AlignSelf>(u8"anchor-center").IsAnchorCenter());
+    CHECK_FALSE(AlignSelf {keywords::Center {}}.Overflow().has_value());
+    CHECK_FALSE(AlignSelf {keywords::Stretch {}}.Baseline().has_value());
+
+    CHECK(RoundTripAlignment<AlignSelf, PropertyId::AlignSelf>(*this, u8"first baseline") == "baseline");
+    CHECK(RoundTripAlignment<AlignSelf, PropertyId::AlignSelf>(*this, u8"unsafe self-end")
+          == "unsafe self-end");
+    CHECK(RoundTripAlignment<AlignSelf, PropertyId::AlignSelf>(*this, u8"flex-end") == "flow-end");
+    CHECK(RoundTripAlignment<AlignSelf, PropertyId::AlignSelf>(*this, u8"anchor-center") == "anchor-center");
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "The other alignment properties hold only their computed values",
+                   "[Style][Values][Align]")
+  {
+    STATIC_REQUIRE(sizeof(computed::AlignItems) == 1uz);
+    STATIC_REQUIRE(sizeof(computed::AlignContent) == 1uz);
+    STATIC_REQUIRE(sizeof(computed::JustifyItems) == 1uz);
+    STATIC_REQUIRE(sizeof(computed::JustifyContent) == 1uz);
+    STATIC_REQUIRE(sizeof(computed::JustifySelf) == 1uz);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<computed::AlignItems, keywords::Normal, keywords::Safe>);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<computed::AlignItems, keywords::Left>);
+    STATIC_REQUIRE(ConstructibleFrom<computed::JustifyItems, keywords::Left, keywords::Safe>);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<computed::JustifyItems, keywords::Legacy, keywords::Start>);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<computed::JustifyContent, keywords::Baseline>);
+    STATIC_REQUIRE_FALSE(ConstructibleFrom<computed::AlignContent, keywords::SpaceBetween, keywords::Safe>);
+
+    auto justifySelf = Convert<computed::JustifySelf, PropertyId::JustifySelf>(u8"safe flex-end");
+    CHECK(justifySelf.Positioned() == computed::JustifySelf::Position::FlowEnd);
+    CHECK(justifySelf.Overflow() == computed::OverflowPosition::Safe);
+    CHECK(Convert<computed::JustifySelf, PropertyId::JustifySelf>(u8"unsafe right")
+          == computed::JustifySelf {keywords::Right {}, keywords::Unsafe {}});
+
+    CHECK(Convert<computed::AlignItems, PropertyId::AlignItems>(u8"flex-start")
+          == computed::AlignItems {keywords::FlowStart {}});
+    CHECK(Convert<computed::AlignItems, PropertyId::AlignItems>(u8"last baseline").Baseline()
+          == computed::BaselinePreference::Last);
+
+    auto legacyRight = Convert<computed::JustifyItems, PropertyId::JustifyItems>(u8"right legacy");
+    CHECK(legacyRight.Legacy() == computed::LegacyPosition::Right);
+    CHECK_FALSE(legacyRight.IsLegacyNone());
+    CHECK(computed::JustifyItems {keywords::Legacy {}}.IsLegacyNone());
+    CHECK(Serialised(computed::JustifyItems {keywords::Legacy {}}) == "normal");
+    CHECK(RoundTripAlignment<computed::JustifyItems, PropertyId::JustifyItems>(*this, u8"right legacy")
+          == "legacy right");
+
+    auto spaceAround = Convert<computed::AlignContent, PropertyId::AlignContent>(u8"space-around");
+    CHECK(spaceAround.Distribution() == computed::ContentDistribution::SpaceAround);
+    CHECK_FALSE(spaceAround.Positioned().has_value());
+    CHECK(RoundTripAlignment<computed::AlignContent, PropertyId::AlignContent>(*this, u8"safe flex-end")
+          == "safe flow-end");
+    CHECK(RoundTripAlignment<computed::JustifyContent, PropertyId::JustifyContent>(*this, u8"stretch")
+          == "stretch");
+    CHECK(RoundTripAlignment<computed::JustifyContent, PropertyId::JustifyContent>(*this, u8"unsafe left")
+          == "unsafe left");
+  }
+
+  TEST_CASE("Computed alignments are used as the formatting context says", "[Style][Values][Align]")
   {
     namespace computed = css::computed;
     namespace keywords = css::keywords;
+    using css::used::OverflowAlignment;
+    using css::used::SelfAlignment;
+    using css::used::SelfPosition;
 
-    SECTION("self and default alignments")
+    auto rtl = WritingMode {StyleWritingMode::HorizontalTb, text::TextDirection::RTL, TextOrientation::Mixed};
+
+    SECTION("self alignments")
     {
-      StyleSelfAlignmentData fallback {css::computed::ItemPosition::End};
-      CHECK(computed::AlignSelf {keywords::Auto {}}.Resolve()
-            == StyleSelfAlignmentData {css::computed::ItemPosition::Auto});
-      CHECK(computed::AlignSelf {keywords::Auto {}}.Resolve(fallback) == fallback);
-      CHECK(computed::AlignItems {keywords::Normal {}}.Resolve(fallback) == fallback);
-      CHECK(computed::AlignItems {keywords::Stretch {}}.Resolve(fallback)
-            == StyleSelfAlignmentData {css::computed::ItemPosition::Stretch});
-      CHECK(computed::AlignItems {keywords::Baseline {}}.Resolve()
-            == StyleSelfAlignmentData {css::computed::ItemPosition::Baseline});
-      CHECK(computed::AlignItems {keywords::Baseline {}, keywords::Last {}}.Resolve()
-            == StyleSelfAlignmentData {css::computed::ItemPosition::LastBaseline});
-      CHECK(computed::JustifySelf {keywords::Right {}, keywords::Safe {}}.Resolve()
-            == StyleSelfAlignmentData {css::computed::ItemPosition::Right,
-                                       css::computed::OverflowAlignment::Safe});
-      CHECK(computed::JustifyItems {keywords::Legacy {}}.Resolve(fallback) == fallback);
-      CHECK(computed::JustifyItems {keywords::Legacy {}}.Resolve()
-            == StyleSelfAlignmentData {css::computed::ItemPosition::Legacy});
-      CHECK(computed::JustifyItems {keywords::Legacy {}, keywords::Center {}}.Resolve(fallback)
-            == StyleSelfAlignmentData {css::computed::ItemPosition::Center,
-                                       css::computed::OverflowAlignment::Default,
-                                       css::computed::ItemPositionType::Legacy});
+      SelfAlignment normal {SelfPosition::End};
+      auto context = css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, WritingMode {}, WritingMode {}};
+      auto used = [&](const auto &value)
+      {
+        return css::ToUsed<SelfAlignment>(value, normal, context);
+      };
+
+      // `auto` behaves as the parent's `*-items`, or as `normal` without one.
+      CHECK(css::ToUsed<SelfAlignment>(computed::AlignSelf {keywords::Auto {}},
+                                       computed::AlignItems {keywords::Center {}}, normal, context)
+            == SelfAlignment {SelfPosition::Center});
+      CHECK(css::ToUsed<SelfAlignment>(computed::AlignSelf {keywords::Start {}},
+                                       computed::AlignItems {keywords::Center {}}, normal, context)
+            == SelfAlignment {SelfPosition::Start});
+      CHECK(css::ToUsed<SelfAlignment>(computed::JustifySelf {keywords::Auto {}},
+                                       computed::JustifyItems {keywords::Normal {}}, normal, context)
+            == normal);
+      CHECK(used(computed::AlignSelf {keywords::Auto {}}) == normal);
+
+      CHECK(used(computed::AlignItems {keywords::Normal {}}) == normal);
+      CHECK(used(computed::AlignItems {keywords::Stretch {}}) == SelfAlignment {SelfPosition::Stretch});
+      CHECK(used(computed::AlignItems {keywords::Baseline {}}) == SelfAlignment {SelfPosition::Baseline});
+      CHECK(used(computed::AlignItems {keywords::Baseline {}, keywords::Last {}})
+            == SelfAlignment {SelfPosition::LastBaseline});
+      CHECK(used(computed::AlignSelf {keywords::Normal {}, keywords::Safe {}})
+            == SelfAlignment {normal.Position(), OverflowAlignment::Safe});
+      CHECK(used(computed::JustifyItems {keywords::Legacy {}}) == normal);
+      CHECK(used(computed::JustifyItems {keywords::Legacy {}, keywords::Center {}})
+            == SelfAlignment {SelfPosition::Center});
+
+      // Positions relative to something else are resolved to start or end in the context.
+      CHECK(used(computed::JustifySelf {keywords::Right {}, keywords::Safe {}})
+            == SelfAlignment {SelfPosition::End, OverflowAlignment::Safe});
+      CHECK(used(computed::JustifySelf {keywords::Left {}}) == SelfAlignment {SelfPosition::Start});
+      CHECK(used(computed::JustifySelf {keywords::FlexEnd {}}) == SelfAlignment {SelfPosition::End});
+      CHECK(used(computed::JustifySelf {keywords::SelfStart {}}) == SelfAlignment {SelfPosition::Start});
+      CHECK(used(computed::JustifyItems {keywords::Legacy {}, keywords::Right {}})
+            == SelfAlignment {SelfPosition::End});
+
+      context.ContainerWritingMode = rtl;
+      CHECK(used(computed::JustifySelf {keywords::Left {}}) == SelfAlignment {SelfPosition::End});
+      CHECK(used(computed::JustifySelf {keywords::SelfStart {}}) == SelfAlignment {SelfPosition::End});
+
+      context.FlowReversed = true;
+      CHECK(used(computed::AlignSelf {keywords::FlexStart {}}) == SelfAlignment {SelfPosition::End});
+      CHECK(used(computed::AlignSelf {keywords::Start {}}) == SelfAlignment {SelfPosition::Start});
     }
 
     SECTION("content alignments")
     {
-      StyleContentAlignmentData fallback {css::computed::ContentPosition::End};
-      CHECK(computed::AlignContent {keywords::Normal {}}.Resolve(fallback) == fallback);
-      CHECK(computed::AlignContent {keywords::Baseline {}, keywords::Last {}}.Resolve()
-            == StyleContentAlignmentData {css::computed::ContentPosition::LastBaseline});
-      CHECK(computed::JustifyContent {keywords::SpaceEvenly {}}.Resolve(fallback)
-            == StyleContentAlignmentData {css::computed::ContentPosition::Normal,
-                                          css::computed::ContentDistribution::SpaceEvenly});
-      CHECK(computed::JustifyContent {keywords::Left {}, keywords::Unsafe {}}.Resolve()
-            == StyleContentAlignmentData {css::computed::ContentPosition::Left,
-                                          css::computed::ContentDistribution::Default,
-                                          css::computed::OverflowAlignment::Unsafe});
+      css::used::ContentAlignment normal {css::used::ContentPosition::End};
+      auto context = css::used::ContentAlignmentContext {LogicalBoxAxis::Inline, WritingMode {}};
+      auto used = [&](const auto &value)
+      {
+        return css::ToUsed<css::used::ContentAlignment>(value, normal, context);
+      };
+      CHECK(used(computed::AlignContent {keywords::Normal {}}) == normal);
+      CHECK(used(computed::AlignContent {keywords::Baseline {}, keywords::Last {}})
+            == css::used::ContentAlignment {css::used::ContentPosition::LastBaseline});
+      CHECK(used(computed::JustifyContent {keywords::SpaceEvenly {}})
+            == css::used::ContentAlignment {css::used::ContentPosition::Normal,
+                                            css::used::ContentDistribution::SpaceEvenly});
+      CHECK(used(computed::JustifyContent {keywords::Left {}, keywords::Unsafe {}})
+            == css::used::ContentAlignment {css::used::ContentPosition::Start,
+                                            css::used::ContentDistribution::Default,
+                                            OverflowAlignment::Unsafe});
+
+      context.ContainerWritingMode = rtl;
+      CHECK(used(computed::JustifyContent {keywords::Left {}}).Position() == css::used::ContentPosition::End);
+
+      context.FlowReversed = true;
+      CHECK(used(computed::JustifyContent {keywords::FlexStart {}}).Position()
+            == css::used::ContentPosition::End);
     }
+  }
+
+  TEST_CASE("Computed alignments compare what goes with the keyword", "[Style][Values][Align]")
+  {
+    namespace computed = css::computed;
+    namespace keywords = css::keywords;
 
     SECTION("what goes with the keyword is compared")
     {

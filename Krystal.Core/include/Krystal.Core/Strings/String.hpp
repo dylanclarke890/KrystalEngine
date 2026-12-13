@@ -17,8 +17,8 @@ namespace krys
   using utf32_stringview = std::u32string_view;
 
   template <typename T>
-  concept IsStringView = OneOf<T, stringview, utf8_stringview, utf16_stringview, utf32_stringview>;
+  concept IsStringView = SameAsAnyOf<T, stringview, utf8_stringview, utf16_stringview, utf32_stringview>;
 
   template <typename T>
-  concept IsString = OneOf<T, string, utf8_string, utf16_string, utf32_string>;
+  concept IsString = SameAsAnyOf<T, string, utf8_string, utf16_string, utf32_string>;
 }

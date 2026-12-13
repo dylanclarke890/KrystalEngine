@@ -1,14 +1,10 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Align/Specified/ContentDistribution.hpp"
-#include "Krystal.Web/Css/Align/Specified/ContentPosition.hpp"
-#include "Krystal.Web/Css/Align/Specified/PositionWithOverflow.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/ContentDistribution.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/PositionalAlignment.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
@@ -16,22 +12,9 @@ namespace krys::web::css::specified
   // <'justify-content'> = normal | <content-distribution>
   //                       | <overflow-position>? [ <content-position> | left | right ]
   // https://drafts.csswg.org/css-align/#propdef-justify-content
-  struct JustifyContent
+  struct JustifyContent : OneOf<keywords::Normal, ContentDistribution,
+                                PositionalAlignment<OneOf<ContentPosition, keywords::Left, keywords::Right>>>
   {
-    Variant<keywords::Normal, ContentDistribution, PositionWithOverflow<ContentPositionOrLeftRight>> Value;
-
-    KRYS_NODISCARD bool operator==(const JustifyContent &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(JustifyContent, Value);
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::JustifyContent> : ParseParts<specified::JustifyContent>
-  {
+    using OneOf::OneOf;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::JustifyContent);

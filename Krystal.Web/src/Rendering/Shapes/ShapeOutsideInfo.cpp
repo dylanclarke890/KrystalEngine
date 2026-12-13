@@ -265,8 +265,8 @@ namespace krys::web
     auto logicalMargin = [&]
     {
       auto shapeMargin =
-        css::Evaluate<LayoutUnit>(style.ShapeMargin(), containingBlock.ContentBoxLogicalWidth(),
-                                  style.UsedZoomForLength())
+        css::ToUsed<LayoutUnit>(style.ShapeMargin(), containingBlock.ContentBoxLogicalWidth(),
+                                style.UsedZoomForLength())
           .ToFloat();
       return std::isnan(shapeMargin) ? 0.0f : shapeMargin;
     }();

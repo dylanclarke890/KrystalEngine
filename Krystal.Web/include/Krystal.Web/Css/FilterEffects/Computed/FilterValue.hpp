@@ -38,7 +38,8 @@
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToSpecified.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 
 namespace krys::web::css

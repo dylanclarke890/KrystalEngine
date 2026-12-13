@@ -28,6 +28,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
@@ -1140,7 +1141,7 @@ namespace krys::web::css::specified::calc
 
     // FIXME (webkit.org/b/280798): Give anchor() and anchor-size() their children here.
     /// @brief The node's children, in order, for `krys::apply`: none yet.
-    KRYS_NODISCARD std::tuple<> Tie() const noexcept
+    KRYS_NODISCARD Tuple<> Tie() const noexcept
     {
       return {};
     }
@@ -1164,7 +1165,7 @@ namespace krys::web::css::specified::calc
 
     // FIXME (webkit.org/b/280798): Give anchor() and anchor-size() their children here.
     /// @brief The node's children, in order, for `krys::apply`: none yet.
-    KRYS_NODISCARD std::tuple<> Tie() const noexcept
+    KRYS_NODISCARD Tuple<> Tie() const noexcept
     {
       return {};
     }

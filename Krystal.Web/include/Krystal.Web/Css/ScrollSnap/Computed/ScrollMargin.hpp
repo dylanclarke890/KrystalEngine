@@ -28,8 +28,8 @@
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
-#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
-#include "Krystal.Web/Css/Values/Traits/Evaluation.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToUsed.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
@@ -87,8 +87,8 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const ScrollMarginEdge &) const noexcept = default;
 
   private:
-    friend struct Evaluation<ScrollMarginEdge, LayoutUnit>;
-    friend struct Evaluation<ScrollMarginEdge, float>;
+    friend struct traits::ToUsed<ScrollMarginEdge, LayoutUnit>;
+    friend struct traits::ToUsed<ScrollMarginEdge, float>;
 
     computed::Length<> _value;
   };
@@ -110,23 +110,26 @@ namespace krys::web::css::traits
 
 namespace krys::web::css
 {
-  template <>
-  struct Evaluation<computed::ScrollMarginEdge, LayoutUnit>
+  namespace traits
   {
-    KRYS_NODISCARD LayoutUnit operator()(const computed::ScrollMarginEdge &, LayoutUnit referenceLength,
-                                         ZoomFactor) noexcept;
+    template <>
+    struct ToUsed<computed::ScrollMarginEdge, LayoutUnit>
+    {
+      KRYS_NODISCARD LayoutUnit operator()(const computed::ScrollMarginEdge &, LayoutUnit referenceLength,
+                                           ZoomFactor) noexcept;
 
-    KRYS_NODISCARD LayoutUnit operator()(const computed::ScrollMarginEdge &, ZoomFactor) noexcept;
-  };
+      KRYS_NODISCARD LayoutUnit operator()(const computed::ScrollMarginEdge &, ZoomFactor) noexcept;
+    };
 
-  template <>
-  struct Evaluation<computed::ScrollMarginEdge, float>
-  {
-    KRYS_NODISCARD float operator()(const computed::ScrollMarginEdge &, float referenceLength,
-                                    ZoomFactor) noexcept;
+    template <>
+    struct ToUsed<computed::ScrollMarginEdge, float>
+    {
+      KRYS_NODISCARD float operator()(const computed::ScrollMarginEdge &, float referenceLength,
+                                      ZoomFactor) noexcept;
 
-    KRYS_NODISCARD float operator()(const computed::ScrollMarginEdge &, ZoomFactor) noexcept;
-  };
+      KRYS_NODISCARD float operator()(const computed::ScrollMarginEdge &, ZoomFactor) noexcept;
+    };
+  }
 
   // MARK: - Extent
 

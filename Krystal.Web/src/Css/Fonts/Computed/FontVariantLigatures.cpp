@@ -45,8 +45,10 @@ namespace krys::web::css::traits
       value.Value,
       [&](const specified::FontVariantLigaturesKeywords &ligatures) -> Computed
       {
-        return Computed::Platform {platform(ligatures.Common), platform(ligatures.Discretionary),
-                                   platform(ligatures.Historical), platform(ligatures.Contextual)};
+        return Computed::Platform {platform(ligatures.Get<specified::CommonLigValues>()),
+                                   platform(ligatures.Get<specified::DiscretionaryLigValues>()),
+                                   platform(ligatures.Get<specified::HistoricalLigValues>()),
+                                   platform(ligatures.Get<specified::ContextualAltValues>())};
       },
       [](auto keyword) -> Computed { return keyword; });
   }

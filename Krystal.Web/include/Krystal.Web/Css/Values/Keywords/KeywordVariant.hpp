@@ -10,14 +10,27 @@
 
 namespace krys::web::css
 {
-  /// @brief Whether @p T is a variant of keywords.
+  /// @brief Whether @p T is a variant of keywords, or of keywords and such variants (as a bracketed group of
+  /// keywords nests in a grammar: `[ <self-position> | left | right ]`).
   template <typename T>
   constexpr inline bool IsKeywordVariant = false;
 
-  template <KeywordId... Cs>
-  constexpr inline bool IsKeywordVariant<Variant<Keyword<Cs>...>> = true;
+  namespace detail
+  {
+    template <typename T>
+    constexpr inline bool IsKeywordOrKeywordVariant = IsKeywordVariant<T>;
 
-  /// @brief The alternative of the keyword variant @p V that is @p keyword, if it has one.
+    template <KeywordId C>
+    constexpr inline bool IsKeywordOrKeywordVariant<Keyword<C>> = true;
+  }
+
+  template <typename... Ts>
+  constexpr inline bool IsKeywordVariant<Variant<Ts...>> = (detail::IsKeywordOrKeywordVariant<Ts> && ...);
+
+  template <DerivedFromVariant T>
+  constexpr inline bool IsKeywordVariant<T> = IsKeywordVariant<VariantBase<T>>;
+
+  /// @brief The alternative of the keyword variant @p V that is, or holds, @p keyword, if it has one.
   template <typename V>
   requires IsKeywordVariant<V>
   KRYS_NODISCARD constexpr Maybe<V> FromKeywordId(KeywordId keyword) noexcept
@@ -25,11 +38,31 @@ namespace krys::web::css
     Maybe<V> result;
     [&]<size_t... I>(std::index_sequence<I...>)
     {
-      (void)((std::variant_alternative_t<I, V>::Value == keyword
-                ? (result = V {std::variant_alternative_t<I, V> {}}, true)
-                : false)
-             || ...);
-    }(std::make_index_sequence<std::variant_size_v<V>> {});
+      (void)(
+        [&]
+        {
+          using A = std::variant_alternative_t<I, VariantBase<V>>;
+          if constexpr (IsKeywordVariant<A>)
+          {
+            if (auto nested = FromKeywordId<A>(keyword))
+            {
+              result = V {std::in_place_index<I>, *nested};
+              return true;
+            }
+            return false;
+          }
+          else
+          {
+            if (A::Value != keyword)
+            {
+              return false;
+            }
+            result = V {std::in_place_index<I>, A {}};
+            return true;
+          }
+        }()
+        || ...);
+    }(std::make_index_sequence<std::variant_size_v<VariantBase<V>>> {});
     return result;
   }
 
@@ -38,6 +71,17 @@ namespace krys::web::css
   requires IsKeywordVariant<V>
   KRYS_NODISCARD constexpr KeywordId ToKeywordId(const V &value) noexcept
   {
-    return krys::SwitchOn(value, [](auto keyword) { return keyword.Value; });
+    return krys::SwitchOn(value,
+                          []<typename A>(const A &alternative)
+                          {
+                            if constexpr (IsKeywordVariant<A>)
+                            {
+                              return ToKeywordId(alternative);
+                            }
+                            else
+                            {
+                              return A::Value;
+                            }
+                          });
   }
 }

@@ -37,8 +37,10 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
-#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Rendering/Iterators/OrderIterator.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 
@@ -67,7 +69,7 @@ namespace krys::web
     public:
       FlexLayoutItem(RenderBox &flexItem, LayoutUnit flexBaseContentSize, LayoutUnit mainAxisBorderAndPadding,
                      LayoutUnit mainAxisMargin, std::pair<LayoutUnit, LayoutUnit> minMaxSizes,
-                     bool everHadLayout) noexcept;
+                     css::used::SelfAlignment alignment, bool everHadLayout) noexcept;
 
       KRYS_NODISCARD LayoutUnit HypotheticalMainAxisMarginBoxSize() const noexcept;
 
@@ -86,6 +88,8 @@ namespace krys::web
       std::pair<LayoutUnit, LayoutUnit> MinMaxSizes;
       LayoutUnit HypotheticalMainContentSize;
       LayoutUnit FlexedContentSize;
+      /// @brief The item's `AlignmentForFlexItem`, resolved once for the layout.
+      css::used::SelfAlignment Alignment;
       bool Frozen {false};
       bool EverHadLayout {false};
     };
@@ -242,9 +246,6 @@ namespace krys::web
       return _isComputingFlexBaseSizes;
     }
 
-    KRYS_NODISCARD static Maybe<text::TextDirection>
-      LeftRightAxisDirectionFromStyle(const css::ComputedStyle &style) noexcept;
-
     KRYS_NODISCARD bool HasModernLayout() const noexcept
     {
       return _hasFlexFormattingContextLayout && *_hasFlexFormattingContextLayout;
@@ -389,10 +390,21 @@ namespace krys::web
 
     void AdjustAlignmentForFlexItem(RenderBox &flexItem, LayoutUnit delta) noexcept;
 
-    KRYS_NODISCARD css::computed::ItemPosition AlignmentForFlexItem(const RenderBox &flexItem) const noexcept;
+    /// @brief The flex item's `align-self`, its position resolved in the cross axis: `start` and `end` are
+    /// the writing mode's, which `flex-start`, `flex-end`, `self-start` and `self-end` become.
+    KRYS_NODISCARD css::used::SelfAlignment AlignmentForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD css::computed::OverflowAlignment
-      OverflowAlignmentForFlexItem(const RenderBox &flexItem) const noexcept;
+    /// @brief What an item with @p itemWritingMode is aligned in along the cross axis.
+    KRYS_NODISCARD css::used::SelfAlignmentContext
+      CrossAxisAlignmentContext(WritingMode itemWritingMode) const noexcept;
+
+    /// @brief `justify-content`, its position resolved to start or end of the writing mode in the main axis
+    /// where it's relative to something else.
+    KRYS_NODISCARD css::used::ContentAlignment UsedJustifyContent() const noexcept;
+
+    /// @brief `align-content`, its position resolved to start or end of the writing mode in the cross axis
+    /// where it's relative to something else.
+    KRYS_NODISCARD css::used::ContentAlignment UsedAlignContent() const noexcept;
 
     template <typename TSize>
     KRYS_NODISCARD bool

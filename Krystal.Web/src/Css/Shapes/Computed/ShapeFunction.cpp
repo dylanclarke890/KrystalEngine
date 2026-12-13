@@ -59,7 +59,7 @@ namespace krys::web::css
   KRYS_NODISCARD static PointF EvaluateControlPointOffset(const ControlPoint &value, const SizeF &boxSize,
                                                           ZoomFactor zoom) noexcept
   {
-    return Evaluate<PointF>(value.Offset, boxSize, zoom);
+    return css::ToUsed<PointF>(value.Offset, boxSize, zoom);
   }
 
   template <typename ControlPoint>
@@ -142,33 +142,33 @@ namespace krys::web::css
     {
       if (!_nextIndex)
       {
-        return MoveToSegment {Evaluate<PointF>(_start, _boxSize, _zoom)};
+        return MoveToSegment {css::ToUsed<PointF>(_start, _boxSize, _zoom)};
       }
 
       auto &moveCommand = CurrentValue<computed::MoveCommand>();
 
-      return MoveToSegment {Evaluate<PointF>(moveCommand.ToBy, _boxSize, _zoom)};
+      return MoveToSegment {css::ToUsed<PointF>(moveCommand.ToBy, _boxSize, _zoom)};
     }
 
     KRYS_NODISCARD Maybe<LineToSegment> ParseLineToSegment(PointF) noexcept override
     {
       auto &lineCommand = CurrentValue<computed::LineCommand>();
 
-      return LineToSegment {Evaluate<PointF>(lineCommand.ToBy, _boxSize, _zoom)};
+      return LineToSegment {css::ToUsed<PointF>(lineCommand.ToBy, _boxSize, _zoom)};
     }
 
     KRYS_NODISCARD Maybe<LineToHorizontalSegment> ParseLineToHorizontalSegment(PointF) noexcept override
     {
       auto &lineCommand = CurrentValue<computed::HLineCommand>();
 
-      return LineToHorizontalSegment {Evaluate<float>(lineCommand.ToBy, _boxSize.Width(), _zoom)};
+      return LineToHorizontalSegment {css::ToUsed<float>(lineCommand.ToBy, _boxSize.Width(), _zoom)};
     }
 
     KRYS_NODISCARD Maybe<LineToVerticalSegment> ParseLineToVerticalSegment(PointF) noexcept override
     {
       auto &lineCommand = CurrentValue<computed::VLineCommand>();
 
-      return LineToVerticalSegment {Evaluate<float>(lineCommand.ToBy, _boxSize.Height(), _zoom)};
+      return LineToVerticalSegment {css::ToUsed<float>(lineCommand.ToBy, _boxSize.Height(), _zoom)};
     }
 
     KRYS_NODISCARD Maybe<CurveToCubicSegment>
@@ -179,7 +179,7 @@ namespace krys::web::css
       return krys::SwitchOn(curveCommand.ToBy,
                             [&](const auto &value)
                             {
-                              auto offset = Evaluate<PointF>(value.Offset, _boxSize, _zoom);
+                              auto offset = css::ToUsed<PointF>(value.Offset, _boxSize, _zoom);
                               return CurveToCubicSegment {
                                 ResolveControlPoint(value.Affinity, currentPosition, offset,
                                                     value.ControlPoint1, _boxSize, _zoom),
@@ -197,7 +197,7 @@ namespace krys::web::css
       return krys::SwitchOn(curveCommand.ToBy,
                             [&](const auto &value)
                             {
-                              auto offset = Evaluate<PointF>(value.Offset, _boxSize, _zoom);
+                              auto offset = css::ToUsed<PointF>(value.Offset, _boxSize, _zoom);
                               return CurveToQuadraticSegment {
                                 ResolveControlPoint(value.Affinity, currentPosition, offset,
                                                     value.ControlPoint1, _boxSize, _zoom),
@@ -214,7 +214,7 @@ namespace krys::web::css
                             [&](const auto &value)
                             {
                               krys_debug_assert(value.ControlPoint);
-                              auto offset = Evaluate<PointF>(value.Offset, _boxSize, _zoom);
+                              auto offset = css::ToUsed<PointF>(value.Offset, _boxSize, _zoom);
                               return CurveToCubicSmoothSegment {
                                 ResolveControlPoint(value.Affinity, currentPosition, offset,
                                                     value.ControlPoint.value(), _boxSize, _zoom),
@@ -229,20 +229,20 @@ namespace krys::web::css
 
       return krys::SwitchOn(
         smoothCommand.ToBy, [&](const auto &value)
-        { return CurveToQuadraticSmoothSegment {Evaluate<PointF>(value.Offset, _boxSize, _zoom)}; });
+        { return CurveToQuadraticSmoothSegment {css::ToUsed<PointF>(value.Offset, _boxSize, _zoom)}; });
     }
 
     KRYS_NODISCARD Maybe<ArcToSegment> ParseArcToSegment(PointF) noexcept override
     {
       auto &arcCommand = CurrentValue<computed::ArcCommand>();
 
-      auto radius = Evaluate<SizeF>(arcCommand.Size, _boxSize, _zoom);
+      auto radius = css::ToUsed<SizeF>(arcCommand.Size, _boxSize, _zoom);
       return ArcToSegment {.Rx = radius.Width(),
                            .Ry = radius.Height(),
                            .Angle = static_cast<float>(arcCommand.Rotation.Value),
                            .LargeArc = arcCommand.ArcSize == computed::ArcSize::Large,
                            .Sweep = arcCommand.ArcSweep == computed::ArcSweep::Cw,
-                           .TargetPoint = Evaluate<PointF>(arcCommand.ToBy, _boxSize, _zoom)};
+                           .TargetPoint = css::ToUsed<PointF>(arcCommand.ToBy, _boxSize, _zoom)};
     }
 
     KRYS_NODISCARD SVGPathSegType SegmentTypeAtIndex(size_t index) const noexcept

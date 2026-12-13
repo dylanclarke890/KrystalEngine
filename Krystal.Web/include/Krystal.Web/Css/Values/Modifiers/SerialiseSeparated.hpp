@@ -67,7 +67,7 @@ namespace krys::web::css::traits
     template <typename T, typename... TContext>
     void operator()(StringBuilder &builder, const T &value, TContext &&...context) noexcept
     {
-      static_assert(std::tuple_size_v<T> == 2uz || std::tuple_size_v<T> == 4uz);
+      static_assert(PartCount<T> == 2uz || PartCount<T> == 4uz);
       SerialiseOnTupleLikeCoalescing(builder, value, ToCssText(TSeparator),
                                      std::forward<TContext>(context)...);
     }

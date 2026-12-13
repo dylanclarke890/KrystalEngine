@@ -68,23 +68,24 @@ namespace krys::serialisation
       {
         _writer.Bool(value);
       }
-      else if constexpr (OneOf<T, char, short, int8, int16, int32, long>)
+      else if constexpr (SameAsAnyOf<T, char, short, int8, int16, int32, long>)
       {
         _writer.Int(static_cast<int32>(value));
       }
-      else if constexpr (OneOf<T, byte, uchar, ushort, uint8, uint16, uint32, ulong>)
+      else if constexpr (SameAsAnyOf<T, byte, uchar, ushort, uint8, uint16, uint32, ulong>)
       {
         _writer.Uint(static_cast<uint32>(value));
       }
-      else if constexpr (OneOf<T, int64, long long>)
+      else if constexpr (SameAsAnyOf<T, int64, long long>)
       {
         _writer.Int64(static_cast<int64>(value));
       }
-      else if constexpr (OneOf<T, uint64, unsigned long long>)
+      else if constexpr (SameAsAnyOf<T, uint64, unsigned long long>)
       {
         _writer.Uint64(static_cast<uint64>(value));
       }
-      else if constexpr (OneOf<T, float, double, long double>) // rapidjson does not have a Float() method
+      else if constexpr (SameAsAnyOf<T, float, double,
+                                     long double>) // rapidjson does not have a Float() method
       {
         _writer.Double(static_cast<double>(value));
       }
@@ -304,19 +305,19 @@ namespace krys::serialisation
       {
         value = node.GetBool();
       }
-      else if constexpr (OneOf<T, char, short, int8, int16, int32, long>)
+      else if constexpr (SameAsAnyOf<T, char, short, int8, int16, int32, long>)
       {
         value = static_cast<T>(node.GetInt());
       }
-      else if constexpr (OneOf<T, byte, uchar, ushort, uint8, uint16, uint32, ulong>)
+      else if constexpr (SameAsAnyOf<T, byte, uchar, ushort, uint8, uint16, uint32, ulong>)
       {
         value = static_cast<T>(node.GetUint());
       }
-      else if constexpr (OneOf<T, int64, long long>)
+      else if constexpr (SameAsAnyOf<T, int64, long long>)
       {
         value = node.GetInt64();
       }
-      else if constexpr (OneOf<T, uint64, unsigned long long>)
+      else if constexpr (SameAsAnyOf<T, uint64, unsigned long long>)
       {
         value = node.GetUint64();
       }
@@ -324,7 +325,7 @@ namespace krys::serialisation
       {
         value = node.GetFloat();
       }
-      else if constexpr (OneOf<T, double, long double>)
+      else if constexpr (SameAsAnyOf<T, double, long double>)
       {
         value = node.GetDouble();
       }
@@ -419,7 +420,7 @@ namespace krys::serialisation
   };
 
   template <typename T>
-  concept IsJsonArchive = OneOf<T, JsonArchiveWriter, JsonArchiveReader>;
+  concept IsJsonArchive = SameAsAnyOf<T, JsonArchiveWriter, JsonArchiveReader>;
 
   template <typename T>
   void Transfer(JsonArchiveReader &archive, ContainerSize<T> &value) noexcept

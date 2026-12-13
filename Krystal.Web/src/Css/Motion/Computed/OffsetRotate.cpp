@@ -44,17 +44,17 @@ namespace krys::web::css::traits
                                                    const StyleBuilderState &state) noexcept
   {
     auto angleInDegrees = 0.0f;
-    if (rotate.Angle)
+    if (rotate.Get<specified::Angle<>>())
     {
-      angleInDegrees = static_cast<float>(css::ToComputed(*rotate.Angle, state).Value);
+      angleInDegrees = static_cast<float>(css::ToComputed(*rotate.Get<specified::Angle<>>(), state).Value);
     }
 
     Maybe<keywords::Auto> autoKeyword;
-    if (rotate.Modifier)
+    if (rotate.Get<specified::OffsetRotateModifier>())
     {
       autoKeyword = keywords::Auto {};
       // `reverse` is `auto 180deg`.
-      if (HoldsAlternative<keywords::Reverse>(*rotate.Modifier))
+      if (HoldsAlternative<keywords::Reverse>(*rotate.Get<specified::OffsetRotateModifier>()))
       {
         angleInDegrees += 180.0f;
       }

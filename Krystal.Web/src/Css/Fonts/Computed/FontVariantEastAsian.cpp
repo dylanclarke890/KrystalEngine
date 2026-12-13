@@ -40,10 +40,11 @@ namespace krys::web::css::traits
       [](const specified::FontVariantEastAsianKeywords &eastAsian) -> Computed
       {
         auto variant = FontVariantEastAsianVariant::Normal;
-        if (eastAsian.EastAsianVariant)
+        if (eastAsian.Get<specified::EastAsianVariantValues>())
         {
           variant = krys::SwitchOn(
-            *eastAsian.EastAsianVariant, [](keywords::Jis78) { return FontVariantEastAsianVariant::Jis78; },
+            *eastAsian.Get<specified::EastAsianVariantValues>(),
+            [](keywords::Jis78) { return FontVariantEastAsianVariant::Jis78; },
             [](keywords::Jis83) { return FontVariantEastAsianVariant::Jis83; },
             [](keywords::Jis90) { return FontVariantEastAsianVariant::Jis90; },
             [](keywords::Jis04) { return FontVariantEastAsianVariant::Jis04; },
@@ -51,12 +52,14 @@ namespace krys::web::css::traits
             [](keywords::Traditional) { return FontVariantEastAsianVariant::Traditional; });
         }
         auto width = FontVariantEastAsianWidth::Normal;
-        if (eastAsian.Width)
+        if (eastAsian.Get<specified::EastAsianWidthValues>())
         {
-          width = eastAsian.Width->index() == 0 ? FontVariantEastAsianWidth::Full
-                                                : FontVariantEastAsianWidth::Proportional;
+          width = eastAsian.Get<specified::EastAsianWidthValues>()->index() == 0
+                    ? FontVariantEastAsianWidth::Full
+                    : FontVariantEastAsianWidth::Proportional;
         }
-        auto ruby = eastAsian.Ruby ? FontVariantEastAsianRuby::Yes : FontVariantEastAsianRuby::Normal;
+        auto ruby =
+          eastAsian.Get<keywords::Ruby>() ? FontVariantEastAsianRuby::Yes : FontVariantEastAsianRuby::Normal;
         return Computed::Platform {variant, width, ruby};
       });
   }

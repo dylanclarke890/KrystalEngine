@@ -829,8 +829,8 @@ namespace krys::web
 
     LayoutSize spaceSize;
     LayoutSize phase;
-    auto computedXPosition = css::Evaluate<LayoutUnit>(fillLayer.GetPositionX(), availableWidth,
-                                                       renderer.Style().UsedZoomForLength());
+    auto computedXPosition =
+      css::ToUsed<LayoutUnit>(fillLayer.GetPositionX(), availableWidth, renderer.Style().UsedZoomForLength());
     if (backgroundRepeatX == css::computed::FillRepeat::Round && positioningAreaSize.Width() > 0
         && tileSize.Width() > 0)
     {
@@ -847,8 +847,8 @@ namespace krys::web
           : 0));
     }
 
-    auto computedYPosition = css::Evaluate<LayoutUnit>(fillLayer.GetPositionY(), availableHeight,
-                                                       renderer.Style().UsedZoomForLength());
+    auto computedYPosition = css::ToUsed<LayoutUnit>(fillLayer.GetPositionY(), availableHeight,
+                                                     renderer.Style().UsedZoomForLength());
     if (backgroundRepeatY == css::computed::FillRepeat::Round && positioningAreaSize.Height() > 0
         && tileSize.Height() > 0)
     {
@@ -1016,24 +1016,24 @@ namespace krys::web
 
         if (auto fixed = layerWidth.TryFixed())
         {
-          tileSize.SetWidth(css::Evaluate<LayoutUnit>(*fixed, renderer.Style().UsedZoomForLength()));
+          tileSize.SetWidth(css::ToUsed<LayoutUnit>(*fixed, renderer.Style().UsedZoomForLength()));
         }
         else if (layerWidth.IsPercentOrCalculated())
         {
-          auto resolvedWidth = css::Evaluate<LayoutUnit>(layerWidth, positioningAreaSize.Width(),
-                                                         renderer.Style().UsedZoomForLength());
+          auto resolvedWidth = css::ToUsed<LayoutUnit>(layerWidth, positioningAreaSize.Width(),
+                                                       renderer.Style().UsedZoomForLength());
           // Non-zero resolved value should always produce some content.
           tileSize.SetWidth(!resolvedWidth ? resolvedWidth : std::max(devicePixelSize, resolvedWidth));
         }
 
         if (auto fixed = layerHeight.TryFixed())
         {
-          tileSize.SetHeight(css::Evaluate<LayoutUnit>(*fixed, renderer.Style().UsedZoomForLength()));
+          tileSize.SetHeight(css::ToUsed<LayoutUnit>(*fixed, renderer.Style().UsedZoomForLength()));
         }
         else if (layerHeight.IsPercentOrCalculated())
         {
-          auto resolvedHeight = css::Evaluate<LayoutUnit>(layerHeight, positioningAreaSize.Height(),
-                                                          renderer.Style().UsedZoomForLength());
+          auto resolvedHeight = css::ToUsed<LayoutUnit>(layerHeight, positioningAreaSize.Height(),
+                                                        renderer.Style().UsedZoomForLength());
           // Non-zero resolved value should always produce some content.
           tileSize.SetHeight(!resolvedHeight ? resolvedHeight : std::max(devicePixelSize, resolvedHeight));
         }

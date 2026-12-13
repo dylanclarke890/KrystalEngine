@@ -31,30 +31,33 @@
 
 namespace krys::web::css
 {
-  LayoutUnit
-    Evaluation<computed::ScrollMarginEdge, LayoutUnit>::operator()(const computed::ScrollMarginEdge &edge,
-                                                                   LayoutUnit, ZoomFactor token) noexcept
+  namespace traits
   {
-    return Evaluate<LayoutUnit>(edge._value, token);
-  }
+    LayoutUnit
+      ToUsed<computed::ScrollMarginEdge, LayoutUnit>::operator()(const computed::ScrollMarginEdge &edge,
+                                                                 LayoutUnit, ZoomFactor token) noexcept
+    {
+      return css::ToUsed<LayoutUnit>(edge._value, token);
+    }
 
-  LayoutUnit
-    Evaluation<computed::ScrollMarginEdge, LayoutUnit>::operator()(const computed::ScrollMarginEdge &edge,
-                                                                   ZoomFactor token) noexcept
-  {
-    return Evaluate<LayoutUnit>(edge._value, token);
-  }
+    LayoutUnit
+      ToUsed<computed::ScrollMarginEdge, LayoutUnit>::operator()(const computed::ScrollMarginEdge &edge,
+                                                                 ZoomFactor token) noexcept
+    {
+      return css::ToUsed<LayoutUnit>(edge._value, token);
+    }
 
-  float Evaluation<computed::ScrollMarginEdge, float>::operator()(const computed::ScrollMarginEdge &edge,
-                                                                  float, ZoomFactor token) noexcept
-  {
-    return Evaluate<float>(edge._value, token);
-  }
+    float ToUsed<computed::ScrollMarginEdge, float>::operator()(const computed::ScrollMarginEdge &edge, float,
+                                                                ZoomFactor token) noexcept
+    {
+      return css::ToUsed<float>(edge._value, token);
+    }
 
-  float Evaluation<computed::ScrollMarginEdge, float>::operator()(const computed::ScrollMarginEdge &edge,
-                                                                  ZoomFactor token) noexcept
-  {
-    return Evaluate<float>(edge._value, token);
+    float ToUsed<computed::ScrollMarginEdge, float>::operator()(const computed::ScrollMarginEdge &edge,
+                                                                ZoomFactor token) noexcept
+    {
+      return css::ToUsed<float>(edge._value, token);
+    }
   }
 
   // MARK: - Extent
@@ -62,10 +65,10 @@ namespace krys::web::css
                                                const LayoutRect &rect, ZoomFactor zoom) noexcept
   {
     return LayoutBoxExtent {
-      Evaluate<LayoutUnit>(margin->Top(), rect.Height(), zoom),
-      Evaluate<LayoutUnit>(margin->Right(), rect.Width(), zoom),
-      Evaluate<LayoutUnit>(margin->Bottom(), rect.Height(), zoom),
-      Evaluate<LayoutUnit>(margin->Left(), rect.Width(), zoom),
+      css::ToUsed<LayoutUnit>(margin->Top(), rect.Height(), zoom),
+      css::ToUsed<LayoutUnit>(margin->Right(), rect.Width(), zoom),
+      css::ToUsed<LayoutUnit>(margin->Bottom(), rect.Height(), zoom),
+      css::ToUsed<LayoutUnit>(margin->Left(), rect.Width(), zoom),
     };
   }
 }

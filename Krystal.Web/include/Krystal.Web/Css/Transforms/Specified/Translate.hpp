@@ -2,13 +2,13 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -17,9 +17,8 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-transforms-2/#propdef-translate
   struct Translate
   {
-    Variant<keywords::None, LengthPercentage<>,
-            SpaceSeparated<std::tuple<LengthPercentage<>, LengthPercentage<>>>,
-            SpaceSeparated<std::tuple<LengthPercentage<>, LengthPercentage<>, Length<>>>>
+    Variant<keywords::None, LengthPercentage<>, SpaceSeparated<Tuple<LengthPercentage<>, LengthPercentage<>>>,
+            SpaceSeparated<Tuple<LengthPercentage<>, LengthPercentage<>, Length<>>>>
       Value;
 
     KRYS_FORWARD_VARIANT_FUNCTIONS(Translate, Value)

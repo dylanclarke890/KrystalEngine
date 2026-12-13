@@ -53,7 +53,7 @@ namespace krys::web::css::computed
   template <typename U>
   using DefaultValueType = conditional_t<
     SameType<U, IntegerUnit>, int,
-    conditional_t<OneOf<U, LengthUnit, LengthPercentageUnit, AnglePercentageUnit>, float, double>>;
+    conditional_t<SameAsAnyOf<U, LengthUnit, LengthPercentageUnit, AnglePercentageUnit>, float, double>>;
 
   template <NumericRange R = All, typename V = DefaultValueType<IntegerUnit>>
   using Integer = PrimitiveNumeric<IntegerUnit, R, V>;

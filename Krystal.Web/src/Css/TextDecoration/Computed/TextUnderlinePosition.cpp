@@ -38,16 +38,18 @@ namespace krys::web::css::traits
       [](const specified::TextUnderlinePositionKeywords &combination) -> computed::TextUnderlinePosition
       {
         computed::TextUnderlinePosition::Set result;
-        if (combination.Vertical)
+        if (combination.Get<specified::TextUnderlinePositionVertical>())
         {
           result->Add(krys::SwitchOn(
-            *combination.Vertical, [](keywords::Under) { return TextUnderlinePositionValue::Under; },
+            *combination.Get<specified::TextUnderlinePositionVertical>(),
+            [](keywords::Under) { return TextUnderlinePositionValue::Under; },
             [](keywords::FromFont) { return TextUnderlinePositionValue::FromFont; }));
         }
-        if (combination.Side)
+        if (combination.Get<specified::TextUnderlinePositionSide>())
         {
           result->Add(krys::SwitchOn(
-            *combination.Side, [](keywords::Left) { return TextUnderlinePositionValue::Left; },
+            *combination.Get<specified::TextUnderlinePositionSide>(),
+            [](keywords::Left) { return TextUnderlinePositionValue::Left; },
             [](keywords::Right) { return TextUnderlinePositionValue::Right; }));
         }
         return result;

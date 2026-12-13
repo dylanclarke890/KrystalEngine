@@ -32,6 +32,7 @@
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
+#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -505,8 +506,8 @@ namespace krys::web
       // "1em" is recommended as the normal gap setting. Matches <p> margins.
       return LayoutUnit(parentBlock.Style().GetFontDescription().ComputedSize);
     }
-    return css::Evaluate<LayoutUnit>(parentBlockGap, parentBlock.ContentBoxLogicalWidth(),
-                                     parentBlock.Style().UsedZoomForLength());
+    return css::ToUsed<LayoutUnit>(parentBlockGap, parentBlock.ContentBoxLogicalWidth(),
+                                   parentBlock.Style().UsedZoomForLength());
   }
 
   uint32 RenderMultiColumnSet::ColumnCount() const noexcept
@@ -677,6 +678,9 @@ namespace krys::web
 
   void RenderMultiColumnSet::PaintColumnRules(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
+    // FIXME: No gap decorations (https://drafts.csswg.org/css-gaps-1/): the column-rule properties take one
+    // value, not lists with repeat(), and there are no row rules or rule insets, breaks, visibility or
+    // overlap, nor rules in flex and grid containers.
     if (paintInfo.Context().PaintingDisabled())
     {
       return;
@@ -687,7 +691,7 @@ namespace krys::web
     bool ruleTransparent = css::computed::ColumnRuleIsTransparent(blockStyle);
     auto ruleStyle = CollapsedBorderStyle(blockStyle.ColumnRuleStyle());
     auto ruleThickness =
-      css::Evaluate<LayoutUnit>(blockStyle.ColumnRuleWidth(), blockStyle.UsedZoomForLength());
+      css::ToUsed<LayoutUnit>(blockStyle.ColumnRuleWidth(), blockStyle.UsedZoomForLength());
     auto columnGap = ColumnGap();
     bool renderRule = ruleStyle > css::computed::BorderStyle::Hidden && !ruleTransparent;
     if (!renderRule)

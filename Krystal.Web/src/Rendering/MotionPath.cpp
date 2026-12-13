@@ -120,8 +120,8 @@ namespace krys::web
       {
         return MotionPathOffsetFromContainer(renderer, *container, referenceRect);
       }
-      return css::Evaluate<PointF>(*offsetPosition.TryPosition(), referenceRect.Size(),
-                                   renderer.Style().UsedZoomForLength());
+      return css::ToUsed<PointF>(*offsetPosition.TryPosition(), referenceRect.Size(),
+                                 renderer.Style().UsedZoomForLength());
     };
 
     MotionPathData data;
@@ -137,10 +137,10 @@ namespace krys::web
     else if (auto ray = offsetPath.TryRay())
     {
       const auto &startingPosition = ray->Ray()->Position;
-      data.UsedStartingPosition = startingPosition
-                                    ? css::Evaluate<PointF>(*startingPosition, referenceRect.Size(),
-                                                            renderer.Style().UsedZoomForLength())
-                                    : startingPositionForOffsetPosition(offsetPosition, referenceRect);
+      data.UsedStartingPosition =
+        startingPosition
+          ? css::ToUsed<PointF>(*startingPosition, referenceRect.Size(), renderer.Style().UsedZoomForLength())
+          : startingPositionForOffsetPosition(offsetPosition, referenceRect);
     }
 
     return data;

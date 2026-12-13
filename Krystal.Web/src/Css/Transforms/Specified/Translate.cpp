@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Transforms/Specified/Translate.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -31,7 +32,6 @@
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include <tuple>
 
 namespace krys::web::css::traits
 {
@@ -84,7 +84,7 @@ namespace krys::web::css::traits
       }
       if (!z->IsKnownZero())
       {
-        return create(SpaceSeparated<std::tuple<LengthPercentage, LengthPercentage, specified::Length<>>> {
+        return create(SpaceSeparated<Tuple<LengthPercentage, LengthPercentage, specified::Length<>>> {
           krys::move(*x), krys::move(*y), krys::move(*z)});
       }
     }
@@ -92,7 +92,6 @@ namespace krys::web::css::traits
     {
       return create(krys::move(*x));
     }
-    return create(
-      SpaceSeparated<std::tuple<LengthPercentage, LengthPercentage>> {krys::move(*x), krys::move(*y)});
+    return create(SpaceSeparated<Tuple<LengthPercentage, LengthPercentage>> {krys::move(*x), krys::move(*y)});
   }
 }

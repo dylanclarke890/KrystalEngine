@@ -25,9 +25,9 @@
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
+#include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/TextAffinity.hpp"
@@ -636,10 +636,10 @@ namespace krys::web
 
     const auto &objectPosition = Style().ObjectPosition();
 
-    auto xOffset = css::Evaluate<LayoutUnit>(objectPosition.X, contentRect.Width() - finalRect.Width(),
-                                             Style().UsedZoomForLength());
-    auto yOffset = css::Evaluate<LayoutUnit>(objectPosition.Y, contentRect.Height() - finalRect.Height(),
-                                             Style().UsedZoomForLength());
+    auto xOffset = css::ToUsed<LayoutUnit>(objectPosition.X, contentRect.Width() - finalRect.Width(),
+                                           Style().UsedZoomForLength());
+    auto yOffset = css::ToUsed<LayoutUnit>(objectPosition.Y, contentRect.Height() - finalRect.Height(),
+                                           Style().UsedZoomForLength());
 
     finalRect.Move(xOffset, yOffset);
 
@@ -708,9 +708,9 @@ namespace krys::web
 
     // This solves above equation for 'width' (== logicalWidth).
     auto marginStart =
-      css::EvaluateMinimum<LayoutUnit>(Style().MarginStart(), logicalWidth, Style().UsedZoomForLength());
+      css::ToUsedKeywordsAsZero<LayoutUnit>(Style().MarginStart(), logicalWidth, Style().UsedZoomForLength());
     auto marginEnd =
-      css::EvaluateMinimum<LayoutUnit>(Style().MarginEnd(), logicalWidth, Style().UsedZoomForLength());
+      css::ToUsedKeywordsAsZero<LayoutUnit>(Style().MarginEnd(), logicalWidth, Style().UsedZoomForLength());
 
     return std::max(
       0_lu, (logicalWidth
@@ -1137,7 +1137,7 @@ namespace krys::web
           || (!containerWidth && (ContainingBlock()->Style().LogicalWidth().IsSpecified())))
       {
         return AdjustContentBoxLogicalWidthForBoxSizing(
-          css::Evaluate<LayoutUnit>(logicalWidth, containerWidth, Style().UsedZoomForLength()));
+          css::ToUsed<LayoutUnit>(logicalWidth, containerWidth, Style().UsedZoomForLength()));
       }
       return 0_lu;
     }
@@ -1296,7 +1296,7 @@ namespace krys::web
           computedValues.Extent - LayoutUnit(block.ScrollbarLogicalHeight()) - borderPaddingAdjustment;
 
         return AdjustContentBoxLogicalHeightForBoxSizing(
-          css::Evaluate<LayoutUnit>(logicalHeight, newContentHeight, Style().UsedZoomForLength()));
+          css::ToUsed<LayoutUnit>(logicalHeight, newContentHeight, Style().UsedZoomForLength()));
       }
 
       LayoutUnit availableHeight;
@@ -1334,8 +1334,8 @@ namespace krys::web
             // Don't let table cells squeeze percent-height replaced elements
             // <http://bugs.webkit.org/show_bug.cgi?id=15359>
             availableHeight = std::max(availableHeight, IntrinsicLogicalHeight());
-            return css::Evaluate<LayoutUnit>(logicalHeight, availableHeight - BorderAndPaddingLogicalHeight(),
-                                             Style().UsedZoomForLength());
+            return css::ToUsed<LayoutUnit>(logicalHeight, availableHeight - BorderAndPaddingLogicalHeight(),
+                                           Style().UsedZoomForLength());
           }
           Downcast<RenderBlock>(*container).AddPercentHeightDescendant(const_cast<RenderReplaced &>(*this));
           container = container->ContainingBlock();
@@ -1343,7 +1343,7 @@ namespace krys::web
       }
 
       return AdjustContentBoxLogicalHeightForBoxSizing(
-        css::Evaluate<LayoutUnit>(logicalHeight, availableHeight, Style().UsedZoomForLength()));
+        css::ToUsed<LayoutUnit>(logicalHeight, availableHeight, Style().UsedZoomForLength()));
     };
 
     auto content = [&]

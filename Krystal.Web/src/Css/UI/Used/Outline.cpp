@@ -10,8 +10,8 @@ namespace krys::web::css::used
   float OutlineSize(const ComputedStyle &style) noexcept
   {
     auto zoom = style.UsedZoomForLength();
-    return std::max(0.0f, Evaluate<float>(style.OutlineWidth(), zoom)
-                            + Evaluate<float>(style.OutlineOffset(), zoom));
+    return std::max(0.0f, css::ToUsed<float>(style.OutlineWidth(), zoom)
+                            + css::ToUsed<float>(style.OutlineOffset(), zoom));
   }
 
   bool HasOutlineInVisualOverflow(const ComputedStyle &style) noexcept

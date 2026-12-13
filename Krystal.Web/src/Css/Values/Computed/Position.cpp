@@ -33,11 +33,14 @@ namespace krys::web::css
 {
   using namespace literals;
 
-  PointF Evaluation<computed::Position, PointF>::operator()(const computed::Position &position,
-                                                            SizeF referenceBox, ZoomFactor token) noexcept
+  namespace traits
   {
-    return {Evaluate<float>(position.X, referenceBox.Width(), token),
-            Evaluate<float>(position.Y, referenceBox.Height(), token)};
+    PointF ToUsed<computed::Position, PointF>::operator()(const computed::Position &position,
+                                                          SizeF referenceBox, ZoomFactor token) noexcept
+    {
+      return {css::ToUsed<float>(position.X, referenceBox.Width(), token),
+              css::ToUsed<float>(position.Y, referenceBox.Height(), token)};
+    }
   }
 }
 

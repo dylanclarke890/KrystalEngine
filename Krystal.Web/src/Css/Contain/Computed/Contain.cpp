@@ -37,21 +37,21 @@ namespace krys::web::css::traits
       [](const specified::ContainKeywords &combination) -> computed::Contain
       {
         computed::Contain::Set result;
-        if (combination.Size)
+        if (combination.Get<specified::ContainSize>())
         {
           result->Add(krys::SwitchOn(
-            *combination.Size, [](keywords::Size) { return ContainValue::Size; },
+            *combination.Get<specified::ContainSize>(), [](keywords::Size) { return ContainValue::Size; },
             [](keywords::InlineSize) { return ContainValue::InlineSize; }));
         }
-        if (combination.Layout)
+        if (combination.Get<keywords::Layout>())
         {
           result->Add(ContainValue::Layout);
         }
-        if (combination.Style)
+        if (combination.Get<keywords::Style>())
         {
           result->Add(ContainValue::Style);
         }
-        if (combination.Paint)
+        if (combination.Get<keywords::Paint>())
         {
           result->Add(ContainValue::Paint);
         }

@@ -38,17 +38,18 @@ namespace krys::web::css::traits
       [](const specified::HangingPunctuationKeywords &combination) -> computed::HangingPunctuation
       {
         computed::HangingPunctuation::Set result;
-        if (combination.First)
+        if (combination.Get<keywords::First>())
         {
           result->Add(HangingPunctuationValue::First);
         }
-        if (combination.End)
+        if (combination.Get<specified::HangingPunctuationEnd>())
         {
           result->Add(krys::SwitchOn(
-            *combination.End, [](keywords::ForceEnd) { return HangingPunctuationValue::ForceEnd; },
+            *combination.Get<specified::HangingPunctuationEnd>(),
+            [](keywords::ForceEnd) { return HangingPunctuationValue::ForceEnd; },
             [](keywords::AllowEnd) { return HangingPunctuationValue::AllowEnd; }));
         }
-        if (combination.Last)
+        if (combination.Get<keywords::Last>())
         {
           result->Add(HangingPunctuationValue::Last);
         }

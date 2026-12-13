@@ -25,8 +25,9 @@
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Align/Computed/ContentPosition.hpp"
-#include "Krystal.Web/Css/Align/Computed/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Contain/Used/Containment.hpp"
 #include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
@@ -394,7 +395,7 @@ namespace krys::web
     LayoutUnit gapExtra = (columnCount - 1) * ColumnGap();
     if (auto columnWidthLength = style.ColumnWidth().TryLength())
     {
-      columnWidth = css::Evaluate<LayoutUnit>(*columnWidthLength, style.UsedZoomForLength());
+      columnWidth = css::ToUsed<LayoutUnit>(*columnWidthLength, style.UsedZoomForLength());
       minLogicalWidth = std::min(minLogicalWidth, columnWidth);
     }
     else
@@ -473,7 +474,7 @@ namespace krys::web
       // "1em" is recommended as the normal gap setting. Matches <p> margins.
       return LayoutUnit(Style().GetFontDescription().ComputedSize);
     }
-    return css::Evaluate<LayoutUnit>(gap, ContentBoxLogicalWidth(), Style().UsedZoomForLength());
+    return css::ToUsed<LayoutUnit>(gap, ContentBoxLogicalWidth(), Style().UsedZoomForLength());
   }
 
   void RenderBlockFlow::ComputeColumnCountAndWidth() noexcept
@@ -497,7 +498,7 @@ namespace krys::web
     auto columnWidthLength = columnWidth.TryLength();
     LayoutUnit width = std::max(
       1_lu,
-      columnWidthLength ? css::Evaluate<LayoutUnit>(*columnWidthLength, style.UsedZoomForLength()) : 0_lu);
+      columnWidthLength ? css::ToUsed<LayoutUnit>(*columnWidthLength, style.UsedZoomForLength()) : 0_lu);
     auto columnCountValue = columnCount.TryValue();
     uint32 count = std::max<uint32>(1, columnCountValue ? static_cast<uint32>(columnCountValue->Value) : 1);
 
@@ -1049,7 +1050,9 @@ namespace krys::web
                                                    LayoutUnit &repaintLogicalTop,
                                                    LayoutUnit &repaintLogicalBottom) noexcept
   {
-    auto alignment = Style().AlignContent().Resolve();
+    auto alignment = css::ToUsed<css::used::ContentAlignment>(
+      Style().AlignContent(), css::used::ContentPosition::Normal,
+      css::used::ContentAlignmentContext {LogicalBoxAxis::Block, GetWritingMode()});
 
     // Exit if no alignment necessary.
     if (alignment.IsNormal() || alignment.IsStartward())
@@ -1063,9 +1066,9 @@ namespace krys::web
     if (space <= 0)
     {
       bool overflowIsSafe =
-        (alignment.Overflow() == css::computed::OverflowAlignment::Default && !IsScrollContainerY())
-        || alignment.Overflow() == css::computed::OverflowAlignment::Safe
-        || alignment.Position() == css::computed::ContentPosition::Normal;
+        (alignment.Overflow() == css::used::OverflowAlignment::Default && !IsScrollContainerY())
+        || alignment.Overflow() == css::used::OverflowAlignment::Safe
+        || alignment.Position() == css::used::ContentPosition::Normal;
       if (overflowIsSafe)
       {
         return 0_lu; // Floored at zero; we're done
@@ -4504,14 +4507,14 @@ namespace krys::web
       {
         if (auto containingBlockFixedLogicalWidth = containingBlock->Style().LogicalWidth().TryFixed())
         {
-          auto containingBlockFixedLogicalWidthValue = css::Evaluate<LayoutUnit>(
+          auto containingBlockFixedLogicalWidthValue = css::ToUsed<LayoutUnit>(
             *containingBlockFixedLogicalWidth, containingBlock->Style().UsedZoomForLength());
           // At this point of the shrink-to-fit computation, we don't have a used value for the containing
           // block width (that's exactly to what we try to contribute here) unless the computed value is
           // fixed.
           indentValue =
-            css::Evaluate<LayoutUnit>(style.TextIndent().Length, containingBlockFixedLogicalWidthValue,
-                                      containingBlock->Style().UsedZoomForLength());
+            css::ToUsed<LayoutUnit>(style.TextIndent().Length, containingBlockFixedLogicalWidthValue,
+                                    containingBlock->Style().UsedZoomForLength());
         }
       }
       return indentValue ? Maybe<LayoutUnit> {indentValue} : null;

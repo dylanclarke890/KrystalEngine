@@ -24,7 +24,8 @@
  */
 
 #include "Krystal.Web/Layout/Integration/Grid/LayoutIntegrationGridLayout.hpp"
-#include "Krystal.Web/Css/Align/Computed/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Contain/Used/Contain.hpp"
@@ -95,16 +96,14 @@ namespace krys::web::layout_integration
     }
 
     // Items have a fixed size in both axes, so these all place the item at the start of its grid area.
-    KRYS_NODISCARD bool IsSupportedSelfAlignment(const StyleSelfAlignmentData &alignment) noexcept
+    KRYS_NODISCARD bool IsSupportedSelfAlignment(const css::used::SelfAlignment &alignment) noexcept
     {
       switch (alignment.Position())
       {
-        case css::computed::ItemPosition::Start:
-        case css::computed::ItemPosition::FlexStart:
-        case css::computed::ItemPosition::SelfStart:
-        case css::computed::ItemPosition::Normal:
-        case css::computed::ItemPosition::Stretch:   return true;
-        default:                                     return false;
+        case css::used::SelfPosition::Start:
+        case css::used::SelfPosition::Normal:
+        case css::used::SelfPosition::Stretch: return true;
+        default:                               return false;
       }
     }
 
@@ -269,17 +268,20 @@ namespace krys::web::layout_integration
       }
 
       // Normal and legacy (justify-items' initial value) behave as normal for grid items.
-      auto normal = StyleSelfAlignmentData {css::computed::ItemPosition::Normal};
-      auto usedJustifySelf = !gridItemStyle.JustifySelf().IsAuto()
-                               ? gridItemStyle.JustifySelf().Resolve(normal)
-                               : renderGridStyle.JustifyItems().Resolve(normal);
+      auto normal = css::used::SelfAlignment {css::used::SelfPosition::Normal};
+      auto usedJustifySelf = css::ToUsed<css::used::SelfAlignment>(
+        gridItemStyle.JustifySelf(), renderGridStyle.JustifyItems(), normal,
+        css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, renderGridStyle.GetWritingMode(),
+                                         gridItemStyle.GetWritingMode()});
       if (!IsSupportedSelfAlignment(usedJustifySelf))
       {
         return false;
       }
 
-      auto usedAlignSelf = !gridItemStyle.AlignSelf().IsAuto() ? gridItemStyle.AlignSelf().Resolve(normal)
-                                                               : renderGridStyle.AlignItems().Resolve(normal);
+      auto usedAlignSelf = css::ToUsed<css::used::SelfAlignment>(
+        gridItemStyle.AlignSelf(), renderGridStyle.AlignItems(), normal,
+        css::used::SelfAlignmentContext {LogicalBoxAxis::Block, renderGridStyle.GetWritingMode(),
+                                         gridItemStyle.GetWritingMode()});
       if (!IsSupportedSelfAlignment(usedAlignSelf))
       {
         return false;

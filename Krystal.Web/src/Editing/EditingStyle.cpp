@@ -255,19 +255,49 @@ namespace krys::web
 
     KRYS_NODISCARD Maybe<css::Property> BackgroundColorInEffect(Node *node) noexcept;
 
-    using DecorationLines = css::specified::TextDecorationLineKeywords;
+    /// @brief The lines of a `text-decoration-line` that editing adds and removes, which unlike the
+    /// property's `underline || overline || line-through || blink` can be none.
+    struct DecorationLines
+    {
+      Maybe<css::keywords::Underline> Underline;
+      Maybe<css::keywords::Overline> Overline;
+      Maybe<css::keywords::LineThrough> LineThrough;
+      Maybe<css::keywords::Blink> Blink;
+
+      KRYS_NODISCARD bool operator==(const DecorationLines &) const noexcept = default;
+    };
 
     /// @brief The lines @p value, a `text-decoration-line`, draws, or null if it isn't a combination of them.
     KRYS_NODISCARD Maybe<DecorationLines> DecorationLinesOf(const Maybe<css::Property> &value) noexcept
     {
+      using css::specified::TextDecorationLineKeywords;
       const auto *specified = value ? value->TryGet<css::specified::TextDecorationLine>() : nullptr;
-      const auto *lines = specified ? std::get_if<DecorationLines>(&specified->Value) : nullptr;
-      return lines ? Maybe<DecorationLines> {*lines} : null;
+      const auto *lines = specified ? std::get_if<TextDecorationLineKeywords>(&specified->Value) : nullptr;
+      if (!lines)
+      {
+        return null;
+      }
+      return DecorationLines {.Underline = lines->Get<css::keywords::Underline>(),
+                              .Overline = lines->Get<css::keywords::Overline>(),
+                              .LineThrough = lines->Get<css::keywords::LineThrough>(),
+                              .Blink = lines->Get<css::keywords::Blink>()};
+    }
+
+    /// @brief @p lines as a `text-decoration-line`: `none` when there are none.
+    KRYS_NODISCARD css::specified::TextDecorationLine
+      ToTextDecorationLine(const DecorationLines &lines) noexcept
+    {
+      if (lines == DecorationLines {})
+      {
+        return {css::keywords::None {}};
+      }
+      return {css::specified::TextDecorationLineKeywords {lines.Underline, lines.Overline, lines.LineThrough,
+                                                          lines.Blink}};
     }
 
     KRYS_NODISCARD CSSOMString ToCssText(const DecorationLines &lines) noexcept
     {
-      return css::Serialise(css::specified::TextDecorationLine {lines});
+      return css::Serialise(ToTextDecorationLine(lines));
     }
 
     KRYS_NODISCARD bool HaveSameValue(const Maybe<css::Property> &first,
@@ -753,7 +783,7 @@ namespace krys::web
     }
     else
     {
-      style->SetSpecifiedProperty(PropertyId::TextDecorationLine, css::specified::TextDecorationLine {lines});
+      style->SetSpecifiedProperty(PropertyId::TextDecorationLine, ToTextDecorationLine(lines));
     }
 
     (void)style->SetProperty(PropertyId::TextDecorationThickness, KeywordId::Auto);
@@ -842,7 +872,7 @@ namespace krys::web
     ApplyTextDecorationChange(lines.Underline, underlineChange);
     ApplyTextDecorationChange(lines.LineThrough, strikeThroughChange);
     _mutableStyle->SetSpecifiedProperty(PropertyId::InternalTextDecorationsInEffect,
-                                        css::specified::TextDecorationLine {lines});
+                                        ToTextDecorationLine(lines));
   }
 
   void EditingStyle::Clear() noexcept
@@ -1133,7 +1163,7 @@ namespace krys::web
             (void)newInlineStyle->SetProperty(PropertyId::TextDecorationStyle, KeywordId::Solid);
             (void)newInlineStyle->SetProperty(PropertyId::TextDecorationColor, KeywordId::Currentcolor);
             newInlineStyle->SetSpecifiedProperty(PropertyId::TextDecorationLine,
-                                                 css::specified::TextDecorationLine {newLines});
+                                                 ToTextDecorationLine(newLines));
           }
           if (extractedStyle)
           {
@@ -1667,7 +1697,7 @@ namespace krys::web
             {
               lines->LineThrough.emplace();
             }
-            mutableStyle.SetSpecifiedProperty(property.Id(), css::specified::TextDecorationLine {*lines},
+            mutableStyle.SetSpecifiedProperty(property.Id(), ToTextDecorationLine(*lines),
                                               css::IsImportant(property.IsImportant()));
             continue;
           }

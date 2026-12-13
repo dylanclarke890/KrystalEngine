@@ -372,7 +372,7 @@ namespace krys::web
       {
         containerWidth = ContainingBlockLogicalWidthForContent();
       }
-      return css::EvaluateMinimum<LayoutUnit>(value, containerWidth, Style().UsedZoomForLength());
+      return css::ToUsedKeywordsAsZero<LayoutUnit>(value, containerWidth, Style().UsedZoomForLength());
     }
 
     KRYS_NODISCARD LayoutUnit ResolveLengthPercentageUsingContainerLogicalWidth(
@@ -383,7 +383,7 @@ namespace krys::web
       {
         containerWidth = ContainingBlockLogicalWidthForContent();
       }
-      return css::EvaluateMinimum<LayoutUnit>(value, containerWidth, zoomFactor);
+      return css::ToUsedKeywordsAsZero<LayoutUnit>(value, containerWidth, zoomFactor);
     }
 
   private:

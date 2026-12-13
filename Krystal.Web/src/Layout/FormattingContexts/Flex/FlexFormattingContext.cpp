@@ -24,6 +24,9 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp"
+#include "Krystal.Web/Css/Align/Computed/AlignItems.hpp"
+#include "Krystal.Web/Css/Align/Computed/AlignSelf.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Layout/LayoutState.hpp"
@@ -86,12 +89,12 @@ namespace krys::web::layout
         {
           if (auto fixedPropertyValue = propertyValue.TryFixed())
           {
-            return css::Evaluate<LayoutUnit>(*fixedPropertyValue, style.UsedZoomForLength());
+            return css::ToUsed<LayoutUnit>(*fixedPropertyValue, style.UsedZoomForLength());
           }
 
           if (propertyValue.IsSpecified() && availableSize)
           {
-            return css::Evaluate<LayoutUnit>(propertyValue, *availableSize, style.UsedZoomForLength());
+            return css::ToUsed<LayoutUnit>(propertyValue, *availableSize, style.UsedZoomForLength());
           }
           return {};
         };
@@ -222,6 +225,11 @@ namespace krys::web::layout
 
           crossAxis.HasSizeAuto =
             isMainAxisParallelWithInlineAxis ? style.Height().IsAuto() : style.Width().IsAuto();
+          crossAxis.AlignSelf = css::ToUsed<css::used::SelfAlignment>(
+            style.AlignSelf(), Root().Style().AlignItems(), css::used::SelfPosition::Normal,
+            css::used::SelfAlignmentContext {
+              isMainAxisParallelWithInlineAxis ? LogicalBoxAxis::Block : LogicalBoxAxis::Inline,
+              Root().Style().GetWritingMode(), style.GetWritingMode(), isReversedInCrossAxis});
           crossAxis.BorderAndPadding = isMainAxisParallelWithInlineAxis
                                          ? flexItemGeometry.VerticalBorderAndPadding()
                                          : flexItemGeometry.HorizontalBorderAndPadding();

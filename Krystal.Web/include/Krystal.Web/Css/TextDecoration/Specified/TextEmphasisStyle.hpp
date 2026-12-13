@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
@@ -9,7 +10,6 @@
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -24,7 +24,7 @@ namespace krys::web::css::specified
   struct TextEmphasisStyle
   {
     Variant<keywords::None, TextEmphasisFill, TextEmphasisMark,
-            SpaceSeparated<std::tuple<TextEmphasisFill, TextEmphasisMark>>, CSSOMStringAtom>
+            SpaceSeparated<Tuple<TextEmphasisFill, TextEmphasisMark>>, CSSOMStringAtom>
       Value;
 
     KRYS_NODISCARD bool operator==(const TextEmphasisStyle &) const noexcept = default;

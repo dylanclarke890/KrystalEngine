@@ -3,52 +3,41 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseAnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
-  /// @brief `<numeric-figure-values> || <numeric-spacing-values> || <numeric-fraction-values> || ordinal ||
-  /// slashed-zero`.
-  struct FontVariantNumericKeywords
+  // <numeric-figure-values> = [ lining-nums | oldstyle-nums ]
+  struct NumericFigureValues : OneOf<keywords::LiningNums, keywords::OldstyleNums>
   {
-    Maybe<Variant<keywords::LiningNums, keywords::OldstyleNums>> Figure;
-    Maybe<Variant<keywords::ProportionalNums, keywords::TabularNums>> Spacing;
-    Maybe<Variant<keywords::DiagonalFractions, keywords::StackedFractions>> Fraction;
-    Maybe<keywords::Ordinal> Ordinal;
-    Maybe<keywords::SlashedZero> SlashedZero;
-
-    KRYS_NODISCARD bool operator==(const FontVariantNumericKeywords &) const noexcept = default;
+    using OneOf::OneOf;
   };
 
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const FontVariantNumericKeywords &value) noexcept
+  // <numeric-spacing-values> = [ proportional-nums | tabular-nums ]
+  struct NumericSpacingValues : OneOf<keywords::ProportionalNums, keywords::TabularNums>
   {
-    if constexpr (I == 0)
-    {
-      return value.Figure;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Spacing;
-    }
-    else if constexpr (I == 2)
-    {
-      return value.Fraction;
-    }
-    else if constexpr (I == 3)
-    {
-      return value.Ordinal;
-    }
-    else if constexpr (I == 4)
-    {
-      return value.SlashedZero;
-    }
-  }
+    using OneOf::OneOf;
+  };
+
+  // <numeric-fraction-values> = [ diagonal-fractions | stacked-fractions ]
+  struct NumericFractionValues : OneOf<keywords::DiagonalFractions, keywords::StackedFractions>
+  {
+    using OneOf::OneOf;
+  };
+
+  /// @brief `<numeric-figure-values> || <numeric-spacing-values> || <numeric-fraction-values> || ordinal ||
+  /// slashed-zero`.
+  struct FontVariantNumericKeywords : AnyOf<NumericFigureValues, NumericSpacingValues, NumericFractionValues,
+                                            keywords::Ordinal, keywords::SlashedZero>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'font-variant-numeric'> = normal | [ <numeric-figure-values> || <numeric-spacing-values> ||
   // <numeric-fraction-values> || ordinal || slashed-zero ]
@@ -66,20 +55,9 @@ namespace krys::web::css::specified
 namespace krys::web::css::traits
 {
   template <>
-  struct Parse<specified::FontVariantNumericKeywords> : ParseAnyOrder<specified::FontVariantNumericKeywords>
-  {
-  };
-
-  template <>
   struct Parse<specified::FontVariantNumeric> : ParseParts<specified::FontVariantNumeric>
-  {
-  };
-
-  template <>
-  struct Serialise<specified::FontVariantNumericKeywords> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FontVariantNumericKeywords, 5)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::FontVariantNumeric);

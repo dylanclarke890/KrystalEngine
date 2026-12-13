@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Backgrounds/Computed/BackgroundSize.hpp"
 #include "Krystal.Web/Css/Backgrounds/Computed/FillAttachment.hpp"
 #include "Krystal.Web/Css/Backgrounds/Computed/FillBox.hpp"
@@ -9,7 +10,6 @@
 #include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
-#include <tuple>
 
 namespace krys::web
 {
@@ -237,7 +237,7 @@ namespace krys::web::css::computed
     constexpr static auto BaseProperty = PropertyNameConstant<PropertyId::BackgroundImage> {};
 
     constexpr static auto Properties =
-      std::tuple {KRYS_BACKGROUND_LAYER_PROPERTIES(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY)};
+      Tuple {KRYS_BACKGROUND_LAYER_PROPERTIES(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY)};
 
     KRYS_NODISCARD static BackgroundLayer Clone(const BackgroundLayer &layer) noexcept
     {

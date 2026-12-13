@@ -28,6 +28,7 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
 #include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <iterator>
-#include <tuple>
 
 namespace krys::web::css
 {
@@ -112,7 +112,7 @@ namespace krys::web::css
   template <>
   struct UnitTraits<LengthPercentageUnit>
   {
-    using Composite = std::tuple<LengthUnit, PercentageUnit>;
+    using Composite = Tuple<LengthUnit, PercentageUnit>;
 
     constexpr static UnitType UnitTypes[] = {
       UnitType::px,    UnitType::cm,    UnitType::mm,        UnitType::Q,   UnitType::in,    UnitType::pt,

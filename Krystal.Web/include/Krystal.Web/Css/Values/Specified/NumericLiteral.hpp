@@ -210,7 +210,7 @@ namespace krys::web::css
 
   /// @brief @p literal's value in its canonical unit. Lengths need more than the unit for that.
   template <typename U, NumericRange R>
-  requires OneOf<U, AngleUnit, TimeUnit, FrequencyUnit, ResolutionUnit>
+  requires SameAsAnyOf<U, AngleUnit, TimeUnit, FrequencyUnit, ResolutionUnit>
   KRYS_NODISCARD double Canonicalize(NumericLiteral<U, R> literal) noexcept
   {
     return ConvertUnit<UnitTraits<U>::Canonical>(literal.Value, literal.Unit);

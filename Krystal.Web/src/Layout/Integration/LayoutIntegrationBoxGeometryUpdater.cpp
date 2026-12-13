@@ -103,7 +103,7 @@ namespace krys::web::layout_integration
         return {};
       }
 
-      return css::EvaluateMinimum<LayoutUnit>(marginEdge, *availableWidth, zoomFactor);
+      return css::ToUsedKeywordsAsZero<LayoutUnit>(marginEdge, *availableWidth, zoomFactor);
     }
 
     KRYS_NODISCARD LayoutUnit UsedValueOrZero(const css::computed::PaddingEdge &paddingEdge,
@@ -120,7 +120,7 @@ namespace krys::web::layout_integration
         return {};
       }
 
-      return css::EvaluateMinimum<LayoutUnit>(paddingEdge, *availableWidth, usedZoom);
+      return css::ToUsedKeywordsAsZero<LayoutUnit>(paddingEdge, *availableWidth, usedZoom);
     }
 
     inline void AdjustBorderForTableAndFieldset(const RenderBoxModelObject &renderer,
@@ -739,10 +739,10 @@ namespace krys::web::layout_integration
     auto &style = renderer.Style();
 
     auto borderWidths =
-      RectEdges<LayoutUnit> {css::Evaluate<LayoutUnit>(style.BorderTopWidth(), style.UsedZoomForLength()),
-                             css::Evaluate<LayoutUnit>(style.BorderRightWidth(), style.UsedZoomForLength()),
-                             css::Evaluate<LayoutUnit>(style.BorderBottomWidth(), style.UsedZoomForLength()),
-                             css::Evaluate<LayoutUnit>(style.BorderLeftWidth(), style.UsedZoomForLength())};
+      RectEdges<LayoutUnit> {css::ToUsed<LayoutUnit>(style.BorderTopWidth(), style.UsedZoomForLength()),
+                             css::ToUsed<LayoutUnit>(style.BorderRightWidth(), style.UsedZoomForLength()),
+                             css::ToUsed<LayoutUnit>(style.BorderBottomWidth(), style.UsedZoomForLength()),
+                             css::ToUsed<LayoutUnit>(style.BorderLeftWidth(), style.UsedZoomForLength())};
 
     if (!isIntrinsicWidthMode)
     {

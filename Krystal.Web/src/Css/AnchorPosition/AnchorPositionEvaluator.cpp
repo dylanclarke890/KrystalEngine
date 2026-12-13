@@ -31,7 +31,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/Align/Specified/AlignSelf.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifySelf.hpp"
-#include "Krystal.Web/Css/Align/Specified/PositionWithOverflow.hpp"
+#include "Krystal.Web/Css/Align/Specified/Types/PositionalAlignment.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
@@ -1823,6 +1823,8 @@ namespace krys::web::css
         case KeywordId::End:       return KeywordId::Start;
         case KeywordId::SelfStart: return KeywordId::SelfEnd;
         case KeywordId::SelfEnd:   return KeywordId::SelfStart;
+        case KeywordId::FlowStart: return KeywordId::FlowEnd;
+        case KeywordId::FlowEnd:   return KeywordId::FlowStart;
         case KeywordId::FlexStart: return KeywordId::FlexEnd;
         case KeywordId::FlexEnd:   return KeywordId::FlexStart;
         case KeywordId::Left:      return KeywordId::Right;
@@ -1886,31 +1888,31 @@ namespace krys::web::css
   }
 
   /// @brief @p value as a @p To (position-try's `flip-start` applies `justify-self` to `align-self` and
-  /// back), its position through @p flip; null when that position has no counterpart.
-  template <typename To, typename From, typename F>
+  /// back), its position through @p flip as @p To's positional alternative @p TPosition; null when that
+  /// position has no counterpart.
+  template <typename To, typename TPosition, typename From, typename F>
   KRYS_NODISCARD static Maybe<To> RetypedSelfAlignment(const From &value, F &&flip) noexcept
   {
-    using Positioned = typename To::Positioned;
-    using Position = typename Positioned::PositionType;
-    return krys::SwitchOn(
-      value.Value,
-      [&](const auto &alternative) -> Maybe<To>
-      {
-        using A = remove_cvref_t<decltype(alternative)>;
-        if constexpr (specified::IsPositionWithOverflow<A>)
-        {
-          auto position = css::FromKeywordId<Position>(flip(css::ToKeywordId(alternative.Position)));
-          if (!position)
-          {
-            return null;
-          }
-          return To {Positioned {.Overflow = alternative.Overflow, .Position = *position}};
-        }
-        else
-        {
-          return To {alternative};
-        }
-      });
+    using Position = typename TPosition::PositionType;
+    return krys::SwitchOn(value,
+                          [&](const auto &alternative) -> Maybe<To>
+                          {
+                            using A = remove_cvref_t<decltype(alternative)>;
+                            if constexpr (specified::IsPositionalAlignment<A>)
+                            {
+                              auto position =
+                                css::FromKeywordId<Position>(flip(css::ToKeywordId(alternative.Position())));
+                              if (!position)
+                              {
+                                return null;
+                              }
+                              return To {TPosition {alternative.Overflow(), *position}};
+                            }
+                            else
+                            {
+                              return To {alternative};
+                            }
+                          });
   }
 
   Maybe<Property> AnchorPositionEvaluator::ResolvePositionTryFallbackSelfAlignment(
@@ -1924,8 +1926,12 @@ namespace krys::web::css
     auto retype = [&](const auto &alignment)
     {
       return applied == PropertyId::AlignSelf
-               ? Property::Create(applied, RetypedSelfAlignment<specified::AlignSelf>(alignment, flip))
-               : Property::Create(applied, RetypedSelfAlignment<specified::JustifySelf>(alignment, flip));
+               ? Property::Create(
+                   applied,
+                   RetypedSelfAlignment<specified::AlignSelf, specified::AlignSelfPosition>(alignment, flip))
+               : Property::Create(
+                   applied, RetypedSelfAlignment<specified::JustifySelf, specified::JustifySelfPosition>(
+                              alignment, flip));
     };
     if (const auto *align = property.TryGet<specified::AlignSelf>())
     {

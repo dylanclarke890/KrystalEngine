@@ -48,19 +48,22 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  template <>
-  struct Evaluation<computed::ScrollPaddingEdge, LayoutUnit>
+  namespace traits
   {
-    KRYS_NODISCARD LayoutUnit operator()(const computed::ScrollPaddingEdge &, LayoutUnit referenceLength,
-                                         ZoomFactor) noexcept;
-  };
+    template <>
+    struct ToUsed<computed::ScrollPaddingEdge, LayoutUnit>
+    {
+      KRYS_NODISCARD LayoutUnit operator()(const computed::ScrollPaddingEdge &, LayoutUnit referenceLength,
+                                           ZoomFactor) noexcept;
+    };
 
-  template <>
-  struct Evaluation<computed::ScrollPaddingEdge, float>
-  {
-    KRYS_NODISCARD float operator()(const computed::ScrollPaddingEdge &, float referenceLength,
-                                    ZoomFactor) noexcept;
-  };
+    template <>
+    struct ToUsed<computed::ScrollPaddingEdge, float>
+    {
+      KRYS_NODISCARD float operator()(const computed::ScrollPaddingEdge &, float referenceLength,
+                                      ZoomFactor) noexcept;
+    };
+  }
 
   // MARK: - Extent
 

@@ -187,6 +187,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Selectors/SelectorFilter.cpp
   tests/Css/Resolution/StyleTreeResolver.cpp
   tests/Css/Align/AlignComputed.cpp
+  tests/Css/Align/AlignUsed.cpp
   tests/Css/AnchorPosition/AnchorPositionComputed.cpp
   tests/Css/AnchorPosition/AnchorPositionEvaluator.cpp
   tests/Css/AnchorPosition/AnchorPositionParsing.cpp
@@ -285,6 +286,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Fonts/FontsComputed.cpp
   tests/Css/Fonts/FontSizeFunctions.cpp
   tests/Css/Fonts/FontsParsing.cpp
+  tests/Css/Gaps/GapsComputed.cpp
+  tests/Css/Gaps/GapsSpecified.cpp
   tests/Css/Grid/GridParsing.cpp
   tests/Css/Grid/GridPositionComputed.cpp
   tests/Css/Grid/GridSpecified.cpp
@@ -408,6 +411,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Specified/Calc/TreeSerialisation.cpp
   tests/Css/Values/Specified/Calc/TreeSimplification.cpp
   tests/Css/Values/Specified/Calc/Value.cpp
+  tests/Css/Values/Specified/Combinators/AllOf.cpp
+  tests/Css/Values/Specified/Combinators/AnyOf.cpp
   tests/Css/Values/Specified/Number.cpp
   tests/Css/Values/Specified/NumberSerialisation.cpp
   tests/Css/Values/Specified/NumericLiteral.cpp

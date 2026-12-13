@@ -103,7 +103,7 @@ namespace krys::web
     {
       innerStyle.SetMarginBefore(css::keywords::Auto {});
       innerStyle.SetMarginAfter(css::keywords::Auto {});
-      innerStyle.SetAlignSelf(css::keywords::FlexStart {});
+      innerStyle.SetAlignSelf(css::keywords::FlowStart {});
     }
 
     auto paddingBox = RenderTheme::Singleton().PopupInternalPaddingBox(Style());
@@ -341,7 +341,7 @@ namespace krys::web
     if (logicalWidth.IsCalculated())
     {
       minLogicalWidth =
-        std::max(0_lu, css::Evaluate<LayoutUnit>(logicalWidth, 0_lu, Style().UsedZoomForLength()));
+        std::max(0_lu, css::ToUsed<LayoutUnit>(logicalWidth, 0_lu, Style().UsedZoomForLength()));
     }
     else if (!logicalWidth.IsPercent())
     {

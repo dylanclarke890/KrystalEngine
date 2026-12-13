@@ -30,8 +30,8 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextDecorationLine.hpp"
-#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::computed
@@ -56,19 +56,19 @@ namespace krys::web::css::traits
       [](const specified::TextDecorationLineKeywords &combination) -> computed::TextDecorationLine
       {
         EnumSet<Flag> flags;
-        if (combination.Underline)
+        if (combination.Get<keywords::Underline>())
         {
           flags.Add(Flag::Underline);
         }
-        if (combination.Overline)
+        if (combination.Get<keywords::Overline>())
         {
           flags.Add(Flag::Overline);
         }
-        if (combination.LineThrough)
+        if (combination.Get<keywords::LineThrough>())
         {
           flags.Add(Flag::LineThrough);
         }
-        if (combination.Blink)
+        if (combination.Get<keywords::Blink>())
         {
           flags.Add(Flag::Blink);
         }

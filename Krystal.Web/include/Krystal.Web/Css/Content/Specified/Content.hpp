@@ -3,6 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
@@ -16,7 +17,6 @@
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -25,14 +25,13 @@ namespace krys::web::css::specified
   /// @brief The default style (`decimal`) is left out.
   // FIXME: Hold symbols() once <counter-style> supports it.
   using CounterFunction =
-    FunctionNotation<KeywordId::Counter,
-                     CommaSeparated<std::tuple<CustomIdentifier, Maybe<CustomIdentifier>>>>;
+    FunctionNotation<KeywordId::Counter, CommaSeparated<Tuple<CustomIdentifier, Maybe<CustomIdentifier>>>>;
 
   // <counters()> = counters( <counter-name>, <string>, <counter-style>? )
   // https://drafts.csswg.org/css-lists-3/#funcdef-counters
   using CountersFunction =
     FunctionNotation<KeywordId::Counters,
-                     CommaSeparated<std::tuple<CustomIdentifier, CSSOMStringAtom, Maybe<CustomIdentifier>>>>;
+                     CommaSeparated<Tuple<CustomIdentifier, CSSOMStringAtom, Maybe<CustomIdentifier>>>>;
 
   // FIXME: Support `contents`, <leader()> and <target>.
   using ContentItem =

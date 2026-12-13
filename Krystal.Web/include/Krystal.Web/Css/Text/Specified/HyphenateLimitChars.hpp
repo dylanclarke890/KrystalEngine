@@ -1,12 +1,12 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
-#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -17,6 +17,6 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-text-4/#propdef-hyphenate-limit-chars
   /// @brief The longest is first, as it starts with the others.
   using HyphenateLimitChars =
-    Variant<SpaceSeparated<std::tuple<HyphenateLimitEdge, HyphenateLimitEdge, HyphenateLimitEdge>>,
-            SpaceSeparated<std::tuple<HyphenateLimitEdge, HyphenateLimitEdge>>, HyphenateLimitEdge>;
+    Variant<SpaceSeparated<Tuple<HyphenateLimitEdge, HyphenateLimitEdge, HyphenateLimitEdge>>,
+            SpaceSeparated<Tuple<HyphenateLimitEdge, HyphenateLimitEdge>>, HyphenateLimitEdge>;
 }

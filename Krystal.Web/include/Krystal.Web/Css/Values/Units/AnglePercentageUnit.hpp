@@ -28,6 +28,7 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Units/AngleUnit.hpp"
 #include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <iterator>
-#include <tuple>
 
 namespace krys::web::css
 {
@@ -66,7 +66,7 @@ namespace krys::web::css
   template <>
   struct UnitTraits<AnglePercentageUnit>
   {
-    using Composite = std::tuple<AngleUnit, PercentageUnit>;
+    using Composite = Tuple<AngleUnit, PercentageUnit>;
 
     constexpr static UnitType UnitTypes[] = {UnitType::deg, UnitType::rad, UnitType::grad, UnitType::turn,
                                              UnitType::Percentage};

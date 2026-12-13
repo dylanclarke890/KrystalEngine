@@ -605,6 +605,9 @@ single
 multiple
 
 // align-content
+flow-start
+flow-end
+// flex-start and flex-end are legacy value aliases of flow-start and flow-end.
 flex-start
 flex-end
 // center

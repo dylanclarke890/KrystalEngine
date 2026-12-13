@@ -3,36 +3,33 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseAnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
-  /// @brief `[ under | from-font ] || [ left | right ]`.
-  struct TextUnderlinePositionKeywords
+  // [ under | from-font ]
+  struct TextUnderlinePositionVertical : OneOf<keywords::Under, keywords::FromFont>
   {
-    Maybe<Variant<keywords::Under, keywords::FromFont>> Vertical;
-    Maybe<Variant<keywords::Left, keywords::Right>> Side;
-
-    KRYS_NODISCARD bool operator==(const TextUnderlinePositionKeywords &) const noexcept = default;
+    using OneOf::OneOf;
   };
 
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const TextUnderlinePositionKeywords &value) noexcept
+  // [ left | right ]
+  struct TextUnderlinePositionSide : OneOf<keywords::Left, keywords::Right>
   {
-    if constexpr (I == 0)
-    {
-      return value.Vertical;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Side;
-    }
-  }
+    using OneOf::OneOf;
+  };
+
+  /// @brief `[ under | from-font ] || [ left | right ]`.
+  struct TextUnderlinePositionKeywords : AnyOf<TextUnderlinePositionVertical, TextUnderlinePositionSide>
+  {
+    using AnyOf::AnyOf;
+  };
 
   // <'text-underline-position'> = auto | [ [ under | from-font ] || [ left | right ] ]
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-position
@@ -49,21 +46,9 @@ namespace krys::web::css::specified
 namespace krys::web::css::traits
 {
   template <>
-  struct Parse<specified::TextUnderlinePositionKeywords>
-      : ParseAnyOrder<specified::TextUnderlinePositionKeywords>
-  {
-  };
-
-  template <>
   struct Parse<specified::TextUnderlinePosition> : ParseParts<specified::TextUnderlinePosition>
-  {
-  };
-
-  template <>
-  struct Serialise<specified::TextUnderlinePositionKeywords> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TextUnderlinePositionKeywords, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::TextUnderlinePosition);

@@ -35,10 +35,10 @@ namespace krys::web::css::computed
   {
     return krys::SwitchOn(
       *this, [&](const keywords::Auto &) -> float { return autoValue; }, [&](const Fixed &fixed) -> float
-      { return css::Evaluate<float>(fixed, style.UsedZoomForLength()); }, [&](const Calc &calc) -> float
-      { return css::Evaluate<float>(calc, style.ComputedFontSize(), style.UsedZoomForLength()); },
+      { return css::ToUsed<float>(fixed, style.UsedZoomForLength()); }, [&](const Calc &calc) -> float
+      { return css::ToUsed<float>(calc, style.ComputedFontSize(), style.UsedZoomForLength()); },
       [&](const Percentage &percentage) -> float
-      { return css::Evaluate<float>(percentage, style.ComputedFontSize()); });
+      { return css::ToUsed<float>(percentage, style.ComputedFontSize()); });
   }
 }
 

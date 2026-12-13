@@ -747,7 +747,7 @@ namespace krys::web
       style.UsedZoom(),
       css::used::AccentColor(style, renderObject.StyleColorOptions()),
       style.ColorResolvingCurrentColor(css::PropertyId::Color),
-      css::Evaluate<FloatBoxExtent>(style.BorderWidth(), style.UsedZoomForLength()),
+      css::ToUsed<FloatBoxExtent>(style.BorderWidth(), style.UsedZoomForLength()),
     };
   }
 
@@ -1403,8 +1403,8 @@ namespace krys::web
                                                borderBox->Bottom()};
     }
 
-    if (css::Evaluate<float>(borderBox->Top(), style.UsedZoomForLength())
-        != css::Evaluate<int32>(style.BorderTopWidth(), style.UsedZoomForLength()))
+    if (css::ToUsed<float>(borderBox->Top(), style.UsedZoomForLength())
+        != css::ToUsed<int32>(style.BorderTopWidth(), style.UsedZoomForLength()))
     {
       if (!borderBox->Top().IsZero())
       {
@@ -1415,8 +1415,8 @@ namespace krys::web
         style.SetBorderTop(css::computed::BorderSide {});
       }
     }
-    if (css::Evaluate<float>(borderBox->Right(), style.UsedZoomForLength())
-        != css::Evaluate<int32>(style.BorderRightWidth(), style.UsedZoomForLength()))
+    if (css::ToUsed<float>(borderBox->Right(), style.UsedZoomForLength())
+        != css::ToUsed<int32>(style.BorderRightWidth(), style.UsedZoomForLength()))
     {
       if (!borderBox->Right().IsZero())
       {
@@ -1427,8 +1427,8 @@ namespace krys::web
         style.SetBorderRight(css::computed::BorderSide {});
       }
     }
-    if (css::Evaluate<float>(borderBox->Bottom(), style.UsedZoomForLength())
-        != css::Evaluate<int32>(style.BorderBottomWidth(), style.UsedZoomForLength()))
+    if (css::ToUsed<float>(borderBox->Bottom(), style.UsedZoomForLength())
+        != css::ToUsed<int32>(style.BorderBottomWidth(), style.UsedZoomForLength()))
     {
       style.SetBorderBottomWidth(borderBox->Bottom());
       if (!borderBox->Bottom().IsZero())
@@ -1440,8 +1440,8 @@ namespace krys::web
         style.SetBorderBottom(css::computed::BorderSide {});
       }
     }
-    if (css::Evaluate<float>(borderBox->Left(), style.UsedZoomForLength())
-        != css::Evaluate<int32>(style.BorderLeftWidth(), style.UsedZoomForLength()))
+    if (css::ToUsed<float>(borderBox->Left(), style.UsedZoomForLength())
+        != css::ToUsed<int32>(style.BorderLeftWidth(), style.UsedZoomForLength()))
     {
       style.SetBorderLeftWidth(borderBox->Left());
       if (!borderBox->Left().IsZero())

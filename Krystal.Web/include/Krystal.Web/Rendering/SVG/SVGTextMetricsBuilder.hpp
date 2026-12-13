@@ -21,10 +21,10 @@
 
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutAttributes.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextMetrics.hpp"
-#include <tuple>
 
 namespace krys::web
 {
@@ -77,12 +77,12 @@ namespace krys::web
 
     void WalkTree(RenderElement &, RenderSVGInlineText *stopAtLeaf, MeasureTextData &) noexcept;
 
-    std::tuple<uint32, char32> MeasureTextRenderer(RenderSVGInlineText &, const MeasureTextData &,
-                                                   std::tuple<uint32, char32>) noexcept;
+    Tuple<uint32, char32> MeasureTextRenderer(RenderSVGInlineText &, const MeasureTextData &,
+                                              Tuple<uint32, char32>) noexcept;
 
     template <typename TIterator>
-    std::tuple<uint32, char32> MeasureTextRendererWithIterator(TIterator &, RenderSVGInlineText &,
-                                                               const MeasureTextData &,
-                                                               std::tuple<uint32, char32>) noexcept;
+    Tuple<uint32, char32> MeasureTextRendererWithIterator(TIterator &, RenderSVGInlineText &,
+                                                          const MeasureTextData &,
+                                                          Tuple<uint32, char32>) noexcept;
   };
 }

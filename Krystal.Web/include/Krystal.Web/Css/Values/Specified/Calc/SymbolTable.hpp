@@ -29,6 +29,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <algorithm>
@@ -40,7 +41,7 @@ namespace krys::web::css
   /// @brief The symbols a calc() may reference, and the unit each one resolves to.
   class AllowedSymbols
   {
-    using AllowedSymbolsList = SmallList<std::tuple<KeywordId, UnitType>, 4uz>;
+    using AllowedSymbolsList = SmallList<Tuple<KeywordId, UnitType>, 4uz>;
 
   private:
     AllowedSymbolsList _table;
@@ -89,12 +90,12 @@ namespace krys::web::css
 
   private:
     // A relative colour has at most four channel keywords, so a linear search is enough.
-    SmallList<std::tuple<KeywordId, Entry>, 4uz> _table;
+    SmallList<Tuple<KeywordId, Entry>, 4uz> _table;
 
   public:
     SymbolTable() noexcept = default;
 
-    SymbolTable(std::initializer_list<std::tuple<KeywordId, UnitType, double>> initializer)
+    SymbolTable(std::initializer_list<Tuple<KeywordId, UnitType, double>> initializer)
     {
       for (const auto &[id, unit, value] : initializer)
       {

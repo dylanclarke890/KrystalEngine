@@ -40,9 +40,9 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
-#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
-#include "Krystal.Web/Css/Values/Traits/Evaluation.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToUsed.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
@@ -223,8 +223,8 @@ namespace krys::web::css
                 .Keyword = KeywordId::Invalid};
             });
         }
-        return {.Size = Evaluate<float>(ToComputed(lengthPercentage, NoConversionDataRequiredTag {}),
-                                        parentSize, ZoomFactor {1.0f, 1.0f}),
+        return {.Size = css::ToUsed<float>(ToComputed(lengthPercentage, NoConversionDataRequiredTag {}),
+                                           parentSize, ZoomFactor {1.0f, 1.0f}),
                 .Keyword = KeywordId::Invalid};
       });
   }

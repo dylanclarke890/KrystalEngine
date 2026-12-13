@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Selectors/SelectorFilter.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Selectors/Selector.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorList.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
@@ -9,7 +10,6 @@
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include <algorithm>
-#include <tuple>
 
 namespace krys::web::css
 {
@@ -196,10 +196,10 @@ namespace krys::web::css
     {
       if (includeRightmost == IncludeRightmost::No)
       {
-        return std::tuple {rightmostSelector.PrecedingComplexSelectorComponent(),
-                           rightmostSelector.Relation(), true};
+        return Tuple {rightmostSelector.PrecedingComplexSelectorComponent(), rightmostSelector.Relation(),
+                      true};
       }
-      return std::tuple {&rightmostSelector, SelectorRelation::Compounding, false};
+      return Tuple {&rightmostSelector, SelectorRelation::Compounding, false};
     }();
 
     for (; selector; selector = selector->PrecedingComplexSelectorComponent())

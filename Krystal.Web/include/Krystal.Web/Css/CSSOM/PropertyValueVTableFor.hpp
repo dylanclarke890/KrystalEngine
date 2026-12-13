@@ -63,9 +63,9 @@ namespace krys::web::css
       }
       else if constexpr (TupleLike<T>)
       {
-        if constexpr (std::tuple_size_v<T> == 1uz)
+        if constexpr (PartCount<T> == 1uz)
         {
-          return TypedKeyword(get<0>(value));
+          return TypedKeyword(GetPart<0>(value));
         }
         else
         {

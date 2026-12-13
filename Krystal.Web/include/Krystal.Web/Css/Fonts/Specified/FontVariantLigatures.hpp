@@ -3,47 +3,47 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseAnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
+  // <common-lig-values> = [ common-ligatures | no-common-ligatures ]
+  struct CommonLigValues : OneOf<keywords::CommonLigatures, keywords::NoCommonLigatures>
+  {
+    using OneOf::OneOf;
+  };
+
+  // <discretionary-lig-values> = [ discretionary-ligatures | no-discretionary-ligatures ]
+  struct DiscretionaryLigValues : OneOf<keywords::DiscretionaryLigatures, keywords::NoDiscretionaryLigatures>
+  {
+    using OneOf::OneOf;
+  };
+
+  // <historical-lig-values> = [ historical-ligatures | no-historical-ligatures ]
+  struct HistoricalLigValues : OneOf<keywords::HistoricalLigatures, keywords::NoHistoricalLigatures>
+  {
+    using OneOf::OneOf;
+  };
+
+  // <contextual-alt-values> = [ contextual | no-contextual ]
+  struct ContextualAltValues : OneOf<keywords::Contextual, keywords::NoContextual>
+  {
+    using OneOf::OneOf;
+  };
+
   /// @brief `<common-lig-values> || <discretionary-lig-values> || <historical-lig-values> ||
   /// <contextual-alt-values>`.
   struct FontVariantLigaturesKeywords
+      : AnyOf<CommonLigValues, DiscretionaryLigValues, HistoricalLigValues, ContextualAltValues>
   {
-    Maybe<Variant<keywords::CommonLigatures, keywords::NoCommonLigatures>> Common;
-    Maybe<Variant<keywords::DiscretionaryLigatures, keywords::NoDiscretionaryLigatures>> Discretionary;
-    Maybe<Variant<keywords::HistoricalLigatures, keywords::NoHistoricalLigatures>> Historical;
-    Maybe<Variant<keywords::Contextual, keywords::NoContextual>> Contextual;
-
-    KRYS_NODISCARD bool operator==(const FontVariantLigaturesKeywords &) const noexcept = default;
+    using AnyOf::AnyOf;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const FontVariantLigaturesKeywords &value) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return value.Common;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Discretionary;
-    }
-    else if constexpr (I == 2)
-    {
-      return value.Historical;
-    }
-    else if constexpr (I == 3)
-    {
-      return value.Contextual;
-    }
-  }
 
   // <'font-variant-ligatures'> = normal | none | [ <common-lig-values> || <discretionary-lig-values> ||
   // <historical-lig-values> || <contextual-alt-values> ]
@@ -61,21 +61,9 @@ namespace krys::web::css::specified
 namespace krys::web::css::traits
 {
   template <>
-  struct Parse<specified::FontVariantLigaturesKeywords>
-      : ParseAnyOrder<specified::FontVariantLigaturesKeywords>
-  {
-  };
-
-  template <>
   struct Parse<specified::FontVariantLigatures> : ParseParts<specified::FontVariantLigatures>
-  {
-  };
-
-  template <>
-  struct Serialise<specified::FontVariantLigaturesKeywords> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FontVariantLigaturesKeywords, 4)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::FontVariantLigatures);

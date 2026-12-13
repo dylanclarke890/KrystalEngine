@@ -161,6 +161,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - Prefixed functions are unknown: `-webkit-linear-gradient()`, `-webkit-radial-gradient()`, their repeating forms and `-webkit-gradient()` (Compatibility), `-webkit-cross-fade()`, `-webkit-image-set()`, `-webkit-filter()` and `-webkit-calc()`; use the standard ones. The non-standard `-webkit-canvas()` and `-webkit-named-image()` images are gone.
 - `initial-letter` takes one or two non-negative numbers (a size, and a sink that defaults to the size), as WebKit's `-webkit-initial-letter` did: the sink isn't required to be an integer, zero is allowed, and the `drop` and `raise` keywords aren't supported.
 - `user-select`'s initial value is `text`, not `auto`.
+- `<baseline-position>` must put `first` or `last` before `baseline` (`BaselinePosition`), as Chrome and the web platform tests require, where the grammar's `&&` also allows `baseline last`.
 - `hyphenate-limit-chars` and `hyphenate-limit-lines` animate discretely, not by computed value type.
 - An unknown `::-webkit-*` pseudo-element is a parse error, where Selectors keeps it valid (matching nothing) for compatibility.
 - `CSSOMString` can't be null, so nullable attributes are empty for null (`Href()`, `Title()`), and the rule model can't tell an empty `supports()` from none (so `@import "a" supports()` serialises without it); `CSSPropertyRule` omits an empty `syntax`.

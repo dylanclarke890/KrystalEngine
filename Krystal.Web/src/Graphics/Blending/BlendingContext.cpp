@@ -11,7 +11,7 @@ namespace krys::web
       return color.CallOnUnderlyingType(
         [&]<typename ColorType>(const ColorType &)
         {
-          if constexpr (OneOf<ColorType, SRGBA<uint8>, SRGBA<float>, HSLA<float>, HWBA<float>>)
+          if constexpr (SameAsAnyOf<ColorType, SRGBA<uint8>, SRGBA<float>, HSLA<float>, HWBA<float>>)
           {
             return true;
           }

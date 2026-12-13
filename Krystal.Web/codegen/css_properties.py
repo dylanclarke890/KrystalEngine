@@ -3091,7 +3091,7 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/Align/Specified/AlignContent.hpp",
     "Krystal.Web/Css/Align/Specified/AlignItems.hpp",
     "Krystal.Web/Css/Align/Specified/AlignSelf.hpp",
-    "Krystal.Web/Css/Align/Specified/GapGutter.hpp",
+    "Krystal.Web/Css/Gaps/Specified/GapGutter.hpp",
     "Krystal.Web/Css/Align/Specified/JustifyContent.hpp",
     "Krystal.Web/Css/Align/Specified/JustifyItems.hpp",
     "Krystal.Web/Css/Align/Specified/JustifySelf.hpp",
@@ -4936,7 +4936,7 @@ class GenerateComputedStyleStorage:
             ExtraMember(
                 "float",
                 "UsedZoom",
-                "css::Evaluate<float>(css::computed::InitialZoom())",
+                "css::ToUsed<float>(css::computed::InitialZoom())",
                 "Krystal.Web/Css/Viewport/Computed/Zoom.hpp",
             ),
             ExtraMember("float", "DeviceScaleFactor", "1.0f", "Krystal.Core/Enum.hpp"),

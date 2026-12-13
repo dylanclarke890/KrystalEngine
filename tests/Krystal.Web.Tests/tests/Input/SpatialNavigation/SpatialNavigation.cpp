@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Input/SpatialNavigation/SpatialNavigation.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -94,7 +95,7 @@ namespace krys::web::tests
     };
 
     /// @brief Absolutely positioned 40x40 buttons named by their ids, at the given positions.
-    KRYS_NODISCARD utf8_string Buttons(std::initializer_list<std::tuple<const char *, int32, int32>> buttons)
+    KRYS_NODISCARD utf8_string Buttons(std::initializer_list<Tuple<const char *, int32, int32>> buttons)
     {
       std::string markup =
         "<style>button{position:absolute;width:40px;height:40px;padding:0;border:0}</style>";

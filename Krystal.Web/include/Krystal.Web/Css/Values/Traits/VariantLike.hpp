@@ -32,10 +32,12 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
-#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToSpecified.hpp"
 #include "Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp"
 #include <type_traits>
 #include <utility>
@@ -54,7 +56,7 @@ namespace krys::web::css
   constexpr bool TreatAsVariantLike = false;
 
   template <typename T>
-  concept VariantLike = TreatAsVariantLike<T>;
+  concept VariantLike = TreatAsVariantLike<T> || ShapeOf<T> == ShapeKind::Variant;
 
   template <typename... Ts>
   constexpr inline bool TreatAsVariantLike<Variant<Ts...>> = true;
@@ -83,10 +85,33 @@ namespace krys::web::css
     };
   }
 
+  namespace detail
+  {
+    template <typename T, typename TVariant>
+    struct ParseDerivedVariant;
+
+    template <typename T, typename... Ts>
+    struct ParseDerivedVariant<T, Variant<Ts...>> : ParseFirstOf<T, Ts...>
+    {
+    };
+  }
+
   namespace traits
   {
     template <typename... Ts>
     struct Parse<Variant<Ts...>> : detail::ParseFirstOf<Variant<Ts...>, Ts...>
+    {
+    };
+
+    /// @brief A class derived from a `Variant`, such as a `OneOf`, is variant-like through it.
+    template <DerivedFromVariant T>
+    struct Shape<T> : VariantShape
+    {
+    };
+
+    /// @brief The first alternative of the `Variant` @p T derives from that the tokens start with.
+    template <DerivedFromVariant T>
+    struct Parse<T> : detail::ParseDerivedVariant<T, VariantBase<T>>
     {
     };
   }

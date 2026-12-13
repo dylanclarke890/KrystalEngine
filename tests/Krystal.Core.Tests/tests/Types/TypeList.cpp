@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Core/Types/TypeList.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Concepts.hpp"
-#include <tuple>
+#include "Krystal.Core/Types/Tuple.hpp"
 
 namespace krys::tests
 {
@@ -23,7 +23,7 @@ namespace krys::tests
   {
     using Types = TypeList<int, char, int, double>;
 
-    STATIC_CHECK(SameType<ApplyTypeList<Types, std::tuple>, std::tuple<int, char, int, double>>);
+    STATIC_CHECK(SameType<ApplyTypeList<Types, Tuple>, Tuple<int, char, int, double>>);
     STATIC_CHECK(SameType<TransformTypeList<TypeList<int, char>, AddPointer>, TypeList<int *, char *>>);
     STATIC_CHECK(SameType<AppendToTypeList<TypeList<int>, char, double>, TypeList<int, char, double>>);
     STATIC_CHECK(SameType<AppendToTypeList<TypeList<>>, TypeList<>>);

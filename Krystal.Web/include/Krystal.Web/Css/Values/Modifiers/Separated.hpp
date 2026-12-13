@@ -28,6 +28,7 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include <array>
 #include <cstddef>
-#include <tuple>
 #include <utility>
 
 namespace krys::web::css
@@ -63,7 +63,7 @@ namespace krys::web::css
 
     /// @brief A `Coalescing` value whose parts are all @p all.
     template <typename U>
-    requires(IsSpecializationOf<T, Coalescing> && !OneOf<U, T, Separated<TSeparator, T>>
+    requires(IsSpecializationOf<T, Coalescing> && !SameAsAnyOf<U, T, Separated<TSeparator, T>>
              && ConvertibleTo<const U &, T>)
     constexpr Separated(const U &all) noexcept : Base(T(all))
     {
@@ -88,15 +88,14 @@ namespace krys::web::css
   template <typename... Ts>
   KRYS_NODISCARD constexpr auto CreateSpaceSeparated(Ts &&...parts) noexcept
   {
-    using Tuple = std::tuple<remove_cvref_t<Ts>...>;
-    return SpaceSeparated<Tuple>(Tuple(std::forward<Ts>(parts)...));
+    using Parts = Tuple<remove_cvref_t<Ts>...>;
+    return SpaceSeparated<Parts>(Parts(std::forward<Ts>(parts)...));
   }
 
   template <size_t I, ValueSeparator TSeparator, typename T>
   KRYS_NODISCARD constexpr const auto &get(const Separated<TSeparator, T> &value) noexcept
   {
-    using std::get;
-    return get<I>(*value);
+    return GetPart<I>(*value);
   }
 
   template <ValueSeparator TSeparator, typename T>
@@ -123,14 +122,16 @@ namespace std
 {
   template <krys::web::css::ValueSeparator TSeparator, typename T>
   requires krys::web::css::TupleLike<T>
-  struct tuple_size<krys::web::css::Separated<TSeparator, T>> : tuple_size<T>
+  struct tuple_size<krys::web::css::Separated<TSeparator, T>>
+      : integral_constant<size_t, krys::web::css::PartCount<T>>
   {
   };
 
   template <size_t I, krys::web::css::ValueSeparator TSeparator, typename T>
   requires krys::web::css::TupleLike<T>
-  struct tuple_element<I, krys::web::css::Separated<TSeparator, T>> : tuple_element<I, T>
+  struct tuple_element<I, krys::web::css::Separated<TSeparator, T>>
   {
+    using type = krys::web::css::PartType<I, T>;
   };
 }
 
@@ -175,14 +176,14 @@ namespace krys::web::css::traits
     KRYS_NODISCARD Maybe<Separated<TSeparator, Coalescing<T>>>
       operator()(TokenRange &tokens, PropertyParserState &state, const NumberParsingOptions &options) noexcept
     {
-      constexpr size_t Size = std::tuple_size_v<T>;
+      constexpr size_t Size = PartCount<T>;
       static_assert(Size == 2uz || Size == 4uz);
 
       auto rangeCopy = tokens;
-      std::array<Maybe<std::tuple_element_t<0uz, T>>, Size> parts;
+      std::array<Maybe<PartType<0uz, T>>, Size> parts;
       for (size_t i = 0uz; i < Size && (i == 0uz || detail::ConsumeSeparator(rangeCopy, TSeparator)); ++i)
       {
-        parts[i] = css::Parse<std::tuple_element_t<0uz, T>>(rangeCopy, state, options);
+        parts[i] = css::Parse<PartType<0uz, T>>(rangeCopy, state, options);
         if (!parts[i])
         {
           if (TSeparator == ValueSeparator::Space && i > 0uz)

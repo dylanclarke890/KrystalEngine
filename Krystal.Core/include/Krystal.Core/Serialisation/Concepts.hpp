@@ -14,7 +14,7 @@ namespace krys::serialisation
   /// @brief A type that needs to be supported by all archives by default.
   template <typename T>
   concept ArchiveBuiltin =
-    Number<remove_cvref_t<T>> || OneOf<remove_cvref_t<T>, byte, char, uchar, short, ushort, string>;
+    Number<remove_cvref_t<T>> || SameAsAnyOf<remove_cvref_t<T>, byte, char, uchar, short, ushort, string>;
 
   /// @brief A special type that provides a name for the next field to be serialised along with its
   /// value.

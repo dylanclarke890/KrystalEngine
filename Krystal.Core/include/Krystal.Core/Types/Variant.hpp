@@ -22,13 +22,14 @@
  * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
  * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
- * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. 
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
 #pragma once
 
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include <tuple>
 #include <utility>
@@ -41,7 +42,27 @@ namespace krys
 
   template <typename... Types>
   using VariantOrSingle =
-    conditional_t<(sizeof...(Types) == 1), std::tuple_element_t<0, std::tuple<Types...>>, Variant<Types...>>;
+    conditional_t<(sizeof...(Types) == 1), std::tuple_element_t<0, Tuple<Types...>>, Variant<Types...>>;
+
+  namespace detail_variant
+  {
+    template <typename... Ts>
+    Variant<Ts...> VariantBaseOf(const Variant<Ts...> &);
+  }
+
+  /// @brief Whether @p T is a `Variant`, or a class derived from one (a strong type that is one of several
+  /// alternatives).
+  template <typename T>
+  concept VariantOrDerived = requires(const T &value) { detail_variant::VariantBaseOf(value); };
+
+  /// @brief The `Variant` that @p T is, or derives from.
+  template <VariantOrDerived T>
+  using VariantBase = decltype(detail_variant::VariantBaseOf(std::declval<const T &>()));
+
+  /// @brief Whether @p T is a class derived from a `Variant`, which the variant helpers handle as that
+  /// `Variant`.
+  template <typename T>
+  concept DerivedFromVariant = VariantOrDerived<T> && !SameType<T, VariantBase<T>>;
 
   // `HoldsAlternative<T/I>` are namespaced versions of `std::holds_alternative<T/I>` that work with any
   // "variant-like".
@@ -78,6 +99,11 @@ namespace krys
     {
       return std::holds_alternative<I>(v);
     }
+  };
+
+  template <DerivedFromVariant V>
+  struct HoldsAlternativeDispatcher<V> : HoldsAlternativeDispatcher<VariantBase<V>>
+  {
   };
 
   template <typename T, typename V>
@@ -121,6 +147,11 @@ namespace krys
     static_assert(Value < sizeof...(Ts), "T must appear exactly once in the variant.");
   };
 
+  template <typename T, DerivedFromVariant V>
+  struct AlternativeIndex<T, V> : AlternativeIndex<T, VariantBase<V>>
+  {
+  };
+
   template <typename T, typename V>
   constexpr size_t AlternativeIndexV = AlternativeIndex<T, V>::Value;
 
@@ -153,7 +184,15 @@ namespace krys
   template <typename V, typename F>
   constexpr decltype(auto) TypeForIndex(size_t index, F f)
   {
-    return detail_variant::TypeForIndexImpl<remove_cvref_t<V>, 0>(index, f);
+    using Plain = remove_cvref_t<V>;
+    if constexpr (DerivedFromVariant<Plain>)
+    {
+      return detail_variant::TypeForIndexImpl<VariantBase<Plain>, 0>(index, f);
+    }
+    else
+    {
+      return detail_variant::TypeForIndexImpl<Plain, 0>(index, f);
+    }
   }
 
   // `VariantBestMatch` picks the type `T` from `Ts...` in `Variant<Ts...>` that will be used when the
@@ -219,6 +258,11 @@ namespace krys
   struct VariantBestMatch<Variant<Ts...>, Arg>
   {
     using type = detail_variant::BestMatchImpl<Arg, Ts...>;
+  };
+
+  template <DerivedFromVariant V, typename Arg>
+  struct VariantBestMatch<V, Arg> : VariantBestMatch<VariantBase<V>, Arg>
+  {
   };
 
   template <typename T>

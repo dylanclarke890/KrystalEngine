@@ -5,6 +5,7 @@
     "rapidjson",
     "rapidxml",
     "spdlog",
+    "tuplet",
     "harfbuzz",
     "icu",
     "lcms",
