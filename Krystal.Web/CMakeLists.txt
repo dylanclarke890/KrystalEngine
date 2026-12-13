@@ -1765,6 +1765,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Align/Computed/JustifyItems.cpp
   src/Css/Align/Computed/JustifySelf.cpp
   src/Css/Align/Used/ContentAlignment.cpp
+  src/Css/Align/Used/Internals/AlignmentContext.cpp
   src/Css/Align/Used/SelfAlignment.cpp
   src/Css/AnchorPosition/AnchorPositionEvaluator.cpp
   src/Css/AnchorPosition/AnchorPositionParsing.cpp

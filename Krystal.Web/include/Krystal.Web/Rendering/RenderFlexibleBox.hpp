@@ -37,6 +37,7 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"

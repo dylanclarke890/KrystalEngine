@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Align/Computed/Internals/AlignmentSerialisation.hpp"
 #include "Krystal.Web/Css/Align/Computed/Internals/AlignmentToComputed.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifyContent.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/Internals/AlignmentFromComputed.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 

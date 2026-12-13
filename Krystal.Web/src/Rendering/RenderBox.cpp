@@ -2646,14 +2646,9 @@ namespace krys::web
       return false;
     }
 
-    auto normalBehavior = ContainingBlock()->SelfAlignmentNormalBehavior();
-
-    return css::ToUsed<css::used::SelfAlignment>(
-             Style().AlignSelf(), parentStyle.AlignItems(), css::used::SelfAlignment {normalBehavior},
-             css::used::SelfAlignmentContext {LogicalBoxAxis::Block, Parent()->GetWritingMode(),
-                                              GetWritingMode()})
-             .Position()
-           == css::used::SelfPosition::Stretch;
+    auto normalIsStretch =
+      ContainingBlock()->SelfAlignmentNormalBehavior() == css::used::SelfPosition::Stretch;
+    return Style().AlignSelf().ResolvesToStretch(parentStyle.AlignItems(), normalIsStretch);
   }
 
   bool RenderBox::IsStretchingColumnFlexItem() const noexcept
@@ -2692,14 +2687,9 @@ namespace krys::web
         return true;
       }
 
-      auto normalBehavior = containingBlock->SelfAlignmentNormalBehavior(this);
-      return css::ToUsed<css::used::SelfAlignment>(
-               style.JustifySelf(), containingBlock->Style().JustifyItems(),
-               css::used::SelfAlignment {normalBehavior},
-               css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, containingBlock->GetWritingMode(),
-                                                GetWritingMode()})
-               .Position()
-             == css::used::SelfPosition::Stretch;
+      auto normalIsStretch =
+        containingBlock->SelfAlignmentNormalBehavior(this) == css::used::SelfPosition::Stretch;
+      return style.JustifySelf().ResolvesToStretch(containingBlock->Style().JustifyItems(), normalIsStretch);
     }
     if (auto *grid = DynamicDowncast<RenderGrid>(*this);
         grid && grid->IsSubgridInParentDirection(css::GridTrackSizingDirection::Rows))
@@ -2707,14 +2697,9 @@ namespace krys::web
       return true;
     }
 
-    auto normalBehavior = containingBlock->SelfAlignmentNormalBehavior(this);
-    return css::ToUsed<css::used::SelfAlignment>(
-             style.AlignSelf(), containingBlock->Style().AlignItems(),
-             css::used::SelfAlignment {normalBehavior},
-             css::used::SelfAlignmentContext {LogicalBoxAxis::Block, containingBlock->GetWritingMode(),
-                                              GetWritingMode()})
-             .Position()
-           == css::used::SelfPosition::Stretch;
+    auto normalIsStretch =
+      containingBlock->SelfAlignmentNormalBehavior(this) == css::used::SelfPosition::Stretch;
+    return style.AlignSelf().ResolvesToStretch(containingBlock->Style().AlignItems(), normalIsStretch);
   }
 
   // FIXME: Can/Should we move this inside specific layout classes (flex. grid)? Can we refactor
@@ -2734,9 +2719,9 @@ namespace krys::web
       // container.
       return false;
     }
-    auto normalItemPosition = stretchingMode == StretchingMode::Any
-                                ? containingBlock->SelfAlignmentNormalBehavior(this)
-                                : css::used::SelfPosition::Normal;
+    auto normalIsStretch =
+      stretchingMode == StretchingMode::Any
+      && containingBlock->SelfAlignmentNormalBehavior(this) == css::used::SelfPosition::Stretch;
     if (containingBlock->IsHorizontalWritingMode() != IsHorizontalWritingMode())
     {
       if (auto *grid = DynamicDowncast<RenderGrid>(*this);
@@ -2745,13 +2730,7 @@ namespace krys::web
         return true;
       }
 
-      return css::ToUsed<css::used::SelfAlignment>(
-               style.AlignSelf(), containingBlock->Style().AlignItems(),
-               css::used::SelfAlignment {normalItemPosition},
-               css::used::SelfAlignmentContext {LogicalBoxAxis::Block, containingBlock->GetWritingMode(),
-                                                GetWritingMode()})
-               .Position()
-             == css::used::SelfPosition::Stretch;
+      return style.AlignSelf().ResolvesToStretch(containingBlock->Style().AlignItems(), normalIsStretch);
     }
     if (auto *grid = DynamicDowncast<RenderGrid>(*this);
         grid && grid->IsSubgridInParentDirection(css::GridTrackSizingDirection::Columns))
@@ -2759,13 +2738,7 @@ namespace krys::web
       return true;
     }
 
-    return css::ToUsed<css::used::SelfAlignment>(
-             style.JustifySelf(), containingBlock->Style().JustifyItems(),
-             css::used::SelfAlignment {normalItemPosition},
-             css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, containingBlock->GetWritingMode(),
-                                              GetWritingMode()})
-             .Position()
-           == css::used::SelfPosition::Stretch;
+    return style.JustifySelf().ResolvesToStretch(containingBlock->Style().JustifyItems(), normalIsStretch);
   }
 
   bool RenderBox::SizesPreferredLogicalWidthToFitContent() const noexcept

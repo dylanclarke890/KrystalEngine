@@ -32,7 +32,6 @@
 #include "Krystal.Web/Css/Align/Computed/Types/BaselinePreference.hpp"
 #include "Krystal.Web/Css/Align/Computed/Types/ContentDistribution.hpp"
 #include "Krystal.Web/Css/Align/Computed/Types/OverflowPosition.hpp"
-#include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
@@ -42,6 +41,12 @@
 namespace krys::web::css::specified
 {
   struct AlignContent;
+}
+
+namespace krys::web::css::used
+{
+  class ContentAlignment;
+  struct ContentAlignmentContext;
 }
 
 namespace krys::web::css::computed

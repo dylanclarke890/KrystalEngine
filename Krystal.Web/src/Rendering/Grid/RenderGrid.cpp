@@ -26,9 +26,11 @@
 
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
@@ -176,11 +178,8 @@ namespace krys::web
       }
     }
 
-    if (css::ToUsed<css::used::SelfAlignment>(
-          oldStyle->AlignItems(), SelfAlignmentNormalBehavior(this),
-          css::used::SelfAlignmentContext {LogicalBoxAxis::Block, GetWritingMode(), GetWritingMode()})
-          .Position()
-        == css::used::SelfPosition::Stretch)
+    if (oldStyle->AlignItems().ResolvesToStretch(SelfAlignmentNormalBehavior(this)
+                                                 == css::used::SelfPosition::Stretch))
     {
       // Style changes on the grid container implying stretching (to-stretch) or
       // shrinking (from-stretch) require the affected items to be laid out again.

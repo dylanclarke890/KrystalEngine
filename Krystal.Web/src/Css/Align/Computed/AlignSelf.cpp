@@ -32,7 +32,20 @@
 #include "Krystal.Web/Css/Align/Computed/Internals/AlignmentToComputed.hpp"
 #include "Krystal.Web/Css/Align/Specified/AlignSelf.hpp"
 #include "Krystal.Web/Css/Align/Used/Internals/AlignmentFromComputed.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+
+namespace krys::web::css::computed
+{
+  bool AlignSelf::ResolvesToStretch(const AlignItems &parentItems, bool normalIsStretch) const noexcept
+  {
+    if (IsAuto())
+    {
+      return parentItems.ResolvesToStretch(normalIsStretch);
+    }
+    return IsStretch() || (Positioned() == Position::Normal && normalIsStretch);
+  }
+}
 
 namespace krys::web::css::traits
 {

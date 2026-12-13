@@ -32,6 +32,7 @@
 #include "Krystal.Web/Css/Align/Specified/JustifyItems.hpp"
 #include "Krystal.Web/Css/Align/Specified/Types/LegacyPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/Internals/AlignmentFromComputed.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::traits

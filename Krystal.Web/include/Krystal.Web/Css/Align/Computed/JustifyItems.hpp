@@ -32,7 +32,6 @@
 #include "Krystal.Web/Css/Align/Computed/Types/BaselinePreference.hpp"
 #include "Krystal.Web/Css/Align/Computed/Types/LegacyPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/Types/OverflowPosition.hpp"
-#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
@@ -42,6 +41,12 @@
 namespace krys::web::css::specified
 {
   struct JustifyItems;
+}
+
+namespace krys::web::css::used
+{
+  class SelfAlignment;
+  struct SelfAlignmentContext;
 }
 
 namespace krys::web::css::computed
@@ -213,6 +218,13 @@ namespace krys::web::css::computed
     KRYS_NODISCARD constexpr bool IsStretch() const noexcept
     {
       return Alternative() == Kind::Stretch;
+    }
+
+    /// @brief Whether it's used as `stretch`: it's `stretch`, or it's `normal` (or `legacy` on its own, which
+    /// behaves as it) and @p normalIsStretch.
+    KRYS_NODISCARD constexpr bool ResolvesToStretch(bool normalIsStretch) const noexcept
+    {
+      return IsStretch() || ((IsNormal() || IsLegacyNone()) && normalIsStretch);
     }
 
     KRYS_NODISCARD constexpr bool IsBaseline() const noexcept

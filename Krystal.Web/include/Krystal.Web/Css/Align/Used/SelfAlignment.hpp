@@ -88,9 +88,7 @@ namespace krys::web::css::used
     /// treated as start.
     KRYS_NODISCARD static LayoutUnit AdjustmentFromStartEdge(LayoutUnit extraSpace,
                                                              SelfPosition alignmentPosition,
-                                                             LogicalBoxAxis containerAxis,
-                                                             WritingMode containerWritingMode,
-                                                             WritingMode selfWritingMode) noexcept;
+                                                             const SelfAlignmentContext &context) noexcept;
 
     KRYS_NODISCARD bool operator==(const SelfAlignment &) const noexcept = default;
 

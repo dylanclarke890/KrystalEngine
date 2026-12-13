@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Rendering/PositionedLayoutConstraints.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -585,7 +586,8 @@ namespace krys::web
     else
     {
       auto alignmentSpace = css::used::SelfAlignment::AdjustmentFromStartEdge(
-        unusedSpace, resolvedAlignment, _containingAxis, _containingWritingMode, _writingMode);
+        unusedSpace, resolvedAlignment,
+        css::used::SelfAlignmentContext {_containingAxis, _containingWritingMode, _writingMode});
       shift = startIsBefore ? alignmentSpace : unusedSpace - alignmentSpace;
     }
 

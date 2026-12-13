@@ -38,7 +38,13 @@ namespace krys::web::css::used
     switch (keyword)
     {
       case KeywordId::FlowStart:
-      case KeywordId::FlowEnd:   return startOrEnd((keyword == KeywordId::FlowStart) != context.FlowReversed);
+      case KeywordId::FlowEnd:
+      case KeywordId::FlexStart:
+      case KeywordId::FlexEnd:
+      {
+        auto flowStart = keyword == KeywordId::FlowStart || keyword == KeywordId::FlexStart;
+        return startOrEnd(flowStart != context.FlowReversed);
+      }
       case KeywordId::Left:
       case KeywordId::Right:
         return startOrEnd(LeftOrRightIsStart(keyword == KeywordId::Left, context.ContainerAxis,

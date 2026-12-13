@@ -32,19 +32,6 @@
 
 namespace krys::web::css::used
 {
-  bool LeftOrRightIsStart(bool left, LogicalBoxAxis axis, WritingMode writingMode) noexcept
-  {
-    if (LogicalBoxAxis::Inline == axis)
-    {
-      return writingMode.IsLogicalLeftInlineStart() == left;
-    }
-    if (writingMode.IsVertical())
-    {
-      return writingMode.IsBlockLeftToRight() == left;
-    }
-    return true;
-  }
-
   SelfPosition PositionInContext(KeywordId keyword, const SelfAlignmentContext &context) noexcept
   {
     const auto &container = context.ContainerWritingMode;
@@ -57,7 +44,13 @@ namespace krys::web::css::used
     switch (keyword)
     {
       case KeywordId::FlowStart:
-      case KeywordId::FlowEnd:   return startOrEnd((keyword == KeywordId::FlowStart) != context.FlowReversed);
+      case KeywordId::FlowEnd:
+      case KeywordId::FlexStart:
+      case KeywordId::FlexEnd:
+      {
+        auto flowStart = keyword == KeywordId::FlowStart || keyword == KeywordId::FlexStart;
+        return startOrEnd(flowStart != context.FlowReversed);
+      }
       case KeywordId::SelfStart:
       case KeywordId::SelfEnd:
       {
@@ -73,10 +66,11 @@ namespace krys::web::css::used
   }
 
   LayoutUnit SelfAlignment::AdjustmentFromStartEdge(LayoutUnit extraSpace, SelfPosition alignmentPosition,
-                                                    LogicalBoxAxis containerAxis,
-                                                    WritingMode containerWritingMode,
-                                                    WritingMode selfWritingMode) noexcept
+                                                    const SelfAlignmentContext &context) noexcept
   {
+    auto containerAxis = context.ContainerAxis;
+    const auto &containerWritingMode = context.ContainerWritingMode;
+    const auto &selfWritingMode = context.SubjectWritingMode;
     switch (alignmentPosition)
     {
       case SelfPosition::Normal:

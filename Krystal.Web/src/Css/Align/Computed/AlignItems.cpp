@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Align/Computed/Internals/AlignmentToComputed.hpp"
 #include "Krystal.Web/Css/Align/Specified/AlignItems.hpp"
 #include "Krystal.Web/Css/Align/Used/Internals/AlignmentFromComputed.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::traits

@@ -726,11 +726,8 @@ namespace krys::web
       return;
     }
 
-    auto oldStyleAlignItemsIsStretch =
-      css::ToUsed<css::used::SelfAlignment>(oldStyle->AlignItems(), SelfAlignmentNormalBehavior(),
-                                            CrossAxisAlignmentContext(GetWritingMode()))
-        .Position()
-      == css::used::SelfPosition::Stretch;
+    auto normalIsStretch = SelfAlignmentNormalBehavior() == css::used::SelfPosition::Stretch;
+    auto oldStyleAlignItemsIsStretch = oldStyle->AlignItems().ResolvesToStretch(normalIsStretch);
     for (auto &flexItem : ChildrenOfType<RenderBox>(*this))
     {
       // Flex items that were previously stretching need to be relayed out so we
@@ -739,18 +736,9 @@ namespace krys::web
       // box.
       if (oldStyleAlignItemsIsStretch)
       {
-        auto normalBehavior = SelfAlignmentNormalBehavior();
-        auto context = CrossAxisAlignmentContext(flexItem.GetWritingMode());
-
-        auto previousAlignment =
-          css::ToUsed<css::used::SelfAlignment>(flexItem.Style().AlignSelf(), oldStyle->AlignItems(),
-                                                normalBehavior, context)
-            .Position();
-        auto newAlignment = css::ToUsed<css::used::SelfAlignment>(
-                              flexItem.Style().AlignSelf(), Style().AlignItems(), normalBehavior, context)
-                              .Position();
-
-        if (previousAlignment == css::used::SelfPosition::Stretch && previousAlignment != newAlignment)
+        const auto &alignSelf = flexItem.Style().AlignSelf();
+        if (alignSelf.ResolvesToStretch(oldStyle->AlignItems(), normalIsStretch)
+            && !alignSelf.ResolvesToStretch(Style().AlignItems(), normalIsStretch))
         {
           flexItem.SetChildNeedsLayout(RenderObjectMarkingBehavior::MarkOnlyThis);
         }

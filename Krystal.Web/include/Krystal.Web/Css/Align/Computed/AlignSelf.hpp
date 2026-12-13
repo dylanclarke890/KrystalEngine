@@ -31,7 +31,6 @@
 #include "Krystal.Web/Css/Align/Computed/Internals/AlignmentEncoding.hpp"
 #include "Krystal.Web/Css/Align/Computed/Types/BaselinePreference.hpp"
 #include "Krystal.Web/Css/Align/Computed/Types/OverflowPosition.hpp"
-#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
@@ -41,6 +40,12 @@
 namespace krys::web::css::specified
 {
   struct AlignSelf;
+}
+
+namespace krys::web::css::used
+{
+  class SelfAlignment;
+  struct SelfAlignmentContext;
 }
 
 namespace krys::web::css::computed
@@ -188,6 +193,10 @@ namespace krys::web::css::computed
     {
       return Alternative() == Kind::Auto;
     }
+
+    /// @brief Whether it's used as `stretch`: it's `stretch`, it's `auto` and @p parentItems is used as
+    /// `stretch`, or it's `normal` and @p normalIsStretch.
+    KRYS_NODISCARD bool ResolvesToStretch(const AlignItems &parentItems, bool normalIsStretch) const noexcept;
 
     KRYS_NODISCARD constexpr bool IsStretch() const noexcept
     {
