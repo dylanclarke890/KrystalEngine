@@ -9,7 +9,7 @@
 namespace krys::web::css::specified
 {
   /// @brief The anchor names that a box's subtree keeps to itself.
-  // <'anchor-scope'> = none | all | <anchor-name>#
+  // <'anchor-scope'> = none | all | <anchor-name>#, where <anchor-name> = <dashed-ident>
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-scope
   struct AnchorScope : OneOf<keywords::None, keywords::All, CommaSeparated<SmallList<DashedIdentifier, 0>>>
   {

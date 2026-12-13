@@ -43,10 +43,11 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <anchor-name-list> = <single-anchor-name>#
+  /// @brief The names, each with the tree scope it was given in.
   using AnchorNameList = CommaSeparated<FixedList<ScopedName>>;
 
-  // <'anchor-name'> = none | <anchor-name-list>
+  /// @brief The names a box can be found by as an anchor, as specified with their tree scopes.
+  // <'anchor-name'> = none | <anchor-name>#, where <anchor-name> = <dashed-ident>
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
   struct AnchorName : ListOrNone<AnchorNameList>
   {

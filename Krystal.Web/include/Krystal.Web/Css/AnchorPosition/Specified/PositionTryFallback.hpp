@@ -52,7 +52,7 @@ namespace krys::web::css::specified
   };
 
   /// @brief An item of `position-try-fallbacks`, or its `none`, which is only valid on its own.
-  // <position-try-fallback> = [ <dashed-ident> || <try-tactic> ] | <position-area>
+  // [ <dashed-ident> || <try-tactic> ] | <position-area>, an entry of <'position-try-fallbacks'>
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
   struct PositionTryFallback : OneOf<keywords::None, TryRuleAndTactic, PositionAreaKeywords>
   {

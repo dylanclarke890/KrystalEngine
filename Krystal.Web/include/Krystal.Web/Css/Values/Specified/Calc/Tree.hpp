@@ -1127,9 +1127,9 @@ namespace krys::web::css::specified::calc
   {
     constexpr static auto Id = KeywordId::Anchor;
 
-    // <anchor()> = anchor( <anchor-element>? && <anchor-side>, <length-percentage>? )
+    // anchor() = anchor( <anchor-name>? && <anchor-side>, <length-percentage>? )
 
-    // Can't use Style::ScopedName here, since the scope ordinal is not available at
+    // Can't use computed::ScopedName here, since the scope ordinal is not available at
     // parsing time.
     CSSOMStringAtom ElementName;
     AnchorSide Side;
@@ -1149,13 +1149,13 @@ namespace krys::web::css::specified::calc
   {
     constexpr static auto Id = KeywordId::AnchorSize;
 
-    // anchor-size() = anchor-size( [ <anchor-element> || <anchor-size> ]? , <length-percentage>? )
-    // <anchor-element> = <dashed-ident>
+    // anchor-size() = anchor-size( [ <anchor-name> || <anchor-size> ]? , <length-percentage>? )
+    // <anchor-name> = <dashed-ident>
     // <anchor-size> = width | height | block | inline | self-block | self-inline
 
-    // Can't use Style::ScopedName here, since the scope ordinal is not available at
+    // Can't use computed::ScopedName here, since the scope ordinal is not available at
     // parsing time.
-    CSSOMStringAtom ElementName;            // <anchor-element>
+    CSSOMStringAtom ElementName;            // <anchor-name>
     Maybe<specified::AnchorSize> Dimension; // <anchor-size>
     Maybe<Child> Fallback;
 
