@@ -30,7 +30,6 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
-#include "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"

@@ -3095,7 +3095,6 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/Align/Specified/JustifyContent.hpp",
     "Krystal.Web/Css/Align/Specified/JustifyItems.hpp",
     "Krystal.Web/Css/Align/Specified/JustifySelf.hpp",
-    "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp",
     "Krystal.Web/Css/AnchorPosition/PositionTryParsing.hpp",
     "Krystal.Web/Css/AnchorPosition/Specified/AnchorName.hpp",
     "Krystal.Web/Css/AnchorPosition/Specified/AnchorScope.hpp",

@@ -568,7 +568,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Used/SelfAlignment.hpp
   include/Krystal.Web/Css/Align/Used/SelfPosition.hpp
   include/Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp
-  include/Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/NameScope.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/PositionAnchor.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp
@@ -1768,7 +1767,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Align/Used/Internals/AlignmentContext.cpp
   src/Css/Align/Used/SelfAlignment.cpp
   src/Css/AnchorPosition/AnchorPositionEvaluator.cpp
-  src/Css/AnchorPosition/AnchorPositionParsing.cpp
   src/Css/AnchorPosition/Computed/AnchorName.cpp
   src/Css/AnchorPosition/Computed/NameScope.cpp
   src/Css/AnchorPosition/Computed/PositionAnchor.cpp

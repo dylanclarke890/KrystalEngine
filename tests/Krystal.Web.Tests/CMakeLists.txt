@@ -190,7 +190,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Align/AlignUsed.cpp
   tests/Css/AnchorPosition/AnchorPositionComputed.cpp
   tests/Css/AnchorPosition/AnchorPositionEvaluator.cpp
-  tests/Css/AnchorPosition/AnchorPositionParsing.cpp
   tests/Css/AnchorPosition/Computed/NameScope.cpp
   tests/Css/AnchorPosition/CSSPositionTryRule.cpp
   tests/Css/AnchorPosition/PositionTryParsing.cpp
