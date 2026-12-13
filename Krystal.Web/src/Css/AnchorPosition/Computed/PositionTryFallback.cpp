@@ -106,11 +106,11 @@ namespace krys::web::css::traits
         }
         return result;
       },
-      [](const specified::PositionAreaKeywords &keywords)
+      [](const specified::PositionAreaValue &area)
       {
         // Turn the inlined position-area fallback into properties object that can be applied similarly to
         // @position-try declarations.
-        Property property {PropertyId::PositionArea, specified::PositionArea {keywords}};
+        Property property {PropertyId::PositionArea, specified::PositionArea {area}};
         computed::PositionTryFallback result;
         result.PositionAreaFallback.Properties = ImmutableStyleProperties::CreateDeduplicating(
           Span<const Property> {&property, 1}, ParserMode::HTMLStandard);

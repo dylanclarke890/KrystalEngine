@@ -405,7 +405,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Used/Internals/AlignmentFromComputed.hpp
   include/Krystal.Web/Css/Align/Used/Internals/LeftOrRightIsStart.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp
-  include/Krystal.Web/Css/AnchorPosition/Specified/PositionAreaKeywords.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/PositionAreaValue.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionTryOrder.hpp
   include/Krystal.Web/Css/Animations/Specified/SingleAnimationComposition.hpp
   include/Krystal.Web/Css/Animations/Specified/SingleAnimationDelay.hpp
@@ -1689,7 +1689,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
 )
 
 set(KRYSTAL_WEB_CSS_SOURCES
-  src/Css/AnchorPosition/Specified/PositionAreaKeywords.cpp
+  src/Css/AnchorPosition/Specified/PositionAreaValue.cpp
   src/Css/AnchorPosition/Specified/PositionTryFallback.cpp
   src/Css/Animations/Specified/SingleAnimationName.cpp
   src/Css/Animations/Specified/SingleAnimationTimeline.cpp

@@ -3,7 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/PositionAreaKeywords.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/PositionAreaValue.hpp"
 #include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
@@ -54,7 +54,7 @@ namespace krys::web::css::specified
   /// @brief An item of `position-try-fallbacks`, or its `none`, which is only valid on its own.
   // [ <dashed-ident> || <try-tactic> ] | <position-area>, an entry of <'position-try-fallbacks'>
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
-  struct PositionTryFallback : OneOf<keywords::None, TryRuleAndTactic, PositionAreaKeywords>
+  struct PositionTryFallback : OneOf<keywords::None, TryRuleAndTactic, PositionAreaValue>
   {
     using OneOf::OneOf;
   };

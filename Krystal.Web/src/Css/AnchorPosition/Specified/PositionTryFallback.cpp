@@ -61,7 +61,7 @@ namespace krys::web::css::traits
                                                       const NumberParsingOptions &options) noexcept
   {
     auto fallback =
-      css::Parse<specified::TryRuleAndTactic, specified::PositionAreaKeywords>(tokens, state, options);
+      css::Parse<specified::TryRuleAndTactic, specified::PositionAreaValue>(tokens, state, options);
     if (!fallback)
     {
       return null;

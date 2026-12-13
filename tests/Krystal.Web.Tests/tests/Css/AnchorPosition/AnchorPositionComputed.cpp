@@ -60,6 +60,23 @@ namespace krys::web::css::tests
     CHECK(Serialised(Convert<css::computed::PositionArea, PropertyId::PositionArea>(u8"span-all center"))
           == "span-all center");
     CHECK(Serialised(Convert<css::computed::PositionArea, PropertyId::PositionArea>(u8"start")) == "start");
+
+    auto computed = [&](utf8_stringview css)
+    {
+      return Serialised(Convert<css::computed::PositionArea, PropertyId::PositionArea>(css));
+    };
+    // Logical axes are given by the keywords' order.
+    CHECK(computed(u8"inline-end block-start") == "start end");
+    CHECK(computed(u8"center span-self-inline-start") == "center span-self-start");
+    CHECK(computed(u8"block-start center") == "start center");
+    // span-all beside a keyword explicit about its axis is left out, and a keyword alone is that keyword.
+    CHECK(computed(u8"block-start span-all") == "block-start");
+    CHECK(computed(u8"top") == "top");
+    CHECK(computed(u8"self-y-end") == "self-y-end");
+    // Physical keywords keep their axis.
+    CHECK(computed(u8"top left") == "left top");
+    CHECK(computed(u8"center left") == "left center");
+    CHECK(computed(u8"center") == "center");
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Used position-area", "[Style][Values][AnchorPosition]")

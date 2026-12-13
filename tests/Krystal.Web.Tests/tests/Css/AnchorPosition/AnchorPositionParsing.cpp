@@ -49,36 +49,32 @@ namespace krys::web::css::parse_property::tests
     CHECK(ParseToText<specified::PositionArea>(u8"start span-end") == "start span-end");
     CHECK(ParseToText<specified::PositionArea>(u8"center center") == "center");
 
-    CHECK(ParseToText<specified::PositionArea>(u8"left right") == "<null>");
-    CHECK(ParseToText<specified::PositionArea>(u8"top start") == "<null>");
+    // A valid prefix is taken, leaving the rest, which makes the declaration invalid.
+    CHECK(ParseToText<specified::PositionArea>(u8"left right") == "<partial>");
+    CHECK(ParseToText<specified::PositionArea>(u8"top start") == "<partial>");
     CHECK(ParseToText<specified::PositionArea>(u8"foo") == "<null>");
     CHECK(ParseToText<specified::PositionArea>(u8"5") == "<null>");
   }
 
-  TEST_CASE("MinimalPositionAreaKeywords", "[CSS][Properties][Consumers]")
+  TEST_CASE("position-area: center and span-all belong to every alternative", "[CSS][Properties][Consumers]")
   {
-    auto text = [](KeywordId dimension1, KeywordId dimension2,
-                   specified::PositionAreaValueType context) -> std::string
-    {
-      auto keywords = specified::MinimalPositionAreaKeywords(dimension1, dimension2, context);
-      REQUIRE(keywords);
-      return CssText(Property(PropertyId::PositionArea, specified::PositionArea {*keywords}));
-    };
+    // They fill whichever axis the other keyword leaves, in either order.
+    CHECK(ParseToText<specified::PositionArea>(u8"center left") == "left center");
+    CHECK(ParseToText<specified::PositionArea>(u8"center start") == "center start");
+    CHECK(ParseToText<specified::PositionArea>(u8"block-start center") == "block-start center");
+    CHECK(ParseToText<specified::PositionArea>(u8"center self-inline-end") == "center self-inline-end");
+    CHECK(ParseToText<specified::PositionArea>(u8"span-all block-start") == "block-start");
+    CHECK(ParseToText<specified::PositionArea>(u8"self-end span-all") == "self-end span-all");
 
-    CHECK(text(KeywordId::BlockStart, KeywordId::InlineEnd, specified::PositionAreaValueType::Specified)
-          == "block-start inline-end");
+    // Alone, they're valid in any alternative.
+    CHECK(ParseToText<specified::PositionArea>(u8"center") == "center");
+    CHECK(ParseToText<specified::PositionArea>(u8"span-all center") == "span-all center");
 
-    // Computed values drop the explicit axis when both keywords are logical.
-    CHECK(text(KeywordId::InlineEnd, KeywordId::BlockStart, specified::PositionAreaValueType::Computed)
-          == "start end");
-    CHECK(text(KeywordId::Center, KeywordId::SpanSelfInlineStart, specified::PositionAreaValueType::Computed)
-          == "center span-self-start");
-
-    // Physical keywords keep their axis.
-    CHECK(text(KeywordId::Top, KeywordId::Left, specified::PositionAreaValueType::Computed) == "left top");
-
-    CHECK_FALSE(specified::MinimalPositionAreaKeywords(KeywordId::Auto, KeywordId::Top,
-                                                       specified::PositionAreaValueType::Specified));
+    // A keyword of one alternative doesn't pair with another's: the first is taken alone.
+    CHECK(ParseToText<specified::PositionArea>(u8"left block-start") == "<partial>");
+    CHECK(ParseToText<specified::PositionArea>(u8"start self-end") == "<partial>");
+    CHECK(ParseToText<specified::PositionArea>(u8"block-start block-end") == "<partial>");
+    CHECK(ParseToText<specified::PositionArea>(u8"center center center") == "<partial>");
   }
 
   TEST_CASE("Anchor positioning's specified values follow their grammars", "[CSS][Properties][Consumers]")

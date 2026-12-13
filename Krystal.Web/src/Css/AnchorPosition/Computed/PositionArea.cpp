@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/PositionAreaKeywords.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/PositionAreaValue.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
@@ -34,6 +34,7 @@
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Used/PositionArea.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
@@ -379,27 +380,66 @@ namespace krys::web::css
     }
   }
 
-  // Expand a one keyword position-area to the equivalent keyword pair value.
-  KRYS_NODISCARD static std::pair<KeywordId, KeywordId> PositionAreaExpandKeyword(KeywordId dim) noexcept
+  // The keyword for each axis of @p value, the block or X axis's first. An axis left out is span-all beside a
+  // keyword explicit about its axis, and otherwise that keyword again.
+  KRYS_NODISCARD static Pair<KeywordId, KeywordId>
+    PositionAreaKeywordPair(const specified::PositionAreaValue &value) noexcept
   {
-    auto maybeAxis = PositionAreaKeywordToAxis(dim);
-    if (maybeAxis)
+    auto [first, second] =
+      krys::SwitchOn(value,
+                     []<typename TArea>(const TArea &area) -> Pair<Maybe<KeywordId>, Maybe<KeywordId>>
+                     {
+                       auto keyword = [](const auto &part) -> Maybe<KeywordId>
+                       {
+                         if (part)
+                         {
+                           return css::ToKeywordId(*part);
+                         }
+                         return null;
+                       };
+                       if constexpr (requires { area.First(); })
+                       {
+                         return {css::ToKeywordId(area.First()), keyword(area.Second())};
+                       }
+                       else
+                       {
+                         return {keyword(area.template Get<0>()), keyword(area.template Get<1>())};
+                       }
+                     });
+
+    auto otherAxis = [](KeywordId given)
     {
-      // Keyword is axis unambiguous, second keyword is span-all.
-
-      // Y/inline axis keyword goes after in the pair.
-      auto axis = *maybeAxis;
-      if (axis == computed::PositionAreaAxis::Vertical || axis == computed::PositionAreaAxis::Y
-          || axis == computed::PositionAreaAxis::Inline)
-      {
-        return {KeywordId::SpanAll, dim};
-      }
-
-      return {dim, KeywordId::SpanAll};
+      return PositionAreaKeywordToAxis(given) ? KeywordId::SpanAll : given;
+    };
+    if (!first)
+    {
+      return {otherAxis(*second), *second};
     }
+    if (!second)
+    {
+      return {*first, otherAxis(*first)};
+    }
+    return {*first, *second};
+  }
 
-    // Keyword is axis ambiguous, it's repeated.
-    return {dim, dim};
+  // @p span's keyword without its axis: start, end, span-start, span-end or their self- forms, center or
+  // span-all.
+  KRYS_NODISCARD static KeywordId
+    AmbiguousKeywordForPositionAreaSpan(computed::PositionAreaSpan span) noexcept
+  {
+    auto self = span.Self() == computed::PositionAreaSelf::Yes;
+    switch (span.Track())
+    {
+      case computed::PositionAreaTrack::Start: return self ? KeywordId::SelfStart : KeywordId::Start;
+      case computed::PositionAreaTrack::SpanStart:
+        return self ? KeywordId::SpanSelfStart : KeywordId::SpanStart;
+      case computed::PositionAreaTrack::End:     return self ? KeywordId::SelfEnd : KeywordId::End;
+      case computed::PositionAreaTrack::SpanEnd: return self ? KeywordId::SpanSelfEnd : KeywordId::SpanEnd;
+      case computed::PositionAreaTrack::Center:  return KeywordId::Center;
+      case computed::PositionAreaTrack::SpanAll: return KeywordId::SpanAll;
+    }
+    krys_debug_assert_msg(false, "Unreachable");
+    return KeywordId::Center;
   }
 
   // Flip a PositionAreaValue across a logical axis (block or inline), given the current writing mode.
@@ -470,17 +510,13 @@ namespace krys::web::css::traits
     ToComputed<computed::PositionArea>::operator()(const specified::PositionArea &value,
                                                    const StyleBuilderState &state) noexcept
   {
-    const auto *keywords = std::get_if<specified::PositionAreaKeywords>(&value);
-    if (!keywords)
+    const auto *areaValue = std::get_if<specified::PositionAreaValue>(&value);
+    if (!areaValue)
     {
       return keywords::None {};
     }
 
-    // The parsing logic guarantees the keyword pair is in the correct order
-    // (horizontal/x/block axis before vertical/Y/inline axis)
-    auto dimPair = keywords->Second()
-                     ? Pair<KeywordId, KeywordId> {keywords->First().Value, keywords->Second()->Value}
-                     : PositionAreaExpandKeyword(keywords->First().Value);
+    auto dimPair = PositionAreaKeywordPair(*areaValue);
 
     auto dim1Axis = PositionAreaKeywordToAxis(dimPair.first);
     auto dim2Axis = PositionAreaKeywordToAxis(dimPair.second);
@@ -539,13 +575,40 @@ namespace krys::web::css::traits
   void Serialise<computed::PositionAreaValue>::operator()(StringBuilder &builder,
                                                           const computed::PositionAreaValue &value) noexcept
   {
-    auto blockOrXAxisKeyword = css::KeywordForPositionAreaSpan(value.BlockOrXAxis());
-    auto inlineOrYAxisKeyword = css::KeywordForPositionAreaSpan(value.InlineOrYAxis());
+    // https://drafts.csswg.org/css-anchor-position-1/#position-area-computed
+    auto first = value.BlockOrXAxis();
+    auto second = value.InlineOrYAxis();
+    auto isExplicitAboutAxis = [](computed::PositionAreaSpan span)
+    {
+      return span.Track() != computed::PositionAreaTrack::Center
+             && span.Track() != computed::PositionAreaTrack::SpanAll;
+    };
 
-    auto keywords = specified::MinimalPositionAreaKeywords(blockOrXAxisKeyword, inlineOrYAxisKeyword,
-                                                           specified::PositionAreaValueType::Computed);
-    krys_debug_assert(keywords);
-    css::Serialise(builder, *keywords);
+    // span-all beside a keyword explicit about its axis is left out.
+    if (first.Track() == computed::PositionAreaTrack::SpanAll && isExplicitAboutAxis(second))
+    {
+      builder.Append(ToString(css::KeywordForPositionAreaSpan(second)));
+      return;
+    }
+    if (isExplicitAboutAxis(first) && second.Track() == computed::PositionAreaTrack::SpanAll)
+    {
+      builder.Append(ToString(css::KeywordForPositionAreaSpan(first)));
+      return;
+    }
+
+    // Logical axes are given by order, as `start end` rather than `block-start inline-end`.
+    auto logical =
+      computed::IsPositionAreaAxisLogical(first.Axis()) && computed::IsPositionAreaAxisLogical(second.Axis());
+    auto firstKeyword =
+      logical ? css::AmbiguousKeywordForPositionAreaSpan(first) : css::KeywordForPositionAreaSpan(first);
+    auto secondKeyword =
+      logical ? css::AmbiguousKeywordForPositionAreaSpan(second) : css::KeywordForPositionAreaSpan(second);
+    builder.Append(ToString(firstKeyword));
+    if (secondKeyword != firstKeyword)
+    {
+      builder.Append(u8' ');
+      builder.Append(ToString(secondKeyword));
+    }
   }
 }
 
