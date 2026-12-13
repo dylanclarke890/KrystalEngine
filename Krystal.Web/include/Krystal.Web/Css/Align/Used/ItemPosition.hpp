@@ -6,12 +6,11 @@
 namespace krys::web::css::used
 {
   /// @brief The used position of `align-self`, `justify-self`, `align-items` or `justify-items`: the
-  /// computed value with `normal`, `auto` and `legacy` resolved for the box.
+  /// computed value with `auto` and `legacy` resolved for the box. `normal` is what the formatting context
+  /// says it behaves as, which can be `normal` itself where the layout code resolves it.
   // https://drafts.csswg.org/css-align-3/#typedef-self-position
   enum class ItemPosition : uint8
   {
-    Legacy,
-    Auto,
     Normal,
     Stretch,
     Baseline,
@@ -31,8 +30,6 @@ namespace krys::web::css::used
   consteval auto EnumKeywords(ItemPosition) noexcept
   {
     return KeywordTable<ItemPosition>({
-      {ItemPosition::Legacy, KeywordId::Legacy},
-      {ItemPosition::Auto, KeywordId::Auto},
       {ItemPosition::Normal, KeywordId::Normal},
       {ItemPosition::Stretch, KeywordId::Stretch},
       {ItemPosition::Baseline, KeywordId::Baseline},

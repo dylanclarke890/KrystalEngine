@@ -395,10 +395,6 @@ namespace krys::web
       switch (position)
       {
         // NOLINTNEXTLINE(bugprone-branch-clone): the note applies to the second group only.
-        // NOLINTNEXTLINE(bugprone-branch-clone): the note applies to the second group only.
-        // NOLINTNEXTLINE(bugprone-branch-clone): the note applies to the second group only.
-        case css::used::ItemPosition::Legacy:
-        case css::used::ItemPosition::Auto:
         case css::used::ItemPosition::Normal: krys_debug_assert(false); break;
         case css::used::ItemPosition::Start:
         case css::used::ItemPosition::End:
@@ -2948,7 +2944,7 @@ namespace krys::web
         .Position();
     }();
 
-    krys_debug_assert(align != css::used::ItemPosition::Auto && align != css::used::ItemPosition::Normal);
+    krys_debug_assert(align != css::used::ItemPosition::Normal);
     // Left and Right are only for justify-*.
     krys_debug_assert(align != css::used::ItemPosition::Left && align != css::used::ItemPosition::Right);
 

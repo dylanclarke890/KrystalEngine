@@ -187,6 +187,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Selectors/SelectorFilter.cpp
   tests/Css/Resolution/StyleTreeResolver.cpp
   tests/Css/Align/AlignComputed.cpp
+  tests/Css/Align/AlignUsed.cpp
   tests/Css/AnchorPosition/AnchorPositionComputed.cpp
   tests/Css/AnchorPosition/AnchorPositionEvaluator.cpp
   tests/Css/AnchorPosition/AnchorPositionParsing.cpp

@@ -2785,8 +2785,6 @@ namespace krys::web
         }
         return fallbackAlignment();
       }
-      case css::used::ItemPosition::Legacy:
-      case css::used::ItemPosition::Auto:
       case css::used::ItemPosition::Normal: break;
     }
 
@@ -2852,8 +2850,6 @@ namespace krys::web
           return GridAxisPosition::GridAxisStart;
         }
         return hasSameDirection ? GridAxisPosition::GridAxisEnd : GridAxisPosition::GridAxisStart;
-      case css::used::ItemPosition::Legacy:
-      case css::used::ItemPosition::Auto:
       case css::used::ItemPosition::Normal: break;
     }
 

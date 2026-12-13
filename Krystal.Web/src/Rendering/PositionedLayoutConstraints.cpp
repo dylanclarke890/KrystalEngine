@@ -549,7 +549,6 @@ namespace krys::web
     }
 
     css::used::ItemPosition resolvedAlignment = ResolveAlignmentValue();
-    krys_debug_assert(css::used::ItemPosition::Auto != resolvedAlignment);
 
     LayoutUnit shift;
     if (css::used::ItemPosition::AnchorCenter == resolvedAlignment)
@@ -670,11 +669,7 @@ namespace krys::web
         .Position();
     }
 
-    auto alignmentPosition = [&]
-    {
-      auto itemPosition = _alignment.Position();
-      return (css::used::ItemPosition::Auto == itemPosition) ? css::used::ItemPosition::Normal : itemPosition;
-    }();
+    auto alignmentPosition = _alignment.Position();
 
     if (auto positionAreaValue = _style.PositionArea().TryValue();
         positionAreaValue && css::used::ItemPosition::Normal == alignmentPosition)
@@ -714,9 +709,7 @@ namespace krys::web
     css::used::ItemPosition normalAlignment) const noexcept
   {
     auto alignmentPosition = _alignment.Position();
-    if (_style.PositionArea().IsNone()
-        && (css::used::ItemPosition::Auto == alignmentPosition
-            || css::used::ItemPosition::Normal == alignmentPosition))
+    if (_style.PositionArea().IsNone() && css::used::ItemPosition::Normal == alignmentPosition)
     {
       alignmentPosition = normalAlignment;
     }
@@ -778,8 +771,7 @@ namespace krys::web
           _alignment = css::ToUsed<css::used::SelfAlignment>(
             _style.AlignSelf(), _container->Style().AlignItems(), css::used::ItemPosition::Normal);
         }
-        if (css::used::ItemPosition::Auto == _alignment.Position()
-            || css::used::ItemPosition::Normal == _alignment.Position())
+        if (css::used::ItemPosition::Normal == _alignment.Position())
         {
           _alignment.SetPosition(css::used::ItemPosition::Start);
         }

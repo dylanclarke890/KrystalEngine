@@ -82,12 +82,8 @@ namespace krys::web::css::used
       return static_cast<OverflowAlignment>(_overflow);
     }
 
-    KRYS_NODISCARD bool IsNormal(ItemPosition autoAlignment = ItemPosition::Normal) const noexcept
+    KRYS_NODISCARD bool IsNormal() const noexcept
     {
-      if (Position() == ItemPosition::Auto)
-      {
-        return autoAlignment == ItemPosition::Normal;
-      }
       return Position() == ItemPosition::Normal;
     }
 

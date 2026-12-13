@@ -37,8 +37,6 @@ namespace krys::web::css::used
                                                     WritingMode containerWritingMode,
                                                     WritingMode selfWritingMode) noexcept
   {
-    krys_debug_assert(ItemPosition::Auto != alignmentPosition);
-
     switch (alignmentPosition)
     {
       case ItemPosition::Normal:
