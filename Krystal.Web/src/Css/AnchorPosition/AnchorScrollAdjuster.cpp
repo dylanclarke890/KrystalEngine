@@ -354,7 +354,7 @@ namespace krys::web::css
     }
 
     if (!anchored.Style().PositionTryFallbacks().IsNone()
-        || anchored.Style().PositionVisibility().contains(computed::PositionVisibilityValue::NoOverflow))
+        || anchored.Style().PositionVisibility().Contains(computed::PositionVisibilityValue::NoOverflow))
     {
       adjuster.SetFallbackLimits(anchored);
     }
@@ -408,12 +408,12 @@ namespace krys::web::css
           else
           {
             shouldBeHidden =
-              anchored->Style().PositionVisibility().contains(computed::PositionVisibilityValue::NoOverflow);
+              anchored->Style().PositionVisibility().Contains(computed::PositionVisibilityValue::NoOverflow);
           }
         }
       }
       if (!shouldBeHidden
-          && anchored->Style().PositionVisibility().contains(
+          && anchored->Style().PositionVisibility().Contains(
             computed::PositionVisibilityValue::AnchorsVisible))
       {
         shouldBeHidden = IsDefaultAnchorInvisibleOrClippedByInterveningBoxes(*anchored);

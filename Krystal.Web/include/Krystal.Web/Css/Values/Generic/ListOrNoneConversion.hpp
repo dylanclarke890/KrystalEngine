@@ -25,39 +25,17 @@
 #pragma once
 
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/Values/Generic/ListOrDefault.hpp"
+#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
-#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 
 /// @file
-/// @brief The conversions of types derived from `ValueOrKeyword` and the like.
+/// @brief The conversion of types derived from `ListOrNone`.
 
 namespace krys::web::css::traits
 {
-  template <ValueOrKeywordDerived T>
-  struct ToComputed<T>
-  {
-    KRYS_NODISCARD T operator()(const typename T::Specified &value, const StyleBuilderState &state) noexcept
-    {
-      return krys::SwitchOn(
-        value, [](typename T::Keyword keyword) -> T { return keyword; },
-        [&](const auto &other) -> T
-        {
-          if constexpr (requires { typename T::Value::CSS; })
-          {
-            return css::ToComputed<typename T::Value>(typename T::Value::CSS {other}, state);
-          }
-          else
-          {
-            return css::ToComputed<typename T::Value>(other, state);
-          }
-        });
-    }
-  };
-
   template <ListOrNoneDerived T>
   struct ToComputed<T>
   {
@@ -81,17 +59,6 @@ namespace krys::web::css::traits
       {
         return keywords::None {};
       }
-      return css::ToComputed<typename T::List>(value, state);
-    }
-  };
-
-  template <ListOrDefaultDerived T>
-  struct ToComputed<T>
-  {
-    template <typename TValue>
-    KRYS_NODISCARD T operator()(const CommaSeparated<SmallList<TValue, 0>> &value,
-                                StyleBuilderState &state) noexcept
-    {
       return css::ToComputed<typename T::List>(value, state);
     }
   };

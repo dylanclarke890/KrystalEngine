@@ -47,7 +47,7 @@ namespace krys::web::css::used
 
   bool ShouldApplyLayoutContainment(const ComputedStyle &style, const Element &element) noexcept
   {
-    return (Contain(style).contains(computed::ContainValue::Layout) || ContentVisibilityContains(style))
+    return (Contain(style).Contains(computed::ContainValue::Layout) || ContentVisibilityContains(style))
            && CanBeLayoutOrPaintContained(style, element);
   }
 
@@ -56,7 +56,7 @@ namespace krys::web::css::used
     // `content-visibility: auto` turns on size containment only while the element isn't relevant to the user.
     auto contentVisibility = style.ContentVisibility();
     auto contains =
-      Contain(style).contains(computed::ContainValue::Size)
+      Contain(style).Contains(computed::ContainValue::Size)
       || contentVisibility == computed::ContentVisibility::Hidden
       || (contentVisibility == computed::ContentVisibility::Auto && !element.IsRelevantToUser());
     return contains && CanBeSizeContained(style, element);
@@ -64,17 +64,17 @@ namespace krys::web::css::used
 
   bool ShouldApplyInlineSizeContainment(const ComputedStyle &style, const Element &element) noexcept
   {
-    return Contain(style).contains(computed::ContainValue::InlineSize) && CanBeSizeContained(style, element);
+    return Contain(style).Contains(computed::ContainValue::InlineSize) && CanBeSizeContained(style, element);
   }
 
   bool ShouldApplyStyleContainment(const ComputedStyle &style, const Element &) noexcept
   {
-    return Contain(style).contains(computed::ContainValue::Style) || ContentVisibilityContains(style);
+    return Contain(style).Contains(computed::ContainValue::Style) || ContentVisibilityContains(style);
   }
 
   bool ShouldApplyPaintContainment(const ComputedStyle &style, const Element &element) noexcept
   {
-    return (Contain(style).contains(computed::ContainValue::Paint) || ContentVisibilityContains(style))
+    return (Contain(style).Contains(computed::ContainValue::Paint) || ContentVisibilityContains(style))
            && CanBeLayoutOrPaintContained(style, element);
   }
 

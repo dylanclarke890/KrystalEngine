@@ -1194,7 +1194,7 @@ namespace krys::web
     bool marginTrimBlockStartFromContainingBlock = layoutState->MarginTrimBlockStart();
     bool newMarginTrimBlockStartForSubtree = [&]
     {
-      if (Style().MarginTrim().contains(css::computed::MarginTrimSide::BlockStart))
+      if (Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockStart))
       {
         return true;
       }
@@ -1285,7 +1285,7 @@ namespace krys::web
       LayoutBlockChild(child, marginInfo, previousFloatLogicalBottom, maxFloatLogicalBottom);
     }
 
-    if (Style().MarginTrim().contains(css::computed::MarginTrimSide::BlockEnd))
+    if (Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd))
     {
       TrimBlockEndChildrenMargins();
     }
@@ -1312,7 +1312,7 @@ namespace krys::web
       }
     };
 
-    krys_debug_assert(Style().MarginTrim().contains(css::computed::MarginTrimSide::BlockEnd));
+    krys_debug_assert(Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd));
     // If we are trimming the block end margin, we need to make sure we trim the margin of the children
     // at the end of the block by walking back up the container. Any self collapsing children will also need
     // to have their position adjusted to below the last non self-collapsing child in its containing block
@@ -1343,7 +1343,7 @@ namespace krys::web
       }
       else if (auto *nestedBlock = DynamicDowncast<RenderBlockFlow>(child);
                nestedBlock && nestedBlock->IsBlockContainer() && !nestedBlock->ChildrenInline()
-               && !nestedBlock->Style().MarginTrim().contains(css::computed::MarginTrimSide::BlockEnd))
+               && !nestedBlock->Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd))
       {
         // The margins *inside* this nested block are protected so we should not introspect and try to trim
         // any of them.
@@ -2114,7 +2114,7 @@ namespace krys::web
   bool RenderBlockFlow::IsChildEligibleForMarginTrim(css::computed::MarginTrimSide marginTrimSide,
                                                      const RenderBox &child) const noexcept
   {
-    krys_debug_assert(Style().MarginTrim().contains(marginTrimSide));
+    krys_debug_assert(Style().MarginTrim().Contains(marginTrimSide));
     if (!css::computed::IsBlockType(child.Style().Display()))
     {
       return false;
@@ -2350,7 +2350,7 @@ namespace krys::web
     {
       // Update our max pos/neg bottom margins, since we collapsed our bottom margins
       // with our children.
-      auto shouldTrimBlockEndMargin = Style().MarginTrim().contains(css::computed::MarginTrimSide::BlockEnd);
+      auto shouldTrimBlockEndMargin = Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd);
       auto propagatedPositiveMargin = shouldTrimBlockEndMargin ? 0_lu : marginInfo.PositiveMargin();
       auto propagatedNegativeMargin = shouldTrimBlockEndMargin ? 0_lu : marginInfo.NegativeMargin();
       SetMaxMarginAfterValues(std::max(MaxPositiveMarginAfter(), propagatedPositiveMargin),
@@ -4559,9 +4559,9 @@ namespace krys::web
     bool isPrevChildInlineFlow = false;
     bool shouldBreakLineAfterText = false;
     bool canHangPunctuationAtStart =
-      styleToUse.HangingPunctuation().contains(css::computed::HangingPunctuationValue::First);
+      styleToUse.HangingPunctuation().Contains(css::computed::HangingPunctuationValue::First);
     bool canHangPunctuationAtEnd =
-      styleToUse.HangingPunctuation().contains(css::computed::HangingPunctuationValue::Last);
+      styleToUse.HangingPunctuation().Contains(css::computed::HangingPunctuationValue::Last);
     RenderText *lastText = nullptr;
 
     struct RubyBaseContent

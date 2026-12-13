@@ -7,7 +7,7 @@
 #include "Krystal.Web/Css/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Images/Computed/ObjectPosition.hpp"
-#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"

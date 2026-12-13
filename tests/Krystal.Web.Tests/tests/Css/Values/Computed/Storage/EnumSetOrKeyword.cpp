@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
+﻿#include "Krystal.Web/Css/Values/Computed/Storage/EnumSetOrKeyword.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
@@ -18,7 +18,7 @@ namespace krys::web::css::tests
 
   namespace
   {
-    struct TestFlagsOrNone : EnumSetOrKeyword<TestFlagsOrNone, KeywordTestFlag, keywords::None>
+    struct TestFlagsOrNone : computed::EnumSetOrKeyword<TestFlagsOrNone, KeywordTestFlag, keywords::None>
     {
       using Base::Base;
     };
@@ -27,6 +27,7 @@ namespace krys::web::css::tests
   TEST_CASE("EnumSetOrKeyword", "[CSS][Generic]")
   {
     using Flag = KeywordTestFlag;
+    STATIC_CHECK(VariantLike<TestFlagsOrNone>);
     auto sizeOrMinusOne = [](const TestFlagsOrNone &value)
     {
       return value.SwitchOn([](keywords::None) { return -1; },
@@ -35,14 +36,14 @@ namespace krys::web::css::tests
 
     TestFlagsOrNone none {keywords::None {}};
     CHECK(none.IsKeyword());
-    CHECK_FALSE(none.contains(Flag::A));
+    CHECK_FALSE(none.Contains(Flag::A));
     CHECK(sizeOrMinusOne(none) == -1);
     CHECK(TestFlagsOrNone::FromRaw(0) == none);
 
     TestFlagsOrNone flags {Flag::A, Flag::C};
     CHECK_FALSE(flags.IsKeyword());
-    CHECK(flags.contains(Flag::A));
-    CHECK_FALSE(flags.contains(Flag::B));
+    CHECK(flags.Contains(Flag::A));
+    CHECK_FALSE(flags.Contains(Flag::B));
     CHECK(flags.ContainsAny({Flag::B, Flag::C}));
     CHECK_FALSE(flags.ContainsAny({Flag::B}));
     CHECK(sizeOrMinusOne(flags) == 2);

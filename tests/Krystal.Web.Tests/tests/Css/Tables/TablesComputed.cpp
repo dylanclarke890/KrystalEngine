@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Tables/Computed/EmptyCells.hpp"
 #include "Krystal.Web/Css/Tables/Computed/TableLayout.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <algorithm>
 

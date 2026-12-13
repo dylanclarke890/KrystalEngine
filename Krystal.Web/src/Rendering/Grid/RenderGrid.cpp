@@ -2535,7 +2535,7 @@ namespace krys::web
   bool RenderGrid::IsChildEligibleForMarginTrim(css::computed::MarginTrimSide marginTrimSide,
                                                 const RenderBox &gridItem) const noexcept
   {
-    krys_debug_assert(Style().MarginTrim().contains(marginTrimSide));
+    krys_debug_assert(Style().MarginTrim().Contains(marginTrimSide));
 
     auto isTrimmingBlockDirection = marginTrimSide == css::computed::MarginTrimSide::BlockStart
                                     || marginTrimSide == css::computed::MarginTrimSide::BlockEnd;

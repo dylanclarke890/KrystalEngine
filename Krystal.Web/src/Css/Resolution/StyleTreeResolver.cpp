@@ -2387,7 +2387,7 @@ namespace krys::web::css
         return false;
       }
 
-      if (style.PositionVisibility().contains(computed::PositionVisibilityValue::AnchorsVisible))
+      if (style.PositionVisibility().Contains(computed::PositionVisibilityValue::AnchorsVisible))
       {
         // "If the box has a default anchor box but that anchor box is invisible or clipped by intervening
         // boxes, the box’s visibility property computes to force-hidden."
@@ -2396,14 +2396,14 @@ namespace krys::web::css
           return true;
         }
       }
-      if (style.PositionVisibility().contains(computed::PositionVisibilityValue::NoOverflow))
+      if (style.PositionVisibility().Contains(computed::PositionVisibilityValue::NoOverflow))
       {
         if (css::OverflowsInsetModifiedContainingBlock(*anchored))
         {
           return true;
         }
       }
-      if (style.PositionVisibility().contains(computed::PositionVisibilityValue::AnchorsValid))
+      if (style.PositionVisibility().Contains(computed::PositionVisibilityValue::AnchorsValid))
       {
         auto stateIt = _treeResolutionState.AnchorPositionedStates.find(
           {ShareRefPtr<const web::Element>(&styleable.Element), styleable.PseudoElementIdentifier});

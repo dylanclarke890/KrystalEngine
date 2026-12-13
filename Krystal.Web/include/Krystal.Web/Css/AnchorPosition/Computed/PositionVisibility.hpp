@@ -26,10 +26,9 @@
 
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp"
-#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Computed/Storage/EnumSetOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::computed
 {
@@ -42,6 +41,11 @@ namespace krys::web::css::computed
     AnchorsVisible,
     NoOverflow,
   };
+
+  consteval auto MaxEnumValue(PositionVisibilityValue) noexcept
+  {
+    return PositionVisibilityValue::NoOverflow;
+  }
 
   consteval auto EnumKeywords(PositionVisibilityValue) noexcept
   {
@@ -71,5 +75,3 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::PositionVisibility operator()(const specified::PositionVisibility &) noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionVisibility)

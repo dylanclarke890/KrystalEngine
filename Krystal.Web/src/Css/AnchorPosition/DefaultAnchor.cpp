@@ -57,7 +57,7 @@ namespace krys::web::css
     // an empty anchor positioning state for it so we perform the required layout interleaving.
     auto hasPositionVisibilityNoOverflow =
       css::computed::GeneratesBox(style.Display()) && css::IsOutOfFlow(style.Position())
-      && style.PositionVisibility().contains(computed::PositionVisibilityValue::NoOverflow);
+      && style.PositionVisibility().Contains(computed::PositionVisibilityValue::NoOverflow);
 
     if (!shouldResolveDefaultAnchor && !hasPositionVisibilityNoOverflow)
     {

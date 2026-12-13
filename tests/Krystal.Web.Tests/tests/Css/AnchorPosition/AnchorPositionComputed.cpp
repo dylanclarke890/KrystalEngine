@@ -11,7 +11,8 @@
 #include "Krystal.Web/Css/AnchorPosition/Used/PositionArea.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
-#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrNoneConversion.hpp"
 
 namespace krys::web::css::tests
 {

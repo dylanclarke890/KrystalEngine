@@ -293,7 +293,7 @@ namespace krys::web
         || renderer->IsFixedPositioned() || renderer->IsPseudoElement() || renderer->IsAnonymousBlock()
         || (renderer->IsAbsolutelyPositioned()
             && AbsolutePositionedElementOutsideScroller(*renderer, _owningScrollableArea))
-        || (!intersects && css::used::Contain(style).contains(css::computed::ContainValue::Paint)))
+        || (!intersects && css::used::Contain(style).Contains(css::computed::ContainValue::Paint)))
     {
       return CandidateExaminationResult::Exclude;
     }

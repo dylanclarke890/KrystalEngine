@@ -1535,20 +1535,24 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Computed/PointAndSizeEvaluation.hpp
   include/Krystal.Web/Css/Values/Computed/Position.hpp
   include/Krystal.Web/Css/Values/Computed/Ratio.hpp
+  include/Krystal.Web/Css/Values/Computed/Storage/EnumSetOrKeyword.hpp
+  include/Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp
+  include/Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp
   include/Krystal.Web/Css/Values/Computed/UnevaluatedCalc.hpp
   include/Krystal.Web/Css/Values/Computed/Url.hpp
   include/Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp
   include/Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp
-  include/Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp
   include/Krystal.Web/Css/Values/Generic/FunctionNotation.hpp
   include/Krystal.Web/Css/Values/Generic/Indirect.hpp
   include/Krystal.Web/Css/Values/Generic/ListOrDefault.hpp
+  include/Krystal.Web/Css/Values/Generic/ListOrDefaultConversion.hpp
   include/Krystal.Web/Css/Values/Generic/ListOrNone.hpp
+  include/Krystal.Web/Css/Values/Generic/ListOrNoneConversion.hpp
   include/Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp
   include/Krystal.Web/Css/Values/Generic/SharedFixedList.hpp
   include/Krystal.Web/Css/Values/Generic/String.hpp
-  include/Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp
-  include/Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp
+  include/Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp
+  include/Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp
   include/Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp
   include/Krystal.Web/Css/Values/Generic/XAndY.hpp
   include/Krystal.Web/Css/Values/Interpolation/Interpolation.hpp

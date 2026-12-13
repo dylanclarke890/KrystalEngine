@@ -357,7 +357,7 @@ namespace krys::web::layout
       }
       return true;
     };
-    return css::used::Contain(_style).contains(css::computed::ContainValue::Layout)
+    return css::used::Contain(_style).Contains(css::computed::ContainValue::Layout)
            && supportsLayoutContainment();
   }
 
@@ -398,7 +398,7 @@ namespace krys::web::layout
       }
       return true;
     };
-    return css::used::Contain(_style).contains(css::computed::ContainValue::Size)
+    return css::used::Contain(_style).Contains(css::computed::ContainValue::Size)
            && supportsSizeContainment();
   }
 

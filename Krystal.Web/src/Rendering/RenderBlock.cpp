@@ -842,7 +842,7 @@ namespace krys::web
 
     return style.Floating() != css::computed::Float::None || css::IsOutOfFlow(style.Position())
            || isBlockBoxWithPotentiallyScrollableOverflow()
-           || css::used::Contain(style).contains(css::computed::ContainValue::Layout)
+           || css::used::Contain(style).Contains(css::computed::ContainValue::Layout)
            || style.ContainerType() != css::computed::ContainerType::Normal
            || css::used::ShouldApplyPaintContainment(style, *GetElement())
            || (css::computed::IsBlockType(style.Display()) && !style.BlockStepSize().IsNone());

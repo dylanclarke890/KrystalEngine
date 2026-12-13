@@ -5,7 +5,8 @@
 #include "Krystal.Web/Css/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContentVisibility.hpp"
 #include "Krystal.Web/Css/Contain/Used/Contain.hpp"
-#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrNoneConversion.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <algorithm>
@@ -93,14 +94,14 @@ namespace krys::web::css::tests
     CHECK(css::used::Contain(paint, ContainerType::Normal) == paint);
 
     auto size = css::used::Contain(paint, ContainerType::Size);
-    CHECK(size.contains(ContainValue::Paint));
-    CHECK(size.contains(ContainValue::Style));
-    CHECK(size.contains(ContainValue::Size));
-    CHECK_FALSE(size.contains(ContainValue::InlineSize));
+    CHECK(size.Contains(ContainValue::Paint));
+    CHECK(size.Contains(ContainValue::Style));
+    CHECK(size.Contains(ContainValue::Size));
+    CHECK_FALSE(size.Contains(ContainValue::InlineSize));
 
     auto inlineSize = css::used::Contain(css::keywords::None {}, ContainerType::InlineSize);
-    CHECK(inlineSize.contains(ContainValue::InlineSize));
-    CHECK(inlineSize.contains(ContainValue::Style));
-    CHECK_FALSE(inlineSize.contains(ContainValue::Size));
+    CHECK(inlineSize.Contains(ContainValue::InlineSize));
+    CHECK(inlineSize.Contains(ContainValue::Style));
+    CHECK_FALSE(inlineSize.Contains(ContainValue::Size));
   }
 }
