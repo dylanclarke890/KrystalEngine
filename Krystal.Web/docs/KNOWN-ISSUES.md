@@ -39,10 +39,6 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ## CSS parsing and CSSOM
 
-### Bugs
-
-- `place-content: baseline` is invalid, where its `justify-content` should default to `start` (FIXME in `AlignParsing.cpp`).
-
 ### Missing
 
 - No user or extension style sheets: `ScopeRuleSets::InitializeUserStyle` adds nothing and `css::StyleScope` has no injected author sheets (FIXMEs), and user style sheets' `@import`s and load options aren't handled.
