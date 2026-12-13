@@ -29,7 +29,12 @@
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/AlignData.hpp"
+#include "Krystal.Web/Css/Align/Computed/AlignContent.hpp"
+#include "Krystal.Web/Css/Align/Computed/AlignItems.hpp"
+#include "Krystal.Web/Css/Align/Computed/AlignSelf.hpp"
+#include "Krystal.Web/Css/Align/Computed/JustifyContent.hpp"
+#include "Krystal.Web/Css/Align/Computed/JustifyItems.hpp"
+#include "Krystal.Web/Css/Align/Computed/JustifySelf.hpp"
 #include "Krystal.Web/Css/Animations/Computed/Animations.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BoxShadow.hpp"
 #include "Krystal.Web/Css/Color/Computed/Opacity.hpp"
@@ -82,7 +87,12 @@ namespace krys::web
     css::computed::BoxShadow BoxShadow;
     css::computed::AspectRatio AspectRatio;
 
-    css::computed::AlignData Align;
+    css::computed::AlignItems AlignItems;
+    css::computed::AlignContent AlignContent;
+    css::computed::AlignSelf AlignSelf;
+    css::computed::JustifyItems JustifyItems;
+    css::computed::JustifyContent JustifyContent;
+    css::computed::JustifySelf JustifySelf;
 
     css::computed::ObjectPosition ObjectPosition;
     css::computed::Order Order;

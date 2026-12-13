@@ -27,8 +27,10 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentSerialisation.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentToComputed.hpp"
 #include "Krystal.Web/Css/Align/Specified/AlignContent.hpp"
+#include "Krystal.Web/Css/Align/Used/Internals/AlignmentFromComputed.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::traits
@@ -70,10 +72,10 @@ namespace krys::web::css::traits
     switch (value.Alternative())
     {
       case Kind::Positioned:
-        return computed::detail::UsedContentAlignment(*value.Positioned(), value.Overflow(), context);
+        return used::detail::ToContentAlignment(*value.Positioned(), value.Overflow(), context);
       case Kind::Normal:       return normal;
-      case Kind::Baseline:     return computed::detail::UsedContentAlignment(*value.Baseline());
-      case Kind::Distribution: return computed::detail::UsedContentAlignment(*value.Distribution());
+      case Kind::Baseline:     return used::detail::ToContentAlignment(*value.Baseline());
+      case Kind::Distribution: return used::detail::ToContentAlignment(*value.Distribution());
     }
     krys_unreachable();
   }

@@ -3,7 +3,6 @@
 #include "Krystal.Web/Css/Align/Computed/AlignContent.hpp"
 #include "Krystal.Web/Css/Align/Computed/AlignItems.hpp"
 #include "Krystal.Web/Css/Align/Computed/AlignSelf.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/AlignData.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifyContent.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifyItems.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifySelf.hpp"
@@ -115,7 +114,11 @@ namespace krys::web::css::tests
   TEST_CASE_METHOD(BuilderFixture, "The other alignment properties hold only their computed values",
                    "[Style][Values][Align]")
   {
-    STATIC_REQUIRE(sizeof(computed::AlignData) == 6uz);
+    STATIC_REQUIRE(sizeof(computed::AlignItems) == 1uz);
+    STATIC_REQUIRE(sizeof(computed::AlignContent) == 1uz);
+    STATIC_REQUIRE(sizeof(computed::JustifyItems) == 1uz);
+    STATIC_REQUIRE(sizeof(computed::JustifyContent) == 1uz);
+    STATIC_REQUIRE(sizeof(computed::JustifySelf) == 1uz);
     STATIC_REQUIRE_FALSE(ConstructibleFrom<computed::AlignItems, keywords::Normal, keywords::Safe>);
     STATIC_REQUIRE_FALSE(ConstructibleFrom<computed::AlignItems, keywords::Left>);
     STATIC_REQUIRE(ConstructibleFrom<computed::JustifyItems, keywords::Left, keywords::Safe>);

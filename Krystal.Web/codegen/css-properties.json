@@ -8201,8 +8201,7 @@
       ],
       "codegen-properties": {
         "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Align"],
-        "computed-style-storage-container": "struct",
+        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::AlignContent",
         "parser-function": "Parse<css::specified::AlignContent>",
@@ -8234,8 +8233,7 @@
       ],
       "codegen-properties": {
         "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Align"],
-        "computed-style-storage-container": "struct",
+        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::AlignItems",
         "parser-function": "Parse<css::specified::AlignItems>",
@@ -8268,8 +8266,7 @@
       ],
       "codegen-properties": {
         "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Align"],
-        "computed-style-storage-container": "struct",
+        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::AlignSelf",
         "parser-function": "Parse<css::specified::AlignSelf>",
@@ -8430,8 +8427,7 @@
       ],
       "codegen-properties": {
         "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Align"],
-        "computed-style-storage-container": "struct",
+        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::JustifyContent",
         "parser-function": "Parse<css::specified::JustifyContent>",
@@ -8466,8 +8462,7 @@
       "initial": "auto",
       "codegen-properties": {
         "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Align"],
-        "computed-style-storage-container": "struct",
+        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::JustifySelf",
         "parser-function": "Parse<css::specified::JustifySelf>"
@@ -8482,8 +8477,7 @@
       "initial": "legacy",
       "codegen-properties": {
         "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Align"],
-        "computed-style-storage-container": "struct",
+        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::JustifyItems",
         "parser-function": "Parse<css::specified::JustifyItems>"

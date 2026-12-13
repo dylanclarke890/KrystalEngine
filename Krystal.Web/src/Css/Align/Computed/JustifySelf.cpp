@@ -28,8 +28,10 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentSerialisation.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentToComputed.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifySelf.hpp"
+#include "Krystal.Web/Css/Align/Used/Internals/AlignmentFromComputed.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::traits
@@ -72,10 +74,10 @@ namespace krys::web::css::traits
     switch (value.Alternative())
     {
       case Kind::Positioned:
-        return computed::detail::UsedSelfAlignment(*value.Positioned(), value.Overflow(), normal, context);
+        return used::detail::ToSelfAlignment(*value.Positioned(), value.Overflow(), normal, context);
       case Kind::Auto:         return normal;
       case Kind::Stretch:      return {used::ItemPosition::Stretch};
-      case Kind::Baseline:     return computed::detail::UsedSelfAlignment(*value.Baseline());
+      case Kind::Baseline:     return used::detail::ToSelfAlignment(*value.Baseline());
       case Kind::AnchorCenter: return {used::ItemPosition::AnchorCenter};
     }
     krys_unreachable();

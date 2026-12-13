@@ -381,9 +381,9 @@ set(KRYSTAL_WEB_CLIPBOARDAPI_SOURCES
 )
 
 set(KRYSTAL_WEB_CSS_HEADERS
-  include/Krystal.Web/Css/Align/Computed/Internals/AlignData.hpp
-  include/Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/AlignmentEncoding.hpp
+  include/Krystal.Web/Css/Align/Computed/Internals/AlignmentSerialisation.hpp
+  include/Krystal.Web/Css/Align/Computed/Internals/AlignmentToComputed.hpp
   include/Krystal.Web/Css/Align/Computed/Types/BaselinePreference.hpp
   include/Krystal.Web/Css/Align/Computed/Types/ContentDistribution.hpp
   include/Krystal.Web/Css/Align/Computed/Types/LegacyPosition.hpp
@@ -402,6 +402,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Specified/Types/OverflowPosition.hpp
   include/Krystal.Web/Css/Align/Specified/Types/PositionalAlignment.hpp
   include/Krystal.Web/Css/Align/Specified/Types/SelfPosition.hpp
+  include/Krystal.Web/Css/Align/Used/Internals/AlignmentFromComputed.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp
   include/Krystal.Web/Css/AnchorPosition/Generic/PositionTryOrder.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionAreaKeywords.hpp
