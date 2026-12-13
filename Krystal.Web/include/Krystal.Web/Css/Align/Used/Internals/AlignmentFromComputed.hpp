@@ -9,9 +9,9 @@
 #include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/Internals/AlignmentContext.hpp"
-#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
@@ -51,8 +51,8 @@ namespace krys::web::css::used::detail
 
   KRYS_NODISCARD inline SelfAlignment ToSelfAlignment(computed::BaselinePreference preference) noexcept
   {
-    return {preference == computed::BaselinePreference::Last ? ItemPosition::LastBaseline
-                                                             : ItemPosition::Baseline};
+    return {preference == computed::BaselinePreference::Last ? SelfPosition::LastBaseline
+                                                             : SelfPosition::Baseline};
   }
 
   template <KeywordEnum TPosition>

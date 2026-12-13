@@ -30,9 +30,9 @@
 #include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
-#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingUtils.hpp"
@@ -688,7 +688,7 @@ namespace krys::web::layout
         // its cross-axis margins are auto, the used outer cross size is the used cross size of its flex line,
         // clamped according to the item's used min and max cross sizes. Otherwise, the used cross size is the
         // item's hypothetical cross size.
-        if ((alignValue == css::used::ItemPosition::Stretch || alignValue == css::used::ItemPosition::Normal)
+        if ((alignValue == css::used::SelfPosition::Stretch || alignValue == css::used::SelfPosition::Normal)
             && crossAxis.HasSizeAuto && crossAxis.HasNonAutoMargins())
         {
           auto stretchedInnerCrossSize = [&]
@@ -1006,26 +1006,26 @@ namespace krys::web::layout
             if (flexItemOuterCrossSize > flexLinesCrossSizeList[lineIndex]
                 && flexItemAlign.Overflow() == css::used::OverflowAlignment::Safe)
             {
-              alignSelfPosition = css::used::ItemPosition::Start;
+              alignSelfPosition = css::used::SelfPosition::Start;
             }
           };
           setFallbackValuesIfApplicable();
 
           switch (alignSelfPosition)
           {
-            case css::used::ItemPosition::Stretch:
-            case css::used::ItemPosition::Normal:
+            case css::used::SelfPosition::Stretch:
+            case css::used::SelfPosition::Normal:
               // This is taken care of at 9.4.11 see computeCrossSizeForFlexItems.
               flexItemOuterCrossPosition = LayoutUnit {};
               break;
-            case css::used::ItemPosition::Center:
+            case css::used::SelfPosition::Center:
               flexItemOuterCrossPosition = flexLinesCrossSizeList[lineIndex] / 2 - flexItemOuterCrossSize / 2;
               break;
-            case css::used::ItemPosition::Start:
-            case css::used::ItemPosition::End:
+            case css::used::SelfPosition::Start:
+            case css::used::SelfPosition::End:
               // Positions here are from the cross start, which wrap-reverse puts at the writing mode's end.
               flexItemOuterCrossPosition =
-                (alignSelfPosition == css::used::ItemPosition::Start) != isReversedInCrossAxis
+                (alignSelfPosition == css::used::SelfPosition::Start) != isReversedInCrossAxis
                   ? LayoutUnit {}
                   : flexLinesCrossSizeList[lineIndex] - flexItemOuterCrossSize;
               break;

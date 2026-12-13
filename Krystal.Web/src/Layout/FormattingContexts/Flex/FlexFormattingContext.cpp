@@ -225,7 +225,7 @@ namespace krys::web::layout
           crossAxis.HasSizeAuto =
             isMainAxisParallelWithInlineAxis ? style.Height().IsAuto() : style.Width().IsAuto();
           crossAxis.AlignSelf = css::ToUsed<css::used::SelfAlignment>(
-            style.AlignSelf(), Root().Style().AlignItems(), css::used::ItemPosition::Normal,
+            style.AlignSelf(), Root().Style().AlignItems(), css::used::SelfPosition::Normal,
             css::used::SelfAlignmentContext {
               isMainAxisParallelWithInlineAxis ? LogicalBoxAxis::Block : LogicalBoxAxis::Inline,
               Root().Style().GetWritingMode(), style.GetWritingMode(), isReversedInCrossAxis});

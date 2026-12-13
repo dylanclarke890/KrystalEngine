@@ -34,8 +34,8 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentAlignment.hpp"
-#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRange.hpp"
@@ -304,11 +304,11 @@ namespace krys::web
     // grid is determined by the lines/grid areas which come from track sizing.
     KRYS_NODISCARD bool IsExtrinsicallySized() const noexcept;
 
-    KRYS_NODISCARD css::used::ItemPosition
+    KRYS_NODISCARD css::used::SelfPosition
       SelfAlignmentNormalBehavior(const RenderBox *gridItem = nullptr) const noexcept override
     {
       krys_debug_assert(gridItem);
-      return gridItem->IsRenderReplaced() ? css::used::ItemPosition::Start : css::used::ItemPosition::Stretch;
+      return gridItem->IsRenderReplaced() ? css::used::SelfPosition::Start : css::used::SelfPosition::Stretch;
     }
 
   protected:
@@ -466,7 +466,7 @@ namespace krys::web
 
     KRYS_NODISCARD Maybe<LayoutUnit> LastLineBaseline() const noexcept final;
 
-    KRYS_NODISCARD const RenderBox *BaselineGridItem(css::used::ItemPosition alignment) const noexcept;
+    KRYS_NODISCARD const RenderBox *BaselineGridItem(css::used::SelfPosition alignment) const noexcept;
 
     KRYS_NODISCARD LayoutUnit ColumnAxisBaselineOffsetForGridItem(const RenderBox &gridItem) const noexcept;
 

@@ -10,7 +10,7 @@ namespace krys::web::css::used
   /// resolved to start or end. `normal` is what the formatting context says it behaves as, which can be
   /// `normal` itself where the layout code resolves it.
   // https://drafts.csswg.org/css-align-3/#typedef-self-position
-  enum class ItemPosition : uint8
+  enum class SelfPosition : uint8
   {
     Normal,
     Stretch,
@@ -22,17 +22,17 @@ namespace krys::web::css::used
     AnchorCenter,
   };
 
-  consteval auto EnumKeywords(ItemPosition) noexcept
+  consteval auto EnumKeywords(SelfPosition) noexcept
   {
-    return KeywordTable<ItemPosition>({
-      {ItemPosition::Normal, KeywordId::Normal},
-      {ItemPosition::Stretch, KeywordId::Stretch},
-      {ItemPosition::Baseline, KeywordId::Baseline},
-      {ItemPosition::LastBaseline, KeywordId::LastBaseline},
-      {ItemPosition::Center, KeywordId::Center},
-      {ItemPosition::Start, KeywordId::Start},
-      {ItemPosition::End, KeywordId::End},
-      {ItemPosition::AnchorCenter, KeywordId::AnchorCenter},
+    return KeywordTable<SelfPosition>({
+      {SelfPosition::Normal, KeywordId::Normal},
+      {SelfPosition::Stretch, KeywordId::Stretch},
+      {SelfPosition::Baseline, KeywordId::Baseline},
+      {SelfPosition::LastBaseline, KeywordId::LastBaseline},
+      {SelfPosition::Center, KeywordId::Center},
+      {SelfPosition::Start, KeywordId::Start},
+      {SelfPosition::End, KeywordId::End},
+      {SelfPosition::AnchorCenter, KeywordId::AnchorCenter},
     });
   }
 }

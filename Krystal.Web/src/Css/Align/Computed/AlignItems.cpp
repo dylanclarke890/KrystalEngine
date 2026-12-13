@@ -72,7 +72,7 @@ namespace krys::web::css::traits
       case Kind::Positioned:
         return used::detail::ToSelfAlignment(*value.Positioned(), value.Overflow(), normal, context);
       case Kind::Normal:   return normal;
-      case Kind::Stretch:  return {used::ItemPosition::Stretch};
+      case Kind::Stretch:  return {used::SelfPosition::Stretch};
       case Kind::Baseline: return used::detail::ToSelfAlignment(*value.Baseline());
     }
     krys_unreachable();

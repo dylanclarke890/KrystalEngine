@@ -8,8 +8,8 @@
 #include "Krystal.Web/Css/Align/Computed/JustifySelf.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
-#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
@@ -160,15 +160,15 @@ namespace krys::web::css::tests
   {
     namespace computed = css::computed;
     namespace keywords = css::keywords;
-    using css::used::ItemPosition;
     using css::used::OverflowAlignment;
     using css::used::SelfAlignment;
+    using css::used::SelfPosition;
 
     auto rtl = WritingMode {StyleWritingMode::HorizontalTb, text::TextDirection::RTL, TextOrientation::Mixed};
 
     SECTION("self alignments")
     {
-      SelfAlignment normal {ItemPosition::End};
+      SelfAlignment normal {SelfPosition::End};
       auto context = css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, WritingMode {}, WritingMode {}};
       auto used = [&](const auto &value)
       {
@@ -178,42 +178,42 @@ namespace krys::web::css::tests
       // `auto` behaves as the parent's `*-items`, or as `normal` without one.
       CHECK(css::ToUsed<SelfAlignment>(computed::AlignSelf {keywords::Auto {}},
                                        computed::AlignItems {keywords::Center {}}, normal, context)
-            == SelfAlignment {ItemPosition::Center});
+            == SelfAlignment {SelfPosition::Center});
       CHECK(css::ToUsed<SelfAlignment>(computed::AlignSelf {keywords::Start {}},
                                        computed::AlignItems {keywords::Center {}}, normal, context)
-            == SelfAlignment {ItemPosition::Start});
+            == SelfAlignment {SelfPosition::Start});
       CHECK(css::ToUsed<SelfAlignment>(computed::JustifySelf {keywords::Auto {}},
                                        computed::JustifyItems {keywords::Normal {}}, normal, context)
             == normal);
       CHECK(used(computed::AlignSelf {keywords::Auto {}}) == normal);
 
       CHECK(used(computed::AlignItems {keywords::Normal {}}) == normal);
-      CHECK(used(computed::AlignItems {keywords::Stretch {}}) == SelfAlignment {ItemPosition::Stretch});
-      CHECK(used(computed::AlignItems {keywords::Baseline {}}) == SelfAlignment {ItemPosition::Baseline});
+      CHECK(used(computed::AlignItems {keywords::Stretch {}}) == SelfAlignment {SelfPosition::Stretch});
+      CHECK(used(computed::AlignItems {keywords::Baseline {}}) == SelfAlignment {SelfPosition::Baseline});
       CHECK(used(computed::AlignItems {keywords::Baseline {}, keywords::Last {}})
-            == SelfAlignment {ItemPosition::LastBaseline});
+            == SelfAlignment {SelfPosition::LastBaseline});
       CHECK(used(computed::AlignSelf {keywords::Normal {}, keywords::Safe {}})
             == SelfAlignment {normal.Position(), OverflowAlignment::Safe});
       CHECK(used(computed::JustifyItems {keywords::Legacy {}}) == normal);
       CHECK(used(computed::JustifyItems {keywords::Legacy {}, keywords::Center {}})
-            == SelfAlignment {ItemPosition::Center});
+            == SelfAlignment {SelfPosition::Center});
 
       // Positions relative to something else are resolved to start or end in the context.
       CHECK(used(computed::JustifySelf {keywords::Right {}, keywords::Safe {}})
-            == SelfAlignment {ItemPosition::End, OverflowAlignment::Safe});
-      CHECK(used(computed::JustifySelf {keywords::Left {}}) == SelfAlignment {ItemPosition::Start});
-      CHECK(used(computed::JustifySelf {keywords::FlexEnd {}}) == SelfAlignment {ItemPosition::End});
-      CHECK(used(computed::JustifySelf {keywords::SelfStart {}}) == SelfAlignment {ItemPosition::Start});
+            == SelfAlignment {SelfPosition::End, OverflowAlignment::Safe});
+      CHECK(used(computed::JustifySelf {keywords::Left {}}) == SelfAlignment {SelfPosition::Start});
+      CHECK(used(computed::JustifySelf {keywords::FlexEnd {}}) == SelfAlignment {SelfPosition::End});
+      CHECK(used(computed::JustifySelf {keywords::SelfStart {}}) == SelfAlignment {SelfPosition::Start});
       CHECK(used(computed::JustifyItems {keywords::Legacy {}, keywords::Right {}})
-            == SelfAlignment {ItemPosition::End});
+            == SelfAlignment {SelfPosition::End});
 
       context.ContainerWritingMode = rtl;
-      CHECK(used(computed::JustifySelf {keywords::Left {}}) == SelfAlignment {ItemPosition::End});
-      CHECK(used(computed::JustifySelf {keywords::SelfStart {}}) == SelfAlignment {ItemPosition::End});
+      CHECK(used(computed::JustifySelf {keywords::Left {}}) == SelfAlignment {SelfPosition::End});
+      CHECK(used(computed::JustifySelf {keywords::SelfStart {}}) == SelfAlignment {SelfPosition::End});
 
       context.FlowReversed = true;
-      CHECK(used(computed::AlignSelf {keywords::FlexStart {}}) == SelfAlignment {ItemPosition::End});
-      CHECK(used(computed::AlignSelf {keywords::Start {}}) == SelfAlignment {ItemPosition::Start});
+      CHECK(used(computed::AlignSelf {keywords::FlexStart {}}) == SelfAlignment {SelfPosition::End});
+      CHECK(used(computed::AlignSelf {keywords::Start {}}) == SelfAlignment {SelfPosition::Start});
     }
 
     SECTION("content alignments")

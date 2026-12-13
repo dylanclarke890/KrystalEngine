@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
-#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/Backgrounds/Computed/BackgroundsQueries.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Borders/Used/BorderImageOutset.hpp"
@@ -2653,7 +2653,7 @@ namespace krys::web
              css::used::SelfAlignmentContext {LogicalBoxAxis::Block, Parent()->GetWritingMode(),
                                               GetWritingMode()})
              .Position()
-           == css::used::ItemPosition::Stretch;
+           == css::used::SelfPosition::Stretch;
   }
 
   bool RenderBox::IsStretchingColumnFlexItem() const noexcept
@@ -2699,7 +2699,7 @@ namespace krys::web
                css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, containingBlock->GetWritingMode(),
                                                 GetWritingMode()})
                .Position()
-             == css::used::ItemPosition::Stretch;
+             == css::used::SelfPosition::Stretch;
     }
     if (auto *grid = DynamicDowncast<RenderGrid>(*this);
         grid && grid->IsSubgridInParentDirection(css::GridTrackSizingDirection::Rows))
@@ -2714,7 +2714,7 @@ namespace krys::web
              css::used::SelfAlignmentContext {LogicalBoxAxis::Block, containingBlock->GetWritingMode(),
                                               GetWritingMode()})
              .Position()
-           == css::used::ItemPosition::Stretch;
+           == css::used::SelfPosition::Stretch;
   }
 
   // FIXME: Can/Should we move this inside specific layout classes (flex. grid)? Can we refactor
@@ -2736,7 +2736,7 @@ namespace krys::web
     }
     auto normalItemPosition = stretchingMode == StretchingMode::Any
                                 ? containingBlock->SelfAlignmentNormalBehavior(this)
-                                : css::used::ItemPosition::Normal;
+                                : css::used::SelfPosition::Normal;
     if (containingBlock->IsHorizontalWritingMode() != IsHorizontalWritingMode())
     {
       if (auto *grid = DynamicDowncast<RenderGrid>(*this);
@@ -2751,7 +2751,7 @@ namespace krys::web
                css::used::SelfAlignmentContext {LogicalBoxAxis::Block, containingBlock->GetWritingMode(),
                                                 GetWritingMode()})
                .Position()
-             == css::used::ItemPosition::Stretch;
+             == css::used::SelfPosition::Stretch;
     }
     if (auto *grid = DynamicDowncast<RenderGrid>(*this);
         grid && grid->IsSubgridInParentDirection(css::GridTrackSizingDirection::Columns))
@@ -2765,7 +2765,7 @@ namespace krys::web
              css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, containingBlock->GetWritingMode(),
                                               GetWritingMode()})
              .Position()
-           == css::used::ItemPosition::Stretch;
+           == css::used::SelfPosition::Stretch;
   }
 
   bool RenderBox::SizesPreferredLogicalWidthToFitContent() const noexcept
@@ -5990,7 +5990,7 @@ namespace krys::web
     auto fallback = [&]() -> LayoutUnit
     {
       bool shrinkToFit = inlineConstraints.InsetFitsContent()
-                         || !inlineConstraints.AlignmentAppliesStretch(css::used::ItemPosition::Stretch);
+                         || !inlineConstraints.AlignmentAppliesStretch(css::used::SelfPosition::Stretch);
       if (shrinkToFit)
       {
         auto preferredWidth = MaxPreferredLogicalWidth() - inlineConstraints.BordersPlusPadding();
@@ -6155,7 +6155,7 @@ namespace krys::web
     }
 
     bool shrinkToFit = blockConstraints.InsetFitsContent()
-                       || !blockConstraints.AlignmentAppliesStretch(css::used::ItemPosition::Stretch);
+                       || !blockConstraints.AlignmentAppliesStretch(css::used::SelfPosition::Stretch);
     if (!shrinkToFit)
     {
       return std::max<LayoutUnit>(0_lu, blockConstraints.AvailableContentSpace());

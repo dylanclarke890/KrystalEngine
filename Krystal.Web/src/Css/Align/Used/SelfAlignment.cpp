@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 
-#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
@@ -45,14 +45,14 @@ namespace krys::web::css::used
     return true;
   }
 
-  ItemPosition PositionInContext(KeywordId keyword, const SelfAlignmentContext &context) noexcept
+  SelfPosition PositionInContext(KeywordId keyword, const SelfAlignmentContext &context) noexcept
   {
     const auto &container = context.ContainerWritingMode;
     const auto &subject = context.SubjectWritingMode;
     auto inInline = LogicalBoxAxis::Inline == context.ContainerAxis;
     auto startOrEnd = [](bool start)
     {
-      return start ? ItemPosition::Start : ItemPosition::End;
+      return start ? SelfPosition::Start : SelfPosition::End;
     };
     switch (keyword)
     {
@@ -68,27 +68,27 @@ namespace krys::web::css::used
       case KeywordId::Left:
       case KeywordId::Right:
         return startOrEnd(LeftOrRightIsStart(keyword == KeywordId::Left, context.ContainerAxis, container));
-      default: return *FromKeywordId<ItemPosition>(keyword);
+      default: return *FromKeywordId<SelfPosition>(keyword);
     }
   }
 
-  LayoutUnit SelfAlignment::AdjustmentFromStartEdge(LayoutUnit extraSpace, ItemPosition alignmentPosition,
+  LayoutUnit SelfAlignment::AdjustmentFromStartEdge(LayoutUnit extraSpace, SelfPosition alignmentPosition,
                                                     LogicalBoxAxis containerAxis,
                                                     WritingMode containerWritingMode,
                                                     WritingMode selfWritingMode) noexcept
   {
     switch (alignmentPosition)
     {
-      case ItemPosition::Normal:
-      case ItemPosition::Stretch:
-      case ItemPosition::Start:        return 0_lu;
+      case SelfPosition::Normal:
+      case SelfPosition::Stretch:
+      case SelfPosition::Start:        return 0_lu;
 
-      case ItemPosition::Center:
-      case ItemPosition::AnchorCenter: return extraSpace / 2;
+      case SelfPosition::Center:
+      case SelfPosition::AnchorCenter: return extraSpace / 2;
 
-      case ItemPosition::End:          return extraSpace;
+      case SelfPosition::End:          return extraSpace;
 
-      case ItemPosition::Baseline:
+      case SelfPosition::Baseline:
         // Self-start if self block axis; else fall back to start.
         if (!selfWritingMode.IsOrthogonal(containerWritingMode))
         {
@@ -104,7 +104,7 @@ namespace krys::web::css::used
         }
         return 0_lu;
 
-      case ItemPosition::LastBaseline:
+      case SelfPosition::LastBaseline:
         // Self-end if self block axis; else fall back to end.
         if (!selfWritingMode.IsOrthogonal(containerWritingMode))
         {

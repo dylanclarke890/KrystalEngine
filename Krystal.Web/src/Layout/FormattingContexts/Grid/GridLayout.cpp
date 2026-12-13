@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridLayout.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridFormattingContext.hpp"
@@ -221,15 +221,15 @@ namespace krys::web::layout
       switch (placedGridItem.InlineAxisAlignment().Position())
       {
         // NOLINTNEXTLINE(bugprone-branch-clone): the cases are grouped by reason.
-        case css::used::ItemPosition::Start:   return {};
+        case css::used::SelfPosition::Start:   return {};
 
         // https://www.w3.org/TR/css-align-3/#justify-grid
         // Sizes as either stretch (typical non-replaced elements) or start (typical replaced elements);
         // see Grid Item Sizing in [CSS-GRID-1]. The resulting box is then start-aligned.
         //
         // Stretching should be handled by GridLayout::layoutGridItems.
-        case css::used::ItemPosition::Normal:
-        case css::used::ItemPosition::Stretch: return {};
+        case css::used::SelfPosition::Normal:
+        case css::used::SelfPosition::Stretch: return {};
         default:
           // FIXME: Not implemented yet.
           krys_debug_assert(false);
@@ -257,11 +257,11 @@ namespace krys::web::layout
       switch (placedGridItem.BlockAxisAlignment().Position())
       {
         // NOLINTNEXTLINE(bugprone-branch-clone): the cases are grouped by reason.
-        case css::used::ItemPosition::Start:   return {};
+        case css::used::SelfPosition::Start:   return {};
 
         // Items have a fixed block size, so normal and stretch size as start and the box is start-aligned.
-        case css::used::ItemPosition::Normal:
-        case css::used::ItemPosition::Stretch: return {};
+        case css::used::SelfPosition::Normal:
+        case css::used::SelfPosition::Stretch: return {};
         default:
           // FIXME: Not implemented yet.
           krys_debug_assert(false);

@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Layout/Integration/Grid/LayoutIntegrationGridLayout.hpp"
-#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Contain/Used/Contain.hpp"
@@ -99,9 +99,9 @@ namespace krys::web::layout_integration
     {
       switch (alignment.Position())
       {
-        case css::used::ItemPosition::Start:
-        case css::used::ItemPosition::Normal:
-        case css::used::ItemPosition::Stretch: return true;
+        case css::used::SelfPosition::Start:
+        case css::used::SelfPosition::Normal:
+        case css::used::SelfPosition::Stretch: return true;
         default:                               return false;
       }
     }
@@ -267,7 +267,7 @@ namespace krys::web::layout_integration
       }
 
       // Normal and legacy (justify-items' initial value) behave as normal for grid items.
-      auto normal = css::used::SelfAlignment {css::used::ItemPosition::Normal};
+      auto normal = css::used::SelfAlignment {css::used::SelfPosition::Normal};
       auto usedJustifySelf = css::ToUsed<css::used::SelfAlignment>(
         gridItemStyle.JustifySelf(), renderGridStyle.JustifyItems(), normal,
         css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, renderGridStyle.GetWritingMode(),

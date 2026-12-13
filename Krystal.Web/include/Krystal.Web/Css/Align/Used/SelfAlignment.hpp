@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Web/Css/Align/Used/Internals/AlignmentContext.hpp"
-#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 
 namespace krys::web
 {
@@ -42,7 +42,7 @@ namespace krys::web::css::used
   /// resolved to `Start` or `End` by the box's own writing mode, `left` and `right` by the physical edges
   /// (line-left and line-right in the inline axis), and `flow-start` and `flow-end` by the flow's start and
   /// end.
-  KRYS_NODISCARD ItemPosition PositionInContext(KeywordId keyword,
+  KRYS_NODISCARD SelfPosition PositionInContext(KeywordId keyword,
                                                 const SelfAlignmentContext &context) noexcept;
 
   /// @brief The used value of `align-self`, `justify-self`, `align-items` or `justify-items`: a position
@@ -53,13 +53,13 @@ namespace krys::web::css::used
   public:
     constexpr SelfAlignment() noexcept = default;
 
-    constexpr SelfAlignment(ItemPosition position,
+    constexpr SelfAlignment(SelfPosition position,
                             OverflowAlignment overflow = OverflowAlignment::Default) noexcept
         : _position(ToUnderlying(position)), _overflow(ToUnderlying(overflow))
     {
     }
 
-    void SetPosition(ItemPosition position) noexcept
+    void SetPosition(SelfPosition position) noexcept
     {
       _position = ToUnderlying(position);
     }
@@ -69,9 +69,9 @@ namespace krys::web::css::used
       _overflow = ToUnderlying(overflow);
     }
 
-    KRYS_NODISCARD ItemPosition Position() const noexcept
+    KRYS_NODISCARD SelfPosition Position() const noexcept
     {
-      return static_cast<ItemPosition>(_position);
+      return static_cast<SelfPosition>(_position);
     }
 
     KRYS_NODISCARD OverflowAlignment Overflow() const noexcept
@@ -81,13 +81,13 @@ namespace krys::web::css::used
 
     KRYS_NODISCARD bool IsNormal() const noexcept
     {
-      return Position() == ItemPosition::Normal;
+      return Position() == SelfPosition::Normal;
     }
 
     /// @brief How far from the container's start edge a box with @p extraSpace left over is put. Normal is
     /// treated as start.
     KRYS_NODISCARD static LayoutUnit AdjustmentFromStartEdge(LayoutUnit extraSpace,
-                                                             ItemPosition alignmentPosition,
+                                                             SelfPosition alignmentPosition,
                                                              LogicalBoxAxis containerAxis,
                                                              WritingMode containerWritingMode,
                                                              WritingMode selfWritingMode) noexcept;

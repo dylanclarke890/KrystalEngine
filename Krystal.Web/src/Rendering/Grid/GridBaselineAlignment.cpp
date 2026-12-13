@@ -29,7 +29,7 @@
  */
 
 #include "Krystal.Web/Rendering/Grid/GridBaselineAlignment.hpp"
-#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Grid/AncestorSubgridIterator.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
@@ -41,7 +41,7 @@ namespace krys::web
 
   LayoutUnit GridBaselineAlignment::LogicalAscentForGridItem(const RenderBox &gridItem,
                                                              GridTrackSizingDirection alignmentContextType,
-                                                             css::used::ItemPosition position) const noexcept
+                                                             css::used::SelfPosition position) const noexcept
   {
     auto hasOrthogonalAncestorSubgrids = [&]
     {
@@ -67,17 +67,17 @@ namespace krys::web
     LayoutUnit ascent = AscentForGridItem(gridItem, alignmentContextType, position)
                         + extraMarginsFromAncestorSubgrids.ExtraTrackStartMargin();
     return (IsDescentBaselineForGridItem(gridItem, alignmentContextType)
-            || position == css::used::ItemPosition::LastBaseline)
+            || position == css::used::SelfPosition::LastBaseline)
              ? DescentForGridItem(gridItem, ascent, alignmentContextType, extraMarginsFromAncestorSubgrids)
              : ascent;
   }
 
   LayoutUnit GridBaselineAlignment::AscentForGridItem(const RenderBox &gridItem,
                                                       GridTrackSizingDirection alignmentContextType,
-                                                      css::used::ItemPosition position) const noexcept
+                                                      css::used::SelfPosition position) const noexcept
   {
-    krys_debug_assert(position == css::used::ItemPosition::Baseline
-                      || position == css::used::ItemPosition::LastBaseline);
+    krys_debug_assert(position == css::used::SelfPosition::Baseline
+                      || position == css::used::SelfPosition::LastBaseline);
     auto gridItemMargin = alignmentContextType == GridTrackSizingDirection::Rows
                             ? gridItem.MarginBefore(_writingMode)
                             : gridItem.MarginStart(_writingMode);
@@ -100,7 +100,7 @@ namespace krys::web
                  gridItem, BaselineAlignmentState::DominantBaseline(gridWritingMode), gridWritingMode,
                  alignmentContextDirection(), BaselineSynthesisEdge::BorderBox);
       }
-      auto ascent = position == css::used::ItemPosition::Baseline ? gridItem.FirstLineBaseline()
+      auto ascent = position == css::used::SelfPosition::Baseline ? gridItem.FirstLineBaseline()
                                                                   : gridItem.LastLineBaseline();
       if (!ascent)
       {
@@ -117,7 +117,7 @@ namespace krys::web
       auto firstOrLastLineBaseline = Maybe<LayoutUnit> {};
       if (IsParallelToAlignmentAxisForGridItem(gridItem, alignmentContextType))
       {
-        firstOrLastLineBaseline = position == css::used::ItemPosition::Baseline ? gridItem.FirstLineBaseline()
+        firstOrLastLineBaseline = position == css::used::SelfPosition::Baseline ? gridItem.FirstLineBaseline()
                                                                                 : gridItem.LastLineBaseline();
       }
 
@@ -182,7 +182,7 @@ namespace krys::web
   }
 
   const BaselineGroup &GridBaselineAlignment::BaselineGroupForGridItem(
-    css::used::ItemPosition preference, uint32 sharedContext, const RenderBox &gridItem,
+    css::used::SelfPosition preference, uint32 sharedContext, const RenderBox &gridItem,
     GridTrackSizingDirection alignmentContextType) const noexcept
   {
     krys_debug_assert(IsBaselinePosition(preference));
@@ -195,7 +195,7 @@ namespace krys::web
   }
 
   void GridBaselineAlignment::UpdateBaselineAlignmentContext(
-    css::used::ItemPosition preference, uint32 sharedContext, const RenderBox &gridItem,
+    css::used::SelfPosition preference, uint32 sharedContext, const RenderBox &gridItem,
     GridTrackSizingDirection alignmentContextType) noexcept
   {
     krys_debug_assert(IsBaselinePosition(preference));
@@ -221,7 +221,7 @@ namespace krys::web
   }
 
   LayoutUnit GridBaselineAlignment::BaselineOffsetForGridItem(
-    css::used::ItemPosition preference, uint32 sharedContext, const RenderBox &gridItem,
+    css::used::SelfPosition preference, uint32 sharedContext, const RenderBox &gridItem,
     GridTrackSizingDirection alignmentContextType) const noexcept
   {
     krys_debug_assert(IsBaselinePosition(preference));

@@ -32,7 +32,7 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
+#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
@@ -158,7 +158,7 @@ namespace krys::web
     KRYS_NODISCARD Maybe<LayoutUnit> LastLineBaseline() const noexcept override;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      BaselineFromCellContentEdges(css::used::ItemPosition alignment) const noexcept;
+      BaselineFromCellContentEdges(css::used::SelfPosition alignment) const noexcept;
 
     void AddCell(RenderTableCell *cell, RenderTableRow *row) noexcept;
 
