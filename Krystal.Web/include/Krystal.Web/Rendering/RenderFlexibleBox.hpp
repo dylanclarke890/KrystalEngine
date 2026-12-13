@@ -245,9 +245,6 @@ namespace krys::web
       return _isComputingFlexBaseSizes;
     }
 
-    KRYS_NODISCARD static Maybe<text::TextDirection>
-      LeftRightAxisDirectionFromStyle(const css::ComputedStyle &style) noexcept;
-
     KRYS_NODISCARD bool HasModernLayout() const noexcept
     {
       return _hasFlexFormattingContextLayout && *_hasFlexFormattingContextLayout;
@@ -395,6 +392,14 @@ namespace krys::web
     /// @brief The flex item's `align-self`, its position resolved in the cross axis: `start` and `end` are
     /// the writing mode's, which `flex-start`, `flex-end`, `self-start` and `self-end` become.
     KRYS_NODISCARD css::used::SelfAlignment AlignmentForFlexItem(const RenderBox &flexItem) const noexcept;
+
+    /// @brief `justify-content`, its position resolved to start or end of the writing mode in the main axis
+    /// where it's relative to something else.
+    KRYS_NODISCARD css::used::ContentAlignment UsedJustifyContent() const noexcept;
+
+    /// @brief `align-content`, its position resolved to start or end of the writing mode in the cross axis
+    /// where it's relative to something else.
+    KRYS_NODISCARD css::used::ContentAlignment UsedAlignContent() const noexcept;
 
     template <typename TSize>
     KRYS_NODISCARD bool

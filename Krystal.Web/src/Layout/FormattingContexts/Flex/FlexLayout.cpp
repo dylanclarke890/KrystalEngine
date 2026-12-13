@@ -786,8 +786,15 @@ namespace krys::web::layout
       };
       resolveMarginAuto();
 
+      // Start and end are the writing mode's; flex-start and flex-end are the main start and end, which a
+      // reversed direction swaps.
+      auto isMainReversed = FlexFormattingUtils::IsMainReversedToContentDirection(FlexContainer());
       auto justifyContentValue = css::ToUsed<css::used::ContentAlignment>(
-        FlexContainerStyle().JustifyContent(), css::used::ContentPosition::Normal);
+        FlexContainerStyle().JustifyContent(), css::used::ContentPosition::Normal,
+        css::used::ContentAlignmentContext {
+          FlexFormattingUtils::IsMainAxisParallelWithInlineAxis(FlexContainer()) ? LogicalBoxAxis::Inline
+                                                                                 : LogicalBoxAxis::Block,
+          FlexContainerStyle().GetWritingMode(), isMainReversed});
       auto justifyContentDistribution = justifyContentValue.Distribution();
       auto justifyContentPosition = justifyContentValue.Position();
 
@@ -802,8 +809,8 @@ namespace krys::web::layout
         switch (justifyContentDistribution)
         {
           case css::used::ContentDistribution::SpaceBetween:
-            justifyContentPosition =
-              hasOverflow ? css::used::ContentPosition::Start : css::used::ContentPosition::FlowStart;
+            justifyContentPosition = hasOverflow || !isMainReversed ? css::used::ContentPosition::Start
+                                                                    : css::used::ContentPosition::End;
             break;
           case css::used::ContentDistribution::SpaceEvenly:
           case css::used::ContentDistribution::SpaceAround:
@@ -842,22 +849,19 @@ namespace krys::web::layout
             }
           }
 
-          switch (FlexFormattingUtils::LogicalJustifyContentPosition(FlexContainer(), justifyContentPosition))
+          switch (justifyContentPosition)
           {
-            case css::used::ContentPosition::Normal:
-            case css::used::ContentPosition::FlowStart: return LayoutUnit {};
-            case css::used::ContentPosition::FlowEnd:
-              return availableMainSpaceForLineContent - lineContentOuterMainSize;
+            case css::used::ContentPosition::Normal: return LayoutUnit {};
             case css::used::ContentPosition::Center:
               return availableMainSpaceForLineContent / 2 - lineContentOuterMainSize / 2;
             case css::used::ContentPosition::Start:
-              if (FlexFormattingUtils::IsMainReversedToContentDirection(FlexContainer()))
+              if (isMainReversed)
               {
                 return availableMainSpaceForLineContent - lineContentOuterMainSize;
               }
               return LayoutUnit {};
             case css::used::ContentPosition::End:
-              if (FlexFormattingUtils::IsMainReversedToContentDirection(FlexContainer()))
+              if (isMainReversed)
               {
                 return LayoutUnit {};
               }
@@ -1064,8 +1068,16 @@ namespace krys::web::layout
     auto distributableCrossSpace = flexContainerUsedCrossSize - flexLinesCrossSize;
     auto initialOffset = [&]() -> LayoutUnit
     {
-      auto alignContentValue = css::ToUsed<css::used::ContentAlignment>(FlexContainerStyle().AlignContent(),
-                                                                        css::used::ContentPosition::Normal);
+      // Start and end are the writing mode's; flex-start and flex-end are the cross start and end, which
+      // wrap-reverse swaps.
+      auto isWrapReversed = FlexFormattingUtils::AreFlexLinesReversedInCrossAxis(FlexContainer());
+      auto alignContentValue = css::ToUsed<css::used::ContentAlignment>(
+        FlexContainerStyle().AlignContent(), css::used::ContentPosition::Normal,
+        css::used::ContentAlignmentContext {
+          FlexFormattingUtils::IsMainAxisParallelWithInlineAxis(FlexContainer()) ? LogicalBoxAxis::Block
+                                                                                 : LogicalBoxAxis::Inline,
+          FlexContainerStyle().GetWritingMode(), isWrapReversed});
+      auto crossStart = isWrapReversed ? css::used::ContentPosition::End : css::used::ContentPosition::Start;
       auto alignContentPosition = alignContentValue.Position();
       auto alignContentDistribution = alignContentValue.Distribution();
 
@@ -1079,18 +1091,15 @@ namespace krys::web::layout
         switch (alignContentDistribution)
         {
           case css::used::ContentDistribution::SpaceBetween:
-            alignContentPosition =
-              hasOverflow ? css::used::ContentPosition::Start : css::used::ContentPosition::FlowStart;
+            alignContentPosition = hasOverflow ? css::used::ContentPosition::Start : crossStart;
             break;
           case css::used::ContentDistribution::SpaceEvenly:
           case css::used::ContentDistribution::SpaceAround:
             alignContentPosition =
               hasOverflow ? css::used::ContentPosition::Start : css::used::ContentPosition::Center;
             break;
-          case css::used::ContentDistribution::Stretch:
-            alignContentPosition = css::used::ContentPosition::FlowStart;
-            break;
-          default: break;
+          case css::used::ContentDistribution::Stretch: alignContentPosition = crossStart; break;
+          default:                                      break;
         }
         alignContentPosition =
           alignContentValue.Overflow() == css::used::OverflowAlignment::Safe && hasOverflow
@@ -1100,28 +1109,16 @@ namespace krys::web::layout
       };
       setFallbackValuesIfApplicable();
 
-      auto flipStartEndContentPositionIfApplicable = [&]
-      {
-        auto isWrapReversed = FlexFormattingUtils::AreFlexLinesReversedInCrossAxis(FlexContainer());
-        if (alignContentPosition == css::used::ContentPosition::Start)
-        {
-          alignContentPosition =
-            isWrapReversed ? css::used::ContentPosition::FlowEnd : css::used::ContentPosition::FlowStart;
-        }
-        else if (alignContentPosition == css::used::ContentPosition::End)
-        {
-          alignContentPosition =
-            isWrapReversed ? css::used::ContentPosition::FlowStart : css::used::ContentPosition::FlowEnd;
-        }
-      };
-      flipStartEndContentPositionIfApplicable();
-
+      // Offsets here are from the cross start, which wrap-reverse puts at the writing mode's end.
       switch (alignContentPosition)
       {
-        case css::used::ContentPosition::FlowStart: return {};
+        case css::used::ContentPosition::Start:
+        case css::used::ContentPosition::End:
+          return (alignContentPosition == css::used::ContentPosition::Start) != isWrapReversed
+                   ? LayoutUnit {}
+                   : flexContainerUsedCrossSize - flexLinesCrossSize;
         case css::used::ContentPosition::Center:
           return flexContainerUsedCrossSize / 2 - flexLinesCrossSize / 2;
-        case css::used::ContentPosition::FlowEnd: return flexContainerUsedCrossSize - flexLinesCrossSize;
         default:
           switch (alignContentDistribution)
           {

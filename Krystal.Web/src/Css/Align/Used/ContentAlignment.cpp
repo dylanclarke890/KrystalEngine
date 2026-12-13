@@ -29,6 +29,25 @@
 
 namespace krys::web::css::used
 {
+  ContentPosition PositionInContext(ContentPosition position, const ContentAlignmentContext &context) noexcept
+  {
+    auto startOrEnd = [](bool start)
+    {
+      return start ? ContentPosition::Start : ContentPosition::End;
+    };
+    switch (position)
+    {
+      case ContentPosition::FlowStart:
+      case ContentPosition::FlowEnd:
+        return startOrEnd((position == ContentPosition::FlowStart) != context.FlowReversed);
+      case ContentPosition::Left:
+      case ContentPosition::Right:
+        return startOrEnd(LeftOrRightIsStart(position == ContentPosition::Left, context.ContainerAxis,
+                                             context.ContainerWritingMode));
+      default: return position;
+    }
+  }
+
   bool ContentAlignment::IsStartward(Maybe<text::TextDirection> leftRightAxisDirection,
                                      bool isFlexReverse) const noexcept
   {

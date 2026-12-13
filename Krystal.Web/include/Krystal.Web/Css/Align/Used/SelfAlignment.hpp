@@ -26,9 +26,9 @@
 #pragma once
 
 #include "Krystal.Core/Enum.hpp"
+#include "Krystal.Web/Css/Align/Used/AlignmentContext.hpp"
 #include "Krystal.Web/Css/Align/Used/ItemPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
-#include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web
 {
@@ -38,20 +38,6 @@ namespace krys::web
 
 namespace krys::web::css::used
 {
-  /// @brief What a box is aligned in, which `self-start`, `self-end`, `left`, `right`, `flow-start` and
-  /// `flow-end` are resolved against.
-  struct SelfAlignmentContext
-  {
-    /// @brief The alignment container's axis that the box is aligned in.
-    LogicalBoxAxis ContainerAxis;
-    WritingMode ContainerWritingMode;
-    /// @brief The aligned box's.
-    WritingMode SubjectWritingMode;
-    /// @brief Whether `flow-start` and `flow-end` are the axis's end and start: a flex container's cross
-    /// start and end with `wrap-reverse`.
-    bool FlowReversed {false};
-  };
-
   /// @brief @p position as `Start` or `End` in @p context's axis if it's relative to something else:
   /// `self-start` and `self-end` to the box's own writing mode, `left` and `right` to the physical edges
   /// (line-left and line-right in the inline axis), and `flow-start` and `flow-end` to the flow's start and

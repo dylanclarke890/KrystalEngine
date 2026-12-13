@@ -59,10 +59,6 @@ namespace krys::web::layout
     KRYS_NODISCARD static LayoutUnit CrossAxisGapValue(const ElementBox &flexContainer,
                                                        LayoutUnit flexContainerContentBoxHeight) noexcept;
 
-    KRYS_NODISCARD static css::used::ContentPosition
-      LogicalJustifyContentPosition(const ElementBox &flexContainer,
-                                    css::used::ContentPosition justifyContentPosition) noexcept;
-
     KRYS_NODISCARD LayoutUnit UsedMinimumSizeInMainAxis(const LogicalFlexItem &flexItem) const noexcept;
 
     KRYS_NODISCARD static Maybe<LayoutUnit>

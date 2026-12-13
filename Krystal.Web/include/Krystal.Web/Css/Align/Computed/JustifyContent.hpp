@@ -200,5 +200,13 @@ namespace krys::web::css::traits
     /// @param normal What `normal` behaves as in the formatting context.
     KRYS_NODISCARD used::ContentAlignment operator()(const computed::JustifyContent &value,
                                                      used::ContentAlignment normal) noexcept;
+
+    /// @brief With `left`, `right` and `flow-*` resolved to start or end in @p context.
+    KRYS_NODISCARD used::ContentAlignment operator()(const computed::JustifyContent &value,
+                                                     used::ContentAlignment normal,
+                                                     const used::ContentAlignmentContext &context) noexcept
+    {
+      return (*this)(value, normal).InContext(context);
+    }
   };
 }

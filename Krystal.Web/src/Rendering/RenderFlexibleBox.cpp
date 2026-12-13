@@ -288,27 +288,11 @@ namespace krys::web
       }
     };
 
-    KRYS_NODISCARD inline css::used::ContentPosition
-      ResolveLeftRightAlignment(css::used::ContentPosition position,
-                                css::used::ContentAlignment justifyContent, const css::ComputedStyle &style,
-                                bool isReversed) noexcept
-    {
-      if (position == css::used::ContentPosition::Left || position == css::used::ContentPosition::Right)
-      {
-        auto leftRightAxisDirection = RenderFlexibleBox::LeftRightAxisDirectionFromStyle(style);
-        position = justifyContent.IsEndward(leftRightAxisDirection, isReversed)
-                     ? css::used::ContentPosition::End
-                     : css::used::ContentPosition::Start;
-      }
-      return position;
-    }
-
-    KRYS_NODISCARD LayoutUnit InitialJustifyContentOffset(const css::ComputedStyle &style,
+    /// @param resolvedJustifyContent The flex container's `UsedJustifyContent`.
+    KRYS_NODISCARD LayoutUnit InitialJustifyContentOffset(css::used::ContentAlignment resolvedJustifyContent,
                                                           LayoutUnit availableFreeSpace,
                                                           uint32 numberOfFlexItems, bool isReversed) noexcept
     {
-      auto resolvedJustifyContent =
-        css::ToUsed<css::used::ContentAlignment>(style.JustifyContent(), ContentAlignmentNormalBehavior());
       auto justifyContentPosition = resolvedJustifyContent.Position();
       auto justifyContentDistribution = resolvedJustifyContent.Distribution();
 
@@ -317,21 +301,9 @@ namespace krys::web
         krys_debug_assert(justifyContentPosition != css::used::ContentPosition::Normal);
         justifyContentPosition = css::used::ContentPosition::Start;
       }
-      else
-      {
-        // First of all resolve Left and Right so we could convert it to their equivalent properties handled
-        // bellow. If the property's axis is not parallel with either left<->right axis, this value behaves as
-        // start. Currently, the only case where the property's axis is not parallel with either left<->right
-        // axis is in a column flexbox. https: //www.w3.org/TR/css-align-3/#valdef-justify-content-left
-        justifyContentPosition =
-          ResolveLeftRightAlignment(justifyContentPosition, resolvedJustifyContent, style, isReversed);
-      }
 
-      krys_debug_assert(justifyContentPosition != css::used::ContentPosition::Left);
-      krys_debug_assert(justifyContentPosition != css::used::ContentPosition::Right);
-
-      if (justifyContentPosition == css::used::ContentPosition::FlowEnd
-          || (justifyContentPosition == css::used::ContentPosition::End && !isReversed)
+      // Start and end are the writing mode's, which a reversed direction puts at the main end and start.
+      if ((justifyContentPosition == css::used::ContentPosition::End && !isReversed)
           || (justifyContentPosition == css::used::ContentPosition::Start && isReversed))
       {
         return availableFreeSpace;
@@ -450,10 +422,8 @@ namespace krys::web
         case css::used::ContentPosition::Start:
         case css::used::ContentPosition::Baseline:
         case css::used::ContentPosition::LastBaseline: return 0_lu;
-        case css::used::ContentPosition::FlowStart:    return isReverse ? -availableFreeSpace : 0_lu;
         case css::used::ContentPosition::Center:       return -availableFreeSpace / 2;
         case css::used::ContentPosition::End:          return -availableFreeSpace;
-        case css::used::ContentPosition::FlowEnd:      return isReverse ? 0_lu : -availableFreeSpace;
         default:
           krys_debug_assert((distribution == css::used::ContentDistribution::Default
                              && position == css::used::ContentPosition::Normal) // Normal alignment.
@@ -474,8 +444,7 @@ namespace krys::web
         alignContent = css::used::ContentPosition::Start;
       }
 
-      if (alignContent == css::used::ContentPosition::FlowEnd
-          || (alignContent == css::used::ContentPosition::End && !isReversed)
+      if ((alignContent == css::used::ContentPosition::End && !isReversed)
           || (alignContent == css::used::ContentPosition::Start && isReversed))
       {
         return availableFreeSpace;
@@ -2794,7 +2763,7 @@ namespace krys::web
     auto flexItemMainExtent = MainAxisMarginExtentForFlexItem(flexItem) + MainAxisExtentForFlexItem(flexItem);
     auto availableSpace = MainAxisContentExtent(ContentBoxLogicalHeight()) - flexItemMainExtent;
     auto isReverse = IsColumnOrRowReverse();
-    LayoutUnit offset = InitialJustifyContentOffset(Style(), availableSpace, {}, isReverse);
+    LayoutUnit offset = InitialJustifyContentOffset(UsedJustifyContent(), availableSpace, {}, isReverse);
     if (isReverse)
     {
       offset = availableSpace - offset;
@@ -2938,6 +2907,22 @@ namespace krys::web
                                        GetWritingMode(), flexItem.GetWritingMode(), IsWrapReverse()});
     krys_debug_assert(!alignment.IsNormal());
     return alignment;
+  }
+
+  css::used::ContentAlignment RenderFlexibleBox::UsedJustifyContent() const noexcept
+  {
+    return css::ToUsed<css::used::ContentAlignment>(
+      Style().JustifyContent(), ContentAlignmentNormalBehavior(),
+      css::used::ContentAlignmentContext {IsColumnFlow() ? LogicalBoxAxis::Block : LogicalBoxAxis::Inline,
+                                          GetWritingMode(), IsColumnOrRowReverse()});
+  }
+
+  css::used::ContentAlignment RenderFlexibleBox::UsedAlignContent() const noexcept
+  {
+    return css::ToUsed<css::used::ContentAlignment>(
+      Style().AlignContent(), ContentAlignmentNormalBehavior(),
+      css::used::ContentAlignmentContext {IsColumnFlow() ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block,
+                                          GetWritingMode(), IsWrapReverse()});
   }
 
   void RenderFlexibleBox::ResetAutoMarginsAndLogicalTopInCrossAxis(RenderBox &flexItem) noexcept
@@ -3111,8 +3096,9 @@ namespace krys::web
   {
     LayoutUnit autoMarginOffset = AutoMarginOffsetInMainAxis(flexLayoutItems, availableFreeSpace);
     LayoutUnit mainAxisOffset = FlowAwareBorderStart() + FlowAwarePaddingStart();
-    mainAxisOffset += InitialJustifyContentOffset(
-      Style(), availableFreeSpace, static_cast<uint32>(flexLayoutItems.size()), IsColumnOrRowReverse());
+    mainAxisOffset +=
+      InitialJustifyContentOffset(UsedJustifyContent(), availableFreeSpace,
+                                  static_cast<uint32>(flexLayoutItems.size()), IsColumnOrRowReverse());
     if (Style().FlexDirection() == css::computed::FlexDirection::RowReverse)
     {
       mainAxisOffset +=
@@ -3121,12 +3107,10 @@ namespace krys::web
 
     if (availableFreeSpace < 0)
     {
-      auto resolvedJustifyContent =
-        css::ToUsed<css::used::ContentAlignment>(Style().JustifyContent(), ContentAlignmentNormalBehavior());
+      auto resolvedJustifyContent = UsedJustifyContent();
       auto distribution = resolvedJustifyContent.Distribution();
       auto safety = resolvedJustifyContent.Overflow();
-      auto position = ResolveLeftRightAlignment(resolvedJustifyContent.Position(), resolvedJustifyContent,
-                                                Style(), IsColumnOrRowReverse());
+      auto position = resolvedJustifyContent.Position();
       LayoutUnit overflow = ContentAlignmentStartOverflow(availableFreeSpace, position, distribution, safety,
                                                           IsColumnOrRowReverse());
       _justifyContentStartOverflow = std::max(_justifyContentStartOverflow, overflow);
@@ -3140,8 +3124,7 @@ namespace krys::web
     LayoutUnit lastBaselineMaxAscent;
     Maybe<BaselineAlignmentState> baselineAlignmentState;
 
-    auto resolvedJustifyContent =
-      css::ToUsed<css::used::ContentAlignment>(Style().JustifyContent(), ContentAlignmentNormalBehavior());
+    auto resolvedJustifyContent = UsedJustifyContent();
     auto distribution = resolvedJustifyContent.Distribution();
     bool shouldFlipMainAxis = !IsColumnFlow() && !IsLeftToRightFlow();
     for (size_t i = 0; i < flexLayoutItems.size(); ++i)
@@ -3301,13 +3284,12 @@ namespace krys::web
     // the children starting from the end of the flexbox. We also don't need to
     // layout anything since we're just moving the children to a new position.
     LayoutUnit mainAxisOffset = LogicalHeight() - FlowAwareBorderEnd() - FlowAwarePaddingEnd();
-    mainAxisOffset -= InitialJustifyContentOffset(
-      Style(), availableFreeSpace, static_cast<uint32>(flexLayoutItems.size()), IsColumnOrRowReverse());
+    mainAxisOffset -=
+      InitialJustifyContentOffset(UsedJustifyContent(), availableFreeSpace,
+                                  static_cast<uint32>(flexLayoutItems.size()), IsColumnOrRowReverse());
     mainAxisOffset -= LayoutUnit(IsHorizontalFlow() ? VerticalScrollbarWidth() : HorizontalScrollbarHeight());
 
-    auto distribution =
-      css::ToUsed<css::used::ContentAlignment>(Style().JustifyContent(), ContentAlignmentNormalBehavior())
-        .Distribution();
+    auto distribution = UsedJustifyContent().Distribution();
 
     for (size_t i = 0; i < flexLayoutItems.size(); ++i)
     {
@@ -3335,15 +3317,14 @@ namespace krys::web
       return;
     }
 
-    auto alignedContent =
-      css::ToUsed<css::used::ContentAlignment>(Style().AlignContent(), ContentAlignmentNormalBehavior());
+    auto alignedContent = UsedAlignContent();
     auto position = alignedContent.Position();
     auto distribution = alignedContent.Distribution();
     auto safety = alignedContent.Overflow();
 
     bool isWrapReverse = IsWrapReverse();
 
-    if (position == css::used::ContentPosition::FlowStart && !gapBetweenLines
+    if (position == css::used::ContentPosition::Start && !gapBetweenLines
         && safety != css::used::OverflowAlignment::Safe && !isWrapReverse)
     {
       return;
@@ -3615,23 +3596,6 @@ namespace krys::web
         AdjustAlignmentForFlexItem(*flexLayoutItem.Renderer, newOffset - originalOffset);
       }
     }
-  }
-
-  Maybe<text::TextDirection>
-    RenderFlexibleBox::LeftRightAxisDirectionFromStyle(const css::ComputedStyle &style) noexcept
-  {
-    if (!css::IsColumnDirection(style.FlexDirection())) // Prioritize text direction.
-    {
-      return style.GetWritingMode().BidiDirection();
-    }
-
-    if (style.GetWritingMode().IsVertical()) // Fall back to block direction if possible.
-    {
-      return style.GetWritingMode().IsBlockLeftToRight() ? text::TextDirection::LTR
-                                                         : text::TextDirection::RTL;
-    }
-
-    return null;
   }
 
   LayoutOptionalOutsets RenderFlexibleBox::AllowedLayoutOverflow() const noexcept

@@ -53,39 +53,6 @@ namespace krys::web::layout
                    || flexDirection == css::computed::FlexDirection::ColumnReverse));
   }
 
-  css::used::ContentPosition FlexFormattingUtils::LogicalJustifyContentPosition(
-    const ElementBox &flexContainer, css::used::ContentPosition justifyContentPosition) noexcept
-  {
-    krys_debug_assert(flexContainer.IsFlexBox());
-
-    if (justifyContentPosition != css::used::ContentPosition::Right
-        && justifyContentPosition != css::used::ContentPosition::Left)
-    {
-      return justifyContentPosition;
-    }
-
-    auto &flexContainerStyle = flexContainer.Style();
-    // If the property's axis is not parallel with either left<->right axis, this value behaves as start
-    // (https://drafts.csswg.org/css-align/#positional-values) Currently, the only case where the property's
-    // axis is not parallel with either left<->right axis is in a column flexbox.
-    // https://drafts.csswg.org/css-align/#positional-values
-    if (css::IsColumnDirection(flexContainerStyle.FlexDirection())
-        && flexContainerStyle.GetWritingMode().IsHorizontal())
-    {
-      return css::used::ContentPosition::Start;
-    }
-
-    auto isLeftToRightInAxisDirection = css::IsRowDirection(flexContainerStyle.FlexDirection())
-                                          ? flexContainerStyle.GetWritingMode().IsLogicalLeftInlineStart()
-                                          : flexContainerStyle.GetWritingMode().IsBlockLeftToRight();
-    if (justifyContentPosition == css::used::ContentPosition::Left)
-    {
-      return isLeftToRightInAxisDirection ? css::used::ContentPosition::Start
-                                          : css::used::ContentPosition::End;
-    }
-    return isLeftToRightInAxisDirection ? css::used::ContentPosition::End : css::used::ContentPosition::Start;
-  }
-
   bool FlexFormattingUtils::IsMainReversedToContentDirection(const ElementBox &flexContainer) noexcept
   {
     krys_debug_assert(flexContainer.IsFlexBox());

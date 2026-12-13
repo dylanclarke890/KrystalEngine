@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Align/Used/AlignmentContext.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentDistribution.hpp"
 #include "Krystal.Web/Css/Align/Used/ContentPosition.hpp"
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
@@ -32,6 +33,12 @@
 
 namespace krys::web::css::used
 {
+  /// @brief @p position as `Start` or `End` in @p context's axis if it's relative to something else: `left`
+  /// and `right` to the physical edges (line-left and line-right in the inline axis), and `flow-start` and
+  /// `flow-end` to the flow's start and end.
+  KRYS_NODISCARD ContentPosition PositionInContext(ContentPosition position,
+                                                   const ContentAlignmentContext &context) noexcept;
+
   class ContentAlignment
   {
   public:
@@ -93,6 +100,14 @@ namespace krys::web::css::used
     // Pass null if neither the inline axis nor the physical left-right axis matches the justify-content axis
     // (e.g. in flexbox).
     KRYS_NODISCARD bool IsCentered() const noexcept;
+
+    /// @brief This with its position resolved by `PositionInContext`.
+    KRYS_NODISCARD ContentAlignment InContext(const ContentAlignmentContext &context) const noexcept
+    {
+      auto resolved = *this;
+      resolved.SetPosition(PositionInContext(Position(), context));
+      return resolved;
+    }
 
     KRYS_NODISCARD bool operator==(const ContentAlignment &) const noexcept = default;
 

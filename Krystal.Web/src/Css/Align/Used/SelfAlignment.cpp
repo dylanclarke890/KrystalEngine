@@ -32,6 +32,19 @@
 
 namespace krys::web::css::used
 {
+  bool LeftOrRightIsStart(bool left, LogicalBoxAxis axis, WritingMode writingMode) noexcept
+  {
+    if (LogicalBoxAxis::Inline == axis)
+    {
+      return writingMode.IsLogicalLeftInlineStart() == left;
+    }
+    if (writingMode.IsVertical())
+    {
+      return writingMode.IsBlockLeftToRight() == left;
+    }
+    return true;
+  }
+
   ItemPosition PositionInContext(ItemPosition position, const SelfAlignmentContext &context) noexcept
   {
     const auto &container = context.ContainerWritingMode;
@@ -55,10 +68,8 @@ namespace krys::web::css::used
       }
       case ItemPosition::Left:
       case ItemPosition::Right:
-      {
-        auto leftIsStart = inInline ? container.IsBidiLTR() : container.IsBlockLeftToRight();
-        return startOrEnd(leftIsStart == (position == ItemPosition::Left));
-      }
+        return startOrEnd(
+          LeftOrRightIsStart(position == ItemPosition::Left, context.ContainerAxis, container));
       default: return position;
     }
   }
