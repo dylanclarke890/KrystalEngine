@@ -5,6 +5,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -12,7 +13,10 @@
 
 namespace krys::web::css::specified
 {
-  using PaintOrderKeyword = Variant<keywords::Fill, keywords::Stroke, keywords::Markers>;
+  struct PaintOrderKeyword : OneOf<keywords::Fill, keywords::Stroke, keywords::Markers>
+  {
+    using OneOf::OneOf;
+  };
 
   /// @brief The first of the order, and the second when it isn't the one that follows the first by default;
   /// the rest follow in the default order (fill, stroke, markers).

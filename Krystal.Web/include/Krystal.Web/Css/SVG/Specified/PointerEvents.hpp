@@ -1,6 +1,7 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/SVG/Generic/PointerEvents.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
@@ -8,5 +9,11 @@ namespace krys::web::css::specified
   // painted
   //   | fill | stroke | all | none
   // https://svgwg.org/svg2-draft/interact.html#PointerEventsProperty
-  using PointerEvents = css::PointerEvents;
+  struct PointerEvents
+      : OneOf<keywords::None, keywords::Auto, keywords::Stroke, keywords::Fill, keywords::Painted,
+              keywords::Visible, keywords::VisibleStroke, keywords::VisibleFill, keywords::VisiblePainted,
+              keywords::BoundingBox, keywords::All>
+  {
+    using OneOf::OneOf;
+  };
 }

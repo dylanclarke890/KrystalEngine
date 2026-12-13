@@ -492,7 +492,7 @@ namespace krys::web::css
 
   bool IsStyleTimeAnchorPositioned(const ComputedStyle &style) noexcept
   {
-    if (!css::computed::GeneratesBox(style.Display()) || !css::IsOutOfFlow(style.Position()))
+    if (!css::computed::GeneratesBox(style.Display()) || !css::computed::IsOutOfFlow(style.Position()))
     {
       return false;
     }
@@ -502,7 +502,7 @@ namespace krys::web::css
 
   bool IsLayoutTimeAnchorPositioned(const ComputedStyle &style) noexcept
   {
-    if (!css::computed::GeneratesBox(style.Display()) || !css::IsOutOfFlow(style.Position()))
+    if (!css::computed::GeneratesBox(style.Display()) || !css::computed::IsOutOfFlow(style.Position()))
     {
       return false;
     }

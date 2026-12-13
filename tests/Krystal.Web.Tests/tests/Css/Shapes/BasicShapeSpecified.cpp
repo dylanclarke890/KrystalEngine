@@ -92,11 +92,11 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(css::specified::PolygonFunction {css::specified::Polygon {.Vertices = vertices}})
           == u8"polygon(0px 0px, 100% 0px, 50% 10px)");
     // `nonzero` is the default, so it's omitted.
-    CHECK(SerialiseForTest(css::specified::PolygonFunction {
-            css::specified::Polygon {.FillRule = css::specified::FillRule::Nonzero, .Vertices = vertices}})
+    CHECK(SerialiseForTest(css::specified::PolygonFunction {css::specified::Polygon {
+            .FillRule = css::specified::FillRule {css::keywords::Nonzero {}}, .Vertices = vertices}})
           == u8"polygon(0px 0px, 100% 0px, 50% 10px)");
-    CHECK(SerialiseForTest(css::specified::PolygonFunction {
-            css::specified::Polygon {.FillRule = css::specified::FillRule::Evenodd, .Vertices = vertices}})
+    CHECK(SerialiseForTest(css::specified::PolygonFunction {css::specified::Polygon {
+            .FillRule = css::specified::FillRule {css::keywords::Evenodd {}}, .Vertices = vertices}})
           == u8"polygon(evenodd, 0px 0px, 100% 0px, 50% 10px)");
   }
 

@@ -1,10 +1,14 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Text/Generic/TextSecurity.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
   /// @brief Whether text is drawn as discs, as in password fields.
   // <'-internal-text-security'> = none | disc
-  using TextSecurity = css::TextSecurity;
+  struct TextSecurity : OneOf<keywords::None, keywords::Disc>
+  {
+    using OneOf::OneOf;
+  };
 }

@@ -26,12 +26,16 @@ namespace krys::web::css::tests
   TEST_CASE("overlay: blending", "[Style][Values][Position]")
   {
     using css::computed::Overlay;
-    CHECK_FALSE(css::CanBlend(Overlay::None, Overlay::Auto));
+    CHECK_FALSE(css::CanBlend(computed::Overlay::None, computed::Overlay::Auto));
 
     // auto everywhere between the ends.
-    CHECK(css::Blend(Overlay::Auto, Overlay::None, BlendingContext {0.9, true}) == Overlay::Auto);
-    CHECK(css::Blend(Overlay::None, Overlay::Auto, BlendingContext {0.1, true}) == Overlay::Auto);
-    CHECK(css::Blend(Overlay::Auto, Overlay::None, BlendingContext {1, true}) == Overlay::None);
-    CHECK(css::Blend(Overlay::None, Overlay::None, BlendingContext {0.5, true}) == Overlay::None);
+    CHECK(css::Blend(computed::Overlay::Auto, computed::Overlay::None, BlendingContext {0.9, true})
+          == computed::Overlay::Auto);
+    CHECK(css::Blend(computed::Overlay::None, computed::Overlay::Auto, BlendingContext {0.1, true})
+          == computed::Overlay::Auto);
+    CHECK(css::Blend(computed::Overlay::Auto, computed::Overlay::None, BlendingContext {1, true})
+          == computed::Overlay::None);
+    CHECK(css::Blend(computed::Overlay::None, computed::Overlay::None, BlendingContext {0.5, true})
+          == computed::Overlay::None);
   }
 }

@@ -6,6 +6,7 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
@@ -16,8 +17,11 @@ namespace krys::web::css::specified
 {
   // <timeline-range-name> = cover | contain | entry | exit | entry-crossing | exit-crossing
   // https://drafts.csswg.org/scroll-animations-1/#typedef-timeline-range-name
-  using TimelineRangeName = Variant<keywords::Cover, keywords::Contain, keywords::Entry, keywords::Exit,
-                                    keywords::EntryCrossing, keywords::ExitCrossing>;
+  struct TimelineRangeName : OneOf<keywords::Cover, keywords::Contain, keywords::Entry, keywords::Exit,
+                                   keywords::EntryCrossing, keywords::ExitCrossing>
+  {
+    using OneOf::OneOf;
+  };
 
   /// @brief `<timeline-range-name> <length-percentage>?`: the offset is left out when it's the edge's default
   /// (0% for the start, 100% for the end).

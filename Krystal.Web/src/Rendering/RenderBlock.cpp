@@ -840,7 +840,7 @@ namespace krys::web
              && style.OverflowX() != css::computed::Overflow::Visible;
     };
 
-    return style.Floating() != css::computed::Float::None || css::IsOutOfFlow(style.Position())
+    return style.Floating() != css::computed::Float::None || css::computed::IsOutOfFlow(style.Position())
            || isBlockBoxWithPotentiallyScrollableOverflow()
            || css::used::Contain(style).Contains(css::computed::ContainValue::Layout)
            || style.ContainerType() != css::computed::ContainerType::Normal
@@ -1253,7 +1253,7 @@ namespace krys::web
 
   void RenderBlock::AddVisualOverflowFromTheme() noexcept
   {
-    if (!css::IsNativeAppearance(Style().UsedAppearance()))
+    if (!css::computed::IsNativeAppearance(Style().UsedAppearance()))
     {
       return;
     }

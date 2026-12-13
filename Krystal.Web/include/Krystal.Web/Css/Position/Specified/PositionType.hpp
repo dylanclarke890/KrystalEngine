@@ -1,10 +1,15 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Position/Generic/PositionType.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
   // <'position'> = static | relative | absolute | sticky | fixed
   // https://drafts.csswg.org/css-position-3/#propdef-position
-  using PositionType = css::PositionType;
+  struct PositionType
+      : OneOf<keywords::Static, keywords::Relative, keywords::Absolute, keywords::Sticky, keywords::Fixed>
+  {
+    using OneOf::OneOf;
+  };
 }

@@ -1,7 +1,8 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Css/Contain/Generic/ContentVisibility.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 
 namespace krys::web
@@ -11,9 +12,30 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
+  /// @brief Whether an element renders its contents: always, only when they're relevant to the user, or
+  /// never.
   // <'content-visibility'> = visible | auto | hidden
   // https://drafts.csswg.org/css-contain-2/#propdef-content-visibility
-  using ContentVisibility = css::ContentVisibility;
+  enum class ContentVisibility : uint8
+  {
+    Visible,
+    Auto,
+    Hidden,
+  };
+
+  consteval ContentVisibility MaxEnumValue(ContentVisibility) noexcept
+  {
+    return ContentVisibility::Hidden;
+  }
+
+  consteval auto EnumKeywords(ContentVisibility) noexcept
+  {
+    return KeywordTable<ContentVisibility>({
+      {ContentVisibility::Visible, KeywordId::Visible},
+      {ContentVisibility::Auto, KeywordId::Auto},
+      {ContentVisibility::Hidden, KeywordId::Hidden},
+    });
+  }
 }
 
 namespace krys::web::css::traits

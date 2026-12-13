@@ -111,7 +111,7 @@ namespace krys::web
   {
     auto repeatInterval = RenderTheme::Singleton().AnimationRepeatIntervalForProgressBar(*this);
 
-    bool animating = css::IsNativeAppearance(Style().UsedAppearance())
+    bool animating = css::computed::IsNativeAppearance(Style().UsedAppearance())
                      && repeatInterval > MonotonicTime::duration::zero() && !IsDeterminate();
     if (animating == _animating)
     {

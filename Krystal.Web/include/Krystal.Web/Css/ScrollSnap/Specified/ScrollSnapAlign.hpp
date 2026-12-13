@@ -1,16 +1,18 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
   // [ none | start | end | center ]
-  using ScrollSnapAxisAlign = Variant<keywords::None, keywords::Start, keywords::End, keywords::Center>;
+  struct ScrollSnapAxisAlign : OneOf<keywords::None, keywords::Start, keywords::End, keywords::Center>
+  {
+    using OneOf::OneOf;
+  };
 
   // <'scroll-snap-align'> = [ none | start | end | center ]{1,2}
   // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-align

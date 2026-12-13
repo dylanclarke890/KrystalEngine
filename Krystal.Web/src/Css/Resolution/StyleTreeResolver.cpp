@@ -714,7 +714,7 @@ namespace krys::web::css
     {
       return false;
     }
-    if (css::IsOutOfFlow(style.Position()))
+    if (css::computed::IsOutOfFlow(style.Position()))
     {
       return false;
     }
@@ -1593,7 +1593,7 @@ namespace krys::web::css
             return true;
           }
           if (!text->Renderer() && containsOnlyASCIIWhitespace
-              && css::PreservesNewlines(parent.Style.WhiteSpaceCollapse()))
+              && css::computed::PreservesNewlines(parent.Style.WhiteSpaceCollapse()))
           {
             // FIXME: This really needs to be done only when parent.style.preserveNewline() changes value.
             return true;
@@ -2063,7 +2063,7 @@ namespace krys::web::css
       return;
     }
 
-    if (!css::IsOutOfFlow(resolvedStyle.Style->Position()))
+    if (!css::computed::IsOutOfFlow(resolvedStyle.Style->Position()))
     {
       return;
     }

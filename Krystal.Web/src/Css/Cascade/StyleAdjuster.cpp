@@ -155,7 +155,7 @@ namespace krys::web::css
     KRYS_NODISCARD bool ShouldInheritTextDecorationsInEffect(const ComputedStyle &style,
                                                              const Element *element) noexcept
     {
-      if (style.Floating() != css::computed::Float::None || css::IsOutOfFlow(style.Position()))
+      if (style.Floating() != css::computed::Float::None || css::computed::IsOutOfFlow(style.Position()))
       {
         return false;
       }
@@ -248,7 +248,7 @@ namespace krys::web::css
         parentDisplay == computed::Display::Ruby || parentDisplay == computed::Display::RubyBlock
         || parentDisplay == computed::Display::RubyAnnotation || parentDisplay == computed::Display::RubyBase;
 
-      return hasRubyParent && !css::IsOutOfFlow(style.Position())
+      return hasRubyParent && !css::computed::IsOutOfFlow(style.Position())
              && style.Floating() == css::computed::Float::None;
     }
 
@@ -497,7 +497,7 @@ namespace krys::web::css
 
       // Absolute/fixed positioned elements, floating elements and the document element need block-like
       // outside display.
-      if (css::IsOutOfFlow(style.Position()) || style.Floating() != css::computed::Float::None
+      if (css::computed::IsOutOfFlow(style.Position()) || style.Floating() != css::computed::Float::None
           || (_element && documentElement.get() == _element.get()))
       {
         style.SetEffectiveDisplay(EquivalentBlockDisplay(style));
@@ -750,7 +750,8 @@ namespace krys::web::css
     }
 
     // Let the theme also have a crack at adjusting the style.
-    if (style.Appearance() != css::Appearance::None && style.Appearance() != css::Appearance::Base)
+    if (style.Appearance() != css::computed::Appearance::None
+        && style.Appearance() != css::computed::Appearance::Base)
     {
       AdjustThemeStyle(style, _parentStyle);
     }
@@ -886,8 +887,8 @@ namespace krys::web::css
 
   void StyleAdjuster::AdjustThemeStyle(ComputedStyle &style, const ComputedStyle &parentStyle) const noexcept
   {
-    krys_debug_assert(
-      (style.Appearance() != css::Appearance::None && style.Appearance() != css::Appearance::Base));
+    krys_debug_assert((style.Appearance() != css::computed::Appearance::None
+                       && style.Appearance() != css::computed::Appearance::Base));
     auto isOldWidthAuto = style.Width().IsAuto();
     auto isOldMinWidthAuto = style.MinWidth().IsAuto();
     auto isOldHeightAuto = style.Height().IsAuto();

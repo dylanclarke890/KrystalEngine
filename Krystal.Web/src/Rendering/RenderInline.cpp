@@ -436,7 +436,7 @@ namespace krys::web
     {
       auto *layoutState = View().FrameView().LayoutContext().LayoutState();
       auto offset = layoutState->PaintOffset();
-      if (css::IsInFlowPositioned(Style().Position()) && Layer())
+      if (css::computed::IsInFlowPositioned(Style().Position()) && Layer())
       {
         offset += Layer()->OffsetForInFlowPosition();
       }
@@ -594,7 +594,7 @@ namespace krys::web
         hitRepaintContainer = true;
         break;
       }
-      if (css::IsInFlowPositioned(inlineFlow->Style().Position()) && inlineFlow->HasLayer())
+      if (css::computed::IsInFlowPositioned(inlineFlow->Style().Position()) && inlineFlow->HasLayer())
       {
         repaintRect.Move(renderInline->Layer()->OffsetForInFlowPosition());
       }
@@ -652,7 +652,7 @@ namespace krys::web
   {
     auto adjustedRects = rects;
     auto *layoutState = View().FrameView().LayoutContext().LayoutState();
-    if (css::IsInFlowPositioned(Style().Position()) && Layer())
+    if (css::computed::IsInFlowPositioned(Style().Position()) && Layer())
     {
       adjustedRects.Move(Layer()->OffsetForInFlowPosition());
     }
@@ -689,7 +689,7 @@ namespace krys::web
     }
 
     auto adjustedRects = rects;
-    if (css::IsInFlowPositioned(Style().Position()) && Layer())
+    if (css::computed::IsInFlowPositioned(Style().Position()) && Layer())
     {
       // Apply the in-flow position offset when invalidating a rectangle. The layer
       // is translated, but the render box isn't, so we need to do this to get the

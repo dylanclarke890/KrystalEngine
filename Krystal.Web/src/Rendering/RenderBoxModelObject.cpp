@@ -170,7 +170,7 @@ namespace krys::web
   bool RenderBoxModelObject::HasVisibleBoxDecorationStyle() const noexcept
   {
     return css::computed::HasBackground(Style()) || css::computed::HasVisibleBorderDecoration(Style())
-           || css::IsNativeAppearance(Style().UsedAppearance()) || !Style().BoxShadow().IsNone();
+           || css::computed::IsNativeAppearance(Style().UsedAppearance()) || !Style().BoxShadow().IsNone();
   }
 
   void RenderBoxModelObject::UpdateFromStyle() noexcept

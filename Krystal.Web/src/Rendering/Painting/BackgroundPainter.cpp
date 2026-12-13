@@ -1323,7 +1323,7 @@ namespace krys::web
 
     const auto &style = renderer.Style();
 
-    if (css::IsNativeAppearance(style.UsedAppearance()))
+    if (css::computed::IsNativeAppearance(style.UsedAppearance()))
     {
       return false;
     }

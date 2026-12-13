@@ -629,7 +629,7 @@ namespace krys::web::css
       }
 
       // ...on an absolutely-positioned element.
-      if (!css::IsOutOfFlow(style.Position()))
+      if (!css::computed::IsOutOfFlow(style.Position()))
       {
         return false;
       }
@@ -762,7 +762,7 @@ namespace krys::web::css
       }
 
       // ...on an absolutely-positioned element.
-      if (!css::IsOutOfFlow(style.Position()))
+      if (!css::computed::IsOutOfFlow(style.Position()))
       {
         return false;
       }

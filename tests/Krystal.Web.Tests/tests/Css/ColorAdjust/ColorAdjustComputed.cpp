@@ -28,9 +28,11 @@ namespace krys::web::css::tests
   {
     using css::computed::PrintColorAdjust;
 
-    CHECK(Convert<PrintColorAdjust, PropertyId::PrintColorAdjust>(u8"exact") == PrintColorAdjust::Exact);
-    CHECK(css::FromKeywordId<PrintColorAdjust>(css::ToKeywordId(PrintColorAdjust::Economy))
-          == PrintColorAdjust::Economy);
-    CHECK(Serialised(PrintColorAdjust::Exact) == "exact");
+    CHECK(Convert<computed::PrintColorAdjust, PropertyId::PrintColorAdjust>(u8"exact")
+          == computed::PrintColorAdjust::Exact);
+    CHECK(
+      css::FromKeywordId<computed::PrintColorAdjust>(css::ToKeywordId(computed::PrintColorAdjust::Economy))
+      == computed::PrintColorAdjust::Economy);
+    CHECK(Serialised(computed::PrintColorAdjust::Exact) == "exact");
   }
 }

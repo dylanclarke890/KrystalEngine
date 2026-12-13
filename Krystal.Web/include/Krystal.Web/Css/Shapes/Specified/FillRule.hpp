@@ -1,8 +1,12 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Shapes/Generic/FillRule.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
-  using FillRule = css::FillRule;
+  struct FillRule : OneOf<keywords::Nonzero, keywords::Evenodd>
+  {
+    using OneOf::OneOf;
+  };
 }

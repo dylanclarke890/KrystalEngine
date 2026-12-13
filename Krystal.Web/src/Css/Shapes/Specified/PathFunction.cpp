@@ -26,6 +26,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
@@ -43,7 +44,7 @@ namespace krys::web::css
 
     if (isEvenOdd)
     {
-      Serialise(builder, specified::FillRule::Evenodd);
+      Serialise(builder, keywords::Evenodd {});
       builder.Append(u8", ");
     }
 
@@ -58,7 +59,8 @@ namespace krys::web::css::traits
 {
   void Serialise<specified::Path>::operator()(StringBuilder &builder, const specified::Path &value) noexcept
   {
-    SerialisePath(builder, value.FillRule == specified::FillRule::Evenodd, value.Data.ByteStream);
+    SerialisePath(builder, value.FillRule && css::ToKeywordId(*value.FillRule) == KeywordId::Evenodd,
+                  value.Data.ByteStream);
   }
 
   void CollectDependencies<specified::Path::PathData>::operator()(ComputedStyleDependencies &,

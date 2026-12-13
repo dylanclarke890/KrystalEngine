@@ -1,10 +1,14 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Display/Generic/Visibility.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
   // <'visibility'> = visible | hidden | collapse
   // https://drafts.csswg.org/css-display-4/#propdef-visibility
-  using Visibility = css::Visibility;
+  struct Visibility : OneOf<keywords::Visible, keywords::Hidden, keywords::Collapse>
+  {
+    using OneOf::OneOf;
+  };
 }

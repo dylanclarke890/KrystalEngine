@@ -303,7 +303,8 @@ namespace krys::web
       if (diff == css::StyleDifferenceResult::Layout && Parent()
           && oldStyle->Position() != newStyle.Position())
       {
-        if (!css::IsOutOfFlow(oldStyle->Position()) && css::IsOutOfFlow(newStyle.Position()))
+        if (!css::computed::IsOutOfFlow(oldStyle->Position())
+            && css::computed::IsOutOfFlow(newStyle.Position()))
         {
           // We are about to go out of flow. Before that takes place, we need to mark the
           // current containing block chain for preferred widths recalculation.
@@ -327,11 +328,11 @@ namespace krys::web
         }
 
         if (oldStyle->Position() != css::computed::PositionType::Static
-            && css::IsOutOfFlow(newStyle.Position()))
+            && css::computed::IsOutOfFlow(newStyle.Position()))
         {
           Parent()->SetChildNeedsLayout();
         }
-        if (IsFloating() && !IsOutOfFlowPositioned() && css::IsOutOfFlow(newStyle.Position()))
+        if (IsFloating() && !IsOutOfFlowPositioned() && css::computed::IsOutOfFlow(newStyle.Position()))
         {
           RemoveFloatingOrOutOfFlowChildFromBlockLists();
         }
@@ -356,11 +357,12 @@ namespace krys::web
       View().UnregisterContainerQueryBox(*this);
     }
 
-    if (!newStyle.PositionTryFallbacks().IsNone() && css::IsOutOfFlow(newStyle.Position()))
+    if (!newStyle.PositionTryFallbacks().IsNone() && css::computed::IsOutOfFlow(newStyle.Position()))
     {
       View().RegisterPositionTryBox(*this);
     }
-    else if (oldStyle && !oldStyle->PositionTryFallbacks().IsNone() && css::IsOutOfFlow(oldStyle->Position()))
+    else if (oldStyle && !oldStyle->PositionTryFallbacks().IsNone()
+             && css::computed::IsOutOfFlow(oldStyle->Position()))
     {
       View().UnregisterPositionTryBox(*this);
     }
@@ -480,11 +482,12 @@ namespace krys::web
       ClearOverridingSize();
     }
 
-    if (oldStyle && css::IsOutOfFlow(oldStyle->Position()) != css::IsOutOfFlow(Style().Position()))
+    if (oldStyle
+        && css::computed::IsOutOfFlow(oldStyle->Position()) != css::computed::IsOutOfFlow(Style().Position()))
     {
       ClearGridAreaContentSize();
       if (auto *containingBlock = ContainingBlock();
-          containingBlock && css::IsOutOfFlow(oldStyle->Position()))
+          containingBlock && css::computed::IsOutOfFlow(oldStyle->Position()))
       {
         // When going from out-of-flow to inflow, the containing block gains new descendant content and its
         // preferred width becomes invalid.
@@ -1038,7 +1041,7 @@ namespace krys::web
     {
       auto *layoutState = View().FrameView().LayoutContext().LayoutState();
       auto offset = layoutState->PaintOffset() + LocationOffset();
-      if (css::IsInFlowPositioned(Style().Position()) && Layer())
+      if (css::computed::IsInFlowPositioned(Style().Position()) && Layer())
       {
         offset += Layer()->OffsetForInFlowPosition();
       }
@@ -2638,7 +2641,7 @@ namespace krys::web
     // auto margins mean we don't stretch. Note that this function will only be
     // used for widths, so we don't have to check marginBefore/marginAfter.
     const auto &parentStyle = Parent()->Style();
-    krys_debug_assert(css::IsColumnDirection(parentStyle.FlexDirection()));
+    krys_debug_assert(css::computed::IsColumnDirection(parentStyle.FlexDirection()));
     if (Style().MarginStart().IsAuto() || Style().MarginEnd().IsAuto())
     {
       return false;
@@ -2653,7 +2656,8 @@ namespace krys::web
   {
     // We don't stretch multiline flexboxes because they need to apply line spacing (align-content) first.
     if (Is<RenderFlexibleBox>(*Parent()) && Parent()->Style().FlexWrap() == css::computed::FlexWrap::NoWrap
-        && css::IsColumnDirection(Parent()->Style().FlexDirection()) && ColumnFlexItemHasStretchAlignment())
+        && css::computed::IsColumnDirection(Parent()->Style().FlexDirection())
+        && ColumnFlexItemHasStretchAlignment())
     {
       return true;
     }
@@ -2781,7 +2785,7 @@ namespace krys::web
     if (Is<RenderFlexibleBox>(*Parent()))
     {
       // For multiline columns, we need to apply align-content first, so we can't stretch now.
-      if (!css::IsColumnDirection(Parent()->Style().FlexDirection())
+      if (!css::computed::IsColumnDirection(Parent()->Style().FlexDirection())
           || Parent()->Style().FlexWrap() != css::computed::FlexWrap::NoWrap)
       {
         return true;
@@ -4528,7 +4532,7 @@ namespace krys::web
     }
 
     // We can't trust the bits on RenderObject, because this might be called while re-resolving style.
-    if (css::IsInFlowPositioned(Style().Position()) && Layer())
+    if (css::computed::IsInFlowPositioned(Style().Position()) && Layer())
     {
       adjustedRects.Move(Layer()->OffsetForInFlowPosition());
     }
@@ -4635,7 +4639,7 @@ namespace krys::web
         Downcast<RenderInline>(*localContainer).OffsetForInFlowPositionedInline(this);
       adjustedRects.Move(offsetForInFlowPosition);
     }
-    else if (css::IsInFlowPositioned(styleToUse.Position()) && Layer())
+    else if (css::computed::IsInFlowPositioned(styleToUse.Position()) && Layer())
     {
       // Apply the relative position offset when invalidating a rectangle.  The layer
       // is translated, but the render box isn't, so we need to do this to get the
@@ -4854,7 +4858,7 @@ namespace krys::web
            && oldStyle.GridItemColumnEnd() == style.GridItemColumnEnd()
            && oldStyle.GridItemRowStart() == style.GridItemRowStart()
            && oldStyle.GridItemRowEnd() == style.GridItemRowEnd() && oldStyle.Order() == style.Order()
-           && css::IsOutOfFlow(oldStyle.Position()) == css::IsOutOfFlow(style.Position())
+           && css::computed::IsOutOfFlow(oldStyle.Position()) == css::computed::IsOutOfFlow(style.Position())
            && (oldStyle.GridTemplateColumns().Subgrid == style.GridTemplateColumns().Subgrid
                || style.GridTemplateColumns().OrderedNamedLines.Map.empty())
            && (oldStyle.GridTemplateRows().Subgrid == style.GridTemplateRows().Subgrid
@@ -4876,7 +4880,7 @@ namespace krys::web
 
     // Positioned items don't participate on the layout of the grid,
     // so we don't need to mark the grid as dirty if they change positions.
-    if ((css::IsOutOfFlow(oldStyle->Position()) && css::IsOutOfFlow(style.Position()))
+    if ((css::computed::IsOutOfFlow(oldStyle->Position()) && css::computed::IsOutOfFlow(style.Position()))
         || HasEquivalentGridPositioningStyle(style, *oldStyle))
     {
       return;
@@ -6355,7 +6359,7 @@ namespace krys::web
       return BleedAvoidance::ShrinkBackground;
     }
 
-    if (!css::IsNativeAppearance(style.UsedAppearance()) && BorderObscuresBackground()
+    if (!css::computed::IsNativeAppearance(style.UsedAppearance()) && BorderObscuresBackground()
         && BackgroundHasOpaqueTopLayer())
     {
       return BleedAvoidance::BackgroundOverBorder;
@@ -6435,7 +6439,7 @@ namespace krys::web
     // If we have a native theme appearance, paint that before painting our background.
     // The theme will tell us whether or not we should also paint the CSS background.
     bool borderOrBackgroundPaintingIsNeeded = true;
-    if (css::IsNativeAppearance(Style().UsedAppearance()))
+    if (css::computed::IsNativeAppearance(Style().UsedAppearance()))
     {
       if (auto *control = EnsureControlPartForRenderer())
       {
@@ -6458,7 +6462,7 @@ namespace krys::web
 
       backgroundPainter.PaintBackground(paintRect, bleedAvoidance);
 
-      if (css::IsNativeAppearance(Style().UsedAppearance()))
+      if (css::computed::IsNativeAppearance(Style().UsedAppearance()))
       {
         if (auto *control = EnsureControlPartForDecorations())
         {
@@ -6477,7 +6481,7 @@ namespace krys::web
     {
       bool paintCSSBorder = false;
 
-      if (!css::IsNativeAppearance(Style().UsedAppearance()))
+      if (!css::computed::IsNativeAppearance(Style().UsedAppearance()))
       {
         paintCSSBorder = true;
       }

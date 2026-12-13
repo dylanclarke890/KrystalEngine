@@ -255,7 +255,7 @@ namespace krys::web
       style.SetUsedAppearance(css::computed::Appearance::None);
     }
 
-    if (!css::IsNativeAppearance(style.UsedAppearance()))
+    if (!css::computed::IsNativeAppearance(style.UsedAppearance()))
     {
       return;
     }
@@ -1141,7 +1141,7 @@ namespace krys::web
 
   bool RenderTheme::SupportsFocusRing(const RenderElement &, const css::ComputedStyle &style) const noexcept
   {
-    return css::IsNativeAppearance(style.UsedAppearance())
+    return css::computed::IsNativeAppearance(style.UsedAppearance())
            && style.UsedAppearance() != css::computed::Appearance::TextField
            && style.UsedAppearance() != css::computed::Appearance::TextArea
            && style.UsedAppearance() != css::computed::Appearance::MenulistButton

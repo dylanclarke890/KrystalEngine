@@ -1,10 +1,14 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Text/Generic/Hyphens.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
   // <'hyphens'> = none | manual | auto
   // https://drafts.csswg.org/css-text-3/#propdef-hyphens
-  using Hyphens = css::Hyphens;
+  struct Hyphens : OneOf<keywords::None, keywords::Manual, keywords::Auto>
+  {
+    using OneOf::OneOf;
+  };
 }

@@ -1957,8 +1957,8 @@ namespace krys::web
             return false;
           }
 
-          return css::IsViewportConstrained(oldStyle->Position())
-                 != css::IsViewportConstrained(newStyle.Position());
+          return css::computed::IsViewportConstrained(oldStyle->Position())
+                 != css::computed::IsViewportConstrained(newStyle.Position());
         };
 
         if (styleChangeAffectsAnchorLayer(oldStyle, newStyle))

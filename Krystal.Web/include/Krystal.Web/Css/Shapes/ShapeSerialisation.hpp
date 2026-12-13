@@ -27,8 +27,9 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp"
-#include "Krystal.Web/Css/Shapes/Generic/FillRule.hpp"
+#include "Krystal.Web/Css/Shapes/Computed/FillRule.hpp"
 #include "Krystal.Web/Css/Shapes/Generic/ShapeFunction.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -152,7 +153,7 @@ namespace krys::web::css::traits
 
       // FIXME: Add support the "round" clause.
 
-      if (value.FillRule == FillRule::Evenodd)
+      if (value.FillRule && css::ToKeywordId(*value.FillRule) == KeywordId::Evenodd)
       {
         css::Serialise(builder, *value.FillRule);
         builder.Append(u8", ");
@@ -169,7 +170,7 @@ namespace krys::web::css::traits
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
       // shape() = shape( <'fill-rule'>? from <coordinate-pair>, <shape-command>#)
-      if (value.FillRule && *value.FillRule != FillRule::Nonzero)
+      if (value.FillRule && css::ToKeywordId(*value.FillRule) != KeywordId::Nonzero)
       {
         css::Serialise(builder, *value.FillRule);
         builder.Append(u8" ");

@@ -638,7 +638,7 @@ namespace krys::web
     auto rendererText = RendererTextForBehavior(renderer);
 
     // handle pre-formatted text
-    if (!css::CollapsesWhiteSpace(renderer.Style().WhiteSpaceCollapse()))
+    if (!css::computed::CollapsesWhiteSpace(renderer.Style().WhiteSpaceCollapse()))
     {
       int32 runStart = _offset;
       if (_lastTextNodeEndedWithCollapsedSpace && HasVisibleTextNode(renderer))

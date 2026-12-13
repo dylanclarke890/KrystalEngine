@@ -28,6 +28,7 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
@@ -40,7 +41,11 @@ namespace krys::web::css::specified
 {
   // <cross-origin-modifier> = cross-origin( anonymous | use-credentials )
   // https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-cross-origin-modifier
-  using UrlCrossOriginParameters = Variant<keywords::Anonymous, keywords::UseCredentials>;
+  struct UrlCrossOriginParameters : OneOf<keywords::Anonymous, keywords::UseCredentials>
+  {
+    using OneOf::OneOf;
+  };
+
   using UrlCrossOriginFunction = FunctionNotation<KeywordId::CrossOrigin, UrlCrossOriginParameters>;
 
   // <integrity-modifier> = integrity( <string> )

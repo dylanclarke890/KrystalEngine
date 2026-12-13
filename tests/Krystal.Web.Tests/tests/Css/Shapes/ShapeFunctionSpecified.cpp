@@ -150,17 +150,20 @@ namespace krys::web::css::tests
           == u8"shape(from left top, line by 10px 0px, vline by 10px, hline to left, close)");
 
     // `nonzero` is the default, so it's omitted.
-    CHECK(SerialiseForTest(MakeShape({css::specified::CloseCommand {}}, css::specified::FillRule::Nonzero))
+    CHECK(SerialiseForTest(MakeShape({css::specified::CloseCommand {}},
+                                     css::specified::FillRule {css::keywords::Nonzero {}}))
           == u8"shape(from left top, close)");
-    CHECK(SerialiseForTest(MakeShape({css::specified::CloseCommand {}}, css::specified::FillRule::Evenodd))
+    CHECK(SerialiseForTest(MakeShape({css::specified::CloseCommand {}},
+                                     css::specified::FillRule {css::keywords::Evenodd {}}))
           == u8"shape(evenodd from left top, close)");
   }
 
   TEST_CASE("ShapeFunction(Equality)", "[CSS][Shapes][ShapeFunction]")
   {
     CHECK(MakeShape({css::specified::CloseCommand {}}) == MakeShape({css::specified::CloseCommand {}}));
-    CHECK(MakeShape({css::specified::CloseCommand {}})
-          != MakeShape({css::specified::CloseCommand {}}, css::specified::FillRule::Nonzero));
+    CHECK(
+      MakeShape({css::specified::CloseCommand {}})
+      != MakeShape({css::specified::CloseCommand {}}, css::specified::FillRule {css::keywords::Nonzero {}}));
     CHECK(MakeShape({css::specified::MoveCommand {css::specified::ToPosition {CentrePosition()}}})
           != MakeShape({css::specified::LineCommand {css::specified::ToPosition {CentrePosition()}}}));
     // `to` and `by` are different commands, even if they reach the same point.

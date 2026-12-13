@@ -1,7 +1,8 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Css/Position/Generic/Overlay.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 
 namespace krys::web
@@ -11,9 +12,27 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
+  /// @brief Whether an element in the top layer is rendered there.
   // <'overlay'> = none | auto
   // https://drafts.csswg.org/css-position-4/#overlay
-  using Overlay = css::Overlay;
+  enum class Overlay : bool
+  {
+    None,
+    Auto,
+  };
+
+  consteval Overlay MaxEnumValue(Overlay) noexcept
+  {
+    return Overlay::Auto;
+  }
+
+  consteval auto EnumKeywords(Overlay) noexcept
+  {
+    return KeywordTable<Overlay>({
+      {Overlay::None, KeywordId::None},
+      {Overlay::Auto, KeywordId::Auto},
+    });
+  }
 }
 
 namespace krys::web::css::traits

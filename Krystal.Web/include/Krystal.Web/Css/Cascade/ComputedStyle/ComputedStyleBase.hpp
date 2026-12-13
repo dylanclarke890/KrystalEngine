@@ -136,12 +136,6 @@ namespace krys::web
   template <typename>
   class RectEdges;
 
-  namespace css
-  {
-    enum class ImageOrientation : bool;
-    enum class ScrollbarWidth : uint8;
-  }
-
   namespace css::computed
   {
     class CustomProperty;
@@ -307,14 +301,14 @@ namespace krys::web
     using SVGRadius = LengthPercentage<NonNegative>;
     using ShapeMargin = LengthPercentage<NonNegative>;
 
+    enum class ImageOrientation : bool;
     enum class PositionTryOrder : uint8;
     enum class Resize : uint8;
+    enum class ScrollbarWidth : uint8;
     enum class TextAlign : uint8;
     enum class TextAlignLast : uint8;
 
     using Animations = computed::CoordinatedValueList<Animation>;
-    using ImageOrientation = css::ImageOrientation;
-    using ScrollbarWidth = css::ScrollbarWidth;
     using BackgroundLayers = computed::CoordinatedValueList<BackgroundLayer>;
     using BorderRadiusValue =
       SpaceSeparated<Coalescing<WidthAndHeight<computed::LengthPercentage<NonNegative>>>>;

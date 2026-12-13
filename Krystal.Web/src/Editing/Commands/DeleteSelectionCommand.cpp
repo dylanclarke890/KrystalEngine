@@ -1034,8 +1034,9 @@ namespace krys::web
     {
       if (auto *textNode = DynamicDowncast<Text>(*_leadingWhitespace.DeprecatedNode()))
       {
-        krys_debug_assert(!textNode->Renderer()
-                          || css::CollapsesWhiteSpace(textNode->Renderer()->Style().WhiteSpaceCollapse()));
+        krys_debug_assert(
+          !textNode->Renderer()
+          || css::computed::CollapsesWhiteSpace(textNode->Renderer()->Style().WhiteSpaceCollapse()));
         replaceWithNonBreakingSpace(*textNode,
                                     static_cast<uint32>(_leadingWhitespace.DeprecatedEditingOffset()));
       }
@@ -1044,8 +1045,9 @@ namespace krys::web
     {
       if (auto *textNode = DynamicDowncast<Text>(*_trailingWhitespace.DeprecatedNode()))
       {
-        krys_debug_assert(!textNode->Renderer()
-                          || css::CollapsesWhiteSpace(textNode->Renderer()->Style().WhiteSpaceCollapse()));
+        krys_debug_assert(
+          !textNode->Renderer()
+          || css::computed::CollapsesWhiteSpace(textNode->Renderer()->Style().WhiteSpaceCollapse()));
         replaceWithNonBreakingSpace(*textNode,
                                     static_cast<uint32>(_trailingWhitespace.DeprecatedEditingOffset()));
       }

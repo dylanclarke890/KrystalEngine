@@ -908,7 +908,7 @@ namespace krys::web
 
   bool RenderFlexibleBox::IsColumnFlow() const noexcept
   {
-    return css::IsColumnDirection(Style().FlexDirection());
+    return css::computed::IsColumnDirection(Style().FlexDirection());
   }
 
   bool RenderFlexibleBox::IsColumnOrRowReverse() const noexcept
@@ -944,7 +944,7 @@ namespace krys::web
 
   RenderFlexibleBox::Direction RenderFlexibleBox::CrossAxisDirection() const noexcept
   {
-    auto crossAxisDirection = css::IsRowDirection(Style().FlexDirection())
+    auto crossAxisDirection = css::computed::IsRowDirection(Style().FlexDirection())
                                 ? GetWritingMode().BlockDirection()
                                 : GetWritingMode().InlineDirection();
     switch (crossAxisDirection)
@@ -2271,8 +2271,9 @@ namespace krys::web
     if (!MainAxisIsFlexItemInlineAxis(flexItem))
     {
       auto flexboxWritingMode = Style().GetWritingMode();
-      auto alignmentContextAxis =
-        css::IsRowDirection(Style().FlexDirection()) ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block;
+      auto alignmentContextAxis = css::computed::IsRowDirection(Style().FlexDirection())
+                                    ? LogicalBoxAxis::Inline
+                                    : LogicalBoxAxis::Block;
       auto writingModeForSynthesis = BaselineAlignmentState::UsedWritingModeForBaselineAlignment(
         alignmentContextAxis, flexboxWritingMode, flexItem.GetWritingMode());
       return BaselineAlignmentState::SynthesizedBaseline(
@@ -3184,8 +3185,9 @@ namespace krys::web
 
         if (!baselineAlignmentState)
         {
-          auto alignmentContextAxis =
-            css::IsRowDirection(Style().FlexDirection()) ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block;
+          auto alignmentContextAxis = css::computed::IsRowDirection(Style().FlexDirection())
+                                        ? LogicalBoxAxis::Inline
+                                        : LogicalBoxAxis::Block;
           baselineAlignmentState.emplace(flexItem, alignment, ascent, alignmentContextAxis,
                                          Style().GetWritingMode());
         }
@@ -3412,8 +3414,9 @@ namespace krys::web
         return flexItem.Style().GetWritingMode();
       }
 
-      auto alignmentContextAxis =
-        css::IsRowDirection(Style().FlexDirection()) ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block;
+      auto alignmentContextAxis = css::computed::IsRowDirection(Style().FlexDirection())
+                                    ? LogicalBoxAxis::Inline
+                                    : LogicalBoxAxis::Block;
       return BaselineAlignmentState::UsedWritingModeForBaselineAlignment(
         alignmentContextAxis, GetWritingMode(), flexItem.GetWritingMode());
     };
@@ -3591,7 +3594,7 @@ namespace krys::web
   {
     LayoutOptionalOutsets allowance = RenderBox::AllowedLayoutOverflow();
 
-    bool isColumnar = css::IsColumnDirection(Style().FlexDirection());
+    bool isColumnar = css::computed::IsColumnDirection(Style().FlexDirection());
     if (IsHorizontalWritingMode())
     {
       allowance.Top() = isColumnar ? _justifyContentStartOverflow : _alignContentStartOverflow;

@@ -412,7 +412,7 @@ namespace krys::web::layout_integration
       {
         // For "leaf" theme objects like checkbox, let the theme decide what the baseline position is.
         auto &theme = RenderTheme::Singleton();
-        if (css::IsNativeAppearance(renderBox.Style().UsedAppearance())
+        if (css::computed::IsNativeAppearance(renderBox.Style().UsedAppearance())
             && !theme.IsControlContainer(renderBox.Style().UsedAppearance()))
         {
           return LayoutUnit(theme.BaselinePosition(renderBox));
@@ -534,7 +534,7 @@ namespace krys::web::layout_integration
           return false;
         }
         auto hasAppareance =
-          css::IsNativeAppearance(blockFlow->Style().UsedAppearance())
+          css::computed::IsNativeAppearance(blockFlow->Style().UsedAppearance())
           && !RenderTheme::Singleton().IsControlContainer(blockFlow->Style().UsedAppearance());
         return hasAppareance || !blockFlow->ChildrenInline() || blockFlow->HasContentfulInlineOrBlockLine()
                || blockFlow->HasLineIfEmpty();

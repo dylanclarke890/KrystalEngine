@@ -11,6 +11,7 @@
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -21,7 +22,10 @@ namespace krys::web::css::specified
 {
   // <scroller> = root | nearest | self
   // https://drafts.csswg.org/scroll-animations-1/#typedef-scroller
-  using Scroller = Variant<keywords::Root, keywords::Nearest, keywords::Self>;
+  struct Scroller : OneOf<keywords::Root, keywords::Nearest, keywords::Self>
+  {
+    using OneOf::OneOf;
+  };
 
   // <scroll()> = scroll( [ <scroller> || <axis> ]? )
   // https://drafts.csswg.org/scroll-animations-1/#funcdef-scroll

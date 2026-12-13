@@ -1,10 +1,14 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/ColorAdjust/Generic/PrintColorAdjust.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
   // <'print-color-adjust'> = economy | exact
   // https://drafts.csswg.org/css-color-adjust-1/#propdef-print-color-adjust
-  using PrintColorAdjust = css::PrintColorAdjust;
+  struct PrintColorAdjust : OneOf<keywords::Economy, keywords::Exact>
+  {
+    using OneOf::OneOf;
+  };
 }

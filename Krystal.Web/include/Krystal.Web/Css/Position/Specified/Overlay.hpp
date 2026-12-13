@@ -1,10 +1,14 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Position/Generic/Overlay.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
   // <'overlay'> = none | auto
   // https://drafts.csswg.org/css-position-4/#overlay
-  using Overlay = css::Overlay;
+  struct Overlay : OneOf<keywords::None, keywords::Auto>
+  {
+    using OneOf::OneOf;
+  };
 }

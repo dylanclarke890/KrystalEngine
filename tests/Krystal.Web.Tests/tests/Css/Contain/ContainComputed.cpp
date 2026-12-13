@@ -73,17 +73,21 @@ namespace krys::web::css::tests
   TEST_CASE("content-visibility: blending", "[Style][Values][Contain]")
   {
     using css::computed::ContentVisibility;
-    CHECK_FALSE(css::CanBlend(ContentVisibility::Hidden, ContentVisibility::Visible));
+    CHECK_FALSE(css::CanBlend(computed::ContentVisibility::Hidden, computed::ContentVisibility::Visible));
 
     // Discrete, but hidden only holds at its end.
-    CHECK(css::Blend(ContentVisibility::Hidden, ContentVisibility::Auto, BlendingContext {0, true})
-          == ContentVisibility::Hidden);
-    CHECK(css::Blend(ContentVisibility::Hidden, ContentVisibility::Auto, BlendingContext {0.1, true})
-          == ContentVisibility::Auto);
-    CHECK(css::Blend(ContentVisibility::Visible, ContentVisibility::Hidden, BlendingContext {0.9, true})
-          == ContentVisibility::Visible);
-    CHECK(css::Blend(ContentVisibility::Visible, ContentVisibility::Auto, BlendingContext {0.6, true})
-          == ContentVisibility::Auto);
+    CHECK(css::Blend(computed::ContentVisibility::Hidden, computed::ContentVisibility::Auto,
+                     BlendingContext {0, true})
+          == computed::ContentVisibility::Hidden);
+    CHECK(css::Blend(computed::ContentVisibility::Hidden, computed::ContentVisibility::Auto,
+                     BlendingContext {0.1, true})
+          == computed::ContentVisibility::Auto);
+    CHECK(css::Blend(computed::ContentVisibility::Visible, computed::ContentVisibility::Hidden,
+                     BlendingContext {0.9, true})
+          == computed::ContentVisibility::Visible);
+    CHECK(css::Blend(computed::ContentVisibility::Visible, computed::ContentVisibility::Auto,
+                     BlendingContext {0.6, true})
+          == computed::ContentVisibility::Auto);
   }
 
   TEST_CASE("Used containment", "[Style][Values][Contain]")
@@ -91,15 +95,15 @@ namespace krys::web::css::tests
     using css::computed::ContainerType;
     using css::computed::ContainValue;
     css::computed::Contain paint {krys::EnumSet<ContainValue> {ContainValue::Paint}};
-    CHECK(css::used::Contain(paint, ContainerType::Normal) == paint);
+    CHECK(css::used::Contain(paint, computed::ContainerType::Normal) == paint);
 
-    auto size = css::used::Contain(paint, ContainerType::Size);
+    auto size = css::used::Contain(paint, computed::ContainerType::Size);
     CHECK(size.Contains(ContainValue::Paint));
     CHECK(size.Contains(ContainValue::Style));
     CHECK(size.Contains(ContainValue::Size));
     CHECK_FALSE(size.Contains(ContainValue::InlineSize));
 
-    auto inlineSize = css::used::Contain(css::keywords::None {}, ContainerType::InlineSize);
+    auto inlineSize = css::used::Contain(css::keywords::None {}, computed::ContainerType::InlineSize);
     CHECK(inlineSize.Contains(ContainValue::InlineSize));
     CHECK(inlineSize.Contains(ContainValue::Style));
     CHECK_FALSE(inlineSize.Contains(ContainValue::Size));

@@ -1,10 +1,14 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Rhythm/Generic/BlockStepRound.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
   // <'block-step-round'> = up | down | nearest
   // https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-round
-  using BlockStepRound = css::BlockStepRound;
+  struct BlockStepRound : OneOf<keywords::Up, keywords::Down, keywords::Nearest>
+  {
+    using OneOf::OneOf;
+  };
 }

@@ -181,7 +181,8 @@ namespace krys::web
     {
       buttons->UpdateCheckedState(*this);
     }
-    if (auto *renderer = Renderer(); renderer && css::IsNativeAppearance(renderer->Style().UsedAppearance()))
+    if (auto *renderer = Renderer();
+        renderer && css::computed::IsNativeAppearance(renderer->Style().UsedAppearance()))
     {
       renderer->Repaint();
     }
@@ -327,7 +328,8 @@ namespace krys::web
       *this, css::SelectorPseudoClass::Indeterminate, newValue);
     _isIndeterminate = newValue;
 
-    if (auto *renderer = Renderer(); renderer && css::IsNativeAppearance(renderer->Style().UsedAppearance()))
+    if (auto *renderer = Renderer();
+        renderer && css::computed::IsNativeAppearance(renderer->Style().UsedAppearance()))
     {
       renderer->Repaint();
     }

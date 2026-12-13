@@ -4216,7 +4216,7 @@ namespace krys::web
       return;
     }
 
-    if (!IsDisabledFormControl() && css::IsNativeAppearance(renderer->Style().UsedAppearance()))
+    if (!IsDisabledFormControl() && css::computed::IsNativeAppearance(renderer->Style().UsedAppearance()))
     {
       renderer->Repaint();
     }
@@ -4234,7 +4234,7 @@ namespace krys::web
       NodeDocument().UserActionElements().SetHovered(*this, value);
     }
 
-    if (const auto *style = BoxStyle(); style && css::IsNativeAppearance(style->UsedAppearance()))
+    if (const auto *style = BoxStyle(); style && css::computed::IsNativeAppearance(style->UsedAppearance()))
     {
       if (auto *renderer = Renderer(); renderer && RenderTheme::Singleton().SupportsHover())
       {

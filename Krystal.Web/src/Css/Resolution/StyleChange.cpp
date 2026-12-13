@@ -65,7 +65,7 @@ namespace krys::web::css
       }
       // Spanning in ignored for floating and out-of-flow boxes.
       return (s1.Floating() != css::computed::Float::None) != (s2.Floating() != css::computed::Float::None)
-             || css::IsOutOfFlow(s1.Position()) != css::IsOutOfFlow(s2.Position());
+             || css::computed::IsOutOfFlow(s1.Position()) != css::computed::IsOutOfFlow(s2.Position());
     };
 
     auto needsRendererUpdate = [&]

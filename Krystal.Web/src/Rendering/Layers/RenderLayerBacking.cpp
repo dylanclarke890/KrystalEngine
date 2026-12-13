@@ -2529,7 +2529,7 @@ namespace krys::web
     KRYS_NODISCARD bool HasVisibleBoxDecorations(const css::ComputedStyle &style) noexcept
     {
       return css::computed::HasVisibleBorder(style) || css::computed::HasBorderRadius(style)
-             || css::computed::HasOutline(style) || css::IsNativeAppearance(style.UsedAppearance())
+             || css::computed::HasOutline(style) || css::computed::IsNativeAppearance(style.UsedAppearance())
              || !style.BoxShadow().IsNone() || !style.Filter().IsNone();
     }
 

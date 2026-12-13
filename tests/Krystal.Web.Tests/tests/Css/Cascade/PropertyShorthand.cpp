@@ -87,7 +87,7 @@ namespace krys::web::css::tests
 
     // direction and unicode-bidi aren't reset, nor are custom properties.
     CHECK(style->GetWritingMode().ComputedTextDirection() == text::TextDirection::RTL);
-    CHECK(style->UnicodeBidi() == UnicodeBidi::Isolate);
+    CHECK(style->UnicodeBidi() == computed::UnicodeBidi::Isolate);
     CHECK(fixture.Resolve(fixture.ById(u8"e")).Style->Opacity() == css::computed::InitialOpacity());
 
     // Nor is what the engine's internal properties take from markup.

@@ -688,7 +688,7 @@ namespace krys::web
     {
       return false;
     }
-    if (css::PreservesNewlines(
+    if (css::computed::PreservesNewlines(
           parentRenderer.Style().WhiteSpaceCollapse())) // pre/pre-wrap/pre-line always make renderers.
     {
       return true;

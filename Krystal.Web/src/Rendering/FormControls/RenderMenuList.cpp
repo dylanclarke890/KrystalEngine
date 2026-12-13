@@ -624,7 +624,7 @@ namespace krys::web
       styleToUse.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor), styleToUse.GetFontCascade(),
       {}, css::used::Visibility(styleToUse) == css::computed::Visibility::Visible,
       styleToUse.Display() == css::computed::Display::None,
-      css::IsNativeAppearance(Style().UsedAppearance())
+      css::computed::IsNativeAppearance(Style().UsedAppearance())
         && Style().UsedAppearance() == css::computed::Appearance::Menulist,
       Style().GetWritingMode().BidiDirection(), IsOverride(Style().UnicodeBidi()),
       PopupMenuStyle::BackgroundColorType::DefaultBackgroundColor, PopupMenuStyle::PopupMenuType::SelectPopup,

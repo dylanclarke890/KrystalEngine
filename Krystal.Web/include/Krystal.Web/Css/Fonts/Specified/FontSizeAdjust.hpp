@@ -6,6 +6,7 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -15,8 +16,11 @@
 namespace krys::web::css::specified
 {
   // [ ex-height | cap-height | ch-width | ic-width | ic-height ]
-  using FontSizeAdjustMetric = Variant<keywords::ExHeight, keywords::CapHeight, keywords::ChWidth,
-                                       keywords::IcWidth, keywords::IcHeight>;
+  struct FontSizeAdjustMetric : OneOf<keywords::ExHeight, keywords::CapHeight, keywords::ChWidth,
+                                      keywords::IcWidth, keywords::IcHeight>
+  {
+    using OneOf::OneOf;
+  };
 
   /// @brief A metric (left out for ex-height, the default) and its value.
   struct FontSizeAdjustValue

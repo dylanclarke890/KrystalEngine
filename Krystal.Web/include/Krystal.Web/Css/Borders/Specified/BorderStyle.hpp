@@ -1,10 +1,16 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Borders/Generic/BorderStyle.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
   // <line-style> = none | hidden | dotted | dashed | solid | double | groove | ridge | inset | outset
   // https://drafts.csswg.org/css-borders-4/#typedef-line-style
-  using BorderStyle = css::BorderStyle;
+  struct BorderStyle
+      : OneOf<keywords::None, keywords::Hidden, keywords::Inset, keywords::Groove, keywords::Outset,
+              keywords::Ridge, keywords::Dotted, keywords::Dashed, keywords::Solid, keywords::Double>
+  {
+    using OneOf::OneOf;
+  };
 }

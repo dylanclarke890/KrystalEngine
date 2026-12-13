@@ -579,7 +579,7 @@ namespace krys::web::css
   inline void ComputedStyleExtractorCustom::ExtractFloatSerialisation(ComputedStyleExtractorState &state,
                                                                       StringBuilder &builder) noexcept
   {
-    if (css::IsOutOfFlow(state.Style.Position()))
+    if (css::computed::IsOutOfFlow(state.Style.Position()))
     {
       Serialise(builder, keywords::None {}, state.Style);
       return;

@@ -371,7 +371,7 @@ namespace krys::web
       _canUseSimplifiedTextMeasuring = false;
     }
 
-    auto whitespaceIsCollapsed = css::CollapsesWhiteSpace(style.WhiteSpaceCollapse());
+    auto whitespaceIsCollapsed = css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse());
     Ref<const Font> primaryFont = fontCascade.PrimaryFont();
     _canUseSimplifiedTextMeasuring =
       *_canUseSimplifiedTextMeasuring && !fontCascade.WordSpacing() && !fontCascade.LetterSpacing()
@@ -1241,8 +1241,9 @@ namespace krys::web
     }
     auto run = RenderBlock::ConstructTextRun(*this, start, length, style);
     run.CharacterScanForCodePath = !CanUseSimpleFontCodePath();
-    run.TabSize = css::UsedTabSize(style.TabSize(), css::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
-                                   style.UsedZoomForLength());
+    run.TabSize =
+      css::UsedTabSize(style.TabSize(), css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+                       style.UsedZoomForLength());
     run.XPos = xPos;
     return fontCascade.Width(run, fallbackFonts, glyphOverflow);
   }
@@ -1294,7 +1295,7 @@ namespace krys::web
 
   size_t RenderText::FirstCharacterIndexStrippingSpaces() const noexcept
   {
-    if (!css::CollapsesWhiteSpace(Style().WhiteSpaceCollapse()))
+    if (!css::computed::CollapsesWhiteSpace(Style().WhiteSpaceCollapse()))
     {
       return 0;
     }
@@ -1302,7 +1303,8 @@ namespace krys::web
     size_t i = 0;
     for (auto length = _text.size(); i < length; ++i)
     {
-      if (_text[i] != ' ' && (_text[i] != '\n' || css::PreservesNewlines(Style().WhiteSpaceCollapse()))
+      if (_text[i] != ' '
+          && (_text[i] != '\n' || css::computed::PreservesNewlines(Style().WhiteSpaceCollapse()))
           && _text[i] != '\t')
       {
         break;
@@ -1325,7 +1327,7 @@ namespace krys::web
       return 0;
     }
 
-    if (!css::CollapsesWhiteSpace(Style().WhiteSpaceCollapse()))
+    if (!css::computed::CollapsesWhiteSpace(Style().WhiteSpaceCollapse()))
     {
       // The start of the last code point.
       auto position = _text.size() - 1;
@@ -1339,7 +1341,8 @@ namespace krys::web
     auto i = static_cast<ptrdiff_t>(_text.size()) - 1;
     for (; i >= 0; --i)
     {
-      if (_text[i] != ' ' && (_text[i] != '\n' || css::PreservesNewlines(Style().WhiteSpaceCollapse()))
+      if (_text[i] != ' '
+          && (_text[i] != '\n' || css::computed::PreservesNewlines(Style().WhiteSpaceCollapse()))
           && _text[i] != '\t')
       {
         break;
@@ -1356,7 +1359,7 @@ namespace krys::web
   RenderText::Widths RenderText::TrimmedPreferredWidths(float leadWidth, bool &stripFrontSpaces) noexcept
   {
     auto &style = Style();
-    bool collapseWhiteSpace = css::CollapsesWhiteSpace(style.WhiteSpaceCollapse());
+    bool collapseWhiteSpace = css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse());
 
     if (!collapseWhiteSpace)
     {
@@ -1395,7 +1398,7 @@ namespace krys::web
     widths.HasBreak = _hasBreak;
     widths.EndsWithBreak = _hasBreak && _text[length - 1] == '\n';
 
-    if (_text[0] == ' ' || (_text[0] == '\n' && !css::PreservesNewlines(style.WhiteSpaceCollapse()))
+    if (_text[0] == ' ' || (_text[0] == '\n' && !css::computed::PreservesNewlines(style.WhiteSpaceCollapse()))
         || _text[0] == '\t')
     {
       auto &font = style.GetFontCascade(); // FIXME: This ignores first-line.
@@ -1643,7 +1646,7 @@ namespace krys::web
       bool isNewline = false;
       if (c == '\n')
       {
-        if (css::PreservesNewlines(style.WhiteSpaceCollapse()))
+        if (css::computed::PreservesNewlines(style.WhiteSpaceCollapse()))
         {
           _hasBreak = true;
           isNewline = true;
@@ -1656,7 +1659,7 @@ namespace krys::web
       }
       else if (c == '\t')
       {
-        if (!css::CollapsesWhiteSpace(style.WhiteSpaceCollapse()))
+        if (!css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()))
         {
           _hasTab = true;
           isSpace = false;
@@ -1681,7 +1684,7 @@ namespace krys::web
       }
 
       ignoringSpaces |=
-        css::CollapsesWhiteSpace(style.WhiteSpaceCollapse()) && previousCharacterIsSpace && isSpace;
+        css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()) && previousCharacterIsSpace && isSpace;
       ignoringSpaces &= isSpace;
 
       // Ignore spaces and soft hyphens
@@ -1847,8 +1850,9 @@ namespace krys::web
         else
         {
           auto run = RenderBlock::ConstructTextRun(*this, i, characterLength, style);
-          run.TabSize = css::UsedTabSize(
-            style.TabSize(), css::CollapsesWhiteSpace(style.WhiteSpaceCollapse()), style.UsedZoomForLength());
+          run.TabSize =
+            css::UsedTabSize(style.TabSize(), css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+                             style.UsedZoomForLength());
           run.XPos = leadWidth + currMaxWidth;
 
           currMaxWidth += font.Width(run, &fallbackFonts);
@@ -1930,7 +1934,7 @@ namespace krys::web
     float width = 0.f;
     if (&fontCascade == &style.GetFontCascade())
     {
-      if (!css::PreservesNewlines(style.WhiteSpaceCollapse()) && !from && length == _text.size()
+      if (!css::computed::PreservesNewlines(style.WhiteSpaceCollapse()) && !from && length == _text.size()
           && (!glyphOverflow || !glyphOverflow->ComputeBounds))
       {
         if (fallbackFonts)
@@ -1961,8 +1965,9 @@ namespace krys::web
     {
       auto run = RenderBlock::ConstructTextRun(*this, from, length, style);
       run.CharacterScanForCodePath = !CanUseSimpleFontCodePath();
-      run.TabSize = css::UsedTabSize(style.TabSize(), css::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
-                                     style.UsedZoomForLength());
+      run.TabSize =
+        css::UsedTabSize(style.TabSize(), css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+                         style.UsedZoomForLength());
       run.XPos = xPos;
 
       width = fontCascade.Width(run, fallbackFonts, glyphOverflow);

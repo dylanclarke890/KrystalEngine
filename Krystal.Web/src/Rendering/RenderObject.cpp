@@ -2511,7 +2511,7 @@ namespace krys::web
       }
 
       ancestor->_stateFlags.Add(StateFlag::PreferredLogicalWidthsNeedUpdate);
-      if (css::IsOutOfFlow(ancestor->Style().Position()))
+      if (css::computed::IsOutOfFlow(ancestor->Style().Position()))
       {
         // A positioned object has no effect on the min/max width of its containing block ever.
         // We can optimize this case and not go up any further.
