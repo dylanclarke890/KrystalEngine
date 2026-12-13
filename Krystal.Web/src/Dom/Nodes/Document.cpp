@@ -11,6 +11,7 @@
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
+#include "Krystal.Web/Css/AnchorPosition/PositionFallbackSelection.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
@@ -2281,7 +2282,7 @@ namespace krys::web
       // Recorded where the resize observations are gathered, as the specification says.
       // https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
       auto lastSuccessfulPositionOptionMap =
-        css::AnchorPositionEvaluator::RecordLastSuccessfulPositionOptions(_renderView->PositionTryBoxes());
+        css::RecordLastSuccessfulPositionOptions(_renderView->PositionTryBoxes());
       StyleScope().SetLastSuccessfulPositionOptionIndexMap(krys::move(lastSuccessfulPositionOptionMap));
     }
 

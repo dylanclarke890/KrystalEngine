@@ -4,7 +4,7 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
-#include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorScrollAdjuster.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQuery.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
@@ -535,7 +535,7 @@ namespace krys::web
                       {
                         if (auto *renderView = document.GetRenderView())
                         {
-                          css::AnchorPositionEvaluator::UpdateScrollAdjustments(*renderView);
+                          css::UpdateScrollAdjustments(*renderView);
                         }
                       });
 

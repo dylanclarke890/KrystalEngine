@@ -204,8 +204,7 @@ namespace krys::web
       {
         View().UnregisterPositionTryBox(*this);
       }
-      if (css::AnchorPositionEvaluator::IsAnchorPositioned(
-            Style())) // Keep this in sync with StyleDidChange().
+      if (css::IsAnchorPositioned(Style())) // Keep this in sync with StyleDidChange().
       {
         View().FrameView().LayoutContext().UnregisterAnchorScrollAdjusterFor(*this);
       }
@@ -493,8 +492,7 @@ namespace krys::web
       }
     }
 
-    if (oldStyle && css::AnchorPositionEvaluator::IsAnchorPositioned(*oldStyle)
-        && !css::AnchorPositionEvaluator::IsAnchorPositioned(Style()))
+    if (oldStyle && css::IsAnchorPositioned(*oldStyle) && !css::IsAnchorPositioned(Style()))
     {
       // Only out-of-flow code manages these, so if we're changing we need to clear them.
       // Keep this in sync with WillBeDestroyed().

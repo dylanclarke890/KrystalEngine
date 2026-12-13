@@ -26,7 +26,7 @@
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
-#include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorResolution.hpp"
 #include "Krystal.Web/Css/Backgrounds/Computed/BackgroundsQueries.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -132,11 +132,11 @@ namespace krys::web
   {
     const auto *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
 
-    if (css::AnchorPositionEvaluator::IsAnchor(newStyle))
+    if (css::IsAnchor(newStyle))
     {
       View().RegisterAnchor(*this);
     }
-    else if (oldStyle && css::AnchorPositionEvaluator::IsAnchor(*oldStyle))
+    else if (oldStyle && css::IsAnchor(*oldStyle))
     {
       View().UnregisterAnchor(*this);
     }

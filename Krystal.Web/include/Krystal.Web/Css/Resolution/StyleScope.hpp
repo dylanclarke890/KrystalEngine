@@ -42,7 +42,7 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorResolution.hpp"
 #include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 #include "Krystal.Web/Css/Scoping/ScopeIdentifier.hpp"
 #include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"

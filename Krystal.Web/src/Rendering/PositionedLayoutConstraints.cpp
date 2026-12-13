@@ -27,8 +27,9 @@
 #include "Krystal.Web/Css/Align/Used/OverflowAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
-#include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorFunctions.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp"
+#include "Krystal.Web/Css/AnchorPosition/DefaultAnchor.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Used/PositionArea.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
@@ -86,8 +87,7 @@ namespace krys::web
                 selfStyleOverride.AlignSelf(), css::used::SelfPosition::Normal,
                 css::used::SelfAlignmentContext {_containingAxis, _containingWritingMode, _writingMode})),
         _positionArea(UsedPositionArea(selfStyleOverride, _containingWritingMode, _writingMode)),
-        _defaultAnchorBox(NeedsAnchor() ? css::AnchorPositionEvaluator::DefaultAnchorForBox(renderer)
-                                        : nullptr),
+        _defaultAnchorBox(NeedsAnchor() ? css::DefaultAnchorForBox(renderer) : nullptr),
         _marginBefore(css::computed::MarginEdge::Fixed {0}),
         _marginAfter(css::computed::MarginEdge::Fixed {0}), _insetBefore(css::computed::InsetEdge::Fixed {0}),
         _insetAfter(css::computed::InsetEdge::Fixed {0})
@@ -307,8 +307,8 @@ namespace krys::web
     }
 
     // Store the anchor geometry.
-    LayoutRect anchorRect = css::AnchorPositionEvaluator::ComputeAnchorRectRelativeToContainingBlock(
-      *_defaultAnchorBox, *_container, _renderer);
+    LayoutRect anchorRect =
+      css::ComputeAnchorRectRelativeToContainingBlock(*_defaultAnchorBox, *_container, _renderer);
     _anchorArea = ExtractRange(anchorRect);
 
     // Adjust containing block for position-area.

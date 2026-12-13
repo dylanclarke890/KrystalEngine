@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
-#include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorFunctions.hpp"
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/Css/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -437,8 +437,8 @@ namespace krys::web
           _usesRelativeFontWeight = true;
         }
 
-        if (css::AnchorPositionEvaluator::PropertyAllowsAnchorFunction(propertyId)
-            || css::AnchorPositionEvaluator::PropertyAllowsAnchorSizeFunction(propertyId))
+        if (css::PropertyAllowsAnchorFunction(propertyId)
+            || css::PropertyAllowsAnchorSizeFunction(propertyId))
         {
           css::ComputedStyleDependencies dependencies;
           property.CollectDependencies(dependencies);

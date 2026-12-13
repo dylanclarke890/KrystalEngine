@@ -25,7 +25,7 @@
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeEvaluation.hpp"
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorFunctions.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Executor.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
@@ -340,8 +340,7 @@ namespace krys::web::css::specified::calc
                                                    .ScopeOrdinal = builderState->StyleScopeOrdinal()};
     }
 
-    auto result =
-      AnchorPositionEvaluator::EvaluateSize(*builderState, anchorSizeScopedName, anchorSize->Dimension);
+    auto result = css::EvaluateAnchorSizeFunction(*builderState, anchorSizeScopedName, anchorSize->Dimension);
 
     if (!result && anchorSize->Fallback)
     {
@@ -406,9 +405,9 @@ namespace krys::web::css::specified::calc
     auto builderState = options.ConversionData->StyleBuilderState();
 
     auto side = krys::SwitchOn(
-      anchor.Side, [&](const Child &percentage) -> AnchorPositionEvaluator::Side
+      anchor.Side, [&](const Child &percentage) -> css::AnchorFunctionSide
       { return Evaluate(percentage, options).value_or(0) / 100; },
-      [&](KeywordId sideId) -> AnchorPositionEvaluator::Side { return sideId; });
+      [&](KeywordId sideId) -> css::AnchorFunctionSide { return sideId; });
 
     Maybe<computed::ScopedName> anchorScopedName;
     if (anchor.ElementName != null)
@@ -417,6 +416,6 @@ namespace krys::web::css::specified::calc
         computed::ScopedName {.Name = anchor.ElementName, .ScopeOrdinal = builderState->StyleScopeOrdinal()};
     }
 
-    return AnchorPositionEvaluator::Evaluate(*builderState, anchorScopedName, side);
+    return css::EvaluateAnchorFunction(*builderState, anchorScopedName, side);
   }
 }

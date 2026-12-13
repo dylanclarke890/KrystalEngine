@@ -4528,6 +4528,7 @@ class GenerateStyleExtractorGenerated:
                 headers=[
                     "Krystal.Web/Css/CSSOM/Property.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
+                    "Krystal.Web/Css/Properties/PropertyQueries.hpp",
                     "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
                     "Krystal.Colour/ColourSerialisation.hpp",
                     "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp",

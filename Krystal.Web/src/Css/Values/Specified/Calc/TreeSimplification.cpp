@@ -27,7 +27,7 @@
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorFunctions.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Executor.hpp"
@@ -1935,8 +1935,7 @@ namespace krys::web::css::specified::calc
                                                    .ScopeOrdinal = builderState->StyleScopeOrdinal()};
     }
 
-    auto result =
-      AnchorPositionEvaluator::EvaluateSize(*builderState, anchorSizeScopedName, anchorSize.Dimension);
+    auto result = css::EvaluateAnchorSizeFunction(*builderState, anchorSizeScopedName, anchorSize.Dimension);
 
     if (!result)
     {

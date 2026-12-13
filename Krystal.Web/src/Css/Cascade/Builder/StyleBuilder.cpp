@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/AnchorPosition/PositionTryTactics.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghands.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -387,11 +387,11 @@ namespace krys::web::css
     {
       const auto &fallback = *_state->GetPositionTryFallback();
       auto declaredId = id;
-      id = AnchorPositionEvaluator::ResolvePositionTryFallbackProperty(id, style.GetWritingMode(), fallback);
+      id = css::ResolvePositionTryFallbackProperty(id, style.GetWritingMode(), fallback);
       if ((id == PropertyId::AlignSelf || id == PropertyId::JustifySelf) && toApply->HasSpecified())
       {
-        auto flipped = AnchorPositionEvaluator::ResolvePositionTryFallbackSelfAlignment(
-          declaredId, id, *toApply, style.GetWritingMode(), fallback);
+        auto flipped = css::ResolvePositionTryFallbackSelfAlignment(declaredId, id, *toApply,
+                                                                    style.GetWritingMode(), fallback);
         resolved = flipped ? krys::move(*flipped) : Property(id, GlobalKeyword::Unset);
         toApply = &*resolved;
       }

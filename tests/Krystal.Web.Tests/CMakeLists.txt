@@ -146,6 +146,7 @@ set(KRYSTAL_WEB_TESTS_CLIPBOARDAPI_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_CSS_HEADERS
+  include/Krystal.Web.Tests/Css/AnchorPositionTestUtils.hpp
   include/Krystal.Web.Tests/Css/BuilderTestUtils.hpp
   include/Krystal.Web.Tests/Css/CalcTestUtils.hpp
   include/Krystal.Web.Tests/Css/ColorTestUtils.hpp
@@ -189,10 +190,15 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Align/AlignComputed.cpp
   tests/Css/Align/AlignUsed.cpp
   tests/Css/AnchorPosition/AnchorPositionComputed.cpp
-  tests/Css/AnchorPosition/AnchorPositionEvaluator.cpp
+  tests/Css/AnchorPosition/AnchorFunctions.cpp
+  tests/Css/AnchorPosition/AnchorResolution.cpp
+  tests/Css/AnchorPosition/AnchorScrollAdjuster.cpp
   tests/Css/AnchorPosition/AnchorPositionParsing.cpp
   tests/Css/AnchorPosition/Computed/NameScope.cpp
   tests/Css/AnchorPosition/CSSPositionTryRule.cpp
+  tests/Css/AnchorPosition/DefaultAnchor.cpp
+  tests/Css/AnchorPosition/PositionFallbackSelection.cpp
+  tests/Css/AnchorPosition/PositionVisibilityChecks.cpp
   tests/Css/Animations/AnimationsComputed.cpp
   tests/Css/Animations/AnimationsParsing.cpp
   tests/Css/Animations/CSSKeyframesRule.cpp

@@ -567,7 +567,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Used/OverflowAlignment.hpp
   include/Krystal.Web/Css/Align/Used/SelfAlignment.hpp
   include/Krystal.Web/Css/Align/Used/SelfPosition.hpp
-  include/Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp
+  include/Krystal.Web/Css/AnchorPosition/AnchorFunctions.hpp
+  include/Krystal.Web/Css/AnchorPosition/AnchorResolution.hpp
+  include/Krystal.Web/Css/AnchorPosition/AnchorScrollAdjuster.hpp
   include/Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/NameScope.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/PositionAnchor.hpp
@@ -583,6 +585,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/AnchorPosition/Computed/PositionVisibility.hpp
   include/Krystal.Web/Css/AnchorPosition/CSSPositionTryDescriptors.hpp
   include/Krystal.Web/Css/AnchorPosition/CSSPositionTryRule.hpp
+  include/Krystal.Web/Css/AnchorPosition/DefaultAnchor.hpp
+  include/Krystal.Web/Css/AnchorPosition/Internals/ImplicitAnchorElementName.hpp
+  include/Krystal.Web/Css/AnchorPosition/PositionFallbackSelection.hpp
+  include/Krystal.Web/Css/AnchorPosition/PositionTryTactics.hpp
+  include/Krystal.Web/Css/AnchorPosition/PositionVisibilityChecks.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/AnchorName.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/AnchorScope.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/AnchorSize.hpp
@@ -1767,7 +1774,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Align/Used/ContentAlignment.cpp
   src/Css/Align/Used/Internals/LeftOrRightIsStart.cpp
   src/Css/Align/Used/SelfAlignment.cpp
-  src/Css/AnchorPosition/AnchorPositionEvaluator.cpp
+  src/Css/AnchorPosition/AnchorFunctions.cpp
+  src/Css/AnchorPosition/AnchorResolution.cpp
+  src/Css/AnchorPosition/AnchorScrollAdjuster.cpp
   src/Css/AnchorPosition/AnchorPositionParsing.cpp
   src/Css/AnchorPosition/Computed/AnchorName.cpp
   src/Css/AnchorPosition/Computed/NameScope.cpp
@@ -1780,6 +1789,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/AnchorPosition/Computed/PositionTryFallback.cpp
   src/Css/AnchorPosition/CSSPositionTryDescriptors.cpp
   src/Css/AnchorPosition/CSSPositionTryRule.cpp
+  src/Css/AnchorPosition/DefaultAnchor.cpp
+  src/Css/AnchorPosition/PositionFallbackSelection.cpp
+  src/Css/AnchorPosition/PositionTryTactics.cpp
+  src/Css/AnchorPosition/PositionVisibilityChecks.cpp
   src/Css/Animations/AnimationsParsing.cpp
   src/Css/Animations/Computed/Animation.cpp
   src/Css/Animations/Computed/SingleAnimationName.cpp
