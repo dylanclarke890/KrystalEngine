@@ -3031,11 +3031,15 @@ namespace krys::web
 
   css::used::ContentAlignment RenderGrid::ContentAlignment(GridTrackSizingDirection direction) const noexcept
   {
-    return direction == GridTrackSizingDirection::Columns
-             ? css::ToUsed<css::used::ContentAlignment>(Style().JustifyContent(),
-                                                        ContentAlignmentNormalBehaviorGrid())
-             : css::ToUsed<css::used::ContentAlignment>(Style().AlignContent(),
-                                                        ContentAlignmentNormalBehaviorGrid());
+    if (direction == GridTrackSizingDirection::Columns)
+    {
+      return css::ToUsed<css::used::ContentAlignment>(
+        Style().JustifyContent(), ContentAlignmentNormalBehaviorGrid(),
+        css::used::ContentAlignmentContext {LogicalBoxAxis::Inline, GetWritingMode()});
+    }
+    return css::ToUsed<css::used::ContentAlignment>(
+      Style().AlignContent(), ContentAlignmentNormalBehaviorGrid(),
+      css::used::ContentAlignmentContext {LogicalBoxAxis::Block, GetWritingMode()});
   }
 
   ContentAlignmentData
@@ -3102,26 +3106,8 @@ namespace krys::web
     // Apply <content-position> / fallback positioning.
     switch (usedContentPosition)
     {
-      case css::used::ContentPosition::Left:
-        krys_debug_assert(direction == GridTrackSizingDirection::Columns);
-        if (!GetWritingMode().IsBidiLTR())
-        {
-          return {availableFreeSpace, 0_lu};
-        }
-        return {};
-      case css::used::ContentPosition::Right:
-        krys_debug_assert(direction == GridTrackSizingDirection::Columns);
-        if (GetWritingMode().IsBidiLTR())
-        {
-          return {availableFreeSpace, 0_lu};
-        }
-        return {};
-      case css::used::ContentPosition::Center:  return {availableFreeSpace / 2, 0_lu};
-      case css::used::ContentPosition::FlowEnd: // Only used in flex layout, for other layout, it's
-                                                // equivalent to 'end'.
-      case css::used::ContentPosition::End:     return {availableFreeSpace, 0_lu};
-      case css::used::ContentPosition::FlowStart: // Only used in flex layout, for other layout, it's
-                                                  // equivalent to 'start'.
+      case css::used::ContentPosition::Center: return {availableFreeSpace / 2, 0_lu};
+      case css::used::ContentPosition::End:    return {availableFreeSpace, 0_lu};
       case css::used::ContentPosition::Start:
       case css::used::ContentPosition::Baseline:
       case css::used::ContentPosition::LastBaseline:

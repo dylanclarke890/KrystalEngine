@@ -135,6 +135,42 @@ namespace krys::web::tests
     }
   }
 
+  TEST_CASE("Used alignment: grid tracks", "[Css][Align][Layout]")
+  {
+    // A single 20x10 track holding the item, aligned in the 100x100 grid.
+    auto trackLocation = [](utf8_stringview container)
+    {
+      utf8_string style {u8"grid-template: 10px / 20px; "};
+      style += container;
+      return UsedAlignmentGridLocationOf(style, u8"");
+    };
+
+    SECTION("justify-content, left to right")
+    {
+      CHECK(trackLocation(u8"justify-content: start") == "0,0");
+      CHECK(trackLocation(u8"justify-content: end") == "80,0");
+      CHECK(trackLocation(u8"justify-content: center") == "40,0");
+      CHECK(trackLocation(u8"justify-content: flex-end") == "80,0");
+      CHECK(trackLocation(u8"justify-content: left") == "0,0");
+      CHECK(trackLocation(u8"justify-content: right") == "80,0");
+    }
+
+    SECTION("justify-content, right to left")
+    {
+      CHECK(trackLocation(u8"direction: rtl; justify-content: start") == "80,0");
+      CHECK(trackLocation(u8"direction: rtl; justify-content: flex-start") == "80,0");
+      CHECK(trackLocation(u8"direction: rtl; justify-content: left") == "0,0");
+      CHECK(trackLocation(u8"direction: rtl; justify-content: right") == "80,0");
+    }
+
+    SECTION("align-content")
+    {
+      CHECK(trackLocation(u8"align-content: end") == "0,90");
+      CHECK(trackLocation(u8"align-content: center") == "0,45");
+      CHECK(trackLocation(u8"align-content: flex-end") == "0,90");
+    }
+  }
+
   TEST_CASE("Used alignment: grid items, vertically", "[Css][Align][Layout]")
   {
     // The inline axis is vertical, and the block axis goes from right to left. Locations in vertical-rl are
