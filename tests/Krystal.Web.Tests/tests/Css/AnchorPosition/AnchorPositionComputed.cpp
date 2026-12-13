@@ -61,6 +61,14 @@ namespace krys::web::css::tests
     CHECK(Serialised(Convert<css::computed::PositionArea, PropertyId::PositionArea>(u8"start")) == "start");
   }
 
+  TEST_CASE_METHOD(BuilderFixture, "Style PositionTryOrder", "[Style][Values][AnchorPosition]")
+  {
+    Build(PropertyId::PositionTryOrder, u8"most-inline-size");
+    CHECK(Style.PositionTryOrder() == css::computed::PositionTryOrder::MostInlineSize);
+    Build(PropertyId::PositionTryOrder, u8"normal");
+    CHECK(Style.PositionTryOrder() == css::computed::PositionTryOrder::Normal);
+  }
+
   TEST_CASE_METHOD(BuilderFixture, "Style PositionTryFallbacks", "[Style][Values][AnchorPosition]")
   {
     Build(PropertyId::PositionTryFallbacks, u8"none");

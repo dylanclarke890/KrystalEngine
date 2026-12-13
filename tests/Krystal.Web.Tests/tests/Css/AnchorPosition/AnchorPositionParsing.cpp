@@ -6,6 +6,7 @@
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionAnchor.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryOrder.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp"
 
 namespace krys::web::css::parse_property::tests
@@ -82,6 +83,13 @@ namespace krys::web::css::parse_property::tests
       CHECK(ParseToText<specified::PositionVisibility>(u8"no-overflow anchors-valid")
             == "anchors-valid no-overflow");
       CHECK(ParseToText<specified::PositionVisibility>(u8"always no-overflow") == "<partial>");
+    }
+
+    SECTION("position-try-order")
+    {
+      CHECK(ParseToText<specified::PositionTryOrder>(u8"normal") == "normal");
+      CHECK(ParseToText<specified::PositionTryOrder>(u8"most-block-size") == "most-block-size");
+      CHECK(ParseToText<specified::PositionTryOrder>(u8"most") == "<null>");
     }
 
     SECTION("A position-try-fallbacks item")
