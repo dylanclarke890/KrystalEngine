@@ -81,7 +81,7 @@ namespace krys::web::css
     // ancestor query containers that have a valid container-type for all the container features
     // in the <container-condition>. The optional <container-name> filters the set of query containers
     // considered to just those with a matching query container name."
-    // https://drafts.csswg.org/css-contain-3/#container-rule
+    // https://drafts.csswg.org/css-conditional-5/#container-rule
 
     // "If the <container-query> contains unknown or unsupported container features, no query container will
     // be selected."
@@ -128,7 +128,7 @@ namespace krys::web::css
     // ancestor query containers that have a valid container-type for all the container features
     // in the <container-condition>. The optional <container-name> filters the set of query containers
     // considered to just those with a matching query container name."
-    // https://drafts.csswg.org/css-contain-3/#container-rule
+    // https://drafts.csswg.org/css-conditional-5/#container-rule
 
     auto isValidContainerForRequiredAxes =
       [&](computed::ContainerType containerType, const RenderElement *principalBox)

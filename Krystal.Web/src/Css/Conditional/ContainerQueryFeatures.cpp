@@ -87,7 +87,7 @@ namespace krys::web::css::cq
       // "If the query container does not have a principal box, or the principal box is not a layout
       // containment box, or the query container does not support container size queries on the relevant axes,
       // then the result of evaluating the size feature is unknown."
-      // https://drafts.csswg.org/css-contain-3/#size-container
+      // https://drafts.csswg.org/css-conditional-5/#size-container
       auto *renderer = DynamicDowncast<RenderBox>(context.Renderer.get());
       if (!renderer)
       {

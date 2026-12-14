@@ -46,7 +46,7 @@ namespace krys::web::css::computed
   using ContainerNameList = SpaceSeparated<FixedList<ScopedName>>;
 
   // <'container-name'> = none | <container-name-list>
-  // https://www.w3.org/TR/css-contain-3/#propdef-container-name
+  // https://drafts.csswg.org/css-conditional-5/#propdef-container-name
   struct ContainerName : ListOrNone<ContainerNameList>
   {
     using ListOrNone<ContainerNameList>::ListOrNone;

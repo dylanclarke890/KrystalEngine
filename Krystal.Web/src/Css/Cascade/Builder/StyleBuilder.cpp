@@ -614,7 +614,7 @@ namespace krys::web::css
           case GlobalKeyword::Unset:   return isInherited ? inherit() : initial();
           case GlobalKeyword::Revert:
           case GlobalKeyword::RevertLayer:
-            // https://drafts.csswg.org/css-contain-3/#style-container
+            // https://drafts.csswg.org/css-conditional-5/#style-container
             // "Cascade-dependent keywords, such as revert and revert-layer, are invalid as values in a style
             // feature, and cause the container style query to be false."
             return nullptr;

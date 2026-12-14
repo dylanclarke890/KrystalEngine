@@ -45,7 +45,7 @@ namespace krys::web::css
   {
     /// @brief Parses the `container` shorthand into its longhands.
     // <'container'> = <'container-name'> [ / <'container-type'> ]?
-    // https://drafts.csswg.org/css-contain-3/#propdef-container
+    // https://drafts.csswg.org/css-conditional-5/#propdef-container
     KRYS_NODISCARD bool ConsumeContainerShorthand(TokenRange &tokens, PropertyParserState &state,
                                                   const PropertyShorthand &shorthand,
                                                   ShorthandResult &result) noexcept;

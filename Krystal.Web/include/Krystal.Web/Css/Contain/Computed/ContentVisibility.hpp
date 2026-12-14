@@ -41,7 +41,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   /// @brief Discrete, except that `hidden` holds only at its own end.
-  // https://drafts.csswg.org/css-contain-3/#content-visibility-animation
+  // https://drafts.csswg.org/css-contain-2/#content-visibility-animation
   template <>
   struct Blend<computed::ContentVisibility>
   {

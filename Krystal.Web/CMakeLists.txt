@@ -792,6 +792,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Contain/ContentVisibilityDocumentState.hpp
   include/Krystal.Web/Css/Contain/Specified/Contain.hpp
   include/Krystal.Web/Css/Contain/Specified/ContainerName.hpp
+  include/Krystal.Web/Css/Contain/Specified/Types/ContainKeywords.hpp
+  include/Krystal.Web/Css/Contain/Specified/Types/ContainSize.hpp
+  include/Krystal.Web/Css/Contain/Specified/Types/SingleContainerName.hpp
   include/Krystal.Web/Css/Contain/Used/Contain.hpp
   include/Krystal.Web/Css/Contain/Used/Containment.hpp
   include/Krystal.Web/Css/Content/Computed/Content.hpp
