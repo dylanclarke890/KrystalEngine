@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/AnchorPosition/Specified/PositionAreaValue.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/Types/PositionAreaValue.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 

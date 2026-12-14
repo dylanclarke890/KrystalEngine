@@ -3100,7 +3100,7 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/AnchorPosition/Specified/AnchorScope.hpp",
     "Krystal.Web/Css/AnchorPosition/Specified/PositionAnchor.hpp",
     "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp",
-    "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp",
+    "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallbacks.hpp",
     "Krystal.Web/Css/AnchorPosition/Specified/PositionTryOrder.hpp",
     "Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp",
     "Krystal.Web/Css/Animations/AnimationsParsing.hpp",

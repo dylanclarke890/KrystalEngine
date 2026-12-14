@@ -22,13 +22,10 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/Types/TryTactic.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <algorithm>
 
 namespace krys::web::css::traits
@@ -39,16 +36,17 @@ namespace krys::web::css::traits
   {
     auto copy = tokens;
     specified::TryTactic tactic;
-    while (auto keyword = css::Parse<specified::TryTacticKeyword>(copy, state, options))
+    while (auto flip = css::Parse<specified::TryTacticKeyword>(copy, state, options))
     {
-      if (std::ranges::contains(*tactic.Keywords, *keyword))
+      // Each flip at most once, so there are never more than fit.
+      if (std::ranges::contains(tactic, *flip))
       {
         return null;
       }
-      tactic.Keywords->push_back(krys::move(*keyword));
+      tactic.Flips[tactic.Count++] = krys::move(*flip);
     }
 
-    if (tactic.Keywords->empty())
+    if (!tactic.Count)
     {
       return null;
     }
@@ -56,17 +54,16 @@ namespace krys::web::css::traits
     return tactic;
   }
 
-  Maybe<specified::PositionTryFallback>
-    Parse<specified::PositionTryFallback>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                      const NumberParsingOptions &options) noexcept
+  void Serialise<specified::TryTactic>::operator()(StringBuilder &builder,
+                                                   const specified::TryTactic &value) noexcept
   {
-    auto fallback =
-      css::Parse<specified::TryRuleAndTactic, specified::PositionAreaValue>(tokens, state, options);
-    if (!fallback)
+    for (const auto &flip : value)
     {
-      return null;
+      if (&flip != value.begin())
+      {
+        builder.Append(u8' ');
+      }
+      css::Serialise(builder, flip);
     }
-    return krys::SwitchOn(krys::move(*fallback), [](auto value) -> Maybe<specified::PositionTryFallback>
-                          { return specified::PositionTryFallback {krys::move(value)}; });
   }
 }

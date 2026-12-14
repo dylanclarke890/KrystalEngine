@@ -407,7 +407,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Used/Internals/AlignmentFromComputed.hpp
   include/Krystal.Web/Css/Align/Used/Internals/LeftOrRightIsStart.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp
-  include/Krystal.Web/Css/AnchorPosition/Specified/PositionAreaValue.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionTryOrder.hpp
   include/Krystal.Web/Css/Animations/Specified/SingleAnimationComposition.hpp
   include/Krystal.Web/Css/Animations/Specified/SingleAnimationDelay.hpp
@@ -579,11 +578,31 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/AnchorPosition/PositionVisibilityChecks.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/AnchorName.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/AnchorScope.hpp
-  include/Krystal.Web/Css/AnchorPosition/Specified/AnchorSize.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionAnchor.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp
-  include/Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallbacks.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/AmbiguousArea.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/AmbiguousAreaKeyword.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/AnchorSize.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/LogicalArea.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/LogicalAreaBlock.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/LogicalAreaInline.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/PhysicalArea.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/PhysicalAreaX.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/PhysicalAreaY.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/PositionAreaValue.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/PositionTryFallback.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/PositionVisibilityKeywords.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/SelfAmbiguousArea.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/SelfAmbiguousAreaKeyword.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/SelfLogicalArea.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/SelfLogicalAreaBlock.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/SelfLogicalAreaInline.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/TryRuleAndTactic.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/TrySize.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/TryTactic.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/Types/TryTacticKeyword.hpp
   include/Krystal.Web/Css/AnchorPosition/Used/PositionArea.hpp
   include/Krystal.Web/Css/Animations/AnimationsParsing.hpp
   include/Krystal.Web/Css/Animations/Computed/Animation.hpp
@@ -1631,8 +1650,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
 )
 
 set(KRYSTAL_WEB_CSS_SOURCES
-  src/Css/AnchorPosition/Specified/PositionAreaValue.cpp
-  src/Css/AnchorPosition/Specified/PositionTryFallback.cpp
+  src/Css/AnchorPosition/Specified/Types/PositionAreaValue.cpp
+  src/Css/AnchorPosition/Specified/Types/TryTactic.cpp
   src/Css/Animations/Specified/SingleAnimationName.cpp
   src/Css/Animations/Specified/SingleAnimationTimeline.cpp
   src/Css/Backgrounds/Specified/BackgroundSize.cpp

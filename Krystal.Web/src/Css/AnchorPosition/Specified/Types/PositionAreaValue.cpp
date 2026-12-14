@@ -24,7 +24,8 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/AnchorPosition/Specified/PositionAreaValue.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/Types/PositionAreaValue.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"

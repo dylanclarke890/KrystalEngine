@@ -10324,7 +10324,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::PositionTryFallbacks",
-        "parser-function": "ConsumePositionTryFallbacks"
+        "parser-function": "Parse<css::specified::PositionTryFallbacks>"
       },
       "specification": {
         "module": "css-anchor-position",

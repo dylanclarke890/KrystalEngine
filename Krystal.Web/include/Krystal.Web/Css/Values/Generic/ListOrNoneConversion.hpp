@@ -39,6 +39,15 @@ namespace krys::web::css::traits
   template <ListOrNoneDerived T>
   struct ToComputed<T>
   {
+    /// @brief `none`, or the list converted item by item.
+    template <ListOrNoneDerived TValue>
+    KRYS_NODISCARD T operator()(const TValue &value, StyleBuilderState &state) noexcept
+    {
+      return value.SwitchOn([](keywords::None) -> T { return keywords::None {}; },
+                            [&](const typename TValue::List &list) -> T
+                            { return css::ToComputed<typename T::List>(list, state); });
+    }
+
     template <typename TValue>
     KRYS_NODISCARD T operator()(const CommaSeparated<SmallList<TValue, 0>> &value,
                                 StyleBuilderState &state) noexcept

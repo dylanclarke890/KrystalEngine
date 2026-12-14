@@ -141,18 +141,19 @@ namespace krys::web::css::traits
   {
   };
 
-  template <typename T>
-  struct Parse<ListOrNone<T>>
+  /// @brief `none`, or the list.
+  template <ListOrNoneDerived T>
+  struct Parse<T>
   {
-    KRYS_NODISCARD Maybe<ListOrNone<T>> operator()(TokenRange &tokens, PropertyParserState &state,
-                                                   const NumberParsingOptions &options) noexcept
+    KRYS_NODISCARD Maybe<T> operator()(TokenRange &tokens, PropertyParserState &state,
+                                       const NumberParsingOptions &options) noexcept
     {
       if (auto none = css::Parse<keywords::None>(tokens, state, options))
       {
-        return ListOrNone<T> {*none};
+        return T {*none};
       }
-      auto list = css::Parse<T>(tokens, state, options);
-      return list ? Maybe<ListOrNone<T>> {krys::move(*list)} : null;
+      auto list = css::Parse<typename T::List>(tokens, state, options);
+      return list ? Maybe<T> {T {krys::move(*list)}} : null;
     }
   };
 }

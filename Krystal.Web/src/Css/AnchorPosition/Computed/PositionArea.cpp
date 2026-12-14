@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/PositionAreaValue.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/Types/PositionAreaValue.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 

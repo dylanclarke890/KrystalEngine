@@ -28,7 +28,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/Types/PositionTryFallback.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
@@ -83,7 +83,7 @@ namespace krys::web::css::traits
   {
     using Tactic = computed::PositionTryFallbackTactic;
     return krys::SwitchOn(
-      value, [](keywords::None) { return computed::PositionTryFallback {}; },
+      value,
       [&](const specified::TryRuleAndTactic &fallback)
       {
         computed::PositionTryFallback result;
@@ -95,7 +95,7 @@ namespace krys::web::css::traits
         if (fallback.Tactic())
         {
           auto tactics = SpaceSeparated<SmallList<Tactic, 0>> {};
-          for (const auto &tactic : *fallback.Tactic()->Keywords)
+          for (const auto &tactic : *fallback.Tactic())
           {
             tactics->push_back(krys::SwitchOn(
               tactic, [](keywords::FlipBlock) { return Tactic::FlipBlock; }, [](keywords::FlipInline)

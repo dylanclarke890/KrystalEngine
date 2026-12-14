@@ -25,7 +25,7 @@
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSerialisation.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSize.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/Types/AnchorSize.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
