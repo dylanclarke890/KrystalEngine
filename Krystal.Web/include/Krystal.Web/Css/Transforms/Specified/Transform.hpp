@@ -29,9 +29,10 @@ namespace krys::web::css::specified
   };
 
   // translate( <length-percentage> , <length-percentage>? ), the second left out when it's known to be zero
-  using TranslateFunction =
-    FunctionNotation<KeywordId::Translate,
-                     CommaSeparated<Tuple<LengthPercentage<>, Maybe<LengthPercentage<>>>>>;
+  struct TranslateFunction
+      : Function<keywords::Translate, CommaSeparated<Tuple<LengthPercentage<>, Maybe<LengthPercentage<>>>>>
+  {
+  };
 
   // translate3d( <length-percentage> , <length-percentage> , <length> )
   struct Translate3DFunction

@@ -1203,9 +1203,9 @@ namespace krys::web::css
           // As the full parser leaves it out.
           if (y->IsKnownZero())
           {
-            return specified::TranslateFunction {{krys::move(*x), null}};
+            return specified::TranslateFunction {{{krys::move(*x), null}}};
           }
-          return specified::TranslateFunction {{krys::move(*x), krys::move(y)}};
+          return specified::TranslateFunction {{{krys::move(*x), krys::move(y)}}};
         }
         if (c9 == u8'3' && text::ToASCIILower(buffer[10]) == u8'd' && buffer[11] == u8'(')
         {

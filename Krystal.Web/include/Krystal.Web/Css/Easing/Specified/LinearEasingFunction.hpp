@@ -26,10 +26,12 @@
 
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
@@ -59,7 +61,9 @@ namespace krys::web::css::specified
     KRYS_NODISCARD constexpr bool operator==(const LinearEasingParameters &) const noexcept = default;
   };
 
-  using LinearEasingFunction = FunctionNotation<KeywordId::Linear, LinearEasingParameters>;
+  struct LinearEasingFunction : Function<keywords::Linear, LinearEasingParameters>
+  {
+  };
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(LinearEasingParameters, Stops)
 
@@ -92,6 +96,26 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  /// @brief Two or more stops.
+  template <>
+  struct Parse<specified::LinearEasingParameters>
+  {
+    KRYS_NODISCARD Maybe<specified::LinearEasingParameters> operator()(TokenRange &, PropertyParserState &,
+                                                                       const NumberParsingOptions &) noexcept;
+  };
+
+  /// @brief `<number> <percentage>{0,2}`.
+  template <>
+  struct Parse<specified::LinearEasingParameters::Stop> : ParseParts<specified::LinearEasingParameters::Stop>
+  {
+  };
+
+  template <>
+  struct Parse<specified::LinearEasingParameters::Stop::Length>
+      : ParseParts<specified::LinearEasingParameters::Stop::Length>
+  {
+  };
+
   template <>
   struct Serialise<specified::LinearEasingParameters::Stop> : SerialiseSeparated<ValueSeparator::Space>
   {

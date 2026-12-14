@@ -25,8 +25,9 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
@@ -74,7 +75,9 @@ namespace krys::web::css::specified
     KRYS_NODISCARD constexpr bool operator==(const StepsEasingParameters &) const noexcept = default;
   };
 
-  using StepsEasingFunction = FunctionNotation<KeywordId::Steps, StepsEasingParameters>;
+  struct StepsEasingFunction : Function<keywords::Steps, StepsEasingParameters>
+  {
+  };
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(StepsEasingParameters, Value)
 
@@ -88,6 +91,14 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  /// @brief The number of steps and their position, which is `end` when it's left out.
+  template <>
+  struct Parse<specified::StepsEasingParameters>
+  {
+    KRYS_NODISCARD Maybe<specified::StepsEasingParameters> operator()(TokenRange &, PropertyParserState &,
+                                                                      const NumberParsingOptions &) noexcept;
+  };
+
   template <typename T, typename TKeyword, auto TShouldSerialiseKeyword>
   struct Serialise<specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
   {

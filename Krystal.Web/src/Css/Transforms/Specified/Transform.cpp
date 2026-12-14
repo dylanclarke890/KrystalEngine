@@ -39,28 +39,19 @@ namespace krys::web::css::traits
     Parse<specified::TranslateFunction>::operator()(TokenRange &tokens, PropertyParserState &state,
                                                     const NumberParsingOptions &options) noexcept
   {
-    if (tokens.Peek().FunctionId() != KeywordId::Translate)
-    {
-      return null;
-    }
-
-    auto copy = tokens;
-    auto args = parse_property::ConsumeFunction(copy);
-    auto parameters = css::Parse<decltype(specified::TranslateFunction::Parameters)>(args, state, options);
-    if (!parameters || !args.IsAtEnd())
+    auto function = css::Parse<specified::FunctionBase<specified::TranslateFunction>>(tokens, state, options);
+    if (!function)
     {
       return null;
     }
 
     // A second argument of 0 is the same as none.
-    auto &y = std::get<1>(**parameters);
+    auto &y = std::get<1>(*function->Parameters);
     if (y && y->IsKnownZero())
     {
       y = null;
     }
-
-    tokens = copy;
-    return specified::TranslateFunction {.Parameters = krys::move(*parameters)};
+    return specified::TranslateFunction {krys::move(*function)};
   }
 
   Maybe<specified::Transform>

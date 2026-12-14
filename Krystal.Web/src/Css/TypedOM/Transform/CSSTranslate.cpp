@@ -223,7 +223,7 @@ namespace krys::web
     }
     if (Is2D())
     {
-      return css::specified::TranslateFunction {{krys::move(*x), krys::move(y)}};
+      return css::specified::TranslateFunction {{{krys::move(*x), krys::move(y)}}};
     }
 
     auto z = SpecifiedArgument<css::specified::Length<>>(*_z);

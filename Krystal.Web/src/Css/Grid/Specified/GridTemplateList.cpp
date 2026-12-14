@@ -120,7 +120,7 @@ namespace krys::web::css::parse_property
         *count = GridRepeatInteger {GridRepeatInteger::Literal {maxRepetitions}};
       }
     }
-    return specified::GridRepeatFunction {.Parameters = {krys::move(*count), krys::move(items)}};
+    return specified::GridRepeatFunction {{{krys::move(*count), krys::move(items)}}};
   }
 
   /// @brief Consumes a `<track-list>` or `<auto-track-list>`.

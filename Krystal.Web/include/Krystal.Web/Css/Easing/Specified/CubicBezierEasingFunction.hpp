@@ -26,8 +26,9 @@
 
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
@@ -44,9 +45,19 @@ namespace krys::web::css::specified
     KRYS_NODISCARD constexpr bool operator==(const CubicBezierEasingParameters &) const noexcept = default;
   };
 
-  using CubicBezierEasingFunction = FunctionNotation<KeywordId::CubicBezier, CubicBezierEasingParameters>;
+  struct CubicBezierEasingFunction : Function<keywords::CubicBezier, CubicBezierEasingParameters>
+  {
+  };
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(CubicBezierEasingParameters, Value)
+}
+
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::CubicBezierEasingParameters> : ParseParts<specified::CubicBezierEasingParameters>
+  {
+  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CubicBezierEasingParameters, 1)
