@@ -28,31 +28,21 @@
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-namespace krys::web::css::parse_property
+namespace krys::web::css::traits
 {
-  KRYS_NODISCARD static Maybe<specified::ScrollFunction>
-    ConsumeScrollFunction(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<specified::ScrollFunctionParameters>
+    Parse<specified::ScrollFunctionParameters>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                           const NumberParsingOptions &) noexcept
   {
-    // <scroll()> = scroll( [ <scroller> || <axis> ]? )
-    // <scroller> = root | nearest | self
-    // https://drafts.csswg.org/scroll-animations-1/#scroll-notation
-    auto copy = tokens;
-    auto args = ConsumeFunction(copy);
-
+    // Neither is needed.
     Maybe<specified::Scroller> scroller;
     Maybe<specified::ScrollTimelineAxis> axis;
-    (void)ConsumeAnyOrder(args, state, scroller, axis);
-    if (!args.IsAtEnd())
-    {
-      return null;
-    }
+    (void)parse_property::ConsumeAnyOrder(tokens, state, scroller, axis);
 
     if (scroller && HoldsAlternative<keywords::Nearest>(*scroller))
     {
@@ -62,27 +52,17 @@ namespace krys::web::css::parse_property
     {
       axis = null;
     }
-    tokens = copy;
-    return specified::ScrollFunction {.Parameters = {scroller, axis}};
+    return specified::ScrollFunctionParameters {krys::move(scroller), krys::move(axis)};
   }
 
-  KRYS_NODISCARD static Maybe<specified::ViewFunction>
-    ConsumeViewFunction(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<specified::ViewFunctionParameters>
+    Parse<specified::ViewFunctionParameters>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                         const NumberParsingOptions &) noexcept
   {
-    // <view()> = view( [ <axis> || <'view-timeline-inset'> ]? )
-    // https://drafts.csswg.org/scroll-animations-1/#view-notation
-    auto copy = tokens;
-    auto args = ConsumeFunction(copy);
-
+    // Neither is needed.
     Maybe<specified::ScrollTimelineAxis> axis;
-    (void)ConsumeAnyOrder(args, state, axis);
-    auto insets = Parse<specified::SingleViewTimelineInset>(args, state);
-    // The axis may come after the insets.
-    (void)ConsumeAnyOrder(args, state, axis);
-    if (!args.IsAtEnd())
-    {
-      return null;
-    }
+    Maybe<specified::SingleViewTimelineInset> insets;
+    (void)parse_property::ConsumeAnyOrder(tokens, state, axis, insets);
 
     if (axis && HoldsAlternative<keywords::Block>(*axis))
     {
@@ -92,45 +72,6 @@ namespace krys::web::css::parse_property
     {
       insets = null;
     }
-    tokens = copy;
-    return specified::ViewFunction {.Parameters = {axis, krys::move(insets)}};
-  }
-}
-
-namespace krys::web::css::traits
-{
-  Maybe<specified::SingleAnimationTimeline>
-    Parse<specified::SingleAnimationTimeline>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                          const NumberParsingOptions &) noexcept
-  {
-    using specified::SingleAnimationTimeline;
-    auto timelineOf = [](auto timeline) -> Maybe<SingleAnimationTimeline>
-    {
-      return SingleAnimationTimeline {krys::move(timeline)};
-    };
-
-    if (tokens.Peek().FunctionId() == KeywordId::Scroll)
-    {
-      auto scroll = parse_property::ConsumeScrollFunction(tokens, state);
-      return scroll ? timelineOf(krys::move(*scroll)) : null;
-    }
-    if (tokens.Peek().FunctionId() == KeywordId::View)
-    {
-      auto view = parse_property::ConsumeViewFunction(tokens, state);
-      return view ? timelineOf(krys::move(*view)) : null;
-    }
-    if (parse_property::ConsumeIdent<KeywordId::Auto>(tokens))
-    {
-      return timelineOf(keywords::Auto {});
-    }
-    if (parse_property::ConsumeIdent<KeywordId::None>(tokens))
-    {
-      return timelineOf(keywords::None {});
-    }
-    if (auto name = css::Parse<DashedIdentifier>(tokens, state))
-    {
-      return timelineOf(krys::move(*name));
-    }
-    return null;
+    return specified::ViewFunctionParameters {krys::move(axis), krys::move(insets)};
   }
 }

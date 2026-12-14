@@ -31,8 +31,8 @@ namespace krys::web::css
 {
   computed::ScrollFunction ToComputedScrollFunction(const specified::ScrollFunction &value) noexcept
   {
-    const auto &scroller = get<0>(value.Parameters);
-    const auto &axis = get<1>(value.Parameters);
+    const auto &scroller = value->Get<specified::Scroller>();
+    const auto &axis = value->Get<specified::ScrollTimelineAxis>();
     return computed::ScrollFunction {computed::ScrollFunctionParameters {
       scroller ? ToComputed<css::computed::Scroller>(*scroller) : css::computed::Scroller::Nearest,
       axis ? ToComputed<ScrollAxis>(*axis) : ScrollAxis::Block}};
