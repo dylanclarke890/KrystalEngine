@@ -152,7 +152,7 @@ namespace krys::web::css
       Resolve(const specified::TwoComponentPositionHorizontal &value, const StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(
-        value.Offset, [&](auto keyword) { return ResolveKeyword(keyword, state); },
+        value, [&](auto keyword) { return ResolveKeyword(keyword, state); },
         [&](const specified::LengthPercentage<> &value) { return ToComputed(value, state); });
     }
 
@@ -160,7 +160,7 @@ namespace krys::web::css
                                                         const StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(
-        value.Offset, [&](auto keyword) { return ResolveKeyword(keyword, state); },
+        value, [&](auto keyword) { return ResolveKeyword(keyword, state); },
         [&](const specified::LengthPercentage<> &value) { return ToComputed(value, state); });
     }
 
@@ -168,28 +168,28 @@ namespace krys::web::css
       Resolve(const specified::ThreeComponentPositionHorizontal &value,
               const StyleBuilderState &state) noexcept
     {
-      return krys::SwitchOn(value.Offset, [&](auto keyword) { return ResolveKeyword(keyword, state); });
+      return krys::SwitchOn(value, [&](auto keyword) { return ResolveKeyword(keyword, state); });
     }
 
     KRYS_NODISCARD computed::LengthPercentage<>
       Resolve(const specified::ThreeComponentPositionVertical &value, const StyleBuilderState &state) noexcept
     {
-      return krys::SwitchOn(value.Offset, [&](auto keyword) { return ResolveKeyword(keyword, state); });
+      return krys::SwitchOn(value, [&](auto keyword) { return ResolveKeyword(keyword, state); });
     }
 
     KRYS_NODISCARD computed::LengthPercentage<>
       Resolve(const specified::FourComponentPositionHorizontal &value,
               const StyleBuilderState &state) noexcept
     {
-      return krys::SwitchOn(get<0>(value.Offset), [&](auto keyword)
-                            { return ResolveKeyword(keyword, state, get<1>(value.Offset)); });
+      return krys::SwitchOn(value.template Get<0>(), [&](auto keyword)
+                            { return ResolveKeyword(keyword, state, value.template Get<1>()); });
     }
 
     KRYS_NODISCARD computed::LengthPercentage<> Resolve(const specified::FourComponentPositionVertical &value,
                                                         const StyleBuilderState &state) noexcept
     {
-      return krys::SwitchOn(get<0>(value.Offset), [&](auto keyword)
-                            { return ResolveKeyword(keyword, state, get<1>(value.Offset)); });
+      return krys::SwitchOn(value.template Get<0>(), [&](auto keyword)
+                            { return ResolveKeyword(keyword, state, value.template Get<1>()); });
     }
   }
 }
@@ -252,7 +252,7 @@ namespace krys::web::css::traits
   computed::Position ToComputed<computed::Position>::operator()(const specified::Position &position,
                                                                 const StyleBuilderState &state) noexcept
   {
-    return krys::SwitchOn(position.Value,
+    return krys::SwitchOn(position,
                           [&](const auto &components)
                           {
                             return computed::Position {
@@ -277,7 +277,7 @@ namespace krys::web::css::traits
   computed::PositionX ToComputed<computed::PositionX>::operator()(const specified::PositionX &positionX,
                                                                   const StyleBuilderState &state) noexcept
   {
-    return krys::SwitchOn(positionX.Value,
+    return krys::SwitchOn(positionX,
                           [&](const auto &value) { return computed::PositionX {Resolve(value, state)}; });
   }
 
@@ -296,7 +296,7 @@ namespace krys::web::css::traits
   computed::PositionY ToComputed<computed::PositionY>::operator()(const specified::PositionY &positionY,
                                                                   const StyleBuilderState &state) noexcept
   {
-    return krys::SwitchOn(positionY.Value,
+    return krys::SwitchOn(positionY,
                           [&](const auto &value) { return computed::PositionY {Resolve(value, state)}; });
   }
 }

@@ -196,7 +196,7 @@ namespace krys::web::css::parse_property
               continue;
             }
 
-            auto [positionX, positionY] = Split(krys::move(position->Value));
+            auto [positionX, positionY] = Split(krys::move(*position));
             value = CreateItemProperty(property, Maybe {krys::move(positionX)});
             valueY = CreateItemProperty(shorthandProperties[i + 1uz], Maybe {krys::move(positionY)});
           }
@@ -343,7 +343,7 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      auto [positionX, positionY] = Split(krys::move(position->Value));
+      auto [positionX, positionY] = Split(krys::move(*position));
       x->push_back(krys::move(positionX));
       y->push_back(krys::move(positionY));
     } while (ConsumeComma(tokens));

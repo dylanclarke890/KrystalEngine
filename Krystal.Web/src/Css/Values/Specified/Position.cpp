@@ -41,7 +41,7 @@ namespace krys::web::css::specified
     auto isCenter = [](const auto &component)
     {
       return krys::SwitchOn(
-        component.Offset, [](auto) { return false; }, [](keywords::Center) { return true; },
+        component, [](auto) { return false; }, [](keywords::Center) { return true; },
         [](const LengthPercentage<> &value)
         {
           return krys::SwitchOn(
@@ -50,9 +50,10 @@ namespace krys::web::css::specified
         });
     };
 
-    return position.SwitchOn([&](const TwoComponentPositionHorizontalVertical &components)
-                             { return isCenter(get<0>(components)) && isCenter(get<1>(components)); },
-                             [&](const auto &) { return false; });
+    return krys::SwitchOn(
+      position, [&](const TwoComponentPositionHorizontalVertical &components)
+      { return isCenter(get<0>(components)) && isCenter(get<1>(components)); },
+      [&](const auto &) { return false; });
   }
 }
 
@@ -63,14 +64,14 @@ namespace krys::web::css::specified
     specified::TwoComponentPositionHorizontal
       ToTwoComponent(const specified::ThreeComponentPositionHorizontal &component) noexcept
     {
-      return krys::SwitchOn(component.Offset, [](auto keyword) -> specified::TwoComponentPositionHorizontal
+      return krys::SwitchOn(component, [](auto keyword) -> specified::TwoComponentPositionHorizontal
                             { return {keyword}; });
     }
 
     specified::TwoComponentPositionVertical
       ToTwoComponent(const specified::ThreeComponentPositionVertical &component) noexcept
     {
-      return krys::SwitchOn(component.Offset, [](auto keyword) -> specified::TwoComponentPositionVertical
+      return krys::SwitchOn(component, [](auto keyword) -> specified::TwoComponentPositionVertical
                             { return {keyword}; });
     }
   }
@@ -81,8 +82,7 @@ namespace krys::web::css::specified
     // must be converted to its two component variant.
 
     return krys::SwitchOn(
-      krys::move(position.Value),
-      [&](const auto &components) -> Pair<specified::PositionX, specified::PositionY>
+      krys::move(position), [&](const auto &components) -> Pair<specified::PositionX, specified::PositionY>
       { return {specified::PositionX(get<0>(components)), specified::PositionY(get<1>(components))}; },
       [&](const specified::ThreeComponentPositionHorizontalVerticalLengthFirst &components)
         -> Pair<specified::PositionX, specified::PositionY>
@@ -176,13 +176,13 @@ namespace krys::web::css::parse_property
     template <typename T>
     KRYS_NODISCARD Maybe<T> OffsetFromEdge(const Component &edge, const Component &offset) noexcept
     {
-      auto keyword = ComponentAs<std::tuple_element_t<0, decltype(T::Offset)>>(edge);
+      auto keyword = ComponentAs<typename T::Edge>(edge);
       const auto *length = std::get_if<LengthPercentage<>>(&offset);
       if (!keyword || !length)
       {
         return null;
       }
-      return T {{*keyword, *length}};
+      return T {*keyword, *length};
     }
 
     // <position-one>
@@ -317,19 +317,19 @@ namespace krys::web::css::parse_property
     template <typename T, typename TTwoComponent, typename TFourComponent>
     KRYS_NODISCARD Maybe<T> ConsumeAxis(TokenRange &tokens, PropertyParserState &state) noexcept
     {
-      auto position = Parse<decltype(TTwoComponent::Offset)>(tokens, state);
+      auto position = Parse<TTwoComponent>(tokens, state);
       if (!position)
       {
         return null;
       }
-      if (auto edge = ComponentAs<std::tuple_element_t<0, decltype(TFourComponent::Offset)>>(*position))
+      if (auto edge = ComponentAs<typename TFourComponent::Edge>(*position))
       {
         if (auto offset = Parse<LengthPercentage<>>(tokens, state))
         {
-          return T {TFourComponent {{*edge, krys::move(*offset)}}};
+          return T {TFourComponent {*edge, krys::move(*offset)}};
         }
       }
-      return T {TTwoComponent {krys::move(*position)}};
+      return T {krys::move(*position)};
     }
   }
 }
@@ -362,7 +362,7 @@ namespace krys::web::css::traits
     auto position =
       parse_property::ConsumeComponents(tokens, state, 2uz, parse_property::AllowThreeComponents::No);
     return position ? Maybe<TwoComponentPositionHorizontalVertical> {std::get<
-                        TwoComponentPositionHorizontalVertical>(krys::move(position->Value))}
+                        TwoComponentPositionHorizontalVertical>(krys::move(*position))}
                     : null;
   }
 

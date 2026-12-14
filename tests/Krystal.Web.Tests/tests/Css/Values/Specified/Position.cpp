@@ -37,9 +37,9 @@ namespace krys::web::css::tests
     // Only the two-component form is checked.
     css::specified::Position fourComponent {css::specified::FourComponentPositionHorizontalVertical {
       css::specified::FourComponentPositionHorizontal {
-        {keywords::Left {}, css::specified::LengthPercentage<> {50_css_percentage}}},
+        keywords::Left {}, css::specified::LengthPercentage<> {50_css_percentage}},
       css::specified::FourComponentPositionVertical {
-        {keywords::Top {}, css::specified::LengthPercentage<> {50_css_percentage}}}}};
+        keywords::Top {}, css::specified::LengthPercentage<> {50_css_percentage}}}};
     CHECK_FALSE(specified::IsCenterPosition(fourComponent));
   }
 
@@ -59,7 +59,7 @@ namespace krys::web::css::tests
     SECTION("three components, length first")
     {
       css::specified::FourComponentPositionHorizontal horizontal {
-        {keywords::Right {}, css::specified::LengthPercentage<> {5_css_px}}};
+        keywords::Right {}, css::specified::LengthPercentage<> {5_css_px}};
       css::specified::Position position {css::specified::ThreeComponentPositionHorizontalVerticalLengthFirst {
         horizontal, css::specified::ThreeComponentPositionVertical {keywords::Bottom {}}}};
 
@@ -73,7 +73,7 @@ namespace krys::web::css::tests
     SECTION("three components, length second")
     {
       css::specified::FourComponentPositionVertical vertical {
-        {keywords::Top {}, css::specified::LengthPercentage<> {20_css_percentage}}};
+        keywords::Top {}, css::specified::LengthPercentage<> {20_css_percentage}};
       css::specified::Position position {
         css::specified::ThreeComponentPositionHorizontalVerticalLengthSecond {
           css::specified::ThreeComponentPositionHorizontal {keywords::Center {}}, vertical}};
@@ -88,9 +88,9 @@ namespace krys::web::css::tests
     SECTION("four components")
     {
       css::specified::FourComponentPositionHorizontal horizontal {
-        {keywords::XStart {}, css::specified::LengthPercentage<> {1_css_px}}};
-      css::specified::FourComponentPositionVertical vertical {
-        {keywords::YEnd {}, css::specified::LengthPercentage<> {2_css_px}}};
+        keywords::XStart {}, css::specified::LengthPercentage<> {1_css_px}};
+      css::specified::FourComponentPositionVertical vertical {keywords::YEnd {},
+                                                              css::specified::LengthPercentage<> {2_css_px}};
 
       auto [x, y] = specified::Split(css::specified::Position {
         css::specified::FourComponentPositionHorizontalVertical {horizontal, vertical}});
@@ -114,16 +114,16 @@ namespace krys::web::css::tests
                                         {css::specified::LengthPercentage<> {50_css_percentage}}))
           == u8"10px 50%");
     CHECK(SerialiseForTest(css::specified::Position {css::specified::FourComponentPositionHorizontalVertical {
-            css::specified::FourComponentPositionHorizontal {
-              {keywords::Right {}, css::specified::LengthPercentage<> {5_css_px}}},
+            css::specified::FourComponentPositionHorizontal {keywords::Right {},
+                                                             css::specified::LengthPercentage<> {5_css_px}},
             css::specified::FourComponentPositionVertical {
-              {keywords::Bottom {}, css::specified::LengthPercentage<> {10_css_percentage}}}}})
+              keywords::Bottom {}, css::specified::LengthPercentage<> {10_css_percentage}}}})
           == u8"right 5px bottom 10%");
     CHECK(SerialiseForTest(
             css::specified::PositionX {css::specified::TwoComponentPositionHorizontal {keywords::XStart {}}})
           == u8"x-start");
     CHECK(SerialiseForTest(css::specified::PositionY {css::specified::FourComponentPositionVertical {
-            {keywords::Top {}, css::specified::LengthPercentage<> {1_css_em}}}})
+            keywords::Top {}, css::specified::LengthPercentage<> {1_css_em}}})
           == u8"top 1em");
   }
 

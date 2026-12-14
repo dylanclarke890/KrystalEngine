@@ -25,83 +25,70 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
-#include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
   // MARK: Two Component Types
 
-  struct TwoComponentPositionHorizontal
+  struct TwoComponentPositionHorizontal : OneOf<keywords::Left, keywords::Right, keywords::Center,
+                                                keywords::XStart, keywords::XEnd, LengthPercentage<>>
   {
-    Variant<keywords::Left, keywords::Right, keywords::Center, keywords::XStart, keywords::XEnd,
-            LengthPercentage<>>
-      Offset;
-
-    KRYS_NODISCARD bool operator==(const TwoComponentPositionHorizontal &) const noexcept = default;
+    using OneOf::OneOf;
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(TwoComponentPositionHorizontal, Offset)
 
-  struct TwoComponentPositionVertical
+  struct TwoComponentPositionVertical : OneOf<keywords::Top, keywords::Bottom, keywords::Center,
+                                              keywords::YStart, keywords::YEnd, LengthPercentage<>>
   {
-    Variant<keywords::Top, keywords::Bottom, keywords::Center, keywords::YStart, keywords::YEnd,
-            LengthPercentage<>>
-      Offset;
-
-    KRYS_NODISCARD bool operator==(const TwoComponentPositionVertical &) const noexcept = default;
+    using OneOf::OneOf;
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(TwoComponentPositionVertical, Offset)
 
   // MARK: Three Component Types
 
   struct ThreeComponentPositionHorizontal
+      : OneOf<keywords::Left, keywords::Right, keywords::Center, keywords::XStart, keywords::XEnd>
   {
-    Variant<keywords::Left, keywords::Right, keywords::Center, keywords::XStart, keywords::XEnd> Offset;
-
-    KRYS_NODISCARD bool operator==(const ThreeComponentPositionHorizontal &) const noexcept = default;
+    using OneOf::OneOf;
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(ThreeComponentPositionHorizontal, Offset)
 
   struct ThreeComponentPositionVertical
+      : OneOf<keywords::Top, keywords::Bottom, keywords::Center, keywords::YStart, keywords::YEnd>
   {
-    Variant<keywords::Top, keywords::Bottom, keywords::Center, keywords::YStart, keywords::YEnd> Offset;
-
-    KRYS_NODISCARD bool operator==(const ThreeComponentPositionVertical &) const noexcept = default;
+    using OneOf::OneOf;
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(ThreeComponentPositionVertical, Offset)
 
   // MARK: Four Component Types
 
+  /// @brief An edge and the offset from it, such as `left 10px`.
+  // [ left | right | x-start | x-end ] <length-percentage>
   struct FourComponentPositionHorizontal
+      : Sequence<OneOf<keywords::Left, keywords::Right, keywords::XStart, keywords::XEnd>, LengthPercentage<>>
   {
-    SpaceSeparated<
-      Tuple<Variant<keywords::Left, keywords::Right, keywords::XStart, keywords::XEnd>, LengthPercentage<>>>
-      Offset;
+    using Edge = OneOf<keywords::Left, keywords::Right, keywords::XStart, keywords::XEnd>;
 
-    KRYS_NODISCARD bool operator==(const FourComponentPositionHorizontal &) const noexcept = default;
+    using Sequence::Sequence;
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(FourComponentPositionHorizontal, Offset)
 
+  /// @brief An edge and the offset from it, such as `top 10px`.
+  // [ top | bottom | y-start | y-end ] <length-percentage>
   struct FourComponentPositionVertical
+      : Sequence<OneOf<keywords::Top, keywords::Bottom, keywords::YStart, keywords::YEnd>, LengthPercentage<>>
   {
-    SpaceSeparated<
-      Tuple<Variant<keywords::Top, keywords::Bottom, keywords::YStart, keywords::YEnd>, LengthPercentage<>>>
-      Offset;
+    using Edge = OneOf<keywords::Top, keywords::Bottom, keywords::YStart, keywords::YEnd>;
 
-    KRYS_NODISCARD bool operator==(const FourComponentPositionVertical &) const noexcept = default;
+    using Sequence::Sequence;
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(FourComponentPositionVertical, Offset)
 
   using TwoComponentPositionHorizontalVertical =
     SpaceSeparated<Tuple<TwoComponentPositionHorizontal, TwoComponentPositionVertical>>;
@@ -117,86 +104,35 @@ namespace krys::web::css::specified
   /// @brief A `<position>`, e.g. `left 10px top`, in the two-, three- or four-component form it was written
   /// in.
   struct Position
+      : OneOf<TwoComponentPositionHorizontalVertical, ThreeComponentPositionHorizontalVerticalLengthFirst,
+              ThreeComponentPositionHorizontalVerticalLengthSecond, FourComponentPositionHorizontalVertical>
   {
-    using Kind =
-      Variant<TwoComponentPositionHorizontalVertical, ThreeComponentPositionHorizontalVerticalLengthFirst,
-              ThreeComponentPositionHorizontalVerticalLengthSecond, FourComponentPositionHorizontalVertical>;
-
-    template <typename T>
-    requires(!SameType<remove_cvref_t<T>, Position> && Constructible<Kind, T>)
-    Position(T &&value) noexcept : Value {std::forward<T>(value)}
-    {
-    }
-
-    template <typename... F>
-    KRYS_NODISCARD decltype(auto) SwitchOn(F &&...f) const noexcept
-    {
-      return krys::SwitchOn(Value, std::forward<F>(f)...);
-    }
-
-    KRYS_NODISCARD bool operator==(const Position &) const noexcept = default;
-
-    Kind Value;
+    using OneOf::OneOf;
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(Position, Value)
 
   // <bg-position> = <position> | <position-three>
   // https://drafts.csswg.org/css-backgrounds-3/#typedef-bg-position
   /// @brief A position that can have an offset from only one of its edges, such as `left 10px top`.
-  struct BackgroundPosition
+  struct BackgroundPosition : Position
   {
-    Position Value;
+    using Position::Position;
 
-    KRYS_NODISCARD bool operator==(const BackgroundPosition &) const noexcept = default;
+    explicit BackgroundPosition(Position position) noexcept : Position {krys::move(position)}
+    {
+    }
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(BackgroundPosition, Value)
 
   /// @brief The horizontal half of a `<position>` (e.g. `background-position-x`).
-  struct PositionX
+  struct PositionX : OneOf<TwoComponentPositionHorizontal, FourComponentPositionHorizontal>
   {
-    using Kind = Variant<TwoComponentPositionHorizontal, FourComponentPositionHorizontal>;
-
-    template <typename T>
-    requires(!SameType<remove_cvref_t<T>, PositionX> && Constructible<Kind, T>)
-    PositionX(T &&value) noexcept : Value {std::forward<T>(value)}
-    {
-    }
-
-    template <typename... F>
-    KRYS_NODISCARD decltype(auto) SwitchOn(F &&...f) const noexcept
-    {
-      return krys::SwitchOn(Value, std::forward<F>(f)...);
-    }
-
-    KRYS_NODISCARD bool operator==(const PositionX &) const noexcept = default;
-
-    Kind Value;
+    using OneOf::OneOf;
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(PositionX, Value)
 
   /// @brief The vertical half of a `<position>` (e.g. `background-position-y`).
-  struct PositionY
+  struct PositionY : OneOf<TwoComponentPositionVertical, FourComponentPositionVertical>
   {
-    using Kind = Variant<TwoComponentPositionVertical, FourComponentPositionVertical>;
-
-    template <typename T>
-    requires(!SameType<remove_cvref_t<T>, PositionY> && Constructible<Kind, T>)
-    PositionY(T &&value) noexcept : Value {std::forward<T>(value)}
-    {
-    }
-
-    template <typename... F>
-    KRYS_NODISCARD decltype(auto) SwitchOn(F &&...f) const noexcept
-    {
-      return krys::SwitchOn(Value, std::forward<F>(f)...);
-    }
-
-    KRYS_NODISCARD bool operator==(const PositionY &) const noexcept = default;
-
-    Kind Value;
+    using OneOf::OneOf;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(PositionY, Value)
 
   /// @brief Whether `position` is `center center` (or `50% 50%`) in its two-component form.
   KRYS_NODISCARD bool IsCenterPosition(const Position &position) noexcept;
@@ -207,17 +143,6 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
-  template <>
-  struct Parse<specified::TwoComponentPositionHorizontal>
-      : ParseParts<specified::TwoComponentPositionHorizontal>
-  {
-  };
-
-  template <>
-  struct Parse<specified::TwoComponentPositionVertical> : ParseParts<specified::TwoComponentPositionVertical>
-  {
-  };
-
   /// @brief `<position-one> | <position-two>`. A part left out is `center`.
   template <>
   struct Parse<specified::TwoComponentPositionHorizontalVertical>
@@ -254,14 +179,3 @@ namespace krys::web::css::traits
                                                                    const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TwoComponentPositionHorizontal, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TwoComponentPositionVertical, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ThreeComponentPositionHorizontal, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ThreeComponentPositionVertical, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FourComponentPositionHorizontal, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FourComponentPositionVertical, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Position, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BackgroundPosition, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::PositionX, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::PositionY, 1)
