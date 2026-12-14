@@ -27,7 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
+#include "Krystal.Web/Css/Borders/Specified/Types/BorderRadius.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"

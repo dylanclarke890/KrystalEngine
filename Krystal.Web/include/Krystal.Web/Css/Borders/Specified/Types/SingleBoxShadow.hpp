@@ -1,6 +1,6 @@
 ﻿/*
- * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
  * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
+ * Copyright (C) 2025 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,43 +23,38 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#pragma once
 
-namespace krys::web::css::traits
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Borders/Specified/Types/ShadowLengths.hpp"
+#include "Krystal.Web/Css/Color/Specified/Color.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/AllOf.hpp"
+
+namespace krys::web::css::specified
 {
-  Maybe<specified::BorderImageSlice>
-    Parse<specified::BorderImageSlice>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                   const NumberParsingOptions &) noexcept
+  /// @brief One shadow of `box-shadow`.
+  // <shadow> = <color>? && [ <length>{2} <length [0,∞]>? <length>? ] && inset?
+  // https://drafts.csswg.org/css-borders-4/#typedef-shadow
+  struct SingleBoxShadow : AllOf<Markable<specified::Color>, ShadowLengths, Maybe<keywords::Inset>>
   {
-    auto copy = tokens;
-    Maybe<keywords::Fill> fill;
-    if (parse_property::ConsumeIdent<KeywordId::Fill>(copy))
+    using AllOf::AllOf;
+
+    KRYS_NODISCARD const Markable<specified::Color> &Color() const noexcept
     {
-      fill = keywords::Fill {};
+      return Get<0>();
     }
 
-    auto slices = css::Parse<decltype(specified::BorderImageSlice::Values)>(copy, state);
-    if (!slices)
+    KRYS_NODISCARD const ShadowLengths &Lengths() const noexcept
     {
-      return null;
+      return Get<1>();
     }
 
-    if (parse_property::ConsumeIdent<KeywordId::Fill>(copy))
+    KRYS_NODISCARD const Maybe<keywords::Inset> &Inset() const noexcept
     {
-      if (fill)
-      {
-        return null;
-      }
-      fill = keywords::Fill {};
+      return Get<2>();
     }
-
-    tokens = copy;
-    return specified::BorderImageSlice {.Values = krys::move(*slices), .Fill = fill};
-  }
+  };
 }

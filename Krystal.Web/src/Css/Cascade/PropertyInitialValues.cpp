@@ -137,7 +137,9 @@ namespace krys::web::css
       case PropertyId::BorderImageSlice:
       {
         if (IsEqualTo(property, specified::BorderImageSlice {
-                                  {specified::Percentage<NonNegative> {100_css_percentage}}}))
+                                  {specified::BorderImageSliceValue {
+                                    specified::Percentage<NonNegative> {100_css_percentage}}},
+                                  null}))
         {
           return true;
         }
@@ -168,8 +170,10 @@ namespace krys::web::css
       }
       case PropertyId::MaskBorderSlice:
       {
-        if (IsEqualTo(property,
-                      specified::BorderImageSlice {{specified::Number<NonNegative> {0_css_number}}}))
+        if (IsEqualTo(
+              property,
+              specified::BorderImageSlice {
+                {specified::BorderImageSliceValue {specified::Number<NonNegative> {0_css_number}}}, null}))
         {
           return true;
         }

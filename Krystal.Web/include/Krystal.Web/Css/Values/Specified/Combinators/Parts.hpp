@@ -29,18 +29,38 @@ namespace krys::web::css::specified::detail
     return sizeof...(Ts);
   }
 
-  /// @brief Where a part @p T is parsed to when the parts come in any order: itself if it's a `Maybe` (a `?`
-  /// in the grammar, which can be missing), or else a `Maybe` of it, set once it's found.
+  namespace detail
+  {
+    template <typename T>
+    struct AnyOrderSlotOf
+    {
+      using Type = Maybe<T>;
+    };
+
+    template <OptionalLike T>
+    struct AnyOrderSlotOf<T>
+    {
+      using Type = Maybe<OptionalValueType<T>>;
+    };
+  }
+
+  /// @brief Where a part @p T is parsed to when the parts come in any order: a `Maybe` of what it holds if
+  /// it's optional-like (a `?` in the grammar, which can be missing, such as a `Maybe` or a `Markable`), or
+  /// else a `Maybe` of it, set once it's found.
   template <typename T>
-  using AnyOrderSlot = conditional_t<OptionalLike<T>, T, Maybe<T>>;
+  using AnyOrderSlot = typename detail::AnyOrderSlotOf<T>::Type;
 
   /// @brief The value of the slot @p slot that a part was parsed to.
   template <typename T>
   KRYS_NODISCARD constexpr T TakeFromSlot(AnyOrderSlot<T> &slot) noexcept
   {
-    if constexpr (OptionalLike<T>)
+    if constexpr (SameType<T, AnyOrderSlot<T>>)
     {
       return krys::move(slot);
+    }
+    else if constexpr (OptionalLike<T>)
+    {
+      return slot ? T {krys::move(*slot)} : T {};
     }
     else
     {

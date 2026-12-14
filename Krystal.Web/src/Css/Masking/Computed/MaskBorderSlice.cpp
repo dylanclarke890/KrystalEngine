@@ -46,9 +46,9 @@ namespace krys::web::css::traits
         [&](const computed::MaskBorderSliceValue::Percentage::CSS &numeric) -> computed::MaskBorderSliceValue
         { return css::ToComputed<computed::MaskBorderSliceValue::Percentage>(numeric, state); });
     };
-    return computed::MaskBorderSlice {convert(slice.Values->Top()), convert(slice.Values->Right()),
-                                      convert(slice.Values->Bottom()), convert(slice.Values->Left()),
-                                      slice.Fill};
+    return computed::MaskBorderSlice {convert(slice.Values()->Top()), convert(slice.Values()->Right()),
+                                      convert(slice.Values()->Bottom()), convert(slice.Values()->Left()),
+                                      slice.Fill()};
   }
 
   inline bool

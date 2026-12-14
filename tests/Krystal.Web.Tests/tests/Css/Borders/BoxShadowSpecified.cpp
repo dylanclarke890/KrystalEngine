@@ -2,6 +2,7 @@
 #include "Krystal.Web.Tests/Css/ColorTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp"
+#include "Krystal.Web/Css/Borders/Specified/Types/ShadowBlurAndSpread.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
@@ -12,18 +13,19 @@ namespace krys::web::css::tests
     using L = css::specified::Length<All>;
     using NL = css::specified::Length<NonNegative>;
 
+    using BlurAndSpread = css::specified::ShadowBlurAndSpread;
+
     css::specified::SingleBoxShadow Offset(L x, L y)
     {
-      return css::specified::SingleBoxShadow {.Location = {x, y}};
+      return css::specified::SingleBoxShadow {{}, {x, y, {}}, null};
     }
 
     css::specified::SingleBoxShadow Full()
     {
-      return css::specified::SingleBoxShadow {.Color = ColorKeyword(KeywordId::Red),
-                                              .Location = {L {1_css_px}, L {2_css_px}},
-                                              .Blur = NL {3_css_px},
-                                              .Spread = L {4_css_px},
-                                              .Inset = keywords::Inset {}};
+      return css::specified::SingleBoxShadow {
+        ColorKeyword(KeywordId::Red),
+        {L {1_css_px}, L {2_css_px}, BlurAndSpread {NL {3_css_px}, L {4_css_px}}},
+        keywords::Inset {}};
     }
   }
 
@@ -33,14 +35,14 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(Offset(L {-1_css_px}, L {0_css_px})) == u8"-1px 0px");
     CHECK(SerialiseForTest(Full()) == u8"red 1px 2px 3px 4px inset");
 
-    // Spread without blur, and inset without a colour.
+    // Blur without spread, and inset without a colour.
     CHECK(SerialiseForTest(css::specified::SingleBoxShadow {
-            .Location = {L {1_css_px}, L {2_css_px}}, .Spread = L {4_css_px}, .Inset = keywords::Inset {}})
-          == u8"1px 2px 4px inset");
-    CHECK(SerialiseForTest(css::specified::SingleBoxShadow {.Color = ColorKeyword(KeywordId::Red),
-                                                            .Location = {L {1_css_em}, L {2_css_em}},
-                                                            .Blur = NL {0_css_px}})
-          == u8"red 1em 2em 0px");
+            {}, {L {1_css_px}, L {2_css_px}, BlurAndSpread {NL {3_css_px}, {}}}, keywords::Inset {}})
+          == u8"1px 2px 3px inset");
+    CHECK(
+      SerialiseForTest(css::specified::SingleBoxShadow {
+        ColorKeyword(KeywordId::Red), {L {1_css_em}, L {2_css_em}, BlurAndSpread {NL {0_css_px}, {}}}, null})
+      == u8"red 1em 2em 0px");
   }
 
   TEST_CASE("BoxShadow(Serialise property)", "[CSS][Borders][BoxShadow]")
@@ -59,12 +61,10 @@ namespace krys::web::css::tests
     CHECK(Offset(L {1_css_px}, L {2_css_px}) != Offset(L {2_css_px}, L {1_css_px}));
     CHECK(Offset(L {1_css_px}, L {2_css_px}) != Offset(L {1_css_em}, L {2_css_px}));
 
-    auto noInset = Full();
-    noInset.Inset = {};
+    auto noInset = css::specified::SingleBoxShadow {Full().Color(), Full().Lengths(), null};
     CHECK(noInset != Full());
 
-    auto noColor = Full();
-    noColor.Color = {};
+    auto noColor = css::specified::SingleBoxShadow {{}, Full().Lengths(), Full().Inset()};
     CHECK(noColor != Full());
 
     CHECK(css::specified::BoxShadow {keywords::None {}} == css::specified::BoxShadow {keywords::None {}});

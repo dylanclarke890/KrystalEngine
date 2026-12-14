@@ -26,24 +26,24 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Borders/Specified/BorderCornerRadius.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 
 namespace krys::web::css::specified
 {
   // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
-  // https://drafts.csswg.org/css-backgrounds-3/#propdef-border-radius
+  // https://drafts.csswg.org/css-borders-4/#propdef-border-radius
+  /// @brief The value of the `border-radius` shorthand and of a basic shape's `round`.
   struct BorderRadius
   {
     using Axis = SpaceSeparated<Coalescing<Array<LengthPercentage<NonNegative>, 4>>>;
-    using Corner = SpaceSeparated<Coalescing<WidthAndHeight<LengthPercentage<NonNegative>>>>;
+    using Corner = BorderCornerRadius;
 
     Axis Horizontal;
     Axis Vertical;
@@ -78,23 +78,17 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD bool operator==(const BorderRadius &) const noexcept = default;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const BorderRadius &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Horizontal;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Vertical;
-    }
-  }
 }
 
 namespace krys::web::css::traits
 {
+  /// @brief As its horizontal radii, then its vertical ones.
+  template <>
+  struct Shape<specified::BorderRadius>
+      : TupleShape<&specified::BorderRadius::Horizontal, &specified::BorderRadius::Vertical>
+  {
+  };
+
   template <>
   struct Parse<specified::BorderRadius>
   {
@@ -102,5 +96,3 @@ namespace krys::web::css::traits
                                                              const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BorderRadius, 2)

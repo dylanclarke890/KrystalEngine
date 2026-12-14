@@ -1,22 +1,22 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageOutset.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageRepeat.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
   // <'border-image'> = <'border-image-source'> || <'border-image-slice'> [ / <'border-image-width'> |
   //                    / <'border-image-width'>? / <'border-image-outset'> ]? || <'border-image-repeat'>
-  // https://drafts.csswg.org/css-backgrounds/#propdef-border-image
-  /// @brief Also `mask-border`'s value. Each part is null when it's left out; a width or outset needs a
-  /// slice.
+  // https://drafts.csswg.org/css-borders-4/#propdef-border-image
+  /// @brief The parts of the `border-image` and `mask-border` shorthands, which parsing them gives. Each is
+  /// null when it's left out; a width or outset needs a slice.
   struct BorderImage
   {
     Maybe<ImageOrNone> Source;
@@ -27,31 +27,6 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD bool operator==(const BorderImage &) const noexcept = default;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const BorderImage &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Source;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Slice;
-    }
-    else if constexpr (I == 2)
-    {
-      return value.Width;
-    }
-    else if constexpr (I == 3)
-    {
-      return value.Outset;
-    }
-    else if constexpr (I == 4)
-    {
-      return value.Repeat;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -64,5 +39,3 @@ namespace krys::web::css::traits
     void operator()(StringBuilder &builder, const specified::BorderImage &value) noexcept;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BorderImage, 5)

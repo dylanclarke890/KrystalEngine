@@ -86,13 +86,16 @@ namespace krys::web::css::traits
     ToComputed<computed::SingleBoxShadow>::operator()(const specified::SingleBoxShadow &value,
                                                       const StyleBuilderState &state) noexcept
   {
+    const auto &lengths = value.Lengths();
+    const auto &blurAndSpread = lengths.BlurAndSpread();
     return {
-      .Color = value.Color ? css::ToComputed<computed::Color>(*value.Color, state)
-                           : computed::Color::GetCurrentColor(),
-      .Location = css::ToComputed<SpaceSeparated<XAndY<computed::Length<All>>>>(value.Location, state),
-      .Blur = value.Blur ? css::ToComputed(*value.Blur, state) : 0_css_px,
-      .Spread = value.Spread ? css::ToComputed(*value.Spread, state) : 0_css_px,
-      .Inset = value.Inset,
+      .Color = value.Color() ? css::ToComputed<computed::Color>(*value.Color(), state)
+                             : computed::Color::GetCurrentColor(),
+      .Location = {css::ToComputed(lengths.X(), state), css::ToComputed(lengths.Y(), state)},
+      .Blur = blurAndSpread ? css::ToComputed(blurAndSpread->Blur(), state) : 0_css_px,
+      .Spread = blurAndSpread && blurAndSpread->Spread() ? css::ToComputed(*blurAndSpread->Spread(), state)
+                                                         : 0_css_px,
+      .Inset = value.Inset(),
     };
   }
 

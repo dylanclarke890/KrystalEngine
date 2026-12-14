@@ -27,7 +27,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Backgrounds/BackgroundsParsing.hpp"
 #include "Krystal.Web/Css/Borders/BordersParsing.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BorderImage.hpp"
+#include "Krystal.Web/Css/Borders/Specified/Internals/BorderImage.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"

@@ -2370,7 +2370,7 @@
         "computed-style-storage-container": "physical-group",
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BorderRadiusValue",
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",
@@ -2398,7 +2398,7 @@
         "computed-style-storage-container": "physical-group",
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BorderRadiusValue",
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",
@@ -2514,7 +2514,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",
@@ -2531,7 +2531,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",
@@ -3134,7 +3134,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",
@@ -3151,7 +3151,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",
@@ -3235,7 +3235,7 @@
         "computed-style-storage-container": "physical-group",
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BorderRadiusValue",
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",
@@ -3263,7 +3263,7 @@
         "computed-style-storage-container": "physical-group",
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BorderRadiusValue",
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",

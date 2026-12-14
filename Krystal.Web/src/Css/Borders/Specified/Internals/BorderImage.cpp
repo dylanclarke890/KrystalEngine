@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Borders/Specified/BorderImage.hpp"
+﻿#include "Krystal.Web/Css/Borders/Specified/Internals/BorderImage.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 

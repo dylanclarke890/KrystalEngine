@@ -24,12 +24,12 @@
  */
 
 #include "Krystal.Web/Css/Borders/BordersParsing.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BorderImage.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageOutset.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageRepeat.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
+#include "Krystal.Web/Css/Borders/Specified/Internals/BorderImage.hpp"
+#include "Krystal.Web/Css/Borders/Specified/Types/BorderRadius.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"

@@ -1,12 +1,12 @@
 ﻿#include "Krystal.Web/Css/Borders/BordersParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BorderImage.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageOutset.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageRepeat.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp"
+#include "Krystal.Web/Css/Borders/Specified/Internals/BorderImage.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
@@ -75,7 +75,8 @@ namespace krys::web::css::parse_property::tests
     CHECK(ParseToText<specified::BoxShadow>(u8"1px 2px, 3px 4px blue") == "1px 2px, blue 3px 4px");
 
     CHECK(ParseToText<specified::BoxShadow>(u8"1px") == "<null>");
-    CHECK(ParseToText<specified::BoxShadow>(u8"1px 2px -3px") == "<null>");
+    // A negative blur isn't one, so it's left over, and the declaration is invalid.
+    CHECK(ParseToText<specified::BoxShadow>(u8"1px 2px -3px") == "<partial>");
     CHECK(ParseToText<specified::BoxShadow>(u8"red red 1px 2px") == "<null>");
   }
 }

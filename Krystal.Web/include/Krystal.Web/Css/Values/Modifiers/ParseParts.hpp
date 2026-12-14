@@ -94,9 +94,9 @@ namespace krys::web::css::traits
         {
           return true;
         }
-        if (auto value = css::Parse<typename TPart::value_type>(tokens, state, options))
+        if (auto value = css::Parse<OptionalValueType<TPart>>(tokens, state, options))
         {
-          part->emplace(krys::move(*value));
+          *part = TPart {krys::move(*value)};
           return true;
         }
         // Nothing promised a value if there's only a space before it.
