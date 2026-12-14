@@ -58,6 +58,10 @@ namespace krys::web::css
   template <typename T, typename TTraits>
   constexpr inline bool TreatAsOptionalLike<Markable<T, TTraits>> = true;
 
+  /// @brief The value an optional-like @p T holds when it isn't missing.
+  template <OptionalLike T>
+  using OptionalValueType = remove_cvref_t<decltype(*std::declval<const T &>())>;
+
   namespace traits
   {
     /// @brief Nothing, if it's missing.

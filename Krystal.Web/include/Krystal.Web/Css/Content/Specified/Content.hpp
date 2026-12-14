@@ -5,14 +5,16 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleName.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
+#include "Krystal.Web/Css/Lists/Specified/CounterName.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Attr.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -25,14 +27,19 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-lists-3/#funcdef-counter
   /// @brief The default style (`decimal`) is left out.
   // FIXME: Hold symbols() once <counter-style> supports it.
-  using CounterFunction =
-    FunctionNotation<KeywordId::Counter, CommaSeparated<Tuple<CustomIdentifier, Maybe<CustomIdentifier>>>>;
+  struct CounterFunction
+      : Function<keywords::Counter, CommaSeparated<Tuple<CounterName, Maybe<CounterStyleName>>>>
+  {
+  };
 
   // <counters()> = counters( <counter-name>, <string>, <counter-style>? )
   // https://drafts.csswg.org/css-lists-3/#funcdef-counters
-  using CountersFunction =
-    FunctionNotation<KeywordId::Counters,
-                     CommaSeparated<Tuple<CustomIdentifier, CSSOMStringAtom, Maybe<CustomIdentifier>>>>;
+  /// @brief The default style (`decimal`) is left out.
+  struct CountersFunction
+      : Function<keywords::Counters,
+                 CommaSeparated<Tuple<CounterName, CSSOMStringAtom, Maybe<CounterStyleName>>>>
+  {
+  };
 
   // FIXME: Support `contents`, <leader()> and <target>.
   using ContentItem =
@@ -74,6 +81,22 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  /// @brief As its function, without the default style.
+  template <>
+  struct Parse<specified::CounterFunction>
+  {
+    KRYS_NODISCARD Maybe<specified::CounterFunction> operator()(TokenRange &, PropertyParserState &,
+                                                                const NumberParsingOptions &) noexcept;
+  };
+
+  /// @brief As its function, without the default style.
+  template <>
+  struct Parse<specified::CountersFunction>
+  {
+    KRYS_NODISCARD Maybe<specified::CountersFunction> operator()(TokenRange &, PropertyParserState &,
+                                                                 const NumberParsingOptions &) noexcept;
+  };
+
   template <>
   struct Parse<specified::Content>
   {

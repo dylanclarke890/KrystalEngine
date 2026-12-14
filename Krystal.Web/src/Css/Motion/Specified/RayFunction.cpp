@@ -23,37 +23,24 @@
  */
 
 #include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 
 namespace krys::web::css::traits
 {
-  void Serialise<specified::Ray>::operator()(StringBuilder &builder, const specified::Ray &value) noexcept
+  Maybe<specified::RayParameters>
+    Parse<specified::RayParameters>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                const NumberParsingOptions &options) noexcept
   {
-    // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
-    // https://drafts.csswg.org/motion-1/#ray-function
-
-    css::Serialise(builder, value.Angle);
-
-    if (value.Size != specified::RaySize::ClosestSide)
+    using Parameters = specified::RayParameters;
+    auto value =
+      specified::detail::ParseAllOf<Parameters, SpecializationBase<Parameters, specified::AllOf>> {}(
+        tokens, state, options);
+    // The default size (`closest-side`) is left out.
+    if (value && value->Size() == specified::RaySize::ClosestSide)
     {
-      builder.Append(u8' ');
-      css::Serialise(builder, value.Size);
+      return Parameters {value->Angle(), null, value->Contain(), value->Position()};
     }
-
-    if (value.Contain)
-    {
-      builder.Append(u8' ');
-      css::Serialise(builder, *value.Contain);
-    }
-
-    if (value.Position)
-    {
-      builder.Append(u8' ');
-      builder.Append(ToLower(KeywordId::At));
-      builder.Append(u8' ');
-      css::Serialise(builder, *value.Position);
-    }
+    return value;
   }
 }

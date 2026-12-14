@@ -24,59 +24,72 @@
 
 #pragma once
 
-#include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Motion/Generic/RaySize.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/AllOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::specified
 {
   using RaySize = css::RaySize;
 
-  // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
-  // https://drafts.csswg.org/motion-1/#ray-function
-  struct Ray
+  /// @brief `at <position>`: where a ray starts.
+  struct RayPosition : Sequence<keywords::At, specified::Position>
   {
-    specified::Angle<> Angle;
-    RaySize Size;
-    Maybe<keywords::Contain> Contain;
-    Maybe<specified::Position> Position;
+    using Sequence::Sequence;
 
-    KRYS_NODISCARD bool operator==(const Ray &) const noexcept = default;
+    KRYS_NODISCARD const specified::Position &Position() const noexcept
+    {
+      return Get<1>();
+    }
   };
 
-  using RayFunction = FunctionNotation<KeywordId::Ray, Ray>;
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Ray &value) noexcept
+  /// @brief `<angle> && <ray-size>? && contain? && [at <position>]?`, without the default size
+  /// (`closest-side`).
+  struct RayParameters : AllOf<Angle<>, Maybe<RaySize>, Maybe<keywords::Contain>, Maybe<RayPosition>>
   {
-    if constexpr (!I)
+    using AllOf::AllOf;
+
+    KRYS_NODISCARD const specified::Angle<> &Angle() const noexcept
     {
-      return value.Angle;
+      return Get<0>();
     }
-    else if constexpr (I == 1)
+
+    KRYS_NODISCARD const Maybe<RaySize> &Size() const noexcept
     {
-      return value.Size;
+      return Get<1>();
     }
-    else if constexpr (I == 2)
+
+    KRYS_NODISCARD const Maybe<keywords::Contain> &Contain() const noexcept
     {
-      return value.Contain;
+      return Get<2>();
     }
-    else if constexpr (I == 3)
+
+    KRYS_NODISCARD const Maybe<RayPosition> &Position() const noexcept
     {
-      return value.Position;
+      return Get<3>();
     }
-  }
+  };
+
+  // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
+  // https://drafts.csswg.org/motion-1/#ray-function
+  struct RayFunction : Function<keywords::Ray, RayParameters>
+  {
+  };
 }
 
 namespace krys::web::css::traits
 {
   template <>
-  struct Serialise<specified::Ray>
+  struct Parse<specified::RayParameters>
   {
-    void operator()(StringBuilder &builder, const specified::Ray &value) noexcept;
+    KRYS_NODISCARD Maybe<specified::RayParameters> operator()(TokenRange &, PropertyParserState &,
+                                                              const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Ray, 4)

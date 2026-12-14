@@ -8,6 +8,7 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
@@ -42,7 +43,12 @@ namespace krys::web::css
     template <typename T>
     KRYS_NODISCARD KeywordId TypedKeyword(const T &value) noexcept
     {
-      if constexpr (requires { value.Keyword(); })
+      if constexpr (DerivedFromSpecializationOf<T, specified::Function>)
+      {
+        // A function isn't a keyword, even when its only argument is.
+        return KeywordId::Invalid;
+      }
+      else if constexpr (requires { value.Keyword(); })
       {
         auto keyword = value.Keyword();
         return keyword ? keyword->Value : KeywordId::Invalid;

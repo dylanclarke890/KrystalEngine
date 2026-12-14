@@ -25,7 +25,6 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
@@ -33,7 +32,6 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include <cstddef>
 #include <type_traits>
@@ -41,8 +39,7 @@
 
 namespace krys::web::css
 {
-  /// @brief The function @p C with its parameters. A function with a grammar of its own is a strong type
-  /// derived from it, `struct X : FunctionNotation<...> {};`, which is parsed and serialised as it is.
+  /// @brief The function @p C with its parameters.
   template <KeywordId C, typename T>
   struct FunctionNotation
   {
@@ -92,24 +89,6 @@ namespace krys::web::css
 
   template <KeywordId C, typename T>
   constexpr inline bool TreatAsTupleLike<FunctionNotation<C, T>> = true;
-
-  namespace detail
-  {
-    template <KeywordId C, typename T>
-    FunctionNotation<C, T> FunctionNotationBaseOf(const FunctionNotation<C, T> &);
-  }
-
-  /// @brief A `FunctionNotation`, or a type derived from one.
-  template <typename T>
-  concept FunctionNotationOrDerived = requires(const T &value) { detail::FunctionNotationBaseOf(value); };
-
-  /// @brief The `FunctionNotation` that @p T is, or derives from.
-  template <FunctionNotationOrDerived T>
-  using FunctionNotationBase = decltype(detail::FunctionNotationBaseOf(std::declval<const T &>()));
-
-  /// @brief A strong type derived from a `FunctionNotation`.
-  template <typename T>
-  concept DerivedFromFunctionNotation = FunctionNotationOrDerived<T> && !SameType<T, FunctionNotationBase<T>>;
 }
 
 namespace krys::web::css::traits
@@ -149,33 +128,6 @@ namespace krys::web::css::traits
       css::Serialise(builder, value.Parameters, std::forward<TContext>(context)...);
       builder.Append(u8')');
     }
-  };
-}
-
-namespace krys::web::css::traits
-{
-  template <DerivedFromFunctionNotation T>
-  struct Shape<T> : SingleValueTuple<&FunctionNotationBase<T>::Parameters>
-  {
-  };
-
-  /// @brief As the function it derives from.
-  template <DerivedFromFunctionNotation T>
-  struct Parse<T>
-  {
-    KRYS_NODISCARD Maybe<T> operator()(TokenRange &tokens, PropertyParserState &state,
-                                       const NumberParsingOptions &options) noexcept
-    {
-      auto function = css::Parse<FunctionNotationBase<T>>(tokens, state, options);
-      return function ? Maybe<T> {T {krys::move(*function)}} : null;
-    }
-  };
-
-  /// @brief As the function it derives from.
-  template <typename T>
-  requires TupleLike<T> && DerivedFromFunctionNotation<T>
-  struct Serialise<T> : Serialise<FunctionNotationBase<T>>
-  {
   };
 }
 

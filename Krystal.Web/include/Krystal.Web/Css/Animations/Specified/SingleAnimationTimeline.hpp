@@ -7,9 +7,9 @@
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -24,7 +24,7 @@ namespace krys::web::css::specified
     using OneOf::OneOf;
   };
 
-  /// @brief `[ <scroller> || <axis> ]?`, without the default scroller (`nearest`) and axis (`block`).
+  /// @brief `<scroller> || <axis>`, without the default scroller (`nearest`) and axis (`block`).
   struct ScrollFunctionParameters : AnyOf<Scroller, ScrollTimelineAxis>
   {
     using AnyOf::AnyOf;
@@ -32,11 +32,11 @@ namespace krys::web::css::specified
 
   // <scroll()> = scroll( [ <scroller> || <axis> ]? )
   // https://drafts.csswg.org/scroll-animations-1/#funcdef-scroll
-  struct ScrollFunction : FunctionNotation<KeywordId::Scroll, ScrollFunctionParameters>
+  struct ScrollFunction : Function<keywords::Scroll, Maybe<ScrollFunctionParameters>>
   {
   };
 
-  /// @brief `[ <axis> || <'view-timeline-inset'> ]?`, without the default axis (`block`) and insets (`auto`).
+  /// @brief `<axis> || <'view-timeline-inset'>`, without the default axis (`block`) and insets (`auto`).
   struct ViewFunctionParameters : AnyOf<ScrollTimelineAxis, SingleViewTimelineInset>
   {
     using AnyOf::AnyOf;
@@ -44,7 +44,7 @@ namespace krys::web::css::specified
 
   // <view()> = view( [ <axis> || <'view-timeline-inset'> ]? )
   // https://drafts.csswg.org/scroll-animations-1/#funcdef-view
-  struct ViewFunction : FunctionNotation<KeywordId::View, ViewFunctionParameters>
+  struct ViewFunction : Function<keywords::View, Maybe<ViewFunctionParameters>>
   {
   };
 

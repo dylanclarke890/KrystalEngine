@@ -1533,6 +1533,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Calc/Value.hpp
   include/Krystal.Web/Css/Values/Specified/Combinators/AllOf.hpp
   include/Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp
+  include/Krystal.Web/Css/Values/Specified/Combinators/Function.hpp
   include/Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp
   include/Krystal.Web/Css/Values/Specified/Combinators/Parts.hpp
   include/Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp

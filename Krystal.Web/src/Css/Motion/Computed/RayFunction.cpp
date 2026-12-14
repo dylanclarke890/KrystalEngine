@@ -26,10 +26,25 @@
 #include "Krystal.Web/Css/Motion/Computed/RayFunction.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Position.hpp"
 
 namespace krys::web::css::traits
 {
+  computed::Ray ToComputed<computed::Ray>::operator()(const specified::RayParameters &value,
+                                                      const StyleBuilderState &state) noexcept
+  {
+    return computed::Ray {
+      .Angle = css::ToComputed<computed::Angle<>>(value.Angle(), state),
+      .Size = value.Size().value_or(RaySize::ClosestSide),
+      .Contain = value.Contain(),
+      .Position = value.Position() ? Maybe<computed::Position> {css::ToComputed<computed::Position>(
+                                       value.Position()->Position(), state)}
+                                   : null,
+    };
+  }
+
   void Serialise<computed::Ray>::operator()(StringBuilder &builder, const computed::Ray &value) noexcept
   {
     // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )

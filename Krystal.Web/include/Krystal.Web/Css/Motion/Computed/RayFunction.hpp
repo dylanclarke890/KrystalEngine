@@ -33,6 +33,7 @@
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 
 namespace krys::web::css::computed
 {
@@ -74,8 +75,20 @@ namespace krys::web::css::computed
   }
 }
 
+namespace krys::web::css::specified
+{
+  struct RayParameters;
+}
+
 namespace krys::web::css::traits
 {
+  template <>
+  struct ToComputed<computed::Ray>
+  {
+    KRYS_NODISCARD computed::Ray operator()(const specified::RayParameters &,
+                                            const StyleBuilderState &) noexcept;
+  };
+
   template <>
   struct Serialise<computed::Ray>
   {

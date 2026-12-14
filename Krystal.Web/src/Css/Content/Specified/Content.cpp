@@ -24,7 +24,6 @@
  */
 
 #include "Krystal.Web/Css/Content/Specified/Content.hpp"
-#include "Krystal.Web/Css/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterName.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
@@ -39,64 +38,6 @@
 
 namespace krys::web::css::parse_property
 {
-  /// @brief Consumes the style after a `counter()` or `counters()`'s other arguments, if any.
-  /// @return Whether @p args is valid.
-  KRYS_NODISCARD static bool ConsumeOptionalCounterStyle(TokenRange &args, PropertyParserState &state,
-                                                         Maybe<CustomIdentifier> &style) noexcept
-  {
-    if (ConsumeComma(args))
-    {
-      style = ConsumeCounterStyle(args, state);
-      if (!style)
-      {
-        return false;
-      }
-      if (style->Value == ToString(KeywordId::Decimal))
-      {
-        style = null;
-      }
-    }
-    return args.IsAtEnd();
-  }
-
-  KRYS_NODISCARD static Maybe<specified::CounterFunction>
-    ConsumeCounterFunction(TokenRange args, PropertyParserState &state) noexcept
-  {
-    // counter() = counter( <counter-name>, <counter-style>? )
-    // https://drafts.csswg.org/css-lists-3/#funcdef-counter
-    auto name = Parse<specified::CounterName>(args, state);
-    Maybe<CustomIdentifier> style;
-    if (!name || !ConsumeOptionalCounterStyle(args, state, style))
-    {
-      return null;
-    }
-    return specified::CounterFunction {.Parameters = {krys::move(*name), krys::move(style)}};
-  }
-
-  KRYS_NODISCARD static Maybe<specified::CountersFunction>
-    ConsumeCountersFunction(TokenRange args, PropertyParserState &state) noexcept
-  {
-    // counters() = counters( <counter-name>, <string>, <counter-style>? )
-    // https://drafts.csswg.org/css-lists-3/#funcdef-counters
-    auto name = Parse<specified::CounterName>(args, state);
-    if (!name || !ConsumeComma(args))
-    {
-      return null;
-    }
-    auto separator = Parse<CSSOMStringAtom>(args, state);
-    if (!separator)
-    {
-      return null;
-    }
-    Maybe<CustomIdentifier> style;
-    if (!ConsumeOptionalCounterStyle(args, state, style))
-    {
-      return null;
-    }
-    return specified::CountersFunction {
-      .Parameters = {krys::move(*name), krys::move(*separator), krys::move(style)}};
-  }
-
   KRYS_NODISCARD static Maybe<specified::ContentItem> ConsumeContentItem(TokenRange &tokens,
                                                                          PropertyParserState &state) noexcept
   {
@@ -115,15 +56,13 @@ namespace krys::web::css::parse_property
     {
       return krys::SwitchOn(*quote, [](auto keyword) { return ContentItem {keyword}; });
     }
-    if (tokens.Peek().FunctionId() == KeywordId::Counter)
+    if (auto counter = Parse<specified::CounterFunction>(tokens, state))
     {
-      auto counter = ConsumeCounterFunction(ConsumeFunction(tokens), state);
-      return counter ? Maybe<ContentItem> {krys::move(*counter)} : null;
+      return krys::move(*counter);
     }
-    if (tokens.Peek().FunctionId() == KeywordId::Counters)
+    if (auto counters = Parse<specified::CountersFunction>(tokens, state))
     {
-      auto counters = ConsumeCountersFunction(ConsumeFunction(tokens), state);
-      return counters ? Maybe<ContentItem> {krys::move(*counters)} : null;
+      return krys::move(*counters);
     }
     auto image = ConsumeImage(tokens, state);
     return image ? Maybe<ContentItem> {krys::move(*image)} : null;
@@ -132,6 +71,40 @@ namespace krys::web::css::parse_property
 
 namespace krys::web::css::traits
 {
+  /// @brief @p function as parsed as the function it derives from, without the style @p TStyle that is the
+  /// default.
+  template <typename T, size_t TStyle>
+  KRYS_NODISCARD static Maybe<T>
+    ParseCounterFunctionWithoutDefaultStyle(TokenRange &tokens, PropertyParserState &state,
+                                            const NumberParsingOptions &options) noexcept
+  {
+    auto function = css::Parse<SpecializationBase<T, specified::Function>>(tokens, state, options);
+    if (!function)
+    {
+      return null;
+    }
+    auto &style = std::get<TStyle>(*function->Parameters);
+    if (style && style->Value == ToString(KeywordId::Decimal))
+    {
+      style = null;
+    }
+    return T {krys::move(*function)};
+  }
+
+  Maybe<specified::CounterFunction>
+    Parse<specified::CounterFunction>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                  const NumberParsingOptions &options) noexcept
+  {
+    return ParseCounterFunctionWithoutDefaultStyle<specified::CounterFunction, 1uz>(tokens, state, options);
+  }
+
+  Maybe<specified::CountersFunction>
+    Parse<specified::CountersFunction>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                   const NumberParsingOptions &options) noexcept
+  {
+    return ParseCounterFunctionWithoutDefaultStyle<specified::CountersFunction, 2uz>(tokens, state, options);
+  }
+
   Maybe<specified::Content> Parse<specified::Content>::operator()(TokenRange &tokens,
                                                                   PropertyParserState &state,
                                                                   const NumberParsingOptions &) noexcept

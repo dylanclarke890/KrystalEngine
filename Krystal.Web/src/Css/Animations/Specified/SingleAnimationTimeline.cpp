@@ -27,7 +27,6 @@
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -37,13 +36,20 @@ namespace krys::web::css::traits
 {
   Maybe<specified::ScrollFunctionParameters>
     Parse<specified::ScrollFunctionParameters>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                           const NumberParsingOptions &) noexcept
+                                                           const NumberParsingOptions &options) noexcept
   {
-    // Neither is needed.
-    Maybe<specified::Scroller> scroller;
-    Maybe<specified::ScrollTimelineAxis> axis;
-    (void)parse_property::ConsumeAnyOrder(tokens, state, scroller, axis);
+    using Parameters = specified::ScrollFunctionParameters;
+    auto value =
+      specified::detail::ParseAnyOf<Parameters, SpecializationBase<Parameters, specified::AnyOf>> {}(
+        tokens, state, options);
+    if (!value)
+    {
+      return null;
+    }
 
+    // The default scroller (`nearest`) and axis (`block`) are left out.
+    auto scroller = value->Get<specified::Scroller>();
+    auto axis = value->Get<specified::ScrollTimelineAxis>();
     if (scroller && HoldsAlternative<keywords::Nearest>(*scroller))
     {
       scroller = null;
@@ -52,18 +58,25 @@ namespace krys::web::css::traits
     {
       axis = null;
     }
-    return specified::ScrollFunctionParameters {krys::move(scroller), krys::move(axis)};
+    return Parameters {krys::move(scroller), krys::move(axis)};
   }
 
   Maybe<specified::ViewFunctionParameters>
     Parse<specified::ViewFunctionParameters>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                         const NumberParsingOptions &) noexcept
+                                                         const NumberParsingOptions &options) noexcept
   {
-    // Neither is needed.
-    Maybe<specified::ScrollTimelineAxis> axis;
-    Maybe<specified::SingleViewTimelineInset> insets;
-    (void)parse_property::ConsumeAnyOrder(tokens, state, axis, insets);
+    using Parameters = specified::ViewFunctionParameters;
+    auto value =
+      specified::detail::ParseAnyOf<Parameters, SpecializationBase<Parameters, specified::AnyOf>> {}(
+        tokens, state, options);
+    if (!value)
+    {
+      return null;
+    }
 
+    // The default axis (`block`) and insets (`auto`) are left out.
+    auto axis = value->Get<specified::ScrollTimelineAxis>();
+    auto insets = value->Get<specified::SingleViewTimelineInset>();
     if (axis && HoldsAlternative<keywords::Block>(*axis))
     {
       axis = null;
@@ -72,6 +85,6 @@ namespace krys::web::css::traits
     {
       insets = null;
     }
-    return specified::ViewFunctionParameters {krys::move(axis), krys::move(insets)};
+    return Parameters {krys::move(axis), krys::move(insets)};
   }
 }

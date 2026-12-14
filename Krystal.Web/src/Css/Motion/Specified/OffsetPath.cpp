@@ -35,95 +35,6 @@
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
-namespace krys::web::css::parse_property
-{
-  KRYS_NODISCARD static Maybe<specified::RayFunction> ConsumeRayFunction(TokenRange &tokens,
-                                                                         PropertyParserState &state) noexcept
-  {
-    // ray( <angle> && <ray-size>? && contain? && [at <position>]? )
-    // <ray-size> = closest-side | closest-corner | farthest-side | farthest-corner | sides
-    // https://drafts.csswg.org/motion-1/#ray-function
-
-    if (tokens.Peek().Type() != TokenType::Function || tokens.Peek().FunctionId() != KeywordId::Ray)
-    {
-      return {};
-    }
-
-    auto copy = tokens;
-    auto args = ConsumeFunction(copy);
-
-    Maybe<specified::Angle<>> angle;
-    Maybe<specified::RaySize> size;
-    Maybe<keywords::Contain> contain;
-    Maybe<specified::Position> position;
-
-    auto ConsumeAngle = [&] -> bool
-    {
-      if (angle)
-      {
-        return false;
-      }
-
-      angle = Parse<specified::Angle<>>(args, state);
-      return angle.has_value();
-    };
-
-    auto ConsumeSize = [&] -> bool
-    {
-      if (size)
-      {
-        return false;
-      }
-
-      size = Parse<specified::RaySize>(args, state);
-      return size.has_value();
-    };
-
-    auto ConsumeContain = [&] -> bool
-    {
-      if (contain || !ConsumeIdent<KeywordId::Contain>(args).has_value())
-      {
-        return false;
-      }
-
-      contain = keywords::Contain {};
-      return true;
-    };
-
-    auto ConsumeAtPosition = [&] -> bool
-    {
-      if (position || !ConsumeIdent<KeywordId::At>(args).has_value())
-      {
-        return false;
-      }
-
-      position = Parse<specified::Position>(args, state);
-      return position.has_value();
-    };
-
-    while (!args.IsAtEnd())
-    {
-      if (ConsumeAngle() || ConsumeSize() || ConsumeContain() || ConsumeAtPosition())
-      {
-        continue;
-      }
-
-      return {};
-    }
-
-    // The <angle> argument is the only one that is required.
-    if (!angle)
-    {
-      return {};
-    }
-
-    tokens = copy;
-    return specified::RayFunction {
-      .Parameters = specified::Ray {krys::move(*angle), size.value_or(specified::RaySize::ClosestSide),
-                                    krys::move(contain), krys::move(position)}};
-  }
-}
-
 namespace krys::web::css::traits
 {
   Maybe<specified::OffsetPath> Parse<specified::OffsetPath>::operator()(TokenRange &tokens,
@@ -150,7 +61,7 @@ namespace krys::web::css::traits
     {
       if (!path)
       {
-        if (auto ray = parse_property::ConsumeRayFunction(copy, state))
+        if (auto ray = css::Parse<specified::RayFunction>(copy, state))
         {
           path = PathAndBox::Kind {krys::move(*ray)};
           continue;

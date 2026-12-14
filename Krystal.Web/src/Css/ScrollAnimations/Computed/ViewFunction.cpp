@@ -35,8 +35,9 @@ namespace krys::web::css
   computed::ViewFunction ToComputedViewFunction(const specified::ViewFunction &value,
                                                 const StyleBuilderState &state) noexcept
   {
-    const auto &axis = value->Get<specified::ScrollTimelineAxis>();
-    const auto &insets = value->Get<specified::SingleViewTimelineInset>();
+    const auto &parameters = value.Parameters;
+    auto axis = parameters ? parameters->Get<specified::ScrollTimelineAxis>() : null;
+    auto insets = parameters ? parameters->Get<specified::SingleViewTimelineInset>() : null;
     return computed::ViewFunction {computed::ViewFunctionParameters {
       .Axis = axis ? ToComputed<ScrollAxis>(*axis) : ScrollAxis::Block,
       .Insets =
