@@ -15,6 +15,11 @@ namespace krys::web::css::tests
     SECTION("IsListValuedProperty")
     {
       CHECK(IsListValuedProperty(PropertyId::BackgroundImage));
+      CHECK(IsListValuedProperty(PropertyId::MaskImage));
+      CHECK(IsListValuedProperty(PropertyId::TransitionProperty));
+      CHECK(IsListValuedProperty(PropertyId::ScrollTimelineName));
+      CHECK(IsListValuedProperty(PropertyId::ViewTimelineInset));
+      CHECK(ListValuedPropertySeparator(PropertyId::BackgroundSize) == ValueSeparator::Comma);
       CHECK(IsListValuedProperty(PropertyId::Custom));
       CHECK_FALSE(IsListValuedProperty(PropertyId::Color));
     }

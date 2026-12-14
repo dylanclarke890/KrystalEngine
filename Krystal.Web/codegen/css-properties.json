@@ -1445,6 +1445,7 @@
           "MiscData",
           "Animations"
         ],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleAnimationComposition, 0>>>"
       },
       "specification": {
@@ -1681,6 +1682,7 @@
           "MiscData",
           "Animations"
         ],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleAnimationTimeline, 0>>>"
       },
       "specification": {
@@ -1836,7 +1838,7 @@
           "BackgroundData",
           "Background"
         ],
-        "separator": " ",
+        "separator": ",",
         "disables-native-appearance": true,
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::BackgroundClip, 0>>>"
       },
@@ -1879,7 +1881,7 @@
         ],
         "disables-native-appearance": true,
         "medium-priority": true,
-        "separator": " ",
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::ImageOrNone, 0>>>"
       },
       "specification": {
@@ -1902,7 +1904,7 @@
           "Background"
         ],
         "disables-native-appearance": true,
-        "separator": " ",
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::BackgroundOrigin, 0>>>"
       },
       "specification": {
@@ -1936,6 +1938,7 @@
           "Background"
         ],
         "disables-native-appearance": true,
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::PositionX, 0>>>"
       },
       "specification": {
@@ -1956,6 +1959,7 @@
           "Background"
         ],
         "disables-native-appearance": true,
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::PositionY, 0>>>"
       },
       "specification": {
@@ -1983,6 +1987,7 @@
           "BackgroundData",
           "Background"
         ],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::RepeatStyle, 0>>>"
       },
       "specification": {
@@ -2004,7 +2009,7 @@
           "Background"
         ],
         "disables-native-appearance": true,
-        "separator": " ",
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::BackgroundSize, 0>>>"
       },
       "specification": {
@@ -5221,6 +5226,7 @@
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskClip, 0>>>"
       },
       "specification": {
@@ -5237,6 +5243,7 @@
         "coordinated-value-list-property-item-type": "css::computed::MaskComposite",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskComposite, 0>>>"
       },
       "specification": {
@@ -5254,6 +5261,7 @@
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "medium-priority": true,
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::ImageOrNone, 0>>>"
       },
       "specification": {
@@ -5270,6 +5278,7 @@
         "coordinated-value-list-property-item-type": "css::computed::MaskMode",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskMode, 0>>>"
       },
       "specification": {
@@ -5302,6 +5311,7 @@
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskOrigin, 0>>>"
       },
       "specification": {
@@ -5328,6 +5338,7 @@
         "coordinated-value-list-property-item-type": "css::computed::PositionX",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::PositionX, 0>>>"
       },
       "specification": {
@@ -5344,6 +5355,7 @@
         "coordinated-value-list-property-item-type": "css::computed::PositionY",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::PositionY, 0>>>"
       },
       "specification": {
@@ -5367,6 +5379,7 @@
         "coordinated-value-list-property-item-type": "css::computed::RepeatStyle",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::RepeatStyle, 0>>>"
       },
       "specification": {
@@ -5383,6 +5396,7 @@
         "coordinated-value-list-property-item-type": "css::computed::BackgroundSize",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskSize, 0>>>"
       },
       "specification": {
@@ -7295,6 +7309,7 @@
           "MiscData",
           "Transitions"
         ],
+        "separator": ",",
         "parser-function": "ConsumeTransitionProperty"
       },
       "specification": {
@@ -7323,6 +7338,7 @@
           "MiscData",
           "Transitions"
         ],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::EasingFunction, 0>>>"
       },
       "specification": {
@@ -10009,6 +10025,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ProgressTimelineAxes",
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::ScrollTimelineAxis, 0>>>"
       },
       "specification": {
@@ -10025,6 +10042,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ProgressTimelineNames",
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleScrollTimelineName, 0>>>"
       },
       "specification": {
@@ -10163,6 +10181,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ProgressTimelineAxes",
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::ScrollTimelineAxis, 0>>>"
       },
       "specification": {
@@ -10180,6 +10199,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ViewTimelineInset",
+        "separator": ",",
         "parser-function": "Parse<css::specified::ViewTimelineInset>"
       },
       "specification": {
@@ -10196,6 +10216,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ProgressTimelineNames",
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleScrollTimelineName, 0>>>"
       },
       "specification": {
