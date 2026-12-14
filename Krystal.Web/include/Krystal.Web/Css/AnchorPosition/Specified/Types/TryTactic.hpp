@@ -4,6 +4,7 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/Types/TryTacticKeyword.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
@@ -66,6 +67,24 @@ namespace krys::web::css::traits
   {
     void operator()(ComputedStyleDependencies &, const specified::TryTactic &) noexcept
     {
+    }
+  };
+}
+
+namespace krys
+{
+  /// @brief Empty without flips, which a tactic always has.
+  template <>
+  struct MarkableTraits<web::css::specified::TryTactic>
+  {
+    KRYS_NODISCARD constexpr static bool IsEmptyValue(const web::css::specified::TryTactic &tactic) noexcept
+    {
+      return !tactic.Count;
+    }
+
+    KRYS_NODISCARD constexpr static web::css::specified::TryTactic EmptyValue() noexcept
+    {
+      return {};
     }
   };
 }

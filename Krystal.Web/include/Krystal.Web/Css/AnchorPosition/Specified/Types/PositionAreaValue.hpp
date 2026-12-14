@@ -41,6 +41,9 @@ namespace krys::web::css::specified
   //     [ self-start | center | self-end | span-self-start | span-self-end | span-all ]{1,2}
   //   ]
   // https://drafts.csswg.org/css-anchor-position-1/#typedef-position-area
+  // FIXME: The spec serialises in the grammar's order, with the logical keywords in their short forms (`start
+  // start`, not `block-start inline-start`); the areas' serialisers write the shortest form instead, leaving
+  // out `span-all` and a repeated keyword.
   struct PositionAreaValue
       : OneOf<AmbiguousArea, PhysicalArea, LogicalArea, SelfLogicalArea, SelfAmbiguousArea>
   {

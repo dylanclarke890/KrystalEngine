@@ -4,6 +4,7 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/AggregateTuple.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
@@ -28,15 +29,16 @@ namespace krys::web::css::specified
   {
     static_assert(sizeof...(Ts) >= 2uz, "An AnyOf has at least two parts.");
 
-    AggregateTuple<Maybe<Ts>...> Parts;
+    /// @brief Each part, if it was given: as a `Markable` when it has an empty value of its own.
+    AggregateTuple<CompactMaybe<Ts>...> Parts;
 
-    constexpr AnyOf(Maybe<Ts>... parts) noexcept : Parts {krys::move(parts)...}
+    constexpr AnyOf(CompactMaybe<Ts>... parts) noexcept : Parts {krys::move(parts)...}
     {
     }
 
     /// @brief The part that is a @p T, if it was given.
     template <SameAsAnyOf<Ts...> T>
-    KRYS_NODISCARD constexpr const Maybe<T> &Get() const noexcept
+    KRYS_NODISCARD constexpr const CompactMaybe<T> &Get() const noexcept
     {
       return get<detail::IndexOfPart<T, Ts...>()>(Parts);
     }

@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/Types/TryTactic.hpp"
 #include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
@@ -14,12 +14,12 @@ namespace krys::web::css::specified
   {
     using AnyOf::AnyOf;
 
-    KRYS_NODISCARD constexpr const Maybe<DashedIdentifier> &Rule() const noexcept
+    KRYS_NODISCARD constexpr const Markable<DashedIdentifier> &Rule() const noexcept
     {
       return Get<0>();
     }
 
-    KRYS_NODISCARD constexpr const Maybe<TryTactic> &Tactic() const noexcept
+    KRYS_NODISCARD constexpr const Markable<TryTactic> &Tactic() const noexcept
     {
       return Get<1>();
     }

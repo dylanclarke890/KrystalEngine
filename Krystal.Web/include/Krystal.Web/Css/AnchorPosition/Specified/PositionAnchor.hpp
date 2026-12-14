@@ -7,8 +7,9 @@
 namespace krys::web::css::specified
 {
   /// @brief The anchor a positioned box uses by default.
-  // <'position-anchor'> = auto | <anchor-name>, where <anchor-name> = <dashed-ident>
+  // <'position-anchor'> = normal | none | auto | <anchor-name> | match-parent
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-anchor
+  // FIXME: Take `normal`, `none` and `match-parent`.
   struct PositionAnchor : OneOf<keywords::Auto, DashedIdentifier>
   {
     using OneOf::OneOf;

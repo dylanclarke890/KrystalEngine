@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
@@ -35,5 +36,23 @@ namespace krys::web::css::traits
   template <>
   struct CollectDependencies<DashedIdentifier> : CollectDependencies<CustomIdentifier>
   {
+  };
+}
+
+namespace krys
+{
+  /// @brief As a `CustomIdentifier`: empty without an identifier.
+  template <>
+  struct MarkableTraits<web::css::DashedIdentifier>
+  {
+    KRYS_NODISCARD static bool IsEmptyValue(const web::css::DashedIdentifier &identifier) noexcept
+    {
+      return identifier.Value == null;
+    }
+
+    KRYS_NODISCARD static web::css::DashedIdentifier EmptyValue() noexcept
+    {
+      return {};
+    }
   };
 }
