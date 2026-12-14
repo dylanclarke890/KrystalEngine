@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Color/Computed/Opacity.hpp"
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
-#include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
+#include "Krystal.Web/Css/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"

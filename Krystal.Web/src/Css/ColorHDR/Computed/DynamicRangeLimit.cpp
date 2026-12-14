@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimitMix.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
-#include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
+#include "Krystal.Web/Css/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp"
@@ -107,10 +107,10 @@ namespace krys::web::css::traits
     return krys::SwitchOn(
       limit, [&]<KeywordId Id>(const Keyword<Id> &keyword) -> computed::DynamicRangeLimit
       { return computed::DynamicRangeLimit(keyword); },
-      [&](const specified::DynamicRangeLimitMixFunction &mix) -> computed::DynamicRangeLimit
+      [&](const Indirect<specified::DynamicRangeLimitMixFunction> &mix) -> computed::DynamicRangeLimit
       {
         return computed::Resolve(
-          css::ToComputed<computed::DynamicRangeLimitMixFunction>(mix, conversionData));
+          css::ToComputed<computed::DynamicRangeLimitMixFunction>(*mix, conversionData));
       });
   }
 

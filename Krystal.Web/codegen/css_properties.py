@@ -3568,7 +3568,7 @@ class GeneratePropertyParsing:
                 for_header="Krystal.Web/Css/Properties/PropertySpecified.hpp",
                 headers=[
                     "Krystal.Core/Containers/Array.hpp",
-                    "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp",
+                    "Krystal.Web/Css/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp",
                     "Krystal.Web/Css/CSSOM/PropertyValueVTableFor.hpp",
                     "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp",
                 ],

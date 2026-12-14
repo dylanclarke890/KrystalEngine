@@ -60,7 +60,9 @@ namespace krys::web::css::specified
   // <color> = <color-base> | currentColor | <system-color> | <contrast-color()> | <device-cmyk()> |
   //           <light-dark-color>
   // https://drafts.csswg.org/css-color-5/#typedef-color
-  // FIXME: Take device-cmyk(), alpha(), and color() with a custom color space (and @color-profile).
+  // FIXME: Take device-cmyk(), alpha(), and color() with a custom color space (and @color-profile); and
+  // css-color-hdr-1's ictcp(), jzazbz(), jzczhz(), hdr-color(), and rec2100-pq, rec2100-hlg and
+  // rec2100-linear in color().
   class Color
   {
     friend struct krys::MarkableTraits<Color>;

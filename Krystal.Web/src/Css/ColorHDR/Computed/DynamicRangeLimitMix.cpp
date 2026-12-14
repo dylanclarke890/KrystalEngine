@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimitMix.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimit.hpp"
-#include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
+#include "Krystal.Web/Css/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 
@@ -95,12 +95,12 @@ namespace krys::web::css::traits
     // 2. Let p1, ..., pN be the mixing percentages, normalized to sum to 100%.
 
     List<ComputedMixComponent> computedMixComponents;
-    computedMixComponents.reserve(mix.Value.Parameters.size());
-    for (const auto &componentCSS : mix.Value.Parameters)
+    computedMixComponents.reserve(mix.Parameters.size());
+    for (const auto &componentCSS : mix.Parameters)
     {
       computedMixComponents.push_back(
-        {css::ToComputed<computed::DynamicRangeLimit>(get<0>(componentCSS), conversionData),
-         css::ToComputed(get<1>(componentCSS), conversionData)});
+        {css::ToComputed<computed::DynamicRangeLimit>(componentCSS.Get<0>(), conversionData),
+         css::ToComputed(componentCSS.Get<1>(), conversionData)});
     }
 
     // If the percentages do not sum to 100%, scale all the mix percentages so they do, normalizing the

@@ -27,45 +27,26 @@
 
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/AllOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 
 namespace krys::web::css::specified
 {
-  // dynamic-range-limit-mix() =
-  //   dynamic-range-limit-mix( [ <'dynamic-range-limit'> && <percentage [0,100]> ]#{2,} )
-  // https://drafts.csswg.org/css-color-hdr/#dynamic-range-limit-mix
-  using DynamicRangeLimitMixPercentage = specified::Percentage<NumericRange {0, 100}>;
-  using DynamicRangeLimitMixComponent =
-    SpaceSeparated<Pair<DynamicRangeLimit, DynamicRangeLimitMixPercentage>>;
+  using DynamicRangeLimitMixPercentage = Percentage<NumericRange {0, 100}>;
+
+  // <'dynamic-range-limit'> && <percentage [0,100]>
+  using DynamicRangeLimitMixComponent = AllOf<DynamicRangeLimit, DynamicRangeLimitMixPercentage>;
+
   using DynamicRangeLimitMixParameters = CommaSeparated<SmallList<DynamicRangeLimitMixComponent, 0>>;
 
-  struct DynamicRangeLimitMixFunctionValue
+  // dynamic-range-limit-mix() = dynamic-range-limit-mix( [ <'dynamic-range-limit'> && <percentage [0,100]> ]#
+  // )
+  // https://drafts.csswg.org/css-color-hdr-1/#funcdef-dynamic-range-limit-mix
+  struct DynamicRangeLimitMixFunction
       : Function<keywords::DynamicRangeLimitMix, DynamicRangeLimitMixParameters>
   {
   };
-
-  /// @brief Wraps the function so `DynamicRangeLimit.hpp` can forward-declare it.
-  struct DynamicRangeLimitMixFunction
-  {
-    DynamicRangeLimitMixFunctionValue Value;
-
-    KRYS_NODISCARD bool operator==(const DynamicRangeLimitMixFunction &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(DynamicRangeLimitMixFunction, Value);
-
-  // Overload of operator== for UniquePtr<DynamicRangeLimitMixFunction> to make DynamicRangeLimit::Kind's
-  // operator== work.
-  // FIXME: Replace use of direct UniquePtr with something like std::indirect from
-  // https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2025/p3019r12.pdf to get this for free.
-  KRYS_NODISCARD inline bool operator==(const UniquePtr<DynamicRangeLimitMixFunction> &a,
-                                        const UniquePtr<DynamicRangeLimitMixFunction> &b) noexcept
-  {
-    return a.get() == b.get() || (a && b && *a == *b);
-  }
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::DynamicRangeLimitMixFunction)
