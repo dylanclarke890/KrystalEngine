@@ -6,12 +6,11 @@
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
   // <'margin-top'> = <length-percentage> | auto
-  // https://drafts.csswg.org/css-box/#margin-physical
+  // https://drafts.csswg.org/css-box-4/#margin-physical
   struct MarginEdge : NumericVariant<LengthPercentage<All>, keywords::Auto>
   {
     using NumericVariant::NumericVariant;
@@ -22,6 +21,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  /// @brief As `NumericVariant`'s, with `anchor-size()` allowed, as css-anchor-position allows it in margins.
   template <>
   struct Parse<specified::MarginEdge>
   {

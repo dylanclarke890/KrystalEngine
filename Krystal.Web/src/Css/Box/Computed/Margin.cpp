@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 
-#include "Krystal.Web/Css/Box/Specified/Margin.hpp"
+#include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"

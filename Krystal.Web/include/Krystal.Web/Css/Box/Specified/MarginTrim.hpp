@@ -2,32 +2,16 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Box/Specified/Types/MarginTrimAxes.hpp"
+#include "Krystal.Web/Css/Box/Specified/Types/MarginTrimSides.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
-  /// @brief `block || inline`.
-  struct MarginTrimAxes : AnyOf<keywords::Block, keywords::Inline>
-  {
-    using AnyOf::AnyOf;
-  };
-
-  /// @brief `block-start || inline-start || block-end || inline-end`.
-  struct MarginTrimSides
-      : AnyOf<keywords::BlockStart, keywords::InlineStart, keywords::BlockEnd, keywords::InlineEnd>
-  {
-    using AnyOf::AnyOf;
-  };
-
   // <'margin-trim'> = none | [ block || inline ] | [ block-start || inline-start || block-end || inline-end ]
-  // https://drafts.csswg.org/css-box-4/#margin-trim
+  // https://drafts.csswg.org/css-box-4/#propdef-margin-trim
   struct MarginTrim : OneOf<keywords::None, MarginTrimAxes, MarginTrimSides>
   {
     using OneOf::OneOf;
@@ -36,6 +20,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  /// @brief As `OneOf`'s, with sides that make up whole axes held as the axes: `block-start block-end` is
+  /// `block`, so it serialises as the shorter form.
   template <>
   struct Parse<specified::MarginTrim>
   {
