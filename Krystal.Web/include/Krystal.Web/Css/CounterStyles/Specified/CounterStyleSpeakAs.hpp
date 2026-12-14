@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleName.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/Types/CounterStyleName.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 

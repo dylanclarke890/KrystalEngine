@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/CounterStyles/Specified/AdditiveSymbols.hpp"
-#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbol.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/Types/CounterStyleSymbol.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"

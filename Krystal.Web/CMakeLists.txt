@@ -437,14 +437,19 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Contain/Specified/ContentVisibility.hpp
   include/Krystal.Web/Css/CounterStyles/Specified/AdditiveSymbols.hpp
   include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleFallback.hpp
-  include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleName.hpp
   include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleNegative.hpp
   include/Krystal.Web/Css/CounterStyles/Specified/CounterStylePad.hpp
   include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleRangeDescriptor.hpp
   include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleSpeakAs.hpp
-  include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbol.hpp
   include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbols.hpp
   include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleSystemDescriptor.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/Types/AdditiveSymbol.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/Types/CounterStyleName.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/Types/CounterStyleRange.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/Types/CounterStyleRangeBound.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/Types/CounterStyleSymbol.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/Types/ExtendsCounterStyleSystem.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/Types/FixedCounterStyleSystem.hpp
   include/Krystal.Web/Css/CSS2/Computed/Clear.hpp
   include/Krystal.Web/Css/CSS2/Computed/Float.hpp
   include/Krystal.Web/Css/CSS2/Specified/Clear.hpp
@@ -1705,11 +1710,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Content/Specified/Types/CounterFunction.cpp
   src/Css/Content/Specified/Types/CountersFunction.cpp
   src/Css/CounterStyles/Specified/AdditiveSymbols.cpp
-  src/Css/CounterStyles/Specified/CounterStyleName.cpp
-  src/Css/CounterStyles/Specified/CounterStylePad.cpp
-  src/Css/CounterStyles/Specified/CounterStyleRangeDescriptor.cpp
-  src/Css/CounterStyles/Specified/CounterStyleSymbol.cpp
   src/Css/CounterStyles/Specified/CounterStyleSystemDescriptor.cpp
+  src/Css/CounterStyles/Specified/Types/CounterStyleName.cpp
+  src/Css/CounterStyles/Specified/Types/CounterStyleRange.cpp
+  src/Css/CounterStyles/Specified/Types/CounterStyleSymbol.cpp
   src/Css/Display/Computed/Display.cpp
   src/Css/Display/Computed/Visibility.cpp
   src/Css/Display/Specified/Display.cpp

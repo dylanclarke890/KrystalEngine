@@ -32,9 +32,9 @@
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStylePad.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleRangeDescriptor.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSpeakAs.hpp"
-#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbol.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbols.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSystemDescriptor.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/Types/CounterStyleSymbol.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
@@ -161,7 +161,8 @@ namespace krys::web::css
   {
     return krys::SwitchOn(
       symbol, [](const CSSOMStringAtom &string) { return CounterStyleSymbol {false, string.ToString()}; },
-      [](const specified::Image &) { return CounterStyleSymbol {}; }, [](const CustomIdentifier &identifier)
+      [](const Indirect<specified::Image> &) { return CounterStyleSymbol {}; },
+      [](const CustomIdentifier &identifier)
       { return CounterStyleSymbol {true, identifier.Value.ToString()}; });
   }
 
@@ -202,7 +203,7 @@ namespace krys::web::css
     for (const auto &symbol : symbols)
     {
       // FIXME: Support <image> symbols, which are skipped.
-      if (!std::holds_alternative<specified::Image>(symbol))
+      if (!std::holds_alternative<Indirect<specified::Image>>(symbol))
       {
         result.push_back(ToCounterStyleSymbol(symbol));
       }

@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleName.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/Types/CounterStyleName.hpp"
 
 namespace krys::web::css::specified
 {

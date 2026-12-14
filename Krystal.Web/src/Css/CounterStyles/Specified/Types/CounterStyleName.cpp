@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleName.hpp"
+﻿#include "Krystal.Web/Css/CounterStyles/Specified/Types/CounterStyleName.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"

@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbol.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/Types/CounterStyleSymbol.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::specified

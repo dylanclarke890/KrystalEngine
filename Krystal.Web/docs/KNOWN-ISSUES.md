@@ -41,6 +41,7 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ### Bugs
 
+- `@counter-style`'s `system` takes the user agent sheet's non-standard `-internal-*` systems there (disclosure triangles, Chinese and Ethiopic numbering; `CounterStyleSystemDescriptor`), which standard systems or predefined styles should replace.
 - `-webkit-focus-ring-color` is still a color in the user agent sheet and in quirks mode (`ColorParsing.cpp`), though non-standard features are dropped: the sheet needs a standard colour for focus rings before it can go.
 
 ### Missing

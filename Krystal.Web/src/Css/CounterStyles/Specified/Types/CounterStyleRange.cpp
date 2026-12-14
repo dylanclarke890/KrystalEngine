@@ -23,38 +23,52 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbol.hpp"
-#include "Krystal.Web/Css/Images/ImagesParsing.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/Types/CounterStyleRange.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web::css
+{
+  /// @brief The integer's value, calc() resolved without an element.
+  template <auto R>
+  KRYS_NODISCARD static int64 BoundOf(const specified::Integer<R> &integer) noexcept
+  {
+    return ToComputed(integer, ToLengthConversionData::WithoutElement()).Value;
+  }
+}
 
 namespace krys::web::css::traits
 {
-  Maybe<specified::CounterStyleSymbol>
-    Parse<specified::CounterStyleSymbol>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                     const NumberParsingOptions &) noexcept
+  Maybe<specified::CounterStyleRange>
+    Parse<specified::CounterStyleRange>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                    const NumberParsingOptions &options) noexcept
   {
-    using specified::CounterStyleSymbol;
+    auto copy = tokens;
+    auto lower = css::Parse<specified::CounterStyleRangeBound>(copy, state, options);
+    if (!lower)
+    {
+      return null;
+    }
+    auto upper = css::Parse<specified::CounterStyleRangeBound>(copy, state, options);
+    if (!upper)
+    {
+      return null;
+    }
 
-    if (auto string = css::Parse<CSSOMStringAtom>(tokens, state))
+    // The lower bound can't be higher than the upper one.
+    const auto *lowerInteger = std::get_if<specified::Integer<>>(&*lower);
+    const auto *upperInteger = std::get_if<specified::Integer<>>(&*upper);
+    if (lowerInteger && upperInteger && BoundOf(*lowerInteger) > BoundOf(*upperInteger))
     {
-      return CounterStyleSymbol {krys::move(*string)};
+      return null;
     }
-    if (auto image = parse_property::ConsumeImage(
-          tokens, state,
-          {parse_property::AllowedImageType::UrlFunction, parse_property::AllowedImageType::GeneratedImage}))
-    {
-      return CounterStyleSymbol {krys::move(*image)};
-    }
-    if (auto identifier = css::Parse<CustomIdentifier>(tokens, state))
-    {
-      return CounterStyleSymbol {krys::move(*identifier)};
-    }
-    return null;
+
+    tokens = copy;
+    return specified::CounterStyleRange {krys::move(*lower), krys::move(*upper)};
   }
 }
