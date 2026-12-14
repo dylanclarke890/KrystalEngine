@@ -267,7 +267,7 @@ namespace krys::web::css::parse_property
         // component, then animation-range-end is set to that same and 100%. Otherwise, any omitted longhand
         // is set to its initial value.
         using specified::SingleAnimationRangeEnd;
-        if (const auto *named = std::get_if<specified::NamedAnimationRange>(&start->Value))
+        if (const auto *named = std::get_if<specified::NamedAnimationRange>(&*start))
         {
           end = SingleAnimationRangeEnd {{specified::NamedAnimationRange {.Name = named->Name}}};
         }

@@ -60,7 +60,7 @@ namespace krys::web::css::traits
   {
     using Computed = computed::ListStyleType;
     return krys::SwitchOn(
-      value.Value, [](keywords::None) -> Computed { return keywords::None {}; },
+      value, [](keywords::None) -> Computed { return keywords::None {}; },
       [](const CustomIdentifier &name) -> Computed { return computed::CounterStyle {name}; },
       [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }

@@ -36,7 +36,7 @@ namespace krys::web::css::traits
                                                    const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [&](const specified::Position &position) -> computed::OffsetAnchor
+      value, [&](const specified::Position &position) -> computed::OffsetAnchor
       { return computed::OffsetAnchor {css::ToComputed<computed::Position>(position, state)}; },
       [](const auto &keyword) -> computed::OffsetAnchor { return computed::OffsetAnchor {keyword}; });
   }

@@ -10,6 +10,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -65,18 +66,14 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-counter-styles-3/#counter-style-system
   /// @brief With the UA sheet's internal systems.
   struct CounterStyleSystemDescriptor
+      : OneOf<keywords::Cyclic, keywords::Numeric, keywords::Alphabetic, keywords::Symbolic,
+              keywords::Additive, keywords::InternalDisclosureClosed, keywords::InternalDisclosureOpen,
+              keywords::InternalSimplifiedChineseInformal, keywords::InternalSimplifiedChineseFormal,
+              keywords::InternalTraditionalChineseInformal, keywords::InternalTraditionalChineseFormal,
+              keywords::InternalEthiopicNumeric, FixedCounterStyleSystem, ExtendsCounterStyleSystem>
   {
-    Variant<keywords::Cyclic, keywords::Numeric, keywords::Alphabetic, keywords::Symbolic, keywords::Additive,
-            keywords::InternalDisclosureClosed, keywords::InternalDisclosureOpen,
-            keywords::InternalSimplifiedChineseInformal, keywords::InternalSimplifiedChineseFormal,
-            keywords::InternalTraditionalChineseInformal, keywords::InternalTraditionalChineseFormal,
-            keywords::InternalEthiopicNumeric, FixedCounterStyleSystem, ExtendsCounterStyleSystem>
-      Value;
-
-    KRYS_NODISCARD bool operator==(const CounterStyleSystemDescriptor &) const noexcept = default;
+    using OneOf::OneOf;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(CounterStyleSystemDescriptor, Value);
 }
 
 namespace krys::web::css::traits
@@ -111,4 +108,3 @@ namespace krys::web::css::traits
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FixedCounterStyleSystem, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ExtendsCounterStyleSystem, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::CounterStyleSystemDescriptor);

@@ -135,7 +135,7 @@ namespace krys::web::css::traits
     using Computed = computed::TextEmphasisStyle;
 
     return krys::SwitchOn(
-      value.Value, [](keywords::None) -> Computed { return keywords::None {}; },
+      value, [](keywords::None) -> Computed { return keywords::None {}; },
       [&](const specified::TextEmphasisFill &fill) -> Computed
       {
         return DefaultTextEmphasisShape(state.Style().GetWritingMode(),

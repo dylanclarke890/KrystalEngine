@@ -71,7 +71,7 @@ namespace krys::web::css::traits
     };
 
     return krys::SwitchOn(
-      value.Value, [](const keywords::Auto &keyword) -> computed::Clip { return keyword; },
+      value, [](const keywords::Auto &keyword) -> computed::Clip { return keyword; },
       [&](const specified::ClipRect &rect) -> computed::Clip
       {
         return computed::ClipRect {convertEdge((*rect)->Top()), convertEdge((*rect)->Right()),

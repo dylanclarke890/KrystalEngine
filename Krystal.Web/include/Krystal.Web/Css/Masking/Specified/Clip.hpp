@@ -6,9 +6,9 @@
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
@@ -24,14 +24,10 @@ namespace krys::web::css::specified
 
   // <'clip'> = <rect()> | auto
   // https://drafts.csswg.org/css-masking-1/#propdef-clip
-  struct Clip
+  struct Clip : OneOf<keywords::Auto, ClipRect>
   {
-    Variant<keywords::Auto, ClipRect> Value;
-
-    KRYS_NODISCARD bool operator==(const Clip &) const noexcept = default;
+    using OneOf::OneOf;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(Clip, Value);
 }
 
 namespace krys::web::css::traits
@@ -43,5 +39,3 @@ namespace krys::web::css::traits
                                                      const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::Clip);

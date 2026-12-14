@@ -43,14 +43,10 @@ namespace krys::web::css::specified
 
   // <'paint-order'> = normal | [ fill || stroke || markers ]
   // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
-  struct PaintOrder
+  struct PaintOrder : OneOf<keywords::Normal, PaintOrderKeywords>
   {
-    Variant<keywords::Normal, PaintOrderKeywords> Value;
-
-    KRYS_NODISCARD bool operator==(const PaintOrder &) const noexcept = default;
+    using OneOf::OneOf;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(PaintOrder, Value);
 }
 
 namespace krys::web::css::traits
@@ -69,4 +65,3 @@ namespace krys::web::css::traits
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::PaintOrderKeywords, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::PaintOrder);

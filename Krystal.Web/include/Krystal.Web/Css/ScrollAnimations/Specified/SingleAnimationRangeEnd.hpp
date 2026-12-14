@@ -4,7 +4,6 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -31,5 +30,3 @@ namespace krys::web::css
   template <>
   constexpr inline bool IsListItem<specified::SingleAnimationRangeEnd> = true;
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SingleAnimationRangeEnd);

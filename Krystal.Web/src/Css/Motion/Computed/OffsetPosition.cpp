@@ -37,7 +37,7 @@ namespace krys::web::css::traits
                                                      const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [&](const specified::Position &position) -> computed::OffsetPosition
+      value, [&](const specified::Position &position) -> computed::OffsetPosition
       { return computed::OffsetPosition {css::ToComputed<computed::Position>(position, state)}; },
       [](const auto &keyword) -> computed::OffsetPosition { return computed::OffsetPosition {keyword}; });
   }

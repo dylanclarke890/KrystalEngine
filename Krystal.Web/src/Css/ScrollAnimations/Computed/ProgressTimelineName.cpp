@@ -34,7 +34,7 @@ namespace krys::web::css::traits
   {
     // FIXME: `none` should be modelled by `ProgressTimelineName` rather than named "none".
     return krys::SwitchOn(
-      value.Value,
+      value,
       [](keywords::None)
       {
         return computed::ProgressTimelineName {

@@ -110,7 +110,7 @@ namespace krys::web::css
   RefPtr<StyleImage> StyleBuilderState::CreateStyleImage(const specified::Image &image) const noexcept
   {
     return krys::SwitchOn(
-      image.Value,
+      image,
       [&](const specified::ImageUrl &imageUrl) -> RefPtr<StyleImage>
       {
         if (imageUrl.IsInvalid())

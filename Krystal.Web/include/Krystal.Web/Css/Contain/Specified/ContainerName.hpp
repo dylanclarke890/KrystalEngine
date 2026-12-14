@@ -7,22 +7,18 @@
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
   // <'container-name'> = none | <custom-ident>+
   // https://drafts.csswg.org/css-conditional-5/#propdef-container-name
-  struct ContainerName
+  struct ContainerName : OneOf<keywords::None, SpaceSeparated<SmallList<CustomIdentifier, 0>>>
   {
-    Variant<keywords::None, SpaceSeparated<SmallList<CustomIdentifier, 0>>> Value;
-
-    KRYS_NODISCARD bool operator==(const ContainerName &) const noexcept = default;
+    using OneOf::OneOf;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(ContainerName, Value);
 }
 
 namespace krys::web::css::traits
@@ -34,5 +30,3 @@ namespace krys::web::css::traits
                                                               const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::ContainerName);

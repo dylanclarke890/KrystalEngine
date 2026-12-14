@@ -54,7 +54,7 @@ namespace krys::web::css
     {
       using Keyword = typename Computed::Keyword;
       return krys::SwitchOn(
-        value.Value, [](Keyword) -> Computed { return Keyword {}; },
+        value, [](Keyword) -> Computed { return Keyword {}; },
         [](const specified::TextEdge &specified) -> Computed
         {
           auto pair = ComputedTextEdge(specified);

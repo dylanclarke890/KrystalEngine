@@ -63,7 +63,7 @@ namespace krys::web::css::traits
                                                       const StyleBuilderState &state) noexcept
   {
     using Dashes = CommaSeparated<SmallList<specified::StrokeLength<NonNegative>, 0>>;
-    const auto *dashes = std::get_if<Dashes>(&value.Value);
+    const auto *dashes = std::get_if<Dashes>(&value);
     if (!dashes)
     {
       return keywords::None {};

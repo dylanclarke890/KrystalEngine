@@ -33,7 +33,7 @@ namespace krys::web::css::traits
   {
     using computed::SpeakAsValue;
     return krys::SwitchOn(
-      value.Value, [](keywords::Normal) -> computed::SpeakAs { return keywords::Normal {}; },
+      value, [](keywords::Normal) -> computed::SpeakAs { return keywords::Normal {}; },
       [](const specified::SpeakAsKeywords &combination) -> computed::SpeakAs
       {
         computed::SpeakAs::Set result;

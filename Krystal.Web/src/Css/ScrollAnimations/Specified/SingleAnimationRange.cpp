@@ -15,7 +15,7 @@ namespace krys::web::css::specified
   KeywordId SingleAnimationRange::NameKeyword() const noexcept
   {
     return krys::SwitchOn(
-      Value, [](keywords::Normal) { return KeywordId::Normal; },
+      *this, [](keywords::Normal) { return KeywordId::Normal; },
       [](const LengthPercentage<> &) { return KeywordId::Invalid; }, [](const NamedAnimationRange &named)
       { return krys::SwitchOn(named.Name, [](auto keyword) { return keyword.Value; }); });
   }

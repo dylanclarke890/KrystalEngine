@@ -59,7 +59,7 @@ namespace krys::web::css::traits
                                                      const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](keywords::Cover) -> computed::BackgroundSize { return keywords::Cover {}; },
+      value, [](keywords::Cover) -> computed::BackgroundSize { return keywords::Cover {}; },
       [](keywords::Contain) -> computed::BackgroundSize { return keywords::Contain {}; },
       [&](const specified::BackgroundSizeLengths &lengths) -> computed::BackgroundSize
       {

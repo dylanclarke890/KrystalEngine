@@ -55,18 +55,16 @@ namespace krys::web::css::traits
     Parse<specified::BackgroundSize>::operator()(TokenRange &tokens, PropertyParserState &state,
                                                  const NumberParsingOptions &options) noexcept
   {
-    auto size = css::Parse<decltype(specified::BackgroundSize::Value)>(tokens, state, options);
-    if (!size)
-    {
-      return null;
-    }
+    auto size =
+      detail::ParseDerivedVariant<specified::BackgroundSize, VariantBase<specified::BackgroundSize>> {}(
+        tokens, state, options);
 
     // A lone length is followed by `auto`.
-    if (auto *lengths = std::get_if<specified::BackgroundSizeLengths>(&*size);
+    if (auto *lengths = size ? std::get_if<specified::BackgroundSizeLengths>(&*size) : nullptr;
         lengths && !lengths->Height && !HoldsAlternative<keywords::Auto>(lengths->Width))
     {
       lengths->Height = specified::BackgroundSizeLength {keywords::Auto {}};
     }
-    return specified::BackgroundSize {krys::move(*size)};
+    return size;
   }
 }

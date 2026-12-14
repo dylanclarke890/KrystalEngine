@@ -56,7 +56,7 @@ namespace krys::web::css::traits
   computed::Quotes ToComputed<computed::Quotes>::operator()(const specified::Quotes &value) noexcept
   {
     return krys::SwitchOn(
-      value.Value,
+      value,
       [](const SpaceSeparated<SmallList<specified::QuotePair, 0>> &pairs) -> computed::Quotes
       {
         List<CSSOMString> strings;

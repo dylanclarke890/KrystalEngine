@@ -15,7 +15,6 @@
 #include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
@@ -43,13 +42,10 @@ namespace krys::web::css::specified
   // <single-animation-timeline> = auto | none | <dashed-ident> | <scroll()> | <view()>
   // https://drafts.csswg.org/css-animations-2/#typedef-single-animation-timeline
   struct SingleAnimationTimeline
+      : OneOf<keywords::Auto, keywords::None, DashedIdentifier, ScrollFunction, ViewFunction>
   {
-    Variant<keywords::Auto, keywords::None, DashedIdentifier, ScrollFunction, ViewFunction> Value;
-
-    KRYS_NODISCARD bool operator==(const SingleAnimationTimeline &) const noexcept = default;
+    using OneOf::OneOf;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(SingleAnimationTimeline, Value);
 }
 
 namespace krys::web::css
@@ -67,5 +63,3 @@ namespace krys::web::css::traits
       operator()(TokenRange &, PropertyParserState &, const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SingleAnimationTimeline);

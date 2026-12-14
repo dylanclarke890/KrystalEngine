@@ -35,7 +35,7 @@ namespace krys::web::css::traits
   {
     using Computed = computed::GridAutoFlow;
     return krys::SwitchOn(
-      value.Value, [](keywords::Normal) -> Computed { return keywords::Normal {}; },
+      value, [](keywords::Normal) -> Computed { return keywords::Normal {}; },
       [](const specified::GridAutoFlowKeywords &flow) -> Computed
       {
         if (!flow.Get<specified::GridAutoFlowDirection>())

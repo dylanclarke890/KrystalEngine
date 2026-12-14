@@ -34,7 +34,7 @@ namespace krys::web::css::traits
   {
     using computed::ScrollSnapAxis;
     return krys::SwitchOn(
-      value.Value, [](keywords::None) -> computed::ScrollSnapType { return keywords::None {}; },
+      value, [](keywords::None) -> computed::ScrollSnapType { return keywords::None {}; },
       [](const specified::ScrollSnapTypeAxis &type) -> computed::ScrollSnapType
       {
         auto axis = krys::SwitchOn(

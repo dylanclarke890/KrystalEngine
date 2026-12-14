@@ -13,6 +13,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Attr.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -65,14 +66,10 @@ namespace krys::web::css::specified
 
   // <'content'> = normal | none | [ <content-replacement> | <content-list> ] [ / <alt-content> ]?
   // https://drafts.csswg.org/css-content-3/#propdef-content
-  struct Content
+  struct Content : OneOf<keywords::Normal, keywords::None, ContentList>
   {
-    Variant<keywords::Normal, keywords::None, ContentList> Value;
-
-    KRYS_NODISCARD bool operator==(const Content &) const noexcept = default;
+    using OneOf::OneOf;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(Content, Value);
 }
 
 namespace krys::web::css::traits
@@ -91,4 +88,3 @@ namespace krys::web::css::traits
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ContentList, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::Content);

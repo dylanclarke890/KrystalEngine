@@ -42,7 +42,7 @@ namespace krys::web::css::traits
                                                                       const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](const keywords::None &keyword) -> computed::SVGPathData { return keyword; },
+      value, [](const keywords::None &keyword) -> computed::SVGPathData { return keyword; },
       [&](const specified::PathFunction &path) -> computed::SVGPathData
       { return css::ToComputed<computed::PathFunction>(path, state); });
   }

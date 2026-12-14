@@ -99,7 +99,7 @@ namespace krys::web::css::traits
                                                      const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](keywords::None) -> computed::FontSizeAdjust { return keywords::None {}; },
+      value, [](keywords::None) -> computed::FontSizeAdjust { return keywords::None {}; },
       [&](const specified::FontSizeAdjustValue &specified) -> computed::FontSizeAdjust
       {
         auto metric = ComputedFontSizeAdjustMetric(specified.Metric);

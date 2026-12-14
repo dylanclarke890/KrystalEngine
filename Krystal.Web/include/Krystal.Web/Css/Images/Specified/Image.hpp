@@ -14,6 +14,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
@@ -64,16 +65,11 @@ namespace krys::web::css::specified
   // <image> = <url> | <image()> | <image-set()> | <cross-fade()> | <element()> | <gradient>
   // https://drafts.csswg.org/css-images-4/#image-values
   /// @brief Also a `filter()` image, from Filter Effects.
-  struct Image
+  struct Image : OneOf<ImageUrl, Gradient, Indirect<ImageSetFunction>, Indirect<CrossFadeFunction>,
+                       Indirect<FilterImageFunction>>
   {
-    Variant<ImageUrl, Gradient, Indirect<ImageSetFunction>, Indirect<CrossFadeFunction>,
-            Indirect<FilterImageFunction>>
-      Value;
-
-    KRYS_NODISCARD bool operator==(const Image &) const noexcept = default;
+    using OneOf::OneOf;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(Image, Value);
 
   // type(<string>)
   using ImageSetTypeFunction = FunctionNotation<KeywordId::Type, CSSOMString>;
@@ -248,8 +244,6 @@ namespace krys::web::css::traits
     }
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::Image);
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ImageSetOption, 3)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::ImageSet);
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CrossFadeImage, 2)

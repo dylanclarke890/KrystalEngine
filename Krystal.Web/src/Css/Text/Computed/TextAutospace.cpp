@@ -33,7 +33,7 @@ namespace krys::web::css::traits
     ToComputed<computed::TextAutospace>::operator()(const specified::TextAutospace &value) noexcept
   {
     return krys::SwitchOn(
-      value.Value,
+      value,
       [](const specified::TextAutospaceKeywords &combination) -> computed::TextAutospace
       {
         if (combination.Get<keywords::IdeographAlpha>() && combination.Get<keywords::IdeographNumeric>())

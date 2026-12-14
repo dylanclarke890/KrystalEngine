@@ -272,7 +272,7 @@ namespace krys::web
     {
       using css::specified::TextDecorationLineKeywords;
       const auto *specified = value ? value->TryGet<css::specified::TextDecorationLine>() : nullptr;
-      const auto *lines = specified ? std::get_if<TextDecorationLineKeywords>(&specified->Value) : nullptr;
+      const auto *lines = specified ? std::get_if<TextDecorationLineKeywords>(specified) : nullptr;
       if (!lines)
       {
         return null;

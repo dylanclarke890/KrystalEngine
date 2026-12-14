@@ -9,7 +9,6 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
@@ -25,16 +24,11 @@ namespace krys::web::css::specified
   // <'text-emphasis-style'> = none | [ [ filled | open ] || [ dot | circle | double-circle | triangle |
   //                           sesame ] ] | <string>
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-style
-  struct TextEmphasisStyle
+  struct TextEmphasisStyle : OneOf<keywords::None, TextEmphasisFill, TextEmphasisMark,
+                                   SpaceSeparated<Tuple<TextEmphasisFill, TextEmphasisMark>>, CSSOMStringAtom>
   {
-    Variant<keywords::None, TextEmphasisFill, TextEmphasisMark,
-            SpaceSeparated<Tuple<TextEmphasisFill, TextEmphasisMark>>, CSSOMStringAtom>
-      Value;
-
-    KRYS_NODISCARD bool operator==(const TextEmphasisStyle &) const noexcept = default;
+    using OneOf::OneOf;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(TextEmphasisStyle, Value);
 }
 
 namespace krys::web::css::traits
@@ -46,5 +40,3 @@ namespace krys::web::css::traits
                                                                   const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::TextEmphasisStyle);

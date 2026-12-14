@@ -186,8 +186,7 @@ namespace krys::web::css::traits
     // FIXME: This should also be storing <custom-ident> values that aren't valid PropertyIds for
     // computed value serialization.
     using Feature = computed::WillChangeAnimatableFeature::Feature;
-    const auto *features =
-      std::get_if<CommaSeparated<SmallList<specified::AnimateableFeature, 0>>>(&value.Value);
+    const auto *features = std::get_if<CommaSeparated<SmallList<specified::AnimateableFeature, 0>>>(&value);
     if (!features)
     {
       return keywords::Auto {};

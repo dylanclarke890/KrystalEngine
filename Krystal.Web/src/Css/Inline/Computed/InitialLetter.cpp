@@ -36,7 +36,7 @@ namespace krys::web::css::traits
                                                     const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](keywords::Normal) -> computed::InitialLetter { return keywords::Normal {}; },
+      value, [](keywords::Normal) -> computed::InitialLetter { return keywords::Normal {}; },
       [&](const auto &sizeAndSink) -> computed::InitialLetter
       {
         using Number = computed::Number<NonNegative, float>;

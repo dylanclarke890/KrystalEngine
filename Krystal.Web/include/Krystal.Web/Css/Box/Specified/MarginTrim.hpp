@@ -6,9 +6,9 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
@@ -28,14 +28,10 @@ namespace krys::web::css::specified
 
   // <'margin-trim'> = none | [ block || inline ] | [ block-start || inline-start || block-end || inline-end ]
   // https://drafts.csswg.org/css-box-4/#margin-trim
-  struct MarginTrim
+  struct MarginTrim : OneOf<keywords::None, MarginTrimAxes, MarginTrimSides>
   {
-    Variant<keywords::None, MarginTrimAxes, MarginTrimSides> Value;
-
-    KRYS_NODISCARD bool operator==(const MarginTrim &) const noexcept = default;
+    using OneOf::OneOf;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(MarginTrim, Value);
 }
 
 namespace krys::web::css::traits
@@ -47,5 +43,3 @@ namespace krys::web::css::traits
                                                            const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::MarginTrim);

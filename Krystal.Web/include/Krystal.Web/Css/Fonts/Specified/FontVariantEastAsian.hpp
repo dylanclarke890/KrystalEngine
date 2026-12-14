@@ -3,12 +3,10 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
@@ -35,22 +33,8 @@ namespace krys::web::css::specified
   // <'font-variant-east-asian'> = normal | [ <east-asian-variant-values> || <east-asian-width-values> || ruby
   // ]
   // https://drafts.csswg.org/css-fonts-4/#font-variant-east-asian-prop
-  struct FontVariantEastAsian
+  struct FontVariantEastAsian : OneOf<keywords::Normal, FontVariantEastAsianKeywords>
   {
-    Variant<keywords::Normal, FontVariantEastAsianKeywords> Value;
-
-    KRYS_NODISCARD bool operator==(const FontVariantEastAsian &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(FontVariantEastAsian, Value);
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::FontVariantEastAsian> : ParseParts<specified::FontVariantEastAsian>
-  {
+    using OneOf::OneOf;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::FontVariantEastAsian);

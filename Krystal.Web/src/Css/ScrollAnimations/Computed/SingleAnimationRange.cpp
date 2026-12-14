@@ -55,7 +55,7 @@ namespace krys::web::css
     ComputedSingleAnimationRangeEdge(const specified::SingleAnimationRange &range, F &&offsetOf) noexcept
   {
     return krys::SwitchOn(
-      range.Value, [](keywords::Normal) -> Maybe<Edge> { return Edge {keywords::Normal {}}; },
+      range, [](keywords::Normal) -> Maybe<Edge> { return Edge {keywords::Normal {}}; },
       [&](const specified::LengthPercentage<> &offset) -> Maybe<Edge>
       {
         auto computed = offsetOf(offset);

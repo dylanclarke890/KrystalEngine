@@ -50,17 +50,13 @@ namespace krys::web::css::specified
   //                                        <length-percentage>?
   // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
   /// @brief What `animation-range-start` and `animation-range-end` take.
-  struct SingleAnimationRange
+  struct SingleAnimationRange : OneOf<keywords::Normal, LengthPercentage<>, NamedAnimationRange>
   {
-    Variant<keywords::Normal, LengthPercentage<>, NamedAnimationRange> Value;
-
-    KRYS_NODISCARD bool operator==(const SingleAnimationRange &) const noexcept = default;
+    using OneOf::OneOf;
 
     /// @brief The range's name (`normal` included), if it has one.
     KRYS_NODISCARD KeywordId NameKeyword() const noexcept;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(SingleAnimationRange, Value);
 }
 
 namespace krys::web::css::traits
@@ -72,4 +68,3 @@ namespace krys::web::css::traits
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::NamedAnimationRange, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SingleAnimationRange);

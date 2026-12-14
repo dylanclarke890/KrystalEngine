@@ -12,7 +12,7 @@ namespace krys::web::css::traits
                                                     const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](keywords::None) -> computed::ContainerName { return keywords::None {}; },
+      value, [](keywords::None) -> computed::ContainerName { return keywords::None {}; },
       [&](const SpaceSeparated<SmallList<CustomIdentifier, 0>> &names) -> computed::ContainerName
       {
         return computed::ContainerNameList(

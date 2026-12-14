@@ -5,6 +5,7 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
@@ -34,14 +35,10 @@ namespace krys::web::css::specified
 
   // <'scrollbar-color'> = auto | <color>{2}
   // https://drafts.csswg.org/css-scrollbars/#propdef-scrollbar-color
-  struct ScrollbarColor
+  struct ScrollbarColor : OneOf<keywords::Auto, ScrollbarColorParts>
   {
-    Variant<keywords::Auto, ScrollbarColorParts> Value;
-
-    KRYS_NODISCARD bool operator==(const ScrollbarColor &) const noexcept = default;
+    using OneOf::OneOf;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(ScrollbarColor, Value);
 }
 
 namespace krys::web::css::traits
@@ -52,15 +49,9 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Parse<specified::ScrollbarColor> : ParseParts<specified::ScrollbarColor>
-  {
-  };
-
-  template <>
   struct Serialise<specified::ScrollbarColorParts> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ScrollbarColorParts, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::ScrollbarColor);

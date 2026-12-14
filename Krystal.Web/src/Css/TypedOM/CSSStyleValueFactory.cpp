@@ -88,7 +88,7 @@ namespace krys::web
       {
         image = &(*images)[0];
       }
-      return image ? std::get_if<css::specified::Image>(&image->Value) : nullptr;
+      return image ? std::get_if<css::specified::Image>(image) : nullptr;
     }
 
     KRYS_NODISCARD ExceptionOr<Maybe<css::Property>>

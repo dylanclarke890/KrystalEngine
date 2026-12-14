@@ -7,6 +7,7 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
@@ -44,30 +45,27 @@ namespace krys::web::css::specified
   // <bg-size> = [ <length-percentage [0,∞]> | auto ]{1,2} | cover | contain
   // https://drafts.csswg.org/css-backgrounds/#typedef-bg-size
   /// @brief An item of `background-size`.
-  struct BackgroundSize
+  struct BackgroundSize : OneOf<keywords::Cover, keywords::Contain, BackgroundSizeLengths>
   {
-    Variant<keywords::Cover, keywords::Contain, BackgroundSizeLengths> Value;
-
-    KRYS_NODISCARD bool operator==(const BackgroundSize &) const noexcept = default;
+    using OneOf::OneOf;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(BackgroundSize, Value);
 }
 
 namespace krys::web::css::traits
 {
-  template <>
-  struct Parse<specified::BackgroundSizeLengths>
-  {
-    KRYS_NODISCARD Maybe<specified::BackgroundSizeLengths> operator()(TokenRange &, PropertyParserState &,
-                                                                      const NumberParsingOptions &) noexcept;
-  };
-
+  /// @brief As `OneOf`'s, with `auto` after a lone length.
   template <>
   struct Parse<specified::BackgroundSize>
   {
     KRYS_NODISCARD Maybe<specified::BackgroundSize> operator()(TokenRange &, PropertyParserState &,
                                                                const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::BackgroundSizeLengths>
+  {
+    KRYS_NODISCARD Maybe<specified::BackgroundSizeLengths> operator()(TokenRange &, PropertyParserState &,
+                                                                      const NumberParsingOptions &) noexcept;
   };
 
   template <>
@@ -83,4 +81,3 @@ namespace krys::web::css
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BackgroundSizeLengths, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::BackgroundSize);

@@ -3,12 +3,10 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
@@ -27,22 +25,8 @@ namespace krys::web::css::specified
 
   // <'grid-auto-flow'> = normal | [ [ row | column ] || dense ]
   // https://drafts.csswg.org/css-grid-3/#grid-auto-flow-property
-  struct GridAutoFlow
+  struct GridAutoFlow : OneOf<keywords::Normal, GridAutoFlowKeywords>
   {
-    Variant<keywords::Normal, GridAutoFlowKeywords> Value;
-
-    KRYS_NODISCARD bool operator==(const GridAutoFlow &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(GridAutoFlow, Value);
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::GridAutoFlow> : ParseParts<specified::GridAutoFlow>
-  {
+    using OneOf::OneOf;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::GridAutoFlow);

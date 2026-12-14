@@ -66,7 +66,7 @@ namespace krys::web::css
   CounterStyleSystem ToCounterStyleSystem(const specified::CounterStyleSystemDescriptor &system) noexcept
   {
     auto systemKeyword = krys::SwitchOn(
-      system.Value, [](const specified::FixedCounterStyleSystem &) { return KeywordId::Fixed; },
+      system, [](const specified::FixedCounterStyleSystem &) { return KeywordId::Fixed; },
       [](const specified::ExtendsCounterStyleSystem &) { return KeywordId::Extends; },
       [](auto keyword) { return keyword.Value; });
     switch (systemKeyword)
@@ -137,8 +137,7 @@ namespace krys::web::css
 
   CounterStyleRanges ToCounterStyleRanges(const specified::CounterStyleRangeDescriptor &range) noexcept
   {
-    const auto *ranges =
-      std::get_if<CommaSeparated<SmallList<specified::CounterStyleRange, 0>>>(&range.Value);
+    const auto *ranges = std::get_if<CommaSeparated<SmallList<specified::CounterStyleRange, 0>>>(&range);
     if (!ranges)
     {
       return {};
@@ -215,11 +214,11 @@ namespace krys::web::css
     ToCounterStyleSystemData(const specified::CounterStyleSystemDescriptor &system) noexcept
   {
     CounterStyleSystemData result {CounterStyleName(u8"decimal"sv), 1};
-    if (const auto *extends = std::get_if<specified::ExtendsCounterStyleSystem>(&system.Value))
+    if (const auto *extends = std::get_if<specified::ExtendsCounterStyleSystem>(&system))
     {
       result.first = CounterStyleName(extends->Name.Identifier.Value);
     }
-    else if (const auto *fixed = std::get_if<specified::FixedCounterStyleSystem>(&system.Value);
+    else if (const auto *fixed = std::get_if<specified::FixedCounterStyleSystem>(&system);
              fixed && fixed->FirstSymbolValue)
     {
       result.second = static_cast<int32>(CounterStyleDescriptorInteger(*fixed->FirstSymbolValue));

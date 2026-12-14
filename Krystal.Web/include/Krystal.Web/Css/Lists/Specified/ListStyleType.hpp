@@ -6,8 +6,8 @@
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
@@ -16,14 +16,10 @@ namespace krys::web::css::specified
   // FIXME: Hold symbols() once <counter-style> supports it.
   // <'list-style-type'> = <counter-style> | <string> | none
   // https://drafts.csswg.org/css-lists-3/#propdef-list-style-type
-  struct ListStyleType
+  struct ListStyleType : OneOf<keywords::None, CustomIdentifier, CSSOMStringAtom>
   {
-    Variant<keywords::None, CustomIdentifier, CSSOMStringAtom> Value;
-
-    KRYS_NODISCARD bool operator==(const ListStyleType &) const noexcept = default;
+    using OneOf::OneOf;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(ListStyleType, Value);
 }
 
 namespace krys::web::css::traits
@@ -35,5 +31,3 @@ namespace krys::web::css::traits
                                                               const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::ListStyleType);

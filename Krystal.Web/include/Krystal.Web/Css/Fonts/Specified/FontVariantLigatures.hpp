@@ -3,12 +3,10 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
@@ -48,22 +46,8 @@ namespace krys::web::css::specified
   // <'font-variant-ligatures'> = normal | none | [ <common-lig-values> || <discretionary-lig-values> ||
   // <historical-lig-values> || <contextual-alt-values> ]
   // https://drafts.csswg.org/css-fonts-4/#font-variant-ligatures-prop
-  struct FontVariantLigatures
+  struct FontVariantLigatures : OneOf<keywords::Normal, keywords::None, FontVariantLigaturesKeywords>
   {
-    Variant<keywords::Normal, keywords::None, FontVariantLigaturesKeywords> Value;
-
-    KRYS_NODISCARD bool operator==(const FontVariantLigatures &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(FontVariantLigatures, Value);
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::FontVariantLigatures> : ParseParts<specified::FontVariantLigatures>
-  {
+    using OneOf::OneOf;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::FontVariantLigatures);

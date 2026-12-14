@@ -61,7 +61,7 @@ namespace krys::web::css::traits
   {
     using computed::TouchActionValue;
     return krys::SwitchOn(
-      value.Value,
+      value,
       [](const specified::TouchActionKeywords &combination) -> computed::TouchAction
       {
         computed::TouchActionValueEnumSet result;

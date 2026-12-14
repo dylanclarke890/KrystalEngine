@@ -7,6 +7,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
@@ -36,14 +37,10 @@ namespace krys::web::css::specified
 
   // <'quotes'> = auto | none | [ <string> <string> ]+
   // https://drafts.csswg.org/css-content-3/#propdef-quotes
-  struct Quotes
+  struct Quotes : OneOf<keywords::Auto, keywords::None, SpaceSeparated<SmallList<QuotePair, 0>>>
   {
-    Variant<keywords::Auto, keywords::None, SpaceSeparated<SmallList<QuotePair, 0>>> Value;
-
-    KRYS_NODISCARD bool operator==(const Quotes &) const noexcept = default;
+    using OneOf::OneOf;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(Quotes, Value);
 }
 
 namespace krys::web::css::traits
@@ -54,15 +51,9 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Parse<specified::Quotes> : ParseParts<specified::Quotes>
-  {
-  };
-
-  template <>
   struct Serialise<specified::QuotePair> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::QuotePair, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::Quotes);

@@ -1965,7 +1965,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Masking/MaskingParsing.cpp
   src/Css/Masking/Specified/Clip.cpp
   src/Css/Masking/Specified/ClipPath.cpp
-  src/Css/Masking/Specified/MaskSize.cpp
   src/Css/MathML/Computed/MathDepth.cpp
   src/Css/MediaQueries/GenericMediaQueryEvaluator.cpp
   src/Css/MediaQueries/GenericMediaQueryParser.cpp

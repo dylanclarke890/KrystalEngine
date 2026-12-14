@@ -579,7 +579,7 @@ namespace krys::web::css
         using Names = CommaSeparated<SmallList<specified::SingleAnimationName, 0>>;
         if (const auto *names = _values[index] ? _values[index]->TryGet<Names>() : nullptr)
         {
-          if (const auto *identifier = std::get_if<CustomIdentifier>(&(*names)[0].Value))
+          if (const auto *identifier = std::get_if<CustomIdentifier>(&(*names)[0]))
           {
             return KeywordIdFromName(identifier->Value.View());
           }
@@ -1240,7 +1240,7 @@ namespace krys::web::css
       GridAutoFlowKeywordsOf(const Property &autoFlow) noexcept
     {
       const auto *flow = autoFlow.TryGet<specified::GridAutoFlow>();
-      return flow ? std::get_if<specified::GridAutoFlowKeywords>(&flow->Value) : nullptr;
+      return flow ? std::get_if<specified::GridAutoFlowKeywords>(flow) : nullptr;
     }
 
     KRYS_NODISCARD bool GridAutoFlowContains(const Property &autoFlow, KeywordId id) noexcept
@@ -1632,7 +1632,7 @@ namespace krys::web::css
       using specified::NamedAnimationRange;
       bool isStartValue = type == computed::SingleAnimationRangeType::Start;
       bool isSameNameAsStart = range.NameKeyword() == startKeywordId;
-      if (const auto *named = std::get_if<NamedAnimationRange>(&range.Value))
+      if (const auto *named = std::get_if<NamedAnimationRange>(&range))
       {
         if (!named->Offset)
         {
@@ -1652,7 +1652,7 @@ namespace krys::web::css
         return css::Serialise(range);
       }
 
-      if (std::holds_alternative<specified::LengthPercentage<>>(range.Value))
+      if (std::holds_alternative<specified::LengthPercentage<>>(range))
       {
         return css::Serialise(range);
       }

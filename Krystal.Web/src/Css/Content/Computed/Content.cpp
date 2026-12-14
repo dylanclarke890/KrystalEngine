@@ -106,7 +106,7 @@ namespace krys::web::css::traits
     };
 
     return krys::SwitchOn(
-      value.Value, [](keywords::Normal keyword) -> Computed { return keyword; },
+      value, [](keywords::Normal keyword) -> Computed { return keyword; },
       [](keywords::None keyword) -> Computed { return keyword; },
       [&](const specified::ContentList &content) -> Computed
       {
