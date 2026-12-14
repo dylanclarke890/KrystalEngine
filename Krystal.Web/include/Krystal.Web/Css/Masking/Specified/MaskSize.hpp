@@ -5,7 +5,7 @@
 
 namespace krys::web::css::specified
 {
-  /// @brief An item of `mask-size`. Unlike `background-size`, it leaves a lone length as it is.
+  /// @brief An item of `mask-size`.
   // https://drafts.csswg.org/css-masking-1/#propdef-mask-size
   struct MaskSize : BackgroundSize
   {

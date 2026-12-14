@@ -1,5 +1,6 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Backgrounds/Specified/BackgroundClip.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/Types/BackgroundPosition.hpp"
@@ -12,20 +13,35 @@ namespace krys::web::css::tests
   {
     CHECK(ParseToText<specified::BackgroundSize>(u8"cover") == "cover");
     CHECK(ParseToText<specified::BackgroundSize>(u8"contain") == "contain");
-    CHECK(ParseToText<specified::BackgroundSize>(u8"auto") == "auto");
-    CHECK(ParseToText<specified::BackgroundSize>(u8"auto auto") == "auto");
+    // Both values are serialised, even when the height is `auto`.
+    CHECK(ParseToText<specified::BackgroundSize>(u8"auto") == "auto auto");
+    CHECK(ParseToText<specified::BackgroundSize>(u8"auto auto") == "auto auto");
     CHECK(ParseToText<specified::BackgroundSize>(u8"50% 10px") == "50% 10px");
 
-    // A single length gets an `auto` height, which isn't coalesced away.
+    // A single length gets an `auto` height.
     CHECK(ParseToText<specified::BackgroundSize>(u8"10px") == "10px auto");
     CHECK(ParseToText<specified::BackgroundSize>(u8"10px auto") == "10px auto");
 
     CHECK(ParseToText<specified::BackgroundSize>(u8"-1px") == "<null>");
     CHECK(ParseToText<specified::BackgroundSize>(u8"cover 10px") == "<partial>");
 
-    // mask-size leaves a single length alone.
-    CHECK(ParseToText<specified::MaskSize>(u8"10px") == "10px");
+    // mask-size is a <bg-size> too.
+    CHECK(ParseToText<specified::MaskSize>(u8"10px") == "10px auto");
     CHECK(ParseToText<specified::MaskSize>(u8"10px 20px") == "10px 20px");
+  }
+
+  TEST_CASE("<bg-clip>: parsing", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ParseToText<specified::BackgroundClip>(u8"padding-box") == "padding-box");
+    CHECK(ParseToText<specified::BackgroundClip>(u8"border-area") == "border-area");
+    CHECK(ParseToText<specified::BackgroundClip>(u8"text") == "text");
+
+    // border-area and text together, in either order.
+    CHECK(ParseToText<specified::BackgroundClip>(u8"border-area text") == "border-area text");
+    CHECK(ParseToText<specified::BackgroundClip>(u8"text border-area") == "border-area text");
+
+    CHECK(ParseToText<specified::BackgroundClip>(u8"border-box text") == "<partial>");
+    CHECK(ParseToText<specified::BackgroundClip>(u8"text text") == "<partial>");
   }
 
   TEST_CASE("repeat-style: parsing", "[CSS][Properties][Consumers]")

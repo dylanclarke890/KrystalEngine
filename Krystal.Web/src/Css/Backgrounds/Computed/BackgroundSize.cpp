@@ -63,10 +63,8 @@ namespace krys::web::css::traits
       [](keywords::Contain) -> computed::BackgroundSize { return keywords::Contain {}; },
       [&](const specified::BackgroundSizeLengths &lengths) -> computed::BackgroundSize
       {
-        auto height = lengths.Height ? ComputedBackgroundSizeLength(*lengths.Height, state)
-                                     : computed::BackgroundSizeLength {keywords::Auto {}};
-        return computed::BackgroundSize::LengthSize {ComputedBackgroundSizeLength(lengths.Width, state),
-                                                     krys::move(height)};
+        return computed::BackgroundSize::LengthSize {ComputedBackgroundSizeLength(lengths.Width(), state),
+                                                     ComputedBackgroundSizeLength(lengths.Height(), state)};
       });
   }
 
@@ -76,19 +74,8 @@ namespace krys::web::css::traits
     krys::SwitchOn(
       value, [&](const keywords::Cover &keyword) { css::Serialise(builder, keyword); },
       [&](const keywords::Contain &keyword) { css::Serialise(builder, keyword); },
-      [&](const computed::BackgroundSize::LengthSize &lengthSize)
-      {
-        // FIXME: This should probably serialize just the first value if the second is `auto` but this
-        // currently causes a WPT test to fail.
-        if (lengthSize->Width().IsAuto() && lengthSize->Height().IsAuto())
-        {
-          css::Serialise(builder, keywords::Auto {});
-        }
-        else
-        {
-          css::Serialise(builder, lengthSize);
-        }
-      });
+      // Both values, even when the height is `auto`.
+      [&](const computed::BackgroundSize::LengthSize &lengthSize) { css::Serialise(builder, lengthSize); });
   }
 
   bool Blend<computed::BackgroundSize>::CanBlend(const computed::BackgroundSize &a,

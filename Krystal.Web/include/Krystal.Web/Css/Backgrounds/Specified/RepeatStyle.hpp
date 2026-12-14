@@ -1,49 +1,43 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Backgrounds/Specified/Types/Repetition.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
+#include <utility>
 
 namespace krys::web::css::specified
 {
-  // <repetition> = repeat | space | round | no-repeat
-  // https://drafts.csswg.org/css-backgrounds-4/#typedef-repetition
-  struct Repetition : OneOf<keywords::Repeat, keywords::Space, keywords::Round, keywords::NoRepeat>
-  {
-    using OneOf::OneOf;
-  };
-
-  // <repeat-style> = repeat-x | repeat-y | <repetition>{1,2}
-  // https://drafts.csswg.org/css-backgrounds/#typedef-repeat-style
   /// @brief Held as a repetition per axis: `repeat-x` is `repeat no-repeat` and `repeat-y` is `no-repeat
   /// repeat`, and they serialise as the keywords again.
+  // <repeat-style> = repeat-x | repeat-y | <repetition>{1,2}
+  // https://drafts.csswg.org/css-backgrounds-4/#typedef-repeat-style
+  // FIXME: css-backgrounds-4 adds repeat-block and repeat-inline, and makes background-repeat a shorthand of
+  // the background-repeat-x, -y, -block and -inline longhands (each <repetition>#).
   struct RepeatStyle
   {
-    SpaceSeparated<Coalescing<XAndY<Repetition>>> Values;
+    SpaceSeparated<Coalescing<Pair<Repetition>>> Values;
 
     KRYS_NODISCARD const Repetition &X() const noexcept
     {
-      return Values->x();
+      return Values->First();
     }
 
     KRYS_NODISCARD const Repetition &Y() const noexcept
     {
-      return Values->y();
+      return Values->Second();
     }
 
     template <typename... F>
     decltype(auto) SwitchOn(F &&...f) const noexcept
     {
       auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
-
       if (X() == Y())
       {
         return visitor(X());
@@ -65,6 +59,12 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  /// @brief As the keyword or the repetitions it's visited as.
+  template <>
+  struct Shape<specified::RepeatStyle> : VariantShape
+  {
+  };
+
   template <>
   struct Parse<specified::RepeatStyle>
   {
@@ -72,5 +72,3 @@ namespace krys::web::css::traits
                                                             const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::RepeatStyle)

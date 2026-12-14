@@ -2833,7 +2833,7 @@ namespace krys::web
       return false;
     }
 
-    if (Renderer().Style().BackgroundLayers().UsedFirst().GetClip() == css::computed::FillBox::Text)
+    if (css::computed::ClipsToText(Renderer().Style().BackgroundLayers().UsedFirst().GetClip()))
     {
       return false;
     }

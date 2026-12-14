@@ -97,7 +97,8 @@ namespace krys::web::css
       {
         if (IsEqualTo(property, CommaSeparated<SmallList<specified::BackgroundSize, 0>> {
                                   specified::BackgroundSize {specified::BackgroundSizeLengths {
-                                    .Width = specified::BackgroundSizeLength {keywords::Auto {}}}}}))
+                                    specified::BackgroundSizeLength {keywords::Auto {}},
+                                    specified::BackgroundSizeLength {keywords::Auto {}}}}}))
         {
           return true;
         }
@@ -107,7 +108,8 @@ namespace krys::web::css
       {
         if (IsEqualTo(property, CommaSeparated<SmallList<specified::MaskSize, 0>> {
                                   specified::MaskSize {{specified::BackgroundSizeLengths {
-                                    .Width = specified::BackgroundSizeLength {keywords::Auto {}}}}}}))
+                                    specified::BackgroundSizeLength {keywords::Auto {}},
+                                    specified::BackgroundSizeLength {keywords::Auto {}}}}}}))
         {
           return true;
         }

@@ -633,7 +633,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp
   include/Krystal.Web/Css/Backgrounds/Specified/RepeatStyle.hpp
   include/Krystal.Web/Css/Backgrounds/Specified/Types/BackgroundPosition.hpp
+  include/Krystal.Web/Css/Backgrounds/Specified/Types/BackgroundSizeLength.hpp
+  include/Krystal.Web/Css/Backgrounds/Specified/Types/BackgroundSizeLengths.hpp
+  include/Krystal.Web/Css/Backgrounds/Specified/Types/BorderAreaOrText.hpp
   include/Krystal.Web/Css/Backgrounds/Specified/Types/PositionThree.hpp
+  include/Krystal.Web/Css/Backgrounds/Specified/Types/Repetition.hpp
   include/Krystal.Web/Css/Backgrounds/Specified/Types/ThreeComponentPositionHorizontal.hpp
   include/Krystal.Web/Css/Backgrounds/Specified/Types/ThreeComponentPositionVertical.hpp
   include/Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp
@@ -1656,7 +1660,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/AnchorPosition/Specified/Types/PositionAreaValue.cpp
   src/Css/AnchorPosition/Specified/Types/TryTactic.cpp
   src/Css/Animations/Specified/Types/KeyframesName.cpp
-  src/Css/Backgrounds/Specified/BackgroundSize.cpp
   src/Css/Backgrounds/Specified/RepeatStyle.cpp
   src/Css/Borders/Specified/BorderImageSlice.cpp
   src/Css/Borders/Specified/BorderImageWidth.cpp
@@ -1749,6 +1752,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/AnchorPosition/Computed/PositionAreaSpan.cpp
   src/Css/AnchorPosition/Computed/PositionAreaTrack.cpp
   src/Css/AnchorPosition/Computed/PositionTryFallback.cpp
+  src/Css/AnchorPosition/Computed/PositionTryOrder.cpp
+  src/Css/AnchorPosition/Computed/PositionVisibility.cpp
   src/Css/AnchorPosition/CSSPositionTryDescriptors.cpp
   src/Css/AnchorPosition/CSSPositionTryRule.cpp
   src/Css/AnchorPosition/DefaultAnchor.cpp
@@ -1765,7 +1770,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Backgrounds/Computed/BackgroundLayer.cpp
   src/Css/Backgrounds/Computed/BackgroundSize.cpp
   src/Css/Backgrounds/Computed/BackgroundsQueries.cpp
+  src/Css/Backgrounds/Computed/FillBox.cpp
   src/Css/Backgrounds/Computed/RepeatStyle.cpp
+  src/Css/Backgrounds/Specified/Types/BackgroundPosition.cpp
+  src/Css/Backgrounds/Specified/Types/BackgroundSizeLengths.cpp
   src/Css/Borders/BordersParsing.cpp
   src/Css/Borders/Computed/BorderImage.cpp
   src/Css/Borders/Computed/BorderImageOutset.cpp
@@ -4061,9 +4069,6 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Shapes/RectangleLayoutShape.cpp
   src/Rendering/Shapes/ShapeOutsideInfo.cpp
   src/Rendering/Style/GridSpan.cpp
-  src/Css/AnchorPosition/Computed/PositionTryOrder.cpp
-  src/Css/AnchorPosition/Computed/PositionVisibility.cpp
-  src/Css/Backgrounds/Specified/Types/BackgroundPosition.cpp
   src/Rendering/Style/StyleCachedImage.cpp
   src/Rendering/Style/StyleCrossfadeImage.cpp
   src/Rendering/Style/StyleCursorImage.cpp

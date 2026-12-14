@@ -36,6 +36,19 @@ namespace krys::web::css::tests
       CHECK_FALSE(css::CanBlend(size, cover));
     }
 
+    SECTION("background-clip")
+    {
+      using css::computed::FillBox;
+      CHECK(ConvertFirstItem<FillBox, PropertyId::BackgroundClip>(u8"content-box") == FillBox::ContentBox);
+      CHECK(ConvertFirstItem<FillBox, PropertyId::BackgroundClip>(u8"border-area") == FillBox::BorderArea);
+      CHECK(ConvertFirstItem<FillBox, PropertyId::BackgroundClip>(u8"text") == FillBox::Text);
+
+      auto both = ConvertFirstItem<FillBox, PropertyId::BackgroundClip>(u8"text border-area");
+      CHECK(both == FillBox::BorderAreaText);
+      CHECK(Serialised(both) == "border-area text");
+      CHECK(css::computed::ClipsToText(both));
+    }
+
     SECTION("background-repeat")
     {
       auto repeatX = ConvertFirstItem<css::computed::RepeatStyle, PropertyId::BackgroundRepeat>(u8"repeat-x");

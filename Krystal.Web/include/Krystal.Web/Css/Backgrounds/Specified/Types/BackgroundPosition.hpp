@@ -38,6 +38,8 @@ namespace krys::web::css::specified
   /// @brief A position that can also have an offset from only one of its edges, such as `left 10px top`.
   // <bg-position> = <position> | <position-three>
   // https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-position
+  // FIXME: css-backgrounds-4 makes background-position a shorthand of background-position-inline and
+  // -block as well as -x and -y.
   struct BackgroundPosition : OneOf<Position, PositionThree>
   {
     using OneOf::OneOf;

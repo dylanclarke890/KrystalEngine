@@ -474,7 +474,7 @@ namespace krys::web::css::tests
     CHECK(Computed(ea, css::PropertyId::TextWrap) == "nowrap balance");
     CHECK(Computed(ea, css::PropertyId::Background)
           == "url(\"https://example.com/a.png\") no-repeat scroll 10px 20px / cover padding-box border-box, "
-             "rgb(0, 128, 0) none repeat scroll 0% 0% / auto padding-box border-box");
+             "rgb(0, 128, 0) none repeat scroll 0% 0% / auto auto padding-box border-box");
     CHECK(Computed(ea, css::PropertyId::Mask) == "none");
     CHECK(Computed(ea, css::PropertyId::Offset) == "10px 20px");
     CHECK(Computed(ea, css::PropertyId::FontVariant) == "small-caps");

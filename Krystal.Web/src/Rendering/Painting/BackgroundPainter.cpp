@@ -403,6 +403,7 @@ namespace krys::web
         case css::computed::FillBox::BorderBox:
         case css::computed::FillBox::BorderArea:
         case css::computed::FillBox::Text:
+        case css::computed::FillBox::BorderAreaText:
         case css::computed::FillBox::NoClip:
         {
           auto borderShape = borderShapeRespectingBleedAvoidance(closedEdges, isBorderFill);
@@ -521,6 +522,20 @@ namespace krys::web
             PaintInfo borderPaintInfo(maskContext, LayoutRect(paintRect), PaintPhase::BlockBackground,
                                       {PaintBehavior::ForceBlackBorder});
             BorderPainter(_renderer, borderPaintInfo).PaintBorder(borderRect, style);
+          });
+        break;
+      }
+      case css::computed::FillBox::BorderAreaText:
+      {
+        // The border and the text are drawn into one mask, which clips the background to their union.
+        setupMaskingBackgroundClip(
+          rect,
+          [&](GraphicsContext &maskContext, const LayoutRect &borderRect, const RectF &paintRect)
+          {
+            PaintInfo borderPaintInfo(maskContext, LayoutRect(paintRect), PaintPhase::BlockBackground,
+                                      {PaintBehavior::ForceBlackBorder});
+            BorderPainter(_renderer, borderPaintInfo).PaintBorder(borderRect, style);
+            _renderer.PaintMaskForTextFillBox(maskContext, paintRect, inlineBoxIterator, scrolledPaintRect);
           });
         break;
       }

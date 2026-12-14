@@ -59,6 +59,8 @@ namespace krys::web::css::parse_property
 
     // The box of the layer's origin, which is also its clip when that's left out.
     Maybe<specified::VisualBox> origin;
+    // The layer's clip, whose `border-area` makes its origin the border box when that's left out.
+    Maybe<specified::BackgroundClip> clip;
     auto ConsumeBackgroundComponent = [&](PropertyId property) -> Maybe<Property>
     {
       switch (property)
@@ -66,7 +68,8 @@ namespace krys::web::css::parse_property
         // background-*
         case PropertyId::BackgroundClip:
         {
-          return CreateItemProperty(property, Parse<specified::BackgroundClip>(tokens, state));
+          clip = Parse<specified::BackgroundClip>(tokens, state);
+          return CreateItemProperty(property, clip);
         }
         case PropertyId::BackgroundBlendMode:
         {
@@ -173,6 +176,7 @@ namespace krys::web::css::parse_property
 
       Array<bool, 10uz> parsedLonghand = {};
       origin = null;
+      clip = null;
       do
       {
         bool foundProperty = false;
@@ -191,6 +195,7 @@ namespace krys::web::css::parse_property
           {
             // Note: This assumes y properties (for example background-position-y) follow the x properties
             // in the shorthand array.
+            // FIXME: mask-position is <position>#, so the mask shorthand shouldn't take <position-three>.
             auto position = Parse<specified::BackgroundPosition>(tokens, state);
             if (!position)
             {
@@ -250,7 +255,8 @@ namespace krys::web::css::parse_property
           {
             if (property == PropertyId::BackgroundClip)
             {
-              clipIsBorderArea = value->KeywordId() == KeywordId::BorderArea;
+              const auto *area = clip ? std::get_if<specified::BorderAreaOrText>(&*clip) : nullptr;
+              clipIsBorderArea = area && area->Get<keywords::BorderArea>();
             }
 
             parsedLonghand[i] = true;
@@ -287,15 +293,12 @@ namespace krys::web::css::parse_property
         if ((property == PropertyId::BackgroundClip || property == PropertyId::MaskClip) && !parsedLonghand[i]
             && origin)
         {
-          auto clip =
-            krys::SwitchOn(*origin,
-                           [&](auto box)
-                           {
-                             return property == PropertyId::BackgroundClip
-                                      ? CreateItemProperty(property, Maybe {specified::BackgroundClip {box}})
-                                      : CreateItemProperty(property, Maybe {specified::MaskClip {box}});
-                           });
-          AppendItems(longhands[i], krys::move(*clip));
+          auto clipFromOrigin =
+            property == PropertyId::BackgroundClip
+              ? CreateItemProperty(property, Maybe {specified::BackgroundClip {*origin}})
+              : krys::SwitchOn(*origin, [&](auto box)
+                               { return CreateItemProperty(property, Maybe {specified::MaskClip {box}}); });
+          AppendItems(longhands[i], krys::move(*clipFromOrigin));
           continue;
         }
 

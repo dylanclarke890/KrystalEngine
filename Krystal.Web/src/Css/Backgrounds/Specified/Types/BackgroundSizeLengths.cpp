@@ -23,12 +23,10 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp"
+#include "Krystal.Web/Css/Backgrounds/Specified/Types/BackgroundSizeLengths.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::traits
 {
@@ -36,35 +34,16 @@ namespace krys::web::css::traits
     Parse<specified::BackgroundSizeLengths>::operator()(TokenRange &tokens, PropertyParserState &state,
                                                         const NumberParsingOptions &options) noexcept
   {
-    auto width = css::Parse<specified::BackgroundSizeLength>(tokens, state, options);
+    using specified::BackgroundSizeLength;
+
+    auto width = css::Parse<BackgroundSizeLength>(tokens, state, options);
     if (!width)
     {
       return null;
     }
 
-    auto height = css::Parse<specified::BackgroundSizeLength>(tokens, state, options);
-    // `auto auto` is `auto`.
-    if (height && HoldsAlternative<keywords::Auto>(*width) && HoldsAlternative<keywords::Auto>(*height))
-    {
-      height = null;
-    }
-    return specified::BackgroundSizeLengths {.Width = krys::move(*width), .Height = krys::move(height)};
-  }
-
-  Maybe<specified::BackgroundSize>
-    Parse<specified::BackgroundSize>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                 const NumberParsingOptions &options) noexcept
-  {
-    auto size =
-      detail::ParseDerivedVariant<specified::BackgroundSize, VariantBase<specified::BackgroundSize>> {}(
-        tokens, state, options);
-
-    // A lone length is followed by `auto`.
-    if (auto *lengths = size ? std::get_if<specified::BackgroundSizeLengths>(&*size) : nullptr;
-        lengths && !lengths->Height && !HoldsAlternative<keywords::Auto>(lengths->Width))
-    {
-      lengths->Height = specified::BackgroundSizeLength {keywords::Auto {}};
-    }
-    return size;
+    auto height = css::Parse<BackgroundSizeLength>(tokens, state, options);
+    return specified::BackgroundSizeLengths {
+      krys::move(*width), height ? krys::move(*height) : BackgroundSizeLength {keywords::Auto {}}};
   }
 }
