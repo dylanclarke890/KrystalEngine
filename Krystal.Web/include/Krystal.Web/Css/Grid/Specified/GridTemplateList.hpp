@@ -12,7 +12,6 @@
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"

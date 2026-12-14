@@ -34,17 +34,18 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD specified::Grayscale ToSpecifiedGrayscale(const krys::FilterFunction &function) noexcept
+  KRYS_NODISCARD specified::GrayscaleFunction
+    ToSpecifiedGrayscale(const krys::FilterFunction &function) noexcept
   {
-    return {specified::Grayscale::Parameter {
-      ToSpecified(computed::Number<ClosedUnitRangeClampUpper> {function.Amount})}};
+    return {{specified::NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper> {
+      ToSpecified(computed::Number<ClosedUnitRangeClampUpper> {function.Amount})}}};
   }
 
-  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Grayscale &filter,
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::GrayscaleFunction &filter,
                                                          const StyleBuilderState &state) noexcept
   {
     double value;
-    if (auto parameter = filter.Value)
+    if (auto parameter = filter.Parameters)
     {
       value = css::ToUsed<double>(ToComputed(*parameter, state));
     }

@@ -24,36 +24,15 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
   // contrast() = contrast( [ <number [0,∞]> | <percentage [0,∞]> ]? )
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-contrast
-  struct Contrast
-  {
-    using Parameter = NumberOrPercentage<NonNegative>;
-
-    Markable<Parameter> Value;
-
-    KRYS_NODISCARD bool operator==(const Contrast &) const noexcept = default;
-  };
-
-  using ContrastFunction = FunctionNotation<KeywordId::Contrast, Contrast>;
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(Contrast, Value)
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::Contrast> : ParseParts<specified::Contrast>
+  struct ContrastFunction : Function<keywords::Contrast, Markable<NumberOrPercentage<NonNegative>>>
   {
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Contrast, 1)

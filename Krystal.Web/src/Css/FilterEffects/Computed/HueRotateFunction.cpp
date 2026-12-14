@@ -33,16 +33,17 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD specified::HueRotate ToSpecifiedHueRotate(const krys::FilterFunction &function) noexcept
+  KRYS_NODISCARD specified::HueRotateFunction
+    ToSpecifiedHueRotate(const krys::FilterFunction &function) noexcept
   {
-    return {specified::HueRotate::Parameter {ToSpecified(computed::Angle<> {function.Amount})}};
+    return {{specified::Angle<> {ToSpecified(computed::Angle<> {function.Amount})}}};
   }
 
-  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::HueRotate &filter,
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::HueRotateFunction &filter,
                                                          const StyleBuilderState &state) noexcept
   {
     double value;
-    if (auto parameter = filter.Value)
+    if (auto parameter = filter.Parameters)
     {
       value = ToComputed(*parameter, state).Value;
     }

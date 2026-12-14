@@ -40,7 +40,7 @@ namespace krys::web
 {
   namespace css::specified
   {
-    struct Opacity;
+    struct OpacityFunction;
   }
 }
 
@@ -49,8 +49,8 @@ namespace krys::web::css
   struct FilterValue;
   class StyleBuilderState;
 
-  KRYS_NODISCARD specified::Opacity ToSpecifiedOpacity(const krys::FilterFunction &) noexcept;
+  KRYS_NODISCARD specified::OpacityFunction ToSpecifiedOpacity(const krys::FilterFunction &) noexcept;
 
-  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Opacity &,
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::OpacityFunction &,
                                                          const StyleBuilderState &) noexcept;
 }

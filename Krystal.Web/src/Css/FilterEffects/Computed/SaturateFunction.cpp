@@ -34,16 +34,18 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD specified::Saturate ToSpecifiedSaturate(const krys::FilterFunction &function) noexcept
+  KRYS_NODISCARD specified::SaturateFunction
+    ToSpecifiedSaturate(const krys::FilterFunction &function) noexcept
   {
-    return {specified::Saturate::Parameter {ToSpecified(computed::Number<NonNegative> {function.Amount})}};
+    return {{specified::NumberOrPercentage<NonNegative> {
+      ToSpecified(computed::Number<NonNegative> {function.Amount})}}};
   }
 
-  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Saturate &filter,
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::SaturateFunction &filter,
                                                          const StyleBuilderState &state) noexcept
   {
     double value;
-    if (auto parameter = filter.Value)
+    if (auto parameter = filter.Parameters)
     {
       value = css::ToUsed<double>(ToComputed(*parameter, state));
     }

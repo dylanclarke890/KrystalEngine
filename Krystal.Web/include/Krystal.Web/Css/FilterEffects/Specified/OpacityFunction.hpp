@@ -24,36 +24,17 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
   // opacity() = opacity( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-opacity
-  struct Opacity
-  {
-    using Parameter = NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper>;
-
-    Markable<Parameter> Value;
-
-    KRYS_NODISCARD bool operator==(const Opacity &) const noexcept = default;
-  };
-
-  using OpacityFunction = FunctionNotation<KeywordId::Opacity, Opacity>;
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(Opacity, Value)
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::Opacity> : ParseParts<specified::Opacity>
+  struct OpacityFunction
+      : Function<keywords::Opacity,
+                 Markable<NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper>>>
   {
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Opacity, 1)

@@ -34,17 +34,17 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD specified::Invert ToSpecifiedInvert(const krys::FilterFunction &function) noexcept
+  KRYS_NODISCARD specified::InvertFunction ToSpecifiedInvert(const krys::FilterFunction &function) noexcept
   {
-    return {specified::Invert::Parameter {
-      ToSpecified(computed::Number<ClosedUnitRangeClampUpper> {function.Amount})}};
+    return {{specified::NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper> {
+      ToSpecified(computed::Number<ClosedUnitRangeClampUpper> {function.Amount})}}};
   }
 
-  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Invert &filter,
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::InvertFunction &filter,
                                                          const StyleBuilderState &state) noexcept
   {
     double value;
-    if (auto parameter = filter.Value)
+    if (auto parameter = filter.Parameters)
     {
       value = css::ToUsed<double>(ToComputed(*parameter, state));
     }

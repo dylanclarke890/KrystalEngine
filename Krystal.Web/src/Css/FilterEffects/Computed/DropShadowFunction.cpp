@@ -46,9 +46,10 @@ namespace krys::web::css
     };
   }
 
-  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::DropShadow &filter,
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::DropShadowFunction &function,
                                                          const StyleBuilderState &state) noexcept
   {
+    const auto &filter = function.Parameters;
     // The lengths are without the zoom, which `ZoomedFilterFunction` applies when they're used.
     int x =
       css::RoundForImpreciseConversion<int>(ToComputed(get<0>(filter.Location), state).UnresolvedValue());

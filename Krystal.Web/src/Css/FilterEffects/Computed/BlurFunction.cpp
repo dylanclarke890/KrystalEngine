@@ -33,17 +33,17 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD specified::Blur ToSpecifiedBlur(const krys::FilterFunction &function) noexcept
+  KRYS_NODISCARD specified::BlurFunction ToSpecifiedBlur(const krys::FilterFunction &function) noexcept
   {
-    return {specified::Blur::Parameter {
-      ToSpecified(computed::Length<NonNegative> {static_cast<float>(function.Amount)})}};
+    return {{specified::Length<NonNegative> {
+      ToSpecified(computed::Length<NonNegative> {static_cast<float>(function.Amount)})}}};
   }
 
-  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Blur &filter,
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::BlurFunction &filter,
                                                          const StyleBuilderState &state) noexcept
   {
     float stdDeviation = 0;
-    if (auto parameter = filter.Value)
+    if (auto parameter = filter.Parameters)
     {
       stdDeviation = ToComputed(*parameter, state).UnresolvedValue();
     }

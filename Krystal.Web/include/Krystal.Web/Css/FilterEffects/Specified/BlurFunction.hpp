@@ -24,36 +24,15 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
   // blur() = blur( <length [0,∞]>? )
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-blur
-  struct Blur
-  {
-    using Parameter = Length<NonNegative>;
-
-    Markable<Parameter> Value;
-
-    KRYS_NODISCARD bool operator==(const Blur &) const noexcept = default;
-  };
-
-  using BlurFunction = FunctionNotation<KeywordId::Blur, Blur>;
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(Blur, Value)
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::Blur> : ParseParts<specified::Blur>
+  struct BlurFunction : Function<keywords::Blur, Markable<Length<NonNegative>>>
   {
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Blur, 1)

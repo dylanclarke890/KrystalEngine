@@ -24,36 +24,17 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
   // grayscale() = grayscale( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-grayscale
-  struct Grayscale
-  {
-    using Parameter = NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper>;
-
-    Markable<Parameter> Value;
-
-    KRYS_NODISCARD bool operator==(const Grayscale &) const noexcept = default;
-  };
-
-  using GrayscaleFunction = FunctionNotation<KeywordId::Grayscale, Grayscale>;
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(Grayscale, Value)
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::Grayscale> : ParseParts<specified::Grayscale>
+  struct GrayscaleFunction
+      : Function<keywords::Grayscale,
+                 Markable<NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper>>>
   {
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Grayscale, 1)

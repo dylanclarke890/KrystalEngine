@@ -24,36 +24,15 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
   // hue-rotate() = hue-rotate( [ <angle> | <zero> ]? )
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-hue-rotate
-  struct HueRotate
-  {
-    using Parameter = Angle<>;
-
-    Markable<Parameter> Value;
-
-    KRYS_NODISCARD bool operator==(const HueRotate &) const noexcept = default;
-  };
-
-  using HueRotateFunction = FunctionNotation<KeywordId::HueRotate, HueRotate>;
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(HueRotate, Value)
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::HueRotate> : ParseParts<specified::HueRotate>
+  struct HueRotateFunction : Function<keywords::HueRotate, Markable<Angle<>>>
   {
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::HueRotate, 1)

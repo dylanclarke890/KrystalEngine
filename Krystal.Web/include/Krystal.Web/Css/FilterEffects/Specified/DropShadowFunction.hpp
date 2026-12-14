@@ -28,7 +28,6 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
@@ -50,8 +49,6 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const DropShadow &) const noexcept = default;
   };
 
-  using DropShadowFunction = FunctionNotation<KeywordId::DropShadow, DropShadow>;
-
   template <size_t I>
   KRYS_NODISCARD const auto &get(const DropShadow &value) noexcept
   {
@@ -68,6 +65,10 @@ namespace krys::web::css::specified
       return value.StdDeviation;
     }
   }
+
+  struct DropShadowFunction : Function<keywords::DropShadow, DropShadow>
+  {
+  };
 }
 
 namespace krys::web::css::traits

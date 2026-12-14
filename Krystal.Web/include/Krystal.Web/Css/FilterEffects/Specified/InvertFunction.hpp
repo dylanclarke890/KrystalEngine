@@ -24,36 +24,17 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
   // invert() = invert( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-invert
-  struct Invert
-  {
-    using Parameter = NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper>;
-
-    Markable<Parameter> Value;
-
-    KRYS_NODISCARD bool operator==(const Invert &) const noexcept = default;
-  };
-
-  using InvertFunction = FunctionNotation<KeywordId::Invert, Invert>;
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(Invert, Value)
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::Invert> : ParseParts<specified::Invert>
+  struct InvertFunction
+      : Function<keywords::Invert,
+                 Markable<NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper>>>
   {
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Invert, 1)
