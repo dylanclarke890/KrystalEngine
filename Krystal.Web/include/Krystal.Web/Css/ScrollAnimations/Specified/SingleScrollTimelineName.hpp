@@ -8,7 +8,6 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
-#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
@@ -19,10 +18,4 @@ namespace krys::web::css::specified
   {
     using OneOf::OneOf;
   };
-}
-
-namespace krys::web::css
-{
-  template <>
-  constexpr inline bool IsListItem<specified::SingleScrollTimelineName> = true;
 }

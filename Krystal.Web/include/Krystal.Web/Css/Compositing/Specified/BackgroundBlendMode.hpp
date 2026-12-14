@@ -4,7 +4,6 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
@@ -17,10 +16,4 @@ namespace krys::web::css::specified
             keywords::Lighten, keywords::ColorDodge, keywords::ColorBurn, keywords::HardLight,
             keywords::SoftLight, keywords::Difference, keywords::Exclusion, keywords::Hue,
             keywords::Saturation, keywords::Color, keywords::Luminosity>;
-}
-
-namespace krys::web::css
-{
-  template <>
-  constexpr inline bool IsListItem<specified::BackgroundBlendMode> = true;
 }

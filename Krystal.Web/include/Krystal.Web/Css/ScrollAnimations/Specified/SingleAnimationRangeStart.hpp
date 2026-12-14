@@ -24,9 +24,3 @@ namespace krys::web::css::traits
       operator()(TokenRange &, PropertyParserState &, const NumberParsingOptions &) noexcept;
   };
 }
-
-namespace krys::web::css
-{
-  template <>
-  constexpr inline bool IsListItem<specified::SingleAnimationRangeStart> = true;
-}

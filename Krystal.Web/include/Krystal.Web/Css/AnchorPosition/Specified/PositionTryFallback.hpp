@@ -9,7 +9,6 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
-#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
@@ -95,10 +94,4 @@ namespace krys::web::css::traits
     KRYS_NODISCARD Maybe<specified::PositionTryFallback> operator()(TokenRange &, PropertyParserState &,
                                                                     const NumberParsingOptions &) noexcept;
   };
-}
-
-namespace krys::web::css
-{
-  template <>
-  constexpr inline bool IsListItem<specified::PositionTryFallback> = true;
 }

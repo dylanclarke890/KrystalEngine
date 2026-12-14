@@ -3,7 +3,6 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
@@ -16,13 +15,4 @@ namespace krys::web::css::specified
 
   template <NumericRange R>
   using LengthPercentageOrAuto = NumericVariant<LengthPercentage<R>, keywords::Auto>;
-}
-
-namespace krys::web::css
-{
-  template <>
-  constexpr inline bool IsListItem<specified::Time<>> = true;
-
-  template <>
-  constexpr inline bool IsListItem<specified::Time<NonNegative>> = true;
 }

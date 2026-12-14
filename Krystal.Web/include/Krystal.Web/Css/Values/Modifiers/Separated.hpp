@@ -80,6 +80,21 @@ namespace krys::web::css
   template <typename T>
   using CommaSeparated = Separated<ValueSeparator::Comma, T>;
 
+  namespace detail
+  {
+    template <typename T>
+    constexpr inline bool IsItemList = false;
+
+    template <typename T>
+    constexpr inline bool IsItemList<CommaSeparated<SmallList<T, 0>>> = true;
+  }
+
+  /// @brief A comma-separated list that a declaration holds item by item, such as `background-image`'s
+  /// layers: one can be split into a declaration for each item, or joined with another. Whether a property's
+  /// list is handled so is the property's to say (`IsListValuedProperty`, its coordinated value list).
+  template <typename T>
+  concept ItemList = detail::IsItemList<T>;
+
   /// @brief `a / b`
   template <typename T>
   using SlashSeparated = Separated<ValueSeparator::Slash, T>;

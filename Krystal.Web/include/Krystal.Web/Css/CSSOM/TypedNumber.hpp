@@ -4,8 +4,8 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/CSSOM/ValueNumber.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
-#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified::calc
@@ -37,7 +37,7 @@ namespace krys::web::css
       return krys::SwitchOn(value, [](const auto &alternative) -> Maybe<ValueNumber>
                             { return TypedNumber(alternative); });
     }
-    else if constexpr (detail::IsItemList<T>)
+    else if constexpr (ItemList<T>)
     {
       return value.size() == 1uz ? TypedNumber(value[0]) : null;
     }

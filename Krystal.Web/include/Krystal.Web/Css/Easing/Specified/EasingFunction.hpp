@@ -33,7 +33,6 @@
 #include "Krystal.Web/Css/Easing/Specified/StepsEasingFunction.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
@@ -66,12 +65,6 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD constexpr bool operator==(const EasingFunction &) const noexcept = default;
   };
-}
-
-namespace krys::web::css
-{
-  template <>
-  constexpr inline bool IsListItem<specified::EasingFunction> = true;
 }
 
 namespace krys::web::css::traits

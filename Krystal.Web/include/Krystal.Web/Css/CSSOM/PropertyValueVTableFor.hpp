@@ -7,8 +7,8 @@
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
-#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
@@ -53,7 +53,7 @@ namespace krys::web::css
                       "A specified value has to keep the keyword it was written with");
         return ToKeywordId(value);
       }
-      else if constexpr (IsItemList<T>)
+      else if constexpr (ItemList<T>)
       {
         return value.size() == 1uz ? TypedKeyword(value[0]) : KeywordId::Invalid;
       }
@@ -89,7 +89,7 @@ namespace krys::web::css
     };
 
     template <typename T>
-    requires(IsItemList<T>)
+    requires(ItemList<T>)
     struct ListOperations<T>
     {
       KRYS_NODISCARD static size_t ItemCount(const std::byte *payload) noexcept

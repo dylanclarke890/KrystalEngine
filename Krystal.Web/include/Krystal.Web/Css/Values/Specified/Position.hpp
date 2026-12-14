@@ -34,7 +34,6 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -204,15 +203,6 @@ namespace krys::web::css::specified
 
   /// @brief Splits a position into its horizontal and vertical halves.
   KRYS_NODISCARD Pair<PositionX, PositionY> Split(Position position) noexcept;
-}
-
-namespace krys::web::css
-{
-  template <>
-  constexpr inline bool IsListItem<specified::PositionX> = true;
-
-  template <>
-  constexpr inline bool IsListItem<specified::PositionY> = true;
 }
 
 namespace krys::web::css::traits

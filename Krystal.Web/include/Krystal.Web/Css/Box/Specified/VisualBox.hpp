@@ -2,7 +2,6 @@
 
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
-#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 
 namespace krys::web::css::specified
 {
@@ -12,10 +11,4 @@ namespace krys::web::css::specified
   {
     using OneOf::OneOf;
   };
-}
-
-namespace krys::web::css
-{
-  template <>
-  constexpr inline bool IsListItem<specified::VisualBox> = true;
 }

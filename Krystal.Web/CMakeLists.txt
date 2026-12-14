@@ -1531,7 +1531,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Combinators/Parts.hpp
   include/Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp
   include/Krystal.Web/Css/Values/Specified/Concepts.hpp
-  include/Krystal.Web/Css/Values/Specified/ListItem.hpp
   include/Krystal.Web/Css/Values/Specified/Number.hpp
   include/Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp
   include/Krystal.Web/Css/Values/Specified/NumericLiteral.hpp
