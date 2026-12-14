@@ -51,7 +51,7 @@ namespace krys::web::css::computed
   struct WillChange;
 
   // <animateable-feature>
-  struct WillChangeAnimatableFeature
+  struct AnimatableFeature
   {
     // FIXME: This should be storing <custom-ident> for non-css::PropertyId values to correctly implement
     // computed value serialization. It should likely be a Variant<css::keywords::ScrollPosition,
@@ -73,7 +73,7 @@ namespace krys::web::css::computed
     uint16 _cssPropertyId : NumCSSPropertyIdBits {static_cast<uint16>(PropertyId::Invalid)};
 
   public:
-    WillChangeAnimatableFeature(Feature, PropertyId = PropertyId::Invalid) noexcept;
+    AnimatableFeature(Feature, PropertyId = PropertyId::Invalid) noexcept;
 
     KRYS_NODISCARD Feature GetFeature() const noexcept
     {
@@ -106,15 +106,15 @@ namespace krys::web::css::computed
       krys_unreachable();
     }
 
-    KRYS_NODISCARD bool operator==(const WillChangeAnimatableFeature &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const AnimatableFeature &) const noexcept = default;
   };
 
   // <animateable-feature>#
-  struct WillChangeAnimatableFeatures
+  struct AnimatableFeatures
   {
-    using Feature = WillChangeAnimatableFeature::Feature;
-    using value_type = List<WillChangeAnimatableFeature>::value_type;
-    using const_iterator = List<WillChangeAnimatableFeature>::const_iterator;
+    using Feature = AnimatableFeature::Feature;
+    using value_type = List<AnimatableFeature>::value_type;
+    using const_iterator = List<AnimatableFeature>::const_iterator;
 
   private:
     friend struct WillChange;
@@ -122,7 +122,7 @@ namespace krys::web::css::computed
     class Data : public RefCounted<Data>
     {
     private:
-      List<WillChangeAnimatableFeature> _animatableFeatures;
+      List<AnimatableFeature> _animatableFeatures;
       bool _canCreateStackingContext {false};
       bool _canTriggerCompositing {false};
       bool _canTriggerCompositingOnInline {false};
@@ -189,16 +189,16 @@ namespace krys::web::css::computed
 
     Ref<Data> _data;
 
-    WillChangeAnimatableFeatures(Ref<Data> data) noexcept : _data {krys::move(data)}
+    AnimatableFeatures(Ref<Data> data) noexcept : _data {krys::move(data)}
     {
     }
 
   public:
-    WillChangeAnimatableFeatures() noexcept : _data {Data::Create()}
+    AnimatableFeatures() noexcept : _data {Data::Create()}
     {
     }
 
-    WillChangeAnimatableFeatures(Feature feature, PropertyId propertyId = PropertyId::Invalid) noexcept
+    AnimatableFeatures(Feature feature, PropertyId propertyId = PropertyId::Invalid) noexcept
         : _data {Data::Create(feature, propertyId)}
     {
     }
@@ -269,21 +269,20 @@ namespace krys::web::css::computed
   struct WillChange
   {
   private:
-    RefPtr<WillChangeAnimatableFeatures::Data> _data;
+    RefPtr<AnimatableFeatures::Data> _data;
 
   public:
     WillChange(keywords::Auto) noexcept : _data {nullptr}
     {
     }
 
-    WillChange(WillChangeAnimatableFeatures &&animateableFeatures) noexcept
+    WillChange(AnimatableFeatures &&animateableFeatures) noexcept
         : _data {krys::move(animateableFeatures._data)}
     {
     }
 
-    WillChange(WillChangeAnimatableFeature::Feature feature,
-               PropertyId propertyId = PropertyId::Invalid) noexcept
-        : _data {WillChangeAnimatableFeatures::Data::Create(feature, propertyId)}
+    WillChange(AnimatableFeature::Feature feature, PropertyId propertyId = PropertyId::Invalid) noexcept
+        : _data {AnimatableFeatures::Data::Create(feature, propertyId)}
     {
     }
 
@@ -306,7 +305,7 @@ namespace krys::web::css::computed
       {
         return visitor(keywords::Auto {});
       }
-      return visitor(WillChangeAnimatableFeatures {ShareRef(*_data)});
+      return visitor(AnimatableFeatures {ShareRef(*_data)});
     }
 
     KRYS_NODISCARD bool ContainsScrollPosition() const noexcept
@@ -364,7 +363,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
-  struct Serialise<computed::WillChangeAnimatableFeatures> : SerialiseSeparated<ValueSeparator::Comma>
+  struct Serialise<computed::AnimatableFeatures> : SerialiseSeparated<ValueSeparator::Comma>
   {
   };
 
@@ -376,6 +375,6 @@ namespace krys::web::css::traits
   };
 }
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::WillChangeAnimatableFeatures)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::WillChangeAnimatableFeature)
+KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::AnimatableFeatures)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::AnimatableFeature)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::WillChange)

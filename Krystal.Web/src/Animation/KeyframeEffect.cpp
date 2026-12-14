@@ -1786,8 +1786,7 @@ namespace krys::web
     for (const auto &property : _blendingKeyframes.Properties())
     {
       if (const auto *propertyId = std::get_if<css::PropertyId>(&property);
-          propertyId
-          && css::computed::WillChangeAnimatableFeature::PropertyCreatesStackingContext(*propertyId))
+          propertyId && css::computed::AnimatableFeature::PropertyCreatesStackingContext(*propertyId))
       {
         _triggersStackingContext = true;
         break;
