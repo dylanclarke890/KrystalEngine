@@ -801,7 +801,14 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Content/Computed/ContentQueries.hpp
   include/Krystal.Web/Css/Content/Computed/Quotes.hpp
   include/Krystal.Web/Css/Content/Specified/Content.hpp
+  include/Krystal.Web/Css/Content/Specified/Internals/CounterFunctionParsing.hpp
   include/Krystal.Web/Css/Content/Specified/Quotes.hpp
+  include/Krystal.Web/Css/Content/Specified/Types/AltTextItem.hpp
+  include/Krystal.Web/Css/Content/Specified/Types/ContentItem.hpp
+  include/Krystal.Web/Css/Content/Specified/Types/ContentList.hpp
+  include/Krystal.Web/Css/Content/Specified/Types/CounterFunction.hpp
+  include/Krystal.Web/Css/Content/Specified/Types/CountersFunction.hpp
+  include/Krystal.Web/Css/Content/Specified/Types/QuotePair.hpp
   include/Krystal.Web/Css/CounterStyles/Computed/CounterStyle.hpp
   include/Krystal.Web/Css/CounterStyles/CounterStyle.hpp
   include/Krystal.Web/Css/CounterStyles/CounterStyleDescriptors.hpp
@@ -1695,6 +1702,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Box/Specified/MarginEdge.cpp
   src/Css/Box/Specified/MarginTrim.cpp
   src/Css/Content/Specified/Content.cpp
+  src/Css/Content/Specified/Types/CounterFunction.cpp
+  src/Css/Content/Specified/Types/CountersFunction.cpp
   src/Css/CounterStyles/Specified/AdditiveSymbols.cpp
   src/Css/CounterStyles/Specified/CounterStyleName.cpp
   src/Css/CounterStyles/Specified/CounterStylePad.cpp
