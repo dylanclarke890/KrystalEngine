@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/FilterReference.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/FilterReference.hpp"
 
 namespace krys::web::css
 {

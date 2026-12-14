@@ -3640,7 +3640,7 @@
       },
       "specification": {
         "module": "svg",
-        "url": "https://svgwg.org/svg2-draft/painting.html#ColorInterpolationFiltersProperty"
+        "url": "https://drafts.csswg.org/filter-effects-1/#propdef-color-interpolation-filters"
       }
     },
     "content": {

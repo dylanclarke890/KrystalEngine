@@ -32,14 +32,6 @@
 
 namespace krys::web::css::traits
 {
-  Maybe<specified::FilterData>
-    Parse<specified::FilterData>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                             const NumberParsingOptions &options) noexcept
-  {
-    auto value = css::Parse<specified::FilterValueKind>(tokens, state, options);
-    return value ? Maybe<specified::FilterData> {krys::move(*value)} : null;
-  }
-
   Maybe<specified::Filter> Parse<specified::Filter>::operator()(TokenRange &tokens,
                                                                 PropertyParserState &state,
                                                                 const NumberParsingOptions &options) noexcept

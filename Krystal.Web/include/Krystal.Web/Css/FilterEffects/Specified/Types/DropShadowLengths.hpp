@@ -26,64 +26,32 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Function.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
-  // drop-shadow() = drop-shadow( [ <color>? && [<length>{2} <length [0,∞]>?] ] )
+  /// @brief The shadow's offset and the standard deviation of its blur.
+  // <length>{2} <length [0,∞]>?
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-drop-shadow
-  struct DropShadow
+  struct DropShadowLengths : Sequence<Length<All>, Length<All>, Markable<Length<NonNegative>>>
   {
-    Markable<specified::Color> Color;
-    SpaceSeparated<XAndY<Length<All>>> Location;
-    Markable<Length<NonNegative>> StdDeviation;
+    using Sequence::Sequence;
 
-    KRYS_NODISCARD bool operator==(const DropShadow &) const noexcept = default;
-  };
+    KRYS_NODISCARD const Length<All> &X() const noexcept
+    {
+      return Get<0>();
+    }
 
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const DropShadow &value) noexcept
-  {
-    if constexpr (!I)
+    KRYS_NODISCARD const Length<All> &Y() const noexcept
     {
-      return value.Color;
+      return Get<1>();
     }
-    else if constexpr (I == 1)
-    {
-      return value.Location;
-    }
-    else if constexpr (I == 2)
-    {
-      return value.StdDeviation;
-    }
-  }
 
-  struct DropShadowFunction : Function<keywords::DropShadow, DropShadow>
-  {
+    KRYS_NODISCARD const Markable<Length<NonNegative>> &StdDeviation() const noexcept
+    {
+      return Get<2>();
+    }
   };
 }
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::DropShadow>
-  {
-    KRYS_NODISCARD Maybe<specified::DropShadow> operator()(TokenRange &, PropertyParserState &,
-                                                           const NumberParsingOptions &) noexcept;
-  };
-
-  template <>
-  struct Serialise<specified::DropShadow> : SerialiseSeparated<ValueSeparator::Space>
-  {
-  };
-}
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::DropShadow, 3)

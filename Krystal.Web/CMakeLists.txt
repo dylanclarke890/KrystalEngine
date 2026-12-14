@@ -903,18 +903,20 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/FilterEffects/Computed/SepiaFunction.hpp
   include/Krystal.Web/Css/FilterEffects/FilterEffectsParsing.hpp
   include/Krystal.Web/Css/FilterEffects/FilterFunctionDescriptor.hpp
-  include/Krystal.Web/Css/FilterEffects/Specified/BlurFunction.hpp
-  include/Krystal.Web/Css/FilterEffects/Specified/BrightnessFunction.hpp
-  include/Krystal.Web/Css/FilterEffects/Specified/ContrastFunction.hpp
-  include/Krystal.Web/Css/FilterEffects/Specified/DropShadowFunction.hpp
   include/Krystal.Web/Css/FilterEffects/Specified/Filter.hpp
-  include/Krystal.Web/Css/FilterEffects/Specified/FilterReference.hpp
-  include/Krystal.Web/Css/FilterEffects/Specified/GrayscaleFunction.hpp
-  include/Krystal.Web/Css/FilterEffects/Specified/HueRotateFunction.hpp
-  include/Krystal.Web/Css/FilterEffects/Specified/InvertFunction.hpp
-  include/Krystal.Web/Css/FilterEffects/Specified/OpacityFunction.hpp
-  include/Krystal.Web/Css/FilterEffects/Specified/SaturateFunction.hpp
-  include/Krystal.Web/Css/FilterEffects/Specified/SepiaFunction.hpp
+  include/Krystal.Web/Css/FilterEffects/Specified/Types/BlurFunction.hpp
+  include/Krystal.Web/Css/FilterEffects/Specified/Types/BrightnessFunction.hpp
+  include/Krystal.Web/Css/FilterEffects/Specified/Types/ContrastFunction.hpp
+  include/Krystal.Web/Css/FilterEffects/Specified/Types/DropShadow.hpp
+  include/Krystal.Web/Css/FilterEffects/Specified/Types/DropShadowFunction.hpp
+  include/Krystal.Web/Css/FilterEffects/Specified/Types/DropShadowLengths.hpp
+  include/Krystal.Web/Css/FilterEffects/Specified/Types/FilterReference.hpp
+  include/Krystal.Web/Css/FilterEffects/Specified/Types/GrayscaleFunction.hpp
+  include/Krystal.Web/Css/FilterEffects/Specified/Types/HueRotateFunction.hpp
+  include/Krystal.Web/Css/FilterEffects/Specified/Types/InvertFunction.hpp
+  include/Krystal.Web/Css/FilterEffects/Specified/Types/OpacityFunction.hpp
+  include/Krystal.Web/Css/FilterEffects/Specified/Types/SaturateFunction.hpp
+  include/Krystal.Web/Css/FilterEffects/Specified/Types/SepiaFunction.hpp
   include/Krystal.Web/Css/Flexbox/Computed/FlexBasis.hpp
   include/Krystal.Web/Css/Flexbox/Computed/FlexDirection.hpp
   include/Krystal.Web/Css/Flexbox/Computed/FlexGrow.hpp
@@ -1722,7 +1724,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Display/Used/Visibility.cpp
   src/Css/Easing/Specified/EasingFunction.cpp
   src/Css/FillStroke/Specified/StrokeDasharray.cpp
-  src/Css/FilterEffects/Specified/DropShadowFunction.cpp
   src/Css/FilterEffects/Specified/Filter.cpp
   src/Css/Fonts/Specified/FontFamilyName.cpp
   src/Css/Fonts/Specified/FontFeatureSettings.cpp

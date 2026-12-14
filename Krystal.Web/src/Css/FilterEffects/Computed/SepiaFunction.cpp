@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/FilterFunctionDescriptor.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/SepiaFunction.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/SepiaFunction.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 

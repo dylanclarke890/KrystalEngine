@@ -24,13 +24,15 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 
 namespace krys::web::css::specified
 {
+  /// @brief A reference to a filter element.
+  // <url>
   // https://drafts.csswg.org/filter-effects-1/#typedef-filter-url
   struct FilterReference
   {
@@ -38,16 +40,17 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD bool operator==(const FilterReference &) const noexcept = default;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(FilterReference, Url)
 }
 
 namespace krys::web::css::traits
 {
   template <>
+  struct Shape<specified::FilterReference> : SingleValueTuple<&specified::FilterReference::Url>
+  {
+  };
+
+  template <>
   struct Parse<specified::FilterReference> : ParseParts<specified::FilterReference>
   {
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FilterReference, 1)

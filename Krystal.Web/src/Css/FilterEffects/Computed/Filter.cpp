@@ -278,15 +278,17 @@ namespace krys::web::css::traits
       [&](const computed::FilterReference &reference) -> specified::FilterData
       {
         return specified::FilterData {
-          specified::FilterReference {css::ToSpecifiedFilterReference(reference, style)}};
+          Indirect<specified::FilterReference> {css::ToSpecifiedFilterReference(reference, style)}};
       });
   }
 
   computed::FilterValue ToComputed<computed::FilterValue>::operator()(const specified::FilterData &value,
                                                                       const StyleBuilderState &state) noexcept
   {
-    return krys::SwitchOn(value, [&](const auto &function) -> computed::FilterValue
-                          { return css::CreateFilterValue(function, state); });
+    return krys::SwitchOn(
+      value, [&](const Indirect<specified::FilterReference> &reference) -> computed::FilterValue
+      { return css::CreateFilterValue(*reference, state); },
+      [&](const auto &function) -> computed::FilterValue { return css::CreateFilterValue(function, state); });
   }
 
   specified::Filter ToSpecified<specified::Filter>::operator()(const computed::Filter &value,

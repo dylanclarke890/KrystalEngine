@@ -22,10 +22,17 @@ namespace krys::web::css::tests
 
     css::specified::DropShadowFunction Shadow()
     {
-      return css::specified::DropShadowFunction {
-        {{.Color = css::specified::Color {css::specified::KeywordColor {KeywordId::Red}},
-          .Location = {L {1_css_px}, L {2_css_px}},
-          .StdDeviation = NL {3_css_px}}}};
+      return css::specified::DropShadowFunction {{css::specified::DropShadow {
+        Markable<css::specified::Color> {
+          css::specified::Color {css::specified::KeywordColor {KeywordId::Red}}},
+        css::specified::DropShadowLengths {L {1_css_px}, L {2_css_px}, Markable<NL> {NL {3_css_px}}}}}};
+    }
+
+    css::specified::DropShadowFunction ShadowOf(L x, L y, Markable<NL> stdDeviation)
+    {
+      return css::specified::DropShadowFunction {{css::specified::DropShadow {
+        Markable<css::specified::Color> {},
+        css::specified::DropShadowLengths {krys::move(x), krys::move(y), krys::move(stdDeviation)}}}};
     }
 
     css::specified::Filter Filters(css::specified::FilterValueList::Container &&values)
@@ -82,10 +89,8 @@ namespace krys::web::css::tests
   TEST_CASE("Filter(Serialise drop-shadow)", "[CSS][FilterEffects][Filter]")
   {
     CHECK(SerialiseForTest(Shadow()) == u8"drop-shadow(red 1px 2px 3px)");
-    CHECK(SerialiseForTest(css::specified::DropShadowFunction {{{.Location = {L {-1_css_px}, L {0_css_px}}}}})
-          == u8"drop-shadow(-1px 0px)");
-    CHECK(SerialiseForTest(css::specified::DropShadowFunction {
-            {{.Location = {L {1_css_em}, L {2_css_em}}, .StdDeviation = NL {0_css_px}}}})
+    CHECK(SerialiseForTest(ShadowOf(L {-1_css_px}, L {0_css_px}, {})) == u8"drop-shadow(-1px 0px)");
+    CHECK(SerialiseForTest(ShadowOf(L {1_css_em}, L {2_css_em}, Markable<NL> {NL {0_css_px}}))
           == u8"drop-shadow(1em 2em 0px)");
   }
 
@@ -96,7 +101,8 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(
             Filters({css::specified::BlurFunction {{css::specified::Length<NonNegative> {2_css_px}}}}))
           == u8"blur(2px)");
-    CHECK(SerialiseForTest(Filters({UrlReference(u8"#a"), Shadow(), css::specified::SepiaFunction {}}))
+    CHECK(SerialiseForTest(Filters({Indirect<css::specified::FilterReference> {UrlReference(u8"#a")},
+                                    Shadow(), css::specified::SepiaFunction {}}))
           == u8"url(\"#a\") drop-shadow(red 1px 2px 3px) sepia()");
   }
 
@@ -108,7 +114,7 @@ namespace krys::web::css::tests
     CHECK(Shadow() == Shadow());
 
     auto noColor = Shadow();
-    noColor.Parameters.Color = {};
+    noColor.Parameters = {Markable<css::specified::Color> {}, Shadow().Parameters.Lengths()};
     CHECK(noColor != Shadow());
 
     CHECK(UrlReference(u8"#a") == UrlReference(u8"#a"));
@@ -128,25 +134,26 @@ namespace krys::web::css::tests
 
   TEST_CASE("Filter(SwitchOn)", "[CSS][FilterEffects][Filter]")
   {
-    css::specified::FilterData data {UrlReference(u8"#a")};
+    css::specified::FilterData data {Indirect<css::specified::FilterReference> {UrlReference(u8"#a")}};
     auto isReference = krys::SwitchOn(
-      data, [](const css::specified::FilterReference &) { return true; }, [](const auto &) { return false; });
+      data, [](const Indirect<css::specified::FilterReference> &) { return true; },
+      [](const auto &) { return false; });
     CHECK(isReference);
   }
 
   TEST_CASE("Filter(Dependencies)", "[CSS][FilterEffects][Filter]")
   {
     CHECK(CollectDependencies(css::specified::Filter {keywords::None {}}).Properties.empty());
-    CHECK(CollectDependencies(Filters({Shadow(), UrlReference(u8"#a")})).Properties.empty());
+    CHECK(CollectDependencies(
+            Filters({Shadow(), Indirect<css::specified::FilterReference> {UrlReference(u8"#a")}}))
+            .Properties.empty());
     CHECK(CollectDependencies(
             Filters({css::specified::SepiaFunction {},
                      css::specified::BlurFunction {{css::specified::Length<NonNegative> {1_css_em}}}}))
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
-    CHECK(
-      CollectDependencies(css::specified::DropShadowFunction {{{.Location = {L {1_css_px}, L {2_css_em}}}}})
-        .Properties
-      == List<PropertyId> {PropertyId::FontSize});
+    CHECK(CollectDependencies(ShadowOf(L {1_css_px}, L {2_css_em}, {})).Properties
+          == List<PropertyId> {PropertyId::FontSize});
   }
 }
 
