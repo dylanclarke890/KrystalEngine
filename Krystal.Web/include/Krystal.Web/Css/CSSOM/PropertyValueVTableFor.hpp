@@ -43,7 +43,7 @@ namespace krys::web::css
     template <typename T>
     KRYS_NODISCARD KeywordId TypedKeyword(const T &value) noexcept
     {
-      if constexpr (DerivedFromSpecializationOf<T, specified::Function>)
+      if constexpr (specified::FunctionOrDerived<T>)
       {
         // A function isn't a keyword, even when its only argument is.
         return KeywordId::Invalid;

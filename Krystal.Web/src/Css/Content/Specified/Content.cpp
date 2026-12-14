@@ -78,7 +78,7 @@ namespace krys::web::css::traits
     ParseCounterFunctionWithoutDefaultStyle(TokenRange &tokens, PropertyParserState &state,
                                             const NumberParsingOptions &options) noexcept
   {
-    auto function = css::Parse<SpecializationBase<T, specified::Function>>(tokens, state, options);
+    auto function = css::Parse<specified::FunctionBase<T>>(tokens, state, options);
     if (!function)
     {
       return null;

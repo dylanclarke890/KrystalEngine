@@ -1,8 +1,10 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include <concepts> // NOLINT(portability-restrict-system-includes): the engine wrapper itself
+#include <utility>
 #include <xutility>
 
 namespace krys::detail_concepts
@@ -17,8 +19,16 @@ namespace krys::detail_concepts
   {
   };
 
-  template <template <typename...> class Templ, typename... T>
-  Templ<T...> SpecializationBaseOf(const Templ<T...> &);
+  /// @brief The specialization of @p Templ that a value is, or derives from.
+  template <template <typename...> class Templ>
+  struct SpecializationBaseOf
+  {
+    template <typename... T>
+    KRYS_NODISCARD constexpr const Templ<T...> &operator()(const Templ<T...> &value) const noexcept
+    {
+      return value;
+    }
+  };
 }
 
 namespace krys
@@ -232,15 +242,36 @@ namespace krys
   template <typename T, template <typename...> class Templ>
   concept IsSpecializationOf = ::krys::detail_concepts::IsSpecializationOf<remove_cvref_t<T>, Templ>::value;
 
+  /// @brief Whether @p T is, or derives from, a type that @p TBaseOf accepts. @p TBaseOf is a function object
+  /// with an overload for each specialization of a template, taking it by const reference and returning it:
+  /// calling it finds the specialization a derived type is, as overload resolution converts to a base. It
+  /// stands in for a template template parameter, which can't take a template with non-type or constrained
+  /// parameters.
+  ///
+  /// struct FunctionBaseOf
+  /// {
+  ///   template <typename TName, typename T>
+  ///   constexpr const Function<TName, T> &operator()(const Function<TName, T> &value) const noexcept
+  ///   {
+  ///     return value;
+  ///   }
+  /// };
+  template <typename T, typename TBaseOf>
+  concept HasDeducibleBase = requires(const T &value) { TBaseOf {}(value); };
+
+  /// @brief The type that @p T is, or derives from, that @p TBaseOf accepts.
+  template <typename T, typename TBaseOf>
+  requires HasDeducibleBase<T, TBaseOf>
+  using DeducedBase = remove_cvref_t<decltype(TBaseOf {}(std::declval<const T &>()))>;
+
   /// @brief Whether @p T is a specialization of @p Templ, or a class derived from one.
   template <typename T, template <typename...> class Templ>
   concept DerivedFromSpecializationOf =
-    requires(const T &value) { ::krys::detail_concepts::SpecializationBaseOf<Templ>(value); };
+    HasDeducibleBase<T, ::krys::detail_concepts::SpecializationBaseOf<Templ>>;
 
   /// @brief The specialization of @p Templ that @p T is, or derives from.
   template <typename T, template <typename...> class Templ>
-  using SpecializationBase =
-    decltype(::krys::detail_concepts::SpecializationBaseOf<Templ>(std::declval<const T &>()));
+  using SpecializationBase = DeducedBase<T, ::krys::detail_concepts::SpecializationBaseOf<Templ>>;
 
   template <typename TFrom, typename TTo>
   concept NonDerivedCompatiblePointer = ConvertibleTo<TFrom (*)[], TTo (*)[]>;

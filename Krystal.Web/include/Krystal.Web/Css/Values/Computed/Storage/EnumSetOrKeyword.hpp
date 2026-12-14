@@ -118,10 +118,20 @@ namespace krys::web::css::computed
     KRYS_NODISCARD constexpr bool operator==(const EnumSetOrKeyword &) const noexcept = default;
   };
 
+  /// @brief The `EnumSetOrKeyword` a value derives from.
+  struct EnumSetOrKeywordBaseOf
+  {
+    template <typename TDerived, IsEnum TEnum, typename TKeyword>
+    KRYS_NODISCARD constexpr const EnumSetOrKeyword<TDerived, TEnum, TKeyword> &
+      operator()(const EnumSetOrKeyword<TDerived, TEnum, TKeyword> &value) const noexcept
+    {
+      return value;
+    }
+  };
+
   /// @brief A type that derives from `EnumSetOrKeyword`.
   template <typename T>
-  concept EnumSetOrKeywordDerived =
-    DerivedFrom<T, EnumSetOrKeyword<T, typename T::value_type, typename T::Keyword>>;
+  concept EnumSetOrKeywordDerived = HasDeducibleBase<T, EnumSetOrKeywordBaseOf>;
 }
 
 namespace krys::web::css::traits

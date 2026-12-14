@@ -177,9 +177,6 @@ namespace krys::web::css::specified
 {
   namespace detail
   {
-    template <typename... Ts>
-    NumericVariant<Ts...> NumericVariantBaseOf(const NumericVariant<Ts...> &);
-
     template <typename T, typename TBase>
     struct ParseNumericVariant;
 
@@ -189,13 +186,24 @@ namespace krys::web::css::specified
     };
   }
 
+  /// @brief The `NumericVariant` a value is, or derives from.
+  struct NumericVariantBaseOf
+  {
+    template <typename... Ts>
+    KRYS_NODISCARD constexpr const NumericVariant<Ts...> &
+      operator()(const NumericVariant<Ts...> &value) const noexcept
+    {
+      return value;
+    }
+  };
+
   /// @brief Whether @p T is a `NumericVariant`, or a class derived from one (a property's own type).
   template <typename T>
-  concept NumericVariantOrDerived = requires(const T &value) { detail::NumericVariantBaseOf(value); };
+  concept NumericVariantOrDerived = HasDeducibleBase<T, NumericVariantBaseOf>;
 
   /// @brief The `NumericVariant` that @p T is, or derives from.
   template <NumericVariantOrDerived T>
-  using NumericVariantBase = decltype(detail::NumericVariantBaseOf(std::declval<const T &>()));
+  using NumericVariantBase = DeducedBase<T, NumericVariantBaseOf>;
 }
 
 namespace krys::web::css::traits
