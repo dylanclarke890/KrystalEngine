@@ -29,7 +29,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -52,7 +52,9 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Circle &) const noexcept = default;
   };
 
-  using CircleFunction = FunctionNotation<KeywordId::Circle, Circle>;
+  struct CircleFunction : Function<keywords::Circle, Circle>
+  {
+  };
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const Circle &value) noexcept

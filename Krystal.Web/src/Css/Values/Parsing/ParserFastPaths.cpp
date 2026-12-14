@@ -1217,7 +1217,7 @@ namespace krys::web::css
           {
             return null;
           }
-          return specified::Translate3DFunction {{krys::move(*x), krys::move(*y), krys::move(*z)}};
+          return specified::Translate3DFunction {{{krys::move(*x), krys::move(*y), krys::move(*z)}}};
         }
         if (buffer[10] != u8'(')
         {

@@ -4,28 +4,39 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 
 namespace krys::web::css::specified
 {
-  using StylisticFunction = FunctionNotation<KeywordId::Stylistic, CustomIdentifier>;
+  struct StylisticFunction : Function<keywords::Stylistic, CustomIdentifier>
+  {
+  };
 
-  using StylesetFunction =
-    FunctionNotation<KeywordId::Styleset, CommaSeparated<SmallList<CustomIdentifier, 0>>>;
+  struct StylesetFunction : Function<keywords::Styleset, CommaSeparated<SmallList<CustomIdentifier, 0>>>
+  {
+  };
 
-  using CharacterVariantFunction =
-    FunctionNotation<KeywordId::CharacterVariant, CommaSeparated<SmallList<CustomIdentifier, 0>>>;
+  struct CharacterVariantFunction
+      : Function<keywords::CharacterVariant, CommaSeparated<SmallList<CustomIdentifier, 0>>>
+  {
+  };
 
-  using SwashFunction = FunctionNotation<KeywordId::Swash, CustomIdentifier>;
+  struct SwashFunction : Function<keywords::Swash, CustomIdentifier>
+  {
+  };
 
-  using OrnamentsFunction = FunctionNotation<KeywordId::Ornaments, CustomIdentifier>;
+  struct OrnamentsFunction : Function<keywords::Ornaments, CustomIdentifier>
+  {
+  };
 
-  using AnnotationFunction = FunctionNotation<KeywordId::Annotation, CustomIdentifier>;
+  struct AnnotationFunction : Function<keywords::Annotation, CustomIdentifier>
+  {
+  };
 
   /// @brief The features of a `font-variant-alternates` other than `normal`.
   struct FontVariantAlternatesFeatures

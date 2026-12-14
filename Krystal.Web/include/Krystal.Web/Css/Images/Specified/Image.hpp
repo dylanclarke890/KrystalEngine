@@ -8,12 +8,12 @@
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Images/Specified/Gradient.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/Indirect.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
@@ -58,9 +58,10 @@ namespace krys::web::css::specified
   struct FilterImage;
   struct ImageSet;
 
-  using CrossFadeFunction = FunctionNotation<KeywordId::CrossFade, CrossFade>;
-  using FilterImageFunction = FunctionNotation<KeywordId::Filter, FilterImage>;
-  using ImageSetFunction = FunctionNotation<KeywordId::ImageSet, ImageSet>;
+  // Defined once their parameters are, which hold images.
+  struct CrossFadeFunction;
+  struct FilterImageFunction;
+  struct ImageSetFunction;
 
   // <image> = <url> | <image()> | <image-set()> | <cross-fade()> | <element()> | <gradient>
   // https://drafts.csswg.org/css-images-4/#image-values
@@ -72,7 +73,9 @@ namespace krys::web::css::specified
   };
 
   // type(<string>)
-  using ImageSetTypeFunction = FunctionNotation<KeywordId::Type, CSSOMString>;
+  struct ImageSetTypeFunction : Function<keywords::Type, CSSOMString>
+  {
+  };
 
   // <image-set-option> = [ <image> | <string> ] [ <resolution> || type(<string>) ]?
   // https://drafts.csswg.org/css-images-4/#typedef-image-set-option
@@ -171,6 +174,19 @@ namespace krys::web::css::specified
       return value.Effects;
     }
   }
+
+  // cross-fade(), filter() and image-set() as images.
+  struct CrossFadeFunction : Function<keywords::CrossFade, CrossFade>
+  {
+  };
+
+  struct FilterImageFunction : Function<keywords::Filter, FilterImage>
+  {
+  };
+
+  struct ImageSetFunction : Function<keywords::ImageSet, ImageSet>
+  {
+  };
 
   /// @brief The image at @p url, which is already resolved and is also its text.
   /// @param initiatorType As `ImageUrl::InitiatorType`.

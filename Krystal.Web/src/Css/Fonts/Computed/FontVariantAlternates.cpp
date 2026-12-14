@@ -49,19 +49,18 @@ namespace krys::web::css
       {
         if (name)
         {
-          function = TFunction {.Parameters = CustomIdentifier {CSSOMStringAtom {*name}}};
+          function = TFunction {{CustomIdentifier {CSSOMStringAtom {*name}}}};
         }
       };
       auto setNames = []<typename TFunction>(Maybe<TFunction> &function, const List<CSSOMString> &names)
       {
         if (!names.empty())
         {
-          function =
-            TFunction {.Parameters = CommaSeparated<SmallList<CustomIdentifier, 0>>(
-                         std::from_range,
-                         names
-                           | std::views::transform([](const CSSOMString &name)
-                                                   { return CustomIdentifier {CSSOMStringAtom {name}}; }))};
+          function = TFunction {{CommaSeparated<SmallList<CustomIdentifier, 0>>(
+            std::from_range,
+            names
+              | std::views::transform([](const CSSOMString &name)
+                                      { return CustomIdentifier {CSSOMStringAtom {name}}; }))}};
         }
       };
       Maybe<specified::StylisticFunction> stylistic;

@@ -231,6 +231,6 @@ namespace krys::web
     {
       return null;
     }
-    return css::specified::Translate3DFunction {{krys::move(*x), krys::move(*y), krys::move(*z)}};
+    return css::specified::Translate3DFunction {{{krys::move(*x), krys::move(*y), krys::move(*z)}}};
   }
 }

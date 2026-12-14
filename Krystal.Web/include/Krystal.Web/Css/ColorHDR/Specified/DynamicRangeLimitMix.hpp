@@ -28,8 +28,8 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
 namespace krys::web::css::specified
@@ -42,8 +42,10 @@ namespace krys::web::css::specified
     SpaceSeparated<Tuple<DynamicRangeLimit, DynamicRangeLimitMixPercentage>>;
   using DynamicRangeLimitMixParameters = CommaSeparated<SmallList<DynamicRangeLimitMixComponent, 0>>;
 
-  using DynamicRangeLimitMixFunctionValue =
-    FunctionNotation<KeywordId::DynamicRangeLimitMix, DynamicRangeLimitMixParameters>;
+  struct DynamicRangeLimitMixFunctionValue
+      : Function<keywords::DynamicRangeLimitMix, DynamicRangeLimitMixParameters>
+  {
+  };
 
   /// @brief Wraps the function so `DynamicRangeLimit.hpp` can forward-declare it.
   struct DynamicRangeLimitMixFunction

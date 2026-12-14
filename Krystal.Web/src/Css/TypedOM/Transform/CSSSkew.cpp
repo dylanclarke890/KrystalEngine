@@ -150,6 +150,6 @@ namespace krys::web
     {
       ay = null;
     }
-    return css::specified::SkewFunction {{krys::move(*ax), krys::move(ay)}};
+    return css::specified::SkewFunction {{{krys::move(*ax), krys::move(ay)}}};
   }
 }

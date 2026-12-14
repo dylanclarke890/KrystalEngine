@@ -30,9 +30,9 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/FillRule.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
@@ -52,7 +52,9 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Polygon &) const noexcept = default;
   };
 
-  using PolygonFunction = FunctionNotation<KeywordId::Polygon, Polygon>;
+  struct PolygonFunction : Function<keywords::Polygon, Polygon>
+  {
+  };
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const Polygon &value) noexcept

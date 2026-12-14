@@ -198,10 +198,10 @@ namespace krys::web
     // the path data to be parsed again and path data can be unwieldy.
     auto property = CssPropertyIdForSVGAttributeName(SVGNames::DAttr().LocalName(), null);
     // The fill rule value passed here is not relevant for the `d` property.
-    css::specified::SVGPathData pathData = css::specified::SVGPathData {css::specified::PathFunction {
-      .Parameters = css::specified::Path {
+    css::specified::SVGPathData pathData =
+      css::specified::SVGPathData {css::specified::PathFunction {{css::specified::Path {
         .FillRule = css::specified::FillRule {css::keywords::Nonzero {}},
-        .Data = css::specified::Path::PathData {.ByteStream = _pathSegList->CurrentPathByteStream()}}}};
+        .Data = css::specified::Path::PathData {.ByteStream = _pathSegList->CurrentPathByteStream()}}}}};
     style.SetSpecifiedProperty(property, pathData);
   }
 

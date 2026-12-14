@@ -28,10 +28,10 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
@@ -51,7 +51,9 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Xywh &) const noexcept = default;
   };
 
-  using XywhFunction = FunctionNotation<KeywordId::Xywh, Xywh>;
+  struct XywhFunction : Function<keywords::Xywh, Xywh>
+  {
+  };
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const Xywh &value) noexcept

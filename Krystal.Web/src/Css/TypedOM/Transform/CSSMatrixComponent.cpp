@@ -134,11 +134,11 @@ namespace krys::web
     if (Is2D())
     {
       return css::specified::MatrixFunction {
-        {number(m.A()), number(m.B()), number(m.C()), number(m.D()), number(m.E()), number(m.F())}};
+        {{number(m.A()), number(m.B()), number(m.C()), number(m.D()), number(m.E()), number(m.F())}}};
     }
     return css::specified::Matrix3DFunction {
-      {number(m.M11()), number(m.M12()), number(m.M13()), number(m.M14()), number(m.M21()), number(m.M22()),
-       number(m.M23()), number(m.M24()), number(m.M31()), number(m.M32()), number(m.M33()), number(m.M34()),
-       number(m.M41()), number(m.M42()), number(m.M43()), number(m.M44())}};
+      {{number(m.M11()), number(m.M12()), number(m.M13()), number(m.M14()), number(m.M21()), number(m.M22()),
+        number(m.M23()), number(m.M24()), number(m.M31()), number(m.M32()), number(m.M33()), number(m.M34()),
+        number(m.M41()), number(m.M42()), number(m.M43()), number(m.M44())}}};
   }
 }

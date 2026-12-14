@@ -29,9 +29,9 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
@@ -50,7 +50,9 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Inset &) const noexcept = default;
   };
 
-  using InsetFunction = FunctionNotation<KeywordId::Inset, Inset>;
+  struct InsetFunction : Function<keywords::Inset, Inset>
+  {
+  };
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const Inset &value) noexcept

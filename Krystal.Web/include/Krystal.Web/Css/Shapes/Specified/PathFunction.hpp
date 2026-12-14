@@ -28,7 +28,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/FillRule.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -53,7 +53,9 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Path &) const noexcept = default;
   };
 
-  using PathFunction = FunctionNotation<KeywordId::Path, Path>;
+  struct PathFunction : Function<keywords::Path, Path>
+  {
+  };
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const Path &value) noexcept

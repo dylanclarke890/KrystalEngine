@@ -257,6 +257,6 @@ namespace krys::web
       return null;
     }
     return css::specified::Rotate3DFunction {
-      {krys::move(*x), krys::move(*y), krys::move(*z), krys::move(*angle)}};
+      {{krys::move(*x), krys::move(*y), krys::move(*z), krys::move(*angle)}}};
   }
 }

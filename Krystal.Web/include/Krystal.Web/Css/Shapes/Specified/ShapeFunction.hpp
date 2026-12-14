@@ -31,12 +31,12 @@
 #include "Krystal.Web/Css/Shapes/Generic/ShapeFunction.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/FillRule.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -433,7 +433,9 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const Shape &) const noexcept = default;
   };
 
-  using ShapeFunction = FunctionNotation<KeywordId::Shape, Shape>;
+  struct ShapeFunction : Function<keywords::Shape, Shape>
+  {
+  };
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const Shape &value) noexcept

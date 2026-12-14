@@ -39,8 +39,8 @@
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Images/Generic/Gradient.hpp"
 #include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
@@ -264,16 +264,16 @@ namespace krys::web::css::specified
 
   using Gradient = Variant<
     // Linear
-    FunctionNotation<KeywordId::LinearGradient, LinearGradient>,
-    FunctionNotation<KeywordId::RepeatingLinearGradient, LinearGradient>,
+    Function<keywords::LinearGradient, LinearGradient>,
+    Function<keywords::RepeatingLinearGradient, LinearGradient>,
 
     // Radial
-    FunctionNotation<KeywordId::RadialGradient, RadialGradient>,
-    FunctionNotation<KeywordId::RepeatingRadialGradient, RadialGradient>,
+    Function<keywords::RadialGradient, RadialGradient>,
+    Function<keywords::RepeatingRadialGradient, RadialGradient>,
 
     // Conic
-    FunctionNotation<KeywordId::ConicGradient, ConicGradient>,
-    FunctionNotation<KeywordId::RepeatingConicGradient, ConicGradient>>;
+    Function<keywords::ConicGradient, ConicGradient>,
+    Function<keywords::RepeatingConicGradient, ConicGradient>>;
 }
 
 namespace krys::web::css::traits

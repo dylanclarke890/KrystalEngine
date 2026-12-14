@@ -210,7 +210,7 @@ namespace krys::web
     }
     if (Is2D())
     {
-      return css::specified::ScaleFunction {{krys::move(*x), css::specified::ScaleFactor {krys::move(*y)}}};
+      return css::specified::ScaleFunction {{{krys::move(*x), css::specified::ScaleFactor {krys::move(*y)}}}};
     }
 
     auto z = SpecifiedArgument<css::specified::Number<>>(*_z);
@@ -218,6 +218,6 @@ namespace krys::web
     {
       return null;
     }
-    return css::specified::Scale3DFunction {{krys::move(*x), krys::move(*y), krys::move(*z)}};
+    return css::specified::Scale3DFunction {{{krys::move(*x), krys::move(*y), krys::move(*z)}}};
   }
 }

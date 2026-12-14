@@ -37,7 +37,7 @@ namespace krys::web::css::tests
         line = css::specified::VerticalSide::Top;
       }
       return css::specified::Image {
-        FunctionNotation<KeywordId::LinearGradient, css::specified::LinearGradient> {
+        css::specified::Function<keywords::LinearGradient, css::specified::LinearGradient> {
           css::specified::LinearGradient {
             .ColourInterpolationMethod = method,
             .GradientLine = krys::move(line),
