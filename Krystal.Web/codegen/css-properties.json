@@ -6738,7 +6738,7 @@
       },
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray"
+        "url": "https://svgwg.org/svg2-draft/painting.html#StrokeDasharrayProperty"
       }
     },
     "stroke-dashoffset": {
@@ -6755,7 +6755,7 @@
       },
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dashoffset"
+        "url": "https://svgwg.org/svg2-draft/painting.html#StrokeDashoffsetProperty"
       }
     },
     "stroke-linecap": {
@@ -6772,7 +6772,7 @@
       },
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-linecap"
+        "url": "https://svgwg.org/svg2-draft/painting.html#StrokeLinecapProperty"
       }
     },
     "stroke-linejoin": {
@@ -6790,7 +6790,7 @@
       },
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-linejoin"
+        "url": "https://svgwg.org/svg2-draft/painting.html#StrokeLinejoinProperty"
       }
     },
     "stroke-miterlimit": {
@@ -6809,7 +6809,7 @@
       },
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-miterlimit"
+        "url": "https://svgwg.org/svg2-draft/painting.html#StrokeMiterlimitProperty"
       }
     },
     "stroke-opacity": {
@@ -6866,7 +6866,7 @@
       },
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-width"
+        "url": "https://svgwg.org/svg2-draft/painting.html#StrokeWidthProperty"
       }
     },
     "speak-as": {

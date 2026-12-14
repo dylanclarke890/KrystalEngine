@@ -6,7 +6,7 @@
 namespace krys::web::css::specified
 {
   // <'stroke-miterlimit'> = <number [0,∞]>
-  // FIXME: The current spec grammar is `<number [1,∞]>`, though this does not match what SVG specified.
-  // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-miterlimit
+  // SVG 2 rejects only negative limits; fill-stroke-3 rejects limits below 1.
+  // https://svgwg.org/svg2-draft/painting.html#StrokeMiterlimitProperty
   using StrokeMiterlimit = Number<NonNegative>;
 }

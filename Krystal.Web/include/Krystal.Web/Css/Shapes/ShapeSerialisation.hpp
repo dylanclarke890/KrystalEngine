@@ -27,7 +27,7 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp"
-#include "Krystal.Web/Css/Shapes/Computed/FillRule.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/FillRule.hpp"
 #include "Krystal.Web/Css/Shapes/Generic/ShapeFunction.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"

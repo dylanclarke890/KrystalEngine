@@ -27,8 +27,8 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/FillStroke/Specified/Internals/StrokeLength.hpp"
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeDasharray.hpp"
-#include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"

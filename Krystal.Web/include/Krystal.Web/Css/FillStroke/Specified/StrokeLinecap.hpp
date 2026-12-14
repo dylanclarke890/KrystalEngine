@@ -6,7 +6,7 @@
 namespace krys::web::css::specified
 {
   // <'stroke-linecap'> = butt | round | square
-  // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-linecap
+  // https://svgwg.org/svg2-draft/painting.html#StrokeLinecapProperty
   struct StrokeLinecap : OneOf<keywords::Butt, keywords::Round, keywords::Square>
   {
     using OneOf::OneOf;

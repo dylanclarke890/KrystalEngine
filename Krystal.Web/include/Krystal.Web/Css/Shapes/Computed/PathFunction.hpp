@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Shapes/Computed/FillRule.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/FillRule.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/PathFunction.hpp"
 #include "Krystal.Web/Css/Shapes/WindRuleComputation.hpp"

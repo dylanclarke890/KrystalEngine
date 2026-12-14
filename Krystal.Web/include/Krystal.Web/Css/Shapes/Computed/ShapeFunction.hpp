@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/Shapes/Computed/FillRule.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/FillRule.hpp"
 #include "Krystal.Web/Css/Shapes/Generic/ShapeFunction.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"

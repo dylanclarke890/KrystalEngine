@@ -458,7 +458,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Display/Specified/Visibility.hpp
   include/Krystal.Web/Css/FillStroke/Specified/StrokeDasharray.hpp
   include/Krystal.Web/Css/FillStroke/Specified/StrokeDashoffset.hpp
-  include/Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp
+  include/Krystal.Web/Css/FillStroke/Specified/Internals/StrokeLength.hpp
   include/Krystal.Web/Css/FillStroke/Specified/StrokeLinecap.hpp
   include/Krystal.Web/Css/FillStroke/Specified/StrokeLinejoin.hpp
   include/Krystal.Web/Css/FillStroke/Specified/StrokeMiterlimit.hpp
@@ -1219,7 +1219,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Shapes/Computed/BasicShape.hpp
   include/Krystal.Web/Css/Shapes/Computed/CircleFunction.hpp
   include/Krystal.Web/Css/Shapes/Computed/EllipseFunction.hpp
-  include/Krystal.Web/Css/Shapes/Computed/FillRule.hpp
+  include/Krystal.Web/Css/FillStroke/Computed/FillRule.hpp
   include/Krystal.Web/Css/Shapes/Computed/InsetFunction.hpp
   include/Krystal.Web/Css/Shapes/Computed/PathFunction.hpp
   include/Krystal.Web/Css/Shapes/Computed/PolygonFunction.hpp
@@ -1236,7 +1236,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Shapes/Specified/BasicShape.hpp
   include/Krystal.Web/Css/Shapes/Specified/CircleFunction.hpp
   include/Krystal.Web/Css/Shapes/Specified/EllipseFunction.hpp
-  include/Krystal.Web/Css/Shapes/Specified/FillRule.hpp
+  include/Krystal.Web/Css/FillStroke/Specified/FillRule.hpp
   include/Krystal.Web/Css/Shapes/Specified/InsetFunction.hpp
   include/Krystal.Web/Css/Shapes/Specified/PathFunction.hpp
   include/Krystal.Web/Css/Shapes/Specified/PolygonFunction.hpp
@@ -1270,7 +1270,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/SVG/Computed/SVGCenterCoordinateComponent.hpp
   include/Krystal.Web/Css/SVG/Computed/SVGCoordinateComponent.hpp
   include/Krystal.Web/Css/SVG/Computed/SVGMarkerResource.hpp
-  include/Krystal.Web/Css/SVG/Computed/SVGPaint.hpp
+  include/Krystal.Web/Css/FillStroke/Computed/SVGPaint.hpp
   include/Krystal.Web/Css/SVG/Computed/PaintOrder.hpp
   include/Krystal.Web/Css/SVG/Computed/SVGPathData.hpp
   include/Krystal.Web/Css/SVG/Computed/SVGRadius.hpp
@@ -1286,7 +1286,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/SVG/Specified/SVGCenterCoordinateComponent.hpp
   include/Krystal.Web/Css/SVG/Specified/SVGCoordinateComponent.hpp
   include/Krystal.Web/Css/SVG/Specified/SVGMarkerResource.hpp
-  include/Krystal.Web/Css/SVG/Specified/SVGPaint.hpp
+  include/Krystal.Web/Css/FillStroke/Specified/SVGPaint.hpp
+  include/Krystal.Web/Css/FillStroke/Specified/Types/SVGPaintUrlAndFallback.hpp
   include/Krystal.Web/Css/SVG/Specified/PaintOrder.hpp
   include/Krystal.Web/Css/SVG/Specified/SVGPathData.hpp
   include/Krystal.Web/Css/SVG/Specified/SVGRadius.hpp
@@ -2134,7 +2135,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Speech/Computed/SpeakAs.cpp
   src/Css/Inline/Computed/BaselineShift.cpp
   src/Css/SVG/Computed/SVGMarkerResource.cpp
-  src/Css/SVG/Computed/SVGPaint.cpp
+  src/Css/FillStroke/Computed/SVGPaint.cpp
   src/Css/SVG/Computed/PaintOrder.cpp
   src/Css/SVG/Computed/SVGPathData.cpp
   src/Css/SVG/Computed/SVGQueries.cpp
