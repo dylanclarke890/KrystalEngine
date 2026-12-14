@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp"
+#include "Krystal.Web/Css/Lists/Specified/CounterName.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -45,7 +46,7 @@ namespace krys::web::css::detail
     SpaceSeparated<SmallList<specified::CounterDirective, 0>> directives;
     do
     {
-      auto name = Parse<CustomIdentifier>(copy, state);
+      auto name = Parse<specified::CounterName>(copy, state);
       if (!name)
       {
         return null;

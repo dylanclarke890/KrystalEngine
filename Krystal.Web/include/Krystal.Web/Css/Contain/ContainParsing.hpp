@@ -51,11 +51,3 @@ namespace krys::web::css
                                                   ShorthandResult &result) noexcept;
   }
 }
-
-namespace krys::web::css::parse_property
-{
-  // <single-container-name> = <custom-ident excluding=none,and,or,not>
-  // https://drafts.csswg.org/css-conditional-5/#container-name
-  KRYS_NODISCARD Maybe<CustomIdentifier> ConsumeSingleContainerName(TokenRange &tokens,
-                                                                    PropertyParserState &state) noexcept;
-}

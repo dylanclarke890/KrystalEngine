@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp"
 #include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
 
 namespace krys::web::css::tests
@@ -26,6 +27,18 @@ namespace krys::web::css::tests
     CHECK(ParseToText<CustomIdentifier>(u8"inherit") == "<null>");
     CHECK(ParseToText<CustomIdentifier>(u8"default") == "<null>");
     CHECK(ParseToText<CustomIdentifier>(u8"5") == "<null>");
+  }
+
+  TEST_CASE("CustomIdentifierExcluding: parsing", "[CSS][Generic]")
+  {
+    using Name = CustomIdentifierExcluding<keywords::None, keywords::Auto>;
+    CHECK(ParseToText<Name>(u8"foo") == "foo");
+    CHECK(ParseToText<Name>(u8"nonesuch") == "nonesuch");
+
+    // The excluded keywords, in any case, and those no custom identifier can be.
+    CHECK(ParseToText<Name>(u8"none") == "<null>");
+    CHECK(ParseToText<Name>(u8"AUTO") == "<null>");
+    CHECK(ParseToText<Name>(u8"inherit") == "<null>");
   }
 
   TEST_CASE("DashedIdentifier", "[CSS][Generic]")

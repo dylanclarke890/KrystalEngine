@@ -59,6 +59,7 @@
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp"
 #include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
@@ -1055,28 +1056,32 @@ namespace krys::web::css
 
   RefPtr<KeyframesRule> Parser::ConsumeKeyframesRule(TokenRange prelude, TokenRange block) noexcept
   {
-    const Token &nameToken = prelude.ConsumeIncludingWhitespace();
-    if (!prelude.IsAtEnd())
+    // <keyframes-name> = <custom-ident> | <string>, where the <custom-ident> can't be `none`.
+    // https://drafts.csswg.org/css-animations/#typedef-keyframes-name
+    CSSOMStringAtom name;
+    if (prelude.Peek().Type() == TokenType::Ident)
     {
-      return nullptr; // Parse error; expected single non-whitespace token in @keyframes header
-    }
-
-    if (nameToken.Type() == TokenType::Ident)
-    {
-      // According to the CSS Values specification, identifier-based keyframe names
-      // are not allowed to be CSS wide keywords or "default". And CSS Animations
-      // additionally excludes the "none" keyword.
-      if (!IsValidCustomIdentifier(nameToken.KeywordId()) || nameToken.KeywordId() == KeywordId::None)
+      auto state = PropertyParserState {.Context = _context};
+      auto identifier = css::Parse<CustomIdentifierExcluding<keywords::None>>(prelude, state);
+      if (!identifier)
       {
         return nullptr;
       }
+      name = identifier->Value;
     }
-    else if (nameToken.Type() != TokenType::String)
+    else if (prelude.Peek().Type() == TokenType::String)
+    {
+      name = CSSOMStringAtom(prelude.ConsumeIncludingWhitespace().IdentCodePoints());
+    }
+    else
     {
       return nullptr; // Parse error; expected ident token or string in @keyframes header
     }
 
-    auto name = CSSOMStringAtom(nameToken.IdentCodePoints());
+    if (!prelude.IsAtEnd())
+    {
+      return nullptr; // Parse error; expected single non-whitespace token in @keyframes header
+    }
 
     auto keyframeRule = KeyframesRule::Create(name);
     ConsumeRuleList(block, RuleList::Keyframes, [&keyframeRule](Ref<Rule> keyframe)

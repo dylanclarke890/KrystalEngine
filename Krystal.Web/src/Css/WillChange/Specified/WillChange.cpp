@@ -26,6 +26,7 @@
 #include "Krystal.Web/Css/WillChange/Specified/WillChange.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -48,34 +49,32 @@ namespace krys::web::css::traits
         tokens.DiscardIncludingWhitespace();
         return specified::AnimateableFeature {keywords::ScrollPosition {}};
       }
-      case KeywordId::None:
-      case KeywordId::All:
-      case KeywordId::Auto: return null;
-      default:              break;
+      default: break;
     }
 
-    if (tokens.Peek().Type() != TokenType::Ident)
+    // The <custom-ident> excludes will-change, none, all, auto, scroll-position and contents.
+    auto copy = tokens;
+    auto name =
+      css::Parse<CustomIdentifierExcluding<keywords::None, keywords::All, keywords::Auto,
+                                           keywords::ScrollPosition, keywords::Contents>>(copy, state);
+    if (!name)
     {
       return null;
     }
 
-    PropertyId propertyId = PropertyIdFromName(tokens.Peek().IdentCodePoints());
+    PropertyId propertyId = PropertyIdFromName(name->Value.View());
     if (propertyId == PropertyId::WillChange)
     {
       return null;
     }
 
+    tokens = copy;
     if (propertyId != PropertyId::Invalid && IsExposed(propertyId))
     {
-      tokens.DiscardIncludingWhitespace();
       return specified::AnimateableFeature {PropertyIdentifier {propertyId}};
     }
 
     // Properties we don't recognise, but that are legal.
-    if (auto name = css::Parse<CustomIdentifier>(tokens, state))
-    {
-      return specified::AnimateableFeature {krys::move(*name)};
-    }
-    return null;
+    return specified::AnimateableFeature {CustomIdentifier(krys::move(*name))};
   }
 }

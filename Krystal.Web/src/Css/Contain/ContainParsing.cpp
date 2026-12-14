@@ -80,16 +80,3 @@ namespace krys::web::css::parse_property
     return true;
   }
 }
-
-namespace krys::web::css::parse_property
-{
-  Maybe<CustomIdentifier> ConsumeSingleContainerName(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    if (IdentMatches<KeywordId::None, KeywordId::And, KeywordId::Or, KeywordId::Not>(
-          tokens.Peek().KeywordId()))
-    {
-      return null;
-    }
-    return Parse<CustomIdentifier>(tokens, state);
-  }
-}

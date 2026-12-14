@@ -27,6 +27,7 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -47,12 +48,7 @@ namespace krys::web::css::parse_property
     // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style-name
 
     auto keywordId = tokens.Peek().KeywordId();
-    if (keywordId == KeywordId::None)
-    {
-      return null;
-    }
-
-    auto name = Parse<CustomIdentifier>(tokens, state);
+    Maybe<CustomIdentifier> name = Parse<CustomIdentifierExcluding<keywords::None>>(tokens, state);
     if (!name)
     {
       return null;

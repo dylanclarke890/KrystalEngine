@@ -37,6 +37,7 @@
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
@@ -49,11 +50,9 @@ namespace krys::web::css::parse_property
 {
   Maybe<CustomIdentifier> ConsumeGridLineName(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    if (tokens.Peek().KeywordId() == KeywordId::Auto || tokens.Peek().KeywordId() == KeywordId::Span)
-    {
-      return null;
-    }
-    return Parse<CustomIdentifier>(tokens, state);
+    // <custom-ident>, excluding `span` and `auto`.
+    auto name = Parse<CustomIdentifierExcluding<keywords::Auto, keywords::Span>>(tokens, state);
+    return name ? Maybe<CustomIdentifier> {CustomIdentifier(krys::move(*name))} : null;
   }
 
   Maybe<GridNamedAreaMapRow> ConsumeGridTemplateAreasRow(TokenRange &tokens) noexcept

@@ -19,6 +19,9 @@ namespace krys::web::css::tests
     CHECK(ParseToText<specified::CounterReset>(u8"chapter, section") == "<null>");
     CHECK(ParseToText<specified::CounterReset>(u8"inherit") == "<null>");
     CHECK(ParseToText<specified::CounterReset>(u8"none chapter") == "<partial>");
+
+    // A counter can't be named `none`.
+    CHECK(ParseToText<specified::CounterReset>(u8"chapter none") == "<null>");
   }
 
   TEST_CASE("counter-increment and counter-set: parsing", "[CSS][Properties][Consumers]")

@@ -26,6 +26,7 @@
 #include "Krystal.Web/Css/Content/Specified/Content.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Images/ImagesParsing.hpp"
+#include "Krystal.Web/Css/Lists/Specified/CounterName.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
@@ -63,7 +64,7 @@ namespace krys::web::css::parse_property
   {
     // counter() = counter( <counter-name>, <counter-style>? )
     // https://drafts.csswg.org/css-lists-3/#funcdef-counter
-    auto name = Parse<CustomIdentifier>(args, state);
+    auto name = Parse<specified::CounterName>(args, state);
     Maybe<CustomIdentifier> style;
     if (!name || !ConsumeOptionalCounterStyle(args, state, style))
     {
@@ -77,7 +78,7 @@ namespace krys::web::css::parse_property
   {
     // counters() = counters( <counter-name>, <string>, <counter-style>? )
     // https://drafts.csswg.org/css-lists-3/#funcdef-counters
-    auto name = Parse<CustomIdentifier>(args, state);
+    auto name = Parse<specified::CounterName>(args, state);
     if (!name || !ConsumeComma(args))
     {
       return null;

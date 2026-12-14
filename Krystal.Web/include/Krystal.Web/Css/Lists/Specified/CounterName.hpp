@@ -1,0 +1,10 @@
+﻿#pragma once
+
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp"
+
+namespace krys::web::css::specified
+{
+  // <counter-name> = <custom-ident>, other than `none`
+  // https://drafts.csswg.org/css-lists-3/#typedef-counter-name
+  using CounterName = CustomIdentifierExcluding<keywords::None>;
+}

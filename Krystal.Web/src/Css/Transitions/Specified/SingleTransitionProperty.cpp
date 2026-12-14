@@ -26,6 +26,7 @@
 #include "Krystal.Web/Css/Transitions/Specified/SingleTransitionProperty.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp"
 #include "Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
@@ -51,11 +52,6 @@ namespace krys::web::css::traits
       return null;
     }
 
-    if (token.KeywordId() == KeywordId::None)
-    {
-      return null;
-    }
-
     using specified::SingleTransitionProperty;
     if (parse_property::ConsumeIdent<KeywordId::All>(tokens))
     {
@@ -69,9 +65,10 @@ namespace krys::web::css::traits
       return SingleTransitionProperty {PropertyIdentifier {property}};
     }
 
-    if (auto name = css::Parse<CustomIdentifier>(tokens, state))
+    // The keyword `none` is excluded from the <custom-ident>.
+    if (auto name = css::Parse<CustomIdentifierExcluding<keywords::None>>(tokens, state))
     {
-      return SingleTransitionProperty {krys::move(*name)};
+      return SingleTransitionProperty {CustomIdentifier(krys::move(*name))};
     }
     return null;
   }

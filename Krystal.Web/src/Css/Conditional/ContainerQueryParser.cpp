@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Conditional/ContainerQueryParser.hpp"
 #include "Krystal.Web/Css/Conditional/ContainerQueryFeatures.hpp"
 #include "Krystal.Web/Css/Contain/ContainParsing.hpp"
+#include "Krystal.Web/Css/Contain/Specified/ContainerName.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/VariableParser.hpp"
@@ -46,7 +47,7 @@ namespace krys::web::css::cq
         return null;
       }
       auto state = PropertyParserState {.Context = context};
-      auto name = parse_property::ConsumeSingleContainerName(tokens, state);
+      auto name = css::Parse<specified::SingleContainerName>(tokens, state);
       return name ? name->Value : CSSOMStringAtom {null};
     };
 
