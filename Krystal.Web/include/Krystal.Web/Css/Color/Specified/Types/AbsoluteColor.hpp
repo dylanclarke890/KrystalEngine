@@ -30,7 +30,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"
-#include "Krystal.Web/Css/Color/Specified/AbsoluteColorResolver.hpp"
+#include "Krystal.Web/Css/Color/Specified/Internals/AbsoluteColorResolver.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"

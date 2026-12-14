@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Color/Specified/OpacityValue.hpp"
+#include "Krystal.Web/Css/Color/Specified/Opacity.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -85,7 +85,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Opacity>
   {
-    KRYS_NODISCARD computed::Opacity operator()(const specified::OpacityValue &,
+    KRYS_NODISCARD computed::Opacity operator()(const specified::Opacity &,
                                                 const StyleBuilderState &) noexcept;
   };
 }

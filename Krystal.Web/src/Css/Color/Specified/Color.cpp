@@ -26,11 +26,11 @@
 
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Color/Specified/AbsoluteColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/ColorMix.hpp"
-#include "Krystal.Web/Css/Color/Specified/ContrastColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/LightDarkColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/RelativeColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/AbsoluteColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ColorMix.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ContrastColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/LightDarkColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/RelativeColor.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 

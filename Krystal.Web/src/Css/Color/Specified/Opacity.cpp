@@ -1,5 +1,6 @@
 ﻿/*
  * Copyright (C) 2024 Apple Inc. All rights reserved.
+ * Copyright (C) 2024-2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -16,25 +17,37 @@
  * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
  * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
  * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
- * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
  * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
  * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Color/Specified/ContrastColorResolver.hpp"
-#include "Krystal.Colour/ColourLuminance.hpp"
+#include "Krystal.Web/Css/Color/Specified/Opacity.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
-namespace krys::web::css::specified
+namespace krys::web::css::traits
 {
-  // https://drafts.csswg.org/css-color-5/#contrast-color
-  Colour Resolve(const ContrastColorResolver &resolver) noexcept
+  Maybe<specified::Opacity>
+    Parse<specified::Opacity>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                          const NumberParsingOptions &options) noexcept
   {
-    // FIXME: Implement support for a non-naive resolution.
-    auto luminance = RelativeLuminance(resolver.Color);
-    auto contrastWithWhite = ContrastRatio(1.0, luminance);
-    auto contrastWithBlack = ContrastRatio(0.0, luminance);
-    return contrastWithWhite > contrastWithBlack ? Colour::white : Colour::black;
+    auto opacity = specified::Opacity::ParseAs<specified::Opacity> {}(tokens, state, options);
+    if (!opacity)
+    {
+      return null;
+    }
+
+    if (auto percentage = opacity->TryGet<specified::Percentage<>>())
+    {
+      if (auto literal = percentage->GetLiteral())
+      {
+        return specified::Opacity {specified::Number<>::Literal {literal->Value / 100.0}};
+      }
+    }
+    return opacity;
   }
 }

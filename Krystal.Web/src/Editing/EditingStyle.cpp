@@ -28,7 +28,6 @@
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
@@ -43,6 +42,7 @@
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextDecorationLine.hpp"
+#include "Krystal.Web/Css/UI/Specified/CaretColor.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
@@ -620,10 +620,14 @@ namespace krys::web
         return Colour::transparentBlack;
       }
 
-      const auto *specified = value->TryGet<css::specified::Color>();
-      if (const auto *colorOrAuto = value->TryGet<css::specified::ColorOrAuto>())
+      Maybe<css::specified::Color> specified;
+      if (const auto *color = value->TryGet<css::specified::Color>())
       {
-        specified = std::get_if<css::specified::Color>(colorOrAuto);
+        specified = *color;
+      }
+      else if (const auto *caretColor = value->TryGet<css::specified::CaretColor>())
+      {
+        specified = caretColor->TryValue();
       }
       auto color = specified ? specified->GetAbsoluteColor() : Colour {};
       if (!color.IsValid())

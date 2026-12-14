@@ -27,7 +27,6 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
-#include "Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 
@@ -47,7 +46,6 @@ namespace krys::web::css::computed
     using Base::Base;
 
     /// @brief The typed specified value it converts from.
-    using Specified = specified::ColorOrAuto;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {

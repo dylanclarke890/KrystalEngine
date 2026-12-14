@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
+ * Copyright (C) 2024 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -16,20 +16,25 @@
  * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
  * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
  * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
  * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
  * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Color/Specified/Internals/ContrastColorResolver.hpp"
+#include "Krystal.Colour/ColourLuminance.hpp"
 
-namespace krys::web::css::traits
+namespace krys::web::css::specified
 {
-  void Serialise<specified::ChannelKeyword>::operator()(StringBuilder &builder,
-                                                        const specified::ChannelKeyword &value) noexcept
+  // https://drafts.csswg.org/css-color-5/#contrast-color
+  Colour Resolve(const ContrastColorResolver &resolver) noexcept
   {
-    builder.Append(ToLower(value.Value));
+    // FIXME: Implement support for a non-naive resolution.
+    auto luminance = RelativeLuminance(resolver.Color);
+    auto contrastWithWhite = ContrastRatio(1.0, luminance);
+    auto contrastWithBlack = ContrastRatio(0.0, luminance);
+    return contrastWithWhite > contrastWithBlack ? Colour::white : Colour::black;
   }
 }

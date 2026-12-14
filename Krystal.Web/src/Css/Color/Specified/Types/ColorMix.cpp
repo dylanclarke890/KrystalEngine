@@ -24,11 +24,11 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Color/Specified/ColorMix.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ColorMix.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"
-#include "Krystal.Web/Css/Color/Specified/ColorMixResolver.hpp"
+#include "Krystal.Web/Css/Color/Specified/Internals/ColorMixResolver.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"

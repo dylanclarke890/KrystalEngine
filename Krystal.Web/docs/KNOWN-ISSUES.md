@@ -39,6 +39,10 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ## CSS parsing and CSSOM
 
+### Bugs
+
+- `-webkit-focus-ring-color` is still a color in the user agent sheet and in quirks mode (`ColorParsing.cpp`), though non-standard features are dropped: the sheet needs a standard colour for focus rings before it can go.
+
 ### Missing
 
 - No user or extension style sheets: `ScopeRuleSets::InitializeUserStyle` adds nothing and `css::StyleScope` has no injected author sheets (FIXMEs), and user style sheets' `@import`s and load options aren't handled.

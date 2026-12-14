@@ -22,10 +22,10 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Color/Specified/ContrastColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ContrastColor.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"
-#include "Krystal.Web/Css/Color/Specified/ContrastColorResolver.hpp"
+#include "Krystal.Web/Css/Color/Specified/Internals/ContrastColorResolver.hpp"
 
 namespace krys::web::css::specified
 {

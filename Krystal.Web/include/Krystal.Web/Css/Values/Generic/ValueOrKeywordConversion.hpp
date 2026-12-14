@@ -35,7 +35,10 @@ namespace krys::web::css::traits
   template <ValueOrKeywordDerived T>
   struct ToComputed<T>
   {
-    KRYS_NODISCARD T operator()(const typename T::Specified &value, const StyleBuilderState &state) noexcept
+    /// @brief From a specified value that's its keyword or what converts to its value, such as its
+    /// `Specified`.
+    template <typename TSpecified>
+    KRYS_NODISCARD T operator()(const TSpecified &value, const StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(
         value, [](typename T::Keyword keyword) -> T { return keyword; },

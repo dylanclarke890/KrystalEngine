@@ -32,15 +32,15 @@
 #include "Krystal.Web/Css/Color/ColorInterpolationMethodParsing.hpp"
 #include "Krystal.Web/Css/Color/Convert/Normalise.hpp"
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"
-#include "Krystal.Web/Css/Color/Specified/AbsoluteColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/AbsoluteColorResolver.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Color/Specified/ColorMix.hpp"
-#include "Krystal.Web/Css/Color/Specified/ContrastColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/LightDarkColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/RelativeColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/ResolvedColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Internals/AbsoluteColorResolver.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/AbsoluteColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ColorMix.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ContrastColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/KeywordColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/LightDarkColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/RelativeColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ResolvedColor.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
@@ -660,8 +660,9 @@ namespace krys::web::css::parse_property
     KRYS_NODISCARD Maybe<specified::Color> ConsumeColorMixFunction(TokenRange &tokens,
                                                                    ColorParserState &state) noexcept
     {
-      // color-mix() = color-mix( <color-interpolation-method> , [ <color> && <percentage [0,100]>? ]#{2})
-      // https://drafts.csswg.org/css-color-5/#color-mix
+      // color-mix() = color-mix( <color-interpolation-method>? , [ <color> && <percentage [0,100]>? ]# )
+      // https://drafts.csswg.org/css-color-5/#funcdef-color-mix
+      // FIXME: Take one or more colors; this takes exactly two.
 
       krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::ColorMix);
 

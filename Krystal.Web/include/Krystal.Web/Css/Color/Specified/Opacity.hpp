@@ -8,23 +8,24 @@
 
 namespace krys::web::css::specified
 {
+  // <'opacity'> = <opacity-value>
   // <opacity-value> = <number> | <percentage>
-  // https://drafts.csswg.org/css-color-4/#typedef-opacity-opacity-value
+  // https://drafts.csswg.org/css-color-4/#propdef-opacity
   /// @brief A percentage that isn't a calc() is parsed as the number it equals.
-  struct OpacityValue : NumberOrPercentage<>
+  struct Opacity : NumberOrPercentage<>
   {
     using NumberOrPercentage<>::NumberOrPercentage;
 
-    KRYS_NODISCARD bool operator==(const OpacityValue &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const Opacity &) const noexcept = default;
   };
 }
 
 namespace krys::web::css::traits
 {
   template <>
-  struct Parse<specified::OpacityValue>
+  struct Parse<specified::Opacity>
   {
-    KRYS_NODISCARD Maybe<specified::OpacityValue> operator()(TokenRange &, PropertyParserState &,
-                                                             const NumberParsingOptions &) noexcept;
+    KRYS_NODISCARD Maybe<specified::Opacity> operator()(TokenRange &, PropertyParserState &,
+                                                        const NumberParsingOptions &) noexcept;
   };
 }

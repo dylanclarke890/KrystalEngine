@@ -28,8 +28,8 @@
 #include "Krystal.Web/Css/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Color/Computed/ResolvedColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/AbsoluteColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/AbsoluteColorResolver.hpp"
+#include "Krystal.Web/Css/Color/Specified/Internals/AbsoluteColorResolver.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/AbsoluteColor.hpp"
 
 namespace krys::web::css
 {

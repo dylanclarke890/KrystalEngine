@@ -34,11 +34,12 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Color/ColorDescriptors.hpp"
-#include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/ResolvedColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/KeywordColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ResolvedColor.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
@@ -56,6 +57,10 @@ namespace krys::web::css::specified
   struct RelativeColor;
 
   /// @brief A specified CSS `<color>`.
+  // <color> = <color-base> | currentColor | <system-color> | <contrast-color()> | <device-cmyk()> |
+  //           <light-dark-color>
+  // https://drafts.csswg.org/css-color-5/#typedef-color
+  // FIXME: Take device-cmyk(), alpha(), and color() with a custom color space (and @color-profile).
   class Color
   {
     friend struct krys::MarkableTraits<Color>;
@@ -244,6 +249,12 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  /// @brief As the kind of color it holds.
+  template <>
+  struct Shape<specified::Color> : VariantShape
+  {
+  };
+
   template <>
   struct Parse<specified::Color>
   {
@@ -280,5 +291,3 @@ namespace krys
     }
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::Color)

@@ -15,7 +15,7 @@
 #include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
-#include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/KeywordColor.hpp"
 #include "Krystal.Web/Css/ColorAdjust/Computed/ColorScheme.hpp"
 #include "Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp"
 #include "Krystal.Web/Css/Contain/ContentVisibilityDocumentState.hpp"

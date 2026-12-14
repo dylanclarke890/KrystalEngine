@@ -25,7 +25,7 @@
 #include "Krystal.Web/Css/Color/Computed/ContrastColor.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/ColorResolutionState.hpp"
-#include "Krystal.Web/Css/Color/Specified/ContrastColorResolver.hpp"
+#include "Krystal.Web/Css/Color/Specified/Internals/ContrastColorResolver.hpp"
 
 namespace krys::web::css::computed
 {

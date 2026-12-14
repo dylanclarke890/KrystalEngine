@@ -30,7 +30,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
-#include "Krystal.Web/Css/Color/Specified/ColorMix.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ColorMix.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 
 namespace krys::web::css

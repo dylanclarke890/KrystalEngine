@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/KeywordColor.hpp"
 #include "Krystal.Colour/NamedColours.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"

@@ -2,7 +2,7 @@
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
-#include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/KeywordColor.hpp"
 
 namespace krys::web::css::used
 {

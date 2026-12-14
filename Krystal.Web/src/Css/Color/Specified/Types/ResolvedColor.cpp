@@ -1,6 +1,5 @@
 ﻿/*
  * Copyright (C) 2024 Apple Inc. All rights reserved.
- * Copyright (C) 2024-2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -17,37 +16,22 @@
  * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
  * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
  * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
  * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
  * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Color/Specified/OpacityValue.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ResolvedColor.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
 
 namespace krys::web::css::traits
 {
-  Maybe<specified::OpacityValue>
-    Parse<specified::OpacityValue>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                               const NumberParsingOptions &options) noexcept
+  void Serialise<specified::ResolvedColor>::operator()(StringBuilder &builder,
+                                                       const specified::ResolvedColor &value) noexcept
   {
-    auto opacity = specified::OpacityValue::ParseAs<specified::OpacityValue> {}(tokens, state, options);
-    if (!opacity)
-    {
-      return null;
-    }
-
-    if (auto percentage = opacity->TryGet<specified::Percentage<>>())
-    {
-      if (auto literal = percentage->GetLiteral())
-      {
-        return specified::OpacityValue {specified::Number<>::Literal {literal->Value / 100.0}};
-      }
-    }
-    return opacity;
+    builder.Append(SerialisationForCss(value.Value));
   }
 }

@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Paint/FilterFunction.hpp"
-#include "Krystal.Web/Css/Color/Specified/CurrentColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/CurrentColor.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
 namespace krys::web::css

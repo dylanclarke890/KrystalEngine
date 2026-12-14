@@ -11,7 +11,7 @@
 #include "Krystal.Web/Css/Color/Computed/ColorMix.hpp"
 #include "Krystal.Web/Css/Color/Computed/ContrastColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/RelativeColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/KeywordColor.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"

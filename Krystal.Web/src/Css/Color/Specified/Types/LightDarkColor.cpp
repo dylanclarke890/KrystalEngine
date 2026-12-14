@@ -23,7 +23,7 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Color/Specified/LightDarkColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/LightDarkColor.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"
 

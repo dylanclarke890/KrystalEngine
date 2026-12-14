@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Color/Specified/ColorMixResolver.hpp"
+#include "Krystal.Web/Css/Color/Specified/Internals/ColorMixResolver.hpp"
 #include "Krystal.Colour/ColourInterpolation.hpp"
 
 namespace krys::web::css

@@ -112,7 +112,7 @@
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ColorOrAuto",
         "color-property": true,
-        "parser-function": "Parse<css::specified::ColorOrAuto>"
+        "parser-function": "Parse<css::specified::AccentColor>"
       },
       "specification": {
         "module": "css-ui",
@@ -207,7 +207,7 @@
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ColorOrAuto",
         "style-extractor-custom": true,
-        "parser-function": "Parse<css::specified::ColorOrAuto>"
+        "parser-function": "Parse<css::specified::CaretColor>"
       },
       "specification": {
         "module": "css-ui",
@@ -4140,7 +4140,7 @@
         "computed-style-storage-path": ["_svgStyle", "FillData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Opacity",
-        "parser-function": "Parse<css::specified::OpacityValue>",
+        "parser-function": "Parse<css::specified::Opacity>",
         "parser-function-allows-number-or-integer-input": true
       },
       "specification": {
@@ -4219,7 +4219,7 @@
         "computed-style-storage-path": ["_svgStyle", "MiscData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Opacity",
-        "parser-function": "Parse<css::specified::OpacityValue>",
+        "parser-function": "Parse<css::specified::Opacity>",
         "parser-function-allows-number-or-integer-input": true
       },
       "specification": {
@@ -5849,7 +5849,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Opacity",
-        "parser-function": "Parse<css::specified::OpacityValue>",
+        "parser-function": "Parse<css::specified::Opacity>",
         "parser-function-allows-number-or-integer-input": true
       },
       "specification": {
@@ -6685,7 +6685,7 @@
         "computed-style-storage-path": ["_svgStyle", "StopData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Opacity",
-        "parser-function": "Parse<css::specified::OpacityValue>",
+        "parser-function": "Parse<css::specified::Opacity>",
         "parser-function-allows-number-or-integer-input": true
       },
       "specification": {
@@ -6828,7 +6828,7 @@
         "computed-style-storage-path": ["_svgStyle", "StrokeData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Opacity",
-        "parser-function": "Parse<css::specified::OpacityValue>",
+        "parser-function": "Parse<css::specified::Opacity>",
         "parser-function-allows-number-or-integer-input": true
       },
       "specification": {

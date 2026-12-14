@@ -748,22 +748,21 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Color/Convert/ToColor.hpp
   include/Krystal.Web/Css/Color/Convert/ToTypedColor.hpp
   include/Krystal.Web/Css/Color/PlatformColorResolutionState.hpp
-  include/Krystal.Web/Css/Color/Specified/AbsoluteColor.hpp
-  include/Krystal.Web/Css/Color/Specified/AbsoluteColorResolver.hpp
-  include/Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp
+  include/Krystal.Web/Css/Color/Specified/Types/AbsoluteColor.hpp
+  include/Krystal.Web/Css/Color/Specified/Internals/AbsoluteColorResolver.hpp
+  include/Krystal.Web/Css/Color/Specified/Types/ChannelKeyword.hpp
   include/Krystal.Web/Css/Color/Specified/Color.hpp
-  include/Krystal.Web/Css/Color/Specified/ColorMix.hpp
-  include/Krystal.Web/Css/Color/Specified/ColorMixResolver.hpp
-  include/Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp
-  include/Krystal.Web/Css/Color/Specified/ContrastColor.hpp
-  include/Krystal.Web/Css/Color/Specified/ContrastColorResolver.hpp
-  include/Krystal.Web/Css/Color/Specified/CurrentColor.hpp
-  include/Krystal.Web/Css/Color/Specified/KeywordColor.hpp
-  include/Krystal.Web/Css/Color/Specified/LightDarkColor.hpp
-  include/Krystal.Web/Css/Color/Specified/OpacityValue.hpp
-  include/Krystal.Web/Css/Color/Specified/RelativeColor.hpp
-  include/Krystal.Web/Css/Color/Specified/RelativeColorResolver.hpp
-  include/Krystal.Web/Css/Color/Specified/ResolvedColor.hpp
+  include/Krystal.Web/Css/Color/Specified/Types/ColorMix.hpp
+  include/Krystal.Web/Css/Color/Specified/Internals/ColorMixResolver.hpp
+  include/Krystal.Web/Css/Color/Specified/Types/ContrastColor.hpp
+  include/Krystal.Web/Css/Color/Specified/Internals/ContrastColorResolver.hpp
+  include/Krystal.Web/Css/Color/Specified/Types/CurrentColor.hpp
+  include/Krystal.Web/Css/Color/Specified/Types/KeywordColor.hpp
+  include/Krystal.Web/Css/Color/Specified/Types/LightDarkColor.hpp
+  include/Krystal.Web/Css/Color/Specified/Opacity.hpp
+  include/Krystal.Web/Css/Color/Specified/Types/RelativeColor.hpp
+  include/Krystal.Web/Css/Color/Specified/Internals/RelativeColorResolver.hpp
+  include/Krystal.Web/Css/Color/Specified/Types/ResolvedColor.hpp
   include/Krystal.Web/Css/ColorAdjust/Computed/ColorScheme.hpp
   include/Krystal.Web/Css/ColorAdjust/Computed/PrintColorAdjust.hpp
   include/Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp
@@ -1167,6 +1166,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/TimelineScope.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/Scroller.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ScrollFunction.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ScrollFunctionParameters.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ViewFunction.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ViewFunctionParameters.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInset.hpp
   include/Krystal.Web/Css/Scrollbars/Computed/ScrollbarColor.hpp
   include/Krystal.Web/Css/Scrollbars/Computed/ScrollbarWidth.hpp
@@ -1477,7 +1481,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/UI/Computed/UserModify.hpp
   include/Krystal.Web/Css/UI/Computed/UserSelect.hpp
   include/Krystal.Web/Css/UI/InternalAutoBase.hpp
+  include/Krystal.Web/Css/UI/Specified/AccentColor.hpp
   include/Krystal.Web/Css/UI/Specified/Appearance.hpp
+  include/Krystal.Web/Css/UI/Specified/CaretColor.hpp
   include/Krystal.Web/Css/UI/Specified/Cursor.hpp
   include/Krystal.Web/Css/UI/Specified/FieldSizing.hpp
   include/Krystal.Web/Css/UI/Specified/InputSecurity.hpp
@@ -1577,6 +1583,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp
   include/Krystal.Web/Css/Values/Specified/Concepts.hpp
   include/Krystal.Web/Css/Values/Specified/Function.hpp
+  include/Krystal.Web/Css/Values/Specified/Internals/PositionComponents.hpp
   include/Krystal.Web/Css/Values/Specified/Number.hpp
   include/Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp
   include/Krystal.Web/Css/Values/Specified/NumericLiteral.hpp
@@ -1586,6 +1593,12 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Position.hpp
   include/Krystal.Web/Css/Values/Specified/Ratio.hpp
   include/Krystal.Web/Css/Values/Specified/SharedNumbers.hpp
+  include/Krystal.Web/Css/Values/Specified/Types/FourComponentPositionHorizontal.hpp
+  include/Krystal.Web/Css/Values/Specified/Types/FourComponentPositionVertical.hpp
+  include/Krystal.Web/Css/Values/Specified/Types/PositionFour.hpp
+  include/Krystal.Web/Css/Values/Specified/Types/PositionTwo.hpp
+  include/Krystal.Web/Css/Values/Specified/Types/TwoComponentPositionHorizontal.hpp
+  include/Krystal.Web/Css/Values/Specified/Types/TwoComponentPositionVertical.hpp
   include/Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp
   include/Krystal.Web/Css/Values/Specified/Url.hpp
   include/Krystal.Web/Css/Values/Specified/UrlModifiers.hpp
@@ -1840,16 +1853,16 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Color/Computed/Opacity.cpp
   src/Css/Color/Computed/ResolvedColor.cpp
   src/Css/Color/PlatformColorResolutionState.cpp
-  src/Css/Color/Specified/ChannelKeyword.cpp
+  src/Css/Color/Specified/Types/ChannelKeyword.cpp
   src/Css/Color/Specified/Color.cpp
-  src/Css/Color/Specified/ColorMix.cpp
-  src/Css/Color/Specified/ColorMixResolver.cpp
-  src/Css/Color/Specified/ContrastColor.cpp
-  src/Css/Color/Specified/ContrastColorResolver.cpp
-  src/Css/Color/Specified/KeywordColor.cpp
-  src/Css/Color/Specified/LightDarkColor.cpp
-  src/Css/Color/Specified/OpacityValue.cpp
-  src/Css/Color/Specified/ResolvedColor.cpp
+  src/Css/Color/Specified/Types/ColorMix.cpp
+  src/Css/Color/Specified/Internals/ColorMixResolver.cpp
+  src/Css/Color/Specified/Types/ContrastColor.cpp
+  src/Css/Color/Specified/Internals/ContrastColorResolver.cpp
+  src/Css/Color/Specified/Types/KeywordColor.cpp
+  src/Css/Color/Specified/Types/LightDarkColor.cpp
+  src/Css/Color/Specified/Opacity.cpp
+  src/Css/Color/Specified/Types/ResolvedColor.cpp
   src/Css/ColorAdjust/Computed/ColorScheme.cpp
   src/Css/ColorHDR/Computed/DynamicRangeLimit.cpp
   src/Css/ColorHDR/Computed/DynamicRangeLimitMix.cpp
@@ -4174,18 +4187,6 @@ set(KRYSTAL_WEB_SELECTIONAPI_SOURCES
 set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp
   include/Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp
-  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/Scroller.hpp
-  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ScrollFunction.hpp
-  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ScrollFunctionParameters.hpp
-  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ViewFunction.hpp
-  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ViewFunctionParameters.hpp
-  include/Krystal.Web/Css/Values/Specified/Internals/PositionComponents.hpp
-  include/Krystal.Web/Css/Values/Specified/Types/FourComponentPositionHorizontal.hpp
-  include/Krystal.Web/Css/Values/Specified/Types/FourComponentPositionVertical.hpp
-  include/Krystal.Web/Css/Values/Specified/Types/PositionFour.hpp
-  include/Krystal.Web/Css/Values/Specified/Types/PositionTwo.hpp
-  include/Krystal.Web/Css/Values/Specified/Types/TwoComponentPositionHorizontal.hpp
-  include/Krystal.Web/Css/Values/Specified/Types/TwoComponentPositionVertical.hpp
 )
 
 set(KRYSTAL_WEB_STYLE_SOURCES

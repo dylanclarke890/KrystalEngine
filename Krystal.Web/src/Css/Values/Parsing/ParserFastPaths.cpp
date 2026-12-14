@@ -38,9 +38,8 @@
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Color/Convert/ToColor.hpp"
 #include "Krystal.Web/Css/Color/Convert/ToTypedColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp"
-#include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/OpacityValue.hpp"
+#include "Krystal.Web/Css/Color/Specified/Opacity.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/KeywordColor.hpp"
 #include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/CSSOM/RuleType.hpp"
@@ -54,6 +53,8 @@
 #include "Krystal.Web/Css/SVG/Specified/SVGRadiusComponent.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
+#include "Krystal.Web/Css/UI/Specified/AccentColor.hpp"
+#include "Krystal.Web/Css/UI/Specified/CaretColor.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
@@ -1382,8 +1383,7 @@ namespace krys::web::css
         return null;
       }
 
-      using specified::OpacityValue;
-      return Property(PropertyId::Opacity, OpacityValue {specified::Number<> {number}});
+      return Property(PropertyId::Opacity, specified::Opacity {specified::Number<> {number}});
     }
 
     KRYS_NODISCARD Maybe<Property> ParseColorWithAuto(PropertyId property, CSSOMStringView string,
@@ -1391,14 +1391,23 @@ namespace krys::web::css
     {
       krys_debug_assert(!string.empty());
 
+      auto create = [&]<typename T>(T value) -> Property
+      {
+        if (property == PropertyId::AccentColor)
+        {
+          return Property(property, specified::AccentColor {krys::move(value)});
+        }
+        return Property(property, specified::CaretColor {krys::move(value)});
+      };
+
       if (KeywordIdFromName(string) == KeywordId::Auto)
       {
-        return Property(property, specified::ColorOrAuto {keywords::Auto {}});
+        return create(keywords::Auto {});
       }
 
       if (auto color = ParseColorRaw(string, context))
       {
-        return Property(property, specified::ColorOrAuto {krys::move(*color)});
+        return create(krys::move(*color));
       }
       return null;
     }

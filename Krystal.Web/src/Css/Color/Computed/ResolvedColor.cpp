@@ -28,7 +28,7 @@
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
-#include "Krystal.Web/Css/Color/Specified/ResolvedColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ResolvedColor.hpp"
 
 namespace krys::web::css::computed
 {
