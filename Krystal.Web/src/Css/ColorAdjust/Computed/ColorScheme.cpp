@@ -26,6 +26,7 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 namespace krys::web::css::computed
@@ -50,6 +51,25 @@ namespace krys::web::css::computed
 
 namespace krys::web::css::traits
 {
+  computed::ColorScheme ToComputed<computed::ColorScheme>::operator()(const specified::ColorScheme &value,
+                                                                      const StyleBuilderState &) noexcept
+  {
+    return krys::SwitchOn(
+      value, [](keywords::Normal) -> computed::ColorScheme { return keywords::Normal {}; },
+      [](const specified::ColorSchemeNames &names) -> computed::ColorScheme
+      {
+        SpaceSeparated<SmallList<CustomIdentifier, 0>> schemes;
+        for (const auto &name : names.Get<0>())
+        {
+          schemes->push_back(krys::SwitchOn(
+            name, [](keywords::Light) { return CustomIdentifier {CSSOMStringAtom {u8"light"}}; },
+            [](keywords::Dark) { return CustomIdentifier {CSSOMStringAtom {u8"dark"}}; },
+            [](const CustomIdentifier &identifier) { return identifier; }));
+        }
+        return {krys::move(schemes), names.Get<1>()};
+      });
+  }
+
   void Serialise<computed::ColorScheme>::operator()(StringBuilder &builder,
                                                     const computed::ColorScheme &value) noexcept
   {

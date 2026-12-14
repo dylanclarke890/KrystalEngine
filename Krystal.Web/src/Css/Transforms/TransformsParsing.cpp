@@ -27,11 +27,11 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Transform.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
@@ -45,25 +45,8 @@ namespace krys::web::css::parse_property
   Maybe<computed::Transform> ParseTransformRaw(const CSSOMString &string,
                                                const ParserContext &context) noexcept
   {
-    InputStream inputStream {string};
-    Tokenizer tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto range = tokenizer.Tokens();
-
-    // Handle leading whitespace.
-    range.DiscardWhitespace();
-
-    auto state = PropertyParserState {.Context = context};
-    auto parsedValue = Parse<specified::Transform>(range, state);
+    auto parsedValue = ParseString<specified::Transform>(string, context);
     if (!parsedValue)
-    {
-      return null;
-    }
-
-    // Handle trailing whitespace.
-    range.DiscardWhitespace();
-
-    if (!range.IsAtEnd())
     {
       return null;
     }

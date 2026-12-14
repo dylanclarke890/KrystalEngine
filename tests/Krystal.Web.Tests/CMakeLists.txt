@@ -172,6 +172,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Resolution/Invalidation/StyleInvalidator.cpp
   tests/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.cpp
   tests/Css/Values/Keywords/KeywordLookup.cpp
+  tests/Css/Values/Parsing/ParseString.cpp
   tests/Css/Values/Parsing/ParserFastPaths.cpp
   tests/Css/Resolution/ResolveForDocument.cpp
   tests/Css/Resolution/StyleResolver.cpp
@@ -232,7 +233,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Color/ColorSpecified.cpp
   tests/Css/Color/ColorValuesSpecified.cpp
   tests/Css/ColorAdjust/ColorAdjustComputed.cpp
-  tests/Css/ColorAdjust/ColorAdjustParsing.cpp
+  tests/Css/ColorAdjust/ColorAdjustSpecified.cpp
   tests/Css/ColorHDR/ColorHDRComputed.cpp
   tests/Css/ColorHDR/ColorHDRSpecified.cpp
   tests/Css/Conditional/ContainerQueryEvaluator.cpp

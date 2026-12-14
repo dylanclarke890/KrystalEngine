@@ -26,65 +26,38 @@
 
 #pragma once
 
-#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/AllOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
+  /// @brief A colour scheme's name: `light`, `dark`, or one of the author's. An author's name has no meaning;
+  /// it's allowed so that schemes added later don't invalidate the declaration, and can't be one of the
+  /// property's keywords.
+  // light | dark | <custom-ident>
+  struct ColorSchemeName
+      : OneOf<keywords::Light, keywords::Dark,
+              CustomIdentifierExcluding<keywords::Normal, keywords::Light, keywords::Dark, keywords::Only>>
+  {
+    using OneOf::OneOf;
+  };
+
+  /// @brief The names of the colour schemes an element supports, most preferred first, and whether it
+  /// forbids the user agent from overriding them.
+  // [ light | dark | <custom-ident> ]+ && only?
+  struct ColorSchemeNames : AllOf<SpaceSeparated<SmallList<ColorSchemeName, 0>>, Maybe<keywords::Only>>
+  {
+    using AllOf::AllOf;
+  };
+
   // <'color-scheme'> = normal | [ light | dark | <custom-ident> ]+ && only?
   // https://drafts.csswg.org/css-color-adjust/#propdef-color-scheme
-  struct ColorScheme
+  struct ColorScheme : OneOf<keywords::Normal, ColorSchemeNames>
   {
-    SpaceSeparated<SmallList<CustomIdentifier, 0>> Schemes;
-    Maybe<keywords::Only> Only;
-
-    // As an optimization, if `schemes` is empty, that indicates the
-    // entire value should be considered `normal`.
-    KRYS_NODISCARD bool IsNormal() const noexcept
-    {
-      return Schemes.empty();
-    }
-
-    KRYS_NODISCARD bool operator==(const ColorScheme &) const noexcept = default;
-  };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const ColorScheme &colorScheme) noexcept
-  {
-    if constexpr (!I)
-    {
-      return colorScheme.Schemes;
-    }
-    else if constexpr (I == 1)
-    {
-      return colorScheme.Only;
-    }
-  }
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::ColorScheme>
-  {
-    KRYS_NODISCARD Maybe<specified::ColorScheme> operator()(TokenRange &, PropertyParserState &,
-                                                            const NumberParsingOptions &) noexcept;
-  };
-
-  template <>
-  struct Serialise<specified::ColorScheme>
-  {
-    void operator()(StringBuilder &builder, const specified::ColorScheme &value) noexcept;
+    using OneOf::OneOf;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ColorScheme, 2uz)

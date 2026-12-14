@@ -504,6 +504,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp
   include/Krystal.Web/Css/Resolution/Invalidation/PseudoClassStateInvalidation.hpp
   include/Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp
+  include/Krystal.Web/Css/Values/Parsing/ParseString.hpp
   include/Krystal.Web/Css/Values/Parsing/ParserFastPaths.hpp
   include/Krystal.Web/Css/Resolution/PendingResources.hpp
   include/Krystal.Web/Css/Resolution/StyleRelations.hpp
@@ -719,7 +720,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Color/Specified/RelativeColor.hpp
   include/Krystal.Web/Css/Color/Specified/RelativeColorResolver.hpp
   include/Krystal.Web/Css/Color/Specified/ResolvedColor.hpp
-  include/Krystal.Web/Css/ColorAdjust/ColorAdjustParsing.hpp
   include/Krystal.Web/Css/ColorAdjust/Computed/ColorScheme.hpp
   include/Krystal.Web/Css/ColorAdjust/Computed/PrintColorAdjust.hpp
   include/Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp
@@ -1472,6 +1472,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Computed/UnevaluatedCalc.hpp
   include/Krystal.Web/Css/Values/Computed/Url.hpp
   include/Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp
+  include/Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp
   include/Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp
   include/Krystal.Web/Css/Values/Generic/FunctionNotation.hpp
   include/Krystal.Web/Css/Values/Generic/Indirect.hpp
@@ -1803,9 +1804,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Color/Specified/LightDarkColor.cpp
   src/Css/Color/Specified/OpacityValue.cpp
   src/Css/Color/Specified/ResolvedColor.cpp
-  src/Css/ColorAdjust/ColorAdjustParsing.cpp
   src/Css/ColorAdjust/Computed/ColorScheme.cpp
-  src/Css/ColorAdjust/Specified/ColorScheme.cpp
   src/Css/ColorHDR/Computed/DynamicRangeLimit.cpp
   src/Css/ColorHDR/Computed/DynamicRangeLimitMix.cpp
   src/Css/ColorHDR/Specified/DynamicRangeLimit.cpp

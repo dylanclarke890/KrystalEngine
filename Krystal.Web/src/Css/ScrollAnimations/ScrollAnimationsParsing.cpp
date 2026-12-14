@@ -33,11 +33,11 @@
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
@@ -63,60 +63,18 @@ namespace krys::web::css::parse_property
   Maybe<specified::SingleViewTimelineInset>
     ParseSingleViewTimelineInsetItem(const CSSOMString &input, const ParserContext &context) noexcept
   {
-    auto inputStream = InputStream(input);
-    auto tokenizer = Tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto tokens = tokenizer.Tokens();
-
-    // Handle leading whitespace.
-    tokens.DiscardWhitespace();
-
-    auto state = PropertyParserState {.Context = context};
-    auto result = Parse<specified::SingleViewTimelineInset>(tokens, state);
-
-    // Handle trailing whitespace.
-    tokens.DiscardWhitespace();
-
-    if (!tokens.IsAtEnd())
-    {
-      return {};
-    }
-
-    return result;
+    return ParseString<specified::SingleViewTimelineInset>(input, context);
   }
 
   Maybe<specified::SingleAnimationRange>
     ParseSingleAnimationRange(const CSSOMString &input, const ParserContext &context,
                               computed::SingleAnimationRangeType type) noexcept
   {
-    auto inputStream = InputStream(input);
-    auto tokenizer = Tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto tokens = tokenizer.Tokens();
-
-    // Handle leading whitespace.
-    tokens.DiscardWhitespace();
-
-    auto state = PropertyParserState {.Context = context};
-    Maybe<specified::SingleAnimationRange> result;
     if (type == computed::SingleAnimationRangeType::Start)
     {
-      result = Parse<specified::SingleAnimationRangeStart>(tokens, state);
+      return ParseString<specified::SingleAnimationRangeStart>(input, context);
     }
-    else
-    {
-      result = Parse<specified::SingleAnimationRangeEnd>(tokens, state);
-    }
-
-    // Handle trailing whitespace.
-    tokens.DiscardWhitespace();
-
-    if (!tokens.IsAtEnd())
-    {
-      return {};
-    }
-
-    return result;
+    return ParseString<specified::SingleAnimationRangeEnd>(input, context);
   }
 
   bool ConsumeScrollTimelineShorthand(TokenRange &tokens, PropertyParserState &state,

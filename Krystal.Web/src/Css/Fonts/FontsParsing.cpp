@@ -42,18 +42,17 @@
 #include "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontWidth.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Syntax/Parsing/UnicodeRange.hpp"
 #include "Krystal.Web/Css/Syntax/Token.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
@@ -332,15 +331,8 @@ namespace krys::web::css::parse_property
   {
     auto parserContext =
       ParserContext(parserModeOverride ? *parserModeOverride : StrictToParserMode(!document.InQuirksMode()));
-    InputStream inputStream {string};
-    Tokenizer tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto range = tokenizer.Tokens();
-
-    range.DiscardWhitespace();
-
-    auto state = PropertyParserState {.Context = parserContext};
-    return ConsumeUnresolvedFont(range, state);
+    return ParseString(string, parserContext, [](TokenRange &tokens, PropertyParserState &state)
+                       { return ConsumeUnresolvedFont(tokens, state); });
   }
 
   Maybe<UnresolvedFont> ConsumeUnresolvedFont(TokenRange &tokens, PropertyParserState &state) noexcept

@@ -35,12 +35,12 @@
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Easing/Specified/EasingFunction.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Transitions/Specified/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/ShorthandParsing.hpp"
@@ -155,26 +155,9 @@ namespace krys::web::css::parse_property
   SmallList<Pair<KeywordId, double>> ParseKeyframeKeyList(const CSSOMString &string,
                                                           const ParserContext &context) noexcept
   {
-    auto inputStream = InputStream(string);
-    auto tokenizer = Tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto tokens = tokenizer.Tokens();
-
-    // Handle leading whitespace.
-    tokens.DiscardWhitespace();
-
-    auto state = PropertyParserState {.Context = context};
-    auto result = ConsumeKeyframeKeyList(tokens, state);
-
-    // Handle trailing whitespace.
-    tokens.DiscardWhitespace();
-
-    if (!tokens.IsAtEnd())
-    {
-      return {};
-    }
-
-    return result;
+    auto result = ParseString(string, context, [](TokenRange &tokens, PropertyParserState &state)
+                              { return Maybe {ConsumeKeyframeKeyList(tokens, state)}; });
+    return result ? krys::move(*result) : SmallList<Pair<KeywordId, double>> {};
   }
 
   bool ConsumeAnimationShorthand(TokenRange &tokens, PropertyParserState &state,

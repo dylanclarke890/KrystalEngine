@@ -21,11 +21,10 @@
 
 #include "Krystal.Web/Svg/SVGLengthValue.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -392,33 +391,16 @@ namespace krys::web
     };
 
     auto parserContext = css::ParserContext {css::ParserMode::SVGAttribute};
-    auto parserState = css::PropertyParserState {.Context = parserContext};
 
-    css::InputStream input {trimmedString};
-    css::Tokenizer tokenizer {input};
-    tokenizer.PumpTokenizer();
-    auto tokenRange = tokenizer.Tokens();
-
-    if (auto number = css::Parse<css::specified::Number<>>(tokenRange, parserState))
+    if (auto number = css::ParseString<css::specified::Number<>>(trimmedString, parserContext))
     {
-      if (!tokenRange.IsAtEnd())
-      {
-        return Exception {ExceptionCode::SyntaxError};
-      }
-
       _value = isFloatOverflow(*number) ? css::specified::Number<>(0) : krys::move(*number);
 
       return {};
     }
 
-    tokenRange = tokenizer.Tokens();
-    if (auto length = css::Parse<css::specified::LengthPercentage<>>(tokenRange, parserState))
+    if (auto length = css::ParseString<css::specified::LengthPercentage<>>(trimmedString, parserContext))
     {
-      if (!tokenRange.IsAtEnd())
-      {
-        return Exception {ExceptionCode::SyntaxError};
-      }
-
       // FIXME: Add support for calculated lengths.
       if (length->IsCalc())
       {

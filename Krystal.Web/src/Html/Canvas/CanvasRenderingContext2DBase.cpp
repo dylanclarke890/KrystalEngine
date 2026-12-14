@@ -40,11 +40,10 @@
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -913,22 +912,9 @@ namespace krys::web::html
   KRYS_NODISCARD static Maybe<ParsedSpacing> ParseSpacing(DOMStringView spacing, css::PropertyId property,
                                                           const FontCascade &fontCascade) noexcept
   {
-    css::InputStream inputStream {spacing};
-    css::Tokenizer tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto tokenRange = tokenizer.Tokens();
-    tokenRange.DiscardWhitespace();
-
-    auto parserContext = css::ParserContext {css::ParserMode::HTMLStandard};
-    auto parserState = css::PropertyParserState {.Context = parserContext};
-
-    auto parsedValue = css::Parse<css::specified::Length<>>(tokenRange, parserState);
+    auto parsedValue =
+      css::ParseString<css::specified::Length<>>(spacing, css::ParserContext {css::ParserMode::HTMLStandard});
     if (!parsedValue)
-    {
-      return null;
-    }
-    tokenRange.DiscardWhitespace();
-    if (!tokenRange.IsAtEnd())
     {
       return null;
     }

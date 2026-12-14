@@ -26,9 +26,10 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 
 namespace krys::web::css
@@ -140,31 +141,16 @@ namespace krys::web::css
       buffer.remove_prefix(1uz);
     }
 
-    auto ident = [&]() -> CSSOMStringAtom
-    {
-      InputStream input {ConsumedSince(begin, buffer)};
-      Tokenizer tokenizer {input};
-      tokenizer.PumpTokenizer();
-
-      auto range = tokenizer.Tokens();
-      range.DiscardWhitespace();
-      if (range.Peek().Type() != TokenType::Ident || !IsValidCustomIdentifier(range.Peek().KeywordId()))
-      {
-        return null;
-      }
-
-      auto value = range.ConsumeIncludingWhitespace().IdentCodePoints();
-      return range.IsAtEnd() ? CSSOMStringAtom {value} : null;
-    }();
-
-    if (ident == null)
+    auto ident =
+      ParseString<CustomIdentifier>(ConsumedSince(begin, buffer), ParserContext {ParserMode::HTMLStandard});
+    if (!ident)
     {
       return {};
     }
 
     auto multiplier = consumeMultiplier();
 
-    return Component {.Type = Type::CustomIdent, .Multiplier = multiplier, .Ident = ident};
+    return Component {.Type = Type::CustomIdent, .Multiplier = multiplier, .Ident = ident->Value};
   }
 
   Maybe<CustomPropertySyntax> CustomPropertySyntax::Parse(CSSOMStringView syntax) noexcept

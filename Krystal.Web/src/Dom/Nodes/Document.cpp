@@ -16,7 +16,6 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
-#include "Krystal.Web/Css/ColorAdjust/ColorAdjustParsing.hpp"
 #include "Krystal.Web/Css/ColorAdjust/Computed/ColorScheme.hpp"
 #include "Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp"
 #include "Krystal.Web/Css/Contain/ContentVisibilityDocumentState.hpp"
@@ -41,6 +40,7 @@
 #include "Krystal.Web/Css/ScrollAnimations/StyleOriginatedTimelinesController.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/SizingQueries.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
@@ -5259,7 +5259,7 @@ namespace krys::web
       {
         return null;
       }
-      return css::parse_property::ParseColorScheme(*content, context);
+      return css::ParseString<css::specified::ColorScheme>(*content, context);
     };
 
     // 3. Return null.

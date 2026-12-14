@@ -42,13 +42,12 @@
 #include "Krystal.Web/Css/Color/Specified/RelativeColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/ResolvedColor.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/ParserFastPaths.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
@@ -1048,21 +1047,9 @@ namespace krys::web::css::parse_property
                               const ColorParsingOptions &options,
                               PlatformColorResolutionState &eagerResolutionState) noexcept
   {
-    InputStream input {string};
-    Tokenizer tokenizer {input};
-    tokenizer.PumpTokenizer();
-    auto tokens = tokenizer.Tokens();
-
-    // Handle leading whitespace.
-    tokens.DiscardWhitespace();
-
-    auto state = PropertyParserState {.Context = context};
-    auto result = ConsumeColor(tokens, state, options);
-
-    // Handle trailing whitespace.
-    tokens.DiscardWhitespace();
-
-    if (!tokens.IsAtEnd() || !result)
+    auto result = ParseString(string, context, [&](TokenRange &tokens, PropertyParserState &state)
+                              { return ConsumeColor(tokens, state, options); });
+    if (!result)
     {
       return {};
     }
@@ -1079,21 +1066,9 @@ namespace krys::web::css::parse_property
       return *color;
     }
 
-    InputStream input {string};
-    Tokenizer tokenizer {input};
-    tokenizer.PumpTokenizer();
-    auto tokens = tokenizer.Tokens();
-
-    // Handle leading whitespace.
-    tokens.DiscardWhitespace();
-
-    auto state = PropertyParserState {.Context = context};
-    auto result = ConsumeColor(tokens, state, options);
-
-    // Handle trailing whitespace.
-    tokens.DiscardWhitespace();
-
-    if (!tokens.IsAtEnd() || !result)
+    auto result = ParseString(string, context, [&](TokenRange &tokens, PropertyParserState &state)
+                              { return ConsumeColor(tokens, state, options); });
+    if (!result)
     {
       return {};
     }

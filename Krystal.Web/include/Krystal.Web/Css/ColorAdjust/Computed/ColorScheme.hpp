@@ -31,10 +31,17 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+
+namespace krys::web::css::specified
+{
+  struct ColorScheme;
+}
 
 namespace krys::web::css::computed
 {
@@ -97,6 +104,13 @@ namespace krys::web::css::traits
   struct Serialise<computed::ColorScheme>
   {
     void operator()(StringBuilder &, const computed::ColorScheme &) noexcept;
+  };
+
+  template <>
+  struct ToComputed<computed::ColorScheme>
+  {
+    KRYS_NODISCARD computed::ColorScheme operator()(const specified::ColorScheme &,
+                                                    const StyleBuilderState &) noexcept;
   };
 }
 
