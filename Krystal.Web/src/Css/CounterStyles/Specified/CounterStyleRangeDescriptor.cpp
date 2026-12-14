@@ -69,6 +69,6 @@ namespace krys::web::css::traits
     }
 
     tokens = copy;
-    return specified::CounterStyleRange {.Lower = krys::move(*lower), .Upper = krys::move(*upper)};
+    return specified::CounterStyleRange {krys::move(*lower), krys::move(*upper)};
   }
 }

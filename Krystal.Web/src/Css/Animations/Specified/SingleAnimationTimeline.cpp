@@ -88,7 +88,7 @@ namespace krys::web::css::parse_property
     {
       axis = null;
     }
-    if (insets && !insets->End && HoldsAlternative<keywords::Auto>(insets->Start))
+    if (insets && !insets->End() && HoldsAlternative<keywords::Auto>(insets->Start()))
     {
       insets = null;
     }

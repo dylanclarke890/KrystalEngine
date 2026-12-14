@@ -77,7 +77,7 @@ namespace krys::web::css
       case PropertyId::ViewTimelineInset:
       {
         if (IsEqualTo(property, CommaSeparated<SmallList<specified::SingleViewTimelineInset, 0>> {
-                                  specified::SingleViewTimelineInset {.Start = keywords::Auto {}}}))
+                                  specified::SingleViewTimelineInset {keywords::Auto {}, null}}))
         {
           return true;
         }

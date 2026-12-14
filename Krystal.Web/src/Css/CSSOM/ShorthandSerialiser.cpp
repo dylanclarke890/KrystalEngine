@@ -1346,7 +1346,7 @@ namespace krys::web::css
     KRYS_NODISCARD bool CanOmitTrailingGridAreaValue(const Property &value, const Property &trailing) noexcept
     {
       const auto *line = value.TryGet<specified::GridLine>();
-      if (line && krys::HoldsAlternative<CustomIdentifier>(*line))
+      if (line && krys::HoldsAlternative<specified::GridLineName>(*line))
       {
         return value.CssText() == trailing.CssText();
       }
@@ -1634,7 +1634,7 @@ namespace krys::web::css
       bool isSameNameAsStart = range.NameKeyword() == startKeywordId;
       if (const auto *named = std::get_if<NamedAnimationRange>(&range))
       {
-        if (!named->Offset)
+        if (!named->Offset())
         {
           if (isStartValue || !isSameNameAsStart)
           {
@@ -1644,7 +1644,7 @@ namespace krys::web::css
         }
 
         // A 0% offset is left out, unless the end needs it to differ from the start's name.
-        bool isDefaultValue = *named->Offset == specified::LengthPercentage<> {0_css_percentage};
+        bool isDefaultValue = *named->Offset() == specified::LengthPercentage<> {0_css_percentage};
         if (isDefaultValue && (isStartValue || !isSameNameAsStart))
         {
           return NameString(range.NameKeyword());

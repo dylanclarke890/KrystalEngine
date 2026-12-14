@@ -57,19 +57,19 @@ namespace krys::web::css::traits
       [&](const specified::ShapeOutside::ShapeAndBox &shapeAndBox) -> computed::ShapeOutside
       {
         auto box = css::computed::GeometryBox::BoxMissing;
-        if (shapeAndBox.Box)
+        if (shapeAndBox.Box())
         {
           box = krys::SwitchOn(
-            *shapeAndBox.Box, [](keywords::ContentBox) { return css::computed::GeometryBox::ContentBox; },
+            *shapeAndBox.Box(), [](keywords::ContentBox) { return css::computed::GeometryBox::ContentBox; },
             [](keywords::PaddingBox) { return css::computed::GeometryBox::PaddingBox; },
             [](keywords::BorderBox) { return css::computed::GeometryBox::BorderBox; },
             [](keywords::MarginBox) { return css::computed::GeometryBox::MarginBox; });
         }
-        if (!shapeAndBox.Shape)
+        if (!shapeAndBox.Shape())
         {
           return computed::ShapeOutside::ShapeBox {box};
         }
-        auto shape = css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape, state);
+        auto shape = css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape(), state);
         if (box == css::computed::GeometryBox::BoxMissing)
         {
           return computed::ShapeOutside::Shape {krys::move(shape)};

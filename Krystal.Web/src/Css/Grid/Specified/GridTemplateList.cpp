@@ -230,7 +230,7 @@ namespace krys::web::css::traits
     }
 
     specified::GridLineNames lineNames;
-    while (auto name = parse_property::ConsumeGridLineName(copy, state))
+    while (auto name = css::Parse<specified::GridLineName>(copy, state))
     {
       lineNames.Names->push_back(krys::move(*name));
     }

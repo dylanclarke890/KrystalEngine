@@ -30,22 +30,3 @@
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-
-namespace krys::web::css::traits
-{
-  Maybe<specified::TextEmphasisPosition>
-    Parse<specified::TextEmphasisPosition>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                       const NumberParsingOptions &) noexcept
-  {
-    auto copy = tokens;
-    Maybe<Variant<keywords::Over, keywords::Under>> vertical;
-    Maybe<Variant<keywords::Right, keywords::Left>> horizontal;
-    if (!parse_property::ConsumeAnyOrder(copy, state, vertical, horizontal) || !vertical)
-    {
-      return null;
-    }
-    tokens = copy;
-    return specified::TextEmphasisPosition {.Vertical = krys::move(*vertical),
-                                            .Horizontal = krys::move(horizontal)};
-  }
-}

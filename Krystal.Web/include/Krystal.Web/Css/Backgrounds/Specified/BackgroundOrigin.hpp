@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Box/Specified/VisualBox.hpp"
+#include "Krystal.Web/Css/Box/Specified/Types/VisualBox.hpp"
 
 namespace krys::web::css::specified
 {

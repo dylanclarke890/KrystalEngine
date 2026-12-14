@@ -263,7 +263,7 @@ namespace krys::web
     }
 
     CSSStyleSheet::RuleMutationScope mutationScope(this);
-    MutableDescriptors().SetFallbackName(CSSOMStringAtom(newValue->Identifier.Value));
+    MutableDescriptors().SetFallbackName(CSSOMStringAtom(newValue->Value));
   }
 
   void CSSCounterStyleRule::SetSymbols(const CSSOMString &text) noexcept

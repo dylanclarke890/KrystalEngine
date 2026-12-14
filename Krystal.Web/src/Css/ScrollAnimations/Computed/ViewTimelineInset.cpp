@@ -59,12 +59,12 @@ namespace krys::web::css
   computed::SingleViewTimelineInset ToComputedInsetItem(const css::specified::SingleViewTimelineInset &item,
                                                         const StyleBuilderState &state) noexcept
   {
-    auto start = ComputedViewTimelineInset(item.Start, state);
-    if (!item.End)
+    auto start = ComputedViewTimelineInset(item.Start(), state);
+    if (!item.End())
     {
       return start;
     }
-    return {krys::move(start), ComputedViewTimelineInset(*item.End, state)};
+    return {krys::move(start), ComputedViewTimelineInset(*item.End(), state)};
   }
 }
 

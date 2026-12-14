@@ -150,8 +150,8 @@ namespace krys::web::css
     CounterStyleRanges result;
     for (const auto &bounds : *ranges)
     {
-      result.emplace_back(boundOf(bounds.Lower, std::numeric_limits<int32>::min()),
-                          boundOf(bounds.Upper, std::numeric_limits<int32>::max()));
+      result.emplace_back(boundOf(bounds.Lower(), std::numeric_limits<int32>::min()),
+                          boundOf(bounds.Upper(), std::numeric_limits<int32>::max()));
     }
     return result;
   }
@@ -171,16 +171,16 @@ namespace krys::web::css
     CounterStyleAdditiveSymbols result;
     for (const auto &additiveSymbol : symbols.Value)
     {
-      auto weight = static_cast<uint32>(CounterStyleDescriptorInteger(additiveSymbol.Weight));
-      result.emplace_back(ToCounterStyleSymbol(additiveSymbol.Symbol), weight);
+      auto weight = static_cast<uint32>(CounterStyleDescriptorInteger(additiveSymbol.Weight()));
+      result.emplace_back(ToCounterStyleSymbol(additiveSymbol.Symbol()), weight);
     }
     return result;
   }
 
   CounterStylePad ToCounterStylePad(const specified::CounterStylePad &pad) noexcept
   {
-    return {static_cast<uint32>(CounterStyleDescriptorInteger(pad.MinimumLength)),
-            ToCounterStyleSymbol(pad.Symbol)};
+    return {static_cast<uint32>(CounterStyleDescriptorInteger(pad.MinimumLength())),
+            ToCounterStyleSymbol(pad.Symbol())};
   }
 
   CounterStyleNegativeSymbols
@@ -216,7 +216,7 @@ namespace krys::web::css
     CounterStyleSystemData result {CounterStyleName(u8"decimal"sv), 1};
     if (const auto *extends = std::get_if<specified::ExtendsCounterStyleSystem>(&system))
     {
-      result.first = CounterStyleName(extends->Name().Identifier.Value);
+      result.first = CounterStyleName(extends->Name().Value);
     }
     else if (const auto *fixed = std::get_if<specified::FixedCounterStyleSystem>(&system);
              fixed && fixed->FirstSymbolValue())
@@ -269,7 +269,7 @@ namespace krys::web::css
     }
     if (specified.Fallback)
     {
-      descriptors.FallbackName = CounterStyleName(specified.Fallback->Identifier.Value);
+      descriptors.FallbackName = CounterStyleName(specified.Fallback->Value);
     }
     if (specified.Symbols)
     {

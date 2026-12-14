@@ -39,24 +39,23 @@ namespace krys::web::css::traits
       return null;
     }
 
-    specified::TextEdge edge {.Over = krys::move(*over)};
     auto under = css::Parse<specified::TextEdgeUnder>(tokens, state, options);
     if (!under)
     {
-      return edge;
+      return specified::TextEdge {krys::move(*over), null};
     }
 
     // https://drafts.csswg.org/css-inline-3/#text-edges
     // "If only one value is specified, both edges are assigned that same keyword if possible; else text is
     // assumed as the missing value."
-    auto overKeyword = krys::SwitchOn(edge.Over, [](auto keyword) { return keyword.Value; });
+    auto overKeyword = krys::SwitchOn(*over, [](auto keyword) { return keyword.Value; });
     auto underKeyword = krys::SwitchOn(*under, [](auto keyword) { return keyword.Value; });
     auto implied =
       overKeyword == KeywordId::Cap || overKeyword == KeywordId::Ex ? KeywordId::Text : overKeyword;
-    if (underKeyword != implied)
+    if (underKeyword == implied)
     {
-      edge.Under = krys::move(*under);
+      under = null;
     }
-    return edge;
+    return specified::TextEdge {krys::move(*over), krys::move(under)};
   }
 }

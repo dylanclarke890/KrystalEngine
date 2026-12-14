@@ -1039,8 +1039,8 @@ namespace krys::web::css
       for (const auto &item : descriptors.OverrideColors->Value)
       {
         auto key =
-          static_cast<uint32>(ToComputed(item.Index, ToLengthConversionData::WithoutElement()).Value);
-        auto color = item.Color.GetAbsoluteColor();
+          static_cast<uint32>(ToComputed(item.Index(), ToLengthConversionData::WithoutElement()).Value);
+        auto color = item.Color().GetAbsoluteColor();
         if (!color.IsValid())
         {
           continue;

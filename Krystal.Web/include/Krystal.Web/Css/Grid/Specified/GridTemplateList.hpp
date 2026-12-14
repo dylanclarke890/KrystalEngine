@@ -7,6 +7,7 @@
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
+#include "Krystal.Web/Css/Grid/Specified/Types/GridLineName.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
@@ -23,7 +24,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-grid-2/#typedef-line-names
   struct GridLineNames
   {
-    SpaceSeparated<SmallList<CustomIdentifier, 0>> Names;
+    SpaceSeparated<SmallList<GridLineName, 0>> Names;
 
     KRYS_NODISCARD bool operator==(const GridLineNames &) const noexcept = default;
   };

@@ -9,6 +9,7 @@
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/AllOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -16,26 +17,20 @@
 namespace krys::web::css::specified
 {
   /// @brief `<integer [0,∞]> && <symbol>`, serialised weight first.
-  struct AdditiveSymbol
+  struct AdditiveSymbol : AllOf<Integer<NonNegative>, CounterStyleSymbol>
   {
-    Integer<NonNegative> Weight;
-    CounterStyleSymbol Symbol;
+    using AllOf::AllOf;
 
-    KRYS_NODISCARD bool operator==(const AdditiveSymbol &) const noexcept = default;
+    KRYS_NODISCARD const Integer<NonNegative> &Weight() const noexcept
+    {
+      return Get<0>();
+    }
+
+    KRYS_NODISCARD const CounterStyleSymbol &Symbol() const noexcept
+    {
+      return Get<1>();
+    }
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const AdditiveSymbol &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Weight;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Symbol;
-    }
-  }
 
   // <'additive-symbols'> = [ <integer [0,∞]> && <symbol> ]#
   // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-additive-symbols
@@ -52,24 +47,11 @@ namespace krys::web::css::specified
 namespace krys::web::css::traits
 {
   template <>
-  struct Parse<specified::AdditiveSymbol>
-  {
-    KRYS_NODISCARD Maybe<specified::AdditiveSymbol> operator()(TokenRange &, PropertyParserState &,
-                                                               const NumberParsingOptions &) noexcept;
-  };
-
-  template <>
   struct Parse<specified::AdditiveSymbols>
   {
     KRYS_NODISCARD Maybe<specified::AdditiveSymbols> operator()(TokenRange &, PropertyParserState &,
                                                                 const NumberParsingOptions &) noexcept;
   };
-
-  template <>
-  struct Serialise<specified::AdditiveSymbol> : SerialiseSeparated<ValueSeparator::Space>
-  {
-  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::AdditiveSymbols);
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::AdditiveSymbol, 2)

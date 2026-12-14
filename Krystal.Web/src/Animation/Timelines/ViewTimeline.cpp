@@ -168,11 +168,10 @@ namespace krys::web
     {
       return startInsetOrException.ReleaseException();
     }
-    css::specified::SingleViewTimelineInset insets {.Start = startInsetOrException.ReleaseValue()};
-
+    auto start = startInsetOrException.ReleaseValue();
     if (numberOfInsets == 1)
     {
-      return insets;
+      return css::specified::SingleViewTimelineInset {krys::move(start), null};
     }
 
     auto endInsetOrException = insetForIndividualInset(insetList.at(1));
@@ -180,8 +179,7 @@ namespace krys::web
     {
       return endInsetOrException.ReleaseException();
     }
-    insets.End = endInsetOrException.ReleaseValue();
-    return insets;
+    return css::specified::SingleViewTimelineInset {krys::move(start), endInsetOrException.ReleaseValue()};
   }
 
   const web::Element *ViewTimeline::Subject() const noexcept
@@ -456,8 +454,8 @@ namespace krys::web
             });
         };
 
-        const auto &end = _specifiedInsets->End ? *_specifiedInsets->End : _specifiedInsets->Start;
-        _insets = {computedInset(_specifiedInsets->Start), computedInset(end)};
+        const auto &end = _specifiedInsets->End() ? *_specifiedInsets->End() : _specifiedInsets->Start();
+        _insets = {computedInset(_specifiedInsets->Start()), computedInset(end)};
       }
 
       enum class PaddingEdge : bool

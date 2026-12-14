@@ -1,0 +1,15 @@
+﻿#pragma once
+
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
+
+namespace krys::web::css::specified
+{
+  // <coord-box> = <paint-box> | view-box
+  // https://drafts.csswg.org/css-box-4/#typedef-coord-box
+  struct CoordBox : OneOf<keywords::ContentBox, keywords::PaddingBox, keywords::BorderBox, keywords::FillBox,
+                          keywords::StrokeBox, keywords::ViewBox>
+  {
+    using OneOf::OneOf;
+  };
+}

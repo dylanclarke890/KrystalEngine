@@ -54,7 +54,7 @@ namespace krys::web
       hotSpot = HotSpotNumbers {css::specified::Number<> {static_cast<double>(_hotSpot->X())},
                                 css::specified::Number<> {static_cast<double>(_hotSpot->Y())}};
     }
-    return {.Source = _image->ToSpecified(style), .HotSpot = krys::move(hotSpot)};
+    return css::specified::CursorImage {_image->ToSpecified(style), krys::move(hotSpot)};
   }
 
   bool StyleCursorImage::UsesDataProtocol() const noexcept

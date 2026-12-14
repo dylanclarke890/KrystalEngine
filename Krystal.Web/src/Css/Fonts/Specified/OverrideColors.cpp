@@ -60,6 +60,6 @@ namespace krys::web::css::traits
     }
 
     tokens = copy;
-    return specified::OverrideColor {.Index = krys::move(*index), .Color = krys::move(*color)};
+    return specified::OverrideColor {krys::move(*index), krys::move(*color)};
   }
 }

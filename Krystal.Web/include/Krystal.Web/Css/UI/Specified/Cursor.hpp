@@ -8,6 +8,7 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
@@ -29,26 +30,20 @@ namespace krys::web::css::specified
 
   // <cursor-image> = [ <url> | <url-set> ] <number>{2}?
   // https://drafts.csswg.org/css-ui-4/#typedef-cursor-cursor-image
-  struct CursorImage
+  struct CursorImage : Sequence<Image, Maybe<SpaceSeparated<Array<Number<>, 2>>>>
   {
-    Image Source;
-    Maybe<SpaceSeparated<Array<Number<>, 2>>> HotSpot;
+    using Sequence::Sequence;
 
-    KRYS_NODISCARD bool operator==(const CursorImage &) const noexcept = default;
+    KRYS_NODISCARD const Image &Source() const noexcept
+    {
+      return Get<0>();
+    }
+
+    KRYS_NODISCARD const Maybe<SpaceSeparated<Array<Number<>, 2>>> &HotSpot() const noexcept
+    {
+      return Get<1>();
+    }
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const CursorImage &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Source;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.HotSpot;
-    }
-  }
 
   // <'cursor'> = <cursor-image>#? <cursor-predefined>
   // https://drafts.csswg.org/css-ui-4/#propdef-cursor
@@ -90,11 +85,6 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Serialise<specified::CursorImage> : SerialiseSeparated<ValueSeparator::Space>
-  {
-  };
-
-  template <>
   struct Serialise<specified::CursorPredefined>
   {
     void operator()(StringBuilder &builder, const specified::CursorPredefined &value) noexcept
@@ -120,5 +110,4 @@ namespace krys::web::css::traits
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CursorImage, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Cursor, 2)

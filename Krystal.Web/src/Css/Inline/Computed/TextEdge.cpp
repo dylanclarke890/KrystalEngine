@@ -34,10 +34,10 @@ namespace krys::web::css
     /// @brief The edges @p edge names, its under edge filled in when it's left out.
     KRYS_NODISCARD computed::TextEdgePair ComputedTextEdge(const specified::TextEdge &edge) noexcept
     {
-      auto over = ComputedTextEdgeOver(edge.Over);
-      if (edge.Under)
+      auto over = ComputedTextEdgeOver(edge.Over());
+      if (edge.Under())
       {
-        return {over, ComputedTextEdgeUnder(*edge.Under)};
+        return {over, ComputedTextEdgeUnder(*edge.Under())};
       }
       switch (over)
       {

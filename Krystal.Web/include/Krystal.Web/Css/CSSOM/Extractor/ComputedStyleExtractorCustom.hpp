@@ -1152,7 +1152,7 @@ namespace krys::web::css
       specified::GridLineNames lineNames;
       for (const auto &name : names)
       {
-        lineNames.Names->push_back(CustomIdentifier {CSSOMStringAtom {name}});
+        lineNames.Names->push_back(specified::GridLineName {{CSSOMStringAtom {name}}});
       }
       return lineNames;
     };

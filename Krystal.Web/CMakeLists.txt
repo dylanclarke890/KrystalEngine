@@ -419,7 +419,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Borders/Specified/BorderImageSource.hpp
   include/Krystal.Web/Css/Borders/Specified/BorderStyle.hpp
   include/Krystal.Web/Css/Box/Specified/Padding.hpp
-  include/Krystal.Web/Css/Box/Specified/VisualBox.hpp
+  include/Krystal.Web/Css/Box/Specified/Types/CoordBox.hpp
+  include/Krystal.Web/Css/Box/Specified/Types/LayoutBox.hpp
+  include/Krystal.Web/Css/Box/Specified/Types/PaintBox.hpp
+  include/Krystal.Web/Css/Box/Specified/Types/VisualBox.hpp
   include/Krystal.Web/Css/Break/Specified/BoxDecorationBreak.hpp
   include/Krystal.Web/Css/Break/Specified/BreakBetween.hpp
   include/Krystal.Web/Css/Break/Specified/BreakInside.hpp
@@ -933,6 +936,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp
   include/Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp
   include/Krystal.Web/Css/Grid/Specified/ItemTolerance.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridLineName.hpp
   include/Krystal.Web/Css/HighlightApi/Highlight.hpp
   include/Krystal.Web/Css/HighlightApi/HighlightRegistry.hpp
   include/Krystal.Web/Css/Images/Computed/Gradient.hpp

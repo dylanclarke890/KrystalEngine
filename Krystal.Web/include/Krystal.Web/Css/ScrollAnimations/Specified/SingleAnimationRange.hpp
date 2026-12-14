@@ -7,6 +7,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -24,26 +25,20 @@ namespace krys::web::css::specified
 
   /// @brief `<timeline-range-name> <length-percentage>?`: the offset is left out when it's the edge's default
   /// (0% for the start, 100% for the end).
-  struct NamedAnimationRange
+  struct NamedAnimationRange : Sequence<TimelineRangeName, Maybe<LengthPercentage<>>>
   {
-    TimelineRangeName Name;
-    Maybe<LengthPercentage<>> Offset;
+    using Sequence::Sequence;
 
-    KRYS_NODISCARD bool operator==(const NamedAnimationRange &) const noexcept = default;
+    KRYS_NODISCARD const TimelineRangeName &Name() const noexcept
+    {
+      return Get<0>();
+    }
+
+    KRYS_NODISCARD const Maybe<LengthPercentage<>> &Offset() const noexcept
+    {
+      return Get<1>();
+    }
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const NamedAnimationRange &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Name;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Offset;
-    }
-  }
 
   // <single-animation-range-[start|end]> = normal | <length-percentage> | <timeline-range-name>
   //                                        <length-percentage>?
@@ -57,13 +52,3 @@ namespace krys::web::css::specified
     KRYS_NODISCARD KeywordId NameKeyword() const noexcept;
   };
 }
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Serialise<specified::NamedAnimationRange> : SerialiseSeparated<ValueSeparator::Space>
-  {
-  };
-}
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::NamedAnimationRange, 2)

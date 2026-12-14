@@ -47,11 +47,11 @@ namespace krys::web::css::traits
       [&](const specified::ClipPath::ShapeAndBox &shapeAndBox) -> computed::ClipPath
       {
         auto box =
-          shapeAndBox.Box ? css::ToCSSBoxType(*shapeAndBox.Box) : css::computed::GeometryBox::BoxMissing;
-        if (shapeAndBox.Shape)
+          shapeAndBox.Box() ? css::ToCSSBoxType(*shapeAndBox.Box()) : css::computed::GeometryBox::BoxMissing;
+        if (shapeAndBox.Shape())
         {
           return clipPathOf(ShapePathOperation::Create(
-            css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape, state), box));
+            css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape(), state), box));
         }
         return clipPathOf(BoxPathOperation::Create(box));
       });

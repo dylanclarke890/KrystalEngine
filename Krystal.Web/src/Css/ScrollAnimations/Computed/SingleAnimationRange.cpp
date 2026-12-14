@@ -68,15 +68,15 @@ namespace krys::web::css
       [&](const specified::NamedAnimationRange &named) -> Maybe<Edge>
       {
         Maybe<computed::SingleAnimationRangeLength> offset;
-        if (named.Offset)
+        if (named.Offset())
         {
-          offset = offsetOf(*named.Offset);
+          offset = offsetOf(*named.Offset());
           if (!offset)
           {
             return null;
           }
         }
-        return krys::SwitchOn(named.Name, [&](auto keyword) -> Maybe<Edge>
+        return krys::SwitchOn(named.Name(), [&](auto keyword) -> Maybe<Edge>
                               { return Edge {keyword, krys::move(offset)}; });
       });
   }

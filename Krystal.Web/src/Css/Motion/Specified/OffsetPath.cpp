@@ -140,7 +140,7 @@ namespace krys::web::css::traits
     // FIXME: It should be possible to consume both a <url> and <coord-box>.
     if (auto url = css::Parse<specified::Url>(tokens, state))
     {
-      return specified::OffsetPath {PathAndBox {.Path = PathAndBox::Kind {krys::move(*url)}}};
+      return specified::OffsetPath {PathAndBox {PathAndBox::Kind {krys::move(*url)}, null}};
     }
 
     auto copy = tokens;
@@ -188,6 +188,6 @@ namespace krys::web::css::traits
     {
       box = null;
     }
-    return specified::OffsetPath {PathAndBox {.Path = krys::move(path), .Box = krys::move(box)}};
+    return specified::OffsetPath {PathAndBox {krys::move(path), krys::move(box)}};
   }
 }

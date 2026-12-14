@@ -5,6 +5,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -25,26 +26,20 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-inline-3/#typedef-text-edge
   /// @brief The over edge, and the under edge when it isn't the one the over edge implies (text for cap and
   /// ex, otherwise the same keyword).
-  struct TextEdge
+  struct TextEdge : Sequence<TextEdgeOver, Maybe<TextEdgeUnder>>
   {
-    TextEdgeOver Over;
-    Maybe<TextEdgeUnder> Under;
+    using Sequence::Sequence;
 
-    KRYS_NODISCARD bool operator==(const TextEdge &) const noexcept = default;
+    KRYS_NODISCARD const TextEdgeOver &Over() const noexcept
+    {
+      return Get<0>();
+    }
+
+    KRYS_NODISCARD const Maybe<TextEdgeUnder> &Under() const noexcept
+    {
+      return Get<1>();
+    }
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const TextEdge &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Over;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Under;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -55,11 +50,4 @@ namespace krys::web::css::traits
     KRYS_NODISCARD Maybe<specified::TextEdge> operator()(TokenRange &, PropertyParserState &,
                                                          const NumberParsingOptions &) noexcept;
   };
-
-  template <>
-  struct Serialise<specified::TextEdge> : SerialiseSeparated<ValueSeparator::Space>
-  {
-  };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TextEdge, 2)

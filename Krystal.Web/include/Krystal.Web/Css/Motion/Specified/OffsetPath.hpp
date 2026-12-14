@@ -8,6 +8,7 @@
 #include "Krystal.Web/Css/Shapes/Specified/BasicShape.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
@@ -20,15 +21,21 @@ namespace krys::web::css::specified
   /// as it's the default.
   // FIXME: The box is a <geometry-box>, which adds margin-box to <coord-box>: the spec's examples use
   // margin-box (https://github.com/w3c/fxtf-drafts/issues/481). A <url> takes no box yet.
-  struct OffsetPathAndBox
+  struct OffsetPathAndBox : AnyOf<Variant<RayFunction, Url, BasicShape>, GeometryBox>
   {
-    /// @brief An `<offset-path>`.
     using Kind = Variant<RayFunction, Url, BasicShape>;
 
-    Maybe<Kind> Path;
-    Maybe<GeometryBox> Box;
+    using AnyOf::AnyOf;
 
-    KRYS_NODISCARD bool operator==(const OffsetPathAndBox &) const noexcept = default;
+    KRYS_NODISCARD const Maybe<Kind> &Path() const noexcept
+    {
+      return Get<0>();
+    }
+
+    KRYS_NODISCARD const Maybe<GeometryBox> &Box() const noexcept
+    {
+      return Get<1>();
+    }
   };
 
   // <'offset-path'> = none | <offset-path> || <coord-box>
@@ -40,19 +47,6 @@ namespace krys::web::css::specified
 
     using OneOf::OneOf;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const OffsetPath::PathAndBox &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Path;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Box;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -63,11 +57,4 @@ namespace krys::web::css::traits
     KRYS_NODISCARD Maybe<specified::OffsetPath> operator()(TokenRange &, PropertyParserState &,
                                                            const NumberParsingOptions &) noexcept;
   };
-
-  template <>
-  struct Serialise<specified::OffsetPath::PathAndBox> : SerialiseSeparated<ValueSeparator::Space>
-  {
-  };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::OffsetPathAndBox, 2)

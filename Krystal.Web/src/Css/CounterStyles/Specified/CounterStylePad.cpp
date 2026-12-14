@@ -30,26 +30,3 @@
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-
-namespace krys::web::css::traits
-{
-  Maybe<specified::CounterStylePad>
-    Parse<specified::CounterStylePad>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                  const NumberParsingOptions &options) noexcept
-  {
-    auto copy = tokens;
-    auto integer = css::Parse<specified::Integer<NonNegative>>(copy, state, options);
-    auto symbol = css::Parse<specified::CounterStyleSymbol>(copy, state, options);
-    if (!integer && symbol)
-    {
-      integer = css::Parse<specified::Integer<NonNegative>>(copy, state, options);
-    }
-    if (!integer || !symbol)
-    {
-      return null;
-    }
-
-    tokens = copy;
-    return specified::CounterStylePad {.MinimumLength = krys::move(*integer), .Symbol = krys::move(*symbol)};
-  }
-}

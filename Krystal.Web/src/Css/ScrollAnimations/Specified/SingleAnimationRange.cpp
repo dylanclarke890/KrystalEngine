@@ -17,7 +17,7 @@ namespace krys::web::css::specified
     return krys::SwitchOn(
       *this, [](keywords::Normal) { return KeywordId::Normal; },
       [](const LengthPercentage<> &) { return KeywordId::Invalid; }, [](const NamedAnimationRange &named)
-      { return krys::SwitchOn(named.Name, [](auto keyword) { return keyword.Value; }); });
+      { return krys::SwitchOn(named.Name(), [](auto keyword) { return keyword.Value; }); });
   }
 }
 
@@ -35,16 +35,14 @@ namespace krys::web::css
 
     if (auto name = Parse<specified::TimelineRangeName>(tokens, state))
     {
-      specified::NamedAnimationRange named {.Name = krys::move(*name)};
-      if (auto offset = Parse<LengthPercentage>(tokens, state))
+      // The edge's default offset is left out.
+      auto offset = Parse<LengthPercentage>(tokens, state);
+      if (offset && *offset == defaultOffset)
       {
-        // The edge's default offset is left out.
-        if (*offset != defaultOffset)
-        {
-          named.Offset = krys::move(*offset);
-        }
+        offset = null;
       }
-      return specified::SingleAnimationRange {krys::move(named)};
+      return specified::SingleAnimationRange {
+        specified::NamedAnimationRange {krys::move(*name), krys::move(offset)}};
     }
 
     if (auto offset = Parse<LengthPercentage>(tokens, state))

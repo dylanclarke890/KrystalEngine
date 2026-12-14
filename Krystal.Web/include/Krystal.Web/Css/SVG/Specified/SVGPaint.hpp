@@ -7,6 +7,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -14,12 +15,19 @@
 namespace krys::web::css::specified
 {
   /// @brief `<url> [ none | <color> ]?`: a paint server, with what to paint if it can't be used.
-  struct SVGPaintUrlAndFallback
+  struct SVGPaintUrlAndFallback : Sequence<Url, Maybe<Variant<keywords::None, Color>>>
   {
-    Url Location;
-    Maybe<Variant<keywords::None, Color>> Fallback;
+    using Sequence::Sequence;
 
-    KRYS_NODISCARD bool operator==(const SVGPaintUrlAndFallback &) const noexcept = default;
+    KRYS_NODISCARD const Url &Location() const noexcept
+    {
+      return Get<0>();
+    }
+
+    KRYS_NODISCARD const Maybe<Variant<keywords::None, Color>> &Fallback() const noexcept
+    {
+      return Get<1>();
+    }
   };
 
   // <paint> = none | <color> | <url> [ none | <color> ]?
@@ -31,19 +39,6 @@ namespace krys::web::css::specified
 
     using OneOf::OneOf;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const SVGPaint::UrlAndFallback &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Location;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Fallback;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -52,11 +47,4 @@ namespace krys::web::css::traits
   struct Parse<specified::SVGPaint::UrlAndFallback> : ParseParts<specified::SVGPaint::UrlAndFallback>
   {
   };
-
-  template <>
-  struct Serialise<specified::SVGPaint::UrlAndFallback> : SerialiseSeparated<ValueSeparator::Space>
-  {
-  };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::SVGPaintUrlAndFallback, 2)

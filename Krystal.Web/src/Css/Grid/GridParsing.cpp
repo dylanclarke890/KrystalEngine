@@ -48,13 +48,6 @@
 
 namespace krys::web::css::parse_property
 {
-  Maybe<CustomIdentifier> ConsumeGridLineName(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    // <custom-ident>, excluding `span` and `auto`.
-    auto name = Parse<CustomIdentifierExcluding<keywords::Auto, keywords::Span>>(tokens, state);
-    return name ? Maybe<CustomIdentifier> {CustomIdentifier(krys::move(*name))} : null;
-  }
-
   Maybe<GridNamedAreaMapRow> ConsumeGridTemplateAreasRow(TokenRange &tokens) noexcept
   {
     // Utilize the NRVO by having all paths return this one `row` instance to avoid unnecessary copies.
@@ -160,7 +153,7 @@ namespace krys::web::css::parse_property
   /// @brief Whether @p line is only a name, which a shorthand's omitted lines copy.
   KRYS_NODISCARD static bool IsGridLineOnlyName(const specified::GridLine &line) noexcept
   {
-    return krys::HoldsAlternative<CustomIdentifier>(line);
+    return krys::HoldsAlternative<specified::GridLineName>(line);
   }
 
   /// @brief A `grid-auto-flow` value in @p direction, dense or not, as the `grid` shorthand gives it.

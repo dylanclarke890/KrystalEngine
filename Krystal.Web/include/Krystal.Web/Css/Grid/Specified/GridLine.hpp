@@ -3,7 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Grid/Specified/Types/GridLineName.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
@@ -18,7 +18,7 @@ namespace krys::web::css::specified
   struct GridLineNumber
   {
     Integer<> Number;
-    Maybe<CustomIdentifier> Name;
+    Maybe<GridLineName> Name;
 
     KRYS_NODISCARD bool operator==(const GridLineNumber &) const noexcept = default;
   };
@@ -42,7 +42,7 @@ namespace krys::web::css::specified
   {
     keywords::Span Span;
     Maybe<Integer<>> Number;
-    Maybe<CustomIdentifier> Name;
+    Maybe<GridLineName> Name;
 
     KRYS_NODISCARD bool operator==(const GridLineSpan &) const noexcept = default;
   };
@@ -67,7 +67,7 @@ namespace krys::web::css::specified
   // <grid-line> = auto | <custom-ident> | [ [ <integer [-∞,-1]> | <integer [1,∞]> ] && <custom-ident>? ] |
   //               [ span && [ <integer [1,∞]> || <custom-ident> ] ]
   // https://drafts.csswg.org/css-grid-2/#typedef-grid-row-start-grid-line
-  struct GridLine : OneOf<keywords::Auto, CustomIdentifier, GridLineNumber, GridLineSpan>
+  struct GridLine : OneOf<keywords::Auto, GridLineName, GridLineNumber, GridLineSpan>
   {
     using OneOf::OneOf;
   };

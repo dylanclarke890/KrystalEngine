@@ -9,6 +9,7 @@
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/AllOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -17,41 +18,18 @@ namespace krys::web::css::specified
 {
   // <'pad'> = <integer [0,∞]> && <symbol>
   // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-pad
-  struct CounterStylePad
+  struct CounterStylePad : AllOf<Integer<NonNegative>, CounterStyleSymbol>
   {
-    Integer<NonNegative> MinimumLength;
-    CounterStyleSymbol Symbol;
+    using AllOf::AllOf;
 
-    KRYS_NODISCARD bool operator==(const CounterStylePad &) const noexcept = default;
-  };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const CounterStylePad &value) noexcept
-  {
-    if constexpr (!I)
+    KRYS_NODISCARD const Integer<NonNegative> &MinimumLength() const noexcept
     {
-      return value.MinimumLength;
+      return Get<0>();
     }
-    else if constexpr (I == 1)
+
+    KRYS_NODISCARD const CounterStyleSymbol &Symbol() const noexcept
     {
-      return value.Symbol;
+      return Get<1>();
     }
-  }
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::CounterStylePad>
-  {
-    KRYS_NODISCARD Maybe<specified::CounterStylePad> operator()(TokenRange &, PropertyParserState &,
-                                                                const NumberParsingOptions &) noexcept;
-  };
-
-  template <>
-  struct Serialise<specified::CounterStylePad> : SerialiseSeparated<ValueSeparator::Space>
-  {
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CounterStylePad, 2)

@@ -10,6 +10,7 @@ namespace krys::web::css::traits
                                                    const NumberParsingOptions &) noexcept
   {
     auto name = parse_property::ConsumeCounterStyleName(tokens, state);
-    return name ? Maybe<specified::CounterStyleName> {specified::CounterStyleName {krys::move(*name)}} : null;
+    return name ? Maybe<specified::CounterStyleName> {specified::CounterStyleName {{krys::move(*name)}}}
+                : null;
   }
 }

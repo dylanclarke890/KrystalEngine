@@ -52,8 +52,7 @@ namespace krys::web::css::traits
         hotSpot = SpaceSeparated<Array<specified::Number<>, 2>> {krys::move(*x), krys::move(*y)};
       }
 
-      images->push_back(
-        specified::CursorImage {.Source = krys::move(*image), .HotSpot = krys::move(hotSpot)});
+      images->push_back(specified::CursorImage {krys::move(*image), krys::move(hotSpot)});
       if (!parse_property::ConsumeComma(copy))
       {
         return null;

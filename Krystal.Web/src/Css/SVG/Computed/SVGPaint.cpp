@@ -63,13 +63,13 @@ namespace krys::web::css::traits
       [&](const specified::Color &color) -> computed::SVGPaint { return toColor(color); },
       [&](const specified::SVGPaint::UrlAndFallback &paint) -> computed::SVGPaint
       {
-        auto url = css::ToComputed<computed::Url>(paint.Location, state);
-        if (!paint.Fallback)
+        auto url = css::ToComputed<computed::Url>(paint.Location(), state);
+        if (!paint.Fallback())
         {
           return url;
         }
         return krys::SwitchOn(
-          *paint.Fallback, [&](const keywords::None &keyword) -> computed::SVGPaint
+          *paint.Fallback(), [&](const keywords::None &keyword) -> computed::SVGPaint
           { return computed::SVGPaint::UrlNone {url, keyword}; },
           [&](const specified::Color &color) -> computed::SVGPaint
           { return computed::SVGPaint::UrlColor {url, toColor(color)}; });

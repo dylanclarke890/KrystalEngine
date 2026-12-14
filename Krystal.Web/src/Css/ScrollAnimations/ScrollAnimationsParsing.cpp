@@ -133,7 +133,7 @@ namespace krys::web::css::parse_property
 
     auto DefaultInsets = []
     {
-      return specified::SingleViewTimelineInset {.Start = keywords::Auto {}};
+      return specified::SingleViewTimelineInset {keywords::Auto {}, null};
     };
 
     do
@@ -227,7 +227,7 @@ namespace krys::web::css::parse_property
         using specified::SingleAnimationRangeEnd;
         if (const auto *named = std::get_if<specified::NamedAnimationRange>(&*start))
         {
-          end = SingleAnimationRangeEnd {{specified::NamedAnimationRange {.Name = named->Name}}};
+          end = SingleAnimationRangeEnd {{specified::NamedAnimationRange {named->Name(), null}}};
         }
         else
         {

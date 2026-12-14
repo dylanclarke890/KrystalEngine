@@ -56,13 +56,13 @@ namespace krys::web::css::traits
       [&](const specified::OffsetPath::PathAndBox &pathAndBox) -> computed::OffsetPath
       {
         auto box =
-          pathAndBox.Box ? css::ToCSSBoxType(*pathAndBox.Box) : css::computed::GeometryBox::BoxMissing;
-        if (!pathAndBox.Path)
+          pathAndBox.Box() ? css::ToCSSBoxType(*pathAndBox.Box()) : css::computed::GeometryBox::BoxMissing;
+        if (!pathAndBox.Path())
         {
           return offsetPathOf(BoxPathOperation::Create(box));
         }
         return krys::SwitchOn(
-          *pathAndBox.Path,
+          *pathAndBox.Path(),
           [&](const specified::RayFunction &ray) -> computed::OffsetPath
           {
             return offsetPathOf(

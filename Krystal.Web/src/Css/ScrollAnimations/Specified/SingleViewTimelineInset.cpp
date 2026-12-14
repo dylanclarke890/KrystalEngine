@@ -42,12 +42,12 @@ namespace krys::web::css::traits
       return null;
     }
 
-    specified::SingleViewTimelineInset item {.Start = krys::move(*start)};
-    if (auto end = css::Parse<keywords::Auto, specified::LengthPercentage<>>(tokens, state);
-        end && *end != item.Start)
+    // An end the same as the start is left out.
+    auto end = css::Parse<keywords::Auto, specified::LengthPercentage<>>(tokens, state);
+    if (end && *end == *start)
     {
-      item.End = krys::move(*end);
+      end = null;
     }
-    return item;
+    return specified::SingleViewTimelineInset {krys::move(*start), krys::move(end)};
   }
 }
