@@ -394,9 +394,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Specified/JustifyContent.hpp
   include/Krystal.Web/Css/Align/Specified/JustifyItems.hpp
   include/Krystal.Web/Css/Align/Specified/JustifySelf.hpp
+  include/Krystal.Web/Css/Align/Specified/Types/AlignSelfPosition.hpp
   include/Krystal.Web/Css/Align/Specified/Types/BaselinePosition.hpp
   include/Krystal.Web/Css/Align/Specified/Types/ContentDistribution.hpp
   include/Krystal.Web/Css/Align/Specified/Types/ContentPosition.hpp
+  include/Krystal.Web/Css/Align/Specified/Types/JustifySelfPosition.hpp
   include/Krystal.Web/Css/Align/Specified/Types/LegacyAlignment.hpp
   include/Krystal.Web/Css/Align/Specified/Types/LegacyPosition.hpp
   include/Krystal.Web/Css/Align/Specified/Types/OverflowPosition.hpp
