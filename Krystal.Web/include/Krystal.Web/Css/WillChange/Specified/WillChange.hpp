@@ -17,8 +17,11 @@ namespace krys::web::css::specified
   // <animateable-feature> = scroll-position | contents | <custom-ident>
   // https://drafts.csswg.org/css-will-change/#typedef-animateable-feature
   /// @brief An exposed property's identifier is its id.
-  using AnimateableFeature =
-    Variant<keywords::ScrollPosition, keywords::Contents, PropertyIdentifier, CustomIdentifier>;
+  struct AnimateableFeature
+      : OneOf<keywords::ScrollPosition, keywords::Contents, PropertyIdentifier, CustomIdentifier>
+  {
+    using OneOf::OneOf;
+  };
 
   // <'will-change'> = auto | <animateable-feature>#
   // https://drafts.csswg.org/css-will-change/#propdef-will-change
@@ -30,10 +33,12 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  /// @brief A property's name, which excludes `will-change` itself and the CSS-wide keywords, `none`, `all`
+  /// and `auto`.
   template <>
-  struct Parse<specified::WillChange>
+  struct Parse<specified::AnimateableFeature>
   {
-    KRYS_NODISCARD Maybe<specified::WillChange> operator()(TokenRange &, PropertyParserState &,
-                                                           const NumberParsingOptions &) noexcept;
+    KRYS_NODISCARD Maybe<specified::AnimateableFeature> operator()(TokenRange &, PropertyParserState &,
+                                                                   const NumberParsingOptions &) noexcept;
   };
 }

@@ -27,28 +27,26 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  KRYS_NODISCARD static Maybe<specified::AnimateableFeature>
-    ConsumeAnimateableFeature(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<specified::AnimateableFeature>
+    Parse<specified::AnimateableFeature>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                     const NumberParsingOptions &) noexcept
   {
     switch (tokens.Peek().KeywordId())
     {
       case KeywordId::Contents:
       {
         tokens.DiscardIncludingWhitespace();
-        return keywords::Contents {};
+        return specified::AnimateableFeature {keywords::Contents {}};
       }
       case KeywordId::ScrollPosition:
       {
         tokens.DiscardIncludingWhitespace();
-        return keywords::ScrollPosition {};
+        return specified::AnimateableFeature {keywords::ScrollPosition {}};
       }
       case KeywordId::None:
       case KeywordId::All:
@@ -70,44 +68,14 @@ namespace krys::web::css
     if (propertyId != PropertyId::Invalid && IsExposed(propertyId))
     {
       tokens.DiscardIncludingWhitespace();
-      return PropertyIdentifier {propertyId};
+      return specified::AnimateableFeature {PropertyIdentifier {propertyId}};
     }
 
     // Properties we don't recognise, but that are legal.
-    if (auto name = Parse<CustomIdentifier>(tokens, state))
+    if (auto name = css::Parse<CustomIdentifier>(tokens, state))
     {
-      return krys::move(*name);
+      return specified::AnimateableFeature {krys::move(*name)};
     }
     return null;
-  }
-}
-
-namespace krys::web::css::traits
-{
-  Maybe<specified::WillChange> Parse<specified::WillChange>::operator()(TokenRange &tokens,
-                                                                        PropertyParserState &state,
-                                                                        const NumberParsingOptions &) noexcept
-  {
-    using specified::WillChange;
-
-    if (parse_property::ConsumeIdent<KeywordId::Auto>(tokens))
-    {
-      return WillChange {keywords::Auto {}};
-    }
-
-    auto copy = tokens;
-    CommaSeparated<SmallList<specified::AnimateableFeature, 0>> features;
-    do
-    {
-      auto feature = ConsumeAnimateableFeature(copy, state);
-      if (!feature)
-      {
-        return null;
-      }
-      features->push_back(krys::move(*feature));
-    } while (parse_property::ConsumeComma(copy));
-
-    tokens = copy;
-    return WillChange {krys::move(features)};
   }
 }
