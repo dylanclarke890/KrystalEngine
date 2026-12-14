@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
@@ -8,7 +9,12 @@ namespace krys::web::css::specified
 {
   // <'flex-basis'> = content | <'width'>
   // https://drafts.csswg.org/css-flexbox-1/#propdef-flex-basis
-  using FlexBasis =
-    NumericVariant<LengthPercentage<NonNegative>, keywords::Content, keywords::Auto, keywords::MinContent,
-                   keywords::MaxContent, keywords::FitContent, keywords::Stretch>;
+  struct FlexBasis
+      : NumericVariant<LengthPercentage<NonNegative>, keywords::Content, keywords::Auto, keywords::MinContent,
+                       keywords::MaxContent, keywords::FitContent, keywords::Stretch>
+  {
+    using NumericVariant::NumericVariant;
+
+    KRYS_NODISCARD bool operator==(const FlexBasis &) const noexcept = default;
+  };
 }

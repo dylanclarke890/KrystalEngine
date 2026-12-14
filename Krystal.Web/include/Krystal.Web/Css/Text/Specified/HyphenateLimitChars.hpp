@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
@@ -11,7 +12,12 @@
 namespace krys::web::css::specified
 {
   // [ auto | <integer [0,∞]> ]
-  using HyphenateLimitEdge = NumericVariant<Integer<NonNegative>, keywords::Auto>;
+  struct HyphenateLimitEdge : NumericVariant<Integer<NonNegative>, keywords::Auto>
+  {
+    using NumericVariant::NumericVariant;
+
+    KRYS_NODISCARD bool operator==(const HyphenateLimitEdge &) const noexcept = default;
+  };
 
   // <'hyphenate-limit-chars'> = [ auto | <integer [0,∞]> ]{1,3}
   // https://drafts.csswg.org/css-text-4/#propdef-hyphenate-limit-chars

@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
@@ -11,5 +12,10 @@ namespace krys::web::css::specified
 {
   // <'item-tolerance'> = normal | <length-percentage [0,∞]> | infinite
   // https://drafts.csswg.org/css-grid-3/#item-tolerance
-  using ItemTolerance = NumericVariant<LengthPercentage<NonNegative>, keywords::Normal, keywords::Infinite>;
+  struct ItemTolerance : NumericVariant<LengthPercentage<NonNegative>, keywords::Normal, keywords::Infinite>
+  {
+    using NumericVariant::NumericVariant;
+
+    KRYS_NODISCARD bool operator==(const ItemTolerance &) const noexcept = default;
+  };
 }

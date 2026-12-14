@@ -51,6 +51,7 @@
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Sizing/Specified/PreferredSize.hpp"
 #include "Krystal.Web/Css/SVG/Specified/SVGPaint.hpp"
+#include "Krystal.Web/Css/SVG/Specified/SVGRadiusComponent.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
@@ -939,7 +940,7 @@ namespace krys::web::css
         case PropertyId::Rx:
         case PropertyId::Ry:
         {
-          return create(std::type_identity<specified::LengthPercentageOrAuto<NonNegative>> {});
+          return create(std::type_identity<specified::SVGRadiusComponent> {});
         }
         case PropertyId::R:
         case PropertyId::ShapeMargin:

@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
@@ -11,5 +12,10 @@ namespace krys::web::css::specified
 {
   // <'z-index'> = auto | <integer>
   // https://drafts.csswg.org/css2/#propdef-z-index
-  using ZIndex = NumericVariant<Integer<>, keywords::Auto>;
+  struct ZIndex : NumericVariant<Integer<>, keywords::Auto>
+  {
+    using NumericVariant::NumericVariant;
+
+    KRYS_NODISCARD bool operator==(const ZIndex &) const noexcept = default;
+  };
 }

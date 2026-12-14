@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
@@ -11,5 +12,10 @@ namespace krys::web::css::specified
 {
   // <'text-decoration-thickness'> = auto | from-font | <length-percentage>
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-thickness
-  using TextDecorationThickness = NumericVariant<LengthPercentage<All>, keywords::Auto, keywords::FromFont>;
+  struct TextDecorationThickness : NumericVariant<LengthPercentage<All>, keywords::Auto, keywords::FromFont>
+  {
+    using NumericVariant::NumericVariant;
+
+    KRYS_NODISCARD bool operator==(const TextDecorationThickness &) const noexcept = default;
+  };
 }

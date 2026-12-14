@@ -28,5 +28,3 @@ namespace krys::web::css::traits
                                                              const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::OpacityValue)

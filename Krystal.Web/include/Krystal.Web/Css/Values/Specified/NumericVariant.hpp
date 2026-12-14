@@ -66,7 +66,7 @@ namespace krys::web::css::specified
   public:
     /// @brief Parses a @p T, which is derived from this.
     template <typename T>
-    using ParseAs = detail::ParseFirstOf<T, Ts...>;
+    using ParseAs = css::detail::ParseFirstOf<T, Ts...>;
 
     template <SameAsAnyOf<Ts...> T>
     NumericVariant(const T &value) noexcept : _storage {StorageOf(value)}
@@ -173,17 +173,43 @@ namespace krys::web::css::specified
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
-  template <typename... Ts>
-  constexpr inline auto TreatAsVariantLike<specified::NumericVariant<Ts...>> = true;
+  namespace detail
+  {
+    template <typename... Ts>
+    NumericVariant<Ts...> NumericVariantBaseOf(const NumericVariant<Ts...> &);
+
+    template <typename T, typename TBase>
+    struct ParseNumericVariant;
+
+    template <typename T, typename... Ts>
+    struct ParseNumericVariant<T, NumericVariant<Ts...>> : css::detail::ParseFirstOf<T, Ts...>
+    {
+    };
+  }
+
+  /// @brief Whether @p T is a `NumericVariant`, or a class derived from one (a property's own type).
+  template <typename T>
+  concept NumericVariantOrDerived = requires(const T &value) { detail::NumericVariantBaseOf(value); };
+
+  /// @brief The `NumericVariant` that @p T is, or derives from.
+  template <NumericVariantOrDerived T>
+  using NumericVariantBase = decltype(detail::NumericVariantBaseOf(std::declval<const T &>()));
 }
 
 namespace krys::web::css::traits
 {
-  template <typename... Ts>
-  struct Parse<specified::NumericVariant<Ts...>>
-      : detail::ParseFirstOf<specified::NumericVariant<Ts...>, Ts...>
+  /// @brief A `NumericVariant`, or a class derived from one, is handled as the alternative it holds, so the
+  /// generic variant traits (serialisation among them) handle it.
+  template <specified::NumericVariantOrDerived T>
+  struct Shape<T> : VariantShape
+  {
+  };
+
+  /// @brief The first alternative that the tokens start with.
+  template <specified::NumericVariantOrDerived T>
+  struct Parse<T> : specified::detail::ParseNumericVariant<T, specified::NumericVariantBase<T>>
   {
   };
 }

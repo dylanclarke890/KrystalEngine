@@ -1,10 +1,16 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::specified
 {
   // <'perspective'> = none | <length [0,∞]>
   // https://drafts.csswg.org/css-transforms-2/#propdef-perspective
-  using Perspective = LengthOrNone;
+  struct Perspective : LengthOrNone
+  {
+    using NumericVariant::NumericVariant;
+
+    KRYS_NODISCARD bool operator==(const Perspective &) const noexcept = default;
+  };
 }

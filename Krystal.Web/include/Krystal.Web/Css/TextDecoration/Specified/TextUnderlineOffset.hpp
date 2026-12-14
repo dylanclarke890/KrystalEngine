@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
@@ -7,5 +8,10 @@ namespace krys::web::css::specified
 {
   // <'text-underline-offset'> = auto | <length-percentage>
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-offset
-  using TextUnderlineOffset = LengthPercentageOrAuto<All>;
+  struct TextUnderlineOffset : LengthPercentageOrAuto<All>
+  {
+    using NumericVariant::NumericVariant;
+
+    KRYS_NODISCARD bool operator==(const TextUnderlineOffset &) const noexcept = default;
+  };
 }

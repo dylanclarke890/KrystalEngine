@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
@@ -11,5 +12,10 @@ namespace krys::web::css::specified
 {
   // <'max-lines'> = none | <integer [1,∞]>
   // https://drafts.csswg.org/css-overflow-4/#propdef-max-lines
-  using MaxLines = NumericVariant<Integer<Positive>, keywords::None>;
+  struct MaxLines : NumericVariant<Integer<Positive>, keywords::None>
+  {
+    using NumericVariant::NumericVariant;
+
+    KRYS_NODISCARD bool operator==(const MaxLines &) const noexcept = default;
+  };
 }
