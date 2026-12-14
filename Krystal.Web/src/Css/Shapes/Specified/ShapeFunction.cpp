@@ -142,7 +142,7 @@ namespace krys::web::css::traits
     if (auto relative = css::Parse<specified::RelativeControlPoint>(tokens, state, options))
     {
       return specified::AbsoluteControlPoint {
-        .Offset = specified::Position {specified::TwoComponentPositionHorizontalVertical {
+        .Offset = specified::Position {specified::PositionTwo {
           specified::TwoComponentPositionHorizontal {relative->Offset->x()},
           specified::TwoComponentPositionVertical {relative->Offset->y()}}},
         .Anchor = relative->Anchor};

@@ -2,7 +2,9 @@
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/RepeatStyle.hpp"
+#include "Krystal.Web/Css/Backgrounds/Specified/Types/BackgroundPosition.hpp"
 #include "Krystal.Web/Css/Masking/Specified/MaskSize.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
 namespace krys::web::css::tests
 {
@@ -34,5 +36,57 @@ namespace krys::web::css::tests
     CHECK(ParseToText<specified::RepeatStyle>(u8"space round") == "space round");
     CHECK(ParseToText<specified::RepeatStyle>(u8"no-repeat no-repeat") == "no-repeat");
     CHECK(ParseToText<specified::RepeatStyle>(u8"repeat-x repeat") == "<partial>");
+  }
+
+  TEST_CASE("<bg-position>: parsing", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ParseToText<specified::BackgroundPosition>(u8"right top") == "right top");
+
+    // Three components are allowed for <bg-position>.
+    CHECK(ParseToText<specified::BackgroundPosition>(u8"left 10px top") == "left 10px top");
+    CHECK(ParseToText<specified::BackgroundPosition>(u8"left 10px center") == "left 10px center");
+    CHECK(ParseToText<specified::BackgroundPosition>(u8"top left 10px") == "left 10px top");
+    CHECK(ParseToText<specified::BackgroundPosition>(u8"center bottom 10px") == "center bottom 10px");
+    CHECK(ParseToText<specified::BackgroundPosition>(u8"center right 10px") == "right 10px center");
+    CHECK(ParseToText<specified::BackgroundPosition>(u8"bottom 10px center") == "center bottom 10px");
+    CHECK(ParseToText<specified::BackgroundPosition>(u8"left 10px top 5px") == "left 10px top 5px");
+
+    CHECK(ParseToText<specified::BackgroundPosition>(u8"10px left top") == "<null>");
+    CHECK(ParseToText<specified::BackgroundPosition>(u8"left top 10px 10px") == "<null>");
+    CHECK(ParseToText<specified::BackgroundPosition>(u8"center center 10px") == "<null>");
+    CHECK(ParseToText<specified::BackgroundPosition>(u8"left 10px 20px") == "<null>");
+  }
+
+  TEST_CASE("<bg-position>: splitting", "[CSS][Primitives][Position]")
+  {
+    SECTION("three components, length first")
+    {
+      css::specified::FourComponentPositionHorizontal horizontal {
+        keywords::Right {}, css::specified::LengthPercentage<> {5_css_px}};
+      css::specified::BackgroundPosition position {
+        css::specified::PositionThree {css::specified::PositionThree::HorizontalOffset {
+          horizontal, css::specified::ThreeComponentPositionVertical {keywords::Bottom {}}}}};
+
+      auto [x, y] = specified::Split(position);
+      CHECK(x == css::specified::PositionX {horizontal});
+      // The keyword-only half becomes its two-component form.
+      CHECK(
+        y == css::specified::PositionY {css::specified::TwoComponentPositionVertical {keywords::Bottom {}}});
+    }
+
+    SECTION("three components, length second")
+    {
+      css::specified::FourComponentPositionVertical vertical {
+        keywords::Top {}, css::specified::LengthPercentage<> {20_css_percentage}};
+      css::specified::BackgroundPosition position {
+        css::specified::PositionThree {css::specified::PositionThree::VerticalOffset {
+          css::specified::ThreeComponentPositionHorizontal {keywords::Center {}}, vertical}}};
+
+      auto [x, y] = specified::Split(position);
+      CHECK(
+        x
+        == css::specified::PositionX {css::specified::TwoComponentPositionHorizontal {keywords::Center {}}});
+      CHECK(y == css::specified::PositionY {vertical});
+    }
   }
 }

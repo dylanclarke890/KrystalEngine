@@ -165,19 +165,6 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD computed::LengthPercentage<>
-      Resolve(const specified::ThreeComponentPositionHorizontal &value,
-              const StyleBuilderState &state) noexcept
-    {
-      return krys::SwitchOn(value, [&](auto keyword) { return ResolveKeyword(keyword, state); });
-    }
-
-    KRYS_NODISCARD computed::LengthPercentage<>
-      Resolve(const specified::ThreeComponentPositionVertical &value, const StyleBuilderState &state) noexcept
-    {
-      return krys::SwitchOn(value, [&](auto keyword) { return ResolveKeyword(keyword, state); });
-    }
-
-    KRYS_NODISCARD computed::LengthPercentage<>
       Resolve(const specified::FourComponentPositionHorizontal &value,
               const StyleBuilderState &state) noexcept
     {
@@ -231,22 +218,20 @@ namespace krys::web::css::traits
     return {computed::PositionY {Resolve(value, state)}};
   }
 
-  // MARK: <position> conversion
   specified::Position ToSpecified<specified::Position>::operator()(const computed::Position &value) noexcept
   {
-    return specified::TwoComponentPositionHorizontalVertical {
-      krys::SwitchOn(value.X,
-                     [&](const auto &value)
-                     {
-                       return specified::TwoComponentPositionHorizontal {
-                         css::ToSpecified(computed::LengthPercentage<> {value})};
-                     }),
-      krys::SwitchOn(value.Y,
-                     [&](const auto &value)
-                     {
-                       return specified::TwoComponentPositionVertical {
-                         css::ToSpecified(computed::LengthPercentage<> {value})};
-                     })};
+    return specified::PositionTwo {krys::SwitchOn(value.X,
+                                                  [&](const auto &value)
+                                                  {
+                                                    return specified::TwoComponentPositionHorizontal {
+                                                      css::ToSpecified(computed::LengthPercentage<> {value})};
+                                                  }),
+                                   krys::SwitchOn(value.Y,
+                                                  [&](const auto &value)
+                                                  {
+                                                    return specified::TwoComponentPositionVertical {
+                                                      css::ToSpecified(computed::LengthPercentage<> {value})};
+                                                  })};
   }
 
   computed::Position ToComputed<computed::Position>::operator()(const specified::Position &position,
@@ -262,15 +247,14 @@ namespace krys::web::css::traits
                           });
   }
 
-  // MARK: <position-x> conversion
   specified::PositionX
     ToSpecified<specified::PositionX>::operator()(const computed::PositionX &value) noexcept
   {
     return krys::SwitchOn(value,
-                          [&](const auto &value) -> specified::PositionX
+                          [&](const auto &value)
                           {
-                            return specified::TwoComponentPositionHorizontal {
-                              css::ToSpecified(computed::LengthPercentage<> {value})};
+                            return specified::PositionX {specified::TwoComponentPositionHorizontal {
+                              css::ToSpecified(computed::LengthPercentage<> {value})}};
                           });
   }
 
@@ -281,15 +265,14 @@ namespace krys::web::css::traits
                           [&](const auto &value) { return computed::PositionX {Resolve(value, state)}; });
   }
 
-  // MARK: <position-y> conversion
   specified::PositionY
     ToSpecified<specified::PositionY>::operator()(const computed::PositionY &value) noexcept
   {
     return krys::SwitchOn(value,
-                          [&](const auto &value) -> specified::PositionY
+                          [&](const auto &value)
                           {
-                            return specified::TwoComponentPositionVertical {
-                              css::ToSpecified(computed::LengthPercentage<> {value})};
+                            return specified::PositionY {specified::TwoComponentPositionVertical {
+                              css::ToSpecified(computed::LengthPercentage<> {value})}};
                           });
   }
 

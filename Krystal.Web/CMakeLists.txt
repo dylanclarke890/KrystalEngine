@@ -632,6 +632,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Backgrounds/Specified/BackgroundAttachment.hpp
   include/Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp
   include/Krystal.Web/Css/Backgrounds/Specified/RepeatStyle.hpp
+  include/Krystal.Web/Css/Backgrounds/Specified/Types/BackgroundPosition.hpp
+  include/Krystal.Web/Css/Backgrounds/Specified/Types/PositionThree.hpp
+  include/Krystal.Web/Css/Backgrounds/Specified/Types/ThreeComponentPositionHorizontal.hpp
+  include/Krystal.Web/Css/Backgrounds/Specified/Types/ThreeComponentPositionVertical.hpp
   include/Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp
   include/Krystal.Web/Css/Borders/BordersParsing.hpp
   include/Krystal.Web/Css/Borders/Computed/BorderImage.hpp
@@ -4059,6 +4063,7 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Style/GridSpan.cpp
   src/Css/AnchorPosition/Computed/PositionTryOrder.cpp
   src/Css/AnchorPosition/Computed/PositionVisibility.cpp
+  src/Css/Backgrounds/Specified/Types/BackgroundPosition.cpp
   src/Rendering/Style/StyleCachedImage.cpp
   src/Rendering/Style/StyleCrossfadeImage.cpp
   src/Rendering/Style/StyleCursorImage.cpp
@@ -4160,6 +4165,13 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ScrollFunctionParameters.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ViewFunction.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ViewFunctionParameters.hpp
+  include/Krystal.Web/Css/Values/Specified/Internals/PositionComponents.hpp
+  include/Krystal.Web/Css/Values/Specified/Types/FourComponentPositionHorizontal.hpp
+  include/Krystal.Web/Css/Values/Specified/Types/FourComponentPositionVertical.hpp
+  include/Krystal.Web/Css/Values/Specified/Types/PositionFour.hpp
+  include/Krystal.Web/Css/Values/Specified/Types/PositionTwo.hpp
+  include/Krystal.Web/Css/Values/Specified/Types/TwoComponentPositionHorizontal.hpp
+  include/Krystal.Web/Css/Values/Specified/Types/TwoComponentPositionVertical.hpp
 )
 
 set(KRYSTAL_WEB_STYLE_SOURCES

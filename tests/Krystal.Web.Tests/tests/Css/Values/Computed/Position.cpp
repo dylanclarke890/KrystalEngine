@@ -40,7 +40,7 @@ namespace krys::web::css::tests
     SECTION("Logical keywords follow the writing mode")
     {
       auto horizontal = css::ToComputed<css::computed::Position>(
-        css::specified::Position {css::specified::FourComponentPositionHorizontalVertical {
+        css::specified::Position {css::specified::PositionFour {
           css::specified::FourComponentPositionHorizontal {css::keywords::XStart {}, 10_css_px},
           css::specified::FourComponentPositionVertical {css::keywords::YEnd {}, 5_css_px}}},
         *State);
@@ -48,9 +48,9 @@ namespace krys::web::css::tests
 
       Style.SetDirection(text::TextDirection::RTL);
       auto rtl = css::ToComputed<css::computed::Position>(
-        css::specified::Position {css::specified::ThreeComponentPositionHorizontalVerticalLengthFirst {
+        css::specified::Position {css::specified::PositionFour {
           css::specified::FourComponentPositionHorizontal {css::keywords::XStart {}, 10_css_px},
-          css::specified::ThreeComponentPositionVertical {css::keywords::YStart {}}}},
+          css::specified::FourComponentPositionVertical {css::keywords::YStart {}, 0_css_percentage}}},
         *State);
       CHECK(Serialised(rtl) == "calc(100% - 10px) 0%");
     }

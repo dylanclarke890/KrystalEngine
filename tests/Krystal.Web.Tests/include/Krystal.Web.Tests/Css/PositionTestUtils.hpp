@@ -8,8 +8,7 @@ namespace krys::web::css::tests
   KRYS_NODISCARD inline css::specified::Position PositionAt(css::specified::TwoComponentPositionHorizontal x,
                                                             css::specified::TwoComponentPositionVertical y)
   {
-    return css::specified::Position {
-      css::specified::TwoComponentPositionHorizontalVertical {krys::move(x), krys::move(y)}};
+    return css::specified::Position {css::specified::PositionTwo {krys::move(x), krys::move(y)}};
   }
 
   /// @brief The centre position (`center center`).

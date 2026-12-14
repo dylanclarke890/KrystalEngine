@@ -14,8 +14,7 @@ namespace krys::web::css::tests
     css::specified::Position TwoComponent(css::specified::TwoComponentPositionHorizontal x,
                                           css::specified::TwoComponentPositionVertical y)
     {
-      return css::specified::Position {
-        css::specified::TwoComponentPositionHorizontalVertical {krys::move(x), krys::move(y)}};
+      return css::specified::Position {css::specified::PositionTwo {krys::move(x), krys::move(y)}};
     }
   }
 
@@ -35,7 +34,7 @@ namespace krys::web::css::tests
       TwoComponent({css::specified::LengthPercentage<> {25_css_percentage}}, {keywords::Center {}})));
 
     // Only the two-component form is checked.
-    css::specified::Position fourComponent {css::specified::FourComponentPositionHorizontalVertical {
+    css::specified::Position fourComponent {css::specified::PositionFour {
       css::specified::FourComponentPositionHorizontal {
         keywords::Left {}, css::specified::LengthPercentage<> {50_css_percentage}},
       css::specified::FourComponentPositionVertical {
@@ -56,35 +55,6 @@ namespace krys::web::css::tests
               css::specified::TwoComponentPositionVertical {css::specified::LengthPercentage<> {10_css_px}}});
     }
 
-    SECTION("three components, length first")
-    {
-      css::specified::FourComponentPositionHorizontal horizontal {
-        keywords::Right {}, css::specified::LengthPercentage<> {5_css_px}};
-      css::specified::Position position {css::specified::ThreeComponentPositionHorizontalVerticalLengthFirst {
-        horizontal, css::specified::ThreeComponentPositionVertical {keywords::Bottom {}}}};
-
-      auto [x, y] = specified::Split(krys::move(position));
-      CHECK(x == css::specified::PositionX {horizontal});
-      // The keyword-only half becomes its two-component form.
-      CHECK(
-        y == css::specified::PositionY {css::specified::TwoComponentPositionVertical {keywords::Bottom {}}});
-    }
-
-    SECTION("three components, length second")
-    {
-      css::specified::FourComponentPositionVertical vertical {
-        keywords::Top {}, css::specified::LengthPercentage<> {20_css_percentage}};
-      css::specified::Position position {
-        css::specified::ThreeComponentPositionHorizontalVerticalLengthSecond {
-          css::specified::ThreeComponentPositionHorizontal {keywords::Center {}}, vertical}};
-
-      auto [x, y] = specified::Split(krys::move(position));
-      CHECK(
-        x
-        == css::specified::PositionX {css::specified::TwoComponentPositionHorizontal {keywords::Center {}}});
-      CHECK(y == css::specified::PositionY {vertical});
-    }
-
     SECTION("four components")
     {
       css::specified::FourComponentPositionHorizontal horizontal {
@@ -92,8 +62,8 @@ namespace krys::web::css::tests
       css::specified::FourComponentPositionVertical vertical {keywords::YEnd {},
                                                               css::specified::LengthPercentage<> {2_css_px}};
 
-      auto [x, y] = specified::Split(css::specified::Position {
-        css::specified::FourComponentPositionHorizontalVertical {horizontal, vertical}});
+      auto [x, y] =
+        specified::Split(css::specified::Position {css::specified::PositionFour {horizontal, vertical}});
       CHECK(x == css::specified::PositionX {horizontal});
       CHECK(y == css::specified::PositionY {vertical});
     }
@@ -113,7 +83,7 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(TwoComponent({css::specified::LengthPercentage<> {10_css_px}},
                                         {css::specified::LengthPercentage<> {50_css_percentage}}))
           == u8"10px 50%");
-    CHECK(SerialiseForTest(css::specified::Position {css::specified::FourComponentPositionHorizontalVertical {
+    CHECK(SerialiseForTest(css::specified::Position {css::specified::PositionFour {
             css::specified::FourComponentPositionHorizontal {keywords::Right {},
                                                              css::specified::LengthPercentage<> {5_css_px}},
             css::specified::FourComponentPositionVertical {
@@ -163,33 +133,13 @@ namespace krys::web::css::tests
     CHECK(ParseToText<specified::Position>(u8"left top 5px 5px") == "<null>");
   }
 
-  TEST_CASE("<bg-position>: parsing", "[CSS][Properties][Consumers]")
-  {
-    CHECK(ParseToText<specified::BackgroundPosition>(u8"right top") == "right top");
-
-    // Three components are allowed for <bg-position>.
-    CHECK(ParseToText<specified::BackgroundPosition>(u8"left 10px top") == "left 10px top");
-    CHECK(ParseToText<specified::BackgroundPosition>(u8"left 10px center") == "left 10px center");
-    CHECK(ParseToText<specified::BackgroundPosition>(u8"top left 10px") == "left 10px top");
-    CHECK(ParseToText<specified::BackgroundPosition>(u8"center bottom 10px") == "center bottom 10px");
-    CHECK(ParseToText<specified::BackgroundPosition>(u8"center right 10px") == "right 10px center");
-    CHECK(ParseToText<specified::BackgroundPosition>(u8"bottom 10px center") == "center bottom 10px");
-    CHECK(ParseToText<specified::BackgroundPosition>(u8"left 10px top 5px") == "left 10px top 5px");
-
-    CHECK(ParseToText<specified::BackgroundPosition>(u8"10px left top") == "<null>");
-    CHECK(ParseToText<specified::BackgroundPosition>(u8"left top 10px 10px") == "<null>");
-    CHECK(ParseToText<specified::BackgroundPosition>(u8"center center 10px") == "<null>");
-    CHECK(ParseToText<specified::BackgroundPosition>(u8"left 10px 20px") == "<null>");
-  }
-
   TEST_CASE("<position>: parsing one or two components", "[CSS][Properties][Consumers]")
   {
-    CHECK(ParseToText<specified::TwoComponentPositionHorizontalVertical>(u8"right") == "right center");
-    CHECK(ParseToText<specified::TwoComponentPositionHorizontalVertical>(u8"top right") == "right top");
+    CHECK(ParseToText<specified::PositionTwo>(u8"right") == "right center");
+    CHECK(ParseToText<specified::PositionTwo>(u8"top right") == "right top");
 
     // Only up to two components are consumed.
-    CHECK(ParseToText<specified::TwoComponentPositionHorizontalVertical>(u8"left 10px top 20px")
-          == "<partial>");
+    CHECK(ParseToText<specified::PositionTwo>(u8"left 10px top 20px") == "<partial>");
   }
 
   TEST_CASE("<position>: parsing axis-relative keywords", "[CSS][Properties][Consumers]")

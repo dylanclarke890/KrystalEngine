@@ -25,144 +25,128 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Move.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
-#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
+#include "Krystal.Web/Css/Values/Specified/Types/FourComponentPositionHorizontal.hpp"
+#include "Krystal.Web/Css/Values/Specified/Types/FourComponentPositionVertical.hpp"
+#include "Krystal.Web/Css/Values/Specified/Types/PositionFour.hpp"
+#include "Krystal.Web/Css/Values/Specified/Types/PositionTwo.hpp"
+#include "Krystal.Web/Css/Values/Specified/Types/TwoComponentPositionHorizontal.hpp"
+#include "Krystal.Web/Css/Values/Specified/Types/TwoComponentPositionVertical.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
+#include <utility>
 
 namespace krys::web::css::specified
 {
-  // MARK: Two Component Types
-
-  struct TwoComponentPositionHorizontal : OneOf<keywords::Left, keywords::Right, keywords::Center,
-                                                keywords::XStart, keywords::XEnd, LengthPercentage<>>
+  /// @brief A position, such as `left 10px top`, in the form it was written in.
+  // <position> = <position-one> | <position-two> | <position-four>
+  // https://drafts.csswg.org/css-values-5/#typedef-position
+  // FIXME: css-values-5 also takes block-start, block-end, inline-start and inline-end, and pairs of start,
+  // center and end.
+  struct Position : OneOf<PositionTwo, PositionFour>
   {
     using OneOf::OneOf;
   };
 
-  struct TwoComponentPositionVertical : OneOf<keywords::Top, keywords::Bottom, keywords::Center,
-                                              keywords::YStart, keywords::YEnd, LengthPercentage<>>
+  namespace detail
   {
-    using OneOf::OneOf;
-  };
-
-  // MARK: Three Component Types
-
-  struct ThreeComponentPositionHorizontal
-      : OneOf<keywords::Left, keywords::Right, keywords::Center, keywords::XStart, keywords::XEnd>
-  {
-    using OneOf::OneOf;
-  };
-
-  struct ThreeComponentPositionVertical
-      : OneOf<keywords::Top, keywords::Bottom, keywords::Center, keywords::YStart, keywords::YEnd>
-  {
-    using OneOf::OneOf;
-  };
-
-  // MARK: Four Component Types
-
-  /// @brief An edge and the offset from it, such as `left 10px`.
-  // [ left | right | x-start | x-end ] <length-percentage>
-  struct FourComponentPositionHorizontal
-      : Sequence<OneOf<keywords::Left, keywords::Right, keywords::XStart, keywords::XEnd>, LengthPercentage<>>
-  {
-    using Edge = OneOf<keywords::Left, keywords::Right, keywords::XStart, keywords::XEnd>;
-
-    using Sequence::Sequence;
-  };
-
-  /// @brief An edge and the offset from it, such as `top 10px`.
-  // [ top | bottom | y-start | y-end ] <length-percentage>
-  struct FourComponentPositionVertical
-      : Sequence<OneOf<keywords::Top, keywords::Bottom, keywords::YStart, keywords::YEnd>, LengthPercentage<>>
-  {
-    using Edge = OneOf<keywords::Top, keywords::Bottom, keywords::YStart, keywords::YEnd>;
-
-    using Sequence::Sequence;
-  };
-
-  using TwoComponentPositionHorizontalVertical =
-    SpaceSeparated<Pair<TwoComponentPositionHorizontal, TwoComponentPositionVertical>>;
-
-  using ThreeComponentPositionHorizontalVerticalLengthFirst =
-    SpaceSeparated<Pair<FourComponentPositionHorizontal, ThreeComponentPositionVertical>>;
-  using ThreeComponentPositionHorizontalVerticalLengthSecond =
-    SpaceSeparated<Pair<ThreeComponentPositionHorizontal, FourComponentPositionVertical>>;
-
-  using FourComponentPositionHorizontalVertical =
-    SpaceSeparated<Pair<FourComponentPositionHorizontal, FourComponentPositionVertical>>;
-
-  /// @brief A `<position>`, e.g. `left 10px top`, in the two-, three- or four-component form it was written
-  /// in.
-  struct Position
-      : OneOf<TwoComponentPositionHorizontalVertical, ThreeComponentPositionHorizontalVerticalLengthFirst,
-              ThreeComponentPositionHorizontalVerticalLengthSecond, FourComponentPositionHorizontalVertical>
-  {
-    using OneOf::OneOf;
-  };
-
-  // <bg-position> = <position> | <position-three>
-  // https://drafts.csswg.org/css-backgrounds-3/#typedef-bg-position
-  /// @brief A position that can have an offset from only one of its edges, such as `left 10px top`.
-  struct BackgroundPosition : Position
-  {
-    using Position::Position;
-
-    explicit BackgroundPosition(Position position) noexcept : Position {krys::move(position)}
+    /// @brief One axis of a position: a keyword, an offset from its start edge, or an edge and the offset
+    /// from it. It's held as its keyword and its offset, so it takes no more room than the offset, and
+    /// visited as a
+    /// @p TTwoComponent or a @p TFourComponent.
+    template <typename TKeyword, typename TTwoComponent, typename TFourComponent>
+    struct PositionAxis
     {
-    }
+      Maybe<TKeyword> Keyword;
+      Markable<LengthPercentage<>> Offset;
+
+      explicit PositionAxis(const TTwoComponent &component) noexcept
+      {
+        krys::SwitchOn(
+          component, [&](const LengthPercentage<> &offset) { Offset = offset; },
+          [&](auto keyword) { Keyword = TKeyword {keyword}; });
+      }
+
+      explicit PositionAxis(const TFourComponent &component) noexcept
+          : Keyword {krys::SwitchOn(component.template Get<0>(), [](auto edge) { return TKeyword {edge}; })},
+            Offset {component.template Get<1>()}
+      {
+      }
+
+      template <typename... F>
+      KRYS_NODISCARD decltype(auto) SwitchOn(F &&...f) const noexcept
+      {
+        auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
+        if (!Keyword)
+        {
+          return visitor(TTwoComponent {*Offset});
+        }
+        return krys::SwitchOn(*Keyword,
+                              [&](auto keyword)
+                              {
+                                using Edge = typename TFourComponent::Edge;
+                                if constexpr (requires { Edge {keyword}; })
+                                {
+                                  if (Offset)
+                                  {
+                                    return visitor(TFourComponent {Edge {keyword}, *Offset});
+                                  }
+                                }
+                                return visitor(TTwoComponent {keyword});
+                              });
+      }
+
+      KRYS_NODISCARD bool operator==(const PositionAxis &) const noexcept = default;
+    };
+  }
+
+  /// @brief The horizontal half of a position, as `background-position-x` takes it.
+  // [ center | [ [ left | right | x-start | x-end ]? <length-percentage>? ]! ]
+  // https://drafts.csswg.org/css-backgrounds-4/#propdef-background-position-x
+  struct PositionX
+      : detail::PositionAxis<
+          OneOf<keywords::Left, keywords::Right, keywords::Center, keywords::XStart, keywords::XEnd>,
+          TwoComponentPositionHorizontal, FourComponentPositionHorizontal>
+  {
+    using PositionAxis::PositionAxis;
   };
 
-  /// @brief The horizontal half of a `<position>` (e.g. `background-position-x`).
-  struct PositionX : OneOf<TwoComponentPositionHorizontal, FourComponentPositionHorizontal>
+  /// @brief The vertical half of a position, as `background-position-y` takes it.
+  // [ center | [ [ top | bottom | y-start | y-end ]? <length-percentage>? ]! ]
+  // https://drafts.csswg.org/css-backgrounds-4/#propdef-background-position-y
+  struct PositionY
+      : detail::PositionAxis<
+          OneOf<keywords::Top, keywords::Bottom, keywords::Center, keywords::YStart, keywords::YEnd>,
+          TwoComponentPositionVertical, FourComponentPositionVertical>
   {
-    using OneOf::OneOf;
-  };
-
-  /// @brief The vertical half of a `<position>` (e.g. `background-position-y`).
-  struct PositionY : OneOf<TwoComponentPositionVertical, FourComponentPositionVertical>
-  {
-    using OneOf::OneOf;
+    using PositionAxis::PositionAxis;
   };
 
   /// @brief Whether `position` is `center center` (or `50% 50%`) in its two-component form.
   KRYS_NODISCARD bool IsCenterPosition(const Position &position) noexcept;
 
   /// @brief Splits a position into its horizontal and vertical halves.
-  KRYS_NODISCARD krys::Pair<PositionX, PositionY> Split(Position position) noexcept;
+  KRYS_NODISCARD krys::Pair<PositionX, PositionY> Split(const Position &position) noexcept;
 }
 
 namespace krys::web::css::traits
 {
-  /// @brief `<position-one> | <position-two>`. A part left out is `center`.
+  /// @brief As the two- or four-component form it's visited as.
   template <>
-  struct Parse<specified::TwoComponentPositionHorizontalVertical>
+  struct Shape<specified::PositionX> : VariantShape
   {
-    KRYS_NODISCARD Maybe<specified::TwoComponentPositionHorizontalVertical>
-      operator()(TokenRange &, PropertyParserState &, const NumberParsingOptions &) noexcept;
   };
 
+  /// @brief As the two- or four-component form it's visited as.
   template <>
-  struct Parse<specified::PositionY>
+  struct Shape<specified::PositionY> : VariantShape
   {
-    KRYS_NODISCARD Maybe<specified::PositionY> operator()(TokenRange &, PropertyParserState &,
-                                                          const NumberParsingOptions &) noexcept;
-  };
-
-  template <>
-  struct Parse<specified::PositionX>
-  {
-    KRYS_NODISCARD Maybe<specified::PositionX> operator()(TokenRange &, PropertyParserState &,
-                                                          const NumberParsingOptions &) noexcept;
   };
 
   template <>
@@ -173,9 +157,16 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Parse<specified::BackgroundPosition>
+  struct Parse<specified::PositionX>
   {
-    KRYS_NODISCARD Maybe<specified::BackgroundPosition> operator()(TokenRange &, PropertyParserState &,
-                                                                   const NumberParsingOptions &) noexcept;
+    KRYS_NODISCARD Maybe<specified::PositionX> operator()(TokenRange &, PropertyParserState &,
+                                                          const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::PositionY>
+  {
+    KRYS_NODISCARD Maybe<specified::PositionY> operator()(TokenRange &, PropertyParserState &,
+                                                          const NumberParsingOptions &) noexcept;
   };
 }

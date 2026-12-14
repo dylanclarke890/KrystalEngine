@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Backgrounds/Specified/BackgroundOrigin.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/RepeatStyle.hpp"
+#include "Krystal.Web/Css/Backgrounds/Specified/Types/BackgroundPosition.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Compositing/Specified/BackgroundBlendMode.hpp"

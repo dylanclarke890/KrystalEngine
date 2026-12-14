@@ -66,7 +66,7 @@ namespace krys::web::css::parse_property
   bool ConsumeTransformOriginShorthand(TokenRange &tokens, PropertyParserState &state,
                                        const PropertyShorthand &, ShorthandResult &result) noexcept
   {
-    if (auto position = Parse<specified::TwoComponentPositionHorizontalVertical>(tokens, state))
+    if (auto position = Parse<specified::PositionTwo>(tokens, state))
     {
       auto resultZ = Parse<specified::Length<>>(tokens, state);
 
