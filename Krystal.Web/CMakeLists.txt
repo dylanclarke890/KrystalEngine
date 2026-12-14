@@ -766,6 +766,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/ColorAdjust/Computed/ColorScheme.hpp
   include/Krystal.Web/Css/ColorAdjust/Computed/PrintColorAdjust.hpp
   include/Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp
+  include/Krystal.Web/Css/ColorAdjust/Specified/Types/ColorSchemeName.hpp
+  include/Krystal.Web/Css/ColorAdjust/Specified/Types/ColorSchemeNames.hpp
   include/Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimit.hpp
   include/Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimitMix.hpp
   include/Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp
