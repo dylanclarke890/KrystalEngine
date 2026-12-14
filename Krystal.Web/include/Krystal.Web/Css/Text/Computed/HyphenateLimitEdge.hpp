@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 namespace krys::web::css::computed

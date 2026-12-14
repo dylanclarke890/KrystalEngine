@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/MathML/Computed/MathStyle.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
 namespace krys::web::css::tests
 {

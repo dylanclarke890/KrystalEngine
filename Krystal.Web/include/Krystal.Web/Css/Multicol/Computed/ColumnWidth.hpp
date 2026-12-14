@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Css/Multicol/Specified/ColumnWidth.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::computed
 {

@@ -31,10 +31,11 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <utility>
 
-namespace krys::web::css::computed
+namespace krys::web::css
 {
   /// @brief Wraps a `markable` type and enforces the invariant that it is either created with a non-empty
   /// value or the provided keyword.
@@ -113,8 +114,24 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   /// @brief A `ValueOrKeyword`, or a class derived from one, is handled as its keyword or its value.
-  template <computed::ValueOrKeywordDerived T>
+  template <ValueOrKeywordDerived T>
   struct Shape<T> : VariantShape
   {
+  };
+
+  /// @brief The keyword, or the value.
+  template <ValueOrKeywordDerived T>
+  struct Parse<T>
+  {
+    KRYS_NODISCARD Maybe<T> operator()(TokenRange &tokens, PropertyParserState &state,
+                                       const NumberParsingOptions &options) noexcept
+    {
+      if (auto keyword = css::Parse<typename T::Keyword>(tokens, state, options))
+      {
+        return T {*keyword};
+      }
+      auto value = css::Parse<typename T::Value>(tokens, state, options);
+      return value ? Maybe<T> {T {krys::move(*value)}} : null;
+    }
   };
 }

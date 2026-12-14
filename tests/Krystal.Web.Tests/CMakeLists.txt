@@ -385,7 +385,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Computed/NumberEvaluation.cpp
   tests/Css/Values/Computed/Position.cpp
   tests/Css/Values/Computed/Storage/EnumSetOrKeyword.cpp
-  tests/Css/Values/Computed/Storage/ValueOrKeyword.cpp
   tests/Css/Values/Computed/Url.cpp
   tests/Css/Values/Generic/CustomIdentifier.cpp
   tests/Css/Values/Generic/FunctionNotation.cpp
@@ -394,6 +393,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Generic/ListOrNone.cpp
   tests/Css/Values/Generic/PropertyIdentifier.cpp
   tests/Css/Values/Generic/SharedFixedList.cpp
+  tests/Css/Values/Generic/ValueOrKeyword.cpp
   tests/Css/Values/Generic/String.cpp
   tests/Css/Values/Generic/WidthAndHeight.cpp
   tests/Css/Values/Generic/XAndY.cpp

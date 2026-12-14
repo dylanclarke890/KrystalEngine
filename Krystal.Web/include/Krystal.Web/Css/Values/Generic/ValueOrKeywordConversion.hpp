@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 
 /// @file
@@ -32,7 +32,7 @@
 
 namespace krys::web::css::traits
 {
-  template <computed::ValueOrKeywordDerived T>
+  template <ValueOrKeywordDerived T>
   struct ToComputed<T>
   {
     KRYS_NODISCARD T operator()(const typename T::Specified &value, const StyleBuilderState &state) noexcept

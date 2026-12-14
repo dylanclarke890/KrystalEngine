@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp"
@@ -37,5 +38,24 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD Maybe<specified::KeyframesName> operator()(TokenRange &, PropertyParserState &,
                                                               const NumberParsingOptions &) noexcept;
+  };
+}
+
+namespace krys
+{
+  /// @brief Empty as a null string, which a name can't be.
+  template <>
+  struct MarkableTraits<web::css::specified::KeyframesName>
+  {
+    KRYS_NODISCARD static bool IsEmptyValue(const web::css::specified::KeyframesName &name) noexcept
+    {
+      const auto *string = std::get_if<web::CSSOMStringAtom>(&name);
+      return string && *string == null;
+    }
+
+    KRYS_NODISCARD static web::css::specified::KeyframesName EmptyValue() noexcept
+    {
+      return web::css::specified::KeyframesName {web::CSSOMStringAtom {}};
+    }
   };
 }
