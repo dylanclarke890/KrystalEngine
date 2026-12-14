@@ -5,16 +5,16 @@
 #include "Krystal.Web/Css/Fonts/Specified/FontOpentypeTag.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 
 namespace krys::web::css::specified
 {
   /// @brief A variation axis and its value.
   // <variation-tag-value> = <opentype-tag> <number>
-  struct FontVariationTagValue : Sequence<FontOpentypeTag, Number<All>>
+  struct FontVariationTagValue : Pair<FontOpentypeTag, Number<All>>
   {
-    using Sequence::Sequence;
+    using Pair::Pair;
 
     KRYS_NODISCARD const FontOpentypeTag &Tag() const noexcept
     {

@@ -7,17 +7,17 @@
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
   /// @brief `<integer [0,∞]> <color>`: a palette index and its absolute colour.
-  struct OverrideColor : Sequence<Integer<NonNegative>, specified::Color>
+  struct OverrideColor : Pair<Integer<NonNegative>, specified::Color>
   {
-    using Sequence::Sequence;
+    using Pair::Pair;
 
     KRYS_NODISCARD const Integer<NonNegative> &Index() const noexcept
     {

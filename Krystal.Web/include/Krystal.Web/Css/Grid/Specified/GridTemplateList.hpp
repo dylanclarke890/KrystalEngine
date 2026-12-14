@@ -11,9 +11,10 @@
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -40,7 +41,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-grid-2/#funcdef-repeat
   struct GridRepeatFunction
       : Function<keywords::Repeat,
-                 CommaSeparated<Tuple<GridRepeatCount, SpaceSeparated<SmallList<GridRepeatItem, 0>>>>>
+                 CommaSeparated<Pair<GridRepeatCount, SpaceSeparated<SmallList<GridRepeatItem, 0>>>>>
   {
   };
 

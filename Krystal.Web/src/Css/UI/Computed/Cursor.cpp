@@ -82,7 +82,7 @@ namespace krys::web::css::traits
               {
                 return static_cast<int>(css::ToComputed(coordinate, state).Value);
               };
-              hotSpot = PointI {resolve((**image.HotSpot())[0uz]), resolve((**image.HotSpot())[1uz])};
+              hotSpot = PointI {resolve((*image.HotSpot())->X()), resolve((*image.HotSpot())->Y())};
             }
 
             const auto *imageUrl = std::get_if<specified::ImageUrl>(&image.Source());

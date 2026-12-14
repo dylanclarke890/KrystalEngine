@@ -40,7 +40,7 @@ namespace krys::web::css::traits
     using RadialSize = specified::Ellipse::RadialSize;
 
     auto copy = tokens;
-    auto radii = css::Parse<SpaceSeparated<Array<RadialSize, 2>>>(copy, state, options);
+    auto radii = css::Parse<SpaceSeparated<specified::Pair<RadialSize>>>(copy, state, options);
     Maybe<specified::Position> position;
     if (parse_property::ConsumeIdent<KeywordId::At>(copy))
     {
@@ -55,7 +55,7 @@ namespace krys::web::css::traits
     if (!radii)
     {
       RadialSize closestSide {specified::Ellipse::Extent::ClosestSide};
-      radii = SpaceSeparated<Array<RadialSize, 2>> {closestSide, closestSide};
+      radii = SpaceSeparated<specified::Pair<RadialSize>> {closestSide, closestSide};
     }
 
     tokens = copy;

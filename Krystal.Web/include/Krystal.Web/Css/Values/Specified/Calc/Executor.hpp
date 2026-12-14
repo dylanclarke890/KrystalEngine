@@ -56,7 +56,7 @@ namespace krys::web::css::specified::calc
   }
 
   // Helper for rounding functions.
-  KRYS_NODISCARD inline Pair<double, double> GetNearestMultiples(double a, double b) noexcept
+  KRYS_NODISCARD inline krys::Pair<double, double> GetNearestMultiples(double a, double b) noexcept
   {
     if (!std::fmod(a, b))
     {

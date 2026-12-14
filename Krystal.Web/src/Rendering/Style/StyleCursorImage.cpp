@@ -1,5 +1,4 @@
 ﻿#include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
-#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/UI/Specified/Cursor.hpp"
@@ -47,7 +46,7 @@ namespace krys::web
   css::specified::CursorImage
     StyleCursorImage::ToSpecifiedCursorImage(const css::ComputedStyle &style) const noexcept
   {
-    using HotSpotNumbers = css::SpaceSeparated<Array<css::specified::Number<>, 2>>;
+    using HotSpotNumbers = css::SpaceSeparated<css::specified::CursorHotSpot>;
     Maybe<HotSpotNumbers> hotSpot;
     if (_hotSpot)
     {

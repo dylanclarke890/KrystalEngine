@@ -84,8 +84,8 @@ namespace krys::web::css
         weight, [](keywords::Normal) { return FontSelectionRange {NormalWeightValue()}; },
         [](keywords::Bold) { return FontSelectionRange {BoldWeightValue()}; },
         [&](const specified::FontWeightNumber &number) { return FontSelectionRange {resolve(number)}; },
-        [&](const SpaceSeparated<Array<specified::FontWeightNumber, 2>> &range)
-        { return FontSelectionRange {resolve(get<0>(range)), resolve(get<1>(range))}; });
+        [&](const SpaceSeparated<specified::Pair<specified::FontWeightNumber>> &range)
+        { return FontSelectionRange {resolve(range->First()), resolve(range->Second())}; });
     }
 
     KRYS_NODISCARD FontSelectionRange WidthRange(const specified::FontFaceWidth &width) noexcept
@@ -97,8 +97,8 @@ namespace krys::web::css
       };
       return krys::SwitchOn(
         width, [&](const Percentage &percentage) { return FontSelectionRange {resolve(percentage)}; },
-        [&](const SpaceSeparated<Array<Percentage, 2>> &range)
-        { return FontSelectionRange {resolve(get<0>(range)), resolve(get<1>(range))}; },
+        [&](const SpaceSeparated<specified::Pair<Percentage>> &range)
+        { return FontSelectionRange {resolve(range->First()), resolve(range->Second())}; },
         [](auto keyword) { return FontSelectionRange {*FontWidthValue(keyword.Value)}; });
     }
 

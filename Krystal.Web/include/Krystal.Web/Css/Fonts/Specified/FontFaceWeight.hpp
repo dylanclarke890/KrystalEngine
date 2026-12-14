@@ -1,10 +1,10 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 
 namespace krys::web::css::specified
 {
@@ -13,5 +13,5 @@ namespace krys::web::css::specified
   // FIXME: Add `auto`, and keywords in a range.
   /// @brief The longer ones are first, as they start with the others.
   using FontFaceWeight =
-    Variant<keywords::Normal, keywords::Bold, SpaceSeparated<Array<FontWeightNumber, 2>>, FontWeightNumber>;
+    Variant<keywords::Normal, keywords::Bold, SpaceSeparated<Pair<FontWeightNumber>>, FontWeightNumber>;
 }

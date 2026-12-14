@@ -6,14 +6,14 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
-#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
+#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 
 namespace krys::web::css::specified
 {
   /// @brief `<string> <string>`: a level's quotes.
-  struct QuotePair : Sequence<CSSOMString, CSSOMString>
+  struct QuotePair : Pair<CSSOMString>
   {
-    using Sequence::Sequence;
+    using Pair::Pair;
 
     KRYS_NODISCARD const CSSOMString &Open() const noexcept
     {

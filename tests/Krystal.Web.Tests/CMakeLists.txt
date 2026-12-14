@@ -419,11 +419,12 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Specified/Calc/Value.cpp
   tests/Css/Values/Specified/Combinators/AllOf.cpp
   tests/Css/Values/Specified/Combinators/AnyOf.cpp
-  tests/Css/Values/Specified/Combinators/Function.cpp
+  tests/Css/Values/Specified/Function.cpp
   tests/Css/Values/Specified/Number.cpp
   tests/Css/Values/Specified/NumberSerialisation.cpp
   tests/Css/Values/Specified/NumericLiteral.cpp
   tests/Css/Values/Specified/NumericVariant.cpp
+  tests/Css/Values/Specified/Pair.cpp
   tests/Css/Values/Specified/Position.cpp
   tests/Css/Values/Specified/Ratio.cpp
   tests/Css/Values/Specified/Url.cpp

@@ -1,5 +1,4 @@
 ﻿#include "Krystal.Web/Css/UI/Specified/Cursor.hpp"
-#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
@@ -40,7 +39,7 @@ namespace krys::web::css::traits
              copy, state,
              {parse_property::AllowedImageType::UrlFunction, parse_property::AllowedImageType::ImageSet}))
     {
-      Maybe<SpaceSeparated<Array<specified::Number<>, 2>>> hotSpot;
+      Maybe<SpaceSeparated<specified::CursorHotSpot>> hotSpot;
       if (auto x = css::Parse<specified::Number<>>(copy, state))
       {
         auto y = css::Parse<specified::Number<>>(copy, state);
@@ -49,7 +48,7 @@ namespace krys::web::css::traits
           return null;
         }
 
-        hotSpot = SpaceSeparated<Array<specified::Number<>, 2>> {krys::move(*x), krys::move(*y)};
+        hotSpot = SpaceSeparated<specified::CursorHotSpot> {krys::move(*x), krys::move(*y)};
       }
 
       images->push_back(specified::CursorImage {krys::move(*image), krys::move(hotSpot)});

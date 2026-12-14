@@ -76,22 +76,23 @@ namespace krys::web::css::specified
     }
   }
 
-  Pair<specified::PositionX, specified::PositionY> Split(specified::Position position) noexcept
+  krys::Pair<specified::PositionX, specified::PositionY> Split(specified::Position position) noexcept
   {
     // PositionX and PositionY don't utilize the three component variants, so the non-length containing item
     // must be converted to its two component variant.
 
     return krys::SwitchOn(
-      krys::move(position), [&](const auto &components) -> Pair<specified::PositionX, specified::PositionY>
+      krys::move(position),
+      [&](const auto &components) -> krys::Pair<specified::PositionX, specified::PositionY>
       { return {specified::PositionX(get<0>(components)), specified::PositionY(get<1>(components))}; },
       [&](const specified::ThreeComponentPositionHorizontalVerticalLengthFirst &components)
-        -> Pair<specified::PositionX, specified::PositionY>
+        -> krys::Pair<specified::PositionX, specified::PositionY>
       {
         return {specified::PositionX(get<0>(components)),
                 specified::PositionY(ToTwoComponent(get<1>(components)))};
       },
       [&](const specified::ThreeComponentPositionHorizontalVerticalLengthSecond &components)
-        -> Pair<specified::PositionX, specified::PositionY>
+        -> krys::Pair<specified::PositionX, specified::PositionY>
       {
         return {specified::PositionX(ToTwoComponent(get<0>(components))),
                 specified::PositionY(get<1>(components))};

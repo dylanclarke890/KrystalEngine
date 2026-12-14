@@ -29,19 +29,18 @@
 #include "Krystal.Colour/AlphaPremultiplication.hpp"
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Images/Generic/Gradient.hpp"
 #include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
+#include "Krystal.Web/Css/Values/Specified/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -107,7 +106,7 @@ namespace krys::web::css::specified
   struct LinearGradient
   {
     using GradientLineType =
-      Variant<Angle<>, HorizontalSide, VerticalSide, SpaceSeparated<Tuple<HorizontalSide, VerticalSide>>>;
+      Variant<Angle<>, HorizontalSide, VerticalSide, SpaceSeparated<Pair<HorizontalSide, VerticalSide>>>;
 
     GradientColorInterpolationMethod ColourInterpolationMethod;
     GradientLineType GradientLine;
@@ -141,7 +140,7 @@ namespace krys::web::css::specified
 
     struct Ellipse
     {
-      using SizeType = SpaceSeparated<Array<LengthPercentage<NonNegative>, 2>>;
+      using SizeType = SpaceSeparated<Pair<LengthPercentage<NonNegative>>>;
 
       Variant<SizeType, Extent> Size;
       Maybe<specified::Position> Position;

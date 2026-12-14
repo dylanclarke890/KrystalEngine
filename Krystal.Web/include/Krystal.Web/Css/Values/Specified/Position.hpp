@@ -29,12 +29,12 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
-#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
@@ -91,15 +91,15 @@ namespace krys::web::css::specified
   };
 
   using TwoComponentPositionHorizontalVertical =
-    SpaceSeparated<Tuple<TwoComponentPositionHorizontal, TwoComponentPositionVertical>>;
+    SpaceSeparated<Pair<TwoComponentPositionHorizontal, TwoComponentPositionVertical>>;
 
   using ThreeComponentPositionHorizontalVerticalLengthFirst =
-    SpaceSeparated<Tuple<FourComponentPositionHorizontal, ThreeComponentPositionVertical>>;
+    SpaceSeparated<Pair<FourComponentPositionHorizontal, ThreeComponentPositionVertical>>;
   using ThreeComponentPositionHorizontalVerticalLengthSecond =
-    SpaceSeparated<Tuple<ThreeComponentPositionHorizontal, FourComponentPositionVertical>>;
+    SpaceSeparated<Pair<ThreeComponentPositionHorizontal, FourComponentPositionVertical>>;
 
   using FourComponentPositionHorizontalVertical =
-    SpaceSeparated<Tuple<FourComponentPositionHorizontal, FourComponentPositionVertical>>;
+    SpaceSeparated<Pair<FourComponentPositionHorizontal, FourComponentPositionVertical>>;
 
   /// @brief A `<position>`, e.g. `left 10px top`, in the two-, three- or four-component form it was written
   /// in.
@@ -138,7 +138,7 @@ namespace krys::web::css::specified
   KRYS_NODISCARD bool IsCenterPosition(const Position &position) noexcept;
 
   /// @brief Splits a position into its horizontal and vertical halves.
-  KRYS_NODISCARD Pair<PositionX, PositionY> Split(Position position) noexcept;
+  KRYS_NODISCARD krys::Pair<PositionX, PositionY> Split(Position position) noexcept;
 }
 
 namespace krys::web::css::traits

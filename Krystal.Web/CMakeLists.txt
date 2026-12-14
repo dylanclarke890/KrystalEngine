@@ -1533,16 +1533,17 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Calc/Value.hpp
   include/Krystal.Web/Css/Values/Specified/Combinators/AllOf.hpp
   include/Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp
-  include/Krystal.Web/Css/Values/Specified/Combinators/Function.hpp
   include/Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp
   include/Krystal.Web/Css/Values/Specified/Combinators/Parts.hpp
   include/Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp
   include/Krystal.Web/Css/Values/Specified/Concepts.hpp
+  include/Krystal.Web/Css/Values/Specified/Function.hpp
   include/Krystal.Web/Css/Values/Specified/Number.hpp
   include/Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp
   include/Krystal.Web/Css/Values/Specified/NumericLiteral.hpp
   include/Krystal.Web/Css/Values/Specified/NumericStorage.hpp
   include/Krystal.Web/Css/Values/Specified/NumericVariant.hpp
+  include/Krystal.Web/Css/Values/Specified/Pair.hpp
   include/Krystal.Web/Css/Values/Specified/Position.hpp
   include/Krystal.Web/Css/Values/Specified/Ratio.hpp
   include/Krystal.Web/Css/Values/Specified/SharedNumbers.hpp

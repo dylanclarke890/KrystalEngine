@@ -1,12 +1,12 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
@@ -14,7 +14,7 @@ namespace krys::web::css::specified
   // <'initial-letter'> = normal | <number [0,∞]>{1,2}
   // https://drafts.csswg.org/css-inline-3/#propdef-initial-letter
   /// @brief `normal`, or the letter's size in lines and how many it sinks (its size when left out).
-  struct InitialLetter : OneOf<keywords::Normal, SpaceSeparated<Coalescing<Array<Number<NonNegative>, 2>>>>
+  struct InitialLetter : OneOf<keywords::Normal, SpaceSeparated<Coalescing<Pair<Number<NonNegative>>>>>
   {
     using OneOf::OneOf;
   };

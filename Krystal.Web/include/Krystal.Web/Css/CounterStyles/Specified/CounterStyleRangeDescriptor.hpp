@@ -10,8 +10,8 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
-#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
@@ -21,9 +21,9 @@ namespace krys::web::css::specified
   using CounterStyleRangeBound = Variant<keywords::Infinite, Integer<>>;
 
   // [ <integer> | infinite ]{2}
-  struct CounterStyleRange : Sequence<CounterStyleRangeBound, CounterStyleRangeBound>
+  struct CounterStyleRange : Pair<CounterStyleRangeBound>
   {
-    using Sequence::Sequence;
+    using Pair::Pair;
 
     KRYS_NODISCARD const CounterStyleRangeBound &Lower() const noexcept
     {

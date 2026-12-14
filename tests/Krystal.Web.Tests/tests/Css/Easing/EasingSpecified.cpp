@@ -27,9 +27,9 @@ namespace krys::web::css::tests
                                                const css::specified::Number<ClosedUnitRange> &x2,
                                                const css::specified::Number<> &y2)
     {
+      using Point = css::specified::CubicBezierControlPoint;
       return css::specified::EasingFunction {css::specified::CubicBezierEasingFunction {
-        {{.Value = {css::specified::CubicBezierEasingParameters::Coordinate {x1, y1},
-                    css::specified::CubicBezierEasingParameters::Coordinate {x2, y2}}}}}};
+        {css::specified::CubicBezierEasingParameters {Point {x1, y1}, Point {x2, y2}}}}};
     }
 
     css::specified::EasingFunction Linear()

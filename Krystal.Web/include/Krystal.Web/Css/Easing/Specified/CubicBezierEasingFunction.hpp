@@ -24,40 +24,37 @@
 
 #pragma once
 
-#include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Core/Types/Tuple.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
+#include "Krystal.Web/Css/Values/Specified/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 
 namespace krys::web::css::specified
 {
-  // <cubic-bezier()> = cubic-bezier( [ <number [0,1]>, <number> ]#{2} )
-  // https://drafts.csswg.org/css-easing-2/#funcdef-cubic-bezier
-  struct CubicBezierEasingParameters
+  /// @brief `<number [0,1]>, <number>`: one of the curve's two control points, whose time is within the
+  /// animation.
+  struct CubicBezierControlPoint : Pair<Number<ClosedUnitRange>, Number<>>
   {
-    using Coordinate = CommaSeparated<Tuple<Number<ClosedUnitRange>, Number<>>>;
+    using Pair::Pair;
 
-    CommaSeparated<Array<Coordinate, 2>> Value;
+    KRYS_NODISCARD constexpr const Number<ClosedUnitRange> &X() const noexcept
+    {
+      return First();
+    }
 
-    KRYS_NODISCARD constexpr bool operator==(const CubicBezierEasingParameters &) const noexcept = default;
+    KRYS_NODISCARD constexpr const Number<> &Y() const noexcept
+    {
+      return Second();
+    }
   };
 
+  /// @brief `[ <number [0,1]>, <number> ]#{2}`: the two control points.
+  using CubicBezierEasingParameters = CommaSeparated<Pair<CommaSeparated<CubicBezierControlPoint>>>;
+
+  // <cubic-bezier()> = cubic-bezier( [ <number [0,1]>, <number> ]#{2} )
+  // https://drafts.csswg.org/css-easing-2/#funcdef-cubic-bezier
   struct CubicBezierEasingFunction : Function<keywords::CubicBezier, CubicBezierEasingParameters>
   {
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(CubicBezierEasingParameters, Value)
 }
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::CubicBezierEasingParameters> : ParseParts<specified::CubicBezierEasingParameters>
-  {
-  };
-}
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CubicBezierEasingParameters, 1)

@@ -1,11 +1,11 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
+#include "Krystal.Web/Css/Values/Specified/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 
 namespace krys::web::css::specified
 {
@@ -19,7 +19,7 @@ namespace krys::web::css::specified
 
   // minmax( <inflexible-breadth> , <track-breadth> )
   struct GridTrackMinMax
-      : Function<keywords::Minmax, CommaSeparated<Tuple<GridInflexibleBreadth, GridTrackBreadth>>>
+      : Function<keywords::Minmax, CommaSeparated<Pair<GridInflexibleBreadth, GridTrackBreadth>>>
   {
   };
 

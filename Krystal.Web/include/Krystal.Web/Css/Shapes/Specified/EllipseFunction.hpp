@@ -25,14 +25,14 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Combinators/Function.hpp"
+#include "Krystal.Web/Css/Values/Specified/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
@@ -48,7 +48,7 @@ namespace krys::web::css::specified
 
     // FIXME: The spec says that this should take only a single RadialSize, not a pair, but this does not
     // match the tests.
-    SpaceSeparated<Array<RadialSize, 2>> Radii;
+    SpaceSeparated<Pair<RadialSize>> Radii;
     Maybe<specified::Position> Position;
 
     KRYS_NODISCARD bool operator==(const Ellipse &) const noexcept = default;

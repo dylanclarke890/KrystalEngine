@@ -4,14 +4,14 @@
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
-#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
+#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 
 namespace krys::web::css::specified
 {
   /// @brief The thumb's colour, then the track's.
-  struct ScrollbarColorParts : Sequence<Color, Color>
+  struct ScrollbarColorParts : Pair<Color>
   {
-    using Sequence::Sequence;
+    using Pair::Pair;
 
     KRYS_NODISCARD const Color &Thumb() const noexcept
     {

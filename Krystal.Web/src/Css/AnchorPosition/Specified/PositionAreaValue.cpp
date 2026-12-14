@@ -40,7 +40,7 @@ namespace krys::web::css::specified
     {
       Maybe<TFirst> first;
       Maybe<TSecond> second;
-      Maybe<Pair<TFirst, TSecond>> eitherAxis[2];
+      Maybe<krys::Pair<TFirst, TSecond>> eitherAxis[2];
       auto eitherAxisCount = 0uz;
       for (auto i = 0uz; i < 2 && !tokens.IsAtEnd(); ++i)
       {
@@ -50,7 +50,7 @@ namespace krys::web::css::specified
         auto asSecond = css::Parse<TSecond>(asSecondTokens, state);
         if (asFirst && asSecond)
         {
-          eitherAxis[eitherAxisCount++] = Pair<TFirst, TSecond> {*asFirst, *asSecond};
+          eitherAxis[eitherAxisCount++] = krys::Pair<TFirst, TSecond> {*asFirst, *asSecond};
           tokens = asFirstTokens;
         }
         else if (asFirst && !first)
@@ -145,8 +145,8 @@ namespace krys::web::css::traits
     Parse<specified::PositionAreaValue>::operator()(TokenRange &tokens, PropertyParserState &state,
                                                     const NumberParsingOptions &) noexcept
   {
-    // Each keyword other than center and span-all belongs to one alternative, so the alternative that takes the
-    // most keywords is the one they belong to. A value of only center and span-all fits every alternative
+    // Each keyword other than center and span-all belongs to one alternative, so the alternative that takes
+    // the most keywords is the one they belong to. A value of only center and span-all fits every alternative
     // equally, and is taken as the first, an AmbiguousArea.
     Maybe<specified::PositionAreaValue> best;
     auto bestTokens = tokens;
@@ -213,4 +213,3 @@ namespace krys::web::css::traits
     specified::SerialisePositionAreaSequence(builder, value);
   }
 }
-

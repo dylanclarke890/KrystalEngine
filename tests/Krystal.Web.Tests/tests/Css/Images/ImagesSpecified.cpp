@@ -83,10 +83,11 @@ namespace krys::web::css::tests
           == u8"linear-gradient(to top, red, blue)");
     CHECK(SerialiseForTest(Linear(css::specified::HorizontalSide::Left))
           == u8"linear-gradient(to left, red, blue)");
-    CHECK(SerialiseForTest(
-            Linear(SpaceSeparated<Tuple<css::specified::HorizontalSide, css::specified::VerticalSide>> {
-              css::specified::HorizontalSide::Right, css::specified::VerticalSide::Top}))
-          == u8"linear-gradient(to right top, red, blue)");
+    CHECK(
+      SerialiseForTest(Linear(
+        SpaceSeparated<css::specified::Pair<css::specified::HorizontalSide, css::specified::VerticalSide>> {
+          css::specified::HorizontalSide::Right, css::specified::VerticalSide::Top}))
+      == u8"linear-gradient(to right top, red, blue)");
 
     // The interpolation method is only written when it isn't the default.
     CHECK(SerialiseForTest(
