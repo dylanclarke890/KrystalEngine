@@ -7,59 +7,45 @@
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleName.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
   // fixed <integer>?
-  struct FixedCounterStyleSystem
+  struct FixedCounterStyleSystem : Sequence<keywords::Fixed, Maybe<Integer<>>>
   {
-    keywords::Fixed Fixed;
-    Maybe<Integer<>> FirstSymbolValue;
+    using Sequence::Sequence;
 
-    KRYS_NODISCARD bool operator==(const FixedCounterStyleSystem &) const noexcept = default;
+    KRYS_NODISCARD const keywords::Fixed &Fixed() const noexcept
+    {
+      return Get<0>();
+    }
+
+    KRYS_NODISCARD const Maybe<Integer<>> &FirstSymbolValue() const noexcept
+    {
+      return Get<1>();
+    }
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const FixedCounterStyleSystem &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Fixed;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.FirstSymbolValue;
-    }
-  }
 
   // extends <counter-style-name>
-  struct ExtendsCounterStyleSystem
+  struct ExtendsCounterStyleSystem : Sequence<keywords::Extends, CounterStyleName>
   {
-    keywords::Extends Extends;
-    CounterStyleName Name;
+    using Sequence::Sequence;
 
-    KRYS_NODISCARD bool operator==(const ExtendsCounterStyleSystem &) const noexcept = default;
+    KRYS_NODISCARD const keywords::Extends &Extends() const noexcept
+    {
+      return Get<0>();
+    }
+
+    KRYS_NODISCARD const CounterStyleName &Name() const noexcept
+    {
+      return Get<1>();
+    }
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const ExtendsCounterStyleSystem &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Extends;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Name;
-    }
-  }
 
   // <'system'> = cyclic | numeric | alphabetic | symbolic | additive | [ fixed <integer>? ] | [ extends
   //              <counter-style-name> ]
@@ -79,32 +65,9 @@ namespace krys::web::css::specified
 namespace krys::web::css::traits
 {
   template <>
-  struct Parse<specified::FixedCounterStyleSystem> : ParseParts<specified::FixedCounterStyleSystem>
-  {
-  };
-
-  template <>
-  struct Parse<specified::ExtendsCounterStyleSystem> : ParseParts<specified::ExtendsCounterStyleSystem>
-  {
-  };
-
-  template <>
   struct Parse<specified::CounterStyleSystemDescriptor>
   {
     KRYS_NODISCARD Maybe<specified::CounterStyleSystemDescriptor>
       operator()(TokenRange &, PropertyParserState &, const NumberParsingOptions &) noexcept;
   };
-
-  template <>
-  struct Serialise<specified::FixedCounterStyleSystem> : SerialiseSeparated<ValueSeparator::Space>
-  {
-  };
-
-  template <>
-  struct Serialise<specified::ExtendsCounterStyleSystem> : SerialiseSeparated<ValueSeparator::Space>
-  {
-  };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FixedCounterStyleSystem, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ExtendsCounterStyleSystem, 2)

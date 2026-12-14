@@ -4,9 +4,9 @@
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -16,6 +16,9 @@ namespace krys::web::css::specified
 
   // <corner-shape-value> = round | scoop | bevel | notch | straight | squircle | <superellipse()>
   // https://drafts.csswg.org/css-borders-4/#typedef-corner-shape-value
-  using CornerShapeValue = Variant<keywords::Round, keywords::Scoop, keywords::Bevel, keywords::Notch,
-                                   keywords::Straight, keywords::Squircle, SuperellipseFunction>;
+  struct CornerShapeValue : OneOf<keywords::Round, keywords::Scoop, keywords::Bevel, keywords::Notch,
+                                  keywords::Straight, keywords::Squircle, SuperellipseFunction>
+  {
+    using OneOf::OneOf;
+  };
 }

@@ -70,7 +70,7 @@ namespace krys::web::css::traits
     // The functions take a <zero> for an angle.
     auto allowed = options;
     allowed.AllowUnitlessZeroAngle = true;
-    auto value = css::Parse<decltype(specified::Transform::Value)>(tokens, state, allowed);
-    return value ? Maybe<specified::Transform> {specified::Transform {krys::move(*value)}} : null;
+    return detail::ParseDerivedVariant<specified::Transform, VariantBase<specified::Transform>> {}(
+      tokens, state, allowed);
   }
 }

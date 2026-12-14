@@ -53,7 +53,7 @@ namespace krys::web::css::traits
                                                    const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      shapeOutside.Value, [](keywords::None) -> computed::ShapeOutside { return keywords::None {}; },
+      shapeOutside, [](keywords::None) -> computed::ShapeOutside { return keywords::None {}; },
       [&](const specified::ShapeOutside::ShapeAndBox &shapeAndBox) -> computed::ShapeOutside
       {
         auto box = css::computed::GeometryBox::BoxMissing;

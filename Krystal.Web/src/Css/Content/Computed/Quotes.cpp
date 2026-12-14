@@ -62,8 +62,8 @@ namespace krys::web::css::traits
         List<CSSOMString> strings;
         for (const auto &pair : pairs)
         {
-          strings.push_back(pair.Open);
-          strings.push_back(pair.Close);
+          strings.push_back(pair.Open());
+          strings.push_back(pair.Close());
         }
         return computed::Quotes::Data(std::from_range, strings);
       },

@@ -7,32 +7,32 @@
 #include "Krystal.Web/Css/Shapes/Specified/BasicShape.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
+  /// @brief `[ <basic-shape> || <geometry-box> ]`: at least one is set. A `border-box` beside a shape is
+  /// left out, as it's the default.
+  struct ClipPathShapeAndBox
+  {
+    Maybe<BasicShape> Shape;
+    Maybe<GeometryBox> Box;
+
+    KRYS_NODISCARD bool operator==(const ClipPathShapeAndBox &) const noexcept = default;
+  };
+
   // <'clip-path'> = <clip-source> | [ <basic-shape> || <geometry-box> ] | none
   // <clip-source> = <url>
   // https://drafts.csswg.org/css-masking-1/#propdef-clip-path
-  struct ClipPath
+  struct ClipPath : OneOf<keywords::None, Url, ClipPathShapeAndBox>
   {
-    /// @brief `[ <basic-shape> || <geometry-box> ]`: at least one is set. A `border-box` beside a shape is
-    /// left out, as it's the default.
-    struct ShapeAndBox
-    {
-      Maybe<BasicShape> Shape;
-      Maybe<GeometryBox> Box;
+    using ShapeAndBox = ClipPathShapeAndBox;
 
-      KRYS_NODISCARD bool operator==(const ShapeAndBox &) const noexcept = default;
-    };
-
-    Variant<keywords::None, Url, ShapeAndBox> Value;
-
-    KRYS_NODISCARD bool operator==(const ClipPath &) const noexcept = default;
+    using OneOf::OneOf;
   };
 
   template <size_t I>
@@ -47,8 +47,6 @@ namespace krys::web::css::specified
       return value.Box;
     }
   }
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(ClipPath, Value);
 }
 
 namespace krys::web::css::traits
@@ -66,5 +64,4 @@ namespace krys::web::css::traits
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ClipPath::ShapeAndBox, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::ClipPath);
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ClipPathShapeAndBox, 2)

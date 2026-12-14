@@ -187,10 +187,10 @@ namespace krys::web::css
     ToCounterStyleNegativeSymbols(const specified::CounterStyleNegative &negative) noexcept
   {
     CounterStyleNegativeSymbols result;
-    result.Prefix = ToCounterStyleSymbol(negative.Prefix);
-    if (negative.Suffix)
+    result.Prefix = ToCounterStyleSymbol(negative.Prefix());
+    if (negative.Suffix())
     {
-      result.Suffix = ToCounterStyleSymbol(*negative.Suffix);
+      result.Suffix = ToCounterStyleSymbol(*negative.Suffix());
       result.HasSuffix = true;
     }
     return result;
@@ -202,7 +202,7 @@ namespace krys::web::css
     for (const auto &symbol : symbols)
     {
       // FIXME: Support <image> symbols, which are skipped.
-      if (!std::holds_alternative<specified::Image>(symbol.Value))
+      if (!std::holds_alternative<specified::Image>(symbol))
       {
         result.push_back(ToCounterStyleSymbol(symbol));
       }
@@ -216,12 +216,12 @@ namespace krys::web::css
     CounterStyleSystemData result {CounterStyleName(u8"decimal"sv), 1};
     if (const auto *extends = std::get_if<specified::ExtendsCounterStyleSystem>(&system))
     {
-      result.first = CounterStyleName(extends->Name.Identifier.Value);
+      result.first = CounterStyleName(extends->Name().Identifier.Value);
     }
     else if (const auto *fixed = std::get_if<specified::FixedCounterStyleSystem>(&system);
-             fixed && fixed->FirstSymbolValue)
+             fixed && fixed->FirstSymbolValue())
     {
-      result.second = static_cast<int32>(CounterStyleDescriptorInteger(*fixed->FirstSymbolValue));
+      result.second = static_cast<int32>(CounterStyleDescriptorInteger(*fixed->FirstSymbolValue()));
     }
     return result;
   }

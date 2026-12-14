@@ -5,6 +5,7 @@
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
@@ -12,7 +13,10 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-style
   // FIXME: Add `auto`.
   /// @brief The longer ones are first, as they start with the others.
-  using FontFaceStyle = Variant<keywords::Normal, keywords::Italic,
-                                SpaceSeparated<Tuple<keywords::Oblique, FontObliqueAngle, FontObliqueAngle>>,
-                                FontObliqueWithAngle, keywords::Oblique>;
+  struct FontFaceStyle : OneOf<keywords::Normal, keywords::Italic,
+                               SpaceSeparated<Tuple<keywords::Oblique, FontObliqueAngle, FontObliqueAngle>>,
+                               FontObliqueWithAngle, keywords::Oblique>
+  {
+    using OneOf::OneOf;
+  };
 }

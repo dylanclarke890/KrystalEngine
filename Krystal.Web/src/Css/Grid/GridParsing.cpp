@@ -160,7 +160,7 @@ namespace krys::web::css::parse_property
   /// @brief Whether @p line is only a name, which a shorthand's omitted lines copy.
   KRYS_NODISCARD static bool IsGridLineOnlyName(const specified::GridLine &line) noexcept
   {
-    return krys::HoldsAlternative<CustomIdentifier>(line.Value);
+    return krys::HoldsAlternative<CustomIdentifier>(line);
   }
 
   /// @brief A `grid-auto-flow` value in @p direction, dense or not, as the `grid` shorthand gives it.
@@ -322,8 +322,7 @@ namespace krys::web::css::parse_property
 
       // <explicit-track-list>, which has no repeat().
       columnsValue = Parse<specified::GridTemplateList>(tokens, state);
-      const auto *columns =
-        columnsValue ? std::get_if<specified::GridTrackList>(&columnsValue->Value) : nullptr;
+      const auto *columns = columnsValue ? std::get_if<specified::GridTrackList>(&*columnsValue) : nullptr;
       if (!columns || !tokens.IsAtEnd()
           || std::ranges::any_of(*columns, [](const specified::GridTrackListItem &item)
                                  { return HoldsAlternative<specified::GridRepeatFunction>(item); }))

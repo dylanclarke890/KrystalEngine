@@ -328,8 +328,7 @@ namespace krys::web
     if (const auto *transform = property.TryGet<css::specified::Transform>())
     {
       // `none` was reified as a keyword.
-      auto transformValue =
-        CSSTransformValue::Create(std::get<css::specified::TransformList>(transform->Value));
+      auto transformValue = CSSTransformValue::Create(std::get<css::specified::TransformList>(*transform));
       if (transformValue.HasException())
       {
         return transformValue.ReleaseException();

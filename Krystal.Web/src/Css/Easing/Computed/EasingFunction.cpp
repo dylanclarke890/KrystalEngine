@@ -61,8 +61,8 @@ namespace krys::web::css
                                                                    Resolve resolve) noexcept
   {
     return krys::SwitchOn(
-      function.Value, [](const keywords::Linear &) -> computed::EasingFunction
-      { return {TimingFunction {}}; }, [](const keywords::Ease &)
+      function, [](const keywords::Linear &) -> computed::EasingFunction { return {TimingFunction {}}; },
+      [](const keywords::Ease &)
       { return computed::EasingFunction::FromKeyword(computed::CubicBezierKeyword::Ease); },
       [](const keywords::EaseIn &)
       { return computed::EasingFunction::FromKeyword(computed::CubicBezierKeyword::EaseIn); },

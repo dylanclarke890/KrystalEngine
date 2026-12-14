@@ -59,7 +59,7 @@ namespace krys::web::css::traits
     };
 
     return krys::SwitchOn(
-      value.Value, [](const keywords::None &keyword) -> computed::SVGPaint { return keyword; },
+      value, [](const keywords::None &keyword) -> computed::SVGPaint { return keyword; },
       [&](const specified::Color &color) -> computed::SVGPaint { return toColor(color); },
       [&](const specified::SVGPaint::UrlAndFallback &paint) -> computed::SVGPaint
       {

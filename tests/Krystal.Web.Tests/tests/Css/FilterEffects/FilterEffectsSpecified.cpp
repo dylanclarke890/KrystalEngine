@@ -133,8 +133,8 @@ namespace krys::web::css::tests
   TEST_CASE("Filter(SwitchOn)", "[CSS][FilterEffects][Filter]")
   {
     css::specified::FilterData data {UrlReference(u8"#a")};
-    auto isReference = data.SwitchOn([](const css::specified::FilterReference &) { return true; },
-                                     [](const auto &) { return false; });
+    auto isReference = krys::SwitchOn(
+      data, [](const css::specified::FilterReference &) { return true; }, [](const auto &) { return false; });
     CHECK(isReference);
   }
 

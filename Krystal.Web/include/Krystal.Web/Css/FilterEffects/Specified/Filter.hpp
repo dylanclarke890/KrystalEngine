@@ -40,31 +40,25 @@
 #include "Krystal.Web/Css/FilterEffects/Specified/SepiaFunction.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
   // Any <filter-function> or a reference to filter via <url>.
   // https://drafts.csswg.org/filter-effects-1/#typedef-filter-function
-  using FilterValueKind = Variant<BlurFunction, BrightnessFunction, ContrastFunction, DropShadowFunction,
-                                  GrayscaleFunction, HueRotateFunction, InvertFunction, OpacityFunction,
-                                  SaturateFunction, SepiaFunction, FilterReference>;
+  using FilterValueKind = OneOf<BlurFunction, BrightnessFunction, ContrastFunction, DropShadowFunction,
+                                GrayscaleFunction, HueRotateFunction, InvertFunction, OpacityFunction,
+                                SaturateFunction, SepiaFunction, FilterReference>;
 
-  struct FilterData
+  struct FilterData : FilterValueKind
   {
-    FilterValueKind Value;
+    using OneOf::OneOf;
 
-    template <typename T>
-    requires std::constructible_from<FilterValueKind, T>
-    FilterData(T &&value) noexcept : Value(std::forward<T>(value))
+    explicit FilterData(FilterValueKind kind) noexcept : FilterValueKind {krys::move(kind)}
     {
     }
-
-    KRYS_FORWARD_VARIANT_FUNCTIONS(FilterData, Value)
-
-    KRYS_NODISCARD bool operator==(const FilterData &) const noexcept = default;
   };
 
   // <filter-value-list> = [ <filter-function> | <url> ]+
@@ -95,5 +89,3 @@ namespace krys::web::css::traits
                                                        const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::FilterData)

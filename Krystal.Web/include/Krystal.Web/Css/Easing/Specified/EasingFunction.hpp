@@ -33,37 +33,28 @@
 #include "Krystal.Web/Css/Easing/Specified/StepsEasingFunction.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
   // `EasingFunction` uses a wrapping a struct to allow forward declaration.
-  struct EasingFunction
+  struct EasingFunction : OneOf<
+                            // <linear()>
+                            keywords::Linear, // Equivalent to linear(0, 1)
+                            LinearEasingFunction,
+                            // <cubic-bezier()>
+                            keywords::Ease,      // Equivalent to cubic-bezier(0.25, 0.1, 0.25, 1)
+                            keywords::EaseIn,    // Equivalent to cubic-bezier(0.42, 0, 1, 1)
+                            keywords::EaseOut,   // Equivalent to cubic-bezier(0, 0, 0.58, 1)
+                            keywords::EaseInOut, // Equivalent to cubic-bezier(0.42, 0, 0.58, 1)
+                            CubicBezierEasingFunction,
+                            // <steps()>
+                            keywords::StepStart, // Equivalent to steps(1, start)
+                            keywords::StepEnd,   // Equivalent to steps(1, end)
+                            StepsEasingFunction>
   {
-    Variant<
-      // <linear()>
-      keywords::Linear, // Equivalent to linear(0, 1)
-      LinearEasingFunction,
-      // <cubic-bezier()>
-      keywords::Ease,      // Equivalent to cubic-bezier(0.25, 0.1, 0.25, 1)
-      keywords::EaseIn,    // Equivalent to cubic-bezier(0.42, 0, 1, 1)
-      keywords::EaseOut,   // Equivalent to cubic-bezier(0, 0, 0.58, 1)
-      keywords::EaseInOut, // Equivalent to cubic-bezier(0.42, 0, 0.58, 1)
-      CubicBezierEasingFunction,
-      // <steps()>
-      keywords::StepStart, // Equivalent to steps(1, start)
-      keywords::StepEnd,   // Equivalent to steps(1, end)
-      StepsEasingFunction>
-      Value;
-
-    template <typename... F>
-    KRYS_NODISCARD constexpr decltype(auto) SwitchOn(F &&...f) const noexcept
-    {
-      return krys::SwitchOn(Value, std::forward<F>(f)...);
-    }
-
-    KRYS_NODISCARD constexpr bool operator==(const EasingFunction &) const noexcept = default;
+    using OneOf::OneOf;
   };
 }
 
@@ -76,5 +67,3 @@ namespace krys::web::css::traits
                                                                const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::EasingFunction)

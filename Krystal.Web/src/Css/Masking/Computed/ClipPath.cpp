@@ -41,7 +41,7 @@ namespace krys::web::css::traits
     };
 
     return krys::SwitchOn(
-      clipPath.Value, [](keywords::None) -> computed::ClipPath { return keywords::None {}; },
+      clipPath, [](keywords::None) -> computed::ClipPath { return keywords::None {}; },
       [&](const specified::Url &url) -> computed::ClipPath
       { return clipPathOf(css::ReferencePathOperationFor(state, url)); },
       [&](const specified::ClipPath::ShapeAndBox &shapeAndBox) -> computed::ClipPath

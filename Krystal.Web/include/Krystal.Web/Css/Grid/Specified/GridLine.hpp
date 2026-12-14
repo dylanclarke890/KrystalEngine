@@ -6,11 +6,11 @@
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -67,13 +67,9 @@ namespace krys::web::css::specified
   // <grid-line> = auto | <custom-ident> | [ [ <integer [-∞,-1]> | <integer [1,∞]> ] && <custom-ident>? ] |
   //               [ span && [ <integer [1,∞]> || <custom-ident> ] ]
   // https://drafts.csswg.org/css-grid-2/#typedef-grid-row-start-grid-line
-  struct GridLine
+  struct GridLine : OneOf<keywords::Auto, CustomIdentifier, GridLineNumber, GridLineSpan>
   {
-    Variant<keywords::Auto, CustomIdentifier, GridLineNumber, GridLineSpan> Value;
-
-    KRYS_FORWARD_VARIANT_FUNCTIONS(GridLine, Value)
-
-    KRYS_NODISCARD bool operator==(const GridLine &) const noexcept = default;
+    using OneOf::OneOf;
   };
 }
 
@@ -99,5 +95,3 @@ namespace krys::web::css::traits
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::GridLineNumber, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::GridLineSpan, 3)
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::GridLine)

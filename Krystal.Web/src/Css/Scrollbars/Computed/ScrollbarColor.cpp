@@ -43,8 +43,8 @@ namespace krys::web::css::traits
       [&](const specified::ScrollbarColorParts &parts) -> computed::ScrollbarColor
       {
         return computed::ScrollbarColor::Parts {
-          .Thumb = css::ToComputed<computed::Color>(parts.Thumb, state),
-          .Track = css::ToComputed<computed::Color>(parts.Track, state),
+          .Thumb = css::ToComputed<computed::Color>(parts.Thumb(), state),
+          .Track = css::ToComputed<computed::Color>(parts.Track(), state),
         };
       });
   }

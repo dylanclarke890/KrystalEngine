@@ -52,7 +52,7 @@ namespace krys::web::css::traits
     };
 
     return krys::SwitchOn(
-      offsetPath.Value, [](keywords::None) -> computed::OffsetPath { return keywords::None {}; },
+      offsetPath, [](keywords::None) -> computed::OffsetPath { return keywords::None {}; },
       [&](const specified::OffsetPath::PathAndBox &pathAndBox) -> computed::OffsetPath
       {
         auto box =

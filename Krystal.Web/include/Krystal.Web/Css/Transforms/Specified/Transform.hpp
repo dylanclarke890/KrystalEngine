@@ -10,10 +10,10 @@
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -101,13 +101,9 @@ namespace krys::web::css::specified
 
   // <'transform'> = none | <transform-list>
   // https://drafts.csswg.org/css-transforms-1/#propdef-transform
-  struct Transform
+  struct Transform : OneOf<keywords::None, TransformList>
   {
-    Variant<keywords::None, TransformList> Value;
-
-    KRYS_FORWARD_VARIANT_FUNCTIONS(Transform, Value)
-
-    KRYS_NODISCARD bool operator==(const Transform &) const noexcept = default;
+    using OneOf::OneOf;
   };
 
   KRYS_NODISCARD inline KeywordId TransformFunctionName(const TransformFunction &function) noexcept
@@ -132,5 +128,3 @@ namespace krys::web::css::traits
                                                           const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::Transform)

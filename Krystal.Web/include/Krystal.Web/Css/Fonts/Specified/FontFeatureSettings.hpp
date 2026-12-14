@@ -8,11 +8,11 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -42,7 +42,10 @@ namespace krys::web::css::specified
 
   // <'font-feature-settings'> = normal | <feature-tag-value>#
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-feature-settings
-  using FontFeatureSettings = Variant<keywords::Normal, CommaSeparated<SmallList<FontFeatureTagValue, 0>>>;
+  struct FontFeatureSettings : OneOf<keywords::Normal, CommaSeparated<SmallList<FontFeatureTagValue, 0>>>
+  {
+    using OneOf::OneOf;
+  };
 }
 
 namespace krys::web::css::traits

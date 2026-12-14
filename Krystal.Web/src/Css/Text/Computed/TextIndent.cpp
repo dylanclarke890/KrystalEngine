@@ -37,7 +37,7 @@ namespace krys::web::css::traits
   {
     using computed::TextIndentLength;
     return krys::SwitchOn(
-      value.Value, [&](const specified::TextIndentLength &length) -> computed::TextIndent
+      value, [&](const specified::TextIndentLength &length) -> computed::TextIndent
       { return TextIndentLength {css::ToComputed(length, state)}; },
       [&](const auto &indent) -> computed::TextIndent
       {

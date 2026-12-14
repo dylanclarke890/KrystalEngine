@@ -109,8 +109,9 @@ namespace krys::web::css::tests
   {
     auto isSteps = [](const css::specified::EasingFunction &function)
     {
-      return function.SwitchOn([](const css::specified::StepsEasingFunction &) { return true; },
-                               [](const auto &) { return false; });
+      return krys::SwitchOn(
+        function, [](const css::specified::StepsEasingFunction &) { return true; },
+        [](const auto &) { return false; });
     };
 
     CHECK(isSteps(Steps({css::specified::StepsEasingParameters::Start {1_css_integer}})));

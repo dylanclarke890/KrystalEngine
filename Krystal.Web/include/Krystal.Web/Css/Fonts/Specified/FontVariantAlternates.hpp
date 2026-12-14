@@ -7,11 +7,9 @@
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -42,5 +40,8 @@ namespace krys::web::css::specified
   //                               || swash(<feature-value-name>) || ornaments(<feature-value-name>) ||
   //                               annotation(<feature-value-name>) ]
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-alternates
-  using FontVariantAlternates = Variant<keywords::Normal, FontVariantAlternatesFeatures>;
+  struct FontVariantAlternates : OneOf<keywords::Normal, FontVariantAlternatesFeatures>
+  {
+    using OneOf::OneOf;
+  };
 }

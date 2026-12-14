@@ -48,8 +48,8 @@ namespace krys::web::css::traits
         for (const auto &variation : variations)
         {
           platformSettings.insert(
-            {variation.Tag.Value,
-             css::ToComputed<computed::Number<All, float>>(variation.Value, state).Value});
+            {variation.Tag().Value,
+             css::ToComputed<computed::Number<All, float>>(variation.Value(), state).Value});
         }
         return {krys::move(platformSettings)};
       });

@@ -39,10 +39,10 @@ namespace krys::web::css::traits
 
     const auto &specified = value;
     return krys::SwitchOn(
-      specified.Size,
+      specified.Size(),
       [&](keywords::None) -> Computed
       {
-        if (specified.Auto)
+        if (specified.Auto())
         {
           return {keywords::Auto {}, keywords::None {}};
         }
@@ -51,7 +51,7 @@ namespace krys::web::css::traits
       [&](const specified::Length<NonNegative> &length) -> Computed
       {
         auto computed = Computed::Length {css::ToComputed(length, state.CssToLengthConversionData())};
-        if (specified.Auto)
+        if (specified.Auto())
         {
           return {keywords::Auto {}, computed};
         }

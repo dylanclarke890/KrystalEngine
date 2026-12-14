@@ -6,30 +6,30 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
+  /// @brief `<url> [ none | <color> ]?`: a paint server, with what to paint if it can't be used.
+  struct SVGPaintUrlAndFallback
+  {
+    Url Location;
+    Maybe<Variant<keywords::None, Color>> Fallback;
+
+    KRYS_NODISCARD bool operator==(const SVGPaintUrlAndFallback &) const noexcept = default;
+  };
+
   // <paint> = none | <color> | <url> [ none | <color> ]?
   // NOTE: `context-fill` and `context-stroke` are not implemented.
   // https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
-  struct SVGPaint
+  struct SVGPaint : OneOf<keywords::None, Color, SVGPaintUrlAndFallback>
   {
-    /// @brief `<url> [ none | <color> ]?`: a paint server, with what to paint if it can't be used.
-    struct UrlAndFallback
-    {
-      Url Location;
-      Maybe<Variant<keywords::None, Color>> Fallback;
+    using UrlAndFallback = SVGPaintUrlAndFallback;
 
-      KRYS_NODISCARD bool operator==(const UrlAndFallback &) const noexcept = default;
-    };
-
-    Variant<keywords::None, Color, UrlAndFallback> Value;
-
-    KRYS_NODISCARD bool operator==(const SVGPaint &) const noexcept = default;
+    using OneOf::OneOf;
   };
 
   template <size_t I>
@@ -44,8 +44,6 @@ namespace krys::web::css::specified
       return value.Fallback;
     }
   }
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(SVGPaint, Value);
 }
 
 namespace krys::web::css::traits
@@ -56,15 +54,9 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Parse<specified::SVGPaint> : ParseParts<specified::SVGPaint>
-  {
-  };
-
-  template <>
   struct Serialise<specified::SVGPaint::UrlAndFallback> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::SVGPaint::UrlAndFallback, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SVGPaint);
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::SVGPaintUrlAndFallback, 2)

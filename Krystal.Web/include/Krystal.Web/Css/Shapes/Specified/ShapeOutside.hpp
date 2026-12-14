@@ -6,12 +6,11 @@
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/BasicShape.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -21,23 +20,23 @@ namespace krys::web::css::specified
   using ShapeBox =
     Variant<keywords::ContentBox, keywords::PaddingBox, keywords::BorderBox, keywords::MarginBox>;
 
+  /// @brief `[ <basic-shape> || <shape-box> ]`: at least one is set. A `margin-box` beside a shape is left
+  /// out, as it's the default.
+  struct ShapeOutsideShapeAndBox
+  {
+    Maybe<BasicShape> Shape;
+    Maybe<ShapeBox> Box;
+
+    KRYS_NODISCARD bool operator==(const ShapeOutsideShapeAndBox &) const noexcept = default;
+  };
+
   // <'shape-outside'> = none | [ <basic-shape> || <shape-box> ] | <image>
   // https://drafts.csswg.org/css-shapes-1/#propdef-shape-outside
-  struct ShapeOutside
+  struct ShapeOutside : OneOf<keywords::None, ShapeOutsideShapeAndBox, Image>
   {
-    /// @brief `[ <basic-shape> || <shape-box> ]`: at least one is set. A `margin-box` beside a shape is left
-    /// out, as it's the default.
-    struct ShapeAndBox
-    {
-      Maybe<BasicShape> Shape;
-      Maybe<ShapeBox> Box;
+    using ShapeAndBox = ShapeOutsideShapeAndBox;
 
-      KRYS_NODISCARD bool operator==(const ShapeAndBox &) const noexcept = default;
-    };
-
-    Variant<keywords::None, ShapeAndBox, Image> Value;
-
-    KRYS_NODISCARD bool operator==(const ShapeOutside &) const noexcept = default;
+    using OneOf::OneOf;
   };
 
   template <size_t I>
@@ -52,8 +51,6 @@ namespace krys::web::css::specified
       return value.Box;
     }
   }
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(ShapeOutside, Value);
 }
 
 namespace krys::web::css::traits
@@ -66,15 +63,9 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Parse<specified::ShapeOutside> : ParseParts<specified::ShapeOutside>
-  {
-  };
-
-  template <>
   struct Serialise<specified::ShapeOutside::ShapeAndBox> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ShapeOutside::ShapeAndBox, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::ShapeOutside);
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ShapeOutsideShapeAndBox, 2)

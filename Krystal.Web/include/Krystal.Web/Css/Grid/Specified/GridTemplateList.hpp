@@ -11,11 +11,11 @@
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -53,13 +53,9 @@ namespace krys::web::css::specified
   /// @brief `grid-template-columns`' and `grid-template-rows`' value.
   // none | <track-list> | <auto-track-list> | subgrid <line-name-list>?
   // https://drafts.csswg.org/css-grid-2/#propdef-grid-template-columns
-  struct GridTemplateList
+  struct GridTemplateList : OneOf<keywords::None, keywords::Subgrid, GridSubgrid, GridTrackList>
   {
-    Variant<keywords::None, keywords::Subgrid, GridSubgrid, GridTrackList> Value;
-
-    KRYS_FORWARD_VARIANT_FUNCTIONS(GridTemplateList, Value)
-
-    KRYS_NODISCARD bool operator==(const GridTemplateList &) const noexcept = default;
+    using OneOf::OneOf;
   };
 }
 
@@ -87,5 +83,3 @@ namespace krys::web::css::traits
     void operator()(StringBuilder &builder, const specified::GridLineNames &value) noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::GridTemplateList)
