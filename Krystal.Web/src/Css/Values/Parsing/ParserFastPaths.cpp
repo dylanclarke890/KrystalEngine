@@ -1359,9 +1359,8 @@ namespace krys::web::css
         // No layout support for the full <display-listitem> syntax, so treat it as <display-legacy>
         case KeywordId::ListItem:
         {
-          auto keyword = FromKeywordId<specified::DisplayKeyword>(keywordId);
-          return keyword ? Maybe<Property> {Property(PropertyId::Display, specified::Display {*keyword})}
-                         : null;
+          auto keyword = FromKeywordId<specified::Display>(keywordId);
+          return keyword ? Maybe<Property> {Property(PropertyId::Display, krys::move(*keyword))} : null;
         }
         default:
         {
