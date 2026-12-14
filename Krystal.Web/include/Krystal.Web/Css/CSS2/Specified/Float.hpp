@@ -6,7 +6,7 @@
 namespace krys::web::css::specified
 {
   // <'float'> = none | left | right | inline-start | inline-end
-  // https://www.w3.org/TR/CSS22/visuren.html#float-position
+  // https://drafts.csswg.org/css-logical-1/#float-clear
   struct Float
       : OneOf<keywords::None, keywords::Left, keywords::Right, keywords::InlineStart, keywords::InlineEnd>
   {
