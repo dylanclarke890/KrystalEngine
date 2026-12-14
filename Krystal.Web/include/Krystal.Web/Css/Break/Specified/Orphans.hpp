@@ -5,6 +5,6 @@
 namespace krys::web::css::specified
 {
   // <'orphans'> = <integer [1,∞]>
-  // https://drafts.csswg.org/css-break-3/#propdef-orphans
+  // https://drafts.csswg.org/css-break-4/#propdef-orphans
   using Orphans = Integer<Positive>;
 }

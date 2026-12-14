@@ -6,7 +6,8 @@
 namespace krys::web::css::specified
 {
   // <'break-inside'> = auto | avoid | avoid-page | avoid-column | avoid-region
-  // https://drafts.csswg.org/css-break-3/#propdef-break-inside
+  // https://drafts.csswg.org/css-break-4/#propdef-break-inside
+  // FIXME: Take `avoid-region`.
   struct BreakInside : OneOf<keywords::Auto, keywords::Avoid, keywords::AvoidColumn, keywords::AvoidPage>
   {
     using OneOf::OneOf;

@@ -6,7 +6,7 @@
 namespace krys::web::css::specified
 {
   // <'box-decoration-break'> = slice | clone
-  // https://drafts.csswg.org/css-break-3/#propdef-box-decoration-break
+  // https://drafts.csswg.org/css-break-4/#propdef-box-decoration-break
   struct BoxDecorationBreak : OneOf<keywords::Slice, keywords::Clone>
   {
     using OneOf::OneOf;

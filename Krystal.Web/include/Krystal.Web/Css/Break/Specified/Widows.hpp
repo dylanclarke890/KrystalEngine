@@ -5,6 +5,6 @@
 namespace krys::web::css::specified
 {
   // <'widows'> = <integer [1,∞]>
-  // https://drafts.csswg.org/css-break-3/#propdef-widows
+  // https://drafts.csswg.org/css-break-4/#propdef-widows
   using Widows = Integer<Positive>;
 }

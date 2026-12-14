@@ -33,6 +33,9 @@
 
 namespace krys::web::css::parse_property
 {
+  // FIXME: Support css-break-4's margin-break, `auto | keep | discard`.
+  // https://drafts.csswg.org/css-break-4/#propdef-margin-break
+
   namespace
   {
     KRYS_NODISCARD constexpr KeywordId MapFromPageBreakBetween(KeywordId value) noexcept
