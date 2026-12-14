@@ -24,19 +24,21 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 
 namespace krys::web::css::specified
 {
-  // <linear()> = linear( [ <number> && <percentage>{0,2} ]# )
+  // linear() = linear( [ <number> && <percentage>{0,2} ]# )
   // https://drafts.csswg.org/css-easing-2/#funcdef-linear
   struct LinearEasingParameters
   {
@@ -64,39 +66,31 @@ namespace krys::web::css::specified
   struct LinearEasingFunction : Function<keywords::Linear, LinearEasingParameters>
   {
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(LinearEasingParameters, Stops)
-
-  template <size_t I>
-  KRYS_NODISCARD constexpr const auto &get(const LinearEasingParameters::Stop &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Output;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Input;
-    }
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD constexpr const auto &get(const LinearEasingParameters::Stop::Length &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Input;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Extra;
-    }
-  }
 }
 
 namespace krys::web::css::traits
 {
-  /// @brief Two or more stops.
+  template <>
+  struct Shape<specified::LinearEasingParameters>
+      : SingleValueTuple<&specified::LinearEasingParameters::Stops>
+  {
+  };
+
+  template <>
+  struct Shape<specified::LinearEasingParameters::Stop>
+      : TupleShape<&specified::LinearEasingParameters::Stop::Output,
+                   &specified::LinearEasingParameters::Stop::Input>
+  {
+  };
+
+  template <>
+  struct Shape<specified::LinearEasingParameters::Stop::Length>
+      : TupleShape<&specified::LinearEasingParameters::Stop::Length::Input,
+                   &specified::LinearEasingParameters::Stop::Length::Extra>
+  {
+  };
+
+  /// @brief One stop or more.
   template <>
   struct Parse<specified::LinearEasingParameters>
   {
@@ -127,7 +121,3 @@ namespace krys::web::css::traits
   {
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::LinearEasingParameters, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::LinearEasingParameters::Stop, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::LinearEasingParameters::Stop::Length, 2)

@@ -25,20 +25,23 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Easing/Specified/CubicBezierEasingFunction.hpp"
-#include "Krystal.Web/Css/Easing/Specified/LinearEasingFunction.hpp"
-#include "Krystal.Web/Css/Easing/Specified/StepsEasingFunction.hpp"
+#include "Krystal.Web/Css/Easing/Specified/Types/CubicBezierEasingFunction.hpp"
+#include "Krystal.Web/Css/Easing/Specified/Types/LinearEasingFunction.hpp"
+#include "Krystal.Web/Css/Easing/Specified/Types/StepsEasingFunction.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::specified
 {
-  // `EasingFunction` uses a wrapping a struct to allow forward declaration.
+  /// @brief `step-start` and `step-end` are held as the steps() they're equivalent to, which is how they
+  /// serialise.
+  // <easing-function> = <linear-easing-function> | <cubic-bezier-easing-function> | <step-easing-function>
+  // <linear-easing-function> = linear | <linear()>
+  // <cubic-bezier-easing-function> = ease | ease-in | ease-out | ease-in-out | <cubic-bezier()>
+  // <step-easing-function> = step-start | step-end | <steps()>
+  // https://drafts.csswg.org/css-easing-2/#typedef-easing-function
   struct EasingFunction : OneOf<
                             // <linear()>
                             keywords::Linear, // Equivalent to linear(0, 1)
@@ -50,8 +53,6 @@ namespace krys::web::css::specified
                             keywords::EaseInOut, // Equivalent to cubic-bezier(0.42, 0, 0.58, 1)
                             CubicBezierEasingFunction,
                             // <steps()>
-                            keywords::StepStart, // Equivalent to steps(1, start)
-                            keywords::StepEnd,   // Equivalent to steps(1, end)
                             StepsEasingFunction>
   {
     using OneOf::OneOf;

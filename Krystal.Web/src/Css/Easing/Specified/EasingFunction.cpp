@@ -128,7 +128,7 @@ namespace krys::web::css::traits
                                                          const NumberParsingOptions &options) noexcept
   {
     auto stops = css::Parse<decltype(specified::LinearEasingParameters::Stops)>(tokens, state, options);
-    if (!stops || stops->size() < 2uz)
+    if (!stops)
     {
       return null;
     }

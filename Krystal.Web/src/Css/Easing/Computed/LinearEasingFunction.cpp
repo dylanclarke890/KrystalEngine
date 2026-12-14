@@ -57,7 +57,10 @@ namespace krys::web::css
     auto largestInput = -std::numeric_limits<double>::infinity();
 
     // 3. If there are less than two items in stopList, then return failure.
-    krys_debug_assert(function->Stops.size() >= 2);
+    // (Gone from css-easing-2, whose grammar takes one stop or more and whose output for one is its output.)
+    // FIXME: Label these steps after css-easing-2's canonicalization of a linear() function's control points.
+    // https://drafts.csswg.org/css-easing-2/#linear-canonicalization
+    krys_debug_assert(!function->Stops.empty());
 
     // 4. For each stop in stopList:
     for (size_t i = 0; i < function->Stops.size(); ++i)

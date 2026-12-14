@@ -881,10 +881,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Easing/Computed/LinearEasingFunction.hpp
   include/Krystal.Web/Css/Easing/Computed/StepsEasingFunction.hpp
   include/Krystal.Web/Css/Easing/EasingParsing.hpp
-  include/Krystal.Web/Css/Easing/Specified/CubicBezierEasingFunction.hpp
   include/Krystal.Web/Css/Easing/Specified/EasingFunction.hpp
-  include/Krystal.Web/Css/Easing/Specified/LinearEasingFunction.hpp
-  include/Krystal.Web/Css/Easing/Specified/StepsEasingFunction.hpp
+  include/Krystal.Web/Css/Easing/Specified/Types/CubicBezierControlPoint.hpp
+  include/Krystal.Web/Css/Easing/Specified/Types/CubicBezierEasingFunction.hpp
+  include/Krystal.Web/Css/Easing/Specified/Types/LinearEasingFunction.hpp
+  include/Krystal.Web/Css/Easing/Specified/Types/StepsEasingFunction.hpp
   include/Krystal.Web/Css/FillStroke/Computed/FillStrokeQueries.hpp
   include/Krystal.Web/Css/FillStroke/Computed/StrokeMiterlimit.hpp
   include/Krystal.Web/Css/FillStroke/Computed/StrokeWidth.hpp

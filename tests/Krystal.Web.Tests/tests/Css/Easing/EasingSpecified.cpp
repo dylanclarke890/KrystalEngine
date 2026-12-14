@@ -61,8 +61,6 @@ namespace krys::web::css::tests
     CHECK(SerialiseEasing({keywords::EaseIn {}}) == u8"ease-in");
     CHECK(SerialiseEasing({keywords::EaseOut {}}) == u8"ease-out");
     CHECK(SerialiseEasing({keywords::EaseInOut {}}) == u8"ease-in-out");
-    CHECK(SerialiseEasing({keywords::StepStart {}}) == u8"step-start");
-    CHECK(SerialiseEasing({keywords::StepEnd {}}) == u8"step-end");
   }
 
   TEST_CASE("EasingFunction(Serialise functions)", "[CSS][Easing][EasingFunction]")
@@ -114,7 +112,7 @@ namespace krys::web::css::tests
     };
 
     CHECK(isSteps(Steps({css::specified::StepsEasingParameters::Start {1_css_integer}})));
-    CHECK_FALSE(isSteps({keywords::StepStart {}}));
+    CHECK_FALSE(isSteps({keywords::Ease {}}));
   }
 
   TEST_CASE("EasingFunction(Dependencies)", "[CSS][Easing][EasingFunction]")
@@ -185,7 +183,7 @@ namespace krys::web::css::tests
     CHECK(ParseToText<specified::EasingFunction>(u8"linear(0 0%, 1 100%)") == "linear(0 0%, 1 100%)");
 
     // At least two stops, each with a number first.
-    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0)") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0.5)") == "linear(0.5)");
     CHECK(ParseToText<specified::EasingFunction>(u8"linear()") == "<null>");
     CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 50% 1)") == "<null>");
     CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 1 10% 20% 30%)") == "<null>");

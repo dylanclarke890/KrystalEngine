@@ -70,10 +70,6 @@ namespace krys::web::css
       { return computed::EasingFunction::FromKeyword(computed::CubicBezierKeyword::EaseOut); },
       [](const keywords::EaseInOut &)
       { return computed::EasingFunction::FromKeyword(computed::CubicBezierKeyword::EaseInOut); },
-      [](const keywords::StepStart &) -> computed::EasingFunction
-      { return {StepsTimingFunction {1, StepPosition::Start}}; },
-      [](const keywords::StepEnd &) -> computed::EasingFunction
-      { return {StepsTimingFunction {1, StepPosition::End}}; },
       [&](const auto &parameters) -> computed::EasingFunction { return {resolve(parameters)}; });
   }
 

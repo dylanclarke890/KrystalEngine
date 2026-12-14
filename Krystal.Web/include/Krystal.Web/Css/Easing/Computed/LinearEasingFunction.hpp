@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Maths/TimingFunction.hpp"
-#include "Krystal.Web/Css/Easing/Specified/LinearEasingFunction.hpp"
+#include "Krystal.Web/Css/Easing/Specified/Types/LinearEasingFunction.hpp"
 
 namespace krys::web::css
 {
