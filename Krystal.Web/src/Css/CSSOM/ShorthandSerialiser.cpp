@@ -579,7 +579,9 @@ namespace krys::web::css
         using Names = CommaSeparated<SmallList<specified::SingleAnimationName, 0>>;
         if (const auto *names = _values[index] ? _values[index]->TryGet<Names>() : nullptr)
         {
-          if (const auto *identifier = std::get_if<CustomIdentifier>(&(*names)[0]))
+          const auto *name = std::get_if<specified::KeyframesName>(&(*names)[0]);
+          if (const auto *identifier =
+                name ? std::get_if<CustomIdentifierExcluding<keywords::None>>(name) : nullptr)
           {
             return KeywordIdFromName(identifier->Value.View());
           }

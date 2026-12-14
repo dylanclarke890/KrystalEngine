@@ -619,6 +619,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Animations/CSSKeyframesRule.hpp
   include/Krystal.Web/Css/Animations/Specified/SingleAnimationName.hpp
   include/Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp
+  include/Krystal.Web/Css/Animations/Specified/Types/KeyframesName.hpp
   include/Krystal.Web/Css/Backgrounds/BackgroundsParsing.hpp
   include/Krystal.Web/Css/Backgrounds/Computed/BackgroundLayer.hpp
   include/Krystal.Web/Css/Backgrounds/Computed/BackgroundLayers.hpp
@@ -1652,8 +1653,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
 set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/AnchorPosition/Specified/Types/PositionAreaValue.cpp
   src/Css/AnchorPosition/Specified/Types/TryTactic.cpp
-  src/Css/Animations/Specified/SingleAnimationName.cpp
-  src/Css/Animations/Specified/SingleAnimationTimeline.cpp
+  src/Css/Animations/Specified/Types/KeyframesName.cpp
   src/Css/Backgrounds/Specified/BackgroundSize.cpp
   src/Css/Backgrounds/Specified/RepeatStyle.cpp
   src/Css/Borders/Specified/BorderImageSlice.cpp
@@ -2039,6 +2039,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/ScrollAnimations/ScrollAnimationsParsing.cpp
   src/Css/ScrollAnimations/Specified/SingleAnimationRange.cpp
   src/Css/ScrollAnimations/Specified/SingleViewTimelineInset.cpp
+  src/Css/ScrollAnimations/Specified/Types/ScrollFunctionParameters.cpp
+  src/Css/ScrollAnimations/Specified/Types/ViewFunctionParameters.cpp
   src/Css/Scrollbars/Computed/ScrollbarColor.cpp
   src/Css/Scrollbars/Computed/ScrollbarsQueries.cpp
   src/Css/Scrollbars/Used/ScrollbarColor.cpp
@@ -4155,6 +4157,11 @@ set(KRYSTAL_WEB_SELECTIONAPI_SOURCES
 set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp
   include/Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/Scroller.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ScrollFunction.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ScrollFunctionParameters.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ViewFunction.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ViewFunctionParameters.hpp
 )
 
 set(KRYSTAL_WEB_STYLE_SOURCES

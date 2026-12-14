@@ -23,46 +23,39 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Animations/Specified/SingleAnimationName.hpp"
+#include "Krystal.Web/Css/Animations/Specified/Types/KeyframesName.hpp"
 #include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::traits
 {
-  Maybe<specified::SingleAnimationName>
-    Parse<specified::SingleAnimationName>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                      const NumberParsingOptions &) noexcept
+  Maybe<specified::KeyframesName>
+    Parse<specified::KeyframesName>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                const NumberParsingOptions &options) noexcept
   {
-    using specified::SingleAnimationName;
-    if (parse_property::ConsumeIdent<KeywordId::None>(tokens))
+    using specified::KeyframesName;
+    if (tokens.Peek().Type() != TokenType::String)
     {
-      return SingleAnimationName {keywords::None {}};
+      auto name = css::Parse<CustomIdentifierExcluding<keywords::None>>(tokens, state, options);
+      return name ? Maybe<KeyframesName> {krys::move(*name)} : null;
     }
 
-    if (tokens.Peek().Type() == TokenType::String)
+    auto codePoints = tokens.Peek().IdentCodePoints();
+    if (codePoints.empty())
     {
-      auto &token = tokens.ConsumeIncludingWhitespace();
-
-      // A string that is a valid <custom-ident> other than `none` becomes one.
-      CSSOMStringAtom name {token.IdentCodePoints()};
-      auto keywordId = KeywordIdFromName(token.IdentCodePoints());
-      if (IsValidCustomIdentifier(keywordId) && keywordId != KeywordId::None)
-      {
-        return SingleAnimationName {CustomIdentifier {krys::move(name)}};
-      }
-      return SingleAnimationName {krys::move(name)};
+      return null;
     }
+    tokens.DiscardIncludingWhitespace();
 
-    if (auto name = css::Parse<CustomIdentifier>(tokens, state))
+    // A string that is a valid <custom-ident> other than `none` is held as one, as it serialises as one.
+    CSSOMStringAtom name {codePoints};
+    auto keywordId = KeywordIdFromName(codePoints);
+    if (IsValidCustomIdentifier(keywordId) && keywordId != KeywordId::None)
     {
-      return SingleAnimationName {krys::move(*name)};
+      return KeyframesName {CustomIdentifierExcluding<keywords::None> {{krys::move(name)}}};
     }
-    return null;
+    return KeyframesName {krys::move(name)};
   }
 }

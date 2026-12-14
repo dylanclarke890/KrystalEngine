@@ -378,8 +378,9 @@ namespace krys::web::css::tests
 
     SECTION("@keyframes")
     {
-      auto sheet = ParseSheet(u8"@keyframes spin { from { opacity: 0 } 50%, 75% { opacity: 0.5 } "
-                              u8"to { opacity: 1 } foo { } } @keyframes none { } @keyframes \"quoted\" { }");
+      auto sheet = ParseSheet(
+        u8"@keyframes spin { from { opacity: 0 } 50%, 75% { opacity: 0.5 } "
+        u8"to { opacity: 1 } foo { } } @keyframes none { } @keyframes \"\" { } @keyframes \"quoted\" { }");
       REQUIRE(sheet->RuleCount() == 2);
       auto &keyframes = Downcast<KeyframesRule>(*sheet->RuleAt(0));
       CHECK(keyframes.Name() == u8"spin");

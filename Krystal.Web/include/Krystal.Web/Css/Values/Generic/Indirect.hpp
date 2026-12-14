@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 #include <tuple>
@@ -65,6 +66,21 @@ namespace krys::web::css
 
   template <typename T>
   constexpr inline bool TreatAsTupleLike<Indirect<T>> = true;
+}
+
+namespace krys::web::css::traits
+{
+  /// @brief As the @p T it holds.
+  template <typename T>
+  struct Parse<Indirect<T>>
+  {
+    KRYS_NODISCARD Maybe<Indirect<T>> operator()(TokenRange &tokens, PropertyParserState &state,
+                                                 const NumberParsingOptions &options) noexcept
+    {
+      auto value = css::Parse<T>(tokens, state, options);
+      return value ? Maybe<Indirect<T>> {Indirect<T> {krys::move(*value)}} : null;
+    }
+  };
 }
 
 namespace std

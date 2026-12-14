@@ -36,6 +36,7 @@
 #include "Krystal.Web/Css/Animations/AnimationsParsing.hpp"
 #include "Krystal.Web/Css/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/Css/Animations/KeyframesRule.hpp"
+#include "Krystal.Web/Css/Animations/Specified/Types/KeyframesName.hpp"
 #include "Krystal.Web/Css/Cascade/ImportRule.hpp"
 #include "Krystal.Web/Css/Conditional/ContainerQueryParser.hpp"
 #include "Krystal.Web/Css/Conditional/SupportsParser.hpp"
@@ -59,7 +60,6 @@
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp"
 #include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
@@ -1056,34 +1056,16 @@ namespace krys::web::css
 
   RefPtr<KeyframesRule> Parser::ConsumeKeyframesRule(TokenRange prelude, TokenRange block) noexcept
   {
-    // <keyframes-name> = <custom-ident> | <string>, where the <custom-ident> can't be `none`.
-    // https://drafts.csswg.org/css-animations/#typedef-keyframes-name
-    CSSOMStringAtom name;
-    if (prelude.Peek().Type() == TokenType::Ident)
+    // @keyframes <keyframes-name>
+    // https://drafts.csswg.org/css-animations-1/#at-ruledef-keyframes
+    auto state = PropertyParserState {.Context = _context};
+    auto name = css::Parse<specified::KeyframesName>(prelude, state);
+    if (!name || !prelude.IsAtEnd())
     {
-      auto state = PropertyParserState {.Context = _context};
-      auto identifier = css::Parse<CustomIdentifierExcluding<keywords::None>>(prelude, state);
-      if (!identifier)
-      {
-        return nullptr;
-      }
-      name = identifier->Value;
-    }
-    else if (prelude.Peek().Type() == TokenType::String)
-    {
-      name = CSSOMStringAtom(prelude.ConsumeIncludingWhitespace().IdentCodePoints());
-    }
-    else
-    {
-      return nullptr; // Parse error; expected ident token or string in @keyframes header
+      return nullptr;
     }
 
-    if (!prelude.IsAtEnd())
-    {
-      return nullptr; // Parse error; expected single non-whitespace token in @keyframes header
-    }
-
-    auto keyframeRule = KeyframesRule::Create(name);
+    auto keyframeRule = KeyframesRule::Create(name->Name());
     ConsumeRuleList(block, RuleList::Keyframes, [&keyframeRule](Ref<Rule> keyframe)
                     { keyframeRule->ParserAppendKeyframe(Downcast<KeyframeRule>(krys::move(keyframe))); });
 

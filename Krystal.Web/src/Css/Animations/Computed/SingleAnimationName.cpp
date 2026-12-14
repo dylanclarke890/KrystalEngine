@@ -37,9 +37,11 @@ namespace krys::web::css::traits
     using computed::SingleAnimationName;
     return krys::SwitchOn(
       value, [](keywords::None) { return SingleAnimationName {keywords::None {}}; },
-      [&](const CustomIdentifier &name)
-      { return SingleAnimationName {computed::ScopedName {name.Value, state.StyleScopeOrdinal(), true}}; },
-      [&](const CSSOMStringAtom &name)
-      { return SingleAnimationName {computed::ScopedName {name, state.StyleScopeOrdinal(), false}}; });
+      [&](const specified::KeyframesName &name)
+      {
+        return SingleAnimationName {
+          computed::ScopedName {name.Name(), state.StyleScopeOrdinal(),
+                                HoldsAlternative<CustomIdentifierExcluding<keywords::None>>(name)}};
+      });
   }
 }

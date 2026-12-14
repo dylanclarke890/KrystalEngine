@@ -40,7 +40,8 @@ namespace krys::web::css::traits
       value, [](keywords::Auto keyword) -> Computed { return keyword; },
       [](keywords::None keyword) -> Computed { return keyword; }, [](const CustomIdentifier &name) -> Computed
       { return CustomIdentifier {name}; }, [](const specified::ScrollFunction &scroll) -> Computed
-      { return css::ToComputedScrollFunction(scroll); }, [&](const specified::ViewFunction &view) -> Computed
-      { return css::ToComputedViewFunction(view, state); });
+      { return css::ToComputedScrollFunction(scroll); },
+      [&](const Indirect<specified::ViewFunction> &view) -> Computed
+      { return css::ToComputedViewFunction(*view, state); });
   }
 }

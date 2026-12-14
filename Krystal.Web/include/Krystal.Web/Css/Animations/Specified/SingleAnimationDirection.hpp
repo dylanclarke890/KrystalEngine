@@ -1,12 +1,15 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
   // <single-animation-direction> = normal | reverse | alternate | alternate-reverse
   // https://drafts.csswg.org/css-animations-1/#typedef-single-animation-direction
-  using SingleAnimationDirection =
-    Variant<keywords::Normal, keywords::Reverse, keywords::Alternate, keywords::AlternateReverse>;
+  struct SingleAnimationDirection
+      : OneOf<keywords::Normal, keywords::Reverse, keywords::Alternate, keywords::AlternateReverse>
+  {
+    using OneOf::OneOf;
+  };
 }

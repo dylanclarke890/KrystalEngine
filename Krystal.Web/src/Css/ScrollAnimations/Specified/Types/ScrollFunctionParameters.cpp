@@ -23,14 +23,9 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/Types/ScrollFunctionParameters.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::traits
 {
@@ -59,32 +54,5 @@ namespace krys::web::css::traits
       axis = null;
     }
     return Parameters {krys::move(scroller), krys::move(axis)};
-  }
-
-  Maybe<specified::ViewFunctionParameters>
-    Parse<specified::ViewFunctionParameters>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                         const NumberParsingOptions &options) noexcept
-  {
-    using Parameters = specified::ViewFunctionParameters;
-    auto value =
-      specified::detail::ParseAnyOf<Parameters, SpecializationBase<Parameters, specified::AnyOf>> {}(
-        tokens, state, options);
-    if (!value)
-    {
-      return null;
-    }
-
-    // The default axis (`block`) and insets (`auto`) are left out.
-    auto axis = value->Get<specified::ScrollTimelineAxis>();
-    auto insets = value->Get<specified::SingleViewTimelineInset>();
-    if (axis && HoldsAlternative<keywords::Block>(*axis))
-    {
-      axis = null;
-    }
-    if (insets && !insets->End() && HoldsAlternative<keywords::Auto>(insets->Start()))
-    {
-      insets = null;
-    }
-    return Parameters {krys::move(axis), krys::move(insets)};
   }
 }
