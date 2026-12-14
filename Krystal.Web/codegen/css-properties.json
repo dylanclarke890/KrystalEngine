@@ -1781,14 +1781,7 @@
         "saturation",
         "color",
         "luminosity",
-        {
-          "value": "plus-darker",
-          "status": "unimplemented"
-        },
-        {
-          "value": "plus-lighter",
-          "status": "unimplemented"
-        }
+        "plus-lighter"
       ],
       "codegen-properties": {
         "coordinated-value-list-property": true,
@@ -1800,11 +1793,11 @@
           "Background"
         ],
         "separator": ",",
-        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::BackgroundBlendMode, 0>>>"
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MixBlendMode, 0>>>"
       },
       "specification": {
         "module": "css-compositing",
-        "url": "https://drafts.fxtf.org/compositing-1/#propdef-background-blend-mode"
+        "url": "https://drafts.csswg.org/compositing-2/#propdef-background-blend-mode"
       }
     },
     "background-clip": {
@@ -8143,7 +8136,6 @@
         "saturation",
         "color",
         "luminosity",
-        "plus-darker",
         "plus-lighter"
       ],
       "codegen-properties": {
@@ -8157,7 +8149,7 @@
       },
       "specification": {
         "module": "css-compositing",
-        "url": "https://www.w3.org/TR/compositing-1/#propdef-mix-blend-mode"
+        "url": "https://drafts.csswg.org/compositing-2/#propdef-mix-blend-mode"
       }
     },
     "isolation": {
@@ -8172,7 +8164,7 @@
       },
       "specification": {
         "module": "css-compositing",
-        "url": "https://www.w3.org/TR/compositing-1/#isolation"
+        "url": "https://drafts.csswg.org/compositing-2/#propdef-isolation"
       }
     },
     "filter": {

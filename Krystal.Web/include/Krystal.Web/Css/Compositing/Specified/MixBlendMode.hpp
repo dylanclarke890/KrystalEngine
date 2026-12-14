@@ -5,15 +5,16 @@
 
 namespace krys::web::css::specified
 {
-  // <'mix-blend-mode'> = normal | multiply | screen | overlay | darken | lighten | color-dodge | color-burn |
-  // hard-light | soft-light | difference | exclusion | hue | saturation | color | luminosity | plus-darker |
-  // plus-lighter
-  // https://www.w3.org/TR/compositing-1/#propdef-mix-blend-mode
-  struct MixBlendMode : OneOf<keywords::Normal, keywords::Multiply, keywords::Screen, keywords::Overlay,
-                              keywords::Darken, keywords::Lighten, keywords::ColorDodge, keywords::ColorBurn,
-                              keywords::HardLight, keywords::SoftLight, keywords::Difference,
-                              keywords::Exclusion, keywords::Hue, keywords::Saturation, keywords::Color,
-                              keywords::Luminosity, keywords::PlusDarker, keywords::PlusLighter>
+  /// @brief Flat rather than holding a `<blend-mode>`, so that it stays a keyword property.
+  // <'mix-blend-mode'> = <blend-mode> | plus-lighter
+  // <blend-mode> = normal | darken | multiply | color-burn | lighten | screen | color-dodge | overlay |
+  //                soft-light | hard-light | difference | exclusion | hue | saturation | color | luminosity
+  // https://drafts.csswg.org/compositing-2/#propdef-mix-blend-mode
+  struct MixBlendMode
+      : OneOf<keywords::Normal, keywords::Darken, keywords::Multiply, keywords::ColorBurn, keywords::Lighten,
+              keywords::Screen, keywords::ColorDodge, keywords::Overlay, keywords::SoftLight,
+              keywords::HardLight, keywords::Difference, keywords::Exclusion, keywords::Hue,
+              keywords::Saturation, keywords::Color, keywords::Luminosity, keywords::PlusLighter>
   {
     using OneOf::OneOf;
   };

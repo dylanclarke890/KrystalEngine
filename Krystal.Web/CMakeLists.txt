@@ -772,7 +772,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimitMix.hpp
   include/Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp
   include/Krystal.Web/Css/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp
-  include/Krystal.Web/Css/Compositing/Specified/BackgroundBlendMode.hpp
   include/Krystal.Web/Css/Conditional/ContainerQuery.hpp
   include/Krystal.Web/Css/Conditional/ContainerQueryAxis.hpp
   include/Krystal.Web/Css/Conditional/ContainerQueryEvaluator.hpp

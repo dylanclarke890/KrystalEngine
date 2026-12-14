@@ -3146,7 +3146,6 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp",
     "Krystal.Web/Css/ColorAdjust/Specified/PrintColorAdjust.hpp",
     "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp",
-    "Krystal.Web/Css/Compositing/Specified/BackgroundBlendMode.hpp",
     "Krystal.Web/Css/Compositing/Specified/Isolation.hpp",
     "Krystal.Web/Css/Compositing/Specified/MixBlendMode.hpp",
     "Krystal.Web/Css/Contain/ContainParsing.hpp",

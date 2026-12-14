@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/Backgrounds/Specified/Types/BackgroundPosition.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Compositing/Specified/BackgroundBlendMode.hpp"
+#include "Krystal.Web/Css/Compositing/Specified/MixBlendMode.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Masking/Specified/MaskClip.hpp"
 #include "Krystal.Web/Css/Masking/Specified/MaskComposite.hpp"
@@ -73,7 +73,8 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::BackgroundBlendMode:
         {
-          return CreateItemProperty(property, Parse<specified::BackgroundBlendMode>(tokens, state));
+          // <'background-blend-mode'> = <'mix-blend-mode'>#
+          return CreateItemProperty(property, Parse<specified::MixBlendMode>(tokens, state));
         }
         case PropertyId::BackgroundAttachment:
         {

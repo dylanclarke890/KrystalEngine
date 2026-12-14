@@ -104,6 +104,8 @@ namespace krys::web::css::tests
            {PropertyId::AnimationTimeline, u8"view(1px 1px)", "view(1px)"},
            {PropertyId::BackgroundAttachment, u8"local", "local"},
            {PropertyId::BackgroundBlendMode, u8"color-dodge", "color-dodge"},
+           {PropertyId::BackgroundBlendMode, u8"plus-lighter, normal", "plus-lighter, normal"},
+           {PropertyId::MixBlendMode, u8"plus-lighter", "plus-lighter"},
            {PropertyId::BackgroundClip, u8"border-area", "border-area"},
            {PropertyId::BackgroundClip, u8"text", "text"},
            {PropertyId::BackgroundOrigin, u8"content-box", "content-box"},
@@ -199,6 +201,8 @@ namespace krys::web::css::tests
 
     for (const auto &[property, text] : std::initializer_list<Case> {
            {PropertyId::BorderTopWidth, u8"-1px"},
+           {PropertyId::MixBlendMode, u8"plus-darker"},
+           {PropertyId::BackgroundBlendMode, u8"plus-darker"},
            {PropertyId::ColumnGap, u8"-1px"},
            {PropertyId::ItemTolerance, u8"-1px"},
            {PropertyId::LineHeight, u8"-1"},
