@@ -1375,6 +1375,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Sizing/Specified/PreferredSize.hpp
   include/Krystal.Web/Css/Speech/Computed/SpeakAs.hpp
   include/Krystal.Web/Css/Speech/Specified/SpeakAs.hpp
+  include/Krystal.Web/Css/Speech/Specified/Types/SpeakAsKeywords.hpp
+  include/Krystal.Web/Css/Speech/Specified/Types/SpeakAsPunctuation.hpp
   include/Krystal.Web/Css/SVG/Computed/ColorInterpolation.hpp
   include/Krystal.Web/Css/SVG/Computed/SVGQueries.hpp
   include/Krystal.Web/Css/SVG/Computed/ShapeRendering.hpp
