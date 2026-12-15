@@ -1370,7 +1370,7 @@
       },
       "specification": {
         "module": "css-ruby",
-        "url": "https://drafts.csswg.org/css-ruby-1/#rubypos"
+        "url": "https://drafts.csswg.org/css-ruby-1/#propdef-ruby-position"
       }
     },
     "alignment-baseline": {
@@ -6588,7 +6588,7 @@
       },
       "specification": {
         "module": "css-ruby",
-        "url": "https://www.w3.org/TR/css-ruby-1/#propdef-ruby-align"
+        "url": "https://drafts.csswg.org/css-ruby-1/#propdef-ruby-align"
       }
     },
     "ruby-overhang": {
@@ -6605,7 +6605,7 @@
       },
       "specification": {
         "module": "css-ruby",
-        "url": "https://www.w3.org/TR/css-ruby-1/#propdef-ruby-overhang"
+        "url": "https://drafts.csswg.org/css-ruby-1/#propdef-ruby-overhang"
       }
     },
     "rx": {

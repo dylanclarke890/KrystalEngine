@@ -5,8 +5,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'ruby-overhang'> = auto | none
-  // https://www.w3.org/TR/css-ruby-1/#propdef-ruby-overhang
+  // <'ruby-overhang'> = auto | spaces
+  // https://drafts.csswg.org/css-ruby-1/#propdef-ruby-overhang
+  // FIXME: Take `spaces`, of which `none` is a legacy alias.
   struct RubyOverhang : OneOf<keywords::Auto, keywords::None>
   {
     using OneOf::OneOf;
