@@ -44,7 +44,7 @@ namespace krys::web::css::traits
     // none, in addition to the keywords always excluded from <custom-ident>."
     //
     // <single-transition-property> = all | <custom-ident>;
-    // https://drafts.csswg.org/css-transitions/#single-transition-property
+    // https://drafts.csswg.org/css-transitions-1/#single-transition-property
 
     auto &token = tokens.Peek();
     if (token.Type() != TokenType::Ident)

@@ -81,7 +81,7 @@
 #include "Krystal.Web/Css/Transforms/Computed/BackfaceVisibility.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformBox.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformStyle.hpp"
-#include "Krystal.Web/Css/Transitions/Computed/TransitionBehavior.hpp"
+#include "Krystal.Web/Css/Transitions/Computed/SingleTransitionBehavior.hpp"
 #include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Css/UI/Computed/CursorType.hpp"
 #include "Krystal.Web/Css/UI/Computed/FieldSizing.hpp"

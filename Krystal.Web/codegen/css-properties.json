@@ -7228,7 +7228,7 @@
       "values": ["normal", "allow-discrete"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-item-type": "css::computed::TransitionBehavior",
+        "coordinated-value-list-property-item-type": "css::computed::SingleTransitionBehavior",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": [
           "_nonInheritedData",
@@ -7236,7 +7236,7 @@
           "Transitions"
         ],
         "separator": ",",
-        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::TransitionBehavior, 0>>>"
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleTransitionBehavior, 0>>>"
       },
       "specification": {
         "module": "css-transitions",

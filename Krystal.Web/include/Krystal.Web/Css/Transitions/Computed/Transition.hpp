@@ -30,10 +30,10 @@
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
+#include "Krystal.Web/Css/Transitions/Computed/SingleTransitionBehavior.hpp"
 #include "Krystal.Web/Css/Transitions/Computed/SingleTransitionDelay.hpp"
 #include "Krystal.Web/Css/Transitions/Computed/SingleTransitionDuration.hpp"
 #include "Krystal.Web/Css/Transitions/Computed/SingleTransitionProperty.hpp"
-#include "Krystal.Web/Css/Transitions/Computed/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
 
 namespace krys::web::css::computed
@@ -50,7 +50,7 @@ namespace krys::web::css::computed
   macro(css::computed::Transition, TransitionDuration, css::computed::SingleTransitionDuration, duration, Duration)
 
 #define KRYS_FOR_EACH_TRANSITION_ENUM(macro) \
-  macro(css::computed::Transition, TransitionBehavior, css::computed::TransitionBehavior, behavior, Behavior)
+  macro(css::computed::Transition, TransitionBehavior, css::computed::SingleTransitionBehavior, behavior, Behavior)
 
 #define KRYS_FOR_EACH_TRANSITION_PROPERTY(macro) \
   KRYS_FOR_EACH_TRANSITION_REFERENCE(macro)      \
@@ -116,9 +116,9 @@ namespace krys::web::css::computed
       return _data->_timingFunction;
     }
 
-    KRYS_NODISCARD TransitionBehavior GetBehavior() const noexcept
+    KRYS_NODISCARD SingleTransitionBehavior GetBehavior() const noexcept
     {
-      return static_cast<TransitionBehavior>(_data->_behavior);
+      return static_cast<SingleTransitionBehavior>(_data->_behavior);
     }
 
     KRYS_NODISCARD static SingleTransitionProperty InitialProperty() noexcept
@@ -141,9 +141,9 @@ namespace krys::web::css::computed
       return computed::EasingFunction::FromKeyword(computed::CubicBezierKeyword::Ease);
     }
 
-    KRYS_NODISCARD static TransitionBehavior InitialBehavior() noexcept
+    KRYS_NODISCARD static SingleTransitionBehavior InitialBehavior() noexcept
     {
-      return TransitionBehavior::Normal;
+      return SingleTransitionBehavior::Normal;
     }
 
     KRYS_FOR_EACH_TRANSITION_REFERENCE(KRYS_DECLARE_COORDINATED_VALUE_LIST_GETTER_AND_SETTERS_REFERENCE)

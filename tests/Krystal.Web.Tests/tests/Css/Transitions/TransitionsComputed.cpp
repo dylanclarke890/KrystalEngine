@@ -30,13 +30,13 @@ namespace krys::web::css::tests
 
     css::computed::Transition transition;
     CHECK(transition.IsInitial());
-    CHECK(transition.GetBehavior() == css::computed::TransitionBehavior::Normal);
+    CHECK(transition.GetBehavior() == css::computed::SingleTransitionBehavior::Normal);
     css::computed::Transition width {css::computed::SingleTransitionProperty {PropertyId::Width}};
     CHECK_FALSE(width.IsInitial());
     width.SetDuration(css::computed::SingleTransitionDuration {0.5});
-    width.SetBehavior(css::computed::TransitionBehavior::AllowDiscrete);
+    width.SetBehavior(css::computed::SingleTransitionBehavior::AllowDiscrete);
     CHECK(width.IsDurationSet());
-    CHECK(width.GetBehavior() == css::computed::TransitionBehavior::AllowDiscrete);
+    CHECK(width.GetBehavior() == css::computed::SingleTransitionBehavior::AllowDiscrete);
     auto clone = css::computed::Transition::Clone(width);
     CHECK(clone == width);
     clone.ClearDuration();

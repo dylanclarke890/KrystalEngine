@@ -1583,17 +1583,17 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Transitions/ChangedAnimatableProperties.hpp
   include/Krystal.Web/Css/Transitions/ChangedAnimatablePropertiesCustom.hpp
   include/Krystal.Web/Css/Transitions/ChangedAnimatablePropertiesGenerated.hpp
+  include/Krystal.Web/Css/Transitions/Computed/SingleTransitionBehavior.hpp
   include/Krystal.Web/Css/Transitions/Computed/SingleTransitionDelay.hpp
   include/Krystal.Web/Css/Transitions/Computed/SingleTransitionDuration.hpp
   include/Krystal.Web/Css/Transitions/Computed/SingleTransitionProperty.hpp
   include/Krystal.Web/Css/Transitions/Computed/Transition.hpp
-  include/Krystal.Web/Css/Transitions/Computed/TransitionBehavior.hpp
   include/Krystal.Web/Css/Transitions/Computed/Transitions.hpp
   include/Krystal.Web/Css/Transitions/CSSStartingStyleRule.hpp
+  include/Krystal.Web/Css/Transitions/Specified/SingleTransitionBehavior.hpp
   include/Krystal.Web/Css/Transitions/Specified/SingleTransitionDelay.hpp
   include/Krystal.Web/Css/Transitions/Specified/SingleTransitionDuration.hpp
   include/Krystal.Web/Css/Transitions/Specified/SingleTransitionProperty.hpp
-  include/Krystal.Web/Css/Transitions/Specified/TransitionBehavior.hpp
   include/Krystal.Web/Css/Transitions/TransitionsParsing.hpp
   include/Krystal.Web/Css/TypedOM/Color/CSSColor.hpp
   include/Krystal.Web/Css/TypedOM/Color/CSSColorValue.hpp

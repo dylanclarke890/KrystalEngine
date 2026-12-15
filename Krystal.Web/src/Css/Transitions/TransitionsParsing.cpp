@@ -28,8 +28,8 @@
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Easing/Specified/EasingFunction.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Transitions/Specified/SingleTransitionBehavior.hpp"
 #include "Krystal.Web/Css/Transitions/Specified/SingleTransitionProperty.hpp"
-#include "Krystal.Web/Css/Transitions/Specified/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
@@ -106,7 +106,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::TransitionBehavior:
         {
-          return CreateItemProperty(property, Parse<specified::TransitionBehavior>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::SingleTransitionBehavior>(tokens, state));
         }
         default:
         {

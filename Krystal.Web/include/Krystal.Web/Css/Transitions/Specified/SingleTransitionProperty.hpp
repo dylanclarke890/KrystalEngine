@@ -1,21 +1,18 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
-  /// @brief A known property is its id; an unknown one, its identifier.
-  // <single-transition-property> = all | <custom-ident>, and the transition shorthand's `none`
+  /// @brief A known property is its id; an unknown one, its identifier. `none` is the `transition`
+  /// shorthand's `[ none | <single-transition-property> ]`, which the list and shorthand parsers make.
+  // <single-transition-property> = all | <custom-ident>
   // https://drafts.csswg.org/css-transitions-1/#single-transition-property
   struct SingleTransitionProperty : OneOf<keywords::All, keywords::None, PropertyIdentifier, CustomIdentifier>
   {

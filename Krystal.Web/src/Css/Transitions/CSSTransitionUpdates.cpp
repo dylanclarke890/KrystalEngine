@@ -266,7 +266,7 @@ namespace krys::web::css
 
       auto allowsDiscreteTransitions =
         matchingTransition
-        && matchingTransition->GetBehavior() == computed::TransitionBehavior::AllowDiscrete;
+        && matchingTransition->GetBehavior() == computed::SingleTransitionBehavior::AllowDiscrete;
       auto propertyCanBeInterpolated =
         [&](const AnimatableCSSProperty &property, const ComputedStyle &a, const ComputedStyle &b)
       {

@@ -32,22 +32,22 @@ namespace krys::web::css::computed
   /// @brief Whether transitions also run for discretely animated properties.
   // <transition-behavior-value> = normal | allow-discrete
   // https://drafts.csswg.org/css-transitions-2/#propdef-transition-behavior
-  enum class TransitionBehavior : bool
+  enum class SingleTransitionBehavior : bool
   {
     Normal,
     AllowDiscrete,
   };
 
-  consteval TransitionBehavior MaxEnumValue(TransitionBehavior) noexcept
+  consteval SingleTransitionBehavior MaxEnumValue(SingleTransitionBehavior) noexcept
   {
-    return TransitionBehavior::AllowDiscrete;
+    return SingleTransitionBehavior::AllowDiscrete;
   }
 
-  consteval auto EnumKeywords(TransitionBehavior) noexcept
+  consteval auto EnumKeywords(SingleTransitionBehavior) noexcept
   {
-    return KeywordTable<TransitionBehavior>({
-      {TransitionBehavior::Normal, KeywordId::Normal},
-      {TransitionBehavior::AllowDiscrete, KeywordId::AllowDiscrete},
+    return KeywordTable<SingleTransitionBehavior>({
+      {SingleTransitionBehavior::Normal, KeywordId::Normal},
+      {SingleTransitionBehavior::AllowDiscrete, KeywordId::AllowDiscrete},
     });
   }
 }
