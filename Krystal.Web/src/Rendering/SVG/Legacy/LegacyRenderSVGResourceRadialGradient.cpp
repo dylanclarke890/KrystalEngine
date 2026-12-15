@@ -20,8 +20,8 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceRadialGradient.hpp"
-#include "Krystal.Web/Svg/Elements/SVGRadialGradientElement.hpp"
-#include "Krystal.Web/Svg/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/Elements/SVGRadialGradientElement.hpp"
+#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 
 namespace krys::web
 {

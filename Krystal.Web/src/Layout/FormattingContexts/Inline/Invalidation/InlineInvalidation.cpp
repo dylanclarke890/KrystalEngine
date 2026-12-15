@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Invalidation/InlineInvalidation.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineSoftLineBreakItem.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineTextItem.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextBreakingPositionContext.hpp"

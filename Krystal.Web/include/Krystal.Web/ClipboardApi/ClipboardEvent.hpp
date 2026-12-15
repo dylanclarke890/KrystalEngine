@@ -2,8 +2,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Dom/Events/Event.hpp"
-#include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransfer.hpp"
+#include "Krystal.Web/DOM/Events/Event.hpp"
+#include "Krystal.Web/HTML/Interaction/DragAndDrop/DataTransfer.hpp"
 
 namespace krys::web
 {

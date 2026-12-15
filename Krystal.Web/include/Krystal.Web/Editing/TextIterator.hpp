@@ -31,7 +31,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Strings/String.hpp"
-#include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
+#include "Krystal.Web/DOM/Ranges/SimpleRange.hpp"
 #include "Krystal.Web/Editing/CharacterRange.hpp"
 #include "Krystal.Web/Editing/TextIteratorBehavior.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLogicalOrderTraversal.hpp"

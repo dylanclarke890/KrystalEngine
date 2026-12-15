@@ -24,11 +24,11 @@
  */
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilderFormControls.hpp"
-#include "Krystal.Web/Css/Content/Computed/Content.hpp"
-#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
-#include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
+#include "Krystal.Web/CSS/Content/Computed/Content.hpp"
+#include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLOptionElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderButton.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"

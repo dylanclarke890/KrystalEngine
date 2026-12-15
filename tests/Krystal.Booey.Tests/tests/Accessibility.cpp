@@ -2,9 +2,9 @@
 #include "Krystal.Booey.Tests/ViewTestUtils.hpp"
 #include "Krystal.Booey/View.hpp"
 #include "Krystal.PAL/IWindow.hpp"
-#include "Krystal.Web/Dom/Events/EventListener.hpp"
-#include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
-#include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
+#include "Krystal.Web/DOM/Events/EventListener.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include <filesystem>
 #include <fstream>
 

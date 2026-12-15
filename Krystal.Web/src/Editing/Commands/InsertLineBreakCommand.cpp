@@ -24,15 +24,15 @@
  */
 
 #include "Krystal.Web/Editing/Commands/InsertLineBreakCommand.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
-#include "Krystal.Web/Dom/Nodes/Algorithms/NodeAlgorithms.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Text.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/DOM/Nodes/Algorithms/NodeAlgorithms.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/EditingStyle.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
-#include "Krystal.Web/Html/Elements/HTMLElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 

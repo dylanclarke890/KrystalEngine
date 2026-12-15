@@ -22,11 +22,11 @@
 #include "Krystal.Web/Rendering/SVG/RenderSVGBlock.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/Shadow.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
-#include "Krystal.Web/Svg/Elements/SVGGraphicsElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 
 namespace krys::web
 {

@@ -9,7 +9,7 @@
 #include "Krystal.Net/ResourceError.hpp"
 #include "Krystal.Net/ResourceRequest.hpp"
 #include "Krystal.Net/ResourceResponse.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Loader/Cache/MemoryCache.hpp"
 #include "Krystal.Web/Loader/LoaderStrategy.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"

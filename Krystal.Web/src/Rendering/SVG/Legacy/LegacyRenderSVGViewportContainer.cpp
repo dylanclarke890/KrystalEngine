@@ -24,8 +24,8 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
-#include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
-#include "Krystal.Web/Svg/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 
 namespace krys::web
 {

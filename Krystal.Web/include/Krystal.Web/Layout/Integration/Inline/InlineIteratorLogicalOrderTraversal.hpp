@@ -28,7 +28,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"

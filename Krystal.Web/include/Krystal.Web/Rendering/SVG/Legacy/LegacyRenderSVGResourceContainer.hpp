@@ -20,8 +20,8 @@
 #pragma once
 
 #include "Krystal.Core/Containers/HashSet.hpp"
-#include "Krystal.Web/Dom/Mixins/DocumentOrShadowRoot.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Mixins/DocumentOrShadowRoot.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGHiddenContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
 

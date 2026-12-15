@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/WeakPtr.hpp"
-#include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
+#include "Krystal.Web/DOM/Ranges/SimpleRange.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
 #include <utility>
 

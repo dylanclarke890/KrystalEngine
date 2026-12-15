@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Rendering/LineClampUpdater.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"

@@ -25,9 +25,9 @@
 
 #include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Inline/Computed/TextEdge.hpp"
-#include "Krystal.Web/Html/Elements/HTMLAnchorElement.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/TextEdge.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLAnchorElement.hpp"
 #include "Krystal.Web/Infra/TagName.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"

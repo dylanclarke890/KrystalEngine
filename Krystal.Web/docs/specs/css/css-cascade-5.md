@@ -48,7 +48,7 @@ Status: reviewed (2026-12-11)
 ## [3. Shorthand Properties](https://drafts.csswg.org/css-cascade-5/#shorthand)
 
 Status: reviewed (2026-12-11)
-> Code: ParseShorthand in Css/Properties/PropertyParser.cpp gives every longhand the shorthand's CSS-wide keyword and importance; the generated shorthand parsers reset the omitted longhands, and PropertyShorthandFunctions lists them.
+> Code: ParseShorthand in CSS/Properties/PropertyParser.cpp gives every longhand the shorthand's CSS-wide keyword and importance; the generated shorthand parsers reset the omitted longhands, and PropertyShorthandFunctions lists them.
 <!-- definitions: shorthand-property longhand reset-only-sub-property -->
 
 ### [3.1. Property Aliasing](https://drafts.csswg.org/css-cascade-5/#aliasing)
@@ -146,7 +146,7 @@ Status: reviewed (2026-12-11)
 ### [6.2. Cascading Origins](https://drafts.csswg.org/css-cascade-5/#cascading-origins)
 
 Status: reviewed (2026-12-11)
-> Code: Css/Cascade/DeclarationOrigin.hpp (user agent, user, author) and MatchResult's per-origin lists; PropertyCascade::Origin adds the position fallback origin. The animation and transition origins aren't origins in the code: see cascade-sort. No user style sheets yet (KNOWN-ISSUES.md).
+> Code: CSS/Cascade/DeclarationOrigin.hpp (user agent, user, author) and MatchResult's per-origin lists; PropertyCascade::Origin adds the position fallback origin. The animation and transition origins aren't origins in the code: see cascade-sort. No user style sheets yet (KNOWN-ISSUES.md).
 <!-- definitions: origin cascade-origin-author cascade-origin-user cascade-origin-ua cascade-origin-animation cascade-origin-transition -->
 
 ### [6.3. Important Declarations: the !important annotation](https://drafts.csswg.org/css-cascade-5/#importance)
@@ -169,7 +169,7 @@ Status: reviewed (2026-12-11)
 #### [6.4.2. Layer Naming and Nesting](https://drafts.csswg.org/css-cascade-5/#layer-names)
 
 Status: reviewed (2026-12-11)
-> Code: ConsumeCascadeLayerName in Css/Syntax/Parser.cpp (rejects the CSS-wide keywords); RuleSetBuilder::PushCascadeLayer resolves nested names.
+> Code: ConsumeCascadeLayerName in CSS/Syntax/Parser.cpp (rejects the CSS-wide keywords); RuleSetBuilder::PushCascadeLayer resolves nested names.
 <!-- definitions: layer-name -->
 
 ##### [6.4.2.1. Anonymous Layers](https://drafts.csswg.org/css-cascade-5/#unnamed-layers)
@@ -211,7 +211,7 @@ Status: reviewed (2026-12-11)
 ### [7.1. Initial Values](https://drafts.csswg.org/css-cascade-5/#initial-values)
 
 Status: reviewed (2026-12-11)
-> Code: the generated css::computed::Initial* functions (Css/Properties/Computed/InitialValues.hpp) and declared values (Css/Properties/Specified/InitialValues.hpp, used by PropertyInitialValues).
+> Code: the generated css::computed::Initial* functions (CSS/Properties/Computed/InitialValues.hpp) and declared values (CSS/Properties/Specified/InitialValues.hpp, used by PropertyInitialValues).
 <!-- definitions: initial-value -->
 
 ### [7.2. Inheritance](https://drafts.csswg.org/css-cascade-5/#inheriting)
@@ -258,7 +258,7 @@ Status: reviewed (2026-12-11)
 
 #### [7.3.6. Rolling Back Rules: the revert-rule keyword](https://drafts.csswg.org/css-cascade-5/#revert-rule-keyword)
 
-Status: n/a (not implemented: FIXME in Css/Values/Keywords/GlobalKeyword.hpp)
+Status: n/a (not implemented: FIXME in CSS/Values/Keywords/GlobalKeyword.hpp)
 <!-- definitions: valdef-all-revert-rule -->
 
 ## [8. Layer APIs](https://drafts.csswg.org/css-cascade-5/#layer-apis)

@@ -32,7 +32,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
 
 namespace krys::web

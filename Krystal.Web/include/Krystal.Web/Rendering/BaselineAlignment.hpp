@@ -28,7 +28,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
+#include "Krystal.Web/CSS/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"

@@ -25,10 +25,10 @@
  */
 
 #include "Krystal.Web/ResizeObserver/ResizeObserver.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/ResizeObserver/ResizeObservation.hpp"
 #include "Krystal.Web/ResizeObserver/ResizeObserverEntry.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include <algorithm>
 
 namespace krys::web

@@ -1,0 +1,81 @@
+﻿/*
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "Krystal.Web/CSS/Fonts/Computed/FontFeatureSettings.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontOpentypeTag.hpp"
+#include "Krystal.Web/CSS/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/CSS/Fonts/Specified/FontFeatureSettings.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"
+
+namespace krys::web::css::traits
+{
+  computed::FontFeatureSettings
+    ToComputed<computed::FontFeatureSettings>::operator()(const specified::FontFeatureSettings &value,
+                                                          const StyleBuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value, [](keywords::Normal keyword) -> computed::FontFeatureSettings { return keyword; },
+      [&](const auto &features) -> computed::FontFeatureSettings
+      {
+        web::FontFeatureSettings platformSettings;
+        for (const auto &feature : features)
+        {
+          platformSettings.insert(
+            {feature.Tag.Value, feature.Value ? css::ToComputed(*feature.Value, state).Value : 1});
+        }
+        return {krys::move(platformSettings)};
+      });
+  }
+
+  void
+    Serialise<computed::FontFeatureSettings>::operator()(StringBuilder &builder,
+                                                         const computed::FontFeatureSettings &value) noexcept
+  {
+    if (value.Platform().empty())
+    {
+      css::Serialise(builder, keywords::Normal {});
+      return;
+    }
+
+    bool first = true;
+    for (const auto &setting : value.Platform())
+    {
+      if (!first)
+      {
+        builder.Append(u8", ");
+      }
+      first = false;
+      css::Serialise(builder, computed::FontOpentypeTag {setting.Tag()});
+      if (setting.Value() != 1)
+      {
+        builder.Append(u8' ');
+        css::Serialise(builder, computed::FontFeatureSettings::Value {setting.Value()});
+      }
+    }
+  }
+}

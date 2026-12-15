@@ -30,7 +30,7 @@
  */
 
 #include "Krystal.Web/Rendering/Fragmentation/RenderFragmentContainer.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Graphics/Transforms/LayoutTransforms.hpp"
 #include "Krystal.Web/Rendering/Fragmentation/RenderBoxFragmentInfo.hpp"

@@ -27,9 +27,9 @@
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Masking/Computed/MaskingQueries.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -45,7 +45,7 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
-#include "Krystal.Web/Svg/Elements/SVGGraphicsElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 #include <cmath>
 #include <numbers>
 

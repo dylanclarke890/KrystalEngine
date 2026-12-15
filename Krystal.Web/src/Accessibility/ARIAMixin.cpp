@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Accessibility/ARIAMixin.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
-#include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
-#include "Krystal.Web/Html/CustomElements/ElementInternals.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
+#include "Krystal.Web/HTML/CustomElements/CustomElementReactionQueue.hpp"
+#include "Krystal.Web/HTML/CustomElements/ElementInternals.hpp"
 
 namespace krys::web::ax::mixins
 {

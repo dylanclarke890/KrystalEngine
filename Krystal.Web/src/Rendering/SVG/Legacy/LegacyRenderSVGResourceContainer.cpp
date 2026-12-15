@@ -26,7 +26,7 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
-#include "Krystal.Web/Svg/Elements/SVGGraphicsElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 
 namespace krys::web
 {

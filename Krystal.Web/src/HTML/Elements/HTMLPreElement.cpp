@@ -1,0 +1,54 @@
+﻿#include "Krystal.Web/HTML/Elements/HTMLPreElement.hpp"
+#include "Krystal.Web/CSS/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
+
+namespace krys::web
+{
+  HTMLPreElement::HTMLPreElement(Document &document) noexcept
+      : HTMLElement(document, html::HTMLElementInterface::Pre)
+  {
+  }
+
+#pragma region HTMLPreElement (Obsolete methods)
+
+  int32 HTMLPreElement::Width() const noexcept
+  {
+    return html::Reflect<int32>(*this, u8"width");
+  }
+
+  void HTMLPreElement::Width(int32 value) noexcept
+  {
+    html::Reflect<int32>(*this, u8"width", krys::move(value));
+  }
+
+#pragma endregion
+
+  bool HTMLPreElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
+                                                          const DOMStringAtom &namespaceURI) const noexcept
+  {
+    if (namespaceURI == null && (localName == u8"wrap"))
+    {
+      return true;
+    }
+    return HTMLElement::HasPresentationalHintsForAttribute(localName, namespaceURI);
+  }
+
+  void HTMLPreElement::CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
+                                                              const DOMStringAtom &namespaceURI,
+                                                              DOMStringView value,
+                                                              css::MutableStyleProperties &style) noexcept
+  {
+    if (namespaceURI != null)
+    {
+      HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
+      return;
+    }
+    if (localName == u8"wrap")
+    {
+      style.SetProperty(css::PropertyId::WhiteSpaceCollapse, css::KeywordId::Preserve);
+      style.SetProperty(css::PropertyId::TextWrapMode, css::KeywordId::Wrap);
+      return;
+    }
+    HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
+  }
+}

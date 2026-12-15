@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Loader/Icons/IconLoader.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceRequest.hpp"
 #include "Krystal.Web/Loader/DocumentLoader.hpp"

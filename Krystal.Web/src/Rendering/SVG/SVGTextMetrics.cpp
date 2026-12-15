@@ -18,8 +18,8 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/SVGTextMetrics.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 

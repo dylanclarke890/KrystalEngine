@@ -31,7 +31,7 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
-#include "Krystal.Web/Svg/Graphics/SVGImage.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
 #include <cmath>
 
 namespace krys::web

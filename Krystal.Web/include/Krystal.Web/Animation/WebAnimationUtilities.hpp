@@ -30,9 +30,9 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Animation/Timing/WebAnimationTime.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyId.hpp"
+#include "Krystal.Web/CSS/Pseudo/PseudoElementIdentifier.hpp"
 #include <cmath>
 
 namespace krys::web::css

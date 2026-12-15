@@ -1,12 +1,12 @@
 ﻿#include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/RenderTreeAsText.hpp"
-#include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 
 namespace krys::web::tests
 {

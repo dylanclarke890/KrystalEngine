@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/Editing/Commands/EditCommand.hpp"
 
 namespace krys::web

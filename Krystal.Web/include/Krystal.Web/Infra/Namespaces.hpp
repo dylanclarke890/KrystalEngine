@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Strings/String.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
 namespace krys::web::infra

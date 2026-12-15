@@ -29,9 +29,9 @@
 
 #include "Krystal.Web/Rendering/Shapes/LayoutShape.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
-#include "Krystal.Web/Css/Shapes/Computed/BasicShape.hpp"
-#include "Krystal.Web/Css/Values/Used/WidthAndHeight.hpp"
-#include "Krystal.Web/Css/Values/Used/XAndY.hpp"
+#include "Krystal.Web/CSS/Shapes/Computed/BasicShape.hpp"
+#include "Krystal.Web/CSS/Values/Used/WidthAndHeight.hpp"
+#include "Krystal.Web/CSS/Values/Used/XAndY.hpp"
 #include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
 #include "Krystal.Web/Rendering/Shapes/PolygonLayoutShape.hpp"
 #include "Krystal.Web/Rendering/Shapes/RectangleLayoutShape.hpp"

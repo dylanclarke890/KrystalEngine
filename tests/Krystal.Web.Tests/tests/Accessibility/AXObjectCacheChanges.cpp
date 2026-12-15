@@ -1,12 +1,12 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Accessibility/AXTestUtils.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
-#include "Krystal.Web/Dom/Nodes/Text.hpp"
-#include "Krystal.Web/Html/Elements/HTMLElement.hpp"
-#include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
-#include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/DOM/Nodes/Text.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLOptionElement.hpp"
 #include <algorithm>
 
 namespace krys::web::ax::tests

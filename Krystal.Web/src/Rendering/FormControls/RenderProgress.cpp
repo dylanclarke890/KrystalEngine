@@ -19,9 +19,9 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderProgress.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
-#include "Krystal.Web/Html/Elements/HTMLProgressElement.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLProgressElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include <cmath>
 

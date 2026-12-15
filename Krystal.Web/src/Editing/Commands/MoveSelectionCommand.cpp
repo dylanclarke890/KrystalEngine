@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Editing/Commands/MoveSelectionCommand.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/DocumentFragment.hpp"
 #include "Krystal.Web/Editing/Commands/DeleteSelectionCommand.hpp"
 #include "Krystal.Web/Editing/Commands/ReplaceSelectionCommand.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"

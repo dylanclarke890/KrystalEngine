@@ -2,9 +2,9 @@
 #include "Krystal.Booey/View.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Platform/Choosers/ColorChooserClient.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include <algorithm>

@@ -19,9 +19,9 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderSlider.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Html/Elements/HTMLDataListElement.hpp"
-#include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLDataListElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 
 namespace krys::web

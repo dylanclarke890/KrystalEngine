@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/ClipboardApi/ClipboardItem.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
 #include "Krystal.Web/FileApi/Blob.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
 #include <algorithm>
 

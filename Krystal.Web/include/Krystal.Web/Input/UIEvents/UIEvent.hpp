@@ -3,7 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Dom/Events/Event.hpp"
+#include "Krystal.Web/DOM/Events/Event.hpp"
 
 namespace krys::web
 {

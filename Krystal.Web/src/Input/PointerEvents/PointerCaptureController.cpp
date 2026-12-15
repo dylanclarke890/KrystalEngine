@@ -23,11 +23,11 @@
  */
 
 #include "Krystal.Web/Input/PointerEvents/PointerCaptureController.hpp"
-#include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
-#include "Krystal.Web/Dom/Events/EventNames.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Html/EventLoop/TaskSource.hpp"
+#include "Krystal.Web/DOM/Events/EventDispatcher.hpp"
+#include "Krystal.Web/DOM/Events/EventNames.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/HTML/EventLoop/TaskSource.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Input/PointerEvents/PointerEvent.hpp"
 #include "Krystal.Web/Input/PointerLock/PointerLockController.hpp"

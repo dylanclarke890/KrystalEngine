@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Rendering/RenderCombineText.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 
 namespace krys::web::tests

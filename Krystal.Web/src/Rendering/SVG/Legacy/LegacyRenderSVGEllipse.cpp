@@ -25,11 +25,11 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
-#include "Krystal.Web/Svg/Elements/SVGCircleElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGEllipseElement.hpp"
-#include "Krystal.Web/Svg/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/Elements/SVGCircleElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGEllipseElement.hpp"
+#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 
 namespace krys::web
 {

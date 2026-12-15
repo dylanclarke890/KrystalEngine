@@ -18,20 +18,20 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGCircleElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGEllipseElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGLineElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGPathElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGPolygonElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGPolylineElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGRectElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGUseElement.hpp"
-#include "Krystal.Web/Svg/SVGLengthContext.hpp"
-#include "Krystal.Web/Svg/SVGPoint.hpp"
-#include "Krystal.Web/Svg/SVGPointList.hpp"
+#include "Krystal.Web/SVG/Elements/SVGCircleElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGEllipseElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGLineElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGPolygonElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGPolylineElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGRectElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGUseElement.hpp"
+#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/SVGPoint.hpp"
+#include "Krystal.Web/SVG/SVGPointList.hpp"
 
 namespace krys::web
 {

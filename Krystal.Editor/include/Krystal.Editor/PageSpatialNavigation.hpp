@@ -3,11 +3,11 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
-#include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
-#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
+#include "Krystal.Web/DOM/Events/EventListenerHandle.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
+#include "Krystal.Web/HTML/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
 #include <format>
 #include <string>

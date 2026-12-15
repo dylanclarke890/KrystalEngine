@@ -8,7 +8,7 @@
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
+#include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 #include <string>
 
 namespace krys::boo::tests

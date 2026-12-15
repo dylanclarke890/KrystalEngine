@@ -28,7 +28,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
+#include "Krystal.Web/CSS/CSS2/Computed/Clear.hpp"
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingConstraints.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"

@@ -36,7 +36,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/Loader/Cache/CachePolicy.hpp"
 #include "Krystal.Web/Loader/FetchOptions.hpp"
 #include "Krystal.Web/Loader/FrameLoaderClient.hpp"
@@ -72,8 +72,8 @@ namespace krys::web
   };
 
   /// @brief Loads documents into a frame as the host asks, provisionally until their data arrives and they
-  /// commit. Krystal.Web doesn't navigate by itself: links and form submissions are handed to the host, which loads
-  /// what it wants, and only a link to a fragment of the document navigates, within it.
+  /// commit. Krystal.Web doesn't navigate by itself: links and form submissions are handed to the host, which
+  /// loads what it wants, and only a link to a fragment of the document navigates, within it.
   class FrameLoader
   {
     KRYS_NON_COPY_MOVABLE(FrameLoader);

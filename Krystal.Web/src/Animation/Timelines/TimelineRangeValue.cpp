@@ -25,10 +25,10 @@
 
 #include "Krystal.Web/Animation/Timelines/TimelineRangeValue.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Computed/SingleAnimationRange.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/ScrollAnimationsParsing.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 
 namespace krys::web
 {

@@ -1,0 +1,39 @@
+﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/CSS/BuilderTestUtils.hpp"
+#include "Krystal.Web/CSS/Multicol/Computed/ColumnCount.hpp"
+#include "Krystal.Web/CSS/Multicol/Computed/ColumnWidth.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"
+#include "Krystal.Web/CSS/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
+
+namespace krys::web::css::tests
+{
+  using css::PropertyId;
+
+  TEST_CASE_METHOD(BuilderFixture, "Style column-count", "[Style][Values][Multicol]")
+  {
+    SECTION("column-count")
+    {
+      CHECK(Convert<css::computed::ColumnCount, PropertyId::ColumnCount>(u8"auto").IsAuto());
+      CHECK(Convert<css::computed::ColumnCount, PropertyId::ColumnCount>(u8"3")
+            == css::computed::ColumnCount {css::computed::ColumnCount::Value {3}});
+      CHECK(css::Blend(css::computed::ColumnCount {css::computed::ColumnCount::Value {2}},
+                       css::computed::ColumnCount {css::computed::ColumnCount::Value {4}},
+                       BlendingContext {0.5})
+            == css::computed::ColumnCount {css::computed::ColumnCount::Value {3}});
+    }
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Style column-width", "[Style][Values][Multicol]")
+  {
+    SECTION("column-width")
+    {
+      CHECK(Convert<css::computed::ColumnWidth, PropertyId::ColumnWidth>(u8"auto").IsAuto());
+      CHECK(Convert<css::computed::ColumnWidth, PropertyId::ColumnWidth>(u8"2em").TryLength()
+            == css::computed::ColumnWidth::Length {32});
+    }
+  }
+}

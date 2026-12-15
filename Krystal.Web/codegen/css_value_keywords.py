@@ -53,7 +53,7 @@ def generate(args: argparse.Namespace):
     run_gperf(
         gperf_executable=args.gperf_executable,
         filename="KeywordId",
-        output_cpp_dir=os.path.join(output_cpp_dir, "Css/Values/Keywords"),
+        output_cpp_dir=os.path.join(output_cpp_dir, "CSS/Values/Keywords"),
         remove_gperf_file=True,
     )
 
@@ -154,16 +154,16 @@ class GenerationContext:
     number_of_predefined_values = 1
 
     def generate_keyword_id_hpp(self):
-        output_path = os.path.join(self.output_hpp_dir, "Krystal.Web/Css/Values/Keywords/KeywordId.hpp")
+        output_path = os.path.join(self.output_hpp_dir, "Krystal.Web/CSS/Values/Keywords/KeywordId.hpp")
         os.makedirs(os.path.dirname(output_path), exist_ok=True)
         with open(output_path, "w") as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/Syntax/ParserContext.hpp",
-                    "Krystal.Web/Css/CSSOM/CSSOMString.hpp",
-                    "Krystal.Web/Css/Values/Keywords/Keyword.hpp",
+                    "Krystal.Web/CSS/Syntax/ParserContext.hpp",
+                    "Krystal.Web/CSS/CSSOM/CSSOMString.hpp",
+                    "Krystal.Web/CSS/Values/Keywords/Keyword.hpp",
                 ],
             )
 
@@ -217,7 +217,7 @@ class GenerationContext:
     def _generate_gperf_prelude(self, *, to: Writer):
         with to.block(block_start="%{", block_end="%}", indent=False):
             to.cpp_prelude(
-                for_header="Krystal.Web/Css/Values/Keywords/KeywordId.hpp",
+                for_header="Krystal.Web/CSS/Values/Keywords/KeywordId.hpp",
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Core/Containers/SmallList.hpp",

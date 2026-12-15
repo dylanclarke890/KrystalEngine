@@ -24,12 +24,12 @@
  */
 
 #include "Krystal.Web/Layout/Integration/Grid/LayoutIntegrationGridLayout.hpp"
-#include "Krystal.Web/Css/Align/Used/SelfAlignment.hpp"
-#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
-#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Contain/Used/Contain.hpp"
-#include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
+#include "Krystal.Web/CSS/Align/Used/SelfAlignment.hpp"
+#include "Krystal.Web/CSS/Align/Used/SelfPosition.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
+#include "Krystal.Web/CSS/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridFormattingContext.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxGeometryUpdater.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxTreeUpdater.hpp"

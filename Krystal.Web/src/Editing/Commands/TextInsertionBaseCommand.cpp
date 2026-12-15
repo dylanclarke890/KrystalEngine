@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Editing/Commands/TextInsertionBaseCommand.hpp"
-#include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Events/EventDispatcher.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/BeforeTextInsertedEvent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Page/Frame.hpp"

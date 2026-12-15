@@ -1,8 +1,8 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
-#include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
-#include "Krystal.Web/Html/Elements/HTMLElement.hpp"
-#include "Krystal.Web/Html/Elements/HTMLLegendElement.hpp"
+#include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLLegendElement.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include <string>
 

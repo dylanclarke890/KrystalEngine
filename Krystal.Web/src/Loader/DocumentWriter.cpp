@@ -32,16 +32,16 @@
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
-#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
-#include "Krystal.Web/Dom/Nodes/Algorithms/DocumentAlgorithms.hpp"
-#include "Krystal.Web/Dom/Nodes/DOMImplementation.hpp"
-#include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
-#include "Krystal.Web/Html/Images/ImageDocument.hpp"
-#include "Krystal.Web/Html/Parser/DocumentParser.hpp"
+#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/DOM/Nodes/Algorithms/DocumentAlgorithms.hpp"
+#include "Krystal.Web/DOM/Nodes/DOMImplementation.hpp"
+#include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
+#include "Krystal.Web/HTML/Images/ImageDocument.hpp"
+#include "Krystal.Web/HTML/Parser/DocumentParser.hpp"
 #include "Krystal.Web/Loader/FrameLoader.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Text/EncodingRegistry.hpp"
-#include "Krystal.Web/Xml/XMLDocumentParser.hpp"
+#include "Krystal.Web/XML/XMLDocumentParser.hpp"
 
 namespace krys::web
 {

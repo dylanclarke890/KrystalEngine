@@ -26,7 +26,7 @@
  */
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLRow.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLRowElement.hpp"
 #include "Krystal.Web/Rendering/MathML/RenderMathMLOperator.hpp"
 #include <algorithm>

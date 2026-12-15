@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceHandle.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"

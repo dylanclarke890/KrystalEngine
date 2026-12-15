@@ -2,7 +2,7 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include <algorithm>
 

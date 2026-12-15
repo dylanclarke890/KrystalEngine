@@ -5,7 +5,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Animation/Keyframes/CompositeOperationOrAuto.hpp"
 #include "Krystal.Web/Animation/Timelines/TimelineRangeOffset.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
 
 namespace krys::web
 {

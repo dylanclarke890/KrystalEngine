@@ -1,12 +1,12 @@
 ﻿#include "Krystal.Web/Page/Settings.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Dom/Nodes/DOMImplementation.hpp"
+#include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
+#include "Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/CSS/Selectors/SelectorParserContext.hpp"
+#include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
+#include "Krystal.Web/DOM/Nodes/DOMImplementation.hpp"
 #include <algorithm>
 
 namespace krys::web::tests

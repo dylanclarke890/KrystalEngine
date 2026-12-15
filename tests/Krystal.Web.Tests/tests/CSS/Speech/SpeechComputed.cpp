@@ -1,0 +1,19 @@
+﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/CSS/BuilderTestUtils.hpp"
+#include "Krystal.Web/CSS/Speech/Computed/SpeakAs.hpp"
+#include "Krystal.Web/CSS/Values/Generic/ValueOrKeywordConversion.hpp"
+
+namespace krys::web::css::tests
+{
+  using css::PropertyId;
+
+  TEST_CASE_METHOD(BuilderFixture, "Style speak-as", "[Style][Values][Speech]")
+  {
+    CHECK(Convert<css::computed::SpeakAs, PropertyId::SpeakAs>(u8"normal").IsNormal());
+    auto speakAs = Convert<css::computed::SpeakAs, PropertyId::SpeakAs>(u8"spell-out no-punctuation");
+    CHECK(speakAs
+          == css::computed::SpeakAs {css::computed::SpeakAsValue::SpellOut,
+                                     css::computed::SpeakAsValue::NoPunctuation});
+    CHECK(Serialised(speakAs) == "spell-out no-punctuation");
+  }
+}

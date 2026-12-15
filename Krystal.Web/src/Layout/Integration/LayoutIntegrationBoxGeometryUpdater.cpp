@@ -24,11 +24,11 @@
  */
 
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxGeometryUpdater.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
-#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
-#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
-#include "Krystal.Web/Html/Elements/HTMLFormControlElement.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Overflow/Computed/OverflowQueries.hpp"
+#include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsQueries.hpp"
+#include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLFormControlElement.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
 #include "Krystal.Web/Layout/LayoutState.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"

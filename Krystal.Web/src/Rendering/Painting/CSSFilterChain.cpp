@@ -1,11 +1,11 @@
 ﻿#include "Krystal.Web/Rendering/Painting/CSSFilterChain.hpp"
 #include "Krystal.Colour/ColourMatrix.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Rendering/ReferencedSVGResources.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGFilterElement.hpp"
-#include "Krystal.Web/Svg/Graphics/Filters/SVGFilterPrimitives.hpp"
+#include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
+#include "Krystal.Web/SVG/Graphics/Filters/SVGFilterPrimitives.hpp"
 #include <algorithm>
 
 namespace krys::web

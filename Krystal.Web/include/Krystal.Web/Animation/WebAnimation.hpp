@@ -33,12 +33,12 @@
 #include "Krystal.Web/Animation/Timelines/TimelineRangeValue.hpp"
 #include "Krystal.Web/Animation/Timing/WebAnimationTime.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
-#include "Krystal.Web/Css/Resolution/Styleable.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
-#include "Krystal.Web/Dom/Events/EventTarget.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
-#include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Dom/Types/Promise.hpp"
+#include "Krystal.Web/CSS/Resolution/Styleable.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Computed/SingleAnimationRange.hpp"
+#include "Krystal.Web/DOM/Events/EventTarget.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
+#include "Krystal.Web/DOM/Types/Promise.hpp"
 
 namespace krys::web::css
 {

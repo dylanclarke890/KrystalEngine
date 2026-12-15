@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Editing/TextIterator.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Text.hpp"
-#include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Text.hpp"
+#include "Krystal.Web/DOM/Ranges/SimpleRange.hpp"
 #include <string>
 
 namespace krys::web::tests

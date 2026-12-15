@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Html/ImageData/Uint8ClampedArray.hpp"
+#include "Krystal.Web/HTML/ImageData/Uint8ClampedArray.hpp"
 #include <cmath>
 #include <limits>
 

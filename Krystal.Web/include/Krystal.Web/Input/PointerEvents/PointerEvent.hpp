@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Dom/Events/EventNames.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Events/EventNames.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 #include "Krystal.Web/Input/PointerEvents/PointerEventTypeNames.hpp"
 #include "Krystal.Web/Input/PointerEvents/PointerId.hpp"

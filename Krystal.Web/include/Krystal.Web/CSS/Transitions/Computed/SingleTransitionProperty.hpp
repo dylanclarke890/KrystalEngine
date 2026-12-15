@@ -1,0 +1,151 @@
+﻿/*
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#pragma once
+
+#include "Krystal.Web/Animation/WebAnimationTypes.hpp"
+#include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
+#include "Krystal.Web/CSS/Values/Identifiers/CustomIdentifier.hpp"
+#include "Krystal.Web/CSS/Values/Keywords/KeywordLookup.hpp"
+#include "Krystal.Web/CSS/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/CSS/Values/Traits/Internals/VariantLike.hpp"
+#include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
+
+namespace krys::web::css::specified
+{
+  struct SingleTransitionProperty;
+}
+
+namespace krys::web::css::computed
+{
+  /// @see https://www.w3.org/TR/css-transitions-1/#single-transition-property
+  struct SingleTransitionProperty
+  {
+    struct UnknownProperty
+    {
+      CustomIdentifier Value;
+
+      KRYS_NODISCARD bool operator==(const UnknownProperty &) const noexcept = default;
+    };
+
+    struct SingleProperty
+    {
+      AnimatableCSSProperty Value;
+
+      template <typename... F>
+      decltype(auto) SwitchOn(F &&...f) const noexcept
+      {
+        auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
+        return visitor(CustomIdentifier {AnimatablePropertyAsString(Value)});
+      }
+
+      KRYS_NODISCARD bool operator==(const SingleProperty &) const noexcept = default;
+    };
+
+    SingleTransitionProperty(keywords::All keyword) noexcept : _value {keyword}
+    {
+    }
+
+    SingleTransitionProperty(keywords::None keyword) noexcept : _value {keyword}
+    {
+    }
+
+    SingleTransitionProperty(CustomIdentifier &&identifier) noexcept
+        : _value {FromCustomIdentifier(krys::move(identifier))}
+    {
+    }
+
+    SingleTransitionProperty(PropertyId propertyID) noexcept : _value {SingleProperty {.Value = propertyID}}
+    {
+    }
+
+    KRYS_NODISCARD bool IsAll() const noexcept
+    {
+      return krys::HoldsAlternative<keywords::All>(_value);
+    }
+
+    KRYS_NODISCARD bool IsNone() const noexcept
+    {
+      return krys::HoldsAlternative<keywords::None>(_value);
+    }
+
+    KRYS_NODISCARD bool IsUnknownProperty() const noexcept
+    {
+      return krys::HoldsAlternative<UnknownProperty>(_value);
+    }
+
+    KRYS_NODISCARD bool IsSingleProperty() const noexcept
+    {
+      return krys::HoldsAlternative<SingleProperty>(_value);
+    }
+
+    template <typename... F>
+    decltype(auto) SwitchOn(F &&...f) const noexcept
+    {
+      return krys::SwitchOn(_value, std::forward<F>(f)...);
+    }
+
+    KRYS_NODISCARD bool operator==(const SingleTransitionProperty &) const noexcept = default;
+
+  private:
+    using Kind = Variant<keywords::All, keywords::None, UnknownProperty, SingleProperty>;
+
+    KRYS_NODISCARD static Kind FromCustomIdentifier(CustomIdentifier &&identifier) noexcept
+    {
+      if (css::IsCustomPropertyName(identifier.Value.View()))
+      {
+        return Kind {SingleProperty {.Value = krys::move(identifier.Value)}};
+      }
+      return Kind {UnknownProperty {.Value = krys::move(identifier)}};
+    }
+
+    Kind _value;
+  };
+}
+
+namespace krys::web::css::traits
+{
+  template <>
+  struct ToComputed<computed::SingleTransitionProperty>
+  {
+    KRYS_NODISCARD computed::SingleTransitionProperty
+      operator()(const specified::SingleTransitionProperty &) noexcept;
+  };
+
+  template <>
+  struct Shape<computed::SingleTransitionProperty::UnknownProperty>
+      : TupleShape<&computed::SingleTransitionProperty::UnknownProperty::Value>
+  {
+  };
+
+  template <>
+  struct Shape<computed::SingleTransitionProperty::SingleProperty> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::SingleTransitionProperty> : VariantShape
+  {
+  };
+}

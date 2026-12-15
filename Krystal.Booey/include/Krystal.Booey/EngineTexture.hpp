@@ -3,7 +3,7 @@
 #include "Krystal.Colour/AlphaPremultiplication.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Gfx/Handles.hpp"
-#include "Krystal.Web/Html/Canvas/EngineTexture.hpp"
+#include "Krystal.Web/HTML/Canvas/EngineTexture.hpp"
 
 namespace krys::web
 {

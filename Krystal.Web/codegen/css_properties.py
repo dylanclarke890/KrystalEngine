@@ -298,19 +298,19 @@ class LogicalPropertyGroup:
 
     logical_property_group_resolvers = {
         "logical": {
-            # Order matches LogicalBoxAxis enum in Krystal.Web/Css/Properties/Enums/BoxSides.hpp.
+            # Order matches LogicalBoxAxis enum in Krystal.Web/CSS/Properties/Enums/BoxSides.hpp.
             "axis": ["inline", "block"],
-            # Order matches LogicalBoxSide enum in Krystal.Web/Css/Properties/Enums/BoxSides.hpp.
+            # Order matches LogicalBoxSide enum in Krystal.Web/CSS/Properties/Enums/BoxSides.hpp.
             "side": ["block-start", "inline-end", "block-end", "inline-start"],
-            # Order matches LogicalBoxCorner enum in Krystal.Web/Css/Properties/Enums/BoxSides.hpp.
+            # Order matches LogicalBoxCorner enum in Krystal.Web/CSS/Properties/Enums/BoxSides.hpp.
             "corner": ["start-start", "start-end", "end-start", "end-end"],
         },
         "physical": {
-            # Order matches BoxAxis enum in Krystal.Web/Css/Properties/Enums/BoxSides.hpp.
+            # Order matches BoxAxis enum in Krystal.Web/CSS/Properties/Enums/BoxSides.hpp.
             "axis": ["horizontal", "vertical"],
-            # Order matches BoxSide enum in Krystal.Web/Css/Properties/Enums/BoxSides.hpp.
+            # Order matches BoxSide enum in Krystal.Web/CSS/Properties/Enums/BoxSides.hpp.
             "side": ["top", "right", "bottom", "left"],
-            # Order matches BoxCorner enum in Krystal.Web/Css/Properties/Enums/BoxSides.hpp.
+            # Order matches BoxCorner enum in Krystal.Web/CSS/Properties/Enums/BoxSides.hpp.
             "corner": ["top-left", "top-right", "bottom-left", "bottom-right"],
         },
     }
@@ -2119,8 +2119,8 @@ class GenerationContext:
         self.output_cpp_dir = output_cpp_dir
 
     # Shared generation constants.
-    # Generated files mirror the layout of the hand-written ones (`Krystal.Web/Css/Cascade/ComputedStyle/...` in the generated
-    # headers directory is included as `"Krystal.Web/Css/Cascade/ComputedStyle/..."`), so these create the directories.
+    # Generated files mirror the layout of the hand-written ones (`Krystal.Web/CSS/Cascade/ComputedStyle/...` in the generated
+    # headers directory is included as `"Krystal.Web/CSS/Cascade/ComputedStyle/..."`), so these create the directories.
     def output_hpp_path(self, relative_path: str) -> str:
         path = os.path.join(self.output_hpp_dir, relative_path)
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -2201,14 +2201,14 @@ class GenerateInitialValues:
         self.generation_context = generation_context
 
     def generate(self):
-        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/Specified/InitialValues.hpp"), "w") as output_file:
+        with open(self.generation_context.output_hpp_path("Krystal.Web/CSS/Properties/Specified/InitialValues.hpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Css/Values/Units/UnitType.hpp",
-                    "Krystal.Web/Css/Values/Keywords/KeywordId.hpp",
+                    "Krystal.Web/CSS/Properties/PropertyId.hpp",
+                    "Krystal.Web/CSS/Values/Units/UnitType.hpp",
+                    "Krystal.Web/CSS/Values/Keywords/KeywordId.hpp",
                     "Krystal.Core/Types/Variant.hpp",
                 ],
             )
@@ -2286,7 +2286,7 @@ class GeneratePropertyId:
         run_gperf(
             gperf_executable=self.generation_context.gperf_executable,
             filename="PropertyId",
-            output_cpp_dir=os.path.join(self.generation_context.output_cpp_dir, "Css/Properties"),
+            output_cpp_dir=os.path.join(self.generation_context.output_cpp_dir, "CSS/Properties"),
             remove_gperf_file=True,
         )
 
@@ -2300,14 +2300,14 @@ class GeneratePropertyId:
                 key=lambda x: x[0],
             )
         ]
-        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/PropertyQueries.hpp"), "w") as output_file:
+        with open(self.generation_context.output_hpp_path("Krystal.Web/CSS/Properties/PropertyQueries.hpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Css/Values/Keywords/KeywordId.hpp",
-                    "Krystal.Web/Css/Values/Modifiers/ValueSeparator.hpp",
+                    "Krystal.Web/CSS/Properties/PropertyId.hpp",
+                    "Krystal.Web/CSS/Values/Keywords/KeywordId.hpp",
+                    "Krystal.Web/CSS/Values/Modifiers/ValueSeparator.hpp",
                     "Krystal.Core/Containers/Span.hpp",
                     "Krystal.Core/Types/Maybe.hpp",
                 ],
@@ -2393,13 +2393,13 @@ class GeneratePropertyId:
                     KRYS_NODISCARD Span<const PropertyId> PhysicalProperties() noexcept;""")
 
     def _generate_property_queries_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/Properties/PropertyQueries.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("CSS/Properties/PropertyQueries.cpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Properties/PropertyQueries.hpp",
+                for_header="Krystal.Web/CSS/Properties/PropertyQueries.hpp",
                 headers=[
-                    "Krystal.Web/Css/Syntax/ParserContext.hpp",
+                    "Krystal.Web/CSS/Syntax/ParserContext.hpp",
                     "Krystal.Web/Graphics/Geometry/BoxSides.hpp",
                     "Krystal.Web/Text/WritingMode.hpp",
                 ],
@@ -2525,12 +2525,12 @@ class GeneratePropertyId:
     # region PropertyId.hpp
 
     def _generate_property_id_hpp(self):
-        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/PropertyId.hpp"), "w") as output_file:
+        with open(self.generation_context.output_hpp_path("Krystal.Web/CSS/Properties/PropertyId.hpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/CSSOM/CSSOMString.hpp",
+                    "Krystal.Web/CSS/CSSOM/CSSOMString.hpp",
                     "Krystal.Core/Attributes.hpp",
                     "Krystal.Core/Containers/Array.hpp",
                     "Krystal.Core/Containers/Span.hpp",
@@ -2812,11 +2812,11 @@ class GeneratePropertyId:
     def _generate_gperf_prelude(self, *, to: Writer):
         with to.block(block_start="%{", block_end="%}", indent=False):
             to.cpp_prelude(
-                for_header="Krystal.Web/Css/Properties/PropertyId.hpp",
+                for_header="Krystal.Web/CSS/Properties/PropertyId.hpp",
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/Syntax/ParserContext.hpp",
-                    "Krystal.Web/Css/Values/Keywords/KeywordId.hpp",
+                    "Krystal.Web/CSS/Syntax/ParserContext.hpp",
+                    "Krystal.Web/CSS/Values/Keywords/KeywordId.hpp",
                     "Krystal.Core/Strings/ASCII.hpp",
                     "Krystal.Core/Containers/SmallList.hpp",
                     "Krystal.Core/Strings/String.hpp",
@@ -3087,322 +3087,322 @@ class GeneratePropertyId:
 
 # The parsers of the properties, and the specified types they return.
 PROPERTY_PARSER_HEADERS = [
-    "Krystal.Web/Css/Align/AlignParsing.hpp",
-    "Krystal.Web/Css/Align/Specified/AlignContent.hpp",
-    "Krystal.Web/Css/Align/Specified/AlignItems.hpp",
-    "Krystal.Web/Css/Align/Specified/AlignSelf.hpp",
-    "Krystal.Web/Css/Gaps/Specified/GapGutter.hpp",
-    "Krystal.Web/Css/Align/Specified/JustifyContent.hpp",
-    "Krystal.Web/Css/Align/Specified/JustifyItems.hpp",
-    "Krystal.Web/Css/Align/Specified/JustifySelf.hpp",
-    "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp",
-    "Krystal.Web/Css/AnchorPosition/Specified/AnchorName.hpp",
-    "Krystal.Web/Css/AnchorPosition/Specified/AnchorScope.hpp",
-    "Krystal.Web/Css/AnchorPosition/Specified/PositionAnchor.hpp",
-    "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp",
-    "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallbacks.hpp",
-    "Krystal.Web/Css/AnchorPosition/Specified/PositionTryOrder.hpp",
-    "Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp",
-    "Krystal.Web/Css/Animations/AnimationsParsing.hpp",
-    "Krystal.Web/Css/Animations/Specified/SingleAnimationComposition.hpp",
-    "Krystal.Web/Css/Animations/Specified/SingleAnimationDelay.hpp",
-    "Krystal.Web/Css/Animations/Specified/SingleAnimationDirection.hpp",
-    "Krystal.Web/Css/Animations/Specified/SingleAnimationDuration.hpp",
-    "Krystal.Web/Css/Animations/Specified/SingleAnimationFillMode.hpp",
-    "Krystal.Web/Css/Animations/Specified/SingleAnimationIterationCount.hpp",
-    "Krystal.Web/Css/Animations/Specified/SingleAnimationName.hpp",
-    "Krystal.Web/Css/Animations/Specified/SingleAnimationPlayState.hpp",
-    "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp",
-    "Krystal.Web/Css/Backgrounds/BackgroundsParsing.hpp",
-    "Krystal.Web/Css/Backgrounds/Specified/BackgroundAttachment.hpp",
-    "Krystal.Web/Css/Backgrounds/Specified/BackgroundClip.hpp",
-    "Krystal.Web/Css/Backgrounds/Specified/BackgroundOrigin.hpp",
-    "Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp",
-    "Krystal.Web/Css/Backgrounds/Specified/RepeatStyle.hpp",
-    "Krystal.Web/Css/Borders/BordersParsing.hpp",
-    "Krystal.Web/Css/Borders/Specified/BorderCornerRadius.hpp",
-    "Krystal.Web/Css/Borders/Specified/BorderImageOutset.hpp",
-    "Krystal.Web/Css/Borders/Specified/BorderImageRepeat.hpp",
-    "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp",
-    "Krystal.Web/Css/Borders/Specified/BorderImageSource.hpp",
-    "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp",
-    "Krystal.Web/Css/Borders/Specified/Types/BorderRadius.hpp",
-    "Krystal.Web/Css/Borders/Specified/BorderStyle.hpp",
-    "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp",
-    "Krystal.Web/Css/Borders/Specified/CornerShapeValue.hpp",
-    "Krystal.Web/Css/Borders/Specified/LineWidth.hpp",
-    "Krystal.Web/Css/Box/Specified/MarginEdge.hpp",
-    "Krystal.Web/Css/Box/Specified/MarginTrim.hpp",
-    "Krystal.Web/Css/Box/Specified/PaddingEdge.hpp",
-    "Krystal.Web/Css/Break/BreakParsing.hpp",
-    "Krystal.Web/Css/Break/Specified/BoxDecorationBreak.hpp",
-    "Krystal.Web/Css/Break/Specified/BreakBetween.hpp",
-    "Krystal.Web/Css/Break/Specified/BreakInside.hpp",
-    "Krystal.Web/Css/Break/Specified/Orphans.hpp",
-    "Krystal.Web/Css/Break/Specified/Widows.hpp",
-    "Krystal.Web/Css/Color/ColorParsing.hpp",
-    "Krystal.Web/Css/Color/Specified/Color.hpp",
-    "Krystal.Web/Css/Color/Specified/Opacity.hpp",
-    "Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp",
-    "Krystal.Web/Css/ColorAdjust/Specified/PrintColorAdjust.hpp",
-    "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp",
-    "Krystal.Web/Css/Compositing/Specified/Isolation.hpp",
-    "Krystal.Web/Css/Compositing/Specified/MixBlendMode.hpp",
-    "Krystal.Web/Css/Contain/ContainParsing.hpp",
-    "Krystal.Web/Css/Contain/Specified/Contain.hpp",
-    "Krystal.Web/Css/Contain/Specified/ContainerName.hpp",
-    "Krystal.Web/Css/Contain/Specified/ContainerType.hpp",
-    "Krystal.Web/Css/Contain/Specified/ContentVisibility.hpp",
-    "Krystal.Web/Css/Content/Specified/Content.hpp",
-    "Krystal.Web/Css/Content/Specified/Quotes.hpp",
-    "Krystal.Web/Css/CSS2/Specified/Clear.hpp",
-    "Krystal.Web/Css/CSS2/Specified/Float.hpp",
-    "Krystal.Web/Css/CSS2/Specified/ZIndex.hpp",
-    "Krystal.Web/Css/Display/Specified/Display.hpp",
-    "Krystal.Web/Css/Display/Specified/Order.hpp",
-    "Krystal.Web/Css/Display/Specified/Visibility.hpp",
-    "Krystal.Web/Css/Easing/EasingParsing.hpp",
-    "Krystal.Web/Css/Easing/Specified/EasingFunction.hpp",
-    "Krystal.Web/Css/FillStroke/Specified/StrokeDasharray.hpp",
-    "Krystal.Web/Css/FillStroke/Specified/StrokeDashoffset.hpp",
-    "Krystal.Web/Css/FillStroke/Specified/StrokeLinecap.hpp",
-    "Krystal.Web/Css/FillStroke/Specified/StrokeLinejoin.hpp",
-    "Krystal.Web/Css/FillStroke/Specified/StrokeMiterlimit.hpp",
-    "Krystal.Web/Css/FillStroke/Specified/StrokeWidth.hpp",
-    "Krystal.Web/Css/FilterEffects/FilterEffectsParsing.hpp",
-    "Krystal.Web/Css/FilterEffects/Specified/Filter.hpp",
-    "Krystal.Web/Css/Flexbox/FlexboxParsing.hpp",
-    "Krystal.Web/Css/Flexbox/Specified/FlexBasis.hpp",
-    "Krystal.Web/Css/Flexbox/Specified/FlexDirection.hpp",
-    "Krystal.Web/Css/Flexbox/Specified/FlexGrow.hpp",
-    "Krystal.Web/Css/Flexbox/Specified/FlexShrink.hpp",
-    "Krystal.Web/Css/Flexbox/Specified/FlexWrap.hpp",
-    "Krystal.Web/Css/Fonts/FontsParsing.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontFamily.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontKerning.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontOpticalSizing.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontPalette.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontSize.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontSizeAdjust.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontSynthesisSmallCaps.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontSynthesisStyle.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontSynthesisWeight.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontVariantAlternates.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontVariantCaps.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontVariantEastAsian.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontVariantEmoji.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontVariantLigatures.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontVariantNumeric.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontVariantPosition.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontVariationSettings.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp",
-    "Krystal.Web/Css/Fonts/Specified/FontWidth.hpp",
-    "Krystal.Web/Css/Grid/GridParsing.hpp",
-    "Krystal.Web/Css/Grid/Specified/GridAutoFlow.hpp",
-    "Krystal.Web/Css/Grid/Specified/GridLine.hpp",
-    "Krystal.Web/Css/Grid/Specified/GridTemplateAreas.hpp",
-    "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp",
-    "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp",
-    "Krystal.Web/Css/Grid/Specified/FitTolerance.hpp",
-    "Krystal.Web/Css/Images/ImagesParsing.hpp",
-    "Krystal.Web/Css/Images/Specified/ImageOrientation.hpp",
-    "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp",
-    "Krystal.Web/Css/Images/Specified/ImageRendering.hpp",
-    "Krystal.Web/Css/Images/Specified/ObjectFit.hpp",
-    "Krystal.Web/Css/Images/Specified/ObjectPosition.hpp",
-    "Krystal.Web/Css/Inline/InlineParsing.hpp",
-    "Krystal.Web/Css/Inline/Specified/AlignmentBaseline.hpp",
-    "Krystal.Web/Css/Inline/Specified/BaselineShift.hpp",
-    "Krystal.Web/Css/Inline/Specified/DominantBaseline.hpp",
-    "Krystal.Web/Css/Inline/Specified/InitialLetter.hpp",
-    "Krystal.Web/Css/Inline/Specified/LineFitEdge.hpp",
-    "Krystal.Web/Css/Inline/Specified/LineHeight.hpp",
-    "Krystal.Web/Css/Inline/Specified/TextBoxEdge.hpp",
-    "Krystal.Web/Css/Inline/Specified/TextBoxTrim.hpp",
-    "Krystal.Web/Css/Inline/Specified/VerticalAlign.hpp",
-    "Krystal.Web/Css/Lists/ListsParsing.hpp",
-    "Krystal.Web/Css/Lists/Specified/CounterIncrement.hpp",
-    "Krystal.Web/Css/Lists/Specified/CounterReset.hpp",
-    "Krystal.Web/Css/Lists/Specified/CounterSet.hpp",
-    "Krystal.Web/Css/Lists/Specified/ListStylePosition.hpp",
-    "Krystal.Web/Css/Lists/Specified/ListStyleType.hpp",
-    "Krystal.Web/Css/Masking/MaskingParsing.hpp",
-    "Krystal.Web/Css/Masking/Specified/Clip.hpp",
-    "Krystal.Web/Css/Masking/Specified/ClipPath.hpp",
-    "Krystal.Web/Css/Masking/Specified/ClipRule.hpp",
-    "Krystal.Web/Css/Masking/Specified/MaskBorderOutset.hpp",
-    "Krystal.Web/Css/Masking/Specified/MaskBorderRepeat.hpp",
-    "Krystal.Web/Css/Masking/Specified/MaskBorderSlice.hpp",
-    "Krystal.Web/Css/Masking/Specified/MaskBorderSource.hpp",
-    "Krystal.Web/Css/Masking/Specified/MaskBorderWidth.hpp",
-    "Krystal.Web/Css/Masking/Specified/MaskClip.hpp",
-    "Krystal.Web/Css/Masking/Specified/MaskComposite.hpp",
-    "Krystal.Web/Css/Masking/Specified/MaskMode.hpp",
-    "Krystal.Web/Css/Masking/Specified/MaskOrigin.hpp",
-    "Krystal.Web/Css/Masking/Specified/MaskSize.hpp",
-    "Krystal.Web/Css/Masking/Specified/MaskType.hpp",
-    "Krystal.Web/Css/MathML/Specified/MathDepth.hpp",
-    "Krystal.Web/Css/MathML/Specified/MathShift.hpp",
-    "Krystal.Web/Css/MathML/Specified/MathStyle.hpp",
-    "Krystal.Web/Css/Motion/MotionParsing.hpp",
-    "Krystal.Web/Css/Motion/Specified/OffsetAnchor.hpp",
-    "Krystal.Web/Css/Motion/Specified/OffsetDistance.hpp",
-    "Krystal.Web/Css/Motion/Specified/OffsetPath.hpp",
-    "Krystal.Web/Css/Motion/Specified/OffsetPosition.hpp",
-    "Krystal.Web/Css/Motion/Specified/OffsetRotate.hpp",
-    "Krystal.Web/Css/Multicol/MulticolParsing.hpp",
-    "Krystal.Web/Css/Multicol/Specified/ColumnCount.hpp",
-    "Krystal.Web/Css/Multicol/Specified/ColumnFill.hpp",
-    "Krystal.Web/Css/Multicol/Specified/ColumnSpan.hpp",
-    "Krystal.Web/Css/Multicol/Specified/ColumnWidth.hpp",
-    "Krystal.Web/Css/Overflow/OverflowParsing.hpp",
-    "Krystal.Web/Css/Overflow/Specified/BlockEllipsis.hpp",
-    "Krystal.Web/Css/Overflow/Specified/MaxLines.hpp",
-    "Krystal.Web/Css/Overflow/Specified/Overflow.hpp",
-    "Krystal.Web/Css/Overflow/Specified/OverflowContinue.hpp",
-    "Krystal.Web/Css/Overflow/Specified/ScrollbarGutter.hpp",
-    "Krystal.Web/Css/Overflow/Specified/ScrollBehavior.hpp",
-    "Krystal.Web/Css/Overflow/Specified/TextOverflow.hpp",
-    "Krystal.Web/Css/Overscroll/Specified/OverscrollBehavior.hpp",
-    "Krystal.Web/Css/PointerEvents/Specified/TouchAction.hpp",
-    "Krystal.Web/Css/Position/Specified/InsetEdge.hpp",
-    "Krystal.Web/Css/Position/Specified/Overlay.hpp",
-    "Krystal.Web/Css/Position/Specified/PositionType.hpp",
-    "Krystal.Web/Css/Rhythm/RhythmParsing.hpp",
-    "Krystal.Web/Css/Rhythm/Specified/BlockStepAlign.hpp",
-    "Krystal.Web/Css/Rhythm/Specified/BlockStepInsert.hpp",
-    "Krystal.Web/Css/Rhythm/Specified/BlockStepRound.hpp",
-    "Krystal.Web/Css/Rhythm/Specified/BlockStepSize.hpp",
-    "Krystal.Web/Css/Ruby/Specified/RubyAlign.hpp",
-    "Krystal.Web/Css/Ruby/Specified/RubyOverhang.hpp",
-    "Krystal.Web/Css/Ruby/Specified/RubyPosition.hpp",
-    "Krystal.Web/Css/ScrollAnchoring/Specified/OverflowAnchor.hpp",
-    "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp",
-    "Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp",
-    "Krystal.Web/Css/ScrollAnimations/Specified/Types/SingleAnimationRange.hpp",
-    "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp",
-    "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp",
-    "Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp",
-    "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp",
-    "Krystal.Web/Css/ScrollAnimations/Specified/TimelineScope.hpp",
-    "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInset.hpp",
-    "Krystal.Web/Css/Scrollbars/Specified/ScrollbarColor.hpp",
-    "Krystal.Web/Css/Scrollbars/Specified/ScrollbarWidth.hpp",
-    "Krystal.Web/Css/ScrollSnap/Specified/ScrollMargin.hpp",
-    "Krystal.Web/Css/ScrollSnap/Specified/ScrollPadding.hpp",
-    "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapAlign.hpp",
-    "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapStop.hpp",
-    "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapType.hpp",
-    "Krystal.Web/Css/Shapes/ShapesParsing.hpp",
-    "Krystal.Web/Css/FillStroke/Specified/FillRule.hpp",
-    "Krystal.Web/Css/Shapes/Specified/ShapeImageThreshold.hpp",
-    "Krystal.Web/Css/Shapes/Specified/ShapeMargin.hpp",
-    "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp",
-    "Krystal.Web/Css/Sizing/Specified/AspectRatio.hpp",
-    "Krystal.Web/Css/Sizing/Specified/BoxSizing.hpp",
-    "Krystal.Web/Css/Sizing/Specified/ContainIntrinsicSize.hpp",
-    "Krystal.Web/Css/Sizing/Specified/MaximumSize.hpp",
-    "Krystal.Web/Css/Sizing/Specified/MinimumSize.hpp",
-    "Krystal.Web/Css/Sizing/Specified/PreferredSize.hpp",
-    "Krystal.Web/Css/Speech/Specified/SpeakAs.hpp",
-    "Krystal.Web/Css/SVG/Specified/ColorInterpolation.hpp",
-    "Krystal.Web/Css/UI/Specified/PointerEvents.hpp",
-    "Krystal.Web/Css/SVG/Specified/ShapeRendering.hpp",
-    "Krystal.Web/Css/SVG/Specified/SVGCenterCoordinateComponent.hpp",
-    "Krystal.Web/Css/SVG/Specified/SVGCoordinateComponent.hpp",
-    "Krystal.Web/Css/SVG/Specified/SVGMarkerResource.hpp",
-    "Krystal.Web/Css/FillStroke/Specified/SVGPaint.hpp",
-    "Krystal.Web/Css/Forms/Specified/FieldSizing.hpp",
-    "Krystal.Web/Css/Forms/Specified/InputSecurity.hpp",
-    "Krystal.Web/Css/SVG/Specified/PaintOrder.hpp",
-    "Krystal.Web/Css/SVG/Specified/SVGPathData.hpp",
-    "Krystal.Web/Css/SVG/Specified/SVGRadius.hpp",
-    "Krystal.Web/Css/SVG/Specified/SVGRadiusComponent.hpp",
-    "Krystal.Web/Css/SVG/Specified/TextAnchor.hpp",
-    "Krystal.Web/Css/SVG/Specified/TextRendering.hpp",
-    "Krystal.Web/Css/SVG/Specified/VectorEffect.hpp",
-    "Krystal.Web/Css/SVG/SVGParsing.hpp",
-    "Krystal.Web/Css/Syntax/TokenRange.hpp",
-    "Krystal.Web/Css/Tables/Specified/BorderCollapse.hpp",
-    "Krystal.Web/Css/Tables/Specified/BorderSpacing.hpp",
-    "Krystal.Web/Css/Tables/Specified/CaptionSide.hpp",
-    "Krystal.Web/Css/Tables/Specified/EmptyCells.hpp",
-    "Krystal.Web/Css/Tables/Specified/TableLayout.hpp",
-    "Krystal.Web/Css/Text/Specified/ContentLanguage.hpp",
-    "Krystal.Web/Css/Text/Specified/HangingPunctuation.hpp",
-    "Krystal.Web/Css/Text/Specified/HyphenateCharacter.hpp",
-    "Krystal.Web/Css/Text/Specified/HyphenateLimitChars.hpp",
-    "Krystal.Web/Css/Text/Specified/HyphenateLimitLines.hpp",
-    "Krystal.Web/Css/Text/Specified/Hyphens.hpp",
-    "Krystal.Web/Css/Text/Specified/LetterSpacing.hpp",
-    "Krystal.Web/Css/Text/Specified/LineBreak.hpp",
-    "Krystal.Web/Css/Text/Specified/OverflowWrap.hpp",
-    "Krystal.Web/Css/Text/Specified/TabSize.hpp",
-    "Krystal.Web/Css/Text/Specified/TextAlign.hpp",
-    "Krystal.Web/Css/Text/Specified/TextAlignLast.hpp",
-    "Krystal.Web/Css/Text/Specified/TextAutospace.hpp",
-    "Krystal.Web/Css/Text/Specified/TextGroupAlign.hpp",
-    "Krystal.Web/Css/Text/Specified/TextIndent.hpp",
-    "Krystal.Web/Css/Text/Specified/TextJustify.hpp",
-    "Krystal.Web/Css/Text/Specified/TextSecurity.hpp",
-    "Krystal.Web/Css/Text/Specified/TextSpacingTrim.hpp",
-    "Krystal.Web/Css/Text/Specified/TextTransform.hpp",
-    "Krystal.Web/Css/Text/Specified/TextWrapMode.hpp",
-    "Krystal.Web/Css/Text/Specified/TextWrapStyle.hpp",
-    "Krystal.Web/Css/Text/Specified/WhiteSpaceCollapse.hpp",
-    "Krystal.Web/Css/Text/Specified/WordBreak.hpp",
-    "Krystal.Web/Css/Text/Specified/WordSpacing.hpp",
-    "Krystal.Web/Css/Text/TextParsing.hpp",
-    "Krystal.Web/Css/TextDecoration/Specified/TextDecorationLine.hpp",
-    "Krystal.Web/Css/TextDecoration/Specified/TextDecorationSkipInk.hpp",
-    "Krystal.Web/Css/TextDecoration/Specified/TextDecorationStyle.hpp",
-    "Krystal.Web/Css/TextDecoration/Specified/TextDecorationThickness.hpp",
-    "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisPosition.hpp",
-    "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp",
-    "Krystal.Web/Css/TextDecoration/Specified/TextShadow.hpp",
-    "Krystal.Web/Css/TextDecoration/Specified/TextUnderlineOffset.hpp",
-    "Krystal.Web/Css/TextDecoration/Specified/TextUnderlinePosition.hpp",
-    "Krystal.Web/Css/TextDecoration/TextDecorationParsing.hpp",
-    "Krystal.Web/Css/Transforms/Specified/BackfaceVisibility.hpp",
-    "Krystal.Web/Css/Transforms/Specified/Perspective.hpp",
-    "Krystal.Web/Css/Transforms/Specified/PerspectiveOrigin.hpp",
-    "Krystal.Web/Css/Transforms/Specified/Rotate.hpp",
-    "Krystal.Web/Css/Transforms/Specified/Scale.hpp",
-    "Krystal.Web/Css/Transforms/Specified/Transform.hpp",
-    "Krystal.Web/Css/Transforms/Specified/TransformBox.hpp",
-    "Krystal.Web/Css/Transforms/Specified/TransformOrigin.hpp",
-    "Krystal.Web/Css/Transforms/Specified/TransformStyle.hpp",
-    "Krystal.Web/Css/Transforms/Specified/Translate.hpp",
-    "Krystal.Web/Css/Transforms/TransformsParsing.hpp",
-    "Krystal.Web/Css/Transitions/Specified/SingleTransitionBehavior.hpp",
-    "Krystal.Web/Css/Transitions/Specified/SingleTransitionDelay.hpp",
-    "Krystal.Web/Css/Transitions/Specified/SingleTransitionDuration.hpp",
-    "Krystal.Web/Css/Transitions/Specified/SingleTransitionProperty.hpp",
-    "Krystal.Web/Css/Transitions/TransitionsParsing.hpp",
-    "Krystal.Web/Css/UI/Specified/AccentColor.hpp",
-    "Krystal.Web/Css/UI/Specified/CaretColor.hpp",
-    "Krystal.Web/Css/UI/Specified/Appearance.hpp",
-    "Krystal.Web/Css/UI/Specified/Cursor.hpp",
-    "Krystal.Web/Css/UI/Specified/OutlineStyle.hpp",
-    "Krystal.Web/Css/UI/Specified/Resize.hpp",
-    "Krystal.Web/Css/UI/Specified/UserDrag.hpp",
-    "Krystal.Web/Css/UI/Specified/UserModify.hpp",
-    "Krystal.Web/Css/UI/Specified/UserSelect.hpp",
-    "Krystal.Web/Css/Values/Parsing/Ident.hpp",
-    "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp",
-    "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp",
-    "Krystal.Web/Css/Values/Specified/Position.hpp",
-    "Krystal.Web/Css/Values/Traits/Parse.hpp",
-    "Krystal.Web/Css/Viewport/Specified/Zoom.hpp",
-    "Krystal.Web/Css/WillChange/Specified/WillChange.hpp",
-    "Krystal.Web/Css/WritingModes/Specified/Direction.hpp",
-    "Krystal.Web/Css/WritingModes/Specified/TextCombineUpright.hpp",
-    "Krystal.Web/Css/WritingModes/Specified/TextOrientation.hpp",
-    "Krystal.Web/Css/WritingModes/Specified/UnicodeBidi.hpp",
-    "Krystal.Web/Css/WritingModes/Specified/WritingMode.hpp",
-    "Krystal.Web/Css/WritingModes/WritingModesParsing.hpp",
+    "Krystal.Web/CSS/Align/AlignParsing.hpp",
+    "Krystal.Web/CSS/Align/Specified/AlignContent.hpp",
+    "Krystal.Web/CSS/Align/Specified/AlignItems.hpp",
+    "Krystal.Web/CSS/Align/Specified/AlignSelf.hpp",
+    "Krystal.Web/CSS/Gaps/Specified/GapGutter.hpp",
+    "Krystal.Web/CSS/Align/Specified/JustifyContent.hpp",
+    "Krystal.Web/CSS/Align/Specified/JustifyItems.hpp",
+    "Krystal.Web/CSS/Align/Specified/JustifySelf.hpp",
+    "Krystal.Web/CSS/AnchorPosition/AnchorPositionParsing.hpp",
+    "Krystal.Web/CSS/AnchorPosition/Specified/AnchorName.hpp",
+    "Krystal.Web/CSS/AnchorPosition/Specified/AnchorScope.hpp",
+    "Krystal.Web/CSS/AnchorPosition/Specified/PositionAnchor.hpp",
+    "Krystal.Web/CSS/AnchorPosition/Specified/PositionArea.hpp",
+    "Krystal.Web/CSS/AnchorPosition/Specified/PositionTryFallbacks.hpp",
+    "Krystal.Web/CSS/AnchorPosition/Specified/PositionTryOrder.hpp",
+    "Krystal.Web/CSS/AnchorPosition/Specified/PositionVisibility.hpp",
+    "Krystal.Web/CSS/Animations/AnimationsParsing.hpp",
+    "Krystal.Web/CSS/Animations/Specified/SingleAnimationComposition.hpp",
+    "Krystal.Web/CSS/Animations/Specified/SingleAnimationDelay.hpp",
+    "Krystal.Web/CSS/Animations/Specified/SingleAnimationDirection.hpp",
+    "Krystal.Web/CSS/Animations/Specified/SingleAnimationDuration.hpp",
+    "Krystal.Web/CSS/Animations/Specified/SingleAnimationFillMode.hpp",
+    "Krystal.Web/CSS/Animations/Specified/SingleAnimationIterationCount.hpp",
+    "Krystal.Web/CSS/Animations/Specified/SingleAnimationName.hpp",
+    "Krystal.Web/CSS/Animations/Specified/SingleAnimationPlayState.hpp",
+    "Krystal.Web/CSS/Animations/Specified/SingleAnimationTimeline.hpp",
+    "Krystal.Web/CSS/Backgrounds/BackgroundsParsing.hpp",
+    "Krystal.Web/CSS/Backgrounds/Specified/BackgroundAttachment.hpp",
+    "Krystal.Web/CSS/Backgrounds/Specified/BackgroundClip.hpp",
+    "Krystal.Web/CSS/Backgrounds/Specified/BackgroundOrigin.hpp",
+    "Krystal.Web/CSS/Backgrounds/Specified/BackgroundSize.hpp",
+    "Krystal.Web/CSS/Backgrounds/Specified/RepeatStyle.hpp",
+    "Krystal.Web/CSS/Borders/BordersParsing.hpp",
+    "Krystal.Web/CSS/Borders/Specified/BorderCornerRadius.hpp",
+    "Krystal.Web/CSS/Borders/Specified/BorderImageOutset.hpp",
+    "Krystal.Web/CSS/Borders/Specified/BorderImageRepeat.hpp",
+    "Krystal.Web/CSS/Borders/Specified/BorderImageSlice.hpp",
+    "Krystal.Web/CSS/Borders/Specified/BorderImageSource.hpp",
+    "Krystal.Web/CSS/Borders/Specified/BorderImageWidth.hpp",
+    "Krystal.Web/CSS/Borders/Specified/Types/BorderRadius.hpp",
+    "Krystal.Web/CSS/Borders/Specified/BorderStyle.hpp",
+    "Krystal.Web/CSS/Borders/Specified/BoxShadow.hpp",
+    "Krystal.Web/CSS/Borders/Specified/CornerShapeValue.hpp",
+    "Krystal.Web/CSS/Borders/Specified/LineWidth.hpp",
+    "Krystal.Web/CSS/Box/Specified/MarginEdge.hpp",
+    "Krystal.Web/CSS/Box/Specified/MarginTrim.hpp",
+    "Krystal.Web/CSS/Box/Specified/PaddingEdge.hpp",
+    "Krystal.Web/CSS/Break/BreakParsing.hpp",
+    "Krystal.Web/CSS/Break/Specified/BoxDecorationBreak.hpp",
+    "Krystal.Web/CSS/Break/Specified/BreakBetween.hpp",
+    "Krystal.Web/CSS/Break/Specified/BreakInside.hpp",
+    "Krystal.Web/CSS/Break/Specified/Orphans.hpp",
+    "Krystal.Web/CSS/Break/Specified/Widows.hpp",
+    "Krystal.Web/CSS/Color/ColorParsing.hpp",
+    "Krystal.Web/CSS/Color/Specified/Color.hpp",
+    "Krystal.Web/CSS/Color/Specified/Opacity.hpp",
+    "Krystal.Web/CSS/ColorAdjust/Specified/ColorScheme.hpp",
+    "Krystal.Web/CSS/ColorAdjust/Specified/PrintColorAdjust.hpp",
+    "Krystal.Web/CSS/ColorHDR/Specified/DynamicRangeLimit.hpp",
+    "Krystal.Web/CSS/Compositing/Specified/Isolation.hpp",
+    "Krystal.Web/CSS/Compositing/Specified/MixBlendMode.hpp",
+    "Krystal.Web/CSS/Contain/ContainParsing.hpp",
+    "Krystal.Web/CSS/Contain/Specified/Contain.hpp",
+    "Krystal.Web/CSS/Contain/Specified/ContainerName.hpp",
+    "Krystal.Web/CSS/Contain/Specified/ContainerType.hpp",
+    "Krystal.Web/CSS/Contain/Specified/ContentVisibility.hpp",
+    "Krystal.Web/CSS/Content/Specified/Content.hpp",
+    "Krystal.Web/CSS/Content/Specified/Quotes.hpp",
+    "Krystal.Web/CSS/CSS2/Specified/Clear.hpp",
+    "Krystal.Web/CSS/CSS2/Specified/Float.hpp",
+    "Krystal.Web/CSS/CSS2/Specified/ZIndex.hpp",
+    "Krystal.Web/CSS/Display/Specified/Display.hpp",
+    "Krystal.Web/CSS/Display/Specified/Order.hpp",
+    "Krystal.Web/CSS/Display/Specified/Visibility.hpp",
+    "Krystal.Web/CSS/Easing/EasingParsing.hpp",
+    "Krystal.Web/CSS/Easing/Specified/EasingFunction.hpp",
+    "Krystal.Web/CSS/FillStroke/Specified/StrokeDasharray.hpp",
+    "Krystal.Web/CSS/FillStroke/Specified/StrokeDashoffset.hpp",
+    "Krystal.Web/CSS/FillStroke/Specified/StrokeLinecap.hpp",
+    "Krystal.Web/CSS/FillStroke/Specified/StrokeLinejoin.hpp",
+    "Krystal.Web/CSS/FillStroke/Specified/StrokeMiterlimit.hpp",
+    "Krystal.Web/CSS/FillStroke/Specified/StrokeWidth.hpp",
+    "Krystal.Web/CSS/FilterEffects/FilterEffectsParsing.hpp",
+    "Krystal.Web/CSS/FilterEffects/Specified/Filter.hpp",
+    "Krystal.Web/CSS/Flexbox/FlexboxParsing.hpp",
+    "Krystal.Web/CSS/Flexbox/Specified/FlexBasis.hpp",
+    "Krystal.Web/CSS/Flexbox/Specified/FlexDirection.hpp",
+    "Krystal.Web/CSS/Flexbox/Specified/FlexGrow.hpp",
+    "Krystal.Web/CSS/Flexbox/Specified/FlexShrink.hpp",
+    "Krystal.Web/CSS/Flexbox/Specified/FlexWrap.hpp",
+    "Krystal.Web/CSS/Fonts/FontsParsing.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontFamily.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontFeatureSettings.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontKerning.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontOpticalSizing.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontPalette.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontSize.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontSizeAdjust.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontStyle.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontSynthesisSmallCaps.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontSynthesisStyle.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontSynthesisWeight.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontVariantAlternates.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontVariantCaps.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontVariantEastAsian.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontVariantEmoji.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontVariantLigatures.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontVariantNumeric.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontVariantPosition.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontVariationSettings.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontWeight.hpp",
+    "Krystal.Web/CSS/Fonts/Specified/FontWidth.hpp",
+    "Krystal.Web/CSS/Grid/GridParsing.hpp",
+    "Krystal.Web/CSS/Grid/Specified/GridAutoFlow.hpp",
+    "Krystal.Web/CSS/Grid/Specified/GridLine.hpp",
+    "Krystal.Web/CSS/Grid/Specified/GridTemplateAreas.hpp",
+    "Krystal.Web/CSS/Grid/Specified/GridTemplateList.hpp",
+    "Krystal.Web/CSS/Grid/Specified/GridTrackSizes.hpp",
+    "Krystal.Web/CSS/Grid/Specified/FitTolerance.hpp",
+    "Krystal.Web/CSS/Images/ImagesParsing.hpp",
+    "Krystal.Web/CSS/Images/Specified/ImageOrientation.hpp",
+    "Krystal.Web/CSS/Images/Specified/ImageOrNone.hpp",
+    "Krystal.Web/CSS/Images/Specified/ImageRendering.hpp",
+    "Krystal.Web/CSS/Images/Specified/ObjectFit.hpp",
+    "Krystal.Web/CSS/Images/Specified/ObjectPosition.hpp",
+    "Krystal.Web/CSS/Inline/InlineParsing.hpp",
+    "Krystal.Web/CSS/Inline/Specified/AlignmentBaseline.hpp",
+    "Krystal.Web/CSS/Inline/Specified/BaselineShift.hpp",
+    "Krystal.Web/CSS/Inline/Specified/DominantBaseline.hpp",
+    "Krystal.Web/CSS/Inline/Specified/InitialLetter.hpp",
+    "Krystal.Web/CSS/Inline/Specified/LineFitEdge.hpp",
+    "Krystal.Web/CSS/Inline/Specified/LineHeight.hpp",
+    "Krystal.Web/CSS/Inline/Specified/TextBoxEdge.hpp",
+    "Krystal.Web/CSS/Inline/Specified/TextBoxTrim.hpp",
+    "Krystal.Web/CSS/Inline/Specified/VerticalAlign.hpp",
+    "Krystal.Web/CSS/Lists/ListsParsing.hpp",
+    "Krystal.Web/CSS/Lists/Specified/CounterIncrement.hpp",
+    "Krystal.Web/CSS/Lists/Specified/CounterReset.hpp",
+    "Krystal.Web/CSS/Lists/Specified/CounterSet.hpp",
+    "Krystal.Web/CSS/Lists/Specified/ListStylePosition.hpp",
+    "Krystal.Web/CSS/Lists/Specified/ListStyleType.hpp",
+    "Krystal.Web/CSS/Masking/MaskingParsing.hpp",
+    "Krystal.Web/CSS/Masking/Specified/Clip.hpp",
+    "Krystal.Web/CSS/Masking/Specified/ClipPath.hpp",
+    "Krystal.Web/CSS/Masking/Specified/ClipRule.hpp",
+    "Krystal.Web/CSS/Masking/Specified/MaskBorderOutset.hpp",
+    "Krystal.Web/CSS/Masking/Specified/MaskBorderRepeat.hpp",
+    "Krystal.Web/CSS/Masking/Specified/MaskBorderSlice.hpp",
+    "Krystal.Web/CSS/Masking/Specified/MaskBorderSource.hpp",
+    "Krystal.Web/CSS/Masking/Specified/MaskBorderWidth.hpp",
+    "Krystal.Web/CSS/Masking/Specified/MaskClip.hpp",
+    "Krystal.Web/CSS/Masking/Specified/MaskComposite.hpp",
+    "Krystal.Web/CSS/Masking/Specified/MaskMode.hpp",
+    "Krystal.Web/CSS/Masking/Specified/MaskOrigin.hpp",
+    "Krystal.Web/CSS/Masking/Specified/MaskSize.hpp",
+    "Krystal.Web/CSS/Masking/Specified/MaskType.hpp",
+    "Krystal.Web/CSS/MathML/Specified/MathDepth.hpp",
+    "Krystal.Web/CSS/MathML/Specified/MathShift.hpp",
+    "Krystal.Web/CSS/MathML/Specified/MathStyle.hpp",
+    "Krystal.Web/CSS/Motion/MotionParsing.hpp",
+    "Krystal.Web/CSS/Motion/Specified/OffsetAnchor.hpp",
+    "Krystal.Web/CSS/Motion/Specified/OffsetDistance.hpp",
+    "Krystal.Web/CSS/Motion/Specified/OffsetPath.hpp",
+    "Krystal.Web/CSS/Motion/Specified/OffsetPosition.hpp",
+    "Krystal.Web/CSS/Motion/Specified/OffsetRotate.hpp",
+    "Krystal.Web/CSS/Multicol/MulticolParsing.hpp",
+    "Krystal.Web/CSS/Multicol/Specified/ColumnCount.hpp",
+    "Krystal.Web/CSS/Multicol/Specified/ColumnFill.hpp",
+    "Krystal.Web/CSS/Multicol/Specified/ColumnSpan.hpp",
+    "Krystal.Web/CSS/Multicol/Specified/ColumnWidth.hpp",
+    "Krystal.Web/CSS/Overflow/OverflowParsing.hpp",
+    "Krystal.Web/CSS/Overflow/Specified/BlockEllipsis.hpp",
+    "Krystal.Web/CSS/Overflow/Specified/MaxLines.hpp",
+    "Krystal.Web/CSS/Overflow/Specified/Overflow.hpp",
+    "Krystal.Web/CSS/Overflow/Specified/OverflowContinue.hpp",
+    "Krystal.Web/CSS/Overflow/Specified/ScrollbarGutter.hpp",
+    "Krystal.Web/CSS/Overflow/Specified/ScrollBehavior.hpp",
+    "Krystal.Web/CSS/Overflow/Specified/TextOverflow.hpp",
+    "Krystal.Web/CSS/Overscroll/Specified/OverscrollBehavior.hpp",
+    "Krystal.Web/CSS/PointerEvents/Specified/TouchAction.hpp",
+    "Krystal.Web/CSS/Position/Specified/InsetEdge.hpp",
+    "Krystal.Web/CSS/Position/Specified/Overlay.hpp",
+    "Krystal.Web/CSS/Position/Specified/PositionType.hpp",
+    "Krystal.Web/CSS/Rhythm/RhythmParsing.hpp",
+    "Krystal.Web/CSS/Rhythm/Specified/BlockStepAlign.hpp",
+    "Krystal.Web/CSS/Rhythm/Specified/BlockStepInsert.hpp",
+    "Krystal.Web/CSS/Rhythm/Specified/BlockStepRound.hpp",
+    "Krystal.Web/CSS/Rhythm/Specified/BlockStepSize.hpp",
+    "Krystal.Web/CSS/Ruby/Specified/RubyAlign.hpp",
+    "Krystal.Web/CSS/Ruby/Specified/RubyOverhang.hpp",
+    "Krystal.Web/CSS/Ruby/Specified/RubyPosition.hpp",
+    "Krystal.Web/CSS/ScrollAnchoring/Specified/OverflowAnchor.hpp",
+    "Krystal.Web/CSS/ScrollAnimations/ScrollAnimationsParsing.hpp",
+    "Krystal.Web/CSS/ScrollAnimations/Specified/ScrollTimelineAxis.hpp",
+    "Krystal.Web/CSS/ScrollAnimations/Specified/Types/SingleAnimationRange.hpp",
+    "Krystal.Web/CSS/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp",
+    "Krystal.Web/CSS/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp",
+    "Krystal.Web/CSS/ScrollAnimations/Specified/SingleScrollTimelineName.hpp",
+    "Krystal.Web/CSS/ScrollAnimations/Specified/SingleViewTimelineInset.hpp",
+    "Krystal.Web/CSS/ScrollAnimations/Specified/TimelineScope.hpp",
+    "Krystal.Web/CSS/ScrollAnimations/Specified/ViewTimelineInset.hpp",
+    "Krystal.Web/CSS/Scrollbars/Specified/ScrollbarColor.hpp",
+    "Krystal.Web/CSS/Scrollbars/Specified/ScrollbarWidth.hpp",
+    "Krystal.Web/CSS/ScrollSnap/Specified/ScrollMargin.hpp",
+    "Krystal.Web/CSS/ScrollSnap/Specified/ScrollPadding.hpp",
+    "Krystal.Web/CSS/ScrollSnap/Specified/ScrollSnapAlign.hpp",
+    "Krystal.Web/CSS/ScrollSnap/Specified/ScrollSnapStop.hpp",
+    "Krystal.Web/CSS/ScrollSnap/Specified/ScrollSnapType.hpp",
+    "Krystal.Web/CSS/Shapes/ShapesParsing.hpp",
+    "Krystal.Web/CSS/FillStroke/Specified/FillRule.hpp",
+    "Krystal.Web/CSS/Shapes/Specified/ShapeImageThreshold.hpp",
+    "Krystal.Web/CSS/Shapes/Specified/ShapeMargin.hpp",
+    "Krystal.Web/CSS/Shapes/Specified/ShapeOutside.hpp",
+    "Krystal.Web/CSS/Sizing/Specified/AspectRatio.hpp",
+    "Krystal.Web/CSS/Sizing/Specified/BoxSizing.hpp",
+    "Krystal.Web/CSS/Sizing/Specified/ContainIntrinsicSize.hpp",
+    "Krystal.Web/CSS/Sizing/Specified/MaximumSize.hpp",
+    "Krystal.Web/CSS/Sizing/Specified/MinimumSize.hpp",
+    "Krystal.Web/CSS/Sizing/Specified/PreferredSize.hpp",
+    "Krystal.Web/CSS/Speech/Specified/SpeakAs.hpp",
+    "Krystal.Web/CSS/SVG/Specified/ColorInterpolation.hpp",
+    "Krystal.Web/CSS/UI/Specified/PointerEvents.hpp",
+    "Krystal.Web/CSS/SVG/Specified/ShapeRendering.hpp",
+    "Krystal.Web/CSS/SVG/Specified/SVGCenterCoordinateComponent.hpp",
+    "Krystal.Web/CSS/SVG/Specified/SVGCoordinateComponent.hpp",
+    "Krystal.Web/CSS/SVG/Specified/SVGMarkerResource.hpp",
+    "Krystal.Web/CSS/FillStroke/Specified/SVGPaint.hpp",
+    "Krystal.Web/CSS/Forms/Specified/FieldSizing.hpp",
+    "Krystal.Web/CSS/Forms/Specified/InputSecurity.hpp",
+    "Krystal.Web/CSS/SVG/Specified/PaintOrder.hpp",
+    "Krystal.Web/CSS/SVG/Specified/SVGPathData.hpp",
+    "Krystal.Web/CSS/SVG/Specified/SVGRadius.hpp",
+    "Krystal.Web/CSS/SVG/Specified/SVGRadiusComponent.hpp",
+    "Krystal.Web/CSS/SVG/Specified/TextAnchor.hpp",
+    "Krystal.Web/CSS/SVG/Specified/TextRendering.hpp",
+    "Krystal.Web/CSS/SVG/Specified/VectorEffect.hpp",
+    "Krystal.Web/CSS/SVG/SVGParsing.hpp",
+    "Krystal.Web/CSS/Syntax/TokenRange.hpp",
+    "Krystal.Web/CSS/Tables/Specified/BorderCollapse.hpp",
+    "Krystal.Web/CSS/Tables/Specified/BorderSpacing.hpp",
+    "Krystal.Web/CSS/Tables/Specified/CaptionSide.hpp",
+    "Krystal.Web/CSS/Tables/Specified/EmptyCells.hpp",
+    "Krystal.Web/CSS/Tables/Specified/TableLayout.hpp",
+    "Krystal.Web/CSS/Text/Specified/ContentLanguage.hpp",
+    "Krystal.Web/CSS/Text/Specified/HangingPunctuation.hpp",
+    "Krystal.Web/CSS/Text/Specified/HyphenateCharacter.hpp",
+    "Krystal.Web/CSS/Text/Specified/HyphenateLimitChars.hpp",
+    "Krystal.Web/CSS/Text/Specified/HyphenateLimitLines.hpp",
+    "Krystal.Web/CSS/Text/Specified/Hyphens.hpp",
+    "Krystal.Web/CSS/Text/Specified/LetterSpacing.hpp",
+    "Krystal.Web/CSS/Text/Specified/LineBreak.hpp",
+    "Krystal.Web/CSS/Text/Specified/OverflowWrap.hpp",
+    "Krystal.Web/CSS/Text/Specified/TabSize.hpp",
+    "Krystal.Web/CSS/Text/Specified/TextAlign.hpp",
+    "Krystal.Web/CSS/Text/Specified/TextAlignLast.hpp",
+    "Krystal.Web/CSS/Text/Specified/TextAutospace.hpp",
+    "Krystal.Web/CSS/Text/Specified/TextGroupAlign.hpp",
+    "Krystal.Web/CSS/Text/Specified/TextIndent.hpp",
+    "Krystal.Web/CSS/Text/Specified/TextJustify.hpp",
+    "Krystal.Web/CSS/Text/Specified/TextSecurity.hpp",
+    "Krystal.Web/CSS/Text/Specified/TextSpacingTrim.hpp",
+    "Krystal.Web/CSS/Text/Specified/TextTransform.hpp",
+    "Krystal.Web/CSS/Text/Specified/TextWrapMode.hpp",
+    "Krystal.Web/CSS/Text/Specified/TextWrapStyle.hpp",
+    "Krystal.Web/CSS/Text/Specified/WhiteSpaceCollapse.hpp",
+    "Krystal.Web/CSS/Text/Specified/WordBreak.hpp",
+    "Krystal.Web/CSS/Text/Specified/WordSpacing.hpp",
+    "Krystal.Web/CSS/Text/TextParsing.hpp",
+    "Krystal.Web/CSS/TextDecoration/Specified/TextDecorationLine.hpp",
+    "Krystal.Web/CSS/TextDecoration/Specified/TextDecorationSkipInk.hpp",
+    "Krystal.Web/CSS/TextDecoration/Specified/TextDecorationStyle.hpp",
+    "Krystal.Web/CSS/TextDecoration/Specified/TextDecorationThickness.hpp",
+    "Krystal.Web/CSS/TextDecoration/Specified/TextEmphasisPosition.hpp",
+    "Krystal.Web/CSS/TextDecoration/Specified/TextEmphasisStyle.hpp",
+    "Krystal.Web/CSS/TextDecoration/Specified/TextShadow.hpp",
+    "Krystal.Web/CSS/TextDecoration/Specified/TextUnderlineOffset.hpp",
+    "Krystal.Web/CSS/TextDecoration/Specified/TextUnderlinePosition.hpp",
+    "Krystal.Web/CSS/TextDecoration/TextDecorationParsing.hpp",
+    "Krystal.Web/CSS/Transforms/Specified/BackfaceVisibility.hpp",
+    "Krystal.Web/CSS/Transforms/Specified/Perspective.hpp",
+    "Krystal.Web/CSS/Transforms/Specified/PerspectiveOrigin.hpp",
+    "Krystal.Web/CSS/Transforms/Specified/Rotate.hpp",
+    "Krystal.Web/CSS/Transforms/Specified/Scale.hpp",
+    "Krystal.Web/CSS/Transforms/Specified/Transform.hpp",
+    "Krystal.Web/CSS/Transforms/Specified/TransformBox.hpp",
+    "Krystal.Web/CSS/Transforms/Specified/TransformOrigin.hpp",
+    "Krystal.Web/CSS/Transforms/Specified/TransformStyle.hpp",
+    "Krystal.Web/CSS/Transforms/Specified/Translate.hpp",
+    "Krystal.Web/CSS/Transforms/TransformsParsing.hpp",
+    "Krystal.Web/CSS/Transitions/Specified/SingleTransitionBehavior.hpp",
+    "Krystal.Web/CSS/Transitions/Specified/SingleTransitionDelay.hpp",
+    "Krystal.Web/CSS/Transitions/Specified/SingleTransitionDuration.hpp",
+    "Krystal.Web/CSS/Transitions/Specified/SingleTransitionProperty.hpp",
+    "Krystal.Web/CSS/Transitions/TransitionsParsing.hpp",
+    "Krystal.Web/CSS/UI/Specified/AccentColor.hpp",
+    "Krystal.Web/CSS/UI/Specified/CaretColor.hpp",
+    "Krystal.Web/CSS/UI/Specified/Appearance.hpp",
+    "Krystal.Web/CSS/UI/Specified/Cursor.hpp",
+    "Krystal.Web/CSS/UI/Specified/OutlineStyle.hpp",
+    "Krystal.Web/CSS/UI/Specified/Resize.hpp",
+    "Krystal.Web/CSS/UI/Specified/UserDrag.hpp",
+    "Krystal.Web/CSS/UI/Specified/UserModify.hpp",
+    "Krystal.Web/CSS/UI/Specified/UserSelect.hpp",
+    "Krystal.Web/CSS/Values/Parsing/Ident.hpp",
+    "Krystal.Web/CSS/Values/Parsing/PropertyParserState.hpp",
+    "Krystal.Web/CSS/Values/Specified/Numbers/Number.hpp",
+    "Krystal.Web/CSS/Values/Specified/Position.hpp",
+    "Krystal.Web/CSS/Values/Traits/Parse.hpp",
+    "Krystal.Web/CSS/Viewport/Specified/Zoom.hpp",
+    "Krystal.Web/CSS/WillChange/Specified/WillChange.hpp",
+    "Krystal.Web/CSS/WritingModes/Specified/Direction.hpp",
+    "Krystal.Web/CSS/WritingModes/Specified/TextCombineUpright.hpp",
+    "Krystal.Web/CSS/WritingModes/Specified/TextOrientation.hpp",
+    "Krystal.Web/CSS/WritingModes/Specified/UnicodeBidi.hpp",
+    "Krystal.Web/CSS/WritingModes/Specified/WritingMode.hpp",
+    "Krystal.Web/CSS/WritingModes/WritingModesParsing.hpp",
 ]
 
 
@@ -3479,15 +3479,15 @@ class GeneratePropertyParsing:
         ]
 
     def _generate_keyword_properties_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/Properties/KeywordProperties.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("CSS/Properties/KeywordProperties.cpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Properties/PropertyParsing.hpp",
+                for_header="Krystal.Web/CSS/Properties/PropertyParsing.hpp",
                 headers=[
-                    "Krystal.Web/Css/Properties/PropertySpecified.hpp",
-                    "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp",
-                    "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp",
+                    "Krystal.Web/CSS/Properties/PropertySpecified.hpp",
+                    "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp",
+                    "Krystal.Web/CSS/Values/Keywords/KeywordVariant.hpp",
                 ],
             )
 
@@ -3510,15 +3510,15 @@ class GeneratePropertyParsing:
                             writer.write("return null;")
 
     def _generate_property_specified_hpp(self):
-        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/PropertySpecified.hpp"), "w") as output_file:
+        with open(self.generation_context.output_hpp_path("Krystal.Web/CSS/Properties/PropertySpecified.hpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/CSSOM/Property.hpp",
+                    "Krystal.Web/CSS/CSSOM/Property.hpp",
                     *PROPERTY_PARSER_HEADERS,
-                    "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp",
-                    "Krystal.Web/Css/Properties/PropertyId.hpp",
+                    "Krystal.Web/CSS/Variables/Specified/CustomProperty.hpp",
+                    "Krystal.Web/CSS/Properties/PropertyId.hpp",
                 ],
             )
 
@@ -3558,16 +3558,16 @@ class GeneratePropertyParsing:
                     writer.write("return property.Get<PropertySpecified<Id>>();")
 
     def _generate_property_specified_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/Properties/PropertySpecified.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("CSS/Properties/PropertySpecified.cpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Properties/PropertySpecified.hpp",
+                for_header="Krystal.Web/CSS/Properties/PropertySpecified.hpp",
                 headers=[
                     "Krystal.Core/Containers/Array.hpp",
-                    "Krystal.Web/Css/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp",
-                    "Krystal.Web/Css/CSSOM/PropertyValueVTableFor.hpp",
-                    "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp",
+                    "Krystal.Web/CSS/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp",
+                    "Krystal.Web/CSS/CSSOM/PropertyValueVTableFor.hpp",
+                    "Krystal.Web/CSS/Values/Specified/Numbers/NumberSerialisation.hpp",
                 ],
             )
 
@@ -3591,14 +3591,14 @@ class GeneratePropertyParsing:
                     writer.write("return *tables[ToUnderlying(id)];")
 
     def _generate_property_parsing_hpp(self):
-        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/PropertyParsing.hpp"), "w") as output_file:
+        with open(self.generation_context.output_hpp_path("Krystal.Web/CSS/Properties/PropertyParsing.hpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Css/CSSOM/Property.hpp",
-                    "Krystal.Web/Css/Values/Keywords/KeywordId.hpp",
+                    "Krystal.Web/CSS/Properties/PropertyId.hpp",
+                    "Krystal.Web/CSS/CSSOM/Property.hpp",
+                    "Krystal.Web/CSS/Values/Keywords/KeywordId.hpp",
                     "Krystal.Core/Types/Maybe.hpp",
                 ],
             )
@@ -3660,23 +3660,23 @@ class GeneratePropertyParsing:
                                 consumer.generate_export_declaration(to=writer)
 
     def _generate_property_parsing_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/Properties/PropertyParsing.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("CSS/Properties/PropertyParsing.cpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Properties/PropertyParsing.hpp",
+                for_header="Krystal.Web/CSS/Properties/PropertyParsing.hpp",
                 headers=[
-                    "Krystal.Web/Css/Syntax/ParserContext.hpp",
-                    "Krystal.Web/Css/CSSOM/ParserIdioms.hpp",
-                    "Krystal.Web/Css/Properties/PropertyParser.hpp",
-                    "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
-                    "Krystal.Web/Css/Properties/ShorthandResult.hpp",
+                    "Krystal.Web/CSS/Syntax/ParserContext.hpp",
+                    "Krystal.Web/CSS/CSSOM/ParserIdioms.hpp",
+                    "Krystal.Web/CSS/Properties/PropertyParser.hpp",
+                    "Krystal.Web/CSS/Properties/PropertyShorthandFunctions.hpp",
+                    "Krystal.Web/CSS/Properties/ShorthandResult.hpp",
                     *PROPERTY_PARSER_HEADERS,
-                    "Krystal.Web/Css/Properties/ShorthandParsing.hpp",
-                    "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp",
-                    "Krystal.Web/Css/Cascade/PropertyShorthand.hpp",
-                    "Krystal.Web/Css/Color/ColorType.hpp",
-                    "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp",
+                    "Krystal.Web/CSS/Properties/ShorthandParsing.hpp",
+                    "Krystal.Web/CSS/Values/Parsing/PropertyParserState.hpp",
+                    "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp",
+                    "Krystal.Web/CSS/Color/ColorType.hpp",
+                    "Krystal.Web/CSS/Values/Parsing/NumberParsing.hpp",
                 ],
             )
 
@@ -3908,14 +3908,14 @@ class GenerateDescriptors:
         return f"css::{function}" if function.startswith("Parse<") else f"parse_property::{function}"
 
     def _generate_descriptor_id_hpp(self):
-        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/DescriptorId.hpp"), "w") as output_file:
+        with open(self.generation_context.output_hpp_path("Krystal.Web/CSS/Properties/DescriptorId.hpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Core/Attributes.hpp",
                     "Krystal.Core/Numeric.hpp",
-                    "Krystal.Web/Css/CSSOM/CSSOMString.hpp",
+                    "Krystal.Web/CSS/CSSOM/CSSOMString.hpp",
                 ],
             )
             with writer.namespace(namespace="krys::web::css"):
@@ -3932,11 +3932,11 @@ class GenerateDescriptors:
                 writer.write("KRYS_NODISCARD CSSOMStringView ToString(DescriptorId id) noexcept;")
 
     def _generate_descriptor_id_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/Properties/DescriptorId.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("CSS/Properties/DescriptorId.cpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Properties/DescriptorId.hpp",
+                for_header="Krystal.Web/CSS/Properties/DescriptorId.hpp",
                 headers=[],
             )
             with writer.namespace(namespace="krys::web::css"):
@@ -3948,46 +3948,46 @@ class GenerateDescriptors:
                     writer.write("return {};")
 
     def _generate_descriptors_hpp(self):
-        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/Descriptors.hpp"), "w") as output_file:
+        with open(self.generation_context.output_hpp_path("Krystal.Web/CSS/Properties/Descriptors.hpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Core/Containers/SmallList.hpp",
                     "Krystal.Core/Types/Maybe.hpp",
-                    "Krystal.Web/Css/CounterStyles/CounterStylesParsing.hpp",
-                    "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSystemDescriptor.hpp",
-                    "Krystal.Web/Css/CounterStyles/Specified/CounterStyleRangeDescriptor.hpp",
-                    "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbols.hpp",
-                    "Krystal.Web/Css/CounterStyles/Specified/CounterStyleNegative.hpp",
-                    "Krystal.Web/Css/CounterStyles/Specified/CounterStylePad.hpp",
-                    "Krystal.Web/Css/CounterStyles/Specified/CounterStyleFallback.hpp",
-                    "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSpeakAs.hpp",
-                    "Krystal.Web/Css/CounterStyles/Specified/AdditiveSymbols.hpp",
-                    "Krystal.Web/Css/Fonts/FontsParsing.hpp",
-                    "Krystal.Web/Css/Fonts/Specified/FontDisplay.hpp",
-                    "Krystal.Web/Css/Fonts/Specified/FontFaceWeight.hpp",
-                    "Krystal.Web/Css/Fonts/Specified/FontFaceWidth.hpp",
-                    "Krystal.Web/Css/Fonts/Specified/FontFaceStyle.hpp",
-                    "Krystal.Web/Css/Fonts/Specified/FontSizeAdjustPercentage.hpp",
-                    "Krystal.Web/Css/Fonts/Specified/FontPaletteFamilies.hpp",
-                    "Krystal.Web/Css/Fonts/Specified/BasePalette.hpp",
-                    "Krystal.Web/Css/Fonts/Specified/FontFaceSources.hpp",
-                    "Krystal.Web/Css/Fonts/Specified/FontFamily.hpp",
-                    "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp",
-                    "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp",
-                    "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp",
-                    "Krystal.Web/Css/Fonts/Specified/FontWidth.hpp",
-                    "Krystal.Web/Css/Fonts/Specified/OverrideColors.hpp",
-                    "Krystal.Web/Css/Fonts/Specified/UnicodeRanges.hpp",
-                    "Krystal.Web/Css/PropertiesValuesApi/Specified/PropertySyntax.hpp",
-                    "Krystal.Web/Css/PropertiesValuesApi/Specified/PropertyInherits.hpp",
-                    "Krystal.Web/Css/Syntax/Parsing/Syntax.hpp",
-                    "Krystal.Web/Css/Syntax/TokenRange.hpp",
-                    "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp",
-                    "Krystal.Web/Css/Values/Traits/Parse.hpp",
-                    "Krystal.Web/Css/Properties/DescriptorId.hpp",
-                    "Krystal.Web/Css/CSSOM/RuleType.hpp",
+                    "Krystal.Web/CSS/CounterStyles/CounterStylesParsing.hpp",
+                    "Krystal.Web/CSS/CounterStyles/Specified/CounterStyleSystemDescriptor.hpp",
+                    "Krystal.Web/CSS/CounterStyles/Specified/CounterStyleRangeDescriptor.hpp",
+                    "Krystal.Web/CSS/CounterStyles/Specified/CounterStyleSymbols.hpp",
+                    "Krystal.Web/CSS/CounterStyles/Specified/CounterStyleNegative.hpp",
+                    "Krystal.Web/CSS/CounterStyles/Specified/CounterStylePad.hpp",
+                    "Krystal.Web/CSS/CounterStyles/Specified/CounterStyleFallback.hpp",
+                    "Krystal.Web/CSS/CounterStyles/Specified/CounterStyleSpeakAs.hpp",
+                    "Krystal.Web/CSS/CounterStyles/Specified/AdditiveSymbols.hpp",
+                    "Krystal.Web/CSS/Fonts/FontsParsing.hpp",
+                    "Krystal.Web/CSS/Fonts/Specified/FontDisplay.hpp",
+                    "Krystal.Web/CSS/Fonts/Specified/FontFaceWeight.hpp",
+                    "Krystal.Web/CSS/Fonts/Specified/FontFaceWidth.hpp",
+                    "Krystal.Web/CSS/Fonts/Specified/FontFaceStyle.hpp",
+                    "Krystal.Web/CSS/Fonts/Specified/FontSizeAdjustPercentage.hpp",
+                    "Krystal.Web/CSS/Fonts/Specified/FontPaletteFamilies.hpp",
+                    "Krystal.Web/CSS/Fonts/Specified/BasePalette.hpp",
+                    "Krystal.Web/CSS/Fonts/Specified/FontFaceSources.hpp",
+                    "Krystal.Web/CSS/Fonts/Specified/FontFamily.hpp",
+                    "Krystal.Web/CSS/Fonts/Specified/FontFeatureSettings.hpp",
+                    "Krystal.Web/CSS/Fonts/Specified/FontStyle.hpp",
+                    "Krystal.Web/CSS/Fonts/Specified/FontWeight.hpp",
+                    "Krystal.Web/CSS/Fonts/Specified/FontWidth.hpp",
+                    "Krystal.Web/CSS/Fonts/Specified/OverrideColors.hpp",
+                    "Krystal.Web/CSS/Fonts/Specified/UnicodeRanges.hpp",
+                    "Krystal.Web/CSS/PropertiesValuesApi/Specified/PropertySyntax.hpp",
+                    "Krystal.Web/CSS/PropertiesValuesApi/Specified/PropertyInherits.hpp",
+                    "Krystal.Web/CSS/Syntax/Parsing/Syntax.hpp",
+                    "Krystal.Web/CSS/Syntax/TokenRange.hpp",
+                    "Krystal.Web/CSS/Values/Parsing/PropertyParserState.hpp",
+                    "Krystal.Web/CSS/Values/Traits/Parse.hpp",
+                    "Krystal.Web/CSS/Properties/DescriptorId.hpp",
+                    "Krystal.Web/CSS/CSSOM/RuleType.hpp",
                 ],
             )
             with writer.namespace(namespace="krys::web::css::specified"):
@@ -4024,15 +4024,15 @@ class GenerateDescriptors:
                     writer.newline()
 
     def _generate_descriptors_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/Properties/Descriptors.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("CSS/Properties/Descriptors.cpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Properties/Descriptors.hpp",
+                for_header="Krystal.Web/CSS/Properties/Descriptors.hpp",
                 headers=[
                     "Krystal.Core/Strings/ASCII.hpp",
-                    "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp",
-                    "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp",
+                    "Krystal.Web/CSS/Values/Parsing/NumberParsing.hpp",
+                    "Krystal.Web/CSS/Values/Parsing/PropertyParserState.hpp",
                 ],
             )
             with writer.namespace(namespace="krys::web::css::specified"):
@@ -4088,14 +4088,14 @@ class GeneratePropertyShorthandFunctions:
 
     def _generate_style_property_shorthand_functions_hpp(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/CSS/Properties/PropertyShorthandFunctions.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/Properties/PropertyId.hpp",
+                    "Krystal.Web/CSS/Properties/PropertyId.hpp",
                     "Krystal.Core/Attributes.hpp",
                     "Krystal.Core/Numeric.hpp",
                 ],
@@ -4132,13 +4132,13 @@ class GeneratePropertyShorthandFunctions:
         return max(counts.values())
 
     def _generate_style_property_shorthand_functions_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/Properties/PropertyShorthandFunctions.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("CSS/Properties/PropertyShorthandFunctions.cpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
+                for_header="Krystal.Web/CSS/Properties/PropertyShorthandFunctions.hpp",
                 headers=[
-                    "Krystal.Web/Css/Cascade/PropertyShorthand.hpp",
+                    "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp",
                     "Krystal.Core/Containers/Array.hpp",
                 ],
             )
@@ -4244,7 +4244,7 @@ class GeneratePropertyShorthandFunctions:
                     to.write("return {};")
 
 
-# Generates `Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghandTraits.hpp`.
+# Generates `Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghandTraits.hpp`.
 class GenerateStyleBuilderLonghandTraits:
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
@@ -4255,20 +4255,20 @@ class GenerateStyleBuilderLonghandTraits:
 
     def generate(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghandTraits.hpp"), "w"
+            self.generation_context.output_hpp_path("Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghandTraits.hpp"), "w"
         ) as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/Cascade/Builder/StyleBuilderCustom.hpp",
-                    "Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghands.hpp",
-                    "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp",
-                    "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp",
-                    "Krystal.Web/Css/Properties/Computed/InitialValues.hpp",
-                    "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp",
-                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp",
+                    "Krystal.Web/CSS/Cascade/Builder/StyleBuilderCustom.hpp",
+                    "Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghands.hpp",
+                    "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp",
+                    "Krystal.Web/CSS/Cascade/Builder/StyleBuilderStateInlines.hpp",
+                    "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp",
+                    "Krystal.Web/CSS/Properties/PropertyId.hpp",
+                    "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp",
+                    "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp",
                 ],
             )
 
@@ -4335,7 +4335,7 @@ class GenerateStyleBuilderLonghandTraits:
         return base, members
 
 
-# Generates `Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.cpp`.
+# Generates `CSS/CSSOM/Extractor/ComputedStyleExtractorGenerated.cpp`.
 class GenerateStyleExtractorGenerated:
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
@@ -4516,21 +4516,21 @@ class GenerateStyleExtractorGenerated:
         )
 
     def generate_style_extractor_generated_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("CSS/CSSOM/Extractor/ComputedStyleExtractorGenerated.cpp"), "w") as output_file:
             writer = Writer(output_file)
 
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.hpp",
+                for_header="Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractorGenerated.hpp",
                 headers=[
-                    "Krystal.Web/Css/CSSOM/Property.hpp",
-                    "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Css/Properties/PropertyQueries.hpp",
-                    "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
+                    "Krystal.Web/CSS/CSSOM/Property.hpp",
+                    "Krystal.Web/CSS/Properties/PropertyId.hpp",
+                    "Krystal.Web/CSS/Properties/PropertyQueries.hpp",
+                    "Krystal.Web/CSS/Properties/PropertyShorthandFunctions.hpp",
                     "Krystal.Colour/ColourSerialisation.hpp",
-                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp",
-                    "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorCustom.hpp",
-                    "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorState.hpp",
+                    "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp",
+                    "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractorCustom.hpp",
+                    "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractorState.hpp",
                 ],
             )
 
@@ -4561,7 +4561,7 @@ class GenerateStyleInterpolationWrapperMap:
 
     def generate_css_property_animation_wrapper_map_h(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Css/Values/Interpolation/InterpolationWrapperMap.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/CSS/Values/Interpolation/InterpolationWrapperMap.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
@@ -4569,7 +4569,7 @@ class GenerateStyleInterpolationWrapperMap:
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/Properties/PropertyId.hpp",
+                    "Krystal.Web/CSS/Properties/PropertyId.hpp",
                     "Krystal.Core/Containers/Array.hpp",
                     "Krystal.Core/Memory/NeverDestroyed.hpp",
                 ],
@@ -4580,20 +4580,20 @@ class GenerateStyleInterpolationWrapperMap:
                 self._generate_css_property_animation_wrapper_map_h_wrapper_map_declaration(to=writer)
 
     def generate_css_property_animation_wrapper_map_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/Values/Interpolation/InterpolationWrapperMap.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("CSS/Values/Interpolation/InterpolationWrapperMap.cpp"), "w") as output_file:
             writer = Writer(output_file)
 
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Values/Interpolation/InterpolationWrapperMap.hpp",
+                for_header="Krystal.Web/CSS/Values/Interpolation/InterpolationWrapperMap.hpp",
                 headers=[
-                    "Krystal.Web/Css/Cascade/PropertyShorthand.hpp",
+                    "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp",
                     "Krystal.Core/Containers/List.hpp",
                 ],
             )
 
             writer.write("#define KRYS_STYLE_INTERPOLATION_GENERATED_INCLUDE_TRAP 1")
-            writer.write('#include "Krystal.Web/Css/Values/Interpolation/InterpolationWrappers.hpp"')
+            writer.write('#include "Krystal.Web/CSS/Values/Interpolation/InterpolationWrappers.hpp"')
             writer.write("#undef KRYS_STYLE_INTERPOLATION_GENERATED_INCLUDE_TRAP")
 
             with writer.namespace(namespace="krys::web::css::lerp"):
@@ -4869,7 +4869,7 @@ class GenerateComputedStyleStorage:
                 "uint8",
                 "PseudoElementType",
                 "0",
-                "Krystal.Web/Css/Pseudo/PseudoElementType.hpp",
+                "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp",
                 "EnumBitWidth<css::PseudoElementType> + 1",
                 True,
             ),
@@ -4878,7 +4878,7 @@ class GenerateComputedStyleStorage:
                 "uint16",
                 "PseudoBits",
                 "0",
-                "Krystal.Web/Css/Pseudo/PseudoElementType.hpp",
+                "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp",
                 "ToUnderlying(MaxEnumValue(css::PseudoElementType {})) + 1",
                 True,
             ),
@@ -4897,7 +4897,7 @@ class GenerateComputedStyleStorage:
                 "uint8",
                 "CursorType",
                 "ToUnderlying(css::computed::InitialCursor().Predefined)",
-                "Krystal.Web/Css/UI/Computed/CursorType.hpp",
+                "Krystal.Web/CSS/UI/Computed/CursorType.hpp",
                 "EnumBitWidth<css::computed::CursorType>",
             ),
         ],
@@ -4909,7 +4909,7 @@ class GenerateComputedStyleStorage:
                 "DataRef<css::computed::CustomPropertyMap>",
                 "CustomProperties",
                 "css::computed::CustomPropertyMap::Create()",
-                "Krystal.Web/Css/Variables/Computed/CustomPropertyMap.hpp",
+                "Krystal.Web/CSS/Variables/Computed/CustomPropertyMap.hpp",
             ),
             ExtraMember(
                 "HashSet<CSSOMStringAtom>",
@@ -4919,7 +4919,7 @@ class GenerateComputedStyleStorage:
             ),
             ExtraMember("css::computed::ScrollTimelines", "ScrollTimelines", ""),
             ExtraMember("css::computed::ViewTimelines", "ViewTimelines", ""),
-            ExtraMember("CSSOMStringAtom", "PseudoElementNameArgument", "null", "Krystal.Web/Css/CSSOM/CSSOMString.hpp"),
+            ExtraMember("CSSOMStringAtom", "PseudoElementNameArgument", "null", "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"),
             ExtraMember("Maybe<size_t>", "UsedPositionOptionIndex", "null", "Krystal.Core/Types/Maybe.hpp"),
             # Raw `EnumSet<BoxAxis>`.
             ExtraMember("uint8", "AnchorFunctionScrollCompensatedAxes", "0", "Krystal.Core/Enum.hpp", 2),
@@ -4935,7 +4935,7 @@ class GenerateComputedStyleStorage:
                 "float",
                 "UsedZoom",
                 "css::ToUsed<float>(css::computed::InitialZoom())",
-                "Krystal.Web/Css/Viewport/Computed/Zoom.hpp",
+                "Krystal.Web/CSS/Viewport/Computed/Zoom.hpp",
             ),
             ExtraMember("float", "DeviceScaleFactor", "1.0f", "Krystal.Core/Enum.hpp"),
             # The images of `cursor`, whose keyword is stored with the inherited flags.
@@ -4943,13 +4943,13 @@ class GenerateComputedStyleStorage:
                 "css::computed::Cursor::ImagesType",
                 "CursorImages",
                 "css::computed::InitialCursor().Images",
-                "Krystal.Web/Css/UI/Computed/Cursor.hpp",
+                "Krystal.Web/CSS/UI/Computed/Cursor.hpp",
             ),
             ExtraMember(
                 "DataRef<css::computed::CustomPropertyMap>",
                 "CustomProperties",
                 "css::computed::CustomPropertyMap::Create()",
-                "Krystal.Web/Css/Variables/Computed/CustomPropertyMap.hpp",
+                "Krystal.Web/CSS/Variables/Computed/CustomPropertyMap.hpp",
             ),
             ExtraMember("css::computed::TouchAction", "UsedTouchAction", "css::computed::InitialTouchAction()"),
             ExtraMember(
@@ -4963,7 +4963,7 @@ class GenerateComputedStyleStorage:
                 "uint8",
                 "UsedContentVisibility",
                 "ToUnderlying(css::computed::ContentVisibility::Visible)",
-                "Krystal.Web/Css/Contain/Computed/ContentVisibility.hpp",
+                "Krystal.Web/CSS/Contain/Computed/ContentVisibility.hpp",
                 "EnumBitWidth<css::computed::ContentVisibility>",
             ),
             ExtraMember("bool", "EffectiveInert", "false", "Krystal.Core/Enum.hpp", 1),
@@ -4989,36 +4989,36 @@ class GenerateComputedStyleStorage:
         "CornerShapes": (
             "RectCorners<css::computed::CornerShapeValue>",
             None,
-            "Krystal.Web/Css/Borders/Computed/CornerShapeValue.hpp",
+            "Krystal.Web/CSS/Borders/Computed/CornerShapeValue.hpp",
         ),
-        "Inset": ("css::computed::InsetBox", None, "Krystal.Web/Css/Position/Computed/Inset.hpp"),
-        "Margin": ("css::computed::MarginBox", None, "Krystal.Web/Css/Box/Computed/Margin.hpp"),
-        "Padding": ("css::computed::PaddingBox", None, "Krystal.Web/Css/Box/Computed/Padding.hpp"),
+        "Inset": ("css::computed::InsetBox", None, "Krystal.Web/CSS/Position/Computed/Inset.hpp"),
+        "Margin": ("css::computed::MarginBox", None, "Krystal.Web/CSS/Box/Computed/Margin.hpp"),
+        "Padding": ("css::computed::PaddingBox", None, "Krystal.Web/CSS/Box/Computed/Padding.hpp"),
         "Counters": ("css::computed::Counters", "css::computed::Counters {}", None),
-        "ScrollMargin": ("css::computed::ScrollMarginBox", None, "Krystal.Web/Css/ScrollSnap/Computed/ScrollMargin.hpp"),
-        "ScrollPadding": ("css::computed::ScrollPaddingBox", None, "Krystal.Web/Css/ScrollSnap/Computed/ScrollPadding.hpp"),
+        "ScrollMargin": ("css::computed::ScrollMarginBox", None, "Krystal.Web/CSS/ScrollSnap/Computed/ScrollMargin.hpp"),
+        "ScrollPadding": ("css::computed::ScrollPaddingBox", None, "Krystal.Web/CSS/ScrollSnap/Computed/ScrollPadding.hpp"),
         # Still written by hand.
         "BackdropFilter": (
             "DataRef<StyleBackdropFilterData>",
             "StyleBackdropFilterData::Create()",
-            "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackdropFilterData.hpp",
+            "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleBackdropFilterData.hpp",
         ),
-        "FontData": ("DataRef<StyleFontData>", "StyleFontData::Create()", "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFontData.hpp"),
-        "Grid": ("DataRef<StyleGridData>", "StyleGridData::Create()", "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleGridData.hpp"),
+        "FontData": ("DataRef<StyleFontData>", "StyleFontData::Create()", "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleFontData.hpp"),
+        "Grid": ("DataRef<StyleGridData>", "StyleGridData::Create()", "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleGridData.hpp"),
         "GridItem": (
             "DataRef<StyleGridItemData>",
             "StyleGridItemData::Create()",
-            "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleGridItemData.hpp",
+            "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleGridItemData.hpp",
         ),
         "MaskBorder": (
             "DataRef<StyleMaskBorderData>",
             "StyleMaskBorderData::Create()",
-            "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMaskBorderData.hpp",
+            "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleMaskBorderData.hpp",
         ),
         "BorderImage": (
             "DataRef<StyleBorderImageData>",
             "StyleBorderImageData::Create()",
-            "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBorderImageData.hpp",
+            "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleBorderImageData.hpp",
         ),
     }
 
@@ -5043,10 +5043,10 @@ class GenerateComputedStyleStorage:
         "web::TextRenderingMode": "Krystal.Web/Text/TextFlags.hpp",
         "web::OverflowAnchor": "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp",
         "web::OverscrollBehavior": "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp",
-        "css::computed::Length": "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp",
-        "css::computed::Number": "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp",
-        "css::computed::Percentage": "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp",
-        "css::computed::LengthPercentage": "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp",
+        "css::computed::Length": "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp",
+        "css::computed::Number": "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp",
+        "css::computed::Percentage": "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp",
+        "css::computed::LengthPercentage": "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp",
     }
 
     def __init__(self, generation_context: GenerationContext):
@@ -5059,11 +5059,11 @@ class GenerateComputedStyleStorage:
 
     @staticmethod
     def header_path(type_name: str):
-        return f"Krystal.Web/Css/Cascade/ComputedStyle/Storage/{type_name}.hpp"
+        return f"Krystal.Web/CSS/Cascade/ComputedStyle/Storage/{type_name}.hpp"
 
     @staticmethod
     def source_path(type_name: str):
-        return f"Css/Cascade/ComputedStyle/Storage/{type_name}.cpp"
+        return f"CSS/Cascade/ComputedStyle/Storage/{type_name}.cpp"
 
     def generate(self):
         nodes = self._find_generated_nodes(self.properties_and_descriptors.computed_style_storage_model, [])
@@ -5089,10 +5089,10 @@ class GenerateComputedStyleStorage:
 
     # The source of the operations on a whole style, which ComputedStyleProperties declares
     # (WHOLE_STYLE_OPERATIONS), from its root groups.
-    WHOLE_STYLE_SOURCE_PATH = "Css/Cascade/ComputedStyle/ComputedStyleProperties.cpp"
+    WHOLE_STYLE_SOURCE_PATH = "CSS/Cascade/ComputedStyle/ComputedStyleProperties.cpp"
 
     # The source of the generated `Inheritance` functions, which copy the inherited groups of a whole style.
-    INHERITANCE_SOURCE_PATH = "Css/Cascade/InheritanceGenerated.cpp"
+    INHERITANCE_SOURCE_PATH = "CSS/Cascade/InheritanceGenerated.cpp"
 
     WHOLE_STYLE_OPERATIONS = [
         ("/// @brief Whether every property and stored used value is the same, though the pseudo-element styles kept "
@@ -5148,8 +5148,8 @@ class GenerateComputedStyleStorage:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties.hpp",
-                headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp"],
+                for_header="Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties.hpp",
+                headers=["Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp"],
             )
             with writer.namespace(namespace="krys::web::css"):
                 with writer.function_block(signature="bool " + signature.format("operator==", "const ")):
@@ -5209,8 +5209,8 @@ class GenerateComputedStyleStorage:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Cascade/Inheritance.hpp",
-                headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"],
+                for_header="Krystal.Web/CSS/Cascade/Inheritance.hpp",
+                headers=["Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"],
             )
             with writer.namespace(namespace="krys::web::css"):
                 with writer.function_block(
@@ -5305,7 +5305,7 @@ class GenerateComputedStyleStorage:
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
                 for_header=self.header_path(type_name),
-                headers=["Krystal.Web/Css/CSS2/Used/ZIndex.hpp", "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"],
+                headers=["Krystal.Web/CSS/CSS2/Used/ZIndex.hpp", "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"],
             )
             with writer.namespace(namespace="krys::web"):
                 initialisers = [
@@ -5390,14 +5390,14 @@ class GenerateComputedStyleStorage:
         file_name = type_name[len(prefix):].split("<")[0] + ".hpp"
 
         matches = []
-        css_dir = os.path.join(self.INCLUDE_DIR, "Krystal.Web", "Css")
+        css_dir = os.path.join(self.INCLUDE_DIR, "Krystal.Web", "CSS")
         for directory, _, files in os.walk(css_dir):
             if os.path.basename(directory) == "Computed" and file_name in files:
                 matches.append(os.path.relpath(os.path.join(directory, file_name), self.INCLUDE_DIR).replace(os.sep, "/"))
         if not matches:
             matches = self._headers_defining(css_dir, type_name[len(prefix):].split("<")[0])
         if len(matches) != 1:
-            raise Exception(f"Expected one header for '{type_name}' in Css/*/Computed/, found {matches}.")
+            raise Exception(f"Expected one header for '{type_name}' in CSS/*/Computed/, found {matches}.")
 
         self._type_headers[type_name] = matches[0]
         return matches[0]
@@ -5416,7 +5416,7 @@ class GenerateComputedStyleStorage:
             raise Exception(f"Storage node '{child.name}' mixes inherited and non-inherited properties.")
         return inherited.pop()
 
-    # The Css/*/Computed/ headers that define (not just declare) `name` in css::computed, for types that share a
+    # The CSS/*/Computed/ headers that define (not just declare) `name` in css::computed, for types that share a
     # header named after another.
     def _headers_defining(self, css_dir: str, name: str):
         definition = re.compile(rf"^\s*(?:using\s+{name}\s*=|(?:struct|class|enum class)\s+{name}\b(?!\s*;))", re.M)
@@ -5609,7 +5609,7 @@ class GenerateComputedStyleStorage:
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
                 for_header=self.header_path(type_name),
-                headers=["Krystal.Web/Css/CSS2/Used/ZIndex.hpp", "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"]
+                headers=["Krystal.Web/CSS/CSS2/Used/ZIndex.hpp", "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"]
                 + (["Krystal.Core/Memory/NeverDestroyed.hpp"] if shares_defaults else []),
             )
 
@@ -5948,14 +5948,14 @@ class GenerateStyleComputedStyleProperties:
 
     def generate_style_computed_style_properties_h(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
 
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
-                headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase.hpp"],
+                headers=["Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase.hpp"],
             )
             with writer.namespace(namespace="krys::web::css"):
                 writer.write(f"class ComputedStyleProperties : public ComputedStyleBase {{")
@@ -6269,7 +6269,7 @@ class GenerateStyleComputedStyleProperties:
 
     def generate_style_computed_style_properties_getters_inlines_h(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersInlines.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties+GettersInlines.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
@@ -6283,7 +6283,7 @@ class GenerateStyleComputedStyleProperties:
             """)
 
             writer.includes(
-                headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustomInlines.hpp"],
+                headers=["Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustomInlines.hpp"],
             )
 
             with writer.namespace(namespace="krys::web::css"):
@@ -6605,7 +6605,7 @@ class GenerateStyleComputedStyleProperties:
 
     def generate_style_computed_style_properties_setters_inlines_h(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+SettersInlines.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties+SettersInlines.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
@@ -6620,7 +6620,7 @@ class GenerateStyleComputedStyleProperties:
 
             writer.includes(
                 headers=[
-                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+SettersCustomInlines.hpp",
+                    "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties+SettersCustomInlines.hpp",
                 ],
             )
 
@@ -6628,7 +6628,7 @@ class GenerateStyleComputedStyleProperties:
                 self._generate_setters_inlines_property_function_definitions(to=writer)
                 self._generate_setters_inlines_logical_property_function_definitions(to=writer)
 
-    # Generate Css/Properties/Computed/InitialValues.hpp
+    # Generate CSS/Properties/Computed/InitialValues.hpp
 
     def _generate_initial_inlines_function_definition(
         self,
@@ -6680,7 +6680,7 @@ class GenerateStyleComputedStyleProperties:
     @staticmethod
     def _header_defining_function(function_name: str):
         definition = re.compile(rf"^\s*(?:KRYS_NODISCARD\s+)?(?:constexpr|inline)[^;{{]*\b{function_name}\(\)\s*noexcept\s*$", re.M)
-        css_dir = os.path.join(GenerateComputedStyleStorage.INCLUDE_DIR, "Krystal.Web", "Css")
+        css_dir = os.path.join(GenerateComputedStyleStorage.INCLUDE_DIR, "Krystal.Web", "CSS")
         matches = []
         for directory, _, files in os.walk(css_dir):
             for file_name in files:
@@ -6710,13 +6710,13 @@ class GenerateStyleComputedStyleProperties:
                 headers.add(storage._header_for_type(property.initial_return_type))
 
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/Computed/InitialValues.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
-                headers=["Krystal.Core/Attributes.hpp", "Krystal.Web/Css/Values/Units/UnitConstant.hpp"]
+                headers=["Krystal.Core/Attributes.hpp", "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"]
                 + sorted(headers),
             )
             writer.write("// Each longhand's initial value, computed. Those that can't be generated from the declared initial")
@@ -6943,16 +6943,16 @@ class GenerateStyleChangedAnimatablePropertiesGenerated:
 
     def generate_style_changed_animatable_properties_generated_cpp(self):
         with open(
-            self.generation_context.output_cpp_path("Css/Transitions/ChangedAnimatablePropertiesGenerated.cpp"),
+            self.generation_context.output_cpp_path("CSS/Transitions/ChangedAnimatablePropertiesGenerated.cpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
 
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Transitions/ChangedAnimatablePropertiesGenerated.hpp",
+                for_header="Krystal.Web/CSS/Transitions/ChangedAnimatablePropertiesGenerated.hpp",
                 headers=[
-                    "Krystal.Web/Css/Transitions/ChangedAnimatablePropertiesCustom.hpp",
+                    "Krystal.Web/CSS/Transitions/ChangedAnimatablePropertiesCustom.hpp",
                 ],
             )
             with writer.namespace(namespace="krys::web::css"):

@@ -26,7 +26,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
-#include "Krystal.Web/Svg/Elements/SVGGradientElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGradientElement.hpp"
 
 namespace krys::web
 {

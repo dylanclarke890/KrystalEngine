@@ -32,7 +32,7 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
-#include "Krystal.Web/Html/Interaction/DragAndDrop/DragActions.hpp"
+#include "Krystal.Web/HTML/Interaction/DragAndDrop/DragActions.hpp"
 #include "Krystal.Web/Platform/Events/PlatformEvent.hpp"
 
 namespace krys::web

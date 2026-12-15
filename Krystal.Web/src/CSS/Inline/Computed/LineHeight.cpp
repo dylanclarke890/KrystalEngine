@@ -1,0 +1,106 @@
+﻿/*
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "Krystal.Web/CSS/Inline/Computed/LineHeight.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
+
+#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/CSS/Inline/Specified/LineHeight.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/LengthResolution.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
+
+namespace krys::web::css::traits
+{
+  computed::LineHeight ToComputed<computed::LineHeight>::operator()(const specified::LineHeight &value,
+                                                                    const StyleBuilderState &state) noexcept
+  {
+    auto conversionData = state.CssToLengthConversionData().CopyForLineHeight(state.TextZoomFactor());
+    auto fontSize = state.Style().GetFontDescription().UnzoomedComputedSize();
+    auto fixed = [](double length) -> computed::LineHeight
+    {
+      return computed::LineHeight::Fixed {ClampToRange<computed::LineHeight::Fixed::Range, float>(
+        length, MinValueForCssLength, MaxValueForCssLength)};
+    };
+
+    // Line-height percentages need to inherit as if they were Fixed pixel values. In the example:
+    // <div style="font-size: 10px; line-height: 150%;"><div style="font-size: 100px;"></div></div>
+    // the inner element should have line-height of 15px. However, in this example:
+    // <div style="font-size: 10px; line-height: 1.5;"><div style="font-size: 100px;"></div></div>
+    // the inner element should have a line-height of 150px. Therefore, we map percentages to Fixed
+    // values and raw numbers to percentages.
+    return krys::SwitchOn(
+      value, [](keywords::Normal keyword) -> computed::LineHeight { return keyword; },
+      [&](const specified::Number<NonNegative> &number) -> computed::LineHeight
+      {
+        return computed::LineHeight::Percentage {ClampToRange<computed::LineHeight::Percentage::Range, float>(
+          css::ToComputed(number, conversionData).Value * 100.0)};
+      },
+      [&](const specified::LengthPercentage<NonNegative> &length) -> computed::LineHeight
+      {
+        auto computed = computed::LineHeight {css::ToComputed(length, conversionData)};
+        return computed.SwitchOn(
+          [](keywords::Normal keyword) -> computed::LineHeight { return keyword; },
+          [&](const computed::LineHeight::Fixed &value) -> computed::LineHeight
+          { return fixed(value.UnresolvedValue()); },
+          [&](const computed::LineHeight::Percentage &percentage) -> computed::LineHeight
+          {
+            // FIXME: percentage should not be restricted to an integer here.
+            return fixed((fontSize * static_cast<int>(percentage.Value)) / 100.0);
+          },
+          [&](const computed::LineHeight::Calc &calc) -> computed::LineHeight
+          {
+            // The calc()'s lengths already have the text zoom, and the `zoom` property applies when it's
+            // used.
+            return fixed(
+              calc.Calculation().Evaluate(fontSize, ZoomFactor {1.0f, state.Style().DeviceScaleFactor()}));
+          });
+      });
+  }
+
+  bool Blend<computed::LineHeight>::CanBlend(const computed::LineHeight &a,
+                                             const computed::LineHeight &b) noexcept
+  {
+    return a.HasSameType(b) || (a.IsCalculated() && b.IsSpecified()) || (b.IsCalculated() && a.IsSpecified());
+  }
+
+  bool Blend<computed::LineHeight>::RequiresInterpolationForAccumulativeIteration(
+    const computed::LineHeight &a, const computed::LineHeight &b) noexcept
+  {
+    return !a.HasSameType(b) || a.IsCalculated() || b.IsCalculated();
+  }
+
+  computed::LineHeight Blend<computed::LineHeight>::operator()(const computed::LineHeight &a,
+                                                               const computed::LineHeight &b,
+                                                               const BlendingContext &context) noexcept
+  {
+    return BlendLengthPercentageOrKeyword(a, b, context);
+  }
+}

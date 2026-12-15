@@ -24,12 +24,12 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/SVGTextBoxPainter.hpp"
-#include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
-#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
-#include "Krystal.Web/Css/UI/Computed/UIQueries.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/Shadow.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
+#include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/CSS/UI/Computed/UIQueries.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"

@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Layout/FormattingContexts/Inline/InlineContentAligner.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 
 namespace krys::web::layout::tests

@@ -5,8 +5,8 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Web/Animation/Keyframes/KeyframeInterpolation.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
 #include <cmath>
 #include <limits>
 

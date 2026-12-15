@@ -21,10 +21,10 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextChunk.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
-#include "Krystal.Web/Svg/Elements/SVGTextContentElement.hpp"
-#include "Krystal.Web/Svg/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
+#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 #include <algorithm>
 #include <ranges>
 

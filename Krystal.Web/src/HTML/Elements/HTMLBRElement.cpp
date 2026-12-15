@@ -1,0 +1,76 @@
+﻿#include "Krystal.Web/HTML/Elements/HTMLBRElement.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
+#include "Krystal.Web/Infra/StringAlgorithms.hpp"
+#include "Krystal.Web/Rendering/RenderLineBreak.hpp"
+
+namespace krys::web
+{
+  HTMLBRElement::HTMLBRElement(Document &document) noexcept
+      : HTMLElement(document, html::HTMLElementInterface::BR)
+  {
+  }
+
+#pragma region HTMLBRElement (Obsolete methods)
+
+  DOMString HTMLBRElement::Clear() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"clear").value_or(u8"");
+  }
+
+  void HTMLBRElement::Clear(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"clear", krys::move(value));
+  }
+
+#pragma endregion
+
+  RenderPtr<RenderElement> HTMLBRElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
+  {
+    if (RenderElement::IsContentDataSupported(style.Content()))
+    {
+      return RenderElement::CreateFor(*this, krys::move(style));
+    }
+
+    return CreateRenderer<RenderLineBreak>(*this, krys::move(style));
+  }
+
+  bool HTMLBRElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
+                                                         const DOMStringAtom &namespaceURI) const noexcept
+  {
+    if (namespaceURI == null && (localName == u8"clear"))
+    {
+      return true;
+    }
+    return HTMLElement::HasPresentationalHintsForAttribute(localName, namespaceURI);
+  }
+
+  void HTMLBRElement::CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
+                                                             const DOMStringAtom &namespaceURI,
+                                                             DOMStringView value,
+                                                             css::MutableStyleProperties &style) noexcept
+  {
+    if (namespaceURI != null)
+    {
+      HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
+      return;
+    }
+    if (localName == u8"clear")
+    {
+      // An empty clear adds nothing; all means both, and anything else is tried as a clear value.
+      if (!value.empty())
+      {
+        if (infra::StringAlgorithms::ASCIICaseInsensitiveMatch(value, u8"all"))
+        {
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::Clear, css::KeywordId::Both);
+        }
+        else
+        {
+          AddPropertyToPresentationalHintStyle(style, css::PropertyId::Clear, value);
+        }
+      }
+      return;
+    }
+    HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
+  }
+}

@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
+#include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
 
 namespace krys::web::tests
 {

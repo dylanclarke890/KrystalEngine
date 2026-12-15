@@ -1,14 +1,14 @@
 ﻿#include "Krystal.Web/Rendering/Style/StyleCachedImage.hpp"
-#include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/CSS/Images/Specified/Image.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceRequest.hpp"
 #include "Krystal.Web/Rendering/ReferencedSVGResources.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
-#include "Krystal.Web/Svg/Graphics/SVGImage.hpp"
-#include "Krystal.Web/Svg/Graphics/SVGResourceImage.hpp"
-#include "Krystal.Web/Svg/SVGURIReference.hpp"
+#include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGResourceImage.hpp"
+#include "Krystal.Web/SVG/SVGURIReference.hpp"
 
 namespace krys::web
 {

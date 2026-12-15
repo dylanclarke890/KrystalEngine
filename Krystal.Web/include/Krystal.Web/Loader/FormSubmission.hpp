@@ -36,8 +36,8 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Net/Url.hpp"
-#include "Krystal.Web/Dom/Events/Event.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Events/Event.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
 
 namespace krys::web::html
 {

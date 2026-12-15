@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Dom/Nodes/Text.hpp"
+#include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Commands/CompositeEditCommand.hpp"
 
 namespace krys::web

@@ -32,7 +32,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
-#include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
+#include "Krystal.Web/CSS/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlFactory.hpp"
 #include "Krystal.Web/Graphics/Controls/PlatformControl.hpp"
 

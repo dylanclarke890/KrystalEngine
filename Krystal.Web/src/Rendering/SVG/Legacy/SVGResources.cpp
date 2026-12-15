@@ -19,11 +19,11 @@
 
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
-#include "Krystal.Web/Css/Masking/Computed/MaskingQueries.hpp"
-#include "Krystal.Web/Css/SVG/Computed/SVGQueries.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/SVGQueries.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
@@ -33,11 +33,11 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMasker.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
-#include "Krystal.Web/Svg/Elements/SVGFilterElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGGradientElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGMarkerElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGPatternElement.hpp"
-#include "Krystal.Web/Svg/SVGURIReference.hpp"
+#include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGradientElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGMarkerElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGPatternElement.hpp"
+#include "Krystal.Web/SVG/SVGURIReference.hpp"
 
 namespace krys::web
 {

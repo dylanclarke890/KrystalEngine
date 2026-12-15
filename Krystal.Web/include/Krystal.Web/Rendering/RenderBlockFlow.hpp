@@ -30,8 +30,8 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
-#include "Krystal.Web/Css/CSS2/Used/Clear.hpp"
+#include "Krystal.Web/CSS/CSS2/Computed/Clear.hpp"
+#include "Krystal.Web/CSS/CSS2/Used/Clear.hpp"
 #include "Krystal.Web/Rendering/FloatingObjects.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 

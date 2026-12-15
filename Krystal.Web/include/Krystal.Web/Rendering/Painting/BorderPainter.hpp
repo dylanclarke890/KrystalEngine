@@ -23,7 +23,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"

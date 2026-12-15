@@ -18,14 +18,14 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCycleSolver.hpp"
-#include "Krystal.Web/Svg/Elements/SVGElement.hpp"
-#include "Krystal.Web/Svg/SVGDocumentExtensions.hpp"
+#include "Krystal.Web/SVG/Elements/SVGElement.hpp"
+#include "Krystal.Web/SVG/SVGDocumentExtensions.hpp"
 
 namespace krys::web
 {

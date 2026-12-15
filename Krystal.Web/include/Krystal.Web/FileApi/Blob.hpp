@@ -42,7 +42,7 @@
 #include "Krystal.Core/Types/SharedBuffer.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Net/BlobData.hpp"
-#include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
+#include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/FileApi/BlobPropertyBag.hpp"
 
 namespace krys::web

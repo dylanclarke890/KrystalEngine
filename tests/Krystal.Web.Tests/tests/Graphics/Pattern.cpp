@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Graphics/Pattern.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
-#include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"

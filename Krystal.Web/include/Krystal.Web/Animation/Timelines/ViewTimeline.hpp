@@ -27,10 +27,10 @@
 
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/ViewTimelineOptions.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInset.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
-#include "Krystal.Web/Css/TypedOM/CSSNumericValue.hpp"
-#include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Computed/ViewTimelineInset.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
+#include "Krystal.Web/CSS/TypedOM/CSSNumericValue.hpp"
+#include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 
 namespace krys::web
 {

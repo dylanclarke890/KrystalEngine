@@ -21,12 +21,12 @@
  */
 
 #include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/Html/Elements/HTMLAnchorElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLAnchorElement.hpp"
 #include "Krystal.Web/Rendering/Painting/TextBoxPainter.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 

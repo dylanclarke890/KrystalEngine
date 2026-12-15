@@ -29,9 +29,9 @@
 
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
-#include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
-#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BorderRadius.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"

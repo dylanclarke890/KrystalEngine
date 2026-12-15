@@ -2,10 +2,10 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
-#include "Krystal.Web/Dom/Types/Promise.hpp"
+#include "Krystal.Web/DOM/Types/Promise.hpp"
 #include "Krystal.Web/FileApi/File.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include <chrono>
 #include <filesystem>
 #include <fstream>

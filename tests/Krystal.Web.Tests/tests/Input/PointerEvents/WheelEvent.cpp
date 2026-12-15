@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Input/PointerEvents/WheelEvent.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Dom/Events/EventNames.hpp"
+#include "Krystal.Web/DOM/Events/EventNames.hpp"
 
 namespace krys::web::pointer_events::tests
 {

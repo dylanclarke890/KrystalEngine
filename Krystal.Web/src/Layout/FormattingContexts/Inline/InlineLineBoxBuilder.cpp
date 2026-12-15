@@ -25,9 +25,9 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBoxBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Inline/Computed/TextEdge.hpp"
-#include "Krystal.Web/Css/Overflow/Computed/OverflowQueries.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/TextEdge.hpp"
+#include "Krystal.Web/CSS/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBoxVerticalAligner.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Ruby/RubyFormattingContext.hpp"

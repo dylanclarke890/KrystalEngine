@@ -5,7 +5,7 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include <algorithm>
 
 namespace krys::web::infra

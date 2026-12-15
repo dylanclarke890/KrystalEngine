@@ -1,0 +1,179 @@
+﻿/*
+ * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
+ * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "Krystal.Web/CSS/Transitions/TransitionsParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/CSS/Easing/Specified/EasingFunction.hpp"
+#include "Krystal.Web/CSS/Properties/ShorthandParsing.hpp"
+#include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
+#include "Krystal.Web/CSS/Syntax/TokenRange.hpp"
+#include "Krystal.Web/CSS/Transitions/Specified/SingleTransitionBehavior.hpp"
+#include "Krystal.Web/CSS/Transitions/Specified/SingleTransitionProperty.hpp"
+#include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/CSS/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/CSS/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/CSS/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/CSS/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/CSS/Values/Traits/Parse.hpp"
+#include <algorithm>
+
+namespace krys::web::css::parse_property
+{
+  Maybe<specified::SingleTransitionProperty>
+    ConsumeSingleTransitionPropertyOrNone(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    // This variant of <single-transition-property> is used for the slightly different
+    // parse rules used for the 'transition' shorthand which allows 'none':
+    //
+    // @grammar <single-transition-or-none> = [ none | <single-transition-property> ]
+    // @see https://drafts.csswg.org/css-transitions/#single-transition-property
+
+    if (ConsumeIdent<KeywordId::None>(tokens))
+    {
+      return specified::SingleTransitionProperty {keywords::None {}};
+    }
+
+    return Parse<specified::SingleTransitionProperty>(tokens, state);
+  }
+
+  Maybe<CommaSeparated<SmallList<specified::SingleTransitionProperty, 0>>>
+    ConsumeTransitionProperty(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    // @grammar <'transition-property'> = none | <single-transition-property>#
+    // @see https://drafts.csswg.org/css-transitions-1/#propdef-transition-property
+    if (ConsumeIdent<KeywordId::None>(tokens))
+    {
+      return CommaSeparated<SmallList<specified::SingleTransitionProperty, 0>> {
+        {specified::SingleTransitionProperty {keywords::None {}}}};
+    }
+    return Parse<CommaSeparated<SmallList<specified::SingleTransitionProperty, 0>>>(tokens, state);
+  }
+
+  bool ConsumeTransitionShorthand(TokenRange &tokens, PropertyParserState &state,
+                                  const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
+  {
+    // If there is more than one <single-transition> in the shorthand, and any of the transitions
+    // has none as the <single-transition-property>, then the declaration is invalid.
+    auto IsValidTransitionPropertyList = [](const Property &properties)
+    {
+      return properties.Id() != PropertyId::TransitionProperty || properties.ItemCount() < 2uz
+             || std::ranges::none_of(
+               properties.Items(), [](const Property &item) { return item.KeywordId() == KeywordId::None; });
+    };
+
+    auto ConsumeTransitionValueForShorthand = [&](PropertyId property) -> Maybe<Property>
+    {
+      switch (property)
+      {
+        case PropertyId::TransitionDelay:
+        {
+          return CreateItemProperty(property, Parse<specified::Time<>>(tokens, state));
+        }
+        case PropertyId::TransitionDuration:
+        {
+          return CreateItemProperty(property, Parse<specified::Time<NonNegative>>(tokens, state));
+        }
+        case PropertyId::TransitionProperty:
+        {
+          return CreateItemProperty(property, ConsumeSingleTransitionPropertyOrNone(tokens, state));
+        }
+        case PropertyId::TransitionTimingFunction:
+        {
+          return CreateItemProperty(property, Parse<specified::EasingFunction>(tokens, state));
+        }
+        case PropertyId::TransitionBehavior:
+        {
+          return CreateItemProperty(property, Parse<specified::SingleTransitionBehavior>(tokens, state));
+        }
+        default:
+        {
+          krys_debug_assert(false);
+          return null;
+        }
+      }
+    };
+
+    const size_t longhandCount = shorthand.Size();
+    const size_t maxLonghandCount = 11uz;
+    krys_debug_assert(longhandCount <= maxLonghandCount);
+
+    Array<Maybe<Property>, maxLonghandCount> longhands;
+    auto shorthandProperties = shorthand.Properties();
+
+    do
+    {
+      Array<bool, maxLonghandCount> parsedLonghand = {};
+      do
+      {
+        bool foundProperty = false;
+        for (size_t i = 0uz; i < longhandCount; ++i)
+        {
+          if (parsedLonghand[i])
+          {
+            continue;
+          }
+
+          if (auto value = ConsumeTransitionValueForShorthand(shorthandProperties[i]))
+          {
+            parsedLonghand[i] = true;
+            foundProperty = true;
+            AppendItems(longhands[i], krys::move(*value));
+            break;
+          }
+        }
+
+        if (!foundProperty)
+        {
+          return false;
+        }
+      } while (!tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Comma);
+
+      for (size_t i = 0uz; i < longhandCount; ++i)
+      {
+        if (!parsedLonghand[i])
+        {
+          AppendItems(longhands[i], CreateInitialItemProperty(shorthandProperties[i]));
+        }
+        parsedLonghand[i] = false;
+      }
+    } while (ConsumeComma(tokens));
+
+    for (size_t i = 0uz; i < longhandCount; ++i)
+    {
+      if (!IsValidTransitionPropertyList(*longhands[i]))
+      {
+        return false;
+      }
+    }
+
+    for (size_t i = 0uz; i < longhandCount; ++i)
+    {
+      result.Add(shorthandProperties[i], krys::move(longhands[i]));
+    }
+
+    return true;
+  }
+}

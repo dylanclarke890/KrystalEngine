@@ -23,10 +23,10 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
-#include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Fonts/CSSFontSelector.hpp"
+#include "Krystal.Web/CSS/Fonts/FontSizeFunctions.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorSVGTextBox.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
@@ -103,7 +103,8 @@ namespace krys::web
     }
   }
 
-  void RenderSVGInlineText::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
+  void RenderSVGInlineText::StyleDidChange(css::StyleDifference diff,
+                                           const css::ComputedStyle *oldStyle) noexcept
   {
     RenderText::StyleDidChange(diff, oldStyle);
     UpdateScaledFont();
@@ -274,7 +275,8 @@ namespace krys::web
   }
 
   bool RenderSVGInlineText::ComputeNewScaledFontForStyle(const RenderObject &renderer,
-                                                         const css::ComputedStyle &style, float &scalingFactor,
+                                                         const css::ComputedStyle &style,
+                                                         float &scalingFactor,
                                                          FontCascade &scaledFont) noexcept
   {
     // Alter font-size to the right on-screen value to avoid scaling the glyphs themselves, except when

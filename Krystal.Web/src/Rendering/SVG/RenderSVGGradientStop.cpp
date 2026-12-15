@@ -19,8 +19,8 @@
 
 #include "Krystal.Web/Rendering/SVG/RenderSVGGradientStop.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
-#include "Krystal.Web/Svg/Elements/SVGGradientElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGStopElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGradientElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGStopElement.hpp"
 
 namespace krys::web
 {

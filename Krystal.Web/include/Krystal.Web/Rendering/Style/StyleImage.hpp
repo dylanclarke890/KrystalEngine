@@ -5,7 +5,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Css/Values/Computed/Url.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Url.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 
 namespace krys::web::css

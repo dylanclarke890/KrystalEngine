@@ -4,7 +4,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/CSS/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
 
 namespace krys::web

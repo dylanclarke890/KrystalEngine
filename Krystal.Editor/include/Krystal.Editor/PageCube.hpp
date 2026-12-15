@@ -9,11 +9,11 @@
 #include "Krystal.Gfx/Device.hpp"
 #include "Krystal.Maths/Clipspace.hpp"
 #include "Krystal.Maths/Transform.hpp"
-#include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Html/Canvas/EngineTextureRenderingContext.hpp"
-#include "Krystal.Web/Html/Elements/HTMLCanvasElement.hpp"
+#include "Krystal.Web/DOM/Events/EventListenerHandle.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/HTML/Canvas/EngineTextureRenderingContext.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/Input/PointerEvents/PointerEvent.hpp"
 #include <cmath>
 #include <format>

@@ -2,7 +2,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
-#include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Input/UIEvents/CompositionEvent.hpp"
 #include "Krystal.Web/Input/UIEvents/InputEvent.hpp"

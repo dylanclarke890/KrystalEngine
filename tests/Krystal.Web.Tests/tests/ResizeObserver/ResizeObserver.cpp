@@ -2,13 +2,13 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
-#include "Krystal.Web/ResizeObserver/ResizeObserverEntry.hpp"
-#include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
-#include "Krystal.Web/Html/Window.hpp"
+#include "Krystal.Web/DOM/Events/EventListenerHandle.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/HTML/Window.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
+#include "Krystal.Web/ResizeObserver/ResizeObserverEntry.hpp"
 
 namespace krys::web::tests
 {

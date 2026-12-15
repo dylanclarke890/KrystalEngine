@@ -26,11 +26,11 @@
 #include "Krystal.Web/Editing/Commands/EditCommand.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Commands/CompositeEditCommand.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLTextFormControlElement.hpp"
 
 namespace krys::web
 {

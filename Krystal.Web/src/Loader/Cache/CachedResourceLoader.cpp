@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedCSSStyleSheet.hpp"
 #include "Krystal.Web/Loader/Cache/MemoryCache.hpp"
 #include "Krystal.Web/Loader/LoaderStrategy.hpp"
@@ -178,8 +178,8 @@ namespace krys::web
       if (auto *frame = Frame();
           frame && frame->GetWebClient().IsSVGImageWebClient() && !url.ProtocolIsData())
       {
-        return Unexpected<net::ResourceError>(net::ResourceError(utf8_string(ErrorDomainWebInternal), 0,
-                                                                 url, u8"Not allowed to request resource",
+        return Unexpected<net::ResourceError>(net::ResourceError(utf8_string(ErrorDomainWebInternal), 0, url,
+                                                                 u8"Not allowed to request resource",
                                                                  net::ResourceError::Type::AccessControl));
       }
     }

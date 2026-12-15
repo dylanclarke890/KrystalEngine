@@ -5,15 +5,15 @@
 #include "Krystal.Core/Types/SharedBuffer.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
 #include "Krystal.Text/Base64.hpp"
-#include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
+#include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/ImageFrame.hpp"
-#include "Krystal.Web/Html/Canvas/CanvasRenderingContext2D.hpp"
-#include "Krystal.Web/Html/Elements/HTMLCanvasElement.hpp"
-#include "Krystal.Web/Html/Elements/HTMLImageElement.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
-#include "Krystal.Web/Html/ImageData/ImageData.hpp"
-#include "Krystal.Web/Svg/Elements/SVGImageElement.hpp"
+#include "Krystal.Web/HTML/Canvas/CanvasRenderingContext2D.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/HTML/ImageData/ImageData.hpp"
+#include "Krystal.Web/SVG/Elements/SVGImageElement.hpp"
 #include <chrono>
 #include <string>
 

@@ -15,8 +15,8 @@
 #include "Krystal.Web/Graphics/Filters/FilterGeometry.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 #include "Krystal.Web/Graphics/Images/SourceImage.hpp"
-#include "Krystal.Web/Svg/SVGPreserveAspectRatioValue.hpp"
-#include "Krystal.Web/Svg/SVGUnitTypes.hpp"
+#include "Krystal.Web/SVG/SVGPreserveAspectRatioValue.hpp"
+#include "Krystal.Web/SVG/SVGUnitTypes.hpp"
 
 namespace krys::web
 {

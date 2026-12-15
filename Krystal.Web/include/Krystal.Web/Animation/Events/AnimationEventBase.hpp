@@ -28,7 +28,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Animation/Timing/WebAnimationTime.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Dom/Events/Event.hpp"
+#include "Krystal.Web/DOM/Events/Event.hpp"
 
 namespace krys::web
 {

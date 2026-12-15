@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Rendering/Style/StyleGeneratedImage.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Images/GeneratedImage.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include <algorithm>

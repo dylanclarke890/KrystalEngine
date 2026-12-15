@@ -34,7 +34,7 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Maths/Geometry/Point3.hpp"
-#include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
+#include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 
 namespace krys::web
 {

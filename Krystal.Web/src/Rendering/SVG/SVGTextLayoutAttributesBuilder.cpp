@@ -21,13 +21,13 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutAttributesBuilder.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
-#include "Krystal.Web/Svg/Elements/SVGTextPositioningElement.hpp"
-#include "Krystal.Web/Svg/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/Elements/SVGTextPositioningElement.hpp"
+#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 #include <algorithm>
 
 namespace krys::web

@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Input/Internals/ScrollLatchingController.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Platform/Events/PlatformWheelEvent.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"

@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
-#include "Krystal.Web/Css/Cascade/Inheritance.hpp"
-#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/Inheritance.hpp"
+#include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 
 namespace krys::web
 {

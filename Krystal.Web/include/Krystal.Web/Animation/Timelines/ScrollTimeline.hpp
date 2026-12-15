@@ -31,9 +31,9 @@
 #include "Krystal.Web/Animation/Timelines/AnimationTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollTimelineOptions.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Resolution/Styleable.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Computed/ScrollFunction.hpp"
+#include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/CSS/Resolution/Styleable.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Computed/ScrollFunction.hpp"
 
 namespace krys::web
 {

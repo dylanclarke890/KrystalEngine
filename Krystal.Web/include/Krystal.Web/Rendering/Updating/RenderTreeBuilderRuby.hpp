@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 
 namespace krys::web

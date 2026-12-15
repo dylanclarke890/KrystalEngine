@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
+#include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"

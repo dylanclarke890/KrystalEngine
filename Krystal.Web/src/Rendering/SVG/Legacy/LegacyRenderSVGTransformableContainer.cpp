@@ -21,10 +21,10 @@
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGTransformableContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
-#include "Krystal.Web/Svg/Elements/SVGGElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGGraphicsElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGUseElement.hpp"
-#include "Krystal.Web/Svg/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGUseElement.hpp"
+#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 
 namespace krys::web
 {

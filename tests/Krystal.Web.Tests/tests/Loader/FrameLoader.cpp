@@ -2,7 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
-#include "Krystal.Web/Html/Elements/HTMLFormElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLFormElement.hpp"
 #include "Krystal.Web/Loader/FrameLoadRequest.hpp"
 
 namespace krys::web::tests

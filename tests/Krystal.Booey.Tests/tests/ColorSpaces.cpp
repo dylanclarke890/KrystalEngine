@@ -5,10 +5,10 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.PAL/Display.hpp"
 #include "Krystal.PAL/Win32/DisplayColour.hpp"
-#include "Krystal.Web/Css/CSSOMView/MediaQueryList.hpp"
-#include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
-#include "Krystal.Web/Html/Window.hpp"
+#include "Krystal.Web/CSS/CSSOMView/MediaQueryList.hpp"
+#include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/HTML/Window.hpp"
 #include <chrono>
 #include <cstdlib>
 #include <string>

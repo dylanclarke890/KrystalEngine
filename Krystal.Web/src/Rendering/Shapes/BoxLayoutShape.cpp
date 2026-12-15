@@ -28,9 +28,9 @@
  */
 
 #include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
-#include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
-#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include <cmath>

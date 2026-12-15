@@ -3,7 +3,7 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Net/MimeType.hpp"
 #include "Krystal.Net/Url.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/FileApi/Blob.hpp"
 #include <random>
 

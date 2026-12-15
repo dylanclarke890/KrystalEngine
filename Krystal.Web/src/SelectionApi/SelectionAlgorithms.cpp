@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/SelectionApi/SelectionAlgorithms.hpp"
-#include "Krystal.Web/Dom/Events/Event.hpp"
-#include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
-#include "Krystal.Web/Dom/Events/EventNames.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/DOM/Events/Event.hpp"
+#include "Krystal.Web/DOM/Events/EventDispatcher.hpp"
+#include "Krystal.Web/DOM/Events/EventNames.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLTextFormControlElement.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/SelectionApi/Selection.hpp"
 
 namespace krys::web

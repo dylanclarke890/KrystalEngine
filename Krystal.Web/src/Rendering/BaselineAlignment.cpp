@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Rendering/BaselineAlignment.hpp"
-#include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Align/Used/SelfPosition.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 
 namespace krys::web

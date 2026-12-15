@@ -2,15 +2,15 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Web.Tests/Animation/AnimationTestUtils.hpp"
-#include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web/Animation/KeyframeAnimationOptions.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
-#include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
-#include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
-#include "Krystal.Web/Dom/Types/DOMHighResTimeStamp.hpp"
+#include "Krystal.Web/CSS/Animations/CSSAnimation.hpp"
+#include "Krystal.Web/CSS/TypedOM/CSSNumericFactory.hpp"
+#include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/DOM/Types/DOMHighResTimeStamp.hpp"
 
 namespace krys::web::tests
 {

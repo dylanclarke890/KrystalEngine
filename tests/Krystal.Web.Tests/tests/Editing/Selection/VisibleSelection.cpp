@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
+#include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Text.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Text.hpp"
 
 namespace krys::web::tests
 {

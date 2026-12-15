@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Accessibility/ARIAMixin.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
+#include "Krystal.Web/DOM/Nodes/DocumentFragment.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 
 namespace krys::web::ax::mixins::tests

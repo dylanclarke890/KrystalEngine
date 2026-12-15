@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Dom/Types/DOMHighResTimeStamp.hpp"
+#include "Krystal.Web/DOM/Types/DOMHighResTimeStamp.hpp"
 
 namespace krys::web
 {

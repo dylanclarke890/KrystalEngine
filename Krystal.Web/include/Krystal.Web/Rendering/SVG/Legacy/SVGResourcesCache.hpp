@@ -22,7 +22,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
+#include "Krystal.Web/CSS/Resolution/StyleDifference.hpp"
 
 namespace krys::web::css
 {

@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/BrokenImageIcon.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImageClient.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceClientWalker.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
@@ -9,8 +9,8 @@
 #include "Krystal.Web/Loader/Cache/MemoryCache.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Svg/Graphics/SVGImage.hpp"
-#include "Krystal.Web/Svg/Graphics/SVGImageCache.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImageCache.hpp"
 
 namespace krys::web
 {

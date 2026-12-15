@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResource.hpp"
-#include "Krystal.Web/Svg/SVGDocument.hpp"
+#include "Krystal.Web/SVG/SVGDocument.hpp"
 
 namespace krys::web
 {
