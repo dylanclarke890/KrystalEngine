@@ -52,7 +52,7 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Variables/PendingSubstitution.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
 #include <algorithm>

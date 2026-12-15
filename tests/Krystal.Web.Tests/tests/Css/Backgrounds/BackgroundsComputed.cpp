@@ -3,7 +3,7 @@
 #include "Krystal.Web/Css/Backgrounds/Computed/BackgroundLayers.hpp"
 #include "Krystal.Web/Css/Backgrounds/Computed/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 

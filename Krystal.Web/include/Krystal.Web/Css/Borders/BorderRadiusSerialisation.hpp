@@ -27,7 +27,7 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 

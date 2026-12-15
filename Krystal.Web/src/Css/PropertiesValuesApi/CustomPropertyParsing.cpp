@@ -42,7 +42,7 @@
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunction.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Transforms/TransformsParsing.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"

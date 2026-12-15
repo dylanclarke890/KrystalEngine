@@ -39,7 +39,7 @@
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
@@ -512,8 +512,7 @@ namespace krys::web::css::traits
       }
       if (horizontal && vertical)
       {
-        return SpaceSeparated<specified::Pair<HorizontalSide, VerticalSide>> {
-          *horizontal, *vertical};
+        return SpaceSeparated<specified::Pair<HorizontalSide, VerticalSide>> {*horizontal, *vertical};
       }
       return horizontal ? GradientLine {*horizontal} : GradientLine {*vertical};
     };

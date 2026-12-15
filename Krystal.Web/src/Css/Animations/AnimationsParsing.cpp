@@ -37,7 +37,7 @@
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Transitions/Specified/SingleTransitionBehavior.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"

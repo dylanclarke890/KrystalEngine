@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Web/Css/Grid/Specified/FitTolerance.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 

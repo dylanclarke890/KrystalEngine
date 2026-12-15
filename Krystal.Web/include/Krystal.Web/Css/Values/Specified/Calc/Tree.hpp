@@ -37,7 +37,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/CalcType.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Operator.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <tuple>
 

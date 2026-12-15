@@ -3392,9 +3392,8 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/UI/Specified/UserSelect.hpp",
     "Krystal.Web/Css/Values/Parsing/Ident.hpp",
     "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp",
-    "Krystal.Web/Css/Values/Specified/Number.hpp",
+    "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp",
     "Krystal.Web/Css/Values/Specified/Position.hpp",
-    "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp",
     "Krystal.Web/Css/Values/Traits/Parse.hpp",
     "Krystal.Web/Css/Viewport/Specified/Zoom.hpp",
     "Krystal.Web/Css/WillChange/Specified/WillChange.hpp",
@@ -3568,7 +3567,7 @@ class GeneratePropertyParsing:
                     "Krystal.Core/Containers/Array.hpp",
                     "Krystal.Web/Css/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp",
                     "Krystal.Web/Css/CSSOM/PropertyValueVTableFor.hpp",
-                    "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp",
+                    "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp",
                 ],
             )
 
@@ -5044,10 +5043,10 @@ class GenerateComputedStyleStorage:
         "web::TextRenderingMode": "Krystal.Web/Text/TextFlags.hpp",
         "web::OverflowAnchor": "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp",
         "web::OverscrollBehavior": "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp",
-        "css::computed::Length": "Krystal.Web/Css/Values/Computed/Number.hpp",
-        "css::computed::Number": "Krystal.Web/Css/Values/Computed/Number.hpp",
-        "css::computed::Percentage": "Krystal.Web/Css/Values/Computed/Number.hpp",
-        "css::computed::LengthPercentage": "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp",
+        "css::computed::Length": "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp",
+        "css::computed::Number": "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp",
+        "css::computed::Percentage": "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp",
+        "css::computed::LengthPercentage": "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp",
     }
 
     def __init__(self, generation_context: GenerationContext):

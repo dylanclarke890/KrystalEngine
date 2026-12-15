@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"

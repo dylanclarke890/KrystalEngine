@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Pair.hpp"
 #include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 

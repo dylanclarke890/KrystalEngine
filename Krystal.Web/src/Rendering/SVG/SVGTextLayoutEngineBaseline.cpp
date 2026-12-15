@@ -22,7 +22,7 @@
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutEngineBaseline.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextMetrics.hpp"

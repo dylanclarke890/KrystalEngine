@@ -34,7 +34,7 @@
 #include "Krystal.Web/Css/Images/Generic/Gradient.hpp"
 #include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
 #include "Krystal.Web/Css/Images/Specified/Gradient.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 

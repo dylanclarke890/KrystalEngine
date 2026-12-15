@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Function.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Shape.hpp"

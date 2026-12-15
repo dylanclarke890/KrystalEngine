@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"

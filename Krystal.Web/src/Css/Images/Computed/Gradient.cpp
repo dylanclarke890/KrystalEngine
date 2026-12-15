@@ -34,7 +34,7 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include <cmath>
 

@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Break/Computed/BreakInside.hpp"
 #include "Krystal.Web/Css/Break/Computed/Orphans.hpp"
 #include "Krystal.Web/Css/Break/Computed/Widows.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 

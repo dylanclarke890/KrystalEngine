@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Gaps/Specified/GapGutter.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {

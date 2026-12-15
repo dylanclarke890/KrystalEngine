@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumericVariant.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 

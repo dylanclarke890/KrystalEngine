@@ -28,9 +28,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/UI/Specified/Cursor.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
 

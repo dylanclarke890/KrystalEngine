@@ -29,7 +29,7 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorFunctions.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Executor.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"

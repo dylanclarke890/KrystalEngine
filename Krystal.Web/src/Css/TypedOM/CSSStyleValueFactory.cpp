@@ -51,7 +51,7 @@
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnparsedValue.hpp"
 #include "Krystal.Web/Css/TypedOM/Transform/CSSTransformValue.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"

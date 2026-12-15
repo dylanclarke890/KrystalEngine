@@ -37,7 +37,7 @@
 #include "Krystal.Web/Css/CounterStyles/Specified/Types/CounterStyleSymbol.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include <algorithm>

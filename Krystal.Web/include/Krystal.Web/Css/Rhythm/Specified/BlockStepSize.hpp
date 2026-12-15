@@ -1,14 +1,14 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
   // <'block-step-size'> = none | <length [0,∞]>
   // https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-size
   // FIXME: Support line-height-step, `<length [0,∞]>`.
-  struct BlockStepSize : LengthOrNone
+  struct BlockStepSize : NumericVariant<Length<NonNegative>, keywords::None>
   {
     using NumericVariant::NumericVariant;
 

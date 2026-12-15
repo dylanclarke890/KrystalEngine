@@ -36,7 +36,7 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"

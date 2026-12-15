@@ -3,9 +3,9 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/Point3.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <algorithm>
 #include <cmath>

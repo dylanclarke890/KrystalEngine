@@ -5,8 +5,8 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Images/Specified/Gradient.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 
 namespace krys::web::css::tests
 {
@@ -79,14 +79,11 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(Linear(css::specified::Angle<> {180_css_deg})) == u8"linear-gradient(red, blue)");
     CHECK(SerialiseForTest(Linear(css::specified::Angle<> {90_css_deg}))
           == u8"linear-gradient(90deg, red, blue)");
-    CHECK(SerialiseForTest(Linear(css::VerticalSide::Top))
-          == u8"linear-gradient(to top, red, blue)");
-    CHECK(SerialiseForTest(Linear(css::HorizontalSide::Left))
-          == u8"linear-gradient(to left, red, blue)");
+    CHECK(SerialiseForTest(Linear(css::VerticalSide::Top)) == u8"linear-gradient(to top, red, blue)");
+    CHECK(SerialiseForTest(Linear(css::HorizontalSide::Left)) == u8"linear-gradient(to left, red, blue)");
     CHECK(
-      SerialiseForTest(Linear(
-        SpaceSeparated<css::specified::Pair<css::HorizontalSide, css::VerticalSide>> {
-          css::HorizontalSide::Right, css::VerticalSide::Top}))
+      SerialiseForTest(Linear(SpaceSeparated<css::specified::Pair<css::HorizontalSide, css::VerticalSide>> {
+        css::HorizontalSide::Right, css::VerticalSide::Top}))
       == u8"linear-gradient(to right top, red, blue)");
 
     // The interpolation method is only written when it isn't the default.
@@ -98,8 +95,7 @@ namespace krys::web::css::tests
                                   Standard({ColourInterpolationMethod::HSL {HueInterpolationMethod::Longer},
                                             AlphaPremultiplication::Premultiplied})))
           == u8"linear-gradient(90deg in hsl longer hue, red, blue)");
-    CHECK(SerialiseForTest(Linear(css::VerticalSide::Bottom, Legacy()))
-          == u8"linear-gradient(red, blue)");
+    CHECK(SerialiseForTest(Linear(css::VerticalSide::Bottom, Legacy())) == u8"linear-gradient(red, blue)");
     CHECK(SerialiseForTest(Linear(
             css::VerticalSide::Bottom,
             Method {.Method = {ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied},

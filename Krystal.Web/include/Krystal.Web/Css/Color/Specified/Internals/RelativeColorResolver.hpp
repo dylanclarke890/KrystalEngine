@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/Color/Convert/ToColor.hpp"
 #include "Krystal.Web/Css/Color/Convert/ToTypedColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/Types/ChannelKeyword.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 

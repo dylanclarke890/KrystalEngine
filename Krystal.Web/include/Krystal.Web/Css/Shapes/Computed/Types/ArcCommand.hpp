@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Shapes/Computed/Types/ArcSweep.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/Types/ByCoordinatePair.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/Types/ToPosition.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"

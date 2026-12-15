@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Grid/Computed/FitTolerance.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
 
 namespace krys::web::css::traits
 {

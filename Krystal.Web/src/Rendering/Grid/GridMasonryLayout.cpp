@@ -26,7 +26,7 @@
 #include "Krystal.Web/Rendering/Grid/GridMasonryLayout.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Grid/GridPositionsResolver.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
 #include "Krystal.Web/Rendering/Grid/GridLayoutFunctions.hpp"
 #include "Krystal.Web/Rendering/Grid/GridTrackSizingAlgorithm.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"

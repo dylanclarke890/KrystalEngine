@@ -25,7 +25,7 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Css/Align/Used/SelfPosition.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/PlacedGridItem.hpp"
 #include <algorithm>

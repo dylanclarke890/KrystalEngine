@@ -9,7 +9,7 @@
 #include "Krystal.Web/Css/Masking/Computed/MaskBorder.hpp"
 #include "Krystal.Web/Css/Masking/Computed/MaskLayers.hpp"
 #include "Krystal.Web/Css/Masking/Specified/ClipPath.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"

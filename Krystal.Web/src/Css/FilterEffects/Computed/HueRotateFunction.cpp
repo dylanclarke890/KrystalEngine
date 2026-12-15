@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/Types/HueRotateFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 
 namespace krys::web::css
 {

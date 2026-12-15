@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Color/Specified/Opacity.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 

@@ -26,7 +26,7 @@
 #include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
 #include <cmath>
 
 namespace krys::web

@@ -27,7 +27,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/TextDecoration/Specified/TextDecorationThickness.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 
 namespace krys::web
 {

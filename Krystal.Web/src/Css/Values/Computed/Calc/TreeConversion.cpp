@@ -26,13 +26,13 @@
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Executor.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp"
-#include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 
 namespace krys::web::css::computed::calc

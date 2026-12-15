@@ -3,7 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/Types/CounterStyleSymbol.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/AllOf.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
 
 namespace krys::web::css::specified
 {

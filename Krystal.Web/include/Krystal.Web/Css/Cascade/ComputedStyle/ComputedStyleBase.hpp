@@ -91,7 +91,7 @@
 #include "Krystal.Web/Css/UI/Computed/UserDrag.hpp"
 #include "Krystal.Web/Css/UI/Computed/UserModify.hpp"
 #include "Krystal.Web/Css/UI/Computed/UserSelect.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberForward.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberForward.hpp"
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"

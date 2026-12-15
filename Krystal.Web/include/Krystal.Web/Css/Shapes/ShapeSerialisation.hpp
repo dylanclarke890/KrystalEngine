@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Shapes/Computed/Types/ArcSize.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/Types/ArcSweep.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include <tuple>

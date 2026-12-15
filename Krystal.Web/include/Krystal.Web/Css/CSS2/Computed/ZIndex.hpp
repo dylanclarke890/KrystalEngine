@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/CSS2/Specified/ZIndex.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 
 namespace krys::web
 {

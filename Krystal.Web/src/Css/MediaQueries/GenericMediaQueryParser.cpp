@@ -27,7 +27,7 @@
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/CSSOM/IsImportant.hpp"
 #include "Krystal.Web/Css/Syntax/Parser.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"

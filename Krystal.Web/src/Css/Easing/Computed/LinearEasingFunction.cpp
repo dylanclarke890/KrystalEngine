@@ -25,8 +25,8 @@
 #include "Krystal.Web/Css/Easing/Computed/LinearEasingFunction.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
 #include <algorithm>
 #include <limits>
 

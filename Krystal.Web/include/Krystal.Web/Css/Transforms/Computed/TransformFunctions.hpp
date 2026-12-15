@@ -6,8 +6,8 @@
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Perspective.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Types/ScaleFactor.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
 namespace krys::web

@@ -31,7 +31,7 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Types/FourComponentPositionHorizontal.hpp"
 #include "Krystal.Web/Css/Values/Specified/Types/FourComponentPositionVertical.hpp"
 #include "Krystal.Web/Css/Values/Specified/Types/PositionFour.hpp"

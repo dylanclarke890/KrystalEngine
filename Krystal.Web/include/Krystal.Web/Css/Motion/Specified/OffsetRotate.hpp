@@ -2,7 +2,7 @@
 
 #include "Krystal.Web/Css/Motion/Specified/Types/OffsetRotateModifier.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
 
 namespace krys::web::css::specified
 {

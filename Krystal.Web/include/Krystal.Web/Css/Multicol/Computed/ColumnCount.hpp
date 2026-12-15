@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Multicol/Specified/ColumnCount.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::computed
