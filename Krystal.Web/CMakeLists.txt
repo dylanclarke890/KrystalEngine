@@ -1054,6 +1054,20 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Images/Specified/Image.hpp
   include/Krystal.Web/Css/Images/Specified/ImageOrNone.hpp
   include/Krystal.Web/Css/Images/Specified/ObjectPosition.hpp
+  include/Krystal.Web/Css/Images/Specified/Types/ConicGradient.hpp
+  include/Krystal.Web/Css/Images/Specified/Types/CrossFade.hpp
+  include/Krystal.Web/Css/Images/Specified/Types/CrossFadeFunction.hpp
+  include/Krystal.Web/Css/Images/Specified/Types/CrossFadeImage.hpp
+  include/Krystal.Web/Css/Images/Specified/Types/FilterImage.hpp
+  include/Krystal.Web/Css/Images/Specified/Types/FilterImageFunction.hpp
+  include/Krystal.Web/Css/Images/Specified/Types/GradientColorStop.hpp
+  include/Krystal.Web/Css/Images/Specified/Types/ImageSet.hpp
+  include/Krystal.Web/Css/Images/Specified/Types/ImageSetFunction.hpp
+  include/Krystal.Web/Css/Images/Specified/Types/ImageSetOption.hpp
+  include/Krystal.Web/Css/Images/Specified/Types/ImageSetTypeFunction.hpp
+  include/Krystal.Web/Css/Images/Specified/Types/ImageUrl.hpp
+  include/Krystal.Web/Css/Images/Specified/Types/LinearGradient.hpp
+  include/Krystal.Web/Css/Images/Specified/Types/RadialGradient.hpp
   include/Krystal.Web/Css/Inline/Computed/AlignmentBaseline.hpp
   include/Krystal.Web/Css/Inline/Computed/DominantBaseline.hpp
   include/Krystal.Web/Css/Inline/Computed/LineFitEdge.hpp

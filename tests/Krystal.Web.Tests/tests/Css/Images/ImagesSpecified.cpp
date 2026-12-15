@@ -14,7 +14,7 @@ namespace krys::web::css::tests
   {
     using LP = css::specified::LengthPercentage<>;
     using NLP = css::specified::LengthPercentage<NonNegative>;
-    using Method = specified::GradientColorInterpolationMethod;
+    using Method = css::GradientColorInterpolationMethod;
 
     css::specified::Position LeftTop()
     {
@@ -75,33 +75,33 @@ namespace krys::web::css::tests
   TEST_CASE("Gradient(Serialise linear)", "[CSS][Images][Gradient]")
   {
     // `to bottom` and `180deg` are the default direction.
-    CHECK(SerialiseForTest(Linear(css::specified::VerticalSide::Bottom)) == u8"linear-gradient(red, blue)");
+    CHECK(SerialiseForTest(Linear(css::VerticalSide::Bottom)) == u8"linear-gradient(red, blue)");
     CHECK(SerialiseForTest(Linear(css::specified::Angle<> {180_css_deg})) == u8"linear-gradient(red, blue)");
     CHECK(SerialiseForTest(Linear(css::specified::Angle<> {90_css_deg}))
           == u8"linear-gradient(90deg, red, blue)");
-    CHECK(SerialiseForTest(Linear(css::specified::VerticalSide::Top))
+    CHECK(SerialiseForTest(Linear(css::VerticalSide::Top))
           == u8"linear-gradient(to top, red, blue)");
-    CHECK(SerialiseForTest(Linear(css::specified::HorizontalSide::Left))
+    CHECK(SerialiseForTest(Linear(css::HorizontalSide::Left))
           == u8"linear-gradient(to left, red, blue)");
     CHECK(
       SerialiseForTest(Linear(
-        SpaceSeparated<css::specified::Pair<css::specified::HorizontalSide, css::specified::VerticalSide>> {
-          css::specified::HorizontalSide::Right, css::specified::VerticalSide::Top}))
+        SpaceSeparated<css::specified::Pair<css::HorizontalSide, css::VerticalSide>> {
+          css::HorizontalSide::Right, css::VerticalSide::Top}))
       == u8"linear-gradient(to right top, red, blue)");
 
     // The interpolation method is only written when it isn't the default.
     CHECK(SerialiseForTest(
-            Linear(css::specified::VerticalSide::Bottom,
+            Linear(css::VerticalSide::Bottom,
                    Standard({ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Premultiplied})))
           == u8"linear-gradient(in srgb, red, blue)");
     CHECK(SerialiseForTest(Linear(css::specified::Angle<> {90_css_deg},
                                   Standard({ColourInterpolationMethod::HSL {HueInterpolationMethod::Longer},
                                             AlphaPremultiplication::Premultiplied})))
           == u8"linear-gradient(90deg in hsl longer hue, red, blue)");
-    CHECK(SerialiseForTest(Linear(css::specified::VerticalSide::Bottom, Legacy()))
+    CHECK(SerialiseForTest(Linear(css::VerticalSide::Bottom, Legacy()))
           == u8"linear-gradient(red, blue)");
     CHECK(SerialiseForTest(Linear(
-            css::specified::VerticalSide::Bottom,
+            css::VerticalSide::Bottom,
             Method {.Method = {ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied},
                     .DefaultMethod = Method::Default::SRGB}))
           == u8"linear-gradient(in oklab, red, blue)");
@@ -109,7 +109,7 @@ namespace krys::web::css::tests
     // Stops: colour and position, colour only, and a position-only colour hint.
     CHECK(
       SerialiseForTest(Linear(
-        css::specified::VerticalSide::Bottom, Standard(),
+        css::VerticalSide::Bottom, Standard(),
         {css::specified::GradientLinearColorStop {.Color = ColorKeyword(KeywordId::Red),
                                                   .Position = LP {10_css_percentage}},
          css::specified::GradientLinearColorStop {.Color = {}, .Position = LP {50_css_percentage}},
@@ -212,7 +212,7 @@ namespace krys::web::css::tests
   TEST_CASE("Gradient(Dependencies)", "[CSS][Images][Gradient]")
   {
     CHECK(CollectDependencies(Linear(css::specified::Angle<> {90_css_deg})).Properties.empty());
-    CHECK(CollectDependencies(Linear(css::specified::VerticalSide::Bottom, Standard(),
+    CHECK(CollectDependencies(Linear(css::VerticalSide::Bottom, Standard(),
                                      {css::specified::GradientLinearColorStop {
                                         .Color = ColorKeyword(KeywordId::Red), .Position = LP {1_css_em}},
                                       css::specified::GradientLinearColorStop {

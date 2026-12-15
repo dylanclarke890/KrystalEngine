@@ -27,14 +27,14 @@ namespace krys::web::css::tests
                                                                 KeywordId from = KeywordId::Red,
                                                                 KeywordId to = KeywordId::Blue) noexcept
     {
-      using Method = css::specified::GradientColorInterpolationMethod;
+      using Method = css::GradientColorInterpolationMethod;
       auto method =
         Method {.Method = {ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied},
                 .DefaultMethod = Method::Default::OKLab};
-      css::specified::LinearGradient::GradientLineType line = css::specified::VerticalSide::Bottom;
+      css::specified::LinearGradient::GradientLineType line = css::VerticalSide::Bottom;
       if (direction == KeywordId::Top)
       {
-        line = css::specified::VerticalSide::Top;
+        line = css::VerticalSide::Top;
       }
       return css::specified::Image {
         css::specified::Function<keywords::LinearGradient, css::specified::LinearGradient> {

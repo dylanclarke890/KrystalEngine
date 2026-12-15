@@ -73,15 +73,14 @@ namespace krys::web::css
   namespace
   {
     bool AppendColorInterpolationMethod(StringBuilder &builder,
-                                        specified::GradientColorInterpolationMethod colorInterpolationMethod,
+                                        GradientColorInterpolationMethod colorInterpolationMethod,
                                         bool needsLeadingSpace) noexcept
     {
       return krys::SwitchOn(
         colorInterpolationMethod.Method.ColourSpace,
         [&](const ColourInterpolationMethod::OKLab &)
         {
-          if (colorInterpolationMethod.DefaultMethod
-              != specified::GradientColorInterpolationMethod::Default::OKLab)
+          if (colorInterpolationMethod.DefaultMethod != GradientColorInterpolationMethod::Default::OKLab)
           {
             builder.Append(needsLeadingSpace ? u8" in oklab" : u8"in oklab");
             return true;
@@ -90,8 +89,7 @@ namespace krys::web::css
         },
         [&](const ColourInterpolationMethod::SRGB &)
         {
-          if (colorInterpolationMethod.DefaultMethod
-              != specified::GradientColorInterpolationMethod::Default::SRGB)
+          if (colorInterpolationMethod.DefaultMethod != GradientColorInterpolationMethod::Default::SRGB)
           {
             builder.Append(needsLeadingSpace ? u8" in srgb" : u8"in srgb");
             return true;
@@ -154,15 +152,15 @@ namespace krys::web::css::traits
             wroteSomething = true;
           });
       },
-      [&](const specified::HorizontalSide &horizontal)
+      [&](const HorizontalSide &horizontal)
       {
         builder.Append(u8"to ");
         css::Serialise(builder, horizontal);
         wroteSomething = true;
       },
-      [&](const specified::VerticalSide &vertical)
+      [&](const VerticalSide &vertical)
       {
-        if (vertical == specified::VerticalSide::Bottom)
+        if (vertical == VerticalSide::Bottom)
         {
           return;
         }
@@ -171,7 +169,7 @@ namespace krys::web::css::traits
         css::Serialise(builder, vertical);
         wroteSomething = true;
       },
-      [&](const SpaceSeparated<specified::Pair<specified::HorizontalSide, specified::VerticalSide>> &pair)
+      [&](const SpaceSeparated<specified::Pair<HorizontalSide, VerticalSide>> &pair)
       {
         builder.Append(u8"to ");
         css::Serialise(builder, pair);
@@ -414,7 +412,7 @@ namespace krys::web::css::parse_property
   }
 
   template <typename TStop>
-  KRYS_NODISCARD static specified::GradientColorInterpolationMethod
+  KRYS_NODISCARD static GradientColorInterpolationMethod
     ComputeGradientColorInterpolationMethod(Maybe<ColourInterpolationMethod> parsedColorInterpolationMethod,
                                             const specified::GradientColorStopList<TStop> &stops) noexcept
   {
@@ -426,7 +424,7 @@ namespace krys::web::css::parse_property
     // While this is accurate now, we should consider a more robust mechanism to detect this at parse
     // time, perhaps keeping this information in the Color itself.
 
-    auto defaultColorInterpolationMethod = specified::GradientColorInterpolationMethod::Default::SRGB;
+    auto defaultColorInterpolationMethod = GradientColorInterpolationMethod::Default::SRGB;
     for (auto &stop : stops)
     {
       if (StopColorIs8Bit(stop.Color))
@@ -434,7 +432,7 @@ namespace krys::web::css::parse_property
         continue;
       }
 
-      defaultColorInterpolationMethod = specified::GradientColorInterpolationMethod::Default::OKLab;
+      defaultColorInterpolationMethod = GradientColorInterpolationMethod::Default::OKLab;
       break;
     }
 
@@ -445,12 +443,12 @@ namespace krys::web::css::parse_property
 
     switch (defaultColorInterpolationMethod)
     {
-      case specified::GradientColorInterpolationMethod::Default::SRGB:
+      case GradientColorInterpolationMethod::Default::SRGB:
       {
         return {{ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Premultiplied},
                 defaultColorInterpolationMethod};
       }
-      case specified::GradientColorInterpolationMethod::Default::OKLab:
+      case GradientColorInterpolationMethod::Default::OKLab:
       {
         return {{ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied},
                 defaultColorInterpolationMethod};
@@ -505,8 +503,8 @@ namespace krys::web::css::traits
 
     auto consumeKeywordGradientLine = [&](TokenRange &tokens) -> Maybe<GradientLine>
     {
-      Maybe<specified::HorizontalSide> horizontal;
-      Maybe<specified::VerticalSide> vertical;
+      Maybe<HorizontalSide> horizontal;
+      Maybe<VerticalSide> vertical;
       if (!parse_property::ConsumeIdent<KeywordId::To>(tokens)
           || !parse_property::ConsumeAnyOrder(tokens, state, horizontal, vertical))
       {
@@ -514,7 +512,7 @@ namespace krys::web::css::traits
       }
       if (horizontal && vertical)
       {
-        return SpaceSeparated<specified::Pair<specified::HorizontalSide, specified::VerticalSide>> {
+        return SpaceSeparated<specified::Pair<HorizontalSide, VerticalSide>> {
           *horizontal, *vertical};
       }
       return horizontal ? GradientLine {*horizontal} : GradientLine {*vertical};
@@ -579,7 +577,7 @@ namespace krys::web::css::traits
     tokens = copy;
     return specified::LinearGradient {
       .ColourInterpolationMethod = computedColorInterpolationMethod,
-      .GradientLine = gradientLine.value_or(GradientLine {specified::VerticalSide::Bottom}),
+      .GradientLine = gradientLine.value_or(GradientLine {VerticalSide::Bottom}),
       .Stops = krys::move(*stops),
     };
   }

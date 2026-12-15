@@ -95,7 +95,8 @@ namespace krys::web
 
   CachedImage *CSSImageValue::Image() const noexcept
   {
-    const auto *imageUrl = std::get_if<css::specified::ImageUrl>(&_image);
+    const auto *heldUrl = std::get_if<css::Indirect<css::specified::ImageUrl>>(&_image);
+    const auto *imageUrl = heldUrl ? &**heldUrl : nullptr;
     if (!imageUrl || imageUrl->IsInvalid() || !_document)
     {
       return nullptr;

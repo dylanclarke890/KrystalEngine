@@ -53,7 +53,9 @@ namespace krys::web
 
   css::specified::Image StyleGradientImage::ToSpecified(const css::ComputedStyle &style) const noexcept
   {
-    return css::specified::Image {css::ToSpecified<css::specified::Gradient>(_gradient, style)};
+    auto gradient = css::ToSpecified<VariantBase<css::specified::Gradient>>(_gradient, style);
+    return krys::SwitchOn(gradient, [](const auto &function)
+                          { return css::specified::Image {css::specified::Gradient {function}}; });
   }
 
   bool StyleGradientImage::IsPending() const noexcept

@@ -5,8 +5,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'object-fit'> = fill | none | [contain | cover] || scale-down
+  // <'object-fit'> = fill | contain | cover | none | scale-down
   // https://drafts.csswg.org/css-images-3/#propdef-object-fit
+  // FIXME: Take css-images-4's `fill | none | [ contain | cover ] || scale-down`.
   struct ObjectFit
       : OneOf<keywords::Fill, keywords::Contain, keywords::Cover, keywords::None, keywords::ScaleDown>
   {

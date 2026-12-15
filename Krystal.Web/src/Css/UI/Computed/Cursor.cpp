@@ -85,7 +85,8 @@ namespace krys::web::css::traits
               hotSpot = PointI {resolve((*image.HotSpot())->X()), resolve((*image.HotSpot())->Y())};
             }
 
-            const auto *imageUrl = std::get_if<specified::ImageUrl>(&image.Source());
+            const auto *heldUrl = std::get_if<Indirect<specified::ImageUrl>>(&image.Source());
+            const auto *imageUrl = heldUrl ? &**heldUrl : nullptr;
             auto cursorImage = StyleCursorImage::Create(
               Ref<StyleImage> {krys::move(styleImage)}, hotSpot,
               css::ToComputed<computed::Url>(imageUrl ? imageUrl->Location : specified::Url::None(), state));

@@ -5,6 +5,6 @@
 namespace krys::web::css::specified
 {
   // <'object-position'> = <position>
-  // https://www.w3.org/TR/css-images-3/#the-object-position
+  // https://drafts.csswg.org/css-images-3/#propdef-object-position
   using ObjectPosition = Position;
 }

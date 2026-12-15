@@ -111,8 +111,9 @@ namespace krys::web::css
   {
     return krys::SwitchOn(
       image,
-      [&](const specified::ImageUrl &imageUrl) -> RefPtr<StyleImage>
+      [&](const Indirect<specified::ImageUrl> &heldUrl) -> RefPtr<StyleImage>
       {
+        const auto &imageUrl = *heldUrl;
         if (imageUrl.IsInvalid())
         {
           return StyleInvalidImage::Create();
@@ -132,8 +133,11 @@ namespace krys::web::css
         return StyleCachedImage::Create(krys::move(location), imageUrl.InitiatorType,
                                         krys::move(cachedImage));
       },
-      [&](const specified::Gradient &gradient) -> RefPtr<StyleImage>
-      { return StyleGradientImage::Create(ToComputed<computed::Gradient>(gradient, *this)); },
+      [&](const Indirect<specified::Gradient> &gradient) -> RefPtr<StyleImage>
+      {
+        const VariantBase<specified::Gradient> &functions = *gradient;
+        return StyleGradientImage::Create(ToComputed<computed::Gradient>(functions, *this));
+      },
       [&](const Indirect<specified::ImageSetFunction> &imageSet) -> RefPtr<StyleImage>
       {
         const auto &options = (*imageSet)->Options;
