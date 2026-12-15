@@ -67,25 +67,25 @@ namespace krys::web::css
     {
       const auto &stop = function->Stops[i];
       // 4.1 Let `point` be a new linear easing point with its output set to stop’s <number> as a number.
-      auto point = PendingPoint {.Output = resolver(stop.Output)};
+      auto point = PendingPoint {.Output = resolver(stop.Output())};
 
       // 4.2 Append point to function’s points.
       points.push_back(point);
 
-      if (stop.Input)
+      if (stop.Input())
       {
         // 4.3 If stop has a <linear-stop-length>, then:
 
         // 4.3.1 Set point’s input to whichever is greater: stop’s <linear-stop-length>’s first <percentage>
         // as a number, or largestInput.
-        auto firstPercentage = resolver(stop.Input->Input);
+        auto firstPercentage = resolver(stop.Input()->Input());
         auto input = std::max(firstPercentage / 100.0, largestInput);
         points.back().Input = input;
 
         // 4.3.2 Set largestInput to point’s input.
         largestInput = input;
 
-        if (stop.Input->Extra)
+        if (stop.Input()->Extra())
         {
           // 4.3.3 If stop’s <linear-stop-length> has a second <percentage>, then:
 
@@ -98,7 +98,7 @@ namespace krys::web::css
 
           // 4.3.3.3 Set extraPoint’s input to whichever is greater: stop’s <linear-stop-length>’s second
           // <percentage> as a number, or largestInput.
-          auto secondPercentage = resolver(*stop.Input->Extra);
+          auto secondPercentage = resolver(*stop.Input()->Extra());
           auto extraInput = std::max(secondPercentage / 100.0, largestInput);
           points.back().Input = extraInput;
 

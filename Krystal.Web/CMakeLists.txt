@@ -1731,7 +1731,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp
   include/Krystal.Web/Css/Values/Modifiers/ValueSeparator.hpp
   include/Krystal.Web/Css/Values/Modifiers/WrappedValue.hpp
-  include/Krystal.Web/Css/Values/Parsing/AnyOrder.hpp
   include/Krystal.Web/Css/Values/Parsing/Ident.hpp
   include/Krystal.Web/Css/Values/Parsing/NumberParsing.hpp
   include/Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp

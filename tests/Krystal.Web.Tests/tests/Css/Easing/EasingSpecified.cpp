@@ -35,22 +35,12 @@ namespace krys::web::css::tests
     css::specified::EasingFunction Linear()
     {
       using Stop = css::specified::LinearEasingParameters::Stop;
-      return css::specified::EasingFunction {
-        css::specified::LinearEasingFunction {{{.Stops = {
-                                                  Stop {.Output = 0_css_number, .Input = {}},
-                                                  Stop {.Output = 0.5_css_number,
-                                                        .Input =
-                                                          Stop::Length {
-                                                            .Input = 50_css_percentage,
-                                                            .Extra = {},
-                                                          }},
-                                                  Stop {.Output = 1_css_number,
-                                                        .Input =
-                                                          Stop::Length {
-                                                            .Input = 80_css_percentage,
-                                                            .Extra = 90_css_percentage,
-                                                          }},
-                                                }}}}};
+      return css::specified::EasingFunction {css::specified::LinearEasingFunction {
+        {{.Stops = {
+            Stop {0_css_number, null},
+            Stop {0.5_css_number, Stop::Length {50_css_percentage, null}},
+            Stop {1_css_number, Stop::Length {80_css_percentage, 90_css_percentage}},
+          }}}}};
     }
   }
 
@@ -182,10 +172,14 @@ namespace krys::web::css::tests
           == "linear(0, 0.5 25% 75%, 1)");
     CHECK(ParseToText<specified::EasingFunction>(u8"linear(0 0%, 1 100%)") == "linear(0 0%, 1 100%)");
 
-    // At least two stops, each with a number first.
+    // One stop or more, each `<number> && <percentage>{0,2}`: the number before or after its percentages,
+    // serialised first.
     CHECK(ParseToText<specified::EasingFunction>(u8"linear(0.5)") == "linear(0.5)");
     CHECK(ParseToText<specified::EasingFunction>(u8"linear()") == "<null>");
-    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 50% 1)") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 50% 1)") == "linear(0, 1 50%)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 25% 75% 0.5, 1)")
+          == "linear(0, 0.5 25% 75%, 1)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 25% 0.5 75%, 1)") == "<null>");
     CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 1 10% 20% 30%)") == "<null>");
     CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 1,)") == "<null>");
   }

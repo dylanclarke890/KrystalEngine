@@ -32,11 +32,3 @@ namespace krys::web::css::specified
     }
   };
 }
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::SVGPaintUrlAndFallback> : ParseParts<specified::SVGPaintUrlAndFallback>
-  {
-  };
-}

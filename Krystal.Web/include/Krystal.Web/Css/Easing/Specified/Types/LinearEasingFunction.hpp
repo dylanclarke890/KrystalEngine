@@ -28,9 +28,9 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/AllOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Sequence.hpp"
 #include "Krystal.Web/Css/Values/Specified/Function.hpp"
 #include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -40,22 +40,40 @@ namespace krys::web::css::specified
 {
   // linear() = linear( [ <number> && <percentage>{0,2} ]# )
   // https://drafts.csswg.org/css-easing-2/#funcdef-linear
+  /// @brief Where a stop starts, and where it ends if it holds its output: `<percentage>{1,2}`.
+  struct LinearStopLength : Sequence<Percentage<>, Maybe<Percentage<>>>
+  {
+    using Sequence::Sequence;
+
+    KRYS_NODISCARD const Percentage<> &Input() const noexcept
+    {
+      return Get<0>();
+    }
+
+    KRYS_NODISCARD const Maybe<Percentage<>> &Extra() const noexcept
+    {
+      return Get<1>();
+    }
+  };
+
   struct LinearEasingParameters
   {
-    struct Stop
+    /// @brief `<number> && <percentage>{0,2}`.
+    struct Stop : AllOf<Number<>, Maybe<LinearStopLength>>
     {
-      struct Length
+      using Length = LinearStopLength;
+
+      using AllOf::AllOf;
+
+      KRYS_NODISCARD const Number<> &Output() const noexcept
       {
-        Percentage<> Input;
-        Maybe<Percentage<>> Extra;
+        return Get<0>();
+      }
 
-        KRYS_NODISCARD constexpr bool operator==(const Length &) const noexcept = default;
-      };
-
-      Number<> Output;
-      Maybe<Length> Input;
-
-      KRYS_NODISCARD constexpr bool operator==(const Stop &) const noexcept = default;
+      KRYS_NODISCARD const Maybe<LinearStopLength> &Input() const noexcept
+      {
+        return Get<1>();
+      }
     };
 
     CommaSeparated<SmallList<Stop, 0>> Stops;
@@ -75,48 +93,11 @@ namespace krys::web::css::traits
   {
   };
 
-  template <>
-  struct Shape<specified::LinearEasingParameters::Stop>
-      : TupleShape<&specified::LinearEasingParameters::Stop::Output,
-                   &specified::LinearEasingParameters::Stop::Input>
-  {
-  };
-
-  template <>
-  struct Shape<specified::LinearEasingParameters::Stop::Length>
-      : TupleShape<&specified::LinearEasingParameters::Stop::Length::Input,
-                   &specified::LinearEasingParameters::Stop::Length::Extra>
-  {
-  };
-
   /// @brief One stop or more.
   template <>
   struct Parse<specified::LinearEasingParameters>
   {
     KRYS_NODISCARD Maybe<specified::LinearEasingParameters> operator()(TokenRange &, PropertyParserState &,
                                                                        const NumberParsingOptions &) noexcept;
-  };
-
-  /// @brief `<number> <percentage>{0,2}`.
-  template <>
-  struct Parse<specified::LinearEasingParameters::Stop> : ParseParts<specified::LinearEasingParameters::Stop>
-  {
-  };
-
-  template <>
-  struct Parse<specified::LinearEasingParameters::Stop::Length>
-      : ParseParts<specified::LinearEasingParameters::Stop::Length>
-  {
-  };
-
-  template <>
-  struct Serialise<specified::LinearEasingParameters::Stop> : SerialiseSeparated<ValueSeparator::Space>
-  {
-  };
-
-  template <>
-  struct Serialise<specified::LinearEasingParameters::Stop::Length>
-      : SerialiseSeparated<ValueSeparator::Space>
-  {
   };
 }
