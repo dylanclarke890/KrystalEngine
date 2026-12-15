@@ -31,7 +31,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Shapes/Computed/PathFunction.hpp"
+#include "Krystal.Web/Css/Shapes/Computed/Types/PathFunction.hpp"
 
 namespace krys::web::css::specified
 {

@@ -28,7 +28,8 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp"
 #include "Krystal.Web/Css/FillStroke/Computed/FillRule.hpp"
-#include "Krystal.Web/Css/Shapes/Generic/ShapeFunction.hpp"
+#include "Krystal.Web/Css/Shapes/Computed/Types/ArcSize.hpp"
+#include "Krystal.Web/Css/Shapes/Computed/Types/ArcSweep.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
@@ -184,6 +185,31 @@ namespace krys::web::css::traits
 
   /// @brief A `<shape-command>`: its name, then what it draws to or by.
   /// @see https://drafts.csswg.org/css-shapes-2/#typedef-shape-command
+
+  /// @brief Whether @p sweep is `ccw`, which serialisation leaves out.
+  KRYS_NODISCARD constexpr bool IsDefaultArcSweep(computed::ArcSweep sweep) noexcept
+  {
+    return sweep == computed::ArcSweep::Ccw;
+  }
+
+  template <VariantLike T>
+  KRYS_NODISCARD constexpr bool IsDefaultArcSweep(const T &sweep) noexcept
+  {
+    return HoldsAlternative<keywords::Ccw>(sweep);
+  }
+
+  /// @brief Whether @p size is `small`, which serialisation leaves out.
+  KRYS_NODISCARD constexpr bool IsDefaultArcSize(computed::ArcSize size) noexcept
+  {
+    return size == computed::ArcSize::Small;
+  }
+
+  template <VariantLike T>
+  KRYS_NODISCARD constexpr bool IsDefaultArcSize(const T &size) noexcept
+  {
+    return HoldsAlternative<keywords::Small>(size);
+  }
+
   template <TupleLike T>
   requires requires(const T &value) {
     T::Name;
@@ -204,12 +230,12 @@ namespace krys::web::css::traits
       {
         builder.Append(u8" of ");
         css::Serialise(builder, value.Size, context...);
-        if (value.ArcSweep != ArcSweep::Ccw)
+        if (!IsDefaultArcSweep(value.ArcSweep))
         {
           builder.Append(u8" ");
           css::Serialise(builder, value.ArcSweep);
         }
-        if (value.ArcSize != ArcSize::Small)
+        if (!IsDefaultArcSize(value.ArcSize))
         {
           builder.Append(u8" ");
           css::Serialise(builder, value.ArcSize);

@@ -52,7 +52,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::computed
 {
   // <'shape-outside'> = none | [ <basic-shape> || <shape-box> ] | <image>
-  // https://www.w3.org/TR/css-shapes/#propdef-shape-outside
+  // https://drafts.csswg.org/css-shapes-1/#propdef-shape-outside
   struct ShapeOutside
   {
     using Shape = BasicShape;

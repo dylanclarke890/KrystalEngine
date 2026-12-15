@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/PositionTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Shapes/Specified/ShapeFunction.hpp"
+#include "Krystal.Web/Css/Shapes/Specified/Types/ShapeFunction.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
@@ -24,8 +24,8 @@ namespace krys::web::css::tests
     css::specified::ArcCommand
       Arc(Variant<css::specified::ArcCommand::To, css::specified::ArcCommand::By> toBy,
           css::specified::ArcCommand::SizeOfEllipse size,
-          css::specified::ArcSweep sweep = css::specified::ArcSweep::Ccw,
-          css::specified::ArcSize arcSize = css::specified::ArcSize::Small,
+          css::specified::ArcSweep sweep = css::specified::ArcSweep {css::keywords::Ccw {}},
+          css::specified::ArcSize arcSize = css::specified::ArcSize {css::keywords::Small {}},
           css::specified::Angle<> rotation = 0_css_deg)
     {
       return css::specified::ArcCommand {.ToBy = krys::move(toBy),
@@ -81,22 +81,25 @@ namespace krys::web::css::tests
             .Offset = CentrePosition(),
             .ControlPoint1 = css::specified::AbsoluteControlPoint {.Offset = ShapeLeftTop()}}})
           == u8"curve to center center with left top");
-    CHECK(SerialiseForTest(css::specified::CurveCommand {css::specified::CurveCommand::To {
+    CHECK(
+      SerialiseForTest(css::specified::CurveCommand {css::specified::CurveCommand::To {
+        .Offset = CentrePosition(),
+        .ControlPoint1 =
+          css::specified::AbsoluteControlPoint {
+            .Offset = ShapeLeftTop(), .Anchor = css::specified::ControlPointAnchor {css::keywords::Start {}}},
+        .ControlPoint2 =
+          css::specified::AbsoluteControlPoint {
             .Offset = CentrePosition(),
-            .ControlPoint1 =
-              css::specified::AbsoluteControlPoint {.Offset = ShapeLeftTop(),
-                                                    .Anchor = css::specified::ControlPointAnchor::Start},
-            .ControlPoint2 =
-              css::specified::AbsoluteControlPoint {.Offset = CentrePosition(),
-                                                    .Anchor = css::specified::ControlPointAnchor::End}}})
-          == u8"curve to center center with left top from start / center center from end");
+            .Anchor = css::specified::ControlPointAnchor {css::keywords::End {}}}}})
+      == u8"curve to center center with left top from start / center center from end");
     CHECK(SerialiseForTest(css::specified::CurveCommand {css::specified::CurveCommand::By {
             .Offset = Coordinates(LP {1_css_px}, LP {2_css_px}),
             .ControlPoint1 =
               css::specified::RelativeControlPoint {.Offset = Coordinates(LP {3_css_px}, LP {4_css_px})},
             .ControlPoint2 =
-              css::specified::RelativeControlPoint {.Offset = Coordinates(LP {5_css_px}, LP {6_css_px}),
-                                                    .Anchor = css::specified::ControlPointAnchor::Origin}}})
+              css::specified::RelativeControlPoint {
+                .Offset = Coordinates(LP {5_css_px}, LP {6_css_px}),
+                .Anchor = css::specified::ControlPointAnchor {css::keywords::Origin {}}}}})
           == u8"curve by 1px 2px with 3px 4px / 5px 6px from origin");
 
     CHECK(SerialiseForTest(
@@ -109,8 +112,9 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(css::specified::SmoothCommand {css::specified::SmoothCommand::By {
             .Offset = Coordinates(LP {1_css_px}, LP {2_css_px}),
             .ControlPoint =
-              css::specified::RelativeControlPoint {.Offset = Coordinates(LP {3_css_px}, LP {4_css_px}),
-                                                    .Anchor = css::specified::ControlPointAnchor::Start}}})
+              css::specified::RelativeControlPoint {
+                .Offset = Coordinates(LP {3_css_px}, LP {4_css_px}),
+                .Anchor = css::specified::ControlPointAnchor {css::keywords::Start {}}}}})
           == u8"smooth by 1px 2px with 3px 4px from start");
   }
 
@@ -127,11 +131,13 @@ namespace krys::web::css::tests
                                {LP {10_css_px}, LP {20_css_percentage}}))
           == u8"arc by 1px 2px of 10px 20%");
     CHECK(SerialiseForTest(Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {10_css_px}},
-                               css::specified::ArcSweep::Cw, css::specified::ArcSize::Large,
+                               css::specified::ArcSweep {css::keywords::Cw {}},
+                               css::specified::ArcSize {css::keywords::Large {}},
                                css::specified::Angle<> {45_css_deg}))
           == u8"arc to center center of 10px cw large rotate 45deg");
     CHECK(SerialiseForTest(Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {10_css_px}},
-                               css::specified::ArcSweep::Ccw, css::specified::ArcSize::Large))
+                               css::specified::ArcSweep {css::keywords::Ccw {}},
+                               css::specified::ArcSize {css::keywords::Large {}}))
           == u8"arc to center center of 10px large");
   }
 
@@ -174,7 +180,7 @@ namespace krys::web::css::tests
           == Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {10_css_px}, LP {10_css_px}}));
     CHECK(Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {10_css_px}})
           != Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {10_css_px}},
-                 css::specified::ArcSweep::Cw));
+                 css::specified::ArcSweep {css::keywords::Cw {}}));
   }
 
   TEST_CASE("ShapeFunction(Dependencies)", "[CSS][Shapes][ShapeFunction]")

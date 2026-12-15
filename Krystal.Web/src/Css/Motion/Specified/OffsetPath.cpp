@@ -69,8 +69,8 @@ namespace krys::web::css::traits
         if (auto shape = css::Parse<specified::BasicShape>(copy, state))
         {
           // A path() has no fill rule here.
-          if (const auto *function = std::get_if<specified::PathFunction>(&*shape);
-              function && function->Parameters.FillRule)
+          if (const auto *function = std::get_if<Indirect<specified::PathFunction>>(&*shape);
+              function && (*function)->Parameters.FillRule)
           {
             return null;
           }

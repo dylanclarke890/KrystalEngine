@@ -46,7 +46,7 @@ namespace krys::web::css::traits
     }
 
     // FIXME: The spec says we should allow `path()` functions.
-    if (value->Shape() && HoldsAlternative<specified::PathFunction>(*value->Shape()))
+    if (value->Shape() && HoldsAlternative<Indirect<specified::PathFunction>>(*value->Shape()))
     {
       return null;
     }

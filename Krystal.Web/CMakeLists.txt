@@ -456,6 +456,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/CSS2/Specified/Float.hpp
   include/Krystal.Web/Css/Display/Specified/Order.hpp
   include/Krystal.Web/Css/Display/Specified/Visibility.hpp
+  include/Krystal.Web/Css/FillStroke/Specified/FillRule.hpp
   include/Krystal.Web/Css/FillStroke/Specified/StrokeDasharray.hpp
   include/Krystal.Web/Css/FillStroke/Specified/StrokeDashoffset.hpp
   include/Krystal.Web/Css/FillStroke/Specified/Internals/StrokeLength.hpp
@@ -898,6 +899,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Easing/Specified/Types/CubicBezierEasingFunction.hpp
   include/Krystal.Web/Css/Easing/Specified/Types/LinearEasingFunction.hpp
   include/Krystal.Web/Css/Easing/Specified/Types/StepsEasingFunction.hpp
+  include/Krystal.Web/Css/FillStroke/Computed/FillRule.hpp
   include/Krystal.Web/Css/FillStroke/Computed/FillStrokeQueries.hpp
   include/Krystal.Web/Css/FillStroke/Computed/StrokeMiterlimit.hpp
   include/Krystal.Web/Css/FillStroke/Computed/StrokeWidth.hpp
@@ -1295,35 +1297,68 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Shadow/ScopeIdentifier.hpp
   include/Krystal.Web/Css/Shadow/ScopeOrdinal.hpp
   include/Krystal.Web/Css/Shapes/Computed/BasicShape.hpp
-  include/Krystal.Web/Css/Shapes/Computed/CircleFunction.hpp
-  include/Krystal.Web/Css/Shapes/Computed/EllipseFunction.hpp
-  include/Krystal.Web/Css/FillStroke/Computed/FillRule.hpp
-  include/Krystal.Web/Css/Shapes/Computed/InsetFunction.hpp
-  include/Krystal.Web/Css/Shapes/Computed/PathFunction.hpp
-  include/Krystal.Web/Css/Shapes/Computed/PolygonFunction.hpp
-  include/Krystal.Web/Css/Shapes/Computed/RectFunction.hpp
-  include/Krystal.Web/Css/Shapes/Computed/ShapeFunction.hpp
   include/Krystal.Web/Css/Shapes/Computed/ShapeImageThreshold.hpp
   include/Krystal.Web/Css/Shapes/Computed/ShapeMargin.hpp
   include/Krystal.Web/Css/Shapes/Computed/ShapeOutside.hpp
-  include/Krystal.Web/Css/Shapes/Computed/XywhFunction.hpp
-  include/Krystal.Web/Css/Shapes/Generic/ShapeFunction.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/AbsoluteControlPoint.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/ArcCommand.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/ArcSize.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/ArcSweep.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/ByCoordinatePair.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/CircleFunction.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/CloseCommand.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/CommandAffinity.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/ControlPointAnchor.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/CoordinatePair.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/CurveCommand.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/EllipseFunction.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/HLineCommand.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/InsetFunction.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/LineCommand.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/MoveCommand.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/PathFunction.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/PolygonFunction.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/RectFunction.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/RelativeControlPoint.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/ShapeCommand.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/ShapeFunction.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/SmoothCommand.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/ToPosition.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/VLineCommand.hpp
+  include/Krystal.Web/Css/Shapes/Computed/Types/XywhFunction.hpp
   include/Krystal.Web/Css/Shapes/PathComputation.hpp
   include/Krystal.Web/Css/Shapes/ShapeSerialisation.hpp
   include/Krystal.Web/Css/Shapes/ShapesParsing.hpp
   include/Krystal.Web/Css/Shapes/Specified/BasicShape.hpp
-  include/Krystal.Web/Css/Shapes/Specified/CircleFunction.hpp
-  include/Krystal.Web/Css/Shapes/Specified/EllipseFunction.hpp
-  include/Krystal.Web/Css/FillStroke/Specified/FillRule.hpp
-  include/Krystal.Web/Css/Shapes/Specified/InsetFunction.hpp
-  include/Krystal.Web/Css/Shapes/Specified/PathFunction.hpp
-  include/Krystal.Web/Css/Shapes/Specified/PolygonFunction.hpp
-  include/Krystal.Web/Css/Shapes/Specified/RectFunction.hpp
-  include/Krystal.Web/Css/Shapes/Specified/ShapeFunction.hpp
   include/Krystal.Web/Css/Shapes/Specified/ShapeImageThreshold.hpp
   include/Krystal.Web/Css/Shapes/Specified/ShapeMargin.hpp
   include/Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp
-  include/Krystal.Web/Css/Shapes/Specified/XywhFunction.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/AbsoluteControlPoint.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/ArcCommand.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/ArcSize.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/ArcSweep.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/ByCoordinatePair.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/CircleFunction.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/CloseCommand.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/ControlPointAnchor.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/CoordinatePair.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/CurveCommand.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/EllipseFunction.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/HLineCommand.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/InsetFunction.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/LineCommand.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/MoveCommand.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/PathFunction.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/PolygonFunction.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/RectFunction.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/RelativeControlPoint.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/ShapeCommand.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/ShapeFunction.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/ShapeOutsideShapeAndBox.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/SmoothCommand.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/ToPosition.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/VLineCommand.hpp
+  include/Krystal.Web/Css/Shapes/Specified/Types/XywhFunction.hpp
   include/Krystal.Web/Css/Shapes/WindRuleComputation.hpp
   include/Krystal.Web/Css/Sizing/Computed/AspectRatio.hpp
   include/Krystal.Web/Css/Sizing/Computed/BoxSizing.hpp
@@ -2186,25 +2221,25 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Selectors/SelectorParserContext.cpp
   src/Css/Shadow/ResolvedScopedName.cpp
   src/Css/Shapes/Computed/BasicShape.cpp
-  src/Css/Shapes/Computed/CircleFunction.cpp
-  src/Css/Shapes/Computed/EllipseFunction.cpp
-  src/Css/Shapes/Computed/InsetFunction.cpp
-  src/Css/Shapes/Computed/PathFunction.cpp
-  src/Css/Shapes/Computed/PolygonFunction.cpp
-  src/Css/Shapes/Computed/RectFunction.cpp
-  src/Css/Shapes/Computed/ShapeFunction.cpp
   src/Css/Shapes/Computed/ShapeOutside.cpp
-  src/Css/Shapes/Computed/XywhFunction.cpp
+  src/Css/Shapes/Computed/Types/CircleFunction.cpp
+  src/Css/Shapes/Computed/Types/EllipseFunction.cpp
+  src/Css/Shapes/Computed/Types/InsetFunction.cpp
+  src/Css/Shapes/Computed/Types/PathFunction.cpp
+  src/Css/Shapes/Computed/Types/PolygonFunction.cpp
+  src/Css/Shapes/Computed/Types/RectFunction.cpp
+  src/Css/Shapes/Computed/Types/ShapeFunction.cpp
+  src/Css/Shapes/Computed/Types/XywhFunction.cpp
   src/Css/Shapes/ShapesParsing.cpp
-  src/Css/Shapes/Specified/CircleFunction.cpp
-  src/Css/Shapes/Specified/EllipseFunction.cpp
-  src/Css/Shapes/Specified/InsetFunction.cpp
-  src/Css/Shapes/Specified/PathFunction.cpp
-  src/Css/Shapes/Specified/PolygonFunction.cpp
-  src/Css/Shapes/Specified/RectFunction.cpp
-  src/Css/Shapes/Specified/ShapeFunction.cpp
   src/Css/Shapes/Specified/ShapeOutside.cpp
-  src/Css/Shapes/Specified/XywhFunction.cpp
+  src/Css/Shapes/Specified/Types/CircleFunction.cpp
+  src/Css/Shapes/Specified/Types/EllipseFunction.cpp
+  src/Css/Shapes/Specified/Types/InsetFunction.cpp
+  src/Css/Shapes/Specified/Types/PathFunction.cpp
+  src/Css/Shapes/Specified/Types/PolygonFunction.cpp
+  src/Css/Shapes/Specified/Types/RectFunction.cpp
+  src/Css/Shapes/Specified/Types/ShapeFunction.cpp
+  src/Css/Shapes/Specified/Types/XywhFunction.cpp
   src/Css/Sizing/Computed/AspectRatio.cpp
   src/Css/Sizing/Computed/ContainIntrinsicSize.cpp
   src/Css/Sizing/Computed/PreferredSize.cpp
