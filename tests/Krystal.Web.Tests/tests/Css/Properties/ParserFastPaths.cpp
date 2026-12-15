@@ -1,10 +1,10 @@
-﻿#include "Krystal.Web/Css/Values/Parsing/ParserFastPaths.hpp"
+﻿#include "Krystal.Web/Css/Properties/ParserFastPaths.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/RuleType.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 
 namespace krys::web::css::tests

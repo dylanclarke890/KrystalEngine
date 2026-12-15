@@ -26,6 +26,7 @@
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp"
@@ -40,7 +41,6 @@
 #include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 

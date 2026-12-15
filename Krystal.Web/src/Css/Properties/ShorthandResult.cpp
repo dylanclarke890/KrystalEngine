@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
+﻿#include "Krystal.Web/Css/Properties/ShorthandResult.hpp"
 
 namespace krys::web::css
 {

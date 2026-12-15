@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/ParsedPropertyList.hpp"
 #include "Krystal.Web/Css/CSSOM/RuleType.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include <algorithm>
 
 namespace krys::web::css

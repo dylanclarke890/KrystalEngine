@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
+﻿#include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"

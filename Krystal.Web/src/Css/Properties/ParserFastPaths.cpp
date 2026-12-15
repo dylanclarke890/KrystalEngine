@@ -27,7 +27,7 @@
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-#include "Krystal.Web/Css/Values/Parsing/ParserFastPaths.hpp"
+#include "Krystal.Web/Css/Properties/ParserFastPaths.hpp"
 #include "Krystal.Colour/ColourUtilities.hpp"
 #include "Krystal.Colour/NamedColours.hpp"
 #include "Krystal.Core/Containers/Array.hpp"

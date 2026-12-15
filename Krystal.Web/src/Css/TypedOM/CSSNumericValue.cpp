@@ -30,6 +30,7 @@
 
 #include "Krystal.Web/Css/TypedOM/CSSNumericValue.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
@@ -46,7 +47,6 @@
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSMathProduct.hpp"
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSMathSum.hpp"
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSNumericArray.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"

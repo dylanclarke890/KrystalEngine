@@ -29,9 +29,9 @@
 
 #include "Krystal.Web/Css/TypedOM/CSSStyleValue.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSStyleValueFactory.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 
 namespace krys::web
 {

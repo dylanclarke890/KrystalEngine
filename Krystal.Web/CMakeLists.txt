@@ -526,7 +526,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp
   include/Krystal.Web/Css/Resolution/Invalidation/PseudoClassStateInvalidation.hpp
   include/Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp
-  include/Krystal.Web/Css/Values/Parsing/ParserFastPaths.hpp
   include/Krystal.Web/Css/Values/Parsing/ParseString.hpp
   include/Krystal.Web/Css/Resolution/PendingResources.hpp
   include/Krystal.Web/Css/Resolution/StyleRelations.hpp
@@ -1210,6 +1209,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Position/Specified/InsetEdge.hpp
   include/Krystal.Web/Css/Position/Specified/Overlay.hpp
   include/Krystal.Web/Css/Position/Specified/PositionType.hpp
+  include/Krystal.Web/Css/Properties/ParserFastPaths.hpp
+  include/Krystal.Web/Css/Properties/PropertyParser.hpp
+  include/Krystal.Web/Css/Properties/ShorthandParsing.hpp
+  include/Krystal.Web/Css/Properties/ShorthandResult.hpp
   include/Krystal.Web/Css/PropertiesValuesApi/CSSPropertyRule.hpp
   include/Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp
   include/Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp
@@ -1734,10 +1737,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Parsing/NumberParsing.hpp
   include/Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp
   include/Krystal.Web/Css/Values/Parsing/Primitives.hpp
-  include/Krystal.Web/Css/Values/Parsing/PropertyParser.hpp
   include/Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp
-  include/Krystal.Web/Css/Values/Parsing/ShorthandParsing.hpp
-  include/Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp
   include/Krystal.Web/Css/Values/Specified/Attr.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/CalcType.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/Executor.hpp
@@ -1903,7 +1903,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.cpp
   src/Css/Resolution/Invalidation/PseudoClassStateInvalidation.cpp
   src/Css/Values/Keywords/KeywordLookup.cpp
-  src/Css/Values/Parsing/ParserFastPaths.cpp
   src/Css/Resolution/PendingResources.cpp
   src/Css/Resolution/StyleRelations.cpp
   src/Css/Resolution/ResolveForDocument.cpp
@@ -2232,6 +2231,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Position/Computed/Overlay.cpp
   src/Css/Position/Computed/PositionQueries.cpp
   src/Css/Position/Specified/InsetEdge.cpp
+  src/Css/Properties/ParserFastPaths.cpp
+  src/Css/Properties/PropertyParser.cpp
+  src/Css/Properties/ShorthandParsing.cpp
+  src/Css/Properties/ShorthandResult.cpp
   src/Css/PropertiesValuesApi/CSSPropertyRule.cpp
   src/Css/PropertiesValuesApi/CustomPropertyParsing.cpp
   src/Css/PropertiesValuesApi/CustomPropertyRegistry.cpp
@@ -2430,9 +2433,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Keywords/Keyword.cpp
   src/Css/Values/Modifiers/ParseParts.cpp
   src/Css/Values/Parsing/Primitives.cpp
-  src/Css/Values/Parsing/PropertyParser.cpp
-  src/Css/Values/Parsing/ShorthandParsing.cpp
-  src/Css/Values/Parsing/ShorthandResult.cpp
   src/Css/Values/Specified/Attr.cpp
   src/Css/Values/Specified/Calc/CalcType.cpp
   src/Css/Values/Specified/Calc/Tree.cpp
