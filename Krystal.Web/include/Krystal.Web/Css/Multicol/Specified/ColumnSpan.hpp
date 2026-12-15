@@ -5,8 +5,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'column-span'> = none | <integer [1,∞]> | all | auto
+  // <'column-span'> = none | all
   // https://drafts.csswg.org/css-multicol-1/#propdef-column-span
+  // FIXME: Take css-multicol-2's <integer [1,∞]>.
   struct ColumnSpan : OneOf<keywords::None, keywords::All>
   {
     using OneOf::OneOf;

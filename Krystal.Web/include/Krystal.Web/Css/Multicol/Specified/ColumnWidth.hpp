@@ -6,7 +6,9 @@
 namespace krys::web::css::specified
 {
   // <'column-width'> = auto | <length [0,∞]>
-  // https://www.w3.org/TR/css-multicol-1/#propdef-column-width
+  // https://drafts.csswg.org/css-multicol-1/#propdef-column-width
+  // FIXME: Support css-multicol-2's column-height, `auto | <length [0,∞]>`, and column-wrap,
+  // `auto | nowrap | wrap`, and the columns shorthand's `/ <'column-height'>`.
   struct ColumnWidth : LengthOrAuto
   {
     using NumericVariant::NumericVariant;

@@ -6,7 +6,7 @@
 namespace krys::web::css::specified
 {
   // <'column-count'> = auto | <integer [1,∞]>
-  // https://www.w3.org/TR/css-multicol-1/#propdef-column-count
+  // https://drafts.csswg.org/css-multicol-1/#propdef-column-count
   struct ColumnCount : CountOrAuto
   {
     using NumericVariant::NumericVariant;
