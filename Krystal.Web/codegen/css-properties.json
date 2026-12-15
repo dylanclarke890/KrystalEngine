@@ -6173,7 +6173,7 @@
       },
       "specification": {
         "module": "css-overscroll",
-        "url": "https://drafts.csswg.org/css-overscroll-1/#propdef-overscroll-behavior-x"
+        "url": "https://drafts.csswg.org/css-overscroll-1/#propdef-overscroll-behavior-inline"
       }
     },
     "overscroll-behavior-block": {
@@ -6191,7 +6191,7 @@
       },
       "specification": {
         "module": "css-overscroll",
-        "url": "https://drafts.csswg.org/css-overscroll-1/#propdef-overscroll-behavior-x"
+        "url": "https://drafts.csswg.org/css-overscroll-1/#propdef-overscroll-behavior-block"
       }
     },
     "padding": {

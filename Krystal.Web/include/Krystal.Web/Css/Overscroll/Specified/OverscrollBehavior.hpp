@@ -6,8 +6,9 @@
 namespace krys::web::css::specified
 {
   /// @brief As `overscroll-behavior-x`, `overscroll-behavior-y` and their logical properties take it.
-  // <'overscroll-behavior-x'> = contain | none | auto
+  // <'overscroll-behavior-x'> = contain | none | auto | chain
   // https://drafts.csswg.org/css-overscroll-1/#propdef-overscroll-behavior-x
+  // FIXME: Take `chain`.
   struct OverscrollBehavior : OneOf<keywords::Contain, keywords::None, keywords::Auto>
   {
     using OneOf::OneOf;
