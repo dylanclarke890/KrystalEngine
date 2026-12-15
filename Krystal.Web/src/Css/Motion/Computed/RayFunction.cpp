@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Motion/Computed/RayFunction.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
+#include "Krystal.Web/Css/Motion/Specified/Types/RayFunction.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
 

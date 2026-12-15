@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
+#include "Krystal.Web/Css/Motion/Specified/Types/RayParameters.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 
@@ -37,7 +37,7 @@ namespace krys::web::css::traits
       specified::detail::ParseAllOf<Parameters, SpecializationBase<Parameters, specified::AllOf>> {}(
         tokens, state, options);
     // The default size (`closest-side`) is left out.
-    if (value && value->Size() == specified::RaySize::ClosestSide)
+    if (value && value->Size() == RaySize::ClosestSide)
     {
       return Parameters {value->Angle(), null, value->Contain(), value->Position()};
     }

@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/Css/Contain/Specified/Contain.hpp"
-#include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
+#include "Krystal.Web/Css/Motion/Specified/Types/RayFunction.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
