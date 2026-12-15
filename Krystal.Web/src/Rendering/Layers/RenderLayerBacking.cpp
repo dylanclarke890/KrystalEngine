@@ -811,8 +811,8 @@ namespace krys::web
     KRYS_NODISCARD bool HasNonZeroTransformOrigin(const RenderLayerModelObject &renderer) noexcept
     {
       const auto &style = renderer.Style();
-      auto fixedTransformOriginX = style.TransformOriginX().TryFixed();
-      auto fixedTransformOriginY = style.TransformOriginY().TryFixed();
+      auto fixedTransformOriginX = style.TransformOrigin().X.TryFixed();
+      auto fixedTransformOriginY = style.TransformOrigin().Y.TryFixed();
       return (fixedTransformOriginX && !fixedTransformOriginX->IsZero())
              || (fixedTransformOriginY && !fixedTransformOriginY->IsZero());
     }

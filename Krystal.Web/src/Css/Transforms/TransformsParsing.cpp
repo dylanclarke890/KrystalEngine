@@ -62,36 +62,4 @@ namespace krys::web::css::parse_property
 
     return ToComputed<computed::Transform>(*parsedValue, *dummyState);
   }
-
-  bool ConsumeTransformOriginShorthand(TokenRange &tokens, PropertyParserState &state,
-                                       const PropertyShorthand &, ShorthandResult &result) noexcept
-  {
-    if (auto position = Parse<specified::PositionTwo>(tokens, state))
-    {
-      auto resultZ = Parse<specified::Length<>>(tokens, state);
-
-      auto [positionX, positionY] = Split(krys::move(*position));
-      result.Add(PropertyId::TransformOriginX, krys::move(positionX));
-      result.Add(PropertyId::TransformOriginY, krys::move(positionY));
-      result.Add(PropertyId::TransformOriginZ, resultZ);
-
-      return true;
-    }
-
-    return false;
-  }
-
-  bool ConsumePerspectiveOriginShorthand(TokenRange &tokens, PropertyParserState &state,
-                                         const PropertyShorthand &, ShorthandResult &result) noexcept
-  {
-    if (auto position = Parse<specified::Position>(tokens, state))
-    {
-      auto [positionX, positionY] = Split(krys::move(*position));
-      result.Add(PropertyId::PerspectiveOriginX, krys::move(positionX));
-      result.Add(PropertyId::PerspectiveOriginY, krys::move(positionY));
-      return true;
-    }
-
-    return false;
-  }
 }

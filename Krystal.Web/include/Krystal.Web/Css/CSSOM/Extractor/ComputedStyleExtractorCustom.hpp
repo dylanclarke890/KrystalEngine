@@ -105,6 +105,8 @@ namespace krys::web::css
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Transform);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(BorderImageWidth);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Translate);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(TransformOrigin);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(PerspectiveOrigin);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Scale);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Rotate);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(GridAutoFlow);
@@ -142,14 +144,12 @@ namespace krys::web::css
     KRYS_DECLARE_EXTRACTOR_CUSTOM(PageBreakAfterShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(PageBreakBeforeShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(PageBreakInsideShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM(PerspectiveOriginShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(PositionTryShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(ScrollTimelineShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(TextBoxShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(TextDecorationSkipShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(TextDecorationShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(TextWrapShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM(TransformOriginShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(TransitionShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(ViewTimelineShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(WhiteSpaceShorthand);
@@ -866,18 +866,19 @@ namespace krys::web::css
     Serialise(builder, state.Style.MaskBorder(), state.Style);
   }
 
-  inline void ComputedStyleExtractorCustom::ExtractPerspectiveOriginShorthandSerialisation(
-    ComputedStyleExtractorState &state, StringBuilder &builder) noexcept
+  inline void
+    ComputedStyleExtractorCustom::ExtractPerspectiveOriginSerialisation(ComputedStyleExtractorState &state,
+                                                                        StringBuilder &builder) noexcept
   {
     if (state.Renderer)
     {
       auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
 
       auto perspectiveOriginX = UsedLengthInCSSPixels(
-        css::ToUsed<float>(state.Style.PerspectiveOriginX(), box.Width(), state.Style.UsedZoomForLength()),
+        css::ToUsed<float>(state.Style.PerspectiveOrigin().X, box.Width(), state.Style.UsedZoomForLength()),
         state.Style);
       auto perspectiveOriginY = UsedLengthInCSSPixels(
-        css::ToUsed<float>(state.Style.PerspectiveOriginY(), box.Height(), state.Style.UsedZoomForLength()),
+        css::ToUsed<float>(state.Style.PerspectiveOrigin().Y, box.Height(), state.Style.UsedZoomForLength()),
         state.Style);
 
       Serialise(builder, css::CreateSpaceSeparated(perspectiveOriginX, perspectiveOriginY), state.Style);
@@ -885,7 +886,7 @@ namespace krys::web::css
     }
 
     Serialise(builder,
-              css::CreateSpaceSeparated(state.Style.PerspectiveOriginX(), state.Style.PerspectiveOriginY()),
+              css::CreateSpaceSeparated(state.Style.PerspectiveOrigin().X, state.Style.PerspectiveOrigin().Y),
               state.Style);
   }
 
@@ -987,21 +988,22 @@ namespace krys::web::css
     Serialise(builder, css::CreateSpaceSeparated(textWrapMode, textWrapStyle), state.Style);
   }
 
-  inline void ComputedStyleExtractorCustom::ExtractTransformOriginShorthandSerialisation(
-    ComputedStyleExtractorState &state, StringBuilder &builder) noexcept
+  inline void
+    ComputedStyleExtractorCustom::ExtractTransformOriginSerialisation(ComputedStyleExtractorState &state,
+                                                                      StringBuilder &builder) noexcept
   {
     if (state.Renderer)
     {
       auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
 
       auto transformOriginX = UsedLengthInCSSPixels(
-        css::ToUsed<float>(state.Style.TransformOriginX(), box.Width(), state.Style.UsedZoomForLength()),
+        css::ToUsed<float>(state.Style.TransformOrigin().X, box.Width(), state.Style.UsedZoomForLength()),
         state.Style);
       auto transformOriginY = UsedLengthInCSSPixels(
-        css::ToUsed<float>(state.Style.TransformOriginY(), box.Height(), state.Style.UsedZoomForLength()),
+        css::ToUsed<float>(state.Style.TransformOrigin().Y, box.Height(), state.Style.UsedZoomForLength()),
         state.Style);
 
-      if (auto transformOriginZ = state.Style.TransformOriginZ(); !transformOriginZ.IsZero())
+      if (auto transformOriginZ = state.Style.TransformOrigin().Z; !transformOriginZ.IsZero())
       {
         Serialise(builder, css::CreateSpaceSeparated(transformOriginX, transformOriginY, transformOriginZ),
                   state.Style);
@@ -1011,16 +1013,16 @@ namespace krys::web::css
       return;
     }
 
-    if (auto transformOriginZ = state.Style.TransformOriginZ(); !transformOriginZ.IsZero())
+    if (auto transformOriginZ = state.Style.TransformOrigin().Z; !transformOriginZ.IsZero())
     {
       Serialise(builder,
-                css::CreateSpaceSeparated(state.Style.TransformOriginX(), state.Style.TransformOriginY(),
+                css::CreateSpaceSeparated(state.Style.TransformOrigin().X, state.Style.TransformOrigin().Y,
                                           transformOriginZ),
                 state.Style);
       return;
     }
     Serialise(builder,
-              css::CreateSpaceSeparated(state.Style.TransformOriginX(), state.Style.TransformOriginY()),
+              css::CreateSpaceSeparated(state.Style.TransformOrigin().X, state.Style.TransformOrigin().Y),
               state.Style);
   }
 

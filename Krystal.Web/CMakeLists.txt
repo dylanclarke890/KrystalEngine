@@ -1547,12 +1547,35 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Transforms/Specified/PerspectiveOrigin.hpp
   include/Krystal.Web/Css/Transforms/Specified/Rotate.hpp
   include/Krystal.Web/Css/Transforms/Specified/Scale.hpp
-  include/Krystal.Web/Css/Transforms/Specified/ScaleFactor.hpp
   include/Krystal.Web/Css/Transforms/Specified/Transform.hpp
   include/Krystal.Web/Css/Transforms/Specified/TransformBox.hpp
   include/Krystal.Web/Css/Transforms/Specified/TransformOrigin.hpp
   include/Krystal.Web/Css/Transforms/Specified/TransformStyle.hpp
   include/Krystal.Web/Css/Transforms/Specified/Translate.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/Matrix3DFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/MatrixFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/PerspectiveFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/Rotate3DFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/RotateFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/RotateXFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/RotateYFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/RotateZFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/Scale3DFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/ScaleFactor.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/ScaleFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/ScaleXFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/ScaleYFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/ScaleZFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/SkewFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/SkewXFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/SkewYFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/TransformFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/TransformList.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/Translate3DFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/TranslateFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/TranslateXFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/TranslateYFunction.hpp
+  include/Krystal.Web/Css/Transforms/Specified/Types/TranslateZFunction.hpp
   include/Krystal.Web/Css/Transforms/TransformResolver.hpp
   include/Krystal.Web/Css/Transforms/TransformsParsing.hpp
   include/Krystal.Web/Css/Transforms/Used/Perspective.hpp
@@ -2315,13 +2338,15 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Transforms/Computed/TransformFunction.cpp
   src/Css/Transforms/Computed/TransformFunctions.cpp
   src/Css/Transforms/Computed/TransformList.cpp
+  src/Css/Transforms/Computed/TransformOrigin.cpp
   src/Css/Transforms/Computed/TransformsQueries.cpp
   src/Css/Transforms/Computed/Translate.cpp
   src/Css/Transforms/Specified/Rotate.cpp
   src/Css/Transforms/Specified/Scale.cpp
-  src/Css/Transforms/Specified/ScaleFactor.cpp
   src/Css/Transforms/Specified/Transform.cpp
   src/Css/Transforms/Specified/Translate.cpp
+  src/Css/Transforms/Specified/Types/ScaleFactor.cpp
+  src/Css/Transforms/Specified/Types/TranslateFunction.cpp
   src/Css/Transforms/TransformResolver.cpp
   src/Css/Transforms/TransformsParsing.cpp
   src/Css/Transforms/Used/Perspective.cpp

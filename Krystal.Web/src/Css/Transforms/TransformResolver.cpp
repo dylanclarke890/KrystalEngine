@@ -59,7 +59,7 @@ namespace krys::web::css
     originTranslate.SetXY(
       boundingBox.Location()
       + css::ToUsed<PointF>(style.TransformOrigin().XY(), boundingBox.Size(), style.UsedZoomForLength()));
-    originTranslate.SetZ(style.TransformOriginZ().ResolveZoom(style.UsedZoomForLength()));
+    originTranslate.SetZ(style.TransformOrigin().Z.ResolveZoom(style.UsedZoomForLength()));
     return originTranslate;
   }
 

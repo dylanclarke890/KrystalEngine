@@ -4981,7 +4981,6 @@ class GenerateComputedStyleStorage:
     # from their initial values; a physical group starts from its first property's initial value (its sides start
     # the same); other kinds give their own initial value. Without a header, the type's own is looked up.
     STORAGE_NODE_TYPES = {
-        "Origin": ("css::computed::TransformOrigin", None, None),
         "Background": ("css::computed::BackgroundLayers", "css::keywords::None {}", None),
         "BorderTop": ("css::computed::BorderSide", None, None),
         "BorderRight": ("css::computed::BorderSide", None, None),
@@ -4997,13 +4996,6 @@ class GenerateComputedStyleStorage:
         "Margin": ("css::computed::MarginBox", None, "Krystal.Web/Css/Box/Computed/Margin.hpp"),
         "Padding": ("css::computed::PaddingBox", None, "Krystal.Web/Css/Box/Computed/Padding.hpp"),
         "Counters": ("css::computed::Counters", "css::computed::Counters {}", None),
-        # A position isn't an aggregate.
-        "PerspectiveOrigin": (
-            "css::computed::PerspectiveOrigin",
-            "css::computed::PerspectiveOrigin {css::computed::InitialPerspectiveOriginX(), "
-            "css::computed::InitialPerspectiveOriginY()}",
-            None,
-        ),
         "ScrollMargin": ("css::computed::ScrollMarginBox", None, "Krystal.Web/Css/ScrollSnap/Computed/ScrollMargin.hpp"),
         "ScrollPadding": ("css::computed::ScrollPaddingBox", None, "Krystal.Web/Css/ScrollSnap/Computed/ScrollPadding.hpp"),
         # Still written by hand.

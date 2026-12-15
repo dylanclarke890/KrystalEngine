@@ -35,25 +35,6 @@
 
 namespace krys::web::css::traits
 {
-  Maybe<specified::TranslateFunction>
-    Parse<specified::TranslateFunction>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                    const NumberParsingOptions &options) noexcept
-  {
-    auto function = css::Parse<specified::FunctionBase<specified::TranslateFunction>>(tokens, state, options);
-    if (!function)
-    {
-      return null;
-    }
-
-    // A second argument of 0 is the same as none.
-    auto &y = std::get<1>(*function->Parameters);
-    if (y && y->IsKnownZero())
-    {
-      y = null;
-    }
-    return specified::TranslateFunction {krys::move(*function)};
-  }
-
   Maybe<specified::Transform>
     Parse<specified::Transform>::operator()(TokenRange &tokens, PropertyParserState &state,
                                             const NumberParsingOptions &options) noexcept

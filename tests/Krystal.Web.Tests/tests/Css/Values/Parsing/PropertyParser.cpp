@@ -82,9 +82,8 @@ namespace krys::web::css::tests
       CHECK(ParseToText(u8"1px 2px", PropertyId::Margin)
             == "margin-top: 1px; margin-right: 2px; margin-bottom: 1px; margin-left: 2px");
       CHECK(ParseToText(u8"1px 2px 3px 4px 5px", PropertyId::Margin) == "<fail>");
-      CHECK(ParseToText(u8"10px 20px", PropertyId::PerspectiveOrigin)
-            == "perspective-origin-x: 10px; perspective-origin-y: 20px");
-      CHECK(ParseToText(u8"10px 20px red", PropertyId::PerspectiveOrigin) == "<fail>");
+      CHECK(ParseToText(u8"10px 20px", PropertyId::Gap) == "row-gap: 10px; column-gap: 20px");
+      CHECK(ParseToText(u8"10px 20px red", PropertyId::Gap) == "<fail>");
     }
 
     SECTION("CSS-wide keywords")
@@ -105,9 +104,8 @@ namespace krys::web::css::tests
 
     SECTION("A shorthand with a variable reference after valid values")
     {
-      for (auto [css, shorthand, longhands] :
-           {Tuple {u8"1px var(--x)", PropertyId::Margin, 4uz},
-            Tuple {u8"10px 20px var(--x)", PropertyId::PerspectiveOrigin, 2uz}})
+      for (auto [css, shorthand, longhands] : {Tuple {u8"1px var(--x)", PropertyId::Margin, 4uz},
+                                               Tuple {u8"10px var(--x)", PropertyId::Gap, 2uz}})
       {
         Tokens tokens {css};
         ParsedPropertyList properties;

@@ -180,18 +180,13 @@ namespace krys::web::css::tests
 
     SECTION("origins")
     {
-      using namespace css::literals;
-      css::computed::TransformOrigin origin {
-        Convert<css::computed::TransformOriginX, PropertyId::TransformOriginX>(u8"left"),
-        Convert<css::computed::TransformOriginY, PropertyId::TransformOriginY>(u8"25%"),
-        css::computed::TransformOriginZ {5_css_px}};
-      CHECK(Serialised(Convert<css::computed::TransformOriginZ, PropertyId::TransformOriginZ>(u8"2em"))
-            == "32px");
-      CHECK(origin.XY() == css::computed::TransformOriginXY {origin.X, origin.Y});
-      CHECK(Serialised(origin) == "0% 25% 5px");
-      css::computed::PerspectiveOrigin perspectiveOrigin {
-        Convert<css::computed::PerspectiveOriginX, PropertyId::PerspectiveOriginX>(u8"right"),
-        Convert<css::computed::PerspectiveOriginY, PropertyId::PerspectiveOriginY>(u8"10px")};
+      auto origin = Convert<css::computed::TransformOrigin, PropertyId::TransformOrigin>(u8"left 25% 2em");
+      CHECK(Serialised(origin) == "0% 25% 32px");
+      CHECK(origin.XY() == css::computed::Position {origin.X, origin.Y});
+      CHECK(Serialised(Convert<css::computed::TransformOrigin, PropertyId::TransformOrigin>(u8"right"))
+            == "100% 50% 0px");
+      auto perspectiveOrigin =
+        Convert<css::computed::PerspectiveOrigin, PropertyId::PerspectiveOrigin>(u8"right 10px");
       CHECK(Serialised(perspectiveOrigin) == "100% 10px");
     }
 

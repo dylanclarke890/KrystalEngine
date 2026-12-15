@@ -324,15 +324,10 @@ namespace krys::web
     using Order = computed::Integer<>;
     using PaddingBox = SpaceSeparated<Coalescing<RectEdges<PaddingEdge>>>;
     using PerspectiveOrigin = computed::Position;
-    using PerspectiveOriginX = computed::PositionX;
-    using PerspectiveOriginY = computed::PositionY;
     using ScrollMarginBox = SpaceSeparated<Coalescing<RectEdges<ScrollMarginEdge>>>;
     using ScrollPaddingBox = SpaceSeparated<Coalescing<RectEdges<ScrollPaddingEdge>>>;
     using ShapeImageThreshold = computed::Number<ClosedUnitRangeClampBoth, float>;
     using TextShadow = computed::Shadows<SingleTextShadow>;
-    using TransformOriginX = computed::PositionX;
-    using TransformOriginY = computed::PositionY;
-    using TransformOriginZ = computed::Length<>;
     using Transitions = computed::CoordinatedValueList<Transition>;
   }
 
@@ -811,14 +806,6 @@ namespace krys::web
       KRYS_NODISCARD inline const computed::ScrollMarginBox &GetScrollMarginBox() const noexcept;
 
       KRYS_NODISCARD inline const computed::ScrollPaddingBox &GetScrollPaddingBox() const noexcept;
-
-      KRYS_NODISCARD inline const computed::PerspectiveOrigin &PerspectiveOrigin() const noexcept;
-
-      inline void SetPerspectiveOrigin(computed::PerspectiveOrigin) noexcept;
-
-      KRYS_NODISCARD inline const computed::TransformOrigin &TransformOrigin() const noexcept;
-
-      inline void SetTransformOrigin(computed::TransformOrigin) noexcept;
 
       KRYS_NODISCARD inline const computed::ScrollTimelines &GetScrollTimelines() const noexcept;
 

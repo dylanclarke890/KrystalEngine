@@ -8941,55 +8941,18 @@
       }
     },
     "perspective-origin": {
+      "animation-type": "by computed value",
+      "initial": "50% 50%",
       "codegen-properties": {
-        "longhands": ["perspective-origin-x", "perspective-origin-y"],
-        "parser-function": "parse_property::ConsumePerspectiveOriginShorthand"
+        "style-extractor-custom": true,
+        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
+        "computed-style-storage-kind": "reference",
+        "computed-style-type": "css::computed::PerspectiveOrigin",
+        "parser-function": "Parse<css::specified::PerspectiveOrigin>"
       },
       "specification": {
         "module": "css-transforms",
         "url": "https://drafts.csswg.org/css-transforms-2/#propdef-perspective-origin"
-      }
-    },
-    "perspective-origin-x": {
-      "animation-type": "by computed value",
-      "initial": "50%",
-      "codegen-properties": {
-        "skip-style-extractor": true,
-        "computed-style-storage-name": "X",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "PerspectiveOrigin"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
-        "computed-style-type": "css::computed::PerspectiveOriginX",
-        "parser-function": "Parse<css::specified::PerspectiveOriginX>"
-      },
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#propdef-perspective-origin"
-      }
-    },
-    "perspective-origin-y": {
-      "animation-type": "by computed value",
-      "initial": "50%",
-      "codegen-properties": {
-        "skip-style-extractor": true,
-        "computed-style-storage-name": "Y",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "PerspectiveOrigin"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
-        "computed-style-type": "css::computed::PerspectiveOriginY",
-        "parser-function": "Parse<css::specified::PerspectiveOriginY>"
-      },
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#propdef-perspective-origin"
       }
     },
     "print-color-adjust": {
@@ -9306,83 +9269,19 @@
       }
     },
     "transform-origin": {
+      "animation-type": "by computed value",
+      "initial": "50% 50%",
       "codegen-properties": {
-        "longhands": [
-          "transform-origin-x",
-          "transform-origin-y",
-          "transform-origin-z"
-        ],
-        "parser-function": "parse_property::ConsumeTransformOriginShorthand"
+        "style-extractor-custom": true,
+        "computed-style-storage-name": "Origin",
+        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Transform"],
+        "computed-style-storage-kind": "reference",
+        "computed-style-type": "css::computed::TransformOrigin",
+        "parser-function": "Parse<css::specified::TransformOrigin>"
       },
       "specification": {
         "module": "css-transforms",
         "url": "https://drafts.csswg.org/css-transforms-1/#propdef-transform-origin"
-      }
-    },
-    "transform-origin-x": {
-      "animation-type": "by computed value",
-      "initial": "50%",
-      "codegen-properties": {
-        "skip-style-extractor": true,
-        "computed-style-storage-name": "X",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Transform",
-          "Origin"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
-        "computed-style-type": "css::computed::TransformOriginX",
-        "parser-function": "Parse<css::specified::TransformOriginX>"
-      },
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#propdef-transform-origin"
-      }
-    },
-    "transform-origin-y": {
-      "animation-type": "by computed value",
-      "initial": "50%",
-      "codegen-properties": {
-        "skip-style-extractor": true,
-        "computed-style-storage-name": "Y",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Transform",
-          "Origin"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
-        "computed-style-type": "css::computed::TransformOriginY",
-        "parser-function": "Parse<css::specified::TransformOriginY>"
-      },
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#propdef-transform-origin"
-      }
-    },
-    "transform-origin-z": {
-      "animation-type": "by computed value",
-      "initial": "0px",
-      "codegen-properties": {
-        "skip-style-extractor": true,
-        "computed-style-storage-name": "Z",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Transform",
-          "Origin"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
-        "computed-style-type": "css::computed::TransformOriginZ",
-        "parser-function": "Parse<css::specified::TransformOriginZ>"
-      },
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#propdef-transform-origin"
       }
     },
     "transform-style": {

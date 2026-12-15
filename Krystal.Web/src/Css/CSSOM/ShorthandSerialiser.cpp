@@ -416,8 +416,7 @@ namespace krys::web::css
         case PropertyId::MaskBorder:               return SerialiseBorderImage();
         case PropertyId::BorderRadius:             return SerialiseBorderRadius();
         case PropertyId::Container:                return SerialiseLonghandsOmittingTrailingInitialValue(u8" / ");
-        case PropertyId::Flex:
-        case PropertyId::PerspectiveOrigin:        return SerialiseLonghands();
+        case PropertyId::Flex:                     return SerialiseLonghands();
         case PropertyId::Font:                     return SerialiseFont();
         case PropertyId::FontVariant:              return SerialiseFontVariant();
         case PropertyId::FontSynthesis:            return SerialiseFontSynthesis();
@@ -435,7 +434,6 @@ namespace krys::web::css
         case PropertyId::PageBreakInside:          return SerialiseBreakInside();
         case PropertyId::PositionTry:              return SerialisePositionTry();
         case PropertyId::TextDecorationSkip:       return SerialiseLonghandValue(0);
-        case PropertyId::TransformOrigin:          return SerialiseLonghandsOmittingTrailingInitialValue();
         case PropertyId::TextWrap:                 return SerialiseTextWrap();
         case PropertyId::TextBox:                  return SerialiseTextBox();
         case PropertyId::WhiteSpace:               return SerialiseWhiteSpace();

@@ -424,21 +424,5 @@ namespace krys::web::css
     }
   }
 
-  inline void ComputedStyleBase::SetPerspectiveOrigin(computed::PerspectiveOrigin origin) noexcept
-  {
-    if (_nonInheritedData->RareData->PerspectiveOrigin != origin)
-    {
-      _nonInheritedData.Access().RareData.Access().PerspectiveOrigin = krys::move(origin);
-    }
-  }
-
-  inline void ComputedStyleBase::SetTransformOrigin(computed::TransformOrigin origin) noexcept
-  {
-    if (_nonInheritedData->MiscData->Transform->Origin != origin)
-    {
-      _nonInheritedData.Access().MiscData.Access().Transform.Access().Origin = krys::move(origin);
-    }
-  }
-
 #pragma endregion
 }
