@@ -1246,15 +1246,17 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelines.hpp
   include/Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp
-  include/Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/TimelineScope.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/NamedAnimationRange.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/Types/Scroller.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ScrollFunction.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ScrollFunctionParameters.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/SingleAnimationRange.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/Types/TimelineRangeName.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ViewFunction.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/Types/ViewFunctionParameters.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInset.hpp
@@ -1263,6 +1265,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp
   include/Krystal.Web/Css/Scrollbars/Specified/ScrollbarColor.hpp
   include/Krystal.Web/Css/Scrollbars/Specified/ScrollbarWidth.hpp
+  include/Krystal.Web/Css/Scrollbars/Specified/Types/ScrollbarColorParts.hpp
   include/Krystal.Web/Css/Scrollbars/Used/ScrollbarColor.hpp
   include/Krystal.Web/Css/ScrollSnap/Computed/ScrollMargin.hpp
   include/Krystal.Web/Css/ScrollSnap/Computed/ScrollPadding.hpp
@@ -1277,6 +1280,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapAlign.hpp
   include/Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapStop.hpp
   include/Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapType.hpp
+  include/Krystal.Web/Css/ScrollSnap/Specified/Types/ScrollSnapAxisAlign.hpp
+  include/Krystal.Web/Css/ScrollSnap/Specified/Types/ScrollSnapTypeAxis.hpp
   include/Krystal.Web/Css/Selectors/MutableSelector.hpp
   include/Krystal.Web/Css/Selectors/Selector.hpp
   include/Krystal.Web/Css/Selectors/SelectorChecker.hpp
@@ -2160,9 +2165,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/ScrollAnimations/Computed/ViewFunction.cpp
   src/Css/ScrollAnimations/Computed/ViewTimelineInset.cpp
   src/Css/ScrollAnimations/ScrollAnimationsParsing.cpp
-  src/Css/ScrollAnimations/Specified/SingleAnimationRange.cpp
   src/Css/ScrollAnimations/Specified/SingleViewTimelineInset.cpp
   src/Css/ScrollAnimations/Specified/Types/ScrollFunctionParameters.cpp
+  src/Css/ScrollAnimations/Specified/Types/SingleAnimationRange.cpp
   src/Css/ScrollAnimations/Specified/Types/ViewFunctionParameters.cpp
   src/Css/Scrollbars/Computed/ScrollbarColor.cpp
   src/Css/Scrollbars/Computed/ScrollbarsQueries.cpp
