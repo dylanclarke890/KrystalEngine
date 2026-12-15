@@ -36,7 +36,7 @@
 #include <initializer_list>
 #include <utility>
 
-namespace krys::web::css::computed
+namespace krys::web::css
 {
   /// @brief A set of keywords, or the single keyword @p TKeyword, which is stored as the empty set.
   /// @tparam TDerived The type that derives from it.
@@ -137,7 +137,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   /// @brief A class derived from `EnumSetOrKeyword` is handled as its keyword or its set.
-  template <computed::EnumSetOrKeywordDerived T>
+  template <EnumSetOrKeywordDerived T>
   struct Shape<T> : VariantShape
   {
   };

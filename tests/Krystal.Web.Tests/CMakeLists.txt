@@ -385,8 +385,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Computed/Numbers/NumberConversion.cpp
   tests/Css/Values/Computed/Numbers/NumberEvaluation.cpp
   tests/Css/Values/Computed/Position.cpp
-  tests/Css/Values/Computed/Storage/EnumSetOrKeyword.cpp
   tests/Css/Values/Computed/Url.cpp
+  tests/Css/Values/Generic/EnumSetOrKeyword.cpp
   tests/Css/Values/Generic/Indirect.cpp
   tests/Css/Values/Generic/ListOrDefault.cpp
   tests/Css/Values/Generic/ListOrNone.cpp
