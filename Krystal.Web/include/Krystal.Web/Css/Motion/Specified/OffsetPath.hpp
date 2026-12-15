@@ -3,7 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Masking/Specified/GeometryBox.hpp"
+#include "Krystal.Web/Css/Masking/Specified/Types/GeometryBox.hpp"
 #include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/BasicShape.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"

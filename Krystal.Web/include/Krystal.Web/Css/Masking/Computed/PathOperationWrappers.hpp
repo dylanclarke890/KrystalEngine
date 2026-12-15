@@ -30,7 +30,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
-#include "Krystal.Web/Css/Masking/Specified/GeometryBox.hpp"
+#include "Krystal.Web/Css/Masking/Specified/Types/GeometryBox.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 

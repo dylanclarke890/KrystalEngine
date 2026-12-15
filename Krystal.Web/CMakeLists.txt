@@ -1116,7 +1116,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Masking/Specified/Clip.hpp
   include/Krystal.Web/Css/Masking/Specified/ClipPath.hpp
   include/Krystal.Web/Css/Masking/Specified/ClipRule.hpp
-  include/Krystal.Web/Css/Masking/Specified/GeometryBox.hpp
+  include/Krystal.Web/Css/Masking/Specified/Types/ClipEdge.hpp
+  include/Krystal.Web/Css/Masking/Specified/Types/ClipPathShapeAndBox.hpp
+  include/Krystal.Web/Css/Masking/Specified/Types/ClipRect.hpp
+  include/Krystal.Web/Css/Masking/Specified/Types/GeometryBox.hpp
   include/Krystal.Web/Css/Masking/Specified/MaskBorderOutset.hpp
   include/Krystal.Web/Css/Masking/Specified/MaskBorderRepeat.hpp
   include/Krystal.Web/Css/Masking/Specified/MaskBorderSlice.hpp
