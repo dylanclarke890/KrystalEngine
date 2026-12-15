@@ -1199,6 +1199,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Overscroll/Specified/OverscrollBehavior.hpp
   include/Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp
   include/Krystal.Web/Css/PointerEvents/Specified/TouchAction.hpp
+  include/Krystal.Web/Css/PointerEvents/Specified/Types/TouchActionKeywords.hpp
   include/Krystal.Web/Css/PointerEvents/TouchAction.hpp
   include/Krystal.Web/Css/Position/Computed/Inset.hpp
   include/Krystal.Web/Css/Position/Computed/Overlay.hpp
