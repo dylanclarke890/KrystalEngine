@@ -1342,7 +1342,7 @@
       },
       "specification": {
         "module": "css-viewport",
-        "url": "https://drafts.csswg.org/css-viewport/#propdef-zoom"
+        "url": "https://drafts.csswg.org/css-viewport-1/#propdef-zoom"
       }
     },
     "ruby-position": {
