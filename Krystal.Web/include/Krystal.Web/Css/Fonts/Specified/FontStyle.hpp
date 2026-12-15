@@ -3,7 +3,8 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontObliqueAngle.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/Types/FontObliqueAngle.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/Types/FontObliqueWithAngle.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -12,6 +13,7 @@ namespace krys::web::css::specified
 {
   // <'font-style'> = normal | italic | oblique <angle [-90deg,90deg]>?
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-style
+  // FIXME: Take `left` and `right`.
   struct FontStyle : OneOf<keywords::Normal, keywords::Italic, keywords::Oblique, FontObliqueWithAngle>
   {
     using OneOf::OneOf;

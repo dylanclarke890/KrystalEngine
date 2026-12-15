@@ -25,53 +25,13 @@
 
 #pragma once
 
-#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/Types/UnicodeRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css::specified
 {
-  // <urange>
-  /// @brief The code points from @p From to @p To, inclusive.
-  // https://drafts.csswg.org/css-syntax-3/#urange-syntax
-  struct UnicodeRange
-  {
-    char32 From;
-    char32 To;
-
-    KRYS_NODISCARD bool operator==(const UnicodeRange &) const noexcept = default;
-  };
-
   // <'unicode-range'> = <urange>#
   // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-unicode-range
   using UnicodeRanges = CommaSeparated<SmallList<UnicodeRange, 0>>;
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::UnicodeRange>
-  {
-    KRYS_NODISCARD Maybe<specified::UnicodeRange> operator()(TokenRange &, PropertyParserState &,
-                                                             const NumberParsingOptions &) noexcept;
-  };
-
-  template <>
-  struct Serialise<specified::UnicodeRange>
-  {
-    void operator()(StringBuilder &builder, const specified::UnicodeRange &value) noexcept;
-  };
-
-  template <>
-  struct CollectDependencies<specified::UnicodeRange>
-  {
-    constexpr void operator()(ComputedStyleDependencies &, const specified::UnicodeRange &) noexcept
-    {
-    }
-  };
 }

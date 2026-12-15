@@ -9,12 +9,12 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
-  // <family-name> = <string> | <custom-ident>+
+  // <font-family-name> = <string> | <custom-ident>+
   /// @brief A family's name, with the identifiers of an unquoted one joined by spaces.
   // https://drafts.csswg.org/css-fonts-4/#family-name-syntax
   struct FontFamilyName
@@ -23,14 +23,15 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD bool operator==(const FontFamilyName &) const noexcept = default;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(FontFamilyName, Value);
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::FontFamilyName);
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Shape<specified::FontFamilyName> : SingleValueTuple<&specified::FontFamilyName::Value>
+  {
+  };
+
   template <>
   struct Parse<specified::FontFamilyName>
   {

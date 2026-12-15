@@ -1,34 +1,41 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontOpentypeTag.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/Types/FontVariationTagValue.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
+
+namespace krys
+{
+  /// @brief Empty with no settings, which a parsed list never has.
+  template <>
+  struct MarkableTraits<web::css::CommaSeparated<SmallList<web::css::specified::FontVariationTagValue, 0>>>
+  {
+    KRYS_NODISCARD static bool IsEmptyValue(
+      const web::css::CommaSeparated<SmallList<web::css::specified::FontVariationTagValue, 0>> &list) noexcept
+    {
+      return list.empty();
+    }
+
+    KRYS_NODISCARD static web::css::CommaSeparated<SmallList<web::css::specified::FontVariationTagValue, 0>>
+      EmptyValue() noexcept
+    {
+      return {};
+    }
+  };
+}
 
 namespace krys::web::css::specified
 {
-  /// @brief A variation axis and its value.
-  // <variation-tag-value> = <opentype-tag> <number>
-  struct FontVariationTagValue : Pair<FontOpentypeTag, Number<All>>
-  {
-    using Pair::Pair;
-
-    KRYS_NODISCARD const FontOpentypeTag &Tag() const noexcept
-    {
-      return Get<0>();
-    }
-
-    KRYS_NODISCARD const Number<All> &Value() const noexcept
-    {
-      return Get<1>();
-    }
-  };
-
+  /// @brief `normal` is held as no settings, so it takes no more room than the settings.
   // <'font-variation-settings'> = normal | [ <opentype-tag> <number> ]#
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-variation-settings
-  using FontVariationSettings =
-    Variant<keywords::Normal, CommaSeparated<SmallList<FontVariationTagValue, 0>>>;
+  struct FontVariationSettings
+      : ValueOrKeyword<CommaSeparated<SmallList<FontVariationTagValue, 0>>, keywords::Normal>
+  {
+    using ValueOrKeyword::ValueOrKeyword;
+  };
 }

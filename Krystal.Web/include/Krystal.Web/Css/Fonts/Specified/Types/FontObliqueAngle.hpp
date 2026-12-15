@@ -1,0 +1,10 @@
+﻿#pragma once
+
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+
+namespace krys::web::css::specified
+{
+  // <angle [-90deg,90deg]>
+  // https://drafts.csswg.org/css-fonts-4/#propdef-font-style
+  using FontObliqueAngle = Angle<NumericRange {-90, 90}>;
+}

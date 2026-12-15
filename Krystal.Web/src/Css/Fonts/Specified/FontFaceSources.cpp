@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontFamilyName.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/Types/FontFamilyName.hpp"
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Syntax/Parsing/UnicodeRange.hpp"
 #include "Krystal.Web/Css/Syntax/Token.hpp"

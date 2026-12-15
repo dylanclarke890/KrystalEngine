@@ -8,13 +8,13 @@
 #include "Krystal.Web/Css/Fonts/Specified/FontFaceWeight.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFaceWidth.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFamily.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontFamilyName.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontPaletteFamilies.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontSizeAdjust.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantAlternates.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariationSettings.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/Types/FontFamilyName.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/UnicodeRanges.hpp"
 
 namespace krys::web::css::parse_property::tests

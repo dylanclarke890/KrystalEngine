@@ -2,6 +2,10 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/Types/FontVariantNumericKeywords.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/Types/NumericFigureValues.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/Types/NumericFractionValues.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/Types/NumericSpacingValues.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
@@ -11,32 +15,6 @@
 
 namespace krys::web::css::specified
 {
-  // <numeric-figure-values> = [ lining-nums | oldstyle-nums ]
-  struct NumericFigureValues : OneOf<keywords::LiningNums, keywords::OldstyleNums>
-  {
-    using OneOf::OneOf;
-  };
-
-  // <numeric-spacing-values> = [ proportional-nums | tabular-nums ]
-  struct NumericSpacingValues : OneOf<keywords::ProportionalNums, keywords::TabularNums>
-  {
-    using OneOf::OneOf;
-  };
-
-  // <numeric-fraction-values> = [ diagonal-fractions | stacked-fractions ]
-  struct NumericFractionValues : OneOf<keywords::DiagonalFractions, keywords::StackedFractions>
-  {
-    using OneOf::OneOf;
-  };
-
-  /// @brief `<numeric-figure-values> || <numeric-spacing-values> || <numeric-fraction-values> || ordinal ||
-  /// slashed-zero`.
-  struct FontVariantNumericKeywords : AnyOf<NumericFigureValues, NumericSpacingValues, NumericFractionValues,
-                                            keywords::Ordinal, keywords::SlashedZero>
-  {
-    using AnyOf::AnyOf;
-  };
-
   // <'font-variant-numeric'> = normal | [ <numeric-figure-values> || <numeric-spacing-values> ||
   // <numeric-fraction-values> || ordinal || slashed-zero ]
   // https://drafts.csswg.org/css-fonts-4/#font-variant-numeric-prop

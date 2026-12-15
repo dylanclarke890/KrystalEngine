@@ -80,9 +80,9 @@ namespace krys::web::css
       setName(swash, values.Swash);
       setName(ornaments, values.Ornaments);
       setName(annotation, values.Annotation);
-      return specified::FontVariantAlternatesFeatures {
-        krys::move(stylistic), historicalForms,       krys::move(styleset),  krys::move(characterVariant),
-        krys::move(swash),     krys::move(ornaments), krys::move(annotation)};
+      return Indirect<specified::FontVariantAlternatesFeatures> {specified::FontVariantAlternatesFeatures {
+        krys::move(stylistic), historicalForms, krys::move(styleset), krys::move(characterVariant),
+        krys::move(swash), krys::move(ornaments), krys::move(annotation)}};
     }
   }
 }
@@ -92,11 +92,12 @@ namespace krys::web::css::traits
   computed::FontVariantAlternates ToComputed<computed::FontVariantAlternates>::operator()(
     const specified::FontVariantAlternates &value) noexcept
   {
-    const auto *features = std::get_if<specified::FontVariantAlternatesFeatures>(&value);
-    if (!features)
+    const auto *heldFeatures = std::get_if<Indirect<specified::FontVariantAlternatesFeatures>>(&value);
+    if (!heldFeatures)
     {
       return keywords::Normal {};
     }
+    const auto *features = &**heldFeatures;
 
     auto result = computed::FontVariantAlternates::Platform::Normal();
     auto &values = result.ValuesRef();

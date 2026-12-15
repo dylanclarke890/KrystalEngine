@@ -122,8 +122,7 @@ namespace krys::web::css
       FeatureSettings(const specified::FontFeatureSettings &settings) noexcept
     {
       FontFeatureSettings result;
-      if (const auto *features =
-            std::get_if<CommaSeparated<SmallList<specified::FontFeatureTagValue, 0>>>(&settings))
+      if (auto features = settings.TryValue())
       {
         for (const auto &feature : *features)
         {

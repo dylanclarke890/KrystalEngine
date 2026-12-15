@@ -473,9 +473,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Fonts/Specified/FontFaceStyle.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontFaceWeight.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontFaceWidth.hpp
-  include/Krystal.Web/Css/Fonts/Specified/FontFamilyName.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontKerning.hpp
-  include/Krystal.Web/Css/Fonts/Specified/FontObliqueAngle.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontOpticalSizing.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontPaletteFamilies.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontSizeAdjustPercentage.hpp
@@ -485,7 +483,20 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Fonts/Specified/FontVariantCaps.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontVariantEmoji.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontVariantPosition.hpp
-  include/Krystal.Web/Css/Fonts/Specified/FontWeightNumber.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/AnnotationFunction.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/CharacterVariantFunction.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/CommonLigValues.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/ContextualAltValues.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/DiscretionaryLigValues.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/EastAsianVariantValues.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/EastAsianWidthValues.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/FontFaceSrcLocal.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/FontFaceSrcUrl.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/FontFamilyName.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/FontFeatureTagValue.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/FontObliqueAngle.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/FontObliqueWithAngle.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/FontWeightNumber.hpp
   include/Krystal.Web/Css/Gaps/Computed/GapGutter.hpp
   include/Krystal.Web/Css/Gaps/Specified/GapGutter.hpp
   include/Krystal.Web/Css/Grid/Generic/GridNamedAreaMap.hpp
@@ -958,7 +969,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Fonts/Specified/FontFaceSources.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontFamily.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp
-  include/Krystal.Web/Css/Fonts/Specified/FontOpentypeTag.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontPalette.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontSize.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontSizeAdjust.hpp
@@ -971,6 +981,25 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Fonts/Specified/FontWeight.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontWidth.hpp
   include/Krystal.Web/Css/Fonts/Specified/OverrideColors.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/FontOpentypeTag.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/FontSizeAdjustMetric.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/FontSizeAdjustValue.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/FontVariantAlternatesFeatures.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/FontVariantEastAsianKeywords.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/FontVariantLigaturesKeywords.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/FontVariantNumericKeywords.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/FontVariationTagValue.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/HistoricalLigValues.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/NumericFigureValues.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/NumericFractionValues.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/NumericSpacingValues.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/OrnamentsFunction.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/OverrideColor.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/SingleFontFamily.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/StylesetFunction.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/StylisticFunction.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/SwashFunction.hpp
+  include/Krystal.Web/Css/Fonts/Specified/Types/UnicodeRange.hpp
   include/Krystal.Web/Css/Fonts/Specified/UnicodeRanges.hpp
   include/Krystal.Web/Css/Grid/Computed/GridAutoFlow.hpp
   include/Krystal.Web/Css/Grid/Computed/GridNamedAreaMap.hpp
@@ -1725,11 +1754,11 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Easing/Specified/EasingFunction.cpp
   src/Css/FillStroke/Specified/StrokeDasharray.cpp
   src/Css/FilterEffects/Specified/Filter.cpp
-  src/Css/Fonts/Specified/FontFamilyName.cpp
-  src/Css/Fonts/Specified/FontFeatureSettings.cpp
-  src/Css/Fonts/Specified/FontSizeAdjust.cpp
   src/Css/Fonts/Specified/FontStyle.cpp
-  src/Css/Fonts/Specified/OverrideColors.cpp
+  src/Css/Fonts/Specified/Types/FontFamilyName.cpp
+  src/Css/Fonts/Specified/Types/FontFeatureTagValue.cpp
+  src/Css/Fonts/Specified/Types/FontSizeAdjustValue.cpp
+  src/Css/Fonts/Specified/Types/OverrideColor.cpp
   src/Css/Grid/Generic/GridNamedAreaMap.cpp
   src/Css/Grid/Specified/GridLine.cpp
   src/Css/Inline/Specified/TextEdge.cpp
@@ -1994,8 +2023,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Fonts/ResolveForFont.cpp
   src/Css/Fonts/SegmentedFontFace.cpp
   src/Css/Fonts/Specified/FontFaceSources.cpp
-  src/Css/Fonts/Specified/FontOpentypeTag.cpp
-  src/Css/Fonts/Specified/UnicodeRanges.cpp
+  src/Css/Fonts/Specified/Types/FontOpentypeTag.cpp
+  src/Css/Fonts/Specified/Types/UnicodeRange.cpp
   src/Css/Grid/Computed/GridAutoFlow.cpp
   src/Css/Grid/Computed/GridPosition.cpp
   src/Css/Grid/Computed/GridTemplateAreas.cpp
