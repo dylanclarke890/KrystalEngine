@@ -106,7 +106,7 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Shape<specified::SmoothCommand> : SingleValueTuple<&specified::SmoothCommand::ToBy>
+  struct Shape<specified::SmoothCommand> : TupleShape<&specified::SmoothCommand::ToBy>
   {
   };
 }

@@ -30,8 +30,8 @@
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberCalc.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToUsed.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include <algorithm>
 

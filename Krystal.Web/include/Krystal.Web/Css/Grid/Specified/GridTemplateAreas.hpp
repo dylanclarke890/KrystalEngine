@@ -30,9 +30,9 @@
 #include "Krystal.Web/Css/Grid/Specified/GridNamedAreaMap.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Shape.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {

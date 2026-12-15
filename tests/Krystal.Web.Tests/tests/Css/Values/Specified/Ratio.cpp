@@ -10,8 +10,8 @@ namespace krys::web::css::tests
   {
     css::specified::Ratio ratio {2_css_number};
 
-    CHECK(get<0>(ratio) == 2_css_number);
-    CHECK(get<1>(ratio) == 1_css_number);
+    CHECK(GetPart<0>(ratio) == 2_css_number);
+    CHECK(GetPart<1>(ratio) == 1_css_number);
   }
 
   TEST_CASE("Ratio(equality)", "[CSS][Primitives][Ratio]")

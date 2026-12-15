@@ -207,32 +207,6 @@ namespace krys::web::css::computed
     computed::Color _color {Colour {}};
   };
 
-  template <size_t I>
-  const auto &get(const SVGPaint::UrlNone &value)
-  {
-    if constexpr (!I)
-    {
-      return value.Url;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.None;
-    }
-  }
-
-  template <size_t I>
-  const auto &get(const SVGPaint::UrlColor &value)
-  {
-    if constexpr (!I)
-    {
-      return value.Url;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Color;
-    }
-  }
-
   KRYS_NODISCARD bool ContainsCurrentColor(const computed::SVGPaint &) noexcept;
 }
 
@@ -265,8 +239,21 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::SVGPaint operator()(const computed::SVGPaint &, const computed::SVGPaint &,
                                                  const lerp::Context &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint::UrlNone, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint::UrlColor, 2)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint)
+  template <>
+  struct Shape<computed::SVGPaint::UrlNone>
+      : TupleShape<&computed::SVGPaint::UrlNone::Url, &computed::SVGPaint::UrlNone::None>
+  {
+  };
+
+  template <>
+  struct Shape<computed::SVGPaint::UrlColor>
+      : TupleShape<&computed::SVGPaint::UrlColor::Url, &computed::SVGPaint::UrlColor::Color>
+  {
+  };
+
+  template <>
+  struct Shape<computed::SVGPaint> : VariantShape
+  {
+  };
+}

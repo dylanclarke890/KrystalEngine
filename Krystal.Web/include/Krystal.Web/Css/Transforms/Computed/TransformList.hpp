@@ -166,6 +166,9 @@ namespace krys::web::css::traits
                           const BlendingContext &, LayoutSize boxSize,
                           Maybe<uint32> prefixLengthFromContext) noexcept;
   };
-}
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::TransformList)
+  template <>
+  struct Shape<computed::TransformList> : RangeShape
+  {
+  };
+}

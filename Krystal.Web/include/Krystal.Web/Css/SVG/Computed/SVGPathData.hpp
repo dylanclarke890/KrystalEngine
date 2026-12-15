@@ -112,6 +112,9 @@ namespace krys::web::css::traits
                                                     const computed::SVGPathData &,
                                                     const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGPathData)
+  template <>
+  struct Shape<computed::SVGPathData> : VariantShape
+  {
+  };
+}

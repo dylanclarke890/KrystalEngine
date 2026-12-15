@@ -29,8 +29,8 @@
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
@@ -246,6 +246,20 @@ namespace krys::web::css
       const specified::SingleAnimationRange &) noexcept;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationRangeLength)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationRangeStart)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationRangeEnd)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::SingleAnimationRangeLength> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::SingleAnimationRangeStart> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::SingleAnimationRangeEnd> : VariantShape
+  {
+  };
+}

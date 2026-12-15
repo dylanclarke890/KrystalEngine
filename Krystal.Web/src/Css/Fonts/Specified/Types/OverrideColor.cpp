@@ -26,10 +26,10 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Fonts/Specified/OverrideColors.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/OverrideColors.hpp"
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Syntax/Parsing/UnicodeRange.hpp"
 #include "Krystal.Web/Css/Syntax/Token.hpp"
@@ -37,8 +37,8 @@
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
 
 namespace krys::web::css::traits

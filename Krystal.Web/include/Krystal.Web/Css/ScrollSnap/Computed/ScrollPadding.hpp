@@ -71,4 +71,10 @@ namespace krys::web::css
                                                ZoomFactor) noexcept;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScrollPaddingEdge)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::ScrollPaddingEdge> : VariantShape
+  {
+  };
+}

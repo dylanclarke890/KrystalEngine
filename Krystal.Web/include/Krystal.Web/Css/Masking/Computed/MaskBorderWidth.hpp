@@ -181,8 +181,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const MaskBorderWidth &) const noexcept = default;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(MaskBorderWidth, Values);
 }
 
 namespace krys::web::css::traits
@@ -223,7 +221,14 @@ namespace krys::web::css::traits
                                                         const computed::MaskBorderWidth &,
                                                         const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::MaskBorderWidth)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaskBorderWidthValue)
+  template <>
+  struct Shape<computed::MaskBorderWidth> : TupleShape<&computed::MaskBorderWidth::Values>
+  {
+  };
+
+  template <>
+  struct Shape<computed::MaskBorderWidthValue> : VariantShape
+  {
+  };
+}

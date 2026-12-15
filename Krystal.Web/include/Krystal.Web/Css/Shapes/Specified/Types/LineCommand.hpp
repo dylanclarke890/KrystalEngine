@@ -59,7 +59,7 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Shape<specified::LineCommand> : SingleValueTuple<&specified::LineCommand::ToBy>
+  struct Shape<specified::LineCommand> : TupleShape<&specified::LineCommand::ToBy>
   {
   };
 }

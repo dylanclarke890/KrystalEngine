@@ -24,10 +24,14 @@ namespace krys::web::css::tests
 namespace krys::web::css
 {
   template <>
-  constexpr inline bool TreatAsVariantLike<css::tests::TestSize> = true;
+  struct traits::Shape<css::tests::TestSize> : traits::VariantShape
+  {
+  };
 
   template <>
-  constexpr inline bool TreatAsVariantLike<css::tests::QuirkyTestSize> = true;
+  struct traits::Shape<css::tests::QuirkyTestSize> : traits::VariantShape
+  {
+  };
 }
 
 namespace krys::web::css::tests

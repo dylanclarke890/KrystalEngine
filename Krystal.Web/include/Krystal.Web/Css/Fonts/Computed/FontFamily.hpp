@@ -32,10 +32,10 @@
 #include "Krystal.Web/Css/Fonts/Specified/FontFamily.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <iterator>
 
 namespace krys::web::css::computed
@@ -225,7 +225,17 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::FontFamily operator()(const specified::FontFamily &) noexcept;
   };
+
+  template <>
+  struct Shape<computed::FontFamily> : RangeShape
+  {
+  };
 }
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::FontFamily)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleFontFamily)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::SingleFontFamily> : VariantShape
+  {
+  };
+}

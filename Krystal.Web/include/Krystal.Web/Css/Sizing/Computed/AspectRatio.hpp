@@ -156,6 +156,9 @@ namespace krys::web::css::traits
     computed::AspectRatio operator()(const computed::AspectRatio &, const computed::AspectRatio &,
                                      const lerp::Context &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::AspectRatio);
+  template <>
+  struct Shape<computed::AspectRatio> : VariantShape
+  {
+  };
+}

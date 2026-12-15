@@ -36,11 +36,11 @@
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ValueSeparator.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/WrappedValue.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/RangeLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/RangeLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include <array>
 #include <cstddef>
 #include <utility>
@@ -106,22 +106,20 @@ namespace krys::web::css
     using Parts = Tuple<remove_cvref_t<Ts>...>;
     return SpaceSeparated<Parts>(Parts(std::forward<Ts>(parts)...));
   }
-
-  template <size_t I, ValueSeparator TSeparator, typename T>
-  KRYS_NODISCARD constexpr const auto &get(const Separated<TSeparator, T> &value) noexcept
-  {
-    return GetPart<I>(*value);
-  }
-
-  template <ValueSeparator TSeparator, typename T>
-  constexpr inline bool TreatAsRangeLike<Separated<TSeparator, T>> = RangeLike<T>;
-
-  template <ValueSeparator TSeparator, typename T>
-  constexpr inline bool TreatAsTupleLike<Separated<TSeparator, T>> = TupleLike<T>;
 }
 
 namespace krys::web::css::traits
 {
+  template <ValueSeparator TSeparator, TupleLike T>
+  struct Shape<Separated<TSeparator, T>> : WrappedTupleShape<T>
+  {
+  };
+
+  template <ValueSeparator TSeparator, RangeLike T>
+  struct Shape<Separated<TSeparator, T>> : RangeShape
+  {
+  };
+
   template <ValueSeparator TSeparator, typename T>
   struct Serialise<Separated<TSeparator, T>> : SerialiseSeparated<TSeparator>
   {
@@ -130,23 +128,6 @@ namespace krys::web::css::traits
   template <ValueSeparator TSeparator, typename T>
   struct Serialise<Separated<TSeparator, Coalescing<T>>> : SerialiseCoalescing<TSeparator>
   {
-  };
-}
-
-namespace std
-{
-  template <krys::web::css::ValueSeparator TSeparator, typename T>
-  requires krys::web::css::TupleLike<T>
-  struct tuple_size<krys::web::css::Separated<TSeparator, T>>
-      : integral_constant<size_t, krys::web::css::PartCount<T>>
-  {
-  };
-
-  template <size_t I, krys::web::css::ValueSeparator TSeparator, typename T>
-  requires krys::web::css::TupleLike<T>
-  struct tuple_element<I, krys::web::css::Separated<TSeparator, T>>
-  {
-    using type = krys::web::css::PartType<I, T>;
   };
 }
 

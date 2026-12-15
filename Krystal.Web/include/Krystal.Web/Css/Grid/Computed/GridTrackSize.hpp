@@ -37,10 +37,10 @@
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web
 {
@@ -65,19 +65,6 @@ namespace krys::web::css::computed
   };
 
   using GridTrackMinMax = FunctionNotation<KeywordId::Minmax, GridTrackMinMaxParameters>;
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const GridTrackMinMaxParameters &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Min;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Max;
-    }
-  }
 
   using GridTrackFitContentLength = computed::LengthPercentage<NonNegative>;
 
@@ -378,7 +365,15 @@ namespace krys::web::css::traits
                                                       const computed::GridTrackSize &,
                                                       const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackMinMaxParameters, 2)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackSize)
+  template <>
+  struct Shape<computed::GridTrackMinMaxParameters>
+      : TupleShape<&computed::GridTrackMinMaxParameters::Min, &computed::GridTrackMinMaxParameters::Max>
+  {
+  };
+
+  template <>
+  struct Shape<computed::GridTrackSize> : VariantShape
+  {
+  };
+}

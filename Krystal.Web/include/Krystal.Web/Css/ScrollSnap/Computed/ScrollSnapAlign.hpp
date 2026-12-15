@@ -26,9 +26,9 @@
 
 #include "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapAlign.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::computed
 {
@@ -62,19 +62,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr bool operator==(const ScrollSnapAlign &) const noexcept = default;
   };
-
-  template <size_t I>
-  constexpr const auto &get(const ScrollSnapAlign &value)
-  {
-    if constexpr (!I)
-    {
-      return value.BlockAlign;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.InlineAlign;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -89,6 +76,10 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::ScrollSnapAlign operator()(const specified::ScrollSnapAlign &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ScrollSnapAlign, 2)
+  template <>
+  struct Shape<computed::ScrollSnapAlign>
+      : TupleShape<&computed::ScrollSnapAlign::BlockAlign, &computed::ScrollSnapAlign::InlineAlign>
+  {
+  };
+}

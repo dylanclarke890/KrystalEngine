@@ -29,9 +29,9 @@
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web
 {
@@ -85,23 +85,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const TextIndent &) const noexcept = default;
   };
-
-  template <size_t I>
-  const auto &get(const TextIndent &value)
-  {
-    if constexpr (!I)
-    {
-      return value.Length;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Hanging;
-    }
-    else if constexpr (I == 2)
-    {
-      return value.EachLine;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -126,6 +109,11 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::TextIndent operator()(const computed::TextIndent &, const computed::TextIndent &,
                                                    const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::TextIndent, 3);
+  template <>
+  struct Shape<computed::TextIndent>
+      : TupleShape<&computed::TextIndent::Length, &computed::TextIndent::Hanging,
+                   &computed::TextIndent::EachLine>
+  {
+  };
+}

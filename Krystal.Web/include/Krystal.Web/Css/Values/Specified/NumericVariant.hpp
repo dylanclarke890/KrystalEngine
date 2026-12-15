@@ -10,7 +10,7 @@
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericStorage.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include <utility>
 
 namespace krys::web::css::specified

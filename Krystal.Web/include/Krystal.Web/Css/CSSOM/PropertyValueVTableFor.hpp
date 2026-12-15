@@ -11,13 +11,13 @@
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Specified/Function.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/RangeLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/RangeLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <memory>
 #include <tuple>
 

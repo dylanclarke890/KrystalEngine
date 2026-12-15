@@ -30,9 +30,9 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include <cstddef>
 #include <type_traits>
 #include <utility>
@@ -80,19 +80,15 @@ namespace krys::web::css
 
     constexpr bool operator==(const FunctionNotation<C, T> &) const noexcept = default;
   };
-
-  template <size_t, KeywordId C, typename T>
-  KRYS_NODISCARD constexpr const auto &get(const FunctionNotation<C, T> &function) noexcept
-  {
-    return function.Parameters;
-  }
-
-  template <KeywordId C, typename T>
-  constexpr inline bool TreatAsTupleLike<FunctionNotation<C, T>> = true;
 }
 
 namespace krys::web::css::traits
 {
+  template <KeywordId C, typename T>
+  struct Shape<FunctionNotation<C, T>> : TupleShape<&FunctionNotation<C, T>::Parameters>
+  {
+  };
+
   template <KeywordId C, typename T>
   struct Parse<FunctionNotation<C, T>>
   {
@@ -128,20 +124,5 @@ namespace krys::web::css::traits
       css::Serialise(builder, value.Parameters, std::forward<TContext>(context)...);
       builder.Append(u8')');
     }
-  };
-}
-
-namespace std
-{
-  template <krys::web::css::KeywordId C, typename T>
-  class tuple_size<krys::web::css::FunctionNotation<C, T>> : public std::integral_constant<size_t, 1>
-  {
-  };
-
-  template <size_t I, krys::web::css::KeywordId C, typename T>
-  class tuple_element<I, krys::web::css::FunctionNotation<C, T>>
-  {
-  public:
-    using type = T;
   };
 }

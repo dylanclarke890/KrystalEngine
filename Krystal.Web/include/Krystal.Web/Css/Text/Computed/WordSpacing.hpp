@@ -26,8 +26,8 @@
 
 #include "Krystal.Web/Css/Text/Specified/WordSpacing.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
@@ -62,6 +62,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::WordSpacing operator()(const specified::WordSpacing &,
                                                     const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::WordSpacing);
+  template <>
+  struct Shape<computed::WordSpacing> : VariantShape
+  {
+  };
+}

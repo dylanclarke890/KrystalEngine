@@ -57,6 +57,9 @@ namespace krys::web::css::traits
                                                             const computed::TextUnderlineOffset &,
                                                             const lerp::Context &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextUnderlineOffset)
+  template <>
+  struct Shape<computed::TextUnderlineOffset> : VariantShape
+  {
+  };
+}

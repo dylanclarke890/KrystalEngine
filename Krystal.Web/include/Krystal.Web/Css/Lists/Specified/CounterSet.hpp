@@ -19,7 +19,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::traits
 {
   template <>
-  struct Shape<specified::CounterSet> : SingleValueTuple<&specified::CounterSet::Value>
+  struct Shape<specified::CounterSet> : TupleShape<&specified::CounterSet::Value>
   {
   };
 

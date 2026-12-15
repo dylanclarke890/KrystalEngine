@@ -52,27 +52,6 @@ namespace krys::web::css::computed
   };
 
   using RayFunction = FunctionNotation<KeywordId::Ray, Ray>;
-
-  template <size_t I>
-  const auto &get(const Ray &value)
-  {
-    if constexpr (!I)
-    {
-      return value.Angle;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Size;
-    }
-    else if constexpr (I == 2)
-    {
-      return value.Contain;
-    }
-    else if constexpr (I == 3)
-    {
-      return value.Position;
-    }
-  }
 }
 
 namespace krys::web::css::specified
@@ -94,6 +73,10 @@ namespace krys::web::css::traits
   {
     void operator()(StringBuilder &, const computed::Ray &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Ray, 4)
+  template <>
+  struct Shape<computed::Ray> : TupleShape<&computed::Ray::Angle, &computed::Ray::Size,
+                                           &computed::Ray::Contain, &computed::Ray::Position>
+  {
+  };
+}

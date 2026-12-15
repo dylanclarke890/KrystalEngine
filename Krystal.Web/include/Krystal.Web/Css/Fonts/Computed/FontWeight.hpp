@@ -28,8 +28,8 @@
 #include "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 
 namespace krys::web
@@ -124,6 +124,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::FontWeight operator()(const computed::FontWeight &, const computed::FontWeight &,
                                                    const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::FontWeight)
+  template <>
+  struct Shape<computed::FontWeight> : VariantShape
+  {
+  };
+}

@@ -122,6 +122,9 @@ namespace krys::web::css::traits
                                                          const computed::CornerShapeValue &,
                                                          const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::CornerShapeValue)
+  template <>
+  struct Shape<computed::CornerShapeValue> : VariantShape
+  {
+  };
+}

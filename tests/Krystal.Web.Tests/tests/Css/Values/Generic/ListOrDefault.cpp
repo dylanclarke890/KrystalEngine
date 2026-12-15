@@ -24,7 +24,7 @@ namespace krys::web::css::tests
   TEST_CASE("ListOrDefault", "[CSS][Generic]")
   {
     using Type = ListOrDefault<CommaSeparated<FixedList<int>>, SevenDefaulter>;
-    STATIC_CHECK(TreatAsRangeLike<Type>);
+    STATIC_CHECK(RangeLike<Type>);
 
     Type defaulted {Type::DefaultValue};
     CHECK(defaulted.IsDefault());

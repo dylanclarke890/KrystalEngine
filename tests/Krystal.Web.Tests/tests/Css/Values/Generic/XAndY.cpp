@@ -6,12 +6,12 @@ namespace krys::web::css::tests
   TEST_CASE("XAndY", "[CSS][Generic]")
   {
     STATIC_CHECK(TupleLike<XAndY<int>>);
-    STATIC_CHECK(std::tuple_size_v<XAndY<int>> == 2);
+    STATIC_CHECK(PartCount<XAndY<int>> == 2);
 
     XAndY<int> value {1, 2};
     CHECK(value.x() == 1);
     CHECK(value.y() == 2);
-    CHECK(get<1>(value) == 2);
+    CHECK(GetPart<1>(value) == 2);
     CHECK(value == XAndY<int> {1, 2});
   }
 }

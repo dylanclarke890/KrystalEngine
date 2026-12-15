@@ -5,7 +5,7 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 #include <cstddef>
 #include <tuple>

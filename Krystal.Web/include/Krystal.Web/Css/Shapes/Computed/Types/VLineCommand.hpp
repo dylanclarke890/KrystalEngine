@@ -68,17 +68,17 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
-  struct Shape<computed::VLineCommand::By> : SingleValueTuple<&computed::VLineCommand::By::Offset>
+  struct Shape<computed::VLineCommand::By> : TupleShape<&computed::VLineCommand::By::Offset>
   {
   };
 
   template <>
-  struct Shape<computed::VLineCommand::To> : SingleValueTuple<&computed::VLineCommand::To::Offset>
+  struct Shape<computed::VLineCommand::To> : TupleShape<&computed::VLineCommand::To::Offset>
   {
   };
 
   template <>
-  struct Shape<computed::VLineCommand> : SingleValueTuple<&computed::VLineCommand::ToBy>
+  struct Shape<computed::VLineCommand> : TupleShape<&computed::VLineCommand::ToBy>
   {
   };
 }

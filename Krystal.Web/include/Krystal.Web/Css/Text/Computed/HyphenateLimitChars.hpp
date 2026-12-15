@@ -57,6 +57,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::HyphenateLimitChars operator()(const specified::HyphenateLimitChars &,
                                                             const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::HyphenateLimitChars)
+  template <>
+  struct Shape<computed::HyphenateLimitChars> : VariantShape
+  {
+  };
+}

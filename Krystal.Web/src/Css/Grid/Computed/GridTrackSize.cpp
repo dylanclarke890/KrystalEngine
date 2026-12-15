@@ -55,8 +55,8 @@ namespace krys::web::css::traits
       [&](const specified::GridTrackMinMax &minMax) -> GridTrackSize
       {
         return GridTrackSize::MinMax {.Parameters = {
-                                        .Min = toBreadth(get<0>(minMax.Parameters)),
-                                        .Max = toBreadth(get<1>(minMax.Parameters)),
+                                        .Min = toBreadth(GetPart<0>(minMax.Parameters)),
+                                        .Max = toBreadth(GetPart<1>(minMax.Parameters)),
                                       }};
       },
       [&](const specified::GridTrackFitContent &fitContent) -> GridTrackSize

@@ -20,7 +20,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::traits
 {
   template <>
-  struct Shape<specified::CounterReset> : SingleValueTuple<&specified::CounterReset::Value>
+  struct Shape<specified::CounterReset> : TupleShape<&specified::CounterReset::Value>
   {
   };
 

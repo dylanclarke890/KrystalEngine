@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
@@ -35,6 +36,7 @@
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToSpecified.hpp"
 #include "Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp"
+#include <optional>
 #include <utility>
 
 namespace krys::web
@@ -44,19 +46,10 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  /// @brief Whether a type is handled as a value that may be missing. Types that
-  /// set it need a conversion to bool and `operator*`.
-  template <typename>
-  constexpr bool TreatAsOptionalLike = false;
-
+  /// @brief Whether a type is a value that may be missing: a `Maybe` or a `Markable`, either of which a
+  /// `CompactMaybe` is.
   template <typename T>
-  concept OptionalLike = TreatAsOptionalLike<T>;
-
-  template <typename T>
-  constexpr inline bool TreatAsOptionalLike<Maybe<T>> = true;
-
-  template <typename T, typename TTraits>
-  constexpr inline bool TreatAsOptionalLike<Markable<T, TTraits>> = true;
+  concept OptionalLike = IsSpecializationOf<T, std::optional> || IsSpecializationOf<T, Markable>;
 
   /// @brief The value an optional-like @p T holds when it isn't missing.
   template <OptionalLike T>

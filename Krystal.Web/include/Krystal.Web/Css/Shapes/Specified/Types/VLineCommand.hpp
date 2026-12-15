@@ -85,17 +85,17 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Shape<specified::VLineCommand::By> : SingleValueTuple<&specified::VLineCommand::By::Offset>
+  struct Shape<specified::VLineCommand::By> : TupleShape<&specified::VLineCommand::By::Offset>
   {
   };
 
   template <>
-  struct Shape<specified::VLineCommand::To> : SingleValueTuple<&specified::VLineCommand::To::Offset>
+  struct Shape<specified::VLineCommand::To> : TupleShape<&specified::VLineCommand::To::Offset>
   {
   };
 
   template <>
-  struct Shape<specified::VLineCommand> : SingleValueTuple<&specified::VLineCommand::ToBy>
+  struct Shape<specified::VLineCommand> : TupleShape<&specified::VLineCommand::ToBy>
   {
   };
 }

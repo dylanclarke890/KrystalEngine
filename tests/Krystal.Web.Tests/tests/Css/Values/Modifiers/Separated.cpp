@@ -90,24 +90,24 @@ namespace krys::web::css::tests
     using Type = CommaSeparated<Tuple<int, float>>;
     STATIC_CHECK(TupleLike<Type>);
     STATIC_CHECK_FALSE(RangeLike<Type>);
-    STATIC_CHECK(std::tuple_size_v<Type> == 2);
+    STATIC_CHECK(PartCount<Type> == 2);
 
     Type tuple {1, 2.5f};
-    CHECK(get<0>(tuple) == 1);
-    CHECK(get<1>(tuple) == 2.5f);
+    CHECK(GetPart<0>(tuple) == 1);
+    CHECK(GetPart<1>(tuple) == 2.5f);
     CHECK(tuple == Type {1, 2.5f});
 
     SpaceSeparated<Array<int, 3>> array {1, 2, 3};
-    CHECK(get<2>(array) == 3);
+    CHECK(GetPart<2>(array) == 3);
     CHECK((*array)[1] == 2);
 
     SpaceSeparated<RectEdges<int>> edges {1, 2, 3, 4};
     CHECK(edges->Right() == 2);
-    CHECK(get<3>(edges) == 4);
+    CHECK(GetPart<3>(edges) == 4);
 
     auto created = CreateSpaceSeparated(1, 2.5f);
     STATIC_CHECK(SameType<decltype(created), SpaceSeparated<Tuple<int, float>>>);
-    CHECK(get<1>(created) == 2.5f);
+    CHECK(GetPart<1>(created) == 2.5f);
   }
 
   TEST_CASE("Separated: a conversion can't drop or change the separator", "[CSS][Generic]")

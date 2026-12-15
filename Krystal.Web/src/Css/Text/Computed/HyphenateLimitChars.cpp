@@ -24,14 +24,14 @@ namespace krys::web::css::traits
       [&](const auto &limits) -> computed::HyphenateLimitChars
       {
         // A missing third value is the same as the second.
-        auto before = convert(get<1>(limits));
-        if constexpr (std::tuple_size_v<remove_cvref_t<decltype(limits)>> == 3uz)
+        auto before = convert(GetPart<1>(limits));
+        if constexpr (PartCount<remove_cvref_t<decltype(limits)>> == 3uz)
         {
-          return {convert(get<0>(limits)), before, convert(get<2>(limits))};
+          return {convert(GetPart<0>(limits)), before, convert(GetPart<2>(limits))};
         }
         else
         {
-          return {convert(get<0>(limits)), before, before};
+          return {convert(GetPart<0>(limits)), before, before};
         }
       });
   }

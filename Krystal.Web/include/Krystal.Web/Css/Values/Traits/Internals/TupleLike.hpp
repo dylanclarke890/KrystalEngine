@@ -31,8 +31,8 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
@@ -52,24 +52,25 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  /// @brief Whether a type is handled part by part, with a fixed number of them. Types that
-  /// set it need `get` and the standard tuple traits.
-  /// @note The `KRYS_DEFINE_*_TUPLE_LIKE_CONFORMANCE` macros set it. New types specialise `traits::Shape`
-  /// with a `TupleShape` instead, which needs neither.
-  template <typename>
-  constexpr bool TreatAsTupleLike = false;
-
+  /// @brief Whether a type is handled part by part, with a fixed number of them, as its `traits::Shape`
+  /// says.
   template <typename T>
-  concept TupleLike = TreatAsTupleLike<T> || ShapeOf<T> == ShapeKind::Tuple;
+  concept TupleLike = HasShapeKind<T, ShapeKind::Tuple>;
 
   template <typename... Ts>
-  constexpr inline bool TreatAsTupleLike<Tuple<Ts...>> = true;
+  struct traits::Shape<Tuple<Ts...>> : traits::StandardTupleShape<sizeof...(Ts)>
+  {
+  };
 
   template <typename T, size_t N>
-  constexpr inline bool TreatAsTupleLike<std::array<T, N>> = true;
+  struct traits::Shape<std::array<T, N>> : traits::StandardTupleShape<N>
+  {
+  };
 
   template <typename T>
-  constexpr inline bool TreatAsTupleLike<RectEdges<T>> = true;
+  struct traits::Shape<RectEdges<T>> : traits::StandardTupleShape<4uz>
+  {
+  };
 
   template <typename TTuple, typename... TContext>
   void SerialiseOnTupleLike(StringBuilder &builder, const TTuple &value,
@@ -290,34 +291,3 @@ namespace krys::web::css
     };
   }
 }
-
-/// @brief Defines a simple `get()` implementation for a single value `name`.
-#define KRYS_DEFINE_TYPE_WRAPPER_GET(T, name)                                                                \
-  template <size_t>                                                                                          \
-  KRYS_NODISCARD const auto &get(const T &wrapper) noexcept                                                  \
-  {                                                                                                          \
-    return wrapper.name;                                                                                     \
-  }
-
-/// @brief Defines tuple-like conformance for a type with `numberOfArguments` arguments.
-#define KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                                             \
-  namespace std                                                                                              \
-  {                                                                                                          \
-    template <>                                                                                              \
-    class tuple_size<T> : public std::integral_constant<size_t, numberOfArguments>                           \
-    {                                                                                                        \
-    };                                                                                                       \
-                                                                                                             \
-    template <size_t I>                                                                                      \
-    class tuple_element<I, T>                                                                                \
-    {                                                                                                        \
-    public:                                                                                                  \
-      using type = decltype(get<I>(std::declval<T>()));                                                      \
-    };                                                                                                       \
-  }                                                                                                          \
-                                                                                                             \
-  template <>                                                                                                \
-  constexpr inline bool ::krys::web::css::TreatAsTupleLike<T> = true;
-
-/// @brief Defines tuple-like conformance for a wrapper type.
-#define KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(T) KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(T, 1)

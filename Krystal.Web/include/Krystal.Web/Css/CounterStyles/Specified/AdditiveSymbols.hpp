@@ -23,7 +23,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::traits
 {
   template <>
-  struct Shape<specified::AdditiveSymbols> : SingleValueTuple<&specified::AdditiveSymbols::Value>
+  struct Shape<specified::AdditiveSymbols> : TupleShape<&specified::AdditiveSymbols::Value>
   {
   };
 

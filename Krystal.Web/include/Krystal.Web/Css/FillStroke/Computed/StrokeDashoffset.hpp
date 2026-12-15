@@ -67,8 +67,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const StrokeDashoffset &) const noexcept = default;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(StrokeDashoffset, Value);
 }
 
 namespace krys::web::css::traits
@@ -79,6 +77,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::StrokeDashoffset operator()(const specified::StrokeDashoffset &,
                                                          const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::StrokeDashoffset)
+  template <>
+  struct Shape<computed::StrokeDashoffset> : TupleShape<&computed::StrokeDashoffset::Value>
+  {
+  };
+}

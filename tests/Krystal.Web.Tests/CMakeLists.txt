@@ -434,7 +434,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Traits/MayDependOnBaseUrlIn.cpp
   tests/Css/Values/Traits/Parse.cpp
   tests/Css/Values/Traits/Serialise.cpp
-  tests/Css/Values/Traits/TupleLike.cpp
+  tests/Css/Values/Traits/Shape.cpp
   tests/Css/Values/TypedProperties.cpp
   tests/Css/Values/Units/UnitConstant.cpp
   tests/Css/Values/Units/UnitConversion.cpp

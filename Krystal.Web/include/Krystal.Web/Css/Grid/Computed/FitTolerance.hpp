@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 
 namespace krys::web
 {
@@ -68,6 +68,9 @@ namespace krys::web::css::traits
                                                      const computed::FitTolerance &,
                                                      const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::FitTolerance)
+  template <>
+  struct Shape<computed::FitTolerance> : VariantShape
+  {
+  };
+}

@@ -30,9 +30,9 @@
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web
@@ -104,8 +104,6 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const ClipRect &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(ClipRect, Value);
-
   // <'clip'> = <rect()> | auto
   // https://drafts.csswg.org/css-masking-1/#propdef-clip
   struct Clip
@@ -172,7 +170,14 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::Clip operator()(const computed::Clip &, const computed::Clip &,
                                              const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::ClipRect);
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Clip);
+  template <>
+  struct Shape<computed::ClipRect> : TupleShape<&computed::ClipRect::Value>
+  {
+  };
+
+  template <>
+  struct Shape<computed::Clip> : VariantShape
+  {
+  };
+}

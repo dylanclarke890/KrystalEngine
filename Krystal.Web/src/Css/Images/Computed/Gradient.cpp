@@ -935,11 +935,11 @@ namespace krys::web::css
       {
         float rise = size.Width();
         float run = size.Height();
-        if (get<0>(pair) == computed::HorizontalSide::Left)
+        if (GetPart<0>(pair) == computed::HorizontalSide::Left)
         {
           run *= -1;
         }
-        if (get<1>(pair) == computed::VerticalSide::Bottom)
+        if (GetPart<1>(pair) == computed::VerticalSide::Bottom)
         {
           rise *= -1;
         }
@@ -1005,8 +1005,8 @@ namespace krys::web::css
         ellipseSizeOrExtent,
         [&](const computed::RadialGradient::Ellipse::SizeType &ellipseSize) -> std::pair<float, float>
         {
-          auto xDist = ResolveRadius(get<0>(ellipseSize), size.Width(), style.UsedZoomForLength());
-          auto yDist = ResolveRadius(get<1>(ellipseSize), size.Height(), style.UsedZoomForLength());
+          auto xDist = ResolveRadius(GetPart<0>(ellipseSize), size.Width(), style.UsedZoomForLength());
+          auto yDist = ResolveRadius(GetPart<1>(ellipseSize), size.Height(), style.UsedZoomForLength());
           return {xDist, xDist / yDist};
         },
         [&](const computed::RadialGradient::Extent &extent) -> std::pair<float, float>

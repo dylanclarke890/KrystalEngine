@@ -53,6 +53,9 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::TextBoxEdge operator()(const specified::TextBoxEdge &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextBoxEdge)
+  template <>
+  struct Shape<computed::TextBoxEdge> : VariantShape
+  {
+  };
+}

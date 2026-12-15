@@ -35,10 +35,10 @@
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToSpecified.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 #include <algorithm>
 #include <cmath>
@@ -323,7 +323,9 @@ namespace krys
 namespace krys::web::css
 {
   template <CompositeUnitEnum U, NumericRange R, typename V>
-  constexpr inline auto TreatAsVariantLike<computed::PrimitiveNumeric<U, R, V>> = true;
+  struct traits::Shape<computed::PrimitiveNumeric<U, R, V>> : traits::VariantShape
+  {
+  };
 }
 
 namespace krys::web::css::computed

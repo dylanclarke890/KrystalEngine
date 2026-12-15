@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -108,6 +108,9 @@ namespace krys::web::css::traits
                                                           const computed::BorderImageSource &,
                                                           const lerp::Context &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageSource)
+  template <>
+  struct Shape<computed::BorderImageSource> : VariantShape
+  {
+  };
+}

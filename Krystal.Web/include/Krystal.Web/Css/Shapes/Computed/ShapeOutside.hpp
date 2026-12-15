@@ -29,10 +29,10 @@
 #include "Krystal.Web/Css/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web
 {
@@ -173,21 +173,6 @@ namespace krys::web::css::computed
     RefPtr<Value> _value;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(computed::ShapeOutside::Image, Value);
-
-  template <size_t I>
-  const auto &get(const computed::ShapeOutside::ShapeAndShapeBox &value)
-  {
-    if constexpr (!I)
-    {
-      return value.Shape;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Box;
-    }
-  }
-
   inline const computed::BasicShape *computed::ShapeOutside::Value::GetShape() const
   {
     return krys::SwitchOn(
@@ -248,8 +233,21 @@ namespace krys::web::css::traits
                                                      const computed::ShapeOutside &,
                                                      const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ShapeOutside::ShapeAndShapeBox, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::ShapeOutside::Image);
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ShapeOutside)
+  template <>
+  struct Shape<computed::ShapeOutside::ShapeAndShapeBox>
+      : TupleShape<&computed::ShapeOutside::ShapeAndShapeBox::Shape,
+                   &computed::ShapeOutside::ShapeAndShapeBox::Box>
+  {
+  };
+
+  template <>
+  struct Shape<computed::ShapeOutside::Image> : TupleShape<&computed::ShapeOutside::Image::Value>
+  {
+  };
+
+  template <>
+  struct Shape<computed::ShapeOutside> : VariantShape
+  {
+  };
+}

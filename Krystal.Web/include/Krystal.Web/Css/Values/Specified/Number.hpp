@@ -38,12 +38,14 @@
 #include "Krystal.Web/Css/Values/Specified/NumericLiteral.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericStorage.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 
 namespace krys::web::css
 {
   template <typename U, NumericRange R>
-  constexpr inline auto TreatAsVariantLike<specified::PrimitiveNumeric<U, R>> = true;
+  struct traits::Shape<specified::PrimitiveNumeric<U, R>> : traits::VariantShape
+  {
+  };
 }
 
 namespace krys::web::css::specified

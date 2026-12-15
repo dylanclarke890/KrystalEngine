@@ -230,9 +230,9 @@ namespace krys::web::css::traits
           [&](const specified::GridRepeatFunction &repeat)
           {
             ensureLineNames(trackList);
-            auto tracks = toRepeatList(get<1>(repeat.Parameters));
+            auto tracks = toRepeatList(GetPart<1>(repeat.Parameters));
             krys::SwitchOn(
-              get<0>(repeat.Parameters),
+              GetPart<0>(repeat.Parameters),
               [&](keywords::AutoFill)
               {
                 trackList.emplace_back(computed::GridTrackEntryAutoRepeat {
@@ -261,7 +261,7 @@ namespace krys::web::css::traits
       value, [](keywords::None keyword) -> computed::GridTemplateList { return keyword; },
       [&](keywords::Subgrid) -> computed::GridTemplateList { return {toTrackList({}, true)}; },
       [&](const specified::GridSubgrid &subgrid) -> computed::GridTemplateList
-      { return {toTrackList(get<1>(subgrid), true)}; },
+      { return {toTrackList(GetPart<1>(subgrid), true)}; },
       [&](const specified::GridTrackList &tracks) -> computed::GridTemplateList
       { return {toTrackList(tracks, false)}; });
   }

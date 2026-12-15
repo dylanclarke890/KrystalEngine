@@ -37,10 +37,10 @@
 #include "Krystal.Web/Css/Color/Specified/Types/KeywordColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/Types/ResolvedColor.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/Shape.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {

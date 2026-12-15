@@ -117,4 +117,10 @@ namespace krys::web::css::computed
   using PreferredSizePair = SpaceSeparated<WidthAndHeight<PreferredSize>>;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PreferredSize)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::PreferredSize> : VariantShape
+  {
+  };
+}

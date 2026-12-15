@@ -86,13 +86,13 @@ namespace krys::web::css::specified
 namespace krys::web::css::traits
 {
   template <>
-  struct Shape<specified::StepsEasingParameters> : SingleValueTuple<&specified::StepsEasingParameters::Value>
+  struct Shape<specified::StepsEasingParameters> : TupleShape<&specified::StepsEasingParameters::Value>
   {
   };
 
   template <typename T, typename TKeyword, auto TShouldSerialiseKeyword>
   struct Shape<specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
-      : SingleValueTuple<&specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>::Steps>
+      : TupleShape<&specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>::Steps>
   {
   };
 

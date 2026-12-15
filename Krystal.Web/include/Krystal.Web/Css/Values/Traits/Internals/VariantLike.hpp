@@ -50,16 +50,15 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  /// @brief Whether a type is handled as the one of its alternatives that it holds. Types that
-  /// set it need `krys::SwitchOn`.
-  template <typename>
-  constexpr bool TreatAsVariantLike = false;
-
+  /// @brief Whether a type is handled as the one of its alternatives that it holds, as its `traits::Shape`
+  /// says. Such types need `krys::SwitchOn`.
   template <typename T>
-  concept VariantLike = TreatAsVariantLike<T> || ShapeOf<T> == ShapeKind::Variant;
+  concept VariantLike = HasShapeKind<T, ShapeKind::Variant>;
 
   template <typename... Ts>
-  constexpr inline bool TreatAsVariantLike<Variant<Ts...>> = true;
+  struct traits::Shape<Variant<Ts...>> : traits::VariantShape
+  {
+  };
 
   namespace detail
   {
@@ -253,8 +252,3 @@ namespace krys::web::css
     };
   }
 }
-
-/// @brief Defines variant-like conformance for a type.
-#define KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(T)                                                              \
-  template <>                                                                                                \
-  constexpr inline bool ::krys::web::css::TreatAsVariantLike<T> = true;

@@ -25,9 +25,9 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
 
 namespace krys::web::css::specified
@@ -173,4 +173,10 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextAutospace);
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::TextAutospace> : VariantShape
+  {
+  };
+}

@@ -75,8 +75,8 @@ namespace krys::web
                      const auto &parameters = alternative.Parameters;
                      if constexpr (css::TupleLike<remove_cvref_t<decltype(parameters)>>)
                      {
-                       krys::apply([&](const auto &...argument) { (reifyOptional(argument), ...); },
-                                   parameters);
+                       css::ApplyToParts([&](const auto &...argument) { (reifyOptional(argument), ...); },
+                                         parameters);
                      }
                      else
                      {

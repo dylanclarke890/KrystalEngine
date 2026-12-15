@@ -45,7 +45,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
-  struct Shape<computed::ToPosition> : SingleValueTuple<&computed::ToPosition::Offset>
+  struct Shape<computed::ToPosition> : TupleShape<&computed::ToPosition::Offset>
   {
   };
 }

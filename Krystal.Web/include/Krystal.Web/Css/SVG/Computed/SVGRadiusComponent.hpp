@@ -43,4 +43,10 @@ namespace krys::web::css::computed
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGRadiusComponent)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::SVGRadiusComponent> : VariantShape
+  {
+  };
+}

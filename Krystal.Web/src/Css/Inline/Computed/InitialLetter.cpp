@@ -40,8 +40,8 @@ namespace krys::web::css::traits
       [&](const auto &sizeAndSink) -> computed::InitialLetter
       {
         using Number = computed::Number<NonNegative, float>;
-        return {css::ToComputed<Number>(get<0>(sizeAndSink), state),
-                css::ToComputed<Number>(get<1>(sizeAndSink), state)};
+        return {css::ToComputed<Number>(GetPart<0>(sizeAndSink), state),
+                css::ToComputed<Number>(GetPart<1>(sizeAndSink), state)};
       });
   }
 }

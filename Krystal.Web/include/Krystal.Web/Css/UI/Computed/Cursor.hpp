@@ -31,10 +31,10 @@
 #include "Krystal.Web/Css/Values/Generic/SharedFixedList.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToSpecified.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 namespace krys::web::css
@@ -92,19 +92,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const Cursor &) const noexcept = default;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Cursor &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Images;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Predefined;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -125,6 +112,9 @@ namespace krys::web::css::traits
   {
     void operator()(StringBuilder &, const computed::CursorImage &, const ComputedStyle &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Cursor, 2)
+  template <>
+  struct Shape<computed::Cursor> : TupleShape<&computed::Cursor::Images, &computed::Cursor::Predefined>
+  {
+  };
+}

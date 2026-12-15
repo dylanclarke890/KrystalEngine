@@ -173,5 +173,15 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Translate::Function)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Translate)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::Translate::Function> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::Translate> : VariantShape
+  {
+  };
+}

@@ -27,9 +27,9 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ScrollFunction.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ViewFunction.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
@@ -132,6 +132,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::SingleAnimationTimeline operator()(const specified::SingleAnimationTimeline &,
                                                                 const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationTimeline)
+  template <>
+  struct Shape<computed::SingleAnimationTimeline> : VariantShape
+  {
+  };
+}

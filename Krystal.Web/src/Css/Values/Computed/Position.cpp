@@ -241,8 +241,8 @@ namespace krys::web::css::traits
                           [&](const auto &components)
                           {
                             return computed::Position {
-                              computed::PositionX {Resolve(get<0>(components), state)},
-                              computed::PositionY {Resolve(get<1>(components), state)},
+                              computed::PositionX {Resolve(GetPart<0>(components), state)},
+                              computed::PositionY {Resolve(GetPart<1>(components), state)},
                             };
                           });
   }

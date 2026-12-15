@@ -7,8 +7,8 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Function.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -22,19 +22,6 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD bool operator==(const AttrParameters &) const noexcept = default;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const AttrParameters &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Name;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Fallback;
-    }
-  }
 
   // <attr()> = attr( <attr-name> <attr-type>? , <declaration-value>? )
   // https://drafts.csswg.org/css-values-5/#funcdef-attr
@@ -56,6 +43,10 @@ namespace krys::web::css::traits
   struct Serialise<specified::AttrParameters> : SerialiseSeparated<ValueSeparator::Comma>
   {
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::AttrParameters, 2)
+  template <>
+  struct Shape<specified::AttrParameters>
+      : TupleShape<&specified::AttrParameters::Name, &specified::AttrParameters::Fallback>
+  {
+  };
+}

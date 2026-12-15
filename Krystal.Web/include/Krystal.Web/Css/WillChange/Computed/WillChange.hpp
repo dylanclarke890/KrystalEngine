@@ -32,9 +32,9 @@
 #include "Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
@@ -373,8 +373,22 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::WillChange operator()(const specified::WillChange &,
                                                    const StyleBuilderState &) noexcept;
   };
+
+  template <>
+  struct Shape<computed::AnimatableFeatures> : RangeShape
+  {
+  };
 }
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::AnimatableFeatures)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::AnimatableFeature)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::WillChange)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::AnimatableFeature> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::WillChange> : VariantShape
+  {
+  };
+}

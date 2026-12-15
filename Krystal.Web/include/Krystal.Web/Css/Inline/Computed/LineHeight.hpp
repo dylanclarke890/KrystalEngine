@@ -73,6 +73,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::LineHeight operator()(const computed::LineHeight &, const computed::LineHeight &,
                                                    const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::LineHeight)
+  template <>
+  struct Shape<computed::LineHeight> : VariantShape
+  {
+  };
+}

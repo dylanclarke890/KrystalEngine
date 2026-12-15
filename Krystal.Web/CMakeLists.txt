@@ -1783,11 +1783,13 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Traits/CollectDependencies.hpp
   include/Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp
   include/Krystal.Web/Css/Values/Traits/Internals/Convert.hpp
+  include/Krystal.Web/Css/Values/Traits/Internals/OptionalLike.hpp
+  include/Krystal.Web/Css/Values/Traits/Internals/RangeLike.hpp
+  include/Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp
+  include/Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp
   include/Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp
   include/Krystal.Web/Css/Values/Traits/NoConversionDataRequiredTag.hpp
-  include/Krystal.Web/Css/Values/Traits/OptionalLike.hpp
   include/Krystal.Web/Css/Values/Traits/Parse.hpp
-  include/Krystal.Web/Css/Values/Traits/RangeLike.hpp
   include/Krystal.Web/Css/Values/Traits/Serialise.hpp
   include/Krystal.Web/Css/Values/Traits/Shape.hpp
   include/Krystal.Web/Css/Values/Traits/ToComputed.hpp
@@ -1796,8 +1798,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Traits/ToSpecified.hpp
   include/Krystal.Web/Css/Values/Traits/ToUsed.hpp
   include/Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp
-  include/Krystal.Web/Css/Values/Traits/TupleLike.hpp
-  include/Krystal.Web/Css/Values/Traits/VariantLike.hpp
   include/Krystal.Web/Css/Values/Units/AnglePercentageUnit.hpp
   include/Krystal.Web/Css/Values/Units/AngleUnit.hpp
   include/Krystal.Web/Css/Values/Units/FlexUnit.hpp

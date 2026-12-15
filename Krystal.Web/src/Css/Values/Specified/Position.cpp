@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Internals/PositionComponents.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -47,14 +47,15 @@ namespace krys::web::css::specified
 
     return krys::SwitchOn(
       position, [&](const PositionTwo &components)
-      { return isCenter(get<0>(components)) && isCenter(get<1>(components)); },
+      { return isCenter(GetPart<0>(components)) && isCenter(GetPart<1>(components)); },
       [&](const PositionFour &) { return false; });
   }
 
   krys::Pair<PositionX, PositionY> Split(const Position &position) noexcept
   {
-    return krys::SwitchOn(position, [](const auto &components) -> krys::Pair<PositionX, PositionY>
-                          { return {PositionX {get<0>(components)}, PositionY {get<1>(components)}}; });
+    return krys::SwitchOn(
+      position, [](const auto &components) -> krys::Pair<PositionX, PositionY>
+      { return {PositionX {GetPart<0>(components)}, PositionY {GetPart<1>(components)}}; });
   }
 }
 

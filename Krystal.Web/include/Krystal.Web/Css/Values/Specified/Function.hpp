@@ -10,11 +10,11 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/Shape.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include <utility>
 
 namespace krys::web::css::specified
@@ -74,7 +74,7 @@ namespace krys::web::css::traits
 {
   /// @brief Its parameters, as a value with one part.
   template <specified::FunctionOrDerived T>
-  struct Shape<T> : SingleValueTuple<&specified::FunctionBase<T>::Parameters>
+  struct Shape<T> : TupleShape<&specified::FunctionBase<T>::Parameters>
   {
   };
 

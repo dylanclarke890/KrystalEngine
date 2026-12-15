@@ -174,5 +174,15 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Scale::Function)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Scale)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::Scale::Function> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::Scale> : VariantShape
+  {
+  };
+}

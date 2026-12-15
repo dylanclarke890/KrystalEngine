@@ -59,7 +59,7 @@ namespace krys::web::css::traits
 
       if (!attributeValue)
       {
-        return get<1>(attr.Parameters).value_or(CSSOMString {});
+        return GetPart<1>(attr.Parameters).value_or(CSSOMString {});
       }
       return *attributeValue;
     };
@@ -87,13 +87,13 @@ namespace krys::web::css::traits
         },
         [&](const specified::CounterFunction &counter) -> Computed::ListItem
         {
-          return Computed::Counter {get<0>(counter.Parameters).Value, null,
-                                    computedStyle(get<1>(counter.Parameters))};
+          return Computed::Counter {GetPart<0>(counter.Parameters).Value, null,
+                                    computedStyle(GetPart<1>(counter.Parameters))};
         },
         [&](const specified::CountersFunction &counters) -> Computed::ListItem
         {
-          return Computed::Counter {get<0>(counters.Parameters).Value, get<1>(counters.Parameters),
-                                    computedStyle(get<2>(counters.Parameters))};
+          return Computed::Counter {GetPart<0>(counters.Parameters).Value, GetPart<1>(counters.Parameters),
+                                    computedStyle(GetPart<2>(counters.Parameters))};
         },
         [](keywords::OpenQuote) -> Computed::ListItem
         { return Computed::Quote {css::computed::QuoteType::OpenQuote}; },

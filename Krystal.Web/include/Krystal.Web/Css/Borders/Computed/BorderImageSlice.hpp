@@ -139,19 +139,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const BorderImageSlice &) const noexcept = default;
   };
-
-  template <size_t I>
-  const auto &get(const BorderImageSlice &value)
-  {
-    if constexpr (!I)
-    {
-      return value.Values;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Fill;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -197,7 +184,15 @@ namespace krys::web::css::traits
                                                          const computed::BorderImageSlice &,
                                                          const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageSlice, 2)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageSliceValue)
+  template <>
+  struct Shape<computed::BorderImageSlice>
+      : TupleShape<&computed::BorderImageSlice::Values, &computed::BorderImageSlice::Fill>
+  {
+  };
+
+  template <>
+  struct Shape<computed::BorderImageSliceValue> : VariantShape
+  {
+  };
+}

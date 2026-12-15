@@ -29,8 +29,8 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -109,8 +109,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr bool operator==(const BorderImageRepeat &) const noexcept = default;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(BorderImageRepeat, Values);
 }
 
 namespace krys::web::css::traits
@@ -120,6 +118,9 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::BorderImageRepeat operator()(const specified::BorderImageRepeat &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::BorderImageRepeat)
+  template <>
+  struct Shape<computed::BorderImageRepeat> : TupleShape<&computed::BorderImageRepeat::Values>
+  {
+  };
+}

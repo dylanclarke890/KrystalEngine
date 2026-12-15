@@ -105,4 +105,10 @@ namespace krys::web::css::computed
   using MinimumSizePair = SpaceSeparated<WidthAndHeight<MinimumSize>>;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MinimumSize)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::MinimumSize> : VariantShape
+  {
+  };
+}

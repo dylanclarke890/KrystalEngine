@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Function.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 
 namespace krys::web
 {
@@ -80,10 +80,3 @@ namespace krys::web::css::specified
   void ApplyModifiersToLoaderOptions(const UrlModifiers &modifiers,
                                      ResourceLoaderOptions &loaderOptions) noexcept;
 }
-
-namespace krys::web::css::traits
-{
-  /// @brief At least one modifier, each at most once and in any order.
-}
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::UrlModifiers, 3uz)

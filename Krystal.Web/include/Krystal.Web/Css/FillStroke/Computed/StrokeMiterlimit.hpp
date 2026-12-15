@@ -54,7 +54,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr auto operator<=>(const StrokeMiterlimit &) const noexcept = default;
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(StrokeMiterlimit, Value)
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::StrokeMiterlimit)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::StrokeMiterlimit> : TupleShape<&computed::StrokeMiterlimit::Value>
+  {
+  };
+}

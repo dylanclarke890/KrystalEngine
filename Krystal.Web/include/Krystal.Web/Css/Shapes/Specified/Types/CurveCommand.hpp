@@ -111,7 +111,7 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Shape<specified::CurveCommand> : SingleValueTuple<&specified::CurveCommand::ToBy>
+  struct Shape<specified::CurveCommand> : TupleShape<&specified::CurveCommand::ToBy>
   {
   };
 }

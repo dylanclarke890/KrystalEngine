@@ -140,8 +140,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const BorderImageOutset &) const noexcept = default;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(BorderImageOutset, Values);
 }
 
 namespace krys::web::css::traits
@@ -182,7 +180,14 @@ namespace krys::web::css::traits
                                                           const computed::BorderImageOutset &,
                                                           const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::BorderImageOutset)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageOutsetValue)
+  template <>
+  struct Shape<computed::BorderImageOutset> : TupleShape<&computed::BorderImageOutset::Values>
+  {
+  };
+
+  template <>
+  struct Shape<computed::BorderImageOutsetValue> : VariantShape
+  {
+  };
+}

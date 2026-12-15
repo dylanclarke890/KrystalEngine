@@ -33,8 +33,8 @@
 #include "Krystal.Web/Css/Shadow/ScopeOrdinal.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 #include <algorithm>
 
@@ -131,6 +131,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::NameScope operator()(const specified::TimelineScope &,
                                                   const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::NameScope)
+  template <>
+  struct Shape<computed::NameScope> : VariantShape
+  {
+  };
+}

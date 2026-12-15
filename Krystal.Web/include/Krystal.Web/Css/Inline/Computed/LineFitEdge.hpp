@@ -53,6 +53,9 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::LineFitEdge operator()(const specified::LineFitEdge &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::LineFitEdge)
+  template <>
+  struct Shape<computed::LineFitEdge> : VariantShape
+  {
+  };
+}

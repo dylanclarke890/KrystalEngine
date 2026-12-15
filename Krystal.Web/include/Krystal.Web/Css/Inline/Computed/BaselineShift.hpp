@@ -112,6 +112,9 @@ namespace krys::web::css::traits
                                                       const computed::BaselineShift &,
                                                       const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BaselineShift)
+  template <>
+  struct Shape<computed::BaselineShift> : VariantShape
+  {
+  };
+}

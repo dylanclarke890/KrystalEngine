@@ -185,6 +185,9 @@ namespace krys::web::css::traits
                                                       const computed::VerticalAlign &,
                                                       const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::VerticalAlign)
+  template <>
+  struct Shape<computed::VerticalAlign> : VariantShape
+  {
+  };
+}

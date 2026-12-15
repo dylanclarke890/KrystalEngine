@@ -25,7 +25,9 @@ namespace krys::web::css::tests
 namespace krys::web::css
 {
   template <>
-  constexpr inline bool TreatAsVariantLike<css::tests::ConversionTestSize> = true;
+  struct traits::Shape<css::tests::ConversionTestSize> : traits::VariantShape
+  {
+  };
 }
 
 namespace krys::web::css::tests

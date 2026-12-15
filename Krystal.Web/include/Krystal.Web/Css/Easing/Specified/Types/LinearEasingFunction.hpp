@@ -71,8 +71,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::traits
 {
   template <>
-  struct Shape<specified::LinearEasingParameters>
-      : SingleValueTuple<&specified::LinearEasingParameters::Stops>
+  struct Shape<specified::LinearEasingParameters> : TupleShape<&specified::LinearEasingParameters::Stops>
   {
   };
 

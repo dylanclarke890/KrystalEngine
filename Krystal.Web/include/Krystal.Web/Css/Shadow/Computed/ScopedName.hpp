@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Shadow/ScopeOrdinal.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 
 namespace krys::web
 {
@@ -79,4 +79,10 @@ namespace krys
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScopedName)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::ScopedName> : VariantShape
+  {
+  };
+}

@@ -74,7 +74,12 @@ namespace krys::web::css::computed
       return Value == other;
     }
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(Zoom, Value)
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::Zoom)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::Zoom> : TupleShape<&computed::Zoom::Value>
+  {
+  };
+}

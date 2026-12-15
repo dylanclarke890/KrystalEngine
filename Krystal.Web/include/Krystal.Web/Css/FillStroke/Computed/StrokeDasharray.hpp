@@ -64,8 +64,6 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const StrokeDasharrayValue &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(StrokeDasharrayValue, Value);
-
   // <dasharray> = [ <dasharray-value>+ ]#
   using StrokeDasharrayList = CommaSeparated<FixedList<StrokeDasharrayValue>>;
 
@@ -94,6 +92,9 @@ namespace krys::web::css::traits
                                                         const computed::StrokeDasharray &,
                                                         const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::StrokeDasharrayValue)
+  template <>
+  struct Shape<computed::StrokeDasharrayValue> : TupleShape<&computed::StrokeDasharrayValue::Value>
+  {
+  };
+}

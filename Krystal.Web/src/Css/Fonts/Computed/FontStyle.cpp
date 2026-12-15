@@ -39,7 +39,7 @@ namespace krys::web::css::traits
   {
     return krys::SwitchOn(
       value, [&](const specified::FontObliqueWithAngle &oblique) -> computed::FontStyle
-      { return css::ToComputed(get<1>(oblique), state); },
+      { return css::ToComputed(GetPart<1>(oblique), state); },
       [](specified::PrimitiveKeyword auto keyword) -> computed::FontStyle { return keyword; });
   }
 

@@ -180,5 +180,15 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Rotate::Function)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Rotate)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::Rotate::Function> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::Rotate> : VariantShape
+  {
+  };
+}

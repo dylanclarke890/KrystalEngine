@@ -41,8 +41,8 @@
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
@@ -205,8 +205,19 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::GridPosition operator()(const specified::GridLine &,
                                                      const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridPosition)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridPosition::Explicit)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridPosition::Span)
+  template <>
+  struct Shape<computed::GridPosition> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::GridPosition::Explicit> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::GridPosition::Span> : VariantShape
+  {
+  };
+}

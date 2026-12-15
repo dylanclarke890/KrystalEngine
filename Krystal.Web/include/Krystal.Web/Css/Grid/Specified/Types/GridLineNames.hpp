@@ -38,7 +38,7 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Shape<specified::GridLineNames> : SingleValueTuple<&specified::GridLineNames::Names>
+  struct Shape<specified::GridLineNames> : TupleShape<&specified::GridLineNames::Names>
   {
   };
 }

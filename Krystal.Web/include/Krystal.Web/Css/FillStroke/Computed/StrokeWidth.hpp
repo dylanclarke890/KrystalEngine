@@ -68,7 +68,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const StrokeWidth &) const noexcept = default;
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(StrokeWidth, Value)
 }
 
 namespace krys::web::css::traits
@@ -79,6 +78,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::StrokeWidth operator()(const specified::StrokeWidth &,
                                                     const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::StrokeWidth)
+  template <>
+  struct Shape<computed::StrokeWidth> : TupleShape<&computed::StrokeWidth::Value>
+  {
+  };
+}

@@ -23,7 +23,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::traits
 {
   template <>
-  struct Shape<specified::OverrideColors> : SingleValueTuple<&specified::OverrideColors::Value>
+  struct Shape<specified::OverrideColors> : TupleShape<&specified::OverrideColors::Value>
   {
   };
 

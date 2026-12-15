@@ -52,7 +52,7 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Shape<specified::ToPosition> : SingleValueTuple<&specified::ToPosition::Offset>
+  struct Shape<specified::ToPosition> : TupleShape<&specified::ToPosition::Offset>
   {
   };
 }

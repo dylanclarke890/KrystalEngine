@@ -27,7 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/WrappedValue.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include <cstddef>
 #include <tuple>
 #include <utility>
@@ -60,29 +60,12 @@ namespace krys::web::css
       return T {static_cast<PartType<I, T>>(all)...};
     }
   };
-
-  template <size_t I, typename T>
-  KRYS_NODISCARD constexpr const auto &get(const Coalescing<T> &value) noexcept
-  {
-    return GetPart<I>(*value);
-  }
-
-  template <typename T>
-  constexpr inline bool TreatAsTupleLike<Coalescing<T>> = TupleLike<T>;
 }
 
-namespace std
+namespace krys::web::css::traits
 {
-  template <typename T>
-  requires krys::web::css::TupleLike<T>
-  struct tuple_size<krys::web::css::Coalescing<T>> : integral_constant<size_t, krys::web::css::PartCount<T>>
+  template <TupleLike T>
+  struct Shape<Coalescing<T>> : WrappedTupleShape<T>
   {
-  };
-
-  template <size_t I, typename T>
-  requires krys::web::css::TupleLike<T>
-  struct tuple_element<I, krys::web::css::Coalescing<T>>
-  {
-    using type = krys::web::css::PartType<I, T>;
   };
 }

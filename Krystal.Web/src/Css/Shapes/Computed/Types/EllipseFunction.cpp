@@ -94,8 +94,8 @@ namespace krys::web::css
         });
     };
 
-    return {sizeForAxis(get<0>(value.Radii), center.X(), boxSize.Width()),
-            sizeForAxis(get<1>(value.Radii), center.Y(), boxSize.Height())};
+    return {sizeForAxis(GetPart<0>(value.Radii), center.X(), boxSize.Width()),
+            sizeForAxis(GetPart<1>(value.Radii), center.Y(), boxSize.Height())};
   }
 
   KRYS_NODISCARD web::Path PathForCenterCoordinate(const computed::Ellipse &value, const RectF &boundingBox,
@@ -133,8 +133,9 @@ namespace krys::web::css::traits
                         radiusA, radiusB);
     };
 
-    return canBlendRadius(get<0>(a.Radii), get<0>(b.Radii))
-           && canBlendRadius(get<1>(a.Radii), get<1>(b.Radii)) && css::CanBlend(a.Position, b.Position);
+    return canBlendRadius(GetPart<0>(a.Radii), GetPart<0>(b.Radii))
+           && canBlendRadius(GetPart<1>(a.Radii), GetPart<1>(b.Radii))
+           && css::CanBlend(a.Position, b.Position);
   }
 
   computed::Ellipse Blend<computed::Ellipse>::operator()(const computed::Ellipse &a,
@@ -155,8 +156,8 @@ namespace krys::web::css::traits
     return {
       .Radii =
         SpaceSeparated<Array<computed::Ellipse::RadialSize, 2>> {
-          blendRadius(get<0>(a.Radii), get<0>(b.Radii), context),
-          blendRadius(get<1>(a.Radii), get<1>(b.Radii), context)},
+          blendRadius(GetPart<0>(a.Radii), GetPart<0>(b.Radii), context),
+          blendRadius(GetPart<1>(a.Radii), GetPart<1>(b.Radii), context)},
       .Position = css::Blend(a.Position, b.Position, context),
     };
   }

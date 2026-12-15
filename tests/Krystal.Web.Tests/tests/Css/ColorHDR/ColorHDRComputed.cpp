@@ -179,6 +179,6 @@ namespace krys::web::css::tests
     STATIC_CHECK(transparent < half);
     STATIC_CHECK(half < opaque);
     STATIC_CHECK(half == css::computed::Opacity {0.5f});
-    CHECK(get<0>(half).Value == 0.5f);
+    CHECK(GetPart<0>(half).Value == 0.5f);
   }
 }

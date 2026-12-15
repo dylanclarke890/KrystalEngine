@@ -52,7 +52,7 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Shape<specified::ByCoordinatePair> : SingleValueTuple<&specified::ByCoordinatePair::Offset>
+  struct Shape<specified::ByCoordinatePair> : TupleShape<&specified::ByCoordinatePair::Offset>
   {
   };
 }

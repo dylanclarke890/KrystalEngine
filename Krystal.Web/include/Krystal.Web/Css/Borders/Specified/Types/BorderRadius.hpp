@@ -58,22 +58,22 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD Corner TopLeft() const noexcept
     {
-      return {css::get<0>(Horizontal), css::get<0>(Vertical)};
+      return {css::GetPart<0>(Horizontal), css::GetPart<0>(Vertical)};
     }
 
     KRYS_NODISCARD Corner TopRight() const noexcept
     {
-      return {css::get<1>(Horizontal), css::get<1>(Vertical)};
+      return {css::GetPart<1>(Horizontal), css::GetPart<1>(Vertical)};
     }
 
     KRYS_NODISCARD Corner BottomRight() const noexcept
     {
-      return {css::get<2>(Horizontal), css::get<2>(Vertical)};
+      return {css::GetPart<2>(Horizontal), css::GetPart<2>(Vertical)};
     }
 
     KRYS_NODISCARD Corner BottomLeft() const noexcept
     {
-      return {css::get<3>(Horizontal), css::get<3>(Vertical)};
+      return {css::GetPart<3>(Horizontal), css::GetPart<3>(Vertical)};
     }
 
     KRYS_NODISCARD bool operator==(const BorderRadius &) const noexcept = default;

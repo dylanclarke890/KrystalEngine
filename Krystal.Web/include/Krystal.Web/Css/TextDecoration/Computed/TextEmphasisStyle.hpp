@@ -28,8 +28,8 @@
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
@@ -139,7 +139,14 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::TextEmphasisStyle operator()(const specified::TextEmphasisStyle &,
                                                           const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextEmphasisStyle::Shape)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextEmphasisStyle)
+  template <>
+  struct Shape<computed::TextEmphasisStyle::Shape> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::TextEmphasisStyle> : VariantShape
+  {
+  };
+}

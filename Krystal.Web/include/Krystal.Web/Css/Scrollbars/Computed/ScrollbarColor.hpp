@@ -47,19 +47,6 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const ScrollbarColorParts &) const noexcept = default;
   };
 
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const ScrollbarColorParts &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Thumb;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Track;
-    }
-  }
-
   struct ScrollbarColorMarkableTraits
   {
     KRYS_NODISCARD static bool IsEmptyValue(const ScrollbarColorParts &value) noexcept
@@ -119,6 +106,10 @@ namespace krys::web::css::traits
     computed::ScrollbarColor operator()(const computed::ScrollbarColor &, const computed::ScrollbarColor &,
                                         const lerp::Context &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ScrollbarColorParts, 2)
+  template <>
+  struct Shape<computed::ScrollbarColorParts>
+      : TupleShape<&computed::ScrollbarColorParts::Thumb, &computed::ScrollbarColorParts::Track>
+  {
+  };
+}

@@ -196,7 +196,14 @@ namespace krys::web::css::traits
                                                          const computed::GridTrackBreadth &,
                                                          const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackBreadthLength)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackBreadth)
+  template <>
+  struct Shape<computed::GridTrackBreadthLength> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::GridTrackBreadth> : VariantShape
+  {
+  };
+}

@@ -26,7 +26,7 @@ namespace krys::web::css::traits
 {
   /// @brief As its values.
   template <>
-  struct Shape<specified::BorderImageRepeat> : SingleValueTuple<&specified::BorderImageRepeat::Values>
+  struct Shape<specified::BorderImageRepeat> : TupleShape<&specified::BorderImageRepeat::Values>
   {
   };
 

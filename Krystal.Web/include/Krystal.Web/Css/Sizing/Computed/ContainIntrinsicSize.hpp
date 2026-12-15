@@ -175,6 +175,9 @@ namespace krys::web::css::traits
                                                              const computed::ContainIntrinsicSize &,
                                                              const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ContainIntrinsicSize)
+  template <>
+  struct Shape<computed::ContainIntrinsicSize> : VariantShape
+  {
+  };
+}

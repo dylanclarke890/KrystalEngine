@@ -104,6 +104,9 @@ namespace krys::web::css::traits
                                                                 const computed::TextDecorationThickness &,
                                                                 const lerp::Context &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextDecorationThickness)
+  template <>
+  struct Shape<computed::TextDecorationThickness> : VariantShape
+  {
+  };
+}

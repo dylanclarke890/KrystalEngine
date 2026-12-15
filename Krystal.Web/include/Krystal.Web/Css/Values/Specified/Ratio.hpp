@@ -28,8 +28,8 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -43,19 +43,6 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD bool operator==(const Ratio &) const noexcept = default;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Ratio &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Numerator;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Denominator;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -71,6 +58,9 @@ namespace krys::web::css::traits
   struct Serialise<specified::Ratio> : SerialiseSeparated<ValueSeparator::Slash>
   {
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Ratio, 2)
+  template <>
+  struct Shape<specified::Ratio> : TupleShape<&specified::Ratio::Numerator, &specified::Ratio::Denominator>
+  {
+  };
+}

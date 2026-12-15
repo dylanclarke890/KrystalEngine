@@ -99,6 +99,9 @@ namespace krys::web::css::traits
   {
     void operator()(StringBuilder &, const computed::GridTemplateAreas &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTemplateAreas)
+  template <>
+  struct Shape<computed::GridTemplateAreas> : VariantShape
+  {
+  };
+}

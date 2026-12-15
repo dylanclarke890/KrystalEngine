@@ -45,7 +45,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
-  struct Shape<computed::ByCoordinatePair> : SingleValueTuple<&computed::ByCoordinatePair::Offset>
+  struct Shape<computed::ByCoordinatePair> : TupleShape<&computed::ByCoordinatePair::Offset>
   {
   };
 }

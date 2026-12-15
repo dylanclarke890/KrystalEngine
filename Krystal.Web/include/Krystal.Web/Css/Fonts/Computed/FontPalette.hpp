@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Web/Css/Fonts/Specified/FontPalette.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontPalette.hpp"
 
 namespace krys::web::css::computed
@@ -101,6 +101,9 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::FontPalette operator()(const specified::FontPalette &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::FontPalette)
+  template <>
+  struct Shape<computed::FontPalette> : VariantShape
+  {
+  };
+}

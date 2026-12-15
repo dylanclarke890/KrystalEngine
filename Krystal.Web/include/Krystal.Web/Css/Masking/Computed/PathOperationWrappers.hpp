@@ -283,7 +283,25 @@ namespace krys::web::css
   // `BasicShapePath` is special-cased to handle non-standard `PathConversion` argument.
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::RayPath)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ReferencePath)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BasicShapePath)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BoxPath)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::RayPath> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::ReferencePath> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::BasicShapePath> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::BoxPath> : VariantShape
+  {
+  };
+}

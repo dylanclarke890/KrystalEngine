@@ -50,7 +50,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
-  struct Shape<computed::MoveCommand> : SingleValueTuple<&computed::MoveCommand::ToBy>
+  struct Shape<computed::MoveCommand> : TupleShape<&computed::MoveCommand::ToBy>
   {
   };
 }

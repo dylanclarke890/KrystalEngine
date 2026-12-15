@@ -59,7 +59,7 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Shape<specified::MoveCommand> : SingleValueTuple<&specified::MoveCommand::ToBy>
+  struct Shape<specified::MoveCommand> : TupleShape<&specified::MoveCommand::ToBy>
   {
   };
 }

@@ -32,8 +32,8 @@
 #include "Krystal.Web/Css/Shapes/Computed/Types/ArcSweep.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include <tuple>
 
 /// @file
@@ -119,8 +119,8 @@ namespace krys::web::css::traits
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
       // <ellipse()> = ellipse( <radial-size>? [ at <position> ]? )
-      const bool hasRadii = !detail::IsDefaultShapeRadius<typename T::Extent>(get<0>(value.Radii))
-                            || !detail::IsDefaultShapeRadius<typename T::Extent>(get<1>(value.Radii));
+      const bool hasRadii = !detail::IsDefaultShapeRadius<typename T::Extent>(GetPart<0>(value.Radii))
+                            || !detail::IsDefaultShapeRadius<typename T::Extent>(GetPart<1>(value.Radii));
       if (hasRadii)
       {
         css::Serialise(builder, value.Radii, context...);

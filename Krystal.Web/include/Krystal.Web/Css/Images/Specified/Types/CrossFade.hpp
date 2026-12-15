@@ -28,7 +28,7 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Shape<specified::CrossFade> : SingleValueTuple<&specified::CrossFade::Images>
+  struct Shape<specified::CrossFade> : TupleShape<&specified::CrossFade::Images>
   {
   };
 }

@@ -21,7 +21,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::traits
 {
   template <>
-  struct Shape<specified::ImageSet> : SingleValueTuple<&specified::ImageSet::Options>
+  struct Shape<specified::ImageSet> : TupleShape<&specified::ImageSet::Options>
   {
   };
 }

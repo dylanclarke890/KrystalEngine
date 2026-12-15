@@ -67,6 +67,9 @@ namespace krys
   concept IsMemberObjectPointer = std::is_member_object_pointer_v<T>;
 
   template <typename T>
+  concept IsMemberPointer = std::is_member_pointer_v<T>;
+
+  template <typename T>
   concept IsEnum = std::is_enum_v<T>;
 
   template <typename T>

@@ -49,4 +49,10 @@ namespace krys::web::css::computed
   using InsetBox = SpaceSeparated<Coalescing<RectEdges<InsetEdge>>>;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::InsetEdge)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::InsetEdge> : VariantShape
+  {
+  };
+}

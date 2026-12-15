@@ -23,12 +23,12 @@ namespace krys::web::css::tests
   TEST_CASE("Coalescing: access goes through the separator", "[CSS][Generic]")
   {
     using Size = SpaceSeparated<Coalescing<WidthAndHeight<int>>>;
-    STATIC_CHECK(std::tuple_size_v<Size> == 2);
+    STATIC_CHECK(PartCount<Size> == 2);
 
     Size size {1, 2};
     CHECK(size->Width() == 1);
     CHECK(size->Height() == 2);
-    CHECK(get<1>(size) == 2);
+    CHECK(GetPart<1>(size) == 2);
 
     Size both {5};
     CHECK(both == Size {5, 5});

@@ -94,13 +94,13 @@ namespace krys::web::css::traits
       { return translation(toComputed(x), 0_css_px, 0_css_px, Type::Translate); },
       [&](const SpaceSeparated<Tuple<LengthPercentage, LengthPercentage>> &lengths)
       {
-        return translation(toComputed(get<0>(lengths)), toComputed(get<1>(lengths)), 0_css_px,
+        return translation(toComputed(GetPart<0>(lengths)), toComputed(GetPart<1>(lengths)), 0_css_px,
                            Type::Translate);
       },
       [&](const SpaceSeparated<Tuple<LengthPercentage, LengthPercentage, specified::Length<>>> &lengths)
       {
-        return translation(toComputed(get<0>(lengths)), toComputed(get<1>(lengths)),
-                           css::ToComputed(get<2>(lengths), state), Type::Translate3D);
+        return translation(toComputed(GetPart<0>(lengths)), toComputed(GetPart<1>(lengths)),
+                           css::ToComputed(GetPart<2>(lengths), state), Type::Translate3D);
       });
   }
 

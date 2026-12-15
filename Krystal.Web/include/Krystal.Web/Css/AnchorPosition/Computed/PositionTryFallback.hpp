@@ -37,10 +37,10 @@
 #include "Krystal.Web/Css/Shadow/Computed/ScopedName.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
@@ -106,19 +106,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const PositionTryFallback &) const noexcept;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const PositionTryFallback::RuleAndTactics &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Rule;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Tactics;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -148,7 +135,16 @@ namespace krys::web::css::traits
   struct Serialise<computed::PositionTryFallback::RuleAndTactics> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionTryFallback)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::PositionTryFallback::RuleAndTactics, 2)
+  template <>
+  struct Shape<computed::PositionTryFallback> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::PositionTryFallback::RuleAndTactics>
+      : TupleShape<&computed::PositionTryFallback::RuleAndTactics::Rule,
+                   &computed::PositionTryFallback::RuleAndTactics::Tactics>
+  {
+  };
+}

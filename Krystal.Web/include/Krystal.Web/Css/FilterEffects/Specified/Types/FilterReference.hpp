@@ -45,7 +45,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::traits
 {
   template <>
-  struct Shape<specified::FilterReference> : SingleValueTuple<&specified::FilterReference::Url>
+  struct Shape<specified::FilterReference> : TupleShape<&specified::FilterReference::Url>
   {
   };
 

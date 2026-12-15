@@ -31,11 +31,11 @@
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Specified/UrlModifiers.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css
 {
@@ -67,23 +67,6 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD bool operator==(const Url &) const noexcept = default;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Url &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Specified;
-    }
-    if constexpr (I == 1)
-    {
-      return value.Resolved;
-    }
-    if constexpr (I == 2)
-    {
-      return value.Modifiers;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -154,6 +137,10 @@ namespace krys::web::css::traits
       return specified::MayDependOnBaseUrl(url);
     }
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Url, 3)
+  template <>
+  struct Shape<specified::Url>
+      : TupleShape<&specified::Url::Specified, &specified::Url::Resolved, &specified::Url::Modifiers>
+  {
+  };
+}

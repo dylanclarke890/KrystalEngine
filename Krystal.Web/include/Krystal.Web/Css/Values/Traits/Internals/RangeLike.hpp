@@ -60,25 +60,30 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  /// @brief Whether a type is handled item by item. Types that
-  /// set it need `begin` and `end`.
-  template <typename>
-  constexpr bool TreatAsRangeLike = false;
-
+  /// @brief Whether a type is handled item by item, as its `traits::Shape` says. Such types need `begin`
+  /// and `end`.
   template <typename T>
-  concept RangeLike = TreatAsRangeLike<T> || ShapeOf<T> == ShapeKind::Range;
+  concept RangeLike = HasShapeKind<T, ShapeKind::Range>;
 
   template <typename T, unsigned N>
-  constexpr inline bool TreatAsRangeLike<SmallList<T, N>> = true;
+  struct traits::Shape<SmallList<T, N>> : traits::RangeShape
+  {
+  };
 
   template <typename T>
-  constexpr inline bool TreatAsRangeLike<FixedList<T>> = true;
+  struct traits::Shape<FixedList<T>> : traits::RangeShape
+  {
+  };
 
   template <typename T, typename THash, typename TKeyEqual>
-  constexpr inline bool TreatAsRangeLike<ListHashSet<T, THash, TKeyEqual>> = true;
+  struct traits::Shape<ListHashSet<T, THash, TKeyEqual>> : traits::RangeShape
+  {
+  };
 
   template <typename T>
-  constexpr inline bool TreatAsRangeLike<EnumSet<T>> = true;
+  struct traits::Shape<EnumSet<T>> : traits::RangeShape
+  {
+  };
 
   template <typename T, typename... TContext>
   void SerialiseOnRangeLike(StringBuilder &builder, const T &value,
@@ -225,8 +230,3 @@ namespace krys::web::css
     };
   }
 }
-
-/// @brief Defines range-like conformance for a type.
-#define KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(T)                                                                \
-  template <>                                                                                                \
-  constexpr inline bool ::krys::web::css::TreatAsRangeLike<T> = true;

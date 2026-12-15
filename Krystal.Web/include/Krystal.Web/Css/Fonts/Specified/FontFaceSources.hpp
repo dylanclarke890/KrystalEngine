@@ -32,9 +32,9 @@
 #include "Krystal.Web/Css/Fonts/Specified/Types/FontFaceSrcLocal.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/Types/FontFaceSrcUrl.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Shape.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web
 {
@@ -53,8 +53,6 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD bool operator==(const FontFaceSources &) const noexcept = default;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(FontFaceSources, Value);
 }
 
 namespace krys::web::css::traits
@@ -65,6 +63,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD Maybe<specified::FontFaceSources> operator()(TokenRange &, PropertyParserState &,
                                                                 const NumberParsingOptions &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::FontFaceSources);
+  template <>
+  struct Shape<specified::FontFaceSources> : TupleShape<&specified::FontFaceSources::Value>
+  {
+  };
+}

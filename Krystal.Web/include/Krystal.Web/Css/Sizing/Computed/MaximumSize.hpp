@@ -99,4 +99,10 @@ namespace krys::web::css::computed
   using MaximumSizePair = SpaceSeparated<WidthAndHeight<MaximumSize>>;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaximumSize)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::MaximumSize> : VariantShape
+  {
+  };
+}

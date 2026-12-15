@@ -129,6 +129,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::ZIndex operator()(const computed::ZIndex &, const computed::ZIndex &,
                                                const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ZIndex)
+  template <>
+  struct Shape<computed::ZIndex> : VariantShape
+  {
+  };
+}

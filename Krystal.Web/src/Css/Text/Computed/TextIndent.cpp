@@ -41,7 +41,8 @@ namespace krys::web::css::traits
       { return TextIndentLength {css::ToComputed(length, state)}; },
       [&](const auto &indent) -> computed::TextIndent
       {
-        return {TextIndentLength {css::ToComputed(get<0>(indent), state)}, get<1>(indent), get<2>(indent)};
+        return {TextIndentLength {css::ToComputed(GetPart<0>(indent), state)}, GetPart<1>(indent),
+                GetPart<2>(indent)};
       });
   }
 

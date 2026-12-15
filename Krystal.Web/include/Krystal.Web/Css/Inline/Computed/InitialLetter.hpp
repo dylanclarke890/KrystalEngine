@@ -57,17 +57,17 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr bool IsNormal() const noexcept
     {
-      return css::get<0>(_value).IsZero() && css::get<1>(_value).IsZero();
+      return css::GetPart<0>(_value).IsZero() && css::GetPart<1>(_value).IsZero();
     }
 
     KRYS_NODISCARD constexpr float Height() const noexcept
     {
-      return css::get<0>(_value).Value;
+      return css::GetPart<0>(_value).Value;
     }
 
     KRYS_NODISCARD constexpr float Drop() const noexcept
     {
-      return css::get<1>(_value).Value;
+      return css::GetPart<1>(_value).Value;
     }
 
     template <typename... F>
@@ -97,6 +97,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::InitialLetter operator()(const specified::InitialLetter &,
                                                       const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::InitialLetter)
+  template <>
+  struct Shape<computed::InitialLetter> : VariantShape
+  {
+  };
+}

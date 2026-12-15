@@ -112,10 +112,10 @@ namespace krys::web::css
         style, [](keywords::Normal) { return FontSelectionRange {NormalItalicValue()}; },
         [](keywords::Italic) { return FontSelectionRange {ItalicValue()}; }, [](keywords::Oblique)
         { return FontSelectionRange {ItalicValue()}; }, [&](const specified::FontObliqueWithAngle &oblique)
-        { return FontSelectionRange {resolve(get<1>(oblique))}; },
+        { return FontSelectionRange {resolve(GetPart<1>(oblique))}; },
         [&](const SpaceSeparated<
             Tuple<keywords::Oblique, specified::FontObliqueAngle, specified::FontObliqueAngle>> &oblique)
-        { return FontSelectionRange {resolve(get<1>(oblique)), resolve(get<2>(oblique))}; });
+        { return FontSelectionRange {resolve(GetPart<1>(oblique)), resolve(GetPart<2>(oblique))}; });
     }
 
     KRYS_NODISCARD FontFeatureSettings

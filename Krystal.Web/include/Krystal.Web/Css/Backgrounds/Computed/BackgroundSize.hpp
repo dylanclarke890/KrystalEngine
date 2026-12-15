@@ -176,7 +176,14 @@ namespace krys::web::css::traits
                                                        const computed::BackgroundSize &,
                                                        const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BackgroundSizeLength)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BackgroundSize)
+  template <>
+  struct Shape<computed::BackgroundSizeLength> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::BackgroundSize> : VariantShape
+  {
+  };
+}

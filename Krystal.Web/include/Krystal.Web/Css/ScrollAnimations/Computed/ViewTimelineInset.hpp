@@ -75,6 +75,9 @@ namespace krys::web::css::traits
       operator()(const CommaSeparated<SmallList<specified::SingleViewTimelineInset, 0>> &,
                  const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::ViewTimelineInset)
+  template <>
+  struct Shape<computed::ViewTimelineInset> : RangeShape
+  {
+  };
+}

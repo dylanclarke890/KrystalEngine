@@ -58,6 +58,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::MarginEdge operator()(const specified::MarginEdge &,
                                                    const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MarginEdge)
+  template <>
+  struct Shape<computed::MarginEdge> : VariantShape
+  {
+  };
+}

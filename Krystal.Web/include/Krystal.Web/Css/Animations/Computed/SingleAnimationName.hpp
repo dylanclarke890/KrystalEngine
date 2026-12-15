@@ -27,8 +27,8 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Shadow/Computed/ScopedName.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
@@ -96,6 +96,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::SingleAnimationName operator()(const specified::SingleAnimationName &,
                                                             const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationName)
+  template <>
+  struct Shape<computed::SingleAnimationName> : VariantShape
+  {
+  };
+}

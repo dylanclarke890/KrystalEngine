@@ -70,6 +70,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::GridTrackSizes operator()(const specified::GridTrackSizes &,
                                                        const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackSizes)
+  template <>
+  struct Shape<computed::GridTrackSizes> : RangeShape
+  {
+  };
+}

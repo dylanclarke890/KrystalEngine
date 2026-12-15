@@ -75,13 +75,14 @@ namespace krys::web::css::traits
       [&](const specified::Angle<> &angle) -> Rotate
       { return rotation(0_css_number, 0_css_number, 1_css_number, angle, Type::Rotate); },
       [&](const SpaceSeparated<Tuple<keywords::X, specified::Angle<>>> &x) -> Rotate
-      { return rotation(1_css_number, 0_css_number, 0_css_number, get<1>(x), Type::RotateX); },
+      { return rotation(1_css_number, 0_css_number, 0_css_number, GetPart<1>(x), Type::RotateX); },
       [&](const SpaceSeparated<Tuple<keywords::Y, specified::Angle<>>> &y) -> Rotate
-      { return rotation(0_css_number, 1_css_number, 0_css_number, get<1>(y), Type::RotateY); },
+      { return rotation(0_css_number, 1_css_number, 0_css_number, GetPart<1>(y), Type::RotateY); },
       [&](const auto &vector) -> Rotate
       {
-        return rotation(css::ToComputed(get<0>(vector), state), css::ToComputed(get<1>(vector), state),
-                        css::ToComputed(get<2>(vector), state), get<3>(vector), Type::Rotate3D);
+        return rotation(css::ToComputed(GetPart<0>(vector), state),
+                        css::ToComputed(GetPart<1>(vector), state),
+                        css::ToComputed(GetPart<2>(vector), state), GetPart<3>(vector), Type::Rotate3D);
       });
   }
 

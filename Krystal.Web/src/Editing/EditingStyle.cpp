@@ -186,7 +186,7 @@ namespace krys::web
       {
         return null;
       }
-      const auto &angle = get<1>(*oblique);
+      const auto &angle = css::GetPart<1>(*oblique);
       if (css::RequiresConversionData(angle))
       {
         return NormalItalicValue();
