@@ -25,17 +25,18 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
-  /// @brief A vertical keyword, or an offset from the top edge: the vertical half of `<position-two>`.
+  /// @brief A vertical keyword, or an offset from the top edge: the vertical half of `<position-two>`, in an
+  /// offset's 16 bytes.
   // top | center | bottom | y-start | y-end | <length-percentage>
   // https://drafts.csswg.org/css-values-5/#typedef-position-two
-  struct TwoComponentPositionVertical : OneOf<keywords::Top, keywords::Bottom, keywords::Center,
-                                              keywords::YStart, keywords::YEnd, LengthPercentage<>>
+  struct TwoComponentPositionVertical : NumericVariant<LengthPercentage<>, keywords::Top, keywords::Bottom,
+                                                       keywords::Center, keywords::YStart, keywords::YEnd>
   {
-    using OneOf::OneOf;
+    using NumericVariant::NumericVariant;
   };
 }
