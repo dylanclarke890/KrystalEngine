@@ -21,7 +21,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/SVG/Computed/PointerEvents.hpp"
+#include "Krystal.Web/Css/UI/Computed/PointerEvents.hpp"
 
 namespace krys::web
 {

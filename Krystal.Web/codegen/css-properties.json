@@ -4027,7 +4027,7 @@
       },
       "specification": {
         "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/paths.html#TheDProperty"
+        "url": "https://svgwg.org/svg2-draft/paths.html#TheDProperty"
       }
     },
     "dominant-baseline": {
@@ -4120,8 +4120,8 @@
         "comment": "Also specified (with different grammar) in CSS Fill and Stroke Module Level 3"
       },
       "specification": {
-        "module": "svg",
-        "url": "https://svgwg.org/svg2-draft/painting.html#SpecifyingFillPaint"
+        "module": "css-text-fill-and-stroke",
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-fill"
       }
     },
     "fill-opacity": {
@@ -4988,7 +4988,7 @@
       },
       "specification": {
         "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/painting.html#MarkerProperty"
+        "url": "https://svgwg.org/svg2-draft/painting.html#MarkerProperty"
       }
     },
     "marker-end": {
@@ -5004,7 +5004,7 @@
       },
       "specification": {
         "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/painting.html#MarkerEndProperty"
+        "url": "https://svgwg.org/svg2-draft/painting.html#MarkerEndProperty"
       }
     },
     "marker-mid": {
@@ -5020,7 +5020,7 @@
       },
       "specification": {
         "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/painting.html#MarkerMidProperty"
+        "url": "https://svgwg.org/svg2-draft/painting.html#MarkerMidProperty"
       }
     },
     "marker-start": {
@@ -5036,7 +5036,7 @@
       },
       "specification": {
         "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/painting.html#MarkerStartProperty"
+        "url": "https://svgwg.org/svg2-draft/painting.html#MarkerStartProperty"
       }
     },
     "mask": {
@@ -6466,8 +6466,8 @@
         "specified-type": "css::specified::PointerEvents"
       },
       "specification": {
-        "module": "svg",
-        "url": "https://svgwg.org/svg2-draft/interact.html#PointerEventsProperty"
+        "module": "css-ui",
+        "url": "https://drafts.csswg.org/css-ui-4/#propdef-pointer-events"
       }
     },
     "position": {
@@ -6717,8 +6717,8 @@
         "comment": "Also specified (with different grammar) in CSS Fill and Stroke Module Level 3"
       },
       "specification": {
-        "module": "svg",
-        "url": "https://svgwg.org/svg2-draft/painting.html#SpecifyingStrokePaint"
+        "module": "css-text-fill-and-stroke",
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke"
       }
     },
     "stroke-dasharray": {
@@ -6738,7 +6738,7 @@
       },
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://svgwg.org/svg2-draft/painting.html#StrokeDasharrayProperty"
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray"
       }
     },
     "stroke-dashoffset": {
@@ -6755,7 +6755,7 @@
       },
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://svgwg.org/svg2-draft/painting.html#StrokeDashoffsetProperty"
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dashoffset"
       }
     },
     "stroke-linecap": {
@@ -6772,7 +6772,7 @@
       },
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://svgwg.org/svg2-draft/painting.html#StrokeLinecapProperty"
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-linecap"
       }
     },
     "stroke-linejoin": {
@@ -6790,7 +6790,7 @@
       },
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://svgwg.org/svg2-draft/painting.html#StrokeLinejoinProperty"
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-linejoin"
       }
     },
     "stroke-miterlimit": {
@@ -6809,7 +6809,7 @@
       },
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://svgwg.org/svg2-draft/painting.html#StrokeMiterlimitProperty"
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-miterlimit"
       }
     },
     "stroke-opacity": {
@@ -6866,7 +6866,7 @@
       },
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://svgwg.org/svg2-draft/painting.html#StrokeWidthProperty"
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-width"
       }
     },
     "speak-as": {

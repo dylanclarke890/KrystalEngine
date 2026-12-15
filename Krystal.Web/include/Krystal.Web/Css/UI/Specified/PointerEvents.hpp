@@ -5,9 +5,12 @@
 
 namespace krys::web::css::specified
 {
+  /// @brief css-ui-4's `auto | none`, and the values SVG 2 adds for its graphics.
+  // <'pointer-events'> = auto | none
+  // https://drafts.csswg.org/css-ui-4/#propdef-pointer-events
   // <'pointer-events'> = auto | bounding-box | visiblePainted | visibleFill | visibleStroke | visible |
-  // painted
-  //   | fill | stroke | all | none
+  // painted |
+  //                      fill | stroke | all | none
   // https://svgwg.org/svg2-draft/interact.html#PointerEventsProperty
   struct PointerEvents
       : OneOf<keywords::None, keywords::Auto, keywords::Stroke, keywords::Fill, keywords::Painted,

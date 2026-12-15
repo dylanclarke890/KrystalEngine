@@ -265,6 +265,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 
 ## SVG
 
+- The `d` property takes `none | path()`, as Chrome does, rather than SVG 2's `none | <string>` (a bare path data string); the `d` attribute still takes path data (`SVGPathData`).
 ### From the specs
 
 - The deprecated `zoomAndPan` attribute and `SVGZoomAndPan` interface aren't supported; `zoomAndPan()` in an `svgView(...)` fragment is parsed and ignored. So, as in Chrome and Firefox, a standalone SVG document isn't zoomed or panned by the user (WebKit pans it with an Alt-drag); the host can set `currentScale` and `currentTranslate`.

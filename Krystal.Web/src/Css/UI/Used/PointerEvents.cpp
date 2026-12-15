@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/SVG/Used/PointerEvents.hpp"
+﻿#include "Krystal.Web/Css/UI/Used/PointerEvents.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 

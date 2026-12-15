@@ -1336,7 +1336,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Speech/Computed/SpeakAs.hpp
   include/Krystal.Web/Css/Speech/Specified/SpeakAs.hpp
   include/Krystal.Web/Css/SVG/Computed/ColorInterpolation.hpp
-  include/Krystal.Web/Css/SVG/Computed/PointerEvents.hpp
   include/Krystal.Web/Css/SVG/Computed/SVGQueries.hpp
   include/Krystal.Web/Css/SVG/Computed/ShapeRendering.hpp
   include/Krystal.Web/Css/Inline/Computed/BaselineShift.hpp
@@ -1354,7 +1353,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/SVG/Computed/TextAnchor.hpp
   include/Krystal.Web/Css/SVG/Computed/VectorEffect.hpp
   include/Krystal.Web/Css/SVG/Specified/ColorInterpolation.hpp
-  include/Krystal.Web/Css/SVG/Specified/PointerEvents.hpp
   include/Krystal.Web/Css/SVG/Specified/ShapeRendering.hpp
   include/Krystal.Web/Css/SVG/Specified/SVGCenterCoordinateComponent.hpp
   include/Krystal.Web/Css/SVG/Specified/SVGCoordinateComponent.hpp
@@ -1367,9 +1365,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/SVG/Specified/SVGRadiusComponent.hpp
   include/Krystal.Web/Css/SVG/Specified/TextAnchor.hpp
   include/Krystal.Web/Css/SVG/Specified/TextRendering.hpp
+  include/Krystal.Web/Css/SVG/Specified/Types/PaintOrderKeyword.hpp
+  include/Krystal.Web/Css/SVG/Specified/Types/PaintOrderKeywords.hpp
   include/Krystal.Web/Css/SVG/Specified/VectorEffect.hpp
   include/Krystal.Web/Css/SVG/SVGParsing.hpp
-  include/Krystal.Web/Css/SVG/Used/PointerEvents.hpp
   include/Krystal.Web/Css/Syntax/AtRuleId.hpp
   include/Krystal.Web/Css/Syntax/DescriptorParsing.hpp
   include/Krystal.Web/Css/Syntax/InputStream.hpp
@@ -1566,6 +1565,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/UI/Computed/FieldSizing.hpp
   include/Krystal.Web/Css/UI/Computed/InputSecurity.hpp
   include/Krystal.Web/Css/UI/Computed/OutlineStyle.hpp
+  include/Krystal.Web/Css/UI/Computed/PointerEvents.hpp
   include/Krystal.Web/Css/UI/Computed/Resize.hpp
   include/Krystal.Web/Css/UI/Computed/UIQueries.hpp
   include/Krystal.Web/Css/UI/Computed/UserDrag.hpp
@@ -1579,12 +1579,14 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/UI/Specified/FieldSizing.hpp
   include/Krystal.Web/Css/UI/Specified/InputSecurity.hpp
   include/Krystal.Web/Css/UI/Specified/OutlineStyle.hpp
+  include/Krystal.Web/Css/UI/Specified/PointerEvents.hpp
   include/Krystal.Web/Css/UI/Specified/Resize.hpp
   include/Krystal.Web/Css/UI/Specified/UserDrag.hpp
   include/Krystal.Web/Css/UI/Specified/UserModify.hpp
   include/Krystal.Web/Css/UI/Specified/UserSelect.hpp
   include/Krystal.Web/Css/UI/Used/AccentColor.hpp
   include/Krystal.Web/Css/UI/Used/Outline.hpp
+  include/Krystal.Web/Css/UI/Used/PointerEvents.hpp
   include/Krystal.Web/Css/UI/Used/UserModify.hpp
   include/Krystal.Web/Css/UI/Used/UserSelect.hpp
   include/Krystal.Web/Css/Values/Computed/Calc/Tree.hpp
@@ -2216,7 +2218,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/FillStroke/Used/Stroke.cpp
   src/Css/SVG/Specified/PaintOrder.cpp
   src/Css/SVG/SVGParsing.cpp
-  src/Css/SVG/Used/PointerEvents.cpp
   src/Css/Syntax/AtRuleId.cpp
   src/Css/Syntax/Parser.cpp
   src/Css/Syntax/ParserContext.cpp
@@ -2325,6 +2326,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/UI/Specified/Cursor.cpp
   src/Css/UI/Used/AccentColor.cpp
   src/Css/UI/Used/Outline.cpp
+  src/Css/UI/Used/PointerEvents.cpp
   src/Css/UI/Used/UserModify.cpp
   src/Css/UI/Used/UserSelect.cpp
   src/Css/Values/Computed/Calc/Tree.cpp

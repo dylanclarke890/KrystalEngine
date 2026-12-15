@@ -3308,7 +3308,7 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/Sizing/Specified/PreferredSize.hpp",
     "Krystal.Web/Css/Speech/Specified/SpeakAs.hpp",
     "Krystal.Web/Css/SVG/Specified/ColorInterpolation.hpp",
-    "Krystal.Web/Css/SVG/Specified/PointerEvents.hpp",
+    "Krystal.Web/Css/UI/Specified/PointerEvents.hpp",
     "Krystal.Web/Css/SVG/Specified/ShapeRendering.hpp",
     "Krystal.Web/Css/SVG/Specified/SVGCenterCoordinateComponent.hpp",
     "Krystal.Web/Css/SVG/Specified/SVGCoordinateComponent.hpp",
