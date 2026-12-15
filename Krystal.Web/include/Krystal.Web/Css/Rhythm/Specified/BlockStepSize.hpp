@@ -6,7 +6,8 @@
 namespace krys::web::css::specified
 {
   // <'block-step-size'> = none | <length [0,∞]>
-  // https://www.w3.org/TR/css-rhythm-1/#propdef-block-step-size
+  // https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-size
+  // FIXME: Support line-height-step, `<length [0,∞]>`.
   struct BlockStepSize : LengthOrNone
   {
     using NumericVariant::NumericVariant;
