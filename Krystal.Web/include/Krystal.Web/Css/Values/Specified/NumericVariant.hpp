@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Move.hpp"

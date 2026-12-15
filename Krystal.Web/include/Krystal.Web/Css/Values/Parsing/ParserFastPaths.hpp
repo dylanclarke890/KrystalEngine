@@ -31,7 +31,6 @@
 
 #include "Krystal.Colour/ColourTypes.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"

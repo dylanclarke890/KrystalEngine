@@ -23,7 +23,6 @@
  */
 
 #include "Krystal.Web/Css/Values/Specified/UrlModifiers.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Loader/ResourceLoaderOptions.hpp"
 
 namespace krys::web::css::specified

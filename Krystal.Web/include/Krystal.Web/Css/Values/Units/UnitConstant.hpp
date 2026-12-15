@@ -24,7 +24,6 @@
 
 #pragma once
 
-#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitConcepts.hpp"
 

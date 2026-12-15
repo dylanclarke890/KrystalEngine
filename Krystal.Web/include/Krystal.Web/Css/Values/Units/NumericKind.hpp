@@ -26,7 +26,6 @@
 
 #pragma once
 
-#include "Krystal.Core/Enum.hpp"
 
 namespace krys::web::css
 {

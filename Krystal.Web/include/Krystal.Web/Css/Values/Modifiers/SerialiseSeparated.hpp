@@ -25,7 +25,6 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ValueSeparator.hpp"
 #include "Krystal.Web/Css/Values/Traits/RangeLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"

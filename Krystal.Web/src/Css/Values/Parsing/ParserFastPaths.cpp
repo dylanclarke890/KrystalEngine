@@ -61,7 +61,6 @@
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 #include "Krystal.Web/Css/Values/Units/AngleUnit.hpp"
 #include "Krystal.Web/Css/Values/Units/LengthPercentageUnit.hpp"
 #include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"

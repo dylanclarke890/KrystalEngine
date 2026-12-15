@@ -25,7 +25,6 @@
 #pragma once
 
 #include "Krystal.Core/Concepts.hpp"
-#include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include <type_traits>
