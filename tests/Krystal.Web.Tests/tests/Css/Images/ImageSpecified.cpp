@@ -3,7 +3,7 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 namespace krys::web::css::tests
@@ -27,17 +27,17 @@ namespace krys::web::css::tests
                                                                 KeywordId from = KeywordId::Red,
                                                                 KeywordId to = KeywordId::Blue) noexcept
     {
-      using Method = css::specified::GradientColorInterpolationMethod;
+      using Method = css::GradientColorInterpolationMethod;
       auto method =
         Method {.Method = {ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied},
                 .DefaultMethod = Method::Default::OKLab};
-      css::specified::LinearGradient::GradientLineType line = css::specified::VerticalSide::Bottom;
+      css::specified::LinearGradient::GradientLineType line = css::VerticalSide::Bottom;
       if (direction == KeywordId::Top)
       {
-        line = css::specified::VerticalSide::Top;
+        line = css::VerticalSide::Top;
       }
       return css::specified::Image {
-        FunctionNotation<KeywordId::LinearGradient, css::specified::LinearGradient> {
+        css::specified::Function<keywords::LinearGradient, css::specified::LinearGradient> {
           css::specified::LinearGradient {
             .ColourInterpolationMethod = method,
             .GradientLine = krys::move(line),

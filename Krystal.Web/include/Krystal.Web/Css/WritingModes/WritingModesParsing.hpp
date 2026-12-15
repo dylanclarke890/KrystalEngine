@@ -13,8 +13,8 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief Parses the legacy `glyph-orientation-vertical` shorthand into `text-orientation`.
-    // <'glyph-orientation-vertical'> = auto | 0deg | 90deg | 0 | 90
-    // https://drafts.csswg.org/css-writing-modes-3/#glyph-orientation
+    /// @grammar <'glyph-orientation-vertical'> = auto | 0deg | 90deg | 0 | 90
+    /// @see https://drafts.csswg.org/css-writing-modes-3/#glyph-orientation
     KRYS_NODISCARD bool ConsumeGlyphOrientationVerticalShorthand(TokenRange &tokens,
                                                                  PropertyParserState &state,
                                                                  const PropertyShorthand &shorthand,

@@ -69,7 +69,7 @@ namespace krys::web
     KRYS_NODISCARD virtual Ref<css::MutableStyleProperties> CopyProperties() const noexcept = 0;
 
     // Shared implementation for all properties that match
-    // https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-camel_cased_attribute.
+    /// @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-camel_cased_attribute.
     KRYS_NODISCARD CSSOMString
       GetPropertyValueForCamelCasedIDLAttribute(const CSSOMStringAtom &attribute) noexcept;
 
@@ -77,7 +77,7 @@ namespace krys::web
                                                                 const CSSOMString &value) noexcept;
 
     // Shared implementation for all properties that match
-    // https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-dashed_attribute.
+    /// @see https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-dashed_attribute.
     KRYS_NODISCARD CSSOMString
       GetPropertyValueForDashedIDLAttribute(const CSSOMStringAtom &attribute) noexcept;
 

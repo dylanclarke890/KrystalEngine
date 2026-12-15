@@ -27,20 +27,18 @@
 #include "Krystal.Web/Css/Images/Specified/Gradient.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Color/ColorInterpolationMethodParsing.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/Parts.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
@@ -74,15 +72,14 @@ namespace krys::web::css
   namespace
   {
     bool AppendColorInterpolationMethod(StringBuilder &builder,
-                                        specified::GradientColorInterpolationMethod colorInterpolationMethod,
+                                        GradientColorInterpolationMethod colorInterpolationMethod,
                                         bool needsLeadingSpace) noexcept
     {
       return krys::SwitchOn(
         colorInterpolationMethod.Method.ColourSpace,
         [&](const ColourInterpolationMethod::OKLab &)
         {
-          if (colorInterpolationMethod.DefaultMethod
-              != specified::GradientColorInterpolationMethod::Default::OKLab)
+          if (colorInterpolationMethod.DefaultMethod != GradientColorInterpolationMethod::Default::OKLab)
           {
             builder.Append(needsLeadingSpace ? u8" in oklab" : u8"in oklab");
             return true;
@@ -91,8 +88,7 @@ namespace krys::web::css
         },
         [&](const ColourInterpolationMethod::SRGB &)
         {
-          if (colorInterpolationMethod.DefaultMethod
-              != specified::GradientColorInterpolationMethod::Default::SRGB)
+          if (colorInterpolationMethod.DefaultMethod != GradientColorInterpolationMethod::Default::SRGB)
           {
             builder.Append(needsLeadingSpace ? u8" in srgb" : u8"in srgb");
             return true;
@@ -155,15 +151,15 @@ namespace krys::web::css::traits
             wroteSomething = true;
           });
       },
-      [&](const specified::HorizontalSide &horizontal)
+      [&](const HorizontalSide &horizontal)
       {
         builder.Append(u8"to ");
         css::Serialise(builder, horizontal);
         wroteSomething = true;
       },
-      [&](const specified::VerticalSide &vertical)
+      [&](const VerticalSide &vertical)
       {
-        if (vertical == specified::VerticalSide::Bottom)
+        if (vertical == VerticalSide::Bottom)
         {
           return;
         }
@@ -172,7 +168,7 @@ namespace krys::web::css::traits
         css::Serialise(builder, vertical);
         wroteSomething = true;
       },
-      [&](const SpaceSeparated<Tuple<specified::HorizontalSide, specified::VerticalSide>> &pair)
+      [&](const SpaceSeparated<specified::Pair<HorizontalSide, VerticalSide>> &pair)
       {
         builder.Append(u8"to ");
         css::Serialise(builder, pair);
@@ -397,7 +393,7 @@ namespace krys::web::css::parse_property
     ConsumeAngularColorStopList(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // NOTE: Angular color stops accept unitless zero values.
-    // https://drafts.csswg.org/css-images-4/#typedef-color-stop-angle
+    // @see https://drafts.csswg.org/css-images-4/#typedef-color-stop-angle
 
     return ConsumeColorStopList<specified::GradientAngularColorStop>(
       tokens, state, [&](TokenRange &tokens)
@@ -415,7 +411,7 @@ namespace krys::web::css::parse_property
   }
 
   template <typename TStop>
-  KRYS_NODISCARD static specified::GradientColorInterpolationMethod
+  KRYS_NODISCARD static GradientColorInterpolationMethod
     ComputeGradientColorInterpolationMethod(Maybe<ColourInterpolationMethod> parsedColorInterpolationMethod,
                                             const specified::GradientColorStopList<TStop> &stops) noexcept
   {
@@ -427,7 +423,7 @@ namespace krys::web::css::parse_property
     // While this is accurate now, we should consider a more robust mechanism to detect this at parse
     // time, perhaps keeping this information in the Color itself.
 
-    auto defaultColorInterpolationMethod = specified::GradientColorInterpolationMethod::Default::SRGB;
+    auto defaultColorInterpolationMethod = GradientColorInterpolationMethod::Default::SRGB;
     for (auto &stop : stops)
     {
       if (StopColorIs8Bit(stop.Color))
@@ -435,7 +431,7 @@ namespace krys::web::css::parse_property
         continue;
       }
 
-      defaultColorInterpolationMethod = specified::GradientColorInterpolationMethod::Default::OKLab;
+      defaultColorInterpolationMethod = GradientColorInterpolationMethod::Default::OKLab;
       break;
     }
 
@@ -446,12 +442,12 @@ namespace krys::web::css::parse_property
 
     switch (defaultColorInterpolationMethod)
     {
-      case specified::GradientColorInterpolationMethod::Default::SRGB:
+      case GradientColorInterpolationMethod::Default::SRGB:
       {
         return {{ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Premultiplied},
                 defaultColorInterpolationMethod};
       }
-      case specified::GradientColorInterpolationMethod::Default::OKLab:
+      case GradientColorInterpolationMethod::Default::OKLab:
       {
         return {{ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied},
                 defaultColorInterpolationMethod};
@@ -496,18 +492,15 @@ namespace krys::web::css::traits
                                                  const NumberParsingOptions &) noexcept
   {
     auto copy = tokens;
-    // <side-or-corner> = [left | right] || [top | bottom]
-    // linear-gradient() = linear-gradient(
-    //   [ <angle> | to <side-or-corner> ]? || <color-interpolation-method>,
-    //   <color-stop-list>
-    // )
+    // @grammar <side-or-corner> = [left | right] || [top | bottom]
+    // @grammar linear-gradient() = linear-gradient( [ <angle> | to <side-or-corner> ]? || <color-interpolation-method>, <color-stop-list> )
 
     using GradientLine = specified::LinearGradient::GradientLineType;
 
     auto consumeKeywordGradientLine = [&](TokenRange &tokens) -> Maybe<GradientLine>
     {
-      Maybe<specified::HorizontalSide> horizontal;
-      Maybe<specified::VerticalSide> vertical;
+      Maybe<HorizontalSide> horizontal;
+      Maybe<VerticalSide> vertical;
       if (!parse_property::ConsumeIdent<KeywordId::To>(tokens)
           || !parse_property::ConsumeAnyOrder(tokens, state, horizontal, vertical))
       {
@@ -515,8 +508,7 @@ namespace krys::web::css::traits
       }
       if (horizontal && vertical)
       {
-        return SpaceSeparated<Tuple<specified::HorizontalSide, specified::VerticalSide>> {*horizontal,
-                                                                                          *vertical};
+        return SpaceSeparated<specified::Pair<HorizontalSide, VerticalSide>> {*horizontal, *vertical};
       }
       return horizontal ? GradientLine {*horizontal} : GradientLine {*vertical};
     };
@@ -535,7 +527,7 @@ namespace krys::web::css::traits
     Maybe<GradientLine> gradientLine;
 
     // NOTE: Linear gradient <angle> specifiers accept unitless zero values.
-    // https://drafts.csswg.org/css-images-4/#typedef-linear-gradient-syntax
+    // @see https://drafts.csswg.org/css-images-4/#typedef-linear-gradient-syntax
 
     if (auto angle = css::Parse<specified::Angle<>>(copy, state, {.AllowUnitlessZeroAngle = true}))
     {
@@ -580,7 +572,7 @@ namespace krys::web::css::traits
     tokens = copy;
     return specified::LinearGradient {
       .ColourInterpolationMethod = computedColorInterpolationMethod,
-      .GradientLine = gradientLine.value_or(GradientLine {specified::VerticalSide::Bottom}),
+      .GradientLine = gradientLine.value_or(GradientLine {VerticalSide::Bottom}),
       .Stops = krys::move(*stops),
     };
   }
@@ -590,10 +582,7 @@ namespace krys::web::css::traits
                                                  const NumberParsingOptions &) noexcept
   {
     auto copy = tokens;
-    // radial-gradient() = radial-gradient(
-    //   [[ <ending-shape> || <size> ]? [ at <position> ]? ] || <color-interpolation-method>,
-    //   <color-stop-list>
-    // )
+    // @grammar radial-gradient() = radial-gradient( [[ <ending-shape> || <size> ]? [ at <position> ]? ] || <color-interpolation-method>, <color-stop-list> )
 
     const auto defaultExtent = specified::RadialGradient::Extent::FarthestCorner;
 
@@ -854,10 +843,7 @@ namespace krys::web::css::traits
                                                 const NumberParsingOptions &) noexcept
   {
     auto copy = tokens;
-    // conic-gradient() = conic-gradient(
-    //   [ [ from <angle> ]? [ at <position> ]? ] || <color-interpolation-method>,
-    //   <angular-color-stop-list>
-    // )
+    // @grammar conic-gradient() = conic-gradient( [ [ from <angle> ]? [ at <position> ]? ] || <color-interpolation-method>, <angular-color-stop-list> )
 
     Maybe<ColourInterpolationMethod> colorInterpolationMethod;
 
@@ -871,7 +857,7 @@ namespace krys::web::css::traits
     }
 
     // NOTE: Conic gradient <angle> specifiers accept unitless zero values.
-    // https://drafts.csswg.org/css-images-4/#typedef-conic-gradient-syntax
+    // @see https://drafts.csswg.org/css-images-4/#typedef-conic-gradient-syntax
 
     Maybe<specified::Angle<>> angle;
     if (parse_property::ConsumeIdent<KeywordId::From>(copy))

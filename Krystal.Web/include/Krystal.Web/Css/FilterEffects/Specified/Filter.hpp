@@ -27,52 +27,43 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/BlurFunction.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/BrightnessFunction.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/ContrastFunction.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/DropShadowFunction.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/FilterReference.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/GrayscaleFunction.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/HueRotateFunction.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/InvertFunction.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/OpacityFunction.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/SaturateFunction.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/SepiaFunction.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/BlurFunction.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/BrightnessFunction.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/ContrastFunction.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/DropShadowFunction.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/FilterReference.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/GrayscaleFunction.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/HueRotateFunction.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/InvertFunction.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/OpacityFunction.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/SaturateFunction.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/SepiaFunction.hpp"
+#include "Krystal.Web/Css/Values/Generic/Indirect.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
-  // Any <filter-function> or a reference to filter via <url>.
-  // https://drafts.csswg.org/filter-effects-1/#typedef-filter-function
-  using FilterValueKind = Variant<BlurFunction, BrightnessFunction, ContrastFunction, DropShadowFunction,
-                                  GrayscaleFunction, HueRotateFunction, InvertFunction, OpacityFunction,
-                                  SaturateFunction, SepiaFunction, FilterReference>;
-
-  struct FilterData
+  /// @brief A filter function, or a reference to a filter element, which is held on the heap: its URL
+  /// would make every item several times bigger, and is rare.
+  // <filter-function> | <url>
+  /// @grammar <filter-function> = <blur()> | <brightness()> | <contrast()> | <drop-shadow()> | <grayscale()> | <hue-rotate()> | <invert()> | <opacity()> | <saturate()> | <sepia()>
+  /// @see https://drafts.csswg.org/filter-effects-1/#typedef-filter-function
+  struct FilterData : OneOf<BlurFunction, BrightnessFunction, ContrastFunction, DropShadowFunction,
+                            GrayscaleFunction, HueRotateFunction, InvertFunction, OpacityFunction,
+                            SaturateFunction, SepiaFunction, Indirect<FilterReference>>
   {
-    FilterValueKind Value;
-
-    template <typename T>
-    requires std::constructible_from<FilterValueKind, T>
-    FilterData(T &&value) noexcept : Value(std::forward<T>(value))
-    {
-    }
-
-    KRYS_FORWARD_VARIANT_FUNCTIONS(FilterData, Value)
-
-    KRYS_NODISCARD bool operator==(const FilterData &) const noexcept = default;
+    using OneOf::OneOf;
   };
 
-  // <filter-value-list> = [ <filter-function> | <url> ]+
-  // https://drafts.csswg.org/filter-effects-1/#typedef-filter-value-list
+  /// @grammar <filter-value-list> = [ <filter-function> | <url> ]+
+  /// @see https://drafts.csswg.org/filter-effects-1/#typedef-filter-value-list
   using FilterValueList = SpaceSeparated<SmallList<FilterData, 0>>;
 
-  // <'filter'> = none | <filter-value-list>
-  // https://drafts.csswg.org/filter-effects-1/#propdef-filter
+  /// @grammar <'filter'> = none | <filter-value-list>
+  /// @see https://drafts.csswg.org/filter-effects-1/#propdef-filter
   struct Filter : ListOrNone<FilterValueList>
   {
     using ListOrNone<FilterValueList>::ListOrNone;
@@ -81,13 +72,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
-  template <>
-  struct Parse<specified::FilterData>
-  {
-    KRYS_NODISCARD Maybe<specified::FilterData> operator()(TokenRange &, PropertyParserState &,
-                                                           const NumberParsingOptions &) noexcept;
-  };
-
+  /// @brief With hue-rotate()'s unitless zero.
   template <>
   struct Parse<specified::Filter>
   {
@@ -95,5 +80,3 @@ namespace krys::web::css::traits
                                                        const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::FilterData)

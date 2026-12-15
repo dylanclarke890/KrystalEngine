@@ -1,5 +1,4 @@
 ﻿#include "Krystal.Web/Css/UI/Specified/Cursor.hpp"
-#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
@@ -8,8 +7,8 @@
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::traits
@@ -40,7 +39,7 @@ namespace krys::web::css::traits
              copy, state,
              {parse_property::AllowedImageType::UrlFunction, parse_property::AllowedImageType::ImageSet}))
     {
-      Maybe<SpaceSeparated<Array<specified::Number<>, 2>>> hotSpot;
+      Maybe<SpaceSeparated<specified::CursorHotSpot>> hotSpot;
       if (auto x = css::Parse<specified::Number<>>(copy, state))
       {
         auto y = css::Parse<specified::Number<>>(copy, state);
@@ -49,11 +48,10 @@ namespace krys::web::css::traits
           return null;
         }
 
-        hotSpot = SpaceSeparated<Array<specified::Number<>, 2>> {krys::move(*x), krys::move(*y)};
+        hotSpot = SpaceSeparated<specified::CursorHotSpot> {krys::move(*x), krys::move(*y)};
       }
 
-      images->push_back(
-        specified::CursorImage {.Source = krys::move(*image), .HotSpot = krys::move(hotSpot)});
+      images->push_back(specified::CursorImage {krys::move(*image), krys::move(hotSpot)});
       if (!parse_property::ConsumeComma(copy))
       {
         return null;

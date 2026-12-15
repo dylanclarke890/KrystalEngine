@@ -3,8 +3,8 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 
 namespace krys::web::css::tests
 {
@@ -22,10 +22,17 @@ namespace krys::web::css::tests
 
     css::specified::DropShadowFunction Shadow()
     {
-      return css::specified::DropShadowFunction {
-        .Parameters = {.Color = css::specified::Color {css::specified::KeywordColor {KeywordId::Red}},
-                       .Location = {L {1_css_px}, L {2_css_px}},
-                       .StdDeviation = NL {3_css_px}}};
+      return css::specified::DropShadowFunction {{css::specified::DropShadow {
+        Markable<css::specified::Color> {
+          css::specified::Color {css::specified::KeywordColor {KeywordId::Red}}},
+        css::specified::DropShadowLengths {L {1_css_px}, L {2_css_px}, Markable<NL> {NL {3_css_px}}}}}};
+    }
+
+    css::specified::DropShadowFunction ShadowOf(L x, L y, Markable<NL> stdDeviation)
+    {
+      return css::specified::DropShadowFunction {{css::specified::DropShadow {
+        Markable<css::specified::Color> {},
+        css::specified::DropShadowLengths {krys::move(x), krys::move(y), krys::move(stdDeviation)}}}};
     }
 
     css::specified::Filter Filters(css::specified::FilterValueList::Container &&values)
@@ -47,49 +54,43 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(css::specified::SaturateFunction {}) == u8"saturate()");
     CHECK(SerialiseForTest(css::specified::SepiaFunction {}) == u8"sepia()");
 
-    CHECK(SerialiseForTest(
-            css::specified::BlurFunction {.Parameters = {css::specified::Blur::Parameter {2_css_px}}})
+    CHECK(SerialiseForTest(css::specified::BlurFunction {{css::specified::Length<NonNegative> {2_css_px}}})
           == u8"blur(2px)");
+    CHECK(SerialiseForTest(css::specified::BrightnessFunction {
+            {css::specified::NumberOrPercentage<NonNegative> {css::specified::Number<NonNegative> {1.5}}}})
+          == u8"brightness(1.5)");
     CHECK(
-      SerialiseForTest(css::specified::BrightnessFunction {
-        .Parameters = {css::specified::Brightness::Parameter {css::specified::Number<NonNegative> {1.5}}}})
-      == u8"brightness(1.5)");
-    CHECK(
-      SerialiseForTest(css::specified::ContrastFunction {.Parameters = {css::specified::Contrast::Parameter {
-                                                           css::specified::Percentage<NonNegative> {200.0}}}})
+      SerialiseForTest(css::specified::ContrastFunction {
+        {css::specified::NumberOrPercentage<NonNegative> {css::specified::Percentage<NonNegative> {200.0}}}})
       == u8"contrast(200%)");
     CHECK(SerialiseForTest(css::specified::GrayscaleFunction {
-            .Parameters = {css::specified::Grayscale::Parameter {
+            {css::specified::NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper> {
               css::specified::Percentage<ClosedPercentageRangeClampUpper> {50.0}}}})
           == u8"grayscale(50%)");
-    CHECK(SerialiseForTest(css::specified::HueRotateFunction {
-            .Parameters = {css::specified::HueRotate::Parameter {90_css_deg}}})
+    CHECK(SerialiseForTest(css::specified::HueRotateFunction {{css::specified::Angle<> {90_css_deg}}})
           == u8"hue-rotate(90deg)");
-    CHECK(SerialiseForTest(
-            css::specified::InvertFunction {.Parameters = {css::specified::Invert::Parameter {
-                                              css::specified::Number<ClosedUnitRangeClampUpper> {1.0}}}})
+    CHECK(SerialiseForTest(css::specified::InvertFunction {
+            {css::specified::NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper> {
+              css::specified::Number<ClosedUnitRangeClampUpper> {1.0}}}})
           == u8"invert(1)");
     CHECK(SerialiseForTest(css::specified::OpacityFunction {
-            .Parameters = {css::specified::Opacity::Parameter {
+            {css::specified::NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper> {
               css::specified::Percentage<ClosedPercentageRangeClampUpper> {25.0}}}})
           == u8"opacity(25%)");
     CHECK(SerialiseForTest(css::specified::SaturateFunction {
-            .Parameters = {css::specified::Saturate::Parameter {css::specified::Number<NonNegative> {3.0}}}})
+            {css::specified::NumberOrPercentage<NonNegative> {css::specified::Number<NonNegative> {3.0}}}})
           == u8"saturate(3)");
-    CHECK(SerialiseForTest(
-            css::specified::SepiaFunction {.Parameters = {css::specified::Sepia::Parameter {
-                                             css::specified::Number<ClosedUnitRangeClampUpper> {0.0}}}})
+    CHECK(SerialiseForTest(css::specified::SepiaFunction {
+            {css::specified::NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper> {
+              css::specified::Number<ClosedUnitRangeClampUpper> {0.0}}}})
           == u8"sepia(0)");
   }
 
   TEST_CASE("Filter(Serialise drop-shadow)", "[CSS][FilterEffects][Filter]")
   {
     CHECK(SerialiseForTest(Shadow()) == u8"drop-shadow(red 1px 2px 3px)");
-    CHECK(SerialiseForTest(
-            css::specified::DropShadowFunction {.Parameters = {.Location = {L {-1_css_px}, L {0_css_px}}}})
-          == u8"drop-shadow(-1px 0px)");
-    CHECK(SerialiseForTest(css::specified::DropShadowFunction {
-            .Parameters = {.Location = {L {1_css_em}, L {2_css_em}}, .StdDeviation = NL {0_css_px}}})
+    CHECK(SerialiseForTest(ShadowOf(L {-1_css_px}, L {0_css_px}, {})) == u8"drop-shadow(-1px 0px)");
+    CHECK(SerialiseForTest(ShadowOf(L {1_css_em}, L {2_css_em}, Markable<NL> {NL {0_css_px}}))
           == u8"drop-shadow(1em 2em 0px)");
   }
 
@@ -97,10 +98,11 @@ namespace krys::web::css::tests
   {
     CHECK(SerialiseForTest(css::specified::Filter {keywords::None {}}) == u8"none");
     CHECK(SerialiseForTest(UrlReference(u8"#shadow")) == u8"url(\"#shadow\")");
-    CHECK(SerialiseForTest(Filters(
-            {css::specified::BlurFunction {.Parameters = {css::specified::Blur::Parameter {2_css_px}}}}))
+    CHECK(SerialiseForTest(
+            Filters({css::specified::BlurFunction {{css::specified::Length<NonNegative> {2_css_px}}}}))
           == u8"blur(2px)");
-    CHECK(SerialiseForTest(Filters({UrlReference(u8"#a"), Shadow(), css::specified::SepiaFunction {}}))
+    CHECK(SerialiseForTest(Filters({Indirect<css::specified::FilterReference> {UrlReference(u8"#a")},
+                                    Shadow(), css::specified::SepiaFunction {}}))
           == u8"url(\"#a\") drop-shadow(red 1px 2px 3px) sepia()");
   }
 
@@ -108,11 +110,11 @@ namespace krys::web::css::tests
   {
     CHECK(css::specified::BlurFunction {} == css::specified::BlurFunction {});
     CHECK(css::specified::BlurFunction {}
-          != css::specified::BlurFunction {.Parameters = {css::specified::Blur::Parameter {0_css_px}}});
+          != css::specified::BlurFunction {{css::specified::Length<NonNegative> {0_css_px}}});
     CHECK(Shadow() == Shadow());
 
     auto noColor = Shadow();
-    noColor.Parameters.Color = {};
+    noColor.Parameters = {Markable<css::specified::Color> {}, Shadow().Parameters.Lengths()};
     CHECK(noColor != Shadow());
 
     CHECK(UrlReference(u8"#a") == UrlReference(u8"#a"));
@@ -132,24 +134,25 @@ namespace krys::web::css::tests
 
   TEST_CASE("Filter(SwitchOn)", "[CSS][FilterEffects][Filter]")
   {
-    css::specified::FilterData data {UrlReference(u8"#a")};
-    auto isReference = data.SwitchOn([](const css::specified::FilterReference &) { return true; },
-                                     [](const auto &) { return false; });
+    css::specified::FilterData data {Indirect<css::specified::FilterReference> {UrlReference(u8"#a")}};
+    auto isReference = krys::SwitchOn(
+      data, [](const Indirect<css::specified::FilterReference> &) { return true; },
+      [](const auto &) { return false; });
     CHECK(isReference);
   }
 
   TEST_CASE("Filter(Dependencies)", "[CSS][FilterEffects][Filter]")
   {
     CHECK(CollectDependencies(css::specified::Filter {keywords::None {}}).Properties.empty());
-    CHECK(CollectDependencies(Filters({Shadow(), UrlReference(u8"#a")})).Properties.empty());
-    CHECK(CollectDependencies(Filters({css::specified::SepiaFunction {},
-                                       css::specified::BlurFunction {
-                                         .Parameters = {css::specified::Blur::Parameter {1_css_em}}}}))
+    CHECK(CollectDependencies(
+            Filters({Shadow(), Indirect<css::specified::FilterReference> {UrlReference(u8"#a")}}))
+            .Properties.empty());
+    CHECK(CollectDependencies(
+            Filters({css::specified::SepiaFunction {},
+                     css::specified::BlurFunction {{css::specified::Length<NonNegative> {1_css_em}}}}))
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
-    CHECK(CollectDependencies(
-            css::specified::DropShadowFunction {.Parameters = {.Location = {L {1_css_px}, L {2_css_em}}}})
-            .Properties
+    CHECK(CollectDependencies(ShadowOf(L {1_css_px}, L {2_css_em}, {})).Properties
           == List<PropertyId> {PropertyId::FontSize});
   }
 }

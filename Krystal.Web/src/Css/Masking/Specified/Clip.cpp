@@ -45,9 +45,9 @@ namespace krys::web::css::traits
       return Clip {keywords::Auto {}};
     }
 
-    // rect() = rect( [ <length> | auto ]#{4} | [ <length> | auto ]{4} )
+    // @grammar rect() = rect( [ <length> | auto ]#{4} | [ <length> | auto ]{4} )
     // "<top>, <right>, <bottom>, and <left> may either have a <length> value or auto."
-    // https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
+    // @see https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
     if (tokens.Peek().FunctionId() != KeywordId::Rect)
     {
       return null;

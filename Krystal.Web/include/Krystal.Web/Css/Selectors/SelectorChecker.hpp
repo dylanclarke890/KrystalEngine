@@ -9,8 +9,8 @@
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleRelations.hpp"
-#include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
 #include "Krystal.Web/Css/Selectors/Selector.hpp"
+#include "Krystal.Web/Css/Shadow/ScopeOrdinal.hpp"
 
 namespace krys::web
 {
@@ -31,9 +31,10 @@ namespace krys::web::css
   class SelectorList;
 
   /// @brief Decides whether an element
-  /// [matches](https://drafts.csswg.org/selectors/#match-a-complex-selector-against-an-element) a complex
+  /// matches a complex
   /// selector, checking it right to left and moving to the ancestors or siblings each combinator asks for.
   /// When resolving style, it also records how the element's style depends on others, for invalidation.
+  /// @see https://drafts.csswg.org/selectors/#match-a-complex-selector-against-an-element
   class SelectorChecker
   {
     KRYS_NON_COPYABLE(SelectorChecker);

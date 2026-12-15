@@ -33,8 +33,8 @@ namespace krys::web::tests
           == css::computed::InitialColumnRuleStyle());
 
     auto transform = StyleTransformData::Create();
-    CHECK(transform->Origin.X == css::computed::InitialTransformOriginX());
-    CHECK(transform->Origin.Z == css::computed::InitialTransformOriginZ());
+    CHECK(transform->Origin.X == css::computed::InitialTransformOrigin().X);
+    CHECK(transform->Origin.Z == css::computed::InitialTransformOrigin().Z);
 
     auto surround = StyleSurroundData::Create();
     CHECK(surround->Margin->Top() == css::computed::InitialMarginTop());

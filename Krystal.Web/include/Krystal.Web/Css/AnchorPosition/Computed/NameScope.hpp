@@ -30,11 +30,11 @@
 #include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Shadow/ScopeOrdinal.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 #include <algorithm>
 
@@ -58,10 +58,8 @@ namespace krys::web::css::computed
 {
   /// @brief The computed `anchor-scope` or `timeline-scope`, whose grammars are the same: the names, with
   /// the tree scope they were given in.
-  // <'anchor-scope'> = none | all | <anchor-name>#, where <anchor-name> = <dashed-ident>
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-scope
-  // <'timeline-scope'> = none | all | <dashed-ident>#
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-timeline-scope
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-scope
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-timeline-scope
   struct NameScope
   {
     enum class Type : uint8
@@ -131,6 +129,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::NameScope operator()(const specified::TimelineScope &,
                                                   const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::NameScope)
+  template <>
+  struct Shape<computed::NameScope> : VariantShape
+  {
+  };
+}

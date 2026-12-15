@@ -27,11 +27,11 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
@@ -47,8 +47,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <'font-style'> = normal | italic | oblique <angle [-90deg,90deg]>?
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-style
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-style
   struct FontStyle
   {
     using Angle = computed::Angle<NumericRange {-90, 90}>;
@@ -159,6 +158,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::FontStyle operator()(const computed::FontStyle &, const computed::FontStyle &,
                                                   const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::FontStyle)
+  template <>
+  struct Shape<computed::FontStyle> : VariantShape
+  {
+  };
+}

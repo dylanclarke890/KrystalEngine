@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/AnchorPosition/PositionTryTactics.hpp"
 
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Web/Css/Align/Specified/AlignSelf.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifySelf.hpp"
 #include "Krystal.Web/Css/Align/Specified/Types/PositionalAlignment.hpp"
@@ -119,7 +120,7 @@ namespace krys::web::css
                                                    const StyleBuilderPositionTryFallback &fallback) noexcept
   {
     // Implements the bullet starting "For the self-alignment properties" from step 4 of
-    // https://drafts.csswg.org/css-anchor-position-1/#swap-due-to-a-try-tactic.
+    // @see https://drafts.csswg.org/css-anchor-position-1/#swap-due-to-a-try-tactic.
 
     krys_debug_assert(propertyID == PropertyId::AlignSelf || propertyID == PropertyId::JustifySelf);
 
@@ -208,7 +209,7 @@ namespace krys::web::css
                           [&](const auto &alternative) -> Maybe<To>
                           {
                             using A = remove_cvref_t<decltype(alternative)>;
-                            if constexpr (specified::IsPositionalAlignment<A>)
+                            if constexpr (DerivedFromSpecializationOf<A, specified::PositionalAlignment>)
                             {
                               auto position =
                                 css::FromKeywordId<Position>(flip(css::ToKeywordId(alternative.Position())));

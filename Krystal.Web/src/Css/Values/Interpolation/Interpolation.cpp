@@ -38,8 +38,7 @@
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformList.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationClient.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationWrapperBase.hpp"
@@ -85,7 +84,7 @@ namespace krys::web::css::lerp
 
     /// @brief The values of @p from and @p to blended, if they're both values or both lists that can be, or
     /// else whichever is nearer.
-    // https://drafts.css-houdini.org/css-properties-values-api-1/#animation-behavior-of-custom-properties
+    /// @see https://drafts.css-houdini.org/css-properties-values-api-1/#animation-behavior-of-custom-properties
     KRYS_NODISCARD Ref<const computed::CustomProperty>
       InterpolatedCustomProperty(const computed::CustomProperty &from, const computed::CustomProperty &to,
                                  const Context &context) noexcept

@@ -24,25 +24,23 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumericVariant.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'scroll-padding-*'> = auto | <length-percentage [0,∞]>
-  // https://drafts.csswg.org/css-scroll-snap-1/#padding-longhands-physical
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#padding-longhands-physical
   struct ScrollPaddingEdge : computed::LengthPercentageOrKeyword<NonNegative, keywords::Auto>
   {
     using Base::Base;
   };
 
-  // <'scroll-padding'> = [ auto | <length-percentage [0,∞]> ]{1,4}
-  // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-padding
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-padding
   using ScrollPaddingBox = SpaceSeparated<Coalescing<RectEdges<ScrollPaddingEdge>>>;
 }
 
@@ -71,4 +69,10 @@ namespace krys::web::css
                                                ZoomFactor) noexcept;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScrollPaddingEdge)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::ScrollPaddingEdge> : VariantShape
+  {
+  };
+}

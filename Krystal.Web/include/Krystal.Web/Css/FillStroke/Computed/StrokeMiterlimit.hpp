@@ -25,13 +25,12 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'stroke-miterlimit'> = <number [0,∞]>
   // FIXME: The current spec grammar is `<number [1,∞]>`, though this does not match what SVG specified.
-  // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-miterlimit
+  /// @see https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-miterlimit
   struct StrokeMiterlimit
   {
     using Number = computed::Number<NonNegative, float>;
@@ -54,7 +53,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr auto operator<=>(const StrokeMiterlimit &) const noexcept = default;
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(StrokeMiterlimit, Value)
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::StrokeMiterlimit)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::StrokeMiterlimit> : TupleShape<&computed::StrokeMiterlimit::Value>
+  {
+  };
+}

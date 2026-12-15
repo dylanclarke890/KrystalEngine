@@ -26,14 +26,15 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
-#include "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/Types/ScrollFunction.hpp"
+#include "Krystal.Web/Css/Values/Computed/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css::computed
 {
   /// @brief The scroll container a `scroll()` timeline follows.
-  // https://drafts.csswg.org/scroll-animations-1/#typedef-scroller
+  /// @see https://drafts.csswg.org/scroll-animations-1/#typedef-scroller
   enum class Scroller : uint8
   {
     Nearest,
@@ -50,8 +51,7 @@ namespace krys::web::css::computed
     });
   }
 
-  // <scroll()> = scroll( [ <scroller> || <axis> ]? )
-  // https://www.w3.org/TR/scroll-animations-1/#funcdef-scroll
+  /// @see https://www.w3.org/TR/scroll-animations-1/#funcdef-scroll
   struct ScrollFunctionParameters
   {
     css::computed::Scroller Scroller;

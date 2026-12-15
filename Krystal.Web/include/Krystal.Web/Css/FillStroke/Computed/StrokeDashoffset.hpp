@@ -25,15 +25,14 @@
 #pragma once
 
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeDashoffset.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
   using StrokeDashoffsetLength = computed::LengthPercentage<>;
 
-  // <'stroke-dashoffset'> = <length-percentage> | <number>@(converted-to-px)
   // NOTE: Unitless numbers come from SVG 2's definition; fill-stroke-3 takes only <length-percentage>.
-  // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dashoffset
+  /// @see https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dashoffset
   struct StrokeDashoffset
   {
     using Fixed = StrokeDashoffsetLength::Fixed;
@@ -67,8 +66,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const StrokeDashoffset &) const noexcept = default;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(StrokeDashoffset, Value);
 }
 
 namespace krys::web::css::traits
@@ -79,6 +76,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::StrokeDashoffset operator()(const specified::StrokeDashoffset &,
                                                          const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::StrokeDashoffset)
+  template <>
+  struct Shape<computed::StrokeDashoffset> : TupleShape<&computed::StrokeDashoffset::Value>
+  {
+  };
+}

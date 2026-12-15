@@ -343,7 +343,8 @@ namespace krys::web::css::computed::calc
 
   // Math Functions
 
-  // Comparison Functions - https://drafts.csswg.org/css-values-4/#comp-func
+  // Comparison Functions
+  // @see https://drafts.csswg.org/css-values-4/#comp-func
   struct Min
   {
     constexpr static auto Op = specified::calc::Operator::Min;
@@ -394,7 +395,8 @@ namespace krys::web::css::computed::calc
     KRYS_NODISCARD bool operator==(const Clamp &) const noexcept = default;
   };
 
-  // Stepped Value Functions - https://drafts.csswg.org/css-values-4/#round-func
+  // Stepped Value Functions
+  // @see https://drafts.csswg.org/css-values-4/#round-func
   struct RoundNearest
   {
     constexpr static auto Op = specified::calc::Operator::RoundNearest;
@@ -497,7 +499,8 @@ namespace krys::web::css::computed::calc
     KRYS_NODISCARD bool operator==(const Rem &) const noexcept = default;
   };
 
-  // Trigonometric Functions - https://drafts.csswg.org/css-values-4/#trig-funcs
+  // Trigonometric Functions
+  // @see https://drafts.csswg.org/css-values-4/#trig-funcs
   struct Sin
   {
     constexpr static auto Op = specified::calc::Operator::Sin;
@@ -611,7 +614,8 @@ namespace krys::web::css::computed::calc
     KRYS_NODISCARD bool operator==(const Atan2 &) const noexcept = default;
   };
 
-  // Exponential Functions - https://drafts.csswg.org/css-values-4/#exponent-funcs
+  // Exponential Functions
+  // @see https://drafts.csswg.org/css-values-4/#exponent-funcs
   struct Pow
   {
     constexpr static auto Op = specified::calc::Operator::Pow;
@@ -694,7 +698,8 @@ namespace krys::web::css::computed::calc
     KRYS_NODISCARD bool operator==(const Exp &) const noexcept = default;
   };
 
-  // Sign-Related Functions - https://drafts.csswg.org/css-values-4/#sign-funcs
+  // Sign-Related Functions
+  // @see https://drafts.csswg.org/css-values-4/#sign-funcs
   struct Abs
   {
     constexpr static auto Op = specified::calc::Operator::Abs;
@@ -727,7 +732,8 @@ namespace krys::web::css::computed::calc
     KRYS_NODISCARD bool operator==(const Sign &) const noexcept = default;
   };
 
-  // Progress-Related Functions - https://drafts.csswg.org/css-values-5/#progress
+  // Progress-Related Functions
+  // @see https://drafts.csswg.org/css-values-5/#progress
   struct Progress
   {
     constexpr static auto Op = specified::calc::Operator::Progress;
@@ -746,7 +752,8 @@ namespace krys::web::css::computed::calc
     KRYS_NODISCARD bool operator==(const Progress &) const noexcept = default;
   };
 
-  // Random Function - https://drafts.csswg.org/css-values-5/#random
+  // Random Function
+  // @see https://drafts.csswg.org/css-values-5/#random
   struct Random
   {
     constexpr static auto Op = specified::calc::Operator::Random;

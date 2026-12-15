@@ -26,11 +26,11 @@
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/Types/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversionWithoutElement.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageConversionWithoutElement.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 
 namespace krys::web::css
 {
@@ -55,7 +55,7 @@ namespace krys::web::css
     ComputedSingleAnimationRangeEdge(const specified::SingleAnimationRange &range, F &&offsetOf) noexcept
   {
     return krys::SwitchOn(
-      range.Value, [](keywords::Normal) -> Maybe<Edge> { return Edge {keywords::Normal {}}; },
+      range, [](keywords::Normal) -> Maybe<Edge> { return Edge {keywords::Normal {}}; },
       [&](const specified::LengthPercentage<> &offset) -> Maybe<Edge>
       {
         auto computed = offsetOf(offset);
@@ -68,15 +68,15 @@ namespace krys::web::css
       [&](const specified::NamedAnimationRange &named) -> Maybe<Edge>
       {
         Maybe<computed::SingleAnimationRangeLength> offset;
-        if (named.Offset)
+        if (named.Offset())
         {
-          offset = offsetOf(*named.Offset);
+          offset = offsetOf(*named.Offset());
           if (!offset)
           {
             return null;
           }
         }
-        return krys::SwitchOn(named.Name, [&](auto keyword) -> Maybe<Edge>
+        return krys::SwitchOn(named.Name(), [&](auto keyword) -> Maybe<Edge>
                               { return Edge {keyword, krys::move(offset)}; });
       });
   }

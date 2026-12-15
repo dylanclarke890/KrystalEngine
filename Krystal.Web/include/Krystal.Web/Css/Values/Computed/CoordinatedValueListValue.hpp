@@ -30,7 +30,7 @@
 #include <tuple>
 
 // Utilities and macros for implementing coordinating list property groups.
-// https://drafts.csswg.org/css-values-4/#coordinating-list-property
+/// @see https://drafts.csswg.org/css-values-4/#coordinating-list-property
 //
 // The property macros take `(ownerType, property, type, lowercaseName, uppercaseName)`. The owner stores each
 // property as `_lowercaseName` with its state in `_lowercaseNameState`, and declares the getter

@@ -24,11 +24,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'flex-grow'> = <number [0,∞]>
-  // https://drafts.csswg.org/css-flexbox/#propdef-flex-grow
+  /// @see https://drafts.csswg.org/css-flexbox/#propdef-flex-grow
   using FlexGrow = computed::Number<NonNegative, float>;
 }

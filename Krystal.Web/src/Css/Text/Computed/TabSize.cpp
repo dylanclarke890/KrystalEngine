@@ -26,9 +26,9 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/TabSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TabSize.hpp"
 
 namespace krys::web::css

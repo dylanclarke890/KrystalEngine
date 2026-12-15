@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/PositionAreaValue.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/Types/PositionAreaValue.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
@@ -575,7 +575,7 @@ namespace krys::web::css::traits
   void Serialise<computed::PositionAreaValue>::operator()(StringBuilder &builder,
                                                           const computed::PositionAreaValue &value) noexcept
   {
-    // https://drafts.csswg.org/css-anchor-position-1/#position-area-computed
+    // @see https://drafts.csswg.org/css-anchor-position-1/#position-area-computed
     auto first = value.BlockOrXAxis();
     auto second = value.InlineOrYAxis();
     auto isExplicitAboutAxis = [](computed::PositionAreaSpan span)
@@ -666,7 +666,7 @@ namespace krys::web::css::traits
   }
 
   // What `normal` self-alignment behaves as in @p physicalAxis.
-  // https://drafts.csswg.org/css-anchor-position-1/#position-area-alignment
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#position-area-alignment
   KRYS_NODISCARD static used::SelfPosition
     DefaultAlignmentForAxis(const computed::PositionAreaValue &value, BoxAxis physicalAxis,
                             const used::PositionAreaContext &context) noexcept

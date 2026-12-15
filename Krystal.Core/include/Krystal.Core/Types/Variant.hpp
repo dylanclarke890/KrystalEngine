@@ -44,20 +44,14 @@ namespace krys
   using VariantOrSingle =
     conditional_t<(sizeof...(Types) == 1), std::tuple_element_t<0, Tuple<Types...>>, Variant<Types...>>;
 
-  namespace detail_variant
-  {
-    template <typename... Ts>
-    Variant<Ts...> VariantBaseOf(const Variant<Ts...> &);
-  }
-
   /// @brief Whether @p T is a `Variant`, or a class derived from one (a strong type that is one of several
   /// alternatives).
   template <typename T>
-  concept VariantOrDerived = requires(const T &value) { detail_variant::VariantBaseOf(value); };
+  concept VariantOrDerived = DerivedFromSpecializationOf<T, Variant>;
 
   /// @brief The `Variant` that @p T is, or derives from.
   template <VariantOrDerived T>
-  using VariantBase = decltype(detail_variant::VariantBaseOf(std::declval<const T &>()));
+  using VariantBase = SpecializationBase<T, Variant>;
 
   /// @brief Whether @p T is a class derived from a `Variant`, which the variant helpers handle as that
   /// `Variant`.

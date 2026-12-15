@@ -36,7 +36,7 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief Parses the `block-step` shorthand into its longhands.
-    // https://drafts.csswg.org/css-rhythm-1/#propdef-block-step
+    /// @see https://drafts.csswg.org/css-rhythm-1/#propdef-block-step
     KRYS_NODISCARD bool ConsumeBlockStepShorthand(TokenRange &tokens, PropertyParserState &state,
                                                   const PropertyShorthand &shorthand,
                                                   ShorthandResult &result) noexcept;

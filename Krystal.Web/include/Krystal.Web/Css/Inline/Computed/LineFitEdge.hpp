@@ -33,8 +33,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'line-fit-edge'> = leading | <text-edge>
-  // https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge
+  /// @see https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge
   struct LineFitEdge : TextEdge<keywords::Leading>
   {
     using Base::Base;
@@ -53,6 +52,9 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::LineFitEdge operator()(const specified::LineFitEdge &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::LineFitEdge)
+  template <>
+  struct Shape<computed::LineFitEdge> : VariantShape
+  {
+  };
+}

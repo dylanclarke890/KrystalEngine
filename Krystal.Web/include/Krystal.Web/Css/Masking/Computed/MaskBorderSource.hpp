@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -35,8 +35,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'mask-border-source'> = none | <image>
-  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-source
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-mask-border-source
   struct MaskBorderSource
   {
     MaskBorderSource(keywords::None) noexcept
@@ -108,6 +107,9 @@ namespace krys::web::css::traits
                                                          const computed::MaskBorderSource &,
                                                          const lerp::Context &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaskBorderSource)
+  template <>
+  struct Shape<computed::MaskBorderSource> : VariantShape
+  {
+  };
+}

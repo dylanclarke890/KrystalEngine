@@ -35,9 +35,9 @@
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
-#include "Krystal.Web/Css/SVG/Used/PointerEvents.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Css/Transforms/Used/TransformStyle.hpp"
+#include "Krystal.Web/Css/UI/Used/PointerEvents.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
@@ -1847,9 +1847,7 @@ namespace krys::web
       return oldStyle.Transform() != newStyle.Transform() || oldStyle.Translate() != newStyle.Translate()
              || oldStyle.Scale() != newStyle.Scale() || oldStyle.Rotate() != newStyle.Rotate()
              || oldStyle.TransformBox() != newStyle.TransformBox()
-             || oldStyle.TransformOriginX() != newStyle.TransformOriginX()
-             || oldStyle.TransformOriginY() != newStyle.TransformOriginY()
-             || oldStyle.TransformOriginZ() != newStyle.TransformOriginZ()
+             || oldStyle.TransformOrigin() != newStyle.TransformOrigin()
              || css::used::TransformStyle(oldStyle) != css::used::TransformStyle(newStyle)
              || oldStyle.Perspective() != newStyle.Perspective()
              || oldStyle.PerspectiveOrigin() != newStyle.PerspectiveOrigin()
@@ -1957,8 +1955,8 @@ namespace krys::web
             return false;
           }
 
-          return css::IsViewportConstrained(oldStyle->Position())
-                 != css::IsViewportConstrained(newStyle.Position());
+          return css::computed::IsViewportConstrained(oldStyle->Position())
+                 != css::computed::IsViewportConstrained(newStyle.Position());
         };
 
         if (styleChangeAffectsAnchorLayer(oldStyle, newStyle))

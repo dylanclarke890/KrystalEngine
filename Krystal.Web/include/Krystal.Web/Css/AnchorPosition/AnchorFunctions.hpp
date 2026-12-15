@@ -27,9 +27,9 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSize.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/Types/AnchorSize.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
+#include "Krystal.Web/Css/Shadow/Computed/ScopedName.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 
@@ -62,14 +62,14 @@ namespace krys::web::css
 
   /// @brief The length `anchor(elementName side)` resolves to in the property being built; null if its anchor
   /// isn't found yet or isn't acceptable, so the fallback applies.
-  // https://drafts.csswg.org/css-anchor-position-1/#anchor-pos
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#anchor-pos
   KRYS_NODISCARD Maybe<double> EvaluateAnchorFunction(StyleBuilderState &builderState,
                                                       Maybe<computed::ScopedName> elementName,
                                                       AnchorFunctionSide side) noexcept;
 
   /// @brief The length `anchor-size(elementName dimension)` resolves to in the property being built; null if
   /// its anchor isn't found yet or isn't acceptable, so the fallback applies.
-  // https://drafts.csswg.org/css-anchor-position-1/#anchor-size-fn
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#anchor-size-fn
   KRYS_NODISCARD Maybe<double> EvaluateAnchorSizeFunction(StyleBuilderState &builderState,
                                                           Maybe<computed::ScopedName> elementName,
                                                           Maybe<specified::AnchorSize> dimension) noexcept;

@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 
 namespace krys::web::css::used
 {

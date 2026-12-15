@@ -161,7 +161,7 @@ namespace krys::web::css
       return max;
     }
 
-    // https://drafts.csswg.org/selectors/#specificity-rules
+    /// @see https://drafts.csswg.org/selectors/#specificity-rules
     SelectorSpecificity SimpleSelectorSpecificity(const Selector &simpleSelector,
                                                   IgnorePseudoElement ignorePseudoElement) noexcept
     {
@@ -176,7 +176,7 @@ namespace krys::web::css
         case SelectorMatch::NestingParent:
           // A nested rule's & is resolved to its parent's selectors (an :is()) first; one left here has no
           // parent rule, "or zero if no such nesting rule exists".
-          // https://drafts.csswg.org/css-nesting-1/#nest-selector
+          // @see https://drafts.csswg.org/css-nesting-1/#nest-selector
           return 0;
         case SelectorMatch::PseudoClass:
           switch (simpleSelector.PseudoClass())
@@ -491,7 +491,7 @@ namespace krys::web::css
       builder.Append(u8')');
     }
 
-    // https://drafts.csswg.org/css-syntax/#serializing-anb
+    /// @see https://drafts.csswg.org/css-syntax/#serializing-anb
     void AppendAnPlusB(const Selector &selector, StringBuilder &builder) noexcept
     {
       if (selector.Argument() == null)
@@ -681,7 +681,7 @@ namespace krys::web::css
     }
   }
 
-  // https://drafts.csswg.org/cssom/#serialize-a-selector
+  /// @see https://drafts.csswg.org/cssom/#serialize-a-selector
   CSSOMString Selector::SelectorText(CSSOMStringView separator, CSSOMStringView rightSide) const noexcept
   {
     StringBuilder builder;
@@ -851,7 +851,7 @@ namespace krys::web::css
 
   Selector::RareData::~RareData() noexcept = default;
 
-  // https://drafts.csswg.org/selectors/#anb-microsyntax
+  /// @see https://drafts.csswg.org/selectors/#anb-microsyntax
   bool Selector::RareData::MatchNth(int32 count) const noexcept
   {
     // Whether some n >= 0 gives An+B = count.

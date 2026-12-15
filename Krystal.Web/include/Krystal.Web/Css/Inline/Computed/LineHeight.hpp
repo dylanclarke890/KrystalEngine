@@ -25,13 +25,12 @@
 #pragma once
 
 #include "Krystal.Web/Css/Inline/Specified/LineHeight.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'line-height'> = normal | <number [0,∞]> | <length-percentage [0,∞]>
   // NOTE: <number [0,∞]> gets converted to <length-percentage [0,∞]>.
-  // https://drafts.csswg.org/css-inline/#propdef-line-height
+  /// @see https://drafts.csswg.org/css-inline/#propdef-line-height
   struct LineHeight : computed::LengthPercentageOrKeyword<NonNegative, keywords::Normal>
   {
     using Base::Base;
@@ -73,6 +72,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::LineHeight operator()(const computed::LineHeight &, const computed::LineHeight &,
                                                    const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::LineHeight)
+  template <>
+  struct Shape<computed::LineHeight> : VariantShape
+  {
+  };
+}

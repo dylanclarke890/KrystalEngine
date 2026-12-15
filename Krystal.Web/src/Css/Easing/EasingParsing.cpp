@@ -26,9 +26,9 @@
 #include "Krystal.Web/Css/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Css/Easing/Specified/EasingFunction.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
@@ -37,25 +37,8 @@ namespace krys::web::css::parse_property
   Maybe<TimingFunction> ParseEasingFunctionDeprecated(const CSSOMString &string,
                                                       const ParserContext &context) noexcept
   {
-    InputStream inputStream {string};
-    Tokenizer tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto range = tokenizer.Tokens();
-
-    // Handle leading whitespace.
-    range.DiscardWhitespace();
-
-    auto state = PropertyParserState {.Context = context};
-    auto result = Parse<specified::EasingFunction>(range, state);
+    auto result = ParseString<specified::EasingFunction>(string, context);
     if (!result)
-    {
-      return null;
-    }
-
-    // Handle trailing whitespace.
-    range.DiscardWhitespace();
-
-    if (!range.IsAtEnd())
     {
       return null;
     }

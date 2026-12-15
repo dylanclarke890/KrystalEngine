@@ -37,8 +37,10 @@ namespace krys::web::css
     return PropertyAllowlist::None;
   }
 
-  // https://drafts.csswg.org/css-lists-3/#marker-properties (Editor's Draft, 14 July 2021)
-  // FIXME: this is outdated, see https://bugs.webkit.org/show_bug.cgi?id=218791.
+  // As of the Editor's Draft of 14 July 2021.
+  // @see https://drafts.csswg.org/css-lists-3/#marker-properties
+  // FIXME: this is outdated.
+  // @see https://bugs.webkit.org/show_bug.cgi?id=218791
   bool IsValidMarkerStyleProperty(PropertyId id) noexcept
   {
     switch (id)

@@ -24,13 +24,12 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumericVariant.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'text-underline-offset'> = auto | <length-percentage>
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-offset
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-offset
   struct TextUnderlineOffset : computed::LengthPercentageOrKeyword<All, keywords::Auto>
   {
     using Base::Base;
@@ -57,6 +56,9 @@ namespace krys::web::css::traits
                                                             const computed::TextUnderlineOffset &,
                                                             const lerp::Context &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextUnderlineOffset)
+  template <>
+  struct Shape<computed::TextUnderlineOffset> : VariantShape
+  {
+  };
+}

@@ -27,10 +27,10 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Animation/Timelines/TimelineRangeValue.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
@@ -44,10 +44,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <single-animation-range-[start|end]> = [ normal | <length-percentage> | <timeline-range-name>
-  //   <length-percentage>? ]
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-end
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-end
 
   enum class SingleAnimationRangeType : bool
   {
@@ -246,6 +244,20 @@ namespace krys::web::css
       const specified::SingleAnimationRange &) noexcept;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationRangeLength)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationRangeStart)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationRangeEnd)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::SingleAnimationRangeLength> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::SingleAnimationRangeStart> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::SingleAnimationRangeEnd> : VariantShape
+  {
+  };
+}

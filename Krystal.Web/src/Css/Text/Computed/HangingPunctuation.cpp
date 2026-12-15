@@ -34,7 +34,7 @@ namespace krys::web::css::traits
   {
     using computed::HangingPunctuationValue;
     return krys::SwitchOn(
-      value.Value, [](keywords::None) -> computed::HangingPunctuation { return keywords::None {}; },
+      value, [](keywords::None) -> computed::HangingPunctuation { return keywords::None {}; },
       [](const specified::HangingPunctuationKeywords &combination) -> computed::HangingPunctuation
       {
         computed::HangingPunctuation::Set result;

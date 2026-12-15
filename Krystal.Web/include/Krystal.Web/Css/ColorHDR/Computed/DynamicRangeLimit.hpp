@@ -31,9 +31,9 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimitMix.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web
 {
@@ -173,6 +173,9 @@ namespace krys::web::css::traits
                                                           const computed::DynamicRangeLimit &to,
                                                           const BlendingContext &context) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::DynamicRangeLimit)
+  template <>
+  struct Shape<computed::DynamicRangeLimit> : VariantShape
+  {
+  };
+}

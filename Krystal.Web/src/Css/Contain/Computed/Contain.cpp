@@ -33,7 +33,7 @@ namespace krys::web::css::traits
   {
     using computed::ContainValue;
     return krys::SwitchOn(
-      value.Value,
+      value,
       [](const specified::ContainKeywords &combination) -> computed::Contain
       {
         computed::Contain::Set result;

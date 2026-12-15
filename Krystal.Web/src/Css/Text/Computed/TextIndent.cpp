@@ -26,9 +26,9 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextIndent.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
 
 namespace krys::web::css::traits
 {
@@ -37,11 +37,12 @@ namespace krys::web::css::traits
   {
     using computed::TextIndentLength;
     return krys::SwitchOn(
-      value.Value, [&](const specified::TextIndentLength &length) -> computed::TextIndent
+      value, [&](const specified::LengthPercentage<All> &length) -> computed::TextIndent
       { return TextIndentLength {css::ToComputed(length, state)}; },
       [&](const auto &indent) -> computed::TextIndent
       {
-        return {TextIndentLength {css::ToComputed(get<0>(indent), state)}, get<1>(indent), get<2>(indent)};
+        return {TextIndentLength {css::ToComputed(GetPart<0>(indent), state)}, GetPart<1>(indent),
+                GetPart<2>(indent)};
       });
   }
 

@@ -30,10 +30,10 @@
 #include "Krystal.Web/Css/PointerEvents/TouchAction.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -42,10 +42,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'touch-action'> = auto | none | [ [ pan-x | pan-left | pan-right ] || [ pan-y | pan-up | pan-down ] ] |
-  // manipulation
   // FIXME: Currently implemented grammar is: auto | none | [ pan-x || pan-y || pinch-zoom ] | manipulation
-  // https://w3c.github.io/pointerevents/#the-touch-action-css-property
+  /// @see https://w3c.github.io/pointerevents/#the-touch-action-css-property
 
   enum class TouchActionValue : uint8
   {
@@ -143,4 +141,10 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TouchAction)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::TouchAction> : VariantShape
+  {
+  };
+}

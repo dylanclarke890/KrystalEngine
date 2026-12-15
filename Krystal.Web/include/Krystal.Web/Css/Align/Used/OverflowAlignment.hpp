@@ -6,7 +6,6 @@
 namespace krys::web::css::used
 {
   /// @brief A used alignment's `<overflow-position>`; `Default` when it has none.
-  // https://drafts.csswg.org/css-align-3/#typedef-overflow-position
   enum class OverflowAlignment : uint8
   {
     Default,

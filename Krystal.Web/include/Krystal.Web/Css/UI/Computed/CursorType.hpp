@@ -31,8 +31,7 @@
 namespace krys::web::css::computed
 {
   /// @brief The `cursor` keywords: which platform cursor to show over a box.
-  // <'cursor'> = [ [ <url> | <url-set> ] [<x> <y>]? ]#? <cursor-predefined>
-  // https://drafts.csswg.org/css-ui-4/#propdef-cursor
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-cursor
   enum class CursorType : uint8
   {
     Auto,

@@ -386,14 +386,14 @@ namespace krys::web::html::tests
     };
 
     CHECK(direction(u8"rtl") == text::TextDirection::RTL);
-    CHECK(style(u8"rtl").UnicodeBidi() == css::UnicodeBidi::Isolate);
-    CHECK(style(u8"plain").UnicodeBidi() == css::UnicodeBidi::Normal);
-    CHECK(style(u8"pre").UnicodeBidi() == css::UnicodeBidi::Plaintext);
-    CHECK(style(u8"bdo").UnicodeBidi() == css::UnicodeBidi::IsolateOverride);
+    CHECK(style(u8"rtl").UnicodeBidi() == css::computed::UnicodeBidi::Isolate);
+    CHECK(style(u8"plain").UnicodeBidi() == css::computed::UnicodeBidi::Normal);
+    CHECK(style(u8"pre").UnicodeBidi() == css::computed::UnicodeBidi::Plaintext);
+    CHECK(style(u8"bdo").UnicodeBidi() == css::computed::UnicodeBidi::IsolateOverride);
 
     // `revert` in an author style sheet rolls back to the user agent's rules, which keep dir's styles.
     CHECK(direction(u8"revert") == text::TextDirection::RTL);
-    CHECK(style(u8"revert").UnicodeBidi() == css::UnicodeBidi::Isolate);
+    CHECK(style(u8"revert").UnicodeBidi() == css::computed::UnicodeBidi::Isolate);
     CHECK(direction(u8"auto") == text::TextDirection::RTL);
 
     // Changing dir restyles the element.
@@ -401,10 +401,10 @@ namespace krys::web::html::tests
     REQUIRE_FALSE(plain.SetAttribute(u8"dir", u8"rtl").HasException());
     document.UpdateStyleIfNeeded();
     CHECK(direction(u8"plain") == text::TextDirection::RTL);
-    CHECK(style(u8"plain").UnicodeBidi() == css::UnicodeBidi::Isolate);
+    CHECK(style(u8"plain").UnicodeBidi() == css::computed::UnicodeBidi::Isolate);
     plain.RemoveAttribute(u8"dir");
     document.UpdateStyleIfNeeded();
     CHECK(direction(u8"plain") == text::TextDirection::LTR);
-    CHECK(style(u8"plain").UnicodeBidi() == css::UnicodeBidi::Normal);
+    CHECK(style(u8"plain").UnicodeBidi() == css::computed::UnicodeBidi::Normal);
   }
 }

@@ -39,6 +39,7 @@
 #include "Krystal.Web/Css/Cascade/StyleAdjuster.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
@@ -47,7 +48,6 @@
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/UI/InternalAutoBase.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomPropertyMap.hpp"
@@ -71,9 +71,9 @@ namespace krys::web::css
       return state.GetDocument().StyleScope().GetCustomPropertyRegistry();
     }
 
-    /// @brief How `unset` applies: https://drafts.csswg.org/css-cascade-4/#inherit-initial
-    /// "The unset CSS-wide keyword acts as either inherit or initial, depending on whether the property is
-    /// inherited or not."
+    /// @brief How `unset` applies: "The unset CSS-wide keyword acts as either inherit or initial, depending
+    /// on whether the property is inherited or not."
+    /// @see https://drafts.csswg.org/css-cascade-4/#inherit-initial
     KRYS_NODISCARD ApplyValueType UnsetValueType(bool isInherited) noexcept
     {
       return isInherited ? ApplyValueType::Inherit : ApplyValueType::Initial;
@@ -262,7 +262,7 @@ namespace krys::web::css
 
     auto createInvalidOrUnset = [&]() -> ResolvedCustomProperty
     {
-      // https://drafts.csswg.org/css-variables-2/#invalid-variables
+      // @see https://drafts.csswg.org/css-variables-2/#invalid-variables
       const auto *registered = Registry(*_state).Get(name);
       // The property is a non-registered custom property:
       // The property is a registered custom property with universal syntax:
@@ -420,7 +420,7 @@ namespace krys::web::css
     if (keyword != GlobalKeyword::Unset && !isRevertOrRevertLayer
         && _state->IsCurrentPropertyInvalidAtComputedValueTime())
     {
-      // https://drafts.csswg.org/css-variables-2/#invalid-variables
+      // @see https://drafts.csswg.org/css-variables-2/#invalid-variables
       // A declaration can be invalid at computed-value time if...
       // When this happens, the computed value is one of the following...
       // Otherwise: Either the property’s inherited value or its initial value depending on whether the
@@ -558,7 +558,7 @@ namespace krys::web::css
                              ? substitution->ResolveProperty(*this, declaration.Id())
                              : declaration.TryVariableReference()->ResolveProperty(*this, declaration.Id());
 
-    // https://drafts.csswg.org/css-variables-2/#invalid-variables
+    // @see https://drafts.csswg.org/css-variables-2/#invalid-variables
     // ...as if the property’s value had been specified as the unset keyword.
     if (!resolved || _state->_invalidAtComputedValueTimeProperties.test(ToUnderlying(propertyId)))
     {
@@ -614,7 +614,7 @@ namespace krys::web::css
           case GlobalKeyword::Unset:   return isInherited ? inherit() : initial();
           case GlobalKeyword::Revert:
           case GlobalKeyword::RevertLayer:
-            // https://drafts.csswg.org/css-contain-3/#style-container
+            // @see https://drafts.csswg.org/css-conditional-5/#style-container
             // "Cascade-dependent keywords, such as revert and revert-layer, are invalid as values in a style
             // feature, and cause the container style query to be false."
             return nullptr;
@@ -686,7 +686,7 @@ namespace krys::web::css
     auto dependencies = css::CollectCustomPropertyValueDependencies(
       registered->Syntax, resolvedData->TokenRange(), resolvedData->Context());
 
-    // https://drafts.css-houdini.org/css-properties-values-api/#dependency-cycles
+    // @see https://drafts.css-houdini.org/css-properties-values-api/#dependency-cycles
     bool hasCycles = false;
     bool isFontDependent = false;
 
@@ -735,7 +735,8 @@ namespace krys::web::css
     {
       case PropertyCascade::Origin::PositionFallback:
         // "Similar to the Animation Origin, use of the revert value acts as if the property was part of the
-        // Author Origin." https://drafts.csswg.org/css-anchor-position-1/#fallback-rule
+        // Author Origin."
+        // @see https://drafts.csswg.org/css-anchor-position-1/#fallback-rule
       case PropertyCascade::Origin::Author:           rollbackOrigin = PropertyCascade::Origin::User; break;
       case PropertyCascade::Origin::User:             rollbackOrigin = PropertyCascade::Origin::UserAgent; break;
       case PropertyCascade::Origin::UserAgent:        return nullptr;

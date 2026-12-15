@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
@@ -37,7 +37,6 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <mask-border-outset-value> = <length [0,∞]> | <number [0,∞]>
   struct MaskBorderOutsetValue
   {
     using Length = computed::Length<NonNegative, float>;
@@ -95,8 +94,7 @@ namespace krys::web::css::computed
     Variant<Length, Number> _value {Number {0}};
   };
 
-  // <'mask-border-outset'> = [ <length [0,∞]> | <number [0,∞]> ]{1,4}
-  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-outset
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-mask-border-outset
   struct MaskBorderOutset
   {
     using Value = MaskBorderOutsetValue;
@@ -140,8 +138,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const MaskBorderOutset &) const noexcept = default;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(MaskBorderOutset, Values);
 }
 
 namespace krys::web::css::traits
@@ -182,7 +178,14 @@ namespace krys::web::css::traits
                                                          const computed::MaskBorderOutset &,
                                                          const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::MaskBorderOutset)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaskBorderOutsetValue)
+  template <>
+  struct Shape<computed::MaskBorderOutset> : TupleShape<&computed::MaskBorderOutset::Values>
+  {
+  };
+
+  template <>
+  struct Shape<computed::MaskBorderOutsetValue> : VariantShape
+  {
+  };
+}

@@ -25,11 +25,11 @@
 #pragma once
 
 #include "Krystal.Core/Containers/FixedList.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -38,9 +38,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <single-progress-timeline-name> = none | <dashed-ident>
   // FIXME: This should actually model the union of css::keywords::None and css::CustomIdentifier to match the
-  // spec - https://bugs.webkit.org/show_bug.cgi?id=295467.
+  // @see https://bugs.webkit.org/show_bug.cgi?id=295467
   struct ProgressTimelineName
   {
     CustomIdentifier Value;
@@ -48,15 +47,10 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const ProgressTimelineName &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(ProgressTimelineName, Value);
-
-  // <progress-timeline-name-list> = <single-progress-timeline-name>#
   using ProgressTimelineNameList = CommaSeparated<FixedList<ProgressTimelineName>>;
 
-  // <'scroll-timeline-name'> = <progress-timeline-name-list>
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline-name
-  // <'view-timeline-name'> = <progress-timeline-name-list>
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-name
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline-name
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-name
   struct ProgressTimelineNames : ListOrNone<ProgressTimelineNameList>
   {
     using ListOrNone<ProgressTimelineNameList>::ListOrNone;
@@ -71,6 +65,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::ProgressTimelineName
       operator()(const specified::SingleScrollTimelineName &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ProgressTimelineName, 1)
+  template <>
+  struct Shape<computed::ProgressTimelineName> : TupleShape<&computed::ProgressTimelineName::Value>
+  {
+  };
+}

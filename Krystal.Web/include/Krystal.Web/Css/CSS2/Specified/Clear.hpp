@@ -1,10 +1,15 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/CSS2/Generic/Clear.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'clear'> = none | left | right | inline-start | inline-end | both
-  // https://www.w3.org/TR/CSS22/visuren.html#propdef-clear
-  using Clear = css::Clear;
+  /// @grammar <'clear'> = none | left | right | inline-start | inline-end | both
+  /// @see https://drafts.csswg.org/css-logical-1/#float-clear
+  struct Clear : OneOf<keywords::None, keywords::Left, keywords::Right, keywords::InlineStart,
+                       keywords::InlineEnd, keywords::Both>
+  {
+    using OneOf::OneOf;
+  };
 }

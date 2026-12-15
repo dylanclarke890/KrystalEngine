@@ -5,16 +5,18 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumericVariant.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'vertical-align'> = baseline | sub | super | top | text-top | middle | bottom | text-bottom |
-  //                      <length-percentage>
-  // https://drafts.csswg.org/css2/#propdef-vertical-align
+  /// @grammar <'vertical-align'> = baseline | sub | super | top | text-top | middle | bottom | text-bottom | <length-percentage>
+  /// @see https://drafts.csswg.org/css2/#propdef-vertical-align
+  // FIXME: Make it css-inline-3's shorthand, `[ first | last ] || <'alignment-baseline'> ||
+  // <'baseline-shift'>`, with baseline-source, `auto | first | last`. `-internal-baseline-middle` is the user
+  // agent sheet's only.
   struct VerticalAlign
       : NumericVariant<LengthPercentage<>, keywords::Baseline, keywords::Sub, keywords::Super, keywords::Top,
                        keywords::TextTop, keywords::Middle, keywords::Bottom, keywords::TextBottom,
@@ -35,5 +37,3 @@ namespace krys::web::css::traits
                                                               const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::VerticalAlign)

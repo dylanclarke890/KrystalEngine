@@ -27,16 +27,16 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Easing/Specified/EasingFunction.hpp"
+#include "Krystal.Web/Css/Properties/ShorthandParsing.hpp"
+#include "Krystal.Web/Css/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Transitions/Specified/SingleTransitionBehavior.hpp"
 #include "Krystal.Web/Css/Transitions/Specified/SingleTransitionProperty.hpp"
-#include "Krystal.Web/Css/Transitions/Specified/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ShorthandParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include <algorithm>
 
@@ -48,8 +48,8 @@ namespace krys::web::css::parse_property
     // This variant of <single-transition-property> is used for the slightly different
     // parse rules used for the 'transition' shorthand which allows 'none':
     //
-    // <single-transition-or-none> = [ none | <single-transition-property> ]
-    // https://drafts.csswg.org/css-transitions/#single-transition-property
+    // @grammar <single-transition-or-none> = [ none | <single-transition-property> ]
+    // @see https://drafts.csswg.org/css-transitions/#single-transition-property
 
     if (ConsumeIdent<KeywordId::None>(tokens))
     {
@@ -62,8 +62,8 @@ namespace krys::web::css::parse_property
   Maybe<CommaSeparated<SmallList<specified::SingleTransitionProperty, 0>>>
     ConsumeTransitionProperty(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <'transition-property'> = none | <single-transition-property>#
-    // https://drafts.csswg.org/css-transitions-1/#propdef-transition-property
+    // @grammar <'transition-property'> = none | <single-transition-property>#
+    // @see https://drafts.csswg.org/css-transitions-1/#propdef-transition-property
     if (ConsumeIdent<KeywordId::None>(tokens))
     {
       return CommaSeparated<SmallList<specified::SingleTransitionProperty, 0>> {
@@ -106,7 +106,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::TransitionBehavior:
         {
-          return CreateItemProperty(property, Parse<specified::TransitionBehavior>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::SingleTransitionBehavior>(tokens, state));
         }
         default:
         {

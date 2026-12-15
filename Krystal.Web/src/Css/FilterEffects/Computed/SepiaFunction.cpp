@@ -28,23 +28,23 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/FilterFunctionDescriptor.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/SepiaFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/SepiaFunction.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD specified::Sepia ToSpecifiedSepia(const krys::FilterFunction &function) noexcept
+  KRYS_NODISCARD specified::SepiaFunction ToSpecifiedSepia(const krys::FilterFunction &function) noexcept
   {
-    return {specified::Sepia::Parameter {
-      ToSpecified(computed::Number<ClosedUnitRangeClampUpper> {function.Amount})}};
+    return {{specified::NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper> {
+      ToSpecified(computed::Number<ClosedUnitRangeClampUpper> {function.Amount})}}};
   }
 
-  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Sepia &filter,
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::SepiaFunction &filter,
                                                          const StyleBuilderState &state) noexcept
   {
     double value;
-    if (auto parameter = filter.Value)
+    if (auto parameter = filter.Parameters)
     {
       value = css::ToUsed<double>(ToComputed(*parameter, state));
     }

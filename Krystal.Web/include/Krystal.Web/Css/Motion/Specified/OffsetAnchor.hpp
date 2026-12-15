@@ -2,31 +2,16 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'offset-anchor'> = auto | <position>
-  // https://drafts.csswg.org/motion-1/#propdef-offset-anchor
-  struct OffsetAnchor
+  /// @grammar <'offset-anchor'> = auto | <position>
+  /// @see https://drafts.csswg.org/motion-1/#propdef-offset-anchor
+  struct OffsetAnchor : OneOf<keywords::Auto, Position>
   {
-    Variant<keywords::Auto, Position> Value;
-
-    KRYS_NODISCARD bool operator==(const OffsetAnchor &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(OffsetAnchor, Value);
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::OffsetAnchor> : ParseParts<specified::OffsetAnchor>
-  {
+    using OneOf::OneOf;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::OffsetAnchor);

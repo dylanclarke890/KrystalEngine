@@ -16,8 +16,8 @@ namespace krys::web::css::parse_property::tests
     CHECK(ParseToText<specified::SingleAnimationName>(u8"\"foo\"") == "foo");
     CHECK(ParseToText<specified::SingleAnimationName>(u8"\"none\"") == "\"none\"");
 
-    // As upstream: the empty string isn't a keyword, so it becomes an empty <custom-ident>.
-    CHECK(ParseToText<specified::SingleAnimationName>(u8"\"\"").empty());
+    // The <string> can't be empty.
+    CHECK(ParseToText<specified::SingleAnimationName>(u8"\"\"") == "<null>");
 
     CHECK(ParseToText<specified::SingleAnimationName>(u8"initial") == "<null>");
     CHECK(ParseToText<specified::SingleAnimationName>(u8"10px") == "<null>");

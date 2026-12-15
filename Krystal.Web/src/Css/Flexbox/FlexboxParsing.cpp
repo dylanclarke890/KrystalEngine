@@ -26,13 +26,13 @@
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Flexbox/Specified/FlexBasis.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::parse_property
@@ -40,14 +40,14 @@ namespace krys::web::css::parse_property
   bool ConsumeFlexShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                             ShorthandResult &result) noexcept
   {
-    // <'flex'>        = none | [ <'flex-grow'> <'flex-shrink'>? || <'flex-basis'> ]
-    // <'flex-grow'>   = <number [0,∞]>
-    //     NOTE: When omitted from shorthand, it is set to 1.
-    // <'flex-shrink'> = <number [0,∞]>
-    //     NOTE: When omitted from shorthand, it is set to 1.
-    // <'flex-basis'>  = content | <'width'>
-    //    NOTE: When omitted from shorthand, it is set to 0.
-    // https://drafts.csswg.org/css-flexbox/#propdef-flex
+    // @grammar <'flex'> = none | [ <'flex-grow'> <'flex-shrink'>? || <'flex-basis'> ]
+    // @grammar <'flex-grow'> = <number [0,∞]>
+    // NOTE: When omitted from shorthand, it is set to 1.
+    // @grammar <'flex-shrink'> = <number [0,∞]>
+    // NOTE: When omitted from shorthand, it is set to 1.
+    // @grammar <'flex-basis'> = content | <'width'>
+    // NOTE: When omitted from shorthand, it is set to 0.
+    // @see https://drafts.csswg.org/css-flexbox-1/#propdef-flex
 
     using specified::FlexBasis;
     using BasisLength = specified::LengthPercentage<NonNegative>;

@@ -1,11 +1,11 @@
 ﻿#include "Krystal.Web/Css/WritingModes/WritingModesParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumericVariant.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 

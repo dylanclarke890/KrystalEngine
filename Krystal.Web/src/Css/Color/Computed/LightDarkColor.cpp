@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Color/Computed/LightDarkColor.hpp"
 #include "Krystal.Web/Css/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
-#include "Krystal.Web/Css/Color/Specified/LightDarkColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/LightDarkColor.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
 namespace krys::web::css

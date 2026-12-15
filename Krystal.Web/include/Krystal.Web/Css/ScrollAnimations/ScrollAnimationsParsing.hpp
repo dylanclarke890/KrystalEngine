@@ -62,19 +62,19 @@ namespace krys::web::css
                                 computed::SingleAnimationRangeType type) noexcept;
 
     /// @brief Parses the `scroll-timeline` shorthand into its longhands.
-    // https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline
+    /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline
     KRYS_NODISCARD bool ConsumeScrollTimelineShorthand(TokenRange &tokens, PropertyParserState &state,
                                                        const PropertyShorthand &shorthand,
                                                        ShorthandResult &result) noexcept;
 
     /// @brief Parses the `view-timeline` shorthand into its longhands.
-    // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline
+    /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline
     KRYS_NODISCARD bool ConsumeViewTimelineShorthand(TokenRange &tokens, PropertyParserState &state,
                                                      const PropertyShorthand &shorthand,
                                                      ShorthandResult &result) noexcept;
 
     /// @brief Parses the `animation-range` shorthand into its longhands.
-    // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range
+    /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range
     KRYS_NODISCARD bool ConsumeAnimationRangeShorthand(TokenRange &tokens, PropertyParserState &state,
                                                        const PropertyShorthand &shorthand,
                                                        ShorthandResult &result) noexcept;

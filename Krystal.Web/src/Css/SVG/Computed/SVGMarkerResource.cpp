@@ -9,7 +9,7 @@ namespace krys::web::css::traits
                                                         const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](const keywords::None &keyword) -> computed::SVGMarkerResource { return keyword; },
+      value, [](const keywords::None &keyword) -> computed::SVGMarkerResource { return keyword; },
       [&](const specified::Url &url) -> computed::SVGMarkerResource
       { return css::ToComputed<computed::Url>(url, state); });
   }

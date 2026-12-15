@@ -1,10 +1,15 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/CSS2/Generic/Float.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'float'> = none | left | right | inline-start | inline-end
-  // https://www.w3.org/TR/CSS22/visuren.html#float-position
-  using Float = css::Float;
+  /// @grammar <'float'> = none | left | right | inline-start | inline-end
+  /// @see https://drafts.csswg.org/css-logical-1/#float-clear
+  struct Float
+      : OneOf<keywords::None, keywords::Left, keywords::Right, keywords::InlineStart, keywords::InlineEnd>
+  {
+    using OneOf::OneOf;
+  };
 }

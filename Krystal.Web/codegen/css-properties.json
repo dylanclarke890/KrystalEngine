@@ -112,7 +112,7 @@
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ColorOrAuto",
         "color-property": true,
-        "parser-function": "Parse<css::specified::ColorOrAuto>"
+        "parser-function": "Parse<css::specified::AccentColor>"
       },
       "specification": {
         "module": "css-ui",
@@ -207,7 +207,7 @@
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ColorOrAuto",
         "style-extractor-custom": true,
-        "parser-function": "Parse<css::specified::ColorOrAuto>"
+        "parser-function": "Parse<css::specified::CaretColor>"
       },
       "specification": {
         "module": "css-ui",
@@ -284,7 +284,7 @@
       },
       "specification": {
         "module": "css-writing-modes",
-        "url": "https://www.w3.org/TR/css-writing-modes-3/#propdef-direction"
+        "url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-direction"
       }
     },
     "display": {
@@ -369,8 +369,8 @@
         "computed-style-type": "css::computed::FieldSizing"
       },
       "specification": {
-        "module": "css-ui",
-        "url": "https://drafts.csswg.org/css-ui-4/#propdef-field-sizing"
+        "module": "css-forms",
+        "url": "https://drafts.csswg.org/css-forms-1/#propdef-field-sizing"
       }
     },
     "font-family": {
@@ -1183,7 +1183,7 @@
       },
       "specification": {
         "module": "css-writing-modes",
-        "url": "https://drafts.csswg.org/css-writing-modes-3/#text-orientation"
+        "url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-text-orientation"
       }
     },
     "text-spacing-trim": {
@@ -1275,31 +1275,7 @@
         "vertical-lr",
         "vertical-rl",
         "sideways-lr",
-        "sideways-rl",
-        {
-          "value": "lr-tb",
-          "status": "deprecated"
-        },
-        {
-          "value": "rl-tb",
-          "status": "deprecated"
-        },
-        {
-          "value": "tb-rl",
-          "status": "deprecated"
-        },
-        {
-          "value": "lr",
-          "status": "deprecated"
-        },
-        {
-          "value": "rl",
-          "status": "deprecated"
-        },
-        {
-          "value": "tb",
-          "status": "deprecated"
-        }
+        "sideways-rl"
       ],
       "codegen-properties": {
         "style-builder-custom": "Value",
@@ -1322,7 +1298,7 @@
       },
       "specification": {
         "module": "css-writing-modes",
-        "url": "https://drafts.csswg.org/css-writing-modes-3/#propdef-writing-mode"
+        "url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-writing-mode"
       }
     },
     "zoom": {
@@ -1342,7 +1318,7 @@
       },
       "specification": {
         "module": "css-viewport",
-        "url": "https://drafts.csswg.org/css-viewport/#propdef-zoom"
+        "url": "https://drafts.csswg.org/css-viewport-1/#propdef-zoom"
       }
     },
     "ruby-position": {
@@ -1370,7 +1346,7 @@
       },
       "specification": {
         "module": "css-ruby",
-        "url": "https://drafts.csswg.org/css-ruby-1/#rubypos"
+        "url": "https://drafts.csswg.org/css-ruby-1/#propdef-ruby-position"
       }
     },
     "alignment-baseline": {
@@ -1445,6 +1421,7 @@
           "MiscData",
           "Animations"
         ],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleAnimationComposition, 0>>>"
       },
       "specification": {
@@ -1681,6 +1658,7 @@
           "MiscData",
           "Animations"
         ],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleAnimationTimeline, 0>>>"
       },
       "specification": {
@@ -1779,14 +1757,7 @@
         "saturation",
         "color",
         "luminosity",
-        {
-          "value": "plus-darker",
-          "status": "unimplemented"
-        },
-        {
-          "value": "plus-lighter",
-          "status": "unimplemented"
-        }
+        "plus-lighter"
       ],
       "codegen-properties": {
         "coordinated-value-list-property": true,
@@ -1798,11 +1769,11 @@
           "Background"
         ],
         "separator": ",",
-        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::BackgroundBlendMode, 0>>>"
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MixBlendMode, 0>>>"
       },
       "specification": {
         "module": "css-compositing",
-        "url": "https://drafts.fxtf.org/compositing-1/#propdef-background-blend-mode"
+        "url": "https://drafts.csswg.org/compositing-2/#propdef-background-blend-mode"
       }
     },
     "background-clip": {
@@ -1836,7 +1807,7 @@
           "BackgroundData",
           "Background"
         ],
-        "separator": " ",
+        "separator": ",",
         "disables-native-appearance": true,
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::BackgroundClip, 0>>>"
       },
@@ -1879,7 +1850,7 @@
         ],
         "disables-native-appearance": true,
         "medium-priority": true,
-        "separator": " ",
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::ImageOrNone, 0>>>"
       },
       "specification": {
@@ -1902,7 +1873,7 @@
           "Background"
         ],
         "disables-native-appearance": true,
-        "separator": " ",
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::BackgroundOrigin, 0>>>"
       },
       "specification": {
@@ -1936,6 +1907,7 @@
           "Background"
         ],
         "disables-native-appearance": true,
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::PositionX, 0>>>"
       },
       "specification": {
@@ -1956,6 +1928,7 @@
           "Background"
         ],
         "disables-native-appearance": true,
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::PositionY, 0>>>"
       },
       "specification": {
@@ -1983,6 +1956,7 @@
           "BackgroundData",
           "Background"
         ],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::RepeatStyle, 0>>>"
       },
       "specification": {
@@ -2004,7 +1978,7 @@
           "Background"
         ],
         "disables-native-appearance": true,
-        "separator": " ",
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::BackgroundSize, 0>>>"
       },
       "specification": {
@@ -2066,8 +2040,8 @@
         "parser-function": "Parse<css::specified::PreferredSize>"
       },
       "specification": {
-        "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#dimension-properties"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-block-size"
       }
     },
     "border": {
@@ -2365,7 +2339,7 @@
         "computed-style-storage-container": "physical-group",
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BorderRadiusValue",
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",
@@ -2393,7 +2367,7 @@
         "computed-style-storage-container": "physical-group",
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BorderRadiusValue",
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",
@@ -2509,7 +2483,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",
@@ -2526,7 +2500,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",
@@ -3129,7 +3103,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",
@@ -3146,7 +3120,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",
@@ -3230,7 +3204,7 @@
         "computed-style-storage-container": "physical-group",
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BorderRadiusValue",
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",
@@ -3258,7 +3232,7 @@
         "computed-style-storage-container": "physical-group",
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BorderRadiusValue",
-        "parser-function": "Parse<css::specified::BorderRadius::Corner>"
+        "parser-function": "Parse<css::specified::BorderCornerRadius>"
       },
       "specification": {
         "module": "css-borders",
@@ -3642,7 +3616,7 @@
       },
       "specification": {
         "module": "svg",
-        "url": "https://svgwg.org/svg2-draft/painting.html#ColorInterpolationFiltersProperty"
+        "url": "https://drafts.csswg.org/filter-effects-1/#propdef-color-interpolation-filters"
       }
     },
     "content": {
@@ -4029,7 +4003,7 @@
       },
       "specification": {
         "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/paths.html#TheDProperty"
+        "url": "https://svgwg.org/svg2-draft/paths.html#TheDProperty"
       }
     },
     "dominant-baseline": {
@@ -4122,8 +4096,8 @@
         "comment": "Also specified (with different grammar) in CSS Fill and Stroke Module Level 3"
       },
       "specification": {
-        "module": "svg",
-        "url": "https://svgwg.org/svg2-draft/painting.html#SpecifyingFillPaint"
+        "module": "css-text-fill-and-stroke",
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-fill"
       }
     },
     "fill-opacity": {
@@ -4135,7 +4109,7 @@
         "computed-style-storage-path": ["_svgStyle", "FillData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Opacity",
-        "parser-function": "Parse<css::specified::OpacityValue>",
+        "parser-function": "Parse<css::specified::Opacity>",
         "parser-function-allows-number-or-integer-input": true
       },
       "specification": {
@@ -4214,7 +4188,7 @@
         "computed-style-storage-path": ["_svgStyle", "MiscData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Opacity",
-        "parser-function": "Parse<css::specified::OpacityValue>",
+        "parser-function": "Parse<css::specified::Opacity>",
         "parser-function-allows-number-or-integer-input": true
       },
       "specification": {
@@ -4230,7 +4204,7 @@
       },
       "specification": {
         "module": "css-writing-modes",
-        "url": "https://drafts.csswg.org/css-writing-modes-3/#glyph-orientation"
+        "url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-glyph-orientation-vertical"
       }
     },
     "hanging-punctuation": {
@@ -4356,8 +4330,8 @@
         "parser-function": "Parse<css::specified::PreferredSize>"
       },
       "specification": {
-        "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#dimension-properties"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-inline-size"
       }
     },
     "input-security": {
@@ -4372,8 +4346,8 @@
         "specified-type": "css::specified::InputSecurity"
       },
       "specification": {
-        "module": "css-ui",
-        "url": "https://drafts.csswg.org/css-ui-4/#propdef-input-security"
+        "module": "css-forms",
+        "url": "https://drafts.csswg.org/css-forms-1/#propdef-input-security"
       }
     },
     "inset": {
@@ -4466,19 +4440,19 @@
         "url": "https://drafts.csswg.org/css-position-3/#propdef-inset-inline-start"
       }
     },
-    "item-tolerance": {
+    "fit-tolerance": {
       "animation-type": "by computed value",
       "initial": "normal",
       "values": ["normal", "infinite"],
       "codegen-properties": {
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
-        "computed-style-type": "css::computed::ItemTolerance",
-        "parser-function": "Parse<css::specified::ItemTolerance>"
+        "computed-style-type": "css::computed::FitTolerance",
+        "parser-function": "Parse<css::specified::FitTolerance>"
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://drafts.csswg.org/css-grid-3/#propdef-item-tolerance"
+        "url": "https://drafts.csswg.org/css-grid-3/#propdef-fit-tolerance"
       }
     },
     "left": {
@@ -4990,7 +4964,7 @@
       },
       "specification": {
         "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/painting.html#MarkerProperty"
+        "url": "https://svgwg.org/svg2-draft/painting.html#MarkerProperty"
       }
     },
     "marker-end": {
@@ -5006,7 +4980,7 @@
       },
       "specification": {
         "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/painting.html#MarkerEndProperty"
+        "url": "https://svgwg.org/svg2-draft/painting.html#MarkerEndProperty"
       }
     },
     "marker-mid": {
@@ -5022,7 +4996,7 @@
       },
       "specification": {
         "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/painting.html#MarkerMidProperty"
+        "url": "https://svgwg.org/svg2-draft/painting.html#MarkerMidProperty"
       }
     },
     "marker-start": {
@@ -5038,7 +5012,7 @@
       },
       "specification": {
         "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/painting.html#MarkerStartProperty"
+        "url": "https://svgwg.org/svg2-draft/painting.html#MarkerStartProperty"
       }
     },
     "mask": {
@@ -5221,6 +5195,7 @@
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskClip, 0>>>"
       },
       "specification": {
@@ -5237,6 +5212,7 @@
         "coordinated-value-list-property-item-type": "css::computed::MaskComposite",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskComposite, 0>>>"
       },
       "specification": {
@@ -5254,6 +5230,7 @@
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "medium-priority": true,
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::ImageOrNone, 0>>>"
       },
       "specification": {
@@ -5270,6 +5247,7 @@
         "coordinated-value-list-property-item-type": "css::computed::MaskMode",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskMode, 0>>>"
       },
       "specification": {
@@ -5302,6 +5280,7 @@
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskOrigin, 0>>>"
       },
       "specification": {
@@ -5328,6 +5307,7 @@
         "coordinated-value-list-property-item-type": "css::computed::PositionX",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::PositionX, 0>>>"
       },
       "specification": {
@@ -5344,6 +5324,7 @@
         "coordinated-value-list-property-item-type": "css::computed::PositionY",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::PositionY, 0>>>"
       },
       "specification": {
@@ -5367,6 +5348,7 @@
         "coordinated-value-list-property-item-type": "css::computed::RepeatStyle",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::RepeatStyle, 0>>>"
       },
       "specification": {
@@ -5383,6 +5365,7 @@
         "coordinated-value-list-property-item-type": "css::computed::BackgroundSize",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskSize, 0>>>"
       },
       "specification": {
@@ -5481,8 +5464,8 @@
         "parser-function": "Parse<css::specified::MaximumSize>"
       },
       "specification": {
-        "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#dimension-properties"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-max-block-size"
       }
     },
     "max-height": {
@@ -5538,8 +5521,8 @@
         "parser-function": "Parse<css::specified::MaximumSize>"
       },
       "specification": {
-        "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#dimension-properties"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-max-inline-size"
       }
     },
     "max-lines": {
@@ -5613,8 +5596,8 @@
         "parser-function": "Parse<css::specified::MinimumSize>"
       },
       "specification": {
-        "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#dimension-properties"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-min-block-size"
       }
     },
     "min-height": {
@@ -5671,8 +5654,8 @@
         "parser-function": "Parse<css::specified::MinimumSize>"
       },
       "specification": {
-        "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#dimension-properties"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-min-inline-size"
       }
     },
     "min-width": {
@@ -5835,7 +5818,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Opacity",
-        "parser-function": "Parse<css::specified::OpacityValue>",
+        "parser-function": "Parse<css::specified::Opacity>",
         "parser-function-allows-number-or-integer-input": true
       },
       "specification": {
@@ -5994,7 +5977,7 @@
       },
       "specification": {
         "module": "css-scroll-anchoring",
-        "url": "https://www.w3.org/TR/css-scroll-anchoring-1/#propdef-overflow-anchor"
+        "url": "https://drafts.csswg.org/css-scroll-anchoring-1/#propdef-overflow-anchor"
       }
     },
     "overflow-wrap": {
@@ -6166,7 +6149,7 @@
       },
       "specification": {
         "module": "css-overscroll",
-        "url": "https://drafts.csswg.org/css-overscroll-1/#propdef-overscroll-behavior-x"
+        "url": "https://drafts.csswg.org/css-overscroll-1/#propdef-overscroll-behavior-inline"
       }
     },
     "overscroll-behavior-block": {
@@ -6184,7 +6167,7 @@
       },
       "specification": {
         "module": "css-overscroll",
-        "url": "https://drafts.csswg.org/css-overscroll-1/#propdef-overscroll-behavior-x"
+        "url": "https://drafts.csswg.org/css-overscroll-1/#propdef-overscroll-behavior-block"
       }
     },
     "padding": {
@@ -6459,8 +6442,8 @@
         "specified-type": "css::specified::PointerEvents"
       },
       "specification": {
-        "module": "svg",
-        "url": "https://svgwg.org/svg2-draft/interact.html#PointerEventsProperty"
+        "module": "css-ui",
+        "url": "https://drafts.csswg.org/css-ui-4/#propdef-pointer-events"
       }
     },
     "position": {
@@ -6581,7 +6564,7 @@
       },
       "specification": {
         "module": "css-ruby",
-        "url": "https://www.w3.org/TR/css-ruby-1/#propdef-ruby-align"
+        "url": "https://drafts.csswg.org/css-ruby-1/#propdef-ruby-align"
       }
     },
     "ruby-overhang": {
@@ -6598,7 +6581,7 @@
       },
       "specification": {
         "module": "css-ruby",
-        "url": "https://www.w3.org/TR/css-ruby-1/#propdef-ruby-overhang"
+        "url": "https://drafts.csswg.org/css-ruby-1/#propdef-ruby-overhang"
       }
     },
     "rx": {
@@ -6671,7 +6654,7 @@
         "computed-style-storage-path": ["_svgStyle", "StopData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Opacity",
-        "parser-function": "Parse<css::specified::OpacityValue>",
+        "parser-function": "Parse<css::specified::Opacity>",
         "parser-function-allows-number-or-integer-input": true
       },
       "specification": {
@@ -6710,8 +6693,8 @@
         "comment": "Also specified (with different grammar) in CSS Fill and Stroke Module Level 3"
       },
       "specification": {
-        "module": "svg",
-        "url": "https://svgwg.org/svg2-draft/painting.html#SpecifyingStrokePaint"
+        "module": "css-text-fill-and-stroke",
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke"
       }
     },
     "stroke-dasharray": {
@@ -6814,7 +6797,7 @@
         "computed-style-storage-path": ["_svgStyle", "StrokeData"],
         "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Opacity",
-        "parser-function": "Parse<css::specified::OpacityValue>",
+        "parser-function": "Parse<css::specified::Opacity>",
         "parser-function-allows-number-or-integer-input": true
       },
       "specification": {
@@ -6958,7 +6941,7 @@
       },
       "specification": {
         "module": "css-text",
-        "url": "https://drafts.csswg.org/css-text-3/#propdef-text-align"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-text-align"
       }
     },
     "text-align-last": {
@@ -7043,13 +7026,7 @@
         "auto",
         "none",
         "inter-word",
-        "inter-character",
-        {
-          "value": "distribute",
-          "status": "deprecated",
-          "comment": "computes to -inter-character",
-          "url": "https://drafts.csswg.org/css-text-3/#propdef-text-justify"
-        }
+        "inter-character"
       ],
       "codegen-properties": {
         "computed-style-storage-path": ["_rareInheritedData"],
@@ -7059,7 +7036,7 @@
       },
       "specification": {
         "module": "css-text",
-        "url": "https://www.w3.org/TR/css-text-3/#text-justify"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-text-justify"
       }
     },
     "text-overflow": {
@@ -7119,7 +7096,7 @@
       },
       "specification": {
         "module": "css-text",
-        "url": "https://drafts.csswg.org/css-text/#text-transform-property"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-text-transform"
       }
     },
     "text-wrap": {
@@ -7227,7 +7204,7 @@
       "values": ["normal", "allow-discrete"],
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-item-type": "css::computed::TransitionBehavior",
+        "coordinated-value-list-property-item-type": "css::computed::SingleTransitionBehavior",
         "computed-style-storage-container": "opaque",
         "computed-style-storage-path": [
           "_nonInheritedData",
@@ -7235,7 +7212,7 @@
           "Transitions"
         ],
         "separator": ",",
-        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::TransitionBehavior, 0>>>"
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleTransitionBehavior, 0>>>"
       },
       "specification": {
         "module": "css-transitions",
@@ -7295,6 +7272,7 @@
           "MiscData",
           "Transitions"
         ],
+        "separator": ",",
         "parser-function": "ConsumeTransitionProperty"
       },
       "specification": {
@@ -7323,6 +7301,7 @@
           "MiscData",
           "Transitions"
         ],
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::EasingFunction, 0>>>"
       },
       "specification": {
@@ -7351,7 +7330,7 @@
       },
       "specification": {
         "module": "css-writing-modes",
-        "url": "https://www.w3.org/TR/css-writing-modes-3/#propdef-unicode-bidi"
+        "url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-unicode-bidi"
       }
     },
     "vector-effect": {
@@ -7442,7 +7421,7 @@
       },
       "specification": {
         "module": "css-text",
-        "url": "https://drafts.csswg.org/css-text-3/#propdef-white-space"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-white-space"
       }
     },
     "white-space-collapse": {
@@ -7564,7 +7543,7 @@
       },
       "specification": {
         "module": "css-text",
-        "url": "https://drafts.csswg.org/css-text-3/#propdef-word-break"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-word-break"
       }
     },
     "word-spacing": {
@@ -7684,7 +7663,7 @@
       },
       "specification": {
         "module": "css-sizing",
-        "url": "https://drafts.csswg.org/css-sizing-4/#aspect-ratio"
+        "url": "https://drafts.csswg.org/css-sizing-4/#propdef-aspect-ratio"
       }
     },
     "contain-intrinsic-size": {
@@ -7694,7 +7673,7 @@
       },
       "specification": {
         "module": "css-sizing",
-        "url": "https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override"
+        "url": "https://drafts.csswg.org/css-sizing-4/#propdef-contain-intrinsic-size"
       }
     },
     "contain-intrinsic-height": {
@@ -7713,7 +7692,7 @@
       },
       "specification": {
         "module": "css-sizing",
-        "url": "https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override"
+        "url": "https://drafts.csswg.org/css-sizing-4/#propdef-contain-intrinsic-height"
       }
     },
     "contain-intrinsic-width": {
@@ -7732,7 +7711,7 @@
       },
       "specification": {
         "module": "css-sizing",
-        "url": "https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override"
+        "url": "https://drafts.csswg.org/css-sizing-4/#propdef-contain-intrinsic-width"
       }
     },
     "contain-intrinsic-block-size": {
@@ -7749,7 +7728,7 @@
       },
       "specification": {
         "module": "css-sizing",
-        "url": "https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override"
+        "url": "https://drafts.csswg.org/css-sizing-4/#propdef-contain-intrinsic-block-size"
       }
     },
     "contain-intrinsic-inline-size": {
@@ -7766,7 +7745,7 @@
       },
       "specification": {
         "module": "css-sizing",
-        "url": "https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override"
+        "url": "https://drafts.csswg.org/css-sizing-4/#propdef-contain-intrinsic-inline-size"
       }
     },
     "contain": {
@@ -7780,7 +7759,7 @@
       },
       "specification": {
         "module": "css-contain",
-        "url": "https://drafts.csswg.org/css-contain-2/#contain-property"
+        "url": "https://drafts.csswg.org/css-contain-2/#propdef-contain"
       }
     },
     "container": {
@@ -7790,7 +7769,7 @@
       },
       "specification": {
         "module": "css-contain",
-        "url": "https://drafts.csswg.org/css-contain-3/#container-queries"
+        "url": "https://drafts.csswg.org/css-conditional-5/#propdef-container"
       }
     },
     "container-name": {
@@ -7806,7 +7785,7 @@
       },
       "specification": {
         "module": "css-contain",
-        "url": "https://drafts.csswg.org/css-contain-3/#container-name"
+        "url": "https://drafts.csswg.org/css-conditional-5/#propdef-container-name"
       }
     },
     "container-type": {
@@ -7821,7 +7800,7 @@
       },
       "specification": {
         "module": "css-contain",
-        "url": "https://drafts.csswg.org/css-contain-3/#container-queries"
+        "url": "https://drafts.csswg.org/css-conditional-5/#propdef-container-type"
       }
     },
     "content-visibility": {
@@ -7853,7 +7832,7 @@
       },
       "specification": {
         "module": "css-position-4",
-        "url": "https://drafts.csswg.org/css-position-4/#overlay"
+        "url": "https://drafts.csswg.org/css-position-4/#propdef-overlay"
       }
     },
     "backface-visibility": {
@@ -8127,7 +8106,6 @@
         "saturation",
         "color",
         "luminosity",
-        "plus-darker",
         "plus-lighter"
       ],
       "codegen-properties": {
@@ -8141,7 +8119,7 @@
       },
       "specification": {
         "module": "css-compositing",
-        "url": "https://www.w3.org/TR/compositing-1/#propdef-mix-blend-mode"
+        "url": "https://drafts.csswg.org/compositing-2/#propdef-mix-blend-mode"
       }
     },
     "isolation": {
@@ -8156,7 +8134,7 @@
       },
       "specification": {
         "module": "css-compositing",
-        "url": "https://www.w3.org/TR/compositing-1/#isolation"
+        "url": "https://drafts.csswg.org/compositing-2/#propdef-isolation"
       }
     },
     "filter": {
@@ -8939,55 +8917,18 @@
       }
     },
     "perspective-origin": {
+      "animation-type": "by computed value",
+      "initial": "50% 50%",
       "codegen-properties": {
-        "longhands": ["perspective-origin-x", "perspective-origin-y"],
-        "parser-function": "parse_property::ConsumePerspectiveOriginShorthand"
+        "style-extractor-custom": true,
+        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
+        "computed-style-storage-kind": "reference",
+        "computed-style-type": "css::computed::PerspectiveOrigin",
+        "parser-function": "Parse<css::specified::PerspectiveOrigin>"
       },
       "specification": {
         "module": "css-transforms",
         "url": "https://drafts.csswg.org/css-transforms-2/#propdef-perspective-origin"
-      }
-    },
-    "perspective-origin-x": {
-      "animation-type": "by computed value",
-      "initial": "50%",
-      "codegen-properties": {
-        "skip-style-extractor": true,
-        "computed-style-storage-name": "X",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "PerspectiveOrigin"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
-        "computed-style-type": "css::computed::PerspectiveOriginX",
-        "parser-function": "Parse<css::specified::PerspectiveOriginX>"
-      },
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#propdef-perspective-origin"
-      }
-    },
-    "perspective-origin-y": {
-      "animation-type": "by computed value",
-      "initial": "50%",
-      "codegen-properties": {
-        "skip-style-extractor": true,
-        "computed-style-storage-name": "Y",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "PerspectiveOrigin"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
-        "computed-style-type": "css::computed::PerspectiveOriginY",
-        "parser-function": "Parse<css::specified::PerspectiveOriginY>"
-      },
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#propdef-perspective-origin"
       }
     },
     "print-color-adjust": {
@@ -9021,7 +8962,7 @@
       },
       "specification": {
         "module": "css-writing-modes",
-        "url": "https://www.w3.org/TR/css-writing-modes-3/#propdef-direction"
+        "url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-text-combine-upright"
       }
     },
     "text-decoration": {
@@ -9304,83 +9245,19 @@
       }
     },
     "transform-origin": {
+      "animation-type": "by computed value",
+      "initial": "50% 50%",
       "codegen-properties": {
-        "longhands": [
-          "transform-origin-x",
-          "transform-origin-y",
-          "transform-origin-z"
-        ],
-        "parser-function": "parse_property::ConsumeTransformOriginShorthand"
+        "style-extractor-custom": true,
+        "computed-style-storage-name": "Origin",
+        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Transform"],
+        "computed-style-storage-kind": "reference",
+        "computed-style-type": "css::computed::TransformOrigin",
+        "parser-function": "Parse<css::specified::TransformOrigin>"
       },
       "specification": {
         "module": "css-transforms",
         "url": "https://drafts.csswg.org/css-transforms-1/#propdef-transform-origin"
-      }
-    },
-    "transform-origin-x": {
-      "animation-type": "by computed value",
-      "initial": "50%",
-      "codegen-properties": {
-        "skip-style-extractor": true,
-        "computed-style-storage-name": "X",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Transform",
-          "Origin"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
-        "computed-style-type": "css::computed::TransformOriginX",
-        "parser-function": "Parse<css::specified::TransformOriginX>"
-      },
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#propdef-transform-origin"
-      }
-    },
-    "transform-origin-y": {
-      "animation-type": "by computed value",
-      "initial": "50%",
-      "codegen-properties": {
-        "skip-style-extractor": true,
-        "computed-style-storage-name": "Y",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Transform",
-          "Origin"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
-        "computed-style-type": "css::computed::TransformOriginY",
-        "parser-function": "Parse<css::specified::TransformOriginY>"
-      },
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#propdef-transform-origin"
-      }
-    },
-    "transform-origin-z": {
-      "animation-type": "by computed value",
-      "initial": "0px",
-      "codegen-properties": {
-        "skip-style-extractor": true,
-        "computed-style-storage-name": "Z",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Transform",
-          "Origin"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
-        "computed-style-type": "css::computed::TransformOriginZ",
-        "parser-function": "Parse<css::specified::TransformOriginZ>"
-      },
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#propdef-transform-origin"
       }
     },
     "transform-style": {
@@ -10009,6 +9886,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ProgressTimelineAxes",
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::ScrollTimelineAxis, 0>>>"
       },
       "specification": {
@@ -10025,6 +9903,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ProgressTimelineNames",
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleScrollTimelineName, 0>>>"
       },
       "specification": {
@@ -10163,6 +10042,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ProgressTimelineAxes",
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::ScrollTimelineAxis, 0>>>"
       },
       "specification": {
@@ -10180,6 +10060,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ViewTimelineInset",
+        "separator": ",",
         "parser-function": "Parse<css::specified::ViewTimelineInset>"
       },
       "specification": {
@@ -10196,6 +10077,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ProgressTimelineNames",
+        "separator": ",",
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleScrollTimelineName, 0>>>"
       },
       "specification": {
@@ -10303,7 +10185,7 @@
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::PositionTryFallbacks",
-        "parser-function": "ConsumePositionTryFallbacks"
+        "parser-function": "Parse<css::specified::PositionTryFallbacks>"
       },
       "specification": {
         "module": "css-anchor-position",
@@ -10367,7 +10249,7 @@
       },
       "specification": {
         "module": "pointerevents",
-        "url": "https://www.w3.org/TR/pointerevents/#the-touch-action-css-property"
+        "url": "https://w3c.github.io/pointerevents/#the-touch-action-css-property"
       }
     }
   },
@@ -10617,7 +10499,7 @@
         },
         "specification": {
           "module": "css-properties-and-values",
-          "url": "https://drafts.css-houdini.org/css-properties-values-api/#the-syntax-descriptor"
+          "url": "https://drafts.css-houdini.org/css-properties-values-api-1/#descdef-property-syntax"
         }
       },
       "inherits": {
@@ -10626,7 +10508,7 @@
         },
         "specification": {
           "module": "css-properties-and-values",
-          "url": "https://drafts.css-houdini.org/css-properties-values-api/#inherits-descriptor"
+          "url": "https://drafts.css-houdini.org/css-properties-values-api-1/#descdef-property-inherits"
         }
       },
       "initial-value": {
@@ -10635,7 +10517,7 @@
         },
         "specification": {
           "module": "css-properties-and-values",
-          "url": "https://drafts.css-houdini.org/css-properties-values-api/#initial-value-descriptor"
+          "url": "https://drafts.css-houdini.org/css-properties-values-api-1/#descdef-property-initial-value"
         }
       }
     },

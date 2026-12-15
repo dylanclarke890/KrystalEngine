@@ -30,8 +30,8 @@
 
 namespace krys::web::css
 {
-  // <font-tech> = <font-features-tech> | <color-font-tech> | variations | palettes | incremental
-  // https://drafts.csswg.org/css-fonts-4/#font-tech-values
+  /// @grammar <font-tech> = <font-features-tech> | <color-font-tech> | variations | palettes | incremental
+  /// @see https://drafts.csswg.org/css-fonts-4/#font-tech-values
   enum class FontTechnology : uint8
   {
     ColorColrv0,

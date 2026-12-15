@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Lists/Specified/ListStyleType.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 
 namespace krys::web::css::computed
@@ -60,7 +60,7 @@ namespace krys::web::css::traits
   {
     using Computed = computed::ListStyleType;
     return krys::SwitchOn(
-      value.Value, [](keywords::None) -> Computed { return keywords::None {}; },
+      value, [](keywords::None) -> Computed { return keywords::None {}; },
       [](const CustomIdentifier &name) -> Computed { return computed::CounterStyle {name}; },
       [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }

@@ -26,8 +26,8 @@
 
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Borders/Specified/Types/BorderRadius.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
@@ -40,8 +40,7 @@ namespace krys::web::css::computed
   using BorderRadiusValue =
     SpaceSeparated<Coalescing<WidthAndHeight<computed::LengthPercentage<NonNegative>>>>;
 
-  // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
-  // https://drafts.csswg.org/css-backgrounds-3/#propdef-border-radius
+  /// @see https://drafts.csswg.org/css-backgrounds-3/#propdef-border-radius
   struct BorderRadius : RectCorners<BorderRadiusValue>
   {
     BorderRadius(BorderRadiusValue value) noexcept
@@ -63,27 +62,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const BorderRadius &) const noexcept = default;
   };
-
-  template <size_t I>
-  const auto &get(const BorderRadius &value)
-  {
-    if constexpr (!I)
-    {
-      return value.TopLeft();
-    }
-    else if constexpr (I == 1)
-    {
-      return value.TopRight();
-    }
-    else if constexpr (I == 2)
-    {
-      return value.BottomLeft();
-    }
-    else if constexpr (I == 3)
-    {
-      return value.BottomRight();
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -98,6 +76,35 @@ namespace krys::web::css::traits
 
 namespace krys::web::css::traits
 {
+  /// @brief Its corners, through `RectCorners`' accessors.
+  template <>
+  struct Shape<computed::BorderRadius>
+  {
+    constexpr static auto Kind = ShapeKind::Tuple;
+    constexpr static size_t Size = 4uz;
+
+    template <size_t I>
+    KRYS_NODISCARD constexpr static const auto &Get(const computed::BorderRadius &value) noexcept
+    {
+      if constexpr (I == 0uz)
+      {
+        return value.TopLeft();
+      }
+      else if constexpr (I == 1uz)
+      {
+        return value.TopRight();
+      }
+      else if constexpr (I == 2uz)
+      {
+        return value.BottomLeft();
+      }
+      else
+      {
+        return value.BottomRight();
+      }
+    }
+  };
+
   template <>
   struct ToUsed<computed::BorderRadius, RoundedRect::Radii>
   {
@@ -111,5 +118,3 @@ namespace krys::web::css::traits
                                                        ZoomFactor) noexcept;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::BorderRadius, 4)

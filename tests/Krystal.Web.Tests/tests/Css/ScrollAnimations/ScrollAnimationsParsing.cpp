@@ -3,12 +3,12 @@
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/TimelineScope.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/Types/SingleAnimationRange.hpp"
 
 namespace krys::web::css::parse_property::tests
 {

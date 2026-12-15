@@ -2,7 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Sizing/Specified/AspectRatio.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 
 namespace krys::web::css::tests
 {
@@ -10,8 +10,8 @@ namespace krys::web::css::tests
   {
     css::specified::Ratio ratio {2_css_number};
 
-    CHECK(get<0>(ratio) == 2_css_number);
-    CHECK(get<1>(ratio) == 1_css_number);
+    CHECK(GetPart<0>(ratio) == 2_css_number);
+    CHECK(GetPart<1>(ratio) == 1_css_number);
   }
 
   TEST_CASE("Ratio(equality)", "[CSS][Primitives][Ratio]")

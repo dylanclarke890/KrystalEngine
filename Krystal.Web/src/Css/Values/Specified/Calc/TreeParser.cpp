@@ -23,12 +23,12 @@
  */
 
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSize.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/Types/AnchorSize.hpp"
 #include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
-#include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
@@ -405,7 +405,7 @@ namespace krys::web::css::specified::calc
   KRYS_NODISCARD static Maybe<TypedChild> ConsumeClamp(TokenRange &tokens, int depth,
                                                        ParserState &state) noexcept
   {
-    // <clamp()> = clamp( [ <calc-sum> | none ], <calc-sum>, [ <calc-sum> | none ] )
+    // @grammar <clamp()> = clamp( [ <calc-sum> | none ], <calc-sum>, [ <calc-sum> | none ] )
 
     using Op = Clamp;
 
@@ -564,7 +564,7 @@ namespace krys::web::css::specified::calc
   KRYS_NODISCARD static Maybe<TypedChild> ConsumeRound(TokenRange &tokens, int depth,
                                                        ParserState &state) noexcept
   {
-    // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum>? )
+    // @grammar <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum>? )
 
     auto roundingStrategy =
       parse_property::ConsumeIdent<KeywordId::Nearest, KeywordId::ToZero, KeywordId::Up, KeywordId::Down>(
@@ -594,7 +594,7 @@ namespace krys::web::css::specified::calc
   KRYS_NODISCARD static Maybe<Random::SharingFixed>
     ConsumeOptionalRandomSharingFixed(TokenRange &tokens, ParserState &state) noexcept
   {
-    // <random-value-sharing-fixed> = fixed <number [0,1]>
+    // @grammar <random-value-sharing-fixed> = fixed <number [0,1]>
 
     krys_debug_assert(tokens.Peek().KeywordId() == KeywordId::Fixed);
 
@@ -629,7 +629,7 @@ namespace krys::web::css::specified::calc
   KRYS_NODISCARD static Maybe<Random::SharingOptions>
     ConsumeOptionalRandomSharingOptions(TokenRange &tokens, ParserState &state) noexcept
   {
-    // <random-value-sharing-options> = [ [ auto | <dashed-ident> ] || element-shared ]
+    // @grammar <random-value-sharing-options> = [ [ auto | <dashed-ident> ] || element-shared ]
 
     Maybe<Variant<Random::SharingOptions::Auto, CSSOMStringAtom>> identifier;
     Maybe<keywords::ElementShared> elementShared;
@@ -703,7 +703,7 @@ namespace krys::web::css::specified::calc
   KRYS_NODISCARD static Maybe<Random::SharingType> ConsumeOptionalRandomSharing(TokenRange &tokens,
                                                                                 ParserState &state) noexcept
   {
-    // <random-value-sharing> = [ [ auto | <dashed-ident> ] || element-shared ] | fixed <number [0,1]>
+    // @grammar <random-value-sharing> = [ [ auto | <dashed-ident> ] || element-shared ] | fixed <number [0,1]>
 
     if (tokens.Peek().KeywordId() == KeywordId::Fixed)
     {
@@ -726,7 +726,7 @@ namespace krys::web::css::specified::calc
   KRYS_NODISCARD static Maybe<TypedChild> ConsumeRandom(TokenRange &tokens, int depth,
                                                         ParserState &state) noexcept
   {
-    // <random()> = random( <random-value-sharing>? , <calc-sum>, <calc-sum>, <calc-sum>? )
+    // @grammar <random()> = random( <random-value-sharing>? , <calc-sum>, <calc-sum>, <calc-sum>? )
 
     if (state.PropertyParserState.CurrentRule != RuleType::Style
         && state.PropertyParserState.CurrentRule != RuleType::Keyframe)
@@ -874,7 +874,7 @@ namespace krys::web::css::specified::calc
   KRYS_NODISCARD static Maybe<TypedChild> ConsumeProgress(TokenRange &tokens, int depth,
                                                           ParserState &state) noexcept
   {
-    // <progress()> = progress( <calc-sum>, <calc-sum>, <calc-sum> )
+    // @grammar <progress()> = progress( <calc-sum>, <calc-sum>, <calc-sum> )
 
     using Op = Progress;
 
@@ -987,7 +987,7 @@ namespace krys::web::css::specified::calc
   KRYS_NODISCARD static Maybe<TypedChild> ConsumeAnchor(TokenRange &tokens, int depth,
                                                         ParserState &state) noexcept
   {
-    // anchor() = anchor( <anchor-name>? && <anchor-side>, <length-percentage>? )
+    // @grammar anchor() = anchor( <anchor-name>? && <anchor-side>, <length-percentage>? )
 
     if (!state.ParserOptions.NumberOptions.AllowAnchor)
     {
@@ -996,8 +996,7 @@ namespace krys::web::css::specified::calc
 
     auto anchorElement = css::Parse<DashedIdentifier>(tokens, state.PropertyParserState);
 
-    // <anchor-side> = inside | outside | top | left | right | bottom | start | end | self-start | self-end |
-    // <percentage> | center
+    // @grammar <anchor-side> = inside | outside | top | left | right | bottom | start | end | self-start | self-end | <percentage> | center
     auto anchorSide = [&]() -> Maybe<AnchorSide>
     {
       auto sideIdent =
@@ -1086,9 +1085,9 @@ namespace krys::web::css::specified::calc
   KRYS_NODISCARD static Maybe<TypedChild> ConsumeAnchorSize(TokenRange &tokens, int depth,
                                                             ParserState &state) noexcept
   {
-    // anchor-size() = anchor-size( [ <anchor-name> || <anchor-size> ]? , <length-percentage>? )
-    // <anchor-name> = <dashed-ident>
-    // <anchor-size> = width | height | block | inline | self-block | self-inline
+    // @grammar anchor-size() = anchor-size( [ <anchor-name> || <anchor-size> ]? , <length-percentage>? )
+    // @grammar <anchor-name> = <dashed-ident>
+    // @grammar <anchor-size> = width | height | block | inline | self-block | self-inline
 
     if (!state.ParserOptions.NumberOptions.AllowAnchorSize)
     {
@@ -1184,191 +1183,191 @@ namespace krys::web::css::specified::calc
     {
       case KeywordId::Calc:
       {
-        // <calc()>  = calc( <calc-sum> )
+        // @grammar <calc()> = calc( <calc-sum> )
         return ParseCalcSum(tokens, depth, state);
       }
 
       case KeywordId::Min:
       {
-        // <min()>   = min( <calc-sum># )
-        //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-        //     - OUTPUT: consistent type
+        // @grammar <min()> = min( <calc-sum># )
+        // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+        // - OUTPUT: consistent type
         return ConsumeOneOrMoreArguments<Min>(tokens, depth, state);
       }
 
       case KeywordId::Max:
       {
-        // <max()>   = max( <calc-sum># )
-        //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-        //     - OUTPUT: consistent type
+        // @grammar <max()> = max( <calc-sum># )
+        // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+        // - OUTPUT: consistent type
         return ConsumeOneOrMoreArguments<Max>(tokens, depth, state);
       }
 
       case KeywordId::Clamp:
       {
-        // <clamp()> = clamp( [ <calc-sum> | none ], <calc-sum>, [ <calc-sum> | none ] )
-        //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-        //     - OUTPUT: consistent type
+        // @grammar <clamp()> = clamp( [ <calc-sum> | none ], <calc-sum>, [ <calc-sum> | none ] )
+        // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+        // - OUTPUT: consistent type
         return ConsumeClamp(tokens, depth, state);
       }
 
       case KeywordId::Round:
       {
-        // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum>? )
-        //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-        //     - OUTPUT: consistent type
+        // @grammar <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum>? )
+        // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+        // - OUTPUT: consistent type
         return ConsumeRound(tokens, depth, state);
       }
 
       case KeywordId::Mod:
       {
-        // <mod()>   = mod( <calc-sum>, <calc-sum> )
-        //     - INPUT: "same" <number>, <dimension>, or <percentage>
-        //     - OUTPUT: same type
+        // @grammar <mod()> = mod( <calc-sum>, <calc-sum> )
+        // - INPUT: "same" <number>, <dimension>, or <percentage>
+        // - OUTPUT: same type
         return ConsumeExactlyTwoArguments<Mod>(tokens, depth, state);
       }
 
       case KeywordId::Rem:
       {
-        // <rem()>   = rem( <calc-sum>, <calc-sum> )
-        //     - INPUT: "same" <number>, <dimension>, or <percentage>
-        //     - OUTPUT: same type
+        // @grammar <rem()> = rem( <calc-sum>, <calc-sum> )
+        // - INPUT: "same" <number>, <dimension>, or <percentage>
+        // - OUTPUT: same type
         return ConsumeExactlyTwoArguments<Rem>(tokens, depth, state);
       }
 
       case KeywordId::Sin:
       {
-        // <sin()>   = sin( <calc-sum> )
-        //     - INPUT: <number> or <angle>
-        //     - OUTPUT: <number> "made consistent"
+        // @grammar <sin()> = sin( <calc-sum> )
+        // - INPUT: <number> or <angle>
+        // - OUTPUT: <number> "made consistent"
         return ConsumeExactlyOneArgument<Sin>(tokens, depth, state);
       }
 
       case KeywordId::Cos:
       {
-        // <cos()>   = cos( <calc-sum> )
-        //     - INPUT: <number> or <angle>
-        //     - OUTPUT: <number> "made consistent"
+        // @grammar <cos()> = cos( <calc-sum> )
+        // - INPUT: <number> or <angle>
+        // - OUTPUT: <number> "made consistent"
         return ConsumeExactlyOneArgument<Cos>(tokens, depth, state);
       }
 
       case KeywordId::Tan:
       {
-        // <tan()>   = tan( <calc-sum> )
-        //     - INPUT: <number> or <angle>
-        //     - OUTPUT: <number> "made consistent"
+        // @grammar <tan()> = tan( <calc-sum> )
+        // - INPUT: <number> or <angle>
+        // - OUTPUT: <number> "made consistent"
         return ConsumeExactlyOneArgument<Tan>(tokens, depth, state);
       }
 
       case KeywordId::Asin:
       {
-        // <asin()>  = asin( <calc-sum> )
-        //     - INPUT: <number>
-        //     - OUTPUT: <angle> "made consistent"
+        // @grammar <asin()> = asin( <calc-sum> )
+        // - INPUT: <number>
+        // - OUTPUT: <angle> "made consistent"
         return ConsumeExactlyOneArgument<Asin>(tokens, depth, state);
       }
 
       case KeywordId::Acos:
       {
-        // <acos()>  = acos( <calc-sum> )
-        //     - INPUT: <number>
-        //     - OUTPUT: <angle> "made consistent"
+        // @grammar <acos()> = acos( <calc-sum> )
+        // - INPUT: <number>
+        // - OUTPUT: <angle> "made consistent"
         return ConsumeExactlyOneArgument<Acos>(tokens, depth, state);
       }
 
       case KeywordId::Atan:
       {
-        // <atan()>  = atan( <calc-sum> )
-        //     - INPUT: <number>
-        //     - OUTPUT: <angle> "made consistent"
+        // @grammar <atan()> = atan( <calc-sum> )
+        // - INPUT: <number>
+        // - OUTPUT: <angle> "made consistent"
         return ConsumeExactlyOneArgument<Atan>(tokens, depth, state);
       }
 
       case KeywordId::Atan2:
       {
-        // <atan2()> = atan2( <calc-sum>, <calc-sum> )
-        //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-        //     - OUTPUT: <angle> "made consistent"
+        // @grammar <atan2()> = atan2( <calc-sum>, <calc-sum> )
+        // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+        // - OUTPUT: <angle> "made consistent"
         return ConsumeExactlyTwoArguments<Atan2>(tokens, depth, state);
       }
 
       case KeywordId::Pow:
       {
-        // <pow()>   = pow( <calc-sum>, <calc-sum> )
-        //     - INPUT: "consistent" <number>
-        //     - OUTPUT: consistent type
+        // @grammar <pow()> = pow( <calc-sum>, <calc-sum> )
+        // - INPUT: "consistent" <number>
+        // - OUTPUT: consistent type
         return ConsumeExactlyTwoArguments<Pow>(tokens, depth, state);
       }
 
       case KeywordId::Sqrt:
       {
-        // <sqrt()>  = sqrt( <calc-sum> )
-        //     - INPUT: <number>
-        //     - OUTPUT: <number> "made consistent"
+        // @grammar <sqrt()> = sqrt( <calc-sum> )
+        // - INPUT: <number>
+        // - OUTPUT: <number> "made consistent"
         return ConsumeExactlyOneArgument<Sqrt>(tokens, depth, state);
       }
 
       case KeywordId::Hypot:
       {
-        // <hypot()> = hypot( <calc-sum># )
-        //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-        //     - OUTPUT: consistent type
+        // @grammar <hypot()> = hypot( <calc-sum># )
+        // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+        // - OUTPUT: consistent type
         return ConsumeOneOrMoreArguments<Hypot>(tokens, depth, state);
       }
 
       case KeywordId::Log:
       {
-        // <log()>   = log( <calc-sum>, <calc-sum>? )
-        //     - INPUT: <number>
-        //     - OUTPUT: <number> "made consistent"
+        // @grammar <log()> = log( <calc-sum>, <calc-sum>? )
+        // - INPUT: <number>
+        // - OUTPUT: <number> "made consistent"
         return ConsumeOneOrTwoArguments<Log>(tokens, depth, state);
       }
 
       case KeywordId::Exp:
       {
-        // <exp()>   = exp( <calc-sum> )
-        //     - INPUT: <number>
-        //     - OUTPUT: <number> "made consistent"
+        // @grammar <exp()> = exp( <calc-sum> )
+        // - INPUT: <number>
+        // - OUTPUT: <number> "made consistent"
         return ConsumeExactlyOneArgument<Exp>(tokens, depth, state);
       }
 
       case KeywordId::Abs:
       {
-        // <abs()>   = abs( <calc-sum> )
-        //     - INPUT: any
-        //     - OUTPUT: input type
+        // @grammar <abs()> = abs( <calc-sum> )
+        // - INPUT: any
+        // - OUTPUT: input type
         return ConsumeExactlyOneArgument<Abs>(tokens, depth, state);
       }
 
       case KeywordId::Sign:
       {
-        // <sign()>  = sign( <calc-sum> )
-        //     - INPUT: any
-        //     - OUTPUT: <number> "made consistent"
+        // @grammar <sign()> = sign( <calc-sum> )
+        // - INPUT: any
+        // - OUTPUT: <number> "made consistent"
         return ConsumeExactlyOneArgument<Sign>(tokens, depth, state);
       }
 
       case KeywordId::Random:
       {
-        // <random()> = random( <random-value-sharing>? , <calc-sum>, <calc-sum>, <calc-sum>? )
-        //     - INPUT: "same" <number>, <dimension>, or <percentage>
-        //     - OUTPUT: same type
+        // @grammar <random()> = random( <random-value-sharing>? , <calc-sum>, <calc-sum>, <calc-sum>? )
+        // - INPUT: "same" <number>, <dimension>, or <percentage>
+        // - OUTPUT: same type
         return ConsumeRandom(tokens, depth, state);
       }
 
       case KeywordId::Progress:
       {
-        // <progress()> = progress( <calc-sum>, <calc-sum>, <calc-sum> )
-        //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-        //     - OUTPUT: <number> "made consistent"
+        // @grammar <progress()> = progress( <calc-sum>, <calc-sum>, <calc-sum> )
+        // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+        // - OUTPUT: <number> "made consistent"
         return ConsumeProgress(tokens, depth, state);
       }
 
       case KeywordId::SiblingCount:
       {
-        // <sibling-count()> = sibling-count()
-        //     - INPUT: none
-        //     - OUTPUT: <integer>
+        // @grammar <sibling-count()> = sibling-count()
+        // - INPUT: none
+        // - OUTPUT: <integer>
         if (state.PropertyParserState.CurrentRule != RuleType::Style
             && state.PropertyParserState.CurrentRule != RuleType::Keyframe)
         {
@@ -1385,9 +1384,9 @@ namespace krys::web::css::specified::calc
 
       case KeywordId::SiblingIndex:
       {
-        // <sibling-index()> = sibling-index()
-        //     - INPUT: none
-        //     - OUTPUT: <integer>
+        // @grammar <sibling-index()> = sibling-index()
+        // - INPUT: none
+        // - OUTPUT: <integer>
         if (state.PropertyParserState.CurrentRule != RuleType::Style
             && state.PropertyParserState.CurrentRule != RuleType::Keyframe)
         {
@@ -1423,7 +1422,7 @@ namespace krys::web::css::specified::calc
 
   Maybe<TypedChild> ParseCalcSum(TokenRange &tokens, int depth, ParserState &state) noexcept
   {
-    // <calc-sum> = <calc-product> [ [ '+' | '-' ] <calc-product> ]*
+    // @grammar <calc-sum> = <calc-product> [ [ '+' | '-' ] <calc-product> ]*
 
     if (CheckDepth(depth) != ParseStatus::Ok)
     {
@@ -1503,7 +1502,7 @@ namespace krys::web::css::specified::calc
 
   Maybe<TypedChild> ParseCalcProduct(TokenRange &tokens, int depth, ParserState &state) noexcept
   {
-    // <calc-product> = <calc-value> [ [ '*' | '/' ] <calc-value> ]*
+    // @grammar <calc-product> = <calc-value> [ [ '*' | '/' ] <calc-value> ]*
 
     if (CheckDepth(depth) != ParseStatus::Ok)
     {
@@ -1569,8 +1568,8 @@ namespace krys::web::css::specified::calc
 
   Maybe<TypedChild> ParseCalcValue(TokenRange &tokens, int depth, ParserState &state) noexcept
   {
-    // <calc-value> = <number> | <dimension> | <percentage> | <calc-keyword> | ( <calc-sum> )
-    // <calc-keyword> = e | pi | infinity | -infinity | NaN
+    // @grammar <calc-value> = <number> | <dimension> | <percentage> | <calc-keyword> | ( <calc-sum> )
+    // @grammar <calc-keyword> = e | pi | infinity | -infinity | NaN
     //
     // NOTE: <calc-keyword> is extended for identifiers specified via AllowedSymbols.
 

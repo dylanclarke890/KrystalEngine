@@ -110,7 +110,7 @@ namespace krys::web::css
       case cqmin:      return {u8"cqmin", Length, LengthBasis::Container};
       case cqmax:      return {u8"cqmax", Length, LengthBasis::Container};
 
-      // https://drafts.csswg.org/css-values-4/#angles
+      // @see https://drafts.csswg.org/css-values-4/#angles
       case deg:        return {u8"deg", NumericKind::Angle, {}, 1.0};
       case rad:        return {u8"rad", NumericKind::Angle, {}, degreesPerRadianDouble};
       case grad:       return {u8"grad", NumericKind::Angle, {}, degreesPerGradientDouble};
@@ -127,7 +127,7 @@ namespace krys::web::css
       case dpi:        return {u8"dpi", NumericKind::Resolution, {}, dppxPerDpi};
       case dpcm:       return {u8"dpcm", NumericKind::Resolution, {}, dppxPerDpcm};
 
-      // https://drafts.csswg.org/css-grid/#fr-unit
+      // @see https://drafts.csswg.org/css-grid/#fr-unit
       case fr:         return {u8"fr", NumericKind::Flex};
 
       case Unknown:    return {};

@@ -4,26 +4,24 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
+#include "Krystal.Web/Css/FillStroke/Specified/Internals/StrokeLength.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'stroke-dasharray'> = none | [ [ <length-percentage [0,∞]> | <number [0,∞]> ]+ ]#
-  // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray
-  struct StrokeDasharray
+  /// @grammar <'stroke-dasharray'> = none | <dasharray>
+  /// @grammar <dasharray> = [ [ <length-percentage [0,∞]> | <number [0,∞]> ]+ ]#
+  /// Its values can be separated by commas, spaces or both.
+  /// @see https://svgwg.org/svg2-draft/painting.html#StrokeDasharrayProperty
+  struct StrokeDasharray : OneOf<keywords::None, CommaSeparated<SmallList<StrokeLength<NonNegative>, 0>>>
   {
-    Variant<keywords::None, CommaSeparated<SmallList<StrokeLength<NonNegative>, 0>>> Value;
-
-    KRYS_NODISCARD bool operator==(const StrokeDasharray &) const noexcept = default;
+    using OneOf::OneOf;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(StrokeDasharray, Value);
 }
 
 namespace krys::web::css::traits
@@ -35,5 +33,3 @@ namespace krys::web::css::traits
                                                                 const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::StrokeDasharray);

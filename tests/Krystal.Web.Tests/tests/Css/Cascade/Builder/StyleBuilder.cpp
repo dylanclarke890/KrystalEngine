@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"

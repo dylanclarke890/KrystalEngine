@@ -29,14 +29,13 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Overflow/Specified/BlockEllipsis.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'block-ellipse'> = none | auto | <string>
-  // https://www.w3.org/TR/css-overflow-4/#propdef-block-ellipsis
+  /// @see https://www.w3.org/TR/css-overflow-4/#propdef-block-ellipsis
   struct BlockEllipsis
   {
     BlockEllipsis(keywords::None) noexcept
@@ -102,6 +101,9 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::BlockEllipsis operator()(const specified::BlockEllipsis &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BlockEllipsis)
+  template <>
+  struct Shape<computed::BlockEllipsis> : VariantShape
+  {
+  };
+}

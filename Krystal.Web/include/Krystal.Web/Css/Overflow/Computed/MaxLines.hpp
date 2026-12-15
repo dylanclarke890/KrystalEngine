@@ -26,12 +26,11 @@
 #pragma once
 
 #include "Krystal.Web/Css/Overflow/Specified/MaxLines.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'max-lines`> = none | <integer [1,∞]>
-  // https://www.w3.org/TR/css-overflow-4/#propdef-max-lines.
+  /// @see https://www.w3.org/TR/css-overflow-4/#propdef-max-lines.
   struct MaxLines : ValueOrKeyword<computed::Integer<Positive>, keywords::None>
   {
     using Base::Base;

@@ -26,12 +26,12 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Text/Specified/TabSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web
 {
@@ -50,8 +50,7 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
-  // <'tab-size'> = <number [0,∞]> | <length [0,∞]>
-  // https://drafts.csswg.org/css-text-3/#propdef-tab-size
+  /// @see https://drafts.csswg.org/css-text-3/#propdef-tab-size
   struct TabSize
   {
     using Spaces = computed::Number<NonNegative, float>;
@@ -152,4 +151,10 @@ namespace krys::web::css
                                                  ZoomFactor zoom) noexcept;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TabSize);
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::TabSize> : VariantShape
+  {
+  };
+}

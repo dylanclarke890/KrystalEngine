@@ -81,7 +81,7 @@ namespace krys::web::css
     // ancestor query containers that have a valid container-type for all the container features
     // in the <container-condition>. The optional <container-name> filters the set of query containers
     // considered to just those with a matching query container name."
-    // https://drafts.csswg.org/css-contain-3/#container-rule
+    // @see https://drafts.csswg.org/css-conditional-5/#container-rule
 
     // "If the <container-query> contains unknown or unsupported container features, no query container will
     // be selected."
@@ -128,7 +128,7 @@ namespace krys::web::css
     // ancestor query containers that have a valid container-type for all the container features
     // in the <container-condition>. The optional <container-name> filters the set of query containers
     // considered to just those with a matching query container name."
-    // https://drafts.csswg.org/css-contain-3/#container-rule
+    // @see https://drafts.csswg.org/css-conditional-5/#container-rule
 
     auto isValidContainerForRequiredAxes =
       [&](computed::ContainerType containerType, const RenderElement *principalBox)
@@ -227,7 +227,8 @@ namespace krys::web::css
       // For the ::part() and ::slotted() pseudo-element selectors, which represent real elements in the DOM
       // tree, query containers can be established by flat tree ancestors of those elements. For other
       // pseudo-elements, query containers can be established by inclusive flat tree ancestors of their
-      // originating element. https://drafts.csswg.org/css-conditional-5/#container-queries
+      // originating element.
+      // @see https://drafts.csswg.org/css-conditional-5/#container-queries
       for (auto ancestor = originatingElement; ancestor;
            ancestor = ShareRefPtr<const Element>(ancestor->ParentElementInComposedTree()))
       {

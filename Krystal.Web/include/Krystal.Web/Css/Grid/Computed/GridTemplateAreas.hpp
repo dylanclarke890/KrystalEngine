@@ -32,8 +32,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'grid-template-areas'> = none | <string>+
-  // https://drafts.csswg.org/css-grid/#propdef-grid-template-areas
+  /// @see https://drafts.csswg.org/css-grid/#propdef-grid-template-areas
   struct GridTemplateAreas
   {
     GridNamedAreaMap Map {};
@@ -99,6 +98,9 @@ namespace krys::web::css::traits
   {
     void operator()(StringBuilder &, const computed::GridTemplateAreas &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTemplateAreas)
+  template <>
+  struct Shape<computed::GridTemplateAreas> : VariantShape
+  {
+  };
+}

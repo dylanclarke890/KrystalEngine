@@ -114,7 +114,7 @@ namespace krys::web
     };
 
     // WPT expects the order used in Servo.
-    // https://searchfox.org/mozilla-central/source/servo/components/style/stylesheets/font_feature_values_rule.rs#430
+    // @see https://searchfox.org/mozilla-central/source/servo/components/style/stylesheets/font_feature_values_rule.rs#430
     addVariant(u8"swash", value->Swash());
     addVariant(u8"stylistic", value->Stylistic());
     addVariant(u8"ornaments", value->Ornaments());

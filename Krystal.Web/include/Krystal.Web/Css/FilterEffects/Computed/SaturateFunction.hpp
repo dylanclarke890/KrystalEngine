@@ -40,7 +40,7 @@ namespace krys::web
 {
   namespace css::specified
   {
-    struct Saturate;
+    struct SaturateFunction;
   }
 }
 
@@ -49,8 +49,8 @@ namespace krys::web::css
   struct FilterValue;
   class StyleBuilderState;
 
-  KRYS_NODISCARD specified::Saturate ToSpecifiedSaturate(const krys::FilterFunction &) noexcept;
+  KRYS_NODISCARD specified::SaturateFunction ToSpecifiedSaturate(const krys::FilterFunction &) noexcept;
 
-  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Saturate &,
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::SaturateFunction &,
                                                          const StyleBuilderState &) noexcept;
 }

@@ -4,8 +4,8 @@
 #include "Krystal.Web/Css/Flexbox/Computed/FlexGrow.hpp"
 #include "Krystal.Web/Css/Flexbox/Computed/FlexShrink.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 
 namespace krys::web::css::tests
 {

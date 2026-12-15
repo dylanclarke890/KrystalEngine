@@ -27,19 +27,11 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::traits
 {
-  Maybe<specified::FilterData>
-    Parse<specified::FilterData>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                             const NumberParsingOptions &options) noexcept
-  {
-    auto value = css::Parse<specified::FilterValueKind>(tokens, state, options);
-    return value ? Maybe<specified::FilterData> {krys::move(*value)} : null;
-  }
-
   Maybe<specified::Filter> Parse<specified::Filter>::operator()(TokenRange &tokens,
                                                                 PropertyParserState &state,
                                                                 const NumberParsingOptions &options) noexcept

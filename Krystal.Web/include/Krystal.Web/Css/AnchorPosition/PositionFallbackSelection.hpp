@@ -38,11 +38,11 @@ namespace krys::web::css
 {
   /// @brief Whether @p anchoredBox overflows its inset-modified containing block, so the next position option
   /// is tried.
-  // https://drafts.csswg.org/css-anchor-position-1/#fallback-apply
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#fallback-apply
   KRYS_NODISCARD bool OverflowsInsetModifiedContainingBlock(const RenderBox &anchoredBox) noexcept;
 
   /// @brief The index of the position option each of @p positionTryBoxes is using.
-  // https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
   KRYS_NODISCARD HashMap<AnchorPositionedKey, size_t, AnchorPositionedKeyHash>
     RecordLastSuccessfulPositionOptions(const HashSet<const RenderBox *> &positionTryBoxes) noexcept;
 }

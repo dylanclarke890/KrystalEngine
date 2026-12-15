@@ -30,7 +30,7 @@ namespace krys::web
   ExceptionOr<Ref<CSSColor>> CSSColor::Create(CSSKeywordish colorSpace, List<CSSColorPercent> channels,
                                               CSSNumberish alpha) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-csscolor-csscolor
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-csscolor-csscolor
     List<RectifiedCSSColorComponent> rectifiedChannels;
     rectifiedChannels.reserve(channels.size());
     for (auto &channel : channels)

@@ -25,16 +25,35 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Scrollbars/Generic/ScrollbarWidth.hpp"
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'scrollbar-width'> = auto | thin | none
-  // https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-width
-  using ScrollbarWidth = css::ScrollbarWidth;
+  /// @brief How thick a box's scrollbars are: the platform's default, a thinner variant, or none.
+  /// @see https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-width
+  enum class ScrollbarWidth : uint8
+  {
+    Auto,
+    Thin,
+    None,
+  };
+
+  consteval ScrollbarWidth MaxEnumValue(ScrollbarWidth) noexcept
+  {
+    return ScrollbarWidth::None;
+  }
+
+  consteval auto EnumKeywords(ScrollbarWidth) noexcept
+  {
+    return KeywordTable<ScrollbarWidth>({
+      {ScrollbarWidth::Auto, KeywordId::Auto},
+      {ScrollbarWidth::Thin, KeywordId::Thin},
+      {ScrollbarWidth::None, KeywordId::None},
+    });
+  }
 }
 
 namespace krys::web::css

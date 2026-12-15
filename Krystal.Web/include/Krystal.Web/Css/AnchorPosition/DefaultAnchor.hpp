@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorResolution.hpp"
-#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
+#include "Krystal.Web/Css/Shadow/Computed/ScopedName.hpp"
 
 namespace krys::web
 {
@@ -40,14 +40,14 @@ namespace krys::web::css
   class ComputedStyle;
 
   /// @brief The name that a box with @p style finds its default anchor by: its `position-anchor`.
-  // https://drafts.csswg.org/css-anchor-position-1/#default-anchor-element
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#default-anchor-element
   KRYS_NODISCARD computed::ScopedName DefaultAnchorName(const ComputedStyle &style) noexcept;
 
   /// @brief @p box's default anchor box, if it has one.
   KRYS_NODISCARD RenderBoxModelObject *DefaultAnchorForBox(const RenderBox &box) noexcept;
 
   /// @brief Whether a box with @p style is the implicit anchor of an anchor-positioned box.
-  // https://drafts.csswg.org/css-anchor-position-1/#implicit-anchor-element
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#implicit-anchor-element
   KRYS_NODISCARD bool IsImplicitAnchor(const ComputedStyle &style) noexcept;
 
   /// @brief Records the default anchor that @p element refers to, if it's anchor-positioned, and the state

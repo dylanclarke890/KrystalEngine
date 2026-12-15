@@ -26,10 +26,10 @@
 #pragma once
 
 #include "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 
 namespace krys::web
@@ -44,9 +44,8 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <'font-weight'> = normal | bold | bolder | lighter | <number [1,1000]>
   // NOTE: Computed value is always resolved to a <number [1,1000]>.
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-weight
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-weight
   struct FontWeight
   {
     using Number = computed::Number<NumericRange {1, 1'000}>;
@@ -124,6 +123,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::FontWeight operator()(const computed::FontWeight &, const computed::FontWeight &,
                                                    const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::FontWeight)
+  template <>
+  struct Shape<computed::FontWeight> : VariantShape
+  {
+  };
+}

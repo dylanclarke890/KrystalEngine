@@ -26,13 +26,12 @@
 
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeDasharray.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::computed
 {
-  // <dasharray-value> = [ <length-percentage [0,∞]> | <number [0,∞]>@(converted-to-px) ]
   using StrokeDasharrayValueLength = computed::LengthPercentage<NonNegative>;
 
   struct StrokeDasharrayValue
@@ -64,14 +63,10 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const StrokeDasharrayValue &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(StrokeDasharrayValue, Value);
-
-  // <dasharray> = [ <dasharray-value>+ ]#
   using StrokeDasharrayList = CommaSeparated<FixedList<StrokeDasharrayValue>>;
 
-  // <'stroke-dasharray'> = none | <dasharray>
   // NOTE: Unitless numbers come from SVG 2's definition; fill-stroke-3 takes only <length-percentage>.
-  // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray
+  /// @see https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray
   struct StrokeDasharray : ListOrNone<StrokeDasharrayList>
   {
     using ListOrNone<StrokeDasharrayList>::ListOrNone;
@@ -94,6 +89,9 @@ namespace krys::web::css::traits
                                                         const computed::StrokeDasharray &,
                                                         const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::StrokeDasharrayValue)
+  template <>
+  struct Shape<computed::StrokeDasharrayValue> : TupleShape<&computed::StrokeDasharrayValue::Value>
+  {
+  };
+}

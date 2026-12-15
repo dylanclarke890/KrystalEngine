@@ -1,7 +1,8 @@
 #pragma once
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 #include <tuple>
 
@@ -55,29 +56,24 @@ namespace krys::web::css
       return *_value == *other._value;
     }
   };
-
-  template <size_t I, typename T>
-  KRYS_NODISCARD const T &get(const Indirect<T> &value) noexcept
-  {
-    static_assert(!I);
-    return *value;
-  }
-
-  template <typename T>
-  constexpr inline bool TreatAsTupleLike<Indirect<T>> = true;
 }
 
-namespace std
+namespace krys::web::css::traits
 {
   template <typename T>
-  class tuple_size<krys::web::css::Indirect<T>> : public std::integral_constant<size_t, 1>
+  struct Shape<Indirect<T>> : TupleShape<&Indirect<T>::operator*>
   {
   };
 
-  template <size_t I, typename T>
-  class tuple_element<I, krys::web::css::Indirect<T>>
+  /// @brief As the @p T it holds.
+  template <typename T>
+  struct Parse<Indirect<T>>
   {
-  public:
-    using type = T;
+    KRYS_NODISCARD Maybe<Indirect<T>> operator()(TokenRange &tokens, PropertyParserState &state,
+                                                 const NumberParsingOptions &options) noexcept
+    {
+      auto value = css::Parse<T>(tokens, state, options);
+      return value ? Maybe<Indirect<T>> {Indirect<T> {krys::move(*value)}} : null;
+    }
   };
 }

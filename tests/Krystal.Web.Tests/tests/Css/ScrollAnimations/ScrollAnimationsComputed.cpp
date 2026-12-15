@@ -5,12 +5,12 @@
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInset.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrDefaultConversion.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNoneConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
 namespace krys::web::css::tests
 {

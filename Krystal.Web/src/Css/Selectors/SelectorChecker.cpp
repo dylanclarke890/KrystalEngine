@@ -273,7 +273,7 @@ namespace krys::web::css
       return false;
     }
 
-    // https://drafts.csswg.org/selectors/#attribute-selectors
+    /// @see https://drafts.csswg.org/selectors/#attribute-selectors
     KRYS_NODISCARD bool AttributeValueMatches(DOMStringView value, SelectorMatch match,
                                               DOMStringView selectorValue, bool caseSensitive) noexcept
     {
@@ -330,8 +330,9 @@ namespace krys::web::css
     }
 
     /// @brief Whether `:hover` or `:active` may match an element that isn't a link, which the
-    /// [quirk](https://quirks.spec.whatwg.org/#the-active-and-hover-quirk) forbids for a compound of only
+    /// quirk forbids for a compound of only
     /// `:hover`, `:active` and the universal selector, outside a functional pseudo-class's arguments.
+    /// @see https://quirks.spec.whatwg.org/#the-active-and-hover-quirk
     KRYS_NODISCARD bool
       CanMatchHoverOrActiveInQuirksMode(const SelectorChecker::LocalContext &context) noexcept
     {
@@ -387,7 +388,7 @@ namespace krys::web::css
       return false;
     }
 
-    // https://drafts.csswg.org/selectors/#type-selectors
+    /// @see https://drafts.csswg.org/selectors/#type-selectors
     KRYS_NODISCARD bool TagMatches(const Element &element, const Selector &simpleSelector) noexcept
     {
       const auto &name = simpleSelector.TagQualifiedName();
@@ -802,7 +803,7 @@ namespace krys::web::css
       return parentElement && !parentElement->IsFinishedParsingChildren();
     }
 
-    // https://drafts.csswg.org/selectors/#the-empty-pseudo
+    /// @see https://drafts.csswg.org/selectors/#the-empty-pseudo
     KRYS_NODISCARD bool MatchesEmpty(SelectorChecker::CheckingContext &checkingContext,
                                      const Element &element) noexcept
     {
@@ -820,7 +821,7 @@ namespace krys::web::css
       return empty;
     }
 
-    // https://drafts.csswg.org/selectors/#the-first-child-pseudo
+    /// @see https://drafts.csswg.org/selectors/#the-first-child-pseudo
     KRYS_NODISCARD bool MatchesFirstChild(SelectorChecker::CheckingContext &checkingContext,
                                           const Element &element) noexcept
     {
@@ -833,7 +834,7 @@ namespace krys::web::css
       return true;
     }
 
-    // https://drafts.csswg.org/selectors/#the-last-child-pseudo
+    /// @see https://drafts.csswg.org/selectors/#the-last-child-pseudo
     KRYS_NODISCARD bool MatchesLastChild(SelectorChecker::CheckingContext &checkingContext,
                                          const Element &element) noexcept
     {
@@ -846,7 +847,7 @@ namespace krys::web::css
       return true;
     }
 
-    // https://drafts.csswg.org/selectors/#the-only-child-pseudo
+    /// @see https://drafts.csswg.org/selectors/#the-only-child-pseudo
     KRYS_NODISCARD bool MatchesOnlyChild(SelectorChecker::CheckingContext &checkingContext,
                                          const Element &element) noexcept
     {
@@ -865,7 +866,7 @@ namespace krys::web::css
       return onlyChild;
     }
 
-    // https://drafts.csswg.org/selectors/#typed-child-index
+    /// @see https://drafts.csswg.org/selectors/#typed-child-index
     KRYS_NODISCARD bool MatchesFirstOfType(SelectorChecker::CheckingContext &checkingContext,
                                            const SelectorChecker::LocalContext &context) noexcept
     {
@@ -892,7 +893,7 @@ namespace krys::web::css
              && IsLastOfType(element, element.TagQualifiedName());
     }
 
-    // https://drafts.csswg.org/selectors/#the-nth-of-type-pseudo
+    /// @see https://drafts.csswg.org/selectors/#the-nth-of-type-pseudo
     KRYS_NODISCARD bool MatchesNthOfType(SelectorChecker::CheckingContext &checkingContext,
                                          const SelectorChecker::LocalContext &context,
                                          const Selector &selector) noexcept
@@ -902,7 +903,7 @@ namespace krys::web::css
       return selector.MatchNth(1 + CountElementsOfTypeBefore(element, element.TagQualifiedName()));
     }
 
-    // https://drafts.csswg.org/selectors/#the-nth-last-of-type-pseudo
+    /// @see https://drafts.csswg.org/selectors/#the-nth-last-of-type-pseudo
     KRYS_NODISCARD bool MatchesNthLastOfType(SelectorChecker::CheckingContext &checkingContext,
                                              const SelectorChecker::LocalContext &context,
                                              const Selector &selector) noexcept
@@ -913,7 +914,7 @@ namespace krys::web::css
              && selector.MatchNth(1 + CountElementsOfTypeAfter(element, element.TagQualifiedName()));
     }
 
-    // https://drafts.csswg.org/selectors-5/#headings
+    /// @see https://drafts.csswg.org/selectors-5/#headings
     KRYS_NODISCARD bool MatchesHeading(const Element &element, const Selector &selector) noexcept
     {
       const auto *heading = DynamicDowncast<HTMLHeadingElement>(element);
@@ -926,7 +927,7 @@ namespace krys::web::css
              || std::ranges::contains(*levels, static_cast<int32>(heading->ComputedHeadingLevel()));
     }
 
-    // https://html.spec.whatwg.org/multipage/semantics-other.html#selector-open
+    /// @see https://html.spec.whatwg.org/multipage/semantics-other.html#selector-open
     KRYS_NODISCARD bool MatchesOpen(const Element &element) noexcept
     {
       if (Is<HTMLDetailsElement>(element) || Is<HTMLDialogElement>(element))
@@ -993,7 +994,8 @@ namespace krys::web::css
       // A featureless host matches only :host, :scope (when it's the scoping root), a logical combination
       // containing those, and pseudo-elements.
       // FIXME: :host combined with :not(), which depends on how logical combinations match a featureless
-      // element (https://drafts.csswg.org/selectors/#featureless).
+      // element.
+      // @see https://drafts.csswg.org/selectors/#featureless
       const bool isNotPseudoClass =
         selector.Match() == SelectorMatch::PseudoClass && selector.PseudoClass() == SelectorPseudoClass::Not;
       if (!selector.IsHostPseudoClass() && !selector.MatchesPseudoElement() && !selector.IsScopePseudoClass()
@@ -1045,7 +1047,7 @@ namespace krys::web::css
     {
 #pragma region Logical combinations
 
-      // https://drafts.csswg.org/selectors/#negation
+      // @see https://drafts.csswg.org/selectors/#negation
       case SelectorPseudoClass::Not:
       {
         const auto *selectorList = selector.SubSelectors();
@@ -1068,7 +1070,8 @@ namespace krys::web::css
         return true;
       }
 
-      // https://drafts.csswg.org/selectors/#matches and #zero-matches
+      // @see https://drafts.csswg.org/selectors/#matches
+      // @see https://drafts.csswg.org/selectors/#zero-matches
       case SelectorPseudoClass::Is:
       case SelectorPseudoClass::Where:
       {
@@ -1103,7 +1106,7 @@ namespace krys::web::css
         return matched;
       }
 
-      // https://drafts.csswg.org/selectors/#relational
+      // @see https://drafts.csswg.org/selectors/#relational
       case SelectorPseudoClass::Has:
         return std::ranges::any_of(*selector.SubSelectors(), [&](const Selector &hasSelector)
                                    { return MatchHasPseudoClass(checkingContext, element, hasSelector); });
@@ -1125,7 +1128,7 @@ namespace krys::web::css
       case SelectorPseudoClass::NthLastOfType:
         return MatchesNthLastOfType(checkingContext, context, selector);
 
-      // https://drafts.csswg.org/selectors/#the-nth-child-pseudo
+      // @see https://drafts.csswg.org/selectors/#the-nth-child-pseudo
       case SelectorPseudoClass::NthChild:
       {
         AddPositionalStyleRelation(checkingContext, context, false);
@@ -1153,7 +1156,7 @@ namespace krys::web::css
         return selector.MatchNth(position);
       }
 
-      // https://drafts.csswg.org/selectors/#the-nth-last-child-pseudo
+      // @see https://drafts.csswg.org/selectors/#the-nth-last-child-pseudo
       case SelectorPseudoClass::NthLastChild:
       {
         const auto *selectorList = selector.SubSelectors();
@@ -1283,7 +1286,7 @@ namespace krys::web::css
 
 #pragma region Scoping
 
-      // https://drafts.csswg.org/selectors/#the-scope-pseudo
+      // @see https://drafts.csswg.org/selectors/#the-scope-pseudo
       case SelectorPseudoClass::Scope:
       {
         // Invalidation doesn't track @scope rules, so :scope is assumed to match (or, negated, not to).
@@ -1308,7 +1311,7 @@ namespace krys::web::css
         return true;
       }
 
-      // https://drafts.csswg.org/css-scoping-1/#host-selector
+      // @see https://drafts.csswg.org/css-shadow-1/#host-selector
       case SelectorPseudoClass::Host:
         if (!context.MustMatchHostPseudoClass || !MatchHostPseudoClass(selector, element, checkingContext))
         {
@@ -1356,7 +1359,7 @@ namespace krys::web::css
     {
       case SelectorPseudoElement::Cue: return std::ranges::any_of(*selector.SubSelectors(), argumentMatches);
 
-      // https://drafts.csswg.org/css-scoping-1/#slotted-pseudo
+      // @see https://drafts.csswg.org/css-shadow-1/#slotted-pseudo
       case SelectorPseudoElement::Slotted:
         // It matches the flattened tree, where a slot in a shadow tree has been replaced by what's in it.
         if (!dom::SlotAlgorithms::GetAssignedSlot(element)
@@ -1366,7 +1369,7 @@ namespace krys::web::css
         }
         return argumentMatches(*selector.SubSelectors()->FirstSelectorComponent());
 
-      // https://drafts.csswg.org/css-shadow-parts-1/#part
+      // @see https://drafts.csswg.org/css-shadow-parts-1/#part
       case SelectorPseudoElement::Part:
       {
         krys_debug_assert(selector.ArgumentList());
@@ -1375,7 +1378,7 @@ namespace krys::web::css
                                    { return std::ranges::contains(partNames, part); });
       }
 
-      // https://drafts.csswg.org/css-highlight-api-1/#custom-highlight-pseudo-element
+      // @see https://drafts.csswg.org/css-highlight-api-1/#custom-highlight-pseudo-element
       case SelectorPseudoElement::Highlight:
       {
         // Without a request, it matches so the element is marked as having the pseudo-element.
@@ -1417,7 +1420,7 @@ namespace krys::web::css
     return matched;
   }
 
-  // https://drafts.csswg.org/selectors/#relational
+  /// @see https://drafts.csswg.org/selectors/#relational
   bool SelectorChecker::MatchHasPseudoClass(CheckingContext &checkingContext, const Element &element,
                                             const Selector &hasSelector) const noexcept
   {

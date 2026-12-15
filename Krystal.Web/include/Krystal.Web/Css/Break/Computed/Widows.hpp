@@ -26,13 +26,12 @@
 #pragma once
 
 #include "Krystal.Web/Css/Break/Specified/Widows.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'widows'> = <integer [1,∞]>
-  // https://drafts.csswg.org/css-break-3/#propdef-orphans
+  /// @see https://drafts.csswg.org/css-break-3/#propdef-orphans
   // FIXME: `widows` should not support `auto`. It doesn't allow parsing `auto`.
   struct Widows : ValueOrKeyword<computed::Integer<Positive, uint16>, keywords::Auto>
   {

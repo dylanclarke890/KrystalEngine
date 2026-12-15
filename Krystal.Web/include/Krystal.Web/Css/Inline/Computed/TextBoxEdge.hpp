@@ -33,8 +33,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'text-box-edge'> = auto | <text-edge>
-  // https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
+  /// @see https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
   struct TextBoxEdge : TextEdge<keywords::Auto>
   {
     using Base::Base;
@@ -53,6 +52,9 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::TextBoxEdge operator()(const specified::TextBoxEdge &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextBoxEdge)
+  template <>
+  struct Shape<computed::TextBoxEdge> : VariantShape
+  {
+  };
+}

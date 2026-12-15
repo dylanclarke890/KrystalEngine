@@ -38,7 +38,7 @@ namespace krys::web::css::traits
 
   void Serialise<specified::Url>::operator()(StringBuilder &builder, const specified::Url &value) noexcept
   {
-    // https://drafts.csswg.org/cssom/#serialize-a-url
+    // @see https://drafts.csswg.org/cssom/#serialize-a-url
 
     builder.Append(ToLower(KeywordId::Url));
     builder.Append(u8'(');
@@ -57,10 +57,10 @@ namespace krys::web::css::traits
 
 namespace krys::web::css::parse_property
 {
-  // <url> = <url()> | <src()>
-  // <url()> = url( <string> <url-modifier>* ) | <url-token>
-  // <src()> = src( <string> <url-modifier>* )
-  // https://drafts.csswg.org/css-values-4/#urls
+  /// @grammar <url> = <url()> | <src()>
+  /// @grammar <url()> = url( <string> <url-modifier>* ) | <url-token>
+  /// @grammar <src()> = src( <string> <url-modifier>* )
+  /// @see https://drafts.csswg.org/css-values-4/#urls
   // FIXME: Support src().
   Maybe<specified::Url> ConsumeUrl(TokenRange &tokens, PropertyParserState &state,
                                    AllowedUrlModifiers allowed) noexcept

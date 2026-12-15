@@ -29,10 +29,10 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CounterStyles/Computed/CounterStyle.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -41,8 +41,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'list-style-type'> = <counter-style> | <string> | none
-  // https://drafts.csswg.org/css-lists/#propdef-list-style-type
+  /// @see https://drafts.csswg.org/css-lists/#propdef-list-style-type
   struct ListStyleType
   {
   private:
@@ -154,6 +153,9 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::ListStyleType operator()(const specified::ListStyleType &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ListStyleType)
+  template <>
+  struct Shape<computed::ListStyleType> : VariantShape
+  {
+  };
+}

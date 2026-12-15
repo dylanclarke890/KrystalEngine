@@ -26,13 +26,13 @@
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Executor.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp"
-#include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 
 namespace krys::web::css::computed::calc
@@ -227,7 +227,8 @@ namespace krys::web::css::computed::calc
   specified::calc::Child ToSpecified(const IndirectNode<Blend> &root,
                                      const ToSpecifiedConversionOptions &options) noexcept
   {
-    // FIXME: (http://webkit.org/b/122036) Create a css::specified::calc::Tree equivalent of Blend.
+    // FIXME: Create a css::specified::calc::Tree equivalent of Blend.
+    // @see http://webkit.org/b/122036
 
     auto createBlendHalf = [](const auto &child, const auto &options, auto progress) -> specified::calc::Child
     {

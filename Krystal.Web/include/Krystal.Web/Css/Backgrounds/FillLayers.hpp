@@ -71,7 +71,7 @@ namespace krys::web::css
   KRYS_NODISCARD bool HasAnyBackgroundClipText(const computed::CoordinatedValueList<T> &layers) noexcept
   {
     return std::ranges::any_of(layers.UsedValues(),
-                               [](const T &layer) { return layer.GetClip() == computed::FillBox::Text; });
+                               [](const T &layer) { return computed::ClipsToText(layer.GetClip()); });
   }
 
   /// @brief The style image of the first layer of @p layers that draws @p image; null if none does.

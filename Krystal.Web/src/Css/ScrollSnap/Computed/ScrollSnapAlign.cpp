@@ -60,6 +60,6 @@ namespace krys::web::css::traits
   computed::ScrollSnapAlign
     ToComputed<computed::ScrollSnapAlign>::operator()(const specified::ScrollSnapAlign &value) noexcept
   {
-    return {ScrollSnapAxisAlignOf(get<0>(value)), ScrollSnapAxisAlignOf(get<1>(value))};
+    return {ScrollSnapAxisAlignOf(GetPart<0>(value)), ScrollSnapAxisAlignOf(GetPart<1>(value))};
   }
 }

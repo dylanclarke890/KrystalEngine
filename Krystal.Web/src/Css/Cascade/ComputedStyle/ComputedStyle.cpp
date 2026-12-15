@@ -10,8 +10,8 @@
 #include "Krystal.Web/Css/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include <ranges>
 
@@ -141,8 +141,7 @@ namespace krys::web::css
     }
     SetTransform(computed::Transform {computed::TransformFunction {computed::ScaleFunction {scale, scale, 1},
                                                                    computed::TransformFunctionType::Scale}});
-    SetTransformOriginX(0_css_px);
-    SetTransformOriginY(0_css_px);
+    SetTransformOrigin({.X = 0_css_px, .Y = 0_css_px, .Z = TransformOrigin().Z});
   }
 
   void ComputedStyle::AdjustAnimations() noexcept

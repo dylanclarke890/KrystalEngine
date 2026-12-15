@@ -36,7 +36,7 @@ namespace krys::web::css::traits
   {
     using Computed = computed::FontVariantEastAsian;
     return krys::SwitchOn(
-      value.Value, [](keywords::Normal) -> Computed { return keywords::Normal {}; },
+      value, [](keywords::Normal) -> Computed { return keywords::Normal {}; },
       [](const specified::FontVariantEastAsianKeywords &eastAsian) -> Computed
       {
         auto variant = FontVariantEastAsianVariant::Normal;

@@ -25,15 +25,14 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'-webkit-hyphenate-limit-before'/`-webkit-hyphenate-limit-after`> = auto | <integer [0,∞]>
   // NOTE: There is no standard associated with these specific properties, but there is
-  // `hyphenate-limit-chars` which offers a superset of the functionality. See
-  // https://www.w3.org/TR/css-text-4/#propdef-hyphenate-limit-chars.
+  // `hyphenate-limit-chars` which offers a superset of the functionality.
+  /// @see https://www.w3.org/TR/css-text-4/#propdef-hyphenate-limit-chars.
   struct HyphenateLimitEdge : ValueOrKeyword<computed::Integer<NonNegative, short>, keywords::Auto>
   {
     using Base::Base;

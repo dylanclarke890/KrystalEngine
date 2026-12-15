@@ -9,9 +9,8 @@
 namespace krys::web::css::specified
 {
   /// @brief How a box's content is aligned in the inline axis.
-  // <'justify-content'> = normal | <content-distribution>
-  //                       | <overflow-position>? [ <content-position> | left | right ]
-  // https://drafts.csswg.org/css-align/#propdef-justify-content
+  /// @grammar <'justify-content'> = normal | <content-distribution> | <overflow-position>? [ <content-position> | left | right ]
+  /// @see https://drafts.csswg.org/css-align/#propdef-justify-content
   struct JustifyContent : OneOf<keywords::Normal, ContentDistribution,
                                 PositionalAlignment<OneOf<ContentPosition, keywords::Left, keywords::Right>>>
   {

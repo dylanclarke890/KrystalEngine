@@ -1,32 +1,18 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Shapes/Specified/PathFunction.hpp"
+#include "Krystal.Web/Css/Shapes/Specified/Types/PathFunction.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'d'> = none | <path()>
-  // https://svgwg.org/svg2-draft/paths.html#TheDProperty
-  struct SVGPathData
+  /// @grammar <'d'> = none | <path()>
+  /// @see https://svgwg.org/svg2-draft/paths.html#TheDProperty
+  /// @brief Takes `path()`, as Chrome does, rather than SVG 2's path data <string>.
+  struct SVGPathData : OneOf<keywords::None, PathFunction>
   {
-    Variant<keywords::None, PathFunction> Value;
-
-    KRYS_NODISCARD bool operator==(const SVGPathData &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(SVGPathData, Value);
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::SVGPathData> : ParseParts<specified::SVGPathData>
-  {
+    using OneOf::OneOf;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SVGPathData);

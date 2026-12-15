@@ -34,7 +34,7 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include <cmath>
 
@@ -54,7 +54,7 @@ namespace krys::web::css
   constexpr bool IsRepeatingGradient<KeywordId::RepeatingConicGradient> = true;
 
   template <KeywordId Name, typename T>
-  KRYS_NODISCARD constexpr static bool IsRepeating(const FunctionNotation<Name, T> &) noexcept
+  KRYS_NODISCARD constexpr static bool IsRepeating(const computed::FunctionNotation<Name, T> &) noexcept
   {
     return IsRepeatingGradient<Name>;
   }
@@ -904,8 +904,8 @@ namespace krys::web::css
   // MARK: - Linear create.
   template <KeywordId Name>
   KRYS_NODISCARD static Ref<web::Gradient>
-    CreatePlatformGradient(const FunctionNotation<Name, computed::LinearGradient> &linear, const SizeF &size,
-                           const ComputedStyle &style) noexcept
+    CreatePlatformGradient(const computed::FunctionNotation<Name, computed::LinearGradient> &linear,
+                           const SizeF &size, const ComputedStyle &style) noexcept
   {
     krys_debug_assert(!size.IsEmpty());
 
@@ -935,11 +935,11 @@ namespace krys::web::css
       {
         float rise = size.Width();
         float run = size.Height();
-        if (get<0>(pair) == computed::HorizontalSide::Left)
+        if (GetPart<0>(pair) == computed::HorizontalSide::Left)
         {
           run *= -1;
         }
-        if (get<1>(pair) == computed::VerticalSide::Bottom)
+        if (GetPart<1>(pair) == computed::VerticalSide::Bottom)
         {
           rise *= -1;
         }
@@ -961,8 +961,8 @@ namespace krys::web::css
   // MARK: - Radial create.
   template <KeywordId Name>
   KRYS_NODISCARD static Ref<web::Gradient>
-    CreatePlatformGradient(const FunctionNotation<Name, computed::RadialGradient> &radial, const SizeF &size,
-                           const ComputedStyle &style) noexcept
+    CreatePlatformGradient(const computed::FunctionNotation<Name, computed::RadialGradient> &radial,
+                           const SizeF &size, const ComputedStyle &style) noexcept
   {
     krys_debug_assert(!size.IsEmpty());
 
@@ -1005,8 +1005,8 @@ namespace krys::web::css
         ellipseSizeOrExtent,
         [&](const computed::RadialGradient::Ellipse::SizeType &ellipseSize) -> std::pair<float, float>
         {
-          auto xDist = ResolveRadius(get<0>(ellipseSize), size.Width(), style.UsedZoomForLength());
-          auto yDist = ResolveRadius(get<1>(ellipseSize), size.Height(), style.UsedZoomForLength());
+          auto xDist = ResolveRadius(GetPart<0>(ellipseSize), size.Width(), style.UsedZoomForLength());
+          auto yDist = ResolveRadius(GetPart<1>(ellipseSize), size.Height(), style.UsedZoomForLength());
           return {xDist, xDist / yDist};
         },
         [&](const computed::RadialGradient::Extent &extent) -> std::pair<float, float>
@@ -1085,8 +1085,8 @@ namespace krys::web::css
   // MARK: - Conic create.
   template <KeywordId Name>
   KRYS_NODISCARD static Ref<web::Gradient>
-    CreatePlatformGradient(const FunctionNotation<Name, computed::ConicGradient> &conic, const SizeF &size,
-                           const ComputedStyle &style) noexcept
+    CreatePlatformGradient(const computed::FunctionNotation<Name, computed::ConicGradient> &conic,
+                           const SizeF &size, const ComputedStyle &style) noexcept
   {
     krys_debug_assert(!size.IsEmpty());
 

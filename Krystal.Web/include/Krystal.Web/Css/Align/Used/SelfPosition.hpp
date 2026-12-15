@@ -9,7 +9,6 @@ namespace krys::web::css::used
   /// computed value with `auto` and `legacy` resolved for the box, and `self-*`, `left`, `right` and `flow-*`
   /// resolved to start or end. `normal` is what the formatting context says it behaves as, which can be
   /// `normal` itself where the layout code resolves it.
-  // https://drafts.csswg.org/css-align-3/#typedef-self-position
   enum class SelfPosition : uint8
   {
     Normal,

@@ -37,7 +37,7 @@
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
@@ -95,7 +95,8 @@ namespace krys::web
 
   CachedImage *CSSImageValue::Image() const noexcept
   {
-    const auto *imageUrl = std::get_if<css::specified::ImageUrl>(&_image.Value);
+    const auto *heldUrl = std::get_if<css::Indirect<css::specified::ImageUrl>>(&_image);
+    const auto *imageUrl = heldUrl ? &**heldUrl : nullptr;
     if (!imageUrl || imageUrl->IsInvalid() || !_document)
     {
       return nullptr;

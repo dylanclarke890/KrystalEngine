@@ -25,9 +25,9 @@
 #pragma once
 
 #include "Krystal.Web/Css/Text/Specified/LetterSpacing.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
@@ -36,9 +36,8 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <'letter-spacing'> = normal | <length-percentage>
   // NOTE: Computed value resolves `normal` to 0px.
-  // https://drafts.csswg.org/css-text-4/#propdef-letter-spacing
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-letter-spacing
   struct LetterSpacing : computed::LengthPercentage<All>
   {
     using Base = computed::LengthPercentage<All>;
@@ -62,6 +61,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::LetterSpacing operator()(const specified::LetterSpacing &,
                                                       const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::LetterSpacing);
+  template <>
+  struct Shape<computed::LetterSpacing> : VariantShape
+  {
+  };
+}

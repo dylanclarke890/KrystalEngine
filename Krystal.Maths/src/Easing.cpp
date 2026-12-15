@@ -57,9 +57,13 @@ namespace krys
 
   double LinearEasing(Span<const LinearEasingPoint> points, double progress) noexcept
   {
-    if (points.size() < 2)
+    if (points.empty())
     {
       return progress;
+    }
+    if (points.size() == 1)
+    {
+      return points.front().Value;
     }
 
     // The last point whose progress is at or before `progress` (the first point if there's none), so that

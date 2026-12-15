@@ -61,7 +61,6 @@ namespace krys::web::css::used
 
   /// @brief The used value of `align-self`, `justify-self`, `align-items` or `justify-items`: a position
   /// and its overflow alignment.
-  // https://drafts.csswg.org/css-align-3/#self-alignment
   class SelfAlignment
   {
   public:

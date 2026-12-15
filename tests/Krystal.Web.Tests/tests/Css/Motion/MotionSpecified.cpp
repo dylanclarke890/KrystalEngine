@@ -5,9 +5,9 @@
 #include "Krystal.Web/Css/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetPosition.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetRotate.hpp"
-#include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Motion/Specified/Types/RayFunction.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 
 namespace krys::web::css::tests
 {
@@ -15,14 +15,18 @@ namespace krys::web::css::tests
   {
     using LP = css::specified::LengthPercentage<>;
 
-    css::specified::RayFunction MakeRay(css::specified::Angle<> angle,
-                                        css::specified::RaySize size = css::specified::RaySize::ClosestSide,
+    /// @brief A ray, whose default size (`closest-side`) is left out as it is when parsed.
+    css::specified::RayFunction MakeRay(css::specified::Angle<> angle, Maybe<css::RaySize> size = {},
                                         Maybe<keywords::Contain> contain = {},
                                         Maybe<css::specified::Position> position = {})
     {
+      Maybe<css::specified::RayPosition> at;
+      if (position)
+      {
+        at = css::specified::RayPosition {keywords::At {}, krys::move(*position)};
+      }
       return css::specified::RayFunction {
-        .Parameters = css::specified::Ray {
-          .Angle = krys::move(angle), .Size = size, .Contain = contain, .Position = krys::move(position)}};
+        {css::specified::RayParameters {krys::move(angle), size, contain, krys::move(at)}}};
     }
   }
 
@@ -30,19 +34,17 @@ namespace krys::web::css::tests
   {
     // `closest-side` is the default size, so it's omitted.
     CHECK(SerialiseForTest(MakeRay(45_css_deg)) == u8"ray(45deg)");
-    CHECK(SerialiseForTest(MakeRay(45_css_deg, css::specified::RaySize::FarthestCorner))
+    CHECK(SerialiseForTest(MakeRay(45_css_deg, css::RaySize::FarthestCorner))
           == u8"ray(45deg farthest-corner)");
-    CHECK(SerialiseForTest(MakeRay(45_css_deg, css::specified::RaySize::ClosestCorner))
+    CHECK(SerialiseForTest(MakeRay(45_css_deg, css::RaySize::ClosestCorner))
           == u8"ray(45deg closest-corner)");
-    CHECK(SerialiseForTest(MakeRay(45_css_deg, css::specified::RaySize::FarthestSide))
-          == u8"ray(45deg farthest-side)");
-    CHECK(SerialiseForTest(MakeRay(45_css_deg, css::specified::RaySize::Sides)) == u8"ray(45deg sides)");
-    CHECK(SerialiseForTest(MakeRay(45_css_deg, css::specified::RaySize::ClosestSide, keywords::Contain {}))
-          == u8"ray(45deg contain)");
-    CHECK(SerialiseForTest(MakeRay(45_css_deg, css::specified::RaySize::ClosestSide, {},
-                                   PositionAt({keywords::Left {}}, {LP {20_css_percentage}})))
-          == u8"ray(45deg at left 20%)");
-    CHECK(SerialiseForTest(MakeRay(1_css_turn, css::specified::RaySize::Sides, keywords::Contain {},
+    CHECK(SerialiseForTest(MakeRay(45_css_deg, css::RaySize::FarthestSide)) == u8"ray(45deg farthest-side)");
+    CHECK(SerialiseForTest(MakeRay(45_css_deg, css::RaySize::Sides)) == u8"ray(45deg sides)");
+    CHECK(SerialiseForTest(MakeRay(45_css_deg, {}, keywords::Contain {})) == u8"ray(45deg contain)");
+    CHECK(
+      SerialiseForTest(MakeRay(45_css_deg, {}, {}, PositionAt({keywords::Left {}}, {LP {20_css_percentage}})))
+      == u8"ray(45deg at left 20%)");
+    CHECK(SerialiseForTest(MakeRay(1_css_turn, css::RaySize::Sides, keywords::Contain {},
                                    PositionAt({keywords::Center {}}, {keywords::Center {}})))
           == u8"ray(1turn sides contain at center center)");
   }
@@ -51,19 +53,16 @@ namespace krys::web::css::tests
   {
     CHECK(MakeRay(45_css_deg) == MakeRay(45_css_deg));
     CHECK(MakeRay(45_css_deg) != MakeRay(90_css_deg));
-    CHECK(MakeRay(45_css_deg) != MakeRay(45_css_deg, css::specified::RaySize::Sides));
+    CHECK(MakeRay(45_css_deg) != MakeRay(45_css_deg, css::RaySize::Sides));
+    CHECK(MakeRay(45_css_deg) != MakeRay(45_css_deg, {}, keywords::Contain {}));
     CHECK(MakeRay(45_css_deg)
-          != MakeRay(45_css_deg, css::specified::RaySize::ClosestSide, keywords::Contain {}));
-    CHECK(MakeRay(45_css_deg)
-          != MakeRay(45_css_deg, css::specified::RaySize::ClosestSide, {},
-                     PositionAt({keywords::Center {}}, {keywords::Center {}})));
+          != MakeRay(45_css_deg, {}, {}, PositionAt({keywords::Center {}}, {keywords::Center {}})));
   }
 
   TEST_CASE("RayFunction(Dependencies)", "[CSS][Motion][RayFunction]")
   {
     CHECK(CollectDependencies(MakeRay(45_css_deg)).Properties.empty());
-    CHECK(CollectDependencies(MakeRay(45_css_deg, css::specified::RaySize::ClosestSide, {},
-                                      PositionAt({LP {1_css_em}}, {keywords::Center {}})))
+    CHECK(CollectDependencies(MakeRay(45_css_deg, {}, {}, PositionAt({LP {1_css_em}}, {keywords::Center {}})))
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
   }

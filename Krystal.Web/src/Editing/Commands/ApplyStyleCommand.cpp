@@ -1202,7 +1202,7 @@ namespace krys::web
       return;
     }
     if (auto *lineBreak = DynamicDowncast<RenderLineBreak>(*node.Renderer());
-        lineBreak && !css::PreservesNewlines(lineBreak->Style().WhiteSpaceCollapse()))
+        lineBreak && !css::computed::PreservesNewlines(lineBreak->Style().WhiteSpaceCollapse()))
     {
       return;
     }

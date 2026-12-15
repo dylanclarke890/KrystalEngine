@@ -39,12 +39,12 @@ namespace krys::web::css::traits
                                                      const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](keywords::Auto) -> computed::ScrollbarColor { return keywords::Auto {}; },
+      value, [](keywords::Auto) -> computed::ScrollbarColor { return keywords::Auto {}; },
       [&](const specified::ScrollbarColorParts &parts) -> computed::ScrollbarColor
       {
         return computed::ScrollbarColor::Parts {
-          .Thumb = css::ToComputed<computed::Color>(parts.Thumb, state),
-          .Track = css::ToComputed<computed::Color>(parts.Track, state),
+          .Thumb = css::ToComputed<computed::Color>(parts.Thumb(), state),
+          .Track = css::ToComputed<computed::Color>(parts.Track(), state),
         };
       });
   }

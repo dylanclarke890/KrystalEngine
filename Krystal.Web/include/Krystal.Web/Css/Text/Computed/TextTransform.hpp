@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 
@@ -36,9 +36,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'text-transform'> = none | [ capitalize | uppercase | lowercase ] || full-width || full-size-kana |
-  // math-auto https://drafts.csswg.org/css-text/#propdef-text-transform Additional value `math-auto` added by
-  // MathML https://w3c.github.io/mathml-core/#math-auto-transform
+  // math-auto is MathML's.
+  // @see https://w3c.github.io/mathml-core/#math-auto-transform
 
   enum class TextTransformValue : uint8
   {

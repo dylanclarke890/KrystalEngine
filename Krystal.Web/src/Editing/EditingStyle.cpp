@@ -28,7 +28,6 @@
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
@@ -40,12 +39,13 @@
 #include "Krystal.Web/Css/Fonts/Specified/FontSize.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextDecorationLine.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/UI/Specified/CaretColor.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
@@ -181,12 +181,12 @@ namespace krys::web
     {
       const auto *fontStyle = value.TryGet<css::specified::FontStyle>();
       const auto *oblique =
-        fontStyle ? std::get_if<css::specified::FontObliqueWithAngle>(&fontStyle->Value) : nullptr;
+        fontStyle ? std::get_if<css::specified::FontObliqueWithAngle>(fontStyle) : nullptr;
       if (!oblique)
       {
         return null;
       }
-      const auto &angle = get<1>(*oblique);
+      const auto &angle = css::GetPart<1>(*oblique);
       if (css::RequiresConversionData(angle))
       {
         return NormalItalicValue();
@@ -272,7 +272,7 @@ namespace krys::web
     {
       using css::specified::TextDecorationLineKeywords;
       const auto *specified = value ? value->TryGet<css::specified::TextDecorationLine>() : nullptr;
-      const auto *lines = specified ? std::get_if<TextDecorationLineKeywords>(&specified->Value) : nullptr;
+      const auto *lines = specified ? std::get_if<TextDecorationLineKeywords>(specified) : nullptr;
       if (!lines)
       {
         return null;
@@ -620,10 +620,14 @@ namespace krys::web
         return Colour::transparentBlack;
       }
 
-      const auto *specified = value->TryGet<css::specified::Color>();
-      if (const auto *colorOrAuto = value->TryGet<css::specified::ColorOrAuto>())
+      Maybe<css::specified::Color> specified;
+      if (const auto *color = value->TryGet<css::specified::Color>())
       {
-        specified = std::get_if<css::specified::Color>(colorOrAuto);
+        specified = *color;
+      }
+      else if (const auto *caretColor = value->TryGet<css::specified::CaretColor>())
+      {
+        specified = caretColor->TryValue();
       }
       auto color = specified ? specified->GetAbsoluteColor() : Colour {};
       if (!color.IsValid())

@@ -40,8 +40,8 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Lists/Computed/Counters.hpp"
 #include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationWrapperBase.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
@@ -422,7 +422,7 @@ namespace krys::web::css::lerp
 
       if constexpr (!isDiscrete)
       {
-        // https://drafts.csswg.org/web-animations-1/#repeatable-list
+        // @see https://drafts.csswg.org/web-animations-1/#repeatable-list
         // Repeatable lists are repeated to the least common multiple of their lengths.
         const auto fromLength = Length(from);
         const auto toLength = Length(to);

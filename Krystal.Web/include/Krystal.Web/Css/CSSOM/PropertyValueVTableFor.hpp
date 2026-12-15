@@ -3,20 +3,21 @@
 #include "Krystal.Web/Css/CSSOM/PropertyValueStorage.hpp"
 #include "Krystal.Web/Css/CSSOM/PropertyValueVTable.hpp"
 #include "Krystal.Web/Css/CSSOM/TypedNumber.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Computed/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
-#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Function.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/RangeLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/RangeLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <memory>
 #include <tuple>
 
@@ -32,7 +33,7 @@ namespace krys::web::css
 
     /// @brief A function isn't a keyword, even when its only argument is.
     template <KeywordId C, typename T>
-    KRYS_NODISCARD constexpr KeywordId TypedKeyword(const FunctionNotation<C, T> &) noexcept
+    KRYS_NODISCARD constexpr KeywordId TypedKeyword(const computed::FunctionNotation<C, T> &) noexcept
     {
       return KeywordId::Invalid;
     }
@@ -42,7 +43,12 @@ namespace krys::web::css
     template <typename T>
     KRYS_NODISCARD KeywordId TypedKeyword(const T &value) noexcept
     {
-      if constexpr (requires { value.Keyword(); })
+      if constexpr (specified::FunctionOrDerived<T>)
+      {
+        // A function isn't a keyword, even when its only argument is.
+        return KeywordId::Invalid;
+      }
+      else if constexpr (requires { value.Keyword(); })
       {
         auto keyword = value.Keyword();
         return keyword ? keyword->Value : KeywordId::Invalid;
@@ -53,7 +59,7 @@ namespace krys::web::css
                       "A specified value has to keep the keyword it was written with");
         return ToKeywordId(value);
       }
-      else if constexpr (IsItemList<T>)
+      else if constexpr (ItemList<T>)
       {
         return value.size() == 1uz ? TypedKeyword(value[0]) : KeywordId::Invalid;
       }
@@ -63,14 +69,32 @@ namespace krys::web::css
       }
       else if constexpr (TupleLike<T>)
       {
-        if constexpr (PartCount<T> == 1uz)
+        // A value with only one part written is that part, as `dot` is in `[ filled | open ] || [ dot | ...
+        // ]`.
+        auto written = 0uz;
+        auto keyword = KeywordId::Invalid;
+        auto take = [&](const auto &part)
         {
-          return TypedKeyword(GetPart<0>(value));
-        }
-        else
+          if constexpr (OptionalLike<remove_cvref_t<decltype(part)>>)
+          {
+            if (!part)
+            {
+              return;
+            }
+            ++written;
+            keyword = TypedKeyword(*part);
+          }
+          else
+          {
+            ++written;
+            keyword = TypedKeyword(part);
+          }
+        };
+        [&]<size_t... I>(std::index_sequence<I...>)
         {
-          return KeywordId::Invalid;
-        }
+          (take(GetPart<I>(value)), ...);
+        }(std::make_index_sequence<PartCount<T>> {});
+        return written == 1uz ? keyword : KeywordId::Invalid;
       }
       else
       {
@@ -89,7 +113,7 @@ namespace krys::web::css
     };
 
     template <typename T>
-    requires(IsItemList<T>)
+    requires(ItemList<T>)
     struct ListOperations<T>
     {
       KRYS_NODISCARD static size_t ItemCount(const std::byte *payload) noexcept

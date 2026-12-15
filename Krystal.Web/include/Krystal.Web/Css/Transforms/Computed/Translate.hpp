@@ -30,8 +30,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'translate'> = none | <length-percentage> [ <length-percentage> <length>? ]?
-  // https://drafts.csswg.org/css-transforms-2/#propdef-translate
+  /// @see https://drafts.csswg.org/css-transforms-2/#propdef-translate
   struct Translate
   {
     /// @brief The value as its function (a translate), for creating and serialising it.
@@ -173,5 +172,15 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Translate::Function)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Translate)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::Translate::Function> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::Translate> : VariantShape
+  {
+  };
+}

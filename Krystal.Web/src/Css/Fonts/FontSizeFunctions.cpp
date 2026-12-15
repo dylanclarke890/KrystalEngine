@@ -64,7 +64,7 @@ namespace krys::web::css
 
     // With the smart minimum, we never want to get smaller than the minimum font size to keep fonts readable.
     // However we always allow the page to set an explicit pixel size that is smaller,
-    // since sites will mis-render otherwise (e.g., http://www.gamespot.com with a 9px minimum).
+    // since sites will mis-render otherwise (such as GameSpot's, with a 9px minimum).
 
     if (minimumSizeRule == MinimumFontSizeRule::None)
     {
@@ -229,7 +229,7 @@ namespace krys::web::css
                          const FontMetrics &metrics) noexcept
   {
     // FIXME: The behavior for missing metrics has yet to be defined.
-    // https://github.com/w3c/csswg-drafts/issues/6384
+    // @see https://github.com/w3c/csswg-drafts/issues/6384
     switch (sizeAdjust.MetricType)
     {
       case web::FontSizeAdjust::Metric::CapHeight:

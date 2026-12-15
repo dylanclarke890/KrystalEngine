@@ -52,7 +52,7 @@ namespace krys::web::css::traits
   {
     using Flag = computed::TextDecorationLine::Flag;
     return krys::SwitchOn(
-      value.Value,
+      value,
       [](const specified::TextDecorationLineKeywords &combination) -> computed::TextDecorationLine
       {
         EnumSet<Flag> flags;

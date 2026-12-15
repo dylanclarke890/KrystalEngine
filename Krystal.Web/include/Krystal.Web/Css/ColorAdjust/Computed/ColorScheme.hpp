@@ -31,10 +31,17 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
+
+namespace krys::web::css::specified
+{
+  struct ColorScheme;
+}
 
 namespace krys::web::css::computed
 {
@@ -76,19 +83,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const ColorScheme &) const noexcept = default;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const ColorScheme &colorScheme) noexcept
-  {
-    if constexpr (!I)
-    {
-      return colorScheme.Schemes;
-    }
-    else if constexpr (I == 1)
-    {
-      return colorScheme.Only;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -98,6 +92,17 @@ namespace krys::web::css::traits
   {
     void operator()(StringBuilder &, const computed::ColorScheme &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ColorScheme, 2)
+  template <>
+  struct ToComputed<computed::ColorScheme>
+  {
+    KRYS_NODISCARD computed::ColorScheme operator()(const specified::ColorScheme &,
+                                                    const StyleBuilderState &) noexcept;
+  };
+
+  template <>
+  struct Shape<computed::ColorScheme>
+      : TupleShape<&computed::ColorScheme::Schemes, &computed::ColorScheme::Only>
+  {
+  };
+}

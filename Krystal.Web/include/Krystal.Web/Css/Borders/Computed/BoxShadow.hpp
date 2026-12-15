@@ -29,11 +29,11 @@
 #include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
 
 namespace krys::web::css::computed
 {
@@ -48,36 +48,9 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const SingleBoxShadow &) const noexcept = default;
   };
 
-  template <size_t I>
-  const auto &get(const SingleBoxShadow &value)
-  {
-    if constexpr (!I)
-    {
-      return value.Color;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Location;
-    }
-    else if constexpr (I == 2)
-    {
-      return value.Blur;
-    }
-    else if constexpr (I == 3)
-    {
-      return value.Spread;
-    }
-    else if constexpr (I == 4)
-    {
-      return value.Inset;
-    }
-  }
-
-  // <box-shadow-list> = <single-box-shadow>#
   using BoxShadowList = computed::ShadowList<SingleBoxShadow>;
 
-  // <'box-shadow'> = none | <box-shadow-list>
-  // https://www.w3.org/TR/css-backgrounds-3/#propdef-box-shadow
+  /// @see https://www.w3.org/TR/css-backgrounds-3/#propdef-box-shadow
   using BoxShadow = computed::Shadows<SingleBoxShadow>;
 
   // MARK: - Shadow-specific Interfaces
@@ -150,7 +123,17 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::BoxShadow operator()(const computed::BoxShadow &, const computed::BoxShadow &,
                                                   const lerp::Context &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SingleBoxShadow, 5)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BoxShadow)
+  template <>
+  struct Shape<computed::SingleBoxShadow>
+      : TupleShape<&computed::SingleBoxShadow::Color, &computed::SingleBoxShadow::Location,
+                   &computed::SingleBoxShadow::Blur, &computed::SingleBoxShadow::Spread,
+                   &computed::SingleBoxShadow::Inset>
+  {
+  };
+
+  template <>
+  struct Shape<computed::BoxShadow> : VariantShape
+  {
+  };
+}

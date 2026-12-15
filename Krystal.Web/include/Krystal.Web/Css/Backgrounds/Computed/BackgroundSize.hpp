@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
@@ -54,8 +54,7 @@ namespace krys::web::css::computed
     }
   };
 
-  // <bg-size> = [ <length-percentage [0,∞]> | auto ]{1,2}@(default=auto) | cover | contain
-  // https://www.w3.org/TR/css-backgrounds-3/#typedef-bg-size
+  /// @see https://www.w3.org/TR/css-backgrounds-3/#typedef-bg-size
   struct BackgroundSize
   {
     using LengthSize = SpaceSeparated<WidthAndHeight<BackgroundSizeLength>>;
@@ -176,7 +175,14 @@ namespace krys::web::css::traits
                                                        const computed::BackgroundSize &,
                                                        const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BackgroundSizeLength)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BackgroundSize)
+  template <>
+  struct Shape<computed::BackgroundSizeLength> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::BackgroundSize> : VariantShape
+  {
+  };
+}

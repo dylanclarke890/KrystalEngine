@@ -56,7 +56,7 @@ namespace krys::web::css::specified::calc
   }
 
   // Helper for rounding functions.
-  KRYS_NODISCARD inline Pair<double, double> GetNearestMultiples(double a, double b) noexcept
+  KRYS_NODISCARD inline krys::Pair<double, double> GetNearestMultiples(double a, double b) noexcept
   {
     if (!std::fmod(a, b))
     {
@@ -393,7 +393,7 @@ namespace krys::web::css::specified::calc
     {
       // In mod(A, B) only, if B is infinite and A has opposite sign to B
       // (including an oppositely-signed zero), the result is NaN.
-      // https://drafts.csswg.org/css-values/#round-infinities
+      // @see https://drafts.csswg.org/css-values/#round-infinities
       if (std::isinf(b) && std::signbit(a) != std::signbit(b))
       {
         return Limits<double>::quiet_NaN();
@@ -401,7 +401,7 @@ namespace krys::web::css::specified::calc
 
       auto result = std::fmod(a, b);
       // If the result is on opposite side of zero from B, put it between 0 and B.
-      // https://drafts.csswg.org/css-values/#round-func
+      // @see https://drafts.csswg.org/css-values/#round-func
       if (std::signbit(result) != std::signbit(b))
       {
         result += b;

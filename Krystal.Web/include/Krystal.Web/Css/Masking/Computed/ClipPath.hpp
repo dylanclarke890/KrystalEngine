@@ -30,8 +30,8 @@
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Masking/Computed/PathOperationWrappers.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web
 {
@@ -57,7 +57,7 @@ namespace krys::web::css::computed
 {
   struct ClipPath;
 
-  // <'clip-path'> = none | <url> | [ <basic-shape> || <geometry-box> ]
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-clip-path
   struct ClipPath
   {
     ClipPath(keywords::None) noexcept : _operation {nullptr}
@@ -250,6 +250,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::ClipPath operator()(const computed::ClipPath &, const computed::ClipPath &,
                                                  const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ClipPath)
+  template <>
+  struct Shape<computed::ClipPath> : VariantShape
+  {
+  };
+}

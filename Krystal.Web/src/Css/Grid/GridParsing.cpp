@@ -28,6 +28,7 @@
 #include "Krystal.Text/Encodings/Encode.hpp"
 #include "Krystal.Text/Encodings/UTF.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridAutoFlow.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridLine.hpp"
@@ -35,27 +36,19 @@
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateAreas.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
+#include "Krystal.Web/Css/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifierExcluding.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::parse_property
 {
-  Maybe<CustomIdentifier> ConsumeGridLineName(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    if (tokens.Peek().KeywordId() == KeywordId::Auto || tokens.Peek().KeywordId() == KeywordId::Span)
-    {
-      return null;
-    }
-    return Parse<CustomIdentifier>(tokens, state);
-  }
-
   Maybe<GridNamedAreaMapRow> ConsumeGridTemplateAreasRow(TokenRange &tokens) noexcept
   {
     // Utilize the NRVO by having all paths return this one `row` instance to avoid unnecessary copies.
@@ -161,7 +154,7 @@ namespace krys::web::css::parse_property
   /// @brief Whether @p line is only a name, which a shorthand's omitted lines copy.
   KRYS_NODISCARD static bool IsGridLineOnlyName(const specified::GridLine &line) noexcept
   {
-    return krys::HoldsAlternative<CustomIdentifier>(line.Value);
+    return krys::HoldsAlternative<specified::GridLineName>(line);
   }
 
   /// @brief A `grid-auto-flow` value in @p direction, dense or not, as the `grid` shorthand gives it.
@@ -323,8 +316,7 @@ namespace krys::web::css::parse_property
 
       // <explicit-track-list>, which has no repeat().
       columnsValue = Parse<specified::GridTemplateList>(tokens, state);
-      const auto *columns =
-        columnsValue ? std::get_if<specified::GridTrackList>(&columnsValue->Value) : nullptr;
+      const auto *columns = columnsValue ? std::get_if<specified::GridTrackList>(&*columnsValue) : nullptr;
       if (!columns || !tokens.IsAtEnd()
           || std::ranges::any_of(*columns, [](const specified::GridTrackListItem &item)
                                  { return HoldsAlternative<specified::GridRepeatFunction>(item); }))

@@ -30,12 +30,12 @@
 #include "Krystal.Web/Css/Fonts/Computed/FontFamilyName.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFamily.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <iterator>
 
 namespace krys::web::css::computed
@@ -46,8 +46,7 @@ namespace krys::web::css::computed
     Generic,
   };
 
-  // <single-font-family> = [ <family-name> | <generic-family> ]
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-family
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-family
   struct SingleFontFamily
   {
     CSSOMStringAtom Value;
@@ -95,8 +94,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const SingleFontFamily &) const noexcept = default;
   };
 
-  // <'font-family'> = [ <family-name> | <generic-family> ]#
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-family
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-family
   struct FontFamily
   {
   private:
@@ -225,7 +223,17 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::FontFamily operator()(const specified::FontFamily &) noexcept;
   };
+
+  template <>
+  struct Shape<computed::FontFamily> : RangeShape
+  {
+  };
 }
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::FontFamily)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleFontFamily)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::SingleFontFamily> : VariantShape
+  {
+  };
+}

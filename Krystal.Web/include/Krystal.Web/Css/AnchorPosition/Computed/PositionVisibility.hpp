@@ -26,14 +26,13 @@
 
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'position-visibility'> = always | [ anchors-valid || anchors-visible || no-overflow ]
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-visibility
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-visibility
 
   enum class PositionVisibilityValue : uint8
   {

@@ -24,13 +24,13 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumericVariant.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToUsed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
@@ -47,8 +47,7 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
-  // <'scroll-margin-*'> = <length>
-  // https://drafts.csswg.org/css-scroll-snap-1/#margin-longhands-physical
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#margin-longhands-physical
   struct ScrollMarginEdge
   {
     using Fixed = computed::Length<>;
@@ -93,8 +92,7 @@ namespace krys::web::css::computed
     computed::Length<> _value;
   };
 
-  // <'scroll-margin'> = <length>{1,4}
-  // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-margin
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-margin
   using ScrollMarginBox = SpaceSeparated<Coalescing<RectEdges<ScrollMarginEdge>>>;
 }
 
@@ -137,4 +135,10 @@ namespace krys::web::css
                                                ZoomFactor) noexcept;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScrollMarginEdge)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::ScrollMarginEdge> : VariantShape
+  {
+  };
+}

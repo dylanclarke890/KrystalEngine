@@ -37,7 +37,7 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief Parses the `list-style` shorthand into its longhands.
-    // https://drafts.csswg.org/css-lists-3/#propdef-list-style
+    /// @see https://drafts.csswg.org/css-lists-3/#propdef-list-style
     KRYS_NODISCARD bool ConsumeListStyleShorthand(TokenRange &tokens, PropertyParserState &state,
                                                   const PropertyShorthand &shorthand,
                                                   ShorthandResult &result) noexcept;

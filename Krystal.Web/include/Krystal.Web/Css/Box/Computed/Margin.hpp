@@ -25,16 +25,15 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Box/Specified/Margin.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'margin-*'> = auto | <length-percentage>
-  // https://drafts.csswg.org/css-box/#margin-physical
+  /// @see https://drafts.csswg.org/css-box/#margin-physical
   struct MarginEdge : computed::LengthPercentageOrKeywordBase<All, true, keywords::Auto>
   {
     using Base::Base;
@@ -45,8 +44,7 @@ namespace krys::web::css::computed
     }
   };
 
-  // <'margin'> = <'margin-top'>{1,4}
-  // https://drafts.csswg.org/css-box/#propdef-margin
+  /// @see https://drafts.csswg.org/css-box/#propdef-margin
   using MarginBox = SpaceSeparated<Coalescing<RectEdges<MarginEdge>>>;
 }
 
@@ -58,6 +56,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::MarginEdge operator()(const specified::MarginEdge &,
                                                    const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MarginEdge)
+  template <>
+  struct Shape<computed::MarginEdge> : VariantShape
+  {
+  };
+}

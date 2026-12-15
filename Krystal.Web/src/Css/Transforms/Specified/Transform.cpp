@@ -29,40 +29,12 @@
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <tuple>
 
 namespace krys::web::css::traits
 {
-  Maybe<specified::TranslateFunction>
-    Parse<specified::TranslateFunction>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                    const NumberParsingOptions &options) noexcept
-  {
-    if (tokens.Peek().FunctionId() != KeywordId::Translate)
-    {
-      return null;
-    }
-
-    auto copy = tokens;
-    auto args = parse_property::ConsumeFunction(copy);
-    auto parameters = css::Parse<decltype(specified::TranslateFunction::Parameters)>(args, state, options);
-    if (!parameters || !args.IsAtEnd())
-    {
-      return null;
-    }
-
-    // A second argument of 0 is the same as none.
-    auto &y = std::get<1>(**parameters);
-    if (y && y->IsKnownZero())
-    {
-      y = null;
-    }
-
-    tokens = copy;
-    return specified::TranslateFunction {.Parameters = krys::move(*parameters)};
-  }
-
   Maybe<specified::Transform>
     Parse<specified::Transform>::operator()(TokenRange &tokens, PropertyParserState &state,
                                             const NumberParsingOptions &options) noexcept
@@ -70,7 +42,7 @@ namespace krys::web::css::traits
     // The functions take a <zero> for an angle.
     auto allowed = options;
     allowed.AllowUnitlessZeroAngle = true;
-    auto value = css::Parse<decltype(specified::Transform::Value)>(tokens, state, allowed);
-    return value ? Maybe<specified::Transform> {specified::Transform {krys::move(*value)}} : null;
+    return detail::ParseDerivedVariant<specified::Transform, VariantBase<specified::Transform>> {}(
+      tokens, state, allowed);
   }
 }

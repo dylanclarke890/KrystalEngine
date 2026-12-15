@@ -27,7 +27,7 @@
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/CSSOM/IsImportant.hpp"
 #include "Krystal.Web/Css/Syntax/Parser.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -311,7 +311,7 @@ namespace krys::web::css::mq
     using NumberPair = Tuple<specified::Number<NonNegative>, specified::Number<NonNegative>>;
     if (auto value = Parse<SlashSeparated<NumberPair>>(tokens, state))
     {
-      return FeatureValue {specified::Ratio {get<0>(*value), get<1>(*value)}};
+      return FeatureValue {specified::Ratio {GetPart<0>(*value), GetPart<1>(*value)}};
     }
     if (auto value = Parse<specified::Integer<>>(tokens, state))
     {

@@ -12,13 +12,13 @@ namespace krys::web::css::traits
                                                     const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](keywords::None) -> computed::ContainerName { return keywords::None {}; },
-      [&](const SpaceSeparated<SmallList<CustomIdentifier, 0>> &names) -> computed::ContainerName
+      value, [](keywords::None) -> computed::ContainerName { return keywords::None {}; },
+      [&](const auto &names) -> computed::ContainerName
       {
         return computed::ContainerNameList(
           std::from_range, names
                              | std::views::transform(
-                               [&](const CustomIdentifier &name)
+                               [&](const specified::SingleContainerName &name)
                                { return computed::ScopedName {name.Value, state.StyleScopeOrdinal()}; }));
       });
   }

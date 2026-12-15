@@ -5,10 +5,10 @@
 #include "Krystal.Web/Css/Inline/Computed/LineHeight.hpp"
 #include "Krystal.Web/Css/Inline/Computed/TextBoxEdge.hpp"
 #include "Krystal.Web/Css/Inline/Computed/VerticalAlign.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
 namespace krys::web::css::tests
 {

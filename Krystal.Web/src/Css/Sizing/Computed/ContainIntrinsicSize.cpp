@@ -26,8 +26,8 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Sizing/Specified/ContainIntrinsicSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 
 namespace krys::web::css::traits
 {
@@ -39,10 +39,10 @@ namespace krys::web::css::traits
 
     const auto &specified = value;
     return krys::SwitchOn(
-      specified.Size,
+      specified.Size(),
       [&](keywords::None) -> Computed
       {
-        if (specified.Auto)
+        if (specified.Auto())
         {
           return {keywords::Auto {}, keywords::None {}};
         }
@@ -51,7 +51,7 @@ namespace krys::web::css::traits
       [&](const specified::Length<NonNegative> &length) -> Computed
       {
         auto computed = Computed::Length {css::ToComputed(length, state.CssToLengthConversionData())};
-        if (specified.Auto)
+        if (specified.Auto())
         {
           return {keywords::Auto {}, computed};
         }

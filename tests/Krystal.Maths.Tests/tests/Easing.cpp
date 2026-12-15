@@ -49,6 +49,9 @@ namespace krys::tests
   TEST_CASE("LinearEasing", "[Maths][Easing]")
   {
     CHECK(LinearEasing({}, 0.4) == 0.4);
+    const LinearEasingPoint point[] {{.Value = 0.3, .Progress = 0.5}};
+    CHECK(LinearEasing(point, 0.1) == 0.3);
+    CHECK(LinearEasing(point, 0.9) == 0.3);
 
     const LinearEasingPoint points[] {
       {.Value = 0, .Progress = 0}, {.Value = 1, .Progress = 0.5}, {.Value = 0, .Progress = 1}};

@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether an animation is running or paused.
-  // <single-animation-play-state> = running | paused
-  // https://drafts.csswg.org/css-animations-1/#propdef-animation-play-state
+  /// @see https://drafts.csswg.org/css-animations-1/#propdef-animation-play-state
   enum class AnimationPlayState : bool
   {
     Running,

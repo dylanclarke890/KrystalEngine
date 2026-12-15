@@ -27,13 +27,13 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 
 namespace krys::web::css::computed
 {
   /// @brief The over edge of a `<text-edge>`.
-  // https://drafts.csswg.org/css-inline-3/#typedef-text-edge
+  /// @see https://drafts.csswg.org/css-inline-3/#typedef-text-edge
   enum class TextEdgeOver : uint8
   {
     Text,
@@ -73,9 +73,7 @@ namespace krys::web::css::computed
     });
   }
 
-  // <text-edge> = [ text | cap | ex | ideographic | ideographic-ink ]
-  //               [ text | alphabetic | ideographic | ideographic-ink ]?
-  // https://drafts.csswg.org/css-inline-3/#typedef-text-edge
+  /// @see https://drafts.csswg.org/css-inline-3/#typedef-text-edge
 
   struct TextEdgePair
   {
@@ -170,4 +168,10 @@ namespace krys::web::css::computed
   concept TextEdgeDerived = krys::IsBaseOfTemplate<TextEdge, T> && VariantLike<T>;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextEdgePair)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::TextEdgePair> : VariantShape
+  {
+  };
+}

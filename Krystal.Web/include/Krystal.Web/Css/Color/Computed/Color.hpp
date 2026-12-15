@@ -45,13 +45,13 @@
 #include "Krystal.Web/Css/Color/Computed/CurrentColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/ResolvedColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToSpecified.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::lerp
 {
@@ -317,7 +317,13 @@ namespace krys
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Color)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::Color> : VariantShape
+  {
+  };
+}
 
 namespace krys::web::css::computed
 {

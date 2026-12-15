@@ -33,7 +33,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
+#include "Krystal.Web/Css/Borders/Specified/Types/BorderRadius.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Content/Computed/ContentQueries.hpp"
@@ -44,7 +44,7 @@
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/OrderedNamedLinesCollector.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp"
-#include "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp"
+#include "Krystal.Web/Css/Lists/Specified/Types/CounterDirectives.hpp"
 #include "Krystal.Web/Css/Motion/Computed/MotionQueries.hpp"
 #include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"
@@ -52,12 +52,12 @@
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
@@ -105,6 +105,8 @@ namespace krys::web::css
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Transform);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(BorderImageWidth);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Translate);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(TransformOrigin);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(PerspectiveOrigin);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Scale);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Rotate);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(GridAutoFlow);
@@ -142,14 +144,12 @@ namespace krys::web::css
     KRYS_DECLARE_EXTRACTOR_CUSTOM(PageBreakAfterShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(PageBreakBeforeShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(PageBreakInsideShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM(PerspectiveOriginShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(PositionTryShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(ScrollTimelineShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(TextBoxShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(TextDecorationSkipShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(TextDecorationShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(TextWrapShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM(TransformOriginShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(TransitionShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(ViewTimelineShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(WhiteSpaceShorthand);
@@ -240,7 +240,7 @@ namespace krys::web::css
     {
       // For relatively positioned boxes, the inset is with respect to the edges of the box itself, so the
       // used values are always left = -right and top = -bottom.
-      // See http://www.w3.org/TR/CSS2/visuren.html#relative-positioning
+      // @see http://www.w3.org/TR/CSS2/visuren.html#relative-positioning
       const auto offset = box->RelativePositionOffset();
       switch (side)
       {
@@ -255,7 +255,7 @@ namespace krys::web::css
     {
       // For out-of-flow positioned boxes, the inset is how far an box's margin
       // edge is inset below the edge of the box's containing block.
-      // See http://www.w3.org/TR/CSS2/visuren.html#position-props
+      // @see http://www.w3.org/TR/CSS2/visuren.html#position-props
       //
       // Margins are included in offsetTop/offsetLeft so we need to remove them here.
       const auto *block = DynamicDowncast<RenderBlock>(containingBlock);
@@ -364,8 +364,8 @@ namespace krys::web::css
   inline void SerialisePreferredSize(ComputedStyleExtractorState &state, StringBuilder &builder,
                                      const computed::PreferredSize &value, BoxAxis axis) noexcept
   {
-    // According to http://www.w3.org/TR/CSS2/visudet.html#the-height-property,
-    // the "height" property does not apply for non-replaced inline elements.
+    // The "height" property does not apply for non-replaced inline elements.
+    // @see http://www.w3.org/TR/CSS2/visudet.html#the-height-property
     const auto *renderer = state.Renderer;
     if (!renderer || renderer->IsRenderOrLegacyRenderSVGModelObject()
         || (renderer->IsInline() && !renderer->IsBlockLevelReplacedOrAtomicInline()))
@@ -534,7 +534,7 @@ namespace krys::web::css
   }
 
   /// @brief Serialises @p value as `page-break-before` or `page-break-after`, if it has a legacy keyword.
-  // https://drafts.csswg.org/css-break-3/#page-break-properties
+  /// @see https://drafts.csswg.org/css-break-3/#page-break-properties
   inline void SerialisePageBreak(ComputedStyleExtractorState &state, StringBuilder &builder,
                                  computed::BreakBetween value) noexcept
   {
@@ -579,7 +579,7 @@ namespace krys::web::css
   inline void ComputedStyleExtractorCustom::ExtractFloatSerialisation(ComputedStyleExtractorState &state,
                                                                       StringBuilder &builder) noexcept
   {
-    if (css::IsOutOfFlow(state.Style.Position()))
+    if (css::computed::IsOutOfFlow(state.Style.Position()))
     {
       Serialise(builder, keywords::None {}, state.Style);
       return;
@@ -604,7 +604,7 @@ namespace krys::web::css
   {
     // "For legacy reasons, a computed letter-spacing of zero yields a
     //  resolved value (getComputedStyle() return value) of `normal`."
-    // https://www.w3.org/TR/css-text-4/#letter-spacing-property
+    // @see https://www.w3.org/TR/css-text-4/#letter-spacing-property
 
     auto &spacing = state.Style.ComputedLetterSpacing();
     if (auto fixedSpacing = spacing.TryFixed(); fixedSpacing && fixedSpacing->IsZero())
@@ -866,18 +866,19 @@ namespace krys::web::css
     Serialise(builder, state.Style.MaskBorder(), state.Style);
   }
 
-  inline void ComputedStyleExtractorCustom::ExtractPerspectiveOriginShorthandSerialisation(
-    ComputedStyleExtractorState &state, StringBuilder &builder) noexcept
+  inline void
+    ComputedStyleExtractorCustom::ExtractPerspectiveOriginSerialisation(ComputedStyleExtractorState &state,
+                                                                        StringBuilder &builder) noexcept
   {
     if (state.Renderer)
     {
       auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
 
       auto perspectiveOriginX = UsedLengthInCSSPixels(
-        css::ToUsed<float>(state.Style.PerspectiveOriginX(), box.Width(), state.Style.UsedZoomForLength()),
+        css::ToUsed<float>(state.Style.PerspectiveOrigin().X, box.Width(), state.Style.UsedZoomForLength()),
         state.Style);
       auto perspectiveOriginY = UsedLengthInCSSPixels(
-        css::ToUsed<float>(state.Style.PerspectiveOriginY(), box.Height(), state.Style.UsedZoomForLength()),
+        css::ToUsed<float>(state.Style.PerspectiveOrigin().Y, box.Height(), state.Style.UsedZoomForLength()),
         state.Style);
 
       Serialise(builder, css::CreateSpaceSeparated(perspectiveOriginX, perspectiveOriginY), state.Style);
@@ -885,7 +886,7 @@ namespace krys::web::css
     }
 
     Serialise(builder,
-              css::CreateSpaceSeparated(state.Style.PerspectiveOriginX(), state.Style.PerspectiveOriginY()),
+              css::CreateSpaceSeparated(state.Style.PerspectiveOrigin().X, state.Style.PerspectiveOrigin().Y),
               state.Style);
   }
 
@@ -987,21 +988,22 @@ namespace krys::web::css
     Serialise(builder, css::CreateSpaceSeparated(textWrapMode, textWrapStyle), state.Style);
   }
 
-  inline void ComputedStyleExtractorCustom::ExtractTransformOriginShorthandSerialisation(
-    ComputedStyleExtractorState &state, StringBuilder &builder) noexcept
+  inline void
+    ComputedStyleExtractorCustom::ExtractTransformOriginSerialisation(ComputedStyleExtractorState &state,
+                                                                      StringBuilder &builder) noexcept
   {
     if (state.Renderer)
     {
       auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
 
       auto transformOriginX = UsedLengthInCSSPixels(
-        css::ToUsed<float>(state.Style.TransformOriginX(), box.Width(), state.Style.UsedZoomForLength()),
+        css::ToUsed<float>(state.Style.TransformOrigin().X, box.Width(), state.Style.UsedZoomForLength()),
         state.Style);
       auto transformOriginY = UsedLengthInCSSPixels(
-        css::ToUsed<float>(state.Style.TransformOriginY(), box.Height(), state.Style.UsedZoomForLength()),
+        css::ToUsed<float>(state.Style.TransformOrigin().Y, box.Height(), state.Style.UsedZoomForLength()),
         state.Style);
 
-      if (auto transformOriginZ = state.Style.TransformOriginZ(); !transformOriginZ.IsZero())
+      if (auto transformOriginZ = state.Style.TransformOrigin().Z; !transformOriginZ.IsZero())
       {
         Serialise(builder, css::CreateSpaceSeparated(transformOriginX, transformOriginY, transformOriginZ),
                   state.Style);
@@ -1011,16 +1013,16 @@ namespace krys::web::css
       return;
     }
 
-    if (auto transformOriginZ = state.Style.TransformOriginZ(); !transformOriginZ.IsZero())
+    if (auto transformOriginZ = state.Style.TransformOrigin().Z; !transformOriginZ.IsZero())
     {
       Serialise(builder,
-                css::CreateSpaceSeparated(state.Style.TransformOriginX(), state.Style.TransformOriginY(),
+                css::CreateSpaceSeparated(state.Style.TransformOrigin().X, state.Style.TransformOrigin().Y,
                                           transformOriginZ),
                 state.Style);
       return;
     }
     Serialise(builder,
-              css::CreateSpaceSeparated(state.Style.TransformOriginX(), state.Style.TransformOriginY()),
+              css::CreateSpaceSeparated(state.Style.TransformOrigin().X, state.Style.TransformOrigin().Y),
               state.Style);
   }
 
@@ -1152,7 +1154,7 @@ namespace krys::web::css
       specified::GridLineNames lineNames;
       for (const auto &name : names)
       {
-        lineNames.Names->push_back(CustomIdentifier {CSSOMStringAtom {name}});
+        lineNames.Names->push_back(specified::GridLineName {{CSSOMStringAtom {name}}});
       }
       return lineNames;
     };
@@ -1556,7 +1558,7 @@ namespace krys::web::css
       return !animation->GetTimeline().IsAuto();
     };
 
-    // https://drafts.csswg.org/css-animations-2/#animation-duration
+    // @see https://drafts.csswg.org/css-animations-2/#animation-duration
     // For backwards-compatibility with Level 1, when the computed value of animation-timeline is auto
     // (i.e. only one list value, and that value being auto), the resolved value of auto for
     // animation-duration is 0s whenever its used value would also be 0s.
@@ -1735,7 +1737,7 @@ namespace krys::web::css
                                                                            StringBuilder &builder) noexcept
   {
     // The resolved value is the used one, so `auto` is a colour.
-    // https://drafts.csswg.org/cssom-1/#resolved-values
+    // @see https://drafts.csswg.org/cssom-1/#resolved-values
     Serialise(builder, state.Style.CaretColor().ColorOrCurrentColor(), state.Style);
   }
 
@@ -1779,7 +1781,7 @@ namespace krys::web::css
       return;
     }
 
-    // https://w3c.github.io/csswg-drafts/css-transforms-1/#serialization-of-the-computed-value
+    // @see https://w3c.github.io/csswg-drafts/css-transforms-1/#serialization-of-the-computed-value
     // If we don't have a renderer, then the value should be "none" if we're asking for the
     // resolved value (such as when calling getComputedStyle()).
     if (state.ValueType == ComputedStyleExtractorState::PropertyValueType::Resolved)

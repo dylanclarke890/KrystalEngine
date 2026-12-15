@@ -31,10 +31,8 @@
 
 namespace krys::web::css::computed
 {
-  // <single-progress-timeline-axis> = block | inline | x | y
   using ProgressTimelineAxis = ScrollAxis;
 
-  // <progress-timeline-axis-list> = <single-progress-timeline-axis>#
   using ProgressTimelineAxisList = CommaSeparated<FixedList<ProgressTimelineAxis>>;
 
   // Default value for <'scroll-timeline-axis'> and <'view-timeline-axis'> is 'block'.
@@ -49,10 +47,8 @@ namespace krys::web::css::computed
     KRYS_NODISCARD constexpr bool operator==(const ProgressTimelineAxisDefaulter &) const noexcept = default;
   };
 
-  // <'scroll-timeline-axis'> = <progress-timeline-axis-list>
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline-axis
-  // <'view-timeline-axis'> = <progress-timeline-axis-list>
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-axis
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline-axis
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-axis
   struct ProgressTimelineAxes : ListOrDefault<ProgressTimelineAxisList, ProgressTimelineAxisDefaulter>
   {
     using ListOrDefault<ProgressTimelineAxisList, ProgressTimelineAxisDefaulter>::ListOrDefault;
@@ -65,4 +61,10 @@ namespace krys::web::css::computed
   };
 }
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::ProgressTimelineAxes)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::ProgressTimelineAxes> : RangeShape
+  {
+  };
+}

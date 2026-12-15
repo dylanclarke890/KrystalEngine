@@ -155,7 +155,7 @@ namespace krys::web
     return descriptors;
   }
 
-  // https://drafts.csswg.org/css-counter-styles-3/#dom-csscounterstylerule-name
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#dom-csscounterstylerule-name
   void CSSCounterStyleRule::SetName(const CSSOMString &text) noexcept
   {
     css::InputStream inputStream {text};
@@ -184,7 +184,7 @@ namespace krys::web
     // If the attribute being set is `system`, and the new value would change the algorithm used, do nothing
     // and abort these steps.
     // (It's okay to change an aspect of the algorithm, like the first symbol value of a `fixed` system.)
-    // https://www.w3.org/TR/css-counter-styles-3/#the-csscounterstylerule-interface
+    // @see https://www.w3.org/TR/css-counter-styles-3/#the-csscounterstylerule-interface
     if (css::ToCounterStyleSystem(*system) != Descriptors().System)
     {
       return;
@@ -263,7 +263,7 @@ namespace krys::web
     }
 
     CSSStyleSheet::RuleMutationScope mutationScope(this);
-    MutableDescriptors().SetFallbackName(CSSOMStringAtom(newValue->Identifier.Value));
+    MutableDescriptors().SetFallbackName(CSSOMStringAtom(newValue->Value));
   }
 
   void CSSCounterStyleRule::SetSymbols(const CSSOMString &text) noexcept

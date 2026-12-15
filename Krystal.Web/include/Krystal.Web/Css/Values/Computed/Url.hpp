@@ -27,10 +27,10 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToSpecified.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css
 {
@@ -53,19 +53,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const Url &) const noexcept = default;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Url &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Resolved;
-    }
-    if constexpr (I == 1)
-    {
-      return value.Modifiers;
-    }
-  }
 }
 
 namespace krys::web::css
@@ -112,4 +99,10 @@ namespace krys
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Url, 2)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::Url> : TupleShape<&computed::Url::Resolved, &computed::Url::Modifiers>
+  {
+  };
+}

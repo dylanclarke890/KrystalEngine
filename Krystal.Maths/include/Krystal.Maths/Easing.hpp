@@ -400,7 +400,7 @@ namespace krys
   };
 
   /// @brief Eases @p progress along the piecewise-linear curve through @p points, ordered by progress
-  /// (CSS Easing's `linear()`), extending its first and last segments beyond them. Fewer than two points is
-  /// the identity.
+  /// (CSS Easing's `linear()`), extending its first and last segments beyond them. One point is its value
+  /// throughout, and none the identity.
   KRYS_NODISCARD double LinearEasing(Span<const LinearEasingPoint> points, double progress) noexcept;
 }

@@ -26,10 +26,10 @@
 #pragma once
 
 #include "Krystal.Web/Css/Fonts/Specified/FontWidth.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 
 namespace krys::web
@@ -44,10 +44,8 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <'font-width'> = normal | <percentage [0,∞]> | ultra-condensed | extra-condensed | condensed |
-  //   semi-condensed | semi-expanded | expanded | extra-expanded | ultra-expanded
   // NOTE: Computed value is always resolved to a <percentage [0,∞]>.
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-width
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-width
   struct FontWidth
   {
     using Percentage = computed::Percentage<NonNegative>;
@@ -136,6 +134,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::FontWidth operator()(const computed::FontWidth &, const computed::FontWidth &,
                                                   const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::FontWidth)
+  template <>
+  struct Shape<computed::FontWidth> : VariantShape
+  {
+  };
+}

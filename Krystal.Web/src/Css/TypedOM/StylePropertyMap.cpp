@@ -64,9 +64,9 @@ namespace krys::web
       if (const auto *content = declaration.TryGet<css::specified::Content>())
       {
         const auto *addedContent = added.TryGet<css::specified::Content>();
-        const auto *list = std::get_if<css::specified::ContentList>(&content->Value);
+        const auto *list = std::get_if<css::specified::ContentList>(content);
         const auto *addedList =
-          addedContent ? std::get_if<css::specified::ContentList>(&addedContent->Value) : nullptr;
+          addedContent ? std::get_if<css::specified::ContentList>(addedContent) : nullptr;
         // Alternative text ends the value.
         if (!list || !addedList || list->AltText)
         {
@@ -122,7 +122,7 @@ namespace krys::web
   ExceptionOr<void> StylePropertyMap::Set(CSSOMStringView property,
                                           List<CSSStyleValueOrString> values) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-stylepropertymap-set
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-stylepropertymap-set
     auto *document = Document();
     if (!document)
     {
@@ -205,7 +205,7 @@ namespace krys::web
   ExceptionOr<void> StylePropertyMap::Append(CSSOMStringView property,
                                              List<CSSStyleValueOrString> values) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-stylepropertymap-append
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-stylepropertymap-append
     if (values.empty())
     {
       return {};
@@ -251,7 +251,7 @@ namespace krys::web
 
   ExceptionOr<void> StylePropertyMap::Delete(CSSOMStringView property) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-stylepropertymap-delete
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-stylepropertymap-delete
     if (css::IsCustomPropertyName(property))
     {
       RemoveCustomProperty(CSSOMStringAtom(property));

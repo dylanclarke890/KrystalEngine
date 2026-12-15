@@ -28,8 +28,8 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::traits
@@ -39,7 +39,7 @@ namespace krys::web::css::traits
   {
     return krys::SwitchOn(
       value, [&](const specified::FontObliqueWithAngle &oblique) -> computed::FontStyle
-      { return css::ToComputed(get<1>(oblique), state); },
+      { return css::ToComputed(GetPart<1>(oblique), state); },
       [](specified::PrimitiveKeyword auto keyword) -> computed::FontStyle { return keyword; });
   }
 

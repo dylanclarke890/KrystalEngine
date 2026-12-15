@@ -28,9 +28,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/UI/Specified/Cursor.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
 
@@ -45,7 +45,7 @@ namespace krys::web::css
     {
       return cursorImage->ToSpecifiedCursorImage(style);
     }
-    return specified::CursorImage {.Source = image.Image->ToSpecified(style), .HotSpot = {}};
+    return specified::CursorImage {image.Image->ToSpecified(style), null};
   }
 }
 
@@ -66,7 +66,7 @@ namespace krys::web::css::traits
         | std::views::transform(
           [&](const specified::CursorImage &image)
           {
-            auto styleImage = state.CreateStyleImage(image.Source);
+            auto styleImage = state.CreateStyleImage(image.Source());
             if (!styleImage)
             {
               state.SetCurrentPropertyInvalidAtComputedValueTime();
@@ -74,7 +74,7 @@ namespace krys::web::css::traits
             }
 
             Maybe<PointI> hotSpot;
-            if (image.HotSpot)
+            if (image.HotSpot())
             {
               // FIXME: The spec doesn't say how to make a pixel of a fractional or out-of-range coordinate;
               // truncating may not match other engines.
@@ -82,10 +82,11 @@ namespace krys::web::css::traits
               {
                 return static_cast<int>(css::ToComputed(coordinate, state).Value);
               };
-              hotSpot = PointI {resolve((**image.HotSpot)[0uz]), resolve((**image.HotSpot)[1uz])};
+              hotSpot = PointI {resolve((*image.HotSpot())->X()), resolve((*image.HotSpot())->Y())};
             }
 
-            const auto *imageUrl = std::get_if<specified::ImageUrl>(&image.Source.Value);
+            const auto *heldUrl = std::get_if<Indirect<specified::ImageUrl>>(&image.Source());
+            const auto *imageUrl = heldUrl ? &**heldUrl : nullptr;
             auto cursorImage = StyleCursorImage::Create(
               Ref<StyleImage> {krys::move(styleImage)}, hotSpot,
               css::ToComputed<computed::Url>(imageUrl ? imageUrl->Location : specified::Url::None(), state));

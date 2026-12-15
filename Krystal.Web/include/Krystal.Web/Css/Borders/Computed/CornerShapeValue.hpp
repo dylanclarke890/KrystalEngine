@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Borders/Specified/CornerShapeValue.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 
 namespace krys::web::css
 {
@@ -38,7 +38,7 @@ namespace krys::web::css::computed
   // `std::numeric_limits<double>::infinity()`.
   using SuperellipseFunction = FunctionNotation<KeywordId::Superellipse, computed::Number<NonNegative>>;
 
-  // https://drafts.csswg.org/css-borders-4/#typedef-corner-shape-value
+  /// @see https://drafts.csswg.org/css-borders-4/#typedef-corner-shape-value
   struct CornerShapeValue
   {
     SuperellipseFunction Superellipse;
@@ -122,6 +122,9 @@ namespace krys::web::css::traits
                                                          const computed::CornerShapeValue &,
                                                          const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::CornerShapeValue)
+  template <>
+  struct Shape<computed::CornerShapeValue> : VariantShape
+  {
+  };
+}

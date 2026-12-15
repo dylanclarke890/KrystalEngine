@@ -25,8 +25,8 @@
 #include "Krystal.Web/Css/Easing/Computed/LinearEasingFunction.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
 #include <algorithm>
 #include <limits>
 
@@ -37,7 +37,7 @@ namespace krys::web::css
     CreateTimingFunctionWithResolver(const specified::LinearEasingFunction &function,
                                      StyleResolver resolver) noexcept
   {
-    // https://drafts.csswg.org/css-easing-2/#create-a-linear-easing-function
+    // @see https://drafts.csswg.org/css-easing-2/#create-a-linear-easing-function
 
     // `PendingPoint` is used for the first look of the conversion algorithm to gather the outputs, but not
     // necessarily all the inputs.
@@ -57,32 +57,35 @@ namespace krys::web::css
     auto largestInput = -std::numeric_limits<double>::infinity();
 
     // 3. If there are less than two items in stopList, then return failure.
-    krys_debug_assert(function->Stops.size() >= 2);
+    // (Gone from css-easing-2, whose grammar takes one stop or more and whose output for one is its output.)
+    // FIXME: Label these steps after css-easing-2's canonicalization of a linear() function's control points.
+    // @see https://drafts.csswg.org/css-easing-2/#linear-canonicalization
+    krys_debug_assert(!function->Stops.empty());
 
     // 4. For each stop in stopList:
     for (size_t i = 0; i < function->Stops.size(); ++i)
     {
       const auto &stop = function->Stops[i];
       // 4.1 Let `point` be a new linear easing point with its output set to stop’s <number> as a number.
-      auto point = PendingPoint {.Output = resolver(stop.Output)};
+      auto point = PendingPoint {.Output = resolver(stop.Output())};
 
       // 4.2 Append point to function’s points.
       points.push_back(point);
 
-      if (stop.Input)
+      if (stop.Input())
       {
         // 4.3 If stop has a <linear-stop-length>, then:
 
         // 4.3.1 Set point’s input to whichever is greater: stop’s <linear-stop-length>’s first <percentage>
         // as a number, or largestInput.
-        auto firstPercentage = resolver(stop.Input->Input);
+        auto firstPercentage = resolver(stop.Input()->Input());
         auto input = std::max(firstPercentage / 100.0, largestInput);
         points.back().Input = input;
 
         // 4.3.2 Set largestInput to point’s input.
         largestInput = input;
 
-        if (stop.Input->Extra)
+        if (stop.Input()->Extra())
         {
           // 4.3.3 If stop’s <linear-stop-length> has a second <percentage>, then:
 
@@ -95,7 +98,7 @@ namespace krys::web::css
 
           // 4.3.3.3 Set extraPoint’s input to whichever is greater: stop’s <linear-stop-length>’s second
           // <percentage> as a number, or largestInput.
-          auto secondPercentage = resolver(*stop.Input->Extra);
+          auto secondPercentage = resolver(*stop.Input()->Extra());
           auto extraInput = std::max(secondPercentage / 100.0, largestInput);
           points.back().Input = extraInput;
 

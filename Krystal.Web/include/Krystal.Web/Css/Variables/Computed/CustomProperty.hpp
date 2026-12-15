@@ -35,9 +35,9 @@
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Web/Css/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ValueSeparator.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Variables/VariableData.hpp"
@@ -83,7 +83,7 @@ namespace krys::web::css::computed
   class CustomProperty final : public RefCounted<CustomProperty>
   {
   public:
-    // https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
+    /// @see https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
     struct GuaranteedInvalid
     {
       KRYS_NODISCARD constexpr bool operator==(const GuaranteedInvalid &) const noexcept = default;
@@ -213,7 +213,7 @@ namespace krys::web::css::traits
 {
   /// @brief Values of the same type blend if the type does: numbers, transform functions, and colours unless
   /// both are `currentcolor`. The rest are discrete.
-  // https://drafts.css-houdini.org/css-properties-values-api-1/#animation-behavior-of-custom-properties
+  /// @see https://drafts.css-houdini.org/css-properties-values-api-1/#animation-behavior-of-custom-properties
   template <>
   struct Blend<computed::CustomPropertyValue>
   {

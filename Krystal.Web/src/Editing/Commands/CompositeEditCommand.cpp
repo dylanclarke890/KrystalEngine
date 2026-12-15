@@ -1089,7 +1089,7 @@ namespace krys::web
     (void)textNode->NodeDocument().UpdateStyleIfNeeded();
 
     auto *renderer = textNode->Renderer();
-    if (renderer && !css::CollapsesWhiteSpace(renderer->Style().WhiteSpaceCollapse()))
+    if (renderer && !css::computed::CollapsesWhiteSpace(renderer->Style().WhiteSpaceCollapse()))
     {
       return nullptr;
     }
@@ -1167,7 +1167,7 @@ namespace krys::web
     {
       return character < 0x80 && DeprecatedIsEditingWhitespace(character)
              && (character != u8'\n' || !textNode.Renderer()
-                 || !css::PreservesNewlines(textNode.Renderer()->Style().WhiteSpaceCollapse()));
+                 || !css::computed::PreservesNewlines(textNode.Renderer()->Style().WhiteSpaceCollapse()));
     }
 
     KRYS_NODISCARD bool IsContinuationByte(const DOMString &text, size_t index) noexcept
@@ -1274,7 +1274,7 @@ namespace krys::web
     }
 
     if (auto *renderer = textNode->Renderer();
-        renderer && !css::CollapsesWhiteSpace(renderer->Style().WhiteSpaceCollapse()))
+        renderer && !css::computed::CollapsesWhiteSpace(renderer->Style().WhiteSpaceCollapse()))
     {
       return;
     }

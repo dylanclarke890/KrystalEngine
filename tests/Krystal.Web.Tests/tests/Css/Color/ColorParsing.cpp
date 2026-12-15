@@ -9,15 +9,15 @@
 #include "Krystal.Web/Css/Color/ColorParsingInlines.hpp"
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/OptionalLike.hpp"
 #include <string>
 
 namespace krys::web::css::tests

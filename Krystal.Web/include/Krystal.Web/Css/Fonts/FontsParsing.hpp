@@ -36,7 +36,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
 #include "Krystal.Web/Graphics/Fonts/SystemFonts.hpp"
 
 namespace krys::web
@@ -104,7 +104,7 @@ namespace krys::web::css
     };
 
     // MARK: 'font' (shorthand)
-    // https://drafts.csswg.org/css-fonts-4/#font-prop
+    /// @see https://drafts.csswg.org/css-fonts-4/#font-prop
     KRYS_NODISCARD Maybe<UnresolvedFont> ConsumeUnresolvedFont(TokenRange &tokens,
                                                                PropertyParserState &state) noexcept;
 
@@ -116,7 +116,7 @@ namespace krys::web::css
                           Maybe<ParserMode> parserModeOverride = {}) noexcept;
 
     // Sub-production of 'font-family': <generic-family>
-    // https://drafts.csswg.org/css-fonts-4/#generic-family-name-syntax
+    /// @see https://drafts.csswg.org/css-fonts-4/#generic-family-name-syntax
     KRYS_NODISCARD CSSOMStringAtom GenericFontFamily(KeywordId ident) noexcept;
 
     KRYS_NODISCARD generic_font_family_names::FamilyNamesIndex
@@ -125,17 +125,17 @@ namespace krys::web::css
     // MARK: - @font-face descriptor consumers
 
     // Sub-production of 'src: <font-tech>
-    // https://drafts.csswg.org/css-fonts-4/#font-tech-values
+    /// @see https://drafts.csswg.org/css-fonts-4/#font-tech-values
     KRYS_NODISCARD List<FontTechnology> ConsumeFontTech(TokenRange &tokens, PropertyParserState &state,
                                                         bool singleValue = false) noexcept;
 
     // Sub-production of 'src': <font-format>
-    // https://drafts.csswg.org/css-fonts-4/#font-format-values
+    /// @see https://drafts.csswg.org/css-fonts-4/#font-format-values
     KRYS_NODISCARD Maybe<CSSOMString> ConsumeFontFormat(TokenRange &tokens, PropertyParserState &state,
                                                         bool rejectStringValues = false) noexcept;
 
     // MARK: @font-feature-values 'prelude family name list'
-    // https://drafts.csswg.org/css-fonts-4/#font-feature-values-syntax
+    /// @see https://drafts.csswg.org/css-fonts-4/#font-feature-values-syntax
     KRYS_NODISCARD List<CSSOMStringAtom>
       ConsumeFontFeatureValuesPreludeFamilyNameList(TokenRange &tokens, const ParserContext &) noexcept;
 
@@ -157,19 +157,19 @@ namespace krys::web::css
     }
 
     /// @brief Parses the `font` shorthand into its longhands.
-    // https://drafts.csswg.org/css-fonts-4/#propdef-font
+    /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font
     KRYS_NODISCARD bool ConsumeFontShorthand(TokenRange &tokens, PropertyParserState &state,
                                              const PropertyShorthand &shorthand,
                                              ShorthandResult &result) noexcept;
 
     /// @brief Parses the `font-variant` shorthand into its longhands.
-    // https://drafts.csswg.org/css-fonts-4/#propdef-font-variant
+    /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-variant
     KRYS_NODISCARD bool ConsumeFontVariantShorthand(TokenRange &tokens, PropertyParserState &state,
                                                     const PropertyShorthand &shorthand,
                                                     ShorthandResult &result) noexcept;
 
     /// @brief Parses the `font-synthesis` shorthand into its longhands.
-    // https://drafts.csswg.org/css-fonts-4/#propdef-font-synthesis
+    /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-synthesis
     KRYS_NODISCARD bool ConsumeFontSynthesisShorthand(TokenRange &tokens, PropertyParserState &state,
                                                       const PropertyShorthand &shorthand,
                                                       ShorthandResult &result) noexcept;

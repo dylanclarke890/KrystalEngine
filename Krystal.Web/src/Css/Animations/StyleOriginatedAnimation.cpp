@@ -72,8 +72,8 @@ namespace krys::web::css
 
   bool StyleOriginatedAnimation::CanHaveGlobalPosition() noexcept
   {
-    // https://drafts.csswg.org/css-animations-2/#animation-composite-order
-    // https://drafts.csswg.org/css-transitions-2/#animation-composite-order
+    // @see https://drafts.csswg.org/css-animations-2/#animation-composite-order
+    // @see https://drafts.csswg.org/css-transitions-2/#animation-composite-order
     // CSS Animations and CSS Transitions generated using the markup defined in this specification are not
     // added to the global animation list when they are created. Instead, these animations are appended to the
     // global animation list at the first moment when they transition out of the idle play state after being
@@ -381,7 +381,7 @@ namespace krys::web::css
 
     if (IsCSSAnimation())
     {
-      // https://drafts.csswg.org/css-animations-2/#events
+      // @see https://drafts.csswg.org/css-animations-2/#events
       if ((wasIdle || wasBefore) && isActive)
       {
         EnqueueDOMEvent(event_names::AnimationStart, intervalStart, EffectTimeAtStart());
@@ -427,7 +427,7 @@ namespace krys::web::css
     }
     else if (IsCSSTransition())
     {
-      // https://drafts.csswg.org/css-transitions-2/#transition-events
+      // @see https://drafts.csswg.org/css-transitions-2/#transition-events
       if (wasIdle && (isPending || isBefore))
       {
         EnqueueDOMEvent(event_names::TransitionRun, intervalStart, EffectTimeAtStart());

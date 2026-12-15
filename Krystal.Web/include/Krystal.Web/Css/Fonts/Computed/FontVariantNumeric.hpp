@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
 namespace krys::web::css::specified
@@ -38,9 +38,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'font-variant-numeric'> = normal | [ <numeric-figure-values> || <numeric-spacing-values> ||
-  // <numeric-fraction-values> || ordinal || slashed-zero ]
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-numeric
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-numeric
   struct FontVariantNumeric
   {
     using Platform = web::FontVariantNumericValues;
@@ -151,6 +149,9 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::FontVariantNumeric operator()(const specified::FontVariantNumeric &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::FontVariantNumeric)
+  template <>
+  struct Shape<computed::FontVariantNumeric> : VariantShape
+  {
+  };
+}

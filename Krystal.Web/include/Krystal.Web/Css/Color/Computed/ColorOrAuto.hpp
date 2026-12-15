@@ -27,8 +27,7 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
-#include "Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 
 namespace krys::web::css::lerp
@@ -39,15 +38,13 @@ namespace krys::web::css::lerp
 namespace krys::web::css::computed
 {
   /// @brief `accent-color`'s and `caret-color`'s value.
-  // auto | <color>
-  // https://drafts.csswg.org/css-ui-4/#propdef-accent-color
-  // https://drafts.csswg.org/css-ui-4/#propdef-caret-color
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-accent-color
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-caret-color
   struct ColorOrAuto : ValueOrKeyword<computed::Color, keywords::Auto>
   {
     using Base::Base;
 
     /// @brief The typed specified value it converts from.
-    using Specified = specified::ColorOrAuto;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {

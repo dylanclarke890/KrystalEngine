@@ -42,7 +42,7 @@ namespace krys::web::css::traits
       return !component ? Normal : component->index() == 0 ? Yes : No;
     };
     return krys::SwitchOn(
-      value.Value,
+      value,
       [&](const specified::FontVariantLigaturesKeywords &ligatures) -> Computed
       {
         return Computed::Platform {platform(ligatures.Get<specified::CommonLigValues>()),

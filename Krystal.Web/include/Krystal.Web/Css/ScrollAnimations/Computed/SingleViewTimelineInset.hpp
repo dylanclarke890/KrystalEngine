@@ -28,14 +28,14 @@
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrDefault.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToSpecified.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
@@ -45,7 +45,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <single-view-timeline-inset> = [ [ auto | <length-percentage> ]{1,2} ]
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset
   struct SingleViewTimelineInset
   {
     struct Length : computed::LengthPercentageOrKeyword<All, keywords::Auto>
@@ -75,18 +75,16 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD const Length &Start() const noexcept
     {
-      return css::get<0>(Value);
+      return css::GetPart<0>(Value);
     }
 
     KRYS_NODISCARD const Length &End() const noexcept
     {
-      return css::get<1>(Value);
+      return css::GetPart<1>(Value);
     }
 
     KRYS_NODISCARD bool operator==(const SingleViewTimelineInset &) const noexcept = default;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(SingleViewTimelineInset, Value);
 }
 
 namespace krys::web::css::traits
@@ -106,5 +104,15 @@ namespace krys::web::css
                         const StyleBuilderState &state) noexcept;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleViewTimelineInset::Length)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::SingleViewTimelineInset)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::SingleViewTimelineInset::Length> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::SingleViewTimelineInset> : TupleShape<&computed::SingleViewTimelineInset::Value>
+  {
+  };
+}

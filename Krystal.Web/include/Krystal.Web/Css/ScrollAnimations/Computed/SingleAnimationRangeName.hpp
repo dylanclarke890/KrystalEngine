@@ -38,13 +38,12 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
-  // <timeline-range-name> = cover | contain | entry | exit | entry-crossing | exit-crossing
-  // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-cover
-  // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-contain
-  // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-entry
-  // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-exit
-  // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-entry-crossing
-  // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-exit-crossing
+  /// @see https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-cover
+  /// @see https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-contain
+  /// @see https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-entry
+  /// @see https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-exit
+  /// @see https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-entry-crossing
+  /// @see https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-exit-crossing
 
   enum class SingleAnimationRangeName : uint8
   {

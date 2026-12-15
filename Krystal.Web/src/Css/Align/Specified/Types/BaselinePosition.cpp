@@ -1,7 +1,5 @@
 ﻿#include "Krystal.Web/Css/Align/Specified/Types/BaselinePosition.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
 
 namespace krys::web::css::traits
 {

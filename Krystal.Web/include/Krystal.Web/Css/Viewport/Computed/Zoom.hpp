@@ -24,12 +24,11 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'zoom'> = <number [0,∞]> | <percentage [0,∞]>
-  // https://drafts.csswg.org/css-viewport/#propdef-zoom
+  /// @see https://drafts.csswg.org/css-viewport/#propdef-zoom
   struct Zoom
   {
     using Representation = computed::NumberOrPercentageResolvedToNumber<NonNegative, NonNegative, float>;
@@ -74,7 +73,12 @@ namespace krys::web::css::computed
       return Value == other;
     }
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(Zoom, Value)
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::Zoom)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::Zoom> : TupleShape<&computed::Zoom::Value>
+  {
+  };
+}

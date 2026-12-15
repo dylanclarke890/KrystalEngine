@@ -369,16 +369,6 @@ namespace krys::web::css
     return _nonInheritedData->SurroundData->BorderImage->BorderImage;
   }
 
-  inline const computed::TransformOrigin &ComputedStyleBase::TransformOrigin() const noexcept
-  {
-    return _nonInheritedData->MiscData->Transform->Origin;
-  }
-
-  inline const computed::PerspectiveOrigin &ComputedStyleBase::PerspectiveOrigin() const noexcept
-  {
-    return _nonInheritedData->RareData->PerspectiveOrigin;
-  }
-
   inline computed::LineWidthBox ComputedStyleBase::BorderWidth() const noexcept
   {
     return {BorderTop().ComputedWidth(), BorderRight().ComputedWidth(), BorderBottom().ComputedWidth(),

@@ -27,13 +27,12 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/Filter.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
 namespace krys::web::css::parse_property
@@ -45,25 +44,8 @@ namespace krys::web::css::parse_property
                                                         const Document &document,
                                                         ComputedStyle &style) noexcept
   {
-    InputStream inputStream {string};
-    Tokenizer tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto range = tokenizer.Tokens();
-
-    // Handle leading whitespace.
-    range.DiscardWhitespace();
-
-    auto state = PropertyParserState {.Context = context};
-    auto filter = Parse<specified::Filter>(range, state);
+    auto filter = ParseString<specified::Filter>(string, context);
     if (!filter)
-    {
-      return {};
-    }
-
-    // Handle trailing whitespace.
-    range.DiscardWhitespace();
-
-    if (!range.IsAtEnd())
     {
       return {};
     }

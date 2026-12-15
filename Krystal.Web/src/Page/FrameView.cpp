@@ -344,7 +344,7 @@ namespace krys::web
     Region regionToUpdate;
     for (const auto *renderer : _viewportConstrainedObjects)
     {
-      if (!css::IsViewportConstrained(renderer->Style().Position()))
+      if (!css::computed::IsViewportConstrained(renderer->Style().Position()))
       {
         continue;
       }

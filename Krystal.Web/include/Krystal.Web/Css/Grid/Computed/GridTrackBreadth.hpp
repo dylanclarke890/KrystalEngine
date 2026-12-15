@@ -32,7 +32,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
@@ -62,8 +62,7 @@ namespace krys::web::css::computed
     }
   };
 
-  // <track-breadth> = <length-percentage [0,inf]> | <flex [0,inf]> | min-content | max-content | auto
-  // https://www.w3.org/TR/css-grid-1/#typedef-track-breadth
+  /// @see https://www.w3.org/TR/css-grid-1/#typedef-track-breadth
   class GridTrackBreadth
   {
   public:
@@ -196,7 +195,14 @@ namespace krys::web::css::traits
                                                          const computed::GridTrackBreadth &,
                                                          const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackBreadthLength)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackBreadth)
+  template <>
+  struct Shape<computed::GridTrackBreadthLength> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::GridTrackBreadth> : VariantShape
+  {
+  };
+}

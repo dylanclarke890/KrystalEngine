@@ -25,12 +25,12 @@
 #include "Krystal.Web/Css/Rhythm/RhythmParsing.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Rhythm/Specified/BlockStepSize.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::parse_property
@@ -38,15 +38,15 @@ namespace krys::web::css::parse_property
   bool ConsumeBlockStepShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                  ShorthandResult &result) noexcept
   {
-    // https://drafts.csswg.org/css-rhythm/#block-step
-    Maybe<specified::LengthOrNone> size;
+    // @see https://drafts.csswg.org/css-rhythm/#block-step
+    Maybe<specified::BlockStepSize> size;
     Maybe<Property> insert;
     Maybe<Property> align;
     Maybe<Property> round;
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 4uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
-      if (!size && (size = Parse<specified::LengthOrNone>(tokens, state)))
+      if (!size && (size = Parse<specified::BlockStepSize>(tokens, state)))
       {
         continue;
       }

@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Maths/TimingFunction.hpp"
-#include "Krystal.Web/Css/Easing/Specified/CubicBezierEasingFunction.hpp"
+#include "Krystal.Web/Css/Easing/Specified/Types/CubicBezierEasingFunction.hpp"
 
 namespace krys::web::css
 {

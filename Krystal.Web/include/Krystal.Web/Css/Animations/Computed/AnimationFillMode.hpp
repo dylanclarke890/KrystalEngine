@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether an animation's values apply before it starts and after it ends.
-  // <single-animation-fill-mode> = none | forwards | backwards | both
-  // https://drafts.csswg.org/css-animations-1/#propdef-animation-fill-mode
+  /// @see https://drafts.csswg.org/css-animations-1/#propdef-animation-fill-mode
   enum class AnimationFillMode : uint8
   {
     None,

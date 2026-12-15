@@ -5,7 +5,8 @@ namespace krys::web::css
   // The fixed ratios between units.
 
   // A CSS inch is always 96 CSS pixels, whatever the device: a high-density screen scales the CSS pixel,
-  // which the absolute units follow. https://drafts.csswg.org/css-values-4/#absolute-lengths
+  // which the absolute units follow.
+  // @see https://drafts.csswg.org/css-values-4/#absolute-lengths
   constexpr double pxPerInch = 96;
   constexpr double ptsPerInch = 72;
   constexpr double picasPerInch = 6;
@@ -17,12 +18,12 @@ namespace krys::web::css
   constexpr double pxPerQ = pxPerInch / qPerInch;
   constexpr double pxPerPt = pxPerInch / ptsPerInch;
   constexpr double pxPerPc = pxPerInch / picasPerInch;
-  // https://drafts.csswg.org/css-values-4/#resolution
+  /// @see https://drafts.csswg.org/css-values-4/#resolution
   constexpr double dppxPerX = 1.0;
   constexpr double dppxPerDpi = 1.0 / pxPerInch;
   constexpr double dppxPerDpcm = cmPerInch / pxPerInch;
-  // https://drafts.csswg.org/css-values-4/#time
+  /// @see https://drafts.csswg.org/css-values-4/#time
   constexpr double secsPerMs = 1.0 / 1000.0;
-  // https://drafts.csswg.org/css-values-4/#frequency
+  /// @see https://drafts.csswg.org/css-values-4/#frequency
   constexpr double hertzPerKilohertz = 1000.0;
 }

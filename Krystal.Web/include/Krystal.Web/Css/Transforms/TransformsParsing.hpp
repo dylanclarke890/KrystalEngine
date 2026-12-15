@@ -48,17 +48,5 @@ namespace krys::web::css
     /// parse or its lengths need a style to resolve (`em`, viewport units, ...).
     KRYS_NODISCARD Maybe<computed::Transform> ParseTransformRaw(const CSSOMString &string,
                                                                 const ParserContext &context) noexcept;
-
-    /// @brief Parses the `transform-origin` shorthand into its longhands.
-    // https://drafts.csswg.org/css-transforms-1/#propdef-transform-origin
-    KRYS_NODISCARD bool ConsumeTransformOriginShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                        const PropertyShorthand &shorthand,
-                                                        ShorthandResult &result) noexcept;
-
-    /// @brief Parses the `perspective-origin` shorthand into its longhands.
-    // https://drafts.csswg.org/css-transforms-2/#propdef-perspective-origin
-    KRYS_NODISCARD bool ConsumePerspectiveOriginShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                          const PropertyShorthand &shorthand,
-                                                          ShorthandResult &result) noexcept;
   }
 }

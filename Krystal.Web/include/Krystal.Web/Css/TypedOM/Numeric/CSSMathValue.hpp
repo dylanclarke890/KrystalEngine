@@ -57,7 +57,7 @@ namespace krys::web
   template <typename T>
   bool CSSMathValue::EqualsImpl(const CSSNumericValue &other) const noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#equal-numeric-value
+    // @see https://drafts.css-houdini.org/css-typed-om/#equal-numeric-value
     auto *otherT = DynamicDowncast<T>(other);
     if (!otherT)
     {

@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
-#include "Krystal.Web/Css/Color/Specified/ContrastColorResolver.hpp"
+#include "Krystal.Web/Css/Color/Specified/Internals/ContrastColorResolver.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
@@ -255,7 +255,7 @@ namespace krys::web
       style.SetUsedAppearance(css::computed::Appearance::None);
     }
 
-    if (!css::IsNativeAppearance(style.UsedAppearance()))
+    if (!css::computed::IsNativeAppearance(style.UsedAppearance()))
     {
       return;
     }
@@ -1141,7 +1141,7 @@ namespace krys::web
 
   bool RenderTheme::SupportsFocusRing(const RenderElement &, const css::ComputedStyle &style) const noexcept
   {
-    return css::IsNativeAppearance(style.UsedAppearance())
+    return css::computed::IsNativeAppearance(style.UsedAppearance())
            && style.UsedAppearance() != css::computed::Appearance::TextField
            && style.UsedAppearance() != css::computed::Appearance::TextArea
            && style.UsedAppearance() != css::computed::Appearance::MenulistButton

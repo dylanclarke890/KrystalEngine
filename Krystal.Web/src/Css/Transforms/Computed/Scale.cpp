@@ -28,8 +28,8 @@
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Scale.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 
 namespace krys::web::css::computed
 {
@@ -76,9 +76,9 @@ namespace krys::web::css::traits
       value, [](keywords::None keyword) -> Scale { return keyword; },
       [&](const ScaleFactor &factor) { return scaling(factor, factor, nullptr); },
       [&](const SpaceSeparated<Tuple<ScaleFactor, ScaleFactor>> &factors)
-      { return scaling(get<0>(factors), get<1>(factors), nullptr); },
+      { return scaling(GetPart<0>(factors), GetPart<1>(factors), nullptr); },
       [&](const SpaceSeparated<Tuple<ScaleFactor, ScaleFactor, ScaleFactor>> &factors)
-      { return scaling(get<0>(factors), get<1>(factors), &get<2>(factors)); });
+      { return scaling(GetPart<0>(factors), GetPart<1>(factors), &GetPart<2>(factors)); });
   }
 
   computed::Scale Blend<computed::Scale>::operator()(const computed::Scale &from, const computed::Scale &to,

@@ -28,9 +28,6 @@
 
 namespace krys::web::css::computed
 {
-  // <'perspective-origin'> = <position>
-  // https://www.w3.org/TR/css-transforms-2/#propdef-perspective-origin
+  /// @see https://drafts.csswg.org/css-transforms-2/#propdef-perspective-origin
   using PerspectiveOrigin = computed::Position;
-  using PerspectiveOriginX = computed::PositionX;
-  using PerspectiveOriginY = computed::PositionY;
 }

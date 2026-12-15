@@ -31,10 +31,10 @@
 #include "Krystal.Web/Css/Values/Generic/SharedFixedList.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToSpecified.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 namespace krys::web::css
@@ -50,8 +50,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <cursor-image> = [ <url> | <url-set> ] <number>{2}?
-  // https://drafts.csswg.org/css-ui-4/#typedef-cursor-cursor-image
+  /// @see https://drafts.csswg.org/css-ui-4/#typedef-cursor-cursor-image
   struct CursorImage
   {
     Ref<StyleImage> Image;
@@ -62,8 +61,7 @@ namespace krys::web::css::computed
 
   using CursorImageList = CommaSeparated<SharedFixedList<CursorImage>>;
 
-  // <'cursor'> = <cursor-image>#? <cursor-predefined>
-  // https://drafts.csswg.org/css-ui-4/#propdef-cursor
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-cursor
   struct Cursor
   {
     using ImagesType = Maybe<CursorImageList>;
@@ -92,19 +90,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const Cursor &) const noexcept = default;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Cursor &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Images;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Predefined;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -125,6 +110,9 @@ namespace krys::web::css::traits
   {
     void operator()(StringBuilder &, const computed::CursorImage &, const ComputedStyle &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Cursor, 2)
+  template <>
+  struct Shape<computed::Cursor> : TupleShape<&computed::Cursor::Images, &computed::Cursor::Predefined>
+  {
+  };
+}

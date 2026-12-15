@@ -55,13 +55,13 @@ namespace krys::web::css::used
   KRYS_NODISCARD ContentPosition PositionInContext(KeywordId keyword,
                                                    const ContentAlignmentContext &context) noexcept;
 
+  /// @brief How a box's content is aligned in one axis, as `align-content` or `justify-content` gives it: a
+  /// position, a distribution of the free space, and what happens when it overflows.
   class ContentAlignment
   {
   public:
     constexpr ContentAlignment() noexcept = default;
 
-    // Style data for Content-Distribution properties: align-content, justify-content.
-    // <content-distribution> || [ <overflow-position>? && <content-position> ]
     constexpr ContentAlignment(ContentPosition position,
                                ContentDistribution distribution = ContentDistribution::Default,
                                OverflowAlignment overflow = OverflowAlignment::Default) noexcept

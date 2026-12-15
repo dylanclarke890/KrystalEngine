@@ -26,8 +26,8 @@
 
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
@@ -60,7 +60,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const TwoComponentPositionHorizontal &) const noexcept = default;
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(TwoComponentPositionHorizontal, Offset)
 
   struct TwoComponentPositionVertical
   {
@@ -68,7 +67,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const TwoComponentPositionVertical &) const noexcept = default;
   };
-  KRYS_DEFINE_TYPE_WRAPPER_GET(TwoComponentPositionVertical, Offset)
 
   /// @brief A computed `<position>`: a horizontal and a vertical length-percentage.
   struct Position
@@ -109,19 +107,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const Position &) const noexcept = default;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Position &position) noexcept
-  {
-    if constexpr (!I)
-    {
-      return position.X;
-    }
-    else if constexpr (I == 1)
-    {
-      return position.Y;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -192,27 +177,42 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::PositionY operator()(const specified::PositionY &,
                                                   const StyleBuilderState &) noexcept;
   };
-}
 
-namespace krys::web::css::traits
-{
   template <>
   struct ToUsed<computed::Position, PointF>
   {
     KRYS_NODISCARD PointF operator()(const computed::Position &, SizeF, ZoomFactor) noexcept;
   };
-}
 
-namespace krys::web::css::traits
-{
   template <>
   struct Serialise<computed::Position> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionX)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionY)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::TwoComponentPositionHorizontal)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::TwoComponentPositionVertical)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Position, 2)
+  template <>
+  struct Shape<computed::PositionX> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::PositionY> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::TwoComponentPositionHorizontal>
+      : TupleShape<&computed::TwoComponentPositionHorizontal::Offset>
+  {
+  };
+
+  template <>
+  struct Shape<computed::TwoComponentPositionVertical>
+      : TupleShape<&computed::TwoComponentPositionVertical::Offset>
+  {
+  };
+
+  template <>
+  struct Shape<computed::Position> : TupleShape<&computed::Position::X, &computed::Position::Y>
+  {
+  };
+}

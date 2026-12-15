@@ -115,7 +115,7 @@ namespace krys::web::css
 
     keyframeEffectStack.ClearInvalidCSSAnimationNames();
 
-    // https://www.w3.org/TR/css-animations-1/#animations
+    // @see https://www.w3.org/TR/css-animations-1/#animations
     // The same @keyframes rule name may be repeated within an animation-name. Changes to the animation-name
     // update existing animations by iterating over the new list of animations from last to first, and, for
     // each animation, finding the last matching animation in the list of existing animations. If a match is

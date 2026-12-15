@@ -25,13 +25,12 @@
 #pragma once
 
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationIterationCount.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::computed
 {
-  // <single-animation-iteration-count> = infinite | <number [0,∞]>
-  // https://www.w3.org/TR/css-animations-1/#typedef-single-animation-iteration-count
+  /// @see https://www.w3.org/TR/css-animations-1/#typedef-single-animation-iteration-count
   struct SingleAnimationIterationCount : ValueOrKeyword<computed::Number<NonNegative>, keywords::Infinite>
   {
     using Base::Base;

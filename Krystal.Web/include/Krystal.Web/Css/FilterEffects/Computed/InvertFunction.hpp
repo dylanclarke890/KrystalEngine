@@ -40,7 +40,7 @@ namespace krys::web
 {
   namespace css::specified
   {
-    struct Invert;
+    struct InvertFunction;
   }
 }
 
@@ -49,8 +49,8 @@ namespace krys::web::css
   struct FilterValue;
   class StyleBuilderState;
 
-  KRYS_NODISCARD specified::Invert ToSpecifiedInvert(const krys::FilterFunction &) noexcept;
+  KRYS_NODISCARD specified::InvertFunction ToSpecifiedInvert(const krys::FilterFunction &) noexcept;
 
-  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Invert &,
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::InvertFunction &,
                                                          const StyleBuilderState &) noexcept;
 }

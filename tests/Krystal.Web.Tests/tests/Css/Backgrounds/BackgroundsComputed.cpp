@@ -3,8 +3,8 @@
 #include "Krystal.Web/Css/Backgrounds/Computed/BackgroundLayers.hpp"
 #include "Krystal.Web/Css/Backgrounds/Computed/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::tests
@@ -34,6 +34,19 @@ namespace krys::web::css::tests
       CHECK(css::CanBlend(
         ConvertFirstItem<css::computed::BackgroundSize, PropertyId::BackgroundSize>(u8"10px 20px"), both));
       CHECK_FALSE(css::CanBlend(size, cover));
+    }
+
+    SECTION("background-clip")
+    {
+      using css::computed::FillBox;
+      CHECK(ConvertFirstItem<FillBox, PropertyId::BackgroundClip>(u8"content-box") == FillBox::ContentBox);
+      CHECK(ConvertFirstItem<FillBox, PropertyId::BackgroundClip>(u8"border-area") == FillBox::BorderArea);
+      CHECK(ConvertFirstItem<FillBox, PropertyId::BackgroundClip>(u8"text") == FillBox::Text);
+
+      auto both = ConvertFirstItem<FillBox, PropertyId::BackgroundClip>(u8"text border-area");
+      CHECK(both == FillBox::BorderAreaText);
+      CHECK(Serialised(both) == "border-area text");
+      CHECK(css::computed::ClipsToText(both));
     }
 
     SECTION("background-repeat")

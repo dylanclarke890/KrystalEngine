@@ -38,7 +38,7 @@
 #include "Krystal.Web/Css/FilterEffects/Computed/OpacityFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/SaturateFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/SepiaFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
@@ -278,15 +278,17 @@ namespace krys::web::css::traits
       [&](const computed::FilterReference &reference) -> specified::FilterData
       {
         return specified::FilterData {
-          specified::FilterReference {css::ToSpecifiedFilterReference(reference, style)}};
+          Indirect<specified::FilterReference> {css::ToSpecifiedFilterReference(reference, style)}};
       });
   }
 
   computed::FilterValue ToComputed<computed::FilterValue>::operator()(const specified::FilterData &value,
                                                                       const StyleBuilderState &state) noexcept
   {
-    return krys::SwitchOn(value, [&](const auto &function) -> computed::FilterValue
-                          { return css::CreateFilterValue(function, state); });
+    return krys::SwitchOn(
+      value, [&](const Indirect<specified::FilterReference> &reference) -> computed::FilterValue
+      { return css::CreateFilterValue(*reference, state); },
+      [&](const auto &function) -> computed::FilterValue { return css::CreateFilterValue(function, state); });
   }
 
   specified::Filter ToSpecified<specified::Filter>::operator()(const computed::Filter &value,
@@ -325,7 +327,7 @@ namespace krys::web::css::traits
     css::Serialise(builder, css::ToSpecified<specified::Filter>(value, style));
   }
 
-  // https://drafts.csswg.org/filter-effects-1/#interpolation-of-filters
+  /// @see https://drafts.csswg.org/filter-effects-1/#interpolation-of-filters
   bool Blend<computed::Filter>::CanBlend(const computed::Filter &from, const computed::Filter &to,
                                          const BlendingContext &context) noexcept
   {

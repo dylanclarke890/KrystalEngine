@@ -3,8 +3,8 @@
 #include "Krystal.Web/Css/Display/Computed/Display.hpp"
 #include "Krystal.Web/Css/Display/Computed/Order.hpp"
 #include "Krystal.Web/Css/Display/Computed/Visibility.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
@@ -55,20 +55,25 @@ namespace krys::web::css::tests
   TEST_CASE("visibility: blending", "[Style][Values][Display]")
   {
     using css::computed::Visibility;
-    CHECK(css::CanBlend(Visibility::Hidden, Visibility::Visible));
-    CHECK_FALSE(css::CanBlend(Visibility::Hidden, Visibility::Collapse));
+    CHECK(css::CanBlend(computed::Visibility::Hidden, computed::Visibility::Visible));
+    CHECK_FALSE(css::CanBlend(computed::Visibility::Hidden, computed::Visibility::Collapse));
 
     // Visible everywhere between the ends.
-    CHECK(css::Blend(Visibility::Hidden, Visibility::Visible, BlendingContext {0}) == Visibility::Hidden);
-    CHECK(css::Blend(Visibility::Hidden, Visibility::Visible, BlendingContext {0.1}) == Visibility::Visible);
-    CHECK(css::Blend(Visibility::Visible, Visibility::Collapse, BlendingContext {0.9})
-          == Visibility::Visible);
-    CHECK(css::Blend(Visibility::Visible, Visibility::Collapse, BlendingContext {1}) == Visibility::Collapse);
+    CHECK(css::Blend(computed::Visibility::Hidden, computed::Visibility::Visible, BlendingContext {0})
+          == computed::Visibility::Hidden);
+    CHECK(css::Blend(computed::Visibility::Hidden, computed::Visibility::Visible, BlendingContext {0.1})
+          == computed::Visibility::Visible);
+    CHECK(css::Blend(computed::Visibility::Visible, computed::Visibility::Collapse, BlendingContext {0.9})
+          == computed::Visibility::Visible);
+    CHECK(css::Blend(computed::Visibility::Visible, computed::Visibility::Collapse, BlendingContext {1})
+          == computed::Visibility::Collapse);
 
     // Neither is visible: a swap halfway.
-    CHECK(css::Blend(Visibility::Hidden, Visibility::Collapse, BlendingContext {0.4, true})
-          == Visibility::Hidden);
-    CHECK(css::Blend(Visibility::Hidden, Visibility::Collapse, BlendingContext {0.6, true})
-          == Visibility::Collapse);
+    CHECK(
+      css::Blend(computed::Visibility::Hidden, computed::Visibility::Collapse, BlendingContext {0.4, true})
+      == computed::Visibility::Hidden);
+    CHECK(
+      css::Blend(computed::Visibility::Hidden, computed::Visibility::Collapse, BlendingContext {0.6, true})
+      == computed::Visibility::Collapse);
   }
 }

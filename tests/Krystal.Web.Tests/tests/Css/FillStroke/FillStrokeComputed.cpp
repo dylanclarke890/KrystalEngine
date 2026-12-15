@@ -4,11 +4,13 @@
 #include "Krystal.Web/Css/FillStroke/Computed/StrokeDashoffset.hpp"
 #include "Krystal.Web/Css/FillStroke/Computed/StrokeMiterlimit.hpp"
 #include "Krystal.Web/Css/FillStroke/Computed/StrokeWidth.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/SVGPaint.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNoneConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::tests
@@ -44,5 +46,52 @@ namespace krys::web::css::tests
     CHECK(Serialised(Convert<css::computed::StrokeDashoffset, PropertyId::StrokeDashoffset>(u8"5")) == "5px");
     CHECK(Serialised(Convert<css::computed::StrokeDashoffset, PropertyId::StrokeDashoffset>(u8"10%"))
           == "10%");
+  }
+
+  namespace
+  {
+    KRYS_NODISCARD css::computed::SVGPaint ConvertSVGPaint(BuilderFixture &fixture,
+                                                           utf8_stringview value) noexcept
+    {
+      return fixture.Convert<css::computed::SVGPaint, PropertyId::Fill>(value);
+    }
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Style SVG paint", "[Style][Values][SVG]")
+  {
+    CHECK(ConvertSVGPaint(*this, u8"none").IsNone());
+
+    auto red = ConvertSVGPaint(*this, u8"red");
+    REQUIRE(red.IsColor());
+    CHECK(Serialised(red) == "rgb(255, 0, 0)");
+    CHECK_FALSE(ContainsCurrentColor(red));
+
+    auto current = ConvertSVGPaint(*this, u8"currentcolor");
+    CHECK(ContainsCurrentColor(current));
+    CHECK(Style.DisallowsInheritanceFastPath());
+
+    auto url = ConvertSVGPaint(*this, u8"url(#gradient)");
+    CHECK(url.IsUrl());
+    CHECK(url.HasUrl());
+    CHECK_FALSE(url.HasColor());
+
+    auto urlNone = ConvertSVGPaint(*this, u8"url(#gradient) none");
+    CHECK(urlNone.IsUrlNone());
+
+    auto urlColor = ConvertSVGPaint(*this, u8"url(#gradient) blue");
+    REQUIRE(urlColor.IsUrlColor());
+    CHECK(Serialised(*urlColor.TryAnyColor()) == "rgb(0, 0, 255)");
+
+    SECTION("blending")
+    {
+      auto blue = ConvertSVGPaint(*this, u8"blue");
+      CHECK(css::CanBlend(red, blue));
+      CHECK(Serialised(css::Blend(red, blue, css::lerp::Context {Style, Style, 0.5})) == "rgb(128, 0, 128)");
+      CHECK_FALSE(css::CanBlend(red, url));
+      // Only colours compare for blending; everything else of the same type is equal.
+      CHECK(css::EqualsForBlending(url, ConvertSVGPaint(*this, u8"url(#other)"),
+                                   css::lerp::Context {Style, Style}));
+      CHECK_FALSE(css::EqualsForBlending(red, url, css::lerp::Context {Style, Style}));
+    }
   }
 }

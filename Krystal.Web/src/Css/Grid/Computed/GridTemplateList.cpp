@@ -30,8 +30,8 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 
 namespace krys::web::css::computed
 {
@@ -181,7 +181,7 @@ namespace krys::web::css::traits
 
     auto toTrackList = [&](const specified::GridTrackList &items, bool isSubgrid) -> GridTrackList
     {
-      // https://drafts.csswg.org/css-grid-2/#computed-tracks
+      // @see https://drafts.csswg.org/css-grid-2/#computed-tracks
       // The computed track list of a non-subgrid axis is a list alternating between line name sets
       // and track sections, with the first and last items being line name sets.
       auto ensureLineNames = [&](auto &list)
@@ -230,9 +230,9 @@ namespace krys::web::css::traits
           [&](const specified::GridRepeatFunction &repeat)
           {
             ensureLineNames(trackList);
-            auto tracks = toRepeatList(get<1>(repeat.Parameters));
+            auto tracks = toRepeatList(GetPart<1>(repeat.Parameters));
             krys::SwitchOn(
-              get<0>(repeat.Parameters),
+              GetPart<0>(repeat.Parameters),
               [&](keywords::AutoFill)
               {
                 trackList.emplace_back(computed::GridTrackEntryAutoRepeat {
@@ -261,7 +261,7 @@ namespace krys::web::css::traits
       value, [](keywords::None keyword) -> computed::GridTemplateList { return keyword; },
       [&](keywords::Subgrid) -> computed::GridTemplateList { return {toTrackList({}, true)}; },
       [&](const specified::GridSubgrid &subgrid) -> computed::GridTemplateList
-      { return {toTrackList(get<1>(subgrid), true)}; },
+      { return {toTrackList(GetPart<1>(subgrid), true)}; },
       [&](const specified::GridTrackList &tracks) -> computed::GridTemplateList
       { return {toTrackList(tracks, false)}; });
   }

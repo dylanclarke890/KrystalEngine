@@ -227,8 +227,7 @@ namespace krys::web
         return false;
       }
 
-      if (rendererForBackground->Style().BackgroundLayers().UsedFirst().GetClip()
-          == css::computed::FillBox::Text)
+      if (css::computed::ClipsToText(rendererForBackground->Style().BackgroundLayers().UsedFirst().GetClip()))
       {
         return false;
       }

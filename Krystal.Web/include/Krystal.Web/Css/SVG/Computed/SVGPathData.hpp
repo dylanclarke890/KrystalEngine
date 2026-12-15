@@ -31,7 +31,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Shapes/Computed/PathFunction.hpp"
+#include "Krystal.Web/Css/Shapes/Computed/Types/PathFunction.hpp"
 
 namespace krys::web::css::specified
 {
@@ -40,8 +40,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'d'> = none | <path()>
-  // https://svgwg.org/svg2-draft/paths.html#DProperty
+  /// @see https://svgwg.org/svg2-draft/paths.html#DProperty
   // NOTE: The type is `SVGPathData` as `D` is just a bit too opaque.
   struct SVGPathData
   {
@@ -112,6 +111,9 @@ namespace krys::web::css::traits
                                                     const computed::SVGPathData &,
                                                     const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGPathData)
+  template <>
+  struct Shape<computed::SVGPathData> : VariantShape
+  {
+  };
+}

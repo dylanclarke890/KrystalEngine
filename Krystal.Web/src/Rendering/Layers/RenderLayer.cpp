@@ -2905,7 +2905,7 @@ namespace krys::web
     UpdateTransform();
     UpdateFilterPaintingStrategy();
 
-    if (oldStyle && css::IsViewportConstrained(oldStyle->Position()) != IsViewportConstrained())
+    if (oldStyle && css::computed::IsViewportConstrained(oldStyle->Position()) != IsViewportConstrained())
     {
       DirtyAncestorChainHasViewportConstrainedDescendantStatus();
     }
@@ -5021,7 +5021,7 @@ namespace krys::web
       ClearClipRects();
     }
 
-    if (css::IsViewportConstrained(Renderer().Style().Position()))
+    if (css::computed::IsViewportConstrained(Renderer().Style().Position()))
     {
       flags.Add(UpdateLayerPositionsAfterScrollFlag::HasSeenViewportConstrainedAncestor);
     }

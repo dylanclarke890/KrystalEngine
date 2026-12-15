@@ -208,8 +208,9 @@ namespace krys::web::layout
         .Direction = directionalOverride ? style.GetWritingMode().BidiDirection() : text::TextDirection::LTR,
         .DirectionalOverride = directionalOverride,
         .XPos = contentLogicalLeft,
-        .TabSize = css::UsedTabSize(style.TabSize(), css::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
-                                    style.UsedZoomForLength()),
+        .TabSize =
+          css::UsedTabSize(style.TabSize(), css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+                           style.UsedZoomForLength()),
         .TextSpacingState = spacingState};
       width = fontCascade.Width(run);
     }

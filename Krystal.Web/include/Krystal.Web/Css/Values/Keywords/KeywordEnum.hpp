@@ -40,9 +40,9 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <tuple>
 
 /// @file
@@ -173,6 +173,48 @@ namespace krys::web::css
   }
 }
 
+namespace krys::web::css
+{
+  namespace detail
+  {
+    /// @brief Converts a specified keyword, another keyword enum, or a variant or wrapper of them, to the
+    /// enum @p T. They must all be in the enum's table. `ToComputed<T>` is this, unless an enum specialises
+    /// it to convert more, deriving from this.
+    template <IsEnum T>
+    struct ToComputedEnum
+    {
+      template <KeywordId C>
+      KRYS_NODISCARD T operator()(const Keyword<C> &keyword) noexcept
+      {
+        return FromKeyword<T>(keyword);
+      }
+
+      /// @brief Converts another keyword enum by its keyword, which must be in this enum's table.
+      template <KeywordEnum TValue>
+      requires(!SameType<TValue, T>)
+      KRYS_NODISCARD T operator()(TValue value) noexcept
+      {
+        auto converted = FromKeywordId<T>(ToKeywordId(value));
+        krys_debug_assert_msg(converted.has_value(), "The enum's EnumKeywords doesn't have this keyword");
+        return *converted;
+      }
+
+      template <VariantLike TValue>
+      KRYS_NODISCARD T operator()(const TValue &value) noexcept
+      {
+        return krys::SwitchOn(value, [](const auto &keyword) { return traits::ToComputed<T> {}(keyword); });
+      }
+
+      template <TupleLike TValue>
+      requires(PartCount<TValue> == 1uz)
+      KRYS_NODISCARD T operator()(const TValue &value) noexcept
+      {
+        return traits::ToComputed<T> {}(GetPart<0>(value));
+      }
+    };
+  }
+}
+
 namespace krys::web::css::traits
 {
   template <KeywordEnum T>
@@ -228,35 +270,7 @@ namespace krys::web::css::traits
   /// @brief Converts a specified keyword, another keyword enum, or a variant or wrapper of them. They must
   /// all be in the enum's table.
   template <IsEnum T>
-  struct ToComputed<T>
+  struct ToComputed<T> : css::detail::ToComputedEnum<T>
   {
-    template <KeywordId C>
-    KRYS_NODISCARD T operator()(const Keyword<C> &keyword) noexcept
-    {
-      return FromKeyword<T>(keyword);
-    }
-
-    /// @brief Converts another keyword enum by its keyword, which must be in this enum's table.
-    template <KeywordEnum TValue>
-    requires(!SameType<TValue, T>)
-    KRYS_NODISCARD T operator()(TValue value) noexcept
-    {
-      auto converted = FromKeywordId<T>(ToKeywordId(value));
-      krys_debug_assert_msg(converted.has_value(), "The enum's EnumKeywords doesn't have this keyword");
-      return *converted;
-    }
-
-    template <VariantLike TValue>
-    KRYS_NODISCARD T operator()(const TValue &value) noexcept
-    {
-      return krys::SwitchOn(value, [](const auto &keyword) { return ToComputed {}(keyword); });
-    }
-
-    template <TupleLike TValue>
-    requires(PartCount<TValue> == 1uz)
-    KRYS_NODISCARD T operator()(const TValue &value) noexcept
-    {
-      return (*this)(GetPart<0>(value));
-    }
   };
 }

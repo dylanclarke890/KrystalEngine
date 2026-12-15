@@ -34,7 +34,7 @@ namespace krys::web::css::traits
   {
     using computed::TextUnderlinePositionValue;
     return krys::SwitchOn(
-      value.Value, [](keywords::Auto) -> computed::TextUnderlinePosition { return keywords::Auto {}; },
+      value, [](keywords::Auto) -> computed::TextUnderlinePosition { return keywords::Auto {}; },
       [](const specified::TextUnderlinePositionKeywords &combination) -> computed::TextUnderlinePosition
       {
         computed::TextUnderlinePosition::Set result;

@@ -1,7 +1,8 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Css/Contain/Generic/ContentVisibility.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 
 namespace krys::web
@@ -11,15 +12,35 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
-  // <'content-visibility'> = visible | auto | hidden
-  // https://drafts.csswg.org/css-contain-2/#propdef-content-visibility
-  using ContentVisibility = css::ContentVisibility;
+  /// @brief Whether an element renders its contents: always, only when they're relevant to the user, or
+  /// never.
+  /// @see https://drafts.csswg.org/css-contain-2/#propdef-content-visibility
+  enum class ContentVisibility : uint8
+  {
+    Visible,
+    Auto,
+    Hidden,
+  };
+
+  consteval ContentVisibility MaxEnumValue(ContentVisibility) noexcept
+  {
+    return ContentVisibility::Hidden;
+  }
+
+  consteval auto EnumKeywords(ContentVisibility) noexcept
+  {
+    return KeywordTable<ContentVisibility>({
+      {ContentVisibility::Visible, KeywordId::Visible},
+      {ContentVisibility::Auto, KeywordId::Auto},
+      {ContentVisibility::Hidden, KeywordId::Hidden},
+    });
+  }
 }
 
 namespace krys::web::css::traits
 {
   /// @brief Discrete, except that `hidden` holds only at its own end.
-  // https://drafts.csswg.org/css-contain-3/#content-visibility-animation
+  /// @see https://drafts.csswg.org/css-contain-2/#content-visibility-animation
   template <>
   struct Blend<computed::ContentVisibility>
   {

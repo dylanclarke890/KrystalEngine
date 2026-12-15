@@ -1,10 +1,15 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Contain/Generic/ContainerType.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'container-type'> = normal | size | inline-size
-  // https://drafts.csswg.org/css-contain-3/#propdef-container-type
-  using ContainerType = css::ContainerType;
+  /// @grammar <'container-type'> = normal | [ [ size | inline-size ] || scroll-state ]
+  /// @see https://drafts.csswg.org/css-conditional-5/#propdef-container-type
+  // FIXME: Take `scroll-state`, alone or with a size.
+  struct ContainerType : OneOf<keywords::Normal, keywords::Size, keywords::InlineSize>
+  {
+    using OneOf::OneOf;
+  };
 }

@@ -9,9 +9,9 @@
 #include "Krystal.Web/Css/Sizing/Computed/MaximumSize.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/MinimumSize.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -131,8 +131,10 @@ namespace krys::web::css::tests
   {
     using css::computed::BoxSizing;
 
-    CHECK(Convert<BoxSizing, PropertyId::BoxSizing>(u8"border-box") == BoxSizing::BorderBox);
-    CHECK(css::FromKeywordId<BoxSizing>(css::ToKeywordId(BoxSizing::ContentBox)) == BoxSizing::ContentBox);
-    CHECK(Serialised(BoxSizing::BorderBox) == "border-box");
+    CHECK(Convert<computed::BoxSizing, PropertyId::BoxSizing>(u8"border-box")
+          == computed::BoxSizing::BorderBox);
+    CHECK(css::FromKeywordId<computed::BoxSizing>(css::ToKeywordId(computed::BoxSizing::ContentBox))
+          == computed::BoxSizing::ContentBox);
+    CHECK(Serialised(computed::BoxSizing::BorderBox) == "border-box");
   }
 }

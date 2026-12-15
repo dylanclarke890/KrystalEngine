@@ -411,7 +411,7 @@ namespace krys::web
     {
       auto result = transition.GetProperty().SwitchOn(
         [&](const css::keywords::All &)
-        { return transition.GetBehavior() == css::computed::TransitionBehavior::AllowDiscrete; },
+        { return transition.GetBehavior() == css::computed::SingleTransitionBehavior::AllowDiscrete; },
         [&](const css::keywords::None &) { return false; },
         [&](const css::computed::SingleTransitionProperty::UnknownProperty &) { return false; },
         [&](const css::computed::SingleTransitionProperty::SingleProperty &property)
@@ -419,7 +419,7 @@ namespace krys::web
           if (const auto *propertyId = std::get_if<css::PropertyId>(&property.Value);
               propertyId && *propertyId == css::PropertyId::Display)
           {
-            return transition.GetBehavior() == css::computed::TransitionBehavior::AllowDiscrete;
+            return transition.GetBehavior() == css::computed::SingleTransitionBehavior::AllowDiscrete;
           }
           return false;
         });

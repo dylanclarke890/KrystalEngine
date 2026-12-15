@@ -1,10 +1,10 @@
 ﻿#pragma once
 
 #include "Krystal.Web/Css/Values/Generic/SharedFixedList.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -13,8 +13,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'quote'> = auto | none | [ <string> <string> ]+
-  // https://www.w3.org/TR/css-content-3/#propdef-quotes
+  /// @see https://www.w3.org/TR/css-content-3/#propdef-quotes
   struct Quotes
   {
     using Data = SpaceSeparated<SharedFixedList<CSSOMString>>;
@@ -71,6 +70,9 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::Quotes operator()(const specified::Quotes &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Quotes)
+  template <>
+  struct Shape<computed::Quotes> : VariantShape
+  {
+  };
+}

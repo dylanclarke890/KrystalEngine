@@ -32,7 +32,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
 
 namespace krys::web::css
 {
@@ -44,18 +44,10 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief Parses the `container` shorthand into its longhands.
-    // <'container'> = <'container-name'> [ / <'container-type'> ]?
-    // https://drafts.csswg.org/css-contain-3/#propdef-container
+    /// @grammar <'container'> = <'container-name'> [ / <'container-type'> ]?
+    /// @see https://drafts.csswg.org/css-conditional-5/#propdef-container
     KRYS_NODISCARD bool ConsumeContainerShorthand(TokenRange &tokens, PropertyParserState &state,
                                                   const PropertyShorthand &shorthand,
                                                   ShorthandResult &result) noexcept;
   }
-}
-
-namespace krys::web::css::parse_property
-{
-  // <single-container-name> = <custom-ident excluding=none,and,or,not>
-  // https://drafts.csswg.org/css-conditional-5/#container-name
-  KRYS_NODISCARD Maybe<CustomIdentifier> ConsumeSingleContainerName(TokenRange &tokens,
-                                                                    PropertyParserState &state) noexcept;
 }

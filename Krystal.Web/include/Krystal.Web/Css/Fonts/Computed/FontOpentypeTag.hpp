@@ -31,8 +31,7 @@
 
 namespace krys::web::css::computed
 {
-  // <opentype-tag> = <string>
-  // https://drafts.csswg.org/css-fonts-4/#typedef-opentype-tag
+  /// @see https://drafts.csswg.org/css-fonts-4/#typedef-opentype-tag
   struct FontOpentypeTag
   {
     text::FontTag Value;

@@ -27,8 +27,8 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -44,8 +44,7 @@ namespace krys::web::css::computed
     Markers,
   };
 
-  // <'paint-order'> = normal | [ fill || stroke || markers ]
-  // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
+  /// @see https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
   // NOTE: A `css::SpaceSeparated<EnumSet<T>>` cannot be used here as the order of the
   // values is relevant to the interpretation and serialization.
   struct PaintOrder
@@ -167,6 +166,9 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::PaintOrder operator()(const specified::PaintOrder &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PaintOrder)
+  template <>
+  struct Shape<computed::PaintOrder> : VariantShape
+  {
+  };
+}

@@ -23,7 +23,7 @@ namespace krys::web::css::tests
     CHECK(ToNarrow(InitialValueTextForLonghand(PropertyId::BackgroundColor)) == "transparent");
     CHECK(ToNarrow(InitialValueTextForLonghand(PropertyId::Opacity)) == "1");
     CHECK(ToNarrow(InitialValueTextForLonghand(PropertyId::BorderImageSlice)) == "100%");
-    CHECK(ToNarrow(InitialValueTextForLonghand(PropertyId::TransformOriginX)) == "50%");
+    CHECK(ToNarrow(InitialValueTextForLonghand(PropertyId::BackgroundPositionX)) == "0%");
     CHECK(ToNarrow(InitialValueTextForLonghand(PropertyId::StrokeWidth)) == "1px");
     CHECK(ToNarrow(InitialValueTextForLonghand(PropertyId::TransitionDuration)) == "0s");
     CHECK(ToNarrow(InitialValueTextForLonghand(PropertyId::TabSize)) == "8");

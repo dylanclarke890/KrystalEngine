@@ -43,9 +43,9 @@
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorResolution.hpp"
-#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
-#include "Krystal.Web/Css/Scoping/ScopeIdentifier.hpp"
-#include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
+#include "Krystal.Web/Css/Shadow/Computed/ScopedName.hpp"
+#include "Krystal.Web/Css/Shadow/ScopeIdentifier.hpp"
+#include "Krystal.Web/Css/Shadow/ScopeOrdinal.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
@@ -360,7 +360,7 @@ namespace krys::web::css
 
     /// @brief Dereferences the tree-scoped name @p reference: calls @p function with the scope it's from,
     /// then with each scope of the hosts above, until it returns a truthy result.
-    /// @see https://drafts.csswg.org/css-scoping-1/#shadow-names
+    /// @see https://drafts.csswg.org/css-shadow-1/#shadow-names
     template <typename TFunction>
     KRYS_NODISCARD static auto ResolveTreeScopedReference(const Element &element,
                                                           const computed::ScopedName &reference,
@@ -451,7 +451,7 @@ namespace krys::web::css
   {
     using ReturnType = std::invoke_result_t<TFunction, const StyleScope &, const CSSOMStringAtom &>;
 
-    // https://drafts.csswg.org/css-scoping-1/#shadow-names
+    // @see https://drafts.csswg.org/css-shadow-1/#shadow-names
     // "Whenever a tree-scoped reference is dereferenced to find the CSS construct it is referencing, first
     // search only the tree-scoped names associated with the same root as the tree-scoped reference must be
     // searched."

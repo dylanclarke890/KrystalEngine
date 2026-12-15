@@ -1,10 +1,14 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/MathML/Generic/MathStyle.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'math-style'> = normal | compact
-  // https://w3c.github.io/mathml-core/#propdef-math-style
-  using MathStyle = css::MathStyle;
+  /// @grammar <'math-style'> = normal | compact
+  /// @see https://w3c.github.io/mathml-core/#propdef-math-style
+  struct MathStyle : OneOf<keywords::Normal, keywords::Compact>
+  {
+    using OneOf::OneOf;
+  };
 }

@@ -11,9 +11,9 @@
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::traits
 {
@@ -38,7 +38,7 @@ namespace krys::web::css::parse_property
     return krys::SwitchOn(
       size, [&](const specified::GridTrackBreadth &breadth) { return isFixed(breadth); },
       [&](const specified::GridTrackMinMax &minMax)
-      { return isFixed(get<0>(minMax.Parameters)) || isFixed(get<1>(minMax.Parameters)); },
+      { return isFixed(GetPart<0>(minMax.Parameters)) || isFixed(GetPart<1>(minMax.Parameters)); },
       [](const specified::GridTrackFitContent &) { return false; });
   }
 
@@ -57,7 +57,7 @@ namespace krys::web::css::parse_property
                               GridTrackListState &list) noexcept
   {
     TokenRange args = ConsumeFunction(tokens);
-    auto count = Parse<GridRepeatInteger, keywords::AutoFill, keywords::AutoFit>(args, state);
+    auto count = css::Parse<specified::GridRepeatCount>(args, state);
     if (!count || !ConsumeComma(args) || (isSubgrid && krys::HoldsAlternative<keywords::AutoFit>(*count)))
     {
       return null;
@@ -120,7 +120,7 @@ namespace krys::web::css::parse_property
         *count = GridRepeatInteger {GridRepeatInteger::Literal {maxRepetitions}};
       }
     }
-    return specified::GridRepeatFunction {.Parameters = {krys::move(*count), krys::move(items)}};
+    return specified::GridRepeatFunction {{{krys::move(*count), krys::move(items)}}};
   }
 
   /// @brief Consumes a `<track-list>` or `<auto-track-list>`.
@@ -230,7 +230,7 @@ namespace krys::web::css::traits
     }
 
     specified::GridLineNames lineNames;
-    while (auto name = parse_property::ConsumeGridLineName(copy, state))
+    while (auto name = css::Parse<specified::GridLineName>(copy, state))
     {
       lineNames.Names->push_back(krys::move(*name));
     }

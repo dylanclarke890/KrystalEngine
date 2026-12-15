@@ -24,12 +24,11 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumericVariant.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'offset-distance'> = <length-percentage>
-  // https://drafts.csswg.org/motion-1/#propdef-offset-distance
+  /// @see https://drafts.csswg.org/motion-1/#propdef-offset-distance
   using OffsetDistance = computed::LengthPercentage<>;
 }

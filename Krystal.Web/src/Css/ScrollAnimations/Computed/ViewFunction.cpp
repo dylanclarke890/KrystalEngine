@@ -24,19 +24,20 @@
 
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ViewFunction.hpp"
 
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageConversion.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
 
 namespace krys::web::css
 {
   computed::ViewFunction ToComputedViewFunction(const specified::ViewFunction &value,
                                                 const StyleBuilderState &state) noexcept
   {
-    const auto &axis = get<0>(value.Parameters);
-    const auto &insets = get<1>(value.Parameters);
+    const auto &parameters = value.Parameters;
+    auto axis = parameters ? parameters->Get<specified::ScrollTimelineAxis>() : null;
+    auto insets = parameters ? parameters->Get<specified::SingleViewTimelineInset>() : null;
     return computed::ViewFunction {computed::ViewFunctionParameters {
       .Axis = axis ? ToComputed<ScrollAxis>(*axis) : ScrollAxis::Block,
       .Insets =

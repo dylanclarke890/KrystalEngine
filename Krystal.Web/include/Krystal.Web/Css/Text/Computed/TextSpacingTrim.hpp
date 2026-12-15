@@ -25,14 +25,13 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'text-spacing-trim'> = space-all | normal | space-first | trim-start | trim-both | trim-all | auto
   // FIXME: Only `space-all`, `trim-all` and `auto` are currently supported.
-  // https://drafts.csswg.org/css-text-4/#propdef-text-spacing-trim
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-text-spacing-trim
   struct TextSpacingTrim
   {
     constexpr TextSpacingTrim(keywords::SpaceAll) noexcept : Value {web::TextSpacingTrim::TrimType::SpaceAll}
@@ -64,8 +63,12 @@ namespace krys::web::css::computed
 
     web::TextSpacingTrim::TrimType Value;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(TextSpacingTrim, Value);
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::TextSpacingTrim);
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::TextSpacingTrim> : TupleShape<&computed::TextSpacingTrim::Value>
+  {
+  };
+}

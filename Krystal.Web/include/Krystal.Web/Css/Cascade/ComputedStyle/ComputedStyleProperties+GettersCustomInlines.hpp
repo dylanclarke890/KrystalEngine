@@ -126,7 +126,7 @@ namespace krys::web::css
   inline computed::LineWidth ComputedStyleProperties::ColumnRuleWidth() const noexcept
   {
     // Computed value: 0 if `column-rule-style` is `none` or `hidden`.
-    // https://drafts.csswg.org/css-multicol-1/#crw
+    // @see https://drafts.csswg.org/css-multicol-1/#crw
     if (ColumnRuleStyle() <= computed::BorderStyle::Hidden)
     {
       return computed::LineWidth {0_css_px};

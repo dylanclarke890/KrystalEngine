@@ -35,45 +35,19 @@
 
 namespace krys::web::css::traits
 {
-  Maybe<specified::ClipPath> Parse<specified::ClipPath>::operator()(TokenRange &tokens,
-                                                                    PropertyParserState &state,
-                                                                    const NumberParsingOptions &) noexcept
+  Maybe<specified::ClipPath::ShapeAndBox>
+    Parse<specified::ClipPath::ShapeAndBox>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                        const NumberParsingOptions &options) noexcept
   {
-    if (parse_property::ConsumeIdent<KeywordId::None>(tokens))
-    {
-      return specified::ClipPath {keywords::None {}};
-    }
-
-    if (auto url = css::Parse<specified::Url>(tokens, state))
-    {
-      return specified::ClipPath {krys::move(*url)};
-    }
-
-    Maybe<specified::BasicShape> shape;
-    Maybe<specified::GeometryBox> box;
-    while (!tokens.IsAtEnd())
-    {
-      if (!shape && (shape = css::Parse<specified::BasicShape>(tokens, state)))
-      {
-        continue;
-      }
-      if (!box && (box = css::Parse<specified::GeometryBox>(tokens, state)))
-      {
-        continue;
-      }
-      break;
-    }
-    if (!shape && !box)
-    {
-      return null;
-    }
-
+    using ShapeAndBox = specified::ClipPath::ShapeAndBox;
+    auto value =
+      specified::detail::ParseAnyOf<ShapeAndBox, SpecializationBase<ShapeAndBox, specified::AnyOf>> {}(
+        tokens, state, options);
     // border-box is the default beside a shape.
-    if (shape && box && HoldsAlternative<keywords::BorderBox>(*box))
+    if (value && value->Shape() && value->Box() && HoldsAlternative<keywords::BorderBox>(*value->Box()))
     {
-      box = null;
+      return ShapeAndBox {value->Shape(), null};
     }
-    return specified::ClipPath {
-      specified::ClipPath::ShapeAndBox {.Shape = krys::move(shape), .Box = krys::move(box)}};
+    return value;
   }
 }

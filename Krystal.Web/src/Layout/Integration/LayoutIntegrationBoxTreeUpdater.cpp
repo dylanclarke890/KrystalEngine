@@ -278,7 +278,7 @@ namespace krys::web::layout_integration
 
       if (auto *renderLineBreak = DynamicDowncast<RenderLineBreak>(renderer))
       {
-        if (!css::IsOutOfFlow(styleToAdjust.Position()))
+        if (!css::computed::IsOutOfFlow(styleToAdjust.Position()))
         {
           // Force in-flow display value to inline (see webkit.org/b/223151).
           styleToAdjust.SetDisplay(css::computed::Display::Inline);
@@ -322,7 +322,7 @@ namespace krys::web::layout_integration
         canUseSimplifiedTextMeasuring =
           canUseSimpleFontCodePath
           && layout::TextUtil::CanUseSimplifiedTextMeasuring(
-            text, style.GetFontCascade(), css::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+            text, style.GetFontCascade(), css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
             firstLineStyle.get());
         textRenderer->SetCanUseSimplifiedTextMeasuring(*canUseSimplifiedTextMeasuring);
       }
@@ -488,7 +488,8 @@ namespace krys::web::layout_integration
       if (inlineTextBox.CanUseSimpleFontCodePath()
           && layout::TextUtil::CanUseSimplifiedTextMeasuring(
             inlineTextBox.Content(), rendererStyle.GetFontCascade(),
-            css::CollapsesWhiteSpace(rendererStyle.WhiteSpaceCollapse()), &rendererText.FirstLineStyle()))
+            css::computed::CollapsesWhiteSpace(rendererStyle.WhiteSpaceCollapse()),
+            &rendererText.FirstLineStyle()))
       {
         contentCharacteristic.Add(ContentCharacteristic::CanUseSimplifiedContentMeasuring);
       }
@@ -564,7 +565,7 @@ namespace krys::web::layout_integration
     }
     if (textRenderer.CanUseSimpleFontCodePath()
         && layout::TextUtil::CanUseSimplifiedTextMeasuring(
-          text, style.GetFontCascade(), css::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+          text, style.GetFontCascade(), css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
           &inlineTextBox.FirstLineStyle()))
     {
       contentCharacteristic.Add(ContentCharacteristic::CanUseSimplifiedContentMeasuring);

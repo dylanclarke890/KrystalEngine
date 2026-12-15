@@ -51,8 +51,7 @@ namespace krys::web::css::used
 namespace krys::web::css::computed
 {
   /// @brief The `align-self` of a box's children whose own is `auto`. In a byte.
-  // <'align-items'> = normal | stretch | <baseline-position> | <overflow-position>? <self-position>
-  // https://drafts.csswg.org/css-align/#propdef-align-items
+  /// @see https://drafts.csswg.org/css-align/#propdef-align-items
   struct AlignItems
   {
     /// @brief Which of the grammar's alternatives it is.

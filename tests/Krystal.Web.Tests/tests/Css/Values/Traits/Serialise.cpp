@@ -5,7 +5,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ChannelKeyword.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
@@ -65,12 +65,13 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(Alternatives {Ident(u8"a")}) == u8"a");
 
     // Function notation.
-    CHECK(SerialiseForTest(FunctionNotation<KeywordId::Calc, CustomIdentifier> {Ident(u8"x")})
+    CHECK(SerialiseForTest(computed::FunctionNotation<KeywordId::Calc, CustomIdentifier> {Ident(u8"x")})
           == u8"calc(x)");
-    CHECK(SerialiseForTest(
-            FunctionNotation<KeywordId::Calc, SpaceSeparated<Tuple<CustomIdentifier, CustomIdentifier>>> {
-              {Ident(u8"x"), Ident(u8"y")}})
-          == u8"calc(x y)");
+    CHECK(
+      SerialiseForTest(computed::FunctionNotation<KeywordId::Calc,
+                                                  SpaceSeparated<Tuple<CustomIdentifier, CustomIdentifier>>> {
+        {Ident(u8"x"), Ident(u8"y")}})
+      == u8"calc(x y)");
   }
 
   TEST_CASE("Serialise: coalescing tuples", "[CSS][Types]")

@@ -1,10 +1,11 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Box/Specified/VisualBox.hpp"
+#include "Krystal.Web/Css/Box/Specified/Types/VisualBox.hpp"
 
 namespace krys::web::css::specified
 {
   /// @brief An item of `background-origin`.
-  // https://drafts.csswg.org/css-backgrounds-3/#propdef-background-origin
+  /// @grammar <visual-box>
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#propdef-background-origin
   using BackgroundOrigin = VisualBox;
 }

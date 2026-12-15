@@ -29,8 +29,8 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 
 namespace krys::web::css::computed
 {
@@ -59,12 +59,12 @@ namespace krys::web::css
   computed::SingleViewTimelineInset ToComputedInsetItem(const css::specified::SingleViewTimelineInset &item,
                                                         const StyleBuilderState &state) noexcept
   {
-    auto start = ComputedViewTimelineInset(item.Start, state);
-    if (!item.End)
+    auto start = ComputedViewTimelineInset(item.Start(), state);
+    if (!item.End())
     {
       return start;
     }
-    return {krys::move(start), ComputedViewTimelineInset(*item.End, state)};
+    return {krys::move(start), ComputedViewTimelineInset(*item.End(), state)};
   }
 }
 

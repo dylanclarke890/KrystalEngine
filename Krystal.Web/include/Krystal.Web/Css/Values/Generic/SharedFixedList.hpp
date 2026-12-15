@@ -29,7 +29,7 @@
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Values/Traits/RangeLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/RangeLike.hpp"
 #include <cstddef>
 #include <initializer_list>
 #include <ranges>
@@ -119,5 +119,7 @@ namespace krys::web::css
   };
 
   template <typename T>
-  constexpr inline bool TreatAsRangeLike<SharedFixedList<T>> = true;
+  struct traits::Shape<SharedFixedList<T>> : traits::RangeShape
+  {
+  };
 }

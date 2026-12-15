@@ -24,8 +24,8 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::specified
 {
@@ -34,9 +34,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <paint> = none | <url>
   // NOTE: `context-fill` and `context-stroke` are not implemented.
-  // https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
+  /// @see https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
   struct SVGMarkerResource : ValueOrKeyword<computed::Url, keywords::None>
   {
     using Base::Base;

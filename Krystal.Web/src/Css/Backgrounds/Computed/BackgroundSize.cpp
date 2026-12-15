@@ -28,11 +28,11 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css
@@ -59,14 +59,12 @@ namespace krys::web::css::traits
                                                      const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](keywords::Cover) -> computed::BackgroundSize { return keywords::Cover {}; },
+      value, [](keywords::Cover) -> computed::BackgroundSize { return keywords::Cover {}; },
       [](keywords::Contain) -> computed::BackgroundSize { return keywords::Contain {}; },
       [&](const specified::BackgroundSizeLengths &lengths) -> computed::BackgroundSize
       {
-        auto height = lengths.Height ? ComputedBackgroundSizeLength(*lengths.Height, state)
-                                     : computed::BackgroundSizeLength {keywords::Auto {}};
-        return computed::BackgroundSize::LengthSize {ComputedBackgroundSizeLength(lengths.Width, state),
-                                                     krys::move(height)};
+        return computed::BackgroundSize::LengthSize {ComputedBackgroundSizeLength(lengths.Width(), state),
+                                                     ComputedBackgroundSizeLength(lengths.Height(), state)};
       });
   }
 
@@ -76,19 +74,8 @@ namespace krys::web::css::traits
     krys::SwitchOn(
       value, [&](const keywords::Cover &keyword) { css::Serialise(builder, keyword); },
       [&](const keywords::Contain &keyword) { css::Serialise(builder, keyword); },
-      [&](const computed::BackgroundSize::LengthSize &lengthSize)
-      {
-        // FIXME: This should probably serialize just the first value if the second is `auto` but this
-        // currently causes a WPT test to fail.
-        if (lengthSize->Width().IsAuto() && lengthSize->Height().IsAuto())
-        {
-          css::Serialise(builder, keywords::Auto {});
-        }
-        else
-        {
-          css::Serialise(builder, lengthSize);
-        }
-      });
+      // Both values, even when the height is `auto`.
+      [&](const computed::BackgroundSize::LengthSize &lengthSize) { css::Serialise(builder, lengthSize); });
   }
 
   bool Blend<computed::BackgroundSize>::CanBlend(const computed::BackgroundSize &a,

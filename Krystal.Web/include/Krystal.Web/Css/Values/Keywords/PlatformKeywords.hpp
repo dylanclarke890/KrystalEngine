@@ -214,13 +214,6 @@ namespace krys::web
       {StyleWritingMode::SidewaysRl, css::KeywordId::SidewaysRl},
       {StyleWritingMode::VerticalLr, css::KeywordId::VerticalLr},
       {StyleWritingMode::VerticalRl, css::KeywordId::VerticalRl},
-      // Also accepted, but not how it's written out.
-      {StyleWritingMode::HorizontalTb, css::KeywordId::Lr},
-      {StyleWritingMode::HorizontalTb, css::KeywordId::LrTb},
-      {StyleWritingMode::HorizontalTb, css::KeywordId::Rl},
-      {StyleWritingMode::HorizontalTb, css::KeywordId::RlTb},
-      {StyleWritingMode::VerticalRl, css::KeywordId::Tb},
-      {StyleWritingMode::VerticalRl, css::KeywordId::TbRl},
     });
   }
 

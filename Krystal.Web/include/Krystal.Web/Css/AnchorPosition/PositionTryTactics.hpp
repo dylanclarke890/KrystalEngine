@@ -35,7 +35,7 @@ namespace krys::web::css
 
   /// @brief The property that a declaration for @p property applies to once @p fallback's try tactics swap
   /// the box's sides and axes.
-  // https://drafts.csswg.org/css-anchor-position-1/#swap-due-to-a-try-tactic
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#swap-due-to-a-try-tactic
   KRYS_NODISCARD PropertyId ResolvePositionTryFallbackProperty(
     PropertyId property, WritingMode writingMode, const StyleBuilderPositionTryFallback &fallback) noexcept;
 

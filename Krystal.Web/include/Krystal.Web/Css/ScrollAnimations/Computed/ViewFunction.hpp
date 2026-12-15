@@ -26,8 +26,9 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
-#include "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInset.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/Types/ViewFunction.hpp"
+#include "Krystal.Web/Css/Values/Computed/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css
@@ -38,8 +39,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <view()> = view( [ <axis> || <'view-timeline-inset'> ]? )
-  // https://www.w3.org/TR/scroll-animations-1/#funcdef-view
+  /// @see https://www.w3.org/TR/scroll-animations-1/#funcdef-view
   struct ViewFunctionParameters
   {
     ScrollAxis Axis;

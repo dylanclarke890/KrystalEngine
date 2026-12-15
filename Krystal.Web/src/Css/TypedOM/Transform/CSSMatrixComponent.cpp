@@ -36,7 +36,7 @@ namespace krys::web
   Ref<CSSMatrixComponent> CSSMatrixComponent::Create(const DOMMatrixReadOnly &matrix,
                                                      CSSMatrixComponentOptions options) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-cssmatrixcomponent-cssmatrixcomponent
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-cssmatrixcomponent-cssmatrixcomponent
     // 1. Let this be a new CSSMatrixComponent object with its matrix internal slot set to matrix.
     // 2. If options was passed and has a is2D field, set this's is2D internal slot to the value of that
     // field.
@@ -96,7 +96,7 @@ namespace krys::web
 
   void CSSMatrixComponent::Serialise(StringBuilder &builder) const noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#serialize-a-cssmatrixcomponent
+    // @see https://drafts.css-houdini.org/css-typed-om/#serialize-a-cssmatrixcomponent
     // The matrix's serialisation, as a 2D one if this is 2D.
     const auto &m = *_matrix;
     if (Is2D())
@@ -113,7 +113,7 @@ namespace krys::web
 
   ExceptionOr<Ref<DOMMatrix>> CSSMatrixComponent::ToMatrix() const noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-csstransformcomponent-tomatrix
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-csstransformcomponent-tomatrix
     if (!Is2D())
     {
       return _matrix->CloneAsDOMMatrix();
@@ -134,11 +134,11 @@ namespace krys::web
     if (Is2D())
     {
       return css::specified::MatrixFunction {
-        {number(m.A()), number(m.B()), number(m.C()), number(m.D()), number(m.E()), number(m.F())}};
+        {{number(m.A()), number(m.B()), number(m.C()), number(m.D()), number(m.E()), number(m.F())}}};
     }
     return css::specified::Matrix3DFunction {
-      {number(m.M11()), number(m.M12()), number(m.M13()), number(m.M14()), number(m.M21()), number(m.M22()),
-       number(m.M23()), number(m.M24()), number(m.M31()), number(m.M32()), number(m.M33()), number(m.M34()),
-       number(m.M41()), number(m.M42()), number(m.M43()), number(m.M44())}};
+      {{number(m.M11()), number(m.M12()), number(m.M13()), number(m.M14()), number(m.M21()), number(m.M22()),
+        number(m.M23()), number(m.M24()), number(m.M31()), number(m.M32()), number(m.M33()), number(m.M34()),
+        number(m.M41()), number(m.M42()), number(m.M43()), number(m.M44())}}};
   }
 }

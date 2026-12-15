@@ -3,10 +3,12 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Core/Types/AggregateTuple.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 #include <cstddef>
 #include <tuple>
@@ -29,18 +31,38 @@ namespace krys::web::css::specified::detail
     return sizeof...(Ts);
   }
 
-  /// @brief Where a part @p T is parsed to when the parts come in any order: itself if it's a `Maybe` (a `?`
-  /// in the grammar, which can be missing), or else a `Maybe` of it, set once it's found.
+  namespace detail
+  {
+    template <typename T>
+    struct AnyOrderSlotOf
+    {
+      using Type = Maybe<T>;
+    };
+
+    template <OptionalLike T>
+    struct AnyOrderSlotOf<T>
+    {
+      using Type = Maybe<OptionalValueType<T>>;
+    };
+  }
+
+  /// @brief Where a part @p T is parsed to when the parts come in any order: a `Maybe` of what it holds if
+  /// it's optional-like (a `?` in the grammar, which can be missing, such as a `Maybe` or a `Markable`), or
+  /// else a `Maybe` of it, set once it's found.
   template <typename T>
-  using AnyOrderSlot = conditional_t<OptionalLike<T>, T, Maybe<T>>;
+  using AnyOrderSlot = typename detail::AnyOrderSlotOf<T>::Type;
 
   /// @brief The value of the slot @p slot that a part was parsed to.
   template <typename T>
   KRYS_NODISCARD constexpr T TakeFromSlot(AnyOrderSlot<T> &slot) noexcept
   {
-    if constexpr (OptionalLike<T>)
+    if constexpr (SameType<T, AnyOrderSlot<T>>)
     {
       return krys::move(slot);
+    }
+    else if constexpr (OptionalLike<T>)
+    {
+      return slot ? T {krys::move(*slot)} : T {};
     }
     else
     {
@@ -62,4 +84,45 @@ namespace krys::web::css::specified::detail
       return get<I>(value.Parts);
     }
   };
+}
+
+namespace krys::web::css::parse_property
+{
+  /// @brief Consumes one component of `A || B || ...` into the first of @p components that it matches and
+  /// that isn't set yet, for a shorthand that interleaves them with other longhands' values.
+  /// @return Whether one was consumed.
+  template <typename... Ts>
+  KRYS_NODISCARD bool ConsumeAnyOrderComponent(TokenRange &tokens, PropertyParserState &state,
+                                               Maybe<Ts> &...components) noexcept
+  {
+    bool consumed = false;
+    auto tryComponent = [&]<typename T>(Maybe<T> &component)
+    {
+      if (consumed || component)
+      {
+        return;
+      }
+      if (auto value = Parse<T>(tokens, state))
+      {
+        component = krys::move(*value);
+        consumed = true;
+      }
+    };
+    (tryComponent(components), ...);
+    return consumed;
+  }
+
+  /// @brief Consumes `A || B || ...` into @p components: each at most once, in any order.
+  /// @return Whether any was consumed.
+  template <typename... Ts>
+  KRYS_NODISCARD bool ConsumeAnyOrder(TokenRange &tokens, PropertyParserState &state,
+                                      Maybe<Ts> &...components) noexcept
+  {
+    bool consumedAny = false;
+    while (!tokens.IsAtEnd() && ConsumeAnyOrderComponent(tokens, state, components...))
+    {
+      consumedAny = true;
+    }
+    return consumedAny;
+  }
 }

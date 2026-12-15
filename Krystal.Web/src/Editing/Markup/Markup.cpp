@@ -1352,7 +1352,7 @@ namespace krys::web
       auto *container =
         VisiblePosition(CreateDeprecatedLegacyPosition(context.Start)).DeepEquivalent().GetContainerNode();
       return container && container->Renderer()
-             && css::PreservesNewlines(container->Renderer()->Style().WhiteSpaceCollapse());
+             && css::computed::PreservesNewlines(container->Renderer()->Style().WhiteSpaceCollapse());
     }
 
     List<Ref<Element>> CollectElementsToRemoveFromFragment(ContainerNode &container) noexcept

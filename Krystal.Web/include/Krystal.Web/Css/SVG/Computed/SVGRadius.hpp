@@ -24,12 +24,11 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumericVariant.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'r'> = <length-percentage [0,∞]>
-  // https://svgwg.org/svg2-draft/geometry.html#R
+  /// @see https://svgwg.org/svg2-draft/geometry.html#R
   using SVGRadius = computed::LengthPercentage<NonNegative>;
 }

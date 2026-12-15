@@ -36,23 +36,23 @@
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontSize.hpp"
 #include "Krystal.Web/Css/Lists/Computed/Counters.hpp"
-#include "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterIncrement.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterReset.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterSet.hpp"
+#include "Krystal.Web/Css/Lists/Specified/Types/CounterDirectives.hpp"
 #include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Properties/PropertySpecified.hpp"
 #include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrDefaultConversion.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNoneConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Viewport/Specified/Zoom.hpp"
 #include "Krystal.Web/Css/WritingModes/Specified/Direction.hpp"
 #include "Krystal.Web/Css/WritingModes/Specified/TextOrientation.hpp"
@@ -230,7 +230,7 @@ namespace krys::web::css
       [&](const computed::Zoom::Percentage::CSS &percentage) -> computed::Zoom
       { return ToComputed<computed::Zoom::Percentage>(percentage, builderState); });
     // FIXME: The spec says that zoom values of 0 should be treated as 1, not ignored entirely.
-    // https://drafts.csswg.org/css-viewport/#valdef-zoom-number
+    // @see https://drafts.csswg.org/css-viewport/#valdef-zoom-number
     if (!zoom.IsZero())
     {
       builderState.SetZoom(zoom);
@@ -241,7 +241,8 @@ namespace krys::web::css
     MaybeUpdateFontForLetterSpacingOrWordSpacing(StyleBuilderState &builderState,
                                                  const ComputedStyleDependencies &dependencies) noexcept
   {
-    // This is unfortunate. It's related to https://github.com/w3c/csswg-drafts/issues/5498.
+    // This is unfortunate.
+    // @see https://github.com/w3c/csswg-drafts/issues/5498
     //
     // From StyleBuilder's point of view, there's a dependency cycle:
     // letter-spacing accepts an arbitrary <length>, which must be resolved against a font, which must
@@ -280,7 +281,7 @@ namespace krys::web::css
   }
 
   inline void StyleBuilderCustom::ApplyValueWordSpacing(StyleBuilderState &builderState,
-                                                        const specified::TextSpacing &value) noexcept
+                                                        const specified::LetterOrWordSpacing &value) noexcept
   {
     MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, CollectDependencies(value));
     builderState.Style().SetWordSpacing(ToComputed<computed::WordSpacing>(value, builderState));
@@ -299,8 +300,9 @@ namespace krys::web::css
     builderState.SetFontDirty();
   }
 
-  inline void StyleBuilderCustom::ApplyValueLetterSpacing(StyleBuilderState &builderState,
-                                                          const specified::TextSpacing &value) noexcept
+  inline void
+    StyleBuilderCustom::ApplyValueLetterSpacing(StyleBuilderState &builderState,
+                                                const specified::LetterOrWordSpacing &value) noexcept
   {
     MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, CollectDependencies(value));
     builderState.Style().SetLetterSpacing(ToComputed<computed::LetterSpacing>(value, builderState));
@@ -451,7 +453,7 @@ namespace krys::web::css
       }
       else
       {
-        // https://drafts.csswg.org/css-lists-3/#propdef-counter-reset
+        // @see https://drafts.csswg.org/css-lists-3/#propdef-counter-reset
         // Only the last value of a counter is used.
         existing->Value = counterValue;
       }
@@ -585,7 +587,7 @@ namespace krys::web::css
     return 0.25f;
   }
 
-  // https://w3c.github.io/mathml-core/#the-math-script-level-property
+  /// @see https://w3c.github.io/mathml-core/#the-math-script-level-property
   inline float StyleBuilderCustom::DetermineMathDepthScale(StyleBuilderState &builderState) noexcept
   {
     // Step 1.

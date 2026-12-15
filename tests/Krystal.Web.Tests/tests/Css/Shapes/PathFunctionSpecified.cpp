@@ -1,8 +1,8 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Shapes/Specified/PathFunction.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Shapes/Specified/Types/PathFunction.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 
 namespace krys::web::css::tests
 {
@@ -24,8 +24,9 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(MakePath(u8"")) == u8"path(\"\")");
 
     // `nonzero` is the default, so it's omitted.
-    CHECK(SerialiseForTest(MakePath(u8"M 0 0", css::specified::FillRule::Nonzero)) == u8"path(\"M 0 0\")");
-    CHECK(SerialiseForTest(MakePath(u8"M 0 0", css::specified::FillRule::Evenodd))
+    CHECK(SerialiseForTest(MakePath(u8"M 0 0", css::specified::FillRule {css::keywords::Nonzero {}}))
+          == u8"path(\"M 0 0\")");
+    CHECK(SerialiseForTest(MakePath(u8"M 0 0", css::specified::FillRule {css::keywords::Evenodd {}}))
           == u8"path(evenodd, \"M 0 0\")");
   }
 
@@ -33,15 +34,16 @@ namespace krys::web::css::tests
   {
     CHECK(MakePath(u8"M 0 0 L 10 10") == MakePath(u8"M0,0L10,10"));
     CHECK(MakePath(u8"M 0 0 L 10 10") != MakePath(u8"M 0 0 L 10 11"));
-    CHECK(MakePath(u8"M 0 0") != MakePath(u8"M 0 0", css::specified::FillRule::Evenodd));
+    CHECK(MakePath(u8"M 0 0") != MakePath(u8"M 0 0", css::specified::FillRule {css::keywords::Evenodd {}}));
     // An explicit `nonzero` serialises the same as none, but is a different value.
-    CHECK(MakePath(u8"M 0 0") != MakePath(u8"M 0 0", css::specified::FillRule::Nonzero));
+    CHECK(MakePath(u8"M 0 0") != MakePath(u8"M 0 0", css::specified::FillRule {css::keywords::Nonzero {}}));
     // Relative and absolute commands are different paths, even if they draw the same thing.
     CHECK(MakePath(u8"M 0 0 L 10 10") != MakePath(u8"M 0 0 l 10 10"));
   }
 
   TEST_CASE("PathFunction(Dependencies)", "[CSS][Shapes][PathFunction]")
   {
-    CHECK(CollectDependencies(MakePath(u8"M 0 0", css::specified::FillRule::Evenodd)).Properties.empty());
+    CHECK(CollectDependencies(MakePath(u8"M 0 0", css::specified::FillRule {css::keywords::Evenodd {}}))
+            .Properties.empty());
   }
 }

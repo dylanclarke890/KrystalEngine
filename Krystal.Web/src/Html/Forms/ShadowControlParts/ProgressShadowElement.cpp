@@ -51,7 +51,7 @@ namespace krys::web::html
   {
     if (auto *progressRenderer = ProgressElement()->Renderer())
     {
-      return !css::IsNativeAppearance(progressRenderer->Style().UsedAppearance())
+      return !css::computed::IsNativeAppearance(progressRenderer->Style().UsedAppearance())
              && HTMLDivElement::RendererIsNeeded(style);
     }
     return false;
@@ -70,7 +70,7 @@ namespace krys::web::html
   {
     auto *progressRenderer = ProgressElement()->Renderer();
     return progressRenderer
-           && !css::IsNativeAppearance(progressRenderer->Style().UsedAppearance())
+           && !css::computed::IsNativeAppearance(progressRenderer->Style().UsedAppearance())
            // NOLINTNEXTLINE(bugprone-parent-virtual-call): as WebKit.
            && HTMLDivElement::RendererIsNeeded(style);
   }

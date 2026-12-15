@@ -29,11 +29,11 @@
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/MediaQueries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -87,7 +87,7 @@ namespace krys::web::css::cq
       // "If the query container does not have a principal box, or the principal box is not a layout
       // containment box, or the query container does not support container size queries on the relevant axes,
       // then the result of evaluating the size feature is unknown."
-      // https://drafts.csswg.org/css-contain-3/#size-container
+      // @see https://drafts.csswg.org/css-conditional-5/#size-container
       auto *renderer = DynamicDowncast<RenderBox>(context.Renderer.get());
       if (!renderer)
       {
@@ -290,7 +290,7 @@ namespace krys::web::css::cq
         return mq::ToEvaluationResult(customPropertyValue && *customPropertyValue == *resolvedFeatureValue);
       }
 
-      // https://drafts.csswg.org/css-conditional-5/#evaluate-a-style-range
+      /// @see https://drafts.csswg.org/css-conditional-5/#evaluate-a-style-range
       KRYS_NODISCARD mq::EvaluationResult
         EvaluateStyleRange(const mq::StyleRange &range,
                            const mq::FeatureEvaluationContext &context) const noexcept override

@@ -27,7 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
-#include "Krystal.Web/Css/Values/Traits/RangeLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/RangeLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include <cstddef>
 #include <memory>
@@ -94,7 +94,9 @@ namespace krys::web::css
   };
 
   template <typename TList, typename TDefaulter>
-  constexpr inline bool TreatAsRangeLike<ListOrDefault<TList, TDefaulter>> = true;
+  struct traits::Shape<ListOrDefault<TList, TDefaulter>> : traits::RangeShape
+  {
+  };
 
   /// @brief A type that derives from `ListOrDefault`.
   template <typename T>

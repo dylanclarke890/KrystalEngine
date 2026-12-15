@@ -25,12 +25,11 @@
 #pragma once
 
 #include "Krystal.Web/Css/Gaps/Specified/GapGutter.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'row-gap/column-gap'> = normal | <length-percentage [0,∞]> | <line-width>
-  // https://drafts.csswg.org/css-gaps-1/#propdef-row-gap
+  /// @see https://drafts.csswg.org/css-gaps-1/#propdef-row-gap
   struct GapGutter : computed::LengthPercentageOrKeyword<NonNegative, keywords::Normal>
   {
     using Base::Base;
@@ -42,4 +41,10 @@ namespace krys::web::css::computed
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GapGutter)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::GapGutter> : VariantShape
+  {
+  };
+}

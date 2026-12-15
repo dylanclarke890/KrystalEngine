@@ -25,33 +25,15 @@
 #pragma once
 
 #include "Krystal.Web/Css/Sizing/Specified/MaximumSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'max-width'>/<'max-height'> = none | <length-percentage [0,∞]> | min-content | max-content |
-  // fit-content(<length-percentage [0,∞]>) | <calc-size()> | stretch | fit-content | contain
-  //
-  // What is actually implemented is:
-  //
-  // <'width'>/<'height'> = none | <length-percentage [0,∞]> | min-content | max-content | fit-content |
-  // intrinsic | min-intrinsic | -webkit-fill-available
-  //
-  // MISSING:
-  //    fit-content(<length-percentage [0,∞]>)
-  //    <calc-size()>
-  //    stretch
-  //    contain
-
-  // NON-STANDARD:
-  //    intrinsic
-  //    min-intrinsic
-  //    -webkit-fill-available
-  //
-  // https://drafts.csswg.org/css-sizing-3/#max-size-properties
-  // https://drafts.csswg.org/css-sizing-4/#sizing-values (additional values added)
+  // FIXME: Support fit-content(<length-percentage [0,∞]>), <calc-size()> and contain.
+  /// @see https://drafts.csswg.org/css-sizing-3/#max-size-properties
+  /// @see https://drafts.csswg.org/css-sizing-4/#sizing-values
   struct MaximumSize
       : computed::LengthPercentageOrKeyword<NonNegative, keywords::None, keywords::MinContent,
                                             keywords::MaxContent, keywords::FitContent, keywords::Stretch>
@@ -99,4 +81,10 @@ namespace krys::web::css::computed
   using MaximumSizePair = SpaceSeparated<WidthAndHeight<MaximumSize>>;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaximumSize)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::MaximumSize> : VariantShape
+  {
+  };
+}

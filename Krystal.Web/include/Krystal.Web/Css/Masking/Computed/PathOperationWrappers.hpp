@@ -30,7 +30,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
-#include "Krystal.Web/Css/Masking/Specified/GeometryBox.hpp"
+#include "Krystal.Web/Css/Masking/Specified/Types/GeometryBox.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 
@@ -48,7 +48,6 @@ namespace krys::web::css::computed
 {
   struct ClipPath;
 
-  // <ray-path> = <ray()> || <coord-box>
   struct RayPath
   {
     explicit RayPath(Ref<RayPathOperation> &&operation) noexcept : _operation {krys::move(operation)}
@@ -95,7 +94,6 @@ namespace krys::web::css::computed
     Ref<RayPathOperation> _operation;
   };
 
-  // <reference-path> = <url> || <coord-box>
   struct ReferencePath
   {
     explicit ReferencePath(Ref<ReferencePathOperation> &&operation) noexcept
@@ -148,7 +146,6 @@ namespace krys::web::css::computed
     Ref<ReferencePathOperation> _operation;
   };
 
-  // <basic-shape-path> = <basic-shape> || <coord-box>
   struct BasicShapePath
   {
     explicit BasicShapePath(Ref<ShapePathOperation> &&operation) noexcept : _operation {krys::move(operation)}
@@ -195,7 +192,6 @@ namespace krys::web::css::computed
     Ref<ShapePathOperation> _operation;
   };
 
-  // <box-path> = <coord-box>
   struct BoxPath
   {
     explicit BoxPath(Ref<BoxPathOperation> &&operation) noexcept : _operation {krys::move(operation)}
@@ -283,7 +279,25 @@ namespace krys::web::css
   // `BasicShapePath` is special-cased to handle non-standard `PathConversion` argument.
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::RayPath)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ReferencePath)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BasicShapePath)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BoxPath)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::RayPath> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::ReferencePath> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::BasicShapePath> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::BoxPath> : VariantShape
+  {
+  };
+}

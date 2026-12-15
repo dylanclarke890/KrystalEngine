@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/MathML/Specified/MathDepth.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 
 namespace krys::web::css::traits
 {
@@ -40,7 +40,7 @@ namespace krys::web::css::traits
       { return {parentDepth + (state.ParentStyle().MathStyle() == computed::MathStyle::Compact)}; },
       [&](const specified::Integer<> &depth) -> computed::MathDepth
       { return {css::ToComputed(depth, state).Value}; },
-      [&](const FunctionNotation<KeywordId::Add, specified::Integer<>> &add) -> computed::MathDepth
+      [&](const specified::Function<keywords::Add, specified::Integer<>> &add) -> computed::MathDepth
       { return {parentDepth + css::ToComputed(*add, state).Value}; });
   }
 }

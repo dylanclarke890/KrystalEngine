@@ -27,7 +27,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationName.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
+#include "Krystal.Web/Css/Borders/Specified/Types/BorderRadius.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyInitialValues.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
@@ -44,15 +44,15 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/Types/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Variables/PendingSubstitution.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
 #include <algorithm>
@@ -416,8 +416,7 @@ namespace krys::web::css
         case PropertyId::MaskBorder:               return SerialiseBorderImage();
         case PropertyId::BorderRadius:             return SerialiseBorderRadius();
         case PropertyId::Container:                return SerialiseLonghandsOmittingTrailingInitialValue(u8" / ");
-        case PropertyId::Flex:
-        case PropertyId::PerspectiveOrigin:        return SerialiseLonghands();
+        case PropertyId::Flex:                     return SerialiseLonghands();
         case PropertyId::Font:                     return SerialiseFont();
         case PropertyId::FontVariant:              return SerialiseFontVariant();
         case PropertyId::FontSynthesis:            return SerialiseFontSynthesis();
@@ -435,7 +434,6 @@ namespace krys::web::css
         case PropertyId::PageBreakInside:          return SerialiseBreakInside();
         case PropertyId::PositionTry:              return SerialisePositionTry();
         case PropertyId::TextDecorationSkip:       return SerialiseLonghandValue(0);
-        case PropertyId::TransformOrigin:          return SerialiseLonghandsOmittingTrailingInitialValue();
         case PropertyId::TextWrap:                 return SerialiseTextWrap();
         case PropertyId::TextBox:                  return SerialiseTextBox();
         case PropertyId::WhiteSpace:               return SerialiseWhiteSpace();
@@ -579,7 +577,9 @@ namespace krys::web::css
         using Names = CommaSeparated<SmallList<specified::SingleAnimationName, 0>>;
         if (const auto *names = _values[index] ? _values[index]->TryGet<Names>() : nullptr)
         {
-          if (const auto *identifier = std::get_if<CustomIdentifier>(&(*names)[0].Value))
+          auto name = (*names)[0].TryValue();
+          if (const auto *identifier =
+                name ? std::get_if<CustomIdentifierExcluding<keywords::None>>(&*name) : nullptr)
           {
             return KeywordIdFromName(identifier->Value.View());
           }
@@ -641,7 +641,7 @@ namespace krys::web::css
     {
       krys_debug_assert(Length() > 1);
 
-      // https://drafts.csswg.org/css-values-4/#linked-properties
+      // @see https://drafts.csswg.org/css-values-4/#linked-properties
 
       SmallList<SmallList<Property, 2uz>, 4> longhandItems;
       for (auto longhandIndex = 0uz; longhandIndex < Length(); ++longhandIndex)
@@ -756,7 +756,7 @@ namespace krys::web::css
             else
             {
               // Always serialize positions to at least 2 values.
-              // https://drafts.csswg.org/css-values-4/#position-serialization
+              // @see https://drafts.csswg.org/css-values-4/#position-serialization
               if (!layerValues.Skip(j - 1))
               {
                 layerValues.Skip(j) = false;
@@ -1240,7 +1240,7 @@ namespace krys::web::css
       GridAutoFlowKeywordsOf(const Property &autoFlow) noexcept
     {
       const auto *flow = autoFlow.TryGet<specified::GridAutoFlow>();
-      return flow ? std::get_if<specified::GridAutoFlowKeywords>(&flow->Value) : nullptr;
+      return flow ? std::get_if<specified::GridAutoFlowKeywords>(flow) : nullptr;
     }
 
     KRYS_NODISCARD bool GridAutoFlowContains(const Property &autoFlow, KeywordId id) noexcept
@@ -1346,7 +1346,7 @@ namespace krys::web::css
     KRYS_NODISCARD bool CanOmitTrailingGridAreaValue(const Property &value, const Property &trailing) noexcept
     {
       const auto *line = value.TryGet<specified::GridLine>();
-      if (line && krys::HoldsAlternative<CustomIdentifier>(line->Value))
+      if (line && krys::HoldsAlternative<specified::GridLineName>(*line))
       {
         return value.CssText() == trailing.CssText();
       }
@@ -1406,7 +1406,7 @@ namespace krys::web::css
       auto explicitTracksOf = [&](size_t index) -> const specified::GridTrackList *
       {
         const auto *list = GetLonghand(index).TryGet<specified::GridTemplateList>();
-        const auto *tracks = list ? std::get_if<specified::GridTrackList>(&list->Value) : nullptr;
+        const auto *tracks = list ? std::get_if<specified::GridTrackList>(list) : nullptr;
         bool isExplicit =
           tracks
           && std::ranges::none_of(*tracks, [](const specified::GridTrackListItem &item)
@@ -1632,9 +1632,9 @@ namespace krys::web::css
       using specified::NamedAnimationRange;
       bool isStartValue = type == computed::SingleAnimationRangeType::Start;
       bool isSameNameAsStart = range.NameKeyword() == startKeywordId;
-      if (const auto *named = std::get_if<NamedAnimationRange>(&range.Value))
+      if (const auto *named = std::get_if<NamedAnimationRange>(&range))
       {
-        if (!named->Offset)
+        if (!named->Offset())
         {
           if (isStartValue || !isSameNameAsStart)
           {
@@ -1644,7 +1644,7 @@ namespace krys::web::css
         }
 
         // A 0% offset is left out, unless the end needs it to differ from the start's name.
-        bool isDefaultValue = *named->Offset == specified::LengthPercentage<> {0_css_percentage};
+        bool isDefaultValue = *named->Offset() == specified::LengthPercentage<> {0_css_percentage};
         if (isDefaultValue && (isStartValue || !isSameNameAsStart))
         {
           return NameString(range.NameKeyword());
@@ -1652,7 +1652,7 @@ namespace krys::web::css
         return css::Serialise(range);
       }
 
-      if (std::holds_alternative<specified::LengthPercentage<>>(range.Value))
+      if (std::holds_alternative<specified::LengthPercentage<>>(range))
       {
         return css::Serialise(range);
       }

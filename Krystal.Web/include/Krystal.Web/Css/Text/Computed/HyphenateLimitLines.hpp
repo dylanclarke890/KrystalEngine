@@ -26,12 +26,11 @@
 #pragma once
 
 #include "Krystal.Web/Css/Text/Specified/HyphenateLimitLines.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'hyphenate-limit-lines'> = no-limit | <integer [0,∞]>
-  // https://www.w3.org/TR/css-text-4/#propdef-hyphenate-limit-lines
+  /// @see https://www.w3.org/TR/css-text-4/#propdef-hyphenate-limit-lines
   struct HyphenateLimitLines : ValueOrKeyword<computed::Integer<NonNegative, short>, keywords::NoLimit>
   {
     using Base::Base;

@@ -2,62 +2,42 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontOpentypeTag.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/Types/FontFeatureTagValue.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys
+{
+  /// @brief Empty with no settings, which a parsed list never has.
+  template <>
+  struct MarkableTraits<web::css::CommaSeparated<SmallList<web::css::specified::FontFeatureTagValue, 0>>>
+  {
+    KRYS_NODISCARD static bool IsEmptyValue(
+      const web::css::CommaSeparated<SmallList<web::css::specified::FontFeatureTagValue, 0>> &list) noexcept
+    {
+      return list.empty();
+    }
+
+    KRYS_NODISCARD static web::css::CommaSeparated<SmallList<web::css::specified::FontFeatureTagValue, 0>>
+      EmptyValue() noexcept
+    {
+      return {};
+    }
+  };
+}
 
 namespace krys::web::css::specified
 {
-  /// @brief A feature and its value, left out when it's 1 (`on`).
-  // <feature-tag-value> = <opentype-tag> [ <integer [0,∞]> | on | off ]?
-  // https://drafts.csswg.org/css-fonts-4/#feature-tag-value
-  struct FontFeatureTagValue
+  /// @brief `normal` is held as no settings, so it takes no more room than the settings.
+  /// @grammar <'font-feature-settings'> = normal | <feature-tag-value>#
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-feature-settings
+  // FIXME: Support font-language-override, `normal | <string>` (at-risk; css-fonts-5 has an issue to remove
+  // it).
+  struct FontFeatureSettings
+      : ValueOrKeyword<CommaSeparated<SmallList<FontFeatureTagValue, 0>>, keywords::Normal>
   {
-    FontOpentypeTag Tag;
-    Maybe<Integer<NonNegative>> Value;
-
-    KRYS_NODISCARD bool operator==(const FontFeatureTagValue &) const noexcept = default;
-  };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const FontFeatureTagValue &value) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return value.Tag;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Value;
-    }
-  }
-
-  // <'font-feature-settings'> = normal | <feature-tag-value>#
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-feature-settings
-  using FontFeatureSettings = Variant<keywords::Normal, CommaSeparated<SmallList<FontFeatureTagValue, 0>>>;
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::FontFeatureTagValue>
-  {
-    KRYS_NODISCARD Maybe<specified::FontFeatureTagValue> operator()(TokenRange &, PropertyParserState &,
-                                                                    const NumberParsingOptions &) noexcept;
-  };
-
-  template <>
-  struct Serialise<specified::FontFeatureTagValue> : SerialiseSeparated<ValueSeparator::Space>
-  {
+    using ValueOrKeyword::ValueOrKeyword;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FontFeatureTagValue, 2)

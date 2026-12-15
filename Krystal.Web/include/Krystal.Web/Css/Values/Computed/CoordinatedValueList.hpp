@@ -36,7 +36,7 @@
 namespace krys::web::css::computed
 {
   /// @brief The values of a group of coordinating list properties (e.g. the background layers).
-  // https://drafts.csswg.org/css-values-4/#coordinating-list-property
+  /// @see https://drafts.csswg.org/css-values-4/#coordinating-list-property
   template <typename T>
   struct CoordinatedValueList
   {

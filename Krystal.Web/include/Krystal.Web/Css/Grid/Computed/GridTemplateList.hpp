@@ -35,7 +35,7 @@ namespace krys::web::css::computed
 {
   /// @brief The kind of a track list's automatic repetition: `repeat(auto-fill, ...)` or `repeat(auto-fit,
   /// ...)`.
-  // https://drafts.csswg.org/css-grid-2/#typedef-auto-repeat
+  /// @see https://drafts.csswg.org/css-grid-2/#typedef-auto-repeat
   enum class AutoRepeatType : uint8
   {
     None,
@@ -71,7 +71,7 @@ namespace krys::web::css::computed
                                  GridTrackEntryAutoRepeat, GridTrackEntrySubgrid>;
   using GridTrackList = List<GridTrackEntry>;
 
-  // <'grid-template-columns'/'grid-template-rows'> = none | <track-list> | <auto-track-list>
+  /// @see https://drafts.csswg.org/css-grid-2/#propdef-grid-template-columns
   struct GridTemplateList
   {
     GridTrackList Tracks;

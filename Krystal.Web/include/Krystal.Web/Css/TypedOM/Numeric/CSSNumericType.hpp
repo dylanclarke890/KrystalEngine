@@ -89,14 +89,14 @@ namespace krys::web
     template <CSSNumericBaseType Type>
     KRYS_NODISCARD bool Matches() const noexcept
     {
-      // https://drafts.css-houdini.org/css-typed-om/#cssnumericvalue-match
+      // @see https://drafts.css-houdini.org/css-typed-om/#cssnumericvalue-match
       return (Type == CSSNumericBaseType::Percent || !PercentHint) && NonZeroEntryCount() == 1
              && ValueForType(Type) && *ValueForType(Type);
     }
 
     KRYS_NODISCARD bool MatchesNumber() const noexcept
     {
-      // https://drafts.css-houdini.org/css-typed-om/#cssnumericvalue-match
+      // @see https://drafts.css-houdini.org/css-typed-om/#cssnumericvalue-match
       return !NonZeroEntryCount() && !PercentHint;
     }
 

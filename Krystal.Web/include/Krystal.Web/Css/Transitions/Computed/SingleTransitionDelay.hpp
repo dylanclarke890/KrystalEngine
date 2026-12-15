@@ -24,11 +24,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 
 namespace krys::web::css::computed
 {
-  // <single-transition-delay> = <time>
-  // https://www.w3.org/TR/css-transitions-1/#propdef-transition-delay
+  /// @see https://www.w3.org/TR/css-transitions-1/#propdef-transition-delay
   using SingleTransitionDelay = computed::Time<>;
 }

@@ -26,17 +26,18 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Css/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
 
 namespace krys::web::css::specified
 {
+  /// @grammar <'--*'> = <declaration-value>?
+  /// @see https://drafts.csswg.org/css-variables-2/#defining-variables
   /// @brief What is declared for a custom property (`--name`): unresolved references, tokens, or a CSS-wide
   /// keyword.
   struct CustomProperty

@@ -3,22 +3,20 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontObliqueAngle.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/Types/FontObliqueAngle.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/Types/FontObliqueWithAngle.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'font-style'> = normal | italic | oblique <angle [-90deg,90deg]>?
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-style
-  struct FontStyle
+  /// @grammar <'font-style'> = normal | italic | oblique <angle [-90deg,90deg]>?
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-style
+  // FIXME: Take `left` and `right`.
+  struct FontStyle : OneOf<keywords::Normal, keywords::Italic, keywords::Oblique, FontObliqueWithAngle>
   {
-    Variant<keywords::Normal, keywords::Italic, keywords::Oblique, FontObliqueWithAngle> Value;
-
-    KRYS_FORWARD_VARIANT_FUNCTIONS(FontStyle, Value)
-
-    KRYS_NODISCARD bool operator==(const FontStyle &) const noexcept = default;
+    using OneOf::OneOf;
   };
 }
 
@@ -31,5 +29,3 @@ namespace krys::web::css::traits
                                                           const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::FontStyle)

@@ -35,19 +35,17 @@ namespace krys::web::css::traits
                                                                   PropertyParserState &state,
                                                                   const NumberParsingOptions &) noexcept
   {
-    // FIXME: The grid-lanes keyword is a temporary placeholder for now, so that we can run WPT tests.
-
     // Parse single keyword values
     auto copy = tokens;
     auto DisplayOf = [&](KeywordId value) -> Maybe<specified::Display>
     {
-      auto keyword = FromKeywordId<specified::DisplayKeyword>(value);
+      auto keyword = FromKeywordId<specified::Display>(value);
       if (!keyword)
       {
         return null;
       }
       tokens = copy;
-      return specified::Display {*keyword};
+      return keyword;
     };
 
     auto singleKeyword = parse_property::ConsumeIdent<

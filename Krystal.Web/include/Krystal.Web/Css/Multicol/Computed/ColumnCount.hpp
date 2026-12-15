@@ -25,13 +25,12 @@
 #pragma once
 
 #include "Krystal.Web/Css/Multicol/Specified/ColumnCount.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'column-count'> = auto | <integer [1,∞]>
-  // https://www.w3.org/TR/css-multicol-1/#propdef-column-count
+  /// @see https://www.w3.org/TR/css-multicol-1/#propdef-column-count
   struct ColumnCount : ValueOrKeyword<computed::Integer<Positive, uint16>, keywords::Auto>
   {
     using Base::Base;

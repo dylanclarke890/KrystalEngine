@@ -34,17 +34,17 @@
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationPlayState.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Easing/Specified/EasingFunction.hpp"
+#include "Krystal.Web/Css/Properties/ShorthandParsing.hpp"
+#include "Krystal.Web/Css/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Transitions/Specified/TransitionBehavior.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Transitions/Specified/SingleTransitionBehavior.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ShorthandParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 
@@ -53,8 +53,8 @@ namespace krys::web::css::parse_property
   SmallList<Pair<KeywordId, double>> ConsumeKeyframeKeyList(TokenRange &tokens,
                                                             PropertyParserState &state) noexcept
   {
-    // <keyframe-selector> = from | to | <percentage [0,100]> | <timeline-range-name> <percentage>
-    // https://drafts.csswg.org/css-animations-1/#typedef-keyframe-selector
+    // @grammar <keyframe-selector> = from | to | <percentage [0,100]> | <timeline-range-name> <percentage>
+    // @see https://drafts.csswg.org/css-animations-1/#typedef-keyframe-selector
 
     enum class RestrictedToZeroToHundredRange : bool
     {
@@ -155,26 +155,9 @@ namespace krys::web::css::parse_property
   SmallList<Pair<KeywordId, double>> ParseKeyframeKeyList(const CSSOMString &string,
                                                           const ParserContext &context) noexcept
   {
-    auto inputStream = InputStream(string);
-    auto tokenizer = Tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto tokens = tokenizer.Tokens();
-
-    // Handle leading whitespace.
-    tokens.DiscardWhitespace();
-
-    auto state = PropertyParserState {.Context = context};
-    auto result = ConsumeKeyframeKeyList(tokens, state);
-
-    // Handle trailing whitespace.
-    tokens.DiscardWhitespace();
-
-    if (!tokens.IsAtEnd())
-    {
-      return {};
-    }
-
-    return result;
+    auto result = ParseString(string, context, [](TokenRange &tokens, PropertyParserState &state)
+                              { return Maybe {ConsumeKeyframeKeyList(tokens, state)}; });
+    return result ? krys::move(*result) : SmallList<Pair<KeywordId, double>> {};
   }
 
   bool ConsumeAnimationShorthand(TokenRange &tokens, PropertyParserState &state,
@@ -228,7 +211,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::TransitionBehavior:
         {
-          return CreateItemProperty(property, Parse<specified::TransitionBehavior>(tokens, state));
+          return CreateItemProperty(property, Parse<specified::SingleTransitionBehavior>(tokens, state));
         }
         default:
         {

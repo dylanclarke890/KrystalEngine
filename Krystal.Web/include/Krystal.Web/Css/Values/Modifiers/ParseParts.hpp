@@ -31,9 +31,9 @@
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ValueSeparator.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include <cstddef>
 #include <tuple>
 #include <utility>
@@ -94,9 +94,9 @@ namespace krys::web::css::traits
         {
           return true;
         }
-        if (auto value = css::Parse<typename TPart::value_type>(tokens, state, options))
+        if (auto value = css::Parse<OptionalValueType<TPart>>(tokens, state, options))
         {
-          part->emplace(krys::move(*value));
+          *part = TPart {krys::move(*value)};
           return true;
         }
         // Nothing promised a value if there's only a space before it.

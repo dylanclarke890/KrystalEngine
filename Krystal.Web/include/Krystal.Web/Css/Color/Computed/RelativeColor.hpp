@@ -33,8 +33,8 @@
 #include "Krystal.Web/Css/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Color/Computed/ResolvedColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/RelativeColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/RelativeColorResolver.hpp"
+#include "Krystal.Web/Css/Color/Specified/Internals/RelativeColorResolver.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/RelativeColor.hpp"
 
 namespace krys::web::css::computed
 {

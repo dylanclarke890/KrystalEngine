@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include <cstddef>
 #include <tuple>
 #include <type_traits>
@@ -58,35 +58,12 @@ namespace krys::web::css
 
     KRYS_NODISCARD constexpr bool operator==(const XAndY &) const noexcept = default;
   };
-
-  template <size_t I, typename T>
-  KRYS_NODISCARD constexpr const T &get(const XAndY<T> &value) noexcept
-  {
-    static_assert(I < 2uz);
-    if constexpr (I == 0uz)
-    {
-      return value.x();
-    }
-    else
-    {
-      return value.y();
-    }
-  }
-
-  template <typename T>
-  constexpr inline bool TreatAsTupleLike<XAndY<T>> = true;
 }
 
-namespace std
+namespace krys::web::css::traits
 {
   template <typename T>
-  struct tuple_size<krys::web::css::XAndY<T>> : integral_constant<size_t, 2uz>
+  struct Shape<XAndY<T>> : TupleShape<&XAndY<T>::x, &XAndY<T>::y>
   {
-  };
-
-  template <size_t I, typename T>
-  struct tuple_element<I, krys::web::css::XAndY<T>>
-  {
-    using type = T;
   };
 }

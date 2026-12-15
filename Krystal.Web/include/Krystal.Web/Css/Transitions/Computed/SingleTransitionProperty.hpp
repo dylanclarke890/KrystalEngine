@@ -26,11 +26,11 @@
 
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -39,8 +39,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <single-transition-property> = all | <custom-ident>
-  // https://www.w3.org/TR/css-transitions-1/#single-transition-property
+  /// @see https://www.w3.org/TR/css-transitions-1/#single-transition-property
   struct SingleTransitionProperty
   {
     struct UnknownProperty
@@ -123,8 +122,6 @@ namespace krys::web::css::computed
 
     Kind _value;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(SingleTransitionProperty::UnknownProperty, Value);
 }
 
 namespace krys::web::css::traits
@@ -135,9 +132,20 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::SingleTransitionProperty
       operator()(const specified::SingleTransitionProperty &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(
-  krys::web::css::computed::SingleTransitionProperty::UnknownProperty)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleTransitionProperty::SingleProperty)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleTransitionProperty)
+  template <>
+  struct Shape<computed::SingleTransitionProperty::UnknownProperty>
+      : TupleShape<&computed::SingleTransitionProperty::UnknownProperty::Value>
+  {
+  };
+
+  template <>
+  struct Shape<computed::SingleTransitionProperty::SingleProperty> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::SingleTransitionProperty> : VariantShape
+  {
+  };
+}

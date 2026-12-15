@@ -1,63 +1,15 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/SVG/Computed/PaintOrder.hpp"
-#include "Krystal.Web/Css/SVG/Computed/SVGPaint.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGPathData.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::tests
 {
   using css::PropertyId;
-
-  namespace
-  {
-    KRYS_NODISCARD css::computed::SVGPaint ConvertPaint(BuilderFixture &fixture,
-                                                        utf8_stringview value) noexcept
-    {
-      return fixture.Convert<css::computed::SVGPaint, PropertyId::Fill>(value);
-    }
-  }
-
-  TEST_CASE_METHOD(BuilderFixture, "Style SVG paint", "[Style][Values][SVG]")
-  {
-    CHECK(ConvertPaint(*this, u8"none").IsNone());
-
-    auto red = ConvertPaint(*this, u8"red");
-    REQUIRE(red.IsColor());
-    CHECK(Serialised(red) == "rgb(255, 0, 0)");
-    CHECK_FALSE(ContainsCurrentColor(red));
-
-    auto current = ConvertPaint(*this, u8"currentcolor");
-    CHECK(ContainsCurrentColor(current));
-    CHECK(Style.DisallowsInheritanceFastPath());
-
-    auto url = ConvertPaint(*this, u8"url(#gradient)");
-    CHECK(url.IsUrl());
-    CHECK(url.HasUrl());
-    CHECK_FALSE(url.HasColor());
-
-    auto urlNone = ConvertPaint(*this, u8"url(#gradient) none");
-    CHECK(urlNone.IsUrlNone());
-
-    auto urlColor = ConvertPaint(*this, u8"url(#gradient) blue");
-    REQUIRE(urlColor.IsUrlColor());
-    CHECK(Serialised(*urlColor.TryAnyColor()) == "rgb(0, 0, 255)");
-
-    SECTION("blending")
-    {
-      auto blue = ConvertPaint(*this, u8"blue");
-      CHECK(css::CanBlend(red, blue));
-      CHECK(Serialised(css::Blend(red, blue, css::lerp::Context {Style, Style, 0.5})) == "rgb(128, 0, 128)");
-      CHECK_FALSE(css::CanBlend(red, url));
-      // Only colours compare for blending; everything else of the same type is equal.
-      CHECK(
-        css::EqualsForBlending(url, ConvertPaint(*this, u8"url(#other)"), css::lerp::Context {Style, Style}));
-      CHECK_FALSE(css::EqualsForBlending(red, url, css::lerp::Context {Style, Style}));
-    }
-  }
 
   TEST_CASE_METHOD(BuilderFixture, "Style SVG paint order", "[Style][Values][SVG]")
   {

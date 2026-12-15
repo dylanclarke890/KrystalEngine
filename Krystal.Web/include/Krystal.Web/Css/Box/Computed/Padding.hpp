@@ -25,19 +25,17 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumericVariant.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'padding-*'> = <length-percentage [0,∞]>
-  // https://drafts.csswg.org/css-box/#padding-physical
+  /// @see https://drafts.csswg.org/css-box/#padding-physical
   using PaddingEdge = computed::LengthPercentage<NonNegative>;
 
-  // <'padding'> = <'padding-top'>{1,4}
-  // https://drafts.csswg.org/css-box/#propdef-padding
+  /// @see https://drafts.csswg.org/css-box/#propdef-padding
   using PaddingBox = SpaceSeparated<Coalescing<RectEdges<PaddingEdge>>>;
 }

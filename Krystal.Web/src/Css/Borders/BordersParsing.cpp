@@ -24,23 +24,23 @@
  */
 
 #include "Krystal.Web/Css/Borders/BordersParsing.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BorderImage.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageOutset.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageRepeat.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
+#include "Krystal.Web/Css/Borders/Specified/Internals/BorderImage.hpp"
+#include "Krystal.Web/Css/Borders/Specified/Types/BorderRadius.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"
+#include "Krystal.Web/Css/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -134,11 +134,8 @@ namespace krys::web::css::parse_property
   Maybe<specified::BorderImage> ConsumeBorderImageComponents(TokenRange &tokens,
                                                              PropertyParserState &state) noexcept
   {
-    // <'border-image'> = <'border-image-source'>
-    //                 || <'border-image-slice'> [ / <'border-image-width'> | / <'border-image-width'>? /
-    //                 <'border-image-outset'> ]?
-    //                 || <'border-image-repeat'>
-    // https://drafts.csswg.org/css-backgrounds/#propdef-border-image
+    // @grammar <'border-image'> = <'border-image-source'> || <'border-image-slice'> [ / <'border-image-width'> | / <'border-image-width'>? / <'border-image-outset'> ]? || <'border-image-repeat'>
+    // @see https://drafts.csswg.org/css-backgrounds/#propdef-border-image
 
     specified::BorderImage components;
     do

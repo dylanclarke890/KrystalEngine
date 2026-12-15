@@ -34,7 +34,7 @@ namespace krys::web::css::traits
   {
     using computed::MarginTrimSide;
     return krys::SwitchOn(
-      value.Value, [](keywords::None) -> computed::MarginTrim { return keywords::None {}; },
+      value, [](keywords::None) -> computed::MarginTrim { return keywords::None {}; },
       [](const specified::MarginTrimAxes &axes) -> computed::MarginTrim
       {
         computed::MarginTrim::Set result;

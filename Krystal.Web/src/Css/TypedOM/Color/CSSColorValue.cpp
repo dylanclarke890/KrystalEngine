@@ -28,8 +28,9 @@
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Color/ColorParsingInlines.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/KeywordColor.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Css/TypedOM/Color/CSSOKLCH.hpp"
 #include "Krystal.Web/Css/TypedOM/Color/CSSRGB.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
@@ -256,7 +256,8 @@ namespace krys::web
         return nullptr;
       }
 
-      // The reference ranges are CSS Color's: https://drafts.csswg.org/css-color-4/#color-syntax
+      // The reference ranges are CSS Color's.
+      // @see https://drafts.csswg.org/css-color-4/#color-syntax
       constexpr ColorComponentSlot rgb {SlotKind::RGB};
       constexpr ColorComponentSlot angle {SlotKind::Angle};
       auto percent = [](double reference)
@@ -398,7 +399,7 @@ namespace krys::web
 
   ExceptionOr<Ref<CSSStyleValue>> CSSColorValue::Parse(Document &document, CSSOMStringView cssText) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-csscolorvalue-parse
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-csscolorvalue-parse
     // 1. Let result be the result of parsing cssText as a <color>. If result is a syntax error, throw a
     //    SyntaxError and abort this algorithm.
     css::InputStream inputStream {cssText};
@@ -417,7 +418,7 @@ namespace krys::web
     }
 
     // 2. Reify a color value from result, and return the result.
-    // https://drafts.css-houdini.org/css-typed-om/#reify-a-color-value
+    // @see https://drafts.css-houdini.org/css-typed-om/#reify-a-color-value
     const auto &first = colorTokens.Peek();
     if (first.Type() == css::TokenType::Hash)
     {
@@ -487,7 +488,7 @@ namespace krys::web
   ExceptionOr<RectifiedCSSColorComponent>
     CSSColorValue::RectifyCSSColorPercent(CSSColorPercent percent) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#rectify-a-csscolorpercent
+    // @see https://drafts.css-houdini.org/css-typed-om/#rectify-a-csscolorpercent
     return RectifyCSSColorComponent(
       krys::move(percent),
       [](double value) { return CSSUnitValue::Create(value * 100, css::UnitType::Percentage); },
@@ -496,7 +497,7 @@ namespace krys::web
 
   ExceptionOr<RectifiedCSSColorComponent> CSSColorValue::RectifyCSSColorAngle(CSSColorAngle angle) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#rectify-a-csscolorangle
+    // @see https://drafts.css-houdini.org/css-typed-om/#rectify-a-csscolorangle
     return RectifyCSSColorComponent(
       krys::move(angle), [](double value) { return CSSUnitValue::Create(value, css::UnitType::deg); },
       [](const CSSNumericType &type) { return type.Matches<CSSNumericBaseType::Angle>(); });
@@ -504,7 +505,7 @@ namespace krys::web
 
   ExceptionOr<RectifiedCSSColorComponent> CSSColorValue::RectifyCSSColorNumber(CSSColorNumber number) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#rectify-a-csscolornumber
+    // @see https://drafts.css-houdini.org/css-typed-om/#rectify-a-csscolornumber
     return RectifyCSSColorComponent(
       krys::move(number), [](double value) { return CSSUnitValue::Create(value, css::UnitType::Number); },
       [](const CSSNumericType &type) { return type.MatchesNumber(); });

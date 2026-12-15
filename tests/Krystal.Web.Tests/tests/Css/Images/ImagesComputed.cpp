@@ -7,7 +7,7 @@
 #include "Krystal.Web/Css/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Images/Computed/ObjectPosition.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
@@ -146,7 +146,7 @@ namespace krys::web::css::tests
       // Each style resolution makes its own style image of a gradient, equal to the others.
       auto value = Parse(PropertyId::ListStyleImage, u8"linear-gradient(red, blue)");
       const auto &image =
-        std::get<css::specified::Image>(css::SpecifiedValue<PropertyId::ListStyleImage>(value).Value);
+        std::get<css::specified::Image>(css::SpecifiedValue<PropertyId::ListStyleImage>(value));
       auto a = State->CreateStyleImage(image);
       auto b = State->CreateStyleImage(image);
       REQUIRE(a);
@@ -182,7 +182,8 @@ namespace krys::web::css::tests
         SRGBInterpolation(), css::computed::VerticalSide::Bottom,
         css::computed::GradientLinearColorStopList {{Stop(styleRed), Stop(styleBlue)}}};
       css::computed::Gradient gradient {
-        css::FunctionNotation<css::KeywordId::LinearGradient, css::computed::LinearGradient> {linear}};
+        css::computed::FunctionNotation<css::KeywordId::LinearGradient, css::computed::LinearGradient> {
+          linear}};
       CHECK(StopsAreCacheable(gradient));
       CHECK(IsOpaque(gradient, Style));
 
@@ -205,7 +206,8 @@ namespace krys::web::css::tests
         css::computed::GradientLinearColorStopList {
           {Stop(styleRed), Stop(styleBlue), Stop(styleRed, 80.0f), Stop(styleBlue, 40.0f)}}};
       css::computed::Gradient gradient {
-        css::FunctionNotation<css::KeywordId::LinearGradient, css::computed::LinearGradient> {linear}};
+        css::computed::FunctionNotation<css::KeywordId::LinearGradient, css::computed::LinearGradient> {
+          linear}};
       auto platform = CreatePlatformGradient(gradient, {100, 100}, Style);
       REQUIRE(platform->Get().Stops.size() == 4);
       CHECK(platform->Get().Stops[0].Offset == 0);
@@ -220,8 +222,8 @@ namespace krys::web::css::tests
         SRGBInterpolation(), css::computed::VerticalSide::Bottom,
         css::computed::GradientLinearColorStopList {{Stop(styleRed, 0.0f), Stop(styleBlue, 50.0f)}}};
       css::computed::Gradient gradient {
-        css::FunctionNotation<css::KeywordId::RepeatingLinearGradient, css::computed::LinearGradient> {
-          linear}};
+        css::computed::FunctionNotation<css::KeywordId::RepeatingLinearGradient,
+                                        css::computed::LinearGradient> {linear}};
       auto platform = CreatePlatformGradient(gradient, {100, 100}, Style);
       // The stops repeat to fill the gradient line.
       REQUIRE(platform->Get().Stops.size() > 2);
@@ -238,7 +240,8 @@ namespace krys::web::css::tests
              std::nullopt},
            Stop(styleBlue)}}};
       css::computed::Gradient gradient {
-        css::FunctionNotation<css::KeywordId::LinearGradient, css::computed::LinearGradient> {linear}};
+        css::computed::FunctionNotation<css::KeywordId::LinearGradient, css::computed::LinearGradient> {
+          linear}};
       CHECK_FALSE(StopsAreCacheable(gradient));
       Style.SetColor(Colour {styleRed});
       auto platform = CreatePlatformGradient(gradient, {10, 10}, Style);

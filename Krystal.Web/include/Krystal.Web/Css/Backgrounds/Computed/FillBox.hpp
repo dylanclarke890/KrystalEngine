@@ -25,14 +25,15 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
   /// @brief The box a background or mask layer is painted within or positioned against.
-  // <bg-clip> = <visual-box> | border-area | text
-  // https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-clip
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-clip
   enum class FillBox : uint8
   {
     BorderBox,
@@ -40,6 +41,9 @@ namespace krys::web::css::computed
     ContentBox,
     BorderArea,
     Text,
+    /// @brief `border-area text`: the union of the two. It has no single keyword, so it's left out of the
+    /// keywords and serialised by hand.
+    BorderAreaText,
     NoClip,
   };
 
@@ -59,4 +63,37 @@ namespace krys::web::css::computed
       {FillBox::NoClip, KeywordId::NoClip},
     });
   }
+}
+
+namespace krys::web::css::computed
+{
+  /// @brief Whether @p box clips to the element's text, alone or with its border area.
+  KRYS_NODISCARD constexpr bool ClipsToText(FillBox box) noexcept
+  {
+    return box == FillBox::Text || box == FillBox::BorderAreaText;
+  }
+}
+
+namespace krys::web::css::specified
+{
+  struct BorderAreaOrText;
+}
+
+namespace krys::web::css::traits
+{
+  /// @brief As its keywords, and `border-area || text` as one of them.
+  template <>
+  struct ToComputed<computed::FillBox> : css::detail::ToComputedEnum<computed::FillBox>
+  {
+    using ToComputedEnum::operator();
+
+    KRYS_NODISCARD computed::FillBox operator()(const specified::BorderAreaOrText &value) noexcept;
+  };
+
+  /// @brief As its keyword, and `border-area text` as both.
+  template <>
+  struct Serialise<computed::FillBox>
+  {
+    void operator()(StringBuilder &builder, computed::FillBox value) noexcept;
+  };
 }

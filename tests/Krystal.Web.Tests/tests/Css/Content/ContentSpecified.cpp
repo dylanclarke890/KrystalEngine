@@ -24,6 +24,8 @@ namespace krys::web::css::tests
     CHECK(ParseToText<specified::Content>(u8"none") == "none");
     CHECK(ParseToText<specified::Content>(u8"\"a\"") == "\"a\"");
     CHECK(ParseToText<specified::Content>(u8"counter(x)") == "counter(x)");
+    CHECK(ParseToText<specified::Content>(u8"counter(none)") == "<null>");
+    CHECK(ParseToText<specified::Content>(u8"counters(none, \".\")") == "<null>");
     CHECK(ParseToText<specified::Content>(u8"counters(x, \".\", upper-roman)")
           == "counters(x, \".\", upper-roman)");
     CHECK(ParseToText<specified::Content>(u8"counters(x, \"\\\"\")") == "counters(x, \"\\\"\")");

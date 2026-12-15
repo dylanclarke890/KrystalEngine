@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/AnchorPosition/Specified/AnchorScope.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionAnchor.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallbacks.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryOrder.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp"
 
@@ -15,25 +15,25 @@ namespace krys::web::css::parse_property::tests
   using css::tests::CssText;
   using css::tests::ParseToText;
 
-  TEST_CASE("parse_property(ConsumePositionTryFallbacks)", "[CSS][Properties][Consumers]")
+  TEST_CASE("position-try-fallbacks: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"none", ConsumePositionTryFallbacks) == "none");
-    CHECK(ConsumeToText(u8"--foo", ConsumePositionTryFallbacks) == "--foo");
-    CHECK(ConsumeToText(u8"flip-block", ConsumePositionTryFallbacks) == "flip-block");
-    CHECK(ConsumeToText(u8"--foo flip-x flip-y", ConsumePositionTryFallbacks) == "--foo flip-x flip-y");
+    CHECK(ParseToText<specified::PositionTryFallbacks>(u8"none") == "none");
+    CHECK(ParseToText<specified::PositionTryFallbacks>(u8"--foo") == "--foo");
+    CHECK(ParseToText<specified::PositionTryFallbacks>(u8"flip-block") == "flip-block");
+    CHECK(ParseToText<specified::PositionTryFallbacks>(u8"--foo flip-x flip-y") == "--foo flip-x flip-y");
 
     // The rule name comes first, whichever order it's written in.
-    CHECK(ConsumeToText(u8"flip-inline --foo", ConsumePositionTryFallbacks) == "--foo flip-inline");
+    CHECK(ParseToText<specified::PositionTryFallbacks>(u8"flip-inline --foo") == "--foo flip-inline");
 
     // <'position-area'>
-    CHECK(ConsumeToText(u8"top left", ConsumePositionTryFallbacks) == "left top");
-    CHECK(ConsumeToText(u8"--a, flip-start, bottom", ConsumePositionTryFallbacks)
+    CHECK(ParseToText<specified::PositionTryFallbacks>(u8"top left") == "left top");
+    CHECK(ParseToText<specified::PositionTryFallbacks>(u8"--a, flip-start, bottom")
           == "--a, flip-start, bottom");
 
-    CHECK(ConsumeToText(u8"flip-x flip-x", ConsumePositionTryFallbacks) == "<null>");
-    CHECK(ConsumeToText(u8"foo", ConsumePositionTryFallbacks) == "<null>");
-    CHECK(ConsumeToText(u8"--a, none", ConsumePositionTryFallbacks) == "<null>");
-    CHECK(ConsumeToText(u8"--a,", ConsumePositionTryFallbacks) == "<null>");
+    CHECK(ParseToText<specified::PositionTryFallbacks>(u8"flip-x flip-x") == "<null>");
+    CHECK(ParseToText<specified::PositionTryFallbacks>(u8"foo") == "<null>");
+    CHECK(ParseToText<specified::PositionTryFallbacks>(u8"--a, none") == "<null>");
+    CHECK(ParseToText<specified::PositionTryFallbacks>(u8"--a,") == "<null>");
   }
 
   TEST_CASE("position-area: parsing", "[CSS][Properties][Consumers]")

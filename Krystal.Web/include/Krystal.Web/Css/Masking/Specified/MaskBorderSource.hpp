@@ -4,7 +4,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'mask-border-source'> = none | <image>
-  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-source
+  /// @grammar <'mask-border-source'> = none | <image>
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-mask-border-source
+  // FIXME: Support mask-border-mode, `luminance | alpha`.
   using MaskBorderSource = ImageOrNone;
 }

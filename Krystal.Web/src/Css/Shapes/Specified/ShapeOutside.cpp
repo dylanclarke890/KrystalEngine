@@ -25,37 +25,38 @@
 
 #include "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::traits
 {
   Maybe<specified::ShapeOutside::ShapeAndBox>
     Parse<specified::ShapeOutside::ShapeAndBox>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                            const NumberParsingOptions &) noexcept
+                                                            const NumberParsingOptions &options) noexcept
   {
+    using ShapeAndBox = specified::ShapeOutside::ShapeAndBox;
     auto copy = tokens;
-    Maybe<specified::BasicShape> shape;
-    Maybe<specified::ShapeBox> box;
-    if (!parse_property::ConsumeAnyOrder(copy, state, shape, box))
+    auto value =
+      specified::detail::ParseAnyOf<ShapeAndBox, SpecializationBase<ShapeAndBox, specified::AnyOf>> {}(
+        copy, state, options);
+    if (!value)
     {
       return null;
     }
 
     // FIXME: The spec says we should allow `path()` functions.
-    if (shape && HoldsAlternative<specified::PathFunction>(*shape))
+    if (value->Shape() && HoldsAlternative<Indirect<specified::PathFunction>>(*value->Shape()))
     {
       return null;
     }
-    // margin-box is the default beside a shape.
-    if (shape && box && HoldsAlternative<keywords::MarginBox>(*box))
-    {
-      box = null;
-    }
 
     tokens = copy;
-    return specified::ShapeOutside::ShapeAndBox {.Shape = krys::move(shape), .Box = krys::move(box)};
+    // margin-box is the default beside a shape.
+    if (value->Shape() && value->Box() && HoldsAlternative<keywords::MarginBox>(*value->Box()))
+    {
+      return ShapeAndBox {value->Shape(), null};
+    }
+    return value;
   }
 }

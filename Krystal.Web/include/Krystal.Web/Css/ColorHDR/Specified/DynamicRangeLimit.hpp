@@ -25,76 +25,23 @@
 
 #pragma once
 
-#include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Core/Types/CompactVariant.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Values/Generic/Indirect.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
   struct DynamicRangeLimitMixFunction;
 
-  // <'dynamic-range-limit'> = standard | no-limit | constrained | <dynamic-range-limit-mix()>
-  // https://drafts.csswg.org/css-color-hdr/#propdef-dynamic-range-limit
-  struct DynamicRangeLimit
+  /// @brief The mix is held on the heap, as it holds limits.
+  /// @grammar <'dynamic-range-limit'> = standard | no-limit | constrained | <dynamic-range-limit-mix()>
+  /// @see https://drafts.csswg.org/css-color-hdr-1/#propdef-dynamic-range-limit
+  struct DynamicRangeLimit : OneOf<keywords::Standard, keywords::NoLimit, keywords::Constrained,
+                                   Indirect<DynamicRangeLimitMixFunction>>
   {
-  private:
-    // The mix function is never null, except after a move.
-    using Kind = CompactVariant<keywords::Standard, keywords::Constrained, keywords::NoLimit,
-                                UniquePtr<DynamicRangeLimitMixFunction>>;
-
-    Kind _value;
-
-  public:
-    DynamicRangeLimit(keywords::Standard) noexcept;
-
-    DynamicRangeLimit(keywords::Constrained) noexcept;
-
-    DynamicRangeLimit(keywords::NoLimit) noexcept;
-
-    DynamicRangeLimit(DynamicRangeLimitMixFunction &&) noexcept;
-
-    DynamicRangeLimit(DynamicRangeLimit &&) noexcept;
-
-    DynamicRangeLimit &operator=(DynamicRangeLimit &&) noexcept;
-
-    // Delete to avoid unnecessary unnecessary allocations on accidental copy.
-    DynamicRangeLimit(const DynamicRangeLimit &) = delete;
-
-    DynamicRangeLimit &operator=(const DynamicRangeLimit &) = delete;
-
-    ~DynamicRangeLimit() noexcept;
-
-    template <typename... F>
-    decltype(auto) SwitchOn(F &&...f) const;
-
-    KRYS_NODISCARD bool operator==(const DynamicRangeLimit &) const noexcept;
-  };
-
-  template <typename... F>
-  decltype(auto) DynamicRangeLimit::SwitchOn(F &&...f) const
-  {
-    auto visitor = CreateVisitor(std::forward<F>(f)...);
-    using ResultType = decltype(visitor(std::declval<keywords::Standard>()));
-
-    return krys::SwitchOn(
-      _value, [&]<KeywordId Id>(const Keyword<Id> &keyword) -> ResultType { return visitor(keyword); },
-      [&](const UniquePtr<DynamicRangeLimitMixFunction> &mix) -> ResultType { return visitor(*mix); });
-  }
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::DynamicRangeLimit>
-  {
-    KRYS_NODISCARD Maybe<specified::DynamicRangeLimit> operator()(TokenRange &, PropertyParserState &,
-                                                                  const NumberParsingOptions &) noexcept;
+    using OneOf::OneOf;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::DynamicRangeLimit)
+// The mix holds limits, so it's defined once they are, and wherever they are.
+#include "Krystal.Web/Css/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp"

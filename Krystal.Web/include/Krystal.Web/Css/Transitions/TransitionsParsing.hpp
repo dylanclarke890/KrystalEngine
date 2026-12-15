@@ -45,17 +45,17 @@ namespace krys::web::css
   namespace parse_property
   {
     // MARK: <single-transition-property-or-none> consuming
-    // https://drafts.csswg.org/css-transitions/#single-transition-property
+    /// @see https://drafts.csswg.org/css-transitions/#single-transition-property
     KRYS_NODISCARD Maybe<specified::SingleTransitionProperty>
       ConsumeSingleTransitionPropertyOrNone(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    // <'transition-property'> = none | <single-transition-property>#
-    // https://drafts.csswg.org/css-transitions-1/#propdef-transition-property
+    /// @grammar <'transition-property'> = none | <single-transition-property>#
+    /// @see https://drafts.csswg.org/css-transitions-1/#propdef-transition-property
     KRYS_NODISCARD Maybe<CommaSeparated<SmallList<specified::SingleTransitionProperty, 0>>>
       ConsumeTransitionProperty(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     /// @brief Parses the `transition` shorthand into its longhands.
-    // https://drafts.csswg.org/css-transitions-1/#propdef-transition
+    /// @see https://drafts.csswg.org/css-transitions-1/#propdef-transition
     KRYS_NODISCARD bool ConsumeTransitionShorthand(TokenRange &tokens, PropertyParserState &state,
                                                    const PropertyShorthand &shorthand,
                                                    ShorthandResult &result) noexcept;

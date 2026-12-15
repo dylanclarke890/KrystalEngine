@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
@@ -38,7 +38,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <border-image-slice-value> = <number [0,∞]> | <percentage [0,∞]>
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-image-slice
   struct BorderImageSliceValue
   {
     using Number = computed::Number<NonNegative, float>;
@@ -91,8 +91,7 @@ namespace krys::web::css::computed
     Variant<Number, Percentage> _value {Percentage {100}};
   };
 
-  // <'border-image-slice'> = [<number [0,∞]> | <percentage [0,∞]>]{1,4} && fill?
-  // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-slice
+  /// @see https://drafts.csswg.org/css-backgrounds/#propdef-border-image-slice
   struct BorderImageSlice
   {
     using Value = BorderImageSliceValue;
@@ -139,19 +138,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const BorderImageSlice &) const noexcept = default;
   };
-
-  template <size_t I>
-  const auto &get(const BorderImageSlice &value)
-  {
-    if constexpr (!I)
-    {
-      return value.Values;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Fill;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -197,7 +183,15 @@ namespace krys::web::css::traits
                                                          const computed::BorderImageSlice &,
                                                          const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageSlice, 2)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageSliceValue)
+  template <>
+  struct Shape<computed::BorderImageSlice>
+      : TupleShape<&computed::BorderImageSlice::Values, &computed::BorderImageSlice::Fill>
+  {
+  };
+
+  template <>
+  struct Shape<computed::BorderImageSliceValue> : VariantShape
+  {
+  };
+}

@@ -24,12 +24,11 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Function.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 
 namespace krys::web
 {
@@ -38,28 +37,39 @@ namespace krys::web
 
 namespace krys::web::css::specified
 {
-  // <cross-origin-modifier> = cross-origin( anonymous | use-credentials )
-  // https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-cross-origin-modifier
-  using UrlCrossOriginParameters = Variant<keywords::Anonymous, keywords::UseCredentials>;
-  using UrlCrossOriginFunction = FunctionNotation<KeywordId::CrossOrigin, UrlCrossOriginParameters>;
+  /// @grammar <cross-origin-modifier> = cross-origin( anonymous | use-credentials )
+  /// @see https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-cross-origin-modifier
+  struct UrlCrossOriginParameters : OneOf<keywords::Anonymous, keywords::UseCredentials>
+  {
+    using OneOf::OneOf;
+  };
 
-  // <integrity-modifier> = integrity( <string> )
-  // https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-integrity-modifier
+  struct UrlCrossOriginFunction : Function<keywords::CrossOrigin, UrlCrossOriginParameters>
+  {
+  };
+
+  /// @grammar <integrity-modifier> = integrity( <string> )
+  /// @see https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-integrity-modifier
   using UrlIntegrityParameters = CSSOMString;
-  using UrlIntegrityFunction = FunctionNotation<KeywordId::Integrity, UrlIntegrityParameters>;
 
-  // <referrer-policy-modifier> = referrer-policy( no-referrer | no-referrer-when-downgrade | same-origin |
-  // origin | strict-origin | origin-when-cross-origin | strict-origin-when-cross-origin | unsafe-url )
-  // https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-referrer-policy-modifier
+  struct UrlIntegrityFunction : Function<keywords::Integrity, UrlIntegrityParameters>
+  {
+  };
+
+  /// @grammar <referrer-policy-modifier> = referrer-policy( no-referrer | no-referrer-when-downgrade | same-origin | origin | strict-origin | origin-when-cross-origin | strict-origin-when-cross-origin | unsafe-url )
+  /// @see https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-referrer-policy-modifier
   using UrlReferrerPolicyParameters =
     Variant<keywords::NoReferrer, keywords::NoReferrerWhenDowngrade, keywords::SameOrigin, keywords::Origin,
             keywords::StrictOrigin, keywords::OriginWhenCrossOrigin, keywords::StrictOriginWhenCrossOrigin,
             keywords::UnsafeUrl>;
-  using UrlReferrerPolicyFunction = FunctionNotation<KeywordId::ReferrerPolicy, UrlReferrerPolicyParameters>;
+
+  struct UrlReferrerPolicyFunction : Function<keywords::ReferrerPolicy, UrlReferrerPolicyParameters>
+  {
+  };
 
   /// @brief The request modifiers of a `<url>`, each at most once.
-  // https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier
-  // <request-url-modifier> = <cross-origin-modifier> | <integrity-modifier> | <referrer-policy-modifier>
+  /// @see https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier
+  /// @grammar <request-url-modifier> = <cross-origin-modifier> | <integrity-modifier> | <referrer-policy-modifier>
   struct UrlModifiers : AnyOf<UrlCrossOriginFunction, UrlIntegrityFunction, UrlReferrerPolicyFunction>
   {
     using AnyOf::AnyOf;
@@ -69,10 +79,3 @@ namespace krys::web::css::specified
   void ApplyModifiersToLoaderOptions(const UrlModifiers &modifiers,
                                      ResourceLoaderOptions &loaderOptions) noexcept;
 }
-
-namespace krys::web::css::traits
-{
-  /// @brief At least one modifier, each at most once and in any order.
-}
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::UrlModifiers, 3uz)

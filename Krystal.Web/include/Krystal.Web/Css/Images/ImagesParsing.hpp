@@ -58,7 +58,7 @@ namespace krys::web::css
   namespace parse_property
   {
     // MARK: <image>
-    // https://drafts.csswg.org/css-images-4/#image-values
+    /// @see https://drafts.csswg.org/css-images-4/#image-values
 
     /// @brief An image, as its specified value.
     KRYS_NODISCARD Maybe<specified::Image>

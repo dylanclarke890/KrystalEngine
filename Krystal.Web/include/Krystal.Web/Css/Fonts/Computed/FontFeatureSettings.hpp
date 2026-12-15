@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
@@ -39,9 +39,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <feature-tag-value> = <opentype-tag> [ <integer [0,∞]> | on | off ]?
-  // <'font-feature-settings'> = normal | <feature-tag-value>#
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-feature-settings
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-feature-settings
   struct FontFeatureSettings
   {
     using Value = computed::Integer<NonNegative>;

@@ -40,7 +40,7 @@ namespace krys::web
 {
   namespace css::specified
   {
-    struct Blur;
+    struct BlurFunction;
   }
 }
 
@@ -49,8 +49,8 @@ namespace krys::web::css
   struct FilterValue;
   class StyleBuilderState;
 
-  KRYS_NODISCARD specified::Blur ToSpecifiedBlur(const krys::FilterFunction &) noexcept;
+  KRYS_NODISCARD specified::BlurFunction ToSpecifiedBlur(const krys::FilterFunction &) noexcept;
 
-  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Blur &,
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::BlurFunction &,
                                                          const StyleBuilderState &) noexcept;
 }

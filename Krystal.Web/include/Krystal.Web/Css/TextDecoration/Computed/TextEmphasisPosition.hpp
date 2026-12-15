@@ -28,8 +28,8 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -38,8 +38,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'text-emphasis-position'> = [ over | under ] && [ right | left ]?@(default=right)
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-position
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-position
 
   enum class TextEmphasisPositionValue : uint8
   {
@@ -157,6 +156,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::TextEmphasisPosition
       operator()(const specified::TextEmphasisPosition &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextEmphasisPosition)
+  template <>
+  struct Shape<computed::TextEmphasisPosition> : VariantShape
+  {
+  };
+}

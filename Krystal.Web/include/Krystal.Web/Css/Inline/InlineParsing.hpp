@@ -37,7 +37,7 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief Parses the `text-box` shorthand into its longhands.
-    // https://drafts.csswg.org/css-inline-3/#propdef-text-box
+    /// @see https://drafts.csswg.org/css-inline-3/#propdef-text-box
     KRYS_NODISCARD bool ConsumeTextBoxShorthand(TokenRange &tokens, PropertyParserState &state,
                                                 const PropertyShorthand &shorthand,
                                                 ShorthandResult &result) noexcept;

@@ -30,11 +30,11 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Masking/Computed/PathOperationWrappers.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToSpecified.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web
 {
@@ -54,8 +54,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'offset-path'> = none | [ [ <ray()> | <url> | <basic-shape> ] || <coord-box> ]
-  // https://drafts.csswg.org/motion-1/#propdef-offset-path
+  /// @see https://drafts.csswg.org/motion-1/#propdef-offset-path
   struct OffsetPath
   {
     OffsetPath(keywords::None) noexcept : _operation {nullptr}
@@ -292,4 +291,10 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::OffsetPath)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::OffsetPath> : VariantShape
+  {
+  };
+}

@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
-#include "Krystal.Web/Css/Color/Specified/ContrastColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ContrastColor.hpp"
 
 namespace krys::web::css
 {

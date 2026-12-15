@@ -166,7 +166,7 @@ namespace krys::web::css
           _currentScopeIdentifier = static_cast<RuleSet::ScopeRuleIdentifier>(_ruleSet->_scopeRules.size());
         }
 
-        // https://drafts.csswg.org/css-nesting/#nesting-at-scope
+        // @see https://drafts.csswg.org/css-nesting/#nesting-at-scope
         // For the purposes of the style rules in its body and its own <scope-end> selector,
         // the @scope rule is treated as an ancestor style rule, matching the elements matched by its
         // <scope-start> selector.
@@ -321,7 +321,8 @@ namespace krys::web::css
       if (_mediaQueryCollector.PushAndEvaluate(rule->MediaQueries()))
       {
         // "The layer is added to the layer order even if the import fails to load the stylesheet, but is
-        // subject to any import conditions" https://drafts.csswg.org/css-cascade-5/#at-import
+        // subject to any import conditions"
+        // @see https://drafts.csswg.org/css-cascade-5/#at-import
         auto &cascadeLayerName = rule->GetCascadeLayerName();
         if (cascadeLayerName)
         {
@@ -630,8 +631,9 @@ namespace krys::web::css
     }
     _collectedResolverMutatingRules.clear();
 
-    // At-rules in layers use the layer order (https://drafts.csswg.org/css-cascade-5/#layering), so with layers
-    // every rule is added again, earlier style sheets' too, as the later one wins.
+    // At-rules in layers use the layer order, so with layers every rule is added again, earlier style sheets'
+    // too, as the later one wins.
+    // @see https://drafts.csswg.org/css-cascade-5/#layering
     bool hasLayers = !_ruleSet->_cascadeLayers.empty();
     List<RuleSet::ResolverMutatingRule> rulesToAdd(
       storedRules.begin() + static_cast<ptrdiff_t>(hasLayers ? 0 : firstNewIndex), storedRules.end());
@@ -682,7 +684,7 @@ namespace krys::web::css
       if (auto *styleRuleProperty = DynamicDowncast<PropertyRule>(rule))
       {
         // "A @property is invalid if it occurs in a stylesheet inside of a shadow tree, and must be ignored."
-        // https://drafts.css-houdini.org/css-properties-values-api/#at-property-rule
+        // @see https://drafts.css-houdini.org/css-properties-values-api/#at-property-rule
         if (_resolver->GetScopeType() == StyleResolver::ScopeType::ShadowTree)
         {
           continue;
@@ -695,7 +697,8 @@ namespace krys::web::css
       if (auto *positionTryRule = DynamicDowncast<PositionTryRule>(rule))
       {
         // "If multiple @position-try rules are declared with the same name, the last one in document order
-        // wins." https://drafts.csswg.org/css-anchor-position-1/#fallback-rule
+        // wins."
+        // @see https://drafts.csswg.org/css-anchor-position-1/#fallback-rule
         _ruleSet->_positionTryRules.insert_or_assign(positionTryRule->Name(),
                                                      ShareRefPtr<const PositionTryRule>(positionTryRule));
       }

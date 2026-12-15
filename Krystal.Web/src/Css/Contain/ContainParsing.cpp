@@ -31,14 +31,14 @@
 #include "Krystal.Web/Css/Contain/ContainParsing.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -78,18 +78,5 @@ namespace krys::web::css::parse_property
     result.Add(PropertyId::ContainerType, krys::move(type));
 
     return true;
-  }
-}
-
-namespace krys::web::css::parse_property
-{
-  Maybe<CustomIdentifier> ConsumeSingleContainerName(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    if (IdentMatches<KeywordId::None, KeywordId::And, KeywordId::Or, KeywordId::Not>(
-          tokens.Peek().KeywordId()))
-    {
-      return null;
-    }
-    return Parse<CustomIdentifier>(tokens, state);
   }
 }

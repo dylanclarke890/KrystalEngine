@@ -7,7 +7,7 @@ namespace krys::web::css::tests
   TEST_CASE("PropertyValueStorage: the common values are held in place", "[CSS][CSSOM]")
   {
     STATIC_CHECK(PropertyValueStorage::IsInline<specified::Color>);
-    STATIC_CHECK(PropertyValueStorage::IsInline<specified::OpacityValue>);
+    STATIC_CHECK(PropertyValueStorage::IsInline<specified::Opacity>);
     STATIC_CHECK(PropertyValueStorage::IsInline<specified::StrokeWidth>);
     STATIC_CHECK(PropertyValueStorage::IsInline<specified::StrokeDashoffset>);
     STATIC_CHECK(PropertyValueStorage::IsInline<specified::FontSize>);

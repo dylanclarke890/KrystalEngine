@@ -80,7 +80,7 @@ namespace krys::web::css
 
   public:
     /// @brief The maximum number of tokens that may be produced by a var() reference or var() fallback value.
-    /// @note https://drafts.csswg.org/css-variables/#long-variables
+    /// @see https://drafts.csswg.org/css-variables/#long-variables
     constexpr static size_t MaxSubstitutionTokens = 65'536uz;
 
     KRYS_NODISCARD static Ref<VariableReference> Create(const TokenRange &range,

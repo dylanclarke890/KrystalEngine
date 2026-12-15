@@ -29,9 +29,9 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -40,8 +40,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // text-decoration-line = none | [ underline || overline || line-through || blink ] | spelling-error |
-  // grammar-error https://www.w3.org/TR/css-text-decor-4/#text-decoration-line-property
+  // @see https://www.w3.org/TR/css-text-decor-4/#text-decoration-line-property
 
   // We are representing TextDecorationLine in 5 bits.
   // 1 bit is used for defining the Type (SingleValue or Flags)
@@ -367,6 +366,9 @@ namespace krys::web::css::traits
   {
     void operator()(StringBuilder &, const EnumSet<computed::TextDecorationLine::Flag> &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextDecorationLine)
+  template <>
+  struct Shape<computed::TextDecorationLine> : VariantShape
+  {
+  };
+}

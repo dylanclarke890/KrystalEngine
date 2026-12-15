@@ -1,0 +1,117 @@
+﻿/*
+ * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#pragma once
+
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Function.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
+
+namespace krys::web::css::specified
+{
+  /// @grammar steps() = steps( <integer>, <step-position>? )
+  /// @grammar <step-position> = jump-start | jump-end | jump-none | jump-both | start | end
+  //
+  // with range constraints, this is:
+  //
+  /// @grammar steps() = steps( <integer [1,∞]>, jump-start ) | steps( <integer [1,∞]>, jump-end ) | steps( <integer [1,∞]>, jump-both ) | steps( <integer [1,∞]>, start ) | steps( <integer [1,∞]>, end ) | steps( <integer [2,∞]>, jump-none )
+  /// @see https://drafts.csswg.org/css-easing-2/#funcdef-steps
+  struct StepsEasingParameters
+  {
+    enum class ShouldSerialiseKeyword : bool
+    {
+      No,
+      Yes,
+    };
+
+    template <typename T, typename TKeyword, auto TShouldSerialiseKeyword = ShouldSerialiseKeyword::Yes>
+    struct Kind
+    {
+      constexpr static TKeyword Keyword = TKeyword {};
+
+      T Steps;
+
+      KRYS_NODISCARD constexpr bool operator==(const Kind &) const noexcept = default;
+    };
+
+    using JumpStart = Kind<Integer<Positive>, keywords::JumpStart>;
+    using JumpEnd = Kind<Integer<Positive>, keywords::JumpEnd, ShouldSerialiseKeyword::No>;
+    using JumpBoth = Kind<Integer<Positive>, keywords::JumpBoth>;
+    using Start = Kind<Integer<Positive>, keywords::Start>;
+    using End = Kind<Integer<Positive>, keywords::End, ShouldSerialiseKeyword::No>;
+    using JumpNone = Kind<Integer<NumericRange {2, NumericRange::Inf}>, keywords::JumpNone>;
+
+    Variant<JumpStart, JumpEnd, JumpBoth, Start, End, JumpNone> Value;
+
+    KRYS_NODISCARD constexpr bool operator==(const StepsEasingParameters &) const noexcept = default;
+  };
+
+  struct StepsEasingFunction : Function<keywords::Steps, StepsEasingParameters>
+  {
+  };
+}
+
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<specified::StepsEasingParameters> : TupleShape<&specified::StepsEasingParameters::Value>
+  {
+  };
+
+  template <typename T, typename TKeyword, auto TShouldSerialiseKeyword>
+  struct Shape<specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
+      : TupleShape<&specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>::Steps>
+  {
+  };
+
+  /// @brief The number of steps and their position, which is `end` when it's left out.
+  template <>
+  struct Parse<specified::StepsEasingParameters>
+  {
+    KRYS_NODISCARD Maybe<specified::StepsEasingParameters> operator()(TokenRange &, PropertyParserState &,
+                                                                      const NumberParsingOptions &) noexcept;
+  };
+
+  template <typename T, typename TKeyword, auto TShouldSerialiseKeyword>
+  struct Serialise<specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
+  {
+    void operator()(
+      StringBuilder &builder,
+      const specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword> &value) noexcept
+    {
+      css::Serialise(builder, value.Steps);
+      if constexpr (TShouldSerialiseKeyword == specified::StepsEasingParameters::ShouldSerialiseKeyword::Yes)
+      {
+        builder.Append(u8", ");
+        css::Serialise(builder, value.Keyword);
+      }
+    }
+  };
+}

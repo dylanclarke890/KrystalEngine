@@ -27,8 +27,8 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::traits
 {
@@ -42,12 +42,12 @@ namespace krys::web::css::traits
       return null;
     }
 
-    specified::SingleViewTimelineInset item {.Start = krys::move(*start)};
-    if (auto end = css::Parse<keywords::Auto, specified::LengthPercentage<>>(tokens, state);
-        end && *end != item.Start)
+    // An end the same as the start is left out.
+    auto end = css::Parse<keywords::Auto, specified::LengthPercentage<>>(tokens, state);
+    if (end && *end == *start)
     {
-      item.End = krys::move(*end);
+      end = null;
     }
-    return item;
+    return specified::SingleViewTimelineInset {krys::move(*start), krys::move(end)};
   }
 }

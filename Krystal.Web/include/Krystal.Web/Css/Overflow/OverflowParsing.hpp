@@ -38,15 +38,15 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief Parses the `overflow` shorthand into `overflow-x` and `overflow-y`.
-    // <'overflow'> = <'overflow-block'>{1,2}
-    // https://drafts.csswg.org/css-overflow-3/#propdef-overflow
+    /// @grammar <'overflow'> = <'overflow-block'>{1,2}
+    /// @see https://drafts.csswg.org/css-overflow-3/#propdef-overflow
     KRYS_NODISCARD bool ConsumeOverflowShorthand(TokenRange &tokens, PropertyParserState &state,
                                                  const PropertyShorthand &shorthand,
                                                  ShorthandResult &result) noexcept;
 
     /// @brief Parses the `line-clamp` shorthand into `max-lines`, `block-ellipsis` and `continue`.
-    // <'line-clamp'> = none | [ <integer [1,inf]> || <'block-ellipsis'> ]
-    // https://drafts.csswg.org/css-overflow-4/#propdef-line-clamp
+    /// @grammar <'line-clamp'> = none | [ <integer [1,inf]> || <'block-ellipsis'> ]
+    /// @see https://drafts.csswg.org/css-overflow-4/#propdef-line-clamp
     KRYS_NODISCARD bool ConsumeLineClampShorthand(TokenRange &tokens, PropertyParserState &state,
                                                   const PropertyShorthand &shorthand,
                                                   ShorthandResult &result) noexcept;

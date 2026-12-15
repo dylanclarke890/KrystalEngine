@@ -36,6 +36,7 @@ namespace krys::web
   namespace css::specified
   {
     struct DropShadow;
+    struct DropShadowFunction;
   }
 }
 
@@ -48,6 +49,6 @@ namespace krys::web::css
   KRYS_NODISCARD specified::DropShadow ToSpecifiedDropShadow(const computed::DropShadowFilter &,
                                                              const ComputedStyle &) noexcept;
 
-  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::DropShadow &,
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::DropShadowFunction &,
                                                          const StyleBuilderState &) noexcept;
 }

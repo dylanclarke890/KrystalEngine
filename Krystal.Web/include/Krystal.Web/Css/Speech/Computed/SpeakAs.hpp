@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 
@@ -36,8 +36,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'speak-as'> = normal | spell-out || digits || [ literal-punctuation | no-punctuation ]
-  // https://drafts.csswg.org/css-speech-1/#propdef-speak-as
+  /// @see https://drafts.csswg.org/css-speech-1/#propdef-speak-as
 
   enum class SpeakAsValue : uint8
   {

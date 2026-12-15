@@ -35,7 +35,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
-#include "Krystal.Web/Css/Scoping/ResolvedScopedName.hpp"
+#include "Krystal.Web/Css/Shadow/ResolvedScopedName.hpp"
 
 namespace krys::web
 {
@@ -105,7 +105,7 @@ namespace krys::web::css
 
   /// @brief Finds the anchors that the anchor-positioned elements in @p document refer to, now that layout
   /// has given them geometry, and moves their states on to resolving their anchor functions.
-  // https://drafts.csswg.org/css-anchor-position-1/#target
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#target
   void UpdateAnchorPositioningStatesAfterInterleavedLayout(Document &document,
                                                            AnchorPositionedStates &states) noexcept;
 

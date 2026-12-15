@@ -36,9 +36,9 @@
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStylePad.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleRangeDescriptor.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSpeakAs.hpp"
-#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbol.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbols.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSystemDescriptor.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/Types/CounterStyleSymbol.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Properties/DescriptorId.hpp"
 

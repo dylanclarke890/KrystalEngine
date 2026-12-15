@@ -25,8 +25,8 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Shadow/Computed/ScopedName.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 
@@ -42,8 +42,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'position-anchor'> = auto | <anchor-name>
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-anchor
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-anchor
   struct PositionAnchor : ValueOrKeyword<ScopedName, keywords::Auto>
   {
     using Base::Base;

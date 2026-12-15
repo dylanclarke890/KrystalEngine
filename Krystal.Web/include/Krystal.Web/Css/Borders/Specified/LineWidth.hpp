@@ -1,15 +1,19 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
-  // <line-width> = <length [0,∞]> | thin | medium | thick
-  // https://drafts.csswg.org/css-backgrounds/#typedef-line-width
-  using LineWidth = NumericVariant<Length<NonNegative>, keywords::Thin, keywords::Medium, keywords::Thick>;
+  /// @grammar <line-width> = <length [0,∞]> | thin | medium | thick
+  /// @see https://drafts.csswg.org/css-borders-4/#typedef-line-width
+  // FIXME: Take `hairline`.
+  struct LineWidth : NumericVariant<Length<NonNegative>, keywords::Thin, keywords::Medium, keywords::Thick>
+  {
+    using NumericVariant::NumericVariant;
+
+    KRYS_NODISCARD bool operator==(const LineWidth &) const noexcept = default;
+  };
 }

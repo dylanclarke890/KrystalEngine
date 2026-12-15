@@ -1,10 +1,13 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
 
 namespace krys::web::css::specified
 {
-  // <single-animation-delay> = <time>
-  // https://www.w3.org/TR/css-animations-1/#propdef-animation-delay
+  /// @grammar <single-animation-delay> = <time>
+  /// @see https://drafts.csswg.org/css-animations-1/#propdef-animation-delay
+  // FIXME: css-animations-2 makes `animation-delay` a shorthand, `[ <'animation-delay-start'>
+  // <'animation-delay-end'>? ]#`, of `animation-delay-start` (`<time>#`) and `animation-delay-end`
+  // (`<time [0s,∞]>#`).
   using SingleAnimationDelay = Time<>;
 }

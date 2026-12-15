@@ -42,7 +42,7 @@
 #include "Krystal.Web/Css/Images/Computed/Gradient.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -110,9 +110,10 @@ namespace krys::web::css
   RefPtr<StyleImage> StyleBuilderState::CreateStyleImage(const specified::Image &image) const noexcept
   {
     return krys::SwitchOn(
-      image.Value,
-      [&](const specified::ImageUrl &imageUrl) -> RefPtr<StyleImage>
+      image,
+      [&](const Indirect<specified::ImageUrl> &heldUrl) -> RefPtr<StyleImage>
       {
+        const auto &imageUrl = *heldUrl;
         if (imageUrl.IsInvalid())
         {
           return StyleInvalidImage::Create();
@@ -132,8 +133,11 @@ namespace krys::web::css
         return StyleCachedImage::Create(krys::move(location), imageUrl.InitiatorType,
                                         krys::move(cachedImage));
       },
-      [&](const specified::Gradient &gradient) -> RefPtr<StyleImage>
-      { return StyleGradientImage::Create(ToComputed<computed::Gradient>(gradient, *this)); },
+      [&](const Indirect<specified::Gradient> &gradient) -> RefPtr<StyleImage>
+      {
+        const VariantBase<specified::Gradient> &functions = *gradient;
+        return StyleGradientImage::Create(ToComputed<computed::Gradient>(functions, *this));
+      },
       [&](const Indirect<specified::ImageSetFunction> &imageSet) -> RefPtr<StyleImage>
       {
         const auto &options = (*imageSet)->Options;
@@ -392,7 +396,7 @@ namespace krys::web::css
 
   uint32 StyleBuilderState::SiblingCount() noexcept
   {
-    // https://drafts.csswg.org/css-values-5/#funcdef-sibling-count
+    // @see https://drafts.csswg.org/css-values-5/#funcdef-sibling-count
 
     krys_debug_assert(GetElement());
 
@@ -421,7 +425,7 @@ namespace krys::web::css
 
   uint32 StyleBuilderState::SiblingIndex() noexcept
   {
-    // https://drafts.csswg.org/css-values-5/#funcdef-sibling-index
+    // @see https://drafts.csswg.org/css-values-5/#funcdef-sibling-index
 
     krys_debug_assert(GetElement());
 

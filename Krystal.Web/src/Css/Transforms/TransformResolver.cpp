@@ -30,7 +30,7 @@
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 
@@ -59,7 +59,7 @@ namespace krys::web::css
     originTranslate.SetXY(
       boundingBox.Location()
       + css::ToUsed<PointF>(style.TransformOrigin().XY(), boundingBox.Size(), style.UsedZoomForLength()));
-    originTranslate.SetZ(style.TransformOriginZ().ResolveZoom(style.UsedZoomForLength()));
+    originTranslate.SetZ(style.TransformOrigin().Z.ResolveZoom(style.UsedZoomForLength()));
     return originTranslate;
   }
 
@@ -82,7 +82,7 @@ namespace krys::web::css
 
   void TransformResolver::ApplyPerspective(const PointF &originTranslate) noexcept
   {
-    // https://www.w3.org/TR/css-transforms-2/#perspective
+    // @see https://www.w3.org/TR/css-transforms-2/#perspective
     // The perspective matrix is computed as follows:
     // 1. Start with the identity matrix.
 
@@ -116,7 +116,7 @@ namespace krys::web::css
   void TransformResolver::ApplyCSSTransform(const TransformOperationData &transformData,
                                             EnumSet<Option> options) noexcept
   {
-    // https://www.w3.org/TR/css-transforms-2/#ctm
+    // @see https://www.w3.org/TR/css-transforms-2/#ctm
     // The transformation matrix is computed from the transform, transform-origin, translate, rotate, scale,
     // and offset properties as follows:
     // 1. Start with the identity matrix.

@@ -27,11 +27,13 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp"
-#include "Krystal.Web/Css/Shapes/Generic/FillRule.hpp"
-#include "Krystal.Web/Css/Shapes/Generic/ShapeFunction.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/FillRule.hpp"
+#include "Krystal.Web/Css/Shapes/Computed/Types/ArcSize.hpp"
+#include "Krystal.Web/Css/Shapes/Computed/Types/ArcSweep.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include <tuple>
 
 /// @file
@@ -99,7 +101,7 @@ namespace krys::web::css::traits
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
-      // <circle()> = circle( <radial-size>? [ at <position> ]? )
+      // @grammar <circle()> = circle( <radial-size>? [ at <position> ]? )
       const bool hasRadius = !detail::IsDefaultShapeRadius<typename T::Extent>(value.Radius);
       if (hasRadius)
       {
@@ -116,9 +118,9 @@ namespace krys::web::css::traits
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
-      // <ellipse()> = ellipse( <radial-size>? [ at <position> ]? )
-      const bool hasRadii = !detail::IsDefaultShapeRadius<typename T::Extent>(get<0>(value.Radii))
-                            || !detail::IsDefaultShapeRadius<typename T::Extent>(get<1>(value.Radii));
+      // @grammar <ellipse()> = ellipse( <radial-size>? [ at <position> ]? )
+      const bool hasRadii = !detail::IsDefaultShapeRadius<typename T::Extent>(GetPart<0>(value.Radii))
+                            || !detail::IsDefaultShapeRadius<typename T::Extent>(GetPart<1>(value.Radii));
       if (hasRadii)
       {
         css::Serialise(builder, value.Radii, context...);
@@ -134,7 +136,7 @@ namespace krys::web::css::traits
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
-      // <inset()> = inset( <length-percentage>{1,4} [ round <'border-radius'> ]? )
+      // @grammar <inset()> = inset( <length-percentage>{1,4} [ round <'border-radius'> ]? )
       css::Serialise(builder, value.Insets, context...);
       SerialiseRound(builder, value.Radii, context...);
     }
@@ -147,12 +149,11 @@ namespace krys::web::css::traits
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
-      // <polygon()> = polygon( <'fill-rule'>? [ round <length> ]? ,
-      //                        [<length-percentage> <length-percentage>]# )
+      // @grammar <polygon()> = polygon( <'fill-rule'>? [ round <length> ]? , [<length-percentage> <length-percentage>]# )
 
       // FIXME: Add support the "round" clause.
 
-      if (value.FillRule == FillRule::Evenodd)
+      if (value.FillRule && css::ToKeywordId(*value.FillRule) == KeywordId::Evenodd)
       {
         css::Serialise(builder, *value.FillRule);
         builder.Append(u8", ");
@@ -168,8 +169,8 @@ namespace krys::web::css::traits
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
-      // shape() = shape( <'fill-rule'>? from <coordinate-pair>, <shape-command>#)
-      if (value.FillRule && *value.FillRule != FillRule::Nonzero)
+      // @grammar shape() = shape( <'fill-rule'>? from <coordinate-pair>, <shape-command>#)
+      if (value.FillRule && css::ToKeywordId(*value.FillRule) != KeywordId::Nonzero)
       {
         css::Serialise(builder, *value.FillRule);
         builder.Append(u8" ");
@@ -183,6 +184,31 @@ namespace krys::web::css::traits
 
   /// @brief A `<shape-command>`: its name, then what it draws to or by.
   /// @see https://drafts.csswg.org/css-shapes-2/#typedef-shape-command
+
+  /// @brief Whether @p sweep is `ccw`, which serialisation leaves out.
+  KRYS_NODISCARD constexpr bool IsDefaultArcSweep(computed::ArcSweep sweep) noexcept
+  {
+    return sweep == computed::ArcSweep::Ccw;
+  }
+
+  template <VariantLike T>
+  KRYS_NODISCARD constexpr bool IsDefaultArcSweep(const T &sweep) noexcept
+  {
+    return HoldsAlternative<keywords::Ccw>(sweep);
+  }
+
+  /// @brief Whether @p size is `small`, which serialisation leaves out.
+  KRYS_NODISCARD constexpr bool IsDefaultArcSize(computed::ArcSize size) noexcept
+  {
+    return size == computed::ArcSize::Small;
+  }
+
+  template <VariantLike T>
+  KRYS_NODISCARD constexpr bool IsDefaultArcSize(const T &size) noexcept
+  {
+    return HoldsAlternative<keywords::Small>(size);
+  }
+
   template <TupleLike T>
   requires requires(const T &value) {
     T::Name;
@@ -197,18 +223,17 @@ namespace krys::web::css::traits
       builder.Append(u8" ");
       css::Serialise(builder, value.ToBy, context...);
 
-      // <arc-command> = arc [to <position>] | [by <coordinate-pair>] of <length-percentage>{1,2}
-      //                     [<arc-sweep>? || <arc-size>? || [rotate <angle>]?]
+      // @grammar <arc-command> = arc [to <position>] | [by <coordinate-pair>] of <length-percentage>{1,2} [<arc-sweep>? || <arc-size>? || [rotate <angle>]?]
       if constexpr (requires { value.ArcSweep; })
       {
         builder.Append(u8" of ");
         css::Serialise(builder, value.Size, context...);
-        if (value.ArcSweep != ArcSweep::Ccw)
+        if (!IsDefaultArcSweep(value.ArcSweep))
         {
           builder.Append(u8" ");
           css::Serialise(builder, value.ArcSweep);
         }
-        if (value.ArcSize != ArcSize::Small)
+        if (!IsDefaultArcSize(value.ArcSize))
         {
           builder.Append(u8" ");
           css::Serialise(builder, value.ArcSize);

@@ -29,10 +29,10 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionAreaSpan.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToUsed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
@@ -52,8 +52,7 @@ namespace krys::web::css::used
 
 namespace krys::web::css::computed
 {
-  // <'position-area'> = none | <position-area>
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-area
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-area
 
   // A non-`none` position-area is formed by two spans of opposite axes, that uniquely determine
   // the area of the containing block.
@@ -143,6 +142,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD used::PositionArea operator()(const computed::PositionAreaValue &value,
                                                  const used::PositionAreaContext &context) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionArea)
+  template <>
+  struct Shape<computed::PositionArea> : VariantShape
+  {
+  };
+}

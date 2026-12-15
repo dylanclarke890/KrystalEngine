@@ -33,7 +33,8 @@
 namespace krys::web::css
 {
   // Generic implementation of interpolation for shadow lists for use by both `computed::SingleBoxShadow` and
-  // `computed::SingleTextShadow`. https://www.w3.org/TR/web-animations-1/#animating-shadow-lists
+  // `computed::SingleTextShadow`.
+  // @see https://www.w3.org/TR/web-animations-1/#animating-shadow-lists
 
   template <typename ShadowsType, typename MatchingShadows>
   struct ShadowInterpolation
@@ -54,9 +55,8 @@ namespace krys::web::css
       auto fromLength = fromShadows.size();
       auto toLength = toShadows.size();
 
-      // FIXME: Something like LLVM ADT's zip_shortest
-      // (https://llvm.org/doxygen/structllvm_1_1detail_1_1zip__shortest.html) would allow this to be done
-      // without indexing:
+      // FIXME: Something like LLVM ADT's zip_shortest would allow this to be done without indexing:
+      // @see https://llvm.org/doxygen/structllvm_1_1detail_1_1zip__shortest.html
       //
       // return std::ranges::all_of(
       //     zip_shortest(fromShadows | std::views::reverse, toShadows | std::views::reverse),

@@ -86,8 +86,7 @@ namespace krys::web::css::computed
     }
   };
 
-  // Any <filter-function> or a reference to filter via <url>.
-  // https://drafts.csswg.org/filter-effects-1/#typedef-filter-function
+  /// @see https://drafts.csswg.org/filter-effects-1/#typedef-filter-function
   // A drop shadow is a `DropShadowFilter`, since its colour may be the current colour; the other functions
   // are Krystal.Paint's.
   struct FilterValue

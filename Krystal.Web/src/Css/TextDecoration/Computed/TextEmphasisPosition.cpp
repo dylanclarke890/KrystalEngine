@@ -35,10 +35,10 @@ namespace krys::web::css::traits
     using computed::TextEmphasisPositionValue;
     const auto &position = value;
     auto vertical = krys::SwitchOn(
-      position.Vertical, [](keywords::Over) { return TextEmphasisPositionValue::Over; },
+      position.Vertical(), [](keywords::Over) { return TextEmphasisPositionValue::Over; },
       [](keywords::Under) { return TextEmphasisPositionValue::Under; });
     auto horizontal = TextEmphasisPositionValue::Right;
-    if (position.Horizontal && krys::HoldsAlternative<keywords::Left>(*position.Horizontal))
+    if (position.Horizontal() && krys::HoldsAlternative<keywords::Left>(*position.Horizontal()))
     {
       horizontal = TextEmphasisPositionValue::Left;
     }

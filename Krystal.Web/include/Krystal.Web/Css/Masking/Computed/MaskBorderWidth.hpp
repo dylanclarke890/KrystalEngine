@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
@@ -39,7 +39,6 @@ namespace krys::web::css::computed
 {
   using MaskBorderWidthValueLength = computed::LengthPercentage<NonNegative>;
 
-  // <mask-border-width-value> = <length-percentage [0,∞]> | <number [0,∞]> | auto
   struct MaskBorderWidthValue
   {
     using LengthPercentage = MaskBorderWidthValueLength;
@@ -132,8 +131,7 @@ namespace krys::web::css::computed
     Variant<keywords::Auto, LengthPercentage, Number> _value {keywords::Auto {}};
   };
 
-  // <'mask-border-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
-  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-width
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-mask-border-width
   struct MaskBorderWidth
   {
     using Value = MaskBorderWidthValue;
@@ -181,8 +179,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const MaskBorderWidth &) const noexcept = default;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(MaskBorderWidth, Values);
 }
 
 namespace krys::web::css::traits
@@ -223,7 +219,14 @@ namespace krys::web::css::traits
                                                         const computed::MaskBorderWidth &,
                                                         const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::MaskBorderWidth)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaskBorderWidthValue)
+  template <>
+  struct Shape<computed::MaskBorderWidth> : TupleShape<&computed::MaskBorderWidth::Values>
+  {
+  };
+
+  template <>
+  struct Shape<computed::MaskBorderWidthValue> : VariantShape
+  {
+  };
+}

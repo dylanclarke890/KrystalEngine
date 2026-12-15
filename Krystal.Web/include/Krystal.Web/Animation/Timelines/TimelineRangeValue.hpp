@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Animation/Timelines/TimelineRangeOffset.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/Types/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSKeywordValue.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericValue.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"

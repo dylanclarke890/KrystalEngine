@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Borders/Specified/LineWidth.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
@@ -41,8 +41,7 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
-  // <line-width> = <length [0,∞]> | thin | medium | thick
-  // https://drafts.csswg.org/css-backgrounds/#typedef-line-width
+  /// @see https://drafts.csswg.org/css-backgrounds/#typedef-line-width
   struct LineWidth
   {
     using Length = computed::Length<NonNegative>;
@@ -90,8 +89,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr auto operator<=>(const LineWidth &) const noexcept = default;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(LineWidth, Value);
 
   using LineWidthBox = SpaceSeparated<Coalescing<RectEdges<computed::LineWidth>>>;
 }
@@ -151,4 +148,10 @@ namespace krys::web::css
   }
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::LineWidth)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::LineWidth> : TupleShape<&computed::LineWidth::Value>
+  {
+  };
+}

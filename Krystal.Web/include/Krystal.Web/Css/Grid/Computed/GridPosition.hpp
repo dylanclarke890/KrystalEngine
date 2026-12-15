@@ -37,12 +37,12 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Grid/GridPositionSide.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridLine.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
@@ -51,7 +51,6 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <grid-line-explicit> = [ [ <integer [-∞,-1]> | <integer [1,∞]> ] && <custom-ident>? ]
   struct GridPositionExplicit
   {
     // NOTE: We don't currently have an efficient way to represent disjoint numeric ranges so an unconstrained
@@ -77,7 +76,6 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const GridPositionExplicit &) const noexcept = default;
   };
 
-  // <grid-line-span> = [ span && [ <integer [1,∞]> || <custom-ident>  ] ]
   struct GridPositionSpan
   {
     using PositionType = computed::Integer<Positive>;
@@ -106,8 +104,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const GridPositionSpan &) const noexcept = default;
   };
 
-  // <grid-line> = auto | <custom-ident> | <grid-line-explicit> | <grid-line-span>
-  // https://drafts.csswg.org/css-grid/#typedef-grid-row-start-grid-line
+  /// @see https://drafts.csswg.org/css-grid/#typedef-grid-row-start-grid-line
   // FIXME: The standard calls this type "grid-line". We should consider matching it.
   struct GridPosition
   {
@@ -205,8 +202,19 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::GridPosition operator()(const specified::GridLine &,
                                                      const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridPosition)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridPosition::Explicit)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridPosition::Span)
+  template <>
+  struct Shape<computed::GridPosition> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::GridPosition::Explicit> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::GridPosition::Span> : VariantShape
+  {
+  };
+}

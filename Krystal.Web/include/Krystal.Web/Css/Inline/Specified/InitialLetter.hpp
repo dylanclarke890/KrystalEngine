@@ -1,36 +1,23 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Pair.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'initial-letter'> = normal | <number [0,∞]>{1,2}
-  // https://drafts.csswg.org/css-inline-3/#propdef-initial-letter
+  /// @grammar <'initial-letter'> = normal | <number [0,∞]>{1,2}
+  /// @see https://drafts.csswg.org/css-inline-3/#propdef-initial-letter
+  // FIXME: Follow css-inline-3's `normal | <number [1,∞]> <integer [1,∞]> | <number [1,∞]> && [ drop | raise
+  // ]?`; and support initial-letter-align and initial-letter-wrap.
   /// @brief `normal`, or the letter's size in lines and how many it sinks (its size when left out).
-  struct InitialLetter
+  struct InitialLetter : OneOf<keywords::Normal, SpaceSeparated<Coalescing<Pair<Number<NonNegative>>>>>
   {
-    Variant<keywords::Normal, SpaceSeparated<Coalescing<Array<Number<NonNegative>, 2>>>> Value;
-
-    KRYS_NODISCARD bool operator==(const InitialLetter &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(InitialLetter, Value);
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::InitialLetter> : ParseParts<specified::InitialLetter>
-  {
+    using OneOf::OneOf;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::InitialLetter);

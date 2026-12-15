@@ -26,9 +26,9 @@
 #pragma once
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Computed/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -54,27 +54,10 @@ namespace krys::web::css::computed
   using DynamicRangeLimitMixFunction =
     FunctionNotation<KeywordId::DynamicRangeLimitMix, DynamicRangeLimitMixParameters>;
 
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const DynamicRangeLimitMixParameters &value) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return value.Standard;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Constrained;
-    }
-    else if constexpr (I == 2)
-    {
-      return value.NoLimit;
-    }
-  }
-
   // Overload of operator== for UniquePtr<DynamicRangeLimitMixFunction> to make DynamicRangeLimit::Kind's
   // operator== work.
-  // FIXME: Replace use of direct UniquePtr with something like std::indirect from
-  // https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2025/p3019r12.pdf to get this for free.
+  // FIXME: Replace use of direct UniquePtr with something like std::indirect to get this for free.
+  // @see https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2025/p3019r12.pdf
   KRYS_NODISCARD inline bool operator==(const UniquePtr<DynamicRangeLimitMixFunction> &a,
                                         const UniquePtr<DynamicRangeLimitMixFunction> &b) noexcept
   {
@@ -104,6 +87,12 @@ namespace krys::web::css::traits
   {
     void operator()(StringBuilder &, const computed::DynamicRangeLimitMixParameters &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::DynamicRangeLimitMixParameters, 3)
+  template <>
+  struct Shape<computed::DynamicRangeLimitMixParameters>
+      : TupleShape<&computed::DynamicRangeLimitMixParameters::Standard,
+                   &computed::DynamicRangeLimitMixParameters::Constrained,
+                   &computed::DynamicRangeLimitMixParameters::NoLimit>
+  {
+  };
+}

@@ -5,14 +5,12 @@
 #include "Krystal.Web.Tests/Css/ColorTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"
-#include "Krystal.Web/Css/Color/Specified/AbsoluteColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Color/Specified/ColorMix.hpp"
-#include "Krystal.Web/Css/Color/Specified/ContrastColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/LightDarkColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/RelativeColor.hpp"
-#include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
-#include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/AbsoluteColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ColorMix.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ContrastColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/LightDarkColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/RelativeColor.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Units/AngleUnit.hpp"
@@ -499,38 +497,5 @@ namespace krys::web::css::tests
     CHECK(std::ranges::find(dependencies.Properties, PropertyId::FontSize) != dependencies.Properties.end());
 
     CHECK(CollectDependencies(ColorKeyword(KeywordId::Red)).IsComputationallyIndependent());
-  }
-
-  TEST_CASE("DynamicRangeLimit", "[CSS][Color][DynamicRangeLimit]")
-  {
-    css::specified::DynamicRangeLimit standard {keywords::Standard {}};
-    css::specified::DynamicRangeLimit noLimit {keywords::NoLimit {}};
-    CHECK(standard == css::specified::DynamicRangeLimit {keywords::Standard {}});
-    CHECK_FALSE(standard == noLimit);
-
-    auto mix = []
-    {
-      css::specified::DynamicRangeLimitMixParameters parameters;
-      parameters->emplace_back(css::specified::DynamicRangeLimitMixComponent {
-        css::specified::DynamicRangeLimit {keywords::Standard {}},
-        css::specified::DynamicRangeLimitMixPercentage {40_css_percentage}});
-      parameters->emplace_back(css::specified::DynamicRangeLimitMixComponent {
-        css::specified::DynamicRangeLimit {keywords::NoLimit {}},
-        css::specified::DynamicRangeLimitMixPercentage {60_css_percentage}});
-      return css::specified::DynamicRangeLimit {css::specified::DynamicRangeLimitMixFunction {
-        css::specified::DynamicRangeLimitMixFunctionValue {krys::move(parameters)}}};
-    };
-
-    auto a = mix();
-    auto b = mix();
-    CHECK(a == b);
-    CHECK_FALSE(a == standard);
-
-    auto isMix = a.SwitchOn([](const css::specified::DynamicRangeLimitMixFunction &) { return true; },
-                            [](const auto &) { return false; });
-    CHECK(isMix);
-
-    css::specified::DynamicRangeLimit moved = krys::move(a);
-    CHECK(moved == b);
   }
 }

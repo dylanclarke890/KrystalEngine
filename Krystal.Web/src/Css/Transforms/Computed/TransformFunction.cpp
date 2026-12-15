@@ -37,13 +37,13 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 
 namespace krys::web::css
 {
@@ -139,7 +139,7 @@ namespace krys::web::css::traits
     };
     auto numbers = [&](const auto &arguments)
     {
-      std::array<double, std::tuple_size_v<remove_cvref_t<decltype(*arguments)>>> result;
+      std::array<double, PartCount<remove_cvref_t<decltype(*arguments)>>> result;
       std::ranges::transform(*arguments, result.begin(),
                              [&](const auto &argument) { return toComputed(argument).Value; });
       return result;
@@ -161,17 +161,17 @@ namespace krys::web::css::traits
       },
       [&](const specified::TranslateFunction &translate)
       {
-        const auto &y = get<1>(translate.Parameters);
-        return translation(ToTranslateLengthPercentage(get<0>(translate.Parameters), state),
+        const auto &y = GetPart<1>(translate.Parameters);
+        return translation(ToTranslateLengthPercentage(GetPart<0>(translate.Parameters), state),
                            y ? ToTranslateLengthPercentage(*y, state)
                              : computed::TranslateLengthPercentage {0_css_px},
                            0_css_px, Type::Translate);
       },
       [&](const specified::Translate3DFunction &translate)
       {
-        return translation(ToTranslateLengthPercentage(get<0>(translate.Parameters), state),
-                           ToTranslateLengthPercentage(get<1>(translate.Parameters), state),
-                           ToTranslateLength(get<2>(translate.Parameters), state), Type::Translate3D);
+        return translation(ToTranslateLengthPercentage(GetPart<0>(translate.Parameters), state),
+                           ToTranslateLengthPercentage(GetPart<1>(translate.Parameters), state),
+                           ToTranslateLength(GetPart<2>(translate.Parameters), state), Type::Translate3D);
       },
       [&](const specified::TranslateXFunction &translate)
       {
@@ -190,14 +190,14 @@ namespace krys::web::css::traits
       },
       [&](const specified::ScaleFunction &scale)
       {
-        auto x = toComputed(get<0>(scale.Parameters));
-        const auto &y = get<1>(scale.Parameters);
+        auto x = toComputed(GetPart<0>(scale.Parameters));
+        const auto &y = GetPart<1>(scale.Parameters);
         return scaling(x, y ? toComputed(*y) : x, 1_css_number, Type::Scale);
       },
       [&](const specified::Scale3DFunction &scale)
       {
-        return scaling(toComputed(get<0>(scale.Parameters)), toComputed(get<1>(scale.Parameters)),
-                       toComputed(get<2>(scale.Parameters)), Type::Scale3D);
+        return scaling(toComputed(GetPart<0>(scale.Parameters)), toComputed(GetPart<1>(scale.Parameters)),
+                       toComputed(GetPart<2>(scale.Parameters)), Type::Scale3D);
       },
       [&](const specified::ScaleXFunction &scale)
       { return scaling(toComputed(scale.Parameters), 1_css_number, 1_css_number, Type::ScaleX); },
@@ -209,8 +209,9 @@ namespace krys::web::css::traits
       { return rotation(0_css_number, 0_css_number, 1_css_number, rotate.Parameters, Type::Rotate); },
       [&](const specified::Rotate3DFunction &rotate)
       {
-        return rotation(toComputed(get<0>(rotate.Parameters)), toComputed(get<1>(rotate.Parameters)),
-                        toComputed(get<2>(rotate.Parameters)), get<3>(rotate.Parameters), Type::Rotate3D);
+        return rotation(toComputed(GetPart<0>(rotate.Parameters)), toComputed(GetPart<1>(rotate.Parameters)),
+                        toComputed(GetPart<2>(rotate.Parameters)), GetPart<3>(rotate.Parameters),
+                        Type::Rotate3D);
       },
       [&](const specified::RotateXFunction &rotate)
       { return rotation(1_css_number, 0_css_number, 0_css_number, rotate.Parameters, Type::RotateX); },
@@ -220,8 +221,8 @@ namespace krys::web::css::traits
       { return rotation(0_css_number, 0_css_number, 1_css_number, rotate.Parameters, Type::RotateZ); },
       [&](const specified::SkewFunction &skew)
       {
-        const auto &y = get<1>(skew.Parameters);
-        return Function(computed::SkewFunction {toComputed(get<0>(skew.Parameters)),
+        const auto &y = GetPart<1>(skew.Parameters);
+        return Function(computed::SkewFunction {toComputed(GetPart<0>(skew.Parameters)),
                                                 y ? toComputed(*y) : computed::Angle<> {0_css_deg}},
                         Type::Skew);
       },

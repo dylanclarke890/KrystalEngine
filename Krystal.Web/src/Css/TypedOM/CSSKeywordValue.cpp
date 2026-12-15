@@ -30,16 +30,16 @@
 #include "Krystal.Web/Css/TypedOM/CSSKeywordValue.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/TokenBuilder.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 
 namespace krys::web
 {
   Ref<CSSKeywordValue> CSSKeywordValue::RectifyKeywordish(CSSKeywordish keywordish) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#rectify-a-keywordish-value
+    // @see https://drafts.css-houdini.org/css-typed-om/#rectify-a-keywordish-value
     return krys::SwitchOn(
       keywordish, [](const CSSOMString &string) { return AdoptRef(*new CSSKeywordValue(string)); },
       [](RefPtr<CSSKeywordValue> &value) -> Ref<CSSKeywordValue>
@@ -72,7 +72,7 @@ namespace krys::web
 
   void CSSKeywordValue::Serialise(StringBuilder &builder, EnumSet<SerialisationArguments>) const noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#keywordvalue-serialization
+    // @see https://drafts.css-houdini.org/css-typed-om/#keywordvalue-serialization
     css::SerialiseIdentifier(_value, builder);
   }
 

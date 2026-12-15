@@ -2,8 +2,8 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -101,10 +101,10 @@ namespace krys::web::css::tests
     CHECK(S(Serialise(*specified::CompleteUrl(u8"say \"hi\"", ParserContext {ParserMode::HTMLStandard})))
           == "url(\"say \\\"hi\\\"\")");
 
-    url.Modifiers = css::specified::UrlModifiers {
-      css::specified::UrlCrossOriginFunction {.Parameters = {keywords::UseCredentials {}}},
-      css::specified::UrlIntegrityFunction {.Parameters = u8"sha384-abc"},
-      css::specified::UrlReferrerPolicyFunction {.Parameters = {keywords::NoReferrer {}}}};
+    url.Modifiers =
+      css::specified::UrlModifiers {css::specified::UrlCrossOriginFunction {{{keywords::UseCredentials {}}}},
+                                    css::specified::UrlIntegrityFunction {{u8"sha384-abc"}},
+                                    css::specified::UrlReferrerPolicyFunction {{{keywords::NoReferrer {}}}}};
     CHECK(S(Serialise(url))
           == "url(\"images/a b.png\" cross-origin(use-credentials) integrity(\"sha384-abc\") "
              "referrer-policy(no-referrer))");
@@ -119,7 +119,7 @@ namespace krys::web::css::tests
 
     auto withModifier = a;
     withModifier.Modifiers = css::specified::UrlModifiers {
-      null, null, css::specified::UrlReferrerPolicyFunction {.Parameters = {keywords::Origin {}}}};
+      null, null, css::specified::UrlReferrerPolicyFunction {{{keywords::Origin {}}}}};
     CHECK_FALSE(a == withModifier);
 
     CHECK(CollectDependencies(a).Properties.empty());

@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Inline/Specified/TextEdge.hpp"
+﻿#include "Krystal.Web/Css/Inline/Specified/Types/TextEdge.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Inline/Computed/LineFitEdge.hpp"
 #include "Krystal.Web/Css/Inline/Computed/TextBoxEdge.hpp"
@@ -34,10 +34,10 @@ namespace krys::web::css
     /// @brief The edges @p edge names, its under edge filled in when it's left out.
     KRYS_NODISCARD computed::TextEdgePair ComputedTextEdge(const specified::TextEdge &edge) noexcept
     {
-      auto over = ComputedTextEdgeOver(edge.Over);
-      if (edge.Under)
+      auto over = ComputedTextEdgeOver(edge.Over());
+      if (edge.Under())
       {
-        return {over, ComputedTextEdgeUnder(*edge.Under)};
+        return {over, ComputedTextEdgeUnder(*edge.Under())};
       }
       switch (over)
       {
@@ -54,7 +54,7 @@ namespace krys::web::css
     {
       using Keyword = typename Computed::Keyword;
       return krys::SwitchOn(
-        value.Value, [](Keyword) -> Computed { return Keyword {}; },
+        value, [](Keyword) -> Computed { return Keyword {}; },
         [](const specified::TextEdge &specified) -> Computed
         {
           auto pair = ComputedTextEdge(specified);

@@ -2,7 +2,7 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/ColorAdjust/Computed/ColorScheme.hpp"
 #include "Krystal.Web/Css/ColorAdjust/Computed/PrintColorAdjust.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
 namespace krys::web::css::tests
 {
@@ -28,9 +28,11 @@ namespace krys::web::css::tests
   {
     using css::computed::PrintColorAdjust;
 
-    CHECK(Convert<PrintColorAdjust, PropertyId::PrintColorAdjust>(u8"exact") == PrintColorAdjust::Exact);
-    CHECK(css::FromKeywordId<PrintColorAdjust>(css::ToKeywordId(PrintColorAdjust::Economy))
-          == PrintColorAdjust::Economy);
-    CHECK(Serialised(PrintColorAdjust::Exact) == "exact");
+    CHECK(Convert<computed::PrintColorAdjust, PropertyId::PrintColorAdjust>(u8"exact")
+          == computed::PrintColorAdjust::Exact);
+    CHECK(
+      css::FromKeywordId<computed::PrintColorAdjust>(css::ToKeywordId(computed::PrintColorAdjust::Economy))
+      == computed::PrintColorAdjust::Economy);
+    CHECK(Serialised(computed::PrintColorAdjust::Exact) == "exact");
   }
 }

@@ -26,65 +26,19 @@
 
 #pragma once
 
-#include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/ColorAdjust/Specified/Types/ColorSchemeNames.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'color-scheme'> = normal | [ light | dark | <custom-ident> ]+ && only?
-  // https://drafts.csswg.org/css-color-adjust/#propdef-color-scheme
-  struct ColorScheme
+  /// @brief `normal` is held as no names, so it takes no more room than the names.
+  /// @grammar <'color-scheme'> = normal | [ light | dark | <custom-ident> ]+ && only?
+  /// @see https://drafts.csswg.org/css-color-adjust-1/#propdef-color-scheme
+  // FIXME: Support forced-color-adjust, `auto | none | preserve-parent-color`, and color-adjust, the
+  // deprecated shorthand of print-color-adjust.
+  struct ColorScheme : ValueOrKeyword<ColorSchemeNames, keywords::Normal>
   {
-    SpaceSeparated<SmallList<CustomIdentifier, 0>> Schemes;
-    Maybe<keywords::Only> Only;
-
-    // As an optimization, if `schemes` is empty, that indicates the
-    // entire value should be considered `normal`.
-    KRYS_NODISCARD bool IsNormal() const noexcept
-    {
-      return Schemes.empty();
-    }
-
-    KRYS_NODISCARD bool operator==(const ColorScheme &) const noexcept = default;
-  };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const ColorScheme &colorScheme) noexcept
-  {
-    if constexpr (!I)
-    {
-      return colorScheme.Schemes;
-    }
-    else if constexpr (I == 1)
-    {
-      return colorScheme.Only;
-    }
-  }
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::ColorScheme>
-  {
-    KRYS_NODISCARD Maybe<specified::ColorScheme> operator()(TokenRange &, PropertyParserState &,
-                                                            const NumberParsingOptions &) noexcept;
-  };
-
-  template <>
-  struct Serialise<specified::ColorScheme>
-  {
-    void operator()(StringBuilder &builder, const specified::ColorScheme &value) noexcept;
+    using ValueOrKeyword::ValueOrKeyword;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ColorScheme, 2uz)

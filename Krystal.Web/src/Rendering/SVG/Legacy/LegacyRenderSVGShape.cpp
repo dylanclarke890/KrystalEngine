@@ -31,7 +31,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Display/Used/Visibility.hpp"
-#include "Krystal.Web/Css/SVG/Used/PointerEvents.hpp"
+#include "Krystal.Web/Css/UI/Used/PointerEvents.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"

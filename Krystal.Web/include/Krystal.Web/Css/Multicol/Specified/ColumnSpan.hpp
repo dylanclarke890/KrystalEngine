@@ -1,10 +1,15 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Multicol/Generic/ColumnSpan.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'column-span'> = none | <integer [1,∞]> | all | auto
-  // https://drafts.csswg.org/css-multicol-1/#propdef-column-span
-  using ColumnSpan = css::ColumnSpan;
+  /// @grammar <'column-span'> = none | all
+  /// @see https://drafts.csswg.org/css-multicol-1/#propdef-column-span
+  // FIXME: Take css-multicol-2's <integer [1,∞]>.
+  struct ColumnSpan : OneOf<keywords::None, keywords::All>
+  {
+    using OneOf::OneOf;
+  };
 }

@@ -27,6 +27,8 @@
 #include "Krystal.Web/Css/Display/Computed/Visibility.hpp"
 #include "Krystal.Web/Css/Flexbox/Computed/FlexDirection.hpp"
 #include "Krystal.Web/Css/Flexbox/Computed/FlexWrap.hpp"
+#include "Krystal.Web/Css/Forms/Computed/FieldSizing.hpp"
+#include "Krystal.Web/Css/Forms/Computed/InputSecurity.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridAutoFlow.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageRendering.hpp"
 #include "Krystal.Web/Css/Images/Computed/ObjectFit.hpp"
@@ -59,7 +61,6 @@
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollSnapStrictness.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/BoxSizing.hpp"
 #include "Krystal.Web/Css/SVG/Computed/ColorInterpolation.hpp"
-#include "Krystal.Web/Css/SVG/Computed/PointerEvents.hpp"
 #include "Krystal.Web/Css/SVG/Computed/ShapeRendering.hpp"
 #include "Krystal.Web/Css/SVG/Computed/TextAnchor.hpp"
 #include "Krystal.Web/Css/SVG/Computed/VectorEffect.hpp"
@@ -82,16 +83,15 @@
 #include "Krystal.Web/Css/Transforms/Computed/BackfaceVisibility.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformBox.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformStyle.hpp"
-#include "Krystal.Web/Css/Transitions/Computed/TransitionBehavior.hpp"
+#include "Krystal.Web/Css/Transitions/Computed/SingleTransitionBehavior.hpp"
 #include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Css/UI/Computed/CursorType.hpp"
-#include "Krystal.Web/Css/UI/Computed/FieldSizing.hpp"
-#include "Krystal.Web/Css/UI/Computed/InputSecurity.hpp"
 #include "Krystal.Web/Css/UI/Computed/OutlineStyle.hpp"
+#include "Krystal.Web/Css/UI/Computed/PointerEvents.hpp"
 #include "Krystal.Web/Css/UI/Computed/UserDrag.hpp"
 #include "Krystal.Web/Css/UI/Computed/UserModify.hpp"
 #include "Krystal.Web/Css/UI/Computed/UserSelect.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberForward.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberForward.hpp"
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
@@ -135,12 +135,6 @@ namespace krys::web
 
   template <typename>
   class RectEdges;
-
-  namespace css
-  {
-    enum class ImageOrientation : bool;
-    enum class ScrollbarWidth : uint8;
-  }
 
   namespace css::computed
   {
@@ -211,7 +205,7 @@ namespace krys::web
     struct ImageOrNone;
     struct InitialLetter;
     struct InsetEdge;
-    struct ItemTolerance;
+    struct FitTolerance;
     struct JustifyContent;
     struct JustifyItems;
     struct JustifySelf;
@@ -307,14 +301,14 @@ namespace krys::web
     using SVGRadius = LengthPercentage<NonNegative>;
     using ShapeMargin = LengthPercentage<NonNegative>;
 
+    enum class ImageOrientation : bool;
     enum class PositionTryOrder : uint8;
     enum class Resize : uint8;
+    enum class ScrollbarWidth : uint8;
     enum class TextAlign : uint8;
     enum class TextAlignLast : uint8;
 
     using Animations = computed::CoordinatedValueList<Animation>;
-    using ImageOrientation = css::ImageOrientation;
-    using ScrollbarWidth = css::ScrollbarWidth;
     using BackgroundLayers = computed::CoordinatedValueList<BackgroundLayer>;
     using BorderRadiusValue =
       SpaceSeparated<Coalescing<WidthAndHeight<computed::LengthPercentage<NonNegative>>>>;
@@ -330,15 +324,10 @@ namespace krys::web
     using Order = computed::Integer<>;
     using PaddingBox = SpaceSeparated<Coalescing<RectEdges<PaddingEdge>>>;
     using PerspectiveOrigin = computed::Position;
-    using PerspectiveOriginX = computed::PositionX;
-    using PerspectiveOriginY = computed::PositionY;
     using ScrollMarginBox = SpaceSeparated<Coalescing<RectEdges<ScrollMarginEdge>>>;
     using ScrollPaddingBox = SpaceSeparated<Coalescing<RectEdges<ScrollPaddingEdge>>>;
     using ShapeImageThreshold = computed::Number<ClosedUnitRangeClampBoth, float>;
     using TextShadow = computed::Shadows<SingleTextShadow>;
-    using TransformOriginX = computed::PositionX;
-    using TransformOriginY = computed::PositionY;
-    using TransformOriginZ = computed::Length<>;
     using Transitions = computed::CoordinatedValueList<Transition>;
   }
 
@@ -817,14 +806,6 @@ namespace krys::web
       KRYS_NODISCARD inline const computed::ScrollMarginBox &GetScrollMarginBox() const noexcept;
 
       KRYS_NODISCARD inline const computed::ScrollPaddingBox &GetScrollPaddingBox() const noexcept;
-
-      KRYS_NODISCARD inline const computed::PerspectiveOrigin &PerspectiveOrigin() const noexcept;
-
-      inline void SetPerspectiveOrigin(computed::PerspectiveOrigin) noexcept;
-
-      KRYS_NODISCARD inline const computed::TransformOrigin &TransformOrigin() const noexcept;
-
-      inline void SetTransformOrigin(computed::TransformOrigin) noexcept;
 
       KRYS_NODISCARD inline const computed::ScrollTimelines &GetScrollTimelines() const noexcept;
 

@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Flexbox/Specified/FlexBasis.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
@@ -34,8 +34,7 @@ namespace krys::web::css::computed
 
 namespace krys::web::css::computed
 {
-  // <'flex-basis'> = content | <‘width’>
-  // https://drafts.csswg.org/css-flexbox/#propdef-flex-basis
+  /// @see https://drafts.csswg.org/css-flexbox/#propdef-flex-basis
   struct FlexBasis : computed::LengthPercentageOrKeyword<NonNegative, keywords::Content, keywords::Auto,
                                                          keywords::MinContent, keywords::MaxContent,
                                                          keywords::FitContent, keywords::Stretch>
@@ -91,4 +90,10 @@ namespace krys::web::css::computed
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::FlexBasis)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::FlexBasis> : VariantShape
+  {
+  };
+}

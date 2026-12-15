@@ -36,7 +36,7 @@ namespace krys::web::css::traits
     ToComputed<computed::MaskBorderSource>::operator()(const specified::ImageOrNone &value,
                                                        const StyleBuilderState &state) noexcept
   {
-    const auto *specified = std::get_if<specified::Image>(&value.Value);
+    const auto *specified = std::get_if<specified::Image>(&value);
     if (!specified)
     {
       return keywords::None {};

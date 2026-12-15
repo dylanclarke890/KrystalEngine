@@ -24,20 +24,60 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Shapes/Specified/CircleFunction.hpp"
-#include "Krystal.Web/Css/Shapes/Specified/EllipseFunction.hpp"
-#include "Krystal.Web/Css/Shapes/Specified/InsetFunction.hpp"
-#include "Krystal.Web/Css/Shapes/Specified/PathFunction.hpp"
-#include "Krystal.Web/Css/Shapes/Specified/PolygonFunction.hpp"
-#include "Krystal.Web/Css/Shapes/Specified/RectFunction.hpp"
-#include "Krystal.Web/Css/Shapes/Specified/ShapeFunction.hpp"
-#include "Krystal.Web/Css/Shapes/Specified/XywhFunction.hpp"
+#include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/Shapes/Specified/Types/CircleFunction.hpp"
+#include "Krystal.Web/Css/Shapes/Specified/Types/EllipseFunction.hpp"
+#include "Krystal.Web/Css/Shapes/Specified/Types/InsetFunction.hpp"
+#include "Krystal.Web/Css/Shapes/Specified/Types/PathFunction.hpp"
+#include "Krystal.Web/Css/Shapes/Specified/Types/PolygonFunction.hpp"
+#include "Krystal.Web/Css/Shapes/Specified/Types/RectFunction.hpp"
+#include "Krystal.Web/Css/Shapes/Specified/Types/ShapeFunction.hpp"
+#include "Krystal.Web/Css/Shapes/Specified/Types/XywhFunction.hpp"
+#include "Krystal.Web/Css/Values/Generic/Indirect.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
-  // <basic-shape> = <circle()> | <ellipse() | <inset()> | <path()> | <polygon()> | <rect()> | <shape()>
-  //               | <xywh()>
-  // https://drafts.csswg.org/css-shapes/#typedef-basic-shape
-  using BasicShape = Variant<CircleFunction, EllipseFunction, InsetFunction, PathFunction, PolygonFunction,
-                             RectFunction, ShapeFunction, XywhFunction>;
+  /// @grammar <basic-shape> = <basic-shape-rect> | <circle()> | <ellipse()> | <polygon()> | <path()> | <shape()>
+  /// @grammar <basic-shape-rect> = <inset()> | <rect()> | <xywh()>
+  /// @see https://drafts.csswg.org/css-shapes-1/#typedef-basic-shape
+  /// @brief Every function is held on the heap: the larger ones would make it more than ten times bigger.
+  struct BasicShape : OneOf<Indirect<CircleFunction>, Indirect<EllipseFunction>, Indirect<InsetFunction>,
+                            Indirect<PathFunction>, Indirect<PolygonFunction>, Indirect<RectFunction>,
+                            Indirect<ShapeFunction>, Indirect<XywhFunction>>
+  {
+    using OneOf::OneOf;
+
+    BasicShape(CircleFunction function) noexcept : OneOf {Indirect<CircleFunction> {krys::move(function)}}
+    {
+    }
+
+    BasicShape(EllipseFunction function) noexcept : OneOf {Indirect<EllipseFunction> {krys::move(function)}}
+    {
+    }
+
+    BasicShape(InsetFunction function) noexcept : OneOf {Indirect<InsetFunction> {krys::move(function)}}
+    {
+    }
+
+    BasicShape(PathFunction function) noexcept : OneOf {Indirect<PathFunction> {krys::move(function)}}
+    {
+    }
+
+    BasicShape(PolygonFunction function) noexcept : OneOf {Indirect<PolygonFunction> {krys::move(function)}}
+    {
+    }
+
+    BasicShape(RectFunction function) noexcept : OneOf {Indirect<RectFunction> {krys::move(function)}}
+    {
+    }
+
+    BasicShape(ShapeFunction function) noexcept : OneOf {Indirect<ShapeFunction> {krys::move(function)}}
+    {
+    }
+
+    BasicShape(XywhFunction function) noexcept : OneOf {Indirect<XywhFunction> {krys::move(function)}}
+    {
+    }
+  };
 }

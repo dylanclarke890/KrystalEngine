@@ -32,8 +32,18 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web::css
+{
+  /// @brief @p value, or the empty value if there's none.
+  template <typename T>
+  KRYS_NODISCARD static Markable<T> MarkableGridLinePart(Maybe<T> value) noexcept
+  {
+    return value ? Markable<T> {krys::move(*value)} : Markable<T> {};
+  }
+}
 
 namespace krys::web::css::traits
 {
@@ -50,7 +60,7 @@ namespace krys::web::css::traits
     auto copy = tokens;
     bool hasSpan = parse_property::ConsumeIdent<KeywordId::Span>(copy).has_value();
     auto number = css::Parse<specified::Integer<>>(copy, state);
-    auto name = parse_property::ConsumeGridLineName(copy, state);
+    auto name = css::Parse<specified::GridLineName>(copy, state);
     if (!number && name)
     {
       number = css::Parse<specified::Integer<>>(copy, state);
@@ -78,12 +88,14 @@ namespace krys::web::css::traits
       {
         number = null;
       }
-      return GridLine {
-        specified::GridLineSpan {.Span = {}, .Number = krys::move(number), .Name = krys::move(name)}};
+      return GridLine {specified::GridLineSpan {.Span = {},
+                                                .Number = MarkableGridLinePart(krys::move(number)),
+                                                .Name = MarkableGridLinePart(krys::move(name))}};
     }
     if (number)
     {
-      return GridLine {specified::GridLineNumber {.Number = krys::move(*number), .Name = krys::move(name)}};
+      return GridLine {specified::GridLineNumber {.Number = krys::move(*number),
+                                                  .Name = MarkableGridLinePart(krys::move(name))}};
     }
     return GridLine {krys::move(*name)};
   }

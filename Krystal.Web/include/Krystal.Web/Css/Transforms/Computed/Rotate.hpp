@@ -30,8 +30,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'rotate'> = none | <angle> | [ x | y | z | <number>{3} ] && <angle>
-  // https://drafts.csswg.org/css-transforms-2/#propdef-rotate
+  /// @see https://drafts.csswg.org/css-transforms-2/#propdef-rotate
   struct Rotate
   {
     /// @brief The value as its function (a rotate), for creating and serialising it.
@@ -180,5 +179,15 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Rotate::Function)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Rotate)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::Rotate::Function> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::Rotate> : VariantShape
+  {
+  };
+}

@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::computed
@@ -53,23 +53,23 @@ namespace krys::web::css::traits
                                                    const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      shapeOutside.Value, [](keywords::None) -> computed::ShapeOutside { return keywords::None {}; },
+      shapeOutside, [](keywords::None) -> computed::ShapeOutside { return keywords::None {}; },
       [&](const specified::ShapeOutside::ShapeAndBox &shapeAndBox) -> computed::ShapeOutside
       {
         auto box = css::computed::GeometryBox::BoxMissing;
-        if (shapeAndBox.Box)
+        if (shapeAndBox.Box())
         {
           box = krys::SwitchOn(
-            *shapeAndBox.Box, [](keywords::ContentBox) { return css::computed::GeometryBox::ContentBox; },
+            *shapeAndBox.Box(), [](keywords::ContentBox) { return css::computed::GeometryBox::ContentBox; },
             [](keywords::PaddingBox) { return css::computed::GeometryBox::PaddingBox; },
             [](keywords::BorderBox) { return css::computed::GeometryBox::BorderBox; },
             [](keywords::MarginBox) { return css::computed::GeometryBox::MarginBox; });
         }
-        if (!shapeAndBox.Shape)
+        if (!shapeAndBox.Shape())
         {
           return computed::ShapeOutside::ShapeBox {box};
         }
-        auto shape = css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape, state);
+        auto shape = css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape(), state);
         if (box == css::computed::GeometryBox::BoxMissing)
         {
           return computed::ShapeOutside::Shape {krys::move(shape)};

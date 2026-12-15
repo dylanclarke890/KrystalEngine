@@ -113,7 +113,7 @@ namespace krys::web::css
   {
     // "If only filled or open is specified, the shape keyword computes to circle in horizontal typographic
     // modes and sesame in vertical typographic modes." -
-    // https://drafts.csswg.org/css-text-decor/#propdef-text-emphasis-style
+    // @see https://drafts.csswg.org/css-text-decor/#propdef-text-emphasis-style
 
     return mode.IsVerticalTypographic() ? css::computed::TextEmphasisMark::Sesame
                                         : css::computed::TextEmphasisMark::Circle;
@@ -135,19 +135,17 @@ namespace krys::web::css::traits
     using Computed = computed::TextEmphasisStyle;
 
     return krys::SwitchOn(
-      value.Value, [](keywords::None) -> Computed { return keywords::None {}; },
-      [&](const specified::TextEmphasisFill &fill) -> Computed
+      value, [](keywords::None) -> Computed { return keywords::None {}; },
+      [&](const specified::TextEmphasisStyleKeywords &shape) -> Computed
       {
-        return DefaultTextEmphasisShape(state.Style().GetWritingMode(),
-                                        css::ToComputed<css::computed::TextEmphasisFill>(fill));
-      },
-      [&](const specified::TextEmphasisMark &mark) -> Computed
-      { return Computed::Shape {.Mark = css::ToComputed<css::computed::TextEmphasisMark>(mark)}; },
-      [&](const SpaceSeparated<Tuple<specified::TextEmphasisFill, specified::TextEmphasisMark>> &shape)
-        -> Computed
-      {
-        return Computed::Shape {.Fill = css::ToComputed<css::computed::TextEmphasisFill>(get<0>(shape)),
-                                .Mark = css::ToComputed<css::computed::TextEmphasisMark>(get<1>(shape))};
+        auto fill = shape.Fill() ? css::ToComputed<css::computed::TextEmphasisFill>(*shape.Fill())
+                                 : css::computed::TextEmphasisFill::Filled;
+        if (!shape.Mark())
+        {
+          return DefaultTextEmphasisShape(state.Style().GetWritingMode(), fill);
+        }
+        return Computed::Shape {.Fill = fill,
+                                .Mark = css::ToComputed<css::computed::TextEmphasisMark>(*shape.Mark())};
       },
       [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }

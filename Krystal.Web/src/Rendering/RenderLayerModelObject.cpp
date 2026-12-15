@@ -72,7 +72,7 @@ namespace krys::web
   {
     if (IsPositioned())
     {
-      if (css::IsViewportConstrained(Style().Position()))
+      if (css::computed::IsViewportConstrained(Style().Position()))
       {
         View().FrameView().RemoveViewportConstrainedObject(*this);
       }
@@ -223,8 +223,9 @@ namespace krys::web
       }
     }
 
-    bool newStyleIsViewportConstrained = css::IsViewportConstrained(Style().Position());
-    bool oldStyleIsViewportConstrained = oldStyle && css::IsViewportConstrained(oldStyle->Position());
+    bool newStyleIsViewportConstrained = css::computed::IsViewportConstrained(Style().Position());
+    bool oldStyleIsViewportConstrained =
+      oldStyle && css::computed::IsViewportConstrained(oldStyle->Position());
     if (newStyleIsViewportConstrained != oldStyleIsViewportConstrained)
     {
       if (newStyleIsViewportConstrained && Layer())

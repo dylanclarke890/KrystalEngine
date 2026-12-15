@@ -1,12 +1,14 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'text-orientation'> = sideways | mixed | upright
-  // https://drafts.csswg.org/css-writing-modes-3/#text-orientation
-  using TextOrientation = Variant<keywords::Sideways, keywords::Mixed, keywords::Upright>;
+  /// @grammar <'text-orientation'> = mixed | upright | sideways
+  /// @see https://drafts.csswg.org/css-writing-modes-4/#propdef-text-orientation
+  struct TextOrientation : OneOf<keywords::Sideways, keywords::Mixed, keywords::Upright>
+  {
+    using OneOf::OneOf;
+  };
 }

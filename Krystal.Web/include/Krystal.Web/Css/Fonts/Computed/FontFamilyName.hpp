@@ -26,15 +26,14 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css::computed
 {
-  // <family-name> = <string> | <custom-ident>+
   // NOTE: Per spec, "If a sequence of identifiers is given as a <family-name>, the computed value is the name
   // converted to a string by joining all the identifiers in the sequence by single spaces."
-  // https://drafts.csswg.org/css-fonts-4/#family-name-syntax
+  /// @see https://drafts.csswg.org/css-fonts-4/#family-name-syntax
   struct FontFamilyName
   {
     CSSOMStringAtom Value;

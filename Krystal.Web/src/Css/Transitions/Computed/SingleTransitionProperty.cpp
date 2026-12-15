@@ -35,7 +35,7 @@ namespace krys::web::css::traits
   {
     using Computed = computed::SingleTransitionProperty;
     return krys::SwitchOn(
-      value.Value, [](const PropertyIdentifier &property) -> Computed { return property.Value; },
+      value, [](const PropertyIdentifier &property) -> Computed { return property.Value; },
       [](const CustomIdentifier &name) -> Computed { return CustomIdentifier {name}; },
       [](auto keyword) -> Computed { return keyword; });
   }

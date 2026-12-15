@@ -28,8 +28,8 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimitMix.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
-#include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp"
 
@@ -40,7 +40,7 @@ namespace krys::web::css::computed
     // Resolves a `dynamic-range-limit-mix` function value for the `dynamic-range-limit` property.
     KRYS_NODISCARD DynamicRangeLimit Resolve(DynamicRangeLimitMixFunction &&mix) noexcept
     {
-      // https://drafts.csswg.org/css-color-hdr/#computing-dynamic-range-limit
+      // @see https://drafts.csswg.org/css-color-hdr/#computing-dynamic-range-limit
       // This function implements steps 5 and 6 of the algorithm for computing the dynamic
       // range limit value. The first 4 steps are in `traits::ToComputed<DynamicRangeLimitMixFunction>`.
 
@@ -107,10 +107,10 @@ namespace krys::web::css::traits
     return krys::SwitchOn(
       limit, [&]<KeywordId Id>(const Keyword<Id> &keyword) -> computed::DynamicRangeLimit
       { return computed::DynamicRangeLimit(keyword); },
-      [&](const specified::DynamicRangeLimitMixFunction &mix) -> computed::DynamicRangeLimit
+      [&](const Indirect<specified::DynamicRangeLimitMixFunction> &mix) -> computed::DynamicRangeLimit
       {
         return computed::Resolve(
-          css::ToComputed<computed::DynamicRangeLimitMixFunction>(mix, conversionData));
+          css::ToComputed<computed::DynamicRangeLimitMixFunction>(*mix, conversionData));
       });
   }
 

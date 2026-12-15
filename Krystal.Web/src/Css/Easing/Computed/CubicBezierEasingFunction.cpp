@@ -25,18 +25,18 @@
 #include "Krystal.Web/Css/Easing/Computed/CubicBezierEasingFunction.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
 
 namespace krys::web::css
 {
   TimingFunction CreateTimingFunction(const StyleBuilderState &state,
                                       const specified::CubicBezierEasingFunction &function) noexcept
   {
-    return CubicBezierTimingFunction {ToComputed(get<0>(get<0>(function->Value)), state).Value,
-                                      ToComputed(get<1>(get<0>(function->Value)), state).Value,
-                                      ToComputed(get<0>(get<1>(function->Value)), state).Value,
-                                      ToComputed(get<1>(get<1>(function->Value)), state).Value};
+    const auto &points = **function;
+    return CubicBezierTimingFunction {
+      ToComputed(points.First()->X(), state).Value, ToComputed(points.First()->Y(), state).Value,
+      ToComputed(points.Second()->X(), state).Value, ToComputed(points.Second()->Y(), state).Value};
   }
 
   TimingFunction CreateTimingFunctionDeprecated(const specified::CubicBezierEasingFunction &function) noexcept
@@ -46,10 +46,10 @@ namespace krys::web::css
       return CubicBezierTimingFunction::Ease();
     }
 
-    return CubicBezierTimingFunction {
-      ToComputed(get<0>(get<0>(function->Value)), NoConversionDataRequiredTag {}).Value,
-      ToComputed(get<1>(get<0>(function->Value)), NoConversionDataRequiredTag {}).Value,
-      ToComputed(get<0>(get<1>(function->Value)), NoConversionDataRequiredTag {}).Value,
-      ToComputed(get<1>(get<1>(function->Value)), NoConversionDataRequiredTag {}).Value};
+    const auto &points = **function;
+    return CubicBezierTimingFunction {ToComputed(points.First()->X(), NoConversionDataRequiredTag {}).Value,
+                                      ToComputed(points.First()->Y(), NoConversionDataRequiredTag {}).Value,
+                                      ToComputed(points.Second()->X(), NoConversionDataRequiredTag {}).Value,
+                                      ToComputed(points.Second()->Y(), NoConversionDataRequiredTag {}).Value};
   }
 }

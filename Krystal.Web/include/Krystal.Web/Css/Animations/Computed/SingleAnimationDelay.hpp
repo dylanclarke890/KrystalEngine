@@ -24,11 +24,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 
 namespace krys::web::css::computed
 {
-  // <single-animation-delay> = <time>
-  // https://www.w3.org/TR/css-animations-1/#propdef-animation-delay
+  /// @see https://www.w3.org/TR/css-animations-1/#propdef-animation-delay
   using SingleAnimationDelay = computed::Time<>;
 }

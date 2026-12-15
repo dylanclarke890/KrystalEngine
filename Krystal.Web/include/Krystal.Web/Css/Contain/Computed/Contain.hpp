@@ -27,7 +27,7 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContainerType.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 
@@ -38,9 +38,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'contain'> = none | strict@(aliased-to=[size layout paint style]) | content@(aliased-to=[layout paint
-  // style]) | [ [size | inline-size] || layout || style || paint ]
-  // https://drafts.csswg.org/css-contain-2/#contain-property
+  /// @see https://drafts.csswg.org/css-contain-2/#contain-property
 
   enum class ContainValue : uint8
   {

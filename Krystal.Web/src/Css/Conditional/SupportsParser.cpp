@@ -277,7 +277,7 @@ namespace krys::web::css
     return WebFontData::SupportsTechnology(technologies[0]) ? Supported : Unsupported;
   }
 
-  // <supports-in-parens> = ( <supports-condition> ) | <supports-feature> | <general-enclosed>
+  /// @grammar <supports-in-parens> = ( <supports-condition> ) | <supports-feature> | <general-enclosed>
   auto SupportsParser::ConsumeConditionInParenthesis(TokenRange &tokens, TokenType startTokenType) noexcept
     -> SupportsResult
   {

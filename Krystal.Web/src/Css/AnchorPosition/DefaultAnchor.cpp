@@ -56,7 +56,7 @@ namespace krys::web::css
     // `position-visibility: no-overflow` should also work for non-anchor positioned out-of-flow boxes. Create
     // an empty anchor positioning state for it so we perform the required layout interleaving.
     auto hasPositionVisibilityNoOverflow =
-      css::computed::GeneratesBox(style.Display()) && css::IsOutOfFlow(style.Position())
+      css::computed::GeneratesBox(style.Display()) && css::computed::IsOutOfFlow(style.Position())
       && style.PositionVisibility().Contains(computed::PositionVisibilityValue::NoOverflow);
 
     if (!shouldResolveDefaultAnchor && !hasPositionVisibilityNoOverflow)
@@ -88,14 +88,15 @@ namespace krys::web::css
   bool IsImplicitAnchor(const ComputedStyle &style) noexcept
   {
     // The invoker is an implicit anchor for the popover.
-    // https://drafts.csswg.org/css-anchor-position-1/#implicit
+    // @see https://drafts.csswg.org/css-anchor-position-1/#implicit
     if (style.IsPopoverInvoker())
     {
       return true;
     }
 
     // "The implicit anchor element of a pseudo-element is its originating element, unless otherwise
-    // specified." https://drafts.csswg.org/css-anchor-position-1/#implicit
+    // specified."
+    // @see https://drafts.csswg.org/css-anchor-position-1/#implicit
     auto isImplicitAnchorForPseudoElement = [&](css::PseudoElementType pseudoElementType)
     {
       const auto *pseudoElementStyle = style.GetCachedPseudoStyle({pseudoElementType});

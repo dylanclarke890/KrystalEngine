@@ -4,14 +4,14 @@
 #include "Krystal.Web/Css/Color/ChannelKeywordParsing.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Computed/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/NoConversionDataRequiredTag.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::tests
 {
@@ -146,7 +146,7 @@ namespace krys::web::css::tests
 
     Tokens functions {u8"add(5) add(5 6) calc(5)"};
     range = functions.Tokenizer.Tokens();
-    using Add = FunctionNotation<KeywordId::Add, css::specified::Integer<>>;
+    using Add = computed::FunctionNotation<KeywordId::Add, css::specified::Integer<>>;
     auto add = css::Parse<Add>(range, state);
     REQUIRE(add);
     CHECK((*add)->GetLiteral()->Value == 5);

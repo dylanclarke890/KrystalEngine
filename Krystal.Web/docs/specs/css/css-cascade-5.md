@@ -48,7 +48,7 @@ Status: reviewed (2026-12-11)
 ## [3. Shorthand Properties](https://drafts.csswg.org/css-cascade-5/#shorthand)
 
 Status: reviewed (2026-12-11)
-> Code: ParseShorthand in Css/Values/Parsing/PropertyParser.cpp gives every longhand the shorthand's CSS-wide keyword and importance; the generated shorthand parsers reset the omitted longhands, and PropertyShorthandFunctions lists them.
+> Code: ParseShorthand in Css/Properties/PropertyParser.cpp gives every longhand the shorthand's CSS-wide keyword and importance; the generated shorthand parsers reset the omitted longhands, and PropertyShorthandFunctions lists them.
 <!-- definitions: shorthand-property longhand reset-only-sub-property -->
 
 ### [3.1. Property Aliasing](https://drafts.csswg.org/css-cascade-5/#aliasing)

@@ -34,8 +34,7 @@ namespace krys::web::css::computed
   /// @brief The position options, one per comma-separated entry.
   using PositionTryFallbackList = CommaSeparated<FixedList<PositionTryFallback>>;
 
-  // <'position-try-fallbacks'> = none | [ [ <dashed-ident> || <try-tactic> ] | <position-area> ]#
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
   struct PositionTryFallbacks : ListOrNone<PositionTryFallbackList>
   {
     using ListOrNone<PositionTryFallbackList>::ListOrNone;

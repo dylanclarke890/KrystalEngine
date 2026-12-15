@@ -30,7 +30,7 @@ namespace krys::web
   ExceptionOr<Ref<CSSOKLCH>> CSSOKLCH::Create(CSSColorPercent lightness, CSSColorPercent chroma,
                                               CSSColorAngle hue, CSSColorPercent alpha) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-cssoklch-cssoklch
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-cssoklch-cssoklch
     auto rectifiedLightness = RectifyCSSColorPercent(krys::move(lightness));
     if (rectifiedLightness.HasException())
     {

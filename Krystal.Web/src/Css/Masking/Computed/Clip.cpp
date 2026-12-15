@@ -26,9 +26,9 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Masking/Specified/Clip.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::traits
@@ -71,7 +71,7 @@ namespace krys::web::css::traits
     };
 
     return krys::SwitchOn(
-      value.Value, [](const keywords::Auto &keyword) -> computed::Clip { return keyword; },
+      value, [](const keywords::Auto &keyword) -> computed::Clip { return keyword; },
       [&](const specified::ClipRect &rect) -> computed::Clip
       {
         return computed::ClipRect {convertEdge((*rect)->Top()), convertEdge((*rect)->Right()),

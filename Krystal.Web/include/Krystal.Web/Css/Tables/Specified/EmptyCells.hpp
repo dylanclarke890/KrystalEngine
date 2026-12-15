@@ -1,10 +1,14 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Tables/Generic/EmptyCells.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'empty-cells'> = show | hide
-  // https://drafts.csswg.org/css-tables-3/#propdef-empty-cells
-  using EmptyCells = css::EmptyCells;
+  /// @grammar <'empty-cells'> = show | hide
+  /// @see https://drafts.csswg.org/css-tables-3/#propdef-empty-cells
+  struct EmptyCells : OneOf<keywords::Show, keywords::Hide>
+  {
+    using OneOf::OneOf;
+  };
 }

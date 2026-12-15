@@ -40,7 +40,7 @@ namespace krys::web::css::specified::calc
     NumericRange Range;
   };
 
-  // https://drafts.csswg.org/css-values-4/#serialize-a-math-function
+  /// @see https://drafts.csswg.org/css-values-4/#serialize-a-math-function
   void SerialisationForCss(StringBuilder &builder, const Tree &tree,
                            const SerialisationOptions &options) noexcept;
 

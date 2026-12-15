@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
@@ -39,7 +39,7 @@ namespace krys::web::css::computed
 {
   using BorderImageWidthValueLength = computed::LengthPercentage<NonNegative>;
 
-  // <border-image-width-value> = <length-percentage [0,∞]> | <number [0,∞]> | auto
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-image-width
   struct BorderImageWidthValue
   {
     using LengthPercentage = BorderImageWidthValueLength;
@@ -132,8 +132,7 @@ namespace krys::web::css::computed
     Variant<keywords::Auto, LengthPercentage, Number> _value {Number {1}};
   };
 
-  // <'border-image-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
-  // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-width
+  /// @see https://drafts.csswg.org/css-backgrounds/#propdef-border-image-width
   struct BorderImageWidth
   {
     using Value = BorderImageWidthValue;
@@ -181,8 +180,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const BorderImageWidth &) const noexcept = default;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(BorderImageWidth, Values);
 }
 
 namespace krys::web::css::traits
@@ -223,7 +220,14 @@ namespace krys::web::css::traits
                                                          const computed::BorderImageWidth &,
                                                          const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::BorderImageWidth)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageWidthValue)
+  template <>
+  struct Shape<computed::BorderImageWidth> : TupleShape<&computed::BorderImageWidth::Values>
+  {
+  };
+
+  template <>
+  struct Shape<computed::BorderImageWidthValue> : VariantShape
+  {
+  };
+}

@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::specified
@@ -49,8 +49,7 @@ namespace krys::web::css::computed
     return ContainIntrinsicSizeType::AutoAndNone;
   }
 
-  // <'contain-intrinsic-*'> = auto? [ none | <length [0,inf]> ]
-  // https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override
+  /// @see https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override
   struct ContainIntrinsicSize
   {
     using Length = computed::Length<NonNegative, float>;
@@ -175,6 +174,9 @@ namespace krys::web::css::traits
                                                              const computed::ContainIntrinsicSize &,
                                                              const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ContainIntrinsicSize)
+  template <>
+  struct Shape<computed::ContainIntrinsicSize> : VariantShape
+  {
+  };
+}

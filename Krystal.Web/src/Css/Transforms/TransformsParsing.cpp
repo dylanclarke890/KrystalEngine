@@ -27,17 +27,17 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Transform.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <tuple>
 
 namespace krys::web::css::parse_property
@@ -45,25 +45,8 @@ namespace krys::web::css::parse_property
   Maybe<computed::Transform> ParseTransformRaw(const CSSOMString &string,
                                                const ParserContext &context) noexcept
   {
-    InputStream inputStream {string};
-    Tokenizer tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto range = tokenizer.Tokens();
-
-    // Handle leading whitespace.
-    range.DiscardWhitespace();
-
-    auto state = PropertyParserState {.Context = context};
-    auto parsedValue = Parse<specified::Transform>(range, state);
+    auto parsedValue = ParseString<specified::Transform>(string, context);
     if (!parsedValue)
-    {
-      return null;
-    }
-
-    // Handle trailing whitespace.
-    range.DiscardWhitespace();
-
-    if (!range.IsAtEnd())
     {
       return null;
     }
@@ -78,37 +61,5 @@ namespace krys::web::css::parse_property
     }
 
     return ToComputed<computed::Transform>(*parsedValue, *dummyState);
-  }
-
-  bool ConsumeTransformOriginShorthand(TokenRange &tokens, PropertyParserState &state,
-                                       const PropertyShorthand &, ShorthandResult &result) noexcept
-  {
-    if (auto position = Parse<specified::TwoComponentPositionHorizontalVertical>(tokens, state))
-    {
-      auto resultZ = Parse<specified::Length<>>(tokens, state);
-
-      auto [positionX, positionY] = Split(krys::move(*position));
-      result.Add(PropertyId::TransformOriginX, krys::move(positionX));
-      result.Add(PropertyId::TransformOriginY, krys::move(positionY));
-      result.Add(PropertyId::TransformOriginZ, resultZ);
-
-      return true;
-    }
-
-    return false;
-  }
-
-  bool ConsumePerspectiveOriginShorthand(TokenRange &tokens, PropertyParserState &state,
-                                         const PropertyShorthand &, ShorthandResult &result) noexcept
-  {
-    if (auto position = Parse<specified::Position>(tokens, state))
-    {
-      auto [positionX, positionY] = Split(krys::move(*position));
-      result.Add(PropertyId::PerspectiveOriginX, krys::move(positionX));
-      result.Add(PropertyId::PerspectiveOriginY, krys::move(positionY));
-      return true;
-    }
-
-    return false;
   }
 }

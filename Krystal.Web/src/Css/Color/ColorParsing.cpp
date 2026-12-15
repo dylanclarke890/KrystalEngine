@@ -32,27 +32,26 @@
 #include "Krystal.Web/Css/Color/ColorInterpolationMethodParsing.hpp"
 #include "Krystal.Web/Css/Color/Convert/Normalise.hpp"
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"
-#include "Krystal.Web/Css/Color/Specified/AbsoluteColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/AbsoluteColorResolver.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Color/Specified/ColorMix.hpp"
-#include "Krystal.Web/Css/Color/Specified/ContrastColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/LightDarkColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/RelativeColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/ResolvedColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Internals/AbsoluteColorResolver.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/AbsoluteColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ColorMix.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ContrastColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/KeywordColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/LightDarkColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/RelativeColor.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ResolvedColor.hpp"
+#include "Krystal.Web/Css/Properties/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ParserFastPaths.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
-#include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Css/Values/Traits/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
@@ -151,7 +150,7 @@ namespace krys::web::css::parse_property
         // them unclamped. The alpha channel can be both normalized and clamped.
         //
         // This behavior is described in section on the processing of relative colors:
-        // https://drafts.csswg.org/css-color-5/#rcs-intro.
+        // @see https://drafts.csswg.org/css-color-5/#rcs-intro.
         return specified::AbsoluteColor<CanonicalDescriptor> {CSSColorParseTypeWithCalc<CanonicalDescriptor> {
           NormaliseNumericComponentsIntoCanonicalRepresentation<Descriptor, 0>(
             std::get<0>(unresolved.Components)),
@@ -272,7 +271,7 @@ namespace krys::web::css::parse_property
         // From CSS Color 4:
         //    "For historical reasons, when calc() in sRGB colors resolves to a single
         //     value, the declared value serializes without the calc() wrapper."
-        //       - https://drafts.csswg.org/css-color-4/#resolving-sRGB-values
+        // @see https://drafts.csswg.org/css-color-4/#resolving-sRGB-values
         //
         // calc() will "resolve to a single value" when no conversion data is required.
 
@@ -661,8 +660,9 @@ namespace krys::web::css::parse_property
     KRYS_NODISCARD Maybe<specified::Color> ConsumeColorMixFunction(TokenRange &tokens,
                                                                    ColorParserState &state) noexcept
     {
-      // color-mix() = color-mix( <color-interpolation-method> , [ <color> && <percentage [0,100]>? ]#{2})
-      // https://drafts.csswg.org/css-color-5/#color-mix
+      // @grammar color-mix() = color-mix( <color-interpolation-method>? , [ <color> && <percentage [0,100]>? ]# )
+      // @see https://drafts.csswg.org/css-color-5/#funcdef-color-mix
+      // FIXME: Take one or more colors; this takes exactly two.
 
       krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::ColorMix);
 
@@ -709,9 +709,9 @@ namespace krys::web::css::parse_property
       if (HasNonCalculatedZeroPercentage(*mixComponent1) && HasNonCalculatedZeroPercentage(*mixComponent2))
       {
         // This eagerly marks the parse as invalid if both percentage components are non-calc
-        // and equal to 0. This satisfies step 5 of section 2.1. Percentage Normalization in
-        // https://w3c.github.io/csswg-drafts/css-color-5/#color-mix which states:
+        // and equal to 0. This satisfies step 5 of section 2.1. Percentage Normalization, which states:
         // "If the percentages sum to zero, the function is invalid."
+        // @see https://drafts.csswg.org/css-color-5/#color-mix
         //
         // The only way the percentages can sum to zero is both are zero, since we reject any
         // percentages less than zero, and missing percentages are treated as "100% - p(other)".
@@ -733,8 +733,8 @@ namespace krys::web::css::parse_property
     KRYS_NODISCARD Maybe<specified::Color> ConsumeContrastColorFunction(TokenRange &tokens,
                                                                         ColorParserState &state) noexcept
     {
-      // contrast-color() = contrast-color( <color> )
-      // https://drafts.csswg.org/css-color-5/#funcdef-contrast-color
+      // @grammar contrast-color() = contrast-color( <color> )
+      // @see https://drafts.csswg.org/css-color-5/#funcdef-contrast-color
 
       krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::ContrastColor);
 
@@ -759,8 +759,8 @@ namespace krys::web::css::parse_property
     KRYS_NODISCARD Maybe<specified::Color> ConsumeLightDarkFunction(TokenRange &tokens,
                                                                     ColorParserState &state) noexcept
     {
-      // light-dark() = light-dark( <color>, <color> )
-      // https://drafts.csswg.org/css-color-5/#light-dark
+      // @grammar light-dark() = light-dark( <color>, <color> )
+      // @see https://drafts.csswg.org/css-color-5/#light-dark
 
       krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::LightDark);
 
@@ -888,7 +888,7 @@ namespace krys::web::css::parse_property
       else
       {
         // <quirky-color> should only match for properties that explicitly opt-in and when not nested.
-        // https://drafts.csswg.org/css-color-4/#quirky-color
+        // @see https://drafts.csswg.org/css-color-4/#quirky-color
         if (!state.AcceptsQuirkyColor || state.NestingLevel > 1)
         {
           return null;
@@ -1048,21 +1048,9 @@ namespace krys::web::css::parse_property
                               const ColorParsingOptions &options,
                               PlatformColorResolutionState &eagerResolutionState) noexcept
   {
-    InputStream input {string};
-    Tokenizer tokenizer {input};
-    tokenizer.PumpTokenizer();
-    auto tokens = tokenizer.Tokens();
-
-    // Handle leading whitespace.
-    tokens.DiscardWhitespace();
-
-    auto state = PropertyParserState {.Context = context};
-    auto result = ConsumeColor(tokens, state, options);
-
-    // Handle trailing whitespace.
-    tokens.DiscardWhitespace();
-
-    if (!tokens.IsAtEnd() || !result)
+    auto result = ParseString(string, context, [&](TokenRange &tokens, PropertyParserState &state)
+                              { return ConsumeColor(tokens, state, options); });
+    if (!result)
     {
       return {};
     }
@@ -1079,21 +1067,9 @@ namespace krys::web::css::parse_property
       return *color;
     }
 
-    InputStream input {string};
-    Tokenizer tokenizer {input};
-    tokenizer.PumpTokenizer();
-    auto tokens = tokenizer.Tokens();
-
-    // Handle leading whitespace.
-    tokens.DiscardWhitespace();
-
-    auto state = PropertyParserState {.Context = context};
-    auto result = ConsumeColor(tokens, state, options);
-
-    // Handle trailing whitespace.
-    tokens.DiscardWhitespace();
-
-    if (!tokens.IsAtEnd() || !result)
+    auto result = ParseString(string, context, [&](TokenRange &tokens, PropertyParserState &state)
+                              { return ConsumeColor(tokens, state, options); });
+    if (!result)
     {
       return {};
     }

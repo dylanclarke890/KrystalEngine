@@ -51,7 +51,7 @@
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnparsedValue.hpp"
 #include "Krystal.Web/Css/TypedOM/Transform/CSSTransformValue.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
@@ -88,7 +88,7 @@ namespace krys::web
       {
         image = &(*images)[0];
       }
-      return image ? std::get_if<css::specified::Image>(&image->Value) : nullptr;
+      return image ? std::get_if<css::specified::Image>(image) : nullptr;
     }
 
     KRYS_NODISCARD ExceptionOr<Maybe<css::Property>>
@@ -147,7 +147,7 @@ namespace krys::web
                                                                               CSSOMStringView cssText,
                                                                               bool parseMultiple) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#parse-a-cssstylevalue
+    // @see https://drafts.css-houdini.org/css-typed-om/#parse-a-cssstylevalue
     if (cssText.empty())
     {
       return Exception {ExceptionCode::TypeError};
@@ -193,7 +193,7 @@ namespace krys::web
     }
 
     // 4. Subdivide into iterations whatToReturn, and set whatToReturn to the result.
-    // https://drafts.css-houdini.org/css-typed-om/#subdivide-into-iterations
+    // @see https://drafts.css-houdini.org/css-typed-om/#subdivide-into-iterations
     SmallList<css::Property, 2uz> values;
     if (auto value = result.ReleaseValue())
     {
@@ -231,7 +231,7 @@ namespace krys::web
   ExceptionOr<RefPtr<CSSNumericValue>>
     CSSStyleValueFactory::ReifyNumber(const css::ValueNumber &number) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#reify-a-math-expression
+    // @see https://drafts.css-houdini.org/css-typed-om/#reify-a-math-expression
     if (number.Calc)
     {
       auto result = CSSNumericValue::ReifyMathExpression(number.Calc->GetTree());
@@ -242,7 +242,7 @@ namespace krys::web
       return RefPtr<CSSNumericValue>(result.ReleaseValue());
     }
 
-    // https://drafts.css-houdini.org/css-typed-om/#reify-a-numeric-value
+    // @see https://drafts.css-houdini.org/css-typed-om/#reify-a-numeric-value
     auto type = number.Unit;
     switch (type)
     {
@@ -272,7 +272,7 @@ namespace krys::web
   ExceptionOr<Ref<CSSStyleValue>> CSSStyleValueFactory::ReifyValue(Document &document,
                                                                    const css::Property &property) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#reify-as-a-cssstylevalue
+    // @see https://drafts.css-houdini.org/css-typed-om/#reify-as-a-cssstylevalue
     // A list-valued property's list is its first item.
     if (property.IsList() && property.ItemCount() > 1uz && css::IsListValuedProperty(property.Id()))
     {
@@ -281,13 +281,13 @@ namespace krys::web
 
     auto text = property.CssText();
 
-    // https://drafts.css-houdini.org/css-typed-om/#reify-ident
+    // @see https://drafts.css-houdini.org/css-typed-om/#reify-ident
     if (property.IsKeywordId())
     {
       return Ref<CSSStyleValue>(CSSKeywordValue::RectifyKeywordish(krys::move(text)));
     }
 
-    // https://drafts.css-houdini.org/css-typed-om/#reify-a-list-of-component-values
+    // @see https://drafts.css-houdini.org/css-typed-om/#reify-a-list-of-component-values
     auto unparsed = [](const css::VariableData &data)
     {
       return Ref<CSSStyleValue>(CSSUnparsedValue::Create(data.TokenRange()));
@@ -328,8 +328,7 @@ namespace krys::web
     if (const auto *transform = property.TryGet<css::specified::Transform>())
     {
       // `none` was reified as a keyword.
-      auto transformValue =
-        CSSTransformValue::Create(std::get<css::specified::TransformList>(transform->Value));
+      auto transformValue = CSSTransformValue::Create(std::get<css::specified::TransformList>(*transform));
       if (transformValue.HasException())
       {
         return transformValue.ReleaseException();
@@ -337,7 +336,7 @@ namespace krys::web
       return Ref<CSSStyleValue>(transformValue.ReleaseValue());
     }
 
-    // https://drafts.css-houdini.org/css-typed-om/#reify-ident
+    // @see https://drafts.css-houdini.org/css-typed-om/#reify-ident
     if (property.HasSpecified() && !property.TryGet<css::specified::Color>() && IsIdentifier(text))
     {
       return Ref<CSSStyleValue>(CSSKeywordValue::RectifyKeywordish(krys::move(text)));

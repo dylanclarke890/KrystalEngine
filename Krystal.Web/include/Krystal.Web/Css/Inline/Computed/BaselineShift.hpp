@@ -25,14 +25,13 @@
 #pragma once
 
 #include "Krystal.Web/Css/Inline/Specified/BaselineShift.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
   using BaselineShiftLength = computed::LengthPercentage<>;
 
-  // <'baseline-shift'> = <length-percentage> | sub | super | top | center | bottom
-  // https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift
+  /// @see https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift
   // FIXME: Support `top`, `center` and `bottom`.
   struct BaselineShift
   {
@@ -112,6 +111,9 @@ namespace krys::web::css::traits
                                                       const computed::BaselineShift &,
                                                       const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BaselineShift)
+  template <>
+  struct Shape<computed::BaselineShift> : VariantShape
+  {
+  };
+}

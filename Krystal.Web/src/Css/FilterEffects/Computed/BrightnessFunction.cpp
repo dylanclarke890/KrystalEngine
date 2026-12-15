@@ -28,22 +28,24 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/FilterFunctionDescriptor.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/BrightnessFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/BrightnessFunction.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD specified::Brightness ToSpecifiedBrightness(const krys::FilterFunction &function) noexcept
+  KRYS_NODISCARD specified::BrightnessFunction
+    ToSpecifiedBrightness(const krys::FilterFunction &function) noexcept
   {
-    return {specified::Brightness::Parameter {ToSpecified(computed::Number<NonNegative> {function.Amount})}};
+    return {{specified::NumberOrPercentage<NonNegative> {
+      ToSpecified(computed::Number<NonNegative> {function.Amount})}}};
   }
 
-  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Brightness &filter,
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::BrightnessFunction &filter,
                                                          const StyleBuilderState &state) noexcept
   {
     double value;
-    if (auto parameter = filter.Value)
+    if (auto parameter = filter.Parameters)
     {
       value = css::ToUsed<double>(ToComputed(*parameter, state));
     }

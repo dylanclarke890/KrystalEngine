@@ -25,11 +25,11 @@
 #pragma once
 
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
@@ -39,7 +39,7 @@ namespace krys::web::css
 namespace krys::web::css::computed
 {
   /// @brief Whether emphasis marks are filled.
-  // https://drafts.csswg.org/css-text-decor-4/#text-emphasis-style-property
+  /// @see https://drafts.csswg.org/css-text-decor-4/#text-emphasis-style-property
   enum class TextEmphasisFill : bool
   {
     Filled,
@@ -75,8 +75,7 @@ namespace krys::web::css::computed
     });
   }
 
-  // <'text-emphasis-style'> = none | [ [ filled | open ] || [ dot | circle | double-circle | triangle |
-  // sesame ] ] | <string> https://drafts.csswg.org/css-text-decor/#propdef-text-emphasis-style
+  /// @see https://drafts.csswg.org/css-text-decor/#propdef-text-emphasis-style
   struct TextEmphasisStyle
   {
     struct Shape
@@ -139,7 +138,14 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::TextEmphasisStyle operator()(const specified::TextEmphasisStyle &,
                                                           const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextEmphasisStyle::Shape)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextEmphasisStyle)
+  template <>
+  struct Shape<computed::TextEmphasisStyle::Shape> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::TextEmphasisStyle> : VariantShape
+  {
+  };
+}

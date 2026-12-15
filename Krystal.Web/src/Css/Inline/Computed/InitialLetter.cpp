@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Inline/Specified/InitialLetter.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 
 namespace krys::web::css::traits
 {
@@ -36,12 +36,12 @@ namespace krys::web::css::traits
                                                     const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](keywords::Normal) -> computed::InitialLetter { return keywords::Normal {}; },
+      value, [](keywords::Normal) -> computed::InitialLetter { return keywords::Normal {}; },
       [&](const auto &sizeAndSink) -> computed::InitialLetter
       {
         using Number = computed::Number<NonNegative, float>;
-        return {css::ToComputed<Number>(get<0>(sizeAndSink), state),
-                css::ToComputed<Number>(get<1>(sizeAndSink), state)};
+        return {css::ToComputed<Number>(GetPart<0>(sizeAndSink), state),
+                css::ToComputed<Number>(GetPart<1>(sizeAndSink), state)};
       });
   }
 }

@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Masking/Specified/ClipPath.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 
 namespace krys::web::css::traits
@@ -41,17 +41,17 @@ namespace krys::web::css::traits
     };
 
     return krys::SwitchOn(
-      clipPath.Value, [](keywords::None) -> computed::ClipPath { return keywords::None {}; },
+      clipPath, [](keywords::None) -> computed::ClipPath { return keywords::None {}; },
       [&](const specified::Url &url) -> computed::ClipPath
       { return clipPathOf(css::ReferencePathOperationFor(state, url)); },
       [&](const specified::ClipPath::ShapeAndBox &shapeAndBox) -> computed::ClipPath
       {
         auto box =
-          shapeAndBox.Box ? css::ToCSSBoxType(*shapeAndBox.Box) : css::computed::GeometryBox::BoxMissing;
-        if (shapeAndBox.Shape)
+          shapeAndBox.Box() ? css::ToCSSBoxType(*shapeAndBox.Box()) : css::computed::GeometryBox::BoxMissing;
+        if (shapeAndBox.Shape())
         {
           return clipPathOf(ShapePathOperation::Create(
-            css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape, state), box));
+            css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape(), state), box));
         }
         return clipPathOf(BoxPathOperation::Create(box));
       });

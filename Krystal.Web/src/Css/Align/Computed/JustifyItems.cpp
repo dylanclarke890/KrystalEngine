@@ -71,7 +71,7 @@ namespace krys::web::css::traits
       case Kind::Baseline: computed::detail::SerialiseBaseline(builder, *value.Baseline()); return;
       case Kind::Legacy:
         // `legacy` on its own behaves as `normal` unless the parent's is `legacy` with a position.
-        // https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
+        // @see https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
         if (auto position = value.Legacy())
         {
           builder.Append(u8"legacy ");

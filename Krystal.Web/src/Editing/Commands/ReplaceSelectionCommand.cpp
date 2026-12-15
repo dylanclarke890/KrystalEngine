@@ -1751,7 +1751,8 @@ namespace krys::web
     if (needsTrailingSpace && endNode)
     {
       bool collapseWhiteSpace =
-        !endNode->Renderer() || css::CollapsesWhiteSpace(endNode->Renderer()->Style().WhiteSpaceCollapse());
+        !endNode->Renderer()
+        || css::computed::CollapsesWhiteSpace(endNode->Renderer()->Style().WhiteSpaceCollapse());
       if (auto *text = DynamicDowncast<Text>(*endNode))
       {
         InsertTextIntoNode(*text, endOffset,
@@ -1790,7 +1791,7 @@ namespace krys::web
     {
       bool collapseWhiteSpace =
         !startNode->Renderer()
-        || css::CollapsesWhiteSpace(startNode->Renderer()->Style().WhiteSpaceCollapse());
+        || css::computed::CollapsesWhiteSpace(startNode->Renderer()->Style().WhiteSpaceCollapse());
       if (auto *text = DynamicDowncast<Text>(*startNode))
       {
         InsertTextIntoNode(*text, startOffset,

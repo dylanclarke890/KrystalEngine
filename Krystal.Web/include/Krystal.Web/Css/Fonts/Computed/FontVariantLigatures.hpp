@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
 namespace krys::web::css::specified
@@ -38,9 +38,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'font-variant-ligatures'> = normal | none | [ <common-lig-values> || <discretionary-lig-values> ||
-  // <historical-lig-values> || <contextual-alt-values> ]
-  // https://drafts.csswg.org/css-fonts-4/#font-variant-ligatures-prop
+  /// @see https://drafts.csswg.org/css-fonts-4/#font-variant-ligatures-prop
   struct FontVariantLigatures
   {
     using Platform = web::FontVariantLigaturesValues;
@@ -129,6 +127,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::FontVariantLigatures
       operator()(const specified::FontVariantLigatures &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::FontVariantLigatures)
+  template <>
+  struct Shape<computed::FontVariantLigatures> : VariantShape
+  {
+  };
+}

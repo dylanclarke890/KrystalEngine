@@ -375,7 +375,7 @@ namespace krys::web::css
 
   void UpdateScrollAdjustments(RenderView &renderView) noexcept
   {
-    // https://drafts.csswg.org/css-anchor-position-1/#scroll
+    // @see https://drafts.csswg.org/css-anchor-position-1/#scroll
     auto &layoutContext = renderView.FrameView().LayoutContext();
     bool needsRecompositing = false;
 

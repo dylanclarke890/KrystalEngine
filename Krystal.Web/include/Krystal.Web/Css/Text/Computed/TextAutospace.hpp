@@ -25,9 +25,9 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
 
 namespace krys::web::css::specified
@@ -37,9 +37,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'text-autospace'> = normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric ]
-  // FIXME: Current spec is `normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric ||
-  // punctuation ] || [ insert | replace ]` https://drafts.csswg.org/css-text-4/#propdef-text-autospace
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-text-autospace
+  // FIXME: Update to the current grammar, which adds punctuation, insert and replace.
   struct TextAutospace
   {
     constexpr TextAutospace(keywords::Normal) noexcept : _value {web::TextAutospace::Type::Normal}
@@ -173,4 +172,10 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextAutospace);
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::TextAutospace> : VariantShape
+  {
+  };
+}

@@ -90,11 +90,10 @@ namespace krys
     };
   }
 
+  /// @brief How a `Markable<T>` marks that it's empty: its `EmptyValue()`, and `IsEmptyValue(value)`. Only
+  /// declared, so that `IsMarkable` can tell which types specialise it.
   template <typename T>
-  struct MarkableTraits
-  {
-    static_assert(DependentFalse<T>, "MarkableTraits must be specialized for this type");
-  };
+  struct MarkableTraits;
 
   template <IsEnum T>
   struct MarkableTraits<T> : public detail_markable::EnumMarkableTraits<T>
@@ -119,6 +118,13 @@ namespace krys
     {
       return std::numeric_limits<T>::quiet_NaN();
     }
+  };
+
+  /// @brief Whether @p T has `MarkableTraits`, so a `Markable<T>` can hold it with no extra flag.
+  template <typename T>
+  concept IsMarkable = requires(const T &value) {
+    { MarkableTraits<T>::EmptyValue() } -> ConvertibleTo<T>;
+    { MarkableTraits<T>::IsEmptyValue(value) } -> ConvertibleTo<bool>;
   };
 
 #pragma endregion
@@ -259,6 +265,11 @@ namespace krys
       return Maybe<T>(*this);
     }
   };
+
+  /// @brief A `Maybe<T>` that takes no more room than @p T when it can: a `Markable<T>` if @p T has
+  /// `MarkableTraits`, and a `Maybe<T>` otherwise. Both read the same way.
+  template <typename T>
+  using CompactMaybe = conditional_t<IsMarkable<T>, Markable<T>, Maybe<T>>;
 
   template <typename T, typename Traits>
   KRYS_NODISCARD constexpr bool operator==(const Markable<T, Traits> &x,

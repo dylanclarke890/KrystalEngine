@@ -29,17 +29,17 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Motion/Generic/RaySize.hpp"
-#include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Motion/Specified/Types/RayFunction.hpp"
+#include "Krystal.Web/Css/Values/Computed/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 
 namespace krys::web::css::computed
 {
   using RaySize = css::RaySize;
 
-  // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
-  // https://drafts.csswg.org/motion-1/#ray-function
+  /// @see https://drafts.csswg.org/motion-1/#ray-function
   struct Ray
   {
     computed::Angle<> Angle;
@@ -51,36 +51,31 @@ namespace krys::web::css::computed
   };
 
   using RayFunction = FunctionNotation<KeywordId::Ray, Ray>;
+}
 
-  template <size_t I>
-  const auto &get(const Ray &value)
-  {
-    if constexpr (!I)
-    {
-      return value.Angle;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Size;
-    }
-    else if constexpr (I == 2)
-    {
-      return value.Contain;
-    }
-    else if constexpr (I == 3)
-    {
-      return value.Position;
-    }
-  }
+namespace krys::web::css::specified
+{
+  struct RayParameters;
 }
 
 namespace krys::web::css::traits
 {
   template <>
+  struct ToComputed<computed::Ray>
+  {
+    KRYS_NODISCARD computed::Ray operator()(const specified::RayParameters &,
+                                            const StyleBuilderState &) noexcept;
+  };
+
+  template <>
   struct Serialise<computed::Ray>
   {
     void operator()(StringBuilder &, const computed::Ray &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Ray, 4)
+  template <>
+  struct Shape<computed::Ray> : TupleShape<&computed::Ray::Angle, &computed::Ray::Size,
+                                           &computed::Ray::Contain, &computed::Ray::Position>
+  {
+  };
+}

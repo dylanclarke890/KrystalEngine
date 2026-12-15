@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief A box's snap position in one axis.
-  // <'scroll-snap-align'> = [ none | start | end | center ]{1,2}
-  // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-align
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-align
   enum class ScrollSnapAxisAlignType : uint8
   {
     None,

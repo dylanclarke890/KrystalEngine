@@ -29,9 +29,9 @@
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
 
@@ -72,7 +72,7 @@ namespace krys::web::css::computed
       [&](const GuaranteedInvalid &)
       {
         // "The guaranteed-invalid value serializes as the empty string".
-        // https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
+        // @see https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
       },
       [&](const Ref<VariableData> &value) { builder.Append(value->Serialise()); },
       [&](const CustomPropertyValue &value) { serialiseValue(value); },
@@ -121,7 +121,7 @@ namespace krys::web::css::computed
       [&](const GuaranteedInvalid &)
       {
         // "The guaranteed-invalid value serializes as the empty string".
-        // https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
+        // @see https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
       },
       [&](const Ref<VariableData> &value) { builder.Append(value->Serialise()); },
       [&](const CustomPropertyValue &value) { serialiseValue(value); },

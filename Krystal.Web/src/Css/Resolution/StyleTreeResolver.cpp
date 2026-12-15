@@ -147,7 +147,7 @@ namespace krys::web::css
 
   // Takes an old style (from previous style resolution) and new style (from current style resolution),
   // determine if the last successful position option should be invalidated. This follows the criterias in the
-  // spec: https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
+  // @see https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
   static bool ShouldInvalidateLastSuccessfulPositionOptionIndex(const ComputedStyle *oldStyle,
                                                                 const ComputedStyle *newStyle) noexcept
   {
@@ -714,7 +714,7 @@ namespace krys::web::css
     {
       return false;
     }
-    if (css::IsOutOfFlow(style.Position()))
+    if (css::computed::IsOutOfFlow(style.Position()))
     {
       return false;
     }
@@ -978,7 +978,7 @@ namespace krys::web::css
 
       if (!resolvedStyle.Style->Transitions().IsInitial())
       {
-        // https://drafts.csswg.org/css-transitions-2/#at-ruledef-starting-style
+        // @see https://drafts.csswg.org/css-transitions-2/#at-ruledef-starting-style
         // "If an element does not have a before-change style for a given style change event, the starting
         // style is used instead."
         startingStyle = ResolveStartingStyle(resolvedStyle, styleable, resolutionContext);
@@ -1593,7 +1593,7 @@ namespace krys::web::css
             return true;
           }
           if (!text->Renderer() && containsOnlyASCIIWhitespace
-              && css::PreservesNewlines(parent.Style.WhiteSpaceCollapse()))
+              && css::computed::PreservesNewlines(parent.Style.WhiteSpaceCollapse()))
           {
             // FIXME: This really needs to be done only when parent.style.preserveNewline() changes value.
             return true;
@@ -2056,14 +2056,14 @@ namespace krys::web::css
     const ResolvedStyle &resolvedStyle, const Styleable &styleable,
     const StyleResolutionContext &resolutionContext) noexcept
   {
-    // https://drafts.csswg.org/css-anchor-position-1/#fallback-apply
+    // @see https://drafts.csswg.org/css-anchor-position-1/#fallback-apply
 
     if (!resolvedStyle.Style || resolvedStyle.Style->PositionTryFallbacks().IsNone())
     {
       return;
     }
 
-    if (!css::IsOutOfFlow(resolvedStyle.Style->Position()))
+    if (!css::computed::IsOutOfFlow(resolvedStyle.Style->Position()))
     {
       return;
     }
@@ -2122,7 +2122,7 @@ namespace krys::web::css
                                               const ResolvedStyle &resolvedStyle, const Styleable &styleable,
                                               const StyleResolutionContext &resolutionContext) noexcept
   {
-    // https://drafts.csswg.org/css-anchor-position-1/#fallback-apply
+    // @see https://drafts.csswg.org/css-anchor-position-1/#fallback-apply
 
     if (!resolvedStyle.MatchResult)
     {
@@ -2143,7 +2143,8 @@ namespace krys::web::css
       }
 
       // "If an at-rule or property defines a name that other CSS constructs can refer to it by, ... it must
-      // be defined as a tree-scoped name." https://drafts.csswg.org/css-scoping-1/#shadow-names
+      // be defined as a tree-scoped name."
+      // @see https://drafts.csswg.org/css-shadow-1/#shadow-names
       return StyleScope::ResolveTreeScopedReference(
         styleable.Element, *fallback.RuleAndTacticsFallback.Rule,
         [](const StyleScope &scope, const CSSOMStringAtom &name) -> RefPtr<const StyleProperties>
@@ -2203,7 +2204,7 @@ namespace krys::web::css
     {
       // "For each entry in the position options list, apply that position option to the box, and find the
       // specified inset-modified containing block size that results from those styles."
-      // https://drafts.csswg.org/css-anchor-position-1/#position-try-order-property
+      // @see https://drafts.csswg.org/css-anchor-position-1/#position-try-order-property
       auto boxAxis = BoxAxisForPositionTryOrder(order, options.OriginalStyle().GetWritingMode());
 
       struct SortingOption
@@ -2259,7 +2260,7 @@ namespace krys::web::css
     StyleTreeResolver::TryChoosePositionOption(const Styleable &styleable,
                                                const StyleResolutionContext &resolutionContext) noexcept
   {
-    // https://drafts.csswg.org/css-anchor-position-1/#fallback-apply
+    // @see https://drafts.csswg.org/css-anchor-position-1/#fallback-apply
 
     AnchorPositionedKey anchorPositionedKey {ShareRefPtr<const web::Element>(&styleable.Element),
                                              styleable.PseudoElementIdentifier};

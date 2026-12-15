@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadow.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
@@ -45,28 +45,9 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const SingleTextShadow &) const noexcept = default;
   };
 
-  template <size_t I>
-  const auto &get(const SingleTextShadow &value)
-  {
-    if constexpr (!I)
-    {
-      return value.Color;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Location;
-    }
-    else if constexpr (I == 2)
-    {
-      return value.Blur;
-    }
-  }
-
-  // <text-shadow-list> = <single-text-shadow>#
   using TextShadowList = computed::ShadowList<SingleTextShadow>;
 
-  // <'text-shadow'> = none | <text-list>
-  // https://www.w3.org/TR/css-text-decor-3/#propdef-text-shadow
+  /// @see https://www.w3.org/TR/css-text-decor-3/#propdef-text-shadow
   using TextShadow = computed::Shadows<SingleTextShadow>;
 
   // MARK: - Shadow-specific Interfaces
@@ -138,7 +119,16 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::TextShadow operator()(const computed::TextShadow &, const computed::TextShadow &,
                                                    const lerp::Context &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SingleTextShadow, 3)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextShadow)
+  template <>
+  struct Shape<computed::SingleTextShadow>
+      : TupleShape<&computed::SingleTextShadow::Color, &computed::SingleTextShadow::Location,
+                   &computed::SingleTextShadow::Blur>
+  {
+  };
+
+  template <>
+  struct Shape<computed::TextShadow> : VariantShape
+  {
+  };
+}

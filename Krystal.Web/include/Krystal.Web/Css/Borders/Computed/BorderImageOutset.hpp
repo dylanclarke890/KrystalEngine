@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
@@ -37,7 +37,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <border-image-outset-value> = <length [0,∞]> | <number [0,∞]>
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-image-outset
   struct BorderImageOutsetValue
   {
     using Length = computed::Length<NonNegative, float>;
@@ -95,8 +95,7 @@ namespace krys::web::css::computed
     Variant<Length, Number> _value {Number {0}};
   };
 
-  // <'border-image-outset'> = [ <length [0,∞]> | <number [0,∞]> ]{1,4}
-  // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-outset
+  /// @see https://drafts.csswg.org/css-backgrounds/#propdef-border-image-outset
   struct BorderImageOutset
   {
     using Value = BorderImageOutsetValue;
@@ -140,8 +139,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const BorderImageOutset &) const noexcept = default;
   };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(BorderImageOutset, Values);
 }
 
 namespace krys::web::css::traits
@@ -182,7 +179,14 @@ namespace krys::web::css::traits
                                                           const computed::BorderImageOutset &,
                                                           const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::BorderImageOutset)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageOutsetValue)
+  template <>
+  struct Shape<computed::BorderImageOutset> : TupleShape<&computed::BorderImageOutset::Values>
+  {
+  };
+
+  template <>
+  struct Shape<computed::BorderImageOutsetValue> : VariantShape
+  {
+  };
+}

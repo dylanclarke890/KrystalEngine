@@ -84,14 +84,14 @@ namespace krys::web::css
 
     KRYS_NODISCARD SupportsResult ConsumeSupportsFeatureOrGeneralEnclosed(TokenRange &tokens) noexcept;
 
-    // https://drafts.csswg.org/css-conditional-4/#typedef-supports-selector-fn
-    // <supports-selector-fn> = selector( <complex-selector> );
+    /// @see https://drafts.csswg.org/css-conditional-4/#typedef-supports-selector-fn
+    /// @grammar <supports-selector-fn> = selector( <complex-selector> );
     KRYS_NODISCARD SupportsResult ConsumeSupportsSelectorFunction(TokenRange &tokens) noexcept;
 
-    // https://drafts.csswg.org/css-conditional-5/#typedef-supports-font-format-fn
+    /// @see https://drafts.csswg.org/css-conditional-5/#typedef-supports-font-format-fn
     KRYS_NODISCARD SupportsResult ConsumeSupportsFontFormatFunction(TokenRange &tokens) noexcept;
 
-    // https://drafts.csswg.org/css-conditional-5/#typedef-supports-font-tech-fn
+    /// @see https://drafts.csswg.org/css-conditional-5/#typedef-supports-font-tech-fn
     KRYS_NODISCARD SupportsResult ConsumeSupportsFontTechFunction(TokenRange &tokens) noexcept;
 
     KRYS_NODISCARD SupportsResult ConsumeConditionInParenthesis(TokenRange &tokens,

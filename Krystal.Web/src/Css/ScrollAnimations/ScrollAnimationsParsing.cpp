@@ -26,23 +26,23 @@
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/Types/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -63,60 +63,18 @@ namespace krys::web::css::parse_property
   Maybe<specified::SingleViewTimelineInset>
     ParseSingleViewTimelineInsetItem(const CSSOMString &input, const ParserContext &context) noexcept
   {
-    auto inputStream = InputStream(input);
-    auto tokenizer = Tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto tokens = tokenizer.Tokens();
-
-    // Handle leading whitespace.
-    tokens.DiscardWhitespace();
-
-    auto state = PropertyParserState {.Context = context};
-    auto result = Parse<specified::SingleViewTimelineInset>(tokens, state);
-
-    // Handle trailing whitespace.
-    tokens.DiscardWhitespace();
-
-    if (!tokens.IsAtEnd())
-    {
-      return {};
-    }
-
-    return result;
+    return ParseString<specified::SingleViewTimelineInset>(input, context);
   }
 
   Maybe<specified::SingleAnimationRange>
     ParseSingleAnimationRange(const CSSOMString &input, const ParserContext &context,
                               computed::SingleAnimationRangeType type) noexcept
   {
-    auto inputStream = InputStream(input);
-    auto tokenizer = Tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto tokens = tokenizer.Tokens();
-
-    // Handle leading whitespace.
-    tokens.DiscardWhitespace();
-
-    auto state = PropertyParserState {.Context = context};
-    Maybe<specified::SingleAnimationRange> result;
     if (type == computed::SingleAnimationRangeType::Start)
     {
-      result = Parse<specified::SingleAnimationRangeStart>(tokens, state);
+      return ParseString<specified::SingleAnimationRangeStart>(input, context);
     }
-    else
-    {
-      result = Parse<specified::SingleAnimationRangeEnd>(tokens, state);
-    }
-
-    // Handle trailing whitespace.
-    tokens.DiscardWhitespace();
-
-    if (!tokens.IsAtEnd())
-    {
-      return {};
-    }
-
-    return result;
+    return ParseString<specified::SingleAnimationRangeEnd>(input, context);
   }
 
   bool ConsumeScrollTimelineShorthand(TokenRange &tokens, PropertyParserState &state,
@@ -175,7 +133,7 @@ namespace krys::web::css::parse_property
 
     auto DefaultInsets = []
     {
-      return specified::SingleViewTimelineInset {.Start = keywords::Auto {}};
+      return specified::SingleViewTimelineInset {keywords::Auto {}, null};
     };
 
     do
@@ -267,9 +225,9 @@ namespace krys::web::css::parse_property
         // component, then animation-range-end is set to that same and 100%. Otherwise, any omitted longhand
         // is set to its initial value.
         using specified::SingleAnimationRangeEnd;
-        if (const auto *named = std::get_if<specified::NamedAnimationRange>(&start->Value))
+        if (const auto *named = std::get_if<specified::NamedAnimationRange>(&*start))
         {
-          end = SingleAnimationRangeEnd {{specified::NamedAnimationRange {.Name = named->Name}}};
+          end = SingleAnimationRangeEnd {{specified::NamedAnimationRange {named->Name(), null}}};
         }
         else
         {

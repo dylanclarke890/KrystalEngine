@@ -1,10 +1,16 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/TextDecoration/Generic/TextDecorationSkipInk.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'text-decoration-skip-ink'> = auto | none | all
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-skip-ink
-  using TextDecorationSkipInk = css::TextDecorationSkipInk;
+  /// @grammar <'text-decoration-skip-ink'> = auto | none | all
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-skip-ink
+  // FIXME: Support text-decoration-skip-self, text-decoration-skip-box and
+  // text-decoration-skip-spaces, the text-decoration-skip shorthand's other longhands.
+  struct TextDecorationSkipInk : OneOf<keywords::None, keywords::Auto, keywords::All>
+  {
+    using OneOf::OneOf;
+  };
 }

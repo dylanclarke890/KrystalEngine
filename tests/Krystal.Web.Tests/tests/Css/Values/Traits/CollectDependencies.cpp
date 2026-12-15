@@ -2,7 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
-#include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
+#include "Krystal.Web/Css/Color/Specified/Types/ChannelKeyword.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::tests

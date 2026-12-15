@@ -24,13 +24,12 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumericVariant.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'x'/'y'> = <length-percentage>
-  // https://svgwg.org/svg2-draft/geometry.html#X
-  // https://svgwg.org/svg2-draft/geometry.html#Y
+  /// @see https://svgwg.org/svg2-draft/geometry.html#X
+  /// @see https://svgwg.org/svg2-draft/geometry.html#Y
   using SVGCoordinateComponent = computed::LengthPercentage<>;
 }

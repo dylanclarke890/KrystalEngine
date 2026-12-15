@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/CSS2/Specified/ZIndex.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 
 namespace krys::web
 {
@@ -41,8 +41,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <'z-index'> = auto | <integer>
-  // https://drafts.csswg.org/css2/#propdef-z-index
+  /// @see https://drafts.csswg.org/css2/#propdef-z-index
   struct ZIndex
   {
     using Value = computed::Integer<>;
@@ -96,9 +95,9 @@ namespace krys::web::css::computed
   private:
     // NOTE: This type is stored represented using an explicit `bool` and `Value`, rather than a `Variant`,
     // to allow compact storage and efficient construction in `StyleBoxData`. It is not using a
-    // `computed::ValueOrKeyword` to preserve the entire `int` value range for `z-index`. If we determine its
+    // `ValueOrKeyword` to preserve the entire `int` value range for `z-index`. If we determine its
     // ok for `z-index` to only have `MAX_INT - 1` values, we can switch this out for
-    // `computed::ValueOrKeyword` with a custom `MarkableTraits`.
+    // `ValueOrKeyword` with a custom `MarkableTraits`.
     friend class ComputedStyleBase;
     friend class ComputedStyleProperties;
     friend class ComputedStyle;
@@ -129,6 +128,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::ZIndex operator()(const computed::ZIndex &, const computed::ZIndex &,
                                                const BlendingContext &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ZIndex)
+  template <>
+  struct Shape<computed::ZIndex> : VariantShape
+  {
+  };
+}

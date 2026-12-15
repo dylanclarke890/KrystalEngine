@@ -28,23 +28,23 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/FilterFunctionDescriptor.hpp"
-#include "Krystal.Web/Css/FilterEffects/Specified/OpacityFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/FilterEffects/Specified/Types/OpacityFunction.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD specified::Opacity ToSpecifiedOpacity(const krys::FilterFunction &function) noexcept
+  KRYS_NODISCARD specified::OpacityFunction ToSpecifiedOpacity(const krys::FilterFunction &function) noexcept
   {
-    return {specified::Opacity::Parameter {
-      ToSpecified(computed::Number<ClosedUnitRangeClampUpper> {function.Amount})}};
+    return {{specified::NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper> {
+      ToSpecified(computed::Number<ClosedUnitRangeClampUpper> {function.Amount})}}};
   }
 
-  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Opacity &filter,
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::OpacityFunction &filter,
                                                          const StyleBuilderState &state) noexcept
   {
     double value;
-    if (auto parameter = filter.Value)
+    if (auto parameter = filter.Parameters)
     {
       value = css::ToUsed<double>(ToComputed(*parameter, state));
     }

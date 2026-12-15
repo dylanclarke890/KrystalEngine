@@ -16,10 +16,9 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const CounterDirective &) const noexcept = default;
   };
 
-  // <'counter-reset'>, <'counter-increment'>, <'counter-set'> = none | [ <counter-name> <integer>? ]+
   /// @brief The computed value of one of the counter properties, in the order written: `none` is empty, and
   /// each counter appears once.
-  // https://drafts.csswg.org/css-lists-3/#auto-numbering
+  /// @see https://drafts.csswg.org/css-lists-3/#auto-numbering
   using CounterDirectives = List<CounterDirective>;
 
   /// @brief What an element's counter properties do to one counter: each is the value its property gives the

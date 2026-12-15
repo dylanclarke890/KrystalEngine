@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Paint/WindRule.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Computed/FunctionNotation.hpp"
 
 namespace krys::web::css
 {
@@ -50,11 +50,11 @@ namespace krys::web::css
 
   constexpr inline WindRuleComputationInvoker ComputeWindRule {};
 
-  // Specialization for `css::FunctionNotation`.
+  // Specialization for `css::computed::FunctionNotation`.
   template <KeywordId Name, typename StyleType>
-  struct WindRuleComputation<FunctionNotation<Name, StyleType>>
+  struct WindRuleComputation<computed::FunctionNotation<Name, StyleType>>
   {
-    KRYS_NODISCARD WindRule operator()(const FunctionNotation<Name, StyleType> &value) noexcept
+    KRYS_NODISCARD WindRule operator()(const computed::FunctionNotation<Name, StyleType> &value) noexcept
     {
       return krys::web::css::ComputeWindRule(value.Parameters);
     }

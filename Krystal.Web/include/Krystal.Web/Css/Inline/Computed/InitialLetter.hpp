@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
@@ -36,9 +36,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'-webkit-initial-letter'> = normal | <number [0,∞]>{1,2}@(default=previous)
   // NOTE: There is a standard `initial-letter` property with a different grammar that is not yet implemented.
-  // https://drafts.csswg.org/css-inline/#propdef-initial-letter
+  /// @see https://drafts.csswg.org/css-inline/#propdef-initial-letter
   struct InitialLetter
   {
     constexpr InitialLetter(keywords::Normal) noexcept
@@ -57,17 +56,17 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr bool IsNormal() const noexcept
     {
-      return css::get<0>(_value).IsZero() && css::get<1>(_value).IsZero();
+      return css::GetPart<0>(_value).IsZero() && css::GetPart<1>(_value).IsZero();
     }
 
     KRYS_NODISCARD constexpr float Height() const noexcept
     {
-      return css::get<0>(_value).Value;
+      return css::GetPart<0>(_value).Value;
     }
 
     KRYS_NODISCARD constexpr float Drop() const noexcept
     {
-      return css::get<1>(_value).Value;
+      return css::GetPart<1>(_value).Value;
     }
 
     template <typename... F>
@@ -97,6 +96,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::InitialLetter operator()(const specified::InitialLetter &,
                                                       const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::InitialLetter)
+  template <>
+  struct Shape<computed::InitialLetter> : VariantShape
+  {
+  };
+}

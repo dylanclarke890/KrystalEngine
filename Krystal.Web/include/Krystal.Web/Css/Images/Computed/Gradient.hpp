@@ -34,7 +34,7 @@
 #include "Krystal.Web/Css/Images/Generic/Gradient.hpp"
 #include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
 #include "Krystal.Web/Css/Images/Specified/Gradient.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
@@ -75,19 +75,6 @@ namespace krys::web::css::computed
   template <typename C, typename P>
   GradientColorStop(C color, P position) -> GradientColorStop<C, P>;
 
-  template <size_t I, typename C, typename P>
-  KRYS_NODISCARD const auto &get(const GradientColorStop<C, P> &stop) noexcept
-  {
-    if constexpr (!I)
-    {
-      return stop.Color;
-    }
-    else if constexpr (I == 1)
-    {
-      return stop.Position;
-    }
-  }
-
   using GradientAngularColorStopColor = Markable<computed::Color>;
   using GradientAngularColorStopPosition = Maybe<computed::AnglePercentage<>>;
   using GradientAngularColorStop =
@@ -113,23 +100,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const LinearGradient &) const noexcept = default;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const LinearGradient &gradient) noexcept
-  {
-    if constexpr (!I)
-    {
-      return gradient.ColourInterpolationMethod;
-    }
-    else if constexpr (I == 1)
-    {
-      return gradient.GradientLine;
-    }
-    else if constexpr (I == 2)
-    {
-      return gradient.Stops;
-    }
-  }
 
   // MARK: - RadialGradient
 
@@ -164,49 +134,6 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const RadialGradient &) const noexcept = default;
   };
 
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const RadialGradient::Ellipse &ellipse) noexcept
-  {
-    if constexpr (!I)
-    {
-      return ellipse.Size;
-    }
-    else if constexpr (I == 1)
-    {
-      return ellipse.Position;
-    }
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const RadialGradient::Circle &circle) noexcept
-  {
-    if constexpr (!I)
-    {
-      return circle.Size;
-    }
-    else if constexpr (I == 1)
-    {
-      return circle.Position;
-    }
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const RadialGradient &gradient) noexcept
-  {
-    if constexpr (!I)
-    {
-      return gradient.ColourInterpolationMethod;
-    }
-    else if constexpr (I == 1)
-    {
-      return gradient.GradientBox;
-    }
-    else if constexpr (I == 2)
-    {
-      return gradient.Stops;
-    }
-  }
-
   // MARK: - ConicGradient
 
   struct ConicGradient
@@ -225,36 +152,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const ConicGradient &) const noexcept = default;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const ConicGradient::GradientBoxType &gradientBox) noexcept
-  {
-    if constexpr (!I)
-    {
-      return gradientBox.Angle;
-    }
-    else if constexpr (I == 1)
-    {
-      return gradientBox.Position;
-    }
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const ConicGradient &gradient) noexcept
-  {
-    if constexpr (!I)
-    {
-      return gradient.ColourInterpolationMethod;
-    }
-    else if constexpr (I == 1)
-    {
-      return gradient.GradientBox;
-    }
-    else if constexpr (I == 2)
-    {
-      return gradient.Stops;
-    }
-  }
 
   // MARK: - Gradient (variant)
 
@@ -285,30 +182,51 @@ namespace krys::web::css
   KRYS_NODISCARD bool IsOpaque(const computed::Gradient &, const ComputedStyle &) noexcept;
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::LinearGradient, 3)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::RadialGradient::Ellipse, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::RadialGradient::Circle, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::RadialGradient, 3)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ConicGradient::GradientBoxType, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ConicGradient, 3)
-
-template <typename C, typename P>
-constexpr inline bool krys::web::css::TreatAsTupleLike<krys::web::css::computed::GradientColorStop<C, P>> =
-  true;
-
-namespace std
+namespace krys::web::css::traits
 {
   template <typename C, typename P>
-  class tuple_size<krys::web::css::computed::GradientColorStop<C, P>>
-      : public std::integral_constant<size_t, 2>
+  struct Shape<computed::GradientColorStop<C, P>>
+      : TupleShape<&computed::GradientColorStop<C, P>::Color, &computed::GradientColorStop<C, P>::Position>
   {
   };
 
-  template <size_t I, typename C, typename P>
-  class tuple_element<I, krys::web::css::computed::GradientColorStop<C, P>>
+  template <>
+  struct Shape<computed::LinearGradient>
+      : TupleShape<&computed::LinearGradient::ColourInterpolationMethod,
+                   &computed::LinearGradient::GradientLine, &computed::LinearGradient::Stops>
   {
-  public:
-    using type = decltype(krys::web::css::computed::get<I>(
-      std::declval<krys::web::css::computed::GradientColorStop<C, P>>()));
+  };
+
+  template <>
+  struct Shape<computed::RadialGradient::Ellipse>
+      : TupleShape<&computed::RadialGradient::Ellipse::Size, &computed::RadialGradient::Ellipse::Position>
+  {
+  };
+
+  template <>
+  struct Shape<computed::RadialGradient::Circle>
+      : TupleShape<&computed::RadialGradient::Circle::Size, &computed::RadialGradient::Circle::Position>
+  {
+  };
+
+  template <>
+  struct Shape<computed::RadialGradient>
+      : TupleShape<&computed::RadialGradient::ColourInterpolationMethod,
+                   &computed::RadialGradient::GradientBox, &computed::RadialGradient::Stops>
+  {
+  };
+
+  template <>
+  struct Shape<computed::ConicGradient::GradientBoxType>
+      : TupleShape<&computed::ConicGradient::GradientBoxType::Angle,
+                   &computed::ConicGradient::GradientBoxType::Position>
+  {
+  };
+
+  template <>
+  struct Shape<computed::ConicGradient>
+      : TupleShape<&computed::ConicGradient::ColourInterpolationMethod, &computed::ConicGradient::GradientBox,
+                   &computed::ConicGradient::Stops>
+  {
   };
 }

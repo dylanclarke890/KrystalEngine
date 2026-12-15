@@ -2524,7 +2524,7 @@ namespace krys::web
       if (Parent() && diff == css::StyleDifferenceResult::Layout && oldPosition != newPosition)
       {
         if (ContainsFloats() && !IsFloating() && !IsOutOfFlowPositioned()
-            && css::IsOutOfFlow(newStyle.Position()))
+            && css::computed::IsOutOfFlow(newStyle.Position()))
         {
           MarkAllDescendantsWithFloatsForLayout();
         }
@@ -4629,7 +4629,7 @@ namespace krys::web
 
       auto resetLineForForcedLineBreak = [&]
       {
-        if (css::CollapsesWhiteSpace(styleToUse.WhiteSpaceCollapse()))
+        if (css::computed::CollapsesWhiteSpace(styleToUse.WhiteSpaceCollapse()))
         {
           StripTrailingSpace(inlineMax, inlineMin, trailingSpaceChild);
         }
@@ -5052,7 +5052,7 @@ namespace krys::web
       oldAutoWrap = autoWrap;
     }
 
-    if (css::CollapsesWhiteSpace(styleToUse.WhiteSpaceCollapse()))
+    if (css::computed::CollapsesWhiteSpace(styleToUse.WhiteSpaceCollapse()))
     {
       StripTrailingSpace(inlineMax, inlineMin, trailingSpaceChild);
     }

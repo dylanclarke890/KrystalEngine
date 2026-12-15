@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Color/Computed/Opacity.hpp"
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
-#include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
+#include "Krystal.Web/Css/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
@@ -179,6 +179,6 @@ namespace krys::web::css::tests
     STATIC_CHECK(transparent < half);
     STATIC_CHECK(half < opaque);
     STATIC_CHECK(half == css::computed::Opacity {0.5f});
-    CHECK(get<0>(half).Value == 0.5f);
+    CHECK(GetPart<0>(half).Value == 0.5f);
   }
 }

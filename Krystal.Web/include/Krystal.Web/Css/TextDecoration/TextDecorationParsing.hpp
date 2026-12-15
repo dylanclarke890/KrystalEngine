@@ -37,7 +37,7 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief Parses the `text-decoration-skip` shorthand into its longhands.
-    // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-skip
+    /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-skip
     KRYS_NODISCARD bool ConsumeTextDecorationSkipShorthand(TokenRange &tokens, PropertyParserState &state,
                                                            const PropertyShorthand &shorthand,
                                                            ShorthandResult &result) noexcept;

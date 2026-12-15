@@ -2,8 +2,8 @@
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Easing/Specified/EasingFunction.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 
 namespace krys::web::css::tests
 {
@@ -19,8 +19,7 @@ namespace krys::web::css::tests
   {
     css::specified::EasingFunction Steps(css::specified::StepsEasingParameters parameters)
     {
-      return css::specified::EasingFunction {
-        css::specified::StepsEasingFunction {.Parameters = krys::move(parameters)}};
+      return css::specified::EasingFunction {css::specified::StepsEasingFunction {{krys::move(parameters)}}};
     }
 
     css::specified::EasingFunction CubicBezier(const css::specified::Number<ClosedUnitRange> &x1,
@@ -28,30 +27,20 @@ namespace krys::web::css::tests
                                                const css::specified::Number<ClosedUnitRange> &x2,
                                                const css::specified::Number<> &y2)
     {
+      using Point = css::specified::CubicBezierControlPoint;
       return css::specified::EasingFunction {css::specified::CubicBezierEasingFunction {
-        .Parameters = {.Value = {css::specified::CubicBezierEasingParameters::Coordinate {x1, y1},
-                                 css::specified::CubicBezierEasingParameters::Coordinate {x2, y2}}}}};
+        {css::specified::CubicBezierEasingParameters {Point {x1, y1}, Point {x2, y2}}}}};
     }
 
     css::specified::EasingFunction Linear()
     {
       using Stop = css::specified::LinearEasingParameters::Stop;
-      return css::specified::EasingFunction {
-        css::specified::LinearEasingFunction {.Parameters = {.Stops = {
-                                                               Stop {.Output = 0_css_number, .Input = {}},
-                                                               Stop {.Output = 0.5_css_number,
-                                                                     .Input =
-                                                                       Stop::Length {
-                                                                         .Input = 50_css_percentage,
-                                                                         .Extra = {},
-                                                                       }},
-                                                               Stop {.Output = 1_css_number,
-                                                                     .Input =
-                                                                       Stop::Length {
-                                                                         .Input = 80_css_percentage,
-                                                                         .Extra = 90_css_percentage,
-                                                                       }},
-                                                             }}}};
+      return css::specified::EasingFunction {css::specified::LinearEasingFunction {
+        {{.Stops = {
+            Stop {0_css_number, null},
+            Stop {0.5_css_number, Stop::Length {50_css_percentage, null}},
+            Stop {1_css_number, Stop::Length {80_css_percentage, 90_css_percentage}},
+          }}}}};
     }
   }
 
@@ -62,8 +51,6 @@ namespace krys::web::css::tests
     CHECK(SerialiseEasing({keywords::EaseIn {}}) == u8"ease-in");
     CHECK(SerialiseEasing({keywords::EaseOut {}}) == u8"ease-out");
     CHECK(SerialiseEasing({keywords::EaseInOut {}}) == u8"ease-in-out");
-    CHECK(SerialiseEasing({keywords::StepStart {}}) == u8"step-start");
-    CHECK(SerialiseEasing({keywords::StepEnd {}}) == u8"step-end");
   }
 
   TEST_CASE("EasingFunction(Serialise functions)", "[CSS][Easing][EasingFunction]")
@@ -109,12 +96,13 @@ namespace krys::web::css::tests
   {
     auto isSteps = [](const css::specified::EasingFunction &function)
     {
-      return function.SwitchOn([](const css::specified::StepsEasingFunction &) { return true; },
-                               [](const auto &) { return false; });
+      return krys::SwitchOn(
+        function, [](const css::specified::StepsEasingFunction &) { return true; },
+        [](const auto &) { return false; });
     };
 
     CHECK(isSteps(Steps({css::specified::StepsEasingParameters::Start {1_css_integer}})));
-    CHECK_FALSE(isSteps({keywords::StepStart {}}));
+    CHECK_FALSE(isSteps({keywords::Ease {}}));
   }
 
   TEST_CASE("EasingFunction(Dependencies)", "[CSS][Easing][EasingFunction]")
@@ -184,10 +172,14 @@ namespace krys::web::css::tests
           == "linear(0, 0.5 25% 75%, 1)");
     CHECK(ParseToText<specified::EasingFunction>(u8"linear(0 0%, 1 100%)") == "linear(0 0%, 1 100%)");
 
-    // At least two stops, each with a number first.
-    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0)") == "<null>");
+    // One stop or more, each `<number> && <percentage>{0,2}`: the number before or after its percentages,
+    // serialised first.
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0.5)") == "linear(0.5)");
     CHECK(ParseToText<specified::EasingFunction>(u8"linear()") == "<null>");
-    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 50% 1)") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 50% 1)") == "linear(0, 1 50%)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 25% 75% 0.5, 1)")
+          == "linear(0, 0.5 25% 75%, 1)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 25% 0.5 75%, 1)") == "<null>");
     CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 1 10% 20% 30%)") == "<null>");
     CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 1,)") == "<null>");
   }
@@ -207,9 +199,9 @@ namespace krys::web::css::tests
     auto steps = Parse<specified::EasingFunction>(range, state);
     REQUIRE(steps);
     CHECK(*steps
-          == css::specified::EasingFunction {css::specified::StepsEasingFunction {
-            .Parameters = {css::specified::StepsEasingParameters::Start {
-              css::specified::Integer<NumericRange {1, NumericRange::Inf}> {2}}}}});
+          == css::specified::EasingFunction {
+            css::specified::StepsEasingFunction {{{css::specified::StepsEasingParameters::Start {
+              css::specified::Integer<NumericRange {1, NumericRange::Inf}> {2}}}}}});
 
     // A failed function leaves the range untouched.
     CHECK_FALSE(Parse<specified::EasingFunction>(range, state));

@@ -48,12 +48,14 @@ namespace krys::web::css::used::detail
     return {PositionInContext(keyword, context), ToOverflowAlignment(overflow)};
   }
 
+  /// @brief The self-alignment of a `<baseline-position>`.
   KRYS_NODISCARD inline SelfAlignment ToSelfAlignment(computed::BaselinePreference preference) noexcept
   {
     return {preference == computed::BaselinePreference::Last ? SelfPosition::LastBaseline
                                                              : SelfPosition::Baseline};
   }
 
+  /// @brief The content alignment of the position keyword @p position, resolved in @p context.
   template <KeywordEnum TPosition>
   KRYS_NODISCARD ContentAlignment ToContentAlignment(TPosition position,
                                                      Maybe<computed::OverflowPosition> overflow,
@@ -63,6 +65,7 @@ namespace krys::web::css::used::detail
             ToOverflowAlignment(overflow)};
   }
 
+  /// @brief The content alignment of a `<baseline-position>`.
   KRYS_NODISCARD inline ContentAlignment ToContentAlignment(computed::BaselinePreference preference) noexcept
   {
     return {preference == computed::BaselinePreference::Last ? ContentPosition::LastBaseline

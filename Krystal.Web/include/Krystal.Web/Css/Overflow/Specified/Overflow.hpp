@@ -1,14 +1,19 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 
 namespace krys::web::css::specified
 {
   /// @brief As `overflow-x`, `overflow-y`, `overflow-inline` and `overflow-block` take it.
-  // <'overflow-x'> = visible | hidden | clip | scroll | auto
-  // https://drafts.csswg.org/css-overflow-3/#propdef-overflow-x
-  using Overflow =
-    Variant<keywords::Visible, keywords::Hidden, keywords::Clip, keywords::Scroll, keywords::Auto>;
+  /// @grammar <'overflow-x'> = visible | hidden | clip | scroll | auto
+  /// @see https://drafts.csswg.org/css-overflow-3/#propdef-overflow-x
+  // FIXME: Support overflow-clip-margin, `<visual-box> || <length>`, and css-overflow-4's per-side
+  // longhands and -inline and -block shorthands; and css-overflow-5's scroll-target-group,
+  // scroll-marker-group and scroll-axis-lock.
+  struct Overflow
+      : OneOf<keywords::Visible, keywords::Hidden, keywords::Clip, keywords::Scroll, keywords::Auto>
+  {
+    using OneOf::OneOf;
+  };
 }

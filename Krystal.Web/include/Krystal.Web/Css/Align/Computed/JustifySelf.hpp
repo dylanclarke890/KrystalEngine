@@ -53,10 +53,8 @@ namespace krys::web::css::computed
   struct JustifyItems;
 
   /// @brief How a box is aligned in its container, in the inline axis. In a byte.
-  // <'justify-self'> = auto | <overflow-position>? [ normal | <self-position> | left | right ]
-  //                    | stretch | <baseline-position> | anchor-center
-  // https://drafts.csswg.org/css-align/#propdef-justify-self
-  // https://drafts.csswg.org/css-anchor-position-1/#valdef-justify-self-anchor-center
+  /// @see https://drafts.csswg.org/css-align/#propdef-justify-self
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#valdef-justify-self-anchor-center
   struct JustifySelf
   {
     /// @brief Which of the grammar's alternatives it is.

@@ -25,13 +25,12 @@
 #pragma once
 
 #include "Krystal.Web/Css/Multicol/Specified/ColumnWidth.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'column-width'> = auto | <length [0,∞]>
-  // https://www.w3.org/TR/css-multicol-1/#propdef-column-width
+  /// @see https://www.w3.org/TR/css-multicol-1/#propdef-column-width
   struct ColumnWidth : ValueOrKeyword<computed::Length<NonNegative, float>, keywords::Auto>
   {
     using Base::Base;

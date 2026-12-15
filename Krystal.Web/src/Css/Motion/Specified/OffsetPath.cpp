@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/Css/Contain/Specified/Contain.hpp"
-#include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
+#include "Krystal.Web/Css/Motion/Specified/Types/RayFunction.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
@@ -34,95 +34,6 @@
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-
-namespace krys::web::css::parse_property
-{
-  KRYS_NODISCARD static Maybe<specified::RayFunction> ConsumeRayFunction(TokenRange &tokens,
-                                                                         PropertyParserState &state) noexcept
-  {
-    // ray( <angle> && <ray-size>? && contain? && [at <position>]? )
-    // <ray-size> = closest-side | closest-corner | farthest-side | farthest-corner | sides
-    // https://drafts.csswg.org/motion-1/#ray-function
-
-    if (tokens.Peek().Type() != TokenType::Function || tokens.Peek().FunctionId() != KeywordId::Ray)
-    {
-      return {};
-    }
-
-    auto copy = tokens;
-    auto args = ConsumeFunction(copy);
-
-    Maybe<specified::Angle<>> angle;
-    Maybe<specified::RaySize> size;
-    Maybe<keywords::Contain> contain;
-    Maybe<specified::Position> position;
-
-    auto ConsumeAngle = [&] -> bool
-    {
-      if (angle)
-      {
-        return false;
-      }
-
-      angle = Parse<specified::Angle<>>(args, state);
-      return angle.has_value();
-    };
-
-    auto ConsumeSize = [&] -> bool
-    {
-      if (size)
-      {
-        return false;
-      }
-
-      size = Parse<specified::RaySize>(args, state);
-      return size.has_value();
-    };
-
-    auto ConsumeContain = [&] -> bool
-    {
-      if (contain || !ConsumeIdent<KeywordId::Contain>(args).has_value())
-      {
-        return false;
-      }
-
-      contain = keywords::Contain {};
-      return true;
-    };
-
-    auto ConsumeAtPosition = [&] -> bool
-    {
-      if (position || !ConsumeIdent<KeywordId::At>(args).has_value())
-      {
-        return false;
-      }
-
-      position = Parse<specified::Position>(args, state);
-      return position.has_value();
-    };
-
-    while (!args.IsAtEnd())
-    {
-      if (ConsumeAngle() || ConsumeSize() || ConsumeContain() || ConsumeAtPosition())
-      {
-        continue;
-      }
-
-      return {};
-    }
-
-    // The <angle> argument is the only one that is required.
-    if (!angle)
-    {
-      return {};
-    }
-
-    tokens = copy;
-    return specified::RayFunction {
-      .Parameters = specified::Ray {krys::move(*angle), size.value_or(specified::RaySize::ClosestSide),
-                                    krys::move(contain), krys::move(position)}};
-  }
-}
 
 namespace krys::web::css::traits
 {
@@ -140,7 +51,7 @@ namespace krys::web::css::traits
     // FIXME: It should be possible to consume both a <url> and <coord-box>.
     if (auto url = css::Parse<specified::Url>(tokens, state))
     {
-      return specified::OffsetPath {PathAndBox {.Path = PathAndBox::Kind {krys::move(*url)}}};
+      return specified::OffsetPath {PathAndBox {PathAndBox::Kind {krys::move(*url)}, null}};
     }
 
     auto copy = tokens;
@@ -150,7 +61,7 @@ namespace krys::web::css::traits
     {
       if (!path)
       {
-        if (auto ray = parse_property::ConsumeRayFunction(copy, state))
+        if (auto ray = css::Parse<specified::RayFunction>(copy, state))
         {
           path = PathAndBox::Kind {krys::move(*ray)};
           continue;
@@ -158,8 +69,8 @@ namespace krys::web::css::traits
         if (auto shape = css::Parse<specified::BasicShape>(copy, state))
         {
           // A path() has no fill rule here.
-          if (const auto *function = std::get_if<specified::PathFunction>(&*shape);
-              function && function->Parameters.FillRule)
+          if (const auto *function = std::get_if<Indirect<specified::PathFunction>>(&*shape);
+              function && (*function)->Parameters.FillRule)
           {
             return null;
           }
@@ -169,8 +80,8 @@ namespace krys::web::css::traits
       }
       // FIXME: The Motion Path spec calls for this to be a <coord-box>, not a <geometry-box>, the difference
       // being that the former does not contain "margin-box" as a valid term. However, the spec also has a few
-      // examples using "margin-box", so there seems to be some abiguity to be resolved. See:
-      // https://github.com/w3c/fxtf-drafts/issues/481.
+      // examples using "margin-box", so there seems to be some abiguity to be resolved.
+      // @see https://github.com/w3c/fxtf-drafts/issues/481.
       if (!box && (box = css::Parse<specified::GeometryBox>(copy, state)))
       {
         continue;
@@ -188,6 +99,6 @@ namespace krys::web::css::traits
     {
       box = null;
     }
-    return specified::OffsetPath {PathAndBox {.Path = krys::move(path), .Box = krys::move(box)}};
+    return specified::OffsetPath {PathAndBox {krys::move(path), krys::move(box)}};
   }
 }

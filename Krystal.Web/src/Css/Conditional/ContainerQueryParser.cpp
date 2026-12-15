@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Conditional/ContainerQueryParser.hpp"
 #include "Krystal.Web/Css/Conditional/ContainerQueryFeatures.hpp"
 #include "Krystal.Web/Css/Contain/ContainParsing.hpp"
+#include "Krystal.Web/Css/Contain/Specified/ContainerName.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/VariableParser.hpp"
@@ -46,7 +47,7 @@ namespace krys::web::css::cq
         return null;
       }
       auto state = PropertyParserState {.Context = context};
-      auto name = parse_property::ConsumeSingleContainerName(tokens, state);
+      auto name = css::Parse<specified::SingleContainerName>(tokens, state);
       return name ? name->Value : CSSOMStringAtom {null};
     };
 
@@ -115,7 +116,7 @@ namespace krys::web::css::cq
     return functionId == KeywordId::Style;
   }
 
-  // https://drafts.csswg.org/css-conditional-5/#typedef-style-range
+  /// @see https://drafts.csswg.org/css-conditional-5/#typedef-style-range
   Maybe<mq::StyleRange> ContainerQueryParser::ConsumeStyleRange(TokenRange &tokens,
                                                                 const ParserContext &context,
                                                                 State &state) noexcept
@@ -131,7 +132,7 @@ namespace krys::web::css::cq
              && (token.Delimiter() == U'<' || token.Delimiter() == U'>' || token.Delimiter() == U'=');
     };
 
-    // <style-range-value> = <custom-property-name> | <style-feature-value>
+    // @grammar <style-range-value> = <custom-property-name> | <style-feature-value>
     auto consumeValue = [&]() -> Maybe<mq::StyleRangeValue>
     {
       auto begin = tokens;

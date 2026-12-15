@@ -28,8 +28,8 @@
 
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -38,8 +38,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'scrollbar-gutter'> = auto | stable && both-edges?
-  // https://www.w3.org/TR/css-overflow-3/#propdef-scrollbar-gutter
+  /// @see https://www.w3.org/TR/css-overflow-3/#propdef-scrollbar-gutter
   struct ScrollbarGutter
   {
     constexpr ScrollbarGutter(keywords::Auto) noexcept : _type {Type::Auto}
@@ -105,6 +104,9 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::ScrollbarGutter operator()(const specified::ScrollbarGutter &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScrollbarGutter)
+  template <>
+  struct Shape<computed::ScrollbarGutter> : VariantShape
+  {
+  };
+}

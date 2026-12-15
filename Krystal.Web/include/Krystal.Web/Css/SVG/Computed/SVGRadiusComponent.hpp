@@ -24,14 +24,13 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumericVariant.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'rx'/'ry'> = <length-percentage [0,∞]> | auto
-  // https://svgwg.org/svg2-draft/geometry.html#RX
-  // https://svgwg.org/svg2-draft/geometry.html#RY
+  /// @see https://svgwg.org/svg2-draft/geometry.html#RX
+  /// @see https://svgwg.org/svg2-draft/geometry.html#RY
   struct SVGRadiusComponent : computed::LengthPercentageOrKeyword<NonNegative, keywords::Auto>
   {
     using Base::Base;
@@ -43,4 +42,10 @@ namespace krys::web::css::computed
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGRadiusComponent)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Shape<computed::SVGRadiusComponent> : VariantShape
+  {
+  };
+}

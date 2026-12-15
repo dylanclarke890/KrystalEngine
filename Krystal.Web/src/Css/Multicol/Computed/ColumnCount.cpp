@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Multicol/Computed/ColumnCount.hpp"
 
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
 
 namespace krys::web::css::traits
 {

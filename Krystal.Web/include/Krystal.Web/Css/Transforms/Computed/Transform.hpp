@@ -49,8 +49,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <'transform'> = none | <transform-list>
-  // https://drafts.csswg.org/css-transforms-1/#propdef-transform
+  /// @see https://drafts.csswg.org/css-transforms-1/#propdef-transform
   struct Transform : ListOrNone<TransformList>
   {
     friend struct traits::Blend<Transform>;

@@ -33,7 +33,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/SVG/Specified/SVGPathData.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::traits
@@ -42,7 +42,7 @@ namespace krys::web::css::traits
                                                                       const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](const keywords::None &keyword) -> computed::SVGPathData { return keyword; },
+      value, [](const keywords::None &keyword) -> computed::SVGPathData { return keyword; },
       [&](const specified::PathFunction &path) -> computed::SVGPathData
       { return css::ToComputed<computed::PathFunction>(path, state); });
   }

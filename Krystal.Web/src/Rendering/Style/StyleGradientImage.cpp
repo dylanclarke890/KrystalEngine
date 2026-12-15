@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Images/GradientImage.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
@@ -53,7 +53,9 @@ namespace krys::web
 
   css::specified::Image StyleGradientImage::ToSpecified(const css::ComputedStyle &style) const noexcept
   {
-    return css::specified::Image {css::ToSpecified<css::specified::Gradient>(_gradient, style)};
+    auto gradient = css::ToSpecified<VariantBase<css::specified::Gradient>>(_gradient, style);
+    return krys::SwitchOn(gradient, [](const auto &function)
+                          { return css::specified::Image {css::specified::Gradient {function}}; });
   }
 
   bool StyleGradientImage::IsPending() const noexcept

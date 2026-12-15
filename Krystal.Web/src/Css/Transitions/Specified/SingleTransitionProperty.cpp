@@ -25,8 +25,9 @@
 
 #include "Krystal.Web/Css/Transitions/Specified/SingleTransitionProperty.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifierExcluding.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/PropertyIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
@@ -42,16 +43,11 @@ namespace krys::web::css::traits
     // "The <custom-ident> production in <single-transition-property> also excludes the keyword
     // none, in addition to the keywords always excluded from <custom-ident>."
     //
-    // <single-transition-property> = all | <custom-ident>;
-    // https://drafts.csswg.org/css-transitions/#single-transition-property
+    // @grammar <single-transition-property> = all | <custom-ident>;
+    // @see https://drafts.csswg.org/css-transitions-1/#single-transition-property
 
     auto &token = tokens.Peek();
     if (token.Type() != TokenType::Ident)
-    {
-      return null;
-    }
-
-    if (token.KeywordId() == KeywordId::None)
     {
       return null;
     }
@@ -69,9 +65,10 @@ namespace krys::web::css::traits
       return SingleTransitionProperty {PropertyIdentifier {property}};
     }
 
-    if (auto name = css::Parse<CustomIdentifier>(tokens, state))
+    // The keyword `none` is excluded from the <custom-ident>.
+    if (auto name = css::Parse<CustomIdentifierExcluding<keywords::None>>(tokens, state))
     {
-      return SingleTransitionProperty {krys::move(*name)};
+      return SingleTransitionProperty {CustomIdentifier(krys::move(*name))};
     }
     return null;
   }

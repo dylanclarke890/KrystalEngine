@@ -32,8 +32,7 @@
 namespace krys::web::css::computed
 {
   /// @brief How a box treats content that overflows its padding box, in one axis.
-  // <'overflow-x'> = visible | hidden | clip | scroll | auto
-  // https://drafts.csswg.org/css-overflow-3/#propdef-overflow-x
+  /// @see https://drafts.csswg.org/css-overflow-3/#propdef-overflow-x
   enum class Overflow : uint8
   {
     Visible,

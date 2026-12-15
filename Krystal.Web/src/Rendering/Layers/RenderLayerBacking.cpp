@@ -811,8 +811,8 @@ namespace krys::web
     KRYS_NODISCARD bool HasNonZeroTransformOrigin(const RenderLayerModelObject &renderer) noexcept
     {
       const auto &style = renderer.Style();
-      auto fixedTransformOriginX = style.TransformOriginX().TryFixed();
-      auto fixedTransformOriginY = style.TransformOriginY().TryFixed();
+      auto fixedTransformOriginX = style.TransformOrigin().X.TryFixed();
+      auto fixedTransformOriginY = style.TransformOrigin().Y.TryFixed();
       return (fixedTransformOriginX && !fixedTransformOriginX->IsZero())
              || (fixedTransformOriginY && !fixedTransformOriginY->IsZero());
     }
@@ -2529,7 +2529,7 @@ namespace krys::web
     KRYS_NODISCARD bool HasVisibleBoxDecorations(const css::ComputedStyle &style) noexcept
     {
       return css::computed::HasVisibleBorder(style) || css::computed::HasBorderRadius(style)
-             || css::computed::HasOutline(style) || css::IsNativeAppearance(style.UsedAppearance())
+             || css::computed::HasOutline(style) || css::computed::IsNativeAppearance(style.UsedAppearance())
              || !style.BoxShadow().IsNone() || !style.Filter().IsNone();
     }
 
@@ -2833,7 +2833,7 @@ namespace krys::web
       return false;
     }
 
-    if (Renderer().Style().BackgroundLayers().UsedFirst().GetClip() == css::computed::FillBox::Text)
+    if (css::computed::ClipsToText(Renderer().Style().BackgroundLayers().UsedFirst().GetClip()))
     {
       return false;
     }

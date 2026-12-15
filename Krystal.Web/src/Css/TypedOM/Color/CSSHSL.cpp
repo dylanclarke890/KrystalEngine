@@ -30,7 +30,7 @@ namespace krys::web
   ExceptionOr<Ref<CSSHSL>> CSSHSL::Create(CSSColorAngle hue, CSSColorPercent saturation,
                                           CSSColorPercent lightness, CSSColorPercent alpha) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-csshsl-csshsl
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-csshsl-csshsl
     auto rectifiedHue = RectifyCSSColorAngle(krys::move(hue));
     if (rectifiedHue.HasException())
     {

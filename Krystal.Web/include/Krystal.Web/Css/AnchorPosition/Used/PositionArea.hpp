@@ -19,8 +19,6 @@ namespace krys::web::css::used
   /// @brief A `position-area` resolved for layout. In each physical axis, it has the track of the
   /// position-area grid that the box is put in, in the direction the container's coordinates increase, and
   /// what `normal` self-alignment behaves as there: towards the anchor, or centred on it.
-  // https://drafts.csswg.org/css-anchor-position-1/#position-area-grid-resolution
-  // https://drafts.csswg.org/css-anchor-position-1/#position-area-alignment
   class PositionArea
   {
   private:

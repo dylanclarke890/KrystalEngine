@@ -44,7 +44,7 @@ namespace krys::web::css
 
   namespace computed
   {
-    using ColorInterpolation = css::ColorInterpolation;
+    using ColorInterpolation = css::computed::ColorInterpolation;
   }
 }
 

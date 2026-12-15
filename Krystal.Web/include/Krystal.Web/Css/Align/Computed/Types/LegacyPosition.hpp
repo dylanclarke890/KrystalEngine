@@ -7,8 +7,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Where `legacy` aligns the children that inherit it.
-  // [ left | right | center ]
-  // https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
+  /// @see https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
   enum class LegacyPosition : uint8
   {
     Left,

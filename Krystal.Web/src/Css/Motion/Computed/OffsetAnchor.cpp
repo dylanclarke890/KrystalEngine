@@ -26,8 +26,8 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetAnchor.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
 
 namespace krys::web::css::traits
 {
@@ -36,7 +36,7 @@ namespace krys::web::css::traits
                                                    const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [&](const specified::Position &position) -> computed::OffsetAnchor
+      value, [&](const specified::Position &position) -> computed::OffsetAnchor
       { return computed::OffsetAnchor {css::ToComputed<computed::Position>(position, state)}; },
       [](const auto &keyword) -> computed::OffsetAnchor { return computed::OffsetAnchor {keyword}; });
   }

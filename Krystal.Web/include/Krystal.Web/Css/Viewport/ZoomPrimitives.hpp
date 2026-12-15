@@ -36,7 +36,7 @@ namespace krys::web::css
     // FIXME: Transitional member to preserve pixel-snapping behavior during evaluation.
     // This allows values like LineWidth to apply floorToDevicePixel() at evaluation time.
     // Should be removed once pixel-snapping is eliminated entirely.
-    // https://bugs.webkit.org/show_bug.cgi?id=300658
+    /// @see https://bugs.webkit.org/show_bug.cgi?id=300658
     float DeviceScaleFactor {1.0f};
 
     constexpr explicit ZoomFactor(float v, float dsf) noexcept : Value(v), DeviceScaleFactor(dsf)

@@ -26,8 +26,8 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Rhythm/Specified/BlockStepSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 
 namespace krys::web
@@ -37,8 +37,7 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
-  // <'block-step-size'> = none | <length [0,∞]>
-  // https://www.w3.org/TR/css-rhythm-1/#propdef-block-step-size
+  /// @see https://www.w3.org/TR/css-rhythm-1/#propdef-block-step-size
   struct BlockStepSize : ValueOrKeyword<computed::Length<NonNegative, float>, keywords::None>
   {
     using Base::Base;

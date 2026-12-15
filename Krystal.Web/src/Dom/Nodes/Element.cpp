@@ -24,7 +24,7 @@
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/TypedOM/ComputedStylePropertyMapReadOnly.hpp"
 #include "Krystal.Web/Css/TypedOM/StylePropertyMap.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/Dom/Collections/DOMStringMap.hpp"
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
@@ -4216,7 +4216,7 @@ namespace krys::web
       return;
     }
 
-    if (!IsDisabledFormControl() && css::IsNativeAppearance(renderer->Style().UsedAppearance()))
+    if (!IsDisabledFormControl() && css::computed::IsNativeAppearance(renderer->Style().UsedAppearance()))
     {
       renderer->Repaint();
     }
@@ -4234,7 +4234,7 @@ namespace krys::web
       NodeDocument().UserActionElements().SetHovered(*this, value);
     }
 
-    if (const auto *style = BoxStyle(); style && css::IsNativeAppearance(style->UsedAppearance()))
+    if (const auto *style = BoxStyle(); style && css::computed::IsNativeAppearance(style->UsedAppearance()))
     {
       if (auto *renderer = Renderer(); renderer && RenderTheme::Singleton().SupportsHover())
       {

@@ -25,13 +25,12 @@
 #pragma once
 
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationDuration.hpp"
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::computed
 {
-  // <single-animation-duration> = auto | <time [0s,∞]>
-  // https://www.w3.org/TR/css-animations-2/#propdef-animation-duration
+  /// @see https://www.w3.org/TR/css-animations-2/#propdef-animation-duration
   struct SingleAnimationDuration : ValueOrKeyword<computed::Time<NonNegative>, keywords::Auto>
   {
     using Base::Base;

@@ -221,7 +221,7 @@ namespace krys::web::css
         hasMatchingTransitionProperty = true;
       }
 
-      // https://drafts.csswg.org/css-transitions-1/#before-change-style
+      // @see https://drafts.csswg.org/css-transitions-1/#before-change-style
       // Define the before-change style as the computed values of all properties on the element as of the
       // previous style change event, except with any styles derived from declarative animations such as CSS
       // Transitions, CSS Animations, and SMIL Animations updated to the current time.
@@ -246,7 +246,7 @@ namespace krys::web::css
         return ComputedStyle::Clone(currentStyle);
       }();
 
-      // https://drafts.csswg.org/css-transitions-1/#after-change-style
+      // @see https://drafts.csswg.org/css-transitions-1/#after-change-style
       // Likewise, define the after-change style as the computed values of all properties on the element based
       // on the information known at the start of that style change event, but using the computed values of
       // the animation-* properties from the before-change style, excluding any styles from CSS Transitions in
@@ -266,7 +266,7 @@ namespace krys::web::css
 
       auto allowsDiscreteTransitions =
         matchingTransition
-        && matchingTransition->GetBehavior() == computed::TransitionBehavior::AllowDiscrete;
+        && matchingTransition->GetBehavior() == computed::SingleTransitionBehavior::AllowDiscrete;
       auto propertyCanBeInterpolated =
         [&](const AnimatableCSSProperty &property, const ComputedStyle &a, const ComputedStyle &b)
       {
@@ -494,7 +494,7 @@ namespace krys::web::css
     }
 
     // Section 3 "Starting of transitions" from the CSS Transitions Level 1 specification.
-    // https://drafts.csswg.org/css-transitions-1/#starting
+    // @see https://drafts.csswg.org/css-transitions-1/#starting
 
     auto generationTime = Seconds {html::EventLoop::Current().Now()};
 

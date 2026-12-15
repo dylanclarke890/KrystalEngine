@@ -29,20 +29,20 @@
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontFamilyName.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/Types/FontFamilyName.hpp"
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Syntax/Parsing/UnicodeRange.hpp"
 #include "Krystal.Web/Css/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
 #include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
@@ -163,15 +163,14 @@ namespace krys::web::css::parse_property
   KRYS_NODISCARD static Maybe<specified::FontFaceSrcUrl>
     ConsumeFontFaceSrcUrl(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <font-src-uri>       = <url> [ format( <font-format> ) ]? [ tech( <font-tech># ) ]?
+    // @grammar <font-src-uri> = <url> [ format( <font-format> ) ]? [ tech( <font-tech># ) ]?
 
-    // <font-format>        = <string> | collection | embedded-opentype | opentype | svg | truetype |
-    //                        woff | woff2
-    // <font-tech>          = <font-features-tech> | <color-font-tech> | variations | palettes | incremental
-    // <font-features-tech> = features-opentype | features-aat | features-graphite
-    // <color-font-tech>    = color-COLRv0 | color-COLRv1 | color-SVG | color-sbix | color-CBDT
+    // @grammar <font-format> = <string> | collection | embedded-opentype | opentype | svg | truetype | woff | woff2
+    // @grammar <font-tech> = <font-features-tech> | <color-font-tech> | variations | palettes | incremental
+    // @grammar <font-features-tech> = features-opentype | features-aat | features-graphite
+    // @grammar <color-font-tech> = color-COLRv0 | color-COLRv1 | color-SVG | color-sbix | color-CBDT
 
-    // https://drafts.csswg.org/css-fonts-4/#typedef-font-src
+    // @see https://drafts.csswg.org/css-fonts-4/#typedef-font-src
 
     auto location = Parse<specified::Url>(tokens, state);
     if (!location)
@@ -209,8 +208,8 @@ namespace krys::web::css::parse_property
   KRYS_NODISCARD static Maybe<specified::FontFaceSrcLocal>
     ConsumeFontFaceSrcLocal(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <font-src-local>     = local( <family-name> )
-    // https://drafts.csswg.org/css-fonts-4/#typedef-font-src
+    // @grammar <font-src-local> = local( <family-name> )
+    // @see https://drafts.csswg.org/css-fonts-4/#typedef-font-src
 
     TokenRange args = ConsumeFunction(tokens);
     auto familyName = Parse<specified::FontFamilyName>(args, state);

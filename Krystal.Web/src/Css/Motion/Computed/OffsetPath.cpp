@@ -28,8 +28,8 @@
 #include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetPath.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 
 namespace krys::web::css
@@ -52,17 +52,17 @@ namespace krys::web::css::traits
     };
 
     return krys::SwitchOn(
-      offsetPath.Value, [](keywords::None) -> computed::OffsetPath { return keywords::None {}; },
+      offsetPath, [](keywords::None) -> computed::OffsetPath { return keywords::None {}; },
       [&](const specified::OffsetPath::PathAndBox &pathAndBox) -> computed::OffsetPath
       {
         auto box =
-          pathAndBox.Box ? css::ToCSSBoxType(*pathAndBox.Box) : css::computed::GeometryBox::BoxMissing;
-        if (!pathAndBox.Path)
+          pathAndBox.Box() ? css::ToCSSBoxType(*pathAndBox.Box()) : css::computed::GeometryBox::BoxMissing;
+        if (!pathAndBox.Path())
         {
           return offsetPathOf(BoxPathOperation::Create(box));
         }
         return krys::SwitchOn(
-          *pathAndBox.Path,
+          *pathAndBox.Path(),
           [&](const specified::RayFunction &ray) -> computed::OffsetPath
           {
             return offsetPathOf(

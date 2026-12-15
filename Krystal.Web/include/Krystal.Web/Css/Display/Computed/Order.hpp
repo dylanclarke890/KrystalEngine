@@ -24,11 +24,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'order'> = <integer>
-  // https://drafts.csswg.org/css-display-4/#propdef-order
+  /// @see https://drafts.csswg.org/css-display-4/#propdef-order
   using Order = computed::Integer<>;
 }

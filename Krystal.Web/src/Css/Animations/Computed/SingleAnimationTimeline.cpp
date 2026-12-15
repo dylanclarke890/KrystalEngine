@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/Storage/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
 namespace krys::web::css::traits
 {
@@ -37,10 +37,11 @@ namespace krys::web::css::traits
   {
     using Computed = computed::SingleAnimationTimeline;
     return krys::SwitchOn(
-      value.Value, [](keywords::Auto keyword) -> Computed { return keyword; },
+      value, [](keywords::Auto keyword) -> Computed { return keyword; },
       [](keywords::None keyword) -> Computed { return keyword; }, [](const CustomIdentifier &name) -> Computed
       { return CustomIdentifier {name}; }, [](const specified::ScrollFunction &scroll) -> Computed
-      { return css::ToComputedScrollFunction(scroll); }, [&](const specified::ViewFunction &view) -> Computed
-      { return css::ToComputedViewFunction(view, state); });
+      { return css::ToComputedScrollFunction(scroll); },
+      [&](const Indirect<specified::ViewFunction> &view) -> Computed
+      { return css::ToComputedViewFunction(*view, state); });
   }
 }

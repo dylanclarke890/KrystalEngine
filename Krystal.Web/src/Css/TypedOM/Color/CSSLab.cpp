@@ -30,7 +30,7 @@ namespace krys::web
   ExceptionOr<Ref<CSSLab>> CSSLab::Create(CSSColorPercent lightness, CSSColorNumber a, CSSColorNumber b,
                                           CSSColorPercent alpha) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-csslab-csslab
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-csslab-csslab
     auto rectifiedLightness = RectifyCSSColorPercent(krys::move(lightness));
     if (rectifiedLightness.HasException())
     {

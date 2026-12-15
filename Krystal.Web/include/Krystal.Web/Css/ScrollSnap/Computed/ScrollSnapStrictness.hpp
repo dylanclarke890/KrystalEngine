@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief How strictly a scroll container snaps to its snap positions.
-  // <'scroll-snap-type'> = none | [ x | y | block | inline | both ] [ mandatory | proximity ]?
-  // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-type
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-type
   enum class ScrollSnapStrictness : bool
   {
     Proximity,

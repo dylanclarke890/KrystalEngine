@@ -27,7 +27,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/TextDecoration/Specified/TextDecorationThickness.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp"
 
 namespace krys::web
 {
@@ -38,8 +38,7 @@ namespace krys::web::css::computed
 {
   using TextDecorationThicknessLength = computed::LengthPercentage<All>;
 
-  // <'text-decoration-thickness'> = auto | from-font | <length-percentage>
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-thickness
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-thickness
   struct TextDecorationThickness
   {
     TextDecorationThickness(keywords::Auto keyword) noexcept : _value {keyword}
@@ -104,6 +103,9 @@ namespace krys::web::css::traits
                                                                 const computed::TextDecorationThickness &,
                                                                 const lerp::Context &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextDecorationThickness)
+  template <>
+  struct Shape<computed::TextDecorationThickness> : VariantShape
+  {
+  };
+}

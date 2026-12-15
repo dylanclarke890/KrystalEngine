@@ -33,6 +33,7 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
+#include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Interaction/PopoverData.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
@@ -147,7 +148,7 @@ namespace krys::web::css
     // Two elements are in the same top layer if they have the same top layer root (including if both are
     // none). An element A is in a higher top layer than an element B if A has a top layer root, and either B
     // has a top layer root earlier in the top layer than A’s, or B doesn’t have a top layer root at all.
-    // https://drafts.csswg.org/css-position-4/#top-layer
+    // @see https://drafts.csswg.org/css-position-4/#top-layer
 
     if (!anchored.GetDocument().HasTopLayerElement())
     {
@@ -195,7 +196,7 @@ namespace krys::web::css
     return TopLayerStatus::Lower;
   }
 
-  // See: https://drafts.csswg.org/css-anchor-position-1/#acceptable-anchor-element
+  // @see https://drafts.csswg.org/css-anchor-position-1/#acceptable-anchor-element
   static bool IsAcceptableAnchorElement(const RenderBoxModelObject &anchorRenderer,
                                         const web::Element &anchorPositionedElement,
                                         const Maybe<ResolvedScopedName> &anchorName = null) noexcept
@@ -268,13 +269,14 @@ namespace krys::web::css
     auto find = [&]() -> RefPtr<web::Element>
     {
       // "The implicit anchor element of a pseudo-element is its originating element, unless otherwise
-      // specified." https://drafts.csswg.org/css-anchor-position-1/#implicit
+      // specified."
+      // @see https://drafts.csswg.org/css-anchor-position-1/#implicit
       if (const auto *pseudoElement = DynamicDowncast<PseudoElement>(anchorPositionedElement))
       {
         return ShareRefPtr(pseudoElement->HostElement());
       }
 
-      // https://html.spec.whatwg.org/multipage/popover.html#the-popover-attribute
+      // @see https://html.spec.whatwg.org/multipage/popover.html#the-popover-attribute
       // 24. Set element's implicit anchor element to invoker.
       if (auto *popoverData = anchorPositionedElement.GetPopoverData())
       {
@@ -287,7 +289,8 @@ namespace krys::web::css
     if (auto implicitAnchorElement = find())
     {
       // "If [a spec] defines is an implicit anchor element for query el which is an acceptable anchor element
-      // for query el, return that element." https://drafts.csswg.org/css-anchor-position-1/#target
+      // for query el, return that element."
+      // @see https://drafts.csswg.org/css-anchor-position-1/#target
       const auto *anchor = DynamicDowncast<RenderBoxModelObject>(implicitAnchorElement->Renderer());
       if (anchor && IsAcceptableAnchorElement(*anchor, anchorPositionedElement))
       {
@@ -492,7 +495,7 @@ namespace krys::web::css
 
   bool IsStyleTimeAnchorPositioned(const ComputedStyle &style) noexcept
   {
-    if (!css::computed::GeneratesBox(style.Display()) || !css::IsOutOfFlow(style.Position()))
+    if (!css::computed::GeneratesBox(style.Display()) || !css::computed::IsOutOfFlow(style.Position()))
     {
       return false;
     }
@@ -502,7 +505,7 @@ namespace krys::web::css
 
   bool IsLayoutTimeAnchorPositioned(const ComputedStyle &style) noexcept
   {
-    if (!css::computed::GeneratesBox(style.Display()) || !css::IsOutOfFlow(style.Position()))
+    if (!css::computed::GeneratesBox(style.Display()) || !css::computed::IsOutOfFlow(style.Position()))
     {
       return false;
     }

@@ -24,17 +24,16 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::computed
 {
   /// @brief A computed `<ratio>`.
-  // <ratio> = <number [0,∞]> [ / <number [0,∞]> ]?
-  // https://drafts.csswg.org/css-values-4/#ratio-value
+  /// @see https://drafts.csswg.org/css-values-4/#ratio-value
   struct Ratio
   {
     Number<NonNegative> Numerator;
@@ -42,19 +41,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr bool operator==(const Ratio &) const noexcept = default;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD constexpr const auto &get(const Ratio &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Numerator;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Denominator;
-    }
-  }
 }
 
 namespace krys::web::css::traits
@@ -63,6 +49,9 @@ namespace krys::web::css::traits
   struct Serialise<computed::Ratio> : SerialiseSeparated<ValueSeparator::Slash>
   {
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Ratio, 2)
+  template <>
+  struct Shape<computed::Ratio> : TupleShape<&computed::Ratio::Numerator, &computed::Ratio::Denominator>
+  {
+  };
+}

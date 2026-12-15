@@ -6,8 +6,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'hyphenate-limit-chars'> = [ auto | <integer [0,∞]> ]{1,3}
-  // https://drafts.csswg.org/css-text-4/#propdef-hyphenate-limit-chars
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-hyphenate-limit-chars
   struct HyphenateLimitChars
   {
     /// @brief The minimum length of a word that can be hyphenated.
@@ -57,6 +56,9 @@ namespace krys::web::css::traits
     KRYS_NODISCARD computed::HyphenateLimitChars operator()(const specified::HyphenateLimitChars &,
                                                             const StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::HyphenateLimitChars)
+  template <>
+  struct Shape<computed::HyphenateLimitChars> : VariantShape
+  {
+  };
+}

@@ -6,8 +6,8 @@
 #include "Krystal.Web/Css/Grid/Specified/GridNamedAreaMap.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateAreas.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp"
-#include "Krystal.Web/Css/Grid/Specified/GridTrackSize.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
+#include "Krystal.Web/Css/Grid/Specified/Types/GridTrackSize.hpp"
 
 namespace krys::web::css::parse_property::tests
 {

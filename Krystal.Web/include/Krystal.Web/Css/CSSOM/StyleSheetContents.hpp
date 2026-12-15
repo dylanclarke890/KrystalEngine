@@ -30,10 +30,11 @@ namespace krys::web::css
   class Rule;
 
   /// @brief A parsed style sheet: its rules, the namespaces they declare, and the state of its imports. The
-  /// CSSOM [`CSSStyleSheet`](https://drafts.csswg.org/cssom/#cssstylesheet) objects using it are its
+  /// CSSOM `CSSStyleSheet` objects using it are its
   /// clients; an unmodified sheet can be shared between several, and kept in the memory cache.
   /// @note The rules are held in four lists, in the order a style sheet allows them: layer statements before
   /// any import, then imports, then namespaces, then the rest. `RuleAt` indexes them as one list.
+  /// @see https://drafts.csswg.org/cssom/#cssstylesheet
   class StyleSheetContents final : public RefCounted<StyleSheetContents>,
                                    public CanMakeWeakPtr<StyleSheetContents>
   {
@@ -174,13 +175,15 @@ namespace krys::web::css
     void ClearRules() noexcept;
 
     /// @brief Inserts @p rule at @p index for the CSSOM's
-    /// [insert a CSS rule](https://drafts.csswg.org/cssom/#insert-a-css-rule).
+    /// insert a CSS rule.
     /// @return False, inserting nothing, if @p rule isn't allowed at @p index.
+    /// @see https://drafts.csswg.org/cssom/#insert-a-css-rule
     bool WrapperInsertRule(Ref<Rule> rule, uint32 index) noexcept;
 
     /// @brief Removes the rule at @p index for the CSSOM's
-    /// [remove a CSS rule](https://drafts.csswg.org/cssom/#remove-a-css-rule).
+    /// remove a CSS rule.
     /// @return False, removing nothing, if the rule at @p index can't be removed.
+    /// @see https://drafts.csswg.org/cssom/#remove-a-css-rule
     bool WrapperDeleteRule(uint32 index) noexcept;
 
     /// @brief Whether a rule's declarations may hold a URL, which resolves against the base URL.
@@ -200,8 +203,9 @@ namespace krys::web::css
 
 #pragma region Namespaces
 
-    /// @brief The [default namespace](https://drafts.csswg.org/css-namespaces/#default-namespace), or `*`
+    /// @brief The default namespace, or `*`
     /// if none is declared.
+    /// @see https://drafts.csswg.org/css-namespaces/#default-namespace
     KRYS_NODISCARD const CSSOMStringAtom &DefaultNamespace() const noexcept
     {
       return _defaultNamespace;

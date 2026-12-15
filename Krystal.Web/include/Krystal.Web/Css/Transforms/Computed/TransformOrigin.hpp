@@ -24,56 +24,59 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
+
+namespace krys::web::css::specified
+{
+  struct TransformOrigin;
+}
 
 namespace krys::web::css::computed
 {
-  using TransformOriginX = computed::PositionX;
-  using TransformOriginY = computed::PositionY;
-  using TransformOriginZ = computed::Length<>;
-  using TransformOriginXY = computed::Position;
-
-  // https://www.w3.org/TR/css-transforms-1/#propdef-transform-origin
+  /// @see https://drafts.csswg.org/css-transforms-1/#propdef-transform-origin
   struct TransformOrigin
   {
-    TransformOriginX X;
-    TransformOriginY Y;
-    TransformOriginZ Z;
+    computed::PositionX X;
+    computed::PositionY Y;
+    computed::Length<> Z {0.0f};
 
-    KRYS_NODISCARD TransformOriginXY XY() const noexcept
+    KRYS_NODISCARD computed::Position XY() const noexcept
     {
       return {X, Y};
     }
 
     KRYS_NODISCARD bool operator==(const TransformOrigin &) const noexcept = default;
   };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const TransformOrigin &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.X;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Y;
-    }
-    else if constexpr (I == 2)
-    {
-      return value.Z;
-    }
-  }
 }
 
 namespace krys::web::css::traits
 {
   template <>
+  struct Shape<computed::TransformOrigin>
+      : TupleShape<&computed::TransformOrigin::X, &computed::TransformOrigin::Y,
+                   &computed::TransformOrigin::Z>
+  {
+  };
+
+  template <>
   struct Serialise<computed::TransformOrigin> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::TransformOrigin, 3)
+  template <>
+  struct ToComputed<computed::TransformOrigin>
+  {
+    KRYS_NODISCARD computed::TransformOrigin operator()(const specified::TransformOrigin &,
+                                                        const StyleBuilderState &) noexcept;
+  };
+}

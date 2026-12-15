@@ -1,46 +1,16 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Animations/Specified/Types/KeyframesName.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
-  // <single-animation-name> = none | <keyframes-name>, where <keyframes-name> = <custom-ident> | <string>
-  // https://drafts.csswg.org/css-animations-1/#typedef-single-animation-name
-  struct SingleAnimationName
+  /// @brief `none` is held as an empty name, so it takes no more room than a name.
+  /// @grammar <single-animation-name> = none | <keyframes-name>
+  /// @see https://drafts.csswg.org/css-animations-1/#propdef-animation-name
+  struct SingleAnimationName : ValueOrKeyword<KeyframesName, keywords::None>
   {
-    Variant<keywords::None, CustomIdentifier, CSSOMStringAtom> Value;
-
-    KRYS_NODISCARD bool operator==(const SingleAnimationName &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(SingleAnimationName, Value);
-}
-
-namespace krys::web::css
-{
-  template <>
-  constexpr inline bool IsListItem<specified::SingleAnimationName> = true;
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::SingleAnimationName>
-  {
-    KRYS_NODISCARD Maybe<specified::SingleAnimationName> operator()(TokenRange &, PropertyParserState &,
-                                                                    const NumberParsingOptions &) noexcept;
+    using ValueOrKeyword::ValueOrKeyword;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SingleAnimationName);

@@ -35,7 +35,7 @@ namespace krys::web::css
 {
   /// @brief Whether @p anchoredBox's default anchor is invisible or clipped by the boxes between them, which
   /// hides it under `position-visibility: anchors-visible`.
-  // https://drafts.csswg.org/css-anchor-position-1/#valdef-position-visibility-anchors-visible
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#valdef-position-visibility-anchors-visible
   KRYS_NODISCARD bool
     IsDefaultAnchorInvisibleOrClippedByInterveningBoxes(const RenderBox &anchoredBox) noexcept;
 }

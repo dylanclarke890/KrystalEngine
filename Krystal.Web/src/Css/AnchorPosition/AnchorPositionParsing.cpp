@@ -49,35 +49,13 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp"
-#include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::parse_property
 {
-  Maybe<CommaSeparated<SmallList<specified::PositionTryFallback, 0>>>
-    ConsumePositionTryFallbacks(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    // <'position-try-fallbacks'> = none | [ [<dashed-ident> || <try-tactic>] | <'position-area'> ]#
-    // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
-
-    if (ConsumeIdent<KeywordId::None>(tokens))
-    {
-      return CommaSeparated<SmallList<specified::PositionTryFallback, 0>> {
-        {specified::PositionTryFallback {keywords::None {}}}};
-    }
-
-    return Parse<CommaSeparated<SmallList<specified::PositionTryFallback, 0>>>(tokens, state);
-  }
-
   bool ConsumePositionTryShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                    ShorthandResult &result) noexcept
   {

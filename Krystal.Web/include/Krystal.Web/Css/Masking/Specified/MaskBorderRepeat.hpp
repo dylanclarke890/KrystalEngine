@@ -4,7 +4,7 @@
 
 namespace krys::web::css::specified
 {
-  // <'mask-border-repeat'> = [ stretch | repeat | round | space ]{1,2}
-  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-repeat
+  /// @grammar <'mask-border-repeat'> = [ stretch | repeat | round | space ]{1,2}
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-mask-border-repeat
   using MaskBorderRepeat = BorderImageRepeat;
 }

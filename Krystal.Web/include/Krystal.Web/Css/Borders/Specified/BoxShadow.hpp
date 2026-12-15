@@ -25,76 +25,19 @@
 
 #pragma once
 
-#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Types/Markable.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Color/Specified/Color.hpp"
+#include "Krystal.Web/Css/Borders/Specified/Types/SingleBoxShadow.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
-#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::specified
 {
-  // <box-shadow> = <color>? && [<length>{2} <length [0,∞]>? <length>?] && inset?
-  // https://drafts.csswg.org/css-backgrounds-3/#typedef-shadow
-  struct SingleBoxShadow
+  /// @grammar <'box-shadow'> = none | <shadow>#
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-box-shadow
+  // FIXME: css-borders-4 makes box-shadow a shorthand of box-shadow-color, -offset, -blur, -spread and
+  // -position, and lets a shadow's offset be `none`.
+  struct BoxShadow : ListOrNone<CommaSeparated<SmallList<SingleBoxShadow, 0>>>
   {
-    Markable<specified::Color> Color;
-    SpaceSeparated<XAndY<Length<All>>> Location;
-    Markable<Length<NonNegative>> Blur;
-    Markable<Length<All>> Spread;
-    Maybe<keywords::Inset> Inset;
-
-    KRYS_NODISCARD bool operator==(const SingleBoxShadow &) const noexcept = default;
-  };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const SingleBoxShadow &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Color;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Location;
-    }
-    else if constexpr (I == 2)
-    {
-      return value.Blur;
-    }
-    else if constexpr (I == 3)
-    {
-      return value.Spread;
-    }
-    else if constexpr (I == 4)
-    {
-      return value.Inset;
-    }
-  }
-
-  // <`box-shadow`> = none | <box-shadow>#
-  // https://drafts.csswg.org/css-backgrounds-3/#propdef-box-shadow
-  using BoxShadow = ListOrNone<CommaSeparated<SmallList<SingleBoxShadow, 0>>>;
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::SingleBoxShadow>
-  {
-    KRYS_NODISCARD Maybe<specified::SingleBoxShadow> operator()(TokenRange &, PropertyParserState &,
-                                                                const NumberParsingOptions &) noexcept;
-  };
-
-  template <>
-  struct Serialise<specified::SingleBoxShadow> : SerialiseSeparated<ValueSeparator::Space>
-  {
+    using ListOrNone::ListOrNone;
   };
 }
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::SingleBoxShadow, 5)

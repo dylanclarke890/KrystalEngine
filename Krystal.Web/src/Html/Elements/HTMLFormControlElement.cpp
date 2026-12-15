@@ -151,7 +151,8 @@ namespace krys::web
   void HTMLFormControlElement::DisabledStateChanged() noexcept
   {
     html::ValidatedFormListedElement::DisabledStateChanged();
-    if (auto *renderer = Renderer(); renderer && css::IsNativeAppearance(renderer->Style().UsedAppearance()))
+    if (auto *renderer = Renderer();
+        renderer && css::computed::IsNativeAppearance(renderer->Style().UsedAppearance()))
     {
       renderer->Repaint();
     }

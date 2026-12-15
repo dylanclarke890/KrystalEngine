@@ -26,15 +26,14 @@
 #pragma once
 
 #include "Krystal.Web/Css/Fonts/Specified/FontPalette.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontPalette.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'font-palette'> = normal | light | dark | <palette-identifier> | <palette-mix()>
   // FIXME: <palette-mix()> is not yet supported.
-  // https://drafts.csswg.org/css-fonts/#propdef-font-palette
+  /// @see https://drafts.csswg.org/css-fonts/#propdef-font-palette
   struct FontPalette
   {
     FontPalette(keywords::Normal) noexcept : _platform {web::FontPalette::Type::Normal, null}
@@ -101,6 +100,9 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::FontPalette operator()(const specified::FontPalette &) noexcept;
   };
-}
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::FontPalette)
+  template <>
+  struct Shape<computed::FontPalette> : VariantShape
+  {
+  };
+}

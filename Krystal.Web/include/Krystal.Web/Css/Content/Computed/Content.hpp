@@ -30,15 +30,15 @@
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/CounterStyles/Computed/CounterStyle.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
@@ -53,7 +53,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::computed
 {
   /// @brief A `<quote>` in `content`.
-  // https://drafts.csswg.org/css-content-3/#typedef-quote
+  /// @see https://drafts.csswg.org/css-content-3/#typedef-quote
   enum class QuoteType : uint8
   {
     OpenQuote,
@@ -72,25 +72,8 @@ namespace krys::web::css::computed
     });
   }
 
-  // <leader()>            = leader( <leader-type> )
-  // <target>              = <target-counter()> | <target-counters()> | <target-text()>
-  // <counter>             = <counter()> | <counters()>
-  // <quote>               = open-quote | close-quote | no-open-quote | no-close-quote
-  // <content-replacement> = <image>
-  // <content-list>        = [ <string> | contents | <image> | <counter> | <quote> | <target> | <leader()> ]+
-  // <alt-content>         = [ <string> | <counter> ]+
-
-  // <'content'>           = normal | none | [ <content-replacement> | <content-list> ] [/ <alt-content> ]?
-  // https://www.w3.org/TR/css-content-3/#propdef-content
-
-  // MISSING from <content-list>:
-  //    contents
-  //    <leader()>
-  //    <target>
-
-  // MISSING from <alt-content>:
-  //   <counter>
-
+  // FIXME: Support contents, <leader()> and <target> in <content-list>, and <counter> in <alt-content>.
+  /// @see https://www.w3.org/TR/css-content-3/#propdef-content
   struct Content
   {
     struct Text
@@ -184,23 +167,6 @@ namespace krys::web::css::computed
     Variant<keywords::None, keywords::Normal, Data> _value;
   };
 
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Content::Data &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.List;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.AltText;
-    }
-  }
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(Content::Text, Value);
-  KRYS_DEFINE_TYPE_WRAPPER_GET(Content::Image, Value);
-  KRYS_DEFINE_TYPE_WRAPPER_GET(Content::Quote, Value);
-
   template <typename... F>
   decltype(auto) Content::Counter::SwitchOn(F &&...f) const noexcept
   {
@@ -242,11 +208,35 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::Content operator()(const specified::Content &, StyleBuilderState &) noexcept;
   };
-}
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Content::Data, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::Content::Text)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::Content::Image)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::Content::Quote)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Content::Counter)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Content)
+  template <>
+  struct Shape<computed::Content::Data>
+      : TupleShape<&computed::Content::Data::List, &computed::Content::Data::AltText>
+  {
+  };
+
+  template <>
+  struct Shape<computed::Content::Text> : TupleShape<&computed::Content::Text::Value>
+  {
+  };
+
+  template <>
+  struct Shape<computed::Content::Image> : TupleShape<&computed::Content::Image::Value>
+  {
+  };
+
+  template <>
+  struct Shape<computed::Content::Quote> : TupleShape<&computed::Content::Quote::Value>
+  {
+  };
+
+  template <>
+  struct Shape<computed::Content::Counter> : VariantShape
+  {
+  };
+
+  template <>
+  struct Shape<computed::Content> : VariantShape
+  {
+  };
+}

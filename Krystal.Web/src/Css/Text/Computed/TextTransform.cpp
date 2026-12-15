@@ -34,7 +34,7 @@ namespace krys::web::css::traits
   {
     using computed::TextTransformValue;
     return krys::SwitchOn(
-      value.Value, [](keywords::None) -> computed::TextTransform { return keywords::None {}; },
+      value, [](keywords::None) -> computed::TextTransform { return keywords::None {}; },
       [](keywords::MathAuto) -> computed::TextTransform { return {TextTransformValue::MathAuto}; },
       [](const specified::TextTransformKeywords &combination) -> computed::TextTransform
       {
