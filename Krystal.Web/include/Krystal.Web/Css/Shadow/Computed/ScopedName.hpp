@@ -28,7 +28,7 @@
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
+#include "Krystal.Web/Css/Shadow/ScopeOrdinal.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"

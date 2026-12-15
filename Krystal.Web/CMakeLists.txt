@@ -1234,10 +1234,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Ruby/Specified/RubyAlign.hpp
   include/Krystal.Web/Css/Ruby/Specified/RubyOverhang.hpp
   include/Krystal.Web/Css/Ruby/Specified/RubyPosition.hpp
-  include/Krystal.Web/Css/Scoping/Computed/ScopedName.hpp
-  include/Krystal.Web/Css/Scoping/ResolvedScopedName.hpp
-  include/Krystal.Web/Css/Scoping/ScopeIdentifier.hpp
-  include/Krystal.Web/Css/Scoping/ScopeOrdinal.hpp
   include/Krystal.Web/Css/ScrollAnchoring/Specified/OverflowAnchor.hpp
   include/Krystal.Web/Css/ScrollAnimations/Computed/ProgressTimelineAxes.hpp
   include/Krystal.Web/Css/ScrollAnimations/Computed/ProgressTimelineName.hpp
@@ -1289,6 +1285,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Selectors/SelectorParser.hpp
   include/Krystal.Web/Css/Selectors/SelectorParserContext.hpp
   include/Krystal.Web/Css/Selectors/SelectorPseudoTypeMap.hpp
+  include/Krystal.Web/Css/Shadow/Computed/ScopedName.hpp
+  include/Krystal.Web/Css/Shadow/ResolvedScopedName.hpp
+  include/Krystal.Web/Css/Shadow/ScopeIdentifier.hpp
+  include/Krystal.Web/Css/Shadow/ScopeOrdinal.hpp
   include/Krystal.Web/Css/Shapes/Computed/BasicShape.hpp
   include/Krystal.Web/Css/Shapes/Computed/CircleFunction.hpp
   include/Krystal.Web/Css/Shapes/Computed/EllipseFunction.hpp
@@ -2154,7 +2154,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Pseudo/PropertyAllowlist.cpp
   src/Css/Rhythm/Computed/BlockStepSize.cpp
   src/Css/Rhythm/RhythmParsing.cpp
-  src/Css/Scoping/ResolvedScopedName.cpp
   src/Css/ScrollAnimations/Computed/ProgressTimelineName.cpp
   src/Css/ScrollAnimations/Computed/ScrollAnimationsQueries.cpp
   src/Css/ScrollAnimations/Computed/ScrollFunction.cpp
@@ -2180,6 +2179,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Selectors/SelectorList.cpp
   src/Css/Selectors/SelectorParser.cpp
   src/Css/Selectors/SelectorParserContext.cpp
+  src/Css/Shadow/ResolvedScopedName.cpp
   src/Css/Shapes/Computed/BasicShape.cpp
   src/Css/Shapes/Computed/CircleFunction.cpp
   src/Css/Shapes/Computed/EllipseFunction.cpp

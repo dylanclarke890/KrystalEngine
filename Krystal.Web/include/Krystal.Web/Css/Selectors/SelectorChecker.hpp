@@ -9,7 +9,7 @@
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/Css/Resolution/StyleRelations.hpp"
-#include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
+#include "Krystal.Web/Css/Shadow/ScopeOrdinal.hpp"
 #include "Krystal.Web/Css/Selectors/Selector.hpp"
 
 namespace krys::web

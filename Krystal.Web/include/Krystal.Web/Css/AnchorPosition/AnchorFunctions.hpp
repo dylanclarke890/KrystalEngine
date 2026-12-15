@@ -29,7 +29,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/Types/AnchorSize.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
+#include "Krystal.Web/Css/Shadow/Computed/ScopedName.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 

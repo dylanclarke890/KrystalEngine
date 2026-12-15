@@ -326,7 +326,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/PropertiesValuesApi/CustomPropertyRegistry.cpp
   tests/Css/PropertiesValuesApi/CustomPropertySyntax.cpp
   tests/Css/Rhythm/RhythmComputed.cpp
-  tests/Css/Scoping/Computed/ScopedName.cpp
   tests/Css/ScrollAnimations/ScrollAnimationsComputed.cpp
   tests/Css/ScrollAnimations/ScrollAnimationsParsing.cpp
   tests/Css/Scrollbars/ScrollbarsComputed.cpp
@@ -341,6 +340,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Selectors/SelectorParser.cpp
   tests/Css/Selectors/SelectorPseudoTypeMap.cpp
   tests/Css/Selectors/UserAgentParts.cpp
+  tests/Css/Shadow/Computed/ScopedName.cpp
   tests/Css/Shapes/BasicShapeSpecified.cpp
   tests/Css/Shapes/PathFunctionSpecified.cpp
   tests/Css/Shapes/ShapeFunctionSpecified.cpp

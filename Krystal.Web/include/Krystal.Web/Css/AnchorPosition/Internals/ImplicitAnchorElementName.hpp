@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
+#include "Krystal.Web/Css/Shadow/Computed/ScopedName.hpp"
 
 namespace krys::web::css::detail
 {

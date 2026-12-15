@@ -22,11 +22,11 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Scoping/ResolvedScopedName.hpp"
+#include "Krystal.Web/Css/Shadow/ResolvedScopedName.hpp"
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
-#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
+#include "Krystal.Web/Css/Shadow/Computed/ScopedName.hpp"
 
 namespace krys::web::css
 {

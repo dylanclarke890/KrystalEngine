@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Pseudo/PropertyAllowlist.hpp"
 #include "Krystal.Web/Css/Resolution/Rules/RuleSet.hpp"
-#include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
+#include "Krystal.Web/Css/Shadow/ScopeOrdinal.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
 #include <algorithm>
 

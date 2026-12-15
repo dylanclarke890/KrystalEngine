@@ -2143,7 +2143,7 @@ namespace krys::web::css
       }
 
       // "If an at-rule or property defines a name that other CSS constructs can refer to it by, ... it must
-      // be defined as a tree-scoped name." https://drafts.csswg.org/css-scoping-1/#shadow-names
+      // be defined as a tree-scoped name." https://drafts.csswg.org/css-shadow-1/#shadow-names
       return StyleScope::ResolveTreeScopedReference(
         styleable.Element, *fallback.RuleAndTacticsFallback.Rule,
         [](const StyleScope &scope, const CSSOMStringAtom &name) -> RefPtr<const StyleProperties>

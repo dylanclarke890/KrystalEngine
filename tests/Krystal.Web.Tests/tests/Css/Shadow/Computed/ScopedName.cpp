@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
+﻿#include "Krystal.Web/Css/Shadow/Computed/ScopedName.hpp"
 #include "catch2/catch_test_macros.hpp"
 
 namespace krys::web::css::tests

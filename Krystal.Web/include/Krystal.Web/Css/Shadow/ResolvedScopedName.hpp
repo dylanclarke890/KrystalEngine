@@ -27,7 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Scoping/ScopeIdentifier.hpp"
+#include "Krystal.Web/Css/Shadow/ScopeIdentifier.hpp"
 #include <functional>
 
 namespace krys::web

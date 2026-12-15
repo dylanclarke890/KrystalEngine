@@ -35,7 +35,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
-#include "Krystal.Web/Css/Scoping/ResolvedScopedName.hpp"
+#include "Krystal.Web/Css/Shadow/ResolvedScopedName.hpp"
 
 namespace krys::web
 {

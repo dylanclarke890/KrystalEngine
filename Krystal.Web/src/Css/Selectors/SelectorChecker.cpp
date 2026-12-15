@@ -1308,7 +1308,7 @@ namespace krys::web::css
         return true;
       }
 
-      // https://drafts.csswg.org/css-scoping-1/#host-selector
+      // https://drafts.csswg.org/css-shadow-1/#host-selector
       case SelectorPseudoClass::Host:
         if (!context.MustMatchHostPseudoClass || !MatchHostPseudoClass(selector, element, checkingContext))
         {
@@ -1356,7 +1356,7 @@ namespace krys::web::css
     {
       case SelectorPseudoElement::Cue: return std::ranges::any_of(*selector.SubSelectors(), argumentMatches);
 
-      // https://drafts.csswg.org/css-scoping-1/#slotted-pseudo
+      // https://drafts.csswg.org/css-shadow-1/#slotted-pseudo
       case SelectorPseudoElement::Slotted:
         // It matches the flattened tree, where a slot in a shadow tree has been replaced by what's in it.
         if (!dom::SlotAlgorithms::GetAssignedSlot(element)

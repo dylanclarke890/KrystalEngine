@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Conditional/ContainerQuery.hpp"
 #include "Krystal.Web/Css/MediaQueries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
-#include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
+#include "Krystal.Web/Css/Shadow/ScopeOrdinal.hpp"
 
 namespace krys::web
 {
