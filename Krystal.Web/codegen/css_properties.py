@@ -3281,7 +3281,7 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/ScrollAnchoring/Specified/OverflowAnchor.hpp",
     "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp",
     "Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp",
-    "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp",
+    "Krystal.Web/Css/ScrollAnimations/Specified/Types/SingleAnimationRange.hpp",
     "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp",
     "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp",
     "Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp",

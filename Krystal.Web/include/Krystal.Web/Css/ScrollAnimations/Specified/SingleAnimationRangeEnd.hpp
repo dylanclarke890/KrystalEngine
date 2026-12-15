@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/Types/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::specified

@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
+﻿#include "Krystal.Web/Css/ScrollAnimations/Specified/Types/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
