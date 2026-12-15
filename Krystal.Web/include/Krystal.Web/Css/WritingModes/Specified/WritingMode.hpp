@@ -5,12 +5,10 @@
 
 namespace krys::web::css::specified
 {
-  // <'writing-mode'> = horizontal-tb | vertical-lr | vertical-rl | sideways-lr | sideways-rl | lr-tb | rl-tb
-  // | tb-rl | lr | rl | tb
-  // https://drafts.csswg.org/css-writing-modes-3/#propdef-writing-mode
+  // <'writing-mode'> = horizontal-tb | vertical-rl | vertical-lr | sideways-rl | sideways-lr
+  // https://drafts.csswg.org/css-writing-modes-4/#propdef-writing-mode
   struct WritingMode : OneOf<keywords::HorizontalTb, keywords::VerticalLr, keywords::VerticalRl,
-                             keywords::SidewaysLr, keywords::SidewaysRl, keywords::LrTb, keywords::RlTb,
-                             keywords::TbRl, keywords::Lr, keywords::Rl, keywords::Tb>
+                             keywords::SidewaysLr, keywords::SidewaysRl>
   {
     using OneOf::OneOf;
   };

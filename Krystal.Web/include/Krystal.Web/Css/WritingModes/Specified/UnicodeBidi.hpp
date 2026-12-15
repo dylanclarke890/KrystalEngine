@@ -6,7 +6,7 @@
 namespace krys::web::css::specified
 {
   // <'unicode-bidi'> = normal | embed | isolate | bidi-override | isolate-override | plaintext
-  // https://www.w3.org/TR/css-writing-modes-3/#propdef-unicode-bidi
+  // https://drafts.csswg.org/css-writing-modes-4/#propdef-unicode-bidi
   struct UnicodeBidi : OneOf<keywords::Normal, keywords::Embed, keywords::Isolate, keywords::BidiOverride,
                              keywords::IsolateOverride, keywords::Plaintext>
   {

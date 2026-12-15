@@ -5,8 +5,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-combine-upright'> = none | all
-  // https://www.w3.org/TR/css-writing-modes-3/#propdef-text-combine-upright
+  // <'text-combine-upright'> = none | all | [ digits <integer [2,4]>? ]
+  // https://drafts.csswg.org/css-writing-modes-4/#propdef-text-combine-upright
+  // FIXME: Support digits.
   struct TextCombineUpright : OneOf<keywords::None, keywords::All>
   {
     using OneOf::OneOf;

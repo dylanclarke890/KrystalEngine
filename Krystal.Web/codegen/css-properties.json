@@ -284,7 +284,7 @@
       },
       "specification": {
         "module": "css-writing-modes",
-        "url": "https://www.w3.org/TR/css-writing-modes-3/#propdef-direction"
+        "url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-direction"
       }
     },
     "display": {
@@ -1183,7 +1183,7 @@
       },
       "specification": {
         "module": "css-writing-modes",
-        "url": "https://drafts.csswg.org/css-writing-modes-3/#text-orientation"
+        "url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-text-orientation"
       }
     },
     "text-spacing-trim": {
@@ -1275,31 +1275,7 @@
         "vertical-lr",
         "vertical-rl",
         "sideways-lr",
-        "sideways-rl",
-        {
-          "value": "lr-tb",
-          "status": "deprecated"
-        },
-        {
-          "value": "rl-tb",
-          "status": "deprecated"
-        },
-        {
-          "value": "tb-rl",
-          "status": "deprecated"
-        },
-        {
-          "value": "lr",
-          "status": "deprecated"
-        },
-        {
-          "value": "rl",
-          "status": "deprecated"
-        },
-        {
-          "value": "tb",
-          "status": "deprecated"
-        }
+        "sideways-rl"
       ],
       "codegen-properties": {
         "style-builder-custom": "Value",
@@ -1322,7 +1298,7 @@
       },
       "specification": {
         "module": "css-writing-modes",
-        "url": "https://drafts.csswg.org/css-writing-modes-3/#propdef-writing-mode"
+        "url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-writing-mode"
       }
     },
     "zoom": {
@@ -4228,7 +4204,7 @@
       },
       "specification": {
         "module": "css-writing-modes",
-        "url": "https://drafts.csswg.org/css-writing-modes-3/#glyph-orientation"
+        "url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-glyph-orientation-vertical"
       }
     },
     "hanging-punctuation": {
@@ -7354,7 +7330,7 @@
       },
       "specification": {
         "module": "css-writing-modes",
-        "url": "https://www.w3.org/TR/css-writing-modes-3/#propdef-unicode-bidi"
+        "url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-unicode-bidi"
       }
     },
     "vector-effect": {
@@ -8986,7 +8962,7 @@
       },
       "specification": {
         "module": "css-writing-modes",
-        "url": "https://www.w3.org/TR/css-writing-modes-3/#propdef-direction"
+        "url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-text-combine-upright"
       }
     },
     "text-decoration": {

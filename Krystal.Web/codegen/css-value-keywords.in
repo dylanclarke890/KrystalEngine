@@ -1017,14 +1017,6 @@ manual
 // auto
 
 // writing-mode
-// SVG compatibility
-lr
-rl
-tb
-lr-tb
-rl-tb
-tb-rl
-// Standard values from CSS3
 horizontal-tb
 vertical-lr
 vertical-rl
