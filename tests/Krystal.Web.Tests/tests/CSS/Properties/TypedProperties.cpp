@@ -292,6 +292,27 @@ namespace krys::web::css::tests
     CHECK_FALSE(superellipse->IsKeywordId());
   }
 
+  TEST_CASE("Only user agent sheets take -internal- keywords", "[CSS][Parser][CSSOM]")
+  {
+    const ParserContext userAgentContext {ParserMode::UASheet};
+    for (const auto &[property, text] : std::initializer_list<std::pair<PropertyId, utf8_stringview>> {
+           {PropertyId::TextAlign, u8"-internal-center"},
+           {PropertyId::Resize, u8"-internal-textarea-auto"},
+           {PropertyId::LineBreak, u8"-internal-after-white-space"},
+           {PropertyId::VerticalAlign, u8"-internal-baseline-middle"},
+         })
+    {
+      INFO(ToNarrow(text));
+      // A comment keeps the value off the keyword fast path.
+      for (const auto &value : {utf8_string {text}, utf8_string {text} + u8"/**/"})
+      {
+        CHECK_FALSE(
+          PropertyParser::ParseStylePropertyLonghand(property, CSSOMString {value}, StrictParserContext()));
+        CHECK(PropertyParser::ParseStylePropertyLonghand(property, CSSOMString {value}, userAgentContext));
+      }
+    }
+  }
+
   TEST_CASE("The fast paths make the parser's values", "[CSS][Parser][CSSOM]")
   {
     for (const auto &[property, text] : std::initializer_list<std::pair<PropertyId, utf8_stringview>> {

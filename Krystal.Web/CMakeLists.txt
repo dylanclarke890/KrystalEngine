@@ -1891,7 +1891,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Grid/Generic/GridNamedAreaMap.cpp
   src/CSS/Grid/Specified/GridLine.cpp
   src/CSS/Inline/Specified/Types/TextEdge.cpp
-  src/CSS/Inline/Specified/VerticalAlign.cpp
   src/CSS/Resolution/StyleChange.cpp
   src/CSS/Resolution/StyleDifference.cpp
   src/CSS/Resolution/Invalidation/AttributeChangeInvalidation.cpp
