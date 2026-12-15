@@ -9,6 +9,7 @@ namespace krys::web::css::specified
 {
   // <'block-ellipsis'> = none | auto | <string>
   // https://drafts.csswg.org/css-overflow-4/#propdef-block-ellipsis
+  // FIXME: Follow the draft's `no-ellipsis | ellipsis | <string>`, whose initial value is `no-ellipsis`.
   struct BlockEllipsis : OneOf<keywords::None, keywords::Auto, CSSOMStringAtom>
   {
     using OneOf::OneOf;
