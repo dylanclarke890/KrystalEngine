@@ -1685,16 +1685,15 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageBlending.hpp
   include/Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageConversion.hpp
   include/Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageConversionWithoutElement.hpp
+  include/Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageReflection.hpp
   include/Krystal.Web/Css/Values/Computed/Numbers/LengthResolution.hpp
   include/Krystal.Web/Css/Values/Computed/Numbers/Number.hpp
   include/Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp
   include/Krystal.Web/Css/Values/Computed/Numbers/NumberCalc.hpp
   include/Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp
-  include/Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp
   include/Krystal.Web/Css/Values/Computed/Numbers/NumberForward.hpp
   include/Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp
   include/Krystal.Web/Css/Values/Computed/Numbers/UnevaluatedCalc.hpp
-  include/Krystal.Web/Css/Values/Computed/PointAndSizeEvaluation.hpp
   include/Krystal.Web/Css/Values/Computed/Position.hpp
   include/Krystal.Web/Css/Values/Computed/Ratio.hpp
   include/Krystal.Web/Css/Values/Computed/Url.hpp
@@ -1815,6 +1814,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Units/UnitRatios.hpp
   include/Krystal.Web/Css/Values/Units/UnitTraits.hpp
   include/Krystal.Web/Css/Values/Units/UnitType.hpp
+  include/Krystal.Web/Css/Values/Used/Numbers/Number.hpp
+  include/Krystal.Web/Css/Values/Used/WidthAndHeight.hpp
+  include/Krystal.Web/Css/Values/Used/XAndY.hpp
   include/Krystal.Web/Css/Variables/Computed/CustomProperty.hpp
   include/Krystal.Web/Css/Variables/Computed/CustomPropertyMap.hpp
   include/Krystal.Web/Css/Variables/PendingSubstitution.hpp

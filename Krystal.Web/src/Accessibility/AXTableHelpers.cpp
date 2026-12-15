@@ -29,7 +29,7 @@
 #include "Krystal.Web/Accessibility/AXObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableCaptionElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableCellElement.hpp"

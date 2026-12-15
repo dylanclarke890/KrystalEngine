@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"

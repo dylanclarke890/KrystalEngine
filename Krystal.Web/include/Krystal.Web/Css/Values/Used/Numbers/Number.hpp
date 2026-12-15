@@ -33,7 +33,6 @@
 #include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToUsed.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
-#include <algorithm>
 
 namespace krys::web::css
 {
@@ -162,124 +161,6 @@ namespace krys::web::css
         return css::ToUsed<Result>(value.Value);
       }
     };
-  }
-
-#pragma endregion
-
-#pragma region Calculated Evaluations
-
-  /// @brief Convert to `calc(100% - value)`.
-  template <auto R, typename V>
-  KRYS_NODISCARD computed::LengthPercentage<R, V>
-    Reflect(const computed::LengthPercentage<R, V> &value) noexcept
-  {
-    using Result = computed::LengthPercentage<R, V>;
-    using Dimension = typename Result::Dimension;
-    using Percentage = typename Result::Percentage;
-    using Calc = typename Result::Calc;
-
-    return krys::SwitchOn(
-      value,
-      [&](const Dimension &dimension) -> Result
-      {
-        // If `value` is 0, we can avoid the `calc` altogether.
-        if (dimension == 0_css_px)
-        {
-          return 100_css_percentage;
-        }
-
-        // Turn this into a calc expression: `calc(100% - value)`.
-        return Calc {
-          computed::calc::Subtract(computed::calc::CreatePercentage(100), CopyCalculation(dimension))};
-      },
-      [&](const Percentage &percentage) -> Result
-      {
-        // If `value` is a percentage, we can avoid the `calc` altogether.
-        return 100_css_percentage - percentage.Value;
-      },
-      [&](const Calc &calculation) -> Result
-      {
-        // Turn this into a calc expression: `calc(100% - value)`.
-        return Calc {
-          computed::calc::Subtract(computed::calc::CreatePercentage(100), CopyCalculation(calculation))};
-      });
-  }
-
-  /// @brief Merges the two ranges, `aR` and `bR`, creating a union of their ranges.
-  KRYS_NODISCARD consteval NumericRange MergeRanges(NumericRange aR, NumericRange bR) noexcept
-  {
-    return NumericRange {std::min(aR.Min, bR.Min), std::max(aR.Max, bR.Max)};
-  }
-
-  /// @brief Convert to `calc(100% - (a + b))`.
-  ///
-  /// Returns a LengthPercentage with range, `resultR`, equal to union of the two input ranges `aR` and `bR`.
-  template <auto aR, auto bR, typename V>
-  KRYS_NODISCARD computed::LengthPercentage<MergeRanges(aR, bR), V>
-    ReflectSum(const computed::LengthPercentage<aR, V> &a,
-               const computed::LengthPercentage<bR, V> &b) noexcept
-  {
-    constexpr auto resultR = MergeRanges(aR, bR);
-
-    using Result = computed::LengthPercentage<resultR, V>;
-    using CalcResult = typename Result::Calc;
-    using PercentageA = typename computed::LengthPercentage<aR, V>::Percentage;
-    using PercentageB = typename computed::LengthPercentage<bR, V>::Percentage;
-
-    bool aIsZero = a.IsKnownZero();
-    bool bIsZero = b.IsKnownZero();
-
-    // If both `a` and `b` are 0, turn this into a calc expression: `calc(100% - (0 + 0))` aka `100%`.
-    if (aIsZero && bIsZero)
-    {
-      return 100_css_percentage;
-    }
-
-    // If just `a` is 0, we can just consider the case of `calc(100% - b)`.
-    if (aIsZero)
-    {
-      return krys::SwitchOn(
-        b,
-        [&](const PercentageB &percentage) -> Result
-        {
-          // And if `b` is a percent, we can avoid the `calc` altogether.
-          return 100_css_percentage - percentage.Value;
-        },
-        [&](const auto &alternative) -> Result
-        {
-          // Otherwise, turn this into a calc expression: `calc(100% - b)`.
-          return CalcResult {
-            computed::calc::Subtract(computed::calc::CreatePercentage(100), CopyCalculation(alternative))};
-        });
-    }
-
-    // If just `b` is 0, we can just consider the case of `calc(100% - a)`.
-    if (bIsZero)
-    {
-      return krys::SwitchOn(
-        a,
-        [&](const PercentageA &percentage) -> Result
-        {
-          // And if `a` is a percent, we can avoid the `calc` altogether.
-          return 100_css_percentage - percentage.Value;
-        },
-        [&](const auto &alternative) -> Result
-        {
-          // Otherwise, turn this into a calc expression: `calc(100% - a)`.
-          return CalcResult {
-            computed::calc::Subtract(computed::calc::CreatePercentage(100), CopyCalculation(alternative))};
-        });
-    }
-
-    // If both and `a` and `b` are percentages, we can avoid the `calc` altogether.
-    if (krys::HoldsAlternative<PercentageA>(a) && krys::HoldsAlternative<PercentageB>(b))
-    {
-      return 100_css_percentage - (get<PercentageA>(a).Value + get<PercentageB>(b).Value);
-    }
-
-    // Otherwise, turn this into a calc expression: `calc(100% - (a + b))`.
-    return CalcResult {computed::calc::Subtract(computed::calc::CreatePercentage(100),
-                                                computed::calc::Add(CopyCalculation(a), CopyCalculation(b)))};
   }
 
 #pragma endregion

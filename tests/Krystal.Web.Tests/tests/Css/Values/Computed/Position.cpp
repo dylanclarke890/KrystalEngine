@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Css/Values/Computed/Position.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
-#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Numbers/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 
 namespace krys::web::css::tests
 {

@@ -2,7 +2,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/UI/Computed/UIQueries.hpp"
-#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 #include <algorithm>
 
 namespace krys::web::css::used

@@ -24,8 +24,9 @@
 
 #include "Krystal.Web/Css/Shapes/Computed/Types/ShapeFunction.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/Values/Computed/PointAndSizeEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Used/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Used/XAndY.hpp"
 
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
@@ -33,7 +34,7 @@
 #include "Krystal.Web/Css/Shapes/Computed/Types/PathFunction.hpp"
 #include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathBuilder.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathByteStreamSource.hpp"

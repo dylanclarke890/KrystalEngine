@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/Types/SepiaFunction.hpp"
 #include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 
 namespace krys::web::css
 {

@@ -5,7 +5,7 @@
 #include "Krystal.Maths/Geometry/Point3.hpp"
 #include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <algorithm>
 #include <cmath>

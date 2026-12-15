@@ -30,7 +30,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include <numbers>
 

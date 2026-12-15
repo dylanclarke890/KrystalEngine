@@ -23,14 +23,15 @@
  */
 
 #include "Krystal.Web/Css/Shapes/Computed/Types/PolygonFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/PointAndSizeEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Used/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Used/XAndY.hpp"
 
 #include "Krystal.Core/Containers/TinyLRUCache.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 
 namespace krys::web::css

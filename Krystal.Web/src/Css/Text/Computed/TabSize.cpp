@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Text/Specified/TabSize.hpp"
 #include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/Numbers/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TabSize.hpp"
 
 namespace krys::web::css

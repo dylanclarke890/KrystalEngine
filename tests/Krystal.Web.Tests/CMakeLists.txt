@@ -380,10 +380,10 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Computed/CoordinatedValueList.cpp
   tests/Css/Values/Computed/FunctionNotation.cpp
   tests/Css/Values/Computed/Numbers/LengthPercentage.cpp
+  tests/Css/Values/Computed/Numbers/LengthPercentageReflection.cpp
   tests/Css/Values/Computed/Numbers/LengthResolution.cpp
   tests/Css/Values/Computed/Numbers/Number.cpp
   tests/Css/Values/Computed/Numbers/NumberConversion.cpp
-  tests/Css/Values/Computed/Numbers/NumberEvaluation.cpp
   tests/Css/Values/Computed/Position.cpp
   tests/Css/Values/Computed/Url.cpp
   tests/Css/Values/Generic/EnumSetOrKeyword.cpp
@@ -440,6 +440,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Units/UnitConversion.cpp
   tests/Css/Values/Units/UnitInfo.cpp
   tests/Css/Values/Units/UnitTraits.cpp
+  tests/Css/Values/Used/Numbers/Number.cpp
   tests/Css/Variables/Computed/CustomProperty.cpp
   tests/Css/Variables/VariableData.cpp
   tests/Css/Variables/VariableParser.cpp
