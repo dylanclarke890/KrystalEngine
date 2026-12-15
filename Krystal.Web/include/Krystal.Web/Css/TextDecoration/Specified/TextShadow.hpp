@@ -25,66 +25,14 @@
 
 #pragma once
 
-#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Types/Markable.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Color/Specified/Color.hpp"
+#include "Krystal.Web/Css/TextDecoration/Specified/Types/SingleTextShadow.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
-#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::specified
 {
-  // <text-shadow> = <color>? && [<length>{2} <length [0,∞]>?]
-  // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
-  struct SingleTextShadow
-  {
-    Markable<specified::Color> Color;
-    SpaceSeparated<XAndY<Length<All>>> Location;
-    Markable<Length<NonNegative>> Blur;
-
-    KRYS_NODISCARD bool operator==(const SingleTextShadow &) const noexcept = default;
-  };
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const SingleTextShadow &value) noexcept
-  {
-    if constexpr (!I)
-    {
-      return value.Color;
-    }
-    else if constexpr (I == 1)
-    {
-      return value.Location;
-    }
-    else if constexpr (I == 2)
-    {
-      return value.Blur;
-    }
-  }
-
-  // <`text-shadow`> = none | <text-shadow>#
-  // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
+  // <'text-shadow'> = none | <shadow>#
+  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-shadow
   using TextShadow = ListOrNone<CommaSeparated<SmallList<SingleTextShadow, 0>>>;
 }
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct Parse<specified::SingleTextShadow>
-  {
-    KRYS_NODISCARD Maybe<specified::SingleTextShadow> operator()(TokenRange &, PropertyParserState &,
-                                                                 const NumberParsingOptions &) noexcept;
-  };
-
-  template <>
-  struct Serialise<specified::SingleTextShadow> : SerialiseSeparated<ValueSeparator::Space>
-  {
-  };
-}
-
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::SingleTextShadow, 3)

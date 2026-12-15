@@ -1517,6 +1517,16 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/TextDecoration/Specified/TextShadow.hpp
   include/Krystal.Web/Css/TextDecoration/Specified/TextUnderlineOffset.hpp
   include/Krystal.Web/Css/TextDecoration/Specified/TextUnderlinePosition.hpp
+  include/Krystal.Web/Css/TextDecoration/Specified/Types/SingleTextShadow.hpp
+  include/Krystal.Web/Css/TextDecoration/Specified/Types/TextDecorationLineKeywords.hpp
+  include/Krystal.Web/Css/TextDecoration/Specified/Types/TextEmphasisFill.hpp
+  include/Krystal.Web/Css/TextDecoration/Specified/Types/TextEmphasisMark.hpp
+  include/Krystal.Web/Css/TextDecoration/Specified/Types/TextEmphasisPositionSide.hpp
+  include/Krystal.Web/Css/TextDecoration/Specified/Types/TextEmphasisPositionVertical.hpp
+  include/Krystal.Web/Css/TextDecoration/Specified/Types/TextEmphasisStyleKeywords.hpp
+  include/Krystal.Web/Css/TextDecoration/Specified/Types/TextUnderlinePositionKeywords.hpp
+  include/Krystal.Web/Css/TextDecoration/Specified/Types/TextUnderlinePositionSide.hpp
+  include/Krystal.Web/Css/TextDecoration/Specified/Types/TextUnderlinePositionVertical.hpp
   include/Krystal.Web/Css/TextDecoration/TextDecorationParsing.hpp
   include/Krystal.Web/Css/Transforms/Computed/BackfaceVisibility.hpp
   include/Krystal.Web/Css/Transforms/Computed/Perspective.hpp
@@ -2296,9 +2306,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/TextDecoration/Computed/TextShadow.cpp
   src/Css/TextDecoration/Computed/TextUnderlineOffset.cpp
   src/Css/TextDecoration/Computed/TextUnderlinePosition.cpp
-  src/Css/TextDecoration/Specified/TextEmphasisPosition.cpp
-  src/Css/TextDecoration/Specified/TextEmphasisStyle.cpp
-  src/Css/TextDecoration/Specified/TextShadow.cpp
+  src/Css/TextDecoration/Specified/Types/SingleTextShadow.cpp
   src/Css/TextDecoration/TextDecorationParsing.cpp
   src/Css/Transforms/Computed/Perspective.cpp
   src/Css/Transforms/Computed/Rotate.cpp

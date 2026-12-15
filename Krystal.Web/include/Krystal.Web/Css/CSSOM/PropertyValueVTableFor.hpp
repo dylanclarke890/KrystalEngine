@@ -69,14 +69,32 @@ namespace krys::web::css
       }
       else if constexpr (TupleLike<T>)
       {
-        if constexpr (PartCount<T> == 1uz)
+        // A value with only one part written is that part, as `dot` is in `[ filled | open ] || [ dot | ...
+        // ]`.
+        auto written = 0uz;
+        auto keyword = KeywordId::Invalid;
+        auto take = [&](const auto &part)
         {
-          return TypedKeyword(GetPart<0>(value));
-        }
-        else
+          if constexpr (OptionalLike<remove_cvref_t<decltype(part)>>)
+          {
+            if (!part)
+            {
+              return;
+            }
+            ++written;
+            keyword = TypedKeyword(*part);
+          }
+          else
+          {
+            ++written;
+            keyword = TypedKeyword(part);
+          }
+        };
+        [&]<size_t... I>(std::index_sequence<I...>)
         {
-          return KeywordId::Invalid;
-        }
+          (take(GetPart<I>(value)), ...);
+        }(std::make_index_sequence<PartCount<T>> {});
+        return written == 1uz ? keyword : KeywordId::Invalid;
       }
       else
       {

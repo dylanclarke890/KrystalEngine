@@ -136,18 +136,16 @@ namespace krys::web::css::traits
 
     return krys::SwitchOn(
       value, [](keywords::None) -> Computed { return keywords::None {}; },
-      [&](const specified::TextEmphasisFill &fill) -> Computed
+      [&](const specified::TextEmphasisStyleKeywords &shape) -> Computed
       {
-        return DefaultTextEmphasisShape(state.Style().GetWritingMode(),
-                                        css::ToComputed<css::computed::TextEmphasisFill>(fill));
-      },
-      [&](const specified::TextEmphasisMark &mark) -> Computed
-      { return Computed::Shape {.Mark = css::ToComputed<css::computed::TextEmphasisMark>(mark)}; },
-      [&](const SpaceSeparated<Tuple<specified::TextEmphasisFill, specified::TextEmphasisMark>> &shape)
-        -> Computed
-      {
-        return Computed::Shape {.Fill = css::ToComputed<css::computed::TextEmphasisFill>(get<0>(shape)),
-                                .Mark = css::ToComputed<css::computed::TextEmphasisMark>(get<1>(shape))};
+        auto fill = shape.Fill() ? css::ToComputed<css::computed::TextEmphasisFill>(*shape.Fill())
+                                 : css::computed::TextEmphasisFill::Filled;
+        if (!shape.Mark())
+        {
+          return DefaultTextEmphasisShape(state.Style().GetWritingMode(), fill);
+        }
+        return Computed::Shape {.Fill = fill,
+                                .Mark = css::ToComputed<css::computed::TextEmphasisMark>(*shape.Mark())};
       },
       [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }
