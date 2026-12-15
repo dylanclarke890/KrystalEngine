@@ -47,7 +47,7 @@ namespace krys::web::css::parse_property
     //     NOTE: When omitted from shorthand, it is set to 1.
     // <'flex-basis'>  = content | <'width'>
     //    NOTE: When omitted from shorthand, it is set to 0.
-    // https://drafts.csswg.org/css-flexbox/#propdef-flex
+    // https://drafts.csswg.org/css-flexbox-1/#propdef-flex
 
     using specified::FlexBasis;
     using BasisLength = specified::LengthPercentage<NonNegative>;

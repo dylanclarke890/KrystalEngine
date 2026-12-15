@@ -6,6 +6,6 @@
 namespace krys::web::css::specified
 {
   // <'flex-shrink'> = <number [0,∞]>
-  // https://drafts.csswg.org/css-flexbox/#propdef-flex-shrink
+  // https://drafts.csswg.org/css-flexbox-1/#propdef-flex-shrink
   using FlexShrink = Number<NonNegative>;
 }
