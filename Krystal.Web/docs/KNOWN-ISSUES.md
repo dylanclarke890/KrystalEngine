@@ -41,6 +41,7 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ### Bugs
 
+- `vertical-align` takes the user agent sheet's non-standard `-internal-baseline-middle` there (`VerticalAlign`).
 - `image-rendering` takes the legacy `optimizeSpeed` and `optimizeQuality` and lacks css-images-3's `smooth` and `high-quality` (`ImageRendering`).
 - `grid-auto-flow` takes a non-standard `normal`, its initial value rather than css-grid-2's `row`, which grid lanes resolve from `grid-template-*` (`GridAutoFlow`); css-grid-3 hasn't settled the property for their direction.
 - `@counter-style`'s `system` takes the user agent sheet's non-standard `-internal-*` systems there (disclosure triangles, Chinese and Ethiopic numbering; `CounterStyleSystemDescriptor`), which standard systems or predefined styles should replace.

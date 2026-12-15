@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Inline/Specified/TextEdge.hpp"
+#include "Krystal.Web/Css/Inline/Specified/Types/TextEdge.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"

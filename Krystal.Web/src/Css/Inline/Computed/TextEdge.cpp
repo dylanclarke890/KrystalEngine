@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Inline/Specified/TextEdge.hpp"
+﻿#include "Krystal.Web/Css/Inline/Specified/Types/TextEdge.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Inline/Computed/LineFitEdge.hpp"
 #include "Krystal.Web/Css/Inline/Computed/TextBoxEdge.hpp"

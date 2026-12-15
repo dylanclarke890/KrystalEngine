@@ -510,7 +510,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Inline/Specified/LineFitEdge.hpp
   include/Krystal.Web/Css/Inline/Specified/TextBoxEdge.hpp
   include/Krystal.Web/Css/Inline/Specified/TextBoxTrim.hpp
-  include/Krystal.Web/Css/Inline/Specified/TextEdge.hpp
+  include/Krystal.Web/Css/Inline/Specified/Types/TextEdge.hpp
+  include/Krystal.Web/Css/Inline/Specified/Types/TextEdgeOver.hpp
+  include/Krystal.Web/Css/Inline/Specified/Types/TextEdgeUnder.hpp
   include/Krystal.Web/Css/Resolution/StyleChange.hpp
   include/Krystal.Web/Css/Resolution/StyleDifference.hpp
   include/Krystal.Web/Css/Resolution/Invalidation/AttributeChangeInvalidation.hpp
@@ -1790,7 +1792,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Fonts/Specified/Types/OverrideColor.cpp
   src/Css/Grid/Generic/GridNamedAreaMap.cpp
   src/Css/Grid/Specified/GridLine.cpp
-  src/Css/Inline/Specified/TextEdge.cpp
+  src/Css/Inline/Specified/Types/TextEdge.cpp
   src/Css/Inline/Specified/VerticalAlign.cpp
   src/Css/Resolution/StyleChange.cpp
   src/Css/Resolution/StyleDifference.cpp
