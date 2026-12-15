@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether an SVG mask element masks by luminance or by alpha.
-  // <'mask-type'> = luminance | alpha
-  // https://drafts.csswg.org/css-masking-1/#propdef-mask-type
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-mask-type
   enum class MaskType : uint8
   {
     Luminance,

@@ -5,8 +5,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether a command is relative (`by`) or absolute (`to`).
-  // <by-to> = by | to
-  // https://drafts.csswg.org/css-shapes-1/#typedef-shape-by-to
+  /// @see https://drafts.csswg.org/css-shapes-1/#typedef-shape-by-to
   enum class CommandAffinity : bool
   {
     By,

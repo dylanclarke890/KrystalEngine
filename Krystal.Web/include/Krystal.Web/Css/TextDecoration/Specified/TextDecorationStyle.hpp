@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-decoration-style'> = solid | double | dotted | dashed | wavy
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-style
+  /// @grammar <'text-decoration-style'> = solid | double | dotted | dashed | wavy
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-style
   struct TextDecorationStyle
       : OneOf<keywords::Solid, keywords::Double, keywords::Dotted, keywords::Dashed, keywords::Wavy>
   {

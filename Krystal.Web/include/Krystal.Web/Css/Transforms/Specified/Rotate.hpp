@@ -12,10 +12,10 @@
 
 namespace krys::web::css::specified
 {
-  // <'rotate'> = none | <angle> | [ x | y | z | <number>{3} ] && <angle>
+  /// @grammar <'rotate'> = none | <angle> | [ x | y | z | <number>{3} ] && <angle>
   /// @brief In its shortest form: a rotation around `z` is the angle alone, and around one axis is its
   /// keyword.
-  // https://drafts.csswg.org/css-transforms-2/#propdef-rotate
+  /// @see https://drafts.csswg.org/css-transforms-2/#propdef-rotate
   struct Rotate : OneOf<keywords::None, Angle<>, SpaceSeparated<Tuple<keywords::X, Angle<>>>,
                         SpaceSeparated<Tuple<keywords::Y, Angle<>>>,
                         SpaceSeparated<Tuple<Number<>, Number<>, Number<>, Angle<>>>>

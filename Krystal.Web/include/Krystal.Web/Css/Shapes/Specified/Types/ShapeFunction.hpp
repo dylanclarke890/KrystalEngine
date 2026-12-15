@@ -38,8 +38,8 @@
 
 namespace krys::web::css::specified
 {
-  // shape() = shape( <'fill-rule'>? from <position> , <shape-command># )
-  // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-shape
+  /// @grammar shape() = shape( <'fill-rule'>? from <position> , <shape-command># )
+  /// @see https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-shape
   struct Shape
   {
     using CommandsType = CommaSeparated<SmallList<ShapeCommand, 0>>;

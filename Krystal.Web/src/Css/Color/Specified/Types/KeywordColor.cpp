@@ -35,14 +35,14 @@ namespace krys::web::css
   {
     KRYS_NODISCARD constexpr bool IsVGAPaletteColor(KeywordId id) noexcept
     {
-      // https://drafts.csswg.org/css-color-4/#named-colors
+      // @see https://drafts.csswg.org/css-color-4/#named-colors
       // "16 of CSS's named colors come from the VGA palette originally, and were then adopted into HTML"
       return id >= KeywordId::Aqua && id <= KeywordId::Grey;
     }
 
     KRYS_NODISCARD constexpr bool IsNonVGANamedColor(KeywordId id) noexcept
     {
-      // https://drafts.csswg.org/css-color-4/#named-colors
+      // @see https://drafts.csswg.org/css-color-4/#named-colors
       return id >= KeywordId::Aliceblue && id <= KeywordId::Yellowgreen;
     }
   }
@@ -52,7 +52,7 @@ namespace krys::web::css::specified
 {
   bool IsAbsoluteColorKeyword(KeywordId id) noexcept
   {
-    // https://drafts.csswg.org/css-color-4/#typedef-absolute-color
+    // @see https://drafts.csswg.org/css-color-4/#typedef-absolute-color
     return IsVGAPaletteColor(id) || IsNonVGANamedColor(id) || id == KeywordId::Alpha
            || id == KeywordId::Transparent;
   }
@@ -64,14 +64,14 @@ namespace krys::web::css::specified
 
   bool IsSystemColorKeyword(KeywordId id) noexcept
   {
-    // https://drafts.csswg.org/css-color-4/#css-system-colors
+    // @see https://drafts.csswg.org/css-color-4/#css-system-colors
     return (id >= KeywordId::Canvas && id <= KeywordId::InternalDocumentTextColor) || id == KeywordId::Text
            || IsDeprecatedSystemColorKeyword(id);
   }
 
   bool IsDeprecatedSystemColorKeyword(KeywordId id) noexcept
   {
-    // https://drafts.csswg.org/css-color-4/#deprecated-system-colors
+    // @see https://drafts.csswg.org/css-color-4/#deprecated-system-colors
     return (id >= KeywordId::Activeborder && id <= KeywordId::Windowtext) || id == KeywordId::Menu;
   }
 

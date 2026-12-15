@@ -49,7 +49,7 @@ namespace krys::web::css
     krys_debug_assert(css::IsCustomPropertyName(name.View()));
 
     // API wins.
-    // https://drafts.css-houdini.org/css-properties-values-api/#determining-registration
+    // @see https://drafts.css-houdini.org/css-properties-values-api/#determining-registration
     if (auto it = _propertiesFromAPI.find(name); it != _propertiesFromAPI.end())
     {
       return it->second.get();
@@ -71,7 +71,7 @@ namespace krys::web::css
   bool CustomPropertyRegistry::RegisterFromAPI(RegisteredCustomProperty &&property) noexcept
   {
     // First registration wins.
-    // https://drafts.css-houdini.org/css-properties-values-api/#determining-registration
+    // @see https://drafts.css-houdini.org/css-properties-values-api/#determining-registration
     auto name = property.Name;
     auto success =
       _propertiesFromAPI.try_emplace(name, CreateUnique<RegisteredCustomProperty>(krys::move(property)))
@@ -121,7 +121,8 @@ namespace krys::web::css
     {
       // "If the value of the syntax descriptor is the universal syntax definition, then the initial-value
       // descriptor is optional. If omitted, the initial value of the property is the guaranteed-invalid
-      // value." https://drafts.css-houdini.org/css-properties-values-api/#initial-value-descriptor
+      // value."
+      // @see https://drafts.css-houdini.org/css-properties-values-api/#initial-value-descriptor
       initialValue = computed::CustomProperty::CreateForGuaranteedInvalid(descriptor.Name);
     }
     else
@@ -140,7 +141,7 @@ namespace krys::web::css
     };
 
     // Last rule wins.
-    // https://drafts.css-houdini.org/css-properties-values-api/#determining-registration
+    // @see https://drafts.css-houdini.org/css-properties-values-api/#determining-registration
     auto name = property.Name;
     _propertiesFromStylesheet.insert_or_assign(name,
                                                CreateUnique<RegisteredCustomProperty>(krys::move(property)));

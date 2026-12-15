@@ -6,7 +6,6 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether the user can drag an element.
-  // <'-internal-user-drag'> = auto | none | element
   enum class UserDrag : uint8
   {
     Auto,

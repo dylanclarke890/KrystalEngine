@@ -58,10 +58,8 @@ namespace krys::web::css::computed
 {
   /// @brief The computed `anchor-scope` or `timeline-scope`, whose grammars are the same: the names, with
   /// the tree scope they were given in.
-  // <'anchor-scope'> = none | all | <anchor-name>#, where <anchor-name> = <dashed-ident>
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-scope
-  // <'timeline-scope'> = none | all | <dashed-ident>#
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-timeline-scope
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-scope
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-timeline-scope
   struct NameScope
   {
     enum class Type : uint8

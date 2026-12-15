@@ -40,7 +40,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::computed
 {
   /// @brief How a border or mask border image's edges and middle fill their areas.
-  // https://drafts.csswg.org/css-backgrounds-3/#border-image-repeat
+  /// @see https://drafts.csswg.org/css-backgrounds-3/#border-image-repeat
   enum class NinePieceImageRule : uint8
   {
     Stretch,
@@ -59,8 +59,7 @@ namespace krys::web::css::computed
     });
   }
 
-  // <'border-image-repeat'> = [ stretch | repeat | round | space ]{1,2}
-  // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-repeat
+  /// @see https://drafts.csswg.org/css-backgrounds/#propdef-border-image-repeat
   struct BorderImageRepeat
   {
     SpaceSeparated<Coalescing<WidthAndHeight<NinePieceImageRule>>> Values {NinePieceImageRule::Stretch,

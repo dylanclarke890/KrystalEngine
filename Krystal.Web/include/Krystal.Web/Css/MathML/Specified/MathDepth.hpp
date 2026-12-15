@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'math-depth'> = auto-add | add(<integer>) | <integer>
-  // https://w3c.github.io/mathml-core/#propdef-math-depth
+  /// @grammar <'math-depth'> = auto-add | add(<integer>) | <integer>
+  /// @see https://w3c.github.io/mathml-core/#propdef-math-depth
   struct MathDepth : OneOf<keywords::AutoAdd, Integer<>, Function<keywords::Add, Integer<>>>
   {
     using OneOf::OneOf;

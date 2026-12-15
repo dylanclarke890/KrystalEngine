@@ -80,8 +80,8 @@ namespace krys::web::css::traits
       }
       // FIXME: The Motion Path spec calls for this to be a <coord-box>, not a <geometry-box>, the difference
       // being that the former does not contain "margin-box" as a valid term. However, the spec also has a few
-      // examples using "margin-box", so there seems to be some abiguity to be resolved. See:
-      // https://github.com/w3c/fxtf-drafts/issues/481.
+      // examples using "margin-box", so there seems to be some abiguity to be resolved.
+      // @see https://github.com/w3c/fxtf-drafts/issues/481.
       if (!box && (box = css::Parse<specified::GeometryBox>(copy, state)))
       {
         continue;

@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief How a replaced element's content is sized to fit its box.
-  // <'object-fit'> = fill | none | [contain | cover] || scale-down
-  // https://drafts.csswg.org/css-images-3/#propdef-object-fit
+  /// @see https://drafts.csswg.org/css-images-3/#propdef-object-fit
   enum class ObjectFit : uint8
   {
     Fill,

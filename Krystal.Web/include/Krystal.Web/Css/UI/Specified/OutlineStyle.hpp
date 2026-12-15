@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'outline-style'> = auto | <outline-line-style>
-  // https://drafts.csswg.org/css-ui-4/#propdef-outline-style
+  /// @grammar <'outline-style'> = auto | <outline-line-style>
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-outline-style
   // FIXME: outline-color takes `auto | <'border-top-color'>` and outline-offset `<length> | inset`:
   // take their auto and inset.
   struct OutlineStyle

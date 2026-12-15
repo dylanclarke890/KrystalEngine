@@ -33,8 +33,8 @@
 namespace krys::web::css::specified
 {
   /// @brief The shadow's offset and the standard deviation of its blur.
-  // <length>{2} <length [0,∞]>?
-  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-drop-shadow
+  /// @grammar <length>{2} <length [0,∞]>?
+  /// @see https://drafts.csswg.org/filter-effects-1/#funcdef-filter-drop-shadow
   struct DropShadowLengths : Sequence<Length<All>, Length<All>, Markable<Length<NonNegative>>>
   {
     using Sequence::Sequence;

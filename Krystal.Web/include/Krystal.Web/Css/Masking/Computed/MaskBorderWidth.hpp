@@ -39,7 +39,6 @@ namespace krys::web::css::computed
 {
   using MaskBorderWidthValueLength = computed::LengthPercentage<NonNegative>;
 
-  // <mask-border-width-value> = <length-percentage [0,∞]> | <number [0,∞]> | auto
   struct MaskBorderWidthValue
   {
     using LengthPercentage = MaskBorderWidthValueLength;
@@ -132,8 +131,7 @@ namespace krys::web::css::computed
     Variant<keywords::Auto, LengthPercentage, Number> _value {keywords::Auto {}};
   };
 
-  // <'mask-border-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
-  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-width
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-mask-border-width
   struct MaskBorderWidth
   {
     using Value = MaskBorderWidthValue;

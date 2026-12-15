@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-orientation'> = mixed | upright | sideways
-  // https://drafts.csswg.org/css-writing-modes-4/#propdef-text-orientation
+  /// @grammar <'text-orientation'> = mixed | upright | sideways
+  /// @see https://drafts.csswg.org/css-writing-modes-4/#propdef-text-orientation
   struct TextOrientation : OneOf<keywords::Sideways, keywords::Mixed, keywords::Upright>
   {
     using OneOf::OneOf;

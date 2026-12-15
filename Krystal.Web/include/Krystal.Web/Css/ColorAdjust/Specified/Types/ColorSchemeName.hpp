@@ -35,8 +35,8 @@ namespace krys::web::css::specified
   /// @brief A colour scheme's name: `light`, `dark`, or one of the author's. An author's name has no meaning;
   /// it's allowed so that schemes added later don't invalidate the declaration, and can't be one of the
   /// property's keywords.
-  // light | dark | <custom-ident>
-  // https://drafts.csswg.org/css-color-adjust-1/#propdef-color-scheme
+  /// @grammar light | dark | <custom-ident>
+  /// @see https://drafts.csswg.org/css-color-adjust-1/#propdef-color-scheme
   struct ColorSchemeName
       : OneOf<keywords::Light, keywords::Dark,
               CustomIdentifierExcluding<keywords::Normal, keywords::Light, keywords::Dark, keywords::Only>>

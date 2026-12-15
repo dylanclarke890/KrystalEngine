@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'field-sizing'> = fixed | content
-  // https://drafts.csswg.org/css-forms-1/#propdef-field-sizing
+  /// @grammar <'field-sizing'> = fixed | content
+  /// @see https://drafts.csswg.org/css-forms-1/#propdef-field-sizing
   // FIXME: Support css-forms-1's slider-orientation.
   struct FieldSizing : OneOf<keywords::Fixed, keywords::Content>
   {

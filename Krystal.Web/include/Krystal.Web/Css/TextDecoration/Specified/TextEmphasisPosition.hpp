@@ -8,8 +8,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-emphasis-position'> = [ over | under ] && [ right | left ]?
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-position
+  /// @grammar <'text-emphasis-position'> = [ over | under ] && [ right | left ]?
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-position
   // FIXME: Support css-text-decor-4's text-emphasis-skip.
   /// @brief `text-emphasis-position`'s value: the side is kept when given.
   struct TextEmphasisPosition : AllOf<TextEmphasisPositionVertical, Maybe<TextEmphasisPositionSide>>

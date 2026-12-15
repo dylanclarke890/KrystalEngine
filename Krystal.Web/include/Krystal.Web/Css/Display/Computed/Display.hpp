@@ -38,9 +38,7 @@ namespace krys::web
 namespace krys::web::css::computed
 {
   /// @brief A box's display type: its outer and inner display, or a legacy or box-suppressing keyword.
-  // <'display'> = [ <display-outside> || <display-inside> ] | <display-listitem> | <display-internal> |
-  // <display-box> | <display-legacy>
-  // https://drafts.csswg.org/css-display-4/#propdef-display
+  /// @see https://drafts.csswg.org/css-display-4/#propdef-display
   enum class Display : uint8
   {
     Inline,
@@ -111,7 +109,7 @@ namespace krys::web::css::computed
   }
 
   // What kinds of box a `display` value generates.
-  // https://drafts.csswg.org/css-display-3/#the-display-properties
+  /// @see https://drafts.csswg.org/css-display-3/#the-display-properties
 
   /// @brief Whether @p display generates a box: it isn't `none` or `contents`.
   KRYS_NODISCARD constexpr bool GeneratesBox(Display display) noexcept
@@ -196,7 +194,7 @@ namespace krys::web::css::computed
   }
 
   /// @brief Whether @p display makes an internal table box: a part of a table other than its caption.
-  // https://drafts.csswg.org/css-display-3/#internal-table-box
+  /// @see https://drafts.csswg.org/css-display-3/#internal-table-box
   KRYS_NODISCARD constexpr bool IsInternalTableBox(Display display) noexcept
   {
     return IsTableOrTablePart(display) && display != Display::Table && display != Display::InlineTable
@@ -210,7 +208,7 @@ namespace krys::web::css::computed
   }
 
   /// @brief Whether @p display makes a block container.
-  // https://drafts.csswg.org/css-display-3/#block-container
+  /// @see https://drafts.csswg.org/css-display-3/#block-container
   KRYS_NODISCARD constexpr bool GeneratesBlockContainer(Display display) noexcept
   {
     return display == Display::Block || display == Display::InlineBlock || display == Display::FlowRoot
@@ -222,7 +220,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   /// @brief Discrete, except that `none` holds only at its own end.
-  // https://drafts.csswg.org/css-display-4/#display-animation
+  /// @see https://drafts.csswg.org/css-display-4/#display-animation
   template <>
   struct Blend<computed::Display>
   {

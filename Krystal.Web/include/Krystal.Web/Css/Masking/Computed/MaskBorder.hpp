@@ -34,10 +34,8 @@
 
 namespace krys::web::css::computed
 {
-  // <'mask-border'> = <'mask-border-source'> || <'mask-border-slice'> [ / <'mask-border-width'>? [ /
-  // <'mask-border-outset'> ]? ]? || <'mask-border-repeat'> || <'mask-border-mode'>
   // FIXME: Add support for `mask-border-mode`.
-  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-mask-border
   struct MaskBorder
   {
     MaskBorderSource Source;

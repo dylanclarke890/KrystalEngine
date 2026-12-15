@@ -8,10 +8,9 @@
 namespace krys::web::css::specified
 {
   /// @brief How a box is aligned in its container, in the block axis.
-  // <'align-self'> = auto | <overflow-position>? [ normal | <self-position> ] | stretch | <baseline-position>
-  //                  | anchor-center
-  // https://drafts.csswg.org/css-align/#propdef-align-self
-  // https://drafts.csswg.org/css-anchor-position-1/#valdef-justify-self-anchor-center
+  /// @grammar <'align-self'> = auto | <overflow-position>? [ normal | <self-position> ] | stretch | <baseline-position> | anchor-center
+  /// @see https://drafts.csswg.org/css-align/#propdef-align-self
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#valdef-justify-self-anchor-center
   struct AlignSelf
       : OneOf<keywords::Auto, AlignSelfPosition, keywords::Stretch, BaselinePosition, keywords::AnchorCenter>
   {

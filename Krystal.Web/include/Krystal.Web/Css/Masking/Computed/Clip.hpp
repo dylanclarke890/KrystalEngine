@@ -52,7 +52,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <clip-edge> = <length> | auto
+  /// @see https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
   struct ClipEdge : ValueOrKeyword<computed::Length<>, keywords::Auto>
   {
     using Base::Base;
@@ -74,7 +74,7 @@ namespace krys::web::css::computed
     }
   };
 
-  // <rect()> = rect( <clip-edge> , <clip-edge> , <clip-edge> , <clip-edge> )
+  /// @see https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
   struct ClipRect
   {
     FunctionNotation<KeywordId::Rect, CommaSeparated<RectEdges<ClipEdge>>> Value;
@@ -104,8 +104,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const ClipRect &) const noexcept = default;
   };
 
-  // <'clip'> = <rect()> | auto
-  // https://drafts.csswg.org/css-masking-1/#propdef-clip
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-clip
   struct Clip
   {
     Clip(keywords::Auto) noexcept

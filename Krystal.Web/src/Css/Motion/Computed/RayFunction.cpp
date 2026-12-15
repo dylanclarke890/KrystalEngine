@@ -47,8 +47,7 @@ namespace krys::web::css::traits
 
   void Serialise<computed::Ray>::operator()(StringBuilder &builder, const computed::Ray &value) noexcept
   {
-    // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
-    // https://drafts.csswg.org/motion-1/#ray-function
+    // @see https://drafts.csswg.org/motion-1/#ray-function
 
     css::Serialise(builder, value.Angle);
 

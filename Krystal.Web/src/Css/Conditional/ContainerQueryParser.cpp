@@ -116,7 +116,7 @@ namespace krys::web::css::cq
     return functionId == KeywordId::Style;
   }
 
-  // https://drafts.csswg.org/css-conditional-5/#typedef-style-range
+  /// @see https://drafts.csswg.org/css-conditional-5/#typedef-style-range
   Maybe<mq::StyleRange> ContainerQueryParser::ConsumeStyleRange(TokenRange &tokens,
                                                                 const ParserContext &context,
                                                                 State &state) noexcept
@@ -132,7 +132,7 @@ namespace krys::web::css::cq
              && (token.Delimiter() == U'<' || token.Delimiter() == U'>' || token.Delimiter() == U'=');
     };
 
-    // <style-range-value> = <custom-property-name> | <style-feature-value>
+    // @grammar <style-range-value> = <custom-property-name> | <style-feature-value>
     auto consumeValue = [&]() -> Maybe<mq::StyleRangeValue>
     {
       auto begin = tokens;

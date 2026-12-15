@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'overflow-anchor'> = none | auto
-  // https://drafts.csswg.org/css-scroll-anchoring-1/#propdef-overflow-anchor
+  /// @grammar <'overflow-anchor'> = none | auto
+  /// @see https://drafts.csswg.org/css-scroll-anchoring-1/#propdef-overflow-anchor
   struct OverflowAnchor : OneOf<keywords::None, keywords::Auto>
   {
     using OneOf::OneOf;

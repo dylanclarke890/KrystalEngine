@@ -14,8 +14,8 @@
 namespace krys::web::css::specified
 {
   /// @brief The default style (`decimal`) is left out.
-  // <counters()> = counters( <counter-name>, <string>, <counter-style>? )
-  // https://drafts.csswg.org/css-lists-3/#funcdef-counters
+  /// @grammar <counters()> = counters( <counter-name>, <string>, <counter-style>? )
+  /// @see https://drafts.csswg.org/css-lists-3/#funcdef-counters
   // FIXME: Hold symbols() once <counter-style> supports it.
   struct CountersFunction
       : Function<keywords::Counters,

@@ -6,7 +6,7 @@
 
 namespace krys::web::css::specified
 {
-  // <'symbols'> = <symbol>+
-  // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-symbols
+  /// @grammar <'symbols'> = <symbol>+
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-symbols
   using CounterStyleSymbols = SpaceSeparated<SmallList<CounterStyleSymbol, 0>>;
 }

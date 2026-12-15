@@ -41,10 +41,10 @@
 
 namespace krys::web::css::specified
 {
-  // <arc-command> = arc [to <position>] | [by <coordinate-pair>] of <length-percentage>{1,2}
-  //                     [<arc-sweep>? || <arc-size>? || [rotate <angle>]?]
-  // https://drafts.csswg.org/css-shapes-2/#typedef-shape-arc-command
-  // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
+  /// @grammar <arc-command> = arc [to <position>] | [by <coordinate-pair>] of <length-percentage>{1,2} [<arc-sweep>? || <arc-size>? || [rotate <angle>]?]
+  /// @see https://drafts.csswg.org/css-shapes-2/#typedef-shape-arc-command
+  // Modified by a CSSWG resolution.
+  // @see https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
   struct ArcCommand
   {
     using To = ToPosition;

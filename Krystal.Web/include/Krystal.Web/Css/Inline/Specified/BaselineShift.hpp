@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'baseline-shift'> = <length-percentage> | sub | super | top | center | bottom
-  // https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift
+  /// @grammar <'baseline-shift'> = <length-percentage> | sub | super | top | center | bottom
+  /// @see https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift
   // FIXME: Take `top`, `center` and `bottom`.
   struct BaselineShift : NumericVariant<LengthPercentage<>, keywords::Sub, keywords::Super>
   {

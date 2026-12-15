@@ -9,15 +9,14 @@
 namespace krys::web::css::specified
 {
   /// @brief The shortest keyword for the value: `inline flow-root` is `inline-block`.
-  // <'display'> = [ <display-outside> || <display-inside> ] | <display-listitem> | <display-internal> |
-  //               <display-box> | <display-legacy>
-  // https://drafts.csswg.org/css-display-4/#propdef-display
+  /// @grammar <'display'> = [ <display-outside> || <display-inside> ] | <display-listitem> | <display-internal> | <display-box> | <display-legacy>
+  /// @see https://drafts.csswg.org/css-display-4/#propdef-display
   // `grid-lanes` and `inline-grid-lanes` are css-grid-3's.
-  // https://drafts.csswg.org/css-grid-3/#grid-lanes-containers
+  /// @see https://drafts.csswg.org/css-grid-3/#grid-lanes-containers
   // FIXME: Take `run-in`, `ruby-base-container` and `ruby-text-container`, and the full <display-listitem>
   // syntax once layout supports it; and let authors use the ruby values, which only the UA sheet can.
   // FIXME: Take MathML Core's `math` <display-inside> (`inline math`, `block math`).
-  // https://w3c.github.io/mathml-core/#new-display-math-value
+  /// @see https://w3c.github.io/mathml-core/#new-display-math-value
   struct Display
       : OneOf<keywords::Contents, keywords::None, keywords::TableCaption, keywords::TableCell,
               keywords::TableColumnGroup, keywords::TableColumn, keywords::TableHeaderGroup,

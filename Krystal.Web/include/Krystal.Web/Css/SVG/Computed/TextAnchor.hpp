@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief How a run of text is aligned to its start position.
-  // <'text-anchor'> = start | middle | end
-  // https://svgwg.org/svg2-draft/text.html#TextAnchorProperty
+  /// @see https://svgwg.org/svg2-draft/text.html#TextAnchorProperty
   enum class TextAnchor : uint8
   {
     Start,

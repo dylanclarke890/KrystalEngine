@@ -32,8 +32,8 @@
 namespace krys::web::css::specified
 {
   /// @brief An edge and the offset from it, such as `left 10px`: the horizontal half of `<position-four>`.
-  // [ left | right | x-start | x-end ] <length-percentage>
-  // https://drafts.csswg.org/css-values-5/#typedef-position-four
+  /// @grammar [ left | right | x-start | x-end ] <length-percentage>
+  /// @see https://drafts.csswg.org/css-values-5/#typedef-position-four
   struct FourComponentPositionHorizontal
       : Sequence<OneOf<keywords::Left, keywords::Right, keywords::XStart, keywords::XEnd>, LengthPercentage<>>
   {

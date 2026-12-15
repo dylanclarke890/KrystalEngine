@@ -31,8 +31,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether a password field may offer to reveal its contents.
-  // <'input-security'> = auto | none
-  // https://drafts.csswg.org/css-forms-1/#propdef-input-security
+  /// @see https://drafts.csswg.org/css-forms-1/#propdef-input-security
   enum class InputSecurity : bool
   {
     Auto,

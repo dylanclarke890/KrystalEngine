@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'flex-basis'> = content | <'width'>
-  // https://drafts.csswg.org/css-flexbox-1/#propdef-flex-basis
+  /// @grammar <'flex-basis'> = content | <'width'>
+  /// @see https://drafts.csswg.org/css-flexbox-1/#propdef-flex-basis
   // FIXME: Take what <'width'> lacks, as PreferredSize notes: contain, fit-content() and calc-size().
   struct FlexBasis
       : NumericVariant<LengthPercentage<NonNegative>, keywords::Content, keywords::Auto, keywords::MinContent,

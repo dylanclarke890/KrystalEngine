@@ -234,13 +234,13 @@ namespace krys::web::css
     CounterStyleDescriptors descriptors {
       .Name = krys::move(name),
       .System = CounterStyleSystem::Symbolic,
-      // https://www.w3.org/TR/css-counter-styles-3/#counter-style-suffix
+      // @see https://www.w3.org/TR/css-counter-styles-3/#counter-style-suffix
       // ("." full stop followed by a space)
       .Suffix = {false, u8". "},
       .FallbackName = CounterStyleName(u8"decimal"sv),
       .SpeakAs = CounterStyleSpeakAs::Auto,
       .ExtendsName = CounterStyleName(u8"decimal"sv),
-      // https://www.w3.org/TR/css-counter-styles-3/#first-symbol-value
+      // @see https://www.w3.org/TR/css-counter-styles-3/#first-symbol-value
       .FixedSystemFirstSymbolValue = 1,
     };
     if (specified.System)

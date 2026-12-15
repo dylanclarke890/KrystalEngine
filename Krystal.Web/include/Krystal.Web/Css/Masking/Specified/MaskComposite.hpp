@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <compositing-operator> = add | subtract | intersect | exclude
-  // https://drafts.csswg.org/css-masking-1/#typedef-compositing-operator
+  /// @grammar <compositing-operator> = add | subtract | intersect | exclude
+  /// @see https://drafts.csswg.org/css-masking-1/#typedef-compositing-operator
   struct MaskComposite : OneOf<keywords::Add, keywords::Subtract, keywords::Intersect, keywords::Exclude>
   {
     using OneOf::OneOf;

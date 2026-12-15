@@ -36,7 +36,7 @@ namespace krys::web::css::traits
 {
   void Serialise<specified::Xywh>::operator()(StringBuilder &builder, const specified::Xywh &value) noexcept
   {
-    // <xywh()> = xywh( <length-percentage>{2} <length-percentage [0,∞]>{2} [ round <'border-radius'> ]? )
+    // @grammar <xywh()> = xywh( <length-percentage>{2} <length-percentage [0,∞]>{2} [ round <'border-radius'> ]? )
 
     css::Serialise(builder, value.Location);
     builder.Append(u8" ");

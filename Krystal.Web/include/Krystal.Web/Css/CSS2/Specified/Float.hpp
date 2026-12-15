@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'float'> = none | left | right | inline-start | inline-end
-  // https://drafts.csswg.org/css-logical-1/#float-clear
+  /// @grammar <'float'> = none | left | right | inline-start | inline-end
+  /// @see https://drafts.csswg.org/css-logical-1/#float-clear
   struct Float
       : OneOf<keywords::None, keywords::Left, keywords::Right, keywords::InlineStart, keywords::InlineEnd>
   {

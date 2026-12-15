@@ -36,7 +36,7 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief Parses the `flex` shorthand into its longhands.
-    // https://drafts.csswg.org/css-flexbox-1/#propdef-flex
+    /// @see https://drafts.csswg.org/css-flexbox-1/#propdef-flex
     KRYS_NODISCARD bool ConsumeFlexShorthand(TokenRange &tokens, PropertyParserState &state,
                                              const PropertyShorthand &shorthand,
                                              ShorthandResult &result) noexcept;

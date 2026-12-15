@@ -40,8 +40,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // text-decoration-line = none | [ underline || overline || line-through || blink ] | spelling-error |
-  // grammar-error https://www.w3.org/TR/css-text-decor-4/#text-decoration-line-property
+  // @see https://www.w3.org/TR/css-text-decor-4/#text-decoration-line-property
 
   // We are representing TextDecorationLine in 5 bits.
   // 1 bit is used for defining the Type (SingleValue or Flags)

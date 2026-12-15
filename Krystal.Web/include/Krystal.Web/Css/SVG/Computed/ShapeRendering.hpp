@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Which trade-off to make when rendering shapes.
-  // <'shape-rendering'> = auto | optimizeSpeed | crispEdges | geometricPrecision
-  // https://svgwg.org/svg2-draft/painting.html#ShapeRenderingProperty
+  /// @see https://svgwg.org/svg2-draft/painting.html#ShapeRenderingProperty
   enum class ShapeRendering : uint8
   {
     Auto,

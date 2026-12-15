@@ -7,8 +7,8 @@
 namespace krys::web::css::specified
 {
   /// @brief An item of `position-try-fallbacks`.
-  // [ <dashed-ident> || <try-tactic> ] | <position-area>, an entry of <'position-try-fallbacks'>
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
+  /// @grammar [ <dashed-ident> || <try-tactic> ] | <position-area>, an entry of <'position-try-fallbacks'>
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
   struct PositionTryFallback : OneOf<TryRuleAndTactic, PositionAreaValue>
   {
     using OneOf::OneOf;

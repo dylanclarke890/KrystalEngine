@@ -5,7 +5,7 @@
 
 namespace krys::web::css::specified
 {
-  // <contextual-alt-values> = [ contextual | no-contextual ]
+  /// @grammar <contextual-alt-values> = [ contextual | no-contextual ]
   struct ContextualAltValues : OneOf<keywords::Contextual, keywords::NoContextual>
   {
     using OneOf::OneOf;

@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'line-fit-edge'> = leading | <text-edge>
-  // https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge
+  /// @grammar <'line-fit-edge'> = leading | <text-edge>
+  /// @see https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge
   struct LineFitEdge : OneOf<keywords::Leading, TextEdge>
   {
     using OneOf::OneOf;

@@ -28,7 +28,6 @@
 
 namespace krys::web::css::computed
 {
-  // <'object-position'> = <position>
-  // https://www.w3.org/TR/css-images-3/#the-object-position
+  /// @see https://www.w3.org/TR/css-images-3/#the-object-position
   using ObjectPosition = computed::Position;
 }

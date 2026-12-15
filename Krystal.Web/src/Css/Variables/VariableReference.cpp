@@ -96,7 +96,7 @@ namespace krys::web::css
         builder.State().GetDocument().StyleScope().GetCustomPropertyRegistry().Get(variableName);
       if (registered && !registered->Syntax.IsUniversal())
       {
-        // https://drafts.css-houdini.org/css-properties-values-api/#fallbacks-in-var-references
+        // @see https://drafts.css-houdini.org/css-properties-values-api/#fallbacks-in-var-references
         // The fallback value must match the syntax definition of the custom property being referenced,
         // otherwise the declaration is invalid at computed-value time
         if (!tokens || !IsValidCustomPropertyValue(registered->Syntax, TokenRange(*tokens), Context()))

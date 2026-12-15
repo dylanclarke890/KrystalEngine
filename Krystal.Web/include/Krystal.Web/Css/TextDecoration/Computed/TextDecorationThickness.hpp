@@ -38,8 +38,7 @@ namespace krys::web::css::computed
 {
   using TextDecorationThicknessLength = computed::LengthPercentage<All>;
 
-  // <'text-decoration-thickness'> = auto | from-font | <length-percentage>
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-thickness
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-thickness
   struct TextDecorationThickness
   {
     TextDecorationThickness(keywords::Auto keyword) noexcept : _value {keyword}

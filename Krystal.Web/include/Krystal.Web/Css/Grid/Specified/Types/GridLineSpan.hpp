@@ -14,8 +14,8 @@ namespace krys::web::css::specified
 {
   /// @brief A number of lines to span (left out when it's 1 and there's a name), of those with the name if
   /// there is one. One of them is set.
-  // span && [ <integer [1,∞]> || <custom-ident> ]
-  // https://drafts.csswg.org/css-grid-2/#typedef-grid-row-start-grid-line
+  /// @grammar span && [ <integer [1,∞]> || <custom-ident> ]
+  /// @see https://drafts.csswg.org/css-grid-2/#typedef-grid-row-start-grid-line
   struct GridLineSpan
   {
     keywords::Span Span;

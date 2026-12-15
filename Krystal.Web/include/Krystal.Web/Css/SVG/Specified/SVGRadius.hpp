@@ -5,7 +5,7 @@
 
 namespace krys::web::css::specified
 {
-  // <'r'> = <length-percentage [0,∞]>
-  // https://svgwg.org/svg2-draft/geometry.html#R
+  /// @grammar <'r'> = <length-percentage [0,∞]>
+  /// @see https://svgwg.org/svg2-draft/geometry.html#R
   using SVGRadius = LengthPercentage<NonNegative>;
 }

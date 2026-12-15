@@ -12,8 +12,8 @@
 namespace krys::web::css::specified
 {
   /// @brief Also `mask-border-repeat`'s value: the horizontal rule, then the vertical one.
-  // <'border-image-repeat'> = [ stretch | repeat | round | space ]{1,2}
-  // https://drafts.csswg.org/css-borders-4/#propdef-border-image-repeat
+  /// @grammar <'border-image-repeat'> = [ stretch | repeat | round | space ]{1,2}
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-image-repeat
   struct BorderImageRepeat
   {
     SpaceSeparated<Coalescing<WidthAndHeight<BorderImageRepeatRule>>> Values;

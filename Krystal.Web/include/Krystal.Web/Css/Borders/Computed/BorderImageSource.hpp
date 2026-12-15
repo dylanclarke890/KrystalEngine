@@ -35,8 +35,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'border-image-source'> = none | <image>
-  // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-source
+  /// @see https://drafts.csswg.org/css-backgrounds/#propdef-border-image-source
   struct BorderImageSource
   {
     BorderImageSource(keywords::None) noexcept

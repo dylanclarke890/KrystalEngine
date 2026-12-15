@@ -393,7 +393,7 @@ namespace krys::web::css::parse_property
     ConsumeAngularColorStopList(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // NOTE: Angular color stops accept unitless zero values.
-    // https://drafts.csswg.org/css-images-4/#typedef-color-stop-angle
+    // @see https://drafts.csswg.org/css-images-4/#typedef-color-stop-angle
 
     return ConsumeColorStopList<specified::GradientAngularColorStop>(
       tokens, state, [&](TokenRange &tokens)
@@ -492,11 +492,8 @@ namespace krys::web::css::traits
                                                  const NumberParsingOptions &) noexcept
   {
     auto copy = tokens;
-    // <side-or-corner> = [left | right] || [top | bottom]
-    // linear-gradient() = linear-gradient(
-    //   [ <angle> | to <side-or-corner> ]? || <color-interpolation-method>,
-    //   <color-stop-list>
-    // )
+    // @grammar <side-or-corner> = [left | right] || [top | bottom]
+    // @grammar linear-gradient() = linear-gradient( [ <angle> | to <side-or-corner> ]? || <color-interpolation-method>, <color-stop-list> )
 
     using GradientLine = specified::LinearGradient::GradientLineType;
 
@@ -530,7 +527,7 @@ namespace krys::web::css::traits
     Maybe<GradientLine> gradientLine;
 
     // NOTE: Linear gradient <angle> specifiers accept unitless zero values.
-    // https://drafts.csswg.org/css-images-4/#typedef-linear-gradient-syntax
+    // @see https://drafts.csswg.org/css-images-4/#typedef-linear-gradient-syntax
 
     if (auto angle = css::Parse<specified::Angle<>>(copy, state, {.AllowUnitlessZeroAngle = true}))
     {
@@ -585,10 +582,7 @@ namespace krys::web::css::traits
                                                  const NumberParsingOptions &) noexcept
   {
     auto copy = tokens;
-    // radial-gradient() = radial-gradient(
-    //   [[ <ending-shape> || <size> ]? [ at <position> ]? ] || <color-interpolation-method>,
-    //   <color-stop-list>
-    // )
+    // @grammar radial-gradient() = radial-gradient( [[ <ending-shape> || <size> ]? [ at <position> ]? ] || <color-interpolation-method>, <color-stop-list> )
 
     const auto defaultExtent = specified::RadialGradient::Extent::FarthestCorner;
 
@@ -849,10 +843,7 @@ namespace krys::web::css::traits
                                                 const NumberParsingOptions &) noexcept
   {
     auto copy = tokens;
-    // conic-gradient() = conic-gradient(
-    //   [ [ from <angle> ]? [ at <position> ]? ] || <color-interpolation-method>,
-    //   <angular-color-stop-list>
-    // )
+    // @grammar conic-gradient() = conic-gradient( [ [ from <angle> ]? [ at <position> ]? ] || <color-interpolation-method>, <angular-color-stop-list> )
 
     Maybe<ColourInterpolationMethod> colorInterpolationMethod;
 
@@ -866,7 +857,7 @@ namespace krys::web::css::traits
     }
 
     // NOTE: Conic gradient <angle> specifiers accept unitless zero values.
-    // https://drafts.csswg.org/css-images-4/#typedef-conic-gradient-syntax
+    // @see https://drafts.csswg.org/css-images-4/#typedef-conic-gradient-syntax
 
     Maybe<specified::Angle<>> angle;
     if (parse_property::ConsumeIdent<KeywordId::From>(copy))

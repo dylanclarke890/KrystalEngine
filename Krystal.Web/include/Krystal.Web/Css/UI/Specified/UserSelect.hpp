@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'user-select'> = auto | text | none | contain | all
-  // https://drafts.csswg.org/css-ui-4/#propdef-user-select
+  /// @grammar <'user-select'> = auto | text | none | contain | all
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-user-select
   // FIXME: Support contain.
   struct UserSelect : OneOf<keywords::Auto, keywords::Text, keywords::None, keywords::All>
   {

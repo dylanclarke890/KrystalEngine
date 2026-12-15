@@ -38,8 +38,7 @@ namespace krys::web
 namespace krys::web::css::computed
 {
   /// @brief Whether a box is drawn: `collapse` also removes table rows, columns and their groups from layout.
-  // <'visibility'> = visible | hidden | collapse
-  // https://drafts.csswg.org/css-display-4/#propdef-visibility
+  /// @see https://drafts.csswg.org/css-display-4/#propdef-visibility
   enum class Visibility : uint8
   {
     Visible,
@@ -65,7 +64,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   /// @brief Visible everywhere between the ends if either is `visible`, and discrete otherwise.
-  // https://drafts.csswg.org/web-animations-1/#animating-visibility
+  /// @see https://drafts.csswg.org/web-animations-1/#animating-visibility
   template <>
   struct Blend<computed::Visibility>
   {

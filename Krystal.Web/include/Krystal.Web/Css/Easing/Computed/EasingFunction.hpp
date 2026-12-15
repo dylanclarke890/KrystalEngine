@@ -52,8 +52,7 @@ namespace krys::web::css::computed
     EaseInOut,
   };
 
-  // <easing-function> = linear | <cubic-bezier-easing-function> | <step-easing-function>
-  // https://www.w3.org/TR/css-easing-1/#typedef-easing-function
+  /// @see https://www.w3.org/TR/css-easing-1/#typedef-easing-function
   struct EasingFunction
   {
     TimingFunction Value;

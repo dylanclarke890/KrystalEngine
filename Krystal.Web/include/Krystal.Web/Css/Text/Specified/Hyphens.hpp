@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'hyphens'> = none | manual | auto
-  // https://drafts.csswg.org/css-text-3/#propdef-hyphens
+  /// @grammar <'hyphens'> = none | manual | auto
+  /// @see https://drafts.csswg.org/css-text-3/#propdef-hyphens
   struct Hyphens : OneOf<keywords::None, keywords::Manual, keywords::Auto>
   {
     using OneOf::OneOf;

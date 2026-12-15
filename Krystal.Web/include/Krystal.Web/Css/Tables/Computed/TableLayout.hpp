@@ -5,8 +5,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether a table sizes its columns from all its cells (`auto`) or from its first row (`fixed`).
-  // <'table-layout'> = auto | fixed
-  // https://drafts.csswg.org/css-tables-3/#propdef-table-layout
+  /// @see https://drafts.csswg.org/css-tables-3/#propdef-table-layout
   enum class TableLayout : bool
   {
     Auto,

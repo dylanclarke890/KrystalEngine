@@ -5,7 +5,7 @@
 
 namespace krys::web::css::specified
 {
-  // <numeric-fraction-values> = [ diagonal-fractions | stacked-fractions ]
+  /// @grammar <numeric-fraction-values> = [ diagonal-fractions | stacked-fractions ]
   struct NumericFractionValues : OneOf<keywords::DiagonalFractions, keywords::StackedFractions>
   {
     using OneOf::OneOf;

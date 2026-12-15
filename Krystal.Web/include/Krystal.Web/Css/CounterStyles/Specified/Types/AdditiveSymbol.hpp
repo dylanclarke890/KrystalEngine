@@ -8,8 +8,8 @@
 namespace krys::web::css::specified
 {
   /// @brief Serialised weight first.
-  // <integer [0,∞]> && <symbol>
-  // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-additive-symbols
+  /// @grammar <integer [0,∞]> && <symbol>
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-additive-symbols
   struct AdditiveSymbol : AllOf<Integer<NonNegative>, CounterStyleSymbol>
   {
     using AllOf::AllOf;

@@ -7,7 +7,7 @@ namespace krys::web::css::specified
 {
   /// @brief An item of `mask-clip`.
   // FIXME: Support the other boxes of <coord-box>.
-  // https://drafts.csswg.org/css-masking-1/#propdef-mask-clip
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-mask-clip
   struct MaskClip : OneOf<keywords::BorderBox, keywords::PaddingBox, keywords::ContentBox, keywords::NoClip>
   {
     using OneOf::OneOf;

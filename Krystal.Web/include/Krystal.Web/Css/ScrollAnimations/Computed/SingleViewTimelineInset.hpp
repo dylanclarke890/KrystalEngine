@@ -45,7 +45,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <single-view-timeline-inset> = [ [ auto | <length-percentage> ]{1,2} ]
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset
   struct SingleViewTimelineInset
   {
     struct Length : computed::LengthPercentageOrKeyword<All, keywords::Auto>

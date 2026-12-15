@@ -39,8 +39,8 @@
 
 namespace krys::web::css::specified
 {
-  // <ellipse()> = ellipse( <radial-size>? [ at <position> ]? )
-  // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-ellipse
+  /// @grammar <ellipse()> = ellipse( <radial-size>? [ at <position> ]? )
+  /// @see https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-ellipse
   struct Ellipse
   {
     using Extent = RadialExtent;

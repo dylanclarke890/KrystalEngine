@@ -38,7 +38,7 @@ namespace krys::web::css::parse_property
 {
   KRYS_NODISCARD static bool IsPredefinedCounterStyle(KeywordId keywordId) noexcept
   {
-    // https://drafts.csswg.org/css-counter-styles-3/#predefined-counters
+    // @see https://drafts.csswg.org/css-counter-styles-3/#predefined-counters
 
     return keywordId >= KeywordId::Disc && keywordId <= KeywordId::EthiopicNumeric;
   }
@@ -46,7 +46,7 @@ namespace krys::web::css::parse_property
   Maybe<CustomIdentifier> ConsumeCounterStyleName(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <counter-style-name> is a <custom-ident> that is not an ASCII case-insensitive match for "none".
-    // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style-name
+    // @see https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style-name
 
     auto keywordId = tokens.Peek().KeywordId();
     Maybe<CustomIdentifier> name = Parse<CustomIdentifierExcluding<keywords::None>>(tokens, state);
@@ -64,8 +64,8 @@ namespace krys::web::css::parse_property
 
   Maybe<CustomIdentifier> ConsumeCounterStyle(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <counter-style> = <counter-style-name> | <symbols()>
-    // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style
+    // @grammar <counter-style> = <counter-style-name> | <symbols()>
+    // @see https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style
 
     // FIXME: Implement support for `symbols()`.
     return ConsumeCounterStyleName(tokens, state);
@@ -77,7 +77,7 @@ namespace krys::web::css::parse_property
     // ASCII case-insensitive match for "decimal", "disc", "square", "circle", "disclosure-open" and
     // "disclosure-closed". No <counter-style-name>, prelude or not, may be an ASCII case-insensitive
     // match for "none".
-    // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style-name
+    // @see https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style-name
 
     auto &nameToken = prelude.ConsumeIncludingWhitespace();
     if (!prelude.IsAtEnd())

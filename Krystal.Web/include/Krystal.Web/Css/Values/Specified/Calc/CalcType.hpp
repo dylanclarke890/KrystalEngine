@@ -267,7 +267,7 @@ namespace krys::web::css::specified::calc
 
     constexpr void ApplyPercentHint(calc::PercentHint hint) noexcept
     {
-      // https://drafts.css-houdini.org/css-typed-om-1/#apply-the-percent-hint
+      // @see https://drafts.css-houdini.org/css-typed-om-1/#apply-the-percent-hint
 
       // 1. If type doesn’t contain `hint`, set type[hint] to 0.
       //    No work required as we represent "doesn't contain" as `0`.

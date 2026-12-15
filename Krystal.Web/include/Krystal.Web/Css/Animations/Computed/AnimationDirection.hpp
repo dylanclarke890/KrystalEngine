@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Which way an animation runs on each iteration.
-  // <single-animation-direction> = normal | reverse | alternate | alternate-reverse
-  // https://drafts.csswg.org/css-animations-1/#propdef-animation-direction
+  /// @see https://drafts.csswg.org/css-animations-1/#propdef-animation-direction
   enum class AnimationDirection : uint8
   {
     Normal,

@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'math-shift'> = normal | compact
-  // https://w3c.github.io/mathml-core/#propdef-math-shift
+  /// @grammar <'math-shift'> = normal | compact
+  /// @see https://w3c.github.io/mathml-core/#propdef-math-shift
   struct MathShift : OneOf<keywords::Normal, keywords::Compact>
   {
     using OneOf::OneOf;

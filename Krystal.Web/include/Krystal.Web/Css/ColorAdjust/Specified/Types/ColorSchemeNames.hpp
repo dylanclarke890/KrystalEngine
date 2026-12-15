@@ -39,8 +39,8 @@ namespace krys::web::css::specified
 {
   /// @brief The names of the colour schemes an element supports, most preferred first, and whether it
   /// forbids the user agent from overriding them.
-  // [ light | dark | <custom-ident> ]+ && only?
-  // https://drafts.csswg.org/css-color-adjust-1/#propdef-color-scheme
+  /// @grammar [ light | dark | <custom-ident> ]+ && only?
+  /// @see https://drafts.csswg.org/css-color-adjust-1/#propdef-color-scheme
   struct ColorSchemeNames : AllOf<SpaceSeparated<SmallList<ColorSchemeName, 0>>, Maybe<keywords::Only>>
   {
     using AllOf::AllOf;

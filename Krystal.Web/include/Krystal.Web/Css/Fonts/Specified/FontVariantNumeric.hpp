@@ -15,9 +15,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'font-variant-numeric'> = normal | [ <numeric-figure-values> || <numeric-spacing-values> ||
-  // <numeric-fraction-values> || ordinal || slashed-zero ]
-  // https://drafts.csswg.org/css-fonts-4/#font-variant-numeric-prop
+  /// @grammar <'font-variant-numeric'> = normal | [ <numeric-figure-values> || <numeric-spacing-values> || <numeric-fraction-values> || ordinal || slashed-zero ]
+  /// @see https://drafts.csswg.org/css-fonts-4/#font-variant-numeric-prop
   struct FontVariantNumeric : OneOf<keywords::Normal, FontVariantNumericKeywords>
   {
     using OneOf::OneOf;

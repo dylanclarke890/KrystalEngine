@@ -8,11 +8,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'transform-origin'> = [ left | center | right | top | bottom | <length-percentage> ]
-  //                      | [ left | center | right | <length-percentage> ]
-  //                        [ top | center | bottom | <length-percentage> ] <length>?
-  //                      | [ [ center | left | right ] && [ center | top | bottom ] ] <length>?
-  // https://drafts.csswg.org/css-transforms-1/#propdef-transform-origin
+  /// @grammar <'transform-origin'> = [ left | center | right | top | bottom | <length-percentage> ] | [ left | center | right | <length-percentage> ] [ top | center | bottom | <length-percentage> ] <length>? | [ [ center | left | right ] && [ center | top | bottom ] ] <length>?
+  /// @see https://drafts.csswg.org/css-transforms-1/#propdef-transform-origin
   /// @brief A position of one or two values, and the depth when it's given.
   struct TransformOrigin : Sequence<PositionTwo, Maybe<Length<>>>
   {

@@ -11,8 +11,8 @@
 namespace krys::web::css::specified
 {
   /// @brief An image is held on the heap: it would make every symbol many times bigger, and is rare.
-  // <symbol> = <string> | <image> | <custom-ident>
-  // https://drafts.csswg.org/css-counter-styles-3/#typedef-symbol
+  /// @grammar <symbol> = <string> | <image> | <custom-ident>
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#typedef-symbol
   // FIXME: Take any <image>; this takes only url() and generated images.
   struct CounterStyleSymbol : OneOf<CSSOMStringAtom, Indirect<Image>, CustomIdentifier>
   {

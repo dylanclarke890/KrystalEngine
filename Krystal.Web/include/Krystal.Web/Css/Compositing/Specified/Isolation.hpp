@@ -5,9 +5,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'isolation'> = <isolation-mode>
-  // <isolation-mode> = auto | isolate
-  // https://drafts.csswg.org/compositing-2/#propdef-isolation
+  /// @grammar <'isolation'> = <isolation-mode>
+  /// @grammar <isolation-mode> = auto | isolate
+  /// @see https://drafts.csswg.org/compositing-2/#propdef-isolation
   struct Isolation : OneOf<keywords::Auto, keywords::Isolate>
   {
     using OneOf::OneOf;

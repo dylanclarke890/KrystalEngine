@@ -327,7 +327,7 @@ namespace krys::web::css::traits
     css::Serialise(builder, css::ToSpecified<specified::Filter>(value, style));
   }
 
-  // https://drafts.csswg.org/filter-effects-1/#interpolation-of-filters
+  /// @see https://drafts.csswg.org/filter-effects-1/#interpolation-of-filters
   bool Blend<computed::Filter>::CanBlend(const computed::Filter &from, const computed::Filter &to,
                                          const BlendingContext &context) noexcept
   {

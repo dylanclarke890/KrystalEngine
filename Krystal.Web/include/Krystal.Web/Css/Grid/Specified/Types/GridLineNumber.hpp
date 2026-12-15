@@ -12,8 +12,8 @@
 namespace krys::web::css::specified
 {
   /// @brief A numbered line, of those with the name if there is one. The number is never known to be zero.
-  // [ <integer [-∞,-1]> | <integer [1,∞]> ] && <custom-ident>?
-  // https://drafts.csswg.org/css-grid-2/#typedef-grid-row-start-grid-line
+  /// @grammar [ <integer [-∞,-1]> | <integer [1,∞]> ] && <custom-ident>?
+  /// @see https://drafts.csswg.org/css-grid-2/#typedef-grid-row-start-grid-line
   struct GridLineNumber
   {
     Integer<> Number;

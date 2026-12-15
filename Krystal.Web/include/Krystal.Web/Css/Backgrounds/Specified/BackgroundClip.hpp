@@ -7,8 +7,8 @@
 namespace krys::web::css::specified
 {
   /// @brief An item of `background-clip`.
-  // <bg-clip> = <visual-box> | [ border-area || text ]
-  // https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-clip
+  /// @grammar <bg-clip> = <visual-box> | [ border-area || text ]
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-clip
   struct BackgroundClip : OneOf<VisualBox, BorderAreaOrText>
   {
     using OneOf::OneOf;

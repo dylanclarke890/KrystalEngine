@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether a line may break inside a word that would otherwise overflow.
-  // <'overflow-wrap'> = normal | break-word | anywhere
-  // https://drafts.csswg.org/css-text-3/#propdef-overflow-wrap
+  /// @see https://drafts.csswg.org/css-text-3/#propdef-overflow-wrap
   enum class OverflowWrap : uint8
   {
     Normal,

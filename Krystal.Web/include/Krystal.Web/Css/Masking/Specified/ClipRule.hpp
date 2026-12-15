@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'clip-rule'> = nonzero | evenodd
-  // https://drafts.csswg.org/css-masking-1/#propdef-clip-rule
+  /// @grammar <'clip-rule'> = nonzero | evenodd
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-clip-rule
   struct ClipRule : OneOf<keywords::Nonzero, keywords::Evenodd>
   {
     using OneOf::OneOf;

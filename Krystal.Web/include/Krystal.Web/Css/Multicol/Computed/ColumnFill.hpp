@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether a multi-column container balances content across its columns.
-  // <'column-fill'> = auto | balance | balance-all
-  // https://drafts.csswg.org/css-multicol-1/#propdef-column-fill
+  /// @see https://drafts.csswg.org/css-multicol-1/#propdef-column-fill
   enum class ColumnFill : bool
   {
     Balance,

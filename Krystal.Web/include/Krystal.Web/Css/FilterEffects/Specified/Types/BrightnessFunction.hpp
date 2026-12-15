@@ -30,8 +30,8 @@
 
 namespace krys::web::css::specified
 {
-  // brightness() = brightness( [ <number [0,∞]> | <percentage [0,∞]> ]? )
-  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-brightness
+  /// @grammar brightness() = brightness( [ <number [0,∞]> | <percentage [0,∞]> ]? )
+  /// @see https://drafts.csswg.org/filter-effects-1/#funcdef-filter-brightness
   struct BrightnessFunction : Function<keywords::Brightness, Markable<NumberOrPercentage<NonNegative>>>
   {
   };

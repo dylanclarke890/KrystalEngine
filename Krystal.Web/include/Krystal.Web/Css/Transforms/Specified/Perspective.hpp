@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'perspective'> = none | <length [0,∞]>
-  // https://drafts.csswg.org/css-transforms-2/#propdef-perspective
+  /// @grammar <'perspective'> = none | <length [0,∞]>
+  /// @see https://drafts.csswg.org/css-transforms-2/#propdef-perspective
   struct Perspective : NumericVariant<Length<NonNegative>, keywords::None>
   {
     using NumericVariant::NumericVariant;

@@ -52,8 +52,7 @@ namespace krys::web::css::used
 
 namespace krys::web::css::computed
 {
-  // <'position-area'> = none | <position-area>
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-area
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-area
 
   // A non-`none` position-area is formed by two spans of opposite axes, that uniquely determine
   // the area of the containing block.

@@ -32,9 +32,8 @@
 
 namespace krys::web::css::computed
 {
-  // <'font-palette'> = normal | light | dark | <palette-identifier> | <palette-mix()>
   // FIXME: <palette-mix()> is not yet supported.
-  // https://drafts.csswg.org/css-fonts/#propdef-font-palette
+  /// @see https://drafts.csswg.org/css-fonts/#propdef-font-palette
   struct FontPalette
   {
     FontPalette(keywords::Normal) noexcept : _platform {web::FontPalette::Type::Normal, null}

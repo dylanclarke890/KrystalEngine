@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'font-optical-sizing'> = auto | none
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-optical-sizing
+  /// @grammar <'font-optical-sizing'> = auto | none
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-optical-sizing
   struct FontOpticalSizing : OneOf<keywords::Auto, keywords::None>
   {
     using OneOf::OneOf;

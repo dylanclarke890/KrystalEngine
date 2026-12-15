@@ -45,7 +45,7 @@ namespace krys::web::css::traits
       return specified::TextEdge {krys::move(*over), null};
     }
 
-    // https://drafts.csswg.org/css-inline-3/#text-edges
+    // @see https://drafts.csswg.org/css-inline-3/#text-edges
     // "If only one value is specified, both edges are assigned that same keyword if possible; else text is
     // assumed as the missing value."
     auto overKeyword = krys::SwitchOn(*over, [](auto keyword) { return keyword.Value; });

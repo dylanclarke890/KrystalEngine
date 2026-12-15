@@ -53,7 +53,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::computed
 {
   /// @brief A `<quote>` in `content`.
-  // https://drafts.csswg.org/css-content-3/#typedef-quote
+  /// @see https://drafts.csswg.org/css-content-3/#typedef-quote
   enum class QuoteType : uint8
   {
     OpenQuote,
@@ -72,25 +72,8 @@ namespace krys::web::css::computed
     });
   }
 
-  // <leader()>            = leader( <leader-type> )
-  // <target>              = <target-counter()> | <target-counters()> | <target-text()>
-  // <counter>             = <counter()> | <counters()>
-  // <quote>               = open-quote | close-quote | no-open-quote | no-close-quote
-  // <content-replacement> = <image>
-  // <content-list>        = [ <string> | contents | <image> | <counter> | <quote> | <target> | <leader()> ]+
-  // <alt-content>         = [ <string> | <counter> ]+
-
-  // <'content'>           = normal | none | [ <content-replacement> | <content-list> ] [/ <alt-content> ]?
-  // https://www.w3.org/TR/css-content-3/#propdef-content
-
-  // MISSING from <content-list>:
-  //    contents
-  //    <leader()>
-  //    <target>
-
-  // MISSING from <alt-content>:
-  //   <counter>
-
+  // FIXME: Support contents, <leader()> and <target> in <content-list>, and <counter> in <alt-content>.
+  /// @see https://www.w3.org/TR/css-content-3/#propdef-content
   struct Content
   {
     struct Text

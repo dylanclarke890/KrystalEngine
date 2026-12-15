@@ -62,7 +62,7 @@ namespace krys::web
 
   void CSSMathMin::Serialise(StringBuilder &builder, EnumSet<SerialisationArguments> arguments) const noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#calc-serialization
+    // @see https://drafts.css-houdini.org/css-typed-om/#calc-serialization
     if (!arguments.contains(SerialisationArguments::WithoutParentheses))
     {
       builder.Append(u8"min(");
@@ -85,7 +85,7 @@ namespace krys::web
 
   auto CSSMathMin::ToSumValue() const noexcept -> Maybe<SumValue>
   {
-    // https://drafts.css-houdini.org/css-typed-om/#create-a-sum-value
+    // @see https://drafts.css-houdini.org/css-typed-om/#create-a-sum-value
     const auto &valuesArray = _values->Array();
     Maybe<SumValue> currentMax = valuesArray[0]->ToSumValue();
     if (!currentMax || currentMax->size() != 1)

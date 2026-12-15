@@ -46,8 +46,7 @@ namespace krys::web::css::computed
     Generic,
   };
 
-  // <single-font-family> = [ <family-name> | <generic-family> ]
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-family
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-family
   struct SingleFontFamily
   {
     CSSOMStringAtom Value;
@@ -95,8 +94,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const SingleFontFamily &) const noexcept = default;
   };
 
-  // <'font-family'> = [ <family-name> | <generic-family> ]#
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-family
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-family
   struct FontFamily
   {
   private:

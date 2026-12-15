@@ -40,7 +40,7 @@ namespace krys::web::css
 {
   void SerialisePath(StringBuilder &builder, bool isEvenOdd, const SVGPathByteStream &data) noexcept
   {
-    // <path()> = path( <'fill-rule'>? , <string> )
+    // @grammar <path()> = path( <'fill-rule'>? , <string> )
 
     if (isEvenOdd)
     {

@@ -62,8 +62,7 @@ namespace krys::web::css::computed
     }
   };
 
-  // <track-breadth> = <length-percentage [0,inf]> | <flex [0,inf]> | min-content | max-content | auto
-  // https://www.w3.org/TR/css-grid-1/#typedef-track-breadth
+  /// @see https://www.w3.org/TR/css-grid-1/#typedef-track-breadth
   class GridTrackBreadth
   {
   public:

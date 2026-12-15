@@ -4,8 +4,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'syntax'> = <string>
-  // https://drafts.css-houdini.org/css-properties-values-api-1/#descdef-property-syntax
+  /// @grammar <'syntax'> = <string>
+  /// @see https://drafts.css-houdini.org/css-properties-values-api-1/#descdef-property-syntax
   // FIXME: Support the draft's statement form of @property, `@property <custom-property-name> <css-type>?
   // [: <declaration-value>?]?;`.
   using PropertySyntax = CSSOMStringAtom;

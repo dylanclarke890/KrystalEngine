@@ -6,9 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-decoration-line'> = none | [ underline || overline || line-through || blink ] | spelling-error |
-  // grammar-error
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-line
+  /// @grammar <'text-decoration-line'> = none | [ underline || overline || line-through || blink ] | spelling-error | grammar-error
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-line
   struct TextDecorationLine
       : OneOf<keywords::None, keywords::SpellingError, keywords::GrammarError, TextDecorationLineKeywords>
   {

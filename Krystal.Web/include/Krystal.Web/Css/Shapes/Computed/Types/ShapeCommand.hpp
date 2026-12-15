@@ -37,8 +37,7 @@
 
 namespace krys::web::css::computed
 {
-  // <shape-command> = <move-command> | <line-command> | <hv-line-command> | <curve-command> |
-  // <smooth-command> | <arc-command> | close https://drafts.csswg.org/css-shapes-2/#typedef-shape-command
+  /// @see https://drafts.csswg.org/css-shapes-2/#typedef-shape-command
   using ShapeCommand =
     Variant<computed::MoveCommand, computed::LineCommand, computed::HLineCommand, computed::VLineCommand,
             computed::CurveCommand, SmoothCommand, computed::ArcCommand, computed::CloseCommand>;

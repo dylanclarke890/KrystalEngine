@@ -14,7 +14,7 @@ namespace krys::web::css::specified
 {
   /// @brief `[ x | y | block | inline | both ] [ mandatory | proximity ]?`: the default, proximity, is left
   /// out.
-  // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-type
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-type
   struct ScrollSnapTypeAxis
   {
     Variant<keywords::X, keywords::Y, keywords::Block, keywords::Inline, keywords::Both> Axis;

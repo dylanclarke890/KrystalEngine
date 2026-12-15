@@ -16,8 +16,8 @@ namespace krys::web::css::specified
 {
   /// @brief Held as a repetition per axis: `repeat-x` is `repeat no-repeat` and `repeat-y` is `no-repeat
   /// repeat`, and they serialise as the keywords again.
-  // <repeat-style> = repeat-x | repeat-y | <repetition>{1,2}
-  // https://drafts.csswg.org/css-backgrounds-4/#typedef-repeat-style
+  /// @grammar <repeat-style> = repeat-x | repeat-y | <repetition>{1,2}
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#typedef-repeat-style
   // FIXME: css-backgrounds-4 adds repeat-block and repeat-inline, and makes background-repeat a shorthand of
   // the background-repeat-x, -y, -block and -inline longhands (each <repetition>#).
   struct RepeatStyle

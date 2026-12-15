@@ -38,9 +38,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'font-variant-numeric'> = normal | [ <numeric-figure-values> || <numeric-spacing-values> ||
-  // <numeric-fraction-values> || ordinal || slashed-zero ]
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-numeric
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-numeric
   struct FontVariantNumeric
   {
     using Platform = web::FontVariantNumericValues;

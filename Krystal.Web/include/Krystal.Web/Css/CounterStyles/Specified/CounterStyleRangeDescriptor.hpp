@@ -8,8 +8,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'range'> = [ [ <integer> | infinite ]{2} ]# | auto
-  // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-range
+  /// @grammar <'range'> = [ [ <integer> | infinite ]{2} ]# | auto
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-range
   struct CounterStyleRangeDescriptor : OneOf<keywords::Auto, CommaSeparated<SmallList<CounterStyleRange, 0>>>
   {
     using OneOf::OneOf;

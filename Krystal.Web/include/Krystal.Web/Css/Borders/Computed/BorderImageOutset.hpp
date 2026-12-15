@@ -37,7 +37,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <border-image-outset-value> = <length [0,∞]> | <number [0,∞]>
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-image-outset
   struct BorderImageOutsetValue
   {
     using Length = computed::Length<NonNegative, float>;
@@ -95,8 +95,7 @@ namespace krys::web::css::computed
     Variant<Length, Number> _value {Number {0}};
   };
 
-  // <'border-image-outset'> = [ <length [0,∞]> | <number [0,∞]> ]{1,4}
-  // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-outset
+  /// @see https://drafts.csswg.org/css-backgrounds/#propdef-border-image-outset
   struct BorderImageOutset
   {
     using Value = BorderImageOutsetValue;

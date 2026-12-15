@@ -11,7 +11,8 @@ namespace krys::web::css::specified
   /// @brief `<offset-path> || <coord-box>`: at least one is set. A `border-box` beside a path is left out,
   /// as it's the default.
   // FIXME: The box is a <geometry-box>, which adds margin-box to <coord-box>: the spec's examples use
-  // margin-box (https://github.com/w3c/fxtf-drafts/issues/481). A <url> takes no box yet.
+  // margin-box. A <url> takes no box yet.
+  // @see https://github.com/w3c/fxtf-drafts/issues/481
   struct OffsetPathAndBox : AnyOf<OffsetPathShape, GeometryBox>
   {
     using Kind = OffsetPathShape;

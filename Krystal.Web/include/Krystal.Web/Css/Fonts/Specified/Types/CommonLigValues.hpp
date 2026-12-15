@@ -5,7 +5,7 @@
 
 namespace krys::web::css::specified
 {
-  // <common-lig-values> = [ common-ligatures | no-common-ligatures ]
+  /// @grammar <common-lig-values> = [ common-ligatures | no-common-ligatures ]
   struct CommonLigValues : OneOf<keywords::CommonLigatures, keywords::NoCommonLigatures>
   {
     using OneOf::OneOf;

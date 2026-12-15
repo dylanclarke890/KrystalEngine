@@ -22,8 +22,8 @@ namespace krys::web
 
 namespace krys::web::css::specified
 {
-  // <url> [ format( <font-format> ) ]? [ tech( <font-tech># ) ]?
-  // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-src
+  /// @grammar <url> [ format( <font-format> ) ]? [ tech( <font-tech># ) ]?
+  /// @see https://drafts.csswg.org/css-fonts-4/#descdef-font-face-src
   /// @brief A font file, with its format (empty if not given) and technologies. It keeps the font loaded for
   /// it, so the rule that has it does.
   class FontFaceSrcUrl

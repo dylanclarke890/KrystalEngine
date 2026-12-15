@@ -5,7 +5,7 @@
 namespace krys::web::css::specified
 {
   /// @brief An item of `background-origin`.
-  // <visual-box>
-  // https://drafts.csswg.org/css-backgrounds-4/#propdef-background-origin
+  /// @grammar <visual-box>
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#propdef-background-origin
   using BackgroundOrigin = VisualBox;
 }

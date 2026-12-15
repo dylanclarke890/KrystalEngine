@@ -35,7 +35,7 @@ namespace krys::web
   ExceptionOr<Ref<CSSVariableReferenceValue>>
     CSSVariableReferenceValue::Create(CSSOMString variable, RefPtr<CSSUnparsedValue> fallback) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-cssvariablereferencevalue-cssvariablereferencevalue
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-cssvariablereferencevalue-cssvariablereferencevalue
     if (!variable.starts_with(u8"--"))
     {
       return Exception {ExceptionCode::TypeError};
@@ -54,7 +54,7 @@ namespace krys::web
 
   ExceptionOr<void> CSSVariableReferenceValue::SetVariable(CSSOMString variable) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-cssvariablereferencevalue-variable
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-cssvariablereferencevalue-variable
     if (!variable.starts_with(u8"--"))
     {
       return Exception {ExceptionCode::TypeError};

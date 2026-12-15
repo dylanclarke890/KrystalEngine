@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <paint> = none | <color> | <url> [ none | <color> ]?
-  // https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
+  /// @grammar <paint> = none | <color> | <url> [ none | <color> ]?
+  /// @see https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
   // FIXME: Take `context-fill` and `context-stroke`; and fill-stroke-3's layered <paint>, which adds <image>
   // and child().
   struct SVGPaint : OneOf<keywords::None, Color, SVGPaintUrlAndFallback>

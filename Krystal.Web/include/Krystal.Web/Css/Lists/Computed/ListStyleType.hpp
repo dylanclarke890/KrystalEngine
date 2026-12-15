@@ -41,8 +41,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'list-style-type'> = <counter-style> | <string> | none
-  // https://drafts.csswg.org/css-lists/#propdef-list-style-type
+  /// @see https://drafts.csswg.org/css-lists/#propdef-list-style-type
   struct ListStyleType
   {
   private:

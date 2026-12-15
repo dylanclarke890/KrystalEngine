@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <integer [1,∞]> | auto-fill | auto-fit
-  // https://drafts.csswg.org/css-grid-2/#funcdef-repeat
+  /// @grammar <integer [1,∞]> | auto-fill | auto-fit
+  /// @see https://drafts.csswg.org/css-grid-2/#funcdef-repeat
   struct GridRepeatCount : OneOf<Integer<Positive>, keywords::AutoFill, keywords::AutoFit>
   {
     using OneOf::OneOf;

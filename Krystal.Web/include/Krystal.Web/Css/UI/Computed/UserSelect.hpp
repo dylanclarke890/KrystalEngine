@@ -31,8 +31,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether, and how, the user can select a box's text.
-  // <'user-select'> = auto | text | none | contain | all
-  // https://drafts.csswg.org/css-ui-4/#propdef-user-select
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-user-select
   enum class UserSelect : uint8
   {
     None,

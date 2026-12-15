@@ -37,8 +37,7 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
-  // <'block-step-size'> = none | <length [0,∞]>
-  // https://www.w3.org/TR/css-rhythm-1/#propdef-block-step-size
+  /// @see https://www.w3.org/TR/css-rhythm-1/#propdef-block-step-size
   struct BlockStepSize : ValueOrKeyword<computed::Length<NonNegative, float>, keywords::None>
   {
     using Base::Base;

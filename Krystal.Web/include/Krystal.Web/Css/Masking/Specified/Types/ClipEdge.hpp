@@ -7,7 +7,7 @@
 namespace krys::web::css::specified
 {
   /// @brief An edge of `rect()`.
-  // <length> | auto
-  // https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
+  /// @grammar <length> | auto
+  /// @see https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
   using ClipEdge = Variant<keywords::Auto, Length<>>;
 }

@@ -31,9 +31,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether a fragmentation break is forced or avoided before or after a box, and of which kind.
-  // <'break-before'>/<'break-after'> = auto | avoid | always | all | avoid-page | page | left | right | recto
-  // | verso | avoid-column | column | avoid-region | region
-  // https://drafts.csswg.org/css-break-3/#propdef-break-before
+  /// @see https://drafts.csswg.org/css-break-3/#propdef-break-before
   // `left` and `right` name the page-side values, which the enumerators qualify.
   enum class BreakBetween : uint8
   {

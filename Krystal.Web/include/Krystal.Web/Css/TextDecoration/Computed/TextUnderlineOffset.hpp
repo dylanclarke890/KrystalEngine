@@ -29,8 +29,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'text-underline-offset'> = auto | <length-percentage>
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-offset
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-offset
   struct TextUnderlineOffset : computed::LengthPercentageOrKeyword<All, keywords::Auto>
   {
     using Base::Base;

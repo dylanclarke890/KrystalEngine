@@ -36,8 +36,8 @@
 
 namespace krys::web::css::specified
 {
-  // <path()> = path( <'fill-rule'>? , <string> )
-  // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-path
+  /// @grammar <path()> = path( <'fill-rule'>? , <string> )
+  /// @see https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-path
   struct Path
   {
     struct PathData

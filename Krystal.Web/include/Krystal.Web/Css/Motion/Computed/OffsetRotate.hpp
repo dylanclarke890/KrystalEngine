@@ -46,8 +46,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <'offset-rotate'> = [ auto | reverse ] || <angle>
-  // https://drafts.csswg.org/motion-1/#propdef-offset-rotate
+  /// @see https://drafts.csswg.org/motion-1/#propdef-offset-rotate
   struct OffsetRotate
   {
     using Angle = computed::Angle<All, float>;

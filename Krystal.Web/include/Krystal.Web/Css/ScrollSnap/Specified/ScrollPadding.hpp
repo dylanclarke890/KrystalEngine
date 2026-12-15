@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'scroll-padding-*'> = auto | <length-percentage [0,∞]>
-  // https://drafts.csswg.org/css-scroll-snap-1/#padding-longhands-physical
+  /// @grammar <'scroll-padding-*'> = auto | <length-percentage [0,∞]>
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#padding-longhands-physical
   struct ScrollPaddingEdge : NumericVariant<LengthPercentage<NonNegative>, keywords::Auto>
   {
     using NumericVariant::NumericVariant;

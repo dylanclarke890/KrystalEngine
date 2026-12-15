@@ -67,7 +67,8 @@ namespace krys::web::css
       return;
     }
     // "if a <supports-condition> blocks the application of the imported style sheet, the UA must not fetch
-    // the style sheet" https://drafts.csswg.org/css-cascade-5/#conditional-import
+    // the style sheet"
+    // @see https://drafts.csswg.org/css-cascade-5/#conditional-import
     if (!_supportsCondition.ConditionMatches)
     {
       return;

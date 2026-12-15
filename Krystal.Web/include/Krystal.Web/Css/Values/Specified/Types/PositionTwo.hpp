@@ -36,16 +36,9 @@ namespace krys::web::css::specified
 {
   /// @brief A horizontal and a vertical keyword or offset, such as `left 10px`. A lone keyword or offset
   /// (`<position-one>`) is held with `center` for the other axis, which it serialises with.
-  // <position-one> = [ left | center | right | top | bottom | x-start | x-end | y-start | y-end |
-  //   <length-percentage> ]
-  // <position-two> = [
-  //   [ left | center | right | x-start | x-end ] &&
-  //   [ top | center | bottom | y-start | y-end ]
-  // |
-  //   [ left | center | right | x-start | x-end | <length-percentage> ]
-  //   [ top | center | bottom | y-start | y-end | <length-percentage> ]
-  // ]
-  // https://drafts.csswg.org/css-values-5/#typedef-position-two
+  /// @grammar <position-one> = [ left | center | right | top | bottom | x-start | x-end | y-start | y-end | <length-percentage> ]
+  /// @grammar <position-two> = [ [ left | center | right | x-start | x-end ] && [ top | center | bottom | y-start | y-end ] | [ left | center | right | x-start | x-end | <length-percentage> ] [ top | center | bottom | y-start | y-end | <length-percentage> ] ]
+  /// @see https://drafts.csswg.org/css-values-5/#typedef-position-two
   using PositionTwo = SpaceSeparated<Pair<TwoComponentPositionHorizontal, TwoComponentPositionVertical>>;
 }
 

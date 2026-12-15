@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // extends <counter-style-name>
-  // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-system
+  /// @grammar extends <counter-style-name>
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-system
   struct ExtendsCounterStyleSystem : Sequence<keywords::Extends, CounterStyleName>
   {
     using Sequence::Sequence;

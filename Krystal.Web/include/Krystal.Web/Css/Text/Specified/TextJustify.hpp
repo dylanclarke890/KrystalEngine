@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-justify'> = [ auto | none | inter-word | inter-character | ruby ] || no-compress
-  // https://drafts.csswg.org/css-text-4/#propdef-text-justify
+  /// @grammar <'text-justify'> = [ auto | none | inter-word | inter-character | ruby ] || no-compress
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-text-justify
   // FIXME: Support ruby and no-compress.
   struct TextJustify : OneOf<keywords::Auto, keywords::None, keywords::InterWord, keywords::InterCharacter>
   {

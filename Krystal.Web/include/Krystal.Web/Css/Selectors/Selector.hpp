@@ -24,7 +24,8 @@ namespace krys::web::css
   enum class SelectorMatch : uint8
   {
     None = 0,
-    /// @brief A [type selector](https://drafts.csswg.org/selectors/#type-selectors), or `*`.
+    /// @brief A type selector, or `*`.
+    /// @see https://drafts.csswg.org/selectors/#type-selectors
     Type,
     /// @brief An ID selector, `#id`.
     Id,
@@ -46,7 +47,8 @@ namespace krys::web::css
     AttributeSuffix,
     /// @brief `[attr*=value]`.
     AttributeSubstring,
-    /// @brief The [nesting selector](https://drafts.csswg.org/css-nesting-1/#nest-selector), `&`.
+    /// @brief The nesting selector, `&`.
+    /// @see https://drafts.csswg.org/css-nesting-1/#nest-selector
     NestingParent,
     /// @brief The anchor element of a relative selector in `:has()`, which the parser adds on its left.
     HasScope,
@@ -117,7 +119,8 @@ namespace krys::web::css
     return SelectorFlag::CaseSensitiveAttributeValueMatching;
   }
 
-  /// @brief An attribute selector's [case flag](https://drafts.csswg.org/selectors/#attribute-case).
+  /// @brief An attribute selector's case flag.
+  /// @see https://drafts.csswg.org/selectors/#attribute-case
   enum class AttributeCaseFlag : uint8
   {
     /// @brief None: the attribute's own rule applies, which for some in HTML is to ignore case.
@@ -169,7 +172,8 @@ namespace krys::web
 namespace krys::web::css
 {
   /// @brief What each kind of simple selector adds to a selector's packed
-  /// [specificity](https://drafts.csswg.org/selectors/#specificity-rules), a byte per component.
+  /// specificity, a byte per component.
+  /// @see https://drafts.csswg.org/selectors/#specificity-rules
   enum class SelectorSpecificityIncrement : uint32
   {
     /// @brief An ID.
@@ -594,15 +598,17 @@ namespace krys::web::css
     }
   }
 
-  /// @brief Whether @p type is a [tree-structural
-  /// pseudo-class](https://drafts.csswg.org/selectors/#structural-pseudos).
+  /// @brief Whether @p type is a tree-structural
+  /// pseudo-class.
+  /// @see https://drafts.csswg.org/selectors/#structural-pseudos
   KRYS_NODISCARD constexpr bool IsTreeStructuralPseudoClass(SelectorPseudoClass type) noexcept
   {
     return PseudoClassIsRelativeToSiblings(type) || type == SelectorPseudoClass::Root;
   }
 
-  /// @brief Whether @p pseudoClass is a [logical
-  /// combination](https://drafts.csswg.org/selectors/#logical-combination).
+  /// @brief Whether @p pseudoClass is a logical
+  /// combination.
+  /// @see https://drafts.csswg.org/selectors/#logical-combination
   KRYS_NODISCARD constexpr bool IsLogicalCombinationPseudoClass(SelectorPseudoClass pseudoClass) noexcept
   {
     switch (pseudoClass)
@@ -615,8 +621,9 @@ namespace krys::web::css
     }
   }
 
-  /// @brief Whether @p pseudoElement is an [element-backed
-  /// pseudo-element](https://drafts.csswg.org/css-pseudo-4/#element-backed), one that is a real element.
+  /// @brief Whether @p pseudoElement is an element-backed
+  /// pseudo-element, one that is a real element.
+  /// @see https://drafts.csswg.org/css-pseudo-4/#element-backed
   KRYS_NODISCARD bool IsElementBackedPseudoElement(SelectorPseudoElement pseudoElement) noexcept;
 
   inline const QualifiedName &Selector::Attribute() const noexcept

@@ -80,7 +80,7 @@ namespace krys::web
 
   ExceptionOr<RefPtr<CSSStyleValue>> StylePropertyMapReadOnly::Get(CSSOMStringView property) const noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-stylepropertymapreadonly-get
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-stylepropertymapreadonly-get
     auto *document = Document();
     if (!document)
     {
@@ -111,7 +111,7 @@ namespace krys::web
   ExceptionOr<List<Ref<CSSStyleValue>>>
     StylePropertyMapReadOnly::GetAll(CSSOMStringView property) const noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-stylepropertymapreadonly-getall
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-stylepropertymapreadonly-getall
     auto *document = Document();
     if (!document)
     {
@@ -150,7 +150,7 @@ namespace krys::web
 
   ExceptionOr<bool> StylePropertyMapReadOnly::Has(CSSOMStringView property) const noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-stylepropertymapreadonly-has
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-stylepropertymapreadonly-has
     auto result = Get(property);
     if (result.HasException())
     {

@@ -38,7 +38,7 @@ namespace krys::web
 {
   ExceptionOr<Ref<CSSScale>> CSSScale::Create(CSSNumberish x, CSSNumberish y, Maybe<CSSNumberish> z) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-cssscale-cssscale
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-cssscale-cssscale
     // 1. Let x, y, and z (if passed) be replaced by the result of rectifying a numberish value.
     bool is2D = !z;
     auto rectifiedX = CSSNumericValue::RectifyNumberish(krys::move(x));
@@ -164,7 +164,7 @@ namespace krys::web
 
   void CSSScale::Serialise(StringBuilder &builder) const noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#serialize-a-cssscale
+    // @see https://drafts.css-houdini.org/css-typed-om/#serialize-a-cssscale
     builder.Append(Is2D() ? u8"scale(" : u8"scale3d(");
     _x->Serialise(builder);
     builder.Append(u8", ");
@@ -179,7 +179,7 @@ namespace krys::web
 
   ExceptionOr<Ref<DOMMatrix>> CSSScale::ToMatrix() const noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-csstransformcomponent-tomatrix
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-csstransformcomponent-tomatrix
     const auto *xUnitValue = DynamicDowncast<CSSUnitValue>(*_x);
     const auto *yUnitValue = DynamicDowncast<CSSUnitValue>(*_y);
     const auto *zUnitValue = DynamicDowncast<CSSUnitValue>(*_z);

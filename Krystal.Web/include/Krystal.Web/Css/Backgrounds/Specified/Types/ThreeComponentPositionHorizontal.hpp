@@ -30,8 +30,8 @@
 namespace krys::web::css::specified
 {
   /// @brief A horizontal keyword: the half of `<position-three>` with no offset, when it's horizontal.
-  // left | center | right | x-start | x-end
-  // https://drafts.csswg.org/css-backgrounds-4/#typedef-position-three
+  /// @grammar left | center | right | x-start | x-end
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#typedef-position-three
   struct ThreeComponentPositionHorizontal
       : OneOf<keywords::Left, keywords::Right, keywords::Center, keywords::XStart, keywords::XEnd>
   {

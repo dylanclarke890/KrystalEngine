@@ -68,7 +68,7 @@ namespace krys::web
 
   CSSOMString MediaList::MediaText() const noexcept
   {
-    // https://drafts.csswg.org/cssom/#serialize-a-media-query-list
+    // @see https://drafts.csswg.org/cssom/#serialize-a-media-query-list
     StringBuilder builder;
     css::mq::Serialise(builder, MediaQueries());
     return krys::move(builder).ToString();

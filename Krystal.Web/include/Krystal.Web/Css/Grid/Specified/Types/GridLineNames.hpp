@@ -12,8 +12,8 @@
 
 namespace krys::web::css::specified
 {
-  // <line-names> = '[' <custom-ident>* ']'
-  // https://drafts.csswg.org/css-grid-2/#typedef-line-names
+  /// @grammar <line-names> = '[' <custom-ident>* ']'
+  /// @see https://drafts.csswg.org/css-grid-2/#typedef-line-names
   struct GridLineNames
   {
     SpaceSeparated<SmallList<GridLineName, 0>> Names;

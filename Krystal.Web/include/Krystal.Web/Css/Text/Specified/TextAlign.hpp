@@ -5,9 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-align'> = start | end | left | right | center | <string> | justify | match-parent |
-  // justify-all
-  // https://drafts.csswg.org/css-text-4/#propdef-text-align
+  /// @grammar <'text-align'> = start | end | left | right | center | <string> | justify | match-parent | justify-all
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-text-align
   // FIXME: Support <string> and justify-all, and text-align as the shorthand of text-align-all and
   // text-align-last. The -internal-* keywords are non-standard, for the user agent style sheet.
   struct TextAlign : OneOf<keywords::Start, keywords::End, keywords::Left, keywords::Right, keywords::Center,

@@ -32,7 +32,7 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-shadow'> = none | <shadow>#
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-shadow
+  /// @grammar <'text-shadow'> = none | <shadow>#
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-shadow
   using TextShadow = ListOrNone<CommaSeparated<SmallList<SingleTextShadow, 0>>>;
 }

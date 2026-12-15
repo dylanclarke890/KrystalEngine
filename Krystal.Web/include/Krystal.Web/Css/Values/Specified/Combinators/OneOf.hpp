@@ -11,7 +11,7 @@ namespace krys::web::css::specified
   /// values made of it need nothing else. A property's value is a strong type derived from it:
   /// `struct AlignContent : OneOf<...> { using OneOf::OneOf; };`. Values that only store one of several
   /// things, such as computed ones, use `Variant` itself.
-  // https://drafts.csswg.org/css-values-4/#comb-one
+  /// @see https://drafts.csswg.org/css-values-4/#comb-one
   template <typename... Ts>
   struct OneOf : Variant<Ts...>
   {

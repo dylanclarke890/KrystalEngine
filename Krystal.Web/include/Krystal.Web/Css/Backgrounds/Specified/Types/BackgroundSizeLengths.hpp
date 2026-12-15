@@ -10,8 +10,8 @@ namespace krys::web::css::specified
 {
   /// @brief The width and the height. A lone width is given an `auto` height, and both are serialised, as
   /// the spec has it.
-  // [ <length-percentage [0,∞]> | auto ]{1,2}
-  // https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-size
+  /// @grammar [ <length-percentage [0,∞]> | auto ]{1,2}
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-size
   struct BackgroundSizeLengths : Pair<BackgroundSizeLength>
   {
     using Pair::Pair;

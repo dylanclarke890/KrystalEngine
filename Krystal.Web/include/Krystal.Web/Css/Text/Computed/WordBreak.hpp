@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Where lines may break within words.
-  // <'word-break'> = normal | break-all | keep-all | manual | auto-phrase | break-word
-  // https://drafts.csswg.org/css-text-4/#propdef-word-break
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-word-break
   enum class WordBreak : uint8
   {
     Normal,

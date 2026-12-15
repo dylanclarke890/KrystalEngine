@@ -14,9 +14,9 @@
 
 namespace krys::web::css::specified
 {
-  // <font-family-name> = <string> | <custom-ident>+
+  /// @grammar <font-family-name> = <string> | <custom-ident>+
   /// @brief A family's name, with the identifiers of an unquoted one joined by spaces.
-  // https://drafts.csswg.org/css-fonts-4/#family-name-syntax
+  /// @see https://drafts.csswg.org/css-fonts-4/#family-name-syntax
   struct FontFamilyName
   {
     CSSOMStringAtom Value;

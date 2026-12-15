@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <offset-path> = <ray()> | <url> | <basic-shape>
-  // https://drafts.csswg.org/motion-1/#typedef-offset-path
+  /// @grammar <offset-path> = <ray()> | <url> | <basic-shape>
+  /// @see https://drafts.csswg.org/motion-1/#typedef-offset-path
   struct OffsetPathShape : OneOf<RayFunction, Url, BasicShape>
   {
     using OneOf::OneOf;

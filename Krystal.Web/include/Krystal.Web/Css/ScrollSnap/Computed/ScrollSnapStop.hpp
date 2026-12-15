@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether scrolling may pass over a snap position.
-  // <'scroll-snap-stop'> = normal | always
-  // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-stop
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-stop
   enum class ScrollSnapStop : bool
   {
     Normal,

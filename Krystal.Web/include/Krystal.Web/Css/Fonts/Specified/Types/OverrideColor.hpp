@@ -10,8 +10,8 @@
 namespace krys::web::css::specified
 {
   /// @brief A palette index and its absolute colour.
-  // <integer [0,∞]> <color>
-  // https://drafts.csswg.org/css-fonts-4/#descdef-font-palette-values-override-colors
+  /// @grammar <integer [0,∞]> <color>
+  /// @see https://drafts.csswg.org/css-fonts-4/#descdef-font-palette-values-override-colors
   struct OverrideColor : Pair<Integer<NonNegative>, specified::Color>
   {
     using Pair::Pair;

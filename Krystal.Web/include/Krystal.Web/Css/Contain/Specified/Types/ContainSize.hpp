@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // [ size | inline-size ]
-  // https://drafts.csswg.org/css-contain-2/#propdef-contain
+  /// @grammar [ size | inline-size ]
+  /// @see https://drafts.csswg.org/css-contain-2/#propdef-contain
   struct ContainSize : OneOf<keywords::Size, keywords::InlineSize>
   {
     using OneOf::OneOf;

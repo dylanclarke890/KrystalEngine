@@ -11,8 +11,8 @@
 
 namespace krys::web::css::specified
 {
-  // filter() = filter( [ <image> | <string> ], <filter-value-list> )
-  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter
+  /// @grammar filter() = filter( [ <image> | <string> ], <filter-value-list> )
+  /// @see https://drafts.csswg.org/filter-effects-1/#funcdef-filter
   /// @brief A `<string>` is held as the `url()` image it names; the filter isn't `none`.
   struct FilterImage
   {

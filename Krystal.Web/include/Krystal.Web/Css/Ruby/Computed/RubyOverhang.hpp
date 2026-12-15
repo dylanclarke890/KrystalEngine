@@ -6,8 +6,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether ruby annotations may overlap the text next to their base.
-  // <'ruby-overhang'> = auto | none
-  // https://www.w3.org/TR/css-ruby-1/#propdef-ruby-overhang
+  /// @see https://www.w3.org/TR/css-ruby-1/#propdef-ruby-overhang
   enum class RubyOverhang : bool
   {
     Auto,

@@ -35,8 +35,8 @@ namespace krys::web::css::specified
   /// @brief `[ <number [0,1]>, <number> ]#{2}`: the two control points.
   using CubicBezierEasingParameters = CommaSeparated<Pair<CommaSeparated<CubicBezierControlPoint>>>;
 
-  // cubic-bezier() = cubic-bezier( [ <number [0,1]>, <number> ]#{2} )
-  // https://drafts.csswg.org/css-easing-2/#funcdef-cubic-bezier
+  /// @grammar cubic-bezier() = cubic-bezier( [ <number [0,1]>, <number> ]#{2} )
+  /// @see https://drafts.csswg.org/css-easing-2/#funcdef-cubic-bezier
   struct CubicBezierEasingFunction : Function<keywords::CubicBezier, CubicBezierEasingParameters>
   {
   };

@@ -39,7 +39,7 @@ namespace krys::web::css
 namespace krys::web::css::computed
 {
   /// @brief Whether emphasis marks are filled.
-  // https://drafts.csswg.org/css-text-decor-4/#text-emphasis-style-property
+  /// @see https://drafts.csswg.org/css-text-decor-4/#text-emphasis-style-property
   enum class TextEmphasisFill : bool
   {
     Filled,
@@ -75,8 +75,7 @@ namespace krys::web::css::computed
     });
   }
 
-  // <'text-emphasis-style'> = none | [ [ filled | open ] || [ dot | circle | double-circle | triangle |
-  // sesame ] ] | <string> https://drafts.csswg.org/css-text-decor/#propdef-text-emphasis-style
+  /// @see https://drafts.csswg.org/css-text-decor/#propdef-text-emphasis-style
   struct TextEmphasisStyle
   {
     struct Shape

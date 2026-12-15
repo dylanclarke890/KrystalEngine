@@ -53,7 +53,7 @@ namespace krys::web::css
       ParseKeyframeKeyList(const CSSOMString &str, const ParserContext &context) noexcept;
 
     /// @brief Parses the `animation` shorthand into its longhands.
-    // https://drafts.csswg.org/css-animations-1/#propdef-animation
+    /// @see https://drafts.csswg.org/css-animations-1/#propdef-animation
     KRYS_NODISCARD bool ConsumeAnimationShorthand(TokenRange &tokens, PropertyParserState &state,
                                                   const PropertyShorthand &shorthand,
                                                   ShorthandResult &result) noexcept;

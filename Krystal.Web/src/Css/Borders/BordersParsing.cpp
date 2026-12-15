@@ -134,11 +134,8 @@ namespace krys::web::css::parse_property
   Maybe<specified::BorderImage> ConsumeBorderImageComponents(TokenRange &tokens,
                                                              PropertyParserState &state) noexcept
   {
-    // <'border-image'> = <'border-image-source'>
-    //                 || <'border-image-slice'> [ / <'border-image-width'> | / <'border-image-width'>? /
-    //                 <'border-image-outset'> ]?
-    //                 || <'border-image-repeat'>
-    // https://drafts.csswg.org/css-backgrounds/#propdef-border-image
+    // @grammar <'border-image'> = <'border-image-source'> || <'border-image-slice'> [ / <'border-image-width'> | / <'border-image-width'>? / <'border-image-outset'> ]? || <'border-image-repeat'>
+    // @see https://drafts.csswg.org/css-backgrounds/#propdef-border-image
 
     specified::BorderImage components;
     do

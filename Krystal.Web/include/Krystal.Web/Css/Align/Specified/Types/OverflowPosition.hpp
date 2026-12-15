@@ -7,8 +7,8 @@ namespace krys::web::css::specified
 {
   /// @brief What to do when the aligned box is bigger than its container: align it as asked (`unsafe`), or
   /// keep its start in view (`safe`).
-  // <overflow-position> = unsafe | safe
-  // https://drafts.csswg.org/css-align/#typedef-overflow-position
+  /// @grammar <overflow-position> = unsafe | safe
+  /// @see https://drafts.csswg.org/css-align/#typedef-overflow-position
   struct OverflowPosition : OneOf<keywords::Unsafe, keywords::Safe>
   {
     using OneOf::OneOf;

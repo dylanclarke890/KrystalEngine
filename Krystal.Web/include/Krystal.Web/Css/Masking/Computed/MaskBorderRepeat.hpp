@@ -39,8 +39,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'mask-border-repeat'> = [ stretch | repeat | round | space ]{1,2}
-  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-repeat
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-mask-border-repeat
   struct MaskBorderRepeat
   {
     SpaceSeparated<Coalescing<WidthAndHeight<css::computed::NinePieceImageRule>>> Values {

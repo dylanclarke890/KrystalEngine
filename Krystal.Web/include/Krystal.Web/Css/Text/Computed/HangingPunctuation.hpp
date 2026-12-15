@@ -36,8 +36,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'hanging-punctuation'> = none | [ first || [ force-end | allow-end ] || last ]
-  // https://drafts.csswg.org/css-text/#propdef-hanging-punctuation
+  /// @see https://drafts.csswg.org/css-text/#propdef-hanging-punctuation
 
   enum class HangingPunctuationValue : uint8
   {

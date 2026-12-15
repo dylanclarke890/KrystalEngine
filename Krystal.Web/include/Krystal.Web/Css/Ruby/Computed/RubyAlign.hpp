@@ -6,8 +6,7 @@
 namespace krys::web::css::computed
 {
   /// @brief How ruby content is distributed when it does not fill its box.
-  // <'ruby-align'> = start | center | space-between | space-around
-  // https://www.w3.org/TR/css-ruby-1/#propdef-ruby-align
+  /// @see https://www.w3.org/TR/css-ruby-1/#propdef-ruby-align
   enum class RubyAlign : uint8
   {
     Start,

@@ -26,7 +26,7 @@ namespace krys::web::css
       switch (shorthand)
       {
         // Legacy shorthands are for parsing only.
-        // https://drafts.csswg.org/css-cascade-5/#legacy-shorthand
+        // @see https://drafts.csswg.org/css-cascade-5/#legacy-shorthand
         case PropertyId::GlyphOrientationVertical:
         case PropertyId::PageBreakAfter:
         case PropertyId::PageBreakBefore:

@@ -163,15 +163,14 @@ namespace krys::web::css::parse_property
   KRYS_NODISCARD static Maybe<specified::FontFaceSrcUrl>
     ConsumeFontFaceSrcUrl(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <font-src-uri>       = <url> [ format( <font-format> ) ]? [ tech( <font-tech># ) ]?
+    // @grammar <font-src-uri> = <url> [ format( <font-format> ) ]? [ tech( <font-tech># ) ]?
 
-    // <font-format>        = <string> | collection | embedded-opentype | opentype | svg | truetype |
-    //                        woff | woff2
-    // <font-tech>          = <font-features-tech> | <color-font-tech> | variations | palettes | incremental
-    // <font-features-tech> = features-opentype | features-aat | features-graphite
-    // <color-font-tech>    = color-COLRv0 | color-COLRv1 | color-SVG | color-sbix | color-CBDT
+    // @grammar <font-format> = <string> | collection | embedded-opentype | opentype | svg | truetype | woff | woff2
+    // @grammar <font-tech> = <font-features-tech> | <color-font-tech> | variations | palettes | incremental
+    // @grammar <font-features-tech> = features-opentype | features-aat | features-graphite
+    // @grammar <color-font-tech> = color-COLRv0 | color-COLRv1 | color-SVG | color-sbix | color-CBDT
 
-    // https://drafts.csswg.org/css-fonts-4/#typedef-font-src
+    // @see https://drafts.csswg.org/css-fonts-4/#typedef-font-src
 
     auto location = Parse<specified::Url>(tokens, state);
     if (!location)
@@ -209,8 +208,8 @@ namespace krys::web::css::parse_property
   KRYS_NODISCARD static Maybe<specified::FontFaceSrcLocal>
     ConsumeFontFaceSrcLocal(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <font-src-local>     = local( <family-name> )
-    // https://drafts.csswg.org/css-fonts-4/#typedef-font-src
+    // @grammar <font-src-local> = local( <family-name> )
+    // @see https://drafts.csswg.org/css-fonts-4/#typedef-font-src
 
     TokenRange args = ConsumeFunction(tokens);
     auto familyName = Parse<specified::FontFamilyName>(args, state);

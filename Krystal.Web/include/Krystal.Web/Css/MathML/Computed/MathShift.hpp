@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief How far superscripts shift up: normally, or less, as in a compact (cramped) style.
-  // <'math-shift'> = normal | compact
-  // https://w3c.github.io/mathml-core/#propdef-math-shift
+  /// @see https://w3c.github.io/mathml-core/#propdef-math-shift
   enum class MathShift : bool
   {
     Normal,

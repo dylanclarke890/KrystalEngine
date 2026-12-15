@@ -31,9 +31,8 @@ namespace krys::web::css::computed
 {
   using StrokeDashoffsetLength = computed::LengthPercentage<>;
 
-  // <'stroke-dashoffset'> = <length-percentage> | <number>@(converted-to-px)
   // NOTE: Unitless numbers come from SVG 2's definition; fill-stroke-3 takes only <length-percentage>.
-  // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dashoffset
+  /// @see https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dashoffset
   struct StrokeDashoffset
   {
     using Fixed = StrokeDashoffsetLength::Fixed;

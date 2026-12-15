@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <layout-box> = <visual-box> | margin-box
-  // https://drafts.csswg.org/css-box-4/#typedef-layout-box
+  /// @grammar <layout-box> = <visual-box> | margin-box
+  /// @see https://drafts.csswg.org/css-box-4/#typedef-layout-box
   struct LayoutBox
       : OneOf<keywords::ContentBox, keywords::PaddingBox, keywords::BorderBox, keywords::MarginBox>
   {

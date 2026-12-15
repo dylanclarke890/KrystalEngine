@@ -12,7 +12,7 @@ namespace krys::web::css::specified
 {
   // repeat( [ <integer [1,∞]> | auto-fill | auto-fit ] , [ <line-names>? <track-size> ]+ <line-names>? ), or
   // only line names in a subgrid.
-  // https://drafts.csswg.org/css-grid-2/#funcdef-repeat
+  /// @see https://drafts.csswg.org/css-grid-2/#funcdef-repeat
   struct GridRepeatFunction
       : Function<keywords::Repeat,
                  CommaSeparated<Pair<GridRepeatCount, SpaceSeparated<SmallList<GridRepeatItem, 0>>>>>

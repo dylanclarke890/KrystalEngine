@@ -31,8 +31,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether underlines and overlines skip over glyphs' ink.
-  // <'text-decoration-skip-ink'> = auto | none | all
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-skip-ink
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-skip-ink
   enum class TextDecorationSkipInk : uint8
   {
     None,

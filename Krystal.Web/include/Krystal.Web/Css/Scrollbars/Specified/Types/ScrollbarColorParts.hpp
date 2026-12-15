@@ -7,8 +7,8 @@
 namespace krys::web::css::specified
 {
   /// @brief The thumb's colour, then the track's.
-  // <color>{2}
-  // https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-color
+  /// @grammar <color>{2}
+  /// @see https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-color
   struct ScrollbarColorParts : Pair<Color>
   {
     using Pair::Pair;

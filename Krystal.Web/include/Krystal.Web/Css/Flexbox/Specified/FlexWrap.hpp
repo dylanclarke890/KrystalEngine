@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'flex-wrap'> = nowrap | wrap | wrap-reverse
-  // https://drafts.csswg.org/css-flexbox-1/#propdef-flex-wrap
+  /// @grammar <'flex-wrap'> = nowrap | wrap | wrap-reverse
+  /// @see https://drafts.csswg.org/css-flexbox-1/#propdef-flex-wrap
   struct FlexWrap : OneOf<keywords::Nowrap, keywords::Wrap, keywords::WrapReverse>
   {
     using OneOf::OneOf;

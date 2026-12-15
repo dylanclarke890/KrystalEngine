@@ -38,7 +38,6 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <mask-border-slice-value> = <number [0,∞]> | <percentage [0,∞]>
   struct MaskBorderSliceValue
   {
     using Number = computed::Number<NonNegative, float>;
@@ -91,8 +90,7 @@ namespace krys::web::css::computed
     Variant<Number, Percentage> _value {Number {0}};
   };
 
-  // <'mask-border-slice'> = [<number [0,∞]> | <percentage [0,∞]>]{1,4} && fill?
-  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-slice
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-mask-border-slice
   struct MaskBorderSlice
   {
     using Value = MaskBorderSliceValue;

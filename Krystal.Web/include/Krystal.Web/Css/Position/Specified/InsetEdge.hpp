@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'top'> = auto | <length-percentage>
-  // https://drafts.csswg.org/css-position-3/#propdef-top
+  /// @grammar <'top'> = auto | <length-percentage>
+  /// @see https://drafts.csswg.org/css-position-3/#propdef-top
   // The <length-percentage> may hold css-anchor-position-1's anchor() and anchor-size().
   struct InsetEdge : NumericVariant<LengthPercentage<All>, keywords::Auto>
   {

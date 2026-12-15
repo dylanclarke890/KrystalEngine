@@ -57,7 +57,7 @@ namespace krys::web
   void HighlightRegistry::Set(const DOMStringAtom &key, Ref<Highlight> value) noexcept
   {
     // Adding a highlight to the registry, or replacing one, repaints.
-    // https://drafts.csswg.org/css-highlight-api-1/#repaint
+    // @see https://drafts.csswg.org/css-highlight-api-1/#repaint
     value->Repaint();
     if (auto found = _map.find(key); found != _map.end())
     {

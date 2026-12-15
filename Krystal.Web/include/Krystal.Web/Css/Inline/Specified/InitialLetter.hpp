@@ -11,8 +11,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'initial-letter'> = normal | <number [0,∞]>{1,2}
-  // https://drafts.csswg.org/css-inline-3/#propdef-initial-letter
+  /// @grammar <'initial-letter'> = normal | <number [0,∞]>{1,2}
+  /// @see https://drafts.csswg.org/css-inline-3/#propdef-initial-letter
   // FIXME: Follow css-inline-3's `normal | <number [1,∞]> <integer [1,∞]> | <number [1,∞]> && [ drop | raise
   // ]?`; and support initial-letter-align and initial-letter-wrap.
   /// @brief `normal`, or the letter's size in lines and how many it sinks (its size when left out).

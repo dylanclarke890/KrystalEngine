@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief The direction a flex container's main axis runs in.
-  // <'flex-direction'> = row | row-reverse | column | column-reverse
-  // https://drafts.csswg.org/css-flexbox-1/#propdef-flex-direction
+  /// @see https://drafts.csswg.org/css-flexbox-1/#propdef-flex-direction
   // CSS3 Flexbox Properties
   enum class FlexDirection : uint8
   {

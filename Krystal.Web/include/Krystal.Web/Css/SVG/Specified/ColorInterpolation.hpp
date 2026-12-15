@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'color-interpolation'> = auto | sRGB | linearRGB
-  // https://svgwg.org/svg2-draft/painting.html#ColorInterpolationProperty
+  /// @grammar <'color-interpolation'> = auto | sRGB | linearRGB
+  /// @see https://svgwg.org/svg2-draft/painting.html#ColorInterpolationProperty
   struct ColorInterpolation : OneOf<keywords::Auto, keywords::SRGB, keywords::LinearRGB>
   {
     using OneOf::OneOf;

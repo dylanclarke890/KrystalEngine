@@ -28,8 +28,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'fill-rule'> = nonzero | evenodd
-  // https://svgwg.org/svg2-draft/painting.html#FillRuleProperty
+  /// @see https://svgwg.org/svg2-draft/painting.html#FillRuleProperty
   enum class FillRule : bool
   {
     Nonzero,

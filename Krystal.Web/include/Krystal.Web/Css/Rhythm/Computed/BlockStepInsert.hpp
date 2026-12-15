@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Which of a box's edges block-step rounding adds its extra space to.
-  // <'block-step-insert'> = margin-box | padding-box | content-box
-  // https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-insert
+  /// @see https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-insert
   enum class BlockStepInsert : uint8
   {
     MarginBox,

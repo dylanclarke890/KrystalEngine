@@ -6,8 +6,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether text is combined into the space of one character in vertical text.
-  // <'text-combine-upright'> = none | all
-  // https://www.w3.org/TR/css-writing-modes-3/#propdef-text-combine-upright
+  /// @see https://www.w3.org/TR/css-writing-modes-3/#propdef-text-combine-upright
   enum class TextCombineUpright : bool
   {
     None,

@@ -30,9 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Which of its parent's baselines an inline-level box aligns to.
-  // <'alignment-baseline'> = baseline | text-bottom | alphabetic | ideographic | middle | central |
-  // mathematical | hanging | text-top
-  // https://drafts.csswg.org/css-inline-3/#propdef-alignment-baseline
+  /// @see https://drafts.csswg.org/css-inline-3/#propdef-alignment-baseline
   enum class AlignmentBaseline : uint8
   {
     Baseline,

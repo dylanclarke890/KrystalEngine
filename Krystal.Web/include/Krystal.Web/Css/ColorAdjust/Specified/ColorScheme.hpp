@@ -33,8 +33,8 @@
 namespace krys::web::css::specified
 {
   /// @brief `normal` is held as no names, so it takes no more room than the names.
-  // <'color-scheme'> = normal | [ light | dark | <custom-ident> ]+ && only?
-  // https://drafts.csswg.org/css-color-adjust-1/#propdef-color-scheme
+  /// @grammar <'color-scheme'> = normal | [ light | dark | <custom-ident> ]+ && only?
+  /// @see https://drafts.csswg.org/css-color-adjust-1/#propdef-color-scheme
   // FIXME: Support forced-color-adjust, `auto | none | preserve-parent-color`, and color-adjust, the
   // deprecated shorthand of print-color-adjust.
   struct ColorScheme : ValueOrKeyword<ColorSchemeNames, keywords::Normal>

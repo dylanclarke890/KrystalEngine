@@ -33,9 +33,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'border-image'> = <'border-image-source'> || <'border-image-slice'> [ / <'border-image-width'> | /
-  // <'border-image-width'>? / <'border-image-outset'> ]? || <'border-image-repeat'>
-  // https://drafts.csswg.org/css-backgrounds/#propdef-border-image
+  /// @see https://drafts.csswg.org/css-backgrounds/#propdef-border-image
   struct BorderImage
   {
     BorderImageSource Source;

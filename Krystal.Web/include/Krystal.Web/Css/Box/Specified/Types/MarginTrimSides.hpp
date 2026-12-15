@@ -6,8 +6,8 @@
 namespace krys::web::css::specified
 {
   /// @brief The sides whose margins are trimmed.
-  // block-start || inline-start || block-end || inline-end
-  // https://drafts.csswg.org/css-box-4/#propdef-margin-trim
+  /// @grammar block-start || inline-start || block-end || inline-end
+  /// @see https://drafts.csswg.org/css-box-4/#propdef-margin-trim
   struct MarginTrimSides
       : AnyOf<keywords::BlockStart, keywords::InlineStart, keywords::BlockEnd, keywords::InlineEnd>
   {

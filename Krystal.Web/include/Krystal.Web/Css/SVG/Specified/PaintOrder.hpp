@@ -9,8 +9,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'paint-order'> = normal | [ fill || stroke || markers ]
-  // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
+  /// @grammar <'paint-order'> = normal | [ fill || stroke || markers ]
+  /// @see https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
   struct PaintOrder : OneOf<keywords::Normal, PaintOrderKeywords>
   {
     using OneOf::OneOf;

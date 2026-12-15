@@ -34,8 +34,8 @@
 
 namespace krys::web::css
 {
-  // <side-or-corner> = [ left | right ] || [ top | bottom ]
-  // https://drafts.csswg.org/css-images-4/#typedef-side-or-corner
+  /// @grammar <side-or-corner> = [ left | right ] || [ top | bottom ]
+  /// @see https://drafts.csswg.org/css-images-4/#typedef-side-or-corner
   enum class HorizontalSide : bool
   {
     Left,

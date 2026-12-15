@@ -35,8 +35,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'mask-border-source'> = none | <image>
-  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-source
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-mask-border-source
   struct MaskBorderSource
   {
     MaskBorderSource(keywords::None) noexcept

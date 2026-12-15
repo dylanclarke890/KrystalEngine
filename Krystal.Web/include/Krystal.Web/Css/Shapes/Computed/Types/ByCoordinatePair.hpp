@@ -31,7 +31,6 @@
 
 namespace krys::web::css::computed
 {
-  // <by-coordinate-pair> = by <coordinate-pair>
   struct ByCoordinatePair
   {
     constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::By;

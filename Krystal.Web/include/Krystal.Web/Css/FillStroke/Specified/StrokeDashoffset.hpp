@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'stroke-dashoffset'> = <length-percentage> | <number>
-  // https://svgwg.org/svg2-draft/painting.html#StrokeDashoffsetProperty
+  /// @grammar <'stroke-dashoffset'> = <length-percentage> | <number>
+  /// @see https://svgwg.org/svg2-draft/painting.html#StrokeDashoffsetProperty
   struct StrokeDashoffset : StrokeLength<All>
   {
     using NumericVariant::NumericVariant;

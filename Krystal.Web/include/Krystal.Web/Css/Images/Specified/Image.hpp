@@ -16,8 +16,8 @@ namespace krys::web::css::specified
   struct FilterImageFunction;
   struct ImageSetFunction;
 
-  // <image> = <url> | <image()> | <image-set()> | <cross-fade()> | <element()> | <gradient>
-  // https://drafts.csswg.org/css-images-4/#image-values
+  /// @grammar <image> = <url> | <image()> | <image-set()> | <cross-fade()> | <element()> | <gradient>
+  /// @see https://drafts.csswg.org/css-images-4/#image-values
   /// @brief Also a `filter()` image, from Filter Effects. Every kind is held on the heap: a `url()` or a
   /// gradient would make it more than ten times bigger.
   // FIXME: Support image(<color>) and element().

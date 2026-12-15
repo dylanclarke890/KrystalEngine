@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'tab-size'> = <number [0,∞]> | <length [0,∞]>
-  // https://drafts.csswg.org/css-text-3/#propdef-tab-size
+  /// @grammar <'tab-size'> = <number [0,∞]> | <length [0,∞]>
+  /// @see https://drafts.csswg.org/css-text-3/#propdef-tab-size
   struct TabSize : NumericVariant<Number<NonNegative>, Length<NonNegative>>
   {
     using NumericVariant::NumericVariant;

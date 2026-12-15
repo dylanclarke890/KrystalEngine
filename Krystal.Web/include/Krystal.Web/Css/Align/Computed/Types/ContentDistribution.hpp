@@ -7,8 +7,7 @@
 namespace krys::web::css::computed
 {
   /// @brief How the extra space is shared between the alignment subjects.
-  // <content-distribution> = space-between | space-around | space-evenly | stretch
-  // https://drafts.csswg.org/css-align/#typedef-content-distribution
+  /// @see https://drafts.csswg.org/css-align/#typedef-content-distribution
   enum class ContentDistribution : uint8
   {
     SpaceBetween,

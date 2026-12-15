@@ -38,9 +38,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <single-progress-timeline-name> = none | <dashed-ident>
   // FIXME: This should actually model the union of css::keywords::None and css::CustomIdentifier to match the
-  // spec - https://bugs.webkit.org/show_bug.cgi?id=295467.
+  // @see https://bugs.webkit.org/show_bug.cgi?id=295467
   struct ProgressTimelineName
   {
     CustomIdentifier Value;
@@ -48,13 +47,10 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const ProgressTimelineName &) const noexcept = default;
   };
 
-  // <progress-timeline-name-list> = <single-progress-timeline-name>#
   using ProgressTimelineNameList = CommaSeparated<FixedList<ProgressTimelineName>>;
 
-  // <'scroll-timeline-name'> = <progress-timeline-name-list>
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline-name
-  // <'view-timeline-name'> = <progress-timeline-name-list>
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-name
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline-name
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-name
   struct ProgressTimelineNames : ListOrNone<ProgressTimelineNameList>
   {
     using ListOrNone<ProgressTimelineNameList>::ListOrNone;

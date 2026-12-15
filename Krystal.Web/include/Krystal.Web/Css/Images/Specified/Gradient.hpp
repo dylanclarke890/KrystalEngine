@@ -35,9 +35,8 @@
 
 namespace krys::web::css::specified
 {
-  // <gradient> = [ <linear-gradient()> | <repeating-linear-gradient()> | <radial-gradient()> |
-  //               <repeating-radial-gradient()> | <conic-gradient()> | <repeating-conic-gradient()> ]
-  // https://drafts.csswg.org/css-images-4/#typedef-gradient
+  /// @grammar <gradient> = [ <linear-gradient()> | <repeating-linear-gradient()> | <radial-gradient()> | <repeating-radial-gradient()> | <conic-gradient()> | <repeating-conic-gradient()> ]
+  /// @see https://drafts.csswg.org/css-images-4/#typedef-gradient
   struct Gradient : OneOf<
                       // Linear
                       Function<keywords::LinearGradient, LinearGradient>,

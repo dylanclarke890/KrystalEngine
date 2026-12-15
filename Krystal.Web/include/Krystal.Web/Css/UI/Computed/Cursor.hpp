@@ -50,8 +50,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <cursor-image> = [ <url> | <url-set> ] <number>{2}?
-  // https://drafts.csswg.org/css-ui-4/#typedef-cursor-cursor-image
+  /// @see https://drafts.csswg.org/css-ui-4/#typedef-cursor-cursor-image
   struct CursorImage
   {
     Ref<StyleImage> Image;
@@ -62,8 +61,7 @@ namespace krys::web::css::computed
 
   using CursorImageList = CommaSeparated<SharedFixedList<CursorImage>>;
 
-  // <'cursor'> = <cursor-image>#? <cursor-predefined>
-  // https://drafts.csswg.org/css-ui-4/#propdef-cursor
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-cursor
   struct Cursor
   {
     using ImagesType = Maybe<CursorImageList>;

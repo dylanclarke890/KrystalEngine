@@ -76,8 +76,8 @@ namespace krys::web::css::mq
   struct Condition;
   struct FeatureSchema;
 
-  // <mf-value> = <number> | <dimension> | <ident> | <ratio>
-  // https://drafts.csswg.org/mediaqueries-5/#typedef-mf-value
+  /// @grammar <mf-value> = <number> | <dimension> | <ident> | <ratio>
+  /// @see https://drafts.csswg.org/mediaqueries-5/#typedef-mf-value
   /// @brief What a feature is compared with. A `style()` feature's is a custom property value.
   using FeatureValue = Variant<KeywordId, specified::Integer<>, specified::Number<>, specified::Length<>,
                                specified::Resolution<>, specified::Ratio, specified::CustomProperty>;

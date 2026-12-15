@@ -37,7 +37,7 @@ namespace krys::web::css
   namespace parse_property
   {
     // MARK: <declaration-value> consuming
-    // https://drafts.csswg.org/css-syntax-3/#typedef-declaration-value
+    /// @see https://drafts.csswg.org/css-syntax-3/#typedef-declaration-value
     KRYS_NODISCARD Maybe<Ref<const VariableData>>
       ConsumeDeclarationValue(TokenRange &tokens, PropertyParserState &state) noexcept;
   }

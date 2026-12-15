@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <visual-box> = content-box | padding-box | border-box
-  // https://drafts.csswg.org/css-box-4/#typedef-visual-box
+  /// @grammar <visual-box> = content-box | padding-box | border-box
+  /// @see https://drafts.csswg.org/css-box-4/#typedef-visual-box
   struct VisualBox : OneOf<keywords::ContentBox, keywords::PaddingBox, keywords::BorderBox>
   {
     using OneOf::OneOf;

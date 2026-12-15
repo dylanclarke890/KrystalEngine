@@ -42,8 +42,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <single-animation-name> = none | <keyframes-name>
-  // https://www.w3.org/TR/css-animations-1/#propdef-animation-name
+  /// @see https://www.w3.org/TR/css-animations-1/#propdef-animation-name
   struct SingleAnimationName
   {
     SingleAnimationName(keywords::None) noexcept : _value {computed::ScopedName {null}}

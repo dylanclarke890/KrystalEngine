@@ -32,8 +32,8 @@ namespace krys::web::css::specified
 {
   /// @brief A vertical keyword, or an offset from the top edge: the vertical half of `<position-two>`, in an
   /// offset's 16 bytes.
-  // top | center | bottom | y-start | y-end | <length-percentage>
-  // https://drafts.csswg.org/css-values-5/#typedef-position-two
+  /// @grammar top | center | bottom | y-start | y-end | <length-percentage>
+  /// @see https://drafts.csswg.org/css-values-5/#typedef-position-two
   struct TwoComponentPositionVertical : NumericVariant<LengthPercentage<>, keywords::Top, keywords::Bottom,
                                                        keywords::Center, keywords::YStart, keywords::YEnd>
   {

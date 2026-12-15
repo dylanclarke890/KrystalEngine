@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'transform-box'> = content-box | border-box | fill-box | stroke-box | view-box
-  // https://drafts.csswg.org/css-transforms-1/#propdef-transform-box
+  /// @grammar <'transform-box'> = content-box | border-box | fill-box | stroke-box | view-box
+  /// @see https://drafts.csswg.org/css-transforms-1/#propdef-transform-box
   struct TransformBox : OneOf<keywords::StrokeBox, keywords::ContentBox, keywords::BorderBox,
                               keywords::FillBox, keywords::ViewBox>
   {

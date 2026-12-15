@@ -34,8 +34,8 @@
 namespace krys::web::css::specified
 {
   /// @brief A shadow's offset, and its blur radius and spread distance when they're given.
-  // <length>{2} [ <length [0,∞]> <length>? ]?
-  // https://drafts.csswg.org/css-borders-4/#typedef-shadow
+  /// @grammar <length>{2} [ <length [0,∞]> <length>? ]?
+  /// @see https://drafts.csswg.org/css-borders-4/#typedef-shadow
   struct ShadowLengths : Sequence<Length<All>, Length<All>, Markable<ShadowBlurAndSpread>>
   {
     using Sequence::Sequence;

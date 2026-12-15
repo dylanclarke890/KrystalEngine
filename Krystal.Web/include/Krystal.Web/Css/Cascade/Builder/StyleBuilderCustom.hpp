@@ -230,7 +230,7 @@ namespace krys::web::css
       [&](const computed::Zoom::Percentage::CSS &percentage) -> computed::Zoom
       { return ToComputed<computed::Zoom::Percentage>(percentage, builderState); });
     // FIXME: The spec says that zoom values of 0 should be treated as 1, not ignored entirely.
-    // https://drafts.csswg.org/css-viewport/#valdef-zoom-number
+    // @see https://drafts.csswg.org/css-viewport/#valdef-zoom-number
     if (!zoom.IsZero())
     {
       builderState.SetZoom(zoom);
@@ -241,7 +241,8 @@ namespace krys::web::css
     MaybeUpdateFontForLetterSpacingOrWordSpacing(StyleBuilderState &builderState,
                                                  const ComputedStyleDependencies &dependencies) noexcept
   {
-    // This is unfortunate. It's related to https://github.com/w3c/csswg-drafts/issues/5498.
+    // This is unfortunate.
+    // @see https://github.com/w3c/csswg-drafts/issues/5498
     //
     // From StyleBuilder's point of view, there's a dependency cycle:
     // letter-spacing accepts an arbitrary <length>, which must be resolved against a font, which must
@@ -452,7 +453,7 @@ namespace krys::web::css
       }
       else
       {
-        // https://drafts.csswg.org/css-lists-3/#propdef-counter-reset
+        // @see https://drafts.csswg.org/css-lists-3/#propdef-counter-reset
         // Only the last value of a counter is used.
         existing->Value = counterValue;
       }
@@ -586,7 +587,7 @@ namespace krys::web::css
     return 0.25f;
   }
 
-  // https://w3c.github.io/mathml-core/#the-math-script-level-property
+  /// @see https://w3c.github.io/mathml-core/#the-math-script-level-property
   inline float StyleBuilderCustom::DetermineMathDepthScale(StyleBuilderState &builderState) noexcept
   {
     // Step 1.

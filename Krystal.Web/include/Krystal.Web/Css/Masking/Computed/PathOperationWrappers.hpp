@@ -48,7 +48,6 @@ namespace krys::web::css::computed
 {
   struct ClipPath;
 
-  // <ray-path> = <ray()> || <coord-box>
   struct RayPath
   {
     explicit RayPath(Ref<RayPathOperation> &&operation) noexcept : _operation {krys::move(operation)}
@@ -95,7 +94,6 @@ namespace krys::web::css::computed
     Ref<RayPathOperation> _operation;
   };
 
-  // <reference-path> = <url> || <coord-box>
   struct ReferencePath
   {
     explicit ReferencePath(Ref<ReferencePathOperation> &&operation) noexcept
@@ -148,7 +146,6 @@ namespace krys::web::css::computed
     Ref<ReferencePathOperation> _operation;
   };
 
-  // <basic-shape-path> = <basic-shape> || <coord-box>
   struct BasicShapePath
   {
     explicit BasicShapePath(Ref<ShapePathOperation> &&operation) noexcept : _operation {krys::move(operation)}
@@ -195,7 +192,6 @@ namespace krys::web::css::computed
     Ref<ShapePathOperation> _operation;
   };
 
-  // <box-path> = <coord-box>
   struct BoxPath
   {
     explicit BoxPath(Ref<BoxPathOperation> &&operation) noexcept : _operation {krys::move(operation)}

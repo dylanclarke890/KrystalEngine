@@ -16,8 +16,8 @@
 
 namespace krys::web::css::specified
 {
-  // <single-view-timeline-inset> = [ auto | <length-percentage> ]{1,2}
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset
+  /// @grammar <single-view-timeline-inset> = [ auto | <length-percentage> ]{1,2}
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset
   /// @brief The start inset, and the end inset when it differs (the start's when left out).
   struct SingleViewTimelineInset : Sequence<Variant<keywords::Auto, LengthPercentage<>>,
                                             Maybe<Variant<keywords::Auto, LengthPercentage<>>>>

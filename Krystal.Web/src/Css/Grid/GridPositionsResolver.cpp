@@ -493,7 +493,7 @@ namespace krys::web::css
       return std::min<int>(FirstExplicitPosition(), static_cast<int>(_implicitNamedLinesIndices->front()));
     }
 
-    // https://drafts.csswg.org/css-grid-2/#indefinite-grid-span
+    /// @see https://drafts.csswg.org/css-grid-2/#indefinite-grid-span
     KRYS_NODISCARD bool IsIndefiniteSpan(const computed::GridPosition &initialPosition,
                                          const computed::GridPosition &finalPosition) noexcept
     {
@@ -579,7 +579,8 @@ namespace krys::web::css
       krys_debug_assert(numberOfLines);
 
       // Only implicit lines on the search direction are assumed to have the given name, so we can start to
-      // look from first line. See: https://drafts.csswg.org/css-grid/#grid-placement-span-int
+      // look from first line.
+      // @see https://drafts.csswg.org/css-grid/#grid-placement-span-int
       uint32 end = static_cast<uint32>(std::max(start, 0));
 
       if (!linesCollection.HasNamedLines())
@@ -605,7 +606,8 @@ namespace krys::web::css
       krys_debug_assert(numberOfLines);
 
       // Only implicit lines on the search direction are assumed to have the given name, so we can start to
-      // look from last line. See: https://drafts.csswg.org/css-grid/#grid-placement-span-int
+      // look from last line.
+      // @see https://drafts.csswg.org/css-grid/#grid-placement-span-int
       int start = std::min<int>(end, static_cast<int>(linesCollection.LastLine()));
 
       if (!linesCollection.HasNamedLines())

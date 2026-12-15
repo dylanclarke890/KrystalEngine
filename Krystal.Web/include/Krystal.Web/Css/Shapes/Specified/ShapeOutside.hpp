@@ -8,8 +8,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'shape-outside'> = none | [ <basic-shape> || <shape-box> ] | <image>
-  // https://drafts.csswg.org/css-shapes-1/#propdef-shape-outside
+  /// @grammar <'shape-outside'> = none | [ <basic-shape> || <shape-box> ] | <image>
+  /// @see https://drafts.csswg.org/css-shapes-1/#propdef-shape-outside
   // FIXME: <shape-box> is `<visual-box> | margin-box | half-border-box`: take `half-border-box`; and support
   // css-shapes-2's shape-inside and shape-padding.
   struct ShapeOutside : OneOf<keywords::None, ShapeOutsideShapeAndBox, Image>

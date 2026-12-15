@@ -34,9 +34,9 @@ namespace krys::web::css::traits
     Parse<specified::AttrParameters>::operator()(TokenRange &tokens, PropertyParserState &state,
                                                  const NumberParsingOptions &options) noexcept
   {
-    // <attr-name> = [ <ident-token>? '|' ]? <ident-token>
-    // <attr-type> = type( <syntax> ) | raw-string | number | <attr-unit>
-    // https://drafts.csswg.org/css-values-5/#funcdef-attr
+    // @grammar <attr-name> = [ <ident-token>? '|' ]? <ident-token>
+    // @grammar <attr-type> = type( <syntax> ) | raw-string | number | <attr-unit>
+    // @see https://drafts.csswg.org/css-values-5/#funcdef-attr
     if (tokens.Peek().Type() != TokenType::Ident)
     {
       return null;

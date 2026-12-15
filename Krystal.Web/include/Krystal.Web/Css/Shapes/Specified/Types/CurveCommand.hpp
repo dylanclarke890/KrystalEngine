@@ -38,11 +38,10 @@
 
 namespace krys::web::css::specified
 {
-  // <curve-command> = curve [to <position> with <to-control-point> [/ <to-control-point>]?]
-  //                       | [by <coordinate-pair> with <relative-control-point>
-  //                          [/ <relative-control-point>]?]
-  // https://drafts.csswg.org/css-shapes-2/#typedef-shape-curve-command
-  // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
+  /// @grammar <curve-command> = curve [to <position> with <to-control-point> [/ <to-control-point>]?] | [by <coordinate-pair> with <relative-control-point> [/ <relative-control-point>]?]
+  /// @see https://drafts.csswg.org/css-shapes-2/#typedef-shape-curve-command
+  // Modified by a CSSWG resolution.
+  // @see https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
   struct CurveCommand
   {
     constexpr static auto Name = KeywordId::Curve;

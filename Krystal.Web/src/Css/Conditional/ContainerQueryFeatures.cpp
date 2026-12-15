@@ -87,7 +87,7 @@ namespace krys::web::css::cq
       // "If the query container does not have a principal box, or the principal box is not a layout
       // containment box, or the query container does not support container size queries on the relevant axes,
       // then the result of evaluating the size feature is unknown."
-      // https://drafts.csswg.org/css-conditional-5/#size-container
+      // @see https://drafts.csswg.org/css-conditional-5/#size-container
       auto *renderer = DynamicDowncast<RenderBox>(context.Renderer.get());
       if (!renderer)
       {
@@ -290,7 +290,7 @@ namespace krys::web::css::cq
         return mq::ToEvaluationResult(customPropertyValue && *customPropertyValue == *resolvedFeatureValue);
       }
 
-      // https://drafts.csswg.org/css-conditional-5/#evaluate-a-style-range
+      /// @see https://drafts.csswg.org/css-conditional-5/#evaluate-a-style-range
       KRYS_NODISCARD mq::EvaluationResult
         EvaluateStyleRange(const mq::StyleRange &range,
                            const mq::FeatureEvaluationContext &context) const noexcept override

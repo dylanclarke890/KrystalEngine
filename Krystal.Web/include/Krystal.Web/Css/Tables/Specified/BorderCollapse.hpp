@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'border-collapse'> = separate | collapse
-  // https://drafts.csswg.org/css-tables-3/#propdef-border-collapse
+  /// @grammar <'border-collapse'> = separate | collapse
+  /// @see https://drafts.csswg.org/css-tables-3/#propdef-border-collapse
   struct BorderCollapse : OneOf<keywords::Separate, keywords::Collapse>
   {
     using OneOf::OneOf;

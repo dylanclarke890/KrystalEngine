@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether scrolls the page or a script triggers in a scroll container jump or animate.
-  // <'scroll-behavior'> = auto | smooth
-  // https://drafts.csswg.org/css-overflow-3/#propdef-scroll-behavior
+  /// @see https://drafts.csswg.org/css-overflow-3/#propdef-scroll-behavior
   enum class ScrollBehavior : bool
   {
     Auto,

@@ -31,7 +31,7 @@
 
 namespace krys::web::css::specified
 {
-  // <'unicode-range'> = <urange>#
-  // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-unicode-range
+  /// @grammar <'unicode-range'> = <urange>#
+  /// @see https://drafts.csswg.org/css-fonts-4/#descdef-font-face-unicode-range
   using UnicodeRanges = CommaSeparated<SmallList<UnicodeRange, 0>>;
 }

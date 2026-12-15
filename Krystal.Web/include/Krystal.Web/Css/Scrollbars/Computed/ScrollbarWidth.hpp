@@ -33,8 +33,7 @@
 namespace krys::web::css::computed
 {
   /// @brief How thick a box's scrollbars are: the platform's default, a thinner variant, or none.
-  // <'scrollbar-width'> = auto | thin | none
-  // https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-width
+  /// @see https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-width
   enum class ScrollbarWidth : uint8
   {
     Auto,

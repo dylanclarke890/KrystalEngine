@@ -40,7 +40,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::computed
 {
   /// @brief How a background or mask layer repeats along one axis.
-  // https://drafts.csswg.org/css-backgrounds-3/#typedef-repetition
+  /// @see https://drafts.csswg.org/css-backgrounds-3/#typedef-repetition
   enum class FillRepeat : uint8
   {
     Repeat,
@@ -59,8 +59,7 @@ namespace krys::web::css::computed
     });
   }
 
-  // <repeat-style> = repeat-x@(alias=[repeat no-repeat]) | repeat-y@(alias=[no-repeat repeat]) | [repeat |
-  // space | round | no-repeat]{1,2} https://www.w3.org/TR/css-backgrounds-3/#typedef-repeat-style
+  /// @see https://www.w3.org/TR/css-backgrounds-3/#typedef-repeat-style
   struct RepeatStyle
   {
     SpaceSeparated<Coalescing<XAndY<FillRepeat>>> Values;

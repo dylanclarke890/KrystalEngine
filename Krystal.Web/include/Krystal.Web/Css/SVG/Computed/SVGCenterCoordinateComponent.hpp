@@ -29,8 +29,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'cx'/'cy'> = <length-percentage>
-  // https://svgwg.org/svg2-draft/geometry.html#CX
-  // https://svgwg.org/svg2-draft/geometry.html#CY
+  /// @see https://svgwg.org/svg2-draft/geometry.html#CX
+  /// @see https://svgwg.org/svg2-draft/geometry.html#CY
   using SVGCenterCoordinateComponent = computed::LengthPercentage<>;
 }

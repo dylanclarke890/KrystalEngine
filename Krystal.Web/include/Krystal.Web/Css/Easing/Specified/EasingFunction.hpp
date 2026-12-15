@@ -37,11 +37,11 @@ namespace krys::web::css::specified
 {
   /// @brief `step-start` and `step-end` are held as the steps() they're equivalent to, which is how they
   /// serialise.
-  // <easing-function> = <linear-easing-function> | <cubic-bezier-easing-function> | <step-easing-function>
-  // <linear-easing-function> = linear | <linear()>
-  // <cubic-bezier-easing-function> = ease | ease-in | ease-out | ease-in-out | <cubic-bezier()>
-  // <step-easing-function> = step-start | step-end | <steps()>
-  // https://drafts.csswg.org/css-easing-2/#typedef-easing-function
+  /// @grammar <easing-function> = <linear-easing-function> | <cubic-bezier-easing-function> | <step-easing-function>
+  /// @grammar <linear-easing-function> = linear | <linear()>
+  /// @grammar <cubic-bezier-easing-function> = ease | ease-in | ease-out | ease-in-out | <cubic-bezier()>
+  /// @grammar <step-easing-function> = step-start | step-end | <steps()>
+  /// @see https://drafts.csswg.org/css-easing-2/#typedef-easing-function
   struct EasingFunction : OneOf<
                             // <linear()>
                             keywords::Linear, // Equivalent to linear(0, 1)

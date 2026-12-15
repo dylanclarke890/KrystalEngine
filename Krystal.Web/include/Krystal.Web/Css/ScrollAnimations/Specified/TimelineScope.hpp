@@ -9,8 +9,8 @@
 namespace krys::web::css::specified
 {
   /// @brief The timeline names that a box's subtree keeps to itself.
-  // <'timeline-scope'> = none | all | <dashed-ident>#
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-timeline-scope
+  /// @grammar <'timeline-scope'> = none | all | <dashed-ident>#
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-timeline-scope
   struct TimelineScope : OneOf<keywords::None, keywords::All, CommaSeparated<SmallList<DashedIdentifier, 0>>>
   {
     using OneOf::OneOf;

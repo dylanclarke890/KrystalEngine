@@ -81,8 +81,8 @@ namespace krys::web::css
   }
 
   // Physical sides (left/right/top/bottom) can only be used in certain inset properties. "For example, left
-  // is usable in left, right, or the logical inset properties that refer to the horizontal axis." See:
-  // https://drafts.csswg.org/css-anchor-position-1/#typedef-anchor-side
+  // is usable in left, right, or the logical inset properties that refer to the horizontal axis."
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#typedef-anchor-side
   static bool AnchorSideMatchesInsetProperty(KeywordId anchorSideID, BoxAxis physicalAxis) noexcept
   {
     switch (anchorSideID)
@@ -378,8 +378,8 @@ namespace krys::web::css
 
   // "An anchor() function representing a valid anchor function resolves...to the <length> that would align
   // the edge of the positioned elements' inset-modified containing block corresponding to the property the
-  // function appears in with the specified border edge of the target anchor element..." See:
-  // https://drafts.csswg.org/css-anchor-position-1/#anchor-pos
+  // function appears in with the specified border edge of the target anchor element..."
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#anchor-pos
   static LayoutUnit
     ComputeInsetValue(PropertyId insetPropertyID, const RenderBoxModelObject &anchorBox,
                       const RenderBox &anchorPositionedRenderer, AnchorFunctionSide anchorSide,
@@ -470,7 +470,7 @@ namespace krys::web::css
                                                      const RenderBoxModelObject &anchor,
                                                      BoxAxis axis) noexcept
   {
-    // https://drafts.csswg.org/css-anchor-position-1/#scroll
+    // @see https://drafts.csswg.org/css-anchor-position-1/#scroll
     // An absolutely positioned box abspos compensates for scroll in the horizontal or vertical axis if both
     // of the following conditions are true:
     // - abspos has a default anchor box.
@@ -590,7 +590,7 @@ namespace krys::web::css
     }
     if (!anchorElement)
     {
-      // See: https://drafts.csswg.org/css-anchor-position-1/#valid-anchor-function
+      // @see https://drafts.csswg.org/css-anchor-position-1/#valid-anchor-function
       anchorPositionedState.Stage = AnchorPositionResolutionStage::Resolved;
 
       return nullptr;
@@ -619,7 +619,7 @@ namespace krys::web::css
 
     auto propertyID = builderState.CssPropertyId();
 
-    // https://drafts.csswg.org/css-anchor-position-1/#anchor-valid
+    // @see https://drafts.csswg.org/css-anchor-position-1/#anchor-valid
     auto isValidAnchor = [&]
     {
       // It’s being used in an inset property...

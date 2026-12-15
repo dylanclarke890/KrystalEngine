@@ -31,8 +31,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether a form control sizes to its contents or keeps a fixed default size.
-  // <'field-sizing'> = fixed | content
-  // https://drafts.csswg.org/css-forms-1/#propdef-field-sizing
+  /// @see https://drafts.csswg.org/css-forms-1/#propdef-field-sizing
   enum class FieldSizing : bool
   {
     Fixed,

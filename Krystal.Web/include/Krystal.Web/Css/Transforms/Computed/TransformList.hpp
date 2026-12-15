@@ -54,8 +54,7 @@ namespace krys::web::css::computed
 {
   struct Transform;
 
-  // <transform-list> = <transform-function>+
-  // https://drafts.csswg.org/css-transforms-1/#typedef-transform-list
+  /// @see https://drafts.csswg.org/css-transforms-1/#typedef-transform-list
   struct TransformList
   {
     using Container = SpaceSeparated<FixedList<TransformFunction>>;

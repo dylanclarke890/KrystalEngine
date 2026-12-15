@@ -81,7 +81,7 @@ namespace krys::web::css::traits
   computed::DynamicRangeLimitMixFunction ToComputed<computed::DynamicRangeLimitMixFunction>::operator()(
     const specified::DynamicRangeLimitMixFunction &mix, const ToLengthConversionData &conversionData) noexcept
   {
-    // https://drafts.csswg.org/css-color-hdr/#computing-dynamic-range-limit
+    // @see https://drafts.csswg.org/css-color-hdr/#computing-dynamic-range-limit
     // This function implements steps 1 - 4 of the algorithm for computing the dynamic
     // range limit value. The final 2 steps are by `ToComputed<computed::DynamicRangeLimit>`.
 

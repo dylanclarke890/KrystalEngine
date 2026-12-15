@@ -39,9 +39,8 @@
 
 namespace krys::web::css::specified
 {
-  // <conic-gradient-syntax> = [ [ [ from [ <angle> | <zero> ] ]? [ at <position> ]? ] ||
-  //                            <color-interpolation-method> ]? , <angular-color-stop-list>
-  // https://drafts.csswg.org/css-images-4/#typedef-conic-gradient-syntax
+  /// @grammar <conic-gradient-syntax> = [ [ [ from [ <angle> | <zero> ] ]? [ at <position> ]? ] || <color-interpolation-method> ]? , <angular-color-stop-list>
+  /// @see https://drafts.csswg.org/css-images-4/#typedef-conic-gradient-syntax
   struct ConicGradient
   {
     struct GradientBoxType

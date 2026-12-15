@@ -32,8 +32,7 @@
 namespace krys::web::css::computed
 {
   /// @brief How inline content that overflows its line box is shown at the line's end.
-  // <'text-overflow'> = clip | ellipsis
-  // https://drafts.csswg.org/css-overflow-3/#propdef-text-overflow
+  /// @see https://drafts.csswg.org/css-overflow-3/#propdef-text-overflow
   enum class TextOverflow : bool
   {
     Clip,

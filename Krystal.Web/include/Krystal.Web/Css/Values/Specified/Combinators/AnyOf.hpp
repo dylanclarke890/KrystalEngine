@@ -22,7 +22,7 @@ namespace krys::web::css::specified
   /// `<line-width> || <line-style> || <color>`. Those given are serialised in the order the grammar gives
   /// them. A value made of it is a strong type derived from it:
   /// `struct X : AnyOf<...> { using AnyOf::AnyOf; };`.
-  // https://drafts.csswg.org/css-values-4/#comb-any
+  /// @see https://drafts.csswg.org/css-values-4/#comb-any
   template <typename... Ts>
   struct AnyOf
   {

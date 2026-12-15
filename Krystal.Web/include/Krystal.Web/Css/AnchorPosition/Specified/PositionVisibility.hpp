@@ -7,8 +7,8 @@
 namespace krys::web::css::specified
 {
   /// @brief When a positioned box is hidden, by its anchor or its overflow.
-  // <'position-visibility'> = always | [ anchor-valid || anchor-visible || no-overflow ]
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-visibility
+  /// @grammar <'position-visibility'> = always | [ anchor-valid || anchor-visible || no-overflow ]
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-visibility
   // FIXME: The spec's keywords are `anchor-valid` and `anchor-visible`; these are Chrome's `anchors-` ones.
   struct PositionVisibility : OneOf<keywords::Always, PositionVisibilityKeywords>
   {

@@ -82,8 +82,7 @@ namespace krys::web::css::computed
   // spot, so adding a conditional statement there (to distinguish between fit-content and any other
   // case) was causing a severe performance drop.
 
-  // <track-size> = <track-breadth> | minmax( <inflexible-breadth> , <track-breadth> ) | fit-content(
-  // <length-percentage [0,∞]> ) https://www.w3.org/TR/css-grid-2/#typedef-track-size
+  /// @see https://www.w3.org/TR/css-grid-2/#typedef-track-size
   struct GridTrackSize
   {
     using Breadth = GridTrackBreadth;

@@ -38,7 +38,7 @@ namespace krys::web
   ExceptionOr<Ref<CSSStyleValue>> CSSStyleValue::Parse(Document &document, CSSOMStringView property,
                                                        CSSOMStringView cssText) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-cssstylevalue-parse
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-cssstylevalue-parse
     auto result = CSSStyleValueFactory::ParseStyleValue(document, property, cssText, false);
     if (result.HasException())
     {
@@ -56,7 +56,7 @@ namespace krys::web
   ExceptionOr<List<Ref<CSSStyleValue>>> CSSStyleValue::ParseAll(Document &document, CSSOMStringView property,
                                                                 CSSOMStringView cssText) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-cssstylevalue-parseall
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-cssstylevalue-parseall
     return CSSStyleValueFactory::ParseStyleValue(document, property, cssText, true);
   }
 

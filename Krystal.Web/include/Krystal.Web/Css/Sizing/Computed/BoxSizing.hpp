@@ -5,8 +5,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether an element's width and height size its content box or its border box.
-  // <'box-sizing'> = content-box | border-box
-  // https://drafts.csswg.org/css-sizing-3/#propdef-box-sizing
+  /// @see https://drafts.csswg.org/css-sizing-3/#propdef-box-sizing
   enum class BoxSizing : bool
   {
     ContentBox,

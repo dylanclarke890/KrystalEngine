@@ -34,8 +34,8 @@ namespace krys::web::css::specified
   struct DynamicRangeLimitMixFunction;
 
   /// @brief The mix is held on the heap, as it holds limits.
-  // <'dynamic-range-limit'> = standard | no-limit | constrained | <dynamic-range-limit-mix()>
-  // https://drafts.csswg.org/css-color-hdr-1/#propdef-dynamic-range-limit
+  /// @grammar <'dynamic-range-limit'> = standard | no-limit | constrained | <dynamic-range-limit-mix()>
+  /// @see https://drafts.csswg.org/css-color-hdr-1/#propdef-dynamic-range-limit
   struct DynamicRangeLimit : OneOf<keywords::Standard, keywords::NoLimit, keywords::Constrained,
                                    Indirect<DynamicRangeLimitMixFunction>>
   {

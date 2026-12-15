@@ -34,15 +34,13 @@
 
 namespace krys::web::css::computed
 {
-  // <'scroll-padding-*'> = auto | <length-percentage [0,∞]>
-  // https://drafts.csswg.org/css-scroll-snap-1/#padding-longhands-physical
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#padding-longhands-physical
   struct ScrollPaddingEdge : computed::LengthPercentageOrKeyword<NonNegative, keywords::Auto>
   {
     using Base::Base;
   };
 
-  // <'scroll-padding'> = [ auto | <length-percentage [0,∞]> ]{1,4}
-  // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-padding
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-padding
   using ScrollPaddingBox = SpaceSeparated<Coalescing<RectEdges<ScrollPaddingEdge>>>;
 }
 

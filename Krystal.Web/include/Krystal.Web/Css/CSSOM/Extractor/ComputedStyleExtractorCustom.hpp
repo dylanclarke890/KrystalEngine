@@ -240,7 +240,7 @@ namespace krys::web::css
     {
       // For relatively positioned boxes, the inset is with respect to the edges of the box itself, so the
       // used values are always left = -right and top = -bottom.
-      // See http://www.w3.org/TR/CSS2/visuren.html#relative-positioning
+      // @see http://www.w3.org/TR/CSS2/visuren.html#relative-positioning
       const auto offset = box->RelativePositionOffset();
       switch (side)
       {
@@ -255,7 +255,7 @@ namespace krys::web::css
     {
       // For out-of-flow positioned boxes, the inset is how far an box's margin
       // edge is inset below the edge of the box's containing block.
-      // See http://www.w3.org/TR/CSS2/visuren.html#position-props
+      // @see http://www.w3.org/TR/CSS2/visuren.html#position-props
       //
       // Margins are included in offsetTop/offsetLeft so we need to remove them here.
       const auto *block = DynamicDowncast<RenderBlock>(containingBlock);
@@ -364,8 +364,8 @@ namespace krys::web::css
   inline void SerialisePreferredSize(ComputedStyleExtractorState &state, StringBuilder &builder,
                                      const computed::PreferredSize &value, BoxAxis axis) noexcept
   {
-    // According to http://www.w3.org/TR/CSS2/visudet.html#the-height-property,
-    // the "height" property does not apply for non-replaced inline elements.
+    // The "height" property does not apply for non-replaced inline elements.
+    // @see http://www.w3.org/TR/CSS2/visudet.html#the-height-property
     const auto *renderer = state.Renderer;
     if (!renderer || renderer->IsRenderOrLegacyRenderSVGModelObject()
         || (renderer->IsInline() && !renderer->IsBlockLevelReplacedOrAtomicInline()))
@@ -534,7 +534,7 @@ namespace krys::web::css
   }
 
   /// @brief Serialises @p value as `page-break-before` or `page-break-after`, if it has a legacy keyword.
-  // https://drafts.csswg.org/css-break-3/#page-break-properties
+  /// @see https://drafts.csswg.org/css-break-3/#page-break-properties
   inline void SerialisePageBreak(ComputedStyleExtractorState &state, StringBuilder &builder,
                                  computed::BreakBetween value) noexcept
   {
@@ -604,7 +604,7 @@ namespace krys::web::css
   {
     // "For legacy reasons, a computed letter-spacing of zero yields a
     //  resolved value (getComputedStyle() return value) of `normal`."
-    // https://www.w3.org/TR/css-text-4/#letter-spacing-property
+    // @see https://www.w3.org/TR/css-text-4/#letter-spacing-property
 
     auto &spacing = state.Style.ComputedLetterSpacing();
     if (auto fixedSpacing = spacing.TryFixed(); fixedSpacing && fixedSpacing->IsZero())
@@ -1558,7 +1558,7 @@ namespace krys::web::css
       return !animation->GetTimeline().IsAuto();
     };
 
-    // https://drafts.csswg.org/css-animations-2/#animation-duration
+    // @see https://drafts.csswg.org/css-animations-2/#animation-duration
     // For backwards-compatibility with Level 1, when the computed value of animation-timeline is auto
     // (i.e. only one list value, and that value being auto), the resolved value of auto for
     // animation-duration is 0s whenever its used value would also be 0s.
@@ -1737,7 +1737,7 @@ namespace krys::web::css
                                                                            StringBuilder &builder) noexcept
   {
     // The resolved value is the used one, so `auto` is a colour.
-    // https://drafts.csswg.org/cssom-1/#resolved-values
+    // @see https://drafts.csswg.org/cssom-1/#resolved-values
     Serialise(builder, state.Style.CaretColor().ColorOrCurrentColor(), state.Style);
   }
 
@@ -1781,7 +1781,7 @@ namespace krys::web::css
       return;
     }
 
-    // https://w3c.github.io/csswg-drafts/css-transforms-1/#serialization-of-the-computed-value
+    // @see https://w3c.github.io/csswg-drafts/css-transforms-1/#serialization-of-the-computed-value
     // If we don't have a renderer, then the value should be "none" if we're asking for the
     // resolved value (such as when calling getComputedStyle()).
     if (state.ValueType == ComputedStyleExtractorState::PropertyValueType::Resolved)

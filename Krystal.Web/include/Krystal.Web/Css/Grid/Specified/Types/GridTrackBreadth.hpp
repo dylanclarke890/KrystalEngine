@@ -6,7 +6,7 @@
 
 namespace krys::web::css::specified
 {
-  // <track-breadth> = <length-percentage [0,∞]> | <flex [0,∞]> | min-content | max-content | auto
+  /// @grammar <track-breadth> = <length-percentage [0,∞]> | <flex [0,∞]> | min-content | max-content | auto
   struct GridTrackBreadth : OneOf<LengthPercentage<NonNegative>, Flex<NonNegative>, keywords::MinContent,
                                   keywords::MaxContent, keywords::Auto>
   {

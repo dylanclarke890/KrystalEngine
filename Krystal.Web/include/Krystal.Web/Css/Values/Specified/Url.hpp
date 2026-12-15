@@ -45,7 +45,7 @@ namespace krys::web::css
 namespace krys::web::css::specified
 {
   /// @brief A `<url>`: the URL as written, the URL resolved against the base URL, and its modifiers.
-  // https://drafts.csswg.org/css-values-4/#url-value
+  /// @see https://drafts.csswg.org/css-values-4/#url-value
   struct Url
   {
     CSSOMString Specified;

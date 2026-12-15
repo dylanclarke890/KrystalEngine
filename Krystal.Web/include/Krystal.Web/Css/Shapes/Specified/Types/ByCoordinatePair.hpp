@@ -33,7 +33,7 @@
 
 namespace krys::web::css::specified
 {
-  // <by-coordinate-pair> = by <coordinate-pair>
+  /// @grammar <by-coordinate-pair> = by <coordinate-pair>
   struct ByCoordinatePair
   {
     constexpr static auto Affinity = keywords::By {};

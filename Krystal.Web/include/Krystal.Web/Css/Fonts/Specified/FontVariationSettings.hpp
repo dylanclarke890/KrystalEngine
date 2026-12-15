@@ -31,8 +31,8 @@ namespace krys
 namespace krys::web::css::specified
 {
   /// @brief `normal` is held as no settings, so it takes no more room than the settings.
-  // <'font-variation-settings'> = normal | [ <opentype-tag> <number> ]#
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-variation-settings
+  /// @grammar <'font-variation-settings'> = normal | [ <opentype-tag> <number> ]#
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-variation-settings
   struct FontVariationSettings
       : ValueOrKeyword<CommaSeparated<SmallList<FontVariationTagValue, 0>>, keywords::Normal>
   {

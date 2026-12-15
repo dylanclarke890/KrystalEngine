@@ -6,7 +6,7 @@
 
 namespace krys::web::css::specified
 {
-  // <transform-list> = <transform-function>+
-  // https://drafts.csswg.org/css-transforms-1/#typedef-transform-list
+  /// @grammar <transform-list> = <transform-function>+
+  /// @see https://drafts.csswg.org/css-transforms-1/#typedef-transform-list
   using TransformList = SpaceSeparated<SmallList<TransformFunction, 0>>;
 }

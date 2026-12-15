@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'hyphenate-limit-chars'> = [ auto | <integer [0,∞]> ]{1,3}
-  // https://drafts.csswg.org/css-text-4/#propdef-hyphenate-limit-chars
+  /// @grammar <'hyphenate-limit-chars'> = [ auto | <integer [0,∞]> ]{1,3}
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-hyphenate-limit-chars
   // FIXME: Support css-text-4's hyphenate-limit-zone and hyphenate-limit-last.
   /// @brief The longest is first, as it starts with the others.
   struct HyphenateLimitChars

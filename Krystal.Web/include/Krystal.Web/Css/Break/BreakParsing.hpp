@@ -37,19 +37,19 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief Parses the legacy `page-break-after` shorthand into `break-after`.
-    // https://drafts.csswg.org/css-break-3/#page-break-properties
+    /// @see https://drafts.csswg.org/css-break-3/#page-break-properties
     KRYS_NODISCARD bool ConsumePageBreakAfterShorthand(TokenRange &tokens, PropertyParserState &state,
                                                        const PropertyShorthand &shorthand,
                                                        ShorthandResult &result) noexcept;
 
     /// @brief Parses the legacy `page-break-before` shorthand into `break-before`.
-    // https://drafts.csswg.org/css-break-3/#page-break-properties
+    /// @see https://drafts.csswg.org/css-break-3/#page-break-properties
     KRYS_NODISCARD bool ConsumePageBreakBeforeShorthand(TokenRange &tokens, PropertyParserState &state,
                                                         const PropertyShorthand &shorthand,
                                                         ShorthandResult &result) noexcept;
 
     /// @brief Parses the legacy `page-break-inside` shorthand into `break-inside`.
-    // https://drafts.csswg.org/css-break-3/#page-break-properties
+    /// @see https://drafts.csswg.org/css-break-3/#page-break-properties
     KRYS_NODISCARD bool ConsumePageBreakInsideShorthand(TokenRange &tokens, PropertyParserState &state,
                                                         const PropertyShorthand &shorthand,
                                                         ShorthandResult &result) noexcept;

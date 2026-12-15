@@ -16,9 +16,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'font-variant-ligatures'> = normal | none | [ <common-lig-values> || <discretionary-lig-values> ||
-  // <historical-lig-values> || <contextual-alt-values> ]
-  // https://drafts.csswg.org/css-fonts-4/#font-variant-ligatures-prop
+  /// @grammar <'font-variant-ligatures'> = normal | none | [ <common-lig-values> || <discretionary-lig-values> || <historical-lig-values> || <contextual-alt-values> ]
+  /// @see https://drafts.csswg.org/css-fonts-4/#font-variant-ligatures-prop
   struct FontVariantLigatures : OneOf<keywords::Normal, keywords::None, FontVariantLigaturesKeywords>
   {
     using OneOf::OneOf;

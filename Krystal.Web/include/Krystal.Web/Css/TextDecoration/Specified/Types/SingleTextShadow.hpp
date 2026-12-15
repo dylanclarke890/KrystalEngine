@@ -37,8 +37,8 @@
 
 namespace krys::web::css::specified
 {
-  // <text-shadow> = <color>? && [ <length>{2} <length [0,∞]>? ]
-  // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
+  /// @grammar <text-shadow> = <color>? && [ <length>{2} <length [0,∞]>? ]
+  /// @see https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
   // FIXME: css-text-decor-4 takes <shadow>, as box-shadow does: take its spread distance (not negative) and
   // inset.
   struct SingleTextShadow

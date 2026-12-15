@@ -11,8 +11,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'font-style'> = normal | italic | oblique <angle [-90deg,90deg]>?
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-style
+  /// @grammar <'font-style'> = normal | italic | oblique <angle [-90deg,90deg]>?
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-style
   // FIXME: Take `left` and `right`.
   struct FontStyle : OneOf<keywords::Normal, keywords::Italic, keywords::Oblique, FontObliqueWithAngle>
   {

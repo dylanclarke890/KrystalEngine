@@ -8,7 +8,7 @@
 namespace krys::web::css::specified
 {
   /// @brief A variation axis and its value.
-  // <variation-tag-value> = <opentype-tag> <number>
+  /// @grammar <variation-tag-value> = <opentype-tag> <number>
   struct FontVariationTagValue : Pair<FontOpentypeTag, Number<All>>
   {
     using Pair::Pair;

@@ -8,7 +8,7 @@
 namespace krys::web::css::specified
 {
   /// @brief `grid-auto-columns`' and `grid-auto-rows`' value.
-  // <track-size>+
-  // https://drafts.csswg.org/css-grid-2/#propdef-grid-auto-columns
+  /// @grammar <track-size>+
+  /// @see https://drafts.csswg.org/css-grid-2/#propdef-grid-auto-columns
   using GridTrackSizes = SpaceSeparated<SmallList<GridTrackSize, 0>>;
 }

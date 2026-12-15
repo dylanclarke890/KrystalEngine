@@ -84,7 +84,7 @@ namespace krys::web::css::lerp
 
     /// @brief The values of @p from and @p to blended, if they're both values or both lists that can be, or
     /// else whichever is nearer.
-    // https://drafts.css-houdini.org/css-properties-values-api-1/#animation-behavior-of-custom-properties
+    /// @see https://drafts.css-houdini.org/css-properties-values-api-1/#animation-behavior-of-custom-properties
     KRYS_NODISCARD Ref<const computed::CustomProperty>
       InterpolatedCustomProperty(const computed::CustomProperty &from, const computed::CustomProperty &to,
                                  const Context &context) noexcept

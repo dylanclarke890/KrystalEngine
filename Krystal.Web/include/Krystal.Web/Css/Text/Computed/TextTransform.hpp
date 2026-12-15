@@ -36,9 +36,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'text-transform'> = none | [ capitalize | uppercase | lowercase ] || full-width || full-size-kana |
-  // math-auto https://drafts.csswg.org/css-text/#propdef-text-transform Additional value `math-auto` added by
-  // MathML https://w3c.github.io/mathml-core/#math-auto-transform
+  // math-auto is MathML's.
+  // @see https://w3c.github.io/mathml-core/#math-auto-transform
 
   enum class TextTransformValue : uint8
   {

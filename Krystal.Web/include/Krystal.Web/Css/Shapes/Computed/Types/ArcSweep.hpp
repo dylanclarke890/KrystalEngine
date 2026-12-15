@@ -4,8 +4,7 @@
 
 namespace krys::web::css::computed
 {
-  // <arc-sweep> = cw | ccw
-  // https://drafts.csswg.org/css-shapes-1/#typedef-shape-arc-sweep
+  /// @see https://drafts.csswg.org/css-shapes-1/#typedef-shape-arc-sweep
   enum class ArcSweep : bool
   {
     Cw,

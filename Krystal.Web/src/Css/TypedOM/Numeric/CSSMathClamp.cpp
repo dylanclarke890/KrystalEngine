@@ -60,7 +60,7 @@ namespace krys::web
 
   void CSSMathClamp::Serialise(StringBuilder &builder, EnumSet<SerialisationArguments>) const noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#calc-serialization
+    // @see https://drafts.css-houdini.org/css-typed-om/#calc-serialization
     EnumSet<SerialisationArguments> serialisationArguments {SerialisationArguments::Nested,
                                                             SerialisationArguments::WithoutParentheses};
     builder.Append(u8"clamp(");
@@ -103,7 +103,7 @@ namespace krys::web
 
   bool CSSMathClamp::Equals(const CSSNumericValue &other) const noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#equal-numeric-value
+    // @see https://drafts.css-houdini.org/css-typed-om/#equal-numeric-value
     auto *otherClamp = DynamicDowncast<CSSMathClamp>(other);
     if (!otherClamp)
     {

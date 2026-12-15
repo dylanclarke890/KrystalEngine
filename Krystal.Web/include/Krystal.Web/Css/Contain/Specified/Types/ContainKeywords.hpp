@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // [ size | inline-size ] || layout || style || paint
-  // https://drafts.csswg.org/css-contain-2/#propdef-contain
+  /// @grammar [ size | inline-size ] || layout || style || paint
+  /// @see https://drafts.csswg.org/css-contain-2/#propdef-contain
   struct ContainKeywords : AnyOf<ContainSize, keywords::Layout, keywords::Style, keywords::Paint>
   {
     using AnyOf::AnyOf;

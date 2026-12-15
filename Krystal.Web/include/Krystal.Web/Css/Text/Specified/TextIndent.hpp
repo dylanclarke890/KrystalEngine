@@ -12,8 +12,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-indent'> = <length-percentage> && hanging? && each-line?
-  // https://drafts.csswg.org/css-text-3/#propdef-text-indent
+  /// @grammar <'text-indent'> = <length-percentage> && hanging? && each-line?
+  /// @see https://drafts.csswg.org/css-text-3/#propdef-text-indent
   struct TextIndent
       : OneOf<
           LengthPercentage<All>,

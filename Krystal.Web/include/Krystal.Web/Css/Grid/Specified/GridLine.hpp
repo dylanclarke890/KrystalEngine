@@ -11,9 +11,8 @@
 
 namespace krys::web::css::specified
 {
-  // <grid-line> = auto | <custom-ident> | [ [ <integer [-∞,-1]> | <integer [1,∞]> ] && <custom-ident>? ] |
-  //               [ span && [ <integer [1,∞]> || <custom-ident> ] ]
-  // https://drafts.csswg.org/css-grid-2/#typedef-grid-row-start-grid-line
+  /// @grammar <grid-line> = auto | <custom-ident> | [ [ <integer [-∞,-1]> | <integer [1,∞]> ] && <custom-ident>? ] | [ span && [ <integer [1,∞]> || <custom-ident> ] ]
+  /// @see https://drafts.csswg.org/css-grid-2/#typedef-grid-row-start-grid-line
   struct GridLine : OneOf<keywords::Auto, GridLineName, GridLineNumber, GridLineSpan>
   {
     using OneOf::OneOf;

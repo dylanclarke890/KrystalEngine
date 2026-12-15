@@ -8,8 +8,8 @@
 
 namespace krys::web::css::specified
 {
-  // <image-set()> = image-set( <image-set-option># )
-  // https://drafts.csswg.org/css-images-4/#funcdef-image-set
+  /// @grammar <image-set()> = image-set( <image-set-option># )
+  /// @see https://drafts.csswg.org/css-images-4/#funcdef-image-set
   struct ImageSet
   {
     CommaSeparated<SmallList<ImageSetOption, 0>> Options;

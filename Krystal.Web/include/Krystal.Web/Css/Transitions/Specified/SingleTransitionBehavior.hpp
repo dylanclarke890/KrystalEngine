@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <transition-behavior-value> = normal | allow-discrete
-  // https://drafts.csswg.org/css-transitions-2/#typedef-transition-behavior-value
+  /// @grammar <transition-behavior-value> = normal | allow-discrete
+  /// @see https://drafts.csswg.org/css-transitions-2/#typedef-transition-behavior-value
   /// @brief An item of `transition-behavior`.
   struct SingleTransitionBehavior : OneOf<keywords::Normal, keywords::AllowDiscrete>
   {

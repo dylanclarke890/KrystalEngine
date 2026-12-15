@@ -32,8 +32,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'scroll-snap-align'> = [ none | start | end | center ]{1,2}
-  // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-align
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-align
   struct ScrollSnapAlign
   {
     constexpr ScrollSnapAlign(keywords::None) noexcept

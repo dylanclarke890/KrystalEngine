@@ -44,10 +44,8 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <'font-width'> = normal | <percentage [0,∞]> | ultra-condensed | extra-condensed | condensed |
-  //   semi-condensed | semi-expanded | expanded | extra-expanded | ultra-expanded
   // NOTE: Computed value is always resolved to a <percentage [0,∞]>.
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-width
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-width
   struct FontWidth
   {
     using Percentage = computed::Percentage<NonNegative>;

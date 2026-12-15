@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief How justified text distributes its extra space.
-  // <'text-justify'> = [ auto | none | inter-word | inter-character | ruby ] || no-compress
-  // https://drafts.csswg.org/css-text-4/#propdef-text-justify
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-text-justify
   enum class TextJustify : uint8
   {
     Auto,

@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'stroke-linejoin'> = miter | miter-clip | round | bevel | arcs
-  // https://svgwg.org/svg2-draft/painting.html#StrokeLinejoinProperty
+  /// @grammar <'stroke-linejoin'> = miter | miter-clip | round | bevel | arcs
+  /// @see https://svgwg.org/svg2-draft/painting.html#StrokeLinejoinProperty
   // FIXME: Take `miter-clip` and `arcs`.
   struct StrokeLinejoin : OneOf<keywords::Miter, keywords::Round, keywords::Bevel>
   {

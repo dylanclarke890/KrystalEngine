@@ -36,7 +36,7 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief Parses the `columns` shorthand into its longhands.
-    // https://drafts.csswg.org/css-multicol-1/#propdef-columns
+    /// @see https://drafts.csswg.org/css-multicol-1/#propdef-columns
     KRYS_NODISCARD bool ConsumeColumnsShorthand(TokenRange &tokens, PropertyParserState &state,
                                                 const PropertyShorthand &shorthand,
                                                 ShorthandResult &result) noexcept;

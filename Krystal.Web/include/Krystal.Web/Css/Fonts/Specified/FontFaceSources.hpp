@@ -45,8 +45,8 @@ namespace krys::web
 
 namespace krys::web::css::specified
 {
-  // <font-src-list> = <font-src>#
-  // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-src
+  /// @grammar <font-src-list> = <font-src>#
+  /// @see https://drafts.csswg.org/css-fonts-4/#descdef-font-face-src
   struct FontFaceSources
   {
     CommaSeparated<SmallList<Variant<FontFaceSrcLocal, FontFaceSrcUrl>, 0>> Value;

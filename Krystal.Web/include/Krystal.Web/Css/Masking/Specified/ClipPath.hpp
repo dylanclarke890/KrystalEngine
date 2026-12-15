@@ -7,9 +7,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'clip-path'> = <clip-source> | [ <basic-shape> || <geometry-box> ] | none
-  // <clip-source> = <url>
-  // https://drafts.csswg.org/css-masking-1/#propdef-clip-path
+  /// @grammar <'clip-path'> = <clip-source> | [ <basic-shape> || <geometry-box> ] | none
+  /// @grammar <clip-source> = <url>
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-clip-path
   struct ClipPath : OneOf<keywords::None, Url, ClipPathShapeAndBox>
   {
     using ShapeAndBox = ClipPathShapeAndBox;

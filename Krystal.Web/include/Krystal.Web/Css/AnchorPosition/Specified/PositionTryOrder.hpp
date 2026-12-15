@@ -7,8 +7,8 @@
 namespace krys::web::css::specified
 {
   /// @brief The order the position options are tried in.
-  // <'position-try-order'> = normal | <try-size>
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-order
+  /// @grammar <'position-try-order'> = normal | <try-size>
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-order
   struct PositionTryOrder : OneOf<keywords::Normal, TrySize>
   {
     using OneOf::OneOf;

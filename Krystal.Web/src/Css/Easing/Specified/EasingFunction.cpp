@@ -36,18 +36,13 @@ namespace krys::web::css::traits
     Parse<specified::StepsEasingParameters>::operator()(TokenRange &tokens, PropertyParserState &state,
                                                         const NumberParsingOptions &options) noexcept
   {
-    // <steps-easing-function> = steps( <integer>, <steps-easing-function-position>? )
-    // <steps-easing-function-position> = jump-start | jump-end | jump-none | jump-both | start | end
+    // @grammar <steps-easing-function> = steps( <integer>, <steps-easing-function-position>? )
+    // @grammar <steps-easing-function-position> = jump-start | jump-end | jump-none | jump-both | start | end
     //
     // with range constraints, this is:
     //
-    // <steps-easing-function> = steps( <integer [1,∞]>, jump-start )
-    //                         | steps( <integer [1,∞]>, jump-end )
-    //                         | steps( <integer [1,∞]>, jump-both )
-    //                         | steps( <integer [1,∞]>, start )
-    //                         | steps( <integer [1,∞]>, end )
-    //                         | steps( <integer [2,∞]>, jump-none )
-    // https://drafts.csswg.org/css-easing-2/#funcdef-steps
+    // @grammar <steps-easing-function> = steps( <integer [1,∞]>, jump-start ) | steps( <integer [1,∞]>, jump-end ) | steps( <integer [1,∞]>, jump-both ) | steps( <integer [1,∞]>, start ) | steps( <integer [1,∞]>, end ) | steps( <integer [2,∞]>, jump-none )
+    // @see https://drafts.csswg.org/css-easing-2/#funcdef-steps
 
     auto args = tokens;
     // Stash args so we can re-parse if we get `jump-none`.

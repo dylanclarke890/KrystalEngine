@@ -29,7 +29,7 @@ namespace krys::web::css::specified
   /// parameters (a `Maybe` or `Markable`) can be left out, `name( <parameters>? )`, and a function without
   /// parameters leaves @p T out, `name()`. A function value is a strong type derived from it: `struct X :
   /// Function<keywords::X, ...> {};`.
-  // https://drafts.csswg.org/css-values-4/#functional-notations
+  /// @see https://drafts.csswg.org/css-values-4/#functional-notations
   template <PrimitiveKeyword TName, typename T = NoParameters>
   struct Function
   {

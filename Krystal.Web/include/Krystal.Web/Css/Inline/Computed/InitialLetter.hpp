@@ -36,9 +36,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'-webkit-initial-letter'> = normal | <number [0,∞]>{1,2}@(default=previous)
   // NOTE: There is a standard `initial-letter` property with a different grammar that is not yet implemented.
-  // https://drafts.csswg.org/css-inline/#propdef-initial-letter
+  /// @see https://drafts.csswg.org/css-inline/#propdef-initial-letter
   struct InitialLetter
   {
     constexpr InitialLetter(keywords::Normal) noexcept

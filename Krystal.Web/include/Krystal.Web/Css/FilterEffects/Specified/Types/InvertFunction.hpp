@@ -30,8 +30,8 @@
 
 namespace krys::web::css::specified
 {
-  // invert() = invert( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
-  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-invert
+  /// @grammar invert() = invert( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
+  /// @see https://drafts.csswg.org/filter-effects-1/#funcdef-filter-invert
   struct InvertFunction
       : Function<keywords::Invert,
                  Markable<NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper>>>

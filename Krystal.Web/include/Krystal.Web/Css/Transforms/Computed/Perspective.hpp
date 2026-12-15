@@ -30,8 +30,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'perspective'> = none | <length [0,∞]>
-  // https://drafts.csswg.org/css-transforms-2/#propdef-perspective
+  /// @see https://drafts.csswg.org/css-transforms-2/#propdef-perspective
   struct Perspective : ValueOrKeyword<computed::Length<NonNegative, float>, keywords::None>
   {
     using Base::Base;

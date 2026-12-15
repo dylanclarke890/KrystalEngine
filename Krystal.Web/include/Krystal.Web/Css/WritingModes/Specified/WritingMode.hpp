@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'writing-mode'> = horizontal-tb | vertical-rl | vertical-lr | sideways-rl | sideways-lr
-  // https://drafts.csswg.org/css-writing-modes-4/#propdef-writing-mode
+  /// @grammar <'writing-mode'> = horizontal-tb | vertical-rl | vertical-lr | sideways-rl | sideways-lr
+  /// @see https://drafts.csswg.org/css-writing-modes-4/#propdef-writing-mode
   struct WritingMode : OneOf<keywords::HorizontalTb, keywords::VerticalLr, keywords::VerticalRl,
                              keywords::SidewaysLr, keywords::SidewaysRl>
   {

@@ -32,8 +32,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'top'>/<'right'>/<'bottom'>/<'left'> = auto | <length-percentage>
-  // https://drafts.csswg.org/css-position/#insets
+  /// @see https://drafts.csswg.org/css-position/#insets
   struct InsetEdge : computed::LengthPercentageOrKeyword<All, keywords::Auto>
   {
     using Base::Base;
@@ -44,8 +43,7 @@ namespace krys::web::css::computed
     }
   };
 
-  // <'inset'> = <'top'>{1,4}
-  // https://drafts.csswg.org/css-position/#propdef-inset
+  /// @see https://drafts.csswg.org/css-position/#propdef-inset
   using InsetBox = SpaceSeparated<Coalescing<RectEdges<InsetEdge>>>;
 }
 

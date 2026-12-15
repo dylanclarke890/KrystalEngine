@@ -37,9 +37,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'text-autospace'> = normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric ]
-  // FIXME: Current spec is `normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric ||
-  // punctuation ] || [ insert | replace ]` https://drafts.csswg.org/css-text-4/#propdef-text-autospace
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-text-autospace
+  // FIXME: Update to the current grammar, which adds punctuation, insert and replace.
   struct TextAutospace
   {
     constexpr TextAutospace(keywords::Normal) noexcept : _value {web::TextAutospace::Type::Normal}

@@ -8,8 +8,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'offset-anchor'> = auto | <position>
-  // https://drafts.csswg.org/motion-1/#propdef-offset-anchor
+  /// @grammar <'offset-anchor'> = auto | <position>
+  /// @see https://drafts.csswg.org/motion-1/#propdef-offset-anchor
   struct OffsetAnchor : OneOf<keywords::Auto, Position>
   {
     using OneOf::OneOf;

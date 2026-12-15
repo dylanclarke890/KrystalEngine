@@ -12,7 +12,7 @@ namespace krys::web::css::specified
 {
   // <urange>
   /// @brief The code points from @p From to @p To, inclusive.
-  // https://drafts.csswg.org/css-syntax-3/#urange-syntax
+  /// @see https://drafts.csswg.org/css-syntax-3/#urange-syntax
   struct UnicodeRange
   {
     char32 From;

@@ -28,7 +28,6 @@
 
 namespace krys::web::css::computed
 {
-  // <single-transition-duration> = <time [0,∞]>
-  // https://www.w3.org/TR/css-transitions-1/#propdef-transition-duration
+  /// @see https://www.w3.org/TR/css-transitions-1/#propdef-transition-duration
   using SingleTransitionDuration = computed::Time<NonNegative>;
 }

@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <animateable-feature> = scroll-position | contents | <custom-ident>
-  // https://drafts.csswg.org/css-will-change-1/#typedef-animateable-feature
+  /// @grammar <animateable-feature> = scroll-position | contents | <custom-ident>
+  /// @see https://drafts.csswg.org/css-will-change-1/#typedef-animateable-feature
   /// @brief An exposed property's identifier is its id.
   struct AnimateableFeature
       : OneOf<keywords::ScrollPosition, keywords::Contents, PropertyIdentifier, CustomIdentifier>

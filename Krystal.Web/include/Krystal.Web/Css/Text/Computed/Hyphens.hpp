@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether and how words may be hyphenated when lines wrap.
-  // <'hyphens'> = none | manual | auto
-  // https://drafts.csswg.org/css-text-3/#propdef-hyphens
+  /// @see https://drafts.csswg.org/css-text-3/#propdef-hyphens
   enum class Hyphens : uint8
   {
     None,

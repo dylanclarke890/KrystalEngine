@@ -42,8 +42,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'position-anchor'> = auto | <anchor-name>
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-anchor
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-anchor
   struct PositionAnchor : ValueOrKeyword<ScopedName, keywords::Auto>
   {
     using Base::Base;

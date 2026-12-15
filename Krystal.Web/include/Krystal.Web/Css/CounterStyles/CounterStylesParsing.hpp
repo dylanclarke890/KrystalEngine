@@ -38,10 +38,10 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    // https://drafts.csswg.org/css-counter-styles-3/
+    /// @see https://drafts.csswg.org/css-counter-styles-3/
 
-    // <counter-style-name>
-    // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style-name
+    /// @grammar <counter-style-name>
+    /// @see https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style-name
     KRYS_NODISCARD Maybe<CustomIdentifier> ConsumeCounterStyleName(TokenRange &tokens,
                                                                    PropertyParserState &state) noexcept;
 

@@ -11,7 +11,7 @@ namespace krys::web::css::specified
 {
   /// @brief `<counter-name> <integer>?`, the integer filled in with the property's default when left out (1
   /// for `counter-increment`, 0 otherwise).
-  // https://drafts.csswg.org/css-lists-3/#propdef-counter-reset
+  /// @see https://drafts.csswg.org/css-lists-3/#propdef-counter-reset
   struct CounterDirective
   {
     CustomIdentifier Name;

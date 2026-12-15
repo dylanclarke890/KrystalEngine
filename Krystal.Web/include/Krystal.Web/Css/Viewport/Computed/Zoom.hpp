@@ -28,8 +28,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'zoom'> = <number [0,∞]> | <percentage [0,∞]>
-  // https://drafts.csswg.org/css-viewport/#propdef-zoom
+  /// @see https://drafts.csswg.org/css-viewport/#propdef-zoom
   struct Zoom
   {
     using Representation = computed::NumberOrPercentageResolvedToNumber<NonNegative, NonNegative, float>;

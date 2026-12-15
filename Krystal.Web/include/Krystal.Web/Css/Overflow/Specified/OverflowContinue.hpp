@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'continue'> = auto | discard
-  // https://drafts.csswg.org/css-overflow-4/#propdef-continue
+  /// @grammar <'continue'> = auto | discard
+  /// @see https://drafts.csswg.org/css-overflow-4/#propdef-continue
   // FIXME: Follow the draft's `normal | discard | collapse`, whose initial value is `normal`.
   struct OverflowContinue : OneOf<keywords::Auto, keywords::Discard>
   {

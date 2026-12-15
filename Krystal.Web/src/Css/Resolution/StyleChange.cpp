@@ -84,7 +84,7 @@ namespace krys::web::css
         return true;
       }
       // When text-combine is on, we use RenderCombineText, otherwise RenderText.
-      // https://bugs.webkit.org/show_bug.cgi?id=55069
+      // @see https://bugs.webkit.org/show_bug.cgi?id=55069
       if ((s1.TextCombine() != css::computed::TextCombineUpright::None)
           != (s2.TextCombine() != css::computed::TextCombineUpright::None))
       {

@@ -5,8 +5,8 @@
 
 namespace krys::web::css
 {
-  // <ray-size> = closest-side | closest-corner | farthest-side | farthest-corner | sides
-  // https://drafts.csswg.org/motion-1/#typedef-ray-size
+  /// @grammar <ray-size> = closest-side | closest-corner | farthest-side | farthest-corner | sides
+  /// @see https://drafts.csswg.org/motion-1/#typedef-ray-size
   enum class RaySize : uint8
   {
     ClosestCorner,

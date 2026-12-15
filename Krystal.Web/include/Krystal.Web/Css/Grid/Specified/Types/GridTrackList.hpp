@@ -6,7 +6,7 @@
 
 namespace krys::web::css::specified
 {
-  // <track-list> | <auto-track-list>
-  // https://drafts.csswg.org/css-grid-2/#typedef-track-list
+  /// @grammar <track-list> | <auto-track-list>
+  /// @see https://drafts.csswg.org/css-grid-2/#typedef-track-list
   using GridTrackList = SpaceSeparated<SmallList<GridTrackListItem, 0>>;
 }

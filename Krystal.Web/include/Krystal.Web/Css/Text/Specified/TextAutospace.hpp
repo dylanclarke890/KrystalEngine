@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-autospace'> = normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric ]
-  // https://drafts.csswg.org/css-text-4/#propdef-text-autospace
+  /// @grammar <'text-autospace'> = normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric ]
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-text-autospace
   // FIXME: <autospace> is `no-autospace | [ ideograph-alpha || ideograph-numeric || punctuation ] ||
   // [ insert | replace ]`: take punctuation, insert and replace; and support text-autospace-size.
   struct TextAutospace : OneOf<keywords::Normal, keywords::Auto, keywords::NoAutospace, TextAutospaceKeywords>

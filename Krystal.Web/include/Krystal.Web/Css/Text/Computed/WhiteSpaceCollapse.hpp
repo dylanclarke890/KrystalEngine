@@ -30,9 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether and how white space is collapsed.
-  // <'white-space-collapse'> = collapse | discard | preserve | preserve-breaks | preserve-spaces |
-  // break-spaces
-  // https://drafts.csswg.org/css-text-4/#propdef-white-space-collapse
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-white-space-collapse
   enum class WhiteSpaceCollapse : uint8
   {
     Collapse,

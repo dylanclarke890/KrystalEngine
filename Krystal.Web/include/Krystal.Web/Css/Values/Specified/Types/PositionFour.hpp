@@ -32,10 +32,7 @@
 namespace krys::web::css::specified
 {
   /// @brief An edge and the offset from it on each axis, such as `right 10px bottom 20%`.
-  // <position-four> = [
-  //   [ [ left | right | x-start | x-end ] <length-percentage> ] &&
-  //   [ [ top | bottom | y-start | y-end ] <length-percentage> ]
-  // ]
-  // https://drafts.csswg.org/css-values-5/#typedef-position-four
+  /// @grammar <position-four> = [ [ [ left | right | x-start | x-end ] <length-percentage> ] && [ [ top | bottom | y-start | y-end ] <length-percentage> ] ]
+  /// @see https://drafts.csswg.org/css-values-5/#typedef-position-four
   using PositionFour = SpaceSeparated<Pair<FourComponentPositionHorizontal, FourComponentPositionVertical>>;
 }

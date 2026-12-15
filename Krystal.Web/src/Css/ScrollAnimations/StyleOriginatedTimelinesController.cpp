@@ -169,7 +169,7 @@ namespace krys::web::css
     const List<Ref<ScrollTimeline>> &timelines, const Styleable &styleable,
     const List<WeakStyleable> &timelineScopeElements) noexcept
   {
-    // https://drafts.csswg.org/scroll-animations-1/#timeline-scoping
+    // @see https://drafts.csswg.org/scroll-animations-1/#timeline-scoping
     // A named scroll progress timeline or view progress timeline is referenceable by:
     // 1. the name-declaring element itself
     // 2. that element’s descendants
@@ -527,7 +527,7 @@ namespace krys::web::css
   void StyleOriginatedTimelinesController::UpdateNamedTimelineMapForTimelineScope(
     const computed::NameScope &scope, const Styleable &styleable) noexcept
   {
-    // https://drafts.csswg.org/scroll-animations-1/#timeline-scope
+    // @see https://drafts.csswg.org/scroll-animations-1/#timeline-scope
     // This property declares the scope of the specified timeline names to extend across this element’s
     // subtree. This allows a named timeline (such as a named scroll progress timeline or named view progress
     // timeline) to be referenced by elements outside the timeline-defining element’s subtree—​for

@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'table-layout'> = auto | fixed
-  // https://drafts.csswg.org/css-tables-3/#propdef-table-layout
+  /// @grammar <'table-layout'> = auto | fixed
+  /// @see https://drafts.csswg.org/css-tables-3/#propdef-table-layout
   struct TableLayout : OneOf<keywords::Auto, keywords::Fixed>
   {
     using OneOf::OneOf;

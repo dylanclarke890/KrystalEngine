@@ -10,8 +10,8 @@ namespace krys::web::css::specified
   /// @brief One edge's value of `border-image-width`. It's a `NumericVariant`, so it takes no more room than
   /// a number.
   /// @note The number is before the length so that 0 is parsed as one.
-  // <length-percentage [0,∞]> | <number [0,∞]> | auto
-  // https://drafts.csswg.org/css-borders-4/#propdef-border-image-width
+  /// @grammar <length-percentage [0,∞]> | <number [0,∞]> | auto
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-image-width
   struct BorderImageWidthValue
       : NumericVariant<keywords::Auto, Number<NonNegative>, LengthPercentage<NonNegative>>
   {

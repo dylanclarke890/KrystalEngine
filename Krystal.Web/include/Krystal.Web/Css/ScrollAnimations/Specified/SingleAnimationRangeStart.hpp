@@ -8,7 +8,7 @@
 namespace krys::web::css::specified
 {
   /// @brief An item of `animation-range-start`.
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
   struct SingleAnimationRangeStart : SingleAnimationRange
   {
     KRYS_NODISCARD bool operator==(const SingleAnimationRangeStart &) const noexcept = default;

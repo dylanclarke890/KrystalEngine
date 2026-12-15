@@ -6,7 +6,7 @@
 namespace krys::web::css::specified
 {
   /// @brief Whether the user can drag an element.
-  // <'-internal-user-drag'> = auto | none | element
+  /// @grammar <'-internal-user-drag'> = auto | none | element
   struct UserDrag : OneOf<keywords::Auto, keywords::None, keywords::Element>
   {
     using OneOf::OneOf;

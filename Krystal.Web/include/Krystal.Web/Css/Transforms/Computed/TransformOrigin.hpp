@@ -43,8 +43,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'transform-origin'>, resolved to a position and a depth
-  // https://drafts.csswg.org/css-transforms-1/#propdef-transform-origin
+  /// @see https://drafts.csswg.org/css-transforms-1/#propdef-transform-origin
   struct TransformOrigin
   {
     computed::PositionX X;

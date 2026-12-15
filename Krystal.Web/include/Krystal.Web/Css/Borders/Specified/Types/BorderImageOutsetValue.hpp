@@ -9,8 +9,8 @@ namespace krys::web::css::specified
   /// @brief One edge's value of `border-image-outset`. It's a `NumericVariant`, so it takes no more room than
   /// a number.
   /// @note The number is before the length so that 0 is parsed as one.
-  // <length [0,∞]> | <number [0,∞]>
-  // https://drafts.csswg.org/css-borders-4/#propdef-border-image-outset
+  /// @grammar <length [0,∞]> | <number [0,∞]>
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-image-outset
   struct BorderImageOutsetValue : NumericVariant<Number<NonNegative>, Length<NonNegative>>
   {
     using NumericVariant::NumericVariant;

@@ -48,8 +48,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'offset-anchor'> = auto | <position>
-  // https://drafts.csswg.org/motion-1/#propdef-offset-anchor
+  /// @see https://drafts.csswg.org/motion-1/#propdef-offset-anchor
   struct OffsetAnchor
   {
     OffsetAnchor(keywords::Auto keyword) noexcept : _value {keyword}

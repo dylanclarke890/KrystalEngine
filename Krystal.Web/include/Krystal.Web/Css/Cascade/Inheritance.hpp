@@ -6,7 +6,7 @@ namespace krys::web::css
 
   /// @brief How a style takes values from its parent: the inherited properties, and the properties that
   /// aren't inherited but that anonymous boxes take from their parent box.
-  // https://drafts.csswg.org/css-cascade-5/#inheriting
+  /// @see https://drafts.csswg.org/css-cascade-5/#inheriting
   class Inheritance
   {
   public:

@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <scroller> = root | nearest | self
-  // https://drafts.csswg.org/scroll-animations-1/#typedef-scroller
+  /// @grammar <scroller> = root | nearest | self
+  /// @see https://drafts.csswg.org/scroll-animations-1/#typedef-scroller
   struct Scroller : OneOf<keywords::Root, keywords::Nearest, keywords::Self>
   {
     using OneOf::OneOf;

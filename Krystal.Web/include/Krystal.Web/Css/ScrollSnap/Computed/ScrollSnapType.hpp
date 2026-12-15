@@ -36,8 +36,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'scroll-snap-type'> = none | [ x | y | block | inline | both ] [ mandatory | proximity
-  // ]?@(default=proximity) https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-type
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-type
   struct ScrollSnapType
   {
     struct ScrollSnapContainer

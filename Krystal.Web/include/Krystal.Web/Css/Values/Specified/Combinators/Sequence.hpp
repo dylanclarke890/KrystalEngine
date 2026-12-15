@@ -15,7 +15,7 @@ namespace krys::web::css::specified
   /// @brief All of @p Ts, in order: a juxtaposition in a grammar, such as `[ first | last ]? baseline`. A
   /// part that is a `Maybe` is a `?`, and can be missing. A value made of it is a strong type derived from
   /// it: `struct X : Sequence<...> { using Sequence::Sequence; };`.
-  // https://drafts.csswg.org/css-values-4/#component-combinators
+  /// @see https://drafts.csswg.org/css-values-4/#component-combinators
   template <typename... Ts>
   struct Sequence
   {

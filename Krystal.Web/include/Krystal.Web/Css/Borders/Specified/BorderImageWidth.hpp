@@ -12,8 +12,8 @@
 namespace krys::web::css::specified
 {
   /// @brief Also `mask-border-width`'s value.
-  // <'border-image-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
-  // https://drafts.csswg.org/css-borders-4/#propdef-border-image-width
+  /// @grammar <'border-image-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-image-width
   struct BorderImageWidth
   {
     SpaceSeparated<Coalescing<RectEdges<BorderImageWidthValue>>> Values;

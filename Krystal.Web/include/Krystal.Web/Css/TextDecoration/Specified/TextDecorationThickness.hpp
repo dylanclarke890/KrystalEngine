@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-decoration-thickness'> = auto | from-font | <length-percentage> | <line-width>
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-thickness
+  /// @grammar <'text-decoration-thickness'> = auto | from-font | <length-percentage> | <line-width>
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-thickness
   // FIXME: Take <line-width>; and support text-decoration-inset.
   struct TextDecorationThickness : NumericVariant<LengthPercentage<All>, keywords::Auto, keywords::FromFont>
   {

@@ -51,7 +51,6 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <grid-line-explicit> = [ [ <integer [-∞,-1]> | <integer [1,∞]> ] && <custom-ident>? ]
   struct GridPositionExplicit
   {
     // NOTE: We don't currently have an efficient way to represent disjoint numeric ranges so an unconstrained
@@ -77,7 +76,6 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const GridPositionExplicit &) const noexcept = default;
   };
 
-  // <grid-line-span> = [ span && [ <integer [1,∞]> || <custom-ident>  ] ]
   struct GridPositionSpan
   {
     using PositionType = computed::Integer<Positive>;
@@ -106,8 +104,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const GridPositionSpan &) const noexcept = default;
   };
 
-  // <grid-line> = auto | <custom-ident> | <grid-line-explicit> | <grid-line-span>
-  // https://drafts.csswg.org/css-grid/#typedef-grid-row-start-grid-line
+  /// @see https://drafts.csswg.org/css-grid/#typedef-grid-row-start-grid-line
   // FIXME: The standard calls this type "grid-line". We should consider matching it.
   struct GridPosition
   {

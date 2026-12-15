@@ -36,11 +36,9 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <'text-align'> = start | end | left | right | center | justify | match-parent | justify-all |
-  // -webkit-left | -webkit-right | -webkit-center NOTE: `match-parent` is computed to a specific alignment
   // during style building.
   // FIXME: Support `justify-all`
-  // https://drafts.csswg.org/css-text/#propdef-text-align
+  /// @see https://drafts.csswg.org/css-text/#propdef-text-align
 
   enum class TextAlign : uint8
   {

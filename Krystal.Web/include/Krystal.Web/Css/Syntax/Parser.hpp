@@ -132,7 +132,7 @@ namespace krys::web::css
     };
 
     // FIXME: we could unify all those into a single stack data structure.
-    // https://bugs.webkit.org/show_bug.cgi?id=265566
+    /// @see https://bugs.webkit.org/show_bug.cgi?id=265566
     uint32 _ruleListNestingLevel {0};
     SmallList<NestedParserContextType, 16> _ancestorRuleTypeStack;
     SmallList<NestingContext, 16> _nestingContextStack {NestingContext {}};
@@ -210,7 +210,7 @@ namespace krys::web::css
 
     // This function is used for all the nested group rules (@media, @layer, @supports, @scope,
     // @container,..etc) It handles potentially orphaned declarations (in the context of style nesting)
-    // https://drafts.csswg.org/css-nesting/#conditionals
+    /// @see https://drafts.csswg.org/css-nesting/#conditionals
     KRYS_NODISCARD List<Ref<Rule>> ConsumeNestedGroupRules(TokenRange block) noexcept;
 
     KRYS_NODISCARD static RefPtr<CharsetRule> ConsumeCharsetRule(TokenRange prelude) noexcept;

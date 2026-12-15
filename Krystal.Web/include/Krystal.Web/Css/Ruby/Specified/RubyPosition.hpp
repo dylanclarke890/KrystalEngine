@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'ruby-position'> = [ alternate || [ over | under ] ] | inter-character
-  // https://drafts.csswg.org/css-ruby-1/#propdef-ruby-position
+  /// @grammar <'ruby-position'> = [ alternate || [ over | under ] ] | inter-character
+  /// @see https://drafts.csswg.org/css-ruby-1/#propdef-ruby-position
   // FIXME: Take `alternate`, the initial value; and support ruby-merge, `separate | merge | auto`.
   struct RubyPosition : OneOf<keywords::Over, keywords::Under, keywords::InterCharacter>
   {

@@ -9,9 +9,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'width'> = auto | <box-size>
-  // <box-size> = <length-percentage [0,∞]> | stretch | min-content | max-content | fit-content
-  // https://drafts.csswg.org/css-sizing-3/#propdef-width
+  /// @grammar <'width'> = auto | <box-size>
+  /// @grammar <box-size> = <length-percentage [0,∞]> | stretch | min-content | max-content | fit-content
+  /// @see https://drafts.csswg.org/css-sizing-3/#propdef-width
   // FIXME: Support css-sizing-4's <box-size> additions: contain, stretch(), fit-content() and calc-size()
   // (with interpolate-size); and its size, min-size and max-size shorthands, frame-sizing and
   // min-intrinsic-sizing.

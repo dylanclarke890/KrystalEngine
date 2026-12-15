@@ -39,7 +39,7 @@ namespace krys::web
 {
   Ref<CSSKeywordValue> CSSKeywordValue::RectifyKeywordish(CSSKeywordish keywordish) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#rectify-a-keywordish-value
+    // @see https://drafts.css-houdini.org/css-typed-om/#rectify-a-keywordish-value
     return krys::SwitchOn(
       keywordish, [](const CSSOMString &string) { return AdoptRef(*new CSSKeywordValue(string)); },
       [](RefPtr<CSSKeywordValue> &value) -> Ref<CSSKeywordValue>
@@ -72,7 +72,7 @@ namespace krys::web
 
   void CSSKeywordValue::Serialise(StringBuilder &builder, EnumSet<SerialisationArguments>) const noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#keywordvalue-serialization
+    // @see https://drafts.css-houdini.org/css-typed-om/#keywordvalue-serialization
     css::SerialiseIdentifier(_value, builder);
   }
 

@@ -34,9 +34,8 @@ namespace krys::img
 
 namespace krys::web::css::computed
 {
-  // <'image-orientation'> = from-image | none | [ <angle> || flip ]
   // FIXME: Add support for `[ <angle> || flip ]`.
-  // https://drafts.csswg.org/css-images-3/#propdef-image-orientation
+  /// @see https://drafts.csswg.org/css-images-3/#propdef-image-orientation
   enum class ImageOrientation : bool
   {
     FromImage,

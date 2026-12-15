@@ -35,7 +35,7 @@
 namespace krys::web::css::traits
 {
   // MARK: Interpolation of base numeric types
-  // https://drafts.csswg.org/css-values/#combining-values
+  /// @see https://drafts.csswg.org/css-values/#combining-values
   template <computed::NonCompositeNumeric StyleType>
   struct Blend<StyleType>
   {
@@ -69,7 +69,7 @@ namespace krys::web::css::traits
       // in some cases, an accumulated intermediate value should be allowed to be out of the
       // allowed range until after interpolation has completed, but we currently don't have
       // that concept.
-      // https://drafts.csswg.org/css-values/#combining-range
+      // @see https://drafts.csswg.org/css-values/#combining-range
 
       return StyleType {ClampToRange<StyleType::Range, typename StyleType::ResolvedValueType>(
         krys::web::Blend(value(from), value(to), context))};
@@ -77,7 +77,7 @@ namespace krys::web::css::traits
   };
 
   // MARK: Interpolation of mixed numeric types
-  // https://drafts.csswg.org/css-values/#combine-mixed
+  /// @see https://drafts.csswg.org/css-values/#combine-mixed
   template <computed::LengthPercentageNumeric T>
   struct Blend<T>
   {

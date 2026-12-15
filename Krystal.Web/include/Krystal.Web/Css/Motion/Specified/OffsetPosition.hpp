@@ -8,8 +8,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'offset-position'> = normal | auto | <position>
-  // https://drafts.csswg.org/motion-1/#propdef-offset-position
+  /// @grammar <'offset-position'> = normal | auto | <position>
+  /// @see https://drafts.csswg.org/motion-1/#propdef-offset-position
   struct OffsetPosition : OneOf<keywords::Normal, keywords::Auto, Position>
   {
     using OneOf::OneOf;

@@ -29,9 +29,8 @@
 
 namespace krys::web::css::computed
 {
-  // <'line-height'> = normal | <number [0,∞]> | <length-percentage [0,∞]>
   // NOTE: <number [0,∞]> gets converted to <length-percentage [0,∞]>.
-  // https://drafts.csswg.org/css-inline/#propdef-line-height
+  /// @see https://drafts.csswg.org/css-inline/#propdef-line-height
   struct LineHeight : computed::LengthPercentageOrKeyword<NonNegative, keywords::Normal>
   {
     using Base::Base;

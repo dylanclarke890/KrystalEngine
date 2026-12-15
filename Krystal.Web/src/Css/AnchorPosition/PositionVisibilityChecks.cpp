@@ -47,7 +47,7 @@ namespace krys::web::css
 
     const auto *anchorBox = DynamicDowncast<RenderBox>(*defaultAnchor);
 
-    // https://drafts.csswg.org/css-anchor-position-1/#position-visibility
+    // @see https://drafts.csswg.org/css-anchor-position-1/#position-visibility
     // "An anchor box anchor is clipped by intervening boxes relative to a positioned box abspos relying on it
     // if anchor’s ink overflow rectangle is fully clipped by a box which is an ancestor of anchor but a
     // descendant of abspos’s containing block."

@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief A `<line-style>`, as `border-style` and the other line-style properties take it.
-  // <line-style> = none | hidden | dotted | dashed | solid | double | groove | ridge | inset | outset
-  // https://drafts.csswg.org/css-borders-4/#typedef-line-style
+  /// @see https://drafts.csswg.org/css-borders-4/#typedef-line-style
   // The enumerators are in order of their precedence for border-collapsing: don't reorder them.
   enum class BorderStyle : uint8
   {

@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <single-animation-duration> = auto | <time [0,∞]>
-  // https://drafts.csswg.org/css-animations-2/#animation-duration
+  /// @grammar <single-animation-duration> = auto | <time [0,∞]>
+  /// @see https://drafts.csswg.org/css-animations-2/#animation-duration
   struct SingleAnimationDuration : NumericVariant<Time<NonNegative>, keywords::Auto>
   {
     using NumericVariant::NumericVariant;

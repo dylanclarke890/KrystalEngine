@@ -32,8 +32,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'box-shadow'> = none | <shadow>#
-  // https://drafts.csswg.org/css-borders-4/#propdef-box-shadow
+  /// @grammar <'box-shadow'> = none | <shadow>#
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-box-shadow
   // FIXME: css-borders-4 makes box-shadow a shorthand of box-shadow-color, -offset, -blur, -spread and
   // -position, and lets a shadow's offset be `none`.
   struct BoxShadow : ListOrNone<CommaSeparated<SmallList<SingleBoxShadow, 0>>>

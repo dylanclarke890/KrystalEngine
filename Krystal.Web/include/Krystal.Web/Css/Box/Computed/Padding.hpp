@@ -33,11 +33,9 @@
 
 namespace krys::web::css::computed
 {
-  // <'padding-*'> = <length-percentage [0,∞]>
-  // https://drafts.csswg.org/css-box/#padding-physical
+  /// @see https://drafts.csswg.org/css-box/#padding-physical
   using PaddingEdge = computed::LengthPercentage<NonNegative>;
 
-  // <'padding'> = <'padding-top'>{1,4}
-  // https://drafts.csswg.org/css-box/#propdef-padding
+  /// @see https://drafts.csswg.org/css-box/#propdef-padding
   using PaddingBox = SpaceSeparated<Coalescing<RectEdges<PaddingEdge>>>;
 }

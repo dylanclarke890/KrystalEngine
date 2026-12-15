@@ -30,12 +30,12 @@ namespace krys::web::css::specified
   void ApplyModifiersToLoaderOptions(const UrlModifiers &modifiers,
                                      ResourceLoaderOptions &loaderOptions) noexcept
   {
-    // https://www.w3.org/TR/css-values-5/#typedef-request-url-modifier-cross-origin-modifier
+    // @see https://www.w3.org/TR/css-values-5/#typedef-request-url-modifier-cross-origin-modifier
     // (Skipped: there's no request mode or credentials mode without a network.)
 
     if (const auto &integrity = modifiers.Get<UrlIntegrityFunction>())
     {
-      // https://www.w3.org/TR/css-values-5/#typedef-request-url-modifier-integrity-modifier
+      // @see https://www.w3.org/TR/css-values-5/#typedef-request-url-modifier-integrity-modifier
       //
       // The URL request modifier steps for this modifier given request req are to set
       // request's integrity metadata to the given <string>.
@@ -44,7 +44,7 @@ namespace krys::web::css::specified
 
     if (const auto &referrerPolicy = modifiers.Get<UrlReferrerPolicyFunction>())
     {
-      // https://www.w3.org/TR/css-values-5/#typedef-request-url-modifier-referrer-policy-modifier
+      // @see https://www.w3.org/TR/css-values-5/#typedef-request-url-modifier-referrer-policy-modifier
       //
       // The URL request modifier steps for this modifier given request req are to set
       // request's referrer policy to the ReferrerPolicy that matches the given value.

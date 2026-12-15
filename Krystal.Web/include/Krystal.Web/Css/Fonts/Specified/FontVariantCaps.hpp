@@ -6,9 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'font-variant-caps'> = normal | small-caps | all-small-caps | petite-caps | all-petite-caps | unicase |
-  // titling-caps
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-caps
+  /// @grammar <'font-variant-caps'> = normal | small-caps | all-small-caps | petite-caps | all-petite-caps | unicase | titling-caps
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-caps
   struct FontVariantCaps
       : OneOf<keywords::Normal, keywords::SmallCaps, keywords::AllSmallCaps, keywords::PetiteCaps,
               keywords::AllPetiteCaps, keywords::Unicase, keywords::TitlingCaps>

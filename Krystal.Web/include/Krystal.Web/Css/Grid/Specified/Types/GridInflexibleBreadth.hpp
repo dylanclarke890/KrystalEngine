@@ -6,7 +6,7 @@
 
 namespace krys::web::css::specified
 {
-  // <inflexible-breadth> = <length-percentage [0,∞]> | min-content | max-content | auto
+  /// @grammar <inflexible-breadth> = <length-percentage [0,∞]> | min-content | max-content | auto
   struct GridInflexibleBreadth
       : OneOf<LengthPercentage<NonNegative>, keywords::MinContent, keywords::MaxContent, keywords::Auto>
   {

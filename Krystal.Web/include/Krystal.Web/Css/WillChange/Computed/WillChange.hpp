@@ -264,8 +264,7 @@ namespace krys::web::css::computed
     }
   };
 
-  // <'will-change'> = auto | <animateable-feature>#
-  // https://drafts.csswg.org/css-will-change/#propdef-will-change
+  /// @see https://drafts.csswg.org/css-will-change/#propdef-will-change
   struct WillChange
   {
   private:

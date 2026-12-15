@@ -40,8 +40,7 @@ namespace krys::web::css::computed
   using BorderRadiusValue =
     SpaceSeparated<Coalescing<WidthAndHeight<computed::LengthPercentage<NonNegative>>>>;
 
-  // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
-  // https://drafts.csswg.org/css-backgrounds-3/#propdef-border-radius
+  /// @see https://drafts.csswg.org/css-backgrounds-3/#propdef-border-radius
   struct BorderRadius : RectCorners<BorderRadiusValue>
   {
     BorderRadius(BorderRadiusValue value) noexcept

@@ -47,8 +47,7 @@ namespace krys::web::css::computed
 {
   using TextIndentLength = computed::LengthPercentage<All>;
 
-  // <'text-indent'> = <length-percentage> && hanging? && each-line?
-  // https://drafts.csswg.org/css-text-3/#propdef-text-indent
+  /// @see https://drafts.csswg.org/css-text-3/#propdef-text-indent
   struct TextIndent
   {
     TextIndent(UnitConstant<LengthUnit::Px> constant) noexcept : Length {constant}

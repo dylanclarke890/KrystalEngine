@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <coord-box> = <paint-box> | view-box
-  // https://drafts.csswg.org/css-box-4/#typedef-coord-box
+  /// @grammar <coord-box> = <paint-box> | view-box
+  /// @see https://drafts.csswg.org/css-box-4/#typedef-coord-box
   struct CoordBox : OneOf<keywords::ContentBox, keywords::PaddingBox, keywords::BorderBox, keywords::FillBox,
                           keywords::StrokeBox, keywords::ViewBox>
   {

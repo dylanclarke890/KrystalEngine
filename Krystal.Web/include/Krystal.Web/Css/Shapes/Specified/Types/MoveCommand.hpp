@@ -35,9 +35,10 @@
 
 namespace krys::web::css::specified
 {
-  // <move-command> = move [to <position>] | [by <coordinate-pair>]
-  // https://drafts.csswg.org/css-shapes-2/#typedef-shape-move-command
-  // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
+  /// @grammar <move-command> = move [to <position>] | [by <coordinate-pair>]
+  /// @see https://drafts.csswg.org/css-shapes-2/#typedef-shape-move-command
+  // Modified by a CSSWG resolution.
+  // @see https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
   struct MoveCommand
   {
     using To = ToPosition;

@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether transitions also run for discretely animated properties.
-  // <transition-behavior-value> = normal | allow-discrete
-  // https://drafts.csswg.org/css-transitions-2/#propdef-transition-behavior
+  /// @see https://drafts.csswg.org/css-transitions-2/#propdef-transition-behavior
   enum class SingleTransitionBehavior : bool
   {
     Normal,

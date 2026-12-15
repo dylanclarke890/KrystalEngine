@@ -6,7 +6,7 @@
 namespace krys::web::css::specified
 {
   /// @brief Whether text is drawn as discs, as in password fields.
-  // <'-internal-text-security'> = none | disc
+  /// @grammar <'-internal-text-security'> = none | disc
   struct TextSecurity : OneOf<keywords::None, keywords::Disc>
   {
     using OneOf::OneOf;

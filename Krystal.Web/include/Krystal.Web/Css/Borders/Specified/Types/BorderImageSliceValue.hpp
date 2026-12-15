@@ -8,8 +8,8 @@ namespace krys::web::css::specified
 {
   /// @brief One edge's value of `border-image-slice`. It's a `NumericVariant`, so it takes no more room than
   /// a number.
-  // <number [0,∞]> | <percentage [0,∞]>
-  // https://drafts.csswg.org/css-borders-4/#propdef-border-image-slice
+  /// @grammar <number [0,∞]> | <percentage [0,∞]>
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-image-slice
   struct BorderImageSliceValue : NumericVariant<Number<NonNegative>, Percentage<NonNegative>>
   {
     using NumericVariant::NumericVariant;

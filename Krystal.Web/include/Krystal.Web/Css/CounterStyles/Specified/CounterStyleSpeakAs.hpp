@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'speak-as'> = auto | bullets | numbers | words | spell-out | <counter-style-name>
-  // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-speak-as
+  /// @grammar <'speak-as'> = auto | bullets | numbers | words | spell-out | <counter-style-name>
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-speak-as
   struct CounterStyleSpeakAs : OneOf<keywords::Auto, keywords::Bullets, keywords::Numbers, keywords::Words,
                                      keywords::SpellOut, CounterStyleName>
   {

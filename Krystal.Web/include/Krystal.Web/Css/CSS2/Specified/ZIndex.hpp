@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'z-index'> = auto | <integer>
-  // https://drafts.csswg.org/css2/#propdef-z-index
+  /// @grammar <'z-index'> = auto | <integer>
+  /// @see https://drafts.csswg.org/css2/#propdef-z-index
   struct ZIndex : NumericVariant<Integer<>, keywords::Auto>
   {
     using NumericVariant::NumericVariant;

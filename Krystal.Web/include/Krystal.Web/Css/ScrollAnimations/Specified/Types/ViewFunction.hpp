@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <view()> = view( [ <axis> || <'view-timeline-inset'> ]? )
-  // https://drafts.csswg.org/scroll-animations-1/#funcdef-view
+  /// @grammar <view()> = view( [ <axis> || <'view-timeline-inset'> ]? )
+  /// @see https://drafts.csswg.org/scroll-animations-1/#funcdef-view
   struct ViewFunction : Function<keywords::View, Maybe<ViewFunctionParameters>>
   {
   };

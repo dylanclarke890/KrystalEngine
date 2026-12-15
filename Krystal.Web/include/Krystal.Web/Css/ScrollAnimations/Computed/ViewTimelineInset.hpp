@@ -41,7 +41,6 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <view-timeline-inset-list> = <single-view-timeline-inset>#
   using ViewTimelineInsetList = CommaSeparated<FixedList<SingleViewTimelineInset>>;
 
   // Default value for <'view-timeline-inset'> is 'auto'.
@@ -52,8 +51,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const ViewTimelineInsetDefaulter &) const noexcept = default;
   };
 
-  // <'view-timeline-inset'> = <view-timeline-inset-list>
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset
   struct ViewTimelineInset : ListOrDefault<ViewTimelineInsetList, ViewTimelineInsetDefaulter>
   {
     using ListOrDefault<ViewTimelineInsetList, ViewTimelineInsetDefaulter>::ListOrDefault;

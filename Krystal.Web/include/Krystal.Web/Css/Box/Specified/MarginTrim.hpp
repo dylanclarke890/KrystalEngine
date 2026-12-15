@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'margin-trim'> = none | [ block || inline ] | [ block-start || inline-start || block-end || inline-end ]
-  // https://drafts.csswg.org/css-box-4/#propdef-margin-trim
+  /// @grammar <'margin-trim'> = none | [ block || inline ] | [ block-start || inline-start || block-end || inline-end ]
+  /// @see https://drafts.csswg.org/css-box-4/#propdef-margin-trim
   struct MarginTrim : OneOf<keywords::None, MarginTrimAxes, MarginTrimSides>
   {
     using OneOf::OneOf;

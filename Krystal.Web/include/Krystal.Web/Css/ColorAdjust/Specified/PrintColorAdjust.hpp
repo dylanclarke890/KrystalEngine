@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'print-color-adjust'> = economy | exact
-  // https://drafts.csswg.org/css-color-adjust-1/#propdef-print-color-adjust
+  /// @grammar <'print-color-adjust'> = economy | exact
+  /// @see https://drafts.csswg.org/css-color-adjust-1/#propdef-print-color-adjust
   struct PrintColorAdjust : OneOf<keywords::Economy, keywords::Exact>
   {
     using OneOf::OneOf;

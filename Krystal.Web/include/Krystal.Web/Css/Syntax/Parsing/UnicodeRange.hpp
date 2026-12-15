@@ -34,7 +34,7 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    // https://drafts.csswg.org/css-syntax-3/#typedef-unicode-range-token
+    /// @see https://drafts.csswg.org/css-syntax-3/#typedef-unicode-range-token
 
     KRYS_NODISCARD Maybe<specified::UnicodeRange> ConsumeUnicodeRangeToken(TokenRange &tokens) noexcept;
   }

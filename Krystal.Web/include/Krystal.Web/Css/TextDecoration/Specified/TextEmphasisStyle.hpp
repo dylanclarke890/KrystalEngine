@@ -7,9 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-emphasis-style'> = none | [ [ filled | open ] || [ dot | circle | double-circle | triangle |
-  //                           sesame ] ] | <string>
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-style
+  /// @grammar <'text-emphasis-style'> = none | [ [ filled | open ] || [ dot | circle | double-circle | triangle | sesame ] ] | <string>
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-style
   struct TextEmphasisStyle : OneOf<keywords::None, TextEmphasisStyleKeywords, CSSOMStringAtom>
   {
     using OneOf::OneOf;

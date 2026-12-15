@@ -68,9 +68,8 @@ namespace krys::web::css::parse_property
   KRYS_NODISCARD static Maybe<UnresolvedFontWidth> ConsumeFontWidthUnresolved(TokenRange &tokens,
                                                                               PropertyParserState &) noexcept
   {
-    // <'font-width'> = normal | <percentage [0,∞]> | ultra-condensed | extra-condensed | condensed |
-    // semi-condensed | semi-expanded | expanded | extra-expanded | ultra-expanded
-    // https://drafts.csswg.org/css-fonts-4/#propdef-font-width
+    // @grammar <'font-width'> = normal | <percentage [0,∞]> | ultra-condensed | extra-condensed | condensed | semi-condensed | semi-expanded | expanded | extra-expanded | ultra-expanded
+    // @see https://drafts.csswg.org/css-fonts-4/#propdef-font-width
 
     // FIXME: Add support for consuming the percentage value.
     // FIXME: Add a way to export this "raw" version from the generated PropertyParsing.
@@ -105,8 +104,8 @@ namespace krys::web::css::parse_property
   KRYS_NODISCARD static Maybe<UnresolvedFontWeight>
     ConsumeFontWeightUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <'font-weight'> = normal | bold | bolder | lighter | <number [1,1000]>
-    // https://drafts.csswg.org/css-fonts-4/#font-weight-prop
+    // @grammar <'font-weight'> = normal | bold | bolder | lighter | <number [1,1000]>
+    // @see https://drafts.csswg.org/css-fonts-4/#font-weight-prop
 
     if (auto keyword =
           ConsumeIdent<KeywordId::Normal, KeywordId::Bold, KeywordId::Bolder, KeywordId::Lighter>(tokens))
@@ -247,8 +246,8 @@ namespace krys::web::css::parse_property
   KRYS_NODISCARD static Maybe<UnresolvedFontFamily>
     ConsumeFontFamilyUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <'font-family'> = [ <family-name> | <generic-family> ]#
-    // https://drafts.csswg.org/css-fonts-4/#font-family-prop
+    // @grammar <'font-family'> = [ <family-name> | <generic-family> ]#
+    // @see https://drafts.csswg.org/css-fonts-4/#font-family-prop
 
     UnresolvedFontFamily list;
     do
@@ -275,8 +274,8 @@ namespace krys::web::css::parse_property
   KRYS_NODISCARD static Maybe<UnresolvedFontSize>
     ConsumeFontSizeUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <'font-size> = <absolute-size> | <relative-size> | <length-percentage [0,∞]> | math
-    // https://drafts.csswg.org/css-fonts-4/#propdef-font-size
+    // @grammar <'font-size> = <absolute-size> | <relative-size> | <length-percentage [0,∞]> | math
+    // @see https://drafts.csswg.org/css-fonts-4/#propdef-font-size
 
     // Additionally supports the user agent's `-internal-ruby-text`.
 
@@ -309,8 +308,8 @@ namespace krys::web::css::parse_property
   KRYS_NODISCARD static Maybe<UnresolvedFontLineHeight>
     ConsumeLineHeightUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <'line-height'> = normal | <number [0,∞]> | <length-percentage [0,∞]>
-    // https://www.w3.org/TR/css-inline-3/#line-height-property
+    // @grammar <'line-height'> = normal | <number [0,∞]> | <length-percentage [0,∞]>
+    // @see https://www.w3.org/TR/css-inline-3/#line-height-property
 
     auto value =
       Parse<keywords::Normal, specified::Number<NonNegative>, specified::LengthPercentage<NonNegative>>(
@@ -472,7 +471,7 @@ namespace krys::web::css::parse_property
   Maybe<CSSOMString> ConsumeFontFormat(TokenRange &tokens, PropertyParserState &,
                                        bool rejectStringValues) noexcept
   {
-    // https://drafts.csswg.org/css-fonts/#descdef-font-face-src
+    // @see https://drafts.csswg.org/css-fonts/#descdef-font-face-src
     // FIXME: We allow any identifier here and convert to strings; specification calls for certain keywords
     // and legacy compatibility strings.
     auto args = ConsumeFunction(tokens);
@@ -497,8 +496,8 @@ namespace krys::web::css::parse_property
   List<CSSOMStringAtom> ConsumeFontFeatureValuesPreludeFamilyNameList(TokenRange &tokens,
                                                                       const ParserContext &context) noexcept
   {
-    // <prelude-family-name-list> = <family-name>#
-    // https://drafts.csswg.org/css-fonts/#font-feature-values-syntax
+    // @grammar <prelude-family-name-list> = <family-name>#
+    // @see https://drafts.csswg.org/css-fonts/#font-feature-values-syntax
 
     auto state = PropertyParserState {.Context = context};
     List<CSSOMStringAtom> result;

@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'font-palette'> = normal | light | dark | <palette-identifier>
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-palette
+  /// @grammar <'font-palette'> = normal | light | dark | <palette-identifier>
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-palette
   struct FontPalette : OneOf<keywords::Normal, keywords::Light, keywords::Dark, DashedIdentifier>
   {
     using OneOf::OneOf;

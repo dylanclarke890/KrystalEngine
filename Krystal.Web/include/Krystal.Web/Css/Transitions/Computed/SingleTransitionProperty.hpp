@@ -39,8 +39,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <single-transition-property> = all | <custom-ident>
-  // https://www.w3.org/TR/css-transitions-1/#single-transition-property
+  /// @see https://www.w3.org/TR/css-transitions-1/#single-transition-property
   struct SingleTransitionProperty
   {
     struct UnknownProperty

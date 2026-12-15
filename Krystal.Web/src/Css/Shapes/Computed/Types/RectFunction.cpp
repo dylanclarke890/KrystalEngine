@@ -36,7 +36,7 @@ namespace krys::web::css
     // "An auto value makes the edge of the box coincide with the corresponding edge of the
     //  reference box: it’s equivalent to 0% as the first (top) or fourth (left) value, and
     //  equivalent to 100% as the second (right) or third (bottom) value."
-    //      (https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-rect)
+    // @see https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-rect
 
     // Conversion applies reflection to the trailing (right/bottom) edges to convert from rect()
     // form to inset() form. This means that all the `auto` values are converted to 0%.

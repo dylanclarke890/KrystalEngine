@@ -36,7 +36,7 @@
 namespace krys::web::css::computed
 {
   /// @brief The language of an element's content, from its `lang` attribute; `auto` if it isn't known.
-  // https://drafts.csswg.org/css-text-3/#content-language
+  /// @see https://drafts.csswg.org/css-text-3/#content-language
   struct ContentLanguage
   {
     ContentLanguage(keywords::Auto) noexcept : _platform {null}
@@ -77,7 +77,8 @@ namespace krys::web::css::computed
       }
 
       // FIXME: It seems wrong that we extract/serialize the value as a <custom-ident>, given it is parsed as
-      // a <string>, but this maintains existing behavior. See https://bugs.webkit.org/show_bug.cgi?id=302724.
+      // a <string>, but this maintains existing behavior.
+      // @see https://bugs.webkit.org/show_bug.cgi?id=302724
       return visitor(CustomIdentifier {_platform});
     }
 

@@ -36,8 +36,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'grid-template-areas'> = none | <string>+
-  // https://drafts.csswg.org/css-grid-2/#propdef-grid-template-areas
+  /// @grammar <'grid-template-areas'> = none | <string>+
+  /// @see https://drafts.csswg.org/css-grid-2/#propdef-grid-template-areas
   struct GridTemplateAreas
   {
     GridNamedAreaMap Map;

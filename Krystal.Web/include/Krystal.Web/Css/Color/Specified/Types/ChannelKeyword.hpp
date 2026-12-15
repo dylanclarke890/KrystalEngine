@@ -36,7 +36,7 @@ namespace krys::web::css::specified
 {
   /// @brief A keyword for a channel of a relative color's origin color, such as the `r` in
   /// `rgb(from red r 0 0)`. One in a `calc()` is a `calc::Symbol` instead.
-  // https://drafts.csswg.org/css-color-5/#relative-colors
+  /// @see https://drafts.csswg.org/css-color-5/#relative-colors
   struct ChannelKeyword
   {
     KeywordId Value;

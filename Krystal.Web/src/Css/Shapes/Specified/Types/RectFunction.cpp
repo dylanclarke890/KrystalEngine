@@ -37,7 +37,7 @@ namespace krys::web::css::traits
   void Serialise<specified::RectShape>::operator()(StringBuilder &builder,
                                                    const specified::RectShape &value) noexcept
   {
-    // <rect()> = rect( [ <length-percentage> | auto ]{4} [ round <'border-radius'> ]? )
+    // @grammar <rect()> = rect( [ <length-percentage> | auto ]{4} [ round <'border-radius'> ]? )
 
     css::Serialise(builder, value.Edges);
     SerialiseRound(builder, value.Radii);

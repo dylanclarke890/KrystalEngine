@@ -234,8 +234,8 @@ namespace krys::web::css
 
   // MARK: - Color Function Descriptors
 
-  // <modern-rgb-syntax>  =  rgb( [<number> | <percentage> | none]{3} [ / [<alpha-value> | none] ]? )
-  // <modern-rgba-syntax> = rgba( [<number> | <percentage> | none]{3} [ / [<alpha-value> | none] ]? )
+  /// @grammar <modern-rgb-syntax> = rgb( [<number> | <percentage> | none]{3} [ / [<alpha-value> | none] ]? )
+  /// @grammar <modern-rgba-syntax> = rgba( [<number> | <percentage> | none]{3} [ / [<alpha-value> | none] ]? )
   struct RGBFunctionModernAbsolute
   {
     using ColorType = SRGBA<float>;
@@ -276,8 +276,8 @@ namespace krys::web::css
   concept RGBFunctionLegacyComponent =
     SameType<T, specified::Percentage<>> || SameType<T, specified::Number<>>;
 
-  // <legacy-rgb-syntax>  =  rgb( <percentage>#{3} , <alpha-value>? ) |  rgb( <number>#{3} , <alpha-value>? )
-  // <legacy-rgba-syntax> = rgba( <percentage>#{3} , <alpha-value>? ) | rgba( <number>#{3} , <alpha-value>? )
+  /// @grammar <legacy-rgb-syntax> = rgb( <percentage>#{3} , <alpha-value>? ) | rgb( <number>#{3} , <alpha-value>? )
+  /// @grammar <legacy-rgba-syntax> = rgba( <percentage>#{3} , <alpha-value>? ) | rgba( <number>#{3} , <alpha-value>? )
   template <RGBFunctionLegacyComponent Component>
   struct RGBFunctionLegacy
   {
@@ -315,10 +315,8 @@ namespace krys::web::css
                                                        AlphaLegacyComponent);
   };
 
-  // <modern-rgb-syntax>  =  rgb( [from <color>] [<number> | <percentage> | none]{3}
-  //                             [ / [<alpha-value> | none] ]? )
-  // <modern-rgba-syntax> = rgba( [from <color>] [<number> | <percentage> | none]{3}
-  //                             [ / [<alpha-value> | none] ]? )
+  /// @grammar <modern-rgb-syntax> = rgb( [from <color>] [<number> | <percentage> | none]{3} [ / [<alpha-value> | none] ]? )
+  /// @grammar <modern-rgba-syntax> = rgba( [from <color>] [<number> | <percentage> | none]{3} [ / [<alpha-value> | none] ]? )
   struct RGBFunctionModernRelative
   {
     using ColorType = ExtendedSRGBA<float>;
@@ -349,10 +347,8 @@ namespace krys::web::css
                                                        AlphaComponent);
   };
 
-  // <modern-hsl-syntax>  =  hsl( [from <color>]? [<hue> | none] [<percentage> | <number> | none]{2}
-  //                             [ / [<alpha-value> | none] ]? )
-  // <modern-hsla-syntax> = hsla( [from <color>]? [<hue> | none] [<percentage> | <number> | none]{2}
-  //                             [ / [<alpha-value> | none] ]? )
+  /// @grammar <modern-hsl-syntax> = hsl( [from <color>]? [<hue> | none] [<percentage> | <number> | none]{2} [ / [<alpha-value> | none] ]? )
+  /// @grammar <modern-hsla-syntax> = hsla( [from <color>]? [<hue> | none] [<percentage> | <number> | none]{2} [ / [<alpha-value> | none] ]? )
   struct HSLFunctionModern
   {
     using ColorType = HSLA<float>;
@@ -375,8 +371,8 @@ namespace krys::web::css
                       L {.Symbol = KeywordId::L, .PercentMultiplier = 1.0}, AlphaComponent);
   };
 
-  // <legacy-hsl-syntax>  =  hsl( <hue>, <percentage>, <percentage>, <alpha-value>? )
-  // <legacy-hsla-syntax> = hsla( <hue>, <percentage>, <percentage>, <alpha-value>? )
+  /// @grammar <legacy-hsl-syntax> = hsl( <hue>, <percentage>, <percentage>, <alpha-value>? )
+  /// @grammar <legacy-hsla-syntax> = hsla( <hue>, <percentage>, <percentage>, <alpha-value>? )
   struct HSLFunctionLegacy
   {
     using ColorType = HSLA<float>;
@@ -398,8 +394,7 @@ namespace krys::web::css
                       L {.Symbol = KeywordId::L, .PercentMultiplier = 1.0}, AlphaLegacyComponent);
   };
 
-  // hwb() = hwb( [from <color>]? [<hue> | none] [<percentage> | <number> | none]{2} [ / [<alpha-value> |
-  // none] ]? )
+  /// @grammar hwb() = hwb( [from <color>]? [<hue> | none] [<percentage> | <number> | none]{2} [ / [<alpha-value> | none] ]? )
   struct HWBFunction
   {
     using ColorType = HWBA<float>;
@@ -422,7 +417,7 @@ namespace krys::web::css
                       B {.Symbol = KeywordId::B, .PercentMultiplier = 1.0}, AlphaComponent);
   };
 
-  // lab() = lab( [from <color>]? [<percentage> | <number> | none]{3} [ / [<alpha-value> | none] ]? )
+  /// @grammar lab() = lab( [from <color>]? [<percentage> | <number> | none]{3} [ / [<alpha-value> | none] ]? )
   struct LabFunction
   {
     using ColorType = Lab<float>;
@@ -445,8 +440,7 @@ namespace krys::web::css
                       B {.Symbol = KeywordId::B, .PercentMultiplier = 125.0 / 100.0}, AlphaComponent);
   };
 
-  // lch() = lch( [from <color>]? [<percentage> | <number> | none]{2} [<hue> | none] [ / [<alpha-value> |
-  // none] ]? )
+  /// @grammar lch() = lch( [from <color>]? [<percentage> | <number> | none]{2} [<hue> | none] [ / [<alpha-value> | none] ]? )
   struct LCHFunction
   {
     using ColorType = LCHA<float>;
@@ -469,7 +463,7 @@ namespace krys::web::css
                       H {.Symbol = KeywordId::H, .Type = ColourComponentType::Angle}, AlphaComponent);
   };
 
-  // oklab() = oklab( [from <color>]? [<percentage> | <number> | none]{3} [ / [<alpha-value> | none] ]? )
+  /// @grammar oklab() = oklab( [from <color>]? [<percentage> | <number> | none]{3} [ / [<alpha-value> | none] ]? )
   struct OKLabFunction
   {
     using ColorType = OKLab<float>;
@@ -492,8 +486,7 @@ namespace krys::web::css
                       B {.Symbol = KeywordId::B, .PercentMultiplier = 0.4 / 100.0}, AlphaComponent);
   };
 
-  // oklch() = oklch( [from <color>]? [<percentage> | <number> | none]{2} [<hue> | none] [ / [<alpha-value> |
-  // none] ]? )
+  /// @grammar oklch() = oklch( [from <color>]? [<percentage> | <number> | none]{2} [<hue> | none] [ / [<alpha-value> | none] ]? )
   struct OKLCHFunction
   {
     using ColorType = OKLCHA<float>;
@@ -516,9 +509,9 @@ namespace krys::web::css
                       H {.Symbol = KeywordId::H, .Type = ColourComponentType::Angle}, AlphaComponent);
   };
 
-  // color() = color( [from <color>]? <rgb-params> [ / [ <alpha-value> | none ] ]? )
-  // <rgb-params> = <rgb-color-space> [ <number> | <percentage> | none ]{3}
-  // <rgb-color-space> = srgb | srgb-linear | display-p3 | a98-rgb | prophoto-rgb | rec2020
+  /// @grammar color() = color( [from <color>]? <rgb-params> [ / [ <alpha-value> | none ] ]? )
+  /// @grammar <rgb-params> = <rgb-color-space> [ <number> | <percentage> | none ]{3}
+  /// @grammar <rgb-color-space> = srgb | srgb-linear | display-p3 | a98-rgb | prophoto-rgb | rec2020
   template <typename T>
   struct ColorRGBFunction
   {
@@ -540,9 +533,9 @@ namespace krys::web::css
                                                        B {.Symbol = KeywordId::B}, AlphaComponent);
   };
 
-  // color() = color( [from <color>]? <xyz-params> [ / [ <alpha-value> | none ] ]? )
-  // <xyz-params> = <xyz-color-space> [ <number> | <percentage> | none ]{3}
-  // <xyz-color-space> = xyz | xyz-d50 | xyz-d65
+  /// @grammar color() = color( [from <color>]? <xyz-params> [ / [ <alpha-value> | none ] ]? )
+  /// @grammar <xyz-params> = <xyz-color-space> [ <number> | <percentage> | none ]{3}
+  /// @grammar <xyz-color-space> = xyz | xyz-d50 | xyz-d65
   template <typename T>
   struct ColorXYZFunction
   {

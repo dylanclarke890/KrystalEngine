@@ -12,8 +12,8 @@
 namespace krys::web::css::specified
 {
   /// @brief Also `mask-border-outset`'s value.
-  // <'border-image-outset'> = [ <length [0,∞]> | <number [0,∞]> ]{1,4}
-  // https://drafts.csswg.org/css-borders-4/#propdef-border-image-outset
+  /// @grammar <'border-image-outset'> = [ <length [0,∞]> | <number [0,∞]> ]{1,4}
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-image-outset
   struct BorderImageOutset
   {
     SpaceSeparated<Coalescing<RectEdges<BorderImageOutsetValue>>> Values;

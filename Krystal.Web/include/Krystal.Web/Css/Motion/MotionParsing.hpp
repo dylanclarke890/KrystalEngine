@@ -37,10 +37,8 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief Parses the `offset` shorthand into its longhands.
-    // <'offset'> = [ <'offset-position'>? [ <'offset-path'> [ <'offset-distance'> || <'offset-rotate'> ]? ]?
-    // ]!
-    //              [ / <'offset-anchor'> ]?
-    // https://drafts.csswg.org/motion-1/#propdef-offset
+    /// @grammar <'offset'> = [ <'offset-position'>? [ <'offset-path'> [ <'offset-distance'> || <'offset-rotate'> ]? ]? ]! [ / <'offset-anchor'> ]?
+    /// @see https://drafts.csswg.org/motion-1/#propdef-offset
     KRYS_NODISCARD bool ConsumeOffsetShorthand(TokenRange &tokens, PropertyParserState &state,
                                                const PropertyShorthand &shorthand,
                                                ShorthandResult &result) noexcept;

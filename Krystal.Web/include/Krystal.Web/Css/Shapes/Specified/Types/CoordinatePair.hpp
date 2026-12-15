@@ -30,6 +30,6 @@
 
 namespace krys::web::css::specified
 {
-  // <coordinate-pair> = <length-percentage>{2}
+  /// @grammar <coordinate-pair> = <length-percentage>{2}
   using CoordinatePair = SpaceSeparated<XAndY<LengthPercentage<>>>;
 }

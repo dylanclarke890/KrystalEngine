@@ -6,7 +6,6 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether the user can edit the content of an element.
-  // <'-internal-user-modify'> = read-only | read-write | read-write-plaintext-only
   enum class UserModify : uint8
   {
     ReadOnly,

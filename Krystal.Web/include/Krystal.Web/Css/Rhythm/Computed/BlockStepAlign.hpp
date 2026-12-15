@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Where a box sits within the extra space block-step rounding gives it.
-  // <'block-step-align'> = auto | center | start | end
-  // https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-align
+  /// @see https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-align
   enum class BlockStepAlign : uint8
   {
     Auto,

@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <repetition> = repeat | space | round | no-repeat
-  // https://drafts.csswg.org/css-backgrounds-4/#typedef-repetition
+  /// @grammar <repetition> = repeat | space | round | no-repeat
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#typedef-repetition
   struct Repetition : OneOf<keywords::Repeat, keywords::Space, keywords::Round, keywords::NoRepeat>
   {
     using OneOf::OneOf;

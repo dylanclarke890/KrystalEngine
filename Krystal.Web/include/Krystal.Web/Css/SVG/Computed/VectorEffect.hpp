@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Effects applied in a coordinate system other than the user one.
-  // <'vector-effect'> = none | non-scaling-stroke
-  // https://svgwg.org/svg2-draft/coords.html#VectorEffectProperty
+  /// @see https://svgwg.org/svg2-draft/coords.html#VectorEffectProperty
   enum class VectorEffect : uint8
   {
     None,

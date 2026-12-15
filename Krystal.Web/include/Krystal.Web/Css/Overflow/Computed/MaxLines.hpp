@@ -30,8 +30,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'max-lines`> = none | <integer [1,∞]>
-  // https://www.w3.org/TR/css-overflow-4/#propdef-max-lines.
+  /// @see https://www.w3.org/TR/css-overflow-4/#propdef-max-lines.
   struct MaxLines : ValueOrKeyword<computed::Integer<Positive>, keywords::None>
   {
     using Base::Base;

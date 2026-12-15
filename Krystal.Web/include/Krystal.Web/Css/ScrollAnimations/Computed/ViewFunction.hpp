@@ -39,8 +39,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <view()> = view( [ <axis> || <'view-timeline-inset'> ]? )
-  // https://www.w3.org/TR/scroll-animations-1/#funcdef-view
+  /// @see https://www.w3.org/TR/scroll-animations-1/#funcdef-view
   struct ViewFunctionParameters
   {
     ScrollAxis Axis;

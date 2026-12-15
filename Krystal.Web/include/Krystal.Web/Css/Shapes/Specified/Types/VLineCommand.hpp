@@ -35,10 +35,10 @@
 
 namespace krys::web::css::specified
 {
-  // <vertical-line-command> = vline [ to [ <length-percentage> | top | center | bottom | y-start | y-end ]
-  //                                | by <length-percentage> ]
-  // https://drafts.csswg.org/css-shapes-2/#typedef-shape-hv-line-command
-  // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2426552611
+  /// @grammar <vertical-line-command> = vline [ to [ <length-percentage> | top | center | bottom | y-start | y-end ] | by <length-percentage> ]
+  /// @see https://drafts.csswg.org/css-shapes-2/#typedef-shape-hv-line-command
+  // Modified by a CSSWG resolution.
+  // @see https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2426552611
   struct VLineCommand
   {
     constexpr static auto Name = KeywordId::Vline;

@@ -33,27 +33,9 @@ namespace krys::web::css::computed
 {
   struct PreferredSize;
 
-  // <'min-width'>/<'min-height'> = auto | <length-percentage [0,∞]> | min-content | max-content |
-  // fit-content(<length-percentage [0,∞]>) | <calc-size()> | stretch | fit-content | contain
-  //
-  // What is actually implemented is:
-  //
-  // <'min-width'>/<'min-height'> = auto | <length-percentage [0,∞]> | min-content | max-content | fit-content
-  // | intrinsic | min-intrinsic | -webkit-fill-available
-  //
-  // MISSING:
-  //    fit-content(<length-percentage [0,∞]>)
-  //    <calc-size()>
-  //    stretch
-  //    contain
-  //
-  // NON-STANDARD:
-  //    intrinsic
-  //    min-intrinsic
-  //    -webkit-fill-available
-  //
-  // https://drafts.csswg.org/css-sizing-3/#min-size-properties
-  // https://drafts.csswg.org/css-sizing-4/#sizing-values (additional values added)
+  // FIXME: Support fit-content(<length-percentage [0,∞]>), <calc-size()> and contain.
+  /// @see https://drafts.csswg.org/css-sizing-3/#min-size-properties
+  /// @see https://drafts.csswg.org/css-sizing-4/#sizing-values
   struct MinimumSize
       : computed::LengthPercentageOrKeyword<NonNegative, keywords::Auto, keywords::MinContent,
                                             keywords::MaxContent, keywords::FitContent, keywords::Stretch>

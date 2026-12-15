@@ -30,8 +30,7 @@
 
 namespace krys::web::css::computed
 {
-  // <single-animation-iteration-count> = infinite | <number [0,∞]>
-  // https://www.w3.org/TR/css-animations-1/#typedef-single-animation-iteration-count
+  /// @see https://www.w3.org/TR/css-animations-1/#typedef-single-animation-iteration-count
   struct SingleAnimationIterationCount : ValueOrKeyword<computed::Number<NonNegative>, keywords::Infinite>
   {
     using Base::Base;

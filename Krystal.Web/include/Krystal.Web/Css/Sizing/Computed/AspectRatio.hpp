@@ -45,8 +45,7 @@ namespace krys::web::css::computed
     return AspectRatioType::AutoZero;
   }
 
-  // <'aspect-ratio'> = auto || <ratio>
-  // https://drafts.csswg.org/css-sizing-4/#propdef-aspect-ratio
+  /// @see https://drafts.csswg.org/css-sizing-4/#propdef-aspect-ratio
   struct AspectRatio
   {
     AspectRatio(keywords::Auto) noexcept : _type {AspectRatioType::Auto}, _ratio {0_css_number, 0_css_number}

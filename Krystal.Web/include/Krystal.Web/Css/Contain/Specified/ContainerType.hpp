@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'container-type'> = normal | [ [ size | inline-size ] || scroll-state ]
-  // https://drafts.csswg.org/css-conditional-5/#propdef-container-type
+  /// @grammar <'container-type'> = normal | [ [ size | inline-size ] || scroll-state ]
+  /// @see https://drafts.csswg.org/css-conditional-5/#propdef-container-type
   // FIXME: Take `scroll-state`, alone or with a size.
   struct ContainerType : OneOf<keywords::Normal, keywords::Size, keywords::InlineSize>
   {

@@ -30,8 +30,8 @@
 
 namespace krys::web::css::specified
 {
-  // blur() = blur( <length [0,∞]>? )
-  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-blur
+  /// @grammar blur() = blur( <length [0,∞]>? )
+  /// @see https://drafts.csswg.org/filter-effects-1/#funcdef-filter-blur
   struct BlurFunction : Function<keywords::Blur, Markable<Length<NonNegative>>>
   {
   };

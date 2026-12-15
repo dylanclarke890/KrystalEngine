@@ -74,12 +74,10 @@ namespace krys::web::css::parse_property
   Maybe<ColourInterpolationMethod> ConsumeColorInterpolationMethod(TokenRange &tokens,
                                                                    PropertyParserState &) noexcept
   {
-    // <rectangular-color-space> = srgb | srgb-linear | display-p3 | a98-rgb | prophoto-rgb | rec2020 | lab |
-    // oklab | xyz | xyz-d50 | xyz-d65
-    // <polar-color-space> = hsl | hwb | lch | oklch
-    // <hue-interpolation-method> = [ shorter | longer | increasing | decreasing ] hue
-    // <color-interpolation-method> = in [ <rectangular-color-space> | <polar-color-space>
-    // <hue-interpolation-method>? ]
+    // @grammar <rectangular-color-space> = srgb | srgb-linear | display-p3 | a98-rgb | prophoto-rgb | rec2020 | lab | oklab | xyz | xyz-d50 | xyz-d65
+    // @grammar <polar-color-space> = hsl | hwb | lch | oklch
+    // @grammar <hue-interpolation-method> = [ shorter | longer | increasing | decreasing ] hue
+    // @grammar <color-interpolation-method> = in [ <rectangular-color-space> | <polar-color-space> <hue-interpolation-method>? ]
 
     krys_debug_assert(tokens.Peek().KeywordId() == KeywordId::In);
     tokens.DiscardIncludingWhitespace();

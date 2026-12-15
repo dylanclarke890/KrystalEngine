@@ -5,7 +5,7 @@
 
 namespace krys::web::css::specified
 {
-  // <historical-lig-values> = [ historical-ligatures | no-historical-ligatures ]
+  /// @grammar <historical-lig-values> = [ historical-ligatures | no-historical-ligatures ]
   struct HistoricalLigValues : OneOf<keywords::HistoricalLigatures, keywords::NoHistoricalLigatures>
   {
     using OneOf::OneOf;

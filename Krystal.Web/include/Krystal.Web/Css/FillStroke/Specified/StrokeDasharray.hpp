@@ -14,10 +14,10 @@
 
 namespace krys::web::css::specified
 {
-  // <'stroke-dasharray'> = none | <dasharray>
-  // <dasharray> = [ [ <length-percentage [0,∞]> | <number [0,∞]> ]+ ]#, its values separated by commas
-  //               and/or spaces
-  // https://svgwg.org/svg2-draft/painting.html#StrokeDasharrayProperty
+  /// @grammar <'stroke-dasharray'> = none | <dasharray>
+  /// @grammar <dasharray> = [ [ <length-percentage [0,∞]> | <number [0,∞]> ]+ ]#
+  /// Its values can be separated by commas, spaces or both.
+  /// @see https://svgwg.org/svg2-draft/painting.html#StrokeDasharrayProperty
   struct StrokeDasharray : OneOf<keywords::None, CommaSeparated<SmallList<StrokeLength<NonNegative>, 0>>>
   {
     using OneOf::OneOf;

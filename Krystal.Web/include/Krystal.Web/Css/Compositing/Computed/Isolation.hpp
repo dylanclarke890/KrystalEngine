@@ -6,8 +6,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether an element has to create a stacking context.
-  // <'isolation'> = auto | isolate
-  // https://www.w3.org/TR/compositing-1/#isolation
+  /// @see https://www.w3.org/TR/compositing-1/#isolation
   enum class Isolation : bool
   {
     Auto,

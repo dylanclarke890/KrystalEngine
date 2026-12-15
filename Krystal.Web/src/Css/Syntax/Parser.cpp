@@ -526,7 +526,7 @@ namespace krys::web::css
     }
   }
 
-  // https://drafts.csswg.org/css-syntax/#consume-a-qualified-rule
+  /// @see https://drafts.csswg.org/css-syntax/#consume-a-qualified-rule
   RefPtr<Rule> Parser::ConsumeQualifiedRule(TokenRange &tokens, AllowedRules allowedRules) noexcept
   {
     const auto initialRange = tokens;
@@ -559,7 +559,7 @@ namespace krys::web::css
       return nullptr;
     }
 
-    // https://github.com/w3c/csswg-drafts/issues/9336#issuecomment-1719806755
+    // @see https://github.com/w3c/csswg-drafts/issues/9336#issuecomment-1719806755
     if (tokens.Peek().Type() == TokenType::OpenCurly)
     {
       auto rangeCopyForDashedIdent = initialRange;
@@ -664,7 +664,8 @@ namespace krys::web::css
 
         // "The CSS-wide keywords are reserved for future use, and cause the rule to be invalid at parse time
         // if
-        // used as an <ident> in the <layer-name>." https://drafts.csswg.org/css-cascade-5/#layer-names
+        // used as an <ident> in the <layer-name>."
+        // @see https://drafts.csswg.org/css-cascade-5/#layer-names
         if (IsGlobalKeyword(nameToken.KeywordId()))
         {
           return null;
@@ -794,7 +795,7 @@ namespace krys::web::css
 
     List<Ref<Rule>> rules;
     // Declarations are allowed if there is either a parent style rule or parent scope rule.
-    // https://drafts.csswg.org/css-cascade-6/#scoped-declarations
+    // @see https://drafts.csswg.org/css-cascade-6/#scoped-declarations
     if (IsStyleNestedContext())
     {
       RunInNewNestingContext(
@@ -879,8 +880,8 @@ namespace krys::web::css
   RefPtr<FontFeatureValuesBlockRule>
     Parser::ConsumeFontFeatureValuesRuleBlock(AtRuleId id, TokenRange prelude, TokenRange block) noexcept
   {
-    // <feature-value-block> = <font-feature-value-type> { <declaration-list> }
-    // <font-feature-value-type> = @stylistic | @historical-forms | @styleset | @character-variant | @swash |
+    // @grammar <feature-value-block> = <font-feature-value-type> { <declaration-list> }
+    // @grammar <font-feature-value-type> = @stylistic | @historical-forms | @styleset | @character-variant | @swash |
     // @ornaments | @annotation
 
     // Prelude should be empty.
@@ -1057,7 +1058,7 @@ namespace krys::web::css
   RefPtr<KeyframesRule> Parser::ConsumeKeyframesRule(TokenRange prelude, TokenRange block) noexcept
   {
     // @keyframes <keyframes-name>
-    // https://drafts.csswg.org/css-animations-1/#at-ruledef-keyframes
+    // @see https://drafts.csswg.org/css-animations-1/#at-ruledef-keyframes
     auto state = PropertyParserState {.Context = _context};
     auto name = css::Parse<specified::KeyframesName>(prelude, state);
     if (!name || !prelude.IsAtEnd())
@@ -1112,7 +1113,7 @@ namespace krys::web::css
 
   RefPtr<FunctionRule> Parser::ConsumeFunctionRule(TokenRange prelude, TokenRange block) noexcept
   {
-    // https://drafts.csswg.org/css-mixins/#function-rule
+    // @see https://drafts.csswg.org/css-mixins/#function-rule
     // <@function> = @function <function-token> <function-parameter>#? ) [ returns <css-type> ]?
 
     if (prelude.Peek().Type() != TokenType::Function)
@@ -1129,7 +1130,7 @@ namespace krys::web::css
     {
       auto consumeParameter = [&]() -> Maybe<FunctionRule::Parameter>
       {
-        // <function-parameter> = <custom-property-name> <css-type>? [ : <default-value> ]?
+        // @grammar <function-parameter> = <custom-property-name> <css-type>? [ : <default-value> ]?
 
         auto &nameToken = parametersRange.ConsumeIncludingWhitespace();
         if (nameToken.Type() != TokenType::Ident)
@@ -1165,7 +1166,7 @@ namespace krys::web::css
         if (parametersRange.Peek().Type() == TokenType::Colon)
         {
           std::ignore = parametersRange.ConsumeIncludingWhitespace();
-          // <default-value> = <declaration-value>
+          // @grammar <default-value> = <declaration-value>
           auto defaultRangeStart = parametersRange;
           while (!parametersRange.IsAtEnd() && parametersRange.Peek().Type() != TokenType::Comma)
           {
@@ -1428,7 +1429,8 @@ namespace krys::web::css
     auto descriptors = ConsumeDescriptorList<specified::PropertyDescriptors>(block);
 
     // "The inherits descriptor is required for the @property rule to be valid; if it's missing, the @property
-    // rule is invalid." https://drafts.css-houdini.org/css-properties-values-api/#inherits-descriptor
+    // rule is invalid."
+    // @see https://drafts.css-houdini.org/css-properties-values-api/#inherits-descriptor
     if (!descriptors.Inherits || !descriptors.Syntax)
     {
       return nullptr;
@@ -1443,7 +1445,7 @@ namespace krys::web::css
     };
 
     // "If the provided string is not a valid syntax string, the descriptor is invalid and must be ignored."
-    // https://drafts.css-houdini.org/css-properties-values-api/#the-syntax-descriptor
+    // @see https://drafts.css-houdini.org/css-properties-values-api/#the-syntax-descriptor
     auto syntax = CustomPropertySyntax::Parse(descriptor.Syntax);
     if (!syntax)
     {
@@ -1548,8 +1550,8 @@ namespace krys::web::css
     return styleRule;
   }
 
-  // https://drafts.csswg.org/css-syntax/#consume-block-contents
-  // https://drafts.csswg.org/css-syntax/#block-contents
+  /// @see https://drafts.csswg.org/css-syntax/#consume-block-contents
+  /// @see https://drafts.csswg.org/css-syntax/#block-contents
   void Parser::ConsumeBlockContent(TokenRange tokens, RuleType ruleType,
                                    EnumSet<BlockAllowedRule> blockAllowedRules) noexcept
   {
@@ -1624,7 +1626,7 @@ namespace krys::web::css
         }
         else
         {
-          // https://drafts.csswg.org/css-syntax/#typedef-declaration-list
+          // @see https://drafts.csswg.org/css-syntax/#typedef-declaration-list
           // For declaration list, we consume invalid tokens until next recovery point.
           tokens = initialRange;
           consumeUntilSemicolon();
@@ -1702,7 +1704,7 @@ namespace krys::web::css
   TDescriptors Parser::ConsumeDescriptorList(TokenRange tokens) noexcept
   {
     // <declaration-list>: only declarations are allowed; at-rules and qualified rules are invalid.
-    // https://drafts.csswg.org/css-syntax-3/#typedef-declaration-list
+    // @see https://drafts.csswg.org/css-syntax-3/#typedef-declaration-list
     TDescriptors descriptors;
     while (!tokens.IsAtEnd())
     {
@@ -1824,7 +1826,7 @@ namespace krys::web::css
 
   void Parser::ConsumeDeclarationList(TokenRange tokens, RuleType ruleType) noexcept
   {
-    // https://drafts.csswg.org/css-syntax-3/#block-contents
+    // @see https://drafts.csswg.org/css-syntax-3/#block-contents
     // <declaration-list>: only declarations are allowed; at-rules and qualified rules are automatically
     // invalid.
     ConsumeBlockContent(tokens, ruleType, BlockAllowedRule::Declarations);
@@ -1881,7 +1883,7 @@ namespace krys::web::css
     }
   }
 
-  // https://drafts.csswg.org/css-syntax/#consume-declaration
+  /// @see https://drafts.csswg.org/css-syntax/#consume-declaration
   bool Parser::ConsumeDeclaration(TokenRange tokens, RuleType ruleType) noexcept
   {
     krys_debug_assert(tokens.Peek().Type() == TokenType::Ident);

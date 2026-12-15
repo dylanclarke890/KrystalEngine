@@ -30,8 +30,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'rotate'> = none | <angle> | [ x | y | z | <number>{3} ] && <angle>
-  // https://drafts.csswg.org/css-transforms-2/#propdef-rotate
+  /// @see https://drafts.csswg.org/css-transforms-2/#propdef-rotate
   struct Rotate
   {
     /// @brief The value as its function (a rotate), for creating and serialising it.

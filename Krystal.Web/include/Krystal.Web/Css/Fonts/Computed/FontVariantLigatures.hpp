@@ -38,9 +38,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'font-variant-ligatures'> = normal | none | [ <common-lig-values> || <discretionary-lig-values> ||
-  // <historical-lig-values> || <contextual-alt-values> ]
-  // https://drafts.csswg.org/css-fonts-4/#font-variant-ligatures-prop
+  /// @see https://drafts.csswg.org/css-fonts-4/#font-variant-ligatures-prop
   struct FontVariantLigatures
   {
     using Platform = web::FontVariantLigaturesValues;

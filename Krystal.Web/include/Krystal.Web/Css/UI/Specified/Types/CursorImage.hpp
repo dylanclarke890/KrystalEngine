@@ -9,8 +9,8 @@
 
 namespace krys::web::css::specified
 {
-  // <cursor-image> = [ <url> | <url-set> ] <number>{2}?
-  // https://drafts.csswg.org/css-ui-4/#typedef-cursor-cursor-image
+  /// @grammar <cursor-image> = [ <url> | <url-set> ] <number>{2}?
+  /// @see https://drafts.csswg.org/css-ui-4/#typedef-cursor-cursor-image
   struct CursorImage : Sequence<Image, Maybe<SpaceSeparated<CursorHotSpot>>>
   {
     using Sequence::Sequence;

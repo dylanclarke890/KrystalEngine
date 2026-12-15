@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'override-colors'> = [ <integer [0,∞]> <color> ]#
-  // https://drafts.csswg.org/css-fonts-4/#descdef-font-palette-values-override-colors
+  /// @grammar <'override-colors'> = [ <integer [0,∞]> <color> ]#
+  /// @see https://drafts.csswg.org/css-fonts-4/#descdef-font-palette-values-override-colors
   struct OverrideColors
   {
     CommaSeparated<SmallList<OverrideColor, 0>> Value;

@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'fit-tolerance'> = normal | <length-percentage [0,∞]> | infinite
-  // https://drafts.csswg.org/css-grid-3/#propdef-fit-tolerance
+  /// @grammar <'fit-tolerance'> = normal | <length-percentage [0,∞]> | infinite
+  /// @see https://drafts.csswg.org/css-grid-3/#propdef-fit-tolerance
   struct FitTolerance : NumericVariant<LengthPercentage<NonNegative>, keywords::Normal, keywords::Infinite>
   {
     using NumericVariant::NumericVariant;

@@ -8,9 +8,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'opacity'> = <opacity-value>
-  // <opacity-value> = <number> | <percentage>
-  // https://drafts.csswg.org/css-color-4/#propdef-opacity
+  /// @grammar <'opacity'> = <opacity-value>
+  /// @grammar <opacity-value> = <number> | <percentage>
+  /// @see https://drafts.csswg.org/css-color-4/#propdef-opacity
   /// @brief A percentage that isn't a calc() is parsed as the number it equals.
   struct Opacity : NumberOrPercentage<>
   {

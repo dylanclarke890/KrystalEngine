@@ -32,8 +32,7 @@ namespace krys::web::css::computed
 {
   /// @brief A box's `appearance`: a native widget look, the base appearance, or none; plus the internal
   /// values the user agent style sheet uses for the parts of form controls.
-  // <'appearance'> = none | auto | base | base-select | <compat-auto> | <compat-special>
-  // https://drafts.csswg.org/css-ui-4/#propdef-appearance
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-appearance
   enum class Appearance : uint8
   {
     None,

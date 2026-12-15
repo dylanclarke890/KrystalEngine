@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'shape-rendering'> = auto | optimizeSpeed | crispEdges | geometricPrecision
-  // https://svgwg.org/svg2-draft/painting.html#ShapeRenderingProperty
+  /// @grammar <'shape-rendering'> = auto | optimizeSpeed | crispEdges | geometricPrecision
+  /// @see https://svgwg.org/svg2-draft/painting.html#ShapeRenderingProperty
   struct ShapeRendering
       : OneOf<keywords::Auto, keywords::OptimizeSpeed, keywords::Crispedges, keywords::GeometricPrecision>
   {

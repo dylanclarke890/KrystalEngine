@@ -35,7 +35,7 @@ namespace krys::web::css::parse_property
   Maybe<Ref<const VariableData>> ConsumeDeclarationValue(TokenRange &tokens,
                                                          PropertyParserState &state) noexcept
   {
-    // https://drafts.csswg.org/css-syntax-3/#typedef-declaration-value
+    // @see https://drafts.csswg.org/css-syntax-3/#typedef-declaration-value
     auto value = tokens.ConsumeAll();
     if (!VariableParser::ParseDeclarationValue(null, value, state.Context))
     {

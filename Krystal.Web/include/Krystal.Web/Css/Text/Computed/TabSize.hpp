@@ -50,8 +50,7 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
-  // <'tab-size'> = <number [0,∞]> | <length [0,∞]>
-  // https://drafts.csswg.org/css-text-3/#propdef-tab-size
+  /// @see https://drafts.csswg.org/css-text-3/#propdef-tab-size
   struct TabSize
   {
     using Spaces = computed::Number<NonNegative, float>;

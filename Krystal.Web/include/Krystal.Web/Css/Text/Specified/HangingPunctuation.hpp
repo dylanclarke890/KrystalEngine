@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'hanging-punctuation'> = none | [ first || [ force-end | allow-end ] || last ]
-  // https://drafts.csswg.org/css-text-4/#propdef-hanging-punctuation
+  /// @grammar <'hanging-punctuation'> = none | [ first || [ force-end | allow-end ] || last ]
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-hanging-punctuation
   struct HangingPunctuation : OneOf<keywords::None, HangingPunctuationKeywords>
   {
     using OneOf::OneOf;

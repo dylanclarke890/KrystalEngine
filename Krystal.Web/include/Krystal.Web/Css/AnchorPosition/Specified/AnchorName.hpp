@@ -8,8 +8,8 @@
 namespace krys::web::css::specified
 {
   /// @brief The names a box can be found by as an anchor.
-  // <'anchor-name'> = none | <anchor-name>#, where <anchor-name> = <dashed-ident>
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
+  /// @grammar <'anchor-name'> = none | <anchor-name>#, where <anchor-name> = <dashed-ident>
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
   struct AnchorName : ListOrNone<CommaSeparated<SmallList<DashedIdentifier, 0>>>
   {
     using ListOrNone::ListOrNone;

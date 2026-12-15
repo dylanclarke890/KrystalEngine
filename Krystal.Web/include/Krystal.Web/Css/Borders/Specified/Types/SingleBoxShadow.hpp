@@ -36,8 +36,8 @@
 namespace krys::web::css::specified
 {
   /// @brief One shadow of `box-shadow`.
-  // <shadow> = <color>? && [ <length>{2} <length [0,∞]>? <length>? ] && inset?
-  // https://drafts.csswg.org/css-borders-4/#typedef-shadow
+  /// @grammar <shadow> = <color>? && [ <length>{2} <length [0,∞]>? <length>? ] && inset?
+  /// @see https://drafts.csswg.org/css-borders-4/#typedef-shadow
   struct SingleBoxShadow : AllOf<Markable<specified::Color>, ShadowLengths, Maybe<keywords::Inset>>
   {
     using AllOf::AllOf;

@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether lines may wrap at soft wrap opportunities.
-  // <'text-wrap-mode'> = wrap | nowrap
-  // https://drafts.csswg.org/css-text-4/#propdef-text-wrap-mode
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-text-wrap-mode
   enum class TextWrapMode : bool
   {
     Wrap,

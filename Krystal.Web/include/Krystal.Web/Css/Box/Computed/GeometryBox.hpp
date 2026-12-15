@@ -7,7 +7,7 @@
 namespace krys::web::css::computed
 {
   /// @brief A box a shape, clip path or motion path is drawn against; `BoxMissing` when none was given.
-  // https://drafts.csswg.org/css-box-4/#typedef-geometry-box
+  /// @see https://drafts.csswg.org/css-box-4/#typedef-geometry-box
   enum class GeometryBox : uint8
   {
     BoxMissing,

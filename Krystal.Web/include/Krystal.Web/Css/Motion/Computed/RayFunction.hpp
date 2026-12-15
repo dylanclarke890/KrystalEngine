@@ -39,8 +39,7 @@ namespace krys::web::css::computed
 {
   using RaySize = css::RaySize;
 
-  // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
-  // https://drafts.csswg.org/motion-1/#ray-function
+  /// @see https://drafts.csswg.org/motion-1/#ray-function
   struct Ray
   {
     computed::Angle<> Angle;

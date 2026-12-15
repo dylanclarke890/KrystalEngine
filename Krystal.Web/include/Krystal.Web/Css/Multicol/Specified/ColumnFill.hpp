@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'column-fill'> = auto | balance | balance-all
-  // https://drafts.csswg.org/css-multicol-1/#propdef-column-fill
+  /// @grammar <'column-fill'> = auto | balance | balance-all
+  /// @see https://drafts.csswg.org/css-multicol-1/#propdef-column-fill
   // FIXME: Take `balance-all`.
   struct ColumnFill : OneOf<keywords::Balance, keywords::Auto>
   {

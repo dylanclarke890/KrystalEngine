@@ -84,7 +84,7 @@ namespace krys::web::css
 
     SuspendEffectInvalidation();
 
-    // https://drafts.csswg.org/css-animations-2/#animation-timeline
+    // @see https://drafts.csswg.org/css-animations-2/#animation-timeline
     // When multiple animation-* properties are set simultaneously, animation-timeline is updated first, so
     // e.g. a change to animation-play-state applies to the simultaneously-applied timeline specified in
     // animation-timeline.
@@ -275,7 +275,7 @@ namespace krys::web::css
 
   ExceptionOr<void> CSSAnimation::Play() noexcept
   {
-    // https://drafts.csswg.org/css-animations-2/#animations
+    // @see https://drafts.csswg.org/css-animations-2/#animations
 
     // After a successful call to play() or pause() on a CSSAnimation, any subsequent change to the
     // animation-play-state will no longer cause the CSSAnimation to be played or paused.
@@ -290,7 +290,7 @@ namespace krys::web::css
 
   ExceptionOr<void> CSSAnimation::Pause() noexcept
   {
-    // https://drafts.csswg.org/css-animations-2/#animations
+    // @see https://drafts.csswg.org/css-animations-2/#animations
 
     // After a successful call to play() or pause() on a CSSAnimation, any subsequent change to the
     // animation-play-state will no longer cause the CSSAnimation to be played or paused.
@@ -305,7 +305,7 @@ namespace krys::web::css
 
   void CSSAnimation::SetEffect(RefPtr<AnimationEffect> newEffect) noexcept
   {
-    // https://drafts.csswg.org/css-animations-2/#animations
+    // @see https://drafts.csswg.org/css-animations-2/#animations
 
     // After successfully setting the effect of a CSSAnimation to null or some AnimationEffect other than the
     // original KeyframeEffect, all subsequent changes to animation properties other than animation-name or
@@ -330,7 +330,7 @@ namespace krys::web::css
 
   ExceptionOr<void> CSSAnimation::SetStartTime(const Maybe<WebAnimationTime> &startTime) noexcept
   {
-    // https://drafts.csswg.org/css-animations-2/#animations
+    // @see https://drafts.csswg.org/css-animations-2/#animations
 
     // After a successful call to reverse() on a CSSAnimation or after successfully setting the startTime on a
     // CSSAnimation, if, as a result of that call the play state of the CSSAnimation changes to or from the
@@ -355,7 +355,7 @@ namespace krys::web::css
 
   ExceptionOr<void> CSSAnimation::Reverse() noexcept
   {
-    // https://drafts.csswg.org/css-animations-2/#animations
+    // @see https://drafts.csswg.org/css-animations-2/#animations
 
     // After a successful call to reverse() on a CSSAnimation or after successfully setting the startTime on a
     // CSSAnimation, if, as a result of that call the play state of the CSSAnimation changes to or from the
@@ -378,7 +378,7 @@ namespace krys::web::css
 
   void CSSAnimation::EffectTimingWasUpdatedFromAPI(const OptionalEffectTiming &timing) noexcept
   {
-    // https://drafts.csswg.org/css-animations-2/#animations
+    // @see https://drafts.csswg.org/css-animations-2/#animations
 
     // After a successful call to updateTiming() on the KeyframeEffect associated with a CSSAnimation, for
     // each property included in the timing parameter, any subsequent change to a corresponding animation
@@ -417,7 +417,7 @@ namespace krys::web::css
 
   void CSSAnimation::EffectKeyframesWereSetFromAPI() noexcept
   {
-    // https://drafts.csswg.org/css-animations-2/#animations
+    // @see https://drafts.csswg.org/css-animations-2/#animations
 
     // After a successful call to setKeyframes() on the KeyframeEffect associated with a CSSAnimation, any
     // subsequent change to matching @keyframes rules or the resolved value of the animation-timing-function

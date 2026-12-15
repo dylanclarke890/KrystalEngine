@@ -37,8 +37,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
-  // https://drafts.csswg.org/css-borders-4/#propdef-border-radius
+  /// @grammar <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-radius
   /// @brief The value of the `border-radius` shorthand and of a basic shape's `round`.
   struct BorderRadius
   {

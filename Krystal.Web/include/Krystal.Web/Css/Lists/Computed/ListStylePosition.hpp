@@ -32,8 +32,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Where a list item's marker box goes: outside the principal box, or as its first inline box.
-  // <'list-style-position'> = inside | outside
-  // https://drafts.csswg.org/css-lists-3/#propdef-list-style-position
+  /// @see https://drafts.csswg.org/css-lists-3/#propdef-list-style-position
   enum class ListStylePosition : bool
   {
     Outside,

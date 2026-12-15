@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-underline-position'> = auto | [ [ under | from-font ] || [ left | right ] ]
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-position
+  /// @grammar <'text-underline-position'> = auto | [ [ under | from-font ] || [ left | right ] ]
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-position
   struct TextUnderlinePosition : OneOf<keywords::Auto, TextUnderlinePositionKeywords>
   {
     using OneOf::OneOf;

@@ -57,7 +57,7 @@ namespace krys::web::css::computed
 {
   struct ClipPath;
 
-  // <'clip-path'> = none | <url> | [ <basic-shape> || <geometry-box> ]
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-clip-path
   struct ClipPath
   {
     ClipPath(keywords::None) noexcept : _operation {nullptr}

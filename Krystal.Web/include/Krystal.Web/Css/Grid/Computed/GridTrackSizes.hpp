@@ -48,8 +48,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const GridTrackSizeDefaulter &) const noexcept = default;
   };
 
-  // <'grid-auto-columns'>/<'grid-auto-rows'> = <track-size>+
-  // https://www.w3.org/TR/css-grid-2/#propdef-grid-auto-rows
+  /// @see https://www.w3.org/TR/css-grid-2/#propdef-grid-auto-rows
   struct GridTrackSizes : ListOrDefault<GridTrackSizeList, GridTrackSizeDefaulter>
   {
     using ListOrDefault<GridTrackSizeList, GridTrackSizeDefaulter>::ListOrDefault;

@@ -8,8 +8,8 @@
 
 namespace krys::web::css::specified
 {
-  // rect() = rect( [ <length> | auto ]#{4} | [ <length> | auto ]{4} )
-  // https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
+  /// @grammar rect() = rect( [ <length> | auto ]#{4} | [ <length> | auto ]{4} )
+  /// @see https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
   /// @brief Serialised with commas, whichever separation it was written with.
   struct ClipRect : Function<keywords::Rect, CommaSeparated<RectEdges<ClipEdge>>>
   {

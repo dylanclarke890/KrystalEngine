@@ -45,11 +45,9 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const SingleTextShadow &) const noexcept = default;
   };
 
-  // <text-shadow-list> = <single-text-shadow>#
   using TextShadowList = computed::ShadowList<SingleTextShadow>;
 
-  // <'text-shadow'> = none | <text-list>
-  // https://www.w3.org/TR/css-text-decor-3/#propdef-text-shadow
+  /// @see https://www.w3.org/TR/css-text-decor-3/#propdef-text-shadow
   using TextShadow = computed::Shadows<SingleTextShadow>;
 
   // MARK: - Shadow-specific Interfaces

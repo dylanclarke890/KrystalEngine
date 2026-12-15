@@ -14,9 +14,9 @@ namespace krys::web::css::specified
 {
   /// @brief The name of a `@keyframes` rule. A string that is also a valid `<custom-ident>` is held as one,
   /// as it serialises as one.
-  // <keyframes-name> = <custom-ident> | <string>, where the <custom-ident> isn't `none` and the <string>
+  /// @grammar <keyframes-name> = <custom-ident> | <string>, where the <custom-ident> isn't `none` and the <string>
   // isn't empty
-  // https://drafts.csswg.org/css-animations-1/#typedef-keyframes-name
+  /// @see https://drafts.csswg.org/css-animations-1/#typedef-keyframes-name
   struct KeyframesName : OneOf<CustomIdentifierExcluding<keywords::None>, CSSOMStringAtom>
   {
     using OneOf::OneOf;

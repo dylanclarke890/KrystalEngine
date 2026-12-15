@@ -44,10 +44,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <single-animation-range-[start|end]> = [ normal | <length-percentage> | <timeline-range-name>
-  //   <length-percentage>? ]
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-end
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-end
 
   enum class SingleAnimationRangeType : bool
   {

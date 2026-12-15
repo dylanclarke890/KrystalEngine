@@ -32,9 +32,8 @@ namespace krys::web::css::computed
 {
   using StrokeWidthLength = computed::LengthPercentage<NonNegative>;
 
-  // <'stroke-width'> = <length-percentage [0,∞]> | <number [0,∞]>@(converted-to-px)
   // FIXME: The current spec has the grammar as <'stroke-width'> = <length-percentage [0,∞]>#.
-  // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-width
+  /// @see https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-width
   struct StrokeWidth
   {
     using Fixed = StrokeWidthLength::Fixed;

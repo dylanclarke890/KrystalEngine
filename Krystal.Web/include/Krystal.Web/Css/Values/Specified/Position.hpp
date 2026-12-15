@@ -45,8 +45,8 @@
 namespace krys::web::css::specified
 {
   /// @brief A position, such as `left 10px top`, in the form it was written in.
-  // <position> = <position-one> | <position-two> | <position-four>
-  // https://drafts.csswg.org/css-values-5/#typedef-position
+  /// @grammar <position> = <position-one> | <position-two> | <position-four>
+  /// @see https://drafts.csswg.org/css-values-5/#typedef-position
   // FIXME: css-values-5 also takes block-start, block-end, inline-start and inline-end, and pairs of start,
   // center and end.
   struct Position : OneOf<PositionTwo, PositionFour>
@@ -107,8 +107,8 @@ namespace krys::web::css::specified
   }
 
   /// @brief The horizontal half of a position, as `background-position-x` takes it.
-  // [ center | [ [ left | right | x-start | x-end ]? <length-percentage>? ]! ]
-  // https://drafts.csswg.org/css-backgrounds-4/#propdef-background-position-x
+  /// @grammar [ center | [ [ left | right | x-start | x-end ]? <length-percentage>? ]! ]
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#propdef-background-position-x
   struct PositionX
       : detail::PositionAxis<
           OneOf<keywords::Left, keywords::Right, keywords::Center, keywords::XStart, keywords::XEnd>,
@@ -118,8 +118,8 @@ namespace krys::web::css::specified
   };
 
   /// @brief The vertical half of a position, as `background-position-y` takes it.
-  // [ center | [ [ top | bottom | y-start | y-end ]? <length-percentage>? ]! ]
-  // https://drafts.csswg.org/css-backgrounds-4/#propdef-background-position-y
+  /// @grammar [ center | [ [ top | bottom | y-start | y-end ]? <length-percentage>? ]! ]
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#propdef-background-position-y
   struct PositionY
       : detail::PositionAxis<
           OneOf<keywords::Top, keywords::Bottom, keywords::Center, keywords::YStart, keywords::YEnd>,

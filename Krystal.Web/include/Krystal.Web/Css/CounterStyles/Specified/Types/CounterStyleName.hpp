@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <counter-style-name> = <custom-ident>, other than `none`
-  // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style-name
+  /// @grammar <counter-style-name> = <custom-ident>, other than `none`
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style-name
   // FIXME: Take symbols() where a <counter-style> is taken: <counter-style> = <counter-style-name> |
   // <symbols()>.
   /// @brief A predefined style's name is lowercase.

@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <scroll()> = scroll( [ <scroller> || <axis> ]? )
-  // https://drafts.csswg.org/scroll-animations-1/#funcdef-scroll
+  /// @grammar <scroll()> = scroll( [ <scroller> || <axis> ]? )
+  /// @see https://drafts.csswg.org/scroll-animations-1/#funcdef-scroll
   struct ScrollFunction : Function<keywords::Scroll, Maybe<ScrollFunctionParameters>>
   {
   };

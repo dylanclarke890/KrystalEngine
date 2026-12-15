@@ -36,10 +36,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'font-size-adjust'> = none | [ [ ex-height | cap-height | ch-width | ic-width | ic-height ]? [ from-font
-  // | <number [0,inf]> ] ]
   // FIXME: Current spec grammar is `none | <number [0,∞]>`
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-size-adjust
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-size-adjust
   struct FontSizeAdjust
   {
     using Number = computed::Number<NonNegative, float>;

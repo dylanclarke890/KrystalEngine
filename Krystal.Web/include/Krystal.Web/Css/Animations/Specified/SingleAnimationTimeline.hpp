@@ -10,8 +10,8 @@
 namespace krys::web::css::specified
 {
   /// @brief `view()` is held on the heap: its insets would make every timeline several times bigger.
-  // <single-animation-timeline> = auto | none | <dashed-ident> | <scroll()> | <view()>
-  // https://drafts.csswg.org/css-animations-2/#typedef-single-animation-timeline
+  /// @grammar <single-animation-timeline> = auto | none | <dashed-ident> | <scroll()> | <view()>
+  /// @see https://drafts.csswg.org/css-animations-2/#typedef-single-animation-timeline
   struct SingleAnimationTimeline
       : OneOf<keywords::Auto, keywords::None, DashedIdentifier, ScrollFunction, Indirect<ViewFunction>>
   {

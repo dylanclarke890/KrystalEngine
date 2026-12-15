@@ -56,8 +56,8 @@ namespace krys::web::css::computed
 
   // Overload of operator== for UniquePtr<DynamicRangeLimitMixFunction> to make DynamicRangeLimit::Kind's
   // operator== work.
-  // FIXME: Replace use of direct UniquePtr with something like std::indirect from
-  // https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2025/p3019r12.pdf to get this for free.
+  // FIXME: Replace use of direct UniquePtr with something like std::indirect to get this for free.
+  // @see https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2025/p3019r12.pdf
   KRYS_NODISCARD inline bool operator==(const UniquePtr<DynamicRangeLimitMixFunction> &a,
                                         const UniquePtr<DynamicRangeLimitMixFunction> &b) noexcept
   {

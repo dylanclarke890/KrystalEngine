@@ -223,13 +223,13 @@ namespace krys::web::css
     KRYS_NODISCARD static CSSOMString CounterForSystemDisclosureOpen(WritingMode writingMode) noexcept;
 
   private:
-    // https://www.w3.org/TR/css-counter-styles-3/#counter-style-range
+    /// @see https://www.w3.org/TR/css-counter-styles-3/#counter-style-range
     KRYS_NODISCARD bool IsInRange(int32 value) const noexcept;
 
-    // https://www.w3.org/TR/css-counter-styles-3/#counter-style-negative
+    /// @see https://www.w3.org/TR/css-counter-styles-3/#counter-style-negative
     KRYS_NODISCARD bool ShouldApplyNegativeSymbols(int32 value) const noexcept;
 
-    // https://www.w3.org/TR/css-counter-styles-3/#counter-style-fallback
+    /// @see https://www.w3.org/TR/css-counter-styles-3/#counter-style-fallback
     KRYS_NODISCARD const CounterStyle *Fallback() const noexcept
     {
       return _fallbackReference.get();
@@ -242,9 +242,8 @@ namespace krys::web::css
     void ApplyNegativeSymbols(CSSOMString &text) const noexcept;
 
     // Initial text representation for the counter, before applying pad and/or negative symbols. Suffix and
-    // Prefix are also not considered as described by
-    // https://www.w3.org/TR/css-counter-styles-3/#counter-styles. Null when the counter style can't represent
-    // the value.
+    // Prefix are also not considered. Null when the counter style can't represent the value.
+    // @see https://www.w3.org/TR/css-counter-styles-3/#counter-styles
     KRYS_NODISCARD Maybe<CSSOMString> InitialRepresentation(int32 value,
                                                             WritingMode writingMode) const noexcept;
 

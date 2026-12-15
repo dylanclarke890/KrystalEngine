@@ -44,8 +44,7 @@ namespace krys::web::css::computed
     Markers,
   };
 
-  // <'paint-order'> = normal | [ fill || stroke || markers ]
-  // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
+  /// @see https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
   // NOTE: A `css::SpaceSeparated<EnumSet<T>>` cannot be used here as the order of the
   // values is relevant to the interpretation and serialization.
   struct PaintOrder

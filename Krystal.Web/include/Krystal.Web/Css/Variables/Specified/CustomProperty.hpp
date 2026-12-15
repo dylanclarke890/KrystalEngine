@@ -36,8 +36,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'--*'> = <declaration-value>?
-  // https://drafts.csswg.org/css-variables-2/#defining-variables
+  /// @grammar <'--*'> = <declaration-value>?
+  /// @see https://drafts.csswg.org/css-variables-2/#defining-variables
   /// @brief What is declared for a custom property (`--name`): unresolved references, tokens, or a CSS-wide
   /// keyword.
   struct CustomProperty

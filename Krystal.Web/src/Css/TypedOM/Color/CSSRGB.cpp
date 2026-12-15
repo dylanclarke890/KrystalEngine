@@ -30,7 +30,7 @@ namespace krys::web
   ExceptionOr<Ref<CSSRGB>> CSSRGB::Create(CSSColorRGBComp red, CSSColorRGBComp green, CSSColorRGBComp blue,
                                           CSSColorPercent alpha) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-cssrgb-cssrgb
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-cssrgb-cssrgb
     auto rectifiedRed = RectifyCSSColorRGBComp(krys::move(red));
     if (rectifiedRed.HasException())
     {
@@ -127,7 +127,7 @@ namespace krys::web
 
   ExceptionOr<RectifiedCSSColorComponent> CSSRGB::RectifyCSSColorRGBComp(CSSColorRGBComp component) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#rectify-a-csscolorrgbcomp
+    // @see https://drafts.css-houdini.org/css-typed-om/#rectify-a-csscolorrgbcomp
     // 1. If val is a double, replace it with a new unit value of (val * 100, "percent").
     // 2. If val is a CSSNumericValue that matches <number> or <percentage>, return val.
     // 3. If val is a DOMString or CSSKeywordValue, rectify a keywordish value from it; if its value is an

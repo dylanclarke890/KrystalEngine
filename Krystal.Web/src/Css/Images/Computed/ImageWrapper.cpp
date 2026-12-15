@@ -170,9 +170,9 @@ namespace krys::web::css::traits
     }
 
     // FIXME: Add support for interpolation between two *gradient() functions.
-    // https://bugs.webkit.org/show_bug.cgi?id=119956
+    // @see https://bugs.webkit.org/show_bug.cgi?id=119956
     // FIXME: Add support cross fade between cached and generated images.
-    // https://bugs.webkit.org/show_bug.cgi?id=78293
+    // @see https://bugs.webkit.org/show_bug.cgi?id=78293
 
     return computed::ImageWrapper {krys::move(bSelected)};
   }

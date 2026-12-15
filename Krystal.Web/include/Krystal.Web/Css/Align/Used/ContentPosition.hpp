@@ -7,7 +7,6 @@ namespace krys::web::css::used
 {
   /// @brief The used position of `align-content` or `justify-content`, with `normal` resolved for the box,
   /// and `left`, `right` and `flow-*` resolved to start or end.
-  // https://drafts.csswg.org/css-align-3/#typedef-content-position
   enum class ContentPosition : uint8
   {
     Normal,

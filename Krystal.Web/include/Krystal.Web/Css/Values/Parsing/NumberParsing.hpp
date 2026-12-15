@@ -59,7 +59,7 @@ namespace krys::web::css
   //   "If an <angle> must be converted due to exceeding the implementation-defined range of supported
   //    values, it must be clamped to the nearest supported multiple of 360deg."
   //
-  // (https://drafts.csswg.org/css-values-4/#numeric-types)
+  // @see https://drafts.csswg.org/css-values-4/#numeric-types
   //
   // The infinity here is produced by the parser when a parsed number is no representable in
   // as a double. A potentially more appropriate behavior would be to have the parser use

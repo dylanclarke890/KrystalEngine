@@ -6,10 +6,7 @@
 namespace krys::web::css::computed
 {
   /// @brief When an element can be the target of pointer events.
-  // <'pointer-events'> = auto | bounding-box | visiblePainted | visibleFill | visibleStroke | visible |
-  // painted
-  //   | fill | stroke | all | none
-  // https://svgwg.org/svg2-draft/interact.html#PointerEventsProperty
+  /// @see https://svgwg.org/svg2-draft/interact.html#PointerEventsProperty
   enum class PointerEvents : uint8
   {
     None,

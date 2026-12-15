@@ -5,7 +5,7 @@
 
 namespace krys::web::css::specified
 {
-  // <east-asian-variant-values> = jis78 | jis83 | jis90 | jis04 | simplified | traditional
+  /// @grammar <east-asian-variant-values> = jis78 | jis83 | jis90 | jis04 | simplified | traditional
   struct EastAsianVariantValues : OneOf<keywords::Jis78, keywords::Jis83, keywords::Jis90, keywords::Jis04,
                                         keywords::Simplified, keywords::Traditional>
   {

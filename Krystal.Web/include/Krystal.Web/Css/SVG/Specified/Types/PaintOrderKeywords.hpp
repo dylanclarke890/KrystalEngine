@@ -9,8 +9,8 @@
 
 namespace krys::web::css::specified
 {
-  // fill || stroke || markers
-  // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
+  /// @grammar fill || stroke || markers
+  /// @see https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
   /// @brief The first of the order, and the second when it isn't the one that follows the first by default;
   /// the rest follow in the default order (fill, stroke, markers).
   struct PaintOrderKeywords

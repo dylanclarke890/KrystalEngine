@@ -7,8 +7,8 @@
 namespace krys::web::css::specified
 {
   /// @brief An item of `background-size`.
-  // <bg-size> = [ <length-percentage [0,∞]> | auto ]{1,2} | cover | contain
-  // https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-size
+  /// @grammar <bg-size> = [ <length-percentage [0,∞]> | auto ]{1,2} | cover | contain
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-size
   struct BackgroundSize : OneOf<keywords::Cover, keywords::Contain, BackgroundSizeLengths>
   {
     using OneOf::OneOf;

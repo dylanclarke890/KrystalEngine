@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'font-variant-emoji'> = normal | text | emoji | unicode
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-emoji
+  /// @grammar <'font-variant-emoji'> = normal | text | emoji | unicode
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-emoji
   struct FontVariantEmoji : OneOf<keywords::Normal, keywords::Text, keywords::Emoji, keywords::Unicode>
   {
     using OneOf::OneOf;

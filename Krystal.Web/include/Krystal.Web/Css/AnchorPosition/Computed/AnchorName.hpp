@@ -38,8 +38,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::computed
 {
   /// @brief The names a box can be found by as an anchor, as specified with their tree scopes.
-  // <'anchor-name'> = none | <anchor-name>#, where <anchor-name> = <dashed-ident>
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
   struct AnchorName : ListOrNone<CommaSeparated<FixedList<ScopedName>>>
   {
     using ListOrNone::ListOrNone;

@@ -5,7 +5,7 @@
 
 namespace krys::web::css
 {
-  // -internal-auto-base() = -internal-auto-base( <auto value>, <base value> )
+  /// @grammar -internal-auto-base() = -internal-auto-base( <auto value>, <base value> )
   /// @brief The declarations the UA style sheet gives a property for `appearance: auto`, and for its base
   /// appearances.
   class InternalAutoBase final : public RefCounted<InternalAutoBase>

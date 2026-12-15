@@ -8,7 +8,7 @@
 namespace krys::web::css::specified
 {
   /// @brief An item of `animation-range-end`.
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-end
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-end
   struct SingleAnimationRangeEnd : SingleAnimationRange
   {
     KRYS_NODISCARD bool operator==(const SingleAnimationRangeEnd &) const noexcept = default;

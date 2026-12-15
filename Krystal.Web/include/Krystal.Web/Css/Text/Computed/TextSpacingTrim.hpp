@@ -30,9 +30,8 @@
 
 namespace krys::web::css::computed
 {
-  // <'text-spacing-trim'> = space-all | normal | space-first | trim-start | trim-both | trim-all | auto
   // FIXME: Only `space-all`, `trim-all` and `auto` are currently supported.
-  // https://drafts.csswg.org/css-text-4/#propdef-text-spacing-trim
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-text-spacing-trim
   struct TextSpacingTrim
   {
     constexpr TextSpacingTrim(keywords::SpaceAll) noexcept : Value {web::TextSpacingTrim::TrimType::SpaceAll}

@@ -37,13 +37,13 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief Parses the `background` shorthand into its longhands.
-    // https://drafts.csswg.org/css-backgrounds-4/#propdef-background
+    /// @see https://drafts.csswg.org/css-backgrounds-4/#propdef-background
     KRYS_NODISCARD bool ConsumeBackgroundShorthand(TokenRange &tokens, PropertyParserState &state,
                                                    const PropertyShorthand &shorthand,
                                                    ShorthandResult &result) noexcept;
 
     /// @brief Parses the `background-position` shorthand into its longhands.
-    // https://drafts.csswg.org/css-backgrounds-4/#propdef-background-position
+    /// @see https://drafts.csswg.org/css-backgrounds-4/#propdef-background-position
     KRYS_NODISCARD bool ConsumeBackgroundPositionShorthand(TokenRange &tokens, PropertyParserState &state,
                                                            const PropertyShorthand &shorthand,
                                                            ShorthandResult &result) noexcept;

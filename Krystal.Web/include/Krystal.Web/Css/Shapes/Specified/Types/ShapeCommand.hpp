@@ -37,9 +37,8 @@
 
 namespace krys::web::css::specified
 {
-  // <shape-command> = <move-command> | <line-command> | <hv-line-command> | <curve-command>
-  //                 | <smooth-command> | <arc-command> | close
-  // https://drafts.csswg.org/css-shapes-2/#typedef-shape-command
+  /// @grammar <shape-command> = <move-command> | <line-command> | <hv-line-command> | <curve-command> | <smooth-command> | <arc-command> | close
+  /// @see https://drafts.csswg.org/css-shapes-2/#typedef-shape-command
   using ShapeCommand = Variant<MoveCommand, LineCommand, HLineCommand, VLineCommand, CurveCommand,
                                SmoothCommand, ArcCommand, CloseCommand>;
 }

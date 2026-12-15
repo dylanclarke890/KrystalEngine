@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'clear'> = none | left | right | inline-start | inline-end | both
-  // https://drafts.csswg.org/css-logical-1/#float-clear
+  /// @grammar <'clear'> = none | left | right | inline-start | inline-end | both
+  /// @see https://drafts.csswg.org/css-logical-1/#float-clear
   struct Clear : OneOf<keywords::None, keywords::Left, keywords::Right, keywords::InlineStart,
                        keywords::InlineEnd, keywords::Both>
   {

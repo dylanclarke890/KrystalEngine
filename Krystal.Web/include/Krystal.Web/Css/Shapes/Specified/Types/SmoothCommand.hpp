@@ -38,10 +38,10 @@
 
 namespace krys::web::css::specified
 {
-  // <smooth-command> = smooth [to <position> [with <to-control-point>]?]
-  //                         | [by <coordinate-pair> [with <relative-control-point>]?]
-  // https://drafts.csswg.org/css-shapes-2/#typedef-shape-smooth-command
-  // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
+  /// @grammar <smooth-command> = smooth [to <position> [with <to-control-point>]?] | [by <coordinate-pair> [with <relative-control-point>]?]
+  /// @see https://drafts.csswg.org/css-shapes-2/#typedef-shape-smooth-command
+  // Modified by a CSSWG resolution.
+  // @see https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
   struct SmoothCommand
   {
     constexpr static auto Name = KeywordId::Smooth;

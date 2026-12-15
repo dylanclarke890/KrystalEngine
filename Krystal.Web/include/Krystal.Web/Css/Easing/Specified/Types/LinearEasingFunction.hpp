@@ -38,8 +38,8 @@
 
 namespace krys::web::css::specified
 {
-  // linear() = linear( [ <number> && <percentage>{0,2} ]# )
-  // https://drafts.csswg.org/css-easing-2/#funcdef-linear
+  /// @grammar linear() = linear( [ <number> && <percentage>{0,2} ]# )
+  /// @see https://drafts.csswg.org/css-easing-2/#funcdef-linear
   /// @brief Where a stop starts, and where it ends if it holds its output: `<percentage>{1,2}`.
   struct LinearStopLength : Sequence<Percentage<>, Maybe<Percentage<>>>
   {

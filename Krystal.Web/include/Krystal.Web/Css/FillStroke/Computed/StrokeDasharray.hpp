@@ -32,7 +32,6 @@
 
 namespace krys::web::css::computed
 {
-  // <dasharray-value> = [ <length-percentage [0,∞]> | <number [0,∞]>@(converted-to-px) ]
   using StrokeDasharrayValueLength = computed::LengthPercentage<NonNegative>;
 
   struct StrokeDasharrayValue
@@ -64,12 +63,10 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const StrokeDasharrayValue &) const noexcept = default;
   };
 
-  // <dasharray> = [ <dasharray-value>+ ]#
   using StrokeDasharrayList = CommaSeparated<FixedList<StrokeDasharrayValue>>;
 
-  // <'stroke-dasharray'> = none | <dasharray>
   // NOTE: Unitless numbers come from SVG 2's definition; fill-stroke-3 takes only <length-percentage>.
-  // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray
+  /// @see https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray
   struct StrokeDasharray : ListOrNone<StrokeDasharrayList>
   {
     using ListOrNone<StrokeDasharrayList>::ListOrNone;

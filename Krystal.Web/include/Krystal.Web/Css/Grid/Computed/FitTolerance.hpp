@@ -38,8 +38,7 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
-  // <'fit-tolerance'> = normal | <length-percentage [0,∞]> | infinite
-  // https://drafts.csswg.org/css-grid-3/#propdef-fit-tolerance
+  /// @see https://drafts.csswg.org/css-grid-3/#propdef-fit-tolerance
   struct FitTolerance : computed::LengthPercentageOrKeyword<NonNegative, keywords::Normal, keywords::Infinite>
   {
     using Base::Base;

@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'position'> = static | relative | absolute | sticky | fixed
-  // https://drafts.csswg.org/css-position-3/#propdef-position
+  /// @grammar <'position'> = static | relative | absolute | sticky | fixed
+  /// @see https://drafts.csswg.org/css-position-3/#propdef-position
   struct PositionType
       : OneOf<keywords::Static, keywords::Relative, keywords::Absolute, keywords::Sticky, keywords::Fixed>
   {

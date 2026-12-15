@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Which way block-step rounding rounds a box's size to a multiple of the step.
-  // <'block-step-round'> = up | down | nearest
-  // https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-round
+  /// @see https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-round
   enum class BlockStepRound : uint8
   {
     Up,

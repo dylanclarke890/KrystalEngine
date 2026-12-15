@@ -33,8 +33,7 @@
 namespace krys::web::css::computed
 {
   /// @brief An outline's line style: a border line style, or `auto` for a platform focus ring.
-  // <'outline-style'> = auto | <outline-line-style>
-  // https://drafts.csswg.org/css-ui-4/#propdef-outline-style
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-outline-style
   enum class OutlineStyle : uint8
   {
     Auto,

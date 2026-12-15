@@ -36,8 +36,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'grid-auto-flow'> = normal | [ row | column ] || dense
-  // https://drafts.csswg.org/css-grid-1/#grid-auto-flow-property
+  /// @see https://drafts.csswg.org/css-grid-1/#grid-auto-flow-property
   struct GridAutoFlow
   {
     enum class Direction : uint8

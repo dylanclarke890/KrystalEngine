@@ -8,8 +8,8 @@
 namespace krys::web::css::specified
 {
   /// @brief One of an `<alt-text>`'s values.
-  // <alt-text> = [ <string> | <counter> | <attr()> ]+
-  // https://drafts.csswg.org/css-content-3/#typedef-alt-text
+  /// @grammar <alt-text> = [ <string> | <counter> | <attr()> ]+
+  /// @see https://drafts.csswg.org/css-content-3/#typedef-alt-text
   // FIXME: Take <counter>.
   struct AltTextItem : OneOf<CSSOMString, AttrFunction>
   {

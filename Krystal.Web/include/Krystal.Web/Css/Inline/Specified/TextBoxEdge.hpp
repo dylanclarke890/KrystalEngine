@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-box-edge'> = auto | <text-edge>
-  // https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
+  /// @grammar <'text-box-edge'> = auto | <text-edge>
+  /// @see https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
   struct TextBoxEdge : OneOf<keywords::Auto, TextEdge>
   {
     using OneOf::OneOf;

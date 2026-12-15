@@ -38,7 +38,7 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief Parses the `position-try` shorthand into its longhands.
-    // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try
+    /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try
     KRYS_NODISCARD bool ConsumePositionTryShorthand(TokenRange &tokens, PropertyParserState &state,
                                                     const PropertyShorthand &shorthand,
                                                     ShorthandResult &result) noexcept;

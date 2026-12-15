@@ -53,8 +53,8 @@ namespace krys::web::css::parse_property
   SmallList<Pair<KeywordId, double>> ConsumeKeyframeKeyList(TokenRange &tokens,
                                                             PropertyParserState &state) noexcept
   {
-    // <keyframe-selector> = from | to | <percentage [0,100]> | <timeline-range-name> <percentage>
-    // https://drafts.csswg.org/css-animations-1/#typedef-keyframe-selector
+    // @grammar <keyframe-selector> = from | to | <percentage [0,100]> | <timeline-range-name> <percentage>
+    // @see https://drafts.csswg.org/css-animations-1/#typedef-keyframe-selector
 
     enum class RestrictedToZeroToHundredRange : bool
     {

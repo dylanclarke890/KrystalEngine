@@ -33,8 +33,7 @@
 namespace krys::web::css::computed
 {
   /// @brief The box a background or mask layer is painted within or positioned against.
-  // <bg-clip> = <visual-box> | [ border-area || text ]
-  // https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-clip
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-clip
   enum class FillBox : uint8
   {
     BorderBox,

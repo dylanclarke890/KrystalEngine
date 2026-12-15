@@ -10,9 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'system'> = cyclic | numeric | alphabetic | symbolic | additive | [ fixed <integer>? ] | [ extends
-  //              <counter-style-name> ]
-  // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-system
+  /// @grammar <'system'> = cyclic | numeric | alphabetic | symbolic | additive | [ fixed <integer>? ] | [ extends <counter-style-name> ]
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-system
   /// @brief With the UA sheet's internal systems, which are non-standard.
   struct CounterStyleSystemDescriptor
       : OneOf<keywords::Cyclic, keywords::Numeric, keywords::Alphabetic, keywords::Symbolic,

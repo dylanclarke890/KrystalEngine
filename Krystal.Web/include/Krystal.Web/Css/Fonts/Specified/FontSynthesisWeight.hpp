@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'font-synthesis-weight'> = auto | none
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-synthesis-weight
+  /// @grammar <'font-synthesis-weight'> = auto | none
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-synthesis-weight
   struct FontSynthesisWeight : OneOf<keywords::Auto, keywords::None>
   {
     using OneOf::OneOf;

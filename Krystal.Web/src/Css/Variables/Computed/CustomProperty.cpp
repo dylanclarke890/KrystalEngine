@@ -72,7 +72,7 @@ namespace krys::web::css::computed
       [&](const GuaranteedInvalid &)
       {
         // "The guaranteed-invalid value serializes as the empty string".
-        // https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
+        // @see https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
       },
       [&](const Ref<VariableData> &value) { builder.Append(value->Serialise()); },
       [&](const CustomPropertyValue &value) { serialiseValue(value); },
@@ -121,7 +121,7 @@ namespace krys::web::css::computed
       [&](const GuaranteedInvalid &)
       {
         // "The guaranteed-invalid value serializes as the empty string".
-        // https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
+        // @see https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
       },
       [&](const Ref<VariableData> &value) { builder.Append(value->Serialise()); },
       [&](const CustomPropertyValue &value) { serialiseValue(value); },

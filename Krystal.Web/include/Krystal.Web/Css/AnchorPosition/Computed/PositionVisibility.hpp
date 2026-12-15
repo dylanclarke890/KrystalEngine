@@ -32,8 +32,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'position-visibility'> = always | [ anchors-valid || anchors-visible || no-overflow ]
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-visibility
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-visibility
 
   enum class PositionVisibilityValue : uint8
   {

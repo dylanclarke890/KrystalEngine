@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // local( <font-family-name> )
-  // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-src
+  /// @grammar local( <font-family-name> )
+  /// @see https://drafts.csswg.org/css-fonts-4/#descdef-font-face-src
   struct FontFaceSrcLocal : Function<keywords::Local, CSSOMStringAtom>
   {
   };

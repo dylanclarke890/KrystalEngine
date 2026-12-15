@@ -33,7 +33,7 @@
 namespace krys::web::css::computed
 {
   /// @brief The over edge of a `<text-edge>`.
-  // https://drafts.csswg.org/css-inline-3/#typedef-text-edge
+  /// @see https://drafts.csswg.org/css-inline-3/#typedef-text-edge
   enum class TextEdgeOver : uint8
   {
     Text,
@@ -73,9 +73,7 @@ namespace krys::web::css::computed
     });
   }
 
-  // <text-edge> = [ text | cap | ex | ideographic | ideographic-ink ]
-  //               [ text | alphabetic | ideographic | ideographic-ink ]?
-  // https://drafts.csswg.org/css-inline-3/#typedef-text-edge
+  /// @see https://drafts.csswg.org/css-inline-3/#typedef-text-edge
 
   struct TextEdgePair
   {

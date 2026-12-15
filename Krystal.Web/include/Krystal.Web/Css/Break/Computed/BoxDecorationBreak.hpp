@@ -32,8 +32,7 @@ namespace krys::web::css::computed
 {
   /// @brief Whether a box's decorations are sliced at its fragmentation breaks or drawn whole around each
   /// fragment.
-  // <'box-decoration-break'> = slice | clone
-  // https://drafts.csswg.org/css-break-3/#propdef-box-decoration-break
+  /// @see https://drafts.csswg.org/css-break-3/#propdef-box-decoration-break
   enum class BoxDecorationBreak : bool
   {
     Slice,

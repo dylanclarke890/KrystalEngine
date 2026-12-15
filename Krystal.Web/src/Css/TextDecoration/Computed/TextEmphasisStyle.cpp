@@ -113,7 +113,7 @@ namespace krys::web::css
   {
     // "If only filled or open is specified, the shape keyword computes to circle in horizontal typographic
     // modes and sesame in vertical typographic modes." -
-    // https://drafts.csswg.org/css-text-decor/#propdef-text-emphasis-style
+    // @see https://drafts.csswg.org/css-text-decor/#propdef-text-emphasis-style
 
     return mode.IsVerticalTypographic() ? css::computed::TextEmphasisMark::Sesame
                                         : css::computed::TextEmphasisMark::Circle;

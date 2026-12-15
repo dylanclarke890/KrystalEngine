@@ -37,8 +37,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <opacity-value> = <number [0,1]@(allow-both-at-parse)> | <percentage [0,100]@(allow-both-at-parse,
-  // converted-to-number)> https://drafts.csswg.org/css-color-4/#typedef-opacity-opacity-value
+  /// @see https://drafts.csswg.org/css-color-4/#typedef-opacity-opacity-value
   struct Opacity
   {
     using Number = computed::Number<ClosedUnitRange, float>;

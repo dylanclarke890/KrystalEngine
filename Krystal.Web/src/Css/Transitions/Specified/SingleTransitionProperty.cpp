@@ -43,8 +43,8 @@ namespace krys::web::css::traits
     // "The <custom-ident> production in <single-transition-property> also excludes the keyword
     // none, in addition to the keywords always excluded from <custom-ident>."
     //
-    // <single-transition-property> = all | <custom-ident>;
-    // https://drafts.csswg.org/css-transitions-1/#single-transition-property
+    // @grammar <single-transition-property> = all | <custom-ident>;
+    // @see https://drafts.csswg.org/css-transitions-1/#single-transition-property
 
     auto &token = tokens.Peek();
     if (token.Type() != TokenType::Ident)

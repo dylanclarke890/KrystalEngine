@@ -158,7 +158,7 @@ namespace krys::web::css
           }
           if (token.Type() == TokenType::Function && IsCustomPropertyName(token.IdentCodePoints()))
           {
-            // https://drafts.csswg.org/css-mixins/#typedef-dashed-function
+            // @see https://drafts.csswg.org/css-mixins/#typedef-dashed-function
             if (!IsValidDashedFunction(block, parserContext))
             {
               return {};
@@ -265,7 +265,7 @@ namespace krys::web::css
           return false;
         }
 
-        // https://drafts.csswg.org/css-values-5/#component-function-commas
+        // @see https://drafts.csswg.org/css-values-5/#component-function-commas
         // Empty brace blocks are just empty values.
         auto result = ClassifyBlock(argumentRange, parserContext);
         return result && !result->HasTopLevelBraceBlockMixedWithOtherValues

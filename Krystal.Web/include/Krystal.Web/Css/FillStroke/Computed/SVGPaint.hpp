@@ -35,9 +35,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <paint> = none | <color> | <url> [none | <color>]? | context-fill | context-stroke
   // NOTE: `context-fill` and `context-stroke` are not implemented.
-  // https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
+  /// @see https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
   struct SVGPaint
   {
     struct UrlNone

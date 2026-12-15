@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'additive-symbols'> = [ <integer [0,∞]> && <symbol> ]#
-  // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-additive-symbols
+  /// @grammar <'additive-symbols'> = [ <integer [0,∞]> && <symbol> ]#
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-additive-symbols
   struct AdditiveSymbols
   {
     CommaSeparated<SmallList<AdditiveSymbol, 0>> Value;

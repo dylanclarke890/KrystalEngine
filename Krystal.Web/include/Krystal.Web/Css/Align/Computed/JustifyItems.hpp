@@ -52,10 +52,7 @@ namespace krys::web::css::used
 namespace krys::web::css::computed
 {
   /// @brief The `justify-self` of a box's children whose own is `auto`. In a byte.
-  // <'justify-items'> = normal | stretch | <baseline-position>
-  //                     | <overflow-position>? [ <self-position> | left | right ]
-  //                     | legacy | legacy && [ left | right | center ]
-  // https://drafts.csswg.org/css-align/#propdef-justify-items
+  /// @see https://drafts.csswg.org/css-align/#propdef-justify-items
   struct JustifyItems
   {
     /// @brief Which of the grammar's alternatives it is.

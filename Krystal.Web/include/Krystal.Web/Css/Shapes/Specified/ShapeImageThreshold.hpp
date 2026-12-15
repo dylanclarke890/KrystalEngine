@@ -4,8 +4,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'shape-image-threshold'> = <number>
-  // https://drafts.csswg.org/css-shapes-1/#propdef-shape-image-threshold
+  /// @grammar <'shape-image-threshold'> = <number>
+  /// @see https://drafts.csswg.org/css-shapes-1/#propdef-shape-image-threshold
   // FIXME: Current spec has this defined as <opacity-value> (e.g. <number> | <percentage>).
   using ShapeImageThreshold = Number<>;
 }

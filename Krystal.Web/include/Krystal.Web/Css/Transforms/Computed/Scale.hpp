@@ -30,8 +30,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'scale'> = none | [ <number> | <percentage> ]{1,3}
-  // https://drafts.csswg.org/css-transforms-2/#propdef-scale
+  /// @see https://drafts.csswg.org/css-transforms-2/#propdef-scale
   struct Scale
   {
     /// @brief The value as its function (a scale), for creating and serialising it.

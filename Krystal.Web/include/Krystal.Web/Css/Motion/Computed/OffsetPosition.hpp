@@ -48,8 +48,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'offset-position'> = auto | normal | <position>
-  // https://drafts.csswg.org/motion-1/#propdef-offset-position
+  /// @see https://drafts.csswg.org/motion-1/#propdef-offset-position
   struct OffsetPosition
   {
     OffsetPosition(keywords::Auto keyword) noexcept : _value {keyword}

@@ -6,8 +6,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Which side of its table a caption goes on.
-  // <'caption-side'> = top | bottom
-  // https://drafts.csswg.org/css-tables-3/#propdef-caption-side
+  /// @see https://drafts.csswg.org/css-tables-3/#propdef-caption-side
   enum class CaptionSide : uint8
   {
     Top,

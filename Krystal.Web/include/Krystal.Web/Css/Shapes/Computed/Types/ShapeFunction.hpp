@@ -40,8 +40,7 @@ namespace krys::web::css::computed
 {
   struct Path;
 
-  // shape() = shape( <'fill-rule'>? from <position> , <shape-command># )
-  // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-shape
+  /// @see https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-shape
   struct Shape
   {
     using CommandsType = CommaSeparated<SmallList<computed::ShapeCommand, 0>>;
@@ -89,7 +88,7 @@ namespace krys::web::css
   };
 
   /// @brief Whether the shape and path can be interpolated together, by
-  /// https://drafts.csswg.org/css-shapes-2/#interpolating-shape.
+  /// @see https://drafts.csswg.org/css-shapes-2/#interpolating-shape.
   KRYS_NODISCARD bool CanBlendShapeWithPath(const computed::Shape &, const computed::Path &) noexcept;
 
   /// @brief A `shape()` made from @p path, or null if the path can't be parsed.

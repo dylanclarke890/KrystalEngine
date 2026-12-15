@@ -44,7 +44,7 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    // https://drafts.csswg.org/css-backgrounds/#border-image
+    /// @see https://drafts.csswg.org/css-backgrounds/#border-image
     KRYS_NODISCARD Maybe<specified::BorderImage>
       ConsumeBorderImageComponents(TokenRange &tokens, PropertyParserState &state) noexcept;
 
@@ -54,31 +54,31 @@ namespace krys::web::css
                                  const Array<PropertyId, 5uz> &longhands) noexcept;
 
     /// @brief Parses the `border` shorthand into its longhands.
-    // https://drafts.csswg.org/css-borders-4/#propdef-border
+    /// @see https://drafts.csswg.org/css-borders-4/#propdef-border
     KRYS_NODISCARD bool ConsumeBorderShorthand(TokenRange &tokens, PropertyParserState &state,
                                                const PropertyShorthand &shorthand,
                                                ShorthandResult &result) noexcept;
 
     /// @brief Parses the `border-block` shorthand into its longhands.
-    // https://drafts.csswg.org/css-borders-4/#propdef-border-block
+    /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-block
     KRYS_NODISCARD bool ConsumeBorderBlockShorthand(TokenRange &tokens, PropertyParserState &state,
                                                     const PropertyShorthand &shorthand,
                                                     ShorthandResult &result) noexcept;
 
     /// @brief Parses the `border-inline` shorthand into its longhands.
-    // https://drafts.csswg.org/css-borders-4/#propdef-border-inline
+    /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-inline
     KRYS_NODISCARD bool ConsumeBorderInlineShorthand(TokenRange &tokens, PropertyParserState &state,
                                                      const PropertyShorthand &shorthand,
                                                      ShorthandResult &result) noexcept;
 
     /// @brief Parses the `border-image` shorthand into its longhands.
-    // https://drafts.csswg.org/css-borders-4/#propdef-border-image
+    /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-image
     KRYS_NODISCARD bool ConsumeBorderImageShorthand(TokenRange &tokens, PropertyParserState &state,
                                                     const PropertyShorthand &shorthand,
                                                     ShorthandResult &result) noexcept;
 
     /// @brief Parses the `border-radius` shorthand into its longhands.
-    // https://drafts.csswg.org/css-borders-4/#propdef-border-radius
+    /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-radius
     KRYS_NODISCARD bool ConsumeBorderRadiusShorthand(TokenRange &tokens, PropertyParserState &state,
                                                      const PropertyShorthand &shorthand,
                                                      ShorthandResult &result) noexcept;

@@ -6,8 +6,8 @@
 namespace krys::web::css::specified
 {
   /// @brief The size of the inset-modified containing block that the position options are sorted by.
-  // <try-size> = most-width | most-height | most-block-size | most-inline-size
-  // https://drafts.csswg.org/css-anchor-position-1/#typedef-try-size
+  /// @grammar <try-size> = most-width | most-height | most-block-size | most-inline-size
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#typedef-try-size
   struct TrySize
       : OneOf<keywords::MostWidth, keywords::MostHeight, keywords::MostBlockSize, keywords::MostInlineSize>
   {

@@ -73,7 +73,7 @@ namespace krys::web::css
       return element && element->TagQualifiedName().TagName() == tagName;
     }
 
-    // https://www.w3.org/TR/css-display-3/#transformations
+    /// @see https://www.w3.org/TR/css-display-3/#transformations
     KRYS_NODISCARD computed::Display EquivalentBlockDisplay(const ComputedStyle &style) noexcept
     {
       switch (auto display = style.Display())
@@ -112,7 +112,7 @@ namespace krys::web::css
       return computed::Display::Block;
     }
 
-    // https://www.w3.org/TR/css-display-3/#transformations
+    /// @see https://www.w3.org/TR/css-display-3/#transformations
     KRYS_NODISCARD computed::Display EquivalentInlineDisplay(const ComputedStyle &style) noexcept
     {
       switch (auto display = style.Display())
@@ -191,7 +191,7 @@ namespace krys::web::css
     KRYS_NODISCARD computed::TouchAction
       ComputeUsedTouchAction(const ComputedStyle &style, computed::TouchAction usedTouchAction) noexcept
     {
-      // https://w3c.github.io/pointerevents/#determining-supported-touch-behavior
+      // @see https://w3c.github.io/pointerevents/#determining-supported-touch-behavior
       // "A touch behavior is supported if it conforms to the touch-action property of each element between
       // the hit tested element and its nearest ancestor with the default touch behavior (including both the
       // hit tested element and the element with the default touch behavior)."
@@ -267,7 +267,7 @@ namespace krys::web::css
       }
     }
 
-    // https://drafts.csswg.org/css-ruby-1/#bidi
+    /// @see https://drafts.csswg.org/css-ruby-1/#bidi
     KRYS_NODISCARD computed::UnicodeBidi ForceBidiIsolationForRuby(computed::UnicodeBidi unicodeBidi) noexcept
     {
       switch (unicodeBidi)
@@ -296,7 +296,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD bool HasEffectiveDisplayNoneForDisplayContents(const Element &element) noexcept
     {
-      // https://drafts.csswg.org/css-display-3/#unbox-svg
+      // @see https://drafts.csswg.org/css-display-3/#unbox-svg
       // FIXME: <g>, <use> and <tspan> have special (?) behavior for display:contents in the current draft
       // spec.
       if (Is<SVGElement>(element))
@@ -313,7 +313,7 @@ namespace krys::web::css
         return false;
       }
 
-      // https://drafts.csswg.org/css-display-3/#unbox-html
+      // @see https://drafts.csswg.org/css-display-3/#unbox-html
       switch (element.TagQualifiedName().TagName())
       {
         case TagName::br:
@@ -422,7 +422,7 @@ namespace krys::web::css
   {
     // The user agent's `* { overlay: none !important }` rule, and its `overlay: auto !important` rule for
     // each element in the top layer that isn't pending removal.
-    // https://drafts.csswg.org/css-position-4/#overlay
+    // @see https://drafts.csswg.org/css-position-4/#overlay
     auto *element = _element.get();
     bool inTopLayer = element && element->IsInTopLayer() && !_document->IsPendingTopLayerRemoval(*element);
     style.SetOverlay(inTopLayer ? computed::Overlay::Auto : computed::Overlay::None);
@@ -487,7 +487,7 @@ namespace krys::web::css
       }
 
       // Top layer elements are always position: absolute; unless the position is set to fixed.
-      // https://fullscreen.spec.whatwg.org/#new-stacking-layer
+      // @see https://fullscreen.spec.whatwg.org/#new-stacking-layer
       if (_element.get() != documentElement.get() && style.Position() != computed::PositionType::Absolute
           && style.Position() != computed::PositionType::Fixed
           && dom::IsInTopLayerOrBackdrop(style, _element.get()))
@@ -563,7 +563,7 @@ namespace krys::web::css
         }
       }
 
-      // https://www.w3.org/TR/css-display/#transformations
+      // @see https://www.w3.org/TR/css-display/#transformations
       // "A parent with a grid or flex display value blockifies the box’s display type."
       if (css::computed::IsFlexOrGridContainer(_parentBoxStyle.Display()))
       {
@@ -571,12 +571,12 @@ namespace krys::web::css
         style.SetEffectiveDisplay(EquivalentBlockDisplay(style));
       }
 
-      // https://www.w3.org/TR/css-ruby-1/#anon-gen-inlinize
+      // @see https://www.w3.org/TR/css-ruby-1/#anon-gen-inlinize
       if (ShouldInlinifyForRuby(style, _parentBoxStyle))
       {
         style.SetEffectiveDisplay(EquivalentInlineDisplay(style));
       }
-      // https://drafts.csswg.org/css-ruby-1/#bidi
+      // @see https://drafts.csswg.org/css-ruby-1/#bidi
       if (css::computed::IsRubyContainerOrInternalRubyBox(style.Display()))
       {
         style.SetUnicodeBidi(ForceBidiIsolationForRuby(style.UnicodeBidi()));
@@ -698,11 +698,10 @@ namespace krys::web::css
     if (!overflowIsClipOrVisible
         && (style.Display() == computed::Display::Table || style.Display() == computed::Display::InlineTable))
     {
-      // Tables only support overflow:hidden and overflow:visible and ignore anything else,
-      // see https://drafts.csswg.org/css2/#overflow. As a table is not a block
-      // container box the rules for resolving conflicting x and y values in CSS Overflow Module
-      // Level 3 do not apply. Arguably overflow-x and overflow-y aren't allowed on tables but
-      // all UAs allow it.
+      // @see https://drafts.csswg.org/css2/#overflow
+      // Tables only support overflow:hidden and overflow:visible and ignore anything else. As a table is not
+      // a block container box the rules for resolving conflicting x and y values in CSS Overflow Module Level
+      // 3 do not apply. Arguably overflow-x and overflow-y aren't allowed on tables but all UAs allow it.
       if (style.OverflowX() != computed::Overflow::Hidden)
       {
         style.SetOverflowX(computed::Overflow::Visible);
@@ -777,7 +776,7 @@ namespace krys::web::css
 
     // A bare `legacy` computes to the inherited value if that's `legacy` with a position, and otherwise to
     // `normal`.
-    // https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
+    // @see https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
     if (style.JustifyItems().IsLegacyNone())
     {
       style.SetJustifyItems(_parentBoxStyle.JustifyItems().Legacy()
@@ -805,7 +804,7 @@ namespace krys::web::css
     {
       style.SetEffectiveInert(true);
     }
-    // https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element
+    // @see https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element
     // If a button element is the first child which is an element of a select element, then it is inert.
     if (auto *button = DynamicDowncast<HTMLButtonElement>(_element.get());
         button && Is<HTMLSelectElement>(button->ParentNode())
@@ -935,7 +934,7 @@ namespace krys::web::css
       return;
     }
 
-    // https://drafts.csswg.org/css-contain-2/#contain-property
+    // @see https://drafts.csswg.org/css-contain-2/#contain-property
     // "Additionally, when any containments are active on either the HTML html or body elements, propagation
     // of properties from the body element to the initial containing block, the viewport, or the canvas
     // background, is disabled."
@@ -974,7 +973,7 @@ namespace krys::web::css
       return css::computed::InitialDirection();
     }();
 
-    // https://drafts.csswg.org/css-writing-modes-3/#icb
+    // @see https://drafts.csswg.org/css-writing-modes-3/#icb
     auto &renderViewStyle = document.RenderViewStyle();
     auto viewWritingMode = renderViewStyle.GetWritingMode();
     if (writingMode != viewWritingMode.ComputedWritingMode()
@@ -986,7 +985,7 @@ namespace krys::web::css
       update.AddInitialContainingBlockUpdate(krys::move(newRootStyle));
     }
 
-    // https://drafts.csswg.org/css-writing-modes-3/#principal-flow
+    // @see https://drafts.csswg.org/css-writing-modes-3/#principal-flow
     if (writingMode != documentElementStyle->GetWritingMode().ComputedWritingMode()
         || direction != documentElementStyle->GetWritingMode().ComputedTextDirection())
     {

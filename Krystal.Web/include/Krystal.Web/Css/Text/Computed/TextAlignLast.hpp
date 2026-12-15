@@ -36,9 +36,8 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <'text-align-last'> = auto | start | end | left | right | center | justify | match-parent
   // NOTE: `match-parent` is computed to a specific alignment during style building.
-  // https://drafts.csswg.org/css-text/#propdef-text-align-last
+  /// @see https://drafts.csswg.org/css-text/#propdef-text-align-last
   enum class TextAlignLast : uint8
   {
     Auto,

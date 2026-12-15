@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-underline-offset'> = auto | <length-percentage>
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-offset
+  /// @grammar <'text-underline-offset'> = auto | <length-percentage>
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-offset
   struct TextUnderlineOffset : NumericVariant<LengthPercentage<All>, keywords::Auto>
   {
     using NumericVariant::NumericVariant;

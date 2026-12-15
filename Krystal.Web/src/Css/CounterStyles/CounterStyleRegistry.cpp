@@ -92,7 +92,7 @@ namespace krys::web::css
     if (countersInChain.contains(&counter))
     {
       // Chain of references forms a circle. Treat all as extending decimal
-      // (https://www.w3.org/TR/css-counter-styles-3/#extends-system).
+      // @see https://www.w3.org/TR/css-counter-styles-3/#extends-system
       auto decimal = DecimalCounter();
       for (auto *counterInChain : countersInChain)
       {

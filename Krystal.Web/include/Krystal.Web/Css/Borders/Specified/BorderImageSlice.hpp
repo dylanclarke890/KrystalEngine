@@ -12,8 +12,8 @@
 namespace krys::web::css::specified
 {
   /// @brief Also `mask-border-slice`'s value.
-  // <'border-image-slice'> = [ <number [0,∞]> | <percentage [0,∞]> ]{1,4} && fill?
-  // https://drafts.csswg.org/css-borders-4/#propdef-border-image-slice
+  /// @grammar <'border-image-slice'> = [ <number [0,∞]> | <percentage [0,∞]> ]{1,4} && fill?
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-image-slice
   struct BorderImageSlice
       : AllOf<SpaceSeparated<Coalescing<RectEdges<BorderImageSliceValue>>>, Maybe<keywords::Fill>>
   {

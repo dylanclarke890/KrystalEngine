@@ -44,7 +44,7 @@ namespace krys::web::css::parse_property
     ConsumeImageSetOption(TokenRange &tokens, PropertyParserState &state,
                           EnumSet<AllowedImageType> allowedImageTypes) noexcept
   {
-    // <image-set-option> = [ <image> | <string> ] [ <resolution> || type(<string>) ]?
+    // @grammar <image-set-option> = [ <image> | <string> ] [ <resolution> || type(<string>) ]?
     auto source = ConsumeImage(tokens, state, allowedImageTypes);
     if (!source)
     {
@@ -89,7 +89,7 @@ namespace krys::web::css::parse_property
     ConsumeImageSet(TokenRange &args, PropertyParserState &state,
                     EnumSet<AllowedImageType> allowedImageTypes) noexcept
   {
-    // <image-set()> = image-set( <image-set-option># )
+    // @grammar <image-set()> = image-set( <image-set-option># )
     specified::ImageSet imageSet;
     do
     {

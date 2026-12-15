@@ -8,8 +8,8 @@
 
 namespace krys::web::css::specified
 {
-  // <cursor-predefined> = auto | default | none | context-menu | help | pointer | progress | wait | ...
-  // https://drafts.csswg.org/css-ui-4/#typedef-cursor-predefined
+  /// @grammar <cursor-predefined> = auto | default | none | context-menu | help | pointer | progress | wait | ...
+  /// @see https://drafts.csswg.org/css-ui-4/#typedef-cursor-predefined
   /// @brief The keyword, one the parser accepts.
   struct CursorPredefined
   {

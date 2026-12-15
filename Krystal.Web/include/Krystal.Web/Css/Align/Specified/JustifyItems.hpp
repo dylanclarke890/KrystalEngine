@@ -10,10 +10,8 @@
 namespace krys::web::css::specified
 {
   /// @brief The `justify-self` of a box's children that don't set their own.
-  // <'justify-items'> = normal | stretch | <baseline-position>
-  //                     | <overflow-position>? [ <self-position> | left | right ]
-  //                     | legacy | legacy && [ left | right | center ]
-  // https://drafts.csswg.org/css-align/#propdef-justify-items
+  /// @grammar <'justify-items'> = normal | stretch | <baseline-position> | <overflow-position>? [ <self-position> | left | right ] | legacy | legacy && [ left | right | center ]
+  /// @see https://drafts.csswg.org/css-align/#propdef-justify-items
   // The legacy alternatives are before the position, as `center legacy` starts with one, and the one with a
   // position is before `legacy` on its own, which `legacy left` starts with.
   struct JustifyItems

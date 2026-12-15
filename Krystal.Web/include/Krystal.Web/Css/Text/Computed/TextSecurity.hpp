@@ -6,7 +6,6 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether text is drawn as discs, as in password fields.
-  // <'-internal-text-security'> = none | disc
   enum class TextSecurity : bool
   {
     None,

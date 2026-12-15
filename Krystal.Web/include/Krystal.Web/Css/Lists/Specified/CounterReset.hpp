@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'counter-reset'> = [ <counter-name> <integer>? | <reversed-counter-name> <integer>? ]+ | none
-  // https://drafts.csswg.org/css-lists-3/#propdef-counter-reset
+  /// @grammar <'counter-reset'> = [ <counter-name> <integer>? | <reversed-counter-name> <integer>? ]+ | none
+  /// @see https://drafts.csswg.org/css-lists-3/#propdef-counter-reset
   // FIXME: Support <reversed-counter-name>.
   struct CounterReset
   {

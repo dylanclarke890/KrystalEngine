@@ -181,7 +181,7 @@ namespace krys::web::css::traits
 
     auto toTrackList = [&](const specified::GridTrackList &items, bool isSubgrid) -> GridTrackList
     {
-      // https://drafts.csswg.org/css-grid-2/#computed-tracks
+      // @see https://drafts.csswg.org/css-grid-2/#computed-tracks
       // The computed track list of a non-subgrid axis is a list alternating between line name sets
       // and track sections, with the first and last items being line name sets.
       auto ensureLineNames = [&](auto &list)

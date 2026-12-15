@@ -28,7 +28,6 @@
 
 namespace krys::web::css::computed
 {
-  // <close> = close
-  // https://drafts.csswg.org/css-shapes-2/#valdef-shape-close
+  /// @see https://drafts.csswg.org/css-shapes-2/#valdef-shape-close
   using CloseCommand = keywords::Close;
 }

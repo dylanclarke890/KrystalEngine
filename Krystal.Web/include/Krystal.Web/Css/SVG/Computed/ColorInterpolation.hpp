@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief The colour space to interpolate gradients, compositing and filters in.
-  // <'color-interpolation'> = auto | sRGB | linearRGB
-  // https://svgwg.org/svg2-draft/painting.html#ColorInterpolationProperty
+  /// @see https://svgwg.org/svg2-draft/painting.html#ColorInterpolationProperty
   enum class ColorInterpolation : uint8
   {
     Auto,

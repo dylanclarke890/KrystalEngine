@@ -33,8 +33,7 @@
 namespace krys::web::css::computed
 {
   /// @brief A computed `<ratio>`.
-  // <ratio> = <number [0,∞]> [ / <number [0,∞]> ]?
-  // https://drafts.csswg.org/css-values-4/#ratio-value
+  /// @see https://drafts.csswg.org/css-values-4/#ratio-value
   struct Ratio
   {
     Number<NonNegative> Numerator;

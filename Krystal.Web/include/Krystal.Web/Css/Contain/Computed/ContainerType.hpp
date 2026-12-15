@@ -6,8 +6,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Which container queries an element answers: none (`normal`), its size, or its inline size.
-  // <'container-type'> = normal | size | inline-size
-  // https://drafts.csswg.org/css-conditional-5/#propdef-container-type
+  /// @see https://drafts.csswg.org/css-conditional-5/#propdef-container-type
   enum class ContainerType : uint8
   {
     Normal,

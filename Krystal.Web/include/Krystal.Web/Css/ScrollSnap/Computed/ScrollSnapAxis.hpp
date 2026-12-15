@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief The axes a scroll container snaps in.
-  // <'scroll-snap-type'> = none | [ x | y | block | inline | both ] [ mandatory | proximity ]?
-  // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-type
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-type
   enum class ScrollSnapAxis : uint8
   {
     XAxis,

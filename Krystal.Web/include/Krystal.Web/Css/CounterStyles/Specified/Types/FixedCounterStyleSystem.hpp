@@ -8,8 +8,8 @@
 
 namespace krys::web::css::specified
 {
-  // fixed <integer>?
-  // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-system
+  /// @grammar fixed <integer>?
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-system
   struct FixedCounterStyleSystem : Sequence<keywords::Fixed, Maybe<Integer<>>>
   {
     using Sequence::Sequence;

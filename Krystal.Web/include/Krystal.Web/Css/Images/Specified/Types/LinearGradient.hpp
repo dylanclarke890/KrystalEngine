@@ -41,10 +41,8 @@
 
 namespace krys::web::css::specified
 {
-  // <linear-gradient-syntax> = [ [ <angle> | <zero> | to <side-or-corner> ] || <color-interpolation-method>
-  // ]? ,
-  //                            <color-stop-list>
-  // https://drafts.csswg.org/css-images-4/#typedef-linear-gradient-syntax
+  /// @grammar <linear-gradient-syntax> = [ [ <angle> | <zero> | to <side-or-corner> ] || <color-interpolation-method> ]? , <color-stop-list>
+  /// @see https://drafts.csswg.org/css-images-4/#typedef-linear-gradient-syntax
   struct LinearGradient
   {
     using GradientLineType =

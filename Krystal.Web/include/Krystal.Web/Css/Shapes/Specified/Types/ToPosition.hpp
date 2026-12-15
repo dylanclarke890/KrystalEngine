@@ -33,7 +33,7 @@
 
 namespace krys::web::css::specified
 {
-  // <to-position> = to <position>
+  /// @grammar <to-position> = to <position>
   struct ToPosition
   {
     constexpr static auto Affinity = keywords::To {};

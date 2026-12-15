@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'scrollbar-width'> = auto | thin | none
-  // https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-width
+  /// @grammar <'scrollbar-width'> = auto | thin | none
+  /// @see https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-width
   struct ScrollbarWidth : OneOf<keywords::Auto, keywords::Thin, keywords::None>
   {
     using OneOf::OneOf;

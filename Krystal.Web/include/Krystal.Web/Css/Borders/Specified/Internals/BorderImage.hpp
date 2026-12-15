@@ -12,9 +12,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'border-image'> = <'border-image-source'> || <'border-image-slice'> [ / <'border-image-width'> |
-  //                    / <'border-image-width'>? / <'border-image-outset'> ]? || <'border-image-repeat'>
-  // https://drafts.csswg.org/css-borders-4/#propdef-border-image
+  /// @grammar <'border-image'> = <'border-image-source'> || <'border-image-slice'> [ / <'border-image-width'> | / <'border-image-width'>? / <'border-image-outset'> ]? || <'border-image-repeat'>
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-image
   /// @brief The parts of the `border-image` and `mask-border` shorthands, which parsing them gives. Each is
   /// null when it's left out; a width or outset needs a slice.
   struct BorderImage

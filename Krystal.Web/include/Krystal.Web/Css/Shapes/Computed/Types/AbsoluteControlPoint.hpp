@@ -33,8 +33,8 @@
 
 namespace krys::web::css::computed
 {
-  // <to-control-point> = [<position> | <relative-control-point>]
-  // Specified https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
+  // Specified by a CSSWG resolution.
+  // @see https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
   struct AbsoluteControlPoint
   {
     using AnchorType = ControlPointAnchor;

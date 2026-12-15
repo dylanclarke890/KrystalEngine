@@ -14,8 +14,8 @@ namespace krys::web::css::specified
 {
   /// @brief The <counter-style> is its name, a predefined style's lowercased.
   // FIXME: Hold symbols() once <counter-style> supports it.
-  // <'list-style-type'> = <counter-style> | <string> | none
-  // https://drafts.csswg.org/css-lists-3/#propdef-list-style-type
+  /// @grammar <'list-style-type'> = <counter-style> | <string> | none
+  /// @see https://drafts.csswg.org/css-lists-3/#propdef-list-style-type
   struct ListStyleType : OneOf<keywords::None, CustomIdentifier, CSSOMStringAtom>
   {
     using OneOf::OneOf;

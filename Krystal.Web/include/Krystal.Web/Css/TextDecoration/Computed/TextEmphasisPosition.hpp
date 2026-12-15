@@ -38,8 +38,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'text-emphasis-position'> = [ over | under ] && [ right | left ]?@(default=right)
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-position
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-position
 
   enum class TextEmphasisPositionValue : uint8
   {

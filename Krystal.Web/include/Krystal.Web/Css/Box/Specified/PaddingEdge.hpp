@@ -5,7 +5,7 @@
 
 namespace krys::web::css::specified
 {
-  // <'padding-top'> = <length-percentage [0,∞]>
-  // https://drafts.csswg.org/css-box-4/#padding-physical
+  /// @grammar <'padding-top'> = <length-percentage [0,∞]>
+  /// @see https://drafts.csswg.org/css-box-4/#padding-physical
   using PaddingEdge = LengthPercentage<NonNegative>;
 }

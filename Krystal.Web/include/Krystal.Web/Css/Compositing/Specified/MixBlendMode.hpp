@@ -6,10 +6,9 @@
 namespace krys::web::css::specified
 {
   /// @brief Flat rather than holding a `<blend-mode>`, so that it stays a keyword property.
-  // <'mix-blend-mode'> = <blend-mode> | plus-lighter
-  // <blend-mode> = normal | darken | multiply | color-burn | lighten | screen | color-dodge | overlay |
-  //                soft-light | hard-light | difference | exclusion | hue | saturation | color | luminosity
-  // https://drafts.csswg.org/compositing-2/#propdef-mix-blend-mode
+  /// @grammar <'mix-blend-mode'> = <blend-mode> | plus-lighter
+  /// @grammar <blend-mode> = normal | darken | multiply | color-burn | lighten | screen | color-dodge | overlay | soft-light | hard-light | difference | exclusion | hue | saturation | color | luminosity
+  /// @see https://drafts.csswg.org/compositing-2/#propdef-mix-blend-mode
   struct MixBlendMode
       : OneOf<keywords::Normal, keywords::Darken, keywords::Multiply, keywords::ColorBurn, keywords::Lighten,
               keywords::Screen, keywords::ColorDodge, keywords::Overlay, keywords::SoftLight,

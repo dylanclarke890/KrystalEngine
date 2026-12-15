@@ -44,11 +44,11 @@ namespace krys::web::css::parse_property
   bool ConsumeAlignShorthand(TokenRange &tokens, PropertyParserState &state,
                              const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {
-    // Used to implement the rules in CSS Align for the following shorthands:
-    //   <'place-content'> https://drafts.csswg.org/css-align/#propdef-place-content
-    //   <'place-items'>   https://drafts.csswg.org/css-align/#propdef-place-items
-    //   <'place-self'>    https://drafts.csswg.org/css-align/#propdef-place-self
-    //   <'gap'>           https://drafts.csswg.org/css-gaps-1/#propdef-gap
+    // Used to implement the rules in CSS Align for place-content, place-items, place-self and gap.
+    // @see https://drafts.csswg.org/css-align/#propdef-place-content
+    // @see https://drafts.csswg.org/css-align/#propdef-place-items
+    // @see https://drafts.csswg.org/css-align/#propdef-place-self
+    // @see https://drafts.csswg.org/css-gaps-1/#propdef-gap
 
     krys_debug_assert(shorthand.Id() == state.CurrentProperty);
     krys_debug_assert(shorthand.Size() == 2);

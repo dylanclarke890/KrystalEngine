@@ -4,7 +4,7 @@
 
 namespace krys::web::css::specified
 {
-  // <single-transition-delay> = <time>
-  // https://drafts.csswg.org/css-transitions-1/#propdef-transition-delay
+  /// @grammar <single-transition-delay> = <time>
+  /// @see https://drafts.csswg.org/css-transitions-1/#propdef-transition-delay
   using SingleTransitionDelay = Time<>;
 }

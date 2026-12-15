@@ -78,12 +78,10 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <filter-value-list> = [ <filter-function> | <url> ]+
-  // https://drafts.csswg.org/filter-effects-1/#typedef-filter-value-list
+  /// @see https://drafts.csswg.org/filter-effects-1/#typedef-filter-value-list
   using FilterValueList = SpaceSeparated<FixedList<FilterValue>>;
 
-  // <'filter'> = none | <filter-value-list>
-  // https://drafts.csswg.org/filter-effects-1/#propdef-filter
+  /// @see https://drafts.csswg.org/filter-effects-1/#propdef-filter
   struct Filter : ListOrNone<FilterValueList>
   {
     friend struct traits::Blend<Filter>;

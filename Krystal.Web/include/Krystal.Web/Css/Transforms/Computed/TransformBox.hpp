@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief The reference box transform and transform-origin are relative to.
-  // <'transform-box'> = content-box | border-box | fill-box | stroke-box | view-box
-  // https://drafts.csswg.org/css-transforms-1/#propdef-transform-box
+  /// @see https://drafts.csswg.org/css-transforms-1/#propdef-transform-box
   enum class TransformBox : uint8
   {
     StrokeBox,

@@ -55,7 +55,7 @@ namespace krys::web::css
   {
     // The <declaration-list> inside of <keyframe-block> accepts any CSS property except those defined in this
     // specification, but does accept the animation-timing-function property and interprets it specially.
-    // https://drafts.csswg.org/css-animations-1/#keyframes
+    /// @see https://drafts.csswg.org/css-animations-1/#keyframes
     KRYS_NODISCARD bool IsAllowedInKeyframe(PropertyId property) noexcept
     {
       switch (property)
@@ -164,7 +164,7 @@ namespace krys::web::css
       return true;
     }
 
-    // -internal-auto-base() = -internal-auto-base( <auto value>, <base value> )
+    // @grammar -internal-auto-base() = -internal-auto-base( <auto value>, <base value> )
     bool ParseInternalAutoBase(TokenRange tokens, const PropertyParserState &state,
                                ParsedPropertyList &properties) noexcept
     {

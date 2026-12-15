@@ -4,7 +4,7 @@
 
 namespace krys::web::css::specified
 {
-  // <'letter-spacing'> = normal | <length-percentage>
-  // https://drafts.csswg.org/css-text-4/#propdef-letter-spacing
+  /// @grammar <'letter-spacing'> = normal | <length-percentage>
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-letter-spacing
   using LetterSpacing = LetterOrWordSpacing;
 }

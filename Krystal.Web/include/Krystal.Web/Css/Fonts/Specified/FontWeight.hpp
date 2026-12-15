@@ -8,8 +8,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'font-weight'> = normal | bold | <number [1,1000]> | bolder | lighter
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-weight
+  /// @grammar <'font-weight'> = normal | bold | <number [1,1000]> | bolder | lighter
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-weight
   struct FontWeight : NumericVariant<keywords::Normal, keywords::Bold, keywords::Bolder, keywords::Lighter,
                                      FontWeightNumber>
   {

@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'max-lines'> = none | <integer [1,∞]>
-  // https://drafts.csswg.org/css-overflow-4/#propdef-max-lines
+  /// @grammar <'max-lines'> = none | <integer [1,∞]>
+  /// @see https://drafts.csswg.org/css-overflow-4/#propdef-max-lines
   // FIXME: Follow the draft's `<integer [1,∞]> || auto`, whose initial value is `auto`.
   struct MaxLines : NumericVariant<Integer<Positive>, keywords::None>
   {

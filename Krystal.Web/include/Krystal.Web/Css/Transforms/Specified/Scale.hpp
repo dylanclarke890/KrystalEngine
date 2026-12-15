@@ -13,9 +13,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'scale'> = none | [ <number> | <percentage> ]{1,3}
+  /// @grammar <'scale'> = none | [ <number> | <percentage> ]{1,3}
   /// @brief In its shortest form: without a z of 1, or a y that's the same as the x.
-  // https://drafts.csswg.org/css-transforms-2/#propdef-scale
+  /// @see https://drafts.csswg.org/css-transforms-2/#propdef-scale
   struct Scale : OneOf<keywords::None, ScaleFactor, SpaceSeparated<Tuple<ScaleFactor, ScaleFactor>>,
                        SpaceSeparated<Tuple<ScaleFactor, ScaleFactor, ScaleFactor>>>
   {

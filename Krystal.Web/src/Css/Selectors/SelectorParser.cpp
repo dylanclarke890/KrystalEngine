@@ -69,7 +69,7 @@ namespace krys::web::css
       {
         auto nestingParentSelector = CreateUnique<MutableSelector>();
         nestingParentSelector->SetMatch(SelectorMatch::NestingParent);
-        // https://drafts.csswg.org/css-nesting/#nesting
+        // @see https://drafts.csswg.org/css-nesting/#nesting
         // Spec: nested rules with relative selectors include the specificity of their implied nesting
         // selector.
         selector.PrependComplexSelectorComponentAsRelative(krys::move(nestingParentSelector));
@@ -405,9 +405,9 @@ namespace krys::web::css
         return false;
       }
 
-      // FIXME: https://bugs.webkit.org/show_bug.cgi?id=161747
-      // The UASheetMode check is a work-around to allow this selector in mediaControls(New).css:
+      // FIXME: The UASheetMode check is a work-around to allow this selector in mediaControls(New).css:
       // input[type="range" i]::-webkit-media-slider-container > div {
+      // @see https://bugs.webkit.org/show_bug.cgi?id=161747
       if (IsUASheetBehavior(parserMode)
           && simpleSelector.PseudoElement() == SelectorPseudoElement::UserAgentPart)
       {
@@ -565,8 +565,9 @@ namespace krys::web::css
       IsPseudoClassValidAfterPseudoElement(SelectorPseudoClass pseudoClass,
                                            SelectorPseudoElement compoundPseudoElement) noexcept
     {
-      // FIXME: https://drafts.csswg.org/selectors-4/#pseudo-element-states states all pseudo-elements can be
-      // followed by IsUserActionPseudoClass(). Validity of these is determined by their content.
+      // FIXME: All pseudo-elements can be followed by IsUserActionPseudoClass(). Validity of these is
+      // determined by their content.
+      // @see https://drafts.csswg.org/selectors-4/#pseudo-element-states
       if (IsLogicalCombinationPseudoClass(pseudoClass))
       {
         return true;
@@ -709,8 +710,8 @@ namespace krys::web::css
     // * The compound selector represents the subject [2], and
     // * The compound selector does not contain a type/universal selector.
     //
-    // [1] https://drafts.csswg.org/selectors/#matches
-    // [2] https://drafts.csswg.org/selectors/#selector-subject
+    // [1] @see https://drafts.csswg.org/selectors/#matches
+    // [2] @see https://drafts.csswg.org/selectors/#selector-subject
     SetForScope ignoreDefaultNamespace(_ignoreDefaultNamespace, _resistDefaultNamespace && !hasName
                                                                   && AtEndIgnoringWhitespace(tokens));
     if (!compoundSelector)
@@ -769,9 +770,9 @@ namespace krys::web::css
 
     if (_precedingPseudoElement)
     {
-      // FIXME: https://bugs.webkit.org/show_bug.cgi?id=161747
-      // The UASheetMode check is a work-around to allow this selector in mediaControls(New).css:
+      // FIXME: The UASheetMode check is a work-around to allow this selector in mediaControls(New).css:
       // video::-webkit-media-text-track-region-container.scrolling
+      // @see https://bugs.webkit.org/show_bug.cgi?id=161747
       if (!IsUASheetBehavior(_context.Mode)
           && !IsSimpleSelectorValidAfterPseudoElement(*selector, *_precedingPseudoElement))
       {
@@ -1031,7 +1032,8 @@ namespace krys::web::css
             return nullptr;
           }
           block.DiscardWhitespace();
-          // FIXME: We should be able to do this lazily. See: https://bugs.webkit.org/show_bug.cgi?id=217149
+          // FIXME: We should be able to do this lazily.
+          // @see https://bugs.webkit.org/show_bug.cgi?id=217149
           selector->SetArgument(SerialiseANPlusB(ab));
           if (!block.IsAtEnd())
           {
@@ -1119,8 +1121,8 @@ namespace krys::web::css
           selector->SetSubSelectors(CreateUnique<SelectorList>(krys::move(selectorList)));
           return selector;
         }
-        // :heading( <integer># )
-        // https://drafts.csswg.org/selectors-5/#headings
+        // @grammar :heading( <integer># )
+        // @see https://drafts.csswg.org/selectors-5/#headings
         case SelectorPseudoClass::Heading:
         {
           List<int32> levels;
@@ -1348,7 +1350,7 @@ namespace krys::web::css
   namespace
   {
     // <an+b> token sequences have special serialisation rules:
-    // https://www.w3.org/TR/css-syntax-3/#serializing-anb
+    /// @see https://www.w3.org/TR/css-syntax-3/#serializing-anb
     CSSOMStringAtom SerialiseANPlusB(const Pair<int32, int32> &ab) noexcept
     {
       StringBuilder builder;
@@ -1621,9 +1623,9 @@ namespace krys::web::css
     UniquePtr<MutableSelector> secondCompound;
     if (IsUASheetBehavior(context.Mode) || isPart)
     {
-      // FIXME: https://bugs.webkit.org/show_bug.cgi?id=161747
-      // We have to recur, since we have rules in media controls like video::a::b. This should not be allowed,
-      // and we should remove this recursion once those rules are gone.
+      // FIXME: We have to recur, since we have rules in media controls like video::a::b. This should not be
+      // allowed, and we should remove this recursion once those rules are gone.
+      // @see https://bugs.webkit.org/show_bug.cgi?id=161747
       secondCompound =
         SplitCompoundAtImplicitShadowCrossingCombinator(splitAfter->ReleaseFromComplexSelector(), context);
     }
@@ -1713,7 +1715,7 @@ namespace krys::web::css
       }
 
       // Top-level nesting parent selector acts like :scope with zero specificity thanks to :where
-      // https://github.com/w3c/csswg-drafts/issues/10196#issuecomment-2161119978
+      // @see https://github.com/w3c/csswg-drafts/issues/10196#issuecomment-2161119978
       // Replace by :where(:scope)
       auto scopeSelector = CreateUnique<MutableSelector>();
       scopeSelector->SetMatch(SelectorMatch::PseudoClass);

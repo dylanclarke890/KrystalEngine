@@ -4,7 +4,7 @@
 
 namespace krys::web::css::specified
 {
-  // <counter-name> = <custom-ident>, other than `none`
-  // https://drafts.csswg.org/css-lists-3/#typedef-counter-name
+  /// @grammar <counter-name> = <custom-ident>, other than `none`
+  /// @see https://drafts.csswg.org/css-lists-3/#typedef-counter-name
   using CounterName = CustomIdentifierExcluding<keywords::None>;
 }

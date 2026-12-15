@@ -15,7 +15,7 @@ namespace krys::web::css
 {
   /// @brief A custom identifier that isn't one of the keywords @p TKeywords: a grammar's "<custom-ident>,
   /// excluding" the keywords it gives a meaning of their own.
-  // https://drafts.csswg.org/css-values-4/#custom-idents
+  /// @see https://drafts.csswg.org/css-values-4/#custom-idents
   template <specified::PrimitiveKeyword... TKeywords>
   struct CustomIdentifierExcluding : CustomIdentifier
   {

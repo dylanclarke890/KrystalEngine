@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-anchor'> = start | middle | end
-  // https://svgwg.org/svg2-draft/text.html#TextAnchorProperty
+  /// @grammar <'text-anchor'> = start | middle | end
+  /// @see https://svgwg.org/svg2-draft/text.html#TextAnchorProperty
   struct TextAnchor : OneOf<keywords::Start, keywords::Middle, keywords::End>
   {
     using OneOf::OneOf;

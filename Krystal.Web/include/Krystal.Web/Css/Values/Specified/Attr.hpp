@@ -23,8 +23,8 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const AttrParameters &) const noexcept = default;
   };
 
-  // <attr()> = attr( <attr-name> <attr-type>? , <declaration-value>? )
-  // https://drafts.csswg.org/css-values-5/#funcdef-attr
+  /// @grammar <attr()> = attr( <attr-name> <attr-type>? , <declaration-value>? )
+  /// @see https://drafts.csswg.org/css-values-5/#funcdef-attr
   struct AttrFunction : Function<keywords::Attr, AttrParameters>
   {
   };

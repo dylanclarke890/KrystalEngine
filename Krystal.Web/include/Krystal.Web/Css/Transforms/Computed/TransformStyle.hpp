@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether an element's children share its 3D space or are flattened into it.
-  // <'transform-style'> = flat | preserve-3d
-  // https://drafts.csswg.org/css-transforms-2/#propdef-transform-style
+  /// @see https://drafts.csswg.org/css-transforms-2/#propdef-transform-style
   enum class TransformStyle : uint8
   {
     Flat,

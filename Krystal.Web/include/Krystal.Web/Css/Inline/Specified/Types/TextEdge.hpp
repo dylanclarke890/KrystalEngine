@@ -10,9 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <text-edge> = [ text | cap | ex | ideographic | ideographic-ink ]
-  //               [ text | alphabetic | ideographic | ideographic-ink ]?
-  // https://drafts.csswg.org/css-inline-3/#typedef-text-edge
+  /// @grammar <text-edge> = [ text | cap | ex | ideographic | ideographic-ink ] [ text | alphabetic | ideographic | ideographic-ink ]?
+  /// @see https://drafts.csswg.org/css-inline-3/#typedef-text-edge
   /// @brief The over edge, and the under edge when it isn't the one the over edge implies (text for cap and
   /// ex, otherwise the same keyword).
   // FIXME: The draft is inconsistent: its grammar takes `cap` and `ex` only with an under edge, while its

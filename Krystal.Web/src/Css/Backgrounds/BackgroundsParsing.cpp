@@ -73,7 +73,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::BackgroundBlendMode:
         {
-          // <'background-blend-mode'> = <'mix-blend-mode'>#
+          // @grammar <'background-blend-mode'> = <'mix-blend-mode'>#
           return CreateItemProperty(property, Parse<specified::MixBlendMode>(tokens, state));
         }
         case PropertyId::BackgroundAttachment:

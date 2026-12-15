@@ -39,7 +39,7 @@ namespace krys::web::css::computed
 {
   using BorderImageWidthValueLength = computed::LengthPercentage<NonNegative>;
 
-  // <border-image-width-value> = <length-percentage [0,∞]> | <number [0,∞]> | auto
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-image-width
   struct BorderImageWidthValue
   {
     using LengthPercentage = BorderImageWidthValueLength;
@@ -132,8 +132,7 @@ namespace krys::web::css::computed
     Variant<keywords::Auto, LengthPercentage, Number> _value {Number {1}};
   };
 
-  // <'border-image-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
-  // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-width
+  /// @see https://drafts.csswg.org/css-backgrounds/#propdef-border-image-width
   struct BorderImageWidth
   {
     using Value = BorderImageWidthValue;

@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'math-style'> = normal | compact
-  // https://w3c.github.io/mathml-core/#propdef-math-style
+  /// @grammar <'math-style'> = normal | compact
+  /// @see https://w3c.github.io/mathml-core/#propdef-math-style
   struct MathStyle : OneOf<keywords::Normal, keywords::Compact>
   {
     using OneOf::OneOf;

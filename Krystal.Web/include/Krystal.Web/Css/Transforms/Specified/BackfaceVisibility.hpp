@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'backface-visibility'> = visible | hidden
-  // https://drafts.csswg.org/css-transforms-2/#propdef-backface-visibility
+  /// @grammar <'backface-visibility'> = visible | hidden
+  /// @see https://drafts.csswg.org/css-transforms-2/#propdef-backface-visibility
   struct BackfaceVisibility : OneOf<keywords::Visible, keywords::Hidden>
   {
     using OneOf::OneOf;

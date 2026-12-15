@@ -42,9 +42,8 @@ namespace krys::web::css::specified
 
   using DynamicRangeLimitMixParameters = CommaSeparated<SmallList<DynamicRangeLimitMixComponent, 0>>;
 
-  // dynamic-range-limit-mix() = dynamic-range-limit-mix( [ <'dynamic-range-limit'> && <percentage [0,100]> ]#
-  // )
-  // https://drafts.csswg.org/css-color-hdr-1/#funcdef-dynamic-range-limit-mix
+  /// @grammar dynamic-range-limit-mix() = dynamic-range-limit-mix( [ <'dynamic-range-limit'> && <percentage [0,100]> ]# )
+  /// @see https://drafts.csswg.org/css-color-hdr-1/#funcdef-dynamic-range-limit-mix
   struct DynamicRangeLimitMixFunction
       : Function<keywords::DynamicRangeLimitMix, DynamicRangeLimitMixParameters>
   {

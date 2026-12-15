@@ -33,9 +33,9 @@
 
 namespace krys::web::css::computed
 {
-  // <line-command> = line [to <position>] | [by <coordinate-pair>]
-  // https://drafts.csswg.org/css-shapes-2/#typedef-shape-line-command
-  // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
+  /// @see https://drafts.csswg.org/css-shapes-2/#typedef-shape-line-command
+  // Modified by a CSSWG resolution.
+  // @see https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
   struct LineCommand
   {
     constexpr static auto Name = KeywordId::Line;

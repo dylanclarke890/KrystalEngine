@@ -28,7 +28,6 @@
 
 namespace krys::web::css::computed
 {
-  // <'flex-shrink'> = <number [0,∞]>
-  // https://drafts.csswg.org/css-flexbox/#propdef-flex-shrink
+  /// @see https://drafts.csswg.org/css-flexbox/#propdef-flex-shrink
   using FlexShrink = computed::Number<NonNegative, float>;
 }

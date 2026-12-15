@@ -38,7 +38,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <scrollbar-color-parts> = <color>{2}
+  /// @see https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-color
   struct ScrollbarColorParts
   {
     computed::Color Thumb;
@@ -61,8 +61,7 @@ namespace krys::web::css::computed
     }
   };
 
-  // <'scrollbar-color'> = auto | <color>{2}
-  // https://www.w3.org/TR/css-scrollbars/#propdef-scrollbar-color
+  /// @see https://www.w3.org/TR/css-scrollbars/#propdef-scrollbar-color
   struct ScrollbarColor : ValueOrKeyword<ScrollbarColorParts, keywords::Auto, ScrollbarColorMarkableTraits>
   {
     using Base::Base;

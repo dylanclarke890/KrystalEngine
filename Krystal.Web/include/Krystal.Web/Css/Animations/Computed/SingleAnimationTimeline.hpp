@@ -43,8 +43,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <single-animation-timeline> = auto | none | <custom-ident> | <scroll()> | <view()>
-  // https://www.w3.org/TR/css-animations-2/#typedef-single-animation-timeline
+  /// @see https://www.w3.org/TR/css-animations-2/#typedef-single-animation-timeline
   struct SingleAnimationTimeline
   {
     SingleAnimationTimeline(keywords::Auto keyword) noexcept : _value {keyword}

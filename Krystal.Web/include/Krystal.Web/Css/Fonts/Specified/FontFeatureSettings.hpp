@@ -31,8 +31,8 @@ namespace krys
 namespace krys::web::css::specified
 {
   /// @brief `normal` is held as no settings, so it takes no more room than the settings.
-  // <'font-feature-settings'> = normal | <feature-tag-value>#
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-feature-settings
+  /// @grammar <'font-feature-settings'> = normal | <feature-tag-value>#
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-feature-settings
   // FIXME: Support font-language-override, `normal | <string>` (at-risk; css-fonts-5 has an issue to remove
   // it).
   struct FontFeatureSettings

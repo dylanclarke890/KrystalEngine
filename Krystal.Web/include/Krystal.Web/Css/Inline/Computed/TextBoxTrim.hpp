@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether a block trims the half-leading above its first line and below its last.
-  // <'text-box-trim'> = none | trim-start | trim-end | trim-both
-  // https://drafts.csswg.org/css-inline-3/#propdef-text-box-trim
+  /// @see https://drafts.csswg.org/css-inline-3/#propdef-text-box-trim
   enum class TextBoxTrim : uint8
   {
     None,

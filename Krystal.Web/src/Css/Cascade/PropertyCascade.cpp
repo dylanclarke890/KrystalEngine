@@ -388,7 +388,7 @@ namespace krys::web::css
     if (isAnimatedProperty)
     {
       // Transition declarations take precedence over important ones, and are the only thing that does.
-      // https://drafts.csswg.org/css-cascade-5/#cascade-origin
+      // @see https://drafts.csswg.org/css-cascade-5/#cascade-origin
       if (_animationLayer->TransitioningProperties)
       {
         auto &transitioning = *_animationLayer->TransitioningProperties;
@@ -399,7 +399,7 @@ namespace krys::web::css
       }
 
       // "Important declarations from all origins take precedence over animations."
-      // https://drafts.csswg.org/css-cascade-5/#importance
+      // @see https://drafts.csswg.org/css-cascade-5/#importance
       return _includedProperties.Types.contains(PropertyType::AfterAnimation) && property.IsImportant();
     }
 
@@ -444,7 +444,7 @@ namespace krys::web::css
 
     // "All of the properties in a @position-try are applied to the box as part of the Position Fallback
     // Origin, a new cascade origin that lies between the Author Origin and the Animation Origin"
-    // https://drafts.csswg.org/css-anchor-position-1/#fallback-rule
+    // @see https://drafts.csswg.org/css-anchor-position-1/#fallback-rule
     if (_maximumOrigin < Origin::PositionFallback)
     {
       return;

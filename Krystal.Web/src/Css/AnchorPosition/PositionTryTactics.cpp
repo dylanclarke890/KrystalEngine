@@ -120,7 +120,7 @@ namespace krys::web::css
                                                    const StyleBuilderPositionTryFallback &fallback) noexcept
   {
     // Implements the bullet starting "For the self-alignment properties" from step 4 of
-    // https://drafts.csswg.org/css-anchor-position-1/#swap-due-to-a-try-tactic.
+    // @see https://drafts.csswg.org/css-anchor-position-1/#swap-due-to-a-try-tactic.
 
     krys_debug_assert(propertyID == PropertyId::AlignSelf || propertyID == PropertyId::JustifySelf);
 

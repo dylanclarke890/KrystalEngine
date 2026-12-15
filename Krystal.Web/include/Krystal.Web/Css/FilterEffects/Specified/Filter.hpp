@@ -49,9 +49,8 @@ namespace krys::web::css::specified
   /// @brief A filter function, or a reference to a filter element, which is held on the heap: its URL
   /// would make every item several times bigger, and is rare.
   // <filter-function> | <url>
-  // <filter-function> = <blur()> | <brightness()> | <contrast()> | <drop-shadow()> | <grayscale()> |
-  //                     <hue-rotate()> | <invert()> | <opacity()> | <saturate()> | <sepia()>
-  // https://drafts.csswg.org/filter-effects-1/#typedef-filter-function
+  /// @grammar <filter-function> = <blur()> | <brightness()> | <contrast()> | <drop-shadow()> | <grayscale()> | <hue-rotate()> | <invert()> | <opacity()> | <saturate()> | <sepia()>
+  /// @see https://drafts.csswg.org/filter-effects-1/#typedef-filter-function
   struct FilterData : OneOf<BlurFunction, BrightnessFunction, ContrastFunction, DropShadowFunction,
                             GrayscaleFunction, HueRotateFunction, InvertFunction, OpacityFunction,
                             SaturateFunction, SepiaFunction, Indirect<FilterReference>>
@@ -59,12 +58,12 @@ namespace krys::web::css::specified
     using OneOf::OneOf;
   };
 
-  // <filter-value-list> = [ <filter-function> | <url> ]+
-  // https://drafts.csswg.org/filter-effects-1/#typedef-filter-value-list
+  /// @grammar <filter-value-list> = [ <filter-function> | <url> ]+
+  /// @see https://drafts.csswg.org/filter-effects-1/#typedef-filter-value-list
   using FilterValueList = SpaceSeparated<SmallList<FilterData, 0>>;
 
-  // <'filter'> = none | <filter-value-list>
-  // https://drafts.csswg.org/filter-effects-1/#propdef-filter
+  /// @grammar <'filter'> = none | <filter-value-list>
+  /// @see https://drafts.csswg.org/filter-effects-1/#propdef-filter
   struct Filter : ListOrNone<FilterValueList>
   {
     using ListOrNone<FilterValueList>::ListOrNone;

@@ -38,7 +38,7 @@ namespace krys::web::css::parse_property
   bool ConsumeBlockStepShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                  ShorthandResult &result) noexcept
   {
-    // https://drafts.csswg.org/css-rhythm/#block-step
+    // @see https://drafts.csswg.org/css-rhythm/#block-step
     Maybe<specified::BlockStepSize> size;
     Maybe<Property> insert;
     Maybe<Property> align;

@@ -15,8 +15,8 @@
 namespace krys::web::css::specified
 {
   /// @brief A paint server, with what to paint if it can't be used.
-  // <url> [ none | <color> ]?
-  // https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
+  /// @grammar <url> [ none | <color> ]?
+  /// @see https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
   struct SVGPaintUrlAndFallback : Sequence<Url, Maybe<Variant<keywords::None, Color>>>
   {
     using Sequence::Sequence;

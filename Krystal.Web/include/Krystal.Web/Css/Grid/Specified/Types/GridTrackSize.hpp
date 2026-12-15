@@ -7,9 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <track-size> = <track-breadth> | minmax( <inflexible-breadth> , <track-breadth> ) |
-  //                fit-content( <length-percentage [0,∞]> )
-  // https://drafts.csswg.org/css-grid-2/#typedef-track-size
+  /// @grammar <track-size> = <track-breadth> | minmax( <inflexible-breadth> , <track-breadth> ) | fit-content( <length-percentage [0,∞]> )
+  /// @see https://drafts.csswg.org/css-grid-2/#typedef-track-size
   struct GridTrackSize : OneOf<GridTrackBreadth, GridTrackMinMax, GridTrackFitContent>
   {
     using OneOf::OneOf;

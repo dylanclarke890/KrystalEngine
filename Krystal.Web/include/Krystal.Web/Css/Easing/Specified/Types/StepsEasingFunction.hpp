@@ -36,18 +36,13 @@
 
 namespace krys::web::css::specified
 {
-  // steps() = steps( <integer>, <step-position>? )
-  // <step-position> = jump-start | jump-end | jump-none | jump-both | start | end
+  /// @grammar steps() = steps( <integer>, <step-position>? )
+  /// @grammar <step-position> = jump-start | jump-end | jump-none | jump-both | start | end
   //
   // with range constraints, this is:
   //
-  // steps() = steps( <integer [1,∞]>, jump-start )
-  //         | steps( <integer [1,∞]>, jump-end )
-  //         | steps( <integer [1,∞]>, jump-both )
-  //         | steps( <integer [1,∞]>, start )
-  //         | steps( <integer [1,∞]>, end )
-  //         | steps( <integer [2,∞]>, jump-none )
-  // https://drafts.csswg.org/css-easing-2/#funcdef-steps
+  /// @grammar steps() = steps( <integer [1,∞]>, jump-start ) | steps( <integer [1,∞]>, jump-end ) | steps( <integer [1,∞]>, jump-both ) | steps( <integer [1,∞]>, start ) | steps( <integer [1,∞]>, end ) | steps( <integer [2,∞]>, jump-none )
+  /// @see https://drafts.csswg.org/css-easing-2/#funcdef-steps
   struct StepsEasingParameters
   {
     enum class ShouldSerialiseKeyword : bool

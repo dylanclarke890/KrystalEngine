@@ -33,8 +33,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'text-box-edge'> = auto | <text-edge>
-  // https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
+  /// @see https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
   struct TextBoxEdge : TextEdge<keywords::Auto>
   {
     using Base::Base;

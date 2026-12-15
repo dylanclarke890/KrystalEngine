@@ -359,7 +359,7 @@ namespace krys::web::css::traits
   bool Blend<computed::Color>::CanBlend(const computed::Color &a, const computed::Color &b) noexcept
   {
     // We don't animate on currentcolor-only transition.
-    // https://github.com/WebKit/WebKit/blob/main/LayoutTests/imported/w3c/web-platform-tests/css/css-transitions/currentcolor-animation-001.html#L27
+    // @see https://github.com/WebKit/WebKit/blob/main/LayoutTests/imported/w3c/web-platform-tests/css/css-transitions/currentcolor-animation-001.html#L27
     return !(a.IsCurrentColor() && b.IsCurrentColor());
   }
 

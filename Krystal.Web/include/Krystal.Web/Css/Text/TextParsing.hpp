@@ -36,13 +36,13 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief Parses the `text-wrap` shorthand into its longhands.
-    // https://drafts.csswg.org/css-text-4/#propdef-text-wrap
+    /// @see https://drafts.csswg.org/css-text-4/#propdef-text-wrap
     KRYS_NODISCARD bool ConsumeTextWrapShorthand(TokenRange &tokens, PropertyParserState &state,
                                                  const PropertyShorthand &shorthand,
                                                  ShorthandResult &result) noexcept;
 
     /// @brief Parses the `white-space` shorthand into its longhands.
-    // https://drafts.csswg.org/css-text-4/#propdef-white-space
+    /// @see https://drafts.csswg.org/css-text-4/#propdef-white-space
     KRYS_NODISCARD bool ConsumeWhiteSpaceShorthand(TokenRange &tokens, PropertyParserState &state,
                                                    const PropertyShorthand &shorthand,
                                                    ShorthandResult &result) noexcept;

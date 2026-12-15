@@ -9,8 +9,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'clip'> = <rect()> | auto
-  // https://drafts.csswg.org/css-masking-1/#propdef-clip
+  /// @grammar <'clip'> = <rect()> | auto
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-clip
   struct Clip : OneOf<keywords::Auto, ClipRect>
   {
     using OneOf::OneOf;

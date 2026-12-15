@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief How a group of lines is aligned as a whole.
-  // <'text-group-align'> = none | start | end | left | right | center
-  // https://drafts.csswg.org/css-text-4/#propdef-text-group-align
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-text-group-align
   enum class TextGroupAlign : uint8
   {
     None,

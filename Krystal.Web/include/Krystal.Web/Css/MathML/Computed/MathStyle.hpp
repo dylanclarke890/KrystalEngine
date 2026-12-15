@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether math is laid out in display style or tighter, as inline math.
-  // <'math-style'> = normal | compact
-  // https://w3c.github.io/mathml-core/#propdef-math-style
+  /// @see https://w3c.github.io/mathml-core/#propdef-math-style
   enum class MathStyle : bool
   {
     Normal,

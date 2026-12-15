@@ -192,7 +192,7 @@ namespace krys::web::css
     }
   }
 
-  // https://www.w3.org/TR/css-counter-styles-3/#cyclic-system
+  /// @see https://www.w3.org/TR/css-counter-styles-3/#cyclic-system
   CSSOMString CounterStyle::CounterForSystemCyclic(int32 value) const noexcept
   {
     auto amountOfSymbols = Symbols().size();
@@ -207,7 +207,7 @@ namespace krys::web::css
     return Symbols().at(symbolIndex).Text;
   }
 
-  // https://www.w3.org/TR/css-counter-styles-3/#fixed-system
+  /// @see https://www.w3.org/TR/css-counter-styles-3/#fixed-system
   Maybe<CSSOMString> CounterStyle::CounterForSystemFixed(int32 value) const noexcept
   {
     if (value < FirstSymbolValueForFixedSystem())
@@ -224,7 +224,7 @@ namespace krys::web::css
     return Symbols().at(valueOffset).Text;
   }
 
-  // https://www.w3.org/TR/css-counter-styles-3/#symbolic-system
+  /// @see https://www.w3.org/TR/css-counter-styles-3/#symbolic-system
   Maybe<CSSOMString> CounterStyle::CounterForSystemSymbolic(uint32 value) const noexcept
   {
     auto amountOfSymbols = Symbols().size();
@@ -247,7 +247,7 @@ namespace krys::web::css
     return result;
   }
 
-  // https://www.w3.org/TR/css-counter-styles-3/#alphabetic-system
+  /// @see https://www.w3.org/TR/css-counter-styles-3/#alphabetic-system
   Maybe<CSSOMString> CounterStyle::CounterForSystemAlphabetic(uint32 value) const noexcept
   {
     auto amountOfSymbols = Symbols().size();
@@ -274,7 +274,7 @@ namespace krys::web::css
     return result;
   }
 
-  // https://www.w3.org/TR/css-counter-styles-3/#numeric-system
+  /// @see https://www.w3.org/TR/css-counter-styles-3/#numeric-system
   CSSOMString CounterStyle::CounterForSystemNumeric(uint32 value) const noexcept
   {
     auto amountOfSymbols = Symbols().size();
@@ -300,7 +300,7 @@ namespace krys::web::css
     return result;
   }
 
-  // https://www.w3.org/TR/css-counter-styles-3/#additive-system
+  /// @see https://www.w3.org/TR/css-counter-styles-3/#additive-system
   Maybe<CSSOMString> CounterStyle::CounterForSystemAdditive(uint32 value) const noexcept
   {
     auto &additiveSymbols = AdditiveSymbols();

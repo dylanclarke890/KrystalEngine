@@ -37,8 +37,8 @@
 
 namespace krys::web::css::specified
 {
-  // <rect()> = rect( [ <length-percentage> | auto ]{4} [ round <'border-radius'> ]? )
-  // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-rect
+  /// @grammar <rect()> = rect( [ <length-percentage> | auto ]{4} [ round <'border-radius'> ]? )
+  /// @see https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-rect
   struct RectShape
   {
     using Edge = Variant<LengthPercentage<>, keywords::Auto>;

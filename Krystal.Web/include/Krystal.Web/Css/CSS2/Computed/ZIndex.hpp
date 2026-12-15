@@ -41,8 +41,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <'z-index'> = auto | <integer>
-  // https://drafts.csswg.org/css2/#propdef-z-index
+  /// @see https://drafts.csswg.org/css2/#propdef-z-index
   struct ZIndex
   {
     using Value = computed::Integer<>;

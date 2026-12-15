@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief How strictly line-breaking rules apply, mostly to CJK text.
-  // <'line-break'> = auto | loose | normal | strict | anywhere
-  // https://drafts.csswg.org/css-text-3/#propdef-line-break
+  /// @see https://drafts.csswg.org/css-text-3/#propdef-line-break
   enum class LineBreak : uint8
   {
     Auto,

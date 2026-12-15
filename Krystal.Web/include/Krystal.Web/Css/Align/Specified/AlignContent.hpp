@@ -10,9 +10,8 @@
 namespace krys::web::css::specified
 {
   /// @brief How a box's content is aligned in the block axis.
-  // <'align-content'> = normal | <baseline-position> | <content-distribution>
-  //                     | <overflow-position>? <content-position>
-  // https://drafts.csswg.org/css-align/#propdef-align-content
+  /// @grammar <'align-content'> = normal | <baseline-position> | <content-distribution> | <overflow-position>? <content-position>
+  /// @see https://drafts.csswg.org/css-align/#propdef-align-content
   struct AlignContent
       : OneOf<keywords::Normal, BaselinePosition, ContentDistribution, PositionalAlignment<ContentPosition>>
   {

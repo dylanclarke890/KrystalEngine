@@ -7,7 +7,6 @@ namespace krys::web::css::used
 {
   /// @brief The `<content-distribution>` of a used `align-content` or `justify-content`; `Default` when
   /// it has none.
-  // https://drafts.csswg.org/css-align-3/#typedef-content-distribution
   enum class ContentDistribution : uint8
   {
     Default,

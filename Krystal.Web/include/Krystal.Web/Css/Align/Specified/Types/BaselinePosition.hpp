@@ -13,8 +13,8 @@ namespace krys::web::css::specified
   /// just `baseline`.
   /// @note The grammar is `&&`, allowing `baseline last`, but Chrome and the web platform tests reject it, so
   /// it's a sequence.
-  // <baseline-position> = [ first | last ]? && baseline
-  // https://drafts.csswg.org/css-align/#typedef-baseline-position
+  /// @grammar <baseline-position> = [ first | last ]? && baseline
+  /// @see https://drafts.csswg.org/css-align/#typedef-baseline-position
   struct BaselinePosition : Sequence<Maybe<OneOf<keywords::First, keywords::Last>>, keywords::Baseline>
   {
     using Sequence::Sequence;

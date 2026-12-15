@@ -51,9 +51,7 @@ namespace krys::web::css::used
 namespace krys::web::css::computed
 {
   /// @brief How a box's content is aligned in it, in the inline axis. In a byte.
-  // <'justify-content'> = normal | <content-distribution>
-  //                       | <overflow-position>? [ <content-position> | left | right ]
-  // https://drafts.csswg.org/css-align/#propdef-justify-content
+  /// @see https://drafts.csswg.org/css-align/#propdef-justify-content
   struct JustifyContent
   {
     /// @brief Which of the grammar's alternatives it is.

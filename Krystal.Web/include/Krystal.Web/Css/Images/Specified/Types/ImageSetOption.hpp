@@ -11,8 +11,8 @@
 
 namespace krys::web::css::specified
 {
-  // <image-set-option> = [ <image> | <string> ] [ <resolution> || type(<string>) ]?
-  // https://drafts.csswg.org/css-images-4/#typedef-image-set-option
+  /// @grammar <image-set-option> = [ <image> | <string> ] [ <resolution> || type(<string>) ]?
+  /// @see https://drafts.csswg.org/css-images-4/#typedef-image-set-option
   /// @brief A `<string>` is held as the `url()` image it names, and a missing resolution as `1x`.
   struct ImageSetOption
   {

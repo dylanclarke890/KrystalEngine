@@ -45,8 +45,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <'font-variation-settings'> = normal | [ <opentype-tag> <number> ]#
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-variation-settings
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-variation-settings
   struct FontVariationSettings
   {
     using Value = computed::Number<All, float>;

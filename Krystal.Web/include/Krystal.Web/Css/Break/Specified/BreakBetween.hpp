@@ -5,9 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'break-before'>/<'break-after'> = auto | avoid | always | all | avoid-page | page | left | right | recto
-  // | verso | avoid-column | column | avoid-region | region
-  // https://drafts.csswg.org/css-break-4/#propdef-break-before
+  /// @grammar <'break-before'>/<'break-after'> = auto | avoid | always | all | avoid-page | page | left | right | recto | verso | avoid-column | column | avoid-region | region
+  /// @see https://drafts.csswg.org/css-break-4/#propdef-break-before
   // FIXME: Take `always`, `all`, `region` and `avoid-region`.
   struct BreakBetween
       : OneOf<keywords::Auto, keywords::Avoid, keywords::AvoidColumn, keywords::AvoidPage, keywords::Column,

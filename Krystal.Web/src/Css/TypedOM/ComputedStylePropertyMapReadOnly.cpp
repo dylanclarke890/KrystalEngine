@@ -80,7 +80,7 @@ namespace krys::web
 
   size_t ComputedStylePropertyMapReadOnly::Size() const noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om/#dom-stylepropertymapreadonly-size
+    // @see https://drafts.css-houdini.org/css-typed-om/#dom-stylepropertymapreadonly-size
     auto element = ShareRefPtr(_element.get());
     if (!element)
     {
@@ -99,7 +99,7 @@ namespace krys::web
 
   auto ComputedStylePropertyMapReadOnly::Entries() const noexcept -> List<Entry>
   {
-    // https://drafts.css-houdini.org/css-typed-om/#the-stylepropertymap
+    // @see https://drafts.css-houdini.org/css-typed-om/#the-stylepropertymap
     List<Entry> entries;
     auto element = ShareRefPtr(_element.get());
     if (!element)

@@ -31,8 +31,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether the user agent may adjust an element's colours to save ink when printing.
-  // <'print-color-adjust'> = economy | exact
-  // https://drafts.csswg.org/css-color-adjust-1/#propdef-print-color-adjust
+  /// @see https://drafts.csswg.org/css-color-adjust-1/#propdef-print-color-adjust
   enum class PrintColorAdjust : bool
   {
     Economy,

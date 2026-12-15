@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'direction'> = ltr | rtl
-  // https://drafts.csswg.org/css-writing-modes-4/#propdef-direction
+  /// @grammar <'direction'> = ltr | rtl
+  /// @see https://drafts.csswg.org/css-writing-modes-4/#propdef-direction
   struct Direction : OneOf<keywords::Ltr, keywords::Rtl>
   {
     using OneOf::OneOf;

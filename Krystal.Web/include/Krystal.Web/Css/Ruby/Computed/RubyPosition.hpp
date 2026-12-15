@@ -6,8 +6,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Which side of its base a ruby annotation is on.
-  // <'ruby-position'> = over | under | inter-character
-  // https://drafts.csswg.org/css-ruby-1/#rubypos
+  /// @see https://drafts.csswg.org/css-ruby-1/#rubypos
   enum class RubyPosition : uint8
   {
     Over,

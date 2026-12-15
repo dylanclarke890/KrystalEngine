@@ -38,9 +38,8 @@ namespace krys::web::css::lerp
 namespace krys::web::css::computed
 {
   /// @brief `accent-color`'s and `caret-color`'s value.
-  // auto | <color>
-  // https://drafts.csswg.org/css-ui-4/#propdef-accent-color
-  // https://drafts.csswg.org/css-ui-4/#propdef-caret-color
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-accent-color
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-caret-color
   struct ColorOrAuto : ValueOrKeyword<computed::Color, keywords::Auto>
   {
     using Base::Base;

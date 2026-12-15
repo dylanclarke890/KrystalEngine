@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'ruby-align'> = start | center | space-between | space-around
-  // https://drafts.csswg.org/css-ruby-1/#propdef-ruby-align
+  /// @grammar <'ruby-align'> = start | center | space-between | space-around
+  /// @see https://drafts.csswg.org/css-ruby-1/#propdef-ruby-align
   struct RubyAlign : OneOf<keywords::Start, keywords::Center, keywords::SpaceBetween, keywords::SpaceAround>
   {
     using OneOf::OneOf;

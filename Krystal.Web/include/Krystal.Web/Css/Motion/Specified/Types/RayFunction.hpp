@@ -30,8 +30,8 @@
 
 namespace krys::web::css::specified
 {
-  // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
-  // https://drafts.csswg.org/motion-1/#ray-function
+  /// @grammar ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
+  /// @see https://drafts.csswg.org/motion-1/#ray-function
   struct RayFunction : Function<keywords::Ray, RayParameters>
   {
   };

@@ -349,7 +349,7 @@ namespace krys::web::css
 
     for (const auto &fontFamily : fontFeatureValuesRule.FontFamilies())
     {
-      // https://www.w3.org/TR/css-fonts-3/#font-family-casing
+      // @see https://www.w3.org/TR/css-fonts-3/#font-family-casing
       auto lowercased = text::ToASCIILower(fontFamily.View());
       if (auto existing = _featureValues.find(lowercased); existing != _featureValues.end())
       {
@@ -499,7 +499,7 @@ namespace krys::web::css
   RefPtr<FontFeatureValues>
     CSSFontSelector::LookupFontFeatureValues(const StringAtom &familyName) const noexcept
   {
-    // https://www.w3.org/TR/css-fonts-3/#font-family-casing
+    // @see https://www.w3.org/TR/css-fonts-3/#font-family-casing
     auto lowercased = text::ToASCIILower(familyName.View());
     auto iterator = _featureValues.find(lowercased);
     if (iterator == _featureValues.end())
@@ -512,7 +512,8 @@ namespace krys::web::css
 
   // Fonts with appropriate Unicode coverage and OpenType features are required for good math
   // rendering. These requirements as well as the up-to-date list of known math fonts to fulfill
-  // these requirements are listed on http://trac.webkit.org/wiki/MathML/Fonts.
+  // these requirements are listed on WebKit's wiki.
+  // @see http://trac.webkit.org/wiki/MathML/Fonts
   using MathFontList = Array<utf8_stringview, 19>;
 
   KRYS_NODISCARD static const MathFontList &GetMathFontList() noexcept
@@ -548,8 +549,8 @@ namespace krys::web::css
       u8"Minion Math",
       // The following fonts do not satisfy the requirements for good mathematical rendering.
       // These are pre-installed on Mac and iOS so we list them to provide minimal unicode-based
-      // mathematical rendering. For more explanation of fallback mechanisms and missing features see
-      // http://trac.webkit.org/wiki/MathML/Fonts#ObsoleteFontsandFallbackMechanisms.
+      // mathematical rendering. For more explanation of fallback mechanisms and missing features
+      // @see http://trac.webkit.org/wiki/MathML/Fonts#ObsoleteFontsandFallbackMechanisms.
       // STIX fonts have best unicode coverage so we put them first.
       u8"STIXGeneral",
       u8"STIXSizeOneSym",

@@ -34,8 +34,8 @@
 namespace krys::web::css::specified
 {
   /// @brief A `<ratio>`, e.g. `16 / 9`.
-  // <ratio> = <number [0,∞]> [ / <number [0,∞]> ]?
-  // https://drafts.csswg.org/css-values-4/#ratio-value
+  /// @grammar <ratio> = <number [0,∞]> [ / <number [0,∞]> ]?
+  /// @see https://drafts.csswg.org/css-values-4/#ratio-value
   struct Ratio
   {
     Number<NonNegative> Numerator;

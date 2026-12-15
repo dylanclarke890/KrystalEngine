@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'row-gap'> = normal | <length-percentage [0,∞]> | <line-width>
-  // https://drafts.csswg.org/css-gaps-1/#propdef-row-gap
+  /// @grammar <'row-gap'> = normal | <length-percentage [0,∞]> | <line-width>
+  /// @see https://drafts.csswg.org/css-gaps-1/#propdef-row-gap
   // FIXME: No <line-width> (thin, medium and thick).
   // FIXME: Support css-gaps-1's gap decorations: column-rule-color, -style and -width as lists with
   // repeat(), and the column-rule shorthand as <gap-rule-list> | <gap-auto-rule-list>; the row-rule-*

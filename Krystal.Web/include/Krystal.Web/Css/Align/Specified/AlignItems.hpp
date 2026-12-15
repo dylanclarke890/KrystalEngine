@@ -9,8 +9,8 @@
 namespace krys::web::css::specified
 {
   /// @brief The `align-self` of a box's children that don't set their own.
-  // <'align-items'> = normal | stretch | <baseline-position> | <overflow-position>? <self-position>
-  // https://drafts.csswg.org/css-align/#propdef-align-items
+  /// @grammar <'align-items'> = normal | stretch | <baseline-position> | <overflow-position>? <self-position>
+  /// @see https://drafts.csswg.org/css-align/#propdef-align-items
   struct AlignItems
       : OneOf<keywords::Normal, keywords::Stretch, BaselinePosition, PositionalAlignment<SelfPosition>>
   {

@@ -6,8 +6,8 @@
 namespace krys::web::css::specified
 {
   /// @brief The axes whose margins are trimmed.
-  // block || inline
-  // https://drafts.csswg.org/css-box-4/#propdef-margin-trim
+  /// @grammar block || inline
+  /// @see https://drafts.csswg.org/css-box-4/#propdef-margin-trim
   struct MarginTrimAxes : AnyOf<keywords::Block, keywords::Inline>
   {
     using AnyOf::AnyOf;

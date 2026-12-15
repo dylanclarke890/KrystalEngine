@@ -34,8 +34,8 @@
 namespace krys::web::css::specified
 {
   /// @brief drop-shadow()'s parameters, serialised color first.
-  // <color>? && [ <length>{2} <length [0,∞]>? ]
-  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-drop-shadow
+  /// @grammar <color>? && [ <length>{2} <length [0,∞]>? ]
+  /// @see https://drafts.csswg.org/filter-effects-1/#funcdef-filter-drop-shadow
   struct DropShadow : AllOf<Markable<specified::Color>, DropShadowLengths>
   {
     using AllOf::AllOf;

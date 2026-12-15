@@ -12,8 +12,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'scrollbar-gutter'> = auto | stable && both-edges?
-  // https://drafts.csswg.org/css-overflow-3/#propdef-scrollbar-gutter
+  /// @grammar <'scrollbar-gutter'> = auto | stable && both-edges?
+  /// @see https://drafts.csswg.org/css-overflow-3/#propdef-scrollbar-gutter
   struct ScrollbarGutter
       : OneOf<keywords::Auto, keywords::Stable, SpaceSeparated<Tuple<keywords::Stable, keywords::BothEdges>>>
   {

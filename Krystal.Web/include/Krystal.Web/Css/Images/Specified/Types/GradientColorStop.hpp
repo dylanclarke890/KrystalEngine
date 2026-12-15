@@ -56,16 +56,16 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool operator==(const GradientColorStop<C, P> &) const noexcept = default;
   };
 
-  // <angular-color-stop> | <angular-color-hint>
-  // https://drafts.csswg.org/css-images-4/#typedef-angular-color-stop-list
+  /// @grammar <angular-color-stop> | <angular-color-hint>
+  /// @see https://drafts.csswg.org/css-images-4/#typedef-angular-color-stop-list
   using GradientAngularColorStopColor = Markable<specified::Color>;
   using GradientAngularColorStopPosition = Maybe<AnglePercentage<>>;
   using GradientAngularColorStop =
     GradientColorStop<GradientAngularColorStopColor, GradientAngularColorStopPosition>;
   using GradientAngularColorStopList = GradientColorStopList<GradientAngularColorStop>;
 
-  // <linear-color-stop> | <linear-color-hint>
-  // https://drafts.csswg.org/css-images-4/#typedef-color-stop-list
+  /// @grammar <linear-color-stop> | <linear-color-hint>
+  /// @see https://drafts.csswg.org/css-images-4/#typedef-color-stop-list
   using GradientLinearColorStopColor = Markable<specified::Color>;
   using GradientLinearColorStopPosition = Maybe<LengthPercentage<>>;
   using GradientLinearColorStop =

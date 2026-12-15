@@ -5,8 +5,8 @@
 
 namespace krys::web::css
 {
-  // <radial-extent> = closest-corner | closest-side | farthest-corner | farthest-side
-  // https://drafts.csswg.org/css-images-3/#typedef-radial-extent
+  /// @grammar <radial-extent> = closest-corner | closest-side | farthest-corner | farthest-side
+  /// @see https://drafts.csswg.org/css-images-3/#typedef-radial-extent
   enum class RadialExtent : uint8
   {
     ClosestCorner,

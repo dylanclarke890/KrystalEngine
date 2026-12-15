@@ -42,10 +42,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'touch-action'> = auto | none | [ [ pan-x | pan-left | pan-right ] || [ pan-y | pan-up | pan-down ] ] |
-  // manipulation
   // FIXME: Currently implemented grammar is: auto | none | [ pan-x || pan-y || pinch-zoom ] | manipulation
-  // https://w3c.github.io/pointerevents/#the-touch-action-css-property
+  /// @see https://w3c.github.io/pointerevents/#the-touch-action-css-property
 
   enum class TouchActionValue : uint8
   {

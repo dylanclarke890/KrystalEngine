@@ -31,7 +31,7 @@
 
 namespace krys::web::css
 {
-  // https://drafts.csswg.org/css-borders-4/#corner-shape-interpolation
+  /// @see https://drafts.csswg.org/css-borders-4/#corner-shape-interpolation
   KRYS_NODISCARD static computed::Number<NonNegative>
     ConvertExponentToInterpolationValue(const computed::CornerShapeValue &cornerShape) noexcept
   {

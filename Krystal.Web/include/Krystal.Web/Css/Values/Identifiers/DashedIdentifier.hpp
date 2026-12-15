@@ -10,8 +10,8 @@
 
 namespace krys::web::css
 {
-  // <dashed-ident>
-  // https://drafts.csswg.org/css-values-4/#dashed-idents
+  /// @grammar <dashed-ident>
+  /// @see https://drafts.csswg.org/css-values-4/#dashed-idents
   /// @brief A custom identifier that starts with two dashes.
   struct DashedIdentifier : CustomIdentifier
   {

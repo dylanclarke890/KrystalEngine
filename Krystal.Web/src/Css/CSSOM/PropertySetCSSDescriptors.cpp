@@ -131,7 +131,7 @@ namespace krys::web
     _propertySet->SetProperty(property, value, CssParserContext(), css::IsImportant(important));
 
     // CSS DOM requires raising SyntaxError of parsing failed, but this is too dangerous for compatibility,
-    // see <http://bugs.webkit.org/show_bug.cgi?id=7296>.
+    // @see http://bugs.webkit.org/show_bug.cgi?id=7296
     DidMutate();
     return {};
   }

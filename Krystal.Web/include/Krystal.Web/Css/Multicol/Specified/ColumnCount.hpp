@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'column-count'> = auto | <integer [1,∞]>
-  // https://drafts.csswg.org/css-multicol-1/#propdef-column-count
+  /// @grammar <'column-count'> = auto | <integer [1,∞]>
+  /// @see https://drafts.csswg.org/css-multicol-1/#propdef-column-count
   struct ColumnCount : NumericVariant<Integer<Positive>, keywords::Auto>
   {
     using NumericVariant::NumericVariant;

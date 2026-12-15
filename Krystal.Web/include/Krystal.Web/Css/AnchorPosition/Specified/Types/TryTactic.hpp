@@ -16,8 +16,8 @@ namespace krys::web::css::specified
 {
   /// @brief The flips to try, each at most once, in the order given, which they're composed in.
   /// @note Not an `AnyOf`, which serialises its parts in the grammar's order: here the order is significant.
-  // <try-tactic> = flip-block || flip-inline || flip-start || flip-x || flip-y
-  // https://drafts.csswg.org/css-anchor-position-1/#typedef-position-try-fallbacks-try-tactic
+  /// @grammar <try-tactic> = flip-block || flip-inline || flip-start || flip-x || flip-y
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#typedef-position-try-fallbacks-try-tactic
   struct TryTactic
   {
     /// @brief The most flips there can be: each of them once.

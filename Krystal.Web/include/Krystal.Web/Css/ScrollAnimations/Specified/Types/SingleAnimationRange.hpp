@@ -7,9 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <single-animation-range-[start|end]> = normal | <length-percentage> | <timeline-range-name>
-  //                                        <length-percentage>?
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
+  /// @grammar <single-animation-range-[start|end]> = normal | <length-percentage> | <timeline-range-name> <length-percentage>?
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
   /// @brief What `animation-range-start` and `animation-range-end` take.
   struct SingleAnimationRange : OneOf<keywords::Normal, LengthPercentage<>, NamedAnimationRange>
   {

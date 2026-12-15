@@ -28,8 +28,8 @@
 
 namespace krys::web::css::specified
 {
-  // <transform-function>
-  // https://drafts.csswg.org/css-transforms-2/#typedef-transform-function
+  /// @grammar <transform-function>
+  /// @see https://drafts.csswg.org/css-transforms-2/#typedef-transform-function
   struct TransformFunction
       : OneOf<MatrixFunction, Matrix3DFunction, TranslateFunction, Translate3DFunction, TranslateXFunction,
               TranslateYFunction, TranslateZFunction, ScaleFunction, Scale3DFunction, ScaleXFunction,

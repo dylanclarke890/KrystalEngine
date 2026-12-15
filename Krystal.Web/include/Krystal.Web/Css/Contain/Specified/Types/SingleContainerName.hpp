@@ -6,8 +6,8 @@
 namespace krys::web::css::specified
 {
   /// @brief A container's name, in `container-name` and in `@container`.
-  // <custom-ident>, excluding none, and, not and or
-  // https://drafts.csswg.org/css-conditional-5/#propdef-container-name
+  /// @grammar <custom-ident>, excluding none, and, not and or
+  /// @see https://drafts.csswg.org/css-conditional-5/#propdef-container-name
   using SingleContainerName =
     CustomIdentifierExcluding<keywords::None, keywords::And, keywords::Or, keywords::Not>;
 }

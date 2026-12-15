@@ -8,8 +8,8 @@ namespace krys::web::css::specified
 {
   /// @brief A width or a height of a background, or `auto` for its image's own. `auto` is held as an empty
   /// length, so it takes no more room than a length.
-  // <length-percentage [0,∞]> | auto
-  // https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-size
+  /// @grammar <length-percentage [0,∞]> | auto
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-size
   struct BackgroundSizeLength : ValueOrKeyword<LengthPercentage<NonNegative>, keywords::Auto>
   {
     using ValueOrKeyword::ValueOrKeyword;

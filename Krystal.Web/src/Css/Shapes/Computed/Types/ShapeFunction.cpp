@@ -617,7 +617,7 @@ namespace krys::web::css
   KRYS_NODISCARD Maybe<computed::Shape> MakeShapeFromPath(const computed::Path &path) noexcept
   {
     // FIXME: Not clear how to convert a initial Move command to the Shape's "from" parameter.
-    // https://github.com/w3c/csswg-drafts/issues/10740
+    // @see https://github.com/w3c/csswg-drafts/issues/10740
 
     CommaSeparated<SmallList<computed::ShapeCommand, 0>>::Container shapeCommands;
     ShapeConversionPathConsumer converter(shapeCommands);

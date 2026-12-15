@@ -31,8 +31,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether fragmentation breaks are avoided inside a box, and of which kind.
-  // <'break-inside'> = auto | avoid | avoid-page | avoid-column | avoid-region
-  // https://drafts.csswg.org/css-break-3/#propdef-break-inside
+  /// @see https://drafts.csswg.org/css-break-3/#propdef-break-inside
   enum class BreakInside : uint8
   {
     Auto,

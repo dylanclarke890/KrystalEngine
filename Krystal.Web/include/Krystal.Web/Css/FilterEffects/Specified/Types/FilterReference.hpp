@@ -32,8 +32,8 @@
 namespace krys::web::css::specified
 {
   /// @brief A reference to a filter element.
-  // <url>
-  // https://drafts.csswg.org/filter-effects-1/#typedef-filter-url
+  /// @grammar <url>
+  /// @see https://drafts.csswg.org/filter-effects-1/#typedef-filter-url
   struct FilterReference
   {
     Url Url;

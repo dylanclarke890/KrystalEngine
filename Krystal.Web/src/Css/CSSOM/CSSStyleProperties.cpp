@@ -145,7 +145,7 @@ namespace krys::web
       if constexpr (Mode == PropertyLookupMode::ConvertUsingNoDashPrefix)
       {
         // Conversion is implementing the "IDL attribute to CSS property algorithm"
-        // from https://drafts.csswg.org/cssom/#idl-attribute-to-css-property.
+        // @see https://drafts.csswg.org/cssom/#idl-attribute-to-css-property
         for (auto c : attribute.View())
         {
           krys_debug_assert(text::IsASCII(c));
@@ -373,7 +373,7 @@ namespace krys::web
     if (changed)
     {
       // CSS DOM requires raising SyntaxError of parsing failed, but this is too dangerous for compatibility,
-      // see <http://bugs.webkit.org/show_bug.cgi?id=7296>.
+      // @see http://bugs.webkit.org/show_bug.cgi?id=7296
       mutationScope.EnqueueMutationRecord();
     }
     return {};

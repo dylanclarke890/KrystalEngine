@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether an element spans every column of its multi-column container.
-  // <'column-span'> = none | <integer [1,∞]> | all | auto
-  // https://drafts.csswg.org/css-multicol-1/#propdef-column-span
+  /// @see https://drafts.csswg.org/css-multicol-1/#propdef-column-span
   enum class ColumnSpan : bool
   {
     None,

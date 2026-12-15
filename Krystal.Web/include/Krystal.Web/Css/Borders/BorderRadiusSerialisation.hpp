@@ -52,7 +52,7 @@ namespace krys::web::css::traits
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
-      // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
+      // @grammar <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
       const Tuple horizontal {value.TopLeft()->Width(), value.TopRight()->Width(),
                               value.BottomRight()->Width(), value.BottomLeft()->Width()};
       const Tuple vertical {value.TopLeft()->Height(), value.TopRight()->Height(),

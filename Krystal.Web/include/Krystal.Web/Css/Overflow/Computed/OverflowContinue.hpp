@@ -32,8 +32,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether content after a region break continues in a following fragment or is discarded.
-  // <'continue'> = auto | discard
-  // https://drafts.csswg.org/css-overflow-4/#propdef-continue
+  /// @see https://drafts.csswg.org/css-overflow-4/#propdef-continue
   enum class OverflowContinue : bool
   {
     Auto,

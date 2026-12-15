@@ -8,9 +8,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'marker-start'> = none | <marker-ref>, and likewise marker-mid and marker-end
-  // <marker-ref> = <url>
-  // https://svgwg.org/svg2-draft/painting.html#VertexMarkerProperties
+  /// @grammar <'marker-start'> = none | <marker-ref>, and likewise marker-mid and marker-end
+  /// @grammar <marker-ref> = <url>
+  /// @see https://svgwg.org/svg2-draft/painting.html#VertexMarkerProperties
   struct SVGMarkerResource : OneOf<keywords::None, Url>
   {
     using OneOf::OneOf;

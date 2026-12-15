@@ -5,7 +5,7 @@
 
 namespace krys::web::css::specified
 {
-  // <numeric-figure-values> = [ lining-nums | oldstyle-nums ]
+  /// @grammar <numeric-figure-values> = [ lining-nums | oldstyle-nums ]
   struct NumericFigureValues : OneOf<keywords::LiningNums, keywords::OldstyleNums>
   {
     using OneOf::OneOf;

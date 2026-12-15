@@ -5,7 +5,7 @@
 
 namespace krys::web::css::specified
 {
-  // <single-transition-duration> = <time [0,∞]>
-  // https://drafts.csswg.org/css-transitions-1/#propdef-transition-duration
+  /// @grammar <single-transition-duration> = <time [0,∞]>
+  /// @see https://drafts.csswg.org/css-transitions-1/#propdef-transition-duration
   using SingleTransitionDuration = Time<NonNegative>;
 }

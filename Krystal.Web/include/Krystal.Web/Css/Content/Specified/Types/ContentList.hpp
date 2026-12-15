@@ -14,8 +14,8 @@
 namespace krys::web::css::specified
 {
   /// @brief Content's values and their alternative text.
-  // <content-list> [ / <alt-text> ]?
-  // https://drafts.csswg.org/css-content-3/#propdef-content
+  /// @grammar <content-list> [ / <alt-text> ]?
+  /// @see https://drafts.csswg.org/css-content-3/#propdef-content
   struct ContentList
   {
     SpaceSeparated<SmallList<ContentItem, 0>> Items;

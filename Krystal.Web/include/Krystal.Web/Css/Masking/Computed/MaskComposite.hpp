@@ -7,7 +7,6 @@ namespace krys::web::css::computed
 {
   /// @brief How a mask layer combines with the layers below it.
   /// @see https://drafts.csswg.org/css-masking-1/#the-mask-composite
-  // <compositing-operator> = add | subtract | intersect | exclude
   enum class MaskComposite : uint8
   {
     Add,

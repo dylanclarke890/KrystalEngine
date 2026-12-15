@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <attachment> = scroll | fixed | local
-  // https://drafts.csswg.org/css-backgrounds-4/#typedef-attachment
+  /// @grammar <attachment> = scroll | fixed | local
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#typedef-attachment
   struct BackgroundAttachment : OneOf<keywords::Scroll, keywords::Fixed, keywords::Local>
   {
     using OneOf::OneOf;

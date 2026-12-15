@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <integer> | infinite
-  // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-range
+  /// @grammar <integer> | infinite
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-range
   struct CounterStyleRangeBound : OneOf<keywords::Infinite, Integer<>>
   {
     using OneOf::OneOf;

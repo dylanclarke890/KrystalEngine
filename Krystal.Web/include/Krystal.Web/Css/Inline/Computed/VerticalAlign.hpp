@@ -31,13 +31,11 @@ namespace krys::web::css::computed
 {
   using VerticalAlignLength = computed::LengthPercentage<>;
 
-  // <'vertical-align'> = baseline | sub | super | top | text-top | middle | bottom | text-bottom |
-  // -webkit-baseline-middle | <length-percentage>
-  // https://www.w3.org/TR/CSS22/visudet.html#propdef-vertical-align
+  /// @see https://www.w3.org/TR/CSS22/visudet.html#propdef-vertical-align
 
   // FIXME: We implement the version of `vertical-align` from CSS 2. In CSS Inline 3, it has been changed to a
   // shorthand property with grammar `[ first | last] || <'alignment-baseline'> || <'baseline-shift'>`.
-  // https://drafts.csswg.org/css-inline/#propdef-vertical-align
+  /// @see https://drafts.csswg.org/css-inline/#propdef-vertical-align
 
   struct VerticalAlign
   {

@@ -33,10 +33,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'font-variant-alternates'> = normal | [ stylistic(<feature-value-name>) || historical-forms ||
-  // styleset(<feature-value-name>#) || character-variant(<feature-value-name>#) ||
-  // swash(<feature-value-name>) || ornaments(<feature-value-name>) || annotation(<feature-value-name>) ]
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-alternates
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-alternates
   struct FontVariantAlternates
   {
     using Platform = web::FontVariantAlternates;

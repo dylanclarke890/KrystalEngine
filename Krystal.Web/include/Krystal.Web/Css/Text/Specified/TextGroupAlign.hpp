@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-group-align'> = none | start | end | left | right | center
-  // https://drafts.csswg.org/css-text-4/#propdef-text-group-align
+  /// @grammar <'text-group-align'> = none | start | end | left | right | center
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-text-group-align
   struct TextGroupAlign : OneOf<keywords::None, keywords::Start, keywords::End, keywords::Left,
                                 keywords::Right, keywords::Center>
   {

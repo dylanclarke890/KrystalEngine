@@ -12,9 +12,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'translate'> = none | <length-percentage> [ <length-percentage> <length>? ]?
+  /// @grammar <'translate'> = none | <length-percentage> [ <length-percentage> <length>? ]?
   /// @brief In its shortest form: without trailing lengths known to be zero.
-  // https://drafts.csswg.org/css-transforms-2/#propdef-translate
+  /// @see https://drafts.csswg.org/css-transforms-2/#propdef-translate
   struct Translate : OneOf<keywords::None, LengthPercentage<>,
                            SpaceSeparated<Tuple<LengthPercentage<>, LengthPercentage<>>>,
                            SpaceSeparated<Tuple<LengthPercentage<>, LengthPercentage<>, Length<>>>>

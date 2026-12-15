@@ -33,8 +33,9 @@
 
 namespace krys::web::css::specified
 {
-  // <relative-control-point> = [<coordinate-pair> [from [start | end | origin]]?]
-  // Specified https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
+  /// @grammar <relative-control-point> = [<coordinate-pair> [from [start | end | origin]]?]
+  // Specified by a CSSWG resolution.
+  // @see https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
   struct RelativeControlPoint
   {
     using AnchorType = ControlPointAnchor;

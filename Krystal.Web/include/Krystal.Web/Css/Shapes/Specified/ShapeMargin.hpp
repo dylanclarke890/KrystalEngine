@@ -5,7 +5,7 @@
 
 namespace krys::web::css::specified
 {
-  // <'shape-margin'> = <length-percentage [0,∞]>
-  // https://drafts.csswg.org/css-shapes-1/#propdef-shape-margin
+  /// @grammar <'shape-margin'> = <length-percentage [0,∞]>
+  /// @see https://drafts.csswg.org/css-shapes-1/#propdef-shape-margin
   using ShapeMargin = LengthPercentage<NonNegative>;
 }

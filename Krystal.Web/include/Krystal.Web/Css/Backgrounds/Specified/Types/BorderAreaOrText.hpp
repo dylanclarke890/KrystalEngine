@@ -6,8 +6,8 @@
 namespace krys::web::css::specified
 {
   /// @brief `border-area`, `text`, or both.
-  // border-area || text
-  // https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-clip
+  /// @grammar border-area || text
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-clip
   struct BorderAreaOrText : AnyOf<keywords::BorderArea, keywords::Text>
   {
     using AnyOf::AnyOf;

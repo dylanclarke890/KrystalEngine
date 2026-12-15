@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'pad'> = <integer [0,∞]> && <symbol>
-  // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-pad
+  /// @grammar <'pad'> = <integer [0,∞]> && <symbol>
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-pad
   struct CounterStylePad : AllOf<Integer<NonNegative>, CounterStyleSymbol>
   {
     using AllOf::AllOf;

@@ -193,7 +193,8 @@ namespace krys::web::css::specified::calc
     bool operator==(const Symbol &) const noexcept = default;
   };
 
-  // Tree Counting Functions - https://drafts.csswg.org/css-values-5/#tree-counting
+  // Tree Counting Functions
+  // @see https://drafts.csswg.org/css-values-5/#tree-counting
   // NOTE: As these functions don't have any parameters, they are leaf nodes.
 
   struct SiblingCount
@@ -201,9 +202,9 @@ namespace krys::web::css::specified::calc
     constexpr static bool IsLeaf = true;
     constexpr static auto Id = KeywordId::SiblingCount;
 
-    // <sibling-count()> = sibling-count()
-    //     - INPUT: none
-    //     - OUTPUT: integer
+    /// @grammar <sibling-count()> = sibling-count()
+    // - INPUT: none
+    // - OUTPUT: integer
 
     bool operator==(const SiblingCount &) const noexcept = default;
   };
@@ -213,9 +214,9 @@ namespace krys::web::css::specified::calc
     constexpr static bool IsLeaf = true;
     constexpr static auto Id = KeywordId::SiblingIndex;
 
-    // <sibling-index()> = sibling-index()
-    //     - INPUT: none
-    //     - OUTPUT: integer
+    /// @grammar <sibling-index()> = sibling-index()
+    // - INPUT: none
+    // - OUTPUT: integer
 
     bool operator==(const SiblingIndex &) const noexcept = default;
   };
@@ -408,7 +409,8 @@ namespace krys::web::css::specified::calc
 
   // Math Functions
 
-  // Comparison Functions - https://drafts.csswg.org/css-values-4/#comp-func
+  // Comparison Functions
+  // @see https://drafts.csswg.org/css-values-4/#comp-func
   struct Min
   {
     constexpr static auto Op = Operator::Min;
@@ -416,9 +418,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Min;
 
-    // <min()>   = min( <calc-sum># )
-    //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-    //     - OUTPUT: consistent type
+    /// @grammar <min()> = min( <calc-sum># )
+    // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+    // - OUTPUT: consistent type
     constexpr static auto Input = AllowedTypes::Any;
     constexpr static auto Merge = MergePolicy::Consistent;
     constexpr static auto Output = OutputTransform::None;
@@ -441,9 +443,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Max;
 
-    // <max()>   = max( <calc-sum># )
-    //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-    //     - OUTPUT: consistent type
+    /// @grammar <max()> = max( <calc-sum># )
+    // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+    // - OUTPUT: consistent type
     constexpr static auto Input = AllowedTypes::Any;
     constexpr static auto Merge = MergePolicy::Consistent;
     constexpr static auto Output = OutputTransform::None;
@@ -466,9 +468,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Clamp;
 
-    // <clamp()> = clamp( [ <calc-sum> | none ], <calc-sum>, [ <calc-sum> | none ] )
-    //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-    //     - OUTPUT: consistent type
+    /// @grammar <clamp()> = clamp( [ <calc-sum> | none ], <calc-sum>, [ <calc-sum> | none ] )
+    // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+    // - OUTPUT: consistent type
     constexpr static auto Input = AllowedTypes::Any;
     constexpr static auto Merge = MergePolicy::Consistent;
     constexpr static auto Output = OutputTransform::None;
@@ -486,7 +488,8 @@ namespace krys::web::css::specified::calc
     bool operator==(const Clamp &) const noexcept = default;
   };
 
-  // Stepped Value Functions - https://drafts.csswg.org/css-values-4/#round-func
+  // Stepped Value Functions
+  // @see https://drafts.csswg.org/css-values-4/#round-func
   struct RoundNearest
   {
     constexpr static auto Op = Operator::RoundNearest;
@@ -494,18 +497,18 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Nearest;
 
-    // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
-    //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-    //     - OUTPUT: consistent type
+    /// @grammar <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
+    // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+    // - OUTPUT: consistent type
     constexpr static auto Input = AllowedTypes::Any;
     constexpr static auto Merge = MergePolicy::Consistent;
     constexpr static auto Output = OutputTransform::None;
 
     // -- and --
 
-    // <round()> = round( <rounding-strategy>?, <calc-sum> )
-    //     - INPUT: "consistent" <number>
-    //     - OUTPUT: consistent type
+    /// @grammar <round()> = round( <rounding-strategy>?, <calc-sum> )
+    // - INPUT: "consistent" <number>
+    // - OUTPUT: consistent type
 
     // NOTE: This is special cased in the code.
 
@@ -528,18 +531,18 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Up;
 
-    // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
-    //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-    //     - OUTPUT: consistent type
+    /// @grammar <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
+    // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+    // - OUTPUT: consistent type
     constexpr static auto Input = AllowedTypes::Any;
     constexpr static auto Merge = MergePolicy::Consistent;
     constexpr static auto Output = OutputTransform::None;
 
     // -- and --
 
-    // <round()> = round( <rounding-strategy>?, <calc-sum> )
-    //     - INPUT: "consistent" <number>
-    //     - OUTPUT: consistent type
+    /// @grammar <round()> = round( <rounding-strategy>?, <calc-sum> )
+    // - INPUT: "consistent" <number>
+    // - OUTPUT: consistent type
 
     // NOTE: This is special cased in the code.
 
@@ -562,18 +565,18 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Down;
 
-    // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
-    //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-    //     - OUTPUT: consistent type
+    /// @grammar <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
+    // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+    // - OUTPUT: consistent type
     constexpr static auto Input = AllowedTypes::Any;
     constexpr static auto Merge = MergePolicy::Consistent;
     constexpr static auto Output = OutputTransform::None;
 
     // -- and --
 
-    // <round()> = round( <rounding-strategy>?, <calc-sum> )
-    //     - INPUT: "consistent" <number>
-    //     - OUTPUT: consistent type
+    /// @grammar <round()> = round( <rounding-strategy>?, <calc-sum> )
+    // - INPUT: "consistent" <number>
+    // - OUTPUT: consistent type
 
     // NOTE: This is special cased in the code.
 
@@ -596,18 +599,18 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::ToZero;
 
-    // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
-    //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-    //     - OUTPUT: consistent type
+    /// @grammar <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum> )
+    // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+    // - OUTPUT: consistent type
     constexpr static auto Input = AllowedTypes::Any;
     constexpr static auto Merge = MergePolicy::Consistent;
     constexpr static auto Output = OutputTransform::None;
 
     // -- and --
 
-    // <round()> = round( <rounding-strategy>?, <calc-sum> )
-    //     - INPUT: "consistent" <number>
-    //     - OUTPUT: consistent type
+    /// @grammar <round()> = round( <rounding-strategy>?, <calc-sum> )
+    // - INPUT: "consistent" <number>
+    // - OUTPUT: consistent type
 
     // NOTE: This is special cased in the code.
 
@@ -630,9 +633,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Mod;
 
-    // <mod()>   = mod( <calc-sum>, <calc-sum> )
-    //     - INPUT: "same" <number>, <dimension>, or <percentage>
-    //     - OUTPUT: same type
+    /// @grammar <mod()> = mod( <calc-sum>, <calc-sum> )
+    // - INPUT: "same" <number>, <dimension>, or <percentage>
+    // - OUTPUT: same type
     constexpr static auto Input = AllowedTypes::Any;
     // FIXME: Spec says this should enforce same type, but tests indicate it should be consistent type.
     constexpr static auto Merge = MergePolicy::Consistent;
@@ -657,9 +660,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Rem;
 
-    // <rem()>   = rem( <calc-sum>, <calc-sum> )
-    //     - INPUT: "same" <number>, <dimension>, or <percentage>
-    //     - OUTPUT: same type
+    /// @grammar <rem()> = rem( <calc-sum>, <calc-sum> )
+    // - INPUT: "same" <number>, <dimension>, or <percentage>
+    // - OUTPUT: same type
     constexpr static auto Input = AllowedTypes::Any;
     // FIXME: Spec says this should enforce same type, but tests indicate it should be consistent type.
     constexpr static auto Merge = MergePolicy::Consistent;
@@ -677,7 +680,8 @@ namespace krys::web::css::specified::calc
     bool operator==(const Rem &) const noexcept = default;
   };
 
-  // Trigonometric Functions - https://drafts.csswg.org/css-values-4/#trig-funcs
+  // Trigonometric Functions
+  // @see https://drafts.csswg.org/css-values-4/#trig-funcs
   struct Sin
   {
     constexpr static auto Op = Operator::Sin;
@@ -685,9 +689,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Sin;
 
-    // <sin()>   = sin( <calc-sum> )
-    //     - INPUT: <number> or <angle>
-    //     - OUTPUT: <number> "made consistent"
+    /// @grammar <sin()> = sin( <calc-sum> )
+    // - INPUT: <number> or <angle>
+    // - OUTPUT: <number> "made consistent"
     constexpr static auto Input = AllowedTypes::NumberOrAngle;
     constexpr static auto Output = OutputTransform::NumberMadeConsistent;
 
@@ -709,9 +713,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Cos;
 
-    // <cos()>   = cos( <calc-sum> )
-    //     - INPUT: <number> or <angle>
-    //     - OUTPUT: <number> "made consistent"
+    /// @grammar <cos()> = cos( <calc-sum> )
+    // - INPUT: <number> or <angle>
+    // - OUTPUT: <number> "made consistent"
     constexpr static auto Input = AllowedTypes::NumberOrAngle;
     constexpr static auto Output = OutputTransform::NumberMadeConsistent;
 
@@ -733,9 +737,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Tan;
 
-    // <tan()>   = tan( <calc-sum> )
-    //     - INPUT: <number> or <angle>
-    //     - OUTPUT: <number> "made consistent"
+    /// @grammar <tan()> = tan( <calc-sum> )
+    // - INPUT: <number> or <angle>
+    // - OUTPUT: <number> "made consistent"
     constexpr static auto Input = AllowedTypes::NumberOrAngle;
     constexpr static auto Output = OutputTransform::NumberMadeConsistent;
 
@@ -757,9 +761,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Asin;
 
-    // <asin()>  = asin( <calc-sum> )
-    //     - INPUT: <number>
-    //     - OUTPUT: <angle> "made consistent"
+    /// @grammar <asin()> = asin( <calc-sum> )
+    // - INPUT: <number>
+    // - OUTPUT: <angle> "made consistent"
     constexpr static auto Input = AllowedTypes::Number;
     constexpr static auto Output = OutputTransform::AngleMadeConsistent;
 
@@ -781,9 +785,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Acos;
 
-    // <acos()>  = acos( <calc-sum> )
-    //     - INPUT: <number>
-    //     - OUTPUT: <angle> "made consistent"
+    /// @grammar <acos()> = acos( <calc-sum> )
+    // - INPUT: <number>
+    // - OUTPUT: <angle> "made consistent"
     constexpr static auto Input = AllowedTypes::Number;
     constexpr static auto Output = OutputTransform::AngleMadeConsistent;
 
@@ -805,9 +809,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Atan;
 
-    // <atan()>  = atan( <calc-sum> )
-    //     - INPUT: <number>
-    //     - OUTPUT: <angle> "made consistent"
+    /// @grammar <atan()> = atan( <calc-sum> )
+    // - INPUT: <number>
+    // - OUTPUT: <angle> "made consistent"
     constexpr static auto Input = AllowedTypes::Number;
     constexpr static auto Output = OutputTransform::AngleMadeConsistent;
 
@@ -829,9 +833,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Atan2;
 
-    // <atan2()> = atan2( <calc-sum>, <calc-sum> )
-    //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-    //     - OUTPUT: <angle> "made consistent"
+    /// @grammar <atan2()> = atan2( <calc-sum>, <calc-sum> )
+    // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+    // - OUTPUT: <angle> "made consistent"
     constexpr static auto Input = AllowedTypes::Any;
     constexpr static auto Merge = MergePolicy::Consistent;
     constexpr static auto Output = OutputTransform::AngleMadeConsistent;
@@ -848,7 +852,8 @@ namespace krys::web::css::specified::calc
     bool operator==(const Atan2 &) const noexcept = default;
   };
 
-  // Exponential Functions - https://drafts.csswg.org/css-values-4/#exponent-funcs
+  // Exponential Functions
+  // @see https://drafts.csswg.org/css-values-4/#exponent-funcs
   struct Pow
   {
     constexpr static auto Op = Operator::Pow;
@@ -856,9 +861,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Pow;
 
-    // <pow()>   = pow( <calc-sum>, <calc-sum> )
-    //     - INPUT: "consistent" <number>
-    //     - OUTPUT: consistent type
+    /// @grammar <pow()> = pow( <calc-sum>, <calc-sum> )
+    // - INPUT: "consistent" <number>
+    // - OUTPUT: consistent type
     constexpr static auto Input = AllowedTypes::Number;
     constexpr static auto Merge = MergePolicy::Consistent;
     constexpr static auto Output = OutputTransform::None;
@@ -882,9 +887,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Sqrt;
 
-    // <sqrt()>  = sqrt( <calc-sum> )
-    //     - INPUT: <number>
-    //     - OUTPUT: <number> "made consistent"
+    /// @grammar <sqrt()> = sqrt( <calc-sum> )
+    // - INPUT: <number>
+    // - OUTPUT: <number> "made consistent"
     constexpr static auto Input = AllowedTypes::Number;
     constexpr static auto Output = OutputTransform::NumberMadeConsistent;
 
@@ -906,9 +911,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Hypot;
 
-    // <hypot()> = hypot( <calc-sum># )
-    //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-    //     - OUTPUT: consistent type
+    /// @grammar <hypot()> = hypot( <calc-sum># )
+    // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+    // - OUTPUT: consistent type
     constexpr static auto Input = AllowedTypes::Any;
     constexpr static auto Merge = MergePolicy::Consistent;
     constexpr static auto Output = OutputTransform::None;
@@ -931,9 +936,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Log;
 
-    // <log()>   = log( <calc-sum>, <calc-sum>? )
-    //     - INPUT: <number>
-    //     - OUTPUT: <number> "made consistent"
+    /// @grammar <log()> = log( <calc-sum>, <calc-sum>? )
+    // - INPUT: <number>
+    // - OUTPUT: <number> "made consistent"
     constexpr static auto Input = AllowedTypes::Number;
     constexpr static auto Merge = MergePolicy::Consistent;
     constexpr static auto Output = OutputTransform::NumberMadeConsistent;
@@ -957,9 +962,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Exp;
 
-    // <exp()>   = exp( <calc-sum> )
-    //     - INPUT: <number>
-    //     - OUTPUT: <number> "made consistent"
+    /// @grammar <exp()> = exp( <calc-sum> )
+    // - INPUT: <number>
+    // - OUTPUT: <number> "made consistent"
     constexpr static auto Input = AllowedTypes::Number;
     constexpr static auto Output = OutputTransform::NumberMadeConsistent;
 
@@ -974,7 +979,8 @@ namespace krys::web::css::specified::calc
     bool operator==(const Exp &) const noexcept = default;
   };
 
-  // Sign-Related Functions - https://drafts.csswg.org/css-values-4/#sign-funcs
+  // Sign-Related Functions
+  // @see https://drafts.csswg.org/css-values-4/#sign-funcs
   struct Abs
   {
     constexpr static auto Op = Operator::Abs;
@@ -982,9 +988,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Abs;
 
-    // <abs()>   = abs( <calc-sum> )
-    //     - INPUT: any
-    //     - OUTPUT: input type
+    /// @grammar <abs()> = abs( <calc-sum> )
+    // - INPUT: any
+    // - OUTPUT: input type
     constexpr static auto Input = AllowedTypes::Any;
     constexpr static auto Output = OutputTransform::None;
 
@@ -1006,9 +1012,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Sign;
 
-    // <sign()>  = sign( <calc-sum> )
-    //     - INPUT: any
-    //     - OUTPUT: <number> "made consistent"
+    /// @grammar <sign()> = sign( <calc-sum> )
+    // - INPUT: any
+    // - OUTPUT: <number> "made consistent"
     constexpr static auto Input = AllowedTypes::Any;
     constexpr static auto Output = OutputTransform::NumberMadeConsistent;
 
@@ -1023,7 +1029,8 @@ namespace krys::web::css::specified::calc
     bool operator==(const Sign &) const noexcept = default;
   };
 
-  // Random Function - https://drafts.csswg.org/css-values-5/#random
+  // Random Function
+  // @see https://drafts.csswg.org/css-values-5/#random
   struct Random
   {
     constexpr static auto Op = Operator::Random;
@@ -1031,7 +1038,7 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Random;
 
-    // <random-value-sharing> = [ [ auto | <dashed-ident> ] || element-shared ] | fixed <number [0,1]>
+    /// @grammar <random-value-sharing> = [ [ auto | <dashed-ident> ] || element-shared ] | fixed <number [0,1]>
     struct SharingOptions
     {
       struct Auto
@@ -1057,9 +1064,9 @@ namespace krys::web::css::specified::calc
 
     using SharingType = Variant<SharingOptions, SharingFixed>;
 
-    // <random()> = random( <random-value-sharing>? , <calc-sum>, <calc-sum>, <calc-sum>? )
-    //     - INPUT: "same" <number>, <dimension>, or <percentage>
-    //     - OUTPUT: same type
+    /// @grammar <random()> = random( <random-value-sharing>? , <calc-sum>, <calc-sum>, <calc-sum>? )
+    // - INPUT: "same" <number>, <dimension>, or <percentage>
+    // - OUTPUT: same type
     constexpr static auto Input = AllowedTypes::Any;
     constexpr static auto Merge = MergePolicy::Same;
     constexpr static auto Output = OutputTransform::None;
@@ -1078,7 +1085,8 @@ namespace krys::web::css::specified::calc
     bool operator==(const Random &) const noexcept = default;
   };
 
-  // Progress-Related Functions - https://drafts.csswg.org/css-values-5/#progress
+  // Progress-Related Functions
+  // @see https://drafts.csswg.org/css-values-5/#progress
   struct Progress
   {
     constexpr static auto Op = Operator::Progress;
@@ -1086,9 +1094,9 @@ namespace krys::web::css::specified::calc
 
     constexpr static auto Id = KeywordId::Progress;
 
-    // <progress()> = progress( <calc-sum>, <calc-sum>, <calc-sum> )
-    //     - INPUT: "consistent" <number>, <dimension>, or <percentage>
-    //     - OUTPUT: <number> "made consistent"
+    /// @grammar <progress()> = progress( <calc-sum>, <calc-sum>, <calc-sum> )
+    // - INPUT: "consistent" <number>, <dimension>, or <percentage>
+    // - OUTPUT: <number> "made consistent"
     constexpr static auto Input = AllowedTypes::Any;
     constexpr static auto Merge = MergePolicy::Consistent;
     constexpr static auto Output = OutputTransform::NumberMadeConsistent;
@@ -1106,12 +1114,12 @@ namespace krys::web::css::specified::calc
     bool operator==(const Progress &) const noexcept = default;
   };
 
-  // Anchor Positioning Related Functions - https://drafts.csswg.org/css-anchor-position-1/
+  // Anchor Positioning Related Functions
+  // @see https://drafts.csswg.org/css-anchor-position-1/
 
   struct AnchorSide
   {
-    // <anchor-side> = inside | outside | top | left | right | bottom | start | end | self-start | self-end
-    // | <percentage> | center
+    /// @grammar <anchor-side> = inside | outside | top | left | right | bottom | start | end | self-start | self-end | <percentage> | center
     Variant<KeywordId, Child> Value;
 
     AnchorSide(KeywordId) noexcept;
@@ -1127,7 +1135,7 @@ namespace krys::web::css::specified::calc
   {
     constexpr static auto Id = KeywordId::Anchor;
 
-    // anchor() = anchor( <anchor-name>? && <anchor-side>, <length-percentage>? )
+    /// @grammar anchor() = anchor( <anchor-name>? && <anchor-side>, <length-percentage>? )
 
     // Can't use computed::ScopedName here, since the scope ordinal is not available at
     // parsing time.
@@ -1149,9 +1157,9 @@ namespace krys::web::css::specified::calc
   {
     constexpr static auto Id = KeywordId::AnchorSize;
 
-    // anchor-size() = anchor-size( [ <anchor-name> || <anchor-size> ]? , <length-percentage>? )
-    // <anchor-name> = <dashed-ident>
-    // <anchor-size> = width | height | block | inline | self-block | self-inline
+    /// @grammar anchor-size() = anchor-size( [ <anchor-name> || <anchor-size> ]? , <length-percentage>? )
+    /// @grammar <anchor-name> = <dashed-ident>
+    /// @grammar <anchor-size> = width | height | block | inline | self-block | self-inline
 
     // Can't use computed::ScopedName here, since the scope ordinal is not available at
     // parsing time.

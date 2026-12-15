@@ -37,8 +37,8 @@ namespace krys::web
 
 namespace krys::web::css::specified
 {
-  // <cross-origin-modifier> = cross-origin( anonymous | use-credentials )
-  // https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-cross-origin-modifier
+  /// @grammar <cross-origin-modifier> = cross-origin( anonymous | use-credentials )
+  /// @see https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-cross-origin-modifier
   struct UrlCrossOriginParameters : OneOf<keywords::Anonymous, keywords::UseCredentials>
   {
     using OneOf::OneOf;
@@ -48,17 +48,16 @@ namespace krys::web::css::specified
   {
   };
 
-  // <integrity-modifier> = integrity( <string> )
-  // https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-integrity-modifier
+  /// @grammar <integrity-modifier> = integrity( <string> )
+  /// @see https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-integrity-modifier
   using UrlIntegrityParameters = CSSOMString;
 
   struct UrlIntegrityFunction : Function<keywords::Integrity, UrlIntegrityParameters>
   {
   };
 
-  // <referrer-policy-modifier> = referrer-policy( no-referrer | no-referrer-when-downgrade | same-origin |
-  // origin | strict-origin | origin-when-cross-origin | strict-origin-when-cross-origin | unsafe-url )
-  // https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-referrer-policy-modifier
+  /// @grammar <referrer-policy-modifier> = referrer-policy( no-referrer | no-referrer-when-downgrade | same-origin | origin | strict-origin | origin-when-cross-origin | strict-origin-when-cross-origin | unsafe-url )
+  /// @see https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-referrer-policy-modifier
   using UrlReferrerPolicyParameters =
     Variant<keywords::NoReferrer, keywords::NoReferrerWhenDowngrade, keywords::SameOrigin, keywords::Origin,
             keywords::StrictOrigin, keywords::OriginWhenCrossOrigin, keywords::StrictOriginWhenCrossOrigin,
@@ -69,8 +68,8 @@ namespace krys::web::css::specified
   };
 
   /// @brief The request modifiers of a `<url>`, each at most once.
-  // https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier
-  // <request-url-modifier> = <cross-origin-modifier> | <integrity-modifier> | <referrer-policy-modifier>
+  /// @see https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier
+  /// @grammar <request-url-modifier> = <cross-origin-modifier> | <integrity-modifier> | <referrer-policy-modifier>
   struct UrlModifiers : AnyOf<UrlCrossOriginFunction, UrlIntegrityFunction, UrlReferrerPolicyFunction>
   {
     using AnyOf::AnyOf;

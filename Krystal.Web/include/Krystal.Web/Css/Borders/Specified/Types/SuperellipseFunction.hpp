@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // superellipse( <number [0,∞]> | infinity )
-  // https://drafts.csswg.org/css-borders-4/#funcdef-superellipse
+  /// @grammar superellipse( <number [0,∞]> | infinity )
+  /// @see https://drafts.csswg.org/css-borders-4/#funcdef-superellipse
   // FIXME: The spec takes any <number> and -infinity too.
   struct SuperellipseFunction
       : Function<keywords::Superellipse, NumericVariant<Number<NonNegative>, keywords::Infinity>>

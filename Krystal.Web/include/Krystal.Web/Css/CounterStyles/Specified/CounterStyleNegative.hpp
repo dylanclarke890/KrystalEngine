@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'negative'> = <symbol> <symbol>?
-  // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-negative
+  /// @grammar <'negative'> = <symbol> <symbol>?
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-negative
   struct CounterStyleNegative : Sequence<CounterStyleSymbol, Maybe<CounterStyleSymbol>>
   {
     using Sequence::Sequence;

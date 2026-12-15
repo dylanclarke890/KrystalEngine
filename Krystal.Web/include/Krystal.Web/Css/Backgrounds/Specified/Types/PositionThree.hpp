@@ -35,12 +35,8 @@
 namespace krys::web::css::specified
 {
   /// @brief An edge and the offset from it on one axis, and a keyword on the other, such as `left 10px top`.
-  // <position-three> = [
-  //   [ left | center | right ] && [ [ top | bottom ] <length-percentage> ]
-  // |
-  //   [ [ left | right ] <length-percentage> ] && [ top | center | bottom ]
-  // ]
-  // https://drafts.csswg.org/css-backgrounds-4/#typedef-position-three
+  /// @grammar <position-three> = [ [ left | center | right ] && [ [ top | bottom ] <length-percentage> ] | [ [ left | right ] <length-percentage> ] && [ top | center | bottom ] ]
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#typedef-position-three
   // FIXME: The spec's <position-three> doesn't take x-start, x-end, y-start or y-end; ours does, as the other
   // forms of <position> do.
   struct PositionThree

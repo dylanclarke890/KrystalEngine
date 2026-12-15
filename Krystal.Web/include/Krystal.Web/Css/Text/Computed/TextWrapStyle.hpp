@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief How lines are chosen where they may wrap.
-  // <'text-wrap-style'> = auto | balance | stable | pretty | avoid-orphans
-  // https://drafts.csswg.org/css-text-4/#propdef-text-wrap-style
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-text-wrap-style
   enum class TextWrapStyle : uint8
   {
     Auto,

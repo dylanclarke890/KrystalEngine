@@ -44,9 +44,8 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <'font-weight'> = normal | bold | bolder | lighter | <number [1,1000]>
   // NOTE: Computed value is always resolved to a <number [1,1000]>.
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-weight
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-weight
   struct FontWeight
   {
     using Number = computed::Number<NumericRange {1, 1'000}>;

@@ -12,9 +12,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'vertical-align'> = baseline | sub | super | top | text-top | middle | bottom | text-bottom |
-  //                      <length-percentage>
-  // https://drafts.csswg.org/css2/#propdef-vertical-align
+  /// @grammar <'vertical-align'> = baseline | sub | super | top | text-top | middle | bottom | text-bottom | <length-percentage>
+  /// @see https://drafts.csswg.org/css2/#propdef-vertical-align
   // FIXME: Make it css-inline-3's shorthand, `[ first | last ] || <'alignment-baseline'> ||
   // <'baseline-shift'>`, with baseline-source, `auto | first | last`. `-internal-baseline-middle` is the user
   // agent sheet's only.

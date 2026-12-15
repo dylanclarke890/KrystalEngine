@@ -39,8 +39,8 @@
 
 namespace krys::web::css::specified
 {
-  // <inset()> = inset( <length-percentage>{1,4} [ round <'border-radius'> ]? )
-  // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-inset
+  /// @grammar <inset()> = inset( <length-percentage>{1,4} [ round <'border-radius'> ]? )
+  /// @see https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-inset
   struct Inset
   {
     using InsetsType = SpaceSeparated<Coalescing<RectEdges<LengthPercentage<>>>>;

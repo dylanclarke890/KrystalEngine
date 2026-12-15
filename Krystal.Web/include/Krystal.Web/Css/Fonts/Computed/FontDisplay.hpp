@@ -6,7 +6,7 @@
 namespace krys::web::css::computed
 {
   /// @brief How a `@font-face`'s font is shown while it loads.
-  // https://drafts.csswg.org/css-fonts-4/#font-display-desc
+  /// @see https://drafts.csswg.org/css-fonts-4/#font-display-desc
   enum class FontDisplay : uint8
   {
     Auto,

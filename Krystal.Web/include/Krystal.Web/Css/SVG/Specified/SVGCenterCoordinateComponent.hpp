@@ -4,8 +4,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'cx'/'cy'> = <length-percentage>
-  // https://svgwg.org/svg2-draft/geometry.html#CX
-  // https://svgwg.org/svg2-draft/geometry.html#CY
+  /// @grammar <'cx'/'cy'> = <length-percentage>
+  /// @see https://svgwg.org/svg2-draft/geometry.html#CX
+  /// @see https://svgwg.org/svg2-draft/geometry.html#CY
   using SVGCenterCoordinateComponent = LengthPercentage<>;
 }

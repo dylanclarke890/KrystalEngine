@@ -32,8 +32,8 @@
 namespace krys::web::css::specified
 {
   /// @brief An edge and the offset from it, such as `top 10px`: the vertical half of `<position-four>`.
-  // [ top | bottom | y-start | y-end ] <length-percentage>
-  // https://drafts.csswg.org/css-values-5/#typedef-position-four
+  /// @grammar [ top | bottom | y-start | y-end ] <length-percentage>
+  /// @see https://drafts.csswg.org/css-values-5/#typedef-position-four
   struct FourComponentPositionVertical
       : Sequence<OneOf<keywords::Top, keywords::Bottom, keywords::YStart, keywords::YEnd>, LengthPercentage<>>
   {

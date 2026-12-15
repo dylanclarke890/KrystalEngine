@@ -30,8 +30,8 @@
 
 namespace krys::web::css::specified
 {
-  // sepia() = sepia( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
-  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-sepia
+  /// @grammar sepia() = sepia( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
+  /// @see https://drafts.csswg.org/filter-effects-1/#funcdef-filter-sepia
   struct SepiaFunction
       : Function<keywords::Sepia,
                  Markable<NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper>>>

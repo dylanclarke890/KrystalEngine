@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <masking-mode> = alpha | luminance | match-source
-  // https://drafts.csswg.org/css-masking-1/#typedef-masking-mode
+  /// @grammar <masking-mode> = alpha | luminance | match-source
+  /// @see https://drafts.csswg.org/css-masking-1/#typedef-masking-mode
   struct MaskMode : OneOf<keywords::Alpha, keywords::Luminance, keywords::MatchSource>
   {
     using OneOf::OneOf;

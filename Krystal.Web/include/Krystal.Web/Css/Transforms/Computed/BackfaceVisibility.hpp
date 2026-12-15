@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether an element is visible when it faces away from the viewer.
-  // <'backface-visibility'> = visible | hidden
-  // https://drafts.csswg.org/css-transforms-2/#propdef-backface-visibility
+  /// @see https://drafts.csswg.org/css-transforms-2/#propdef-backface-visibility
   enum class BackfaceVisibility : uint8
   {
     Visible,

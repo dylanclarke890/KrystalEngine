@@ -9,9 +9,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'content'> = normal | none | [ <content-replacement> | <content-list> ] [ / <alt-text> ]?
-  // <content-replacement> = <image>
-  // https://drafts.csswg.org/css-content-3/#propdef-content
+  /// @grammar <'content'> = normal | none | [ <content-replacement> | <content-list> ] [ / <alt-text> ]?
+  /// @grammar <content-replacement> = <image>
+  /// @see https://drafts.csswg.org/css-content-3/#propdef-content
   // FIXME: Support css-content-3's string-set, bookmark-level, bookmark-label and bookmark-state.
   struct Content : OneOf<keywords::Normal, keywords::None, ContentList>
   {

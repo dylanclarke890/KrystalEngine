@@ -8,8 +8,8 @@
 
 namespace krys::web::css::specified
 {
-  // [ <integer> | infinite ]{2}
-  // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-range
+  /// @grammar [ <integer> | infinite ]{2}
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-range
   struct CounterStyleRange : Pair<CounterStyleRangeBound>
   {
     using Pair::Pair;

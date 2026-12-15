@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'caption-side'> = top | bottom
-  // https://drafts.csswg.org/css-tables-3/#propdef-caption-side
+  /// @grammar <'caption-side'> = top | bottom
+  /// @see https://drafts.csswg.org/css-tables-3/#propdef-caption-side
   struct CaptionSide : OneOf<keywords::Top, keywords::Bottom>
   {
     using OneOf::OneOf;

@@ -5,8 +5,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether an empty cell draws its borders and background, when the table's borders are separate.
-  // <'empty-cells'> = show | hide
-  // https://drafts.csswg.org/css-tables-3/#propdef-empty-cells
+  /// @see https://drafts.csswg.org/css-tables-3/#propdef-empty-cells
   enum class EmptyCells : bool
   {
     Show,

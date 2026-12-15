@@ -57,9 +57,8 @@ namespace krys::web::css::specified
   struct RelativeColor;
 
   /// @brief A specified CSS `<color>`.
-  // <color> = <color-base> | currentColor | <system-color> | <contrast-color()> | <device-cmyk()> |
-  //           <light-dark-color>
-  // https://drafts.csswg.org/css-color-5/#typedef-color
+  /// @grammar <color> = <color-base> | currentColor | <system-color> | <contrast-color()> | <device-cmyk()> | <light-dark-color>
+  /// @see https://drafts.csswg.org/css-color-5/#typedef-color
   // FIXME: Take device-cmyk(), alpha(), and color() with a custom color space (and @color-profile); and
   // css-color-hdr-1's ictcp(), jzazbz(), jzczhz(), hdr-color(), and rec2100-pq, rec2100-hlg and
   // rec2100-linear in color().

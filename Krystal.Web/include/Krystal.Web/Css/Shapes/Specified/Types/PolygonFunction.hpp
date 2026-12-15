@@ -39,8 +39,8 @@
 
 namespace krys::web::css::specified
 {
-  // <polygon()> = polygon( <'fill-rule'>? [ round <length> ]? , [<length-percentage> <length-percentage>]# )
-  // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-polygon
+  /// @grammar <polygon()> = polygon( <'fill-rule'>? [ round <length> ]? , [<length-percentage> <length-percentage>]# )
+  /// @see https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-polygon
   // FIXME: Add support the "round" clause.
   struct Polygon
   {

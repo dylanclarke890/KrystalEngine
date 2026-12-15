@@ -38,8 +38,8 @@
 
 namespace krys::web::css::specified
 {
-  // <xywh()> = xywh( <length-percentage>{2} <length-percentage [0,∞]>{2} [ round <'border-radius'> ]? )
-  // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-xywh
+  /// @grammar <xywh()> = xywh( <length-percentage>{2} <length-percentage [0,∞]>{2} [ round <'border-radius'> ]? )
+  /// @see https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-xywh
   struct Xywh
   {
     using LocationType = SpaceSeparated<XAndY<LengthPercentage<>>>;

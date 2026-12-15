@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'transform'> = none | <transform-list>
-  // https://drafts.csswg.org/css-transforms-1/#propdef-transform
+  /// @grammar <'transform'> = none | <transform-list>
+  /// @see https://drafts.csswg.org/css-transforms-1/#propdef-transform
   struct Transform : OneOf<keywords::None, TransformList>
   {
     using OneOf::OneOf;

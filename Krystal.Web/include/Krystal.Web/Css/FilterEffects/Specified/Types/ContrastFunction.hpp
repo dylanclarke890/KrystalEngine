@@ -30,8 +30,8 @@
 
 namespace krys::web::css::specified
 {
-  // contrast() = contrast( [ <number [0,∞]> | <percentage [0,∞]> ]? )
-  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-contrast
+  /// @grammar contrast() = contrast( [ <number [0,∞]> | <percentage [0,∞]> ]? )
+  /// @see https://drafts.csswg.org/filter-effects-1/#funcdef-filter-contrast
   struct ContrastFunction : Function<keywords::Contrast, Markable<NumberOrPercentage<NonNegative>>>
   {
   };

@@ -34,8 +34,7 @@ namespace krys::web::css::computed
 
 namespace krys::web::css::computed
 {
-  // <'flex-basis'> = content | <‘width’>
-  // https://drafts.csswg.org/css-flexbox/#propdef-flex-basis
+  /// @see https://drafts.csswg.org/css-flexbox/#propdef-flex-basis
   struct FlexBasis : computed::LengthPercentageOrKeyword<NonNegative, keywords::Content, keywords::Auto,
                                                          keywords::MinContent, keywords::MaxContent,
                                                          keywords::FitContent, keywords::Stretch>

@@ -6,7 +6,7 @@
 
 namespace krys::web::css::specified
 {
-  // <'font-family'> = [ <font-family-name> | <generic-family> ]#
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-family
+  /// @grammar <'font-family'> = [ <font-family-name> | <generic-family> ]#
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-family
   using FontFamily = CommaSeparated<SmallList<SingleFontFamily, 0>>;
 }

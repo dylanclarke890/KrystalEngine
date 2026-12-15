@@ -32,7 +32,7 @@
 
 namespace krys::web::css::computed
 {
-  // https://drafts.csswg.org/css-anchor-position-1/#position-try-order-property
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#position-try-order-property
   enum class PositionTryOrder : uint8
   {
     Normal,

@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief The positioning scheme a box is laid out with.
-  // <'position'> = static | relative | absolute | sticky | fixed
-  // https://drafts.csswg.org/css-position-3/#propdef-position
+  /// @see https://drafts.csswg.org/css-position-3/#propdef-position
   enum class PositionType : uint8
   {
     Static = 0,

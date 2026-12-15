@@ -6,8 +6,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Which sides of a box earlier floats may not be next to.
-  // <'clear'> = none | left | right | inline-start | inline-end | both
-  // https://www.w3.org/TR/CSS22/visuren.html#propdef-clear
+  /// @see https://www.w3.org/TR/CSS22/visuren.html#propdef-clear
   enum class Clear : uint8
   {
     None,

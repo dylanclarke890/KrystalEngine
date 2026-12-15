@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // cross-fade() = cross-fade( <cf-image># )
-  // https://drafts.csswg.org/css-images-4/#funcdef-cross-fade
+  /// @grammar cross-fade() = cross-fade( <cf-image># )
+  /// @see https://drafts.csswg.org/css-images-4/#funcdef-cross-fade
   struct CrossFade
   {
     CommaSeparated<SmallList<CrossFadeImage, 0>> Images;

@@ -47,8 +47,7 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
-  // <'scroll-margin-*'> = <length>
-  // https://drafts.csswg.org/css-scroll-snap-1/#margin-longhands-physical
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#margin-longhands-physical
   struct ScrollMarginEdge
   {
     using Fixed = computed::Length<>;
@@ -93,8 +92,7 @@ namespace krys::web::css::computed
     computed::Length<> _value;
   };
 
-  // <'scroll-margin'> = <length>{1,4}
-  // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-margin
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-margin
   using ScrollMarginBox = SpaceSeparated<Coalescing<RectEdges<ScrollMarginEdge>>>;
 }
 

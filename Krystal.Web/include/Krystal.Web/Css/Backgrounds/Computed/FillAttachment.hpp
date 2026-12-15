@@ -31,8 +31,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether a background layer is fixed to the viewport, the element, or its contents.
-  // <attachment> = scroll | fixed | local
-  // https://drafts.csswg.org/css-backgrounds-4/#typedef-attachment
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#typedef-attachment
   enum class FillAttachment : uint8
   {
     ScrollBackground,

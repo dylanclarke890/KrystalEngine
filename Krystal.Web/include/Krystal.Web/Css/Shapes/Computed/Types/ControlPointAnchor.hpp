@@ -5,8 +5,7 @@
 
 namespace krys::web::css::computed
 {
-  // <control-point-anchor> = start | end | origin
-  // https://drafts.csswg.org/css-shapes-1/#typedef-shape-control-point-anchor
+  /// @see https://drafts.csswg.org/css-shapes-1/#typedef-shape-control-point-anchor
   enum class ControlPointAnchor : uint8
   {
     Start,

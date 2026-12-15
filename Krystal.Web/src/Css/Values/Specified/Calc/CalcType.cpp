@@ -30,7 +30,7 @@ namespace krys::web::css::specified::calc
 {
   Maybe<Type> Type::Add(Type type1, Type type2) noexcept
   {
-    // https://drafts.css-houdini.org/css-typed-om-1/#cssnumericvalue-add-two-types
+    // @see https://drafts.css-houdini.org/css-typed-om-1/#cssnumericvalue-add-two-types
 
     // To add two types type1 and type2, perform the following steps:
 
@@ -125,7 +125,7 @@ namespace krys::web::css::specified::calc
     return null;
   }
 
-  // https://drafts.css-houdini.org/css-typed-om-1/#cssnumericvalue-multiply-two-types
+  /// @see https://drafts.css-houdini.org/css-typed-om-1/#cssnumericvalue-multiply-two-types
   Maybe<Type> Type::Multiply(Type type1, Type type2) noexcept
   {
     // To multiply two types type1 and type2, perform the following steps:
@@ -180,7 +180,7 @@ namespace krys::web::css::specified::calc
     return finalType;
   }
 
-  // https://drafts.css-houdini.org/css-typed-om-1/#cssnumericvalue-invert-a-type
+  /// @see https://drafts.css-houdini.org/css-typed-om-1/#cssnumericvalue-invert-a-type
   Type Type::Invert(Type type) noexcept
   {
     // To invert a type `type`, perform the following steps:
@@ -210,7 +210,7 @@ namespace krys::web::css::specified::calc
     return a;
   }
 
-  // https://drafts.csswg.org/css-values-4/#css-consistent-type
+  /// @see https://drafts.csswg.org/css-values-4/#css-consistent-type
   Maybe<Type> Type::ConsistentType(Type a, Type b) noexcept
   {
     // Two or more calculations have a consistent type if adding the types doesn’t result in failure. The
@@ -218,7 +218,7 @@ namespace krys::web::css::specified::calc
     return Add(a, b);
   }
 
-  // https://drafts.csswg.org/css-values-4/#css-make-a-type-consistent
+  /// @see https://drafts.csswg.org/css-values-4/#css-make-a-type-consistent
   Maybe<Type> Type::MadeConsistent(Type base, Type input) noexcept
   {
     // 1. If both base and input have different non-null percent hints, they can’t be made consistent.
@@ -238,7 +238,8 @@ namespace krys::web::css::specified::calc
     return base;
   }
 
-  // Part of https://drafts.csswg.org/css-values-4/#determine-the-type-of-a-calculation
+  // Part of determining the type of a calculation.
+  // @see https://drafts.csswg.org/css-values-4/#determine-the-type-of-a-calculation
   Type Type::DetermineType(UnitType unitType) noexcept
   {
     switch (unitType)

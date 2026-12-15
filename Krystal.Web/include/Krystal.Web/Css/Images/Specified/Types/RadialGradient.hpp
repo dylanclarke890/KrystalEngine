@@ -43,9 +43,8 @@
 
 namespace krys::web::css::specified
 {
-  // <radial-gradient-syntax> = [ [ [ <radial-shape> || <radial-size> ]? [ at <position> ]? ] ||
-  //                             <color-interpolation-method> ]? , <color-stop-list>
-  // https://drafts.csswg.org/css-images-4/#typedef-radial-gradient-syntax
+  /// @grammar <radial-gradient-syntax> = [ [ [ <radial-shape> || <radial-size> ]? [ at <position> ]? ] || <color-interpolation-method> ]? , <color-stop-list>
+  /// @see https://drafts.csswg.org/css-images-4/#typedef-radial-gradient-syntax
   // FIXME: Take css-images-4's two <radial-extent>s for an ellipse.
   struct RadialGradient
   {

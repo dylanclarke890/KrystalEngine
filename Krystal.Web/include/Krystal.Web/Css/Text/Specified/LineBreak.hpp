@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'line-break'> = auto | loose | normal | strict | anywhere
-  // https://drafts.csswg.org/css-text-3/#propdef-line-break
+  /// @grammar <'line-break'> = auto | loose | normal | strict | anywhere
+  /// @see https://drafts.csswg.org/css-text-3/#propdef-line-break
   struct LineBreak : OneOf<keywords::Auto, keywords::Loose, keywords::Normal, keywords::Strict,
                            keywords::InternalAfterWhiteSpace, keywords::Anywhere>
   {

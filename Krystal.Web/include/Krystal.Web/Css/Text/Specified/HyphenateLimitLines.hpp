@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'hyphenate-limit-lines'> = no-limit | <integer [0,∞]>
-  // https://drafts.csswg.org/css-text-4/#propdef-hyphenate-limit-lines
+  /// @grammar <'hyphenate-limit-lines'> = no-limit | <integer [0,∞]>
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-hyphenate-limit-lines
   struct HyphenateLimitLines : NumericVariant<Integer<NonNegative>, keywords::NoLimit>
   {
     using NumericVariant::NumericVariant;

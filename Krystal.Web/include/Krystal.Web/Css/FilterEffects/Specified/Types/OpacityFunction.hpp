@@ -30,8 +30,8 @@
 
 namespace krys::web::css::specified
 {
-  // opacity() = opacity( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
-  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-opacity
+  /// @grammar opacity() = opacity( [ <number [0,1(clamp upper)] > | <percentage [0,100(clamp upper)]> ]? )
+  /// @see https://drafts.csswg.org/filter-effects-1/#funcdef-filter-opacity
   struct OpacityFunction
       : Function<keywords::Opacity,
                  Markable<NumberOrPercentage<ClosedUnitRangeClampUpper, ClosedPercentageRangeClampUpper>>>

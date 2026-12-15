@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Which scaling algorithm to use when an image is drawn at another size.
-  // <'image-rendering'> = auto | smooth | high-quality | pixelated | crisp-edges
-  // https://drafts.csswg.org/css-images-3/#propdef-image-rendering
+  /// @see https://drafts.csswg.org/css-images-3/#propdef-image-rendering
   enum class ImageRendering : uint8
   {
     Auto = 0,

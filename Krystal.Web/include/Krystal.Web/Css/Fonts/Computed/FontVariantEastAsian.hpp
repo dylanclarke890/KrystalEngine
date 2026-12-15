@@ -38,9 +38,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'font-variant-east-asian'> = normal | [ <east-asian-variant-values> || <east-asian-width-values> ||
-  //   ruby ]
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-east-asian
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-east-asian
   struct FontVariantEastAsian
   {
     using Platform = web::FontVariantEastAsianValues;

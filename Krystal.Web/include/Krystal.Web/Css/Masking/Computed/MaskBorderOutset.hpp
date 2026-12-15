@@ -37,7 +37,6 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <mask-border-outset-value> = <length [0,∞]> | <number [0,∞]>
   struct MaskBorderOutsetValue
   {
     using Length = computed::Length<NonNegative, float>;
@@ -95,8 +94,7 @@ namespace krys::web::css::computed
     Variant<Length, Number> _value {Number {0}};
   };
 
-  // <'mask-border-outset'> = [ <length [0,∞]> | <number [0,∞]> ]{1,4}
-  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-outset
+  /// @see https://drafts.csswg.org/css-masking-1/#propdef-mask-border-outset
   struct MaskBorderOutset
   {
     using Value = MaskBorderOutsetValue;

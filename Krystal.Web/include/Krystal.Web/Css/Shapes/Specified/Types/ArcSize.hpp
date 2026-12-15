@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <arc-size> = large | small
-  // https://drafts.csswg.org/css-shapes-1/#typedef-shape-arc-size
+  /// @grammar <arc-size> = large | small
+  /// @see https://drafts.csswg.org/css-shapes-1/#typedef-shape-arc-size
   struct ArcSize : OneOf<keywords::Large, keywords::Small>
   {
     using OneOf::OneOf;

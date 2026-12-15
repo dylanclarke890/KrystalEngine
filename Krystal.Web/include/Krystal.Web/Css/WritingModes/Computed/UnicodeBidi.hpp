@@ -32,8 +32,7 @@
 namespace krys::web::css::computed
 {
   /// @brief How an element's text takes part in the bidirectional algorithm.
-  // <'unicode-bidi'> = normal | embed | isolate | bidi-override | isolate-override | plaintext
-  // https://www.w3.org/TR/css-writing-modes-3/#propdef-unicode-bidi
+  /// @see https://www.w3.org/TR/css-writing-modes-3/#propdef-unicode-bidi
   enum class UnicodeBidi : uint8
   {
     Normal,

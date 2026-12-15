@@ -6,8 +6,8 @@
 namespace krys::web::css::specified
 {
   /// @brief A layer of `paint-order`.
-  // fill | stroke | markers
-  // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
+  /// @grammar fill | stroke | markers
+  /// @see https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
   struct PaintOrderKeyword : OneOf<keywords::Fill, keywords::Stroke, keywords::Markers>
   {
     using OneOf::OneOf;

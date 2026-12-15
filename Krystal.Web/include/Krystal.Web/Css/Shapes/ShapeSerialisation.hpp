@@ -101,7 +101,7 @@ namespace krys::web::css::traits
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
-      // <circle()> = circle( <radial-size>? [ at <position> ]? )
+      // @grammar <circle()> = circle( <radial-size>? [ at <position> ]? )
       const bool hasRadius = !detail::IsDefaultShapeRadius<typename T::Extent>(value.Radius);
       if (hasRadius)
       {
@@ -118,7 +118,7 @@ namespace krys::web::css::traits
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
-      // <ellipse()> = ellipse( <radial-size>? [ at <position> ]? )
+      // @grammar <ellipse()> = ellipse( <radial-size>? [ at <position> ]? )
       const bool hasRadii = !detail::IsDefaultShapeRadius<typename T::Extent>(GetPart<0>(value.Radii))
                             || !detail::IsDefaultShapeRadius<typename T::Extent>(GetPart<1>(value.Radii));
       if (hasRadii)
@@ -136,7 +136,7 @@ namespace krys::web::css::traits
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
-      // <inset()> = inset( <length-percentage>{1,4} [ round <'border-radius'> ]? )
+      // @grammar <inset()> = inset( <length-percentage>{1,4} [ round <'border-radius'> ]? )
       css::Serialise(builder, value.Insets, context...);
       SerialiseRound(builder, value.Radii, context...);
     }
@@ -149,8 +149,7 @@ namespace krys::web::css::traits
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
-      // <polygon()> = polygon( <'fill-rule'>? [ round <length> ]? ,
-      //                        [<length-percentage> <length-percentage>]# )
+      // @grammar <polygon()> = polygon( <'fill-rule'>? [ round <length> ]? , [<length-percentage> <length-percentage>]# )
 
       // FIXME: Add support the "round" clause.
 
@@ -170,7 +169,7 @@ namespace krys::web::css::traits
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
-      // shape() = shape( <'fill-rule'>? from <coordinate-pair>, <shape-command>#)
+      // @grammar shape() = shape( <'fill-rule'>? from <coordinate-pair>, <shape-command>#)
       if (value.FillRule && css::ToKeywordId(*value.FillRule) != KeywordId::Nonzero)
       {
         css::Serialise(builder, *value.FillRule);
@@ -224,8 +223,7 @@ namespace krys::web::css::traits
       builder.Append(u8" ");
       css::Serialise(builder, value.ToBy, context...);
 
-      // <arc-command> = arc [to <position>] | [by <coordinate-pair>] of <length-percentage>{1,2}
-      //                     [<arc-sweep>? || <arc-size>? || [rotate <angle>]?]
+      // @grammar <arc-command> = arc [to <position>] | [by <coordinate-pair>] of <length-percentage>{1,2} [<arc-sweep>? || <arc-size>? || [rotate <angle>]?]
       if constexpr (requires { value.ArcSweep; })
       {
         builder.Append(u8" of ");

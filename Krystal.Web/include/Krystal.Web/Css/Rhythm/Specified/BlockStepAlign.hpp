@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'block-step-align'> = auto | center | start | end
-  // https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-align
+  /// @grammar <'block-step-align'> = auto | center | start | end
+  /// @see https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-align
   struct BlockStepAlign : OneOf<keywords::Auto, keywords::Center, keywords::Start, keywords::End>
   {
     using OneOf::OneOf;

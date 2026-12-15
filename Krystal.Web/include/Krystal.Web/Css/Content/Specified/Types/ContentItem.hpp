@@ -14,8 +14,8 @@ namespace krys::web::css::specified
   /// @brief One of a `<content-list>`'s values.
   // <string> | <image> | <attr()> | contents | <quote> | <leader()> | <target> | <string()> | <content()> |
   // <counter> | <symbolic-glyph>
-  // <quote> = open-quote | close-quote | no-open-quote | no-close-quote
-  // https://drafts.csswg.org/css-content-3/#typedef-content-list
+  /// @grammar <quote> = open-quote | close-quote | no-open-quote | no-close-quote
+  /// @see https://drafts.csswg.org/css-content-3/#typedef-content-list
   // FIXME: Take `contents`, <leader()>, <target>, <string()>, <content()> and <symbolic-glyph>.
   struct ContentItem
       : OneOf<CSSOMString, AttrFunction, keywords::OpenQuote, keywords::CloseQuote, keywords::NoOpenQuote,

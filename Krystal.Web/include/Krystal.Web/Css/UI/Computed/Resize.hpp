@@ -37,8 +37,7 @@ namespace krys::web::css
 namespace krys::web::css::computed
 {
   /// @brief Which of a scroll container's dimensions the user can resize.
-  // <'resize'> = none | both | horizontal | vertical | block | inline
-  // https://drafts.csswg.org/css-ui-4/#propdef-resize
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-resize
   enum class Resize : uint8
   {
     None,

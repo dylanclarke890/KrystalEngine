@@ -47,8 +47,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <'font-style'> = normal | italic | oblique <angle [-90deg,90deg]>?
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-style
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-style
   struct FontStyle
   {
     using Angle = computed::Angle<NumericRange {-90, 90}>;

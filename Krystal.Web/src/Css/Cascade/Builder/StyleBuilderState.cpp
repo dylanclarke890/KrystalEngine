@@ -396,7 +396,7 @@ namespace krys::web::css
 
   uint32 StyleBuilderState::SiblingCount() noexcept
   {
-    // https://drafts.csswg.org/css-values-5/#funcdef-sibling-count
+    // @see https://drafts.csswg.org/css-values-5/#funcdef-sibling-count
 
     krys_debug_assert(GetElement());
 
@@ -425,7 +425,7 @@ namespace krys::web::css
 
   uint32 StyleBuilderState::SiblingIndex() noexcept
   {
-    // https://drafts.csswg.org/css-values-5/#funcdef-sibling-index
+    // @see https://drafts.csswg.org/css-values-5/#funcdef-sibling-index
 
     krys_debug_assert(GetElement());
 

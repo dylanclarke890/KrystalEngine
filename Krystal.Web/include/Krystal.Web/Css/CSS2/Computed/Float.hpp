@@ -6,8 +6,7 @@
 namespace krys::web::css::computed
 {
   /// @brief The side a box floats to.
-  // <'float'> = none | left | right | inline-start | inline-end
-  // https://www.w3.org/TR/CSS22/visuren.html#float-position
+  /// @see https://www.w3.org/TR/CSS22/visuren.html#float-position
   enum class Float : uint8
   {
     None,

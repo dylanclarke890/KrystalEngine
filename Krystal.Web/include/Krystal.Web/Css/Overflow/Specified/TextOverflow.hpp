@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-overflow'> = clip | ellipsis
-  // https://drafts.csswg.org/css-overflow-3/#propdef-text-overflow
+  /// @grammar <'text-overflow'> = clip | ellipsis
+  /// @see https://drafts.csswg.org/css-overflow-3/#propdef-text-overflow
   // FIXME: Take css-overflow-4's `[ clip | ellipsis | <string> | fade | <fade()> ]{1,2}`.
   struct TextOverflow : OneOf<keywords::Clip, keywords::Ellipsis>
   {

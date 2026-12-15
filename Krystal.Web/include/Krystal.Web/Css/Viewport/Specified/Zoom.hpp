@@ -8,8 +8,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'zoom'> = <percentage [0,∞]> | <number [0,∞]>
-  // https://drafts.csswg.org/css-viewport-1/#propdef-zoom
+  /// @grammar <'zoom'> = <percentage [0,∞]> | <number [0,∞]>
+  /// @see https://drafts.csswg.org/css-viewport-1/#propdef-zoom
   struct Zoom : NumericVariant<Percentage<NonNegative>, Number<NonNegative>>
   {
     using NumericVariant::NumericVariant;

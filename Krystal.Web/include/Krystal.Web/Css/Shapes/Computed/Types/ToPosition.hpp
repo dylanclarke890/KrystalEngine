@@ -31,7 +31,6 @@
 
 namespace krys::web::css::computed
 {
-  // <to-position> = to <position>
   struct ToPosition
   {
     constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::To;

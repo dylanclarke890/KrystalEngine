@@ -5,7 +5,7 @@
 
 namespace krys::web::css::specified
 {
-  // <discretionary-lig-values> = [ discretionary-ligatures | no-discretionary-ligatures ]
+  /// @grammar <discretionary-lig-values> = [ discretionary-ligatures | no-discretionary-ligatures ]
   struct DiscretionaryLigValues : OneOf<keywords::DiscretionaryLigatures, keywords::NoDiscretionaryLigatures>
   {
     using OneOf::OneOf;

@@ -31,8 +31,7 @@ namespace krys::web::css::computed
 {
   using BaselineShiftLength = computed::LengthPercentage<>;
 
-  // <'baseline-shift'> = <length-percentage> | sub | super | top | center | bottom
-  // https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift
+  /// @see https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift
   // FIXME: Support `top`, `center` and `bottom`.
   struct BaselineShift
   {

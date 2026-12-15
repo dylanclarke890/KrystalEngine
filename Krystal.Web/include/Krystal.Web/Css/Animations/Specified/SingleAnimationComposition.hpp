@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <single-animation-composition> = replace | add | accumulate
-  // https://drafts.csswg.org/css-animations-2/#animation-composition
+  /// @grammar <single-animation-composition> = replace | add | accumulate
+  /// @see https://drafts.csswg.org/css-animations-2/#animation-composition
   struct SingleAnimationComposition : OneOf<keywords::Replace, keywords::Add, keywords::Accumulate>
   {
     using OneOf::OneOf;

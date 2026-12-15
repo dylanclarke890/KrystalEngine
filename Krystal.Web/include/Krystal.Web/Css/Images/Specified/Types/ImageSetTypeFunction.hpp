@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // type(<string>)
-  // https://drafts.csswg.org/css-images-4/#funcdef-image-set-type
+  /// @grammar type(<string>)
+  /// @see https://drafts.csswg.org/css-images-4/#funcdef-image-set-type
   struct ImageSetTypeFunction : Function<keywords::Type, CSSOMString>
   {
   };

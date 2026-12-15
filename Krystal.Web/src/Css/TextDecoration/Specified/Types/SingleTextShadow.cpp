@@ -38,8 +38,8 @@ namespace krys::web::css::traits
                                                    const NumberParsingOptions &) noexcept
   {
     // FIXME: CSS Text Decoration 4 has updated text-shadow to use the complete box-shadow grammar:
-    // <shadow> = <color>? && [<length>{2} <length [0,∞]>? <length>?] && inset?
-    // https://drafts.csswg.org/css-text-decor-4/#propdef-text-shadow
+    // @grammar <shadow> = <color>? && [<length>{2} <length [0,∞]>? <length>?] && inset?
+    // @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-shadow
 
     auto rangeCopy = tokens;
 

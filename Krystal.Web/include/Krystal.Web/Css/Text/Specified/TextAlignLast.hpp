@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-align-last'> = auto | start | end | left | right | center | justify | match-parent
-  // https://drafts.csswg.org/css-text-3/#propdef-text-align-last
+  /// @grammar <'text-align-last'> = auto | start | end | left | right | center | justify | match-parent
+  /// @see https://drafts.csswg.org/css-text-3/#propdef-text-align-last
   struct TextAlignLast : OneOf<keywords::Auto, keywords::Start, keywords::End, keywords::Left,
                                keywords::Right, keywords::Center, keywords::Justify, keywords::MatchParent>
   {

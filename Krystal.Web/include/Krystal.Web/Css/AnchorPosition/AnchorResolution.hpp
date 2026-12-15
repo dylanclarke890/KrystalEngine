@@ -105,7 +105,7 @@ namespace krys::web::css
 
   /// @brief Finds the anchors that the anchor-positioned elements in @p document refer to, now that layout
   /// has given them geometry, and moves their states on to resolving their anchor functions.
-  // https://drafts.csswg.org/css-anchor-position-1/#target
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#target
   void UpdateAnchorPositioningStatesAfterInterleavedLayout(Document &document,
                                                            AnchorPositionedStates &states) noexcept;
 

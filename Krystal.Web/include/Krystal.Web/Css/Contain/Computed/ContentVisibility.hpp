@@ -14,8 +14,7 @@ namespace krys::web::css::computed
 {
   /// @brief Whether an element renders its contents: always, only when they're relevant to the user, or
   /// never.
-  // <'content-visibility'> = visible | auto | hidden
-  // https://drafts.csswg.org/css-contain-2/#propdef-content-visibility
+  /// @see https://drafts.csswg.org/css-contain-2/#propdef-content-visibility
   enum class ContentVisibility : uint8
   {
     Visible,
@@ -41,7 +40,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   /// @brief Discrete, except that `hidden` holds only at its own end.
-  // https://drafts.csswg.org/css-contain-2/#content-visibility-animation
+  /// @see https://drafts.csswg.org/css-contain-2/#content-visibility-animation
   template <>
   struct Blend<computed::ContentVisibility>
   {

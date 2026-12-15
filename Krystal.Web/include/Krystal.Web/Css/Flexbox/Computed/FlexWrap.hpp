@@ -30,8 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Whether a flex container lays its items out on one line or several, and in which direction.
-  // <'flex-wrap'> = nowrap | wrap | wrap-reverse
-  // https://drafts.csswg.org/css-flexbox-1/#propdef-flex-wrap
+  /// @see https://drafts.csswg.org/css-flexbox-1/#propdef-flex-wrap
   enum class FlexWrap : uint8
   {
     NoWrap,

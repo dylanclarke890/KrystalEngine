@@ -451,7 +451,7 @@ namespace krys::web::css
   {
     using ReturnType = std::invoke_result_t<TFunction, const StyleScope &, const CSSOMStringAtom &>;
 
-    // https://drafts.csswg.org/css-shadow-1/#shadow-names
+    // @see https://drafts.csswg.org/css-shadow-1/#shadow-names
     // "Whenever a tree-scoped reference is dereferenced to find the CSS construct it is referencing, first
     // search only the tree-scoped names associated with the same root as the tree-scoped reference must be
     // searched."

@@ -12,8 +12,8 @@
 
 namespace krys::web::css::specified
 {
-  // <single-scroll-timeline-name> = none | <dashed-ident>
-  // https://drafts.csswg.org/scroll-animations-1/#scroll-timeline-name
+  /// @grammar <single-scroll-timeline-name> = none | <dashed-ident>
+  /// @see https://drafts.csswg.org/scroll-animations-1/#scroll-timeline-name
   struct SingleScrollTimelineName : OneOf<keywords::None, DashedIdentifier>
   {
     using OneOf::OneOf;

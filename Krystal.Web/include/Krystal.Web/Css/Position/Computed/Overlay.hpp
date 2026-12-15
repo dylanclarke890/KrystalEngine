@@ -13,8 +13,7 @@ namespace krys::web
 namespace krys::web::css::computed
 {
   /// @brief Whether an element in the top layer is rendered there.
-  // <'overlay'> = none | auto
-  // https://drafts.csswg.org/css-position-4/#overlay
+  /// @see https://drafts.csswg.org/css-position-4/#overlay
   enum class Overlay : bool
   {
     None,
@@ -38,7 +37,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   /// @brief Discrete, except that it is `auto` everywhere between the ends.
-  // https://drafts.csswg.org/css-position-4/#overlay
+  /// @see https://drafts.csswg.org/css-position-4/#overlay
   template <>
   struct Blend<computed::Overlay>
   {

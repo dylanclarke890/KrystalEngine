@@ -40,7 +40,7 @@ namespace krys::web::css::computed
     // Resolves a `dynamic-range-limit-mix` function value for the `dynamic-range-limit` property.
     KRYS_NODISCARD DynamicRangeLimit Resolve(DynamicRangeLimitMixFunction &&mix) noexcept
     {
-      // https://drafts.csswg.org/css-color-hdr/#computing-dynamic-range-limit
+      // @see https://drafts.csswg.org/css-color-hdr/#computing-dynamic-range-limit
       // This function implements steps 5 and 6 of the algorithm for computing the dynamic
       // range limit value. The first 4 steps are in `traits::ToComputed<DynamicRangeLimitMixFunction>`.
 

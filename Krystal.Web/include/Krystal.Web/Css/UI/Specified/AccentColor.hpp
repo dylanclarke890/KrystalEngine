@@ -7,8 +7,8 @@
 namespace krys::web::css::specified
 {
   /// @brief `auto` is held as an empty color, so it takes no more room than a color.
-  // <'accent-color'> = auto | <color>
-  // https://drafts.csswg.org/css-ui-4/#propdef-accent-color
+  /// @grammar <'accent-color'> = auto | <color>
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-accent-color
   struct AccentColor : ValueOrKeyword<Color, keywords::Auto>
   {
     using ValueOrKeyword::ValueOrKeyword;

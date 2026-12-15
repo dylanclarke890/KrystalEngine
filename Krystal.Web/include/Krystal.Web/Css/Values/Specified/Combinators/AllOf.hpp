@@ -20,7 +20,7 @@ namespace krys::web::css::specified
   /// They're kept, and serialised, in the order the grammar gives them. A part that is a `Maybe` is a `?`,
   /// and can be missing. A value made of it is a strong type derived from it:
   /// `struct X : AllOf<...> { using AllOf::AllOf; };`.
-  // https://drafts.csswg.org/css-values-4/#comb-all
+  /// @see https://drafts.csswg.org/css-values-4/#comb-all
   template <typename... Ts>
   struct AllOf
   {

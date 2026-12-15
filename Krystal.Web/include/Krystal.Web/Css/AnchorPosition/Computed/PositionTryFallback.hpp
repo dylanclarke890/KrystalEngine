@@ -55,8 +55,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::computed
 {
   /// @brief An entry of `position-try-fallbacks`.
-  // [ <dashed-ident> || <try-tactic> ] | <position-area>
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
   struct PositionTryFallback
   {
     using Tactic = PositionTryFallbackTactic;

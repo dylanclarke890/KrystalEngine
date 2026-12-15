@@ -12,8 +12,8 @@ namespace krys::web::css::specified
 {
   /// @brief A known property is its id; an unknown one, its identifier. `none` is the `transition`
   /// shorthand's `[ none | <single-transition-property> ]`, which the list and shorthand parsers make.
-  // <single-transition-property> = all | <custom-ident>
-  // https://drafts.csswg.org/css-transitions-1/#single-transition-property
+  /// @grammar <single-transition-property> = all | <custom-ident>
+  /// @see https://drafts.csswg.org/css-transitions-1/#single-transition-property
   struct SingleTransitionProperty : OneOf<keywords::All, keywords::None, PropertyIdentifier, CustomIdentifier>
   {
     using OneOf::OneOf;

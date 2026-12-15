@@ -37,8 +37,8 @@
 
 namespace krys::web::css::specified
 {
-  // <circle()> = circle( <radial-size>? [ at <position> ]? )
-  // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-circle
+  /// @grammar <circle()> = circle( <radial-size>? [ at <position> ]? )
+  /// @see https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-circle
   struct Circle
   {
     using Extent = RadialExtent;

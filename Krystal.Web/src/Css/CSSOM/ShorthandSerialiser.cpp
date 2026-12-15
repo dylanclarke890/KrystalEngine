@@ -641,7 +641,7 @@ namespace krys::web::css
     {
       krys_debug_assert(Length() > 1);
 
-      // https://drafts.csswg.org/css-values-4/#linked-properties
+      // @see https://drafts.csswg.org/css-values-4/#linked-properties
 
       SmallList<SmallList<Property, 2uz>, 4> longhandItems;
       for (auto longhandIndex = 0uz; longhandIndex < Length(); ++longhandIndex)
@@ -756,7 +756,7 @@ namespace krys::web::css
             else
             {
               // Always serialize positions to at least 2 values.
-              // https://drafts.csswg.org/css-values-4/#position-serialization
+              // @see https://drafts.csswg.org/css-values-4/#position-serialization
               if (!layerValues.Skip(j - 1))
               {
                 layerValues.Skip(j) = false;

@@ -28,7 +28,7 @@
 
 namespace krys::web::css::specified
 {
-  // https://drafts.csswg.org/css-color-5/#contrast-color
+  /// @see https://drafts.csswg.org/css-color-5/#contrast-color
   Colour Resolve(const ContrastColorResolver &resolver) noexcept
   {
     // FIXME: Implement support for a non-naive resolution.

@@ -29,7 +29,6 @@
 
 namespace krys::web::css::computed
 {
-  // <'shape-margin'> = <length-percentage [0,∞]>
-  // https://www.w3.org/TR/css-shapes/#propdef-shape-margin
+  /// @see https://www.w3.org/TR/css-shapes/#propdef-shape-margin
   using ShapeMargin = computed::LengthPercentage<NonNegative>;
 }

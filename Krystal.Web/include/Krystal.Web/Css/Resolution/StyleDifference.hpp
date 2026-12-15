@@ -128,7 +128,7 @@ namespace krys::web::css
   KRYS_NODISCARD bool BorderIsEquivalentForPainting(const ComputedStyle &a, const ComputedStyle &b) noexcept;
 
   /// @brief Whether a change from @p before to @p after suppresses scroll anchoring.
-  // https://drafts.csswg.org/css-scroll-anchoring/#suppression-triggers
+  /// @see https://drafts.csswg.org/css-scroll-anchoring/#suppression-triggers
   KRYS_NODISCARD bool ScrollAnchoringSuppressionStyleDidChange(const ComputedStyle &after,
                                                                const ComputedStyle *before) noexcept;
 

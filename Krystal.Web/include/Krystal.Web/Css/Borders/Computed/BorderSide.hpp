@@ -11,7 +11,7 @@ namespace krys::web::css::computed
   /// initial values.
   /// @note `Width` is the width before the style is taken into account (`ComputedWidth` gives the computed
   /// value), so that changing the style back from `none` keeps it.
-  // https://drafts.csswg.org/css-backgrounds-3/#border-shorthands
+  /// @see https://drafts.csswg.org/css-backgrounds-3/#border-shorthands
   struct BorderSide
   {
     // In the order of their properties, which the generated storage initialises them in.
@@ -20,7 +20,7 @@ namespace krys::web::css::computed
     LineWidth Width {LineWidth::Length {3.0f}};
 
     /// @brief The computed `border-<side>-width`: 0 when the style is `none` or `hidden`.
-    // https://drafts.csswg.org/css-backgrounds-3/#border-width
+    /// @see https://drafts.csswg.org/css-backgrounds-3/#border-width
     KRYS_NODISCARD LineWidth ComputedWidth() const noexcept
     {
       return HasVisibleStyle() ? Width : LineWidth {0.0f};

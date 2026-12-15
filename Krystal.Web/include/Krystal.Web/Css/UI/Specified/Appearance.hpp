@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'appearance'> = none | auto | base | base-select | <compat-auto> | <compat-special>
-  // https://drafts.csswg.org/css-ui-4/#propdef-appearance
+  /// @grammar <'appearance'> = none | auto | base | base-select | <compat-auto> | <compat-special>
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-appearance
   struct Appearance
       : OneOf<keywords::None, keywords::Auto, keywords::Base, keywords::BaseSelect, keywords::Checkbox,
               keywords::Radio, keywords::Button, keywords::Listbox, keywords::Menulist,

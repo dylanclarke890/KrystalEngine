@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <single-animation-iteration-count> = infinite | <number [0,∞]>
-  // https://drafts.csswg.org/css-animations-1/#typedef-single-animation-iteration-count
+  /// @grammar <single-animation-iteration-count> = infinite | <number [0,∞]>
+  /// @see https://drafts.csswg.org/css-animations-1/#typedef-single-animation-iteration-count
   struct SingleAnimationIterationCount : NumericVariant<Number<NonNegative>, keywords::Infinite>
   {
     using NumericVariant::NumericVariant;

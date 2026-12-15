@@ -13,8 +13,8 @@
 namespace krys::web::css::specified
 {
   /// @brief A feature and its value, left out when it's 1 (`on`).
-  // <feature-tag-value> = <opentype-tag> [ <integer [0,∞]> | on | off ]?
-  // https://drafts.csswg.org/css-fonts-4/#feature-tag-value
+  /// @grammar <feature-tag-value> = <opentype-tag> [ <integer [0,∞]> | on | off ]?
+  /// @see https://drafts.csswg.org/css-fonts-4/#feature-tag-value
   struct FontFeatureTagValue
   {
     FontOpentypeTag Tag;

@@ -38,8 +38,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'margin-trim'> = none | [ block || inline ] | [ block-start || inline-start || block-end || inline-end ]
-  // https://drafts.csswg.org/css-box/#margin-trim
+  /// @see https://drafts.csswg.org/css-box/#margin-trim
 
   enum class MarginTrimSide : uint8
   {

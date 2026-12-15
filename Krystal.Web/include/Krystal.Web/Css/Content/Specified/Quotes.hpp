@@ -8,8 +8,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'quotes'> = auto | none | [ <string> <string> ]+
-  // https://drafts.csswg.org/css-content-3/#propdef-quotes
+  /// @grammar <'quotes'> = auto | none | [ <string> <string> ]+
+  /// @see https://drafts.csswg.org/css-content-3/#propdef-quotes
   struct Quotes : OneOf<keywords::Auto, keywords::None, SpaceSeparated<SmallList<QuotePair, 0>>>
   {
     using OneOf::OneOf;

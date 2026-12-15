@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'hyphenate-character'> = auto | <string>
-  // https://drafts.csswg.org/css-text-4/#propdef-hyphenate-character
+  /// @grammar <'hyphenate-character'> = auto | <string>
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-hyphenate-character
   struct HyphenateCharacter : OneOf<keywords::Auto, CSSOMStringAtom>
   {
     using OneOf::OneOf;

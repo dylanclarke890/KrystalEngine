@@ -54,8 +54,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'offset-path'> = none | [ [ <ray()> | <url> | <basic-shape> ] || <coord-box> ]
-  // https://drafts.csswg.org/motion-1/#propdef-offset-path
+  /// @see https://drafts.csswg.org/motion-1/#propdef-offset-path
   struct OffsetPath
   {
     OffsetPath(keywords::None) noexcept : _operation {nullptr}

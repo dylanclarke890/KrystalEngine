@@ -38,8 +38,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'scrollbar-gutter'> = auto | stable && both-edges?
-  // https://www.w3.org/TR/css-overflow-3/#propdef-scrollbar-gutter
+  /// @see https://www.w3.org/TR/css-overflow-3/#propdef-scrollbar-gutter
   struct ScrollbarGutter
   {
     constexpr ScrollbarGutter(keywords::Auto) noexcept : _type {Type::Auto}

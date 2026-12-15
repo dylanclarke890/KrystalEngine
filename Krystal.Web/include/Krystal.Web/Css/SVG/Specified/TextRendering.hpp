@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-rendering'> = auto | optimizeSpeed | optimizeLegibility | geometricPrecision
-  // https://svgwg.org/svg2-draft/painting.html#TextRenderingProperty
+  /// @grammar <'text-rendering'> = auto | optimizeSpeed | optimizeLegibility | geometricPrecision
+  /// @see https://svgwg.org/svg2-draft/painting.html#TextRenderingProperty
   struct TextRendering : OneOf<keywords::Auto, keywords::OptimizeSpeed, keywords::OptimizeLegibility,
                                keywords::GeometricPrecision>
   {

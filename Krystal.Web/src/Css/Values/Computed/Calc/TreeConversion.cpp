@@ -227,7 +227,8 @@ namespace krys::web::css::computed::calc
   specified::calc::Child ToSpecified(const IndirectNode<Blend> &root,
                                      const ToSpecifiedConversionOptions &options) noexcept
   {
-    // FIXME: (http://webkit.org/b/122036) Create a css::specified::calc::Tree equivalent of Blend.
+    // FIXME: Create a css::specified::calc::Tree equivalent of Blend.
+    // @see http://webkit.org/b/122036
 
     auto createBlendHalf = [](const auto &child, const auto &options, auto progress) -> specified::calc::Child
     {

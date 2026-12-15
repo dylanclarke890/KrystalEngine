@@ -38,7 +38,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <border-image-slice-value> = <number [0,∞]> | <percentage [0,∞]>
+  /// @see https://drafts.csswg.org/css-borders-4/#propdef-border-image-slice
   struct BorderImageSliceValue
   {
     using Number = computed::Number<NonNegative, float>;
@@ -91,8 +91,7 @@ namespace krys::web::css::computed
     Variant<Number, Percentage> _value {Percentage {100}};
   };
 
-  // <'border-image-slice'> = [<number [0,∞]> | <percentage [0,∞]>]{1,4} && fill?
-  // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-slice
+  /// @see https://drafts.csswg.org/css-backgrounds/#propdef-border-image-slice
   struct BorderImageSlice
   {
     using Value = BorderImageSliceValue;

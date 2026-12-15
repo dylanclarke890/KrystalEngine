@@ -422,7 +422,7 @@ namespace krys::web::css::lerp
 
       if constexpr (!isDiscrete)
       {
-        // https://drafts.csswg.org/web-animations-1/#repeatable-list
+        // @see https://drafts.csswg.org/web-animations-1/#repeatable-list
         // Repeatable lists are repeated to the least common multiple of their lengths.
         const auto fromLength = Length(from);
         const auto toLength = Length(to);

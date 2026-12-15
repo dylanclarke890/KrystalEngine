@@ -13,8 +13,8 @@
 
 namespace krys::web::css::specified
 {
-  // <cf-image> = [ <image> | <color> ] && <percentage [0,100]>?
-  // https://drafts.csswg.org/css-images-4/#typedef-cf-image
+  /// @grammar <cf-image> = [ <image> | <color> ] && <percentage [0,100]>?
+  /// @see https://drafts.csswg.org/css-images-4/#typedef-cf-image
   struct CrossFadeImage
   {
     Variant<Image, Color> Source;

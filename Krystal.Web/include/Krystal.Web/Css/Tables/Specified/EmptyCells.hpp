@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'empty-cells'> = show | hide
-  // https://drafts.csswg.org/css-tables-3/#propdef-empty-cells
+  /// @grammar <'empty-cells'> = show | hide
+  /// @see https://drafts.csswg.org/css-tables-3/#propdef-empty-cells
   struct EmptyCells : OneOf<keywords::Show, keywords::Hide>
   {
     using OneOf::OneOf;

@@ -9,8 +9,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'offset-path'> = none | <offset-path> || <coord-box>
-  // https://drafts.csswg.org/motion-1/#propdef-offset-path
+  /// @grammar <'offset-path'> = none | <offset-path> || <coord-box>
+  /// @see https://drafts.csswg.org/motion-1/#propdef-offset-path
   struct OffsetPath : OneOf<keywords::None, OffsetPathAndBox>
   {
     using PathAndBox = OffsetPathAndBox;

@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'scrollbar-color'> = auto | <color>{2}
-  // https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-color
+  /// @grammar <'scrollbar-color'> = auto | <color>{2}
+  /// @see https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-color
   struct ScrollbarColor : OneOf<keywords::Auto, ScrollbarColorParts>
   {
     using OneOf::OneOf;

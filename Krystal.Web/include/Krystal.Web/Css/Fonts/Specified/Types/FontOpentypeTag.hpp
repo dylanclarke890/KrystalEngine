@@ -10,8 +10,8 @@
 
 namespace krys::web::css::specified
 {
-  // <opentype-tag> = <string>
-  // https://drafts.csswg.org/css-fonts-4/#typedef-opentype-tag
+  /// @grammar <opentype-tag> = <string>
+  /// @see https://drafts.csswg.org/css-fonts-4/#typedef-opentype-tag
   struct FontOpentypeTag
   {
     text::FontTag Value;

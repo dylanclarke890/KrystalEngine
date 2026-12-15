@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <line-width> = <length [0,∞]> | thin | medium | thick
-  // https://drafts.csswg.org/css-borders-4/#typedef-line-width
+  /// @grammar <line-width> = <length [0,∞]> | thin | medium | thick
+  /// @see https://drafts.csswg.org/css-borders-4/#typedef-line-width
   // FIXME: Take `hairline`.
   struct LineWidth : NumericVariant<Length<NonNegative>, keywords::Thin, keywords::Medium, keywords::Thick>
   {

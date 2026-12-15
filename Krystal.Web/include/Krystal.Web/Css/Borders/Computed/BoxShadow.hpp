@@ -48,11 +48,9 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const SingleBoxShadow &) const noexcept = default;
   };
 
-  // <box-shadow-list> = <single-box-shadow>#
   using BoxShadowList = computed::ShadowList<SingleBoxShadow>;
 
-  // <'box-shadow'> = none | <box-shadow-list>
-  // https://www.w3.org/TR/css-backgrounds-3/#propdef-box-shadow
+  /// @see https://www.w3.org/TR/css-backgrounds-3/#propdef-box-shadow
   using BoxShadow = computed::Shadows<SingleBoxShadow>;
 
   // MARK: - Shadow-specific Interfaces

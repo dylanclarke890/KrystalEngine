@@ -30,8 +30,8 @@
 namespace krys::web::css::specified
 {
   /// @brief A vertical keyword: the half of `<position-three>` with no offset, when it's vertical.
-  // top | center | bottom | y-start | y-end
-  // https://drafts.csswg.org/css-backgrounds-4/#typedef-position-three
+  /// @grammar top | center | bottom | y-start | y-end
+  /// @see https://drafts.csswg.org/css-backgrounds-4/#typedef-position-three
   struct ThreeComponentPositionVertical
       : OneOf<keywords::Top, keywords::Bottom, keywords::Center, keywords::YStart, keywords::YEnd>
   {

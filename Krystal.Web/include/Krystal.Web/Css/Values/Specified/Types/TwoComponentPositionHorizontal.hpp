@@ -32,8 +32,8 @@ namespace krys::web::css::specified
 {
   /// @brief A horizontal keyword, or an offset from the left edge: the horizontal half of `<position-two>`,
   /// in an offset's 16 bytes.
-  // left | center | right | x-start | x-end | <length-percentage>
-  // https://drafts.csswg.org/css-values-5/#typedef-position-two
+  /// @grammar left | center | right | x-start | x-end | <length-percentage>
+  /// @see https://drafts.csswg.org/css-values-5/#typedef-position-two
   struct TwoComponentPositionHorizontal : NumericVariant<LengthPercentage<>, keywords::Left, keywords::Right,
                                                          keywords::Center, keywords::XStart, keywords::XEnd>
   {

@@ -31,8 +31,7 @@
 namespace krys::web::css::computed
 {
   /// @brief The style of the lines a text decoration draws.
-  // <'text-decoration-style'> = solid | double | dotted | dashed | wavy
-  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-style
+  /// @see https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-style
   enum class TextDecorationStyle : uint8
   {
     Solid,

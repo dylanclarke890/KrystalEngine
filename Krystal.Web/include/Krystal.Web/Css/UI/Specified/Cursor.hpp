@@ -12,8 +12,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'cursor'> = <cursor-image>#? <cursor-predefined>
-  // https://drafts.csswg.org/css-ui-4/#propdef-cursor
+  /// @grammar <'cursor'> = <cursor-image>#? <cursor-predefined>
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-cursor
   struct Cursor
   {
     CommaSeparated<SmallList<CursorImage, 0>> Images;

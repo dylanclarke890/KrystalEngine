@@ -7,8 +7,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'container-name'> = none | <custom-ident>+
-  // https://drafts.csswg.org/css-conditional-5/#propdef-container-name
+  /// @grammar <'container-name'> = none | <custom-ident>+
+  /// @see https://drafts.csswg.org/css-conditional-5/#propdef-container-name
   struct ContainerName : ListOrNone<SpaceSeparated<SmallList<SingleContainerName, 0>>>
   {
     using ListOrNone::ListOrNone;

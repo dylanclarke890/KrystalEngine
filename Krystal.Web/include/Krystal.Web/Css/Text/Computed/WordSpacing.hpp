@@ -36,9 +36,8 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  // <'word-spacing'> = normal | <length-percentage>
   // NOTE: Computed value resolves `normal` to 0px.
-  // https://drafts.csswg.org/css-text-4/#propdef-word-spacing
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-word-spacing
   struct WordSpacing : computed::LengthPercentage<All>
   {
     using Base = computed::LengthPercentage<All>;

@@ -30,8 +30,8 @@
 
 namespace krys::web::css::specified
 {
-  // hue-rotate() = hue-rotate( [ <angle> | <zero> ]? )
-  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-hue-rotate
+  /// @grammar hue-rotate() = hue-rotate( [ <angle> | <zero> ]? )
+  /// @see https://drafts.csswg.org/filter-effects-1/#funcdef-filter-hue-rotate
   struct HueRotateFunction : Function<keywords::HueRotate, Markable<Angle<>>>
   {
   };

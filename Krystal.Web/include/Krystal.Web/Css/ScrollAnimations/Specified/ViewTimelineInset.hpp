@@ -6,7 +6,7 @@
 
 namespace krys::web::css::specified
 {
-  // <'view-timeline-inset'> = [ [ auto | <length-percentage> ]{1,2} ]#
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset
+  /// @grammar <'view-timeline-inset'> = [ [ auto | <length-percentage> ]{1,2} ]#
+  /// @see https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset
   using ViewTimelineInset = CommaSeparated<SmallList<SingleViewTimelineInset, 0>>;
 }

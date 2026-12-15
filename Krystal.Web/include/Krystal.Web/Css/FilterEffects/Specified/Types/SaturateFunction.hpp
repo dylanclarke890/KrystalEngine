@@ -30,8 +30,8 @@
 
 namespace krys::web::css::specified
 {
-  // saturate() = saturate( [ <number [0,∞]> | <percentage [0,∞]> ]? )
-  // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-saturate
+  /// @grammar saturate() = saturate( [ <number [0,∞]> | <percentage [0,∞]> ]? )
+  /// @see https://drafts.csswg.org/filter-effects-1/#funcdef-filter-saturate
   struct SaturateFunction : Function<keywords::Saturate, Markable<NumberOrPercentage<NonNegative>>>
   {
   };

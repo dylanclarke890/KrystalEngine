@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'contain'> = none | strict | content | [ [ size | inline-size ] || layout || style || paint ]
-  // https://drafts.csswg.org/css-contain-2/#propdef-contain
+  /// @grammar <'contain'> = none | strict | content | [ [ size | inline-size ] || layout || style || paint ]
+  /// @see https://drafts.csswg.org/css-contain-2/#propdef-contain
   struct Contain : OneOf<keywords::None, keywords::Strict, keywords::Content, ContainKeywords>
   {
     using OneOf::OneOf;

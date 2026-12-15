@@ -46,8 +46,9 @@ namespace krys::web::css
   class StyleProperties;
   class StyleSheetContents;
 
-  /// @brief A [cascade layer](https://drafts.csswg.org/css-cascade-5/#layering) name, one identifier per
+  /// @brief A cascade layer name, one identifier per
   /// dot-separated part.
+  /// @see https://drafts.csswg.org/css-cascade-5/#layering
   using CascadeLayerName = List<CSSOMStringAtom>;
 
   /// @brief A parsed rule, the base of the internal rule model. The CSSOM `CSSRule` objects created for it
@@ -238,8 +239,9 @@ namespace krys::web::css
     constexpr decltype(auto) VisitDerived(TVisitor &&visitor) const noexcept;
   };
 
-  /// @brief A [style rule](https://drafts.csswg.org/css-syntax-3/#style-rule): a selector list and a
+  /// @brief A style rule: a selector list and a
   /// declaration block.
+  /// @see https://drafts.csswg.org/css-syntax-3/#style-rule
   class StyleRule : public Rule
   {
   private:
@@ -319,9 +321,10 @@ namespace krys::web::css
                                                             Ref<StyleProperties> properties) noexcept;
   };
 
-  /// @brief A style rule with [nested rules](https://drafts.csswg.org/css-nesting-1/). It keeps the selectors
+  /// @brief A style rule with nested rules. It keeps the selectors
   /// as written; `GetSelectorList` holds them resolved against its parents', once a rule set has been built
   /// from the sheet.
+  /// @see https://drafts.csswg.org/css-nesting-1/
   class StyleRuleWithNesting final : public StyleRule
   {
   private:
@@ -371,8 +374,9 @@ namespace krys::web::css
 
   /// @brief Declarations that follow a nested rule in a style rule, or that appear directly in a group rule
   /// nested in one
-  /// ([`CSSNestedDeclarations`](https://drafts.csswg.org/css-nesting-1/#cssnesteddeclarations)). Its
+  /// (`CSSNestedDeclarations`). Its
   /// selectors are its parent style rule's, once resolved.
+  /// @see https://drafts.csswg.org/css-nesting-1/#cssnesteddeclarations
   class NestedDeclarationsRule final : public StyleRule
   {
   private:
@@ -386,7 +390,8 @@ namespace krys::web::css
     KRYS_NODISCARD Ref<NestedDeclarationsRule> Copy() const noexcept;
   };
 
-  /// @brief [`@font-face`](https://drafts.csswg.org/css-fonts-4/#font-face-rule).
+  /// @brief `@font-face`.
+  /// @see https://drafts.csswg.org/css-fonts-4/#font-face-rule
   class FontFaceRule final : public Rule
   {
   private:
@@ -430,7 +435,8 @@ namespace krys::web::css
     bool TraverseSubresources(KRYS_NOESCAPE const Func<bool(const CachedResource &)> &handler) const noexcept;
   };
 
-  /// @brief [`@font-palette-values`](https://drafts.csswg.org/css-fonts-4/#font-palette-values).
+  /// @brief `@font-palette-values`.
+  /// @see https://drafts.csswg.org/css-fonts-4/#font-palette-values
   class FontPaletteValuesRule final : public Rule
   {
   private:
@@ -481,8 +487,9 @@ namespace krys::web::css
     }
   };
 
-  /// @brief A [feature value block](https://drafts.csswg.org/css-fonts-4/#font-feature-values-syntax) in
+  /// @brief A feature value block in
   /// `@font-feature-values`, such as `@styleset { nice-style: 12; }`.
+  /// @see https://drafts.csswg.org/css-fonts-4/#font-feature-values-syntax
   class FontFeatureValuesBlockRule final : public Rule
   {
   private:
@@ -512,7 +519,8 @@ namespace krys::web::css
     }
   };
 
-  /// @brief [`@font-feature-values`](https://drafts.csswg.org/css-fonts-4/#font-feature-values).
+  /// @brief `@font-feature-values`.
+  /// @see https://drafts.csswg.org/css-fonts-4/#font-feature-values
   class FontFeatureValuesRule final : public Rule
   {
   private:
@@ -570,7 +578,8 @@ namespace krys::web::css
     void WrapperRemoveRule(uint32 index) noexcept;
   };
 
-  /// @brief [`@media`](https://drafts.csswg.org/css-conditional-3/#at-media).
+  /// @brief `@media`.
+  /// @see https://drafts.csswg.org/css-conditional-3/#at-media
   class MediaRule final : public GroupRule
   {
   private:
@@ -597,7 +606,8 @@ namespace krys::web::css
     }
   };
 
-  /// @brief [`@supports`](https://drafts.csswg.org/css-conditional-3/#at-supports).
+  /// @brief `@supports`.
+  /// @see https://drafts.csswg.org/css-conditional-3/#at-supports
   class SupportsRule final : public GroupRule
   {
   private:
@@ -666,7 +676,8 @@ namespace krys::web::css
     }
   };
 
-  /// @brief [`@container`](https://drafts.csswg.org/css-conditional-5/#container-rule).
+  /// @brief `@container`.
+  /// @see https://drafts.csswg.org/css-conditional-5/#container-rule
   class ContainerRule final : public GroupRule
   {
   private:
@@ -689,7 +700,8 @@ namespace krys::web::css
     }
   };
 
-  /// @brief [`@property`](https://drafts.css-houdini.org/css-properties-values-api/#at-property-rule).
+  /// @brief `@property`.
+  /// @see https://drafts.css-houdini.org/css-properties-values-api/#at-property-rule
   class PropertyRule final : public Rule
   {
   public:
@@ -720,9 +732,10 @@ namespace krys::web::css
     }
   };
 
-  /// @brief [`@scope`](https://drafts.csswg.org/css-cascade-6/#scoped-styles). Like a nesting rule, it keeps
+  /// @brief `@scope`. Like a nesting rule, it keeps
   /// its scope selectors as written and, once a rule set has been built from the sheet, resolved against an
   /// enclosing style rule's.
+  /// @see https://drafts.csswg.org/css-cascade-6/#scoped-styles
   class ScopeRule final : public GroupRule
   {
   private:
@@ -785,7 +798,8 @@ namespace krys::web::css
     void SetStyleSheetContents(const StyleSheetContents &sheet) noexcept;
   };
 
-  /// @brief [`@starting-style`](https://drafts.csswg.org/css-transitions-2/#defining-before-change-style).
+  /// @brief `@starting-style`.
+  /// @see https://drafts.csswg.org/css-transitions-2/#defining-before-change-style
   class StartingStyleRule final : public GroupRule
   {
   private:
@@ -799,8 +813,9 @@ namespace krys::web::css
     KRYS_NODISCARD Ref<StartingStyleRule> Copy() const noexcept;
   };
 
-  /// @brief [`@charset`](https://drafts.csswg.org/css-syntax-3/#charset-rule), which the parser accepts at
+  /// @brief `@charset`, which the parser accepts at
   /// the start of a sheet and then drops; it's never in a sheet's rules.
+  /// @see https://drafts.csswg.org/css-syntax-3/#charset-rule
   class CharsetRule final : public Rule
   {
   private:
@@ -814,7 +829,8 @@ namespace krys::web::css
     KRYS_NODISCARD Ref<CharsetRule> Copy() const noexcept;
   };
 
-  /// @brief [`@namespace`](https://drafts.csswg.org/css-namespaces/#declaration).
+  /// @brief `@namespace`.
+  /// @see https://drafts.csswg.org/css-namespaces/#declaration
   class NamespaceRule final : public Rule
   {
   private:

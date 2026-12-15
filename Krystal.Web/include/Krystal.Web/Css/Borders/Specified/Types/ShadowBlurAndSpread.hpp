@@ -33,8 +33,8 @@
 namespace krys::web::css::specified
 {
   /// @brief A shadow's blur radius and spread distance, which can only follow a blur radius.
-  // <length [0,∞]> <length>?
-  // https://drafts.csswg.org/css-borders-4/#typedef-shadow
+  /// @grammar <length [0,∞]> <length>?
+  /// @see https://drafts.csswg.org/css-borders-4/#typedef-shadow
   struct ShadowBlurAndSpread : Sequence<Length<NonNegative>, Markable<Length<All>>>
   {
     using Sequence::Sequence;

@@ -13,8 +13,8 @@
 namespace krys::web::css::specified
 {
   /// @brief The default style (`decimal`) is left out.
-  // <counter()> = counter( <counter-name>, <counter-style>? )
-  // https://drafts.csswg.org/css-lists-3/#funcdef-counter
+  /// @grammar <counter()> = counter( <counter-name>, <counter-style>? )
+  /// @see https://drafts.csswg.org/css-lists-3/#funcdef-counter
   // FIXME: Hold symbols() once <counter-style> supports it.
   struct CounterFunction
       : Function<keywords::Counter, CommaSeparated<Tuple<CounterName, Maybe<CounterStyleName>>>>

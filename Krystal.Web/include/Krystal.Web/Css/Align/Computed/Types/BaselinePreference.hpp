@@ -6,8 +6,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Which baseline of the boxes a `<baseline-position>` aligns by.
-  // [ first | last ]
-  // https://drafts.csswg.org/css-align/#baseline-alignment-preference
+  /// @see https://drafts.csswg.org/css-align/#baseline-alignment-preference
   enum class BaselinePreference : bool
   {
     First,

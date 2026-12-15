@@ -13,8 +13,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // <'quote'> = auto | none | [ <string> <string> ]+
-  // https://www.w3.org/TR/css-content-3/#propdef-quotes
+  /// @see https://www.w3.org/TR/css-content-3/#propdef-quotes
   struct Quotes
   {
     using Data = SpaceSeparated<SharedFixedList<CSSOMString>>;

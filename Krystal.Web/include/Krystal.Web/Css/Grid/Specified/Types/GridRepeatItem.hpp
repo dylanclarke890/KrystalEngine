@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <line-names> | <track-size>, in repeat()
-  // https://drafts.csswg.org/css-grid-2/#funcdef-repeat
+  /// @grammar <line-names> | <track-size>, in repeat()
+  /// @see https://drafts.csswg.org/css-grid-2/#funcdef-repeat
   struct GridRepeatItem : OneOf<GridTrackSize, GridLineNames>
   {
     using OneOf::OneOf;

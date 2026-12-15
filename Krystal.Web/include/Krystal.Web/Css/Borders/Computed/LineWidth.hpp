@@ -41,8 +41,7 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
-  // <line-width> = <length [0,∞]> | thin | medium | thick
-  // https://drafts.csswg.org/css-backgrounds/#typedef-line-width
+  /// @see https://drafts.csswg.org/css-backgrounds/#typedef-line-width
   struct LineWidth
   {
     using Length = computed::Length<NonNegative>;

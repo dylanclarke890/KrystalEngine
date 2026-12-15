@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'font-synthesis-style'> = auto | none | oblique-only
-  // https://drafts.csswg.org/css-fonts-4/#propdef-font-synthesis-style
+  /// @grammar <'font-synthesis-style'> = auto | none | oblique-only
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-synthesis-style
   // FIXME: Take `oblique-only`; and support font-synthesis-position, `auto | none`, and the font-synthesis
   // shorthand's `oblique-only` and `position`.
   struct FontSynthesisStyle : OneOf<keywords::Auto, keywords::None>

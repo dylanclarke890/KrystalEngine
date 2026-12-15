@@ -9,8 +9,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'font-style'> = auto | normal | italic | oblique [ <angle [-90deg,90deg]>{1,2} ]?
-  // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-style
+  /// @grammar <'font-style'> = auto | normal | italic | oblique [ <angle [-90deg,90deg]>{1,2} ]?
+  /// @see https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-style
   // FIXME: Add `auto`, `left` and `right`.
   /// @brief The longer ones are first, as they start with the others.
   struct FontFaceStyle : OneOf<keywords::Normal, keywords::Italic,

@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'counter-set'> = [ <counter-name> <integer>? ]+ | none
-  // https://drafts.csswg.org/css-lists-3/#propdef-counter-set
+  /// @grammar <'counter-set'> = [ <counter-name> <integer>? ]+ | none
+  /// @see https://drafts.csswg.org/css-lists-3/#propdef-counter-set
   struct CounterSet
   {
     CounterDirectives Value;

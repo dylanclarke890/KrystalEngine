@@ -35,8 +35,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'block-ellipse'> = none | auto | <string>
-  // https://www.w3.org/TR/css-overflow-4/#propdef-block-ellipsis
+  /// @see https://www.w3.org/TR/css-overflow-4/#propdef-block-ellipsis
   struct BlockEllipsis
   {
     BlockEllipsis(keywords::None) noexcept

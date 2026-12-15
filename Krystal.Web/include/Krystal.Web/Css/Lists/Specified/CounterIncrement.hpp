@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'counter-increment'> = [ <counter-name> <integer>? ]+ | none
-  // https://drafts.csswg.org/css-lists-3/#propdef-counter-increment
+  /// @grammar <'counter-increment'> = [ <counter-name> <integer>? ]+ | none
+  /// @see https://drafts.csswg.org/css-lists-3/#propdef-counter-increment
   struct CounterIncrement
   {
     CounterDirectives Value;

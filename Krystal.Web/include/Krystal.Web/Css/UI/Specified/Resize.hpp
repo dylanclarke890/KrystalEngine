@@ -5,8 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'resize'> = none | both | horizontal | vertical | block | inline
-  // https://drafts.csswg.org/css-ui-4/#propdef-resize
+  /// @grammar <'resize'> = none | both | horizontal | vertical | block | inline
+  /// @see https://drafts.csswg.org/css-ui-4/#propdef-resize
   struct Resize : OneOf<keywords::None, keywords::Both, keywords::Horizontal, keywords::Vertical,
                         keywords::Block, keywords::Inline, keywords::InternalTextareaAuto>
   {

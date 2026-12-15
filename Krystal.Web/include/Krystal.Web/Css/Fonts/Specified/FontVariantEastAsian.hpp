@@ -14,9 +14,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'font-variant-east-asian'> = normal | [ <east-asian-variant-values> || <east-asian-width-values> || ruby
-  // ]
-  // https://drafts.csswg.org/css-fonts-4/#font-variant-east-asian-prop
+  /// @grammar <'font-variant-east-asian'> = normal | [ <east-asian-variant-values> || <east-asian-width-values> || ruby ]
+  /// @see https://drafts.csswg.org/css-fonts-4/#font-variant-east-asian-prop
   struct FontVariantEastAsian : OneOf<keywords::Normal, FontVariantEastAsianKeywords>
   {
     using OneOf::OneOf;

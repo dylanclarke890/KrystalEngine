@@ -52,9 +52,7 @@ namespace krys::web::css::used
 namespace krys::web::css::computed
 {
   /// @brief How a box's content is aligned in it, in the block axis. In a byte.
-  // <'align-content'> = normal | <baseline-position> | <content-distribution>
-  //                     | <overflow-position>? <content-position>
-  // https://drafts.csswg.org/css-align/#propdef-align-content
+  /// @see https://drafts.csswg.org/css-align/#propdef-align-content
   struct AlignContent
   {
     /// @brief Which of the grammar's alternatives it is.

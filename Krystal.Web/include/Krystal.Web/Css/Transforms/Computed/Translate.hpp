@@ -30,8 +30,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'translate'> = none | <length-percentage> [ <length-percentage> <length>? ]?
-  // https://drafts.csswg.org/css-transforms-2/#propdef-translate
+  /// @see https://drafts.csswg.org/css-transforms-2/#propdef-translate
   struct Translate
   {
     /// @brief The value as its function (a translate), for creating and serialising it.

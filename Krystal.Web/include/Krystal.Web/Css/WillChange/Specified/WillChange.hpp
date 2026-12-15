@@ -8,8 +8,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'will-change'> = auto | <animateable-feature>#
-  // https://drafts.csswg.org/css-will-change-1/#propdef-will-change
+  /// @grammar <'will-change'> = auto | <animateable-feature>#
+  /// @see https://drafts.csswg.org/css-will-change-1/#propdef-will-change
   struct WillChange : OneOf<keywords::Auto, CommaSeparated<SmallList<AnimateableFeature, 0>>>
   {
     using OneOf::OneOf;

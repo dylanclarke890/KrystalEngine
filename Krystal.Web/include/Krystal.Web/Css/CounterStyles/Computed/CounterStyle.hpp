@@ -31,8 +31,7 @@
 
 namespace krys::web::css::computed
 {
-  // <counter-style> = <custom-ident excluding=none>
-  // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style
+  /// @see https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style
   struct CounterStyle
   {
     CustomIdentifier Identifier;

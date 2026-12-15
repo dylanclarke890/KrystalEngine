@@ -6,8 +6,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'aspect-ratio'> = auto || <ratio>
-  // https://drafts.csswg.org/css-sizing-4/#propdef-aspect-ratio
+  /// @grammar <'aspect-ratio'> = auto || <ratio>
+  /// @see https://drafts.csswg.org/css-sizing-4/#propdef-aspect-ratio
   struct AspectRatio : AnyOf<keywords::Auto, Ratio>
   {
     using AnyOf::AnyOf;

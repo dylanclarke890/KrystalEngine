@@ -5,9 +5,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'white-space-collapse'> = collapse | discard | preserve | preserve-breaks | preserve-spaces |
-  // break-spaces
-  // https://drafts.csswg.org/css-text-4/#propdef-white-space-collapse
+  /// @grammar <'white-space-collapse'> = collapse | discard | preserve | preserve-breaks | preserve-spaces | break-spaces
+  /// @see https://drafts.csswg.org/css-text-4/#propdef-white-space-collapse
   // FIXME: Support discard and preserve-spaces; and white-space-trim, `none | discard-before ||
   // discard-after || discard-inner`, with its place in the white-space shorthand.
   struct WhiteSpaceCollapse

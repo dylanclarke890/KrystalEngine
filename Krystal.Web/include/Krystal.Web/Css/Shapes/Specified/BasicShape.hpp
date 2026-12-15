@@ -38,9 +38,9 @@
 
 namespace krys::web::css::specified
 {
-  // <basic-shape> = <basic-shape-rect> | <circle()> | <ellipse()> | <polygon()> | <path()> | <shape()>
-  // <basic-shape-rect> = <inset()> | <rect()> | <xywh()>
-  // https://drafts.csswg.org/css-shapes-1/#typedef-basic-shape
+  /// @grammar <basic-shape> = <basic-shape-rect> | <circle()> | <ellipse()> | <polygon()> | <path()> | <shape()>
+  /// @grammar <basic-shape-rect> = <inset()> | <rect()> | <xywh()>
+  /// @see https://drafts.csswg.org/css-shapes-1/#typedef-basic-shape
   /// @brief Every function is held on the heap: the larger ones would make it more than ten times bigger.
   struct BasicShape : OneOf<Indirect<CircleFunction>, Indirect<EllipseFunction>, Indirect<InsetFunction>,
                             Indirect<PathFunction>, Indirect<PolygonFunction>, Indirect<RectFunction>,

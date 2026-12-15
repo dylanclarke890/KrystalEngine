@@ -38,7 +38,7 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief Parses the `marker` shorthand into its longhands.
-    // https://www.w3.org/TR/SVG/painting.html#MarkerProperty
+    /// @see https://www.w3.org/TR/SVG/painting.html#MarkerProperty
     KRYS_NODISCARD bool ConsumeMarkerShorthand(TokenRange &tokens, PropertyParserState &state,
                                                const PropertyShorthand &shorthand,
                                                ShorthandResult &result) noexcept;

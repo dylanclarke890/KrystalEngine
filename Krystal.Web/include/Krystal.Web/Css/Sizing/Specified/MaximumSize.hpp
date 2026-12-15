@@ -9,8 +9,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'max-width'> = none | <box-size>
-  // https://drafts.csswg.org/css-sizing-3/#propdef-max-width
+  /// @grammar <'max-width'> = none | <box-size>
+  /// @see https://drafts.csswg.org/css-sizing-3/#propdef-max-width
   // FIXME: Support css-sizing-4's <box-size> additions: contain, stretch(), fit-content() and calc-size().
   struct MaximumSize : NumericVariant<LengthPercentage<NonNegative>, keywords::None, keywords::MinContent,
                                       keywords::MaxContent, keywords::FitContent, keywords::Stretch>

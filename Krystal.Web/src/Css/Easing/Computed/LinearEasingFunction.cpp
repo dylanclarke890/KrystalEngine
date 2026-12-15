@@ -37,7 +37,7 @@ namespace krys::web::css
     CreateTimingFunctionWithResolver(const specified::LinearEasingFunction &function,
                                      StyleResolver resolver) noexcept
   {
-    // https://drafts.csswg.org/css-easing-2/#create-a-linear-easing-function
+    // @see https://drafts.csswg.org/css-easing-2/#create-a-linear-easing-function
 
     // `PendingPoint` is used for the first look of the conversion algorithm to gather the outputs, but not
     // necessarily all the inputs.
@@ -59,7 +59,7 @@ namespace krys::web::css
     // 3. If there are less than two items in stopList, then return failure.
     // (Gone from css-easing-2, whose grammar takes one stop or more and whose output for one is its output.)
     // FIXME: Label these steps after css-easing-2's canonicalization of a linear() function's control points.
-    // https://drafts.csswg.org/css-easing-2/#linear-canonicalization
+    // @see https://drafts.csswg.org/css-easing-2/#linear-canonicalization
     krys_debug_assert(!function->Stops.empty());
 
     // 4. For each stop in stopList:

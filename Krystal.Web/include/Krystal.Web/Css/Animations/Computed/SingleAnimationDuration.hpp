@@ -30,8 +30,7 @@
 
 namespace krys::web::css::computed
 {
-  // <single-animation-duration> = auto | <time [0s,∞]>
-  // https://www.w3.org/TR/css-animations-2/#propdef-animation-duration
+  /// @see https://www.w3.org/TR/css-animations-2/#propdef-animation-duration
   struct SingleAnimationDuration : ValueOrKeyword<computed::Time<NonNegative>, keywords::Auto>
   {
     using Base::Base;

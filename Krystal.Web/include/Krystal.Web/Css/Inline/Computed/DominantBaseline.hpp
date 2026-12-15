@@ -30,9 +30,7 @@
 namespace krys::web::css::computed
 {
   /// @brief The baseline a box aligns its inline-level children with.
-  // <'dominant-baseline'> = auto | text-bottom | alphabetic | ideographic | middle | central | mathematical |
-  // hanging | text-top
-  // https://drafts.csswg.org/css-inline-3/#propdef-dominant-baseline
+  /// @see https://drafts.csswg.org/css-inline-3/#propdef-dominant-baseline
   enum class DominantBaseline : uint8
   {
     Auto,

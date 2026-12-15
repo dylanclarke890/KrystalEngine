@@ -8,7 +8,7 @@
 namespace krys::web::css::specified
 {
   /// @brief The language of an element's content, from its `lang` attribute; `auto` if it isn't known.
-  // https://drafts.csswg.org/css-text-3/#content-language
+  /// @see https://drafts.csswg.org/css-text-3/#content-language
   struct ContentLanguage : OneOf<keywords::Auto, CSSOMStringAtom>
   {
     using OneOf::OneOf;

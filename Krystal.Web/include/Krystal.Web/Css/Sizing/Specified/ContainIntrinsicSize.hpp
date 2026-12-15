@@ -9,8 +9,8 @@
 
 namespace krys::web::css::specified
 {
-  // <'contain-intrinsic-width'> = auto? [ none | <length [0,∞]> ]
-  // https://drafts.csswg.org/css-sizing-4/#propdef-contain-intrinsic-width
+  /// @grammar <'contain-intrinsic-width'> = auto? [ none | <length [0,∞]> ]
+  /// @see https://drafts.csswg.org/css-sizing-4/#propdef-contain-intrinsic-width
   /// @brief Each of the `contain-intrinsic-*` longhands' value.
   struct ContainIntrinsicSize : Sequence<Maybe<keywords::Auto>, Variant<keywords::None, Length<NonNegative>>>
   {
