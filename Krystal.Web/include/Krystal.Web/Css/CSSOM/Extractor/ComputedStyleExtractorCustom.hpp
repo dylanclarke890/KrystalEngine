@@ -44,7 +44,7 @@
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/OrderedNamedLinesCollector.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp"
-#include "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp"
+#include "Krystal.Web/Css/Lists/Specified/Types/CounterDirectives.hpp"
 #include "Krystal.Web/Css/Motion/Computed/MotionQueries.hpp"
 #include "Krystal.Web/Css/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"

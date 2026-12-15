@@ -1088,13 +1088,15 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Lists/Computed/ListStylePosition.hpp
   include/Krystal.Web/Css/Lists/Computed/ListStyleType.hpp
   include/Krystal.Web/Css/Lists/ListsParsing.hpp
-  include/Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp
   include/Krystal.Web/Css/Lists/Specified/CounterIncrement.hpp
-  include/Krystal.Web/Css/Lists/Specified/CounterName.hpp
   include/Krystal.Web/Css/Lists/Specified/CounterReset.hpp
   include/Krystal.Web/Css/Lists/Specified/CounterSet.hpp
+  include/Krystal.Web/Css/Lists/Specified/Internals/CounterDirectivesParsing.hpp
   include/Krystal.Web/Css/Lists/Specified/ListStylePosition.hpp
   include/Krystal.Web/Css/Lists/Specified/ListStyleType.hpp
+  include/Krystal.Web/Css/Lists/Specified/Types/CounterDirective.hpp
+  include/Krystal.Web/Css/Lists/Specified/Types/CounterDirectives.hpp
+  include/Krystal.Web/Css/Lists/Specified/Types/CounterName.hpp
   include/Krystal.Web/Css/Masking/Computed/Clip.hpp
   include/Krystal.Web/Css/Masking/Computed/ClipPath.hpp
   include/Krystal.Web/Css/Masking/Computed/MaskBorder.hpp
@@ -2085,7 +2087,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Lists/Computed/Counters.cpp
   src/Css/Lists/Computed/ListStyleType.cpp
   src/Css/Lists/ListsParsing.cpp
-  src/Css/Lists/Specified/CounterDirectives.cpp
+  src/Css/Lists/Specified/Internals/CounterDirectivesParsing.cpp
   src/Css/Lists/Specified/ListStyleType.cpp
   src/Css/Masking/Computed/Clip.cpp
   src/Css/Masking/Computed/ClipPath.cpp

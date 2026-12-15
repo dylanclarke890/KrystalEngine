@@ -7,6 +7,7 @@ namespace krys::web::css::specified
 {
   // <'list-style-position'> = inside | outside
   // https://drafts.csswg.org/css-lists-3/#propdef-list-style-position
+  // FIXME: Support marker-side, `match-self | match-parent`.
   struct ListStylePosition : OneOf<keywords::Outside, keywords::Inside>
   {
     using OneOf::OneOf;

@@ -4,7 +4,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/Types/CounterStyleName.hpp"
-#include "Krystal.Web/Css/Lists/Specified/CounterName.hpp"
+#include "Krystal.Web/Css/Lists/Specified/Types/CounterName.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Function.hpp"
