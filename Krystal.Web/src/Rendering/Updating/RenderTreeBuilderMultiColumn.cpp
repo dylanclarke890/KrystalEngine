@@ -24,7 +24,7 @@
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilderMultiColumn.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"

@@ -5,10 +5,10 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Dom/Events/EventTarget.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
-#include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Dom/Types/Promise.hpp"
+#include "Krystal.Web/DOM/Events/EventTarget.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
+#include "Krystal.Web/DOM/Types/Promise.hpp"
 
 namespace krys::web
 {

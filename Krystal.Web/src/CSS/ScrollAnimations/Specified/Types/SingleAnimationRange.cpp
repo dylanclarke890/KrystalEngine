@@ -1,0 +1,77 @@
+﻿#include "Krystal.Web/CSS/ScrollAnimations/Specified/Types/SingleAnimationRange.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp"
+#include "Krystal.Web/CSS/Syntax/TokenRange.hpp"
+#include "Krystal.Web/CSS/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/CSS/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/CSS/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/CSS/Values/Specified/Numbers/Number.hpp"
+#include "Krystal.Web/CSS/Values/Specified/Numbers/NumberSerialisation.hpp"
+#include "Krystal.Web/CSS/Values/Traits/Internals/VariantLike.hpp"
+#include "Krystal.Web/CSS/Values/Traits/Parse.hpp"
+
+namespace krys::web::css::specified
+{
+  KeywordId SingleAnimationRange::NameKeyword() const noexcept
+  {
+    return krys::SwitchOn(
+      *this, [](keywords::Normal) { return KeywordId::Normal; },
+      [](const LengthPercentage<> &) { return KeywordId::Invalid; }, [](const NamedAnimationRange &named)
+      { return krys::SwitchOn(named.Name(), [](auto keyword) { return keyword.Value; }); });
+  }
+}
+
+namespace krys::web::css
+{
+  KRYS_NODISCARD static Maybe<specified::SingleAnimationRange>
+    ParseRange(TokenRange &tokens, PropertyParserState &state,
+               const specified::LengthPercentage<> &defaultOffset) noexcept
+  {
+    using LengthPercentage = specified::LengthPercentage<>;
+    if (parse_property::ConsumeIdent<KeywordId::Normal>(tokens))
+    {
+      return specified::SingleAnimationRange {keywords::Normal {}};
+    }
+
+    if (auto name = Parse<specified::TimelineRangeName>(tokens, state))
+    {
+      // The edge's default offset is left out.
+      auto offset = Parse<LengthPercentage>(tokens, state);
+      if (offset && *offset == defaultOffset)
+      {
+        offset = null;
+      }
+      return specified::SingleAnimationRange {
+        specified::NamedAnimationRange {krys::move(*name), krys::move(offset)}};
+    }
+
+    if (auto offset = Parse<LengthPercentage>(tokens, state))
+    {
+      return specified::SingleAnimationRange {krys::move(*offset)};
+    }
+    return null;
+  }
+}
+
+namespace krys::web::css::traits
+{
+  Maybe<specified::SingleAnimationRangeStart>
+    Parse<specified::SingleAnimationRangeStart>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                            const NumberParsingOptions &) noexcept
+  {
+    auto range = ParseRange(tokens, state, specified::LengthPercentage<> {0_css_percentage});
+    return range ? Maybe<specified::SingleAnimationRangeStart> {specified::SingleAnimationRangeStart {
+                     krys::move(*range)}}
+                 : null;
+  }
+
+  Maybe<specified::SingleAnimationRangeEnd>
+    Parse<specified::SingleAnimationRangeEnd>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                          const NumberParsingOptions &) noexcept
+  {
+    auto range = ParseRange(tokens, state, specified::LengthPercentage<> {100_css_percentage});
+    return range ? Maybe<specified::SingleAnimationRangeEnd> {specified::SingleAnimationRangeEnd {
+                     krys::move(*range)}}
+                 : null;
+  }
+}

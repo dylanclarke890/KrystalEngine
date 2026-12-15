@@ -26,13 +26,13 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/CSS/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Commands/TypingCommand.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Html/Window.hpp"
+#include "Krystal.Web/HTML/Window.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Input/UIEvents/TextEvent.hpp"

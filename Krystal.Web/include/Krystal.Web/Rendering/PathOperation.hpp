@@ -31,11 +31,11 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Motion/Computed/RayFunction.hpp"
-#include "Krystal.Web/Css/Shapes/Computed/BasicShape.hpp"
-#include "Krystal.Web/Css/Values/Computed/Url.hpp"
+#include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/CSS/Motion/Computed/RayFunction.hpp"
+#include "Krystal.Web/CSS/Shapes/Computed/BasicShape.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Url.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 

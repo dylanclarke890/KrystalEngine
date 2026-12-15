@@ -27,14 +27,14 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilterPrimitive.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.hpp"
-#include "Krystal.Web/Svg/Elements/SVGFEDiffuseLightingElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGFEDropShadowElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGFEFloodElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGFESpecularLightingElement.hpp"
-#include "Krystal.Web/Svg/SVGFilterPrimitiveStandardAttributes.hpp"
-#include "Krystal.Web/Svg/SVGNames.hpp"
+#include "Krystal.Web/SVG/Elements/SVGFEDiffuseLightingElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGFEDropShadowElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGFEFloodElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGFESpecularLightingElement.hpp"
+#include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
+#include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {

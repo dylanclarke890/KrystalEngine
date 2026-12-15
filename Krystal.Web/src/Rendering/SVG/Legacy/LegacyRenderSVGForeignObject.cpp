@@ -20,7 +20,7 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGForeignObject.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -33,8 +33,8 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
-#include "Krystal.Web/Svg/Elements/SVGForeignObjectElement.hpp"
-#include "Krystal.Web/Svg/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
+#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 
 namespace krys::web
 {

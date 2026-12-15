@@ -26,7 +26,7 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextBreakingPositionCache.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 
 namespace krys::web::layout
 {

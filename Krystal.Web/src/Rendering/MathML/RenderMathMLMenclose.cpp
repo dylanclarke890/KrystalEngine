@@ -26,8 +26,8 @@
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLMenclose.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"

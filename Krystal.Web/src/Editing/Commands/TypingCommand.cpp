@@ -25,10 +25,10 @@
 
 #include "Krystal.Web/Editing/Commands/TypingCommand.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Dom/Events/Event.hpp"
-#include "Krystal.Web/Dom/Events/ScopedEventQueue.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Ranges/StaticRange.hpp"
+#include "Krystal.Web/DOM/Events/Event.hpp"
+#include "Krystal.Web/DOM/Events/ScopedEventQueue.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Ranges/StaticRange.hpp"
 #include "Krystal.Web/Editing/Commands/InsertLineBreakCommand.hpp"
 #include "Krystal.Web/Editing/Commands/InsertParagraphSeparatorCommand.hpp"
 #include "Krystal.Web/Editing/Commands/InsertTextCommand.hpp"
@@ -36,7 +36,7 @@
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
-#include "Krystal.Web/Html/Elements/HTMLElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 

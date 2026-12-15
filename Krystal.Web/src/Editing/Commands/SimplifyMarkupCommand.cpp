@@ -24,11 +24,11 @@
  */
 
 #include "Krystal.Web/Editing/Commands/SimplifyMarkupCommand.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
-#include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Text.hpp"
-#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Resolution/StyleDifference.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Text.hpp"
+#include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 

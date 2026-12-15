@@ -1,0 +1,23 @@
+﻿#pragma once
+
+#include "Krystal.Web/CSS/Align/Specified/Types/BaselinePosition.hpp"
+#include "Krystal.Web/CSS/Align/Specified/Types/LegacyAlignment.hpp"
+#include "Krystal.Web/CSS/Align/Specified/Types/PositionalAlignment.hpp"
+#include "Krystal.Web/CSS/Align/Specified/Types/SelfPosition.hpp"
+#include "Krystal.Web/CSS/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/CSS/Values/Specified/Combinators/OneOf.hpp"
+
+namespace krys::web::css::specified
+{
+  /// @brief The `justify-self` of a box's children that don't set their own.
+  /// @grammar <'justify-items'> = normal | stretch | <baseline-position> | <overflow-position>? [ <self-position> | left | right ] | legacy | legacy && [ left | right | center ]
+  /// @see https://drafts.csswg.org/css-align/#propdef-justify-items
+  // The legacy alternatives are before the position, as `center legacy` starts with one, and the one with a
+  // position is before `legacy` on its own, which `legacy left` starts with.
+  struct JustifyItems
+      : OneOf<keywords::Normal, keywords::Stretch, BaselinePosition, LegacyAlignment, keywords::Legacy,
+              PositionalAlignment<OneOf<SelfPosition, keywords::Left, keywords::Right>>>
+  {
+    using OneOf::OneOf;
+  };
+}

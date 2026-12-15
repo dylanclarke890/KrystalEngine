@@ -4,7 +4,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Dom/Events/EventTarget.hpp"
+#include "Krystal.Web/DOM/Events/EventTarget.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEventTypes.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseRelatedEvent.hpp"
 #include "Krystal.Web/Input/UIEvents/UIEvent.hpp"

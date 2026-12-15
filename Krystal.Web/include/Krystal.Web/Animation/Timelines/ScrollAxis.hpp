@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web
 {

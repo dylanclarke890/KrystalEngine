@@ -27,14 +27,14 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
-#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
-#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
-#include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include <utility>
 
 namespace krys::web

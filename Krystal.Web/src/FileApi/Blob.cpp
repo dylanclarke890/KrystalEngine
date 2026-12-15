@@ -35,8 +35,8 @@
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Dom/Types/Promise.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/DOM/Types/Promise.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include <filesystem>
 #include <fstream>
 #include <system_error>

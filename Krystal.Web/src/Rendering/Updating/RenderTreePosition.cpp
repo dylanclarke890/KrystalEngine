@@ -25,9 +25,9 @@
 
 #include "Krystal.Web/Rendering/Updating/RenderTreePosition.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
-#include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeIterator.hpp"
-#include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
+#include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/DOM/Internals/Iterators/ComposedTreeIterator.hpp"
+#include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include <algorithm>
 

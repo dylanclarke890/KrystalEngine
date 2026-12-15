@@ -141,7 +141,7 @@ Status: reviewed (2026-11-27)
 ### [4.2 Extensions to Window interface](https://w3c.github.io/selection-api/#extensions-to-window-interface)
 
 Status: reviewed (2026-11-27)
-> Code: `Window::GetSelection`. Tests: `tests/Html/Window.cpp`.
+> Code: `Window::GetSelection`. Tests: `tests/HTML/Window.cpp`.
 <!-- definitions: dom-window -->
 
 - [x] [Window.getSelection()](https://w3c.github.io/selection-api/#dom-window-getselection) — The method must invoke and return the result of getSelection() on this's Window.document attribute.
@@ -149,7 +149,7 @@ Status: reviewed (2026-11-27)
 ### [4.3 Extensions to GlobalEventHandlers interface](https://w3c.github.io/selection-api/#extensions-to-globaleventhandlers-interface)
 
 Status: reviewed (2026-11-27)
-> Code: `KRYS_GLOBAL_EVENT_HANDLERS` (`Html/Attributes/EventHandlerAttributes.hpp`), expanded by `HTMLElement`, `SVGElement`, `MathMLElement`, `Document` and `Window`.
+> Code: `KRYS_GLOBAL_EVENT_HANDLERS` (`HTML/Attributes/EventHandlerAttributes.hpp`), expanded by `HTMLElement`, `SVGElement`, `MathMLElement`, `Document` and `Window`.
 <!-- definitions: dom-globaleventhandlers -->
 
 - [x] [GlobalEventHandlers.onselectstart](https://w3c.github.io/selection-api/#dom-globaleventhandlers-onselectstart) — The attribute must be an event handler IDL attribute for the selectstart event supported by all HTML elements, Document objects, and Window objects.

@@ -3,9 +3,9 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
 #include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
-#include "Krystal.Web/Svg/Elements/SVGFilterElement.hpp"
-#include "Krystal.Web/Svg/Graphics/Filters/SVGFilterPrimitives.hpp"
-#include "Krystal.Web/Svg/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
+#include "Krystal.Web/SVG/Graphics/Filters/SVGFilterPrimitives.hpp"
+#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 
 namespace krys::web
 {

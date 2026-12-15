@@ -33,7 +33,7 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Net/Url.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/Loader/FrameLoaderTypes.hpp"
 #include "Krystal.Web/Loader/Icons/LinkIcon.hpp"
 
@@ -60,8 +60,8 @@ namespace krys::web
     virtual ~FrameLoaderClient() noexcept = default;
 
     /// @brief The page asks the frame to navigate to @p request (a link followed or a form submitted), which
-    /// @p action started. Krystal.Web doesn't load it: the host decides, and loads it with `FrameLoader::Load` if
-    /// it wants.
+    /// @p action started. Krystal.Web doesn't load it: the host decides, and loads it with
+    /// `FrameLoader::Load` if it wants.
     /// @param formSubmission The form submitted, for a form submission.
     virtual void DispatchNavigationRequested(const NavigationAction &action,
                                              const net::ResourceRequest &request,

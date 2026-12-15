@@ -11,9 +11,9 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Net/MimeType.hpp"
 #include "Krystal.Web/ClipboardApi/SystemClipboard.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
-#include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Dom/Types/Promise.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
+#include "Krystal.Web/DOM/Types/Promise.hpp"
 
 namespace krys::web
 {

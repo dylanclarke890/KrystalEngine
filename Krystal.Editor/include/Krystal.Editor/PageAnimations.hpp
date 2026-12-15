@@ -6,11 +6,11 @@
 #include "Krystal.Web/Animation/KeyframeAnimationOptions.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
-#include "Krystal.Web/Html/Window.hpp"
+#include "Krystal.Web/DOM/Events/EventListenerHandle.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Window.hpp"
 #include <format>
 
 namespace krys::editor

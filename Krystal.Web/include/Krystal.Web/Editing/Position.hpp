@@ -29,7 +29,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
+#include "Krystal.Web/DOM/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/Editing/Selection/EditingBoundary.hpp"
 #include "Krystal.Web/Editing/Selection/TextAffinity.hpp"
 #include <compare>

@@ -24,7 +24,7 @@
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutAttributes.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextMetricsBuilder.hpp"
-#include "Krystal.Web/Svg/Elements/SVGTextPositioningElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGTextPositioningElement.hpp"
 
 namespace krys::web
 {

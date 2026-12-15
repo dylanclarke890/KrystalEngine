@@ -26,7 +26,7 @@
 #include "Krystal.Web/Accessibility/AXScrollView.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Accessibility/AXScrollbar.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"

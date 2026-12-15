@@ -22,13 +22,13 @@
 
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
-#include "Krystal.Web/Svg/Elements/SVGGraphicsElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 
 namespace krys::web
 {

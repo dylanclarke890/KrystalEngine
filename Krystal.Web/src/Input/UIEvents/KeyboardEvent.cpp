@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
-#include "Krystal.Web/Dom/Events/EventNames.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Events/EventNames.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
-#include "Krystal.Web/Html/Window.hpp"
+#include "Krystal.Web/HTML/Window.hpp"
 #include "Krystal.Web/Input/UIEvents/LegacyKeyCodes.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 

@@ -22,7 +22,7 @@
 #pragma once
 
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
-#include "Krystal.Web/Svg/Elements/SVGTextPositioningElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGTextPositioningElement.hpp"
 
 namespace krys::web
 {

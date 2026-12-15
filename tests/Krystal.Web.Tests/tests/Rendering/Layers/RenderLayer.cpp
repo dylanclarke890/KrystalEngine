@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"

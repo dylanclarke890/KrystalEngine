@@ -5,7 +5,7 @@
 #include "Krystal.Text/Encodings/UTF.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceRequest.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Xml/XMLDocumentParser.hpp"
+#include "Krystal.Web/XML/XMLDocumentParser.hpp"
 
 namespace krys::web
 {

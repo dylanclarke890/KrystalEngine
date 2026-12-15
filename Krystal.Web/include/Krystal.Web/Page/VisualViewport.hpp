@@ -29,7 +29,7 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
-#include "Krystal.Web/Dom/Events/EventTarget.hpp"
+#include "Krystal.Web/DOM/Events/EventTarget.hpp"
 
 namespace krys::web
 {

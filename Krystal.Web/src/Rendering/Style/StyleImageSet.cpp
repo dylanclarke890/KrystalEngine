@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
-#include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/CSS/Images/Specified/Image.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 
 namespace krys::web
 {

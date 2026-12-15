@@ -24,11 +24,11 @@
  */
 
 #include "Krystal.Web/Editing/Commands/RemoveNodeCommand.hpp"
-#include "Krystal.Web/Dom/Mixins/ChildNode.hpp"
-#include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Dom/Nodes/Text.hpp"
+#include "Krystal.Web/DOM/Mixins/ChildNode.hpp"
+#include "Krystal.Web/DOM/Nodes/ContainerNode.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Commands/ApplyStyleCommand.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 

@@ -30,8 +30,8 @@
  */
 
 #include "Krystal.Web/Platform/Scrolling/ScrollAnimator.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include <algorithm>

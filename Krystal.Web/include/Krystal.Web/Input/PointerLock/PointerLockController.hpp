@@ -31,9 +31,9 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
-#include "Krystal.Web/Dom/Types/Exception.hpp"
-#include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Types/Exception.hpp"
+#include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Input/PointerLock/PointerLockOptions.hpp"
 
 namespace krys::web

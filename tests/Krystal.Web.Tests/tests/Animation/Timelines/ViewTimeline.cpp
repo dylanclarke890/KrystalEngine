@@ -2,12 +2,12 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Animation/AnimationTestUtils.hpp"
-#include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web/Animation/KeyframeAnimationOptions.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
-#include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Computed/SingleAnimationRange.hpp"
+#include "Krystal.Web/CSS/TypedOM/CSSUnitValue.hpp"
 
 namespace krys::web::tests
 {

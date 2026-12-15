@@ -1,13 +1,13 @@
 ﻿#include "Krystal.Web/ClipboardApi/Clipboard.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardItem.hpp"
 #include "Krystal.Web/FileApi/Blob.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
-#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
-#include "Krystal.Web/Html/Window.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/HTML/Interaction/Focus/FocusAlgorithms.hpp"
+#include "Krystal.Web/HTML/Window.hpp"
 
 namespace krys::web::tests
 {

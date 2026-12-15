@@ -31,8 +31,8 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
-#include "Krystal.Web/Css/CSS2/Used/Float.hpp"
+#include "Krystal.Web/CSS/CSS2/Computed/Float.hpp"
+#include "Krystal.Web/CSS/CSS2/Used/Float.hpp"
 #include "Krystal.Web/Layout/Floats/FloatingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/AbstractLineBuilder.hpp"
 

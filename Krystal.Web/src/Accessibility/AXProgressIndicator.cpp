@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Accessibility/AXProgressIndicator.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Html/Elements/HTMLMeterElement.hpp"
-#include "Krystal.Web/Html/Elements/HTMLProgressElement.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLMeterElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLProgressElement.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 
 namespace krys::web

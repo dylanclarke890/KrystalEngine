@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Layout/Floats/FloatingContext.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Layout/Floats/FloatAvoider.hpp"
 #include "Krystal.Web/Layout/LayoutState.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutContainingBlockChainIterator.hpp"

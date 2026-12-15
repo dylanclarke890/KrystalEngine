@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Loader/Cache/CachedResource.hpp"
 #include "Krystal.Net/DataUrlDecoder.hpp"
 #include "Krystal.Web/FileApi/BlobUrlStore.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceClient.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceClientWalker.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"

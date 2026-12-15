@@ -25,9 +25,9 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/CSS/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"

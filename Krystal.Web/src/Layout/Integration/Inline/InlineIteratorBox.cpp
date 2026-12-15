@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorBox.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Text/Computed/TabSize.hpp"
-#include "Krystal.Web/Css/Text/Used/HyphenateCharacter.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TabSize.hpp"
+#include "Krystal.Web/CSS/Text/Used/HyphenateCharacter.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"

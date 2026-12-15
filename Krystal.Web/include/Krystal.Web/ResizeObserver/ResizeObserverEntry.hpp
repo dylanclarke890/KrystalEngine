@@ -29,9 +29,9 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Geometry/DOMRectReadOnly.hpp"
 #include "Krystal.Web/ResizeObserver/ResizeObserverSize.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
 
 namespace krys::web
 {

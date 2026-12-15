@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
+#include "Krystal.Web/CSS/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayContent.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineItem.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Invalidation/InlineDamage.hpp"

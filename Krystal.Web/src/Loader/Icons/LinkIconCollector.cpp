@@ -26,9 +26,9 @@
 #include "Krystal.Web/Loader/Icons/LinkIconCollector.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/StringToIntegerConversion.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Html/Elements/HTMLHeadElement.hpp"
-#include "Krystal.Web/Html/Elements/HTMLLinkElement.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLHeadElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLLinkElement.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include <algorithm>
 

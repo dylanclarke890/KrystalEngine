@@ -1,0 +1,46 @@
+﻿#pragma once
+
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Macros.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/DOM/Types/Exception.hpp"
+
+namespace krys::web::dom
+{
+  class AbortAlgorithms;
+}
+
+namespace krys::web
+{
+  class AbortSignal;
+
+  /// @see https://dom.spec.whatwg.org/#interface-abortcontroller
+  class AbortController
+  {
+    friend class dom::AbortAlgorithms;
+    KRYS_NON_COPY_MOVABLE(AbortController);
+
+  private:
+    /// @see https://dom.spec.whatwg.org/#abortcontroller-signal
+    Ref<AbortSignal> _signal;
+
+  public:
+    ~AbortController() noexcept;
+
+    AbortController() noexcept;
+
+#pragma region AbortController - https://dom.spec.whatwg.org/#abortcontroller
+
+    /// @see https://dom.spec.whatwg.org/#dom-abortcontroller-signal
+    KRYS_NODISCARD AbortSignal &Signal() const noexcept
+    {
+      return *_signal;
+    }
+
+    /// @see https://dom.spec.whatwg.org/#dom-abortcontroller-abort
+    void Abort(Maybe<Exception> reason = null) noexcept;
+
+#pragma endregion
+  };
+}

@@ -5,7 +5,7 @@
 #include "Krystal.Gfx.Tests/TestDevice.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
@@ -158,7 +158,8 @@ namespace krys::boo::tests
   {
     // The editor's page: cards, images, text, transitions on hover and animations that run every frame. At
     // its top, nothing on screen changes after it loads; at its bottom, its animations run.
-    const auto editorPage = GoldenDirectory() / ".." / ".." / ".." / "Krystal.Editor" / "pages" / "index.html";
+    const auto editorPage =
+      GoldenDirectory() / ".." / ".." / ".." / "Krystal.Editor" / "pages" / "index.html";
     const auto bottom = PointI(0, 100'000);
     Report("editor page, top", Measure(editorPage, 1'280u, 800u));
     Report("editor page, animations", Measure(editorPage, 1'280u, 800u, Painting::Damage, bottom));

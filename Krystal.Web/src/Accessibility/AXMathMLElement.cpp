@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Accessibility/AXMathMLElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLElement.hpp"
 #include "Krystal.Web/Rendering/MathML/RenderMathMLBlock.hpp"
 #include "Krystal.Web/Rendering/MathML/RenderMathMLOperator.hpp"

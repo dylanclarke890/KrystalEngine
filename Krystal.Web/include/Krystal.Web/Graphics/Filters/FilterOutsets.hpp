@@ -5,7 +5,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
-#include "Krystal.Web/Svg/SVGUnitTypes.hpp"
+#include "Krystal.Web/SVG/SVGUnitTypes.hpp"
 
 namespace krys::web
 {

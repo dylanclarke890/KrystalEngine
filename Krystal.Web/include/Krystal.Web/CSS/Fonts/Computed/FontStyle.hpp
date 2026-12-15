@@ -1,0 +1,166 @@
+﻿/*
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#pragma once
+
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/CSS/Fonts/Specified/FontStyle.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/CSS/Values/Traits/Blend.hpp"
+#include "Krystal.Web/CSS/Values/Traits/Internals/VariantLike.hpp"
+#include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
+#include "Krystal.Web/Text/TextFlags.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
+
+namespace krys::web::css::computed
+{
+  /// @see https://drafts.csswg.org/css-fonts-4/#propdef-font-style
+  struct FontStyle
+  {
+    using Angle = computed::Angle<NumericRange {-90, 90}>;
+
+    FontStyle(keywords::Normal) noexcept : _platformSlope {null}
+    {
+    }
+
+    FontStyle(keywords::Italic) noexcept : _platformSlope {ItalicValue()}, _platformAxis {FontStyleAxis::ital}
+    {
+    }
+
+    FontStyle(keywords::Oblique) noexcept : _platformSlope {ItalicValue()}
+    {
+    }
+
+    FontStyle(Angle angle) noexcept
+        : _platformSlope {FontSelectionValue::ClampFloat(static_cast<float>(angle.Value))}
+
+    {
+    }
+
+    FontStyle(Maybe<FontSelectionValue> slope, FontStyleAxis axis) noexcept
+        : _platformSlope {slope}, _platformAxis {axis}
+    {
+    }
+
+    KRYS_NODISCARD bool IsNormal() const noexcept
+    {
+      return !_platformSlope && _platformAxis == FontStyleAxis::slnt;
+    }
+
+    KRYS_NODISCARD bool IsItalic() const noexcept
+    {
+      return _platformSlope == ItalicValue() && _platformAxis == FontStyleAxis::ital;
+    }
+
+    KRYS_NODISCARD bool IsOblique() const noexcept
+    {
+      return _platformSlope.has_value() && _platformAxis == FontStyleAxis::slnt;
+    }
+
+    KRYS_NODISCARD Maybe<Angle> GetAngle() const noexcept
+    {
+      return _platformSlope ? Maybe<Angle> {Angle {static_cast<float>(*_platformSlope)}} : null;
+    }
+
+    template <typename... F>
+    decltype(auto) SwitchOn(F &&...f) const noexcept
+    {
+      auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
+
+      if (!_platformSlope || !*_platformSlope)
+      {
+        return visitor(keywords::Normal {});
+      }
+      if (*_platformSlope == ItalicValue())
+      {
+        if (_platformAxis == FontStyleAxis::ital)
+        {
+          return visitor(keywords::Italic {});
+        }
+        return visitor(keywords::Oblique {});
+      }
+      return visitor(
+        css::CreateSpaceSeparated(keywords::Oblique {}, Angle {static_cast<float>(*_platformSlope)}));
+    }
+
+    KRYS_NODISCARD Maybe<FontSelectionValue> PlatformSlope() const noexcept
+    {
+      return _platformSlope;
+    }
+
+    KRYS_NODISCARD FontStyleAxis PlatformAxis() const noexcept
+    {
+      return _platformAxis;
+    }
+
+    // NOTE: This is not if the value would compute to the keyword `italic`, but rather a more general whether
+    // the slope is large enough to be considered "italic" (see `web::ItalicThreshold()`).
+    KRYS_NODISCARD bool IsConsideredItalic() const noexcept
+    {
+      return web::IsItalic(_platformSlope);
+    }
+
+    KRYS_NODISCARD bool operator==(const FontStyle &) const noexcept = default;
+
+  private:
+    Maybe<FontSelectionValue> _platformSlope;
+    FontStyleAxis _platformAxis {FontStyleAxis::slnt};
+  };
+}
+
+namespace krys::web::css::traits
+{
+  template <>
+  struct ToComputed<computed::FontStyle>
+  {
+    KRYS_NODISCARD computed::FontStyle operator()(const specified::FontStyle &,
+                                                  const StyleBuilderState &) noexcept;
+  };
+
+  template <>
+  struct Blend<computed::FontStyle>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::FontStyle &, const computed::FontStyle &) noexcept;
+
+    KRYS_NODISCARD computed::FontStyle operator()(const computed::FontStyle &, const computed::FontStyle &,
+                                                  const BlendingContext &) noexcept;
+  };
+
+  template <>
+  struct Shape<computed::FontStyle> : VariantShape
+  {
+  };
+}

@@ -27,8 +27,8 @@
 
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Css/SVG/Computed/PaintOrder.hpp"
-#include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/PaintOrder.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 
 namespace krys::web::css

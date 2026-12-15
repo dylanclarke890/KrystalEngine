@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Booey/Input.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Input/UIEvents/LegacyKeyCodes.hpp"
 #include <format>
 
@@ -349,8 +349,8 @@ namespace krys::boo::input
     float wheelTicksY = 0;
     if (isHorizontalWheel)
     {
-      // Windows is <-- -/+ -->, Krystal.Web wants <-- +/- -->, so we negate |delta| after saving the original value
-      // on the wheel tick member.
+      // Windows is <-- -/+ -->, Krystal.Web wants <-- +/- -->, so we negate |delta| after saving the original
+      // value on the wheel tick member.
       wheelTicksX = delta;
       delta = -delta;
     }

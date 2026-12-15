@@ -26,13 +26,13 @@
 
 #include "Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
-#include "Krystal.Web/Css/Images/Specified/Image.hpp"
+#include "Krystal.Web/CSS/Images/Specified/Image.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Images/CrossfadeGeneratedImage.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Svg/Graphics/SVGImage.hpp"
-#include "Krystal.Web/Svg/Graphics/SVGImageForContainer.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImageForContainer.hpp"
 
 namespace krys::web
 {

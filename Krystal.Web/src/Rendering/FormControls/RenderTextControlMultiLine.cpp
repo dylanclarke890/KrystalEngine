@@ -19,11 +19,11 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderTextControlMultiLine.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
-#include "Krystal.Web/Html/Elements/HTMLTextAreaElement.hpp"
-#include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLTextAreaElement.hpp"
+#include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestLocation.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include <cmath>

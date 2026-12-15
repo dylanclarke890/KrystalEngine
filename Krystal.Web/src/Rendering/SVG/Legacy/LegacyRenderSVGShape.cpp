@@ -29,9 +29,9 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGShape.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Display/Used/Visibility.hpp"
-#include "Krystal.Web/Css/UI/Used/PointerEvents.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
+#include "Krystal.Web/CSS/UI/Used/PointerEvents.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
@@ -45,8 +45,8 @@
 #include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGVisitedRendererTracking.hpp"
-#include "Krystal.Web/Svg/Elements/SVGGraphicsElement.hpp"
-#include "Krystal.Web/Svg/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
+#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 
 namespace krys::web
 {

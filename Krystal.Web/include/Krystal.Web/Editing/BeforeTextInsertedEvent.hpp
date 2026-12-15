@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Dom/Events/Event.hpp"
+#include "Krystal.Web/DOM/Events/Event.hpp"
 
 namespace krys::web
 {

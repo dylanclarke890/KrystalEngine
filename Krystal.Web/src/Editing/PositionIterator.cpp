@@ -24,11 +24,11 @@
  */
 
 #include "Krystal.Web/Editing/PositionIterator.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
-#include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
-#include "Krystal.Web/Html/Elements/HTMLHtmlElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLHtmlElement.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"

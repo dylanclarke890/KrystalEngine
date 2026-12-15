@@ -3,10 +3,10 @@
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardEvent.hpp"
 #include "Krystal.Web/ClipboardApi/SystemClipboard.hpp"
-#include "Krystal.Web/Dom/Events/EventNames.hpp"
+#include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
-#include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransfer.hpp"
-#include "Krystal.Web/Html/Interaction/DragAndDrop/DataTransferItemList.hpp"
+#include "Krystal.Web/HTML/Interaction/DragAndDrop/DataTransfer.hpp"
+#include "Krystal.Web/HTML/Interaction/DragAndDrop/DataTransferItemList.hpp"
 #include "Krystal.Web/Platform/Pasteboard/PasteboardCustomData.hpp"
 
 namespace krys::web::tests

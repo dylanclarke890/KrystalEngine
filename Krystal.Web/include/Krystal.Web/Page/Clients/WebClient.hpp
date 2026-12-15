@@ -5,7 +5,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/Input/PointerEvents/PointerCharacteristics.hpp"
 #include "Krystal.Web/Input/PointerLock/PointerLockController.hpp"
 #include "Krystal.Web/Platform/Choosers/ColorChooser.hpp"

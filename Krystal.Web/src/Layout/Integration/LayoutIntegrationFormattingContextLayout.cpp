@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationFormattingContextLayout.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
-#include "Krystal.Web/Css/CSS2/Used/Float.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/CSS2/Computed/Float.hpp"
+#include "Krystal.Web/CSS/CSS2/Used/Float.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLayoutState.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxGeometryUpdater.hpp"

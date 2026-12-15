@@ -2,8 +2,8 @@
 
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Borders/Computed/BorderSide.hpp"
-#include "Krystal.Web/Css/Values/Used/Numbers/Number.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BorderSide.hpp"
+#include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 
 namespace krys::web

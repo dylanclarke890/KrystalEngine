@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Dom/Types/QualifiedName.hpp"
+#include "Krystal.Web/DOM/Types/QualifiedName.hpp"
 
 namespace krys::web
 {

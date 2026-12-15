@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Net/ResourceRequest.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/Loader/FetchOptions.hpp"
 #include "Krystal.Web/Loader/FrameLoaderTypes.hpp"
 #include "Krystal.Web/Loader/SubstituteData.hpp"

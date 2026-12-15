@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Editing/Markup/Markup.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
-#include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
-#include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
+#include "Krystal.Web/DOM/Nodes/DocumentFragment.hpp"
+#include "Krystal.Web/DOM/Ranges/SimpleRange.hpp"
 
 namespace krys::web::tests
 {

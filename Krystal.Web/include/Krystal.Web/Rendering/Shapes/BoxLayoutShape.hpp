@@ -30,7 +30,7 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
-#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Rendering/Shapes/LayoutShape.hpp"
 

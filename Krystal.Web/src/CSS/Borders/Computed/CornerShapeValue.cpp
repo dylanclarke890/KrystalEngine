@@ -1,0 +1,112 @@
+﻿/*
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "Krystal.Web/CSS/Borders/Computed/CornerShapeValue.hpp"
+
+#include "Krystal.Web/CSS/Borders/Specified/CornerShapeValue.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
+
+namespace krys::web::css
+{
+  /// @see https://drafts.csswg.org/css-borders-4/#corner-shape-interpolation
+  KRYS_NODISCARD static computed::Number<NonNegative>
+    ConvertExponentToInterpolationValue(const computed::CornerShapeValue &cornerShape) noexcept
+  {
+    auto exponent = cornerShape.Superellipse->Value;
+
+    // 1. If exponent is 0, return 0.
+    if (exponent == 0.0)
+    {
+      return 0.0;
+    }
+
+    // 2. If exponent is ∞, return 1.
+    if (exponent == std::numeric_limits<double>::infinity())
+    {
+      return 1.0;
+    }
+
+    // 3. Return 1/(2^(1/exponent)).
+    return 1.0 / std::pow(2.0, 1.0 / exponent);
+  }
+
+  KRYS_NODISCARD static computed::CornerShapeValue
+    ConvertInterpolationValueToExponent(computed::Number<NonNegative> interpolationValue) noexcept
+  {
+    // 1. If interpolationValue is 0, return 0.
+    if (interpolationValue.Value == 0.0)
+    {
+      return {computed::SuperellipseFunction {0.0}};
+    }
+
+    // 2. If interpolationValue is 1, return ∞.
+    if (interpolationValue.Value == 1.0)
+    {
+      return {computed::SuperellipseFunction {std::numeric_limits<double>::infinity()}};
+    }
+
+    // 3. Return ln(0.5)/ln(interpolationValue).
+    return {computed::SuperellipseFunction {std::log(0.5) / std::log(interpolationValue.Value)}};
+  }
+}
+
+namespace krys::web::css::traits
+{
+  computed::CornerShapeValue
+    ToComputed<computed::CornerShapeValue>::operator()(const specified::CornerShapeValue &value,
+                                                       const StyleBuilderState &state) noexcept
+  {
+    using Computed = computed::CornerShapeValue;
+
+    return krys::SwitchOn(
+      value,
+      [&](const specified::SuperellipseFunction &superellipse) -> Computed
+      {
+        using Number = computed::Number<NonNegative>;
+        return computed::SuperellipseFunction {krys::SwitchOn(
+          superellipse.Parameters, [](keywords::Infinity)
+          { return Number {std::numeric_limits<double>::infinity()}; }, [&](const auto &number) -> Number
+          { return css::ToComputed(specified::Number<NonNegative> {number}, state); })};
+      },
+      [](keywords::Round keyword) -> Computed { return keyword; }, [](keywords::Scoop keyword) -> Computed
+      { return keyword; }, [](keywords::Bevel keyword) -> Computed { return keyword; },
+      [](keywords::Notch keyword) -> Computed { return keyword; }, [](keywords::Straight keyword) -> Computed
+      { return keyword; }, [](keywords::Squircle keyword) -> Computed { return keyword; });
+  }
+
+  computed::CornerShapeValue
+    Blend<computed::CornerShapeValue>::operator()(const computed::CornerShapeValue &a,
+                                                  const computed::CornerShapeValue &b,
+                                                  const BlendingContext &context) noexcept
+  {
+    auto aInterpolationValue = ConvertExponentToInterpolationValue(a);
+    auto bInterpolationValue = ConvertExponentToInterpolationValue(b);
+
+    auto interpolatedValue = css::Blend(aInterpolationValue, bInterpolationValue, context);
+
+    return ConvertInterpolationValueToExponent(interpolatedValue);
+  }
+}

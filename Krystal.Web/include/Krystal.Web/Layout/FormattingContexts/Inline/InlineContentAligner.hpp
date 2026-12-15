@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
-#include "Krystal.Web/Css/Ruby/Computed/RubyAlign.hpp"
+#include "Krystal.Web/CSS/Ruby/Computed/RubyAlign.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayContent.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLine.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineTypes.hpp"

@@ -3,9 +3,9 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
-#include "Krystal.Web/Css/TypedOM/CSSKeywordValue.hpp"
-#include "Krystal.Web/Css/TypedOM/CSSNumericValue.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
+#include "Krystal.Web/CSS/TypedOM/CSSKeywordValue.hpp"
+#include "Krystal.Web/CSS/TypedOM/CSSNumericValue.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
 
 namespace krys::web
 {

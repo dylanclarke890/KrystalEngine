@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Editing/BeforeTextInsertedEvent.hpp"
-#include "Krystal.Web/Dom/Events/EventNames.hpp"
+#include "Krystal.Web/DOM/Events/EventNames.hpp"
 
 namespace krys::web
 {

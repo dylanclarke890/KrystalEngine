@@ -23,7 +23,7 @@
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/TextAffinity.hpp"
-#include "Krystal.Web/Html/Elements/HTMLWBRElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLWBRElement.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
 

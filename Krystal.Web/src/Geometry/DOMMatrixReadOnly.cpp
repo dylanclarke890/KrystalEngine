@@ -27,9 +27,9 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Transforms/Computed/Transform.hpp"
-#include "Krystal.Web/Css/Transforms/TransformsParsing.hpp"
+#include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/Transform.hpp"
+#include "Krystal.Web/CSS/Transforms/TransformsParsing.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix.hpp"
 #include "Krystal.Web/Geometry/DOMPoint.hpp"
 #include <cmath>

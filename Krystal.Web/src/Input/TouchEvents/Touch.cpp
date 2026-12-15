@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Input/TouchEvents/Touch.hpp"
-#include "Krystal.Web/Dom/Events/EventTarget.hpp"
+#include "Krystal.Web/DOM/Events/EventTarget.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 

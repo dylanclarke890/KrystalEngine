@@ -2,7 +2,7 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Threading/WorkQueue.hpp"
 #include "Krystal.Net/MimeTypeRegistry.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
@@ -24,8 +24,8 @@ namespace krys::boo
       Maybe<std::string> LastModified;
     };
 
-    /// @brief Reads the file at @p path, or nothing if it can't be opened. It touches nothing of Krystal.Web's, so
-    /// it can run on any thread.
+    /// @brief Reads the file at @p path, or nothing if it can't be opened. It touches nothing of
+    /// Krystal.Web's, so it can run on any thread.
     KRYS_NODISCARD Maybe<FileContents> ReadFile(const std::filesystem::path &path) noexcept
     {
       std::ifstream file(path, std::ios::binary);

@@ -34,9 +34,9 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
-#include "Krystal.Web/Dom/Types/DOMString.hpp"
-#include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
+#include "Krystal.Web/DOM/Nodes/ContainerNode.hpp"
+#include "Krystal.Web/DOM/Types/DOMString.hpp"
+#include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/IntersectionObserver/IntersectionObserverCallback.hpp"
 #include "Krystal.Web/IntersectionObserver/IntersectionObserverMarginBox.hpp"
 

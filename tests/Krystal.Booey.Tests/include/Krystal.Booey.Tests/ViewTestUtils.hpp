@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Booey/View.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Loader/FrameLoader.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 

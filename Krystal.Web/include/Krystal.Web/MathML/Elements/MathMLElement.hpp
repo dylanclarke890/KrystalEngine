@@ -29,9 +29,9 @@
 #pragma once
 
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
-#include "Krystal.Web/Html/Attributes/EventHandlerAttributes.hpp"
-#include "Krystal.Web/Html/Mixins/HTMLOrSVGOrMathMLElement.hpp"
+#include "Krystal.Web/DOM/Nodes/StyledElement.hpp"
+#include "Krystal.Web/HTML/Attributes/EventHandlerAttributes.hpp"
+#include "Krystal.Web/HTML/Mixins/HTMLOrSVGOrMathMLElement.hpp"
 
 namespace krys::web
 {

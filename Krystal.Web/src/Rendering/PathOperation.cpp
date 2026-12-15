@@ -26,14 +26,14 @@
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Box/Computed/GeometryBox.hpp"
-#include "Krystal.Web/Css/Values/Computed/Numbers/LengthPercentageBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/Numbers/NumberBlending.hpp"
+#include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
-#include "Krystal.Web/Svg/Elements/SVGGeometryElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGPathElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
 
 namespace krys::web
 {

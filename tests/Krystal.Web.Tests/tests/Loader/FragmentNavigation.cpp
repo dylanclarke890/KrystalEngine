@@ -1,12 +1,12 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
-#include "Krystal.Web/Css/HighlightApi/HighlightRegistry.hpp"
-#include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"
+#include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
+#include "Krystal.Web/DOM/Events/EventListenerHandle.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
-#include "Krystal.Web/Html/Parser/DocumentParser.hpp"
-#include "Krystal.Web/Html/Window.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/HTML/Parser/DocumentParser.hpp"
+#include "Krystal.Web/HTML/Window.hpp"
 #include "Krystal.Web/Loader/FrameLoader.hpp"
 
 namespace krys::web::tests

@@ -26,12 +26,12 @@
  */
 
 #include "Krystal.Web/Accessibility/AXSVGObject.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Svg/Elements/SVGElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGTextContentElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
 
 namespace krys::web
 {

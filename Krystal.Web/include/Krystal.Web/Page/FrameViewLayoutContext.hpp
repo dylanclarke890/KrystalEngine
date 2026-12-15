@@ -37,7 +37,7 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Time/Timer.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/AnchorPosition/AnchorScrollAdjuster.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Rendering/RenderPtr.hpp"

@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Accessibility/AXRenderObject.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Accessibility/AXTestUtils.hpp"
-#include "Krystal.Web/Dom/Events/EventNames.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Events/EventNames.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 
 namespace krys::web::ax::tests
 {

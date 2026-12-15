@@ -34,7 +34,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Image/PixelBufferFormat.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Html/ImageData/Uint8ClampedArray.hpp"
+#include "Krystal.Web/HTML/ImageData/Uint8ClampedArray.hpp"
 
 namespace krys::web
 {

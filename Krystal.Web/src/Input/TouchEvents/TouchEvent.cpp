@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/Input/TouchEvents/TouchEvent.hpp"
-#include "Krystal.Web/Dom/Events/EventNames.hpp"
+#include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 
 namespace krys::web

@@ -1,0 +1,44 @@
+﻿#include "Krystal.Web/HTML/Elements/HTMLTableCaptionElement.hpp"
+#include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
+
+namespace krys::web
+{
+  HTMLTableCaptionElement::HTMLTableCaptionElement(Document &document) noexcept
+      : HTMLElement(document, html::HTMLElementInterface::TableCaption)
+  {
+  }
+
+#pragma region HTMLTableCaptionElement (Obsolete methods)
+
+  DOMString HTMLTableCaptionElement::Align() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"align").value_or(u8"");
+  }
+
+  void HTMLTableCaptionElement::Align(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"align", krys::move(value));
+  }
+
+#pragma endregion
+
+  void HTMLTableCaptionElement::CollectPresentationalHintsForAttribute(
+    const DOMStringAtom &localName, const DOMStringAtom &namespaceURI, DOMStringView value,
+    css::MutableStyleProperties &style) noexcept
+  {
+    if (namespaceURI != null)
+    {
+      HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
+      return;
+    }
+    if (localName == u8"align")
+    {
+      if (!value.empty())
+      {
+        AddPropertyToPresentationalHintStyle(style, css::PropertyId::CaptionSide, value);
+      }
+      return;
+    }
+    HTMLElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
+  }
+}

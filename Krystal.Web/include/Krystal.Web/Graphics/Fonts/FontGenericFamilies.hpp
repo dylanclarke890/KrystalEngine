@@ -30,7 +30,7 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Text/Script.hpp"
-#include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/CSS/Fonts/GenericFontFamilyNames.hpp"
 
 namespace krys::web
 {

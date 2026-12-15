@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Css/Display/Computed/Display.hpp"
+#include "Krystal.Web/CSS/Display/Computed/Display.hpp"
 
 namespace krys::web::css
 {

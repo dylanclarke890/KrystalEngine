@@ -25,8 +25,8 @@
  */
 
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
-#include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
+#include "Krystal.Web/CSS/Images/Specified/Image.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Images/GradientImage.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 

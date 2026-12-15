@@ -22,15 +22,15 @@
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutEngine.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Paint/PathMeasure.hpp"
-#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGTextPath.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutEngineBaseline.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutEngineSpacing.hpp"
-#include "Krystal.Web/Svg/Elements/SVGElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGGeometryElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGTextContentElement.hpp"
-#include "Krystal.Web/Svg/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/Elements/SVGElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
+#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 
 namespace krys::web
 {

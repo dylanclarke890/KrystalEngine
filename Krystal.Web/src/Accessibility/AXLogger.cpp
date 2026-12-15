@@ -29,7 +29,7 @@
 #include "Krystal.Web/Accessibility/AXLogger.hpp"
 #include "Krystal.Web/Accessibility/AXObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include <format>
 

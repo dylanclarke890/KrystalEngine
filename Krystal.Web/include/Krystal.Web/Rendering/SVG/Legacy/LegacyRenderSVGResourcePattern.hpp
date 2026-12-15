@@ -25,7 +25,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/Graphics/Pattern.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
-#include "Krystal.Web/Svg/PatternAttributes.hpp"
+#include "Krystal.Web/SVG/PatternAttributes.hpp"
 
 namespace krys::web
 {

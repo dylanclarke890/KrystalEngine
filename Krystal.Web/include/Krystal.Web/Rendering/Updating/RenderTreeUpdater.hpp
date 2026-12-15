@@ -31,7 +31,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
+#include "Krystal.Web/CSS/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreePosition.hpp"
 
 namespace krys::web::css

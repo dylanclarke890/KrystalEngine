@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
+#include "Krystal.Web/CSS/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 
 namespace krys::web

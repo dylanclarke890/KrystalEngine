@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Editing/Commands/RemoveNodePreservingChildrenCommand.hpp"
-#include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/ContainerNode.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 
 namespace krys::web

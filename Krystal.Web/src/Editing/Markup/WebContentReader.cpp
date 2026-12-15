@@ -26,8 +26,8 @@
 #include "Krystal.Web/Editing/Markup/WebContentReader.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Net/Url.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/DocumentFragment.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 

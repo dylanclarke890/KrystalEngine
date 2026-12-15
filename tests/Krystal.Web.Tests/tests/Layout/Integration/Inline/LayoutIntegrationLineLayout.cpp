@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/Geometry/DOMPointReadOnly.hpp"
@@ -10,9 +10,9 @@
 #include "Krystal.Web/Rendering/RenderLineBreak.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderTreeAsText.hpp"
-#include "Krystal.Web/Svg/Elements/SVGGraphicsElement.hpp"
-#include "Krystal.Web/Svg/Elements/SVGTextContentElement.hpp"
-#include "Krystal.Web/Svg/SVGRect.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
+#include "Krystal.Web/SVG/SVGRect.hpp"
 #include <string>
 
 namespace krys::web::layout_integration::tests

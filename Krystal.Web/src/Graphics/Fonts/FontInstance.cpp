@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Graphics/Fonts/FontInstance.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
+#include "Krystal.Web/CSS/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCreationContext.hpp"

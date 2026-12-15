@@ -25,8 +25,8 @@
  */
 
 #include "Krystal.Web/Input/UIEvents/TextEvent.hpp"
-#include "Krystal.Web/Dom/Events/EventNames.hpp"
-#include "Krystal.Web/Dom/Nodes/DocumentFragment.hpp"
+#include "Krystal.Web/DOM/Events/EventNames.hpp"
+#include "Krystal.Web/DOM/Nodes/DocumentFragment.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 
 namespace krys::web

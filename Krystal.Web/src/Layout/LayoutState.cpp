@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Layout/LayoutState.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockFormattingState.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineContentCache.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"

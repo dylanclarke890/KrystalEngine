@@ -1,0 +1,1088 @@
+﻿/*
+ * Copyright (C) 2024 Apple Inc. All rights reserved.
+ * Copyright (C) 2024-2025 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "Krystal.Web/CSS/Color/ColorParsing.hpp"
+#include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Colour/ColourInterpolationMethod.hpp"
+#include "Krystal.Colour/ColourSerialisation.hpp"
+#include "Krystal.Web/CSS/Color/ChannelKeywordParsing.hpp"
+#include "Krystal.Web/CSS/Color/ColorDescriptors.hpp"
+#include "Krystal.Web/CSS/Color/ColorInterpolationMethodParsing.hpp"
+#include "Krystal.Web/CSS/Color/Convert/Normalise.hpp"
+#include "Krystal.Web/CSS/Color/PlatformColorResolutionState.hpp"
+#include "Krystal.Web/CSS/Color/Specified/Color.hpp"
+#include "Krystal.Web/CSS/Color/Specified/Internals/AbsoluteColorResolver.hpp"
+#include "Krystal.Web/CSS/Color/Specified/Types/AbsoluteColor.hpp"
+#include "Krystal.Web/CSS/Color/Specified/Types/ColorMix.hpp"
+#include "Krystal.Web/CSS/Color/Specified/Types/ContrastColor.hpp"
+#include "Krystal.Web/CSS/Color/Specified/Types/KeywordColor.hpp"
+#include "Krystal.Web/CSS/Color/Specified/Types/LightDarkColor.hpp"
+#include "Krystal.Web/CSS/Color/Specified/Types/RelativeColor.hpp"
+#include "Krystal.Web/CSS/Color/Specified/Types/ResolvedColor.hpp"
+#include "Krystal.Web/CSS/Properties/ParserFastPaths.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
+#include "Krystal.Web/CSS/Syntax/TokenRange.hpp"
+#include "Krystal.Web/CSS/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/CSS/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/CSS/Values/Parsing/ParseString.hpp"
+#include "Krystal.Web/CSS/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/CSS/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/CSS/Values/Specified/Calc/SymbolTable.hpp"
+#include "Krystal.Web/CSS/Values/Specified/Numbers/UnevaluatedCalc.hpp"
+#include "Krystal.Web/CSS/Values/Traits/NoConversionDataRequiredTag.hpp"
+#include "Krystal.Web/CSS/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Graphics/GraphicsTypes.hpp"
+#include <string>
+
+namespace krys::web::css::parse_property
+{
+  namespace
+  {
+    // State passed to internal color consumer functions. Used to pass information
+    // down the stack and levels of color parsing nesting.
+    struct ColorParserState
+    {
+      css::PropertyParserState &PropertyParserState;
+      EnumSet<ColorType> AllowedColorTypes;
+      bool AcceptsQuirkyColor {false};
+      uint32 NestingLevel {0};
+
+      ColorParserState(css::PropertyParserState &propertyParserState,
+                       const ColorParsingOptions &options) noexcept
+          : PropertyParserState {propertyParserState}, AllowedColorTypes {options.AllowedColorTypes},
+            AcceptsQuirkyColor {propertyParserState.Context.Mode == ParserMode::HTMLQuirks
+                                && css::AcceptsQuirkyColor(propertyParserState.CurrentProperty)}
+      {
+      }
+    };
+
+    // RAII helper to increment/decrement nesting level.
+    struct ColorParserStateNester
+    {
+      KRYS_NON_COPY_MOVABLE(ColorParserStateNester);
+
+      ColorParserState &State;
+
+      explicit ColorParserStateNester(ColorParserState &state) noexcept : State {state}
+      {
+        State.NestingLevel++;
+      }
+
+      ~ColorParserStateNester() noexcept
+      {
+        State.NestingLevel--;
+      }
+    };
+
+    // Overload of the exposed root functions that take a `ColorParserState&`. Used to implement nesting level
+    // tracking.
+    KRYS_NODISCARD Maybe<specified::Color> ConsumeColor(TokenRange &tokens, ColorParserState &state) noexcept;
+
+    // MARK: - Generic component consumption
+
+    template <typename Descriptor, size_t Index>
+    KRYS_NODISCARD Maybe<specified::AbsoluteColorComponent<Descriptor, Index>>
+      ConsumeAbsoluteComponent(TokenRange &tokens, ColorParserState &state) noexcept
+    {
+      return Parse<specified::AbsoluteColorComponent<Descriptor, Index>>(tokens, state.PropertyParserState);
+    }
+
+    template <typename Descriptor, size_t Index>
+    KRYS_NODISCARD Maybe<specified::RelativeColorComponent<Descriptor, Index>>
+      ConsumeRelativeComponent(TokenRange &tokens, ColorParserState &state,
+                               const AllowedSymbols &symbolsAllowed) noexcept
+    {
+      // These types include `ChannelKeyword`, so that a keyword can be a component on its own.
+      return Parse<specified::RelativeColorComponent<Descriptor, Index>>(tokens, state.PropertyParserState,
+                                                                         {.Symbols = &symbolsAllowed});
+    }
+
+    template <typename Descriptor>
+    KRYS_NODISCARD bool ConsumeAlphaDelimiter(TokenRange &args) noexcept
+    {
+      if constexpr (Descriptor::Syntax == ColorFunctionSyntax::Legacy)
+      {
+        return ConsumeComma(args);
+      }
+      else
+      {
+        return ConsumeSlash(args);
+      }
+    }
+
+    template <typename Descriptor>
+    KRYS_NODISCARD specified::AbsoluteColor<typename Descriptor::Canonical>
+      NormaliseNonCalcComponents(const specified::AbsoluteColor<Descriptor> &unresolved,
+                                 ColorParserState &state) noexcept
+    {
+      krys_debug_assert(ComponentsContainsUnevaluatedCalc<Descriptor>(unresolved.Components));
+
+      // The canonical descriptor is normally the descriptor itself, except for legacy rgb and hsl, which use
+      // the modern counterparts.
+      using CanonicalDescriptor = typename Descriptor::Canonical;
+
+      if (state.NestingLevel > 1)
+      {
+        // If this is a nested color, we want to only normalize the numeric color channel components, leaving
+        // them unclamped. The alpha channel can be both normalized and clamped.
+        //
+        // This behavior is described in section on the processing of relative colors:
+        // @see https://drafts.csswg.org/css-color-5/#rcs-intro.
+        return specified::AbsoluteColor<CanonicalDescriptor> {CSSColorParseTypeWithCalc<CanonicalDescriptor> {
+          NormaliseNumericComponentsIntoCanonicalRepresentation<Descriptor, 0>(
+            std::get<0>(unresolved.Components)),
+          NormaliseNumericComponentsIntoCanonicalRepresentation<Descriptor, 1>(
+            std::get<1>(unresolved.Components)),
+          NormaliseNumericComponentsIntoCanonicalRepresentation<Descriptor, 2>(
+            std::get<2>(unresolved.Components)),
+          NormaliseAndClampNumericComponentsIntoCanonicalRepresentation<Descriptor, 3>(
+            std::get<3>(unresolved.Components))}};
+      }
+
+      // For non-nested colors, we want to normalize and clamp the numeric color and alpha channel components.
+      return specified::AbsoluteColor<CanonicalDescriptor> {CSSColorParseTypeWithCalc<CanonicalDescriptor> {
+        NormaliseAndClampNumericComponentsIntoCanonicalRepresentation<Descriptor, 0>(
+          std::get<0>(unresolved.Components)),
+        NormaliseAndClampNumericComponentsIntoCanonicalRepresentation<Descriptor, 1>(
+          std::get<1>(unresolved.Components)),
+        NormaliseAndClampNumericComponentsIntoCanonicalRepresentation<Descriptor, 2>(
+          std::get<2>(unresolved.Components)),
+        NormaliseAndClampNumericComponentsIntoCanonicalRepresentation<Descriptor, 3>(
+          std::get<3>(unresolved.Components))}};
+    }
+
+    /// @brief @p channel, evaluated if it's a `calc()` that doesn't need an element, such as `calc(100 +
+    /// 50)`. Others, such as `calc(1em / 1px)`, are kept.
+    template <typename T>
+    KRYS_NODISCARD T EvaluateChannelIfPossible(const T &channel) noexcept
+    {
+      if constexpr (specified::Numeric<T>)
+      {
+        if (const auto calc = channel.GetCalc(); calc && !RequiresConversionData(*calc))
+        {
+          return typename T::Literal {T::UnitTraits::Canonical,
+                                      calc->Evaluate(T::Kind, NoConversionDataRequiredTag {})};
+        }
+      }
+      return channel;
+    }
+
+    template <typename... Ts>
+    KRYS_NODISCARD Variant<Ts...> EvaluateChannelIfPossible(const Variant<Ts...> &channel) noexcept
+    {
+      return krys::SwitchOn(channel, [](const auto &alternative) -> Variant<Ts...>
+                            { return EvaluateChannelIfPossible(alternative); });
+    }
+
+    template <typename T>
+    KRYS_NODISCARD Maybe<T> EvaluateChannelIfPossible(const Maybe<T> &channel) noexcept
+    {
+      return channel ? Maybe<T> {EvaluateChannelIfPossible(*channel)} : null;
+    }
+
+    template <typename Descriptor>
+    KRYS_NODISCARD specified::AbsoluteColor<typename Descriptor::Canonical>
+      NormaliseNonCalcRequiringConversionDataComponents(
+        const specified::AbsoluteColor<Descriptor> &unresolved, ColorParserState &state) noexcept
+    {
+      krys_debug_assert(ComponentsContainsUnevaluatedCalc<Descriptor>(unresolved.Components));
+
+      // Evaluated any calc values that don't require conversion data.
+      auto partiallyResolved = specified::AbsoluteColor<Descriptor> {CSSColorParseTypeWithCalc<Descriptor> {
+        EvaluateChannelIfPossible(std::get<0>(unresolved.Components)),
+        EvaluateChannelIfPossible(std::get<1>(unresolved.Components)),
+        EvaluateChannelIfPossible(std::get<2>(unresolved.Components)),
+        EvaluateChannelIfPossible(std::get<3>(unresolved.Components))}};
+
+      return NormaliseNonCalcComponents(partiallyResolved, state);
+    }
+
+    // Overload of `ConsumeAbsoluteFunctionParameters` for callers that already have the initial component
+    // consumed.
+    template <typename Descriptor>
+    KRYS_NODISCARD Maybe<specified::Color>
+      ConsumeAbsoluteFunctionParameters(TokenRange &args, ColorParserState &state,
+                                        specified::AbsoluteColorComponent<Descriptor, 0> c1) noexcept
+    {
+      auto c2 = ConsumeAbsoluteComponent<Descriptor, 1>(args, state);
+      if (!c2)
+      {
+        return null;
+      }
+
+      if constexpr (Descriptor::Syntax == ColorFunctionSyntax::Legacy)
+      {
+        if (!ConsumeComma(args))
+        {
+          return null;
+        }
+      }
+
+      auto c3 = ConsumeAbsoluteComponent<Descriptor, 2>(args, state);
+      if (!c3)
+      {
+        return null;
+      }
+
+      Maybe<specified::AbsoluteColorComponent<Descriptor, 3>> alpha;
+      if (ConsumeAlphaDelimiter<Descriptor>(args))
+      {
+        alpha = ConsumeAbsoluteComponent<Descriptor, 3>(args, state);
+        if (!alpha)
+        {
+          return null;
+        }
+      }
+
+      if (!args.IsAtEnd())
+      {
+        return null;
+      }
+
+      auto unresolved = specified::AbsoluteColor<Descriptor> {
+        .Components = {krys::move(c1), krys::move(*c2), krys::move(*c3), krys::move(alpha)},
+      };
+
+      if constexpr (Descriptor::AllowEagerEvaluationOfResolvableCalc)
+      {
+        // From CSS Color 4:
+        //    "For historical reasons, when calc() in sRGB colors resolves to a single
+        //     value, the declared value serializes without the calc() wrapper."
+        // @see https://drafts.csswg.org/css-color-4/#resolving-sRGB-values
+        //
+        // calc() will "resolve to a single value" when no conversion data is required.
+
+        // For this legacy / eager evaluating case, we want to preserve any calc() components that require
+        // conversion data.
+        if (ComponentsRequireConversionData<Descriptor>(unresolved.Components))
+        {
+          return specified::Color {NormaliseNonCalcRequiringConversionDataComponents(unresolved, state)};
+        }
+      }
+      else
+      {
+        // For the non-legacy / non-eager evaluating cases, we want preserve any calc(), not just calc()
+        // requiring conversion data, so the check is a bit more permissive.
+        if (ComponentsContainsUnevaluatedCalc<Descriptor>(unresolved.Components))
+        {
+          return specified::Color {NormaliseNonCalcComponents(unresolved, state)};
+        }
+      }
+
+      krys_debug_assert(!ComponentsRequireConversionData<Descriptor>(unresolved.Components));
+
+      // In all other cases, we can fully resolve the color all the way to an absolute Color value.
+
+      auto resolver = specified::AbsoluteColorResolver<Descriptor> {.Components = unresolved.Components,
+                                                                    .NestingLevel = state.NestingLevel};
+
+      auto resolved = specified::ResolvedColor {ResolveNoConversionDataRequired(krys::move(resolver))};
+
+      return specified::Color {krys::move(resolved)};
+    }
+
+    template <typename Descriptor>
+    KRYS_NODISCARD Maybe<specified::Color> ConsumeAbsoluteFunctionParameters(TokenRange &args,
+                                                                             ColorParserState &state) noexcept
+    {
+      auto c1 = ConsumeAbsoluteComponent<Descriptor, 0>(args, state);
+      if (!c1)
+      {
+        return null;
+      }
+
+      if constexpr (Descriptor::Syntax == ColorFunctionSyntax::Legacy)
+      {
+        if (!ConsumeComma(args))
+        {
+          return null;
+        }
+      }
+
+      return ConsumeAbsoluteFunctionParameters<Descriptor>(args, state, krys::move(*c1));
+    }
+
+    template <typename Descriptor>
+    KRYS_NODISCARD Maybe<specified::Color>
+      ConsumeRelativeFunctionParameters(TokenRange &args, ColorParserState &state,
+                                        specified::Color &&originColor) noexcept
+    {
+      const AllowedSymbols symbolsAllowed {{
+        {std::get<0>(Descriptor::Components).Symbol, UnitType::Number},
+        {std::get<1>(Descriptor::Components).Symbol, UnitType::Number},
+        {std::get<2>(Descriptor::Components).Symbol, UnitType::Number},
+        {std::get<3>(Descriptor::Components).Symbol, UnitType::Number},
+      }};
+
+      auto c1 = ConsumeRelativeComponent<Descriptor, 0>(args, state, symbolsAllowed);
+      if (!c1)
+      {
+        return null;
+      }
+      auto c2 = ConsumeRelativeComponent<Descriptor, 1>(args, state, symbolsAllowed);
+      if (!c2)
+      {
+        return null;
+      }
+      auto c3 = ConsumeRelativeComponent<Descriptor, 2>(args, state, symbolsAllowed);
+      if (!c3)
+      {
+        return null;
+      }
+
+      Maybe<specified::RelativeColorComponent<Descriptor, 3>> alpha;
+      if (ConsumeSlash(args))
+      {
+        alpha = ConsumeRelativeComponent<Descriptor, 3>(args, state, symbolsAllowed);
+        if (!alpha)
+        {
+          return null;
+        }
+      }
+
+      if (!args.IsAtEnd())
+      {
+        return null;
+      }
+
+      auto unresolved = specified::RelativeColor<Descriptor> {
+        .Origin = krys::move(originColor),
+        .Components = {krys::move(*c1), krys::move(*c2), krys::move(*c3), krys::move(alpha)},
+      };
+
+      return specified::Color {krys::move(unresolved)};
+    }
+
+    template <typename Descriptor>
+    KRYS_NODISCARD Maybe<specified::Color> ConsumeRelativeFunctionParameters(TokenRange &args,
+                                                                             ColorParserState &state) noexcept
+    {
+      krys_debug_assert(args.Peek().KeywordId() == KeywordId::From);
+      DiscardIdent(args);
+
+      auto originColor = ConsumeColor(args, state);
+      if (!originColor)
+      {
+        return null;
+      }
+
+      return ConsumeRelativeFunctionParameters<Descriptor>(args, state, krys::move(*originColor));
+    }
+
+    // MARK: - Generic parameter parsing
+
+    // MARK: - lch() / lab() / oklch() / oklab() / hwb()
+
+    template <typename Descriptor>
+    KRYS_NODISCARD Maybe<specified::Color> ConsumeGenericFunction(TokenRange &tokens,
+                                                                  ColorParserState &state) noexcept
+    {
+      krys_debug_assert(
+        tokens.Peek().FunctionId() == KeywordId::Lch || tokens.Peek().FunctionId() == KeywordId::Oklch
+        || tokens.Peek().FunctionId() == KeywordId::Lab || tokens.Peek().FunctionId() == KeywordId::Oklab
+        || tokens.Peek().FunctionId() == KeywordId::Hwb);
+
+      auto args = ConsumeFunction(tokens);
+
+      if (args.Peek().KeywordId() == KeywordId::From)
+      {
+        return ConsumeRelativeFunctionParameters<Descriptor>(args, state);
+      }
+      return ConsumeAbsoluteFunctionParameters<Descriptor>(args, state);
+    }
+
+    // MARK: - rgb() / rgba()
+
+    KRYS_NODISCARD Maybe<specified::Color> ConsumeRGBFunction(TokenRange &tokens,
+                                                              ColorParserState &state) noexcept
+    {
+      krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::Rgb
+                        || tokens.Peek().FunctionId() == KeywordId::Rgba);
+      auto args = ConsumeFunction(tokens);
+
+      if (args.Peek().KeywordId() == KeywordId::From)
+      {
+        using Descriptor = RGBFunctionModernRelative;
+
+        return ConsumeRelativeFunctionParameters<Descriptor>(args, state);
+      }
+
+      // To determine whether this is going to use the modern or legacy syntax, we need to consume
+      // the first component and the separated after it. If the separator is a `comma`, its using
+      // the legacy syntax, if the separator is a space, it is using the modern syntax.
+      //
+      // We consume using the more accepting syntax, the modern one, and if it turns out that we
+      // are actually parsing a legacy syntax function (by virtue of a `comma`), we explicitly
+      // check the parsed parameter to see if it was the unsupported type, `none`, and reject
+      // the whole function.
+
+      using Descriptor = RGBFunctionModernAbsolute;
+
+      auto red = ConsumeAbsoluteComponent<Descriptor, 0>(args, state);
+      if (!red)
+      {
+        return null;
+      }
+
+      if (ConsumeComma(args))
+      {
+        // A `comma` getting successfully consumed means this is using the legacy syntax.
+
+        return krys::SwitchOn(
+          krys::move(*red),
+          [&]<typename T>(T red) -> Maybe<specified::Color>
+          {
+            using Descriptor = RGBFunctionLegacy<T>;
+
+            return ConsumeAbsoluteFunctionParameters<Descriptor>(args, state, krys::move(red));
+          },
+          [](keywords::None) -> Maybe<specified::Color>
+          {
+            // `none` is invalid for the legacy syntax, but the initial parameter consumer didn't
+            // know we were using the legacy syntax yet, so we need to check for it now.
+            return null;
+          });
+      }
+
+      // A `comma` NOT getting successfully consumed means this is using the modern syntax.
+      return ConsumeAbsoluteFunctionParameters<Descriptor>(args, state, krys::move(*red));
+    }
+
+    // MARK: - hsl() / hsla()
+
+    KRYS_NODISCARD Maybe<specified::Color> ConsumeHSLFunction(TokenRange &tokens,
+                                                              ColorParserState &state) noexcept
+    {
+      krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::Hsl
+                        || tokens.Peek().FunctionId() == KeywordId::Hsla);
+      auto args = ConsumeFunction(tokens);
+
+      if (args.Peek().KeywordId() == KeywordId::From)
+      {
+        using Descriptor = HSLFunctionModern;
+
+        return ConsumeRelativeFunctionParameters<Descriptor>(args, state);
+      }
+
+      // To determine whether this is going to use the modern or legacy syntax, we need to consume
+      // the first component and the separated after it. If the separator is a `comma`, its using
+      // the legacy syntax, if the separator is a space, it is using the modern syntax.
+      //
+      // We consume using the more accepting syntax, the modern one, and if it turns out that we
+      // are actually parsing a legacy syntax function (by virtue of a `comma`), we explicitly
+      // check the parsed parameter to see if it was the unsupported type, `none`, and reject
+      // the whole function.
+
+      using Descriptor = HSLFunctionModern;
+
+      auto hue = ConsumeAbsoluteComponent<Descriptor, 0>(args, state);
+      if (!hue)
+      {
+        return null;
+      }
+
+      if (ConsumeComma(args))
+      {
+        // A `comma` getting successfully consumed means this is using the legacy syntax.
+
+        return krys::SwitchOn(
+          krys::move(*hue),
+          [&](auto hue) -> Maybe<specified::Color>
+          {
+            using Descriptor = HSLFunctionLegacy;
+
+            return ConsumeAbsoluteFunctionParameters<Descriptor>(args, state, krys::move(hue));
+          },
+          [](keywords::None) -> Maybe<specified::Color>
+          {
+            // `none` is invalid for the legacy syntax, but the initial parameter consumer didn't
+            // know we were using the legacy syntax yet, so we need to check for it now.
+            return null;
+          });
+      }
+
+      // A `comma` NOT getting successfully consumed means this is using the modern syntax.
+      return ConsumeAbsoluteFunctionParameters<Descriptor>(args, state, krys::move(*hue));
+    }
+
+    // MARK: - color()
+
+    template <typename Functor>
+    KRYS_NODISCARD auto CallWithColorFunction(KeywordId id, Functor functor) noexcept
+      -> decltype(functor.template operator()<ColorRGBFunction<ExtendedSRGBA<float>>>())
+    {
+      switch (id)
+      {
+        case KeywordId::A98Rgb:
+        {
+          return functor.template operator()<ColorRGBFunction<ExtendedA98RGB<float>>>();
+        }
+        case KeywordId::DisplayP3:
+        {
+          return functor.template operator()<ColorRGBFunction<ExtendedDisplayP3<float>>>();
+        }
+        case KeywordId::DisplayP3Linear:
+        {
+          return functor.template operator()<ColorRGBFunction<ExtendedLinearDisplayP3<float>>>();
+        }
+        case KeywordId::ProphotoRgb:
+        {
+          return functor.template operator()<ColorRGBFunction<ExtendedProPhotoRGB<float>>>();
+        }
+        case KeywordId::Rec2020:
+        {
+          return functor.template operator()<ColorRGBFunction<ExtendedRec2020<float>>>();
+        }
+        case KeywordId::SRGB:
+        {
+          return functor.template operator()<ColorRGBFunction<ExtendedSRGBA<float>>>();
+        }
+        case KeywordId::SrgbLinear:
+        {
+          return functor.template operator()<ColorRGBFunction<ExtendedLinearSRGBA<float>>>();
+        }
+        case KeywordId::XyzD50:
+        {
+          return functor.template operator()<ColorXYZFunction<XYZA<float, WhitePoint::D50>>>();
+        }
+        case KeywordId::Xyz:
+        case KeywordId::XyzD65:
+        {
+          return functor.template operator()<ColorXYZFunction<XYZA<float, WhitePoint::D65>>>();
+        }
+        default:
+        {
+          return {};
+        }
+      }
+    }
+
+    template <typename Functor>
+    KRYS_NODISCARD auto ConsumeColorSpace(TokenRange &args, Functor functor) noexcept
+      -> decltype(functor.template operator()<ColorRGBFunction<ExtendedSRGBA<float>>>())
+    {
+      return CallWithColorFunction(args.Peek().KeywordId(),
+                                   [&]<typename Descriptor>()
+                                   {
+                                     DiscardIdent(args);
+
+                                     return functor.template operator()<Descriptor>();
+                                   });
+    }
+
+    KRYS_NODISCARD Maybe<specified::Color> ConsumeColorFunction(TokenRange &tokens,
+                                                                ColorParserState &state) noexcept
+    {
+      krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::Color);
+      auto args = ConsumeFunction(tokens);
+
+      if (args.Peek().KeywordId() == KeywordId::From)
+      {
+        DiscardIdent(args);
+
+        auto originColor = ConsumeColor(args, state);
+        if (!originColor)
+        {
+          return null;
+        }
+
+        return ConsumeColorSpace(
+          args, [&]<typename Descriptor>()
+          { return ConsumeRelativeFunctionParameters<Descriptor>(args, state, krys::move(*originColor)); });
+      }
+
+      return ConsumeColorSpace(args, [&]<typename Descriptor>()
+                               { return ConsumeAbsoluteFunctionParameters<Descriptor>(args, state); });
+    }
+
+    // MARK: - color-mix()
+
+    KRYS_NODISCARD Maybe<specified::ColorMix::Component>
+      ConsumeColorMixComponent(TokenRange &args, ColorParserState &state) noexcept
+    {
+      // [ <color> && <percentage [0,100]>? ]
+
+      auto percentage =
+        Parse<specified::ColorMix::Component::PercentageType>(args, state.PropertyParserState);
+
+      auto originColor = ConsumeColor(args, state);
+      if (!originColor)
+      {
+        return null;
+      }
+
+      if (!percentage)
+      {
+        if (auto percent =
+              Parse<specified::ColorMix::Component::PercentageType>(args, state.PropertyParserState))
+        {
+          percentage = percent;
+        }
+      }
+
+      return specified::ColorMix::Component {.Color = krys::move(*originColor),
+                                             .Percentage = krys::move(percentage)};
+    }
+
+    KRYS_NODISCARD bool
+      HasNonCalculatedZeroPercentage(const specified::ColorMix::Component &mixComponent) noexcept
+    {
+      if (auto percentage = mixComponent.Percentage)
+      {
+        return percentage->IsKnownZero();
+      }
+      return false;
+    }
+
+    KRYS_NODISCARD Maybe<specified::Color> ConsumeColorMixFunction(TokenRange &tokens,
+                                                                   ColorParserState &state) noexcept
+    {
+      // @grammar color-mix() = color-mix( <color-interpolation-method>? , [ <color> && <percentage [0,100]>? ]# )
+      // @see https://drafts.csswg.org/css-color-5/#funcdef-color-mix
+      // FIXME: Take one or more colors; this takes exactly two.
+
+      krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::ColorMix);
+
+      auto args = ConsumeFunction(tokens);
+
+      Maybe<ColourInterpolationMethod> colorInterpolationMethod =
+        specified::DefaultInterpolationMethodForColorMix;
+      if (args.Peek().KeywordId() == KeywordId::In)
+      {
+        colorInterpolationMethod = ConsumeColorInterpolationMethod(args, state.PropertyParserState);
+        if (!colorInterpolationMethod)
+        {
+          return null;
+        }
+
+        if (!ConsumeComma(args))
+        {
+          return null;
+        }
+      }
+
+      auto mixComponent1 = ConsumeColorMixComponent(args, state);
+      if (!mixComponent1)
+      {
+        return null;
+      }
+
+      if (!ConsumeComma(args))
+      {
+        return null;
+      }
+
+      auto mixComponent2 = ConsumeColorMixComponent(args, state);
+      if (!mixComponent2)
+      {
+        return null;
+      }
+
+      if (!args.IsAtEnd())
+      {
+        return null;
+      }
+
+      if (HasNonCalculatedZeroPercentage(*mixComponent1) && HasNonCalculatedZeroPercentage(*mixComponent2))
+      {
+        // This eagerly marks the parse as invalid if both percentage components are non-calc
+        // and equal to 0. This satisfies step 5 of section 2.1. Percentage Normalization, which states:
+        // "If the percentages sum to zero, the function is invalid."
+        // @see https://drafts.csswg.org/css-color-5/#color-mix
+        //
+        // The only way the percentages can sum to zero is both are zero, since we reject any
+        // percentages less than zero, and missing percentages are treated as "100% - p(other)".
+        //
+        // FIXME: Should we also do this for calculated values? Or should we let the parse be
+        // valid and fail to produce a valid color at style building time.
+        return null;
+      }
+
+      return specified::Color {specified::ColorMix {
+        .ColourInterpolationMethod = krys::move(*colorInterpolationMethod),
+        .MixComponents1 = krys::move(*mixComponent1),
+        .MixComponents2 = krys::move(*mixComponent2),
+      }};
+    }
+
+    // MARK: - contrast-color()
+
+    KRYS_NODISCARD Maybe<specified::Color> ConsumeContrastColorFunction(TokenRange &tokens,
+                                                                        ColorParserState &state) noexcept
+    {
+      // @grammar contrast-color() = contrast-color( <color> )
+      // @see https://drafts.csswg.org/css-color-5/#funcdef-contrast-color
+
+      krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::ContrastColor);
+
+      auto args = ConsumeFunction(tokens);
+
+      auto color = ConsumeColor(args, state);
+      if (!color)
+      {
+        return null;
+      }
+
+      if (!args.IsAtEnd())
+      {
+        return null;
+      }
+
+      return specified::Color {specified::ContrastColor {.Color = krys::move(*color)}};
+    }
+
+    // MARK: - light-dark()
+
+    KRYS_NODISCARD Maybe<specified::Color> ConsumeLightDarkFunction(TokenRange &tokens,
+                                                                    ColorParserState &state) noexcept
+    {
+      // @grammar light-dark() = light-dark( <color>, <color> )
+      // @see https://drafts.csswg.org/css-color-5/#light-dark
+
+      krys_debug_assert(tokens.Peek().FunctionId() == KeywordId::LightDark);
+
+      auto args = ConsumeFunction(tokens);
+
+      auto lightColor = ConsumeColor(args, state);
+      if (!lightColor)
+      {
+        return null;
+      }
+
+      if (!ConsumeComma(args))
+      {
+        return null;
+      }
+
+      auto darkColor = ConsumeColor(args, state);
+      if (!darkColor)
+      {
+        return null;
+      }
+
+      if (!args.IsAtEnd())
+      {
+        return null;
+      }
+
+      return specified::Color {specified::LightDarkColor {.LightColor = krys::move(*lightColor),
+                                                          .DarkColor = krys::move(*darkColor)}};
+    }
+
+    // MARK: - Color function dispatch
+
+    // NOTE: This is named "Consume*A*ColorFunction" to differentiate if from the
+    // the function that consumes a `color()` explicitly.
+    KRYS_NODISCARD Maybe<specified::Color> ConsumeAColorFunction(TokenRange &tokens,
+                                                                 ColorParserState &state) noexcept
+    {
+      auto colorRange = tokens;
+      auto functionId = tokens.Peek().FunctionId();
+      Maybe<specified::Color> color;
+      switch (functionId)
+      {
+        case KeywordId::Rgb:
+        case KeywordId::Rgba:
+        {
+          color = ConsumeRGBFunction(colorRange, state);
+          break;
+        }
+        case KeywordId::Hsl:
+        case KeywordId::Hsla:
+        {
+          color = ConsumeHSLFunction(colorRange, state);
+          break;
+        }
+        case KeywordId::Hwb:
+        {
+          color = ConsumeGenericFunction<HWBFunction>(colorRange, state);
+          break;
+        }
+        case KeywordId::Lab:
+        {
+          color = ConsumeGenericFunction<LabFunction>(colorRange, state);
+          break;
+        }
+        case KeywordId::Lch:
+        {
+          color = ConsumeGenericFunction<LCHFunction>(colorRange, state);
+          break;
+        }
+        case KeywordId::Oklab:
+        {
+          color = ConsumeGenericFunction<OKLabFunction>(colorRange, state);
+          break;
+        }
+        case KeywordId::Oklch:
+        {
+          color = ConsumeGenericFunction<OKLCHFunction>(colorRange, state);
+          break;
+        }
+        case KeywordId::Color:
+        {
+          color = ConsumeColorFunction(colorRange, state);
+          break;
+        }
+        case KeywordId::ColorMix:
+        {
+          color = ConsumeColorMixFunction(colorRange, state);
+          break;
+        }
+        case KeywordId::ContrastColor:
+        {
+          color = ConsumeContrastColorFunction(colorRange, state);
+          break;
+        }
+        case KeywordId::LightDark:
+        {
+          color = ConsumeLightDarkFunction(colorRange, state);
+          break;
+        }
+        default:
+        {
+          return null;
+        }
+      }
+
+      if (color)
+      {
+        tokens = colorRange;
+      }
+      return color;
+    }
+
+    // MARK: - Hex
+
+    KRYS_NODISCARD Maybe<SRGBA<uint8>> ConsumeHexColor(TokenRange &tokens, ColorParserState &state) noexcept
+    {
+      CSSOMString string;
+      CSSOMStringView view;
+      auto &token = tokens.Peek();
+      if (token.Type() == TokenType::Hash)
+      {
+        view = token.IdentCodePoints();
+      }
+      else
+      {
+        // <quirky-color> should only match for properties that explicitly opt-in and when not nested.
+        // @see https://drafts.csswg.org/css-color-4/#quirky-color
+        if (!state.AcceptsQuirkyColor || state.NestingLevel > 1)
+        {
+          return null;
+        }
+
+        if (token.Type() == TokenType::Ident)
+        {
+          view = token.IdentCodePoints(); // e.g. FF0000
+          if (view.size() != 3 && view.size() != 6)
+          {
+            return null;
+          }
+        }
+        else if (token.Type() == TokenType::Number || token.Type() == TokenType::Dimension)
+        {
+          if (token.NumericValueType() != NumericValueType::Integer)
+          {
+            return null;
+          }
+
+          auto numericValue = token.NumericValue();
+          if (!(numericValue >= 0 && numericValue < 1'000'000))
+          {
+            return null;
+          }
+
+          auto integerValue = std::to_string(static_cast<int>(numericValue));
+          string.assign(integerValue.begin(), integerValue.end()); // e.g. 112233
+          if (token.Type() == TokenType::Dimension)
+          {
+            string.append(token.Unit()); // e.g. 0001FF
+          }
+
+          if (string.size() < 6)
+          {
+            string.insert(0, 6 - string.size(), u8'0');
+          }
+
+          if (string.size() != 3 && string.size() != 6)
+          {
+            return null;
+          }
+
+          view = string;
+        }
+        else
+        {
+          return null;
+        }
+      }
+
+      auto result = ParserFastPaths::ParseHexColor(view);
+      if (!result)
+      {
+        return null;
+      }
+
+      tokens.DiscardIncludingWhitespace();
+      return *result;
+    }
+
+    // MARK: Color consumer bottleneck
+
+    Maybe<specified::Color> ConsumeColor(TokenRange &tokens, ColorParserState &state) noexcept
+    {
+      ColorParserStateNester nester {state};
+
+      auto keyword = tokens.Peek().KeywordId();
+      if (specified::IsColorKeyword(keyword, state.AllowedColorTypes))
+      {
+        if (!IsColorKeywordAllowed(keyword, state.PropertyParserState.Context))
+        {
+          return null;
+        }
+
+        DiscardIdent(tokens);
+        return specified::Color {specified::KeywordColor {keyword}};
+      }
+
+      if (auto hexColor = ConsumeHexColor(tokens, state))
+      {
+        return specified::Color {specified::ResolvedColor {Colour {*hexColor}}};
+      }
+
+      return ConsumeAColorFunction(tokens, state);
+    }
+  }
+
+  bool IsColorKeywordAllowed(KeywordId id, const ParserContext &context) noexcept
+  {
+    switch (id)
+    {
+      case KeywordId::WebkitFocusRingColor:
+      {
+        switch (context.Mode)
+        {
+          case ParserMode::UASheet:
+          case ParserMode::HTMLQuirks:
+          {
+            return true;
+          }
+          default:
+          {
+            return false;
+          }
+        }
+      }
+      case KeywordId::InternalDocumentTextColor:
+      {
+        switch (context.Mode)
+        {
+          case ParserMode::UASheet:
+          {
+            return true;
+          }
+          default:
+          {
+            return false;
+          }
+        }
+      }
+      default:
+      {
+        return true;
+      }
+    }
+  }
+
+  // MARK: - Color consuming entry points
+
+  Maybe<specified::Color> ConsumeColor(TokenRange &tokens, PropertyParserState &propertyParserState,
+                                       const ColorParsingOptions &options) noexcept
+  {
+    ColorParserState state {propertyParserState, options};
+
+    return ConsumeColor(tokens, state);
+  }
+
+  // MARK: - Raw consuming entry points
+
+  Colour ConsumeColorRaw(TokenRange &tokens, PropertyParserState &propertyParserState,
+                         const ColorParsingOptions &options,
+                         PlatformColorResolutionState &eagerResolutionState) noexcept
+  {
+    ColorParserState state {propertyParserState, options};
+
+    if (auto color = ConsumeColor(tokens, state))
+    {
+      return CreateColor(*color, eagerResolutionState);
+    }
+    return {};
+  }
+
+  // MARK: - Raw parsing entry points
+
+  Colour ParseColorRawGeneral(CSSOMStringView string, const ParserContext &context,
+                              const ColorParsingOptions &options,
+                              PlatformColorResolutionState &eagerResolutionState) noexcept
+  {
+    auto result = ParseString(string, context, [&](TokenRange &tokens, PropertyParserState &state)
+                              { return ConsumeColor(tokens, state, options); });
+    if (!result)
+    {
+      return {};
+    }
+
+    return CreateColor(*result, eagerResolutionState);
+  }
+
+  Colour DeprecatedParseColorRawWithoutContext(CSSOMStringView string,
+                                               const ColorParsingOptions &options) noexcept
+  {
+    const auto &context = StrictParserContext();
+    if (auto color = ParserFastPaths::ParseSimpleColor(string, context))
+    {
+      return *color;
+    }
+
+    auto result = ParseString(string, context, [&](TokenRange &tokens, PropertyParserState &state)
+                              { return ConsumeColor(tokens, state, options); });
+    if (!result)
+    {
+      return {};
+    }
+
+    return result->GetAbsoluteColor();
+  }
+}
+
+namespace krys::web::css::traits
+{
+  Maybe<specified::Color> Parse<specified::Color>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                              const NumberParsingOptions &) noexcept
+  {
+    return parse_property::ConsumeColor(tokens, state);
+  }
+}

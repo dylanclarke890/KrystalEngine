@@ -33,7 +33,7 @@
 #include "Krystal.Web/Animation/Timing/ComputedEffectTiming.hpp"
 #include "Krystal.Web/Animation/Timing/EffectTiming.hpp"
 #include "Krystal.Web/Animation/Timing/OptionalEffectTiming.hpp"
-#include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
+#include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 
 namespace krys::web
 {

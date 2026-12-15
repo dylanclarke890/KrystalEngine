@@ -3,16 +3,16 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
+#include "Krystal.Web/DOM/Collections/NodeList.hpp"
+#include "Krystal.Web/DOM/Events/EventListenerHandle.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Geometry/DOMRectReadOnly.hpp"
+#include "Krystal.Web/IntersectionObserver/IntersectionObserver.hpp"
+#include "Krystal.Web/IntersectionObserver/IntersectionObserverEntry.hpp"
 #include "Krystal.Web/ResizeObserver/ResizeObserver.hpp"
 #include "Krystal.Web/ResizeObserver/ResizeObserverEntry.hpp"
 #include "Krystal.Web/ResizeObserver/ResizeObserverSize.hpp"
-#include "Krystal.Web/Dom/Collections/NodeList.hpp"
-#include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/IntersectionObserver/IntersectionObserver.hpp"
-#include "Krystal.Web/IntersectionObserver/IntersectionObserverEntry.hpp"
 #include <cmath>
 #include <format>
 

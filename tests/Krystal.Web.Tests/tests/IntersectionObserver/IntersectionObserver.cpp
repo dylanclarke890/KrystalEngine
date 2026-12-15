@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/IntersectionObserver/IntersectionObserver.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Html/Window.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/HTML/Window.hpp"
 #include "Krystal.Web/IntersectionObserver/IntersectionObserverEntry.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include <cmath>

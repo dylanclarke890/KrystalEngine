@@ -26,7 +26,7 @@
  */
 
 #include "Krystal.Web/Editing/Selection/TemporarySelectionChange.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include <utility>

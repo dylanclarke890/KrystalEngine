@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Input/PointerEvents/WheelEvent.hpp"
-#include "Krystal.Web/Dom/Events/EventNames.hpp"
+#include "Krystal.Web/DOM/Events/EventNames.hpp"
 
 namespace krys::web
 {

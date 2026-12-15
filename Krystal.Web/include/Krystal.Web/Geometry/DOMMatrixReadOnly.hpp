@@ -34,8 +34,8 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
+#include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Geometry/DOMMatrixInit.hpp"
 
 namespace krys::web

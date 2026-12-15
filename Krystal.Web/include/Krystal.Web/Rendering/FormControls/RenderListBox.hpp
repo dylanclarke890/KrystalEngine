@@ -34,8 +34,8 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarsQueries.hpp"
-#include "Krystal.Web/Css/Scrollbars/Used/ScrollbarColor.hpp"
+#include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsQueries.hpp"
+#include "Krystal.Web/CSS/Scrollbars/Used/ScrollbarColor.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 
