@@ -316,6 +316,9 @@ namespace krys::web::css::tests
   TEST_CASE("The fast paths make the parser's values", "[CSS][Parser][CSSOM]")
   {
     for (const auto &[property, text] : std::initializer_list<std::pair<PropertyId, utf8_stringview>> {
+           {PropertyId::WritingMode, u8"vertical-rl"},
+           {PropertyId::TextAlign, u8"center"},
+           {PropertyId::OverflowX, u8"clip"},
            {PropertyId::Display, u8"inline-block"},
            {PropertyId::Display, u8"list-item"},
            {PropertyId::AccentColor, u8"auto"},

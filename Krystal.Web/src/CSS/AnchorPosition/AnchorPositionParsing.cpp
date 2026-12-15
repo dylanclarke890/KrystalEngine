@@ -50,7 +50,7 @@
 
 #include "Krystal.Web/CSS/AnchorPosition/AnchorPositionParsing.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/CSS/Values/Parsing/PropertyParserState.hpp"
 
@@ -59,9 +59,8 @@ namespace krys::web::css::parse_property
   bool ConsumePositionTryShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                    ShorthandResult &result) noexcept
   {
-    auto order = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::PositionTryOrder, state);
-    auto fallbacks =
-      PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::PositionTryFallbacks, state);
+    auto order = ParseLonghand(tokens, PropertyId::PositionTryOrder, state);
+    auto fallbacks = ParseLonghand(tokens, PropertyId::PositionTryFallbacks, state);
     if (!fallbacks)
     {
       return false;

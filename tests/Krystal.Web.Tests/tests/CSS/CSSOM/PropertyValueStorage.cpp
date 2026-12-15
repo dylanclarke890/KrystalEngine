@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/CSS/CSSOM/PropertyValueStorage.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/CSS/Properties/PropertySpecified.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyTraits.hpp"
 
 namespace krys::web::css::tests
 {

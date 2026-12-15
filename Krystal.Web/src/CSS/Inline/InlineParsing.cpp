@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Inline/InlineParsing.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/CSS/Inline/Specified/TextBoxEdge.hpp"
-#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserMode.hpp"
 #include "Krystal.Web/CSS/Syntax/TokenRange.hpp"
@@ -44,8 +44,7 @@ namespace krys::web::css::parse_property
     if (tokens.Peek().KeywordId() == KeywordId::Normal)
     {
       // if the single keyword normal is specified, it sets text-box-trim to none and text-box-edge to auto.
-      result.Add(PropertyId::TextBoxTrim,
-                 PropertyParsing::CreateKeywordProperty(PropertyId::TextBoxTrim, KeywordId::None));
+      result.Add(PropertyId::TextBoxTrim, CreateKeywordProperty(PropertyId::TextBoxTrim, KeywordId::None));
       result.Add(PropertyId::TextBoxEdge, specified::TextBoxEdge {keywords::Auto {}});
 
       DiscardIdent(tokens);
@@ -57,7 +56,7 @@ namespace krys::web::css::parse_property
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
-      if (!textBoxTrim && (textBoxTrim = PropertyParsing::ConsumeTextBoxTrim(tokens)))
+      if (!textBoxTrim && (textBoxTrim = ParseLonghand(tokens, PropertyId::TextBoxTrim, state)))
       {
         continue;
       }
@@ -80,7 +79,7 @@ namespace krys::web::css::parse_property
     // Omitting the text-box-trim value sets it to both (not the initial value)
     if (!textBoxTrim)
     {
-      textBoxTrim = PropertyParsing::CreateKeywordProperty(PropertyId::TextBoxTrim, KeywordId::TrimBoth);
+      textBoxTrim = CreateKeywordProperty(PropertyId::TextBoxTrim, KeywordId::TrimBoth);
     }
 
     result.Add(PropertyId::TextBoxTrim, krys::move(textBoxTrim));

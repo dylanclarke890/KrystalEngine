@@ -4,6 +4,7 @@
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web/CSS/Backgrounds/Specified/BackgroundOrigin.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
+#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
@@ -56,7 +57,7 @@ namespace krys::web::css::tests
     KRYS_NODISCARD std::string ConsumeLonghandToText(utf8_stringview css, PropertyId property)
     {
       return ConsumeToText(css, [property](TokenRange &range, PropertyParserState &state)
-                           { return PropertyParsing::ParseStylePropertyLonghand(range, property, state); });
+                           { return ParseLonghand(range, property, state); });
     }
   }
 

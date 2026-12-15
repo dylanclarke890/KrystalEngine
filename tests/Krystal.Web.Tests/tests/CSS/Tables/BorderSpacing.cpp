@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/CSS/Tables/Specified/BorderSpacing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ConsumerTestUtils.hpp"
-#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
 
 namespace krys::web::css::tests
 {
@@ -9,7 +9,7 @@ namespace krys::web::css::tests
   {
     auto parse = [](TokenRange &range, PropertyParserState &state)
     {
-      return PropertyParsing::ParseStylePropertyLonghand(range, PropertyId::BorderSpacing, state);
+      return ParseLonghand(range, PropertyId::BorderSpacing, state);
     };
 
     CHECK(ConsumeToText(u8"1px", parse) == "1px");

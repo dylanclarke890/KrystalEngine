@@ -29,7 +29,7 @@
 #include "Krystal.Web/CSS/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/CSS/Motion/Specified/OffsetPosition.hpp"
 #include "Krystal.Web/CSS/Motion/Specified/OffsetRotate.hpp"
-#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/CSS/Syntax/TokenRange.hpp"
 #include "Krystal.Web/CSS/Values/Parsing/Primitives.hpp"
@@ -50,11 +50,10 @@ namespace krys::web::css::parse_property
     // [ / <'offset-anchor'> ]?
 
     // Parse out offset-position.
-    auto offsetPosition =
-      PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::OffsetPosition, state);
+    auto offsetPosition = ParseLonghand(tokens, PropertyId::OffsetPosition, state);
 
     // Parse out offset-path.
-    auto offsetPath = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::OffsetPath, state);
+    auto offsetPath = ParseLonghand(tokens, PropertyId::OffsetPath, state);
 
     // Either one of offset-position and offset-path must be present.
     if (!offsetPosition && !offsetPath)
@@ -69,16 +68,14 @@ namespace krys::web::css::parse_property
     {
       // Try to parse offset-distance first. If successful, parse the following offset-rotate.
       // Otherwise, parse in the reverse order.
-      if ((offsetDistance =
-             PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::OffsetDistance, state)))
+      if ((offsetDistance = ParseLonghand(tokens, PropertyId::OffsetDistance, state)))
       {
-        offsetRotate = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::OffsetRotate, state);
+        offsetRotate = ParseLonghand(tokens, PropertyId::OffsetRotate, state);
       }
       else
       {
-        offsetRotate = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::OffsetRotate, state);
-        offsetDistance =
-          PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::OffsetDistance, state);
+        offsetRotate = ParseLonghand(tokens, PropertyId::OffsetRotate, state);
+        offsetDistance = ParseLonghand(tokens, PropertyId::OffsetDistance, state);
       }
     }
 
@@ -87,8 +84,7 @@ namespace krys::web::css::parse_property
     if (ConsumeSlash(tokens))
     {
       // offset-anchor must follow the slash.
-      if (!(offsetAnchor =
-              PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::OffsetAnchor, state)))
+      if (!(offsetAnchor = ParseLonghand(tokens, PropertyId::OffsetAnchor, state)))
       {
         return false;
       }

@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/TextDecoration/TextDecorationParsing.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/CSS/Syntax/TokenRange.hpp"
 #include "Krystal.Web/CSS/Values/Parsing/Ident.hpp"
@@ -43,17 +43,15 @@ namespace krys::web::css::parse_property
       {
         case KeywordId::None:
         {
-          result.Add(
-            PropertyId::TextDecorationSkipInk,
-            PropertyParsing::CreateKeywordProperty(PropertyId::TextDecorationSkipInk, KeywordId::None));
+          result.Add(PropertyId::TextDecorationSkipInk,
+                     CreateKeywordProperty(PropertyId::TextDecorationSkipInk, KeywordId::None));
           return true;
         }
         case KeywordId::Auto:
         case KeywordId::Ink:
         {
-          result.Add(
-            PropertyId::TextDecorationSkipInk,
-            PropertyParsing::CreateKeywordProperty(PropertyId::TextDecorationSkipInk, KeywordId::Auto));
+          result.Add(PropertyId::TextDecorationSkipInk,
+                     CreateKeywordProperty(PropertyId::TextDecorationSkipInk, KeywordId::Auto));
           return true;
         }
         default:

@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Align/AlignParsing.hpp"
 #include "Krystal.Web/CSS/Align/Specified/JustifyContent.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/CSS/Syntax/TokenRange.hpp"
 #include "Krystal.Web/CSS/Values/Parsing/PropertyParserState.hpp"
@@ -56,7 +56,7 @@ namespace krys::web::css::parse_property
 
     auto rangeCopy = tokens;
 
-    auto prop1 = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[0], state);
+    auto prop1 = ParseLonghand(tokens, longhands[0], state);
     if (!prop1)
     {
       return false;
@@ -80,7 +80,7 @@ namespace krys::web::css::parse_property
       tokens = rangeCopy;
     }
 
-    auto prop2 = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[1], state);
+    auto prop2 = ParseLonghand(tokens, longhands[1], state);
     if (!prop2)
     {
       return false;

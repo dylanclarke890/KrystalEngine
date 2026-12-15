@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Multicol/MulticolParsing.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/CSS/Syntax/TokenRange.hpp"
 #include "Krystal.Web/CSS/Values/Parsing/Ident.hpp"
@@ -48,16 +48,12 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        if (!columnWidth
-            && (columnWidth =
-                  PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ColumnWidth, state)))
+        if (!columnWidth && (columnWidth = ParseLonghand(tokens, PropertyId::ColumnWidth, state)))
         {
           continue;
         }
 
-        if (!columnCount
-            && (columnCount =
-                  PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ColumnCount, state)))
+        if (!columnCount && (columnCount = ParseLonghand(tokens, PropertyId::ColumnCount, state)))
         {
           continue;
         }

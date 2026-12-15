@@ -41,7 +41,7 @@
 #include "Krystal.Web/CSS/Fonts/Specified/FontVariantNumeric.hpp"
 #include "Krystal.Web/CSS/Fonts/Specified/FontWeight.hpp"
 #include "Krystal.Web/CSS/Fonts/Specified/FontWidth.hpp"
-#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserMode.hpp"
@@ -570,22 +570,19 @@ namespace krys::web::css::parse_property
         continue;
       }
 
-      if (!fontStyle
-          && (fontStyle = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::FontStyle, state)))
+      if (!fontStyle && (fontStyle = ParseLonghand(tokens, PropertyId::FontStyle, state)))
       {
         continue;
       }
 
       if (!fontVariantCaps
-          && (fontVariantCaps = PropertyParsing::CreateKeywordProperty(
-                PropertyId::FontVariantCaps, ConsumeIdent<KeywordId::SmallCaps>(tokens))))
+          && (fontVariantCaps = CreateKeywordProperty(PropertyId::FontVariantCaps,
+                                                      ConsumeIdent<KeywordId::SmallCaps>(tokens))))
       {
         continue;
       }
 
-      if (!fontWeight
-          && (fontWeight =
-                PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::FontWeight, state)))
+      if (!fontWeight && (fontWeight = ParseLonghand(tokens, PropertyId::FontWeight, state)))
       {
         continue;
       }
@@ -604,7 +601,7 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    fontSize = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::FontSize, state);
+    fontSize = ParseLonghand(tokens, PropertyId::FontSize, state);
     if (!fontSize || tokens.IsAtEnd())
     {
       return false;
@@ -614,7 +611,7 @@ namespace krys::web::css::parse_property
     {
       if (!ConsumeIdent<KeywordId::Normal>(tokens))
       {
-        lineHeight = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::LineHeight, state);
+        lineHeight = ParseLonghand(tokens, PropertyId::LineHeight, state);
         if (!lineHeight)
         {
           return false;
@@ -627,7 +624,7 @@ namespace krys::web::css::parse_property
       }
     }
 
-    fontFamily = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::FontFamily, state);
+    fontFamily = ParseLonghand(tokens, PropertyId::FontFamily, state);
     if (!fontFamily)
     {
       return false;
@@ -690,23 +687,18 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      if (!capsValue
-          && (capsValue =
-                PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::FontVariantCaps, state)))
+      if (!capsValue && (capsValue = ParseLonghand(tokens, PropertyId::FontVariantCaps, state)))
       {
         continue;
       }
 
-      if (!positionValue
-          && (positionValue =
-                PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::FontVariantPosition, state)))
+      if (!positionValue && (positionValue = ParseLonghand(tokens, PropertyId::FontVariantPosition, state)))
       {
         continue;
       }
 
       if (!alternatesValue
-          && (alternatesValue = PropertyParsing::ParseStylePropertyLonghand(
-                tokens, PropertyId::FontVariantAlternates, state)))
+          && (alternatesValue = ParseLonghand(tokens, PropertyId::FontVariantAlternates, state)))
       {
         continue;
       }
@@ -726,15 +718,12 @@ namespace krys::web::css::parse_property
       }
 
       if (!eastAsianValue
-          && (eastAsianValue =
-                PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::FontVariantEastAsian, state)))
+          && (eastAsianValue = ParseLonghand(tokens, PropertyId::FontVariantEastAsian, state)))
       {
         continue;
       }
 
-      if (!emojiValue
-          && (emojiValue =
-                PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::FontVariantEmoji, state)))
+      if (!emojiValue && (emojiValue = ParseLonghand(tokens, PropertyId::FontVariantEmoji, state)))
       {
         continue;
       }
@@ -774,13 +763,12 @@ namespace krys::web::css::parse_property
     // none | [ weight || style || small-caps ]
     if (tokens.Peek().KeywordId() == KeywordId::None)
     {
-      result.Add(
-        PropertyId::FontSynthesisSmallCaps,
-        PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisSmallCaps, ConsumeIdent(tokens)));
+      result.Add(PropertyId::FontSynthesisSmallCaps,
+                 CreateKeywordProperty(PropertyId::FontSynthesisSmallCaps, ConsumeIdent(tokens)));
       result.Add(PropertyId::FontSynthesisStyle,
-                 PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisStyle, KeywordId::None));
+                 CreateKeywordProperty(PropertyId::FontSynthesisStyle, KeywordId::None));
       result.Add(PropertyId::FontSynthesisWeight,
-                 PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisWeight, KeywordId::None));
+                 CreateKeywordProperty(PropertyId::FontSynthesisWeight, KeywordId::None));
       return true;
     }
 
@@ -844,14 +832,14 @@ namespace krys::web::css::parse_property
     }
 
     result.Add(PropertyId::FontSynthesisWeight,
-               PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisWeight,
-                                                      foundWeight ? KeywordId::Auto : KeywordId::None));
-    result.Add(PropertyId::FontSynthesisStyle,
-               PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisStyle,
-                                                      foundStyle ? KeywordId::Auto : KeywordId::None));
+               CreateKeywordProperty(PropertyId::FontSynthesisWeight,
+                                     foundWeight ? KeywordId::Auto : KeywordId::None));
+    result.Add(
+      PropertyId::FontSynthesisStyle,
+      CreateKeywordProperty(PropertyId::FontSynthesisStyle, foundStyle ? KeywordId::Auto : KeywordId::None));
     result.Add(PropertyId::FontSynthesisSmallCaps,
-               PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisSmallCaps,
-                                                      foundSmallCaps ? KeywordId::Auto : KeywordId::None));
+               CreateKeywordProperty(PropertyId::FontSynthesisSmallCaps,
+                                     foundSmallCaps ? KeywordId::Auto : KeywordId::None));
 
     return true;
   }

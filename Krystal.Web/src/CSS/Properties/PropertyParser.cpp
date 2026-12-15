@@ -33,6 +33,7 @@
 #include "Krystal.Web/CSS/CSSOM/ParsedPropertyList.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
 #include "Krystal.Web/CSS/CSSOM/RuleType.hpp"
+#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ParserFastPaths.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyQueries.hpp"
@@ -88,7 +89,7 @@ namespace krys::web::css
         return Property(state.CurrentProperty, *keyword);
       }
 
-      auto property = PropertyParsing::ParseStylePropertyLonghand(tokens, state.CurrentProperty, state);
+      auto property = css::ParseLonghand(tokens, state.CurrentProperty, state);
       if (!tokens.IsAtEnd())
       {
         return null;

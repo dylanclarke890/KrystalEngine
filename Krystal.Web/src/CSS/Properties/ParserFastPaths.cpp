@@ -33,7 +33,6 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/CSS/Box/Specified/MarginEdge.hpp"
-#include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/CSS/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/CSS/Color/ColorParsing.hpp"
 #include "Krystal.Web/CSS/Color/Convert/ToColor.hpp"
@@ -47,7 +46,7 @@
 #include "Krystal.Web/CSS/FillStroke/Specified/SVGPaint.hpp"
 #include "Krystal.Web/CSS/Fonts/Specified/FontSize.hpp"
 #include "Krystal.Web/CSS/Position/Specified/InsetEdge.hpp"
-#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/CSS/Sizing/Specified/PreferredSize.hpp"
 #include "Krystal.Web/CSS/SVG/Specified/SVGRadiusComponent.hpp"
@@ -1039,35 +1038,10 @@ namespace krys::web::css
       return null;
     }
 
-    KRYS_NODISCARD bool IsUniversalKeyword(CSSOMStringView string) noexcept
-    {
-      // These keywords can be used for all properties.
-      return text::IsASCIICaselessEqual(string, CSSOMStringView {u8"initial"})
-             || text::IsASCIICaselessEqual(string, CSSOMStringView {u8"inherit"})
-             || text::IsASCIICaselessEqual(string, CSSOMStringView {u8"unset"})
-             || text::IsASCIICaselessEqual(string, CSSOMStringView {u8"revert"})
-             || text::IsASCIICaselessEqual(string, CSSOMStringView {u8"revert-layer"});
-    }
-
     KRYS_NODISCARD Maybe<Property> ParseKeywordValue(PropertyId property, CSSOMStringView string,
                                                      PropertyParserState &state) noexcept
     {
       krys_debug_assert(!string.empty());
-
-      if (!PropertyParsing::IsStylePropertyEligibleForKeywordFastPath(property))
-      {
-        // All properties, including non-keyword properties, accept the CSS-wide keywords.
-        if (!IsUniversalKeyword(string))
-        {
-          return null;
-        }
-
-        // Leave shorthands to parse CSS-wide keywords using PropertyParser.
-        if (ShorthandForProperty(property).Size())
-        {
-          return null;
-        }
-      }
 
       auto keywordId = KeywordIdFromName(string);
       if (keywordId == KeywordId::Invalid)
@@ -1075,18 +1049,16 @@ namespace krys::web::css
         return null;
       }
 
+      // All properties accept the CSS-wide keywords; shorthands are left to PropertyParser, which expands
+      // them.
       if (auto keyword = FromKeywordId<GlobalKeyword>(keywordId))
       {
-        return Property(property, *keyword);
+        return IsShorthand(property) ? null : Maybe<Property> {Property(property, *keyword)};
       }
 
-      if (PropertyParsing::IsKeywordValidForStyleProperty(property, keywordId, state))
-      {
-        // Null for a property whose keywords mix with other values, which is left to its parser.
-        return PropertyParsing::CreateKeywordProperty(property, keywordId);
-      }
-
-      return null;
+      // A lone keyword is the whole value of a property that only takes keywords; any other property is left
+      // to its parser.
+      return ParseKeywordLonghand(property, keywordId, state);
     }
 
     /// @brief Takes the text of an argument from the start of @p buffer, up to the delimiter that @p isLast

@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Lists/ListsParsing.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/CSS/Lists/Specified/ListStyleType.hpp"
-#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/CSS/Syntax/TokenRange.hpp"
 #include "Krystal.Web/CSS/Values/Parsing/Ident.hpp"
@@ -51,21 +51,17 @@ namespace krys::web::css::parse_property
         continue;
       }
 
-      if (!position
-          && (position =
-                PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ListStylePosition, state)))
+      if (!position && (position = ParseLonghand(tokens, PropertyId::ListStylePosition, state)))
       {
         continue;
       }
 
-      if (!image
-          && (image = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ListStyleImage, state)))
+      if (!image && (image = ParseLonghand(tokens, PropertyId::ListStyleImage, state)))
       {
         continue;
       }
 
-      if (!type
-          && (type = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ListStyleType, state)))
+      if (!type && (type = ParseLonghand(tokens, PropertyId::ListStyleType, state)))
       {
         continue;
       }

@@ -202,91 +202,6 @@ class Specification:
         return Specification(**json_value)
 
 
-class Value:
-    """Represents a keyword value for a CSS style property or descriptor."""
-
-    schema = Schema(
-        Schema.Entry("value", allowed_types=[str], required=True),
-        Schema.Entry("status", allowed_types=[str]),
-        Schema.Entry("url", allowed_types=[str]),
-    )
-
-    value: str
-    status: str | None
-    url: str | None
-    comment: str | None
-
-    def __init__(self, **dictionary):
-        Value.schema.set_attributes_from_dictionary(dictionary, instance=self)
-        self.value_keyword_name = ValueKeywordName(self.value)
-
-    def __str__(self):
-        return f"Value {vars(self)}"
-
-    def __repr__(self):
-        return self.__str__()
-
-    def __eq__(self, other: object):
-        if not isinstance(other, Value):
-            return NotImplemented
-        return self.value == other.value
-
-    def __lt__(self, other: Value):
-        return self.value < other.value
-
-    @staticmethod
-    def from_json(parsing_context: ParsingContext, key_path: str, json_value: str | dict):
-        if type(json_value) is str:
-            return Value.from_json(parsing_context, key_path, {"value": json_value})
-
-        assert type(json_value) is dict
-        Value.schema.validate_dictionary(parsing_context, f"{key_path}.values", json_value, label=f"Value")
-
-        if json_value.get("status") == "unimplemented":
-            if parsing_context.verbose:
-                print(
-                    f"SKIPPED: value {json_value['value']} in {key_path} - 'status' designated as {json_value['status']}."
-                )
-            return None
-
-        if json_value.get("status") != "internal":
-            if json_value["value"].startswith("-internal-"):
-                raise Exception(
-                    f'Value "{json_value}" starts with "-internal-" but does not have "status": "internal" set.'
-                )
-
-        return Value(**json_value)
-
-    @property
-    def is_internal(self):
-        return self.status == "internal"
-
-    # Whether it depends on the parser's state, and not only on the property.
-    @property
-    def requires_state(self):
-        return self.is_internal
-
-    @property
-    def id_without_prefix(self):
-        return self.value_keyword_name.id_without_prefix
-
-    @property
-    def id_without_scope(self):
-        return self.value_keyword_name.id_without_scope
-
-    @property
-    def id(self):
-        return self.value_keyword_name.id
-
-    @property
-    def name_for_methods(self):
-        return self.value_keyword_name.name_for_methods  # type: ignore
-
-    @property
-    def name(self):
-        return self.value_keyword_name.name
-
-
 class LogicalPropertyGroup:
     schema = Schema(
         Schema.Entry("name", allowed_types=[str], required=True),
@@ -393,7 +308,6 @@ class StylePropertyCodeGenProperties:
             allowed_types=[bool],
             default_value=False,
         ),
-        Schema.Entry("parser-exported", allowed_types=[bool], default_value=False),
         Schema.Entry("shorthand-pattern", allowed_types=[str]),
         Schema.Entry("shorthand-parser-pattern", allowed_types=[str]),
         Schema.Entry("shorthand-style-extractor-pattern", allowed_types=[str]),
@@ -481,7 +395,6 @@ class StylePropertyCodeGenProperties:
 
     parser_function: str | None
     parser_function_allows_number_or_integer_input: bool
-    parser_exported: bool
 
     shorthand_pattern: str | None
     shorthand_parser_pattern: str | None
@@ -538,7 +451,7 @@ class StylePropertyCodeGenProperties:
     computed_style_storage_name: str | None
     computed_style_storage_path: list | None
     computed_style_type: str | None
-    # The specified type of a property that only takes keywords: an enum of them, or a variant.
+    # The type of the property's specified value, which `Parse<>` parses it as.
     specified_type: str | None
 
     style_builder_custom: str | None
@@ -732,7 +645,6 @@ class StyleProperty:
         Schema.Entry("initial", allowed_types=[str]),
         Schema.Entry("inherited", allowed_types=[bool], default_value=False),
         Schema.Entry("animation-type", allowed_types=[str]),
-        Schema.Entry("values", allowed_types=[list]),
         Schema.Entry("codegen-properties", allowed_types=[dict]),
         Schema.Entry("specification", allowed_types=[dict], convert_to=Specification),
     )
@@ -740,7 +652,6 @@ class StyleProperty:
     initial: InitialValue | None
     inherited: bool
     animation_type: str | None
-    values: list[Value] | None
     internal_only: bool
     codegen_properties: StylePropertyCodeGenProperties
     specification: Specification | None
@@ -796,30 +707,6 @@ class StyleProperty:
                 or codegen_properties.skip_style_builder
             ):
                 raise Exception(f"'{name}' must specify 'initial'.")
-
-        if "values" in json_value:
-            if not (
-                codegen_properties.specified_type
-                or codegen_properties.skip_parser
-                or codegen_properties.parser_function
-                or codegen_properties.longhands
-            ):
-                raise Exception(
-                    f"'{name}' must specify a 'specified-type', 'skip-parser', 'parser-function' or 'longhands' when specifying a 'values' array."
-                )
-
-            json_value["values"] = list(
-                filter(
-                    lambda value: value is not None,
-                    map(
-                        lambda value: Value.from_json(parsing_context, f"{key_path}.{name}", value),
-                        json_value["values"],
-                    ),
-                )
-            )
-
-        if codegen_properties.specified_type and not json_value.get("values"):
-            raise Exception(f"'{name}' has a 'specified-type', so it needs the keywords it takes in a 'values' array.")
 
         return StyleProperty(**json_value)
 
@@ -1233,7 +1120,6 @@ class DescriptorCodeGenProperties:
         self.longhands = None
         self.internal_only = False
         self.parser_function_allows_number_or_integer_input = False
-        self.parser_exported = None
         self.skip_parser = False
         self.accepts_quirky_color = False
         self.accepts_quirky_length = False
@@ -1265,7 +1151,6 @@ class DescriptorCodeGenProperties:
 
 class Descriptor:
     schema = Schema(
-        Schema.Entry("values", allowed_types=[list]),
         Schema.Entry("codegen-properties", allowed_types=[dict]),
         Schema.Entry("specification", allowed_types=[dict], convert_to=Specification),
     )
@@ -1273,7 +1158,6 @@ class Descriptor:
     descriptor_set_name: str
     descriptor_name: PropertyName
 
-    values: list[Value] | None
     codegen_properties: DescriptorCodeGenProperties
     specification: Specification | None
 
@@ -1306,17 +1190,6 @@ class Descriptor:
             json_value.get("codegen-properties", {}),
         )
         json_value["codegen-properties"] = codegen_properties
-
-        if "values" in json_value:
-            json_value["values"] = list(
-                filter(
-                    lambda value: value is not None,
-                    map(
-                        lambda value: Value.from_json(parsing_context, f"{key_path}.{name}", value),
-                        json_value["values"],
-                    ),
-                )
-            )
 
         return Descriptor(descriptor_set_name, **json_value)
 
@@ -1748,252 +1621,67 @@ class InitialValue(object):
 
 # region Property Consumers
 
-# Each CSS property has a corresponding `PropertyConsumer` which defines how that property's
-# parsing works, if the parsing function for the property should be exported in the header for
-# use in other areas of WebCore, and what fast paths it exposes. The current set of kinds of
-# `PropertyConsumer` are:
+# Each style property has a `PropertyConsumer`, saying how it's parsed as a longhand:
 #
-#   - `SkipPropertyConsumer`:
-#        Used when the property is not eligible for parsing, and should be skipped. Used for
-#        descriptor-only properties, shorthand properties, and properties marked 'skip-parser`.
+#   - `SkipPropertyConsumer`: it isn't (shorthands, and properties marked `skip-parser`).
+#   - `TypedPropertyConsumer`: as its `specified-type`, by `Parse<>`.
+#   - `CustomPropertyConsumer`: by its `parser-function`, whose result is its specified value.
 #
-#   - `CustomPropertyConsumer`:
-#        Used when the property has been marked with `parser-function`. These property consumers never
-#        generate a `consume` function of their own, and call the defined `consume` function declared
-#        in `parser-function` directly from the main `parse` function.
-#
-#   - `KeywordOnlyPropertyConsumer`:
-#        Used when the property has a `specified-type`, so only takes the keywords in its `values`. These
-#        property consumers emit a predicate (`IsKeywordValidFor*`), which both the main `parse` function and
-#        the keyword fast path use. They only generate a `consume` function when the property has been marked
-#        with `parser-exported`.
-#
-# `PropertyConsumer` abstract interface:
-#
-#   def generate_call_string(self, *, range_string, state_string):
-#   def generate_export_declaration(self, *, to):
-#   def generate_definition(self, *, to):
-#   var is_exported
-#   var keyword_fast_path_generator
-
-
-# Used by the `PropertyConsumer` classes to generate a `keyword-only fast path` function
-# (e.g. `isKeywordValidFor*`) for use both in the keyword only fast path and in the main
-# `parse` function.
-class KeywordFastPathGenerator:
-    def __init__(self, name, values: list[Value]):
-        self.values = values
-        self.requires_state = any(value.requires_state for value in values)
-        self.signature = KeywordFastPathGenerator._build_signature(name, self.requires_state)
-
-    @staticmethod
-    def _build_parameters(requires_state):
-        parameters = [FunctionParameter("KeywordId", "keyword")]
-        if requires_state:
-            parameters += [FunctionParameter("PropertyParserState &", "state")]
-        return parameters
-
-    @staticmethod
-    def _build_signature(name, requires_state):
-        return FunctionSignature(
-            result_type="bool",
-            scope=None,
-            name=name,
-            parameters=KeywordFastPathGenerator._build_parameters(requires_state),
-        )
-
-    def generate_reference_string(self):
-        return self.signature.reference_string
-
-    def generate_call_string(self, *, keyword_string, state_string):
-        parameters = [keyword_string]
-        if self.requires_state:
-            parameters += [state_string]
-
-        return self.signature.generate_call_string(parameters)
-
-    def generate_definition(self, *, to: Writer):
-        with to.function_block(signature=f"KRYS_NODISCARD static {self.signature.definition_string}"):
-            # Build up a list of pairs of (value, return-expression-to-use-for-value), taking
-            # into account mode checks for internal values. Leave the return expression as an
-            # empty array for the default return expression "return true;".
-
-            ValueReturnExpression = collections.namedtuple(
-                "ValueReturnExpression", ["value", "return_expression"]
-            )
-            value_and_return_expressions: list[ValueReturnExpression] = []
-
-            for value in self.values:
-                return_expression: list[str] = []
-                if value.is_internal:
-                    return_expression.append("IsUASheetBehavior(state.Context.Mode)")
-
-                value_and_return_expressions.append(ValueReturnExpression(value, return_expression))
-
-            # Take the list of pairs of (value, return-expression-to-use-for-value), and
-            # group them by their 'return-expression' to avoid unnecessary duplication of
-            # return statements.
-            with to.switch_block(expr="keyword"):
-                for return_expression, group in itertools.groupby(
-                    sorted(
-                        value_and_return_expressions,
-                        key=lambda x: x.return_expression,
-                    ),
-                    lambda x: x.return_expression,
-                ):
-                    with to.multi_case_block(cases=[value.id for value, _ in group]):
-                        to.write(f"return {' && '.join(return_expression or ['true'])};")
-
-                with to.default_case_block():
-                    to.write(f"return false;")
-        to.newline()
+# They give each longhand's `PropertyTraits`, from which `CSS/Properties/LonghandParsing.cpp` parses it.
 
 
 class PropertyConsumer(object):
-    @property
-    def is_exported(self):
-        return False
+    def __init__(self, property):
+        self.property = property
+
+    def __repr__(self):
+        return f"{type(self).__name__} for {self.property}"
 
     @staticmethod
     def make(property):
         if property.codegen_properties.longhands or property.codegen_properties.skip_parser:
             return SkipPropertyConsumer(property)
 
+        if property.codegen_properties.specified_type:
+            return TypedPropertyConsumer(property)
+
         if property.codegen_properties.parser_function:
             return CustomPropertyConsumer(property)
-
-        if property.codegen_properties.specified_type:
-            return KeywordOnlyPropertyConsumer(property)
 
         raise Exception(
             f"Invalid property definition for '{property.id}'. Style properties need a 'specified-type' or a 'parser-function'."
         )
 
-    def generate_export_declaration(self, *, to):
-        pass
+    # The type of its specified value, or None if it isn't parsed as a longhand.
+    @property
+    def specified_type(self):
+        return None
+
+    # The function that parses it, if not `Parse<>` of its specified type.
+    @property
+    def parse_function(self):
+        return None
 
 
-# Property consumer used for properties that should not be parsed.
 class SkipPropertyConsumer(PropertyConsumer):
-    def __init__(self, property):
-        self.property = property
+    pass
 
-    def __str__(self):
-        return f"SkipPropertyConsumer for {self.property}"
 
-    def __repr__(self):
-        return self.__str__()
-
-    def generate_call_string(self, *, range_string, state_string):
-        return None
-
-    def generate_export_declaration(self, *, to):
-        pass
-
-    def generate_definition(self, *, to):
-        pass
-
+class TypedPropertyConsumer(PropertyConsumer):
     @property
-    def is_exported(self):
-        return False
-
-    @property
-    def keyword_fast_path_generator(self):
-        return None
+    def specified_type(self):
+        return self.property.codegen_properties.specified_type
 
 
-# Property consumer used for properties with `parser-function` defined.
 class CustomPropertyConsumer(PropertyConsumer):
-    def __init__(self, property):
-        self.property = property
-
-    def __str__(self):
-        return f"CustomPropertyConsumer for {self.property}"
-
-    def __repr__(self):
-        return self.__str__()
-
-    def generate_call_string(self, *, range_string, state_string):
-        return f"Property::Create(id, {self.property.codegen_properties.parser_function}({range_string}, {state_string}))"
-
-    def generate_export_declaration(self, *, to):
-        pass
-
-    def generate_definition(self, *, to):
-        pass
+    @property
+    def specified_type(self):
+        return f"typename decltype({self.parse_function}(std::declval<TokenRange &>(), std::declval<PropertyParserState &>()))::value_type"
 
     @property
-    def is_exported(self):
-        return False
-
-    @property
-    def keyword_fast_path_generator(self):
-        return None
-
-
-# Property consumer used for properties with `specified-type` defined, which only take keywords.
-class KeywordOnlyPropertyConsumer(PropertyConsumer):
-    def __init__(self, property):
-        self.property = property
-        self.keyword_fast_path_generator = KeywordFastPathGenerator(
-            f"IsKeywordValidFor{property.name_for_parsing_methods}",
-            sorted(property.values, key=functools.cmp_to_key(StyleProperties._sort_with_prefixed_properties_last)),
-        )
-        self.signature = KeywordOnlyPropertyConsumer._build_signature(
-            property, self.keyword_fast_path_generator
-        )
-
-    def __str__(self):
-        return f"KeywordOnlyPropertyConsumer for {self.property}"
-
-    def __repr__(self):
-        return self.__str__()
-
-    @staticmethod
-    def _build_scope(property):
-        if property.codegen_properties.parser_exported:
-            return "PropertyParsing"
-        return None
-
-    @staticmethod
-    def _build_parameters(keyword_fast_path_generator):
-        parameters = [FunctionParameter("TokenRange &", "range")]
-        if keyword_fast_path_generator.requires_state:
-            parameters += [FunctionParameter("PropertyParserState &", "state")]
-        return parameters
-
-    @staticmethod
-    def _build_signature(property, keyword_fast_path_generator):
-        return FunctionSignature(
-            result_type="Maybe<Property>",
-            scope=KeywordOnlyPropertyConsumer._build_scope(property),
-            name=f"Consume{property.name_for_parsing_methods}",
-            parameters=KeywordOnlyPropertyConsumer._build_parameters(keyword_fast_path_generator),
-        )
-
-    def generate_call_string(self, *, range_string, state_string):
-        # NOTE: Even in the case that we generate a `consume` function, we don't generate a call to it,
-        # but rather always directly use `consumeIdent` with the keyword-only fast path predicate.
-        parameters = [range_string, self.keyword_fast_path_generator.generate_reference_string()]
-        if self.keyword_fast_path_generator.requires_state:
-            parameters.append(state_string)
-        return f"PropertyParsing::CreateKeywordProperty({self.property.id}, ConsumeIdent({', '.join(parameters)}))"
-
-    # The property specific definition is only generated if the property has been marked as exported.
-
-    @property
-    def is_exported(self):
-        return self.property.codegen_properties.parser_exported
-
-    def generate_export_declaration(self, *, to: Writer):
-        if self.is_exported:
-            to.write(f"KRYS_NODISCARD static {self.signature.declaration_string};")
-
-    def generate_definition(self, *, to: Writer):
-        if self.is_exported:
-            with to.function_block(signature=self.signature.definition_string):
-                to.write(f"return {self.generate_call_string(range_string='range', state_string='state')};")
-            to.newline()
+    def parse_function(self):
+        function = self.property.codegen_properties.parser_function
+        return function if "::" in function else f"parse_property::{function}"
 
 
 # endregion
@@ -2011,69 +1699,6 @@ def compact(iterable):
 
 def compact_map(function, iterable):
     return compact(map(function, iterable))
-
-
-# Helper class for representing a function parameter.
-class FunctionParameter:
-    def __init__(self, type: str, name: str):
-        self.type = type
-        self.name = name
-
-    @property
-    def declaration_string(self):
-        if self.type.endswith("*") or self.type.endswith("&"):
-            return f"{self.type}{self.name}"
-
-        return f"{self.type} {self.name}"
-
-    @property
-    def definition_string(self):
-        if self.type.endswith("*") or self.type.endswith("&"):
-            return f"{self.type}{self.name}"
-        return f"{self.type} {self.name}"
-
-
-# Helper class for representing a function signature.
-class FunctionSignature:
-    def __init__(
-        self,
-        *,
-        result_type: str,
-        scope: str | None,
-        name: str,
-        parameters: list[FunctionParameter],
-    ):
-        self.result_type = result_type
-        self.scope = scope
-        self.name = name
-        self.parameters = parameters
-
-    @property
-    def _declaration_parameters_string(self):
-        return ", ".join(parameter.declaration_string for parameter in self.parameters)
-
-    @property
-    def _definition_parameters_string(self):
-        return ", ".join(parameter.definition_string for parameter in self.parameters)
-
-    @property
-    def _scope_string(self):
-        return f"{self.scope}::" if self.scope else ""
-
-    @property
-    def declaration_string(self):
-        return f"{self.result_type} {self.name}({self._declaration_parameters_string}) noexcept"
-
-    @property
-    def definition_string(self):
-        return f"{self.result_type} {self._scope_string}{self.name}({self._definition_parameters_string}) noexcept"
-
-    @property
-    def reference_string(self):
-        return f"{self._scope_string}{self.name}"
-
-    def generate_call_string(self, parameters):
-        return f"{self._scope_string}{self.name}({', '.join(parameters)})"
 
 
 # endregion
@@ -3449,68 +3074,14 @@ class GeneratePropertyParsing:
             ]
         return result
 
-    @property
-    def all_consumers_grouped_by_kind(self):
-        class ConsumerCollection(NamedTuple):
-            description: str
-            consumers: list[PropertyConsumer]
-
-        return [
-            ConsumerCollection(
-                f"{parsing_collection.name} {parsing_collection.noun}",
-                parsing_collection.consumers,
-            )
-            for parsing_collection in self.all_property_parsing_collections
-        ]
-
     def generate(self):
         self._generate_property_parsing_hpp()
         self._generate_property_parsing_cpp()
-        self._generate_keyword_properties_cpp()
-        self._generate_property_specified_hpp()
+        self._generate_property_traits_hpp()
         self._generate_property_specified_cpp()
 
-    @property
-    def keyword_only_style_property_consumers(self):
-        return [
-            consumer
-            for consumer in self.all_property_consumers
-            if isinstance(consumer, KeywordOnlyPropertyConsumer)
-        ]
-
-    def _generate_keyword_properties_cpp(self):
-        with open(self.generation_context.output_cpp_path("CSS/Properties/KeywordProperties.cpp"), "w") as output_file:
-            writer = Writer(output_file)
-            writer.cpp_prelude(
-                generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/CSS/Properties/PropertyParsing.hpp",
-                headers=[
-                    "Krystal.Web/CSS/Properties/PropertySpecified.hpp",
-                    "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp",
-                    "Krystal.Web/CSS/Values/Keywords/KeywordVariant.hpp",
-                ],
-            )
-
-            with writer.namespace(namespace="krys::web::css"):
-                with writer.function_block(
-                    signature="Maybe<Property> PropertyParsing::CreateKeywordProperty(PropertyId id, Maybe<KeywordId> keyword) noexcept"
-                ):
-                    writer.write("if (!keyword)")
-                    writer.write("{")
-                    writer.write("  return null;")
-                    writer.write("}")
-                    ids = collections.defaultdict(list)
-                    for consumer in self.keyword_only_style_property_consumers:
-                        ids[consumer.property.codegen_properties.specified_type].append(consumer.property.id)
-                    with writer.switch_block(expr="id"):
-                        for specified_type, cases in ids.items():
-                            with writer.multi_case_block(cases=cases):
-                                writer.write(f"return Property::Create(id, FromKeywordId<{specified_type}>(*keyword));")
-                        with writer.default_case_block():
-                            writer.write("return null;")
-
-    def _generate_property_specified_hpp(self):
-        with open(self.generation_context.output_hpp_path("Krystal.Web/CSS/Properties/PropertySpecified.hpp"), "w") as output_file:
+    def _generate_property_traits_hpp(self):
+        with open(self.generation_context.output_hpp_path("Krystal.Web/CSS/Properties/PropertyTraits.hpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
@@ -3523,32 +3094,32 @@ class GeneratePropertyParsing:
             )
 
             with writer.namespace(namespace="krys::web::css"):
-                with writer.namespace(namespace="detail"):
-                    writer.write("using namespace parse_property;")
-                    writer.newline()
-                    writer.write("template <PropertyId>")
-                    writer.write("struct PropertySpecifiedType;")
-                    writer.newline()
+                writer.write("/// @brief What longhand @p Id is parsed into: `Specified`, its specified value's type, and a `Parse`")
+                writer.write("/// function where it isn't parsed by `Parse<Specified>`. Empty for a property that isn't parsed as a longhand.")
+                writer.write("template <PropertyId Id>")
+                with writer.struct_block(name="PropertyTraits"):
+                    pass
+                writer.newline()
+                writer.write("template <>")
+                with writer.struct_block(name="PropertyTraits<PropertyId::Custom>"):
+                    writer.write("using Specified = specified::CustomProperty;")
+                writer.newline()
+                for consumer in self.all_property_consumers:
+                    if not consumer.specified_type:
+                        continue
                     writer.write("template <>")
-                    with writer.struct_block(name="PropertySpecifiedType<PropertyId::Custom>"):
-                        writer.write("using type = specified::CustomProperty;")
+                    with writer.struct_block(name=f"PropertyTraits<{consumer.property.id}>"):
+                        writer.write(f"using Specified = {consumer.specified_type};")
+                        if consumer.parse_function:
+                            writer.newline()
+                            writer.write("KRYS_NODISCARD static Maybe<Specified> Parse(TokenRange &tokens, PropertyParserState &state) noexcept")
+                            with writer.block():
+                                writer.write(f"return {consumer.parse_function}(tokens, state);")
                     writer.newline()
-                    for consumer in self.all_property_consumers:
-                        property = consumer.property
-                        if isinstance(consumer, KeywordOnlyPropertyConsumer):
-                            type = property.codegen_properties.specified_type
-                        elif isinstance(consumer, CustomPropertyConsumer):
-                            type = f"typename decltype({property.codegen_properties.parser_function}(std::declval<TokenRange &>(), std::declval<PropertyParserState &>()))::value_type"
-                        else:
-                            continue
-                        writer.write("template <>")
-                        with writer.struct_block(name=f"PropertySpecifiedType<{property.id}>"):
-                            writer.write(f"using type = {type};")
-                        writer.newline()
 
                 writer.write("/// @brief The specified type the longhand @p Id parses into.")
                 writer.write("template <PropertyId Id>")
-                writer.write("using PropertySpecified = typename detail::PropertySpecifiedType<Id>::type;")
+                writer.write("using PropertySpecified = typename PropertyTraits<Id>::Specified;")
                 writer.newline()
                 writer.write("/// @brief The specified value that @p property declares, as longhand @p Id's.")
                 writer.write("/// @pre @p property has a specified value, and is @p Id or one of the same type.")
@@ -3562,7 +3133,7 @@ class GeneratePropertyParsing:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/CSS/Properties/PropertySpecified.hpp",
+                for_header="Krystal.Web/CSS/Properties/PropertyTraits.hpp",
                 headers=[
                     "Krystal.Core/Containers/Array.hpp",
                     "Krystal.Web/CSS/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp",
@@ -3582,7 +3153,7 @@ class GeneratePropertyParsing:
                         writer.write("Array<const PropertyValueVTable *, ToUnderlying(LastLogicalGroupProperty) + 1> table {};")
                         writer.write("table[ToUnderlying(PropertyId::Custom)] = &PropertyValueVTableFor<PropertySpecified<PropertyId::Custom>>;")
                         for consumer in self.all_property_consumers:
-                            if isinstance(consumer, (KeywordOnlyPropertyConsumer, CustomPropertyConsumer)):
+                            if consumer.specified_type:
                                 id = consumer.property.id
                                 writer.write(f"table[ToUnderlying({id})] = &PropertyValueVTableFor<PropertySpecified<{id}>>;")
                         writer.write("return table;")
@@ -3596,10 +3167,8 @@ class GeneratePropertyParsing:
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
+                    "Krystal.Core/Attributes.hpp",
                     "Krystal.Web/CSS/Properties/PropertyId.hpp",
-                    "Krystal.Web/CSS/CSSOM/Property.hpp",
-                    "Krystal.Web/CSS/Values/Keywords/KeywordId.hpp",
-                    "Krystal.Core/Types/Maybe.hpp",
                 ],
             )
 
@@ -3616,15 +3185,6 @@ class GeneratePropertyParsing:
 
                 with writer.struct_block(name="PropertyParsing"):
                     for parsing_collection in self.all_property_parsing_collections:
-                        writer.write(
-                            f"/// @brief Parse and return a single {'longhand ' if parsing_collection.supports_shorthands else ''}{parsing_collection.name} {parsing_collection.noun}."
-                        )
-                        func_name = f"Parse{parsing_collection.id}{'Longhand' if parsing_collection.supports_shorthands else ''}"
-                        writer.write(
-                            f"KRYS_NODISCARD static Maybe<Property> {func_name}(TokenRange &tokens, PropertyId id, PropertyParserState &state) noexcept;"
-                        )
-                        writer.newline()
-
                         if parsing_collection.supports_shorthands:
                             writer.write(
                                 f"/// @brief Parse a shorthand {parsing_collection.name} {parsing_collection.noun}, adding longhands to the provided result collection."
@@ -3633,31 +3193,6 @@ class GeneratePropertyParsing:
                             writer.write(
                                 f"KRYS_NODISCARD static bool Parse{parsing_collection.id}Shorthand(TokenRange &tokens, PropertyId id, PropertyParserState &state, ShorthandResult &result) noexcept;"
                             )
-                            writer.newline()
-
-                        writer.write(f"/// @brief Fast path bare-keyword support.")
-                        writer.write(
-                            f"KRYS_NODISCARD static bool IsKeywordValidFor{parsing_collection.id}(PropertyId id, KeywordId keyword, PropertyParserState &state) noexcept;"
-                        )
-                        writer.write(
-                            f"KRYS_NODISCARD static bool Is{parsing_collection.id}EligibleForKeywordFastPath(PropertyId id) noexcept;"
-                        )
-                        writer.newline()
-
-                    writer.write(f"/// @brief The declaration of a keyword-only style property with @p keyword, or null for none.")
-                    writer.write(
-                        f"KRYS_NODISCARD static Maybe<Property> CreateKeywordProperty(PropertyId id, Maybe<KeywordId> keyword) noexcept;"
-                    )
-                    writer.newline()
-
-                    writer.write(f"// Direct consumers.")
-                    for description, consumers in self.all_consumers_grouped_by_kind:
-                        exported_consumers = [consumer for consumer in consumers if consumer.is_exported]
-                        if exported_consumers:
-                            writer.newline()
-                            writer.write(f"// Exported {description} consumers.")
-                            for consumer in exported_consumers:
-                                consumer.generate_export_declaration(to=writer)
 
     def _generate_property_parsing_cpp(self):
         with open(self.generation_context.output_cpp_path("CSS/Properties/PropertyParsing.cpp"), "w") as output_file:
@@ -3666,186 +3201,19 @@ class GeneratePropertyParsing:
                 generator_name=GENERATOR_NAME,
                 for_header="Krystal.Web/CSS/Properties/PropertyParsing.hpp",
                 headers=[
-                    "Krystal.Web/CSS/Syntax/ParserContext.hpp",
-                    "Krystal.Web/CSS/CSSOM/ParserIdioms.hpp",
-                    "Krystal.Web/CSS/Properties/PropertyParser.hpp",
                     "Krystal.Web/CSS/Properties/PropertyShorthandFunctions.hpp",
-                    "Krystal.Web/CSS/Properties/ShorthandResult.hpp",
-                    *PROPERTY_PARSER_HEADERS,
+                    *[header for header in PROPERTY_PARSER_HEADERS if header.endswith("Parsing.hpp")],
                     "Krystal.Web/CSS/Properties/ShorthandParsing.hpp",
                     "Krystal.Web/CSS/Values/Parsing/PropertyParserState.hpp",
                     "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp",
-                    "Krystal.Web/CSS/Color/ColorType.hpp",
-                    "Krystal.Web/CSS/Values/Parsing/NumberParsing.hpp",
                 ],
             )
 
             with writer.namespace(namespace="krys::web::css"):
-                writer.using_namespace_declarations(namespaces=["parse_property"])
-
-                self._generate_property_parsing_cpp_property_parsing_functions(to=writer)
-
                 for parsing_collection in self.all_property_parsing_collections:
-                    self._generate_property_parsing_cpp_parse_longhand_property(
-                        to=writer, parsing_collection=parsing_collection
-                    )
-
                     self._generate_property_parsing_cpp_parse_shorthand_property(
                         to=writer, parsing_collection=parsing_collection
                     )
-
-                    property_consumers_eligible_for_keyword_fast_path = [
-                        consumer for consumer in parsing_collection.consumers if consumer.keyword_fast_path_generator
-                    ]
-
-                    self._generate_property_parsing_cpp_is_keyword_valid_for_property(
-                        to=writer,
-                        parsing_collection=parsing_collection,
-                        property_consumers_eligible_for_keyword_fast_path=property_consumers_eligible_for_keyword_fast_path,
-                    )
-
-                    self._generate_property_parsing_cpp_is_eligible_for_keyword_fast_path(
-                        to=writer,
-                        parsing_collection=parsing_collection,
-                        property_consumers_eligible_for_keyword_fast_path=property_consumers_eligible_for_keyword_fast_path,
-                    )
-
-    # MARK: - Helper generator functions for PropertyParsing.cpp
-
-    def _generate_property_parsing_cpp_is_keyword_valid_for_property(
-        self,
-        *,
-        to: Writer,
-        parsing_collection,
-        property_consumers_eligible_for_keyword_fast_path,
-    ):
-        if not property_consumers_eligible_for_keyword_fast_path:
-            with to.function_block(
-                signature=f"bool PropertyParsing::IsKeywordValidFor{parsing_collection.id}(PropertyId, KeywordId, PropertyParserState &) noexcept"
-            ):
-                to.write(f"return false;")
-            to.newline()
-            return
-
-        requires_state = any(
-            property_consumer.keyword_fast_path_generator.requires_state
-            for property_consumer in property_consumers_eligible_for_keyword_fast_path
-        )
-
-        self.generation_context.generate_property_id_switch_function(
-            to=to,
-            signature=f"bool PropertyParsing::IsKeywordValidFor{parsing_collection.id}(PropertyId id, KeywordId keyword, PropertyParserState &{' state' if requires_state else ''}) noexcept",
-            iterable=property_consumers_eligible_for_keyword_fast_path,
-            mapping=lambda property_consumer: f"return {property_consumer.keyword_fast_path_generator.generate_call_string(keyword_string='keyword', state_string='state')};",
-            default="return false;",
-            mapping_to_property=lambda property_consumer: property_consumer.property,
-        )
-        to.newline()
-
-    def _generate_property_parsing_cpp_is_eligible_for_keyword_fast_path(
-        self,
-        *,
-        to: Writer,
-        parsing_collection,
-        property_consumers_eligible_for_keyword_fast_path,
-    ):
-        if not property_consumers_eligible_for_keyword_fast_path:
-            with to.function_block(
-                signature=f"bool PropertyParsing::Is{parsing_collection.id}EligibleForKeywordFastPath(PropertyId) noexcept"
-            ):
-                to.write(f"return false;")
-            to.newline()
-            return
-
-        self.generation_context.generate_property_id_switch_function_bool(
-            to=to,
-            signature=f"bool PropertyParsing::Is{parsing_collection.id}EligibleForKeywordFastPath(PropertyId id) noexcept",
-            iterable=property_consumers_eligible_for_keyword_fast_path,
-            mapping_to_property=lambda property_consumer: property_consumer.property,
-        )
-        to.newline()
-
-    def _generate_property_parsing_cpp_property_parsing_functions(self, *, to: Writer):
-        # First generate definitions for all the keyword-only fast path predicate functions.
-        for property_consumer in self.all_property_consumers:
-            if property_consumer.keyword_fast_path_generator:
-                property_consumer.keyword_fast_path_generator.generate_definition(to=to)
-
-        # Then all the non-exported consume functions (these will be static functions).
-        for property_consumer in self.all_property_consumers:
-            if not property_consumer.property.codegen_properties.parser_exported:
-                property_consumer.generate_definition(to=to)
-
-        # And finally all the exported consume functions (these will be static members of the PropertyParsing struct).
-        for property_consumer in self.all_property_consumers:
-            if property_consumer.property.codegen_properties.parser_exported:
-                property_consumer.generate_definition(to=to)
-
-    def _generate_property_parsing_cpp_parse_longhand_property(self, *, to: Writer, parsing_collection):
-        with to.function_block(
-            signature=f"Maybe<Property> PropertyParsing::Parse{parsing_collection.id}{'Longhand' if parsing_collection.supports_shorthands else ''}(TokenRange &range, PropertyId id, PropertyParserState &state) noexcept"
-        ):
-            to.write(f"if (!IsExposed(id) && !IsInternal(id))")
-            with to.block():
-                to.write(
-                    f"// Allow internal properties as we use them to parse several internal-only-shorthands (e.g. background-repeat),"
-                )
-                to.write(
-                    f"// and to handle certain DOM-exposed values."
-                )
-                to.write(f"krys_debug_assert(false);")
-                to.write("return {};")
-
-            # Build up a list of pairs of (property, return-expression-to-use-for-property).
-
-            PropertyReturnExpression = collections.namedtuple(
-                "PropertyReturnExpression", ["property", "return_expression"]
-            )
-            property_and_return_expressions = []
-
-            for consumer in parsing_collection.consumers:
-                return_expression = consumer.generate_call_string(range_string="range", state_string="state")
-
-                if return_expression is None:
-                    continue
-
-                property_and_return_expressions.append(PropertyReturnExpression(consumer.property, return_expression))
-
-            # Take the list of pairs of (value, return-expression-to-use-for-value), and
-            # group them by their 'return-expression' to avoid unnecessary duplication of
-            # return statements.
-
-            PropertiesReturnExpression = collections.namedtuple(
-                "PropertiesReturnExpression", ["properties", "return_expression"]
-            )
-
-            property_and_return_expressions_sorted_by_expression = sorted(
-                property_and_return_expressions, key=lambda x: x.return_expression
-            )
-            property_and_return_expressions_grouped_by_expression = []
-            for return_expression, group in itertools.groupby(
-                property_and_return_expressions_sorted_by_expression,
-                lambda x: x.return_expression,
-            ):
-                properties = [property_and_return_expression.property for property_and_return_expression in group]
-                property_and_return_expressions_grouped_by_expression.append(
-                    PropertiesReturnExpression(properties, return_expression)
-                )
-
-            def _sort_by_first_property(a, b):
-                return StyleProperties._sort_by_descending_priority_and_name(a.properties[0], b.properties[0])
-
-            with to.switch_block(expr="id"):
-                for group in sorted(
-                    property_and_return_expressions_grouped_by_expression,
-                    key=functools.cmp_to_key(_sort_by_first_property),
-                ):
-                    with to.multi_case_block(cases=[property.id for property in group.properties]):
-                        to.write(f"return {group.return_expression};")
-
-                with to.default_case_block():
-                    to.write("return {};")
-        to.newline()
 
     def _generate_property_parsing_cpp_parse_shorthand_property(self, *, to: Writer, parsing_collection):
         if not parsing_collection.supports_shorthands:
