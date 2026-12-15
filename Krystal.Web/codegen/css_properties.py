@@ -3345,7 +3345,6 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/Text/Specified/TextIndent.hpp",
     "Krystal.Web/Css/Text/Specified/TextJustify.hpp",
     "Krystal.Web/Css/Text/Specified/TextSecurity.hpp",
-    "Krystal.Web/Css/Text/Specified/TextSpacing.hpp",
     "Krystal.Web/Css/Text/Specified/TextSpacingTrim.hpp",
     "Krystal.Web/Css/Text/Specified/TextTransform.hpp",
     "Krystal.Web/Css/Text/Specified/TextWrapMode.hpp",

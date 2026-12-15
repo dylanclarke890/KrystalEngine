@@ -45,6 +45,8 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 - `image-rendering` takes the legacy `optimizeSpeed` and `optimizeQuality` and lacks css-images-3's `smooth` and `high-quality` (`ImageRendering`).
 - `grid-auto-flow` takes a non-standard `normal`, its initial value rather than css-grid-2's `row`, which grid lanes resolve from `grid-template-*` (`GridAutoFlow`); css-grid-3 hasn't settled the property for their direction.
 - `@counter-style`'s `system` takes the user agent sheet's non-standard `-internal-*` systems there (disclosure triangles, Chinese and Ethiopic numbering; `CounterStyleSystemDescriptor`), which standard systems or predefined styles should replace.
+- `text-align` takes the user agent sheet's non-standard `-internal-left`, `-internal-right`, `-internal-center` and `-internal-th-center` there (`TextAlign`), for the `align` attribute and `<th>`.
+- The non-standard `-internal-text-security` property (`TextSecurity`) draws password fields' text as discs, which a standard mechanism should replace.
 - `-webkit-focus-ring-color` is still a color in the user agent sheet and in quirks mode (`ColorParsing.cpp`), though non-standard features are dropped: the sheet needs a standard colour for focus rings before it can go.
 
 ### Missing

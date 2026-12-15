@@ -280,7 +280,7 @@ namespace krys::web::css
   }
 
   inline void StyleBuilderCustom::ApplyValueWordSpacing(StyleBuilderState &builderState,
-                                                        const specified::TextSpacing &value) noexcept
+                                                        const specified::LetterOrWordSpacing &value) noexcept
   {
     MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, CollectDependencies(value));
     builderState.Style().SetWordSpacing(ToComputed<computed::WordSpacing>(value, builderState));
@@ -299,8 +299,9 @@ namespace krys::web::css
     builderState.SetFontDirty();
   }
 
-  inline void StyleBuilderCustom::ApplyValueLetterSpacing(StyleBuilderState &builderState,
-                                                          const specified::TextSpacing &value) noexcept
+  inline void
+    StyleBuilderCustom::ApplyValueLetterSpacing(StyleBuilderState &builderState,
+                                                const specified::LetterOrWordSpacing &value) noexcept
   {
     MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, CollectDependencies(value));
     builderState.Style().SetLetterSpacing(ToComputed<computed::LetterSpacing>(value, builderState));

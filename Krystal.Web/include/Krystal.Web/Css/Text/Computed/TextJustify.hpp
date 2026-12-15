@@ -52,8 +52,6 @@ namespace krys::web::css::computed
       {TextJustify::None, KeywordId::None},
       {TextJustify::InterWord, KeywordId::InterWord},
       {TextJustify::InterCharacter, KeywordId::InterCharacter},
-      // Also accepted, but not how it's written out.
-      {TextJustify::InterCharacter, KeywordId::Distribute},
     });
   }
 }

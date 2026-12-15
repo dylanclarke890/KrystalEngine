@@ -14,10 +14,10 @@ namespace krys::web::css::traits
                                                                         const NumberParsingOptions &) noexcept
   {
     using specified::TextIndent;
-    using specified::TextIndentLength;
+    using Length = specified::LengthPercentage<All>;
 
     auto copy = tokens;
-    Maybe<TextIndentLength> length;
+    Maybe<Length> length;
     Maybe<keywords::Hanging> hanging;
     Maybe<keywords::EachLine> eachLine;
     while (!copy.IsAtEnd())
@@ -34,7 +34,7 @@ namespace krys::web::css::traits
       }
       if (!length)
       {
-        length = css::Parse<TextIndentLength>(copy, state);
+        length = css::Parse<Length>(copy, state);
         if (length)
         {
           continue;

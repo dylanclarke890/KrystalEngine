@@ -5,10 +5,10 @@
 
 namespace krys::web::css::specified
 {
-  // <'text-justify'> = auto | none | inter-word | inter-character | distribute
-  // https://www.w3.org/TR/css-text-3/#text-justify
-  struct TextJustify : OneOf<keywords::Auto, keywords::None, keywords::InterWord, keywords::InterCharacter,
-                             keywords::Distribute>
+  // <'text-justify'> = [ auto | none | inter-word | inter-character | ruby ] || no-compress
+  // https://drafts.csswg.org/css-text-4/#propdef-text-justify
+  // FIXME: Support ruby and no-compress.
+  struct TextJustify : OneOf<keywords::Auto, keywords::None, keywords::InterWord, keywords::InterCharacter>
   {
     using OneOf::OneOf;
   };

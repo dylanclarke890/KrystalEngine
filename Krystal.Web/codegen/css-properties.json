@@ -6965,7 +6965,7 @@
       },
       "specification": {
         "module": "css-text",
-        "url": "https://drafts.csswg.org/css-text-3/#propdef-text-align"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-text-align"
       }
     },
     "text-align-last": {
@@ -7050,13 +7050,7 @@
         "auto",
         "none",
         "inter-word",
-        "inter-character",
-        {
-          "value": "distribute",
-          "status": "deprecated",
-          "comment": "computes to -inter-character",
-          "url": "https://drafts.csswg.org/css-text-3/#propdef-text-justify"
-        }
+        "inter-character"
       ],
       "codegen-properties": {
         "computed-style-storage-path": ["_rareInheritedData"],
@@ -7066,7 +7060,7 @@
       },
       "specification": {
         "module": "css-text",
-        "url": "https://www.w3.org/TR/css-text-3/#text-justify"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-text-justify"
       }
     },
     "text-overflow": {
@@ -7126,7 +7120,7 @@
       },
       "specification": {
         "module": "css-text",
-        "url": "https://drafts.csswg.org/css-text/#text-transform-property"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-text-transform"
       }
     },
     "text-wrap": {
@@ -7451,7 +7445,7 @@
       },
       "specification": {
         "module": "css-text",
-        "url": "https://drafts.csswg.org/css-text-3/#propdef-white-space"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-white-space"
       }
     },
     "white-space-collapse": {
@@ -7573,7 +7567,7 @@
       },
       "specification": {
         "module": "css-text",
-        "url": "https://drafts.csswg.org/css-text-3/#propdef-word-break"
+        "url": "https://drafts.csswg.org/css-text-4/#propdef-word-break"
       }
     },
     "word-spacing": {

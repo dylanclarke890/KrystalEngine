@@ -1483,11 +1483,17 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Text/Specified/TextIndent.hpp
   include/Krystal.Web/Css/Text/Specified/TextJustify.hpp
   include/Krystal.Web/Css/Text/Specified/TextSecurity.hpp
-  include/Krystal.Web/Css/Text/Specified/TextSpacing.hpp
   include/Krystal.Web/Css/Text/Specified/TextSpacingTrim.hpp
   include/Krystal.Web/Css/Text/Specified/TextTransform.hpp
   include/Krystal.Web/Css/Text/Specified/TextWrapMode.hpp
   include/Krystal.Web/Css/Text/Specified/TextWrapStyle.hpp
+  include/Krystal.Web/Css/Text/Specified/Types/HangingPunctuationEnd.hpp
+  include/Krystal.Web/Css/Text/Specified/Types/HangingPunctuationKeywords.hpp
+  include/Krystal.Web/Css/Text/Specified/Types/HyphenateLimitEdge.hpp
+  include/Krystal.Web/Css/Text/Specified/Types/LetterOrWordSpacing.hpp
+  include/Krystal.Web/Css/Text/Specified/Types/TextAutospaceKeywords.hpp
+  include/Krystal.Web/Css/Text/Specified/Types/TextTransformCase.hpp
+  include/Krystal.Web/Css/Text/Specified/Types/TextTransformKeywords.hpp
   include/Krystal.Web/Css/Text/Specified/WhiteSpaceCollapse.hpp
   include/Krystal.Web/Css/Text/Specified/WordBreak.hpp
   include/Krystal.Web/Css/Text/Specified/WordSpacing.hpp

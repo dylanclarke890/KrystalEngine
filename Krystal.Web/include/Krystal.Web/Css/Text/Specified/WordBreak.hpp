@@ -5,8 +5,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'word-break'> = normal | break-all | keep-all | manual | auto-phrase | break-word
+  // <'word-break'> = normal | break-all | keep-all | keep-hangul | manual | auto-phrase | break-word
   // https://drafts.csswg.org/css-text-4/#propdef-word-break
+  // FIXME: Support keep-hangul and manual.
   struct WordBreak : OneOf<keywords::Normal, keywords::BreakAll, keywords::KeepAll, keywords::BreakWord,
                            keywords::AutoPhrase>
   {
