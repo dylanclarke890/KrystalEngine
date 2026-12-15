@@ -16,6 +16,8 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-grid-3/#grid-lanes-containers
   // FIXME: Take `run-in`, `ruby-base-container` and `ruby-text-container`, and the full <display-listitem>
   // syntax once layout supports it; and let authors use the ruby values, which only the UA sheet can.
+  // FIXME: Take MathML Core's `math` <display-inside> (`inline math`, `block math`).
+  // https://w3c.github.io/mathml-core/#new-display-math-value
   struct Display
       : OneOf<keywords::Contents, keywords::None, keywords::TableCaption, keywords::TableCell,
               keywords::TableColumnGroup, keywords::TableColumn, keywords::TableHeaderGroup,
