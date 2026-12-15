@@ -1,0 +1,15 @@
+﻿#pragma once
+
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+
+namespace krys::web::css::specified
+{
+  // <integer [1,∞]> | auto-fill | auto-fit
+  // https://drafts.csswg.org/css-grid-2/#funcdef-repeat
+  struct GridRepeatCount : OneOf<Integer<Positive>, keywords::AutoFill, keywords::AutoFit>
+  {
+    using OneOf::OneOf;
+  };
+}

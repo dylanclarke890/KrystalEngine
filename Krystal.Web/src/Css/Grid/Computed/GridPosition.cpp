@@ -114,9 +114,9 @@ namespace krys::web::css::traits
   {
     using computed::GridPosition;
 
-    auto nameOrNull = [](const Maybe<CustomIdentifier> &name)
+    auto nameOrNull = [](const auto &name)
     {
-      return name ? *name : CustomIdentifier {null};
+      return name ? CustomIdentifier {*name} : CustomIdentifier {null};
     };
     return krys::SwitchOn(
       value, [](keywords::Auto keyword) -> GridPosition { return keyword; },

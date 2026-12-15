@@ -35,6 +35,16 @@
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
+namespace krys::web::css
+{
+  /// @brief @p value, or the empty value if there's none.
+  template <typename T>
+  KRYS_NODISCARD static Markable<T> MarkableGridLinePart(Maybe<T> value) noexcept
+  {
+    return value ? Markable<T> {krys::move(*value)} : Markable<T> {};
+  }
+}
+
 namespace krys::web::css::traits
 {
   Maybe<specified::GridLine> Parse<specified::GridLine>::operator()(TokenRange &tokens,
@@ -78,12 +88,14 @@ namespace krys::web::css::traits
       {
         number = null;
       }
-      return GridLine {
-        specified::GridLineSpan {.Span = {}, .Number = krys::move(number), .Name = krys::move(name)}};
+      return GridLine {specified::GridLineSpan {.Span = {},
+                                                .Number = MarkableGridLinePart(krys::move(number)),
+                                                .Name = MarkableGridLinePart(krys::move(name))}};
     }
     if (number)
     {
-      return GridLine {specified::GridLineNumber {.Number = krys::move(*number), .Name = krys::move(name)}};
+      return GridLine {specified::GridLineNumber {.Number = krys::move(*number),
+                                                  .Name = MarkableGridLinePart(krys::move(name))}};
     }
     return GridLine {krys::move(*name)};
   }

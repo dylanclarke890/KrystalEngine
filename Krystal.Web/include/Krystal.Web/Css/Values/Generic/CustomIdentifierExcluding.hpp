@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
@@ -48,5 +49,24 @@ namespace krys::web::css::traits
   template <specified::PrimitiveKeyword... TKeywords>
   struct CollectDependencies<CustomIdentifierExcluding<TKeywords...>> : CollectDependencies<CustomIdentifier>
   {
+  };
+}
+
+namespace krys
+{
+  /// @brief As a custom identifier's.
+  template <web::css::specified::PrimitiveKeyword... TKeywords>
+  struct MarkableTraits<web::css::CustomIdentifierExcluding<TKeywords...>>
+  {
+    KRYS_NODISCARD static bool
+      IsEmptyValue(const web::css::CustomIdentifierExcluding<TKeywords...> &identifier) noexcept
+    {
+      return identifier.Value == null;
+    }
+
+    KRYS_NODISCARD static web::css::CustomIdentifierExcluding<TKeywords...> EmptyValue() noexcept
+    {
+      return {{null}};
+    }
   };
 }

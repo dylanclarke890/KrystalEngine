@@ -500,7 +500,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Gaps/Computed/GapGutter.hpp
   include/Krystal.Web/Css/Gaps/Specified/GapGutter.hpp
   include/Krystal.Web/Css/Grid/Generic/GridNamedAreaMap.hpp
-  include/Krystal.Web/Css/Grid/Specified/GridTrackSize.hpp
   include/Krystal.Web/Css/Images/Generic/Gradient.hpp
   include/Krystal.Web/Css/Images/Generic/RadialExtent.hpp
   include/Krystal.Web/Css/Images/Specified/ImageOrientation.hpp
@@ -1001,6 +1000,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Fonts/Specified/Types/SwashFunction.hpp
   include/Krystal.Web/Css/Fonts/Specified/Types/UnicodeRange.hpp
   include/Krystal.Web/Css/Fonts/Specified/UnicodeRanges.hpp
+  include/Krystal.Web/Css/Grid/Computed/FitTolerance.hpp
   include/Krystal.Web/Css/Grid/Computed/GridAutoFlow.hpp
   include/Krystal.Web/Css/Grid/Computed/GridNamedAreaMap.hpp
   include/Krystal.Web/Css/Grid/Computed/GridNamedLinesMap.hpp
@@ -1011,20 +1011,35 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Grid/Computed/GridTrackBreadth.hpp
   include/Krystal.Web/Css/Grid/Computed/GridTrackSize.hpp
   include/Krystal.Web/Css/Grid/Computed/GridTrackSizes.hpp
-  include/Krystal.Web/Css/Grid/Computed/ItemTolerance.hpp
   include/Krystal.Web/Css/Grid/GridParsing.hpp
   include/Krystal.Web/Css/Grid/GridPositionSide.hpp
   include/Krystal.Web/Css/Grid/GridPositionsResolver.hpp
   include/Krystal.Web/Css/Grid/GridTrackSizingDirection.hpp
   include/Krystal.Web/Css/Grid/OrderedNamedLinesCollector.hpp
+  include/Krystal.Web/Css/Grid/Specified/FitTolerance.hpp
   include/Krystal.Web/Css/Grid/Specified/GridAutoFlow.hpp
   include/Krystal.Web/Css/Grid/Specified/GridLine.hpp
   include/Krystal.Web/Css/Grid/Specified/GridNamedAreaMap.hpp
   include/Krystal.Web/Css/Grid/Specified/GridTemplateAreas.hpp
   include/Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp
   include/Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp
-  include/Krystal.Web/Css/Grid/Specified/ItemTolerance.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridAutoFlowDirection.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridAutoFlowKeywords.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridInflexibleBreadth.hpp
   include/Krystal.Web/Css/Grid/Specified/Types/GridLineName.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridLineNames.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridLineNumber.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridLineSpan.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridRepeatCount.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridRepeatFunction.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridRepeatItem.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridSubgrid.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridTrackBreadth.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridTrackFitContent.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridTrackList.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridTrackListItem.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridTrackMinMax.hpp
+  include/Krystal.Web/Css/Grid/Specified/Types/GridTrackSize.hpp
   include/Krystal.Web/Css/HighlightApi/Highlight.hpp
   include/Krystal.Web/Css/HighlightApi/HighlightRegistry.hpp
   include/Krystal.Web/Css/Images/Computed/Gradient.hpp
@@ -2025,6 +2040,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Fonts/Specified/FontFaceSources.cpp
   src/Css/Fonts/Specified/Types/FontOpentypeTag.cpp
   src/Css/Fonts/Specified/Types/UnicodeRange.cpp
+  src/Css/Grid/Computed/FitTolerance.cpp
   src/Css/Grid/Computed/GridAutoFlow.cpp
   src/Css/Grid/Computed/GridPosition.cpp
   src/Css/Grid/Computed/GridTemplateAreas.cpp
@@ -2032,7 +2048,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Grid/Computed/GridTrackBreadth.cpp
   src/Css/Grid/Computed/GridTrackSize.cpp
   src/Css/Grid/Computed/GridTrackSizes.cpp
-  src/Css/Grid/Computed/ItemTolerance.cpp
   src/Css/Grid/GridParsing.cpp
   src/Css/Grid/GridPositionsResolver.cpp
   src/Css/Grid/Specified/GridTemplateAreas.cpp

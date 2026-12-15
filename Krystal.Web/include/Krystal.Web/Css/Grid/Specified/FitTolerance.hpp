@@ -10,12 +10,12 @@
 
 namespace krys::web::css::specified
 {
-  // <'item-tolerance'> = normal | <length-percentage [0,∞]> | infinite
-  // https://drafts.csswg.org/css-grid-3/#item-tolerance
-  struct ItemTolerance : NumericVariant<LengthPercentage<NonNegative>, keywords::Normal, keywords::Infinite>
+  // <'fit-tolerance'> = normal | <length-percentage [0,∞]> | infinite
+  // https://drafts.csswg.org/css-grid-3/#propdef-fit-tolerance
+  struct FitTolerance : NumericVariant<LengthPercentage<NonNegative>, keywords::Normal, keywords::Infinite>
   {
     using NumericVariant::NumericVariant;
 
-    KRYS_NODISCARD bool operator==(const ItemTolerance &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const FitTolerance &) const noexcept = default;
   };
 }

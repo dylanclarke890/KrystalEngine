@@ -3205,7 +3205,7 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/Grid/Specified/GridTemplateAreas.hpp",
     "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp",
     "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp",
-    "Krystal.Web/Css/Grid/Specified/ItemTolerance.hpp",
+    "Krystal.Web/Css/Grid/Specified/FitTolerance.hpp",
     "Krystal.Web/Css/Images/ImagesParsing.hpp",
     "Krystal.Web/Css/Images/Specified/ImageOrientation.hpp",
     "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp",

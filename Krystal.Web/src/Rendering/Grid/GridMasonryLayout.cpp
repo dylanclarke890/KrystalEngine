@@ -267,8 +267,8 @@ namespace krys::web
       css::GridPositionsResolver::SpanSizeForAutoPlacedItem(item, GridAxisDirection()), _gridAxisTracksCount);
     auto gridAxisLines = _gridAxisTracksCount + 1;
 
-    // Get item-tolerance from the masonry container's style
-    const auto &tolerance = _renderGrid.Style().ItemTolerance();
+    // Get fit-tolerance from the masonry container's style
+    const auto &tolerance = _renderGrid.Style().FitTolerance();
 
     if (tolerance.IsInfinite())
     {
@@ -299,11 +299,11 @@ namespace krys::web
         // Normal resolves to 1em
         return LayoutUnit {_renderGrid.Style().ComputedFontSize()};
       },
-      [&](const css::computed::ItemTolerance::Fixed &fixed) -> LayoutUnit
+      [&](const css::computed::FitTolerance::Fixed &fixed) -> LayoutUnit
       { return LayoutUnit {fixed.ResolveZoom(_renderGrid.Style().UsedZoomForLength())}; },
-      [&](const css::computed::ItemTolerance::Percentage &percentage) -> LayoutUnit
+      [&](const css::computed::FitTolerance::Percentage &percentage) -> LayoutUnit
       { return css::ToUsed<LayoutUnit>(percentage, contentBoxSize); },
-      [&](const css::computed::ItemTolerance::Calc &calc) -> LayoutUnit
+      [&](const css::computed::FitTolerance::Calc &calc) -> LayoutUnit
       { return css::ToUsed<LayoutUnit>(calc, contentBoxSize, _renderGrid.Style().UsedZoomForLength()); },
       [](const css::keywords::Infinite &) -> LayoutUnit
       {

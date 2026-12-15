@@ -4464,19 +4464,19 @@
         "url": "https://drafts.csswg.org/css-position-3/#propdef-inset-inline-start"
       }
     },
-    "item-tolerance": {
+    "fit-tolerance": {
       "animation-type": "by computed value",
       "initial": "normal",
       "values": ["normal", "infinite"],
       "codegen-properties": {
         "computed-style-storage-path": ["_nonInheritedData", "RareData"],
         "computed-style-storage-kind": "reference",
-        "computed-style-type": "css::computed::ItemTolerance",
-        "parser-function": "Parse<css::specified::ItemTolerance>"
+        "computed-style-type": "css::computed::FitTolerance",
+        "parser-function": "Parse<css::specified::FitTolerance>"
       },
       "specification": {
         "module": "css-grid",
-        "url": "https://drafts.csswg.org/css-grid-3/#propdef-item-tolerance"
+        "url": "https://drafts.csswg.org/css-grid-3/#propdef-fit-tolerance"
       }
     },
     "left": {

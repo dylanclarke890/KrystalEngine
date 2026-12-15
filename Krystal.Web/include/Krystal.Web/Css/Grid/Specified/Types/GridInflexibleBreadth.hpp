@@ -1,0 +1,15 @@
+﻿#pragma once
+
+#include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+
+namespace krys::web::css::specified
+{
+  // <inflexible-breadth> = <length-percentage [0,∞]> | min-content | max-content | auto
+  struct GridInflexibleBreadth
+      : OneOf<LengthPercentage<NonNegative>, keywords::MinContent, keywords::MaxContent, keywords::Auto>
+  {
+    using OneOf::OneOf;
+  };
+}

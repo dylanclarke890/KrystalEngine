@@ -31,12 +31,13 @@
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
   // <'grid-template-areas'> = none | <string>+
-  // https://drafts.csswg.org/css-grid/#propdef-grid-template-areas
+  // https://drafts.csswg.org/css-grid-2/#propdef-grid-template-areas
   struct GridTemplateAreas
   {
     GridNamedAreaMap Map;
@@ -80,6 +81,12 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  /// @brief As `none` or its map.
+  template <>
+  struct Shape<specified::GridTemplateAreas> : VariantShape
+  {
+  };
+
   template <>
   struct Parse<specified::GridTemplateAreas>
   {
@@ -87,5 +94,3 @@ namespace krys::web::css::traits
                                                                   const NumberParsingOptions &) noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::GridTemplateAreas)

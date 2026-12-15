@@ -57,7 +57,7 @@ namespace krys::web::css::parse_property
                               GridTrackListState &list) noexcept
   {
     TokenRange args = ConsumeFunction(tokens);
-    auto count = Parse<GridRepeatInteger, keywords::AutoFill, keywords::AutoFit>(args, state);
+    auto count = css::Parse<specified::GridRepeatCount>(args, state);
     if (!count || !ConsumeComma(args) || (isSubgrid && krys::HoldsAlternative<keywords::AutoFit>(*count)))
     {
       return null;

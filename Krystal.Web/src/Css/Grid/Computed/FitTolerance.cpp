@@ -23,23 +23,23 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Grid/Computed/ItemTolerance.hpp"
+#include "Krystal.Web/Css/Grid/Computed/FitTolerance.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 
 namespace krys::web::css::traits
 {
-  bool Blend<computed::ItemTolerance>::CanBlend(const computed::ItemTolerance &a,
-                                                const computed::ItemTolerance &b) noexcept
+  bool Blend<computed::FitTolerance>::CanBlend(const computed::FitTolerance &a,
+                                               const computed::FitTolerance &b) noexcept
   {
     // Can only blend if both are length-percentage values
     return !a.IsNormal() && !a.IsInfinite() && !b.IsNormal() && !b.IsInfinite();
   }
 
-  computed::ItemTolerance Blend<computed::ItemTolerance>::operator()(const computed::ItemTolerance &a,
-                                                                     const computed::ItemTolerance &b,
-                                                                     const BlendingContext &context) noexcept
+  computed::FitTolerance Blend<computed::FitTolerance>::operator()(const computed::FitTolerance &a,
+                                                                   const computed::FitTolerance &b,
+                                                                   const BlendingContext &context) noexcept
   {
     krys_debug_assert(!a.IsNormal());
     krys_debug_assert(!a.IsInfinite());
@@ -50,16 +50,15 @@ namespace krys::web::css::traits
     return a.SwitchOn(
       [&](const computed::LengthPercentage<NonNegative> &aValue)
       {
-        return b.SwitchOn(
-          [&](const computed::LengthPercentage<NonNegative> &bValue) -> computed::ItemTolerance
-          { return css::Blend(aValue, bValue, context); },
-          [&](const auto &) -> computed::ItemTolerance
-          {
-            krys_debug_assert_msg(false, "Unreachable");
-            return a;
-          });
+        return b.SwitchOn([&](const computed::LengthPercentage<NonNegative> &bValue) -> computed::FitTolerance
+                          { return css::Blend(aValue, bValue, context); },
+                          [&](const auto &) -> computed::FitTolerance
+                          {
+                            krys_debug_assert_msg(false, "Unreachable");
+                            return a;
+                          });
       },
-      [&](const auto &) -> computed::ItemTolerance
+      [&](const auto &) -> computed::FitTolerance
       {
         krys_debug_assert_msg(false, "Unreachable");
         return a;

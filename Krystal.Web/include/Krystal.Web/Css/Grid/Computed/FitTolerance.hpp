@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Grid/Specified/ItemTolerance.hpp"
+#include "Krystal.Web/Css/Grid/Specified/FitTolerance.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
@@ -38,10 +38,9 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
-  // <'item-tolerance'> = normal | <length-percentage [0,∞]> | infinite
-  // https://drafts.csswg.org/css-grid-3/#item-tolerance
-  struct ItemTolerance
-      : computed::LengthPercentageOrKeyword<NonNegative, keywords::Normal, keywords::Infinite>
+  // <'fit-tolerance'> = normal | <length-percentage [0,∞]> | infinite
+  // https://drafts.csswg.org/css-grid-3/#propdef-fit-tolerance
+  struct FitTolerance : computed::LengthPercentageOrKeyword<NonNegative, keywords::Normal, keywords::Infinite>
   {
     using Base::Base;
 
@@ -60,15 +59,15 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
-  struct Blend<computed::ItemTolerance>
+  struct Blend<computed::FitTolerance>
   {
-    KRYS_NODISCARD static bool CanBlend(const computed::ItemTolerance &,
-                                        const computed::ItemTolerance &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::FitTolerance &,
+                                        const computed::FitTolerance &) noexcept;
 
-    KRYS_NODISCARD computed::ItemTolerance operator()(const computed::ItemTolerance &,
-                                                      const computed::ItemTolerance &,
-                                                      const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::FitTolerance operator()(const computed::FitTolerance &,
+                                                     const computed::FitTolerance &,
+                                                     const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ItemTolerance)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::FitTolerance)

@@ -41,6 +41,7 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ### Bugs
 
+- `grid-auto-flow` takes a non-standard `normal`, its initial value rather than css-grid-2's `row`, which grid lanes resolve from `grid-template-*` (`GridAutoFlow`); css-grid-3 hasn't settled the property for their direction.
 - `@counter-style`'s `system` takes the user agent sheet's non-standard `-internal-*` systems there (disclosure triangles, Chinese and Ethiopic numbering; `CounterStyleSystemDescriptor`), which standard systems or predefined styles should replace.
 - `-webkit-focus-ring-color` is still a color in the user agent sheet and in quirks mode (`ColorParsing.cpp`), though non-standard features are dropped: the sheet needs a standard colour for focus rings before it can go.
 

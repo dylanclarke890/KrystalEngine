@@ -205,7 +205,7 @@ namespace krys::web
     struct ImageOrNone;
     struct InitialLetter;
     struct InsetEdge;
-    struct ItemTolerance;
+    struct FitTolerance;
     struct JustifyContent;
     struct JustifyItems;
     struct JustifySelf;
