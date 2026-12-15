@@ -1837,6 +1837,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/WritingModes/Specified/WritingMode.hpp
   include/Krystal.Web/Css/WritingModes/WritingModesParsing.hpp
   include/Krystal.Web/Css/WillChange/Computed/WillChange.hpp
+  include/Krystal.Web/Css/WillChange/Specified/Types/AnimateableFeature.hpp
   include/Krystal.Web/Css/WillChange/Specified/WillChange.hpp
   include/Krystal.Web/Geometry/DOMMatrix.hpp
   include/Krystal.Web/Geometry/DOMMatrix2DInit.hpp
@@ -2459,9 +2460,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Variables/VariableParser.cpp
   src/Css/Variables/VariableReference.cpp
   src/Css/Viewport/Used/Zoom.cpp
-  src/Css/WillChange/Specified/WillChange.cpp
-  src/Css/WritingModes/WritingModesParsing.cpp
   src/Css/WillChange/Computed/WillChange.cpp
+  src/Css/WillChange/Specified/Types/AnimateableFeature.cpp
+  src/Css/WritingModes/WritingModesParsing.cpp
   src/Geometry/DOMMatrix.cpp
   src/Geometry/DOMMatrixReadOnly.cpp
   src/Geometry/DOMPointReadOnly.cpp
