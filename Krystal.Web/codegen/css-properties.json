@@ -10630,7 +10630,7 @@
         },
         "specification": {
           "module": "css-properties-and-values",
-          "url": "https://drafts.css-houdini.org/css-properties-values-api/#the-syntax-descriptor"
+          "url": "https://drafts.css-houdini.org/css-properties-values-api-1/#descdef-property-syntax"
         }
       },
       "inherits": {
@@ -10639,7 +10639,7 @@
         },
         "specification": {
           "module": "css-properties-and-values",
-          "url": "https://drafts.css-houdini.org/css-properties-values-api/#inherits-descriptor"
+          "url": "https://drafts.css-houdini.org/css-properties-values-api-1/#descdef-property-inherits"
         }
       },
       "initial-value": {
@@ -10648,7 +10648,7 @@
         },
         "specification": {
           "module": "css-properties-and-values",
-          "url": "https://drafts.css-houdini.org/css-properties-values-api/#initial-value-descriptor"
+          "url": "https://drafts.css-houdini.org/css-properties-values-api-1/#descdef-property-initial-value"
         }
       }
     },

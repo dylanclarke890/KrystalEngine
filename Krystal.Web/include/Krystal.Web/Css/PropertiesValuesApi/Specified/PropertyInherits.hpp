@@ -6,7 +6,7 @@
 namespace krys::web::css::specified
 {
   // <'inherits'> = true | false
-  // https://drafts.css-houdini.org/css-properties-values-api/#inherits-descriptor
+  // https://drafts.css-houdini.org/css-properties-values-api-1/#descdef-property-inherits
   struct PropertyInherits : OneOf<keywords::True, keywords::False>
   {
     using OneOf::OneOf;
