@@ -6001,7 +6001,7 @@
       },
       "specification": {
         "module": "css-scroll-anchoring",
-        "url": "https://www.w3.org/TR/css-scroll-anchoring-1/#propdef-overflow-anchor"
+        "url": "https://drafts.csswg.org/css-scroll-anchoring-1/#propdef-overflow-anchor"
       }
     },
     "overflow-wrap": {
