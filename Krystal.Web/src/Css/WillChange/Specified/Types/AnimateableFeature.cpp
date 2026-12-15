@@ -25,8 +25,8 @@
 
 #include "Krystal.Web/Css/WillChange/Specified/Types/AnimateableFeature.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifierExcluding.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"

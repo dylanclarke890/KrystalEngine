@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Values/Parsing/ParseString.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
 
 namespace krys::web::css::tests
 {

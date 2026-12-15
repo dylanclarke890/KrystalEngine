@@ -38,7 +38,7 @@
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Values/Computed/Numbers/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Computed/Numbers/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"

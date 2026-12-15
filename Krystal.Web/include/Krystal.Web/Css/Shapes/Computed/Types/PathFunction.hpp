@@ -29,8 +29,8 @@
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/Types/PathFunction.hpp"
 #include "Krystal.Web/Css/Shapes/WindRuleComputation.hpp"
+#include "Krystal.Web/Css/Values/Computed/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Traits/Shape.hpp"
 
 namespace krys::web::css::computed

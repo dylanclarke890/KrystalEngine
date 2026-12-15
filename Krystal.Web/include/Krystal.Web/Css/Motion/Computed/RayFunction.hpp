@@ -30,9 +30,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Motion/Generic/RaySize.hpp"
 #include "Krystal.Web/Css/Motion/Specified/Types/RayFunction.hpp"
+#include "Krystal.Web/Css/Values/Computed/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToComputed.hpp"
 
 namespace krys::web::css::computed

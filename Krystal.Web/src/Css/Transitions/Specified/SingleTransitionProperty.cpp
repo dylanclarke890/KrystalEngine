@@ -25,9 +25,9 @@
 
 #include "Krystal.Web/Css/Transitions/Specified/SingleTransitionProperty.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp"
-#include "Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifierExcluding.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/PropertyIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"

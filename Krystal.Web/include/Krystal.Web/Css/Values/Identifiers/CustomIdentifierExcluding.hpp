@@ -4,7 +4,7 @@
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/Keyword.hpp"
 #include "Krystal.Web/Css/Values/Specified/Numbers/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"

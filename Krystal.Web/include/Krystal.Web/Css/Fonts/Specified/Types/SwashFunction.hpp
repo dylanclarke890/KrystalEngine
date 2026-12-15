@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Function.hpp"
 

@@ -28,7 +28,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridNamedAreaMap.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"

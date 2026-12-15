@@ -526,8 +526,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp
   include/Krystal.Web/Css/Resolution/Invalidation/PseudoClassStateInvalidation.hpp
   include/Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp
-  include/Krystal.Web/Css/Values/Parsing/ParseString.hpp
   include/Krystal.Web/Css/Values/Parsing/ParserFastPaths.hpp
+  include/Krystal.Web/Css/Values/Parsing/ParseString.hpp
   include/Krystal.Web/Css/Resolution/PendingResources.hpp
   include/Krystal.Web/Css/Resolution/StyleRelations.hpp
   include/Krystal.Web/Css/Resolution/ResolvedStyle.hpp
@@ -1678,6 +1678,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Computed/Calc/Value.hpp
   include/Krystal.Web/Css/Values/Computed/CoordinatedValueList.hpp
   include/Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp
+  include/Krystal.Web/Css/Values/Computed/FunctionNotation.hpp
   include/Krystal.Web/Css/Values/Computed/Numbers/Concepts.hpp
   include/Krystal.Web/Css/Values/Computed/Numbers/DimensionPercentageVariant.hpp
   include/Krystal.Web/Css/Values/Computed/Numbers/LengthPercentage.hpp
@@ -1698,30 +1699,29 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Computed/Ratio.hpp
   include/Krystal.Web/Css/Values/Computed/Storage/EnumSetOrKeyword.hpp
   include/Krystal.Web/Css/Values/Computed/Url.hpp
-  include/Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp
-  include/Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp
-  include/Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp
-  include/Krystal.Web/Css/Values/Generic/FunctionNotation.hpp
   include/Krystal.Web/Css/Values/Generic/Indirect.hpp
   include/Krystal.Web/Css/Values/Generic/ListOrDefault.hpp
   include/Krystal.Web/Css/Values/Generic/ListOrDefaultConversion.hpp
   include/Krystal.Web/Css/Values/Generic/ListOrNone.hpp
   include/Krystal.Web/Css/Values/Generic/ListOrNoneConversion.hpp
-  include/Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp
   include/Krystal.Web/Css/Values/Generic/SharedFixedList.hpp
-  include/Krystal.Web/Css/Values/Generic/String.hpp
   include/Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp
   include/Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp
   include/Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp
   include/Krystal.Web/Css/Values/Generic/XAndY.hpp
+  include/Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp
+  include/Krystal.Web/Css/Values/Identifiers/CustomIdentifierExcluding.hpp
+  include/Krystal.Web/Css/Values/Identifiers/DashedIdentifier.hpp
+  include/Krystal.Web/Css/Values/Identifiers/PropertyIdentifier.hpp
+  include/Krystal.Web/Css/Values/Identifiers/String.hpp
   include/Krystal.Web/Css/Values/Interpolation/Interpolation.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationClient.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationWrapperBase.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationWrappers.hpp
   include/Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp
-  include/Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp
   include/Krystal.Web/Css/Values/Keywords/Keyword.hpp
+  include/Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp
   include/Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp
   include/Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp
   include/Krystal.Web/Css/Values/Modifiers/Coalescing.hpp
@@ -2421,10 +2421,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Computed/Numbers/UnevaluatedCalc.cpp
   src/Css/Values/Computed/Position.cpp
   src/Css/Values/Computed/Url.cpp
-  src/Css/Values/Generic/CustomIdentifier.cpp
-  src/Css/Values/Generic/DashedIdentifier.cpp
-  src/Css/Values/Generic/PropertyIdentifier.cpp
-  src/Css/Values/Generic/String.cpp
+  src/Css/Values/Identifiers/CustomIdentifier.cpp
+  src/Css/Values/Identifiers/DashedIdentifier.cpp
+  src/Css/Values/Identifiers/PropertyIdentifier.cpp
+  src/Css/Values/Identifiers/String.cpp
   src/Css/Values/Interpolation/Interpolation.cpp
   src/Css/Values/Keywords/Keyword.cpp
   src/Css/Values/Modifiers/ParseParts.cpp

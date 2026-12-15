@@ -172,8 +172,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Resolution/Invalidation/StyleInvalidator.cpp
   tests/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.cpp
   tests/Css/Values/Keywords/KeywordLookup.cpp
-  tests/Css/Values/Parsing/ParseString.cpp
   tests/Css/Values/Parsing/ParserFastPaths.cpp
+  tests/Css/Values/Parsing/ParseString.cpp
   tests/Css/Resolution/ResolveForDocument.cpp
   tests/Css/Resolution/StyleResolver.cpp
   tests/Css/CounterStyles/CounterStyleRule.cpp
@@ -378,6 +378,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/UI/UISpecified.cpp
   tests/Css/Values/Computed/Calc/Tree.cpp
   tests/Css/Values/Computed/CoordinatedValueList.cpp
+  tests/Css/Values/Computed/FunctionNotation.cpp
   tests/Css/Values/Computed/Numbers/LengthPercentage.cpp
   tests/Css/Values/Computed/Numbers/LengthResolution.cpp
   tests/Css/Values/Computed/Numbers/Number.cpp
@@ -386,17 +387,16 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Computed/Position.cpp
   tests/Css/Values/Computed/Storage/EnumSetOrKeyword.cpp
   tests/Css/Values/Computed/Url.cpp
-  tests/Css/Values/Generic/CustomIdentifier.cpp
-  tests/Css/Values/Generic/FunctionNotation.cpp
   tests/Css/Values/Generic/Indirect.cpp
   tests/Css/Values/Generic/ListOrDefault.cpp
   tests/Css/Values/Generic/ListOrNone.cpp
-  tests/Css/Values/Generic/PropertyIdentifier.cpp
   tests/Css/Values/Generic/SharedFixedList.cpp
   tests/Css/Values/Generic/ValueOrKeyword.cpp
-  tests/Css/Values/Generic/String.cpp
   tests/Css/Values/Generic/WidthAndHeight.cpp
   tests/Css/Values/Generic/XAndY.cpp
+  tests/Css/Values/Identifiers/CustomIdentifier.cpp
+  tests/Css/Values/Identifiers/PropertyIdentifier.cpp
+  tests/Css/Values/Identifiers/String.cpp
   tests/Css/Values/Interpolation/Interpolation.cpp
   tests/Css/Values/Keywords/KeywordEnum.cpp
   tests/Css/Values/Modifiers/Coalescing.cpp

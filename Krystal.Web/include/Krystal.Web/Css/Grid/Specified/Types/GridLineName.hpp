@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifierExcluding.hpp"
 
 namespace krys::web::css::specified
 {

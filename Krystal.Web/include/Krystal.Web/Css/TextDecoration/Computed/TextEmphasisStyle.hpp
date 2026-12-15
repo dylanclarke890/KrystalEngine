@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"

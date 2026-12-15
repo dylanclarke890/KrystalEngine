@@ -2,8 +2,8 @@
 
 #include "Krystal.Web/Css/ScrollAnimations/Specified/Types/ScrollFunction.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/Types/ViewFunction.hpp"
-#include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/Indirect.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 

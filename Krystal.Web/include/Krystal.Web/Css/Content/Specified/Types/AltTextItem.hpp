@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Specified/Attr.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 

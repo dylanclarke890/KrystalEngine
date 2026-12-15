@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
+﻿#include "Krystal.Web/Css/Values/Identifiers/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 
 namespace krys::web::css::traits

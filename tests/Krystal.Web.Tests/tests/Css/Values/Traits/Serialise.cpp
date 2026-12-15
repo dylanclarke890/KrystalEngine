@@ -65,12 +65,13 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(Alternatives {Ident(u8"a")}) == u8"a");
 
     // Function notation.
-    CHECK(SerialiseForTest(FunctionNotation<KeywordId::Calc, CustomIdentifier> {Ident(u8"x")})
+    CHECK(SerialiseForTest(computed::FunctionNotation<KeywordId::Calc, CustomIdentifier> {Ident(u8"x")})
           == u8"calc(x)");
-    CHECK(SerialiseForTest(
-            FunctionNotation<KeywordId::Calc, SpaceSeparated<Tuple<CustomIdentifier, CustomIdentifier>>> {
-              {Ident(u8"x"), Ident(u8"y")}})
-          == u8"calc(x y)");
+    CHECK(
+      SerialiseForTest(computed::FunctionNotation<KeywordId::Calc,
+                                                  SpaceSeparated<Tuple<CustomIdentifier, CustomIdentifier>>> {
+        {Ident(u8"x"), Ident(u8"y")}})
+      == u8"calc(x y)");
   }
 
   TEST_CASE("Serialise: coalescing tuples", "[CSS][Types]")

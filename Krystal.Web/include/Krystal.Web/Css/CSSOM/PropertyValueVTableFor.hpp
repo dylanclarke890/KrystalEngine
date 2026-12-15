@@ -3,8 +3,8 @@
 #include "Krystal.Web/Css/CSSOM/PropertyValueStorage.hpp"
 #include "Krystal.Web/Css/CSSOM/PropertyValueVTable.hpp"
 #include "Krystal.Web/Css/CSSOM/TypedNumber.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Computed/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
@@ -33,7 +33,7 @@ namespace krys::web::css
 
     /// @brief A function isn't a keyword, even when its only argument is.
     template <KeywordId C, typename T>
-    KRYS_NODISCARD constexpr KeywordId TypedKeyword(const FunctionNotation<C, T> &) noexcept
+    KRYS_NODISCARD constexpr KeywordId TypedKeyword(const computed::FunctionNotation<C, T> &) noexcept
     {
       return KeywordId::Invalid;
     }

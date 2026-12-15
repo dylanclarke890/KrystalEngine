@@ -1,11 +1,11 @@
-﻿#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+﻿#include "Krystal.Web/Css/Values/Computed/FunctionNotation.hpp"
 #include "catch2/catch_test_macros.hpp"
 
 namespace krys::web::css::tests
 {
   TEST_CASE("FunctionNotation", "[CSS][Generic]")
   {
-    using Function = FunctionNotation<KeywordId::Calc, int>;
+    using Function = computed::FunctionNotation<KeywordId::Calc, int>;
     STATIC_CHECK(TupleLike<Function>);
     STATIC_CHECK(PartCount<Function> == 1uz);
     STATIC_CHECK(Function::Name == KeywordId::Calc);

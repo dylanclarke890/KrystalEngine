@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifierExcluding.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 

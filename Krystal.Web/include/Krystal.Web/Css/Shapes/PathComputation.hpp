@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Computed/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 
@@ -55,12 +55,12 @@ namespace krys::web::css
 
   constexpr inline PathComputationInvoker ComputePath {};
 
-  // Specialization for `css::FunctionNotation`.
+  // Specialization for `css::computed::FunctionNotation`.
   template <KeywordId Name, typename StyleType>
-  struct PathComputation<FunctionNotation<Name, StyleType>>
+  struct PathComputation<computed::FunctionNotation<Name, StyleType>>
   {
     template <typename Reference>
-    KRYS_NODISCARD web::Path operator()(const FunctionNotation<Name, StyleType> &value,
+    KRYS_NODISCARD web::Path operator()(const computed::FunctionNotation<Name, StyleType> &value,
                                         const Reference &reference, ZoomFactor zoom) noexcept
     {
       return krys::web::css::ComputePath(value.Parameters, reference, zoom);

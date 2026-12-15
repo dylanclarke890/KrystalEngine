@@ -54,7 +54,7 @@ namespace krys::web::css
   constexpr bool IsRepeatingGradient<KeywordId::RepeatingConicGradient> = true;
 
   template <KeywordId Name, typename T>
-  KRYS_NODISCARD constexpr static bool IsRepeating(const FunctionNotation<Name, T> &) noexcept
+  KRYS_NODISCARD constexpr static bool IsRepeating(const computed::FunctionNotation<Name, T> &) noexcept
   {
     return IsRepeatingGradient<Name>;
   }
@@ -904,8 +904,8 @@ namespace krys::web::css
   // MARK: - Linear create.
   template <KeywordId Name>
   KRYS_NODISCARD static Ref<web::Gradient>
-    CreatePlatformGradient(const FunctionNotation<Name, computed::LinearGradient> &linear, const SizeF &size,
-                           const ComputedStyle &style) noexcept
+    CreatePlatformGradient(const computed::FunctionNotation<Name, computed::LinearGradient> &linear,
+                           const SizeF &size, const ComputedStyle &style) noexcept
   {
     krys_debug_assert(!size.IsEmpty());
 
@@ -961,8 +961,8 @@ namespace krys::web::css
   // MARK: - Radial create.
   template <KeywordId Name>
   KRYS_NODISCARD static Ref<web::Gradient>
-    CreatePlatformGradient(const FunctionNotation<Name, computed::RadialGradient> &radial, const SizeF &size,
-                           const ComputedStyle &style) noexcept
+    CreatePlatformGradient(const computed::FunctionNotation<Name, computed::RadialGradient> &radial,
+                           const SizeF &size, const ComputedStyle &style) noexcept
   {
     krys_debug_assert(!size.IsEmpty());
 
@@ -1085,8 +1085,8 @@ namespace krys::web::css
   // MARK: - Conic create.
   template <KeywordId Name>
   KRYS_NODISCARD static Ref<web::Gradient>
-    CreatePlatformGradient(const FunctionNotation<Name, computed::ConicGradient> &conic, const SizeF &size,
-                           const ComputedStyle &style) noexcept
+    CreatePlatformGradient(const computed::FunctionNotation<Name, computed::ConicGradient> &conic,
+                           const SizeF &size, const ComputedStyle &style) noexcept
   {
     krys_debug_assert(!size.IsEmpty());
 

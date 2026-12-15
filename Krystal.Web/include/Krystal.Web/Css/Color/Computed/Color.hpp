@@ -45,7 +45,7 @@
 #include "Krystal.Web/Css/Color/Computed/CurrentColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/ResolvedColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/Internals/VariantLike.hpp"

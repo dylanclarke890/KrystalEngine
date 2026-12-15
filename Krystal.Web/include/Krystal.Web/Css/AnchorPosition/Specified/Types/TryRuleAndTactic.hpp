@@ -3,7 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/Types/TryTactic.hpp"
-#include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/AnyOf.hpp"
 
 namespace krys::web::css::specified

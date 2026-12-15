@@ -1,8 +1,8 @@
-﻿#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+﻿#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifier.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifierExcluding.hpp"
-#include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/CustomIdentifierExcluding.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/DashedIdentifier.hpp"
 
 namespace krys::web::css::tests
 {

@@ -29,7 +29,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Net/Url.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Specified/UrlModifiers.hpp"
 #include "Krystal.Web/Css/Values/Traits/Internals/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Internals/TupleLike.hpp"

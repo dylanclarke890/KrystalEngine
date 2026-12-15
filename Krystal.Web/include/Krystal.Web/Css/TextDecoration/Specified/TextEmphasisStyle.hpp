@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Web/Css/TextDecoration/Specified/Types/TextEmphasisStyleKeywords.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
 

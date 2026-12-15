@@ -1,5 +1,4 @@
 ﻿/*
- * Copyright (C) 2024 Apple Inc. All rights reserved.
  * Copyright (C) 2024-2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -23,26 +22,45 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 
 namespace krys::web::css::traits
 {
-  Maybe<CustomIdentifier> Parse<CustomIdentifier>::operator()(TokenRange &tokens, PropertyParserState &,
-                                                              const NumberParsingOptions &) noexcept
+  namespace
   {
-    if (tokens.Peek().Type() != TokenType::Ident || !IsValidCustomIdentifier(tokens.Peek().KeywordId()))
+    template <typename T>
+    KRYS_NODISCARD Maybe<T> ParseStringAs(TokenRange &tokens) noexcept
     {
-      return null;
+      if (tokens.Peek().Type() != TokenType::String)
+      {
+        return null;
+      }
+      return T {tokens.ConsumeIncludingWhitespace().IdentCodePoints()};
     }
-    return CustomIdentifier {CSSOMStringAtom {tokens.ConsumeIncludingWhitespace().IdentCodePoints()}};
   }
 
-  void Serialise<CustomIdentifier>::operator()(StringBuilder &builder, const CustomIdentifier &value) noexcept
+  Maybe<CSSOMString> Parse<CSSOMString>::operator()(TokenRange &tokens, PropertyParserState &,
+                                                    const NumberParsingOptions &) noexcept
   {
-    SerialiseIdentifier(value.Value.ToString(), builder);
+    return ParseStringAs<CSSOMString>(tokens);
+  }
+
+  Maybe<CSSOMStringAtom> Parse<CSSOMStringAtom>::operator()(TokenRange &tokens, PropertyParserState &,
+                                                            const NumberParsingOptions &) noexcept
+  {
+    return ParseStringAs<CSSOMStringAtom>(tokens);
+  }
+
+  void Serialise<CSSOMString>::operator()(StringBuilder &builder, const CSSOMString &value) noexcept
+  {
+    SerialiseString(value, builder);
+  }
+
+  void Serialise<CSSOMStringAtom>::operator()(StringBuilder &builder, const CSSOMStringAtom &value) noexcept
+  {
+    SerialiseString(value.ToString(), builder);
   }
 }

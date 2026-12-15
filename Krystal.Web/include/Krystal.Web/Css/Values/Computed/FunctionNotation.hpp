@@ -37,7 +37,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace krys::web::css
+namespace krys::web::css::computed
 {
   /// @brief The function @p C with its parameters.
   template <KeywordId C, typename T>
@@ -85,15 +85,15 @@ namespace krys::web::css
 namespace krys::web::css::traits
 {
   template <KeywordId C, typename T>
-  struct Shape<FunctionNotation<C, T>> : TupleShape<&FunctionNotation<C, T>::Parameters>
+  struct Shape<computed::FunctionNotation<C, T>> : TupleShape<&computed::FunctionNotation<C, T>::Parameters>
   {
   };
 
   template <KeywordId C, typename T>
-  struct Parse<FunctionNotation<C, T>>
+  struct Parse<computed::FunctionNotation<C, T>>
   {
-    KRYS_NODISCARD Maybe<FunctionNotation<C, T>> operator()(TokenRange &tokens, PropertyParserState &state,
-                                                            const NumberParsingOptions &options) noexcept
+    KRYS_NODISCARD Maybe<computed::FunctionNotation<C, T>>
+      operator()(TokenRange &tokens, PropertyParserState &state, const NumberParsingOptions &options) noexcept
     {
       if (tokens.Peek().FunctionId() != C)
       {
@@ -109,15 +109,15 @@ namespace krys::web::css::traits
       }
 
       tokens = rangeCopy;
-      return FunctionNotation<C, T> {krys::move(*parameters)};
+      return computed::FunctionNotation<C, T> {krys::move(*parameters)};
     }
   };
 
   template <KeywordId C, typename T>
-  struct Serialise<FunctionNotation<C, T>>
+  struct Serialise<computed::FunctionNotation<C, T>>
   {
     template <typename... TContext>
-    void operator()(StringBuilder &builder, const FunctionNotation<C, T> &value,
+    void operator()(StringBuilder &builder, const computed::FunctionNotation<C, T> &value,
                     TContext &&...context) noexcept
     {
       builder.Append(ToString(C), u8'(');

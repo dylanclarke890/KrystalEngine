@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Web/Css/Text/Specified/HyphenateCharacter.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 
 namespace krys::web::css::computed
 {

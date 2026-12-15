@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp"
+﻿#include "Krystal.Web/Css/Values/Identifiers/PropertyIdentifier.hpp"
 #include "catch2/catch_test_macros.hpp"
 
 namespace krys::web::css::tests

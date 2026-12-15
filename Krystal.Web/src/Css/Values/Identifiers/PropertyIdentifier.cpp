@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/PropertyIdentifier.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 
 namespace krys::web::css::traits

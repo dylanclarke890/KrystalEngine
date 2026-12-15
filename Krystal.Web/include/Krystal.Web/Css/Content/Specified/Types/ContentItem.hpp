@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/Content/Specified/Types/CountersFunction.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Identifiers/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Attr.hpp"
 #include "Krystal.Web/Css/Values/Specified/Combinators/OneOf.hpp"
