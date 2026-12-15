@@ -6,7 +6,8 @@
 namespace krys::web::css::specified
 {
   // <'overlay'> = none | auto
-  // https://drafts.csswg.org/css-position-4/#overlay
+  // https://drafts.csswg.org/css-position-4/#propdef-overlay
+  // FIXME: Add the user agent sheet's `* { overlay: none !important; }`, so authors can't set it.
   struct Overlay : OneOf<keywords::None, keywords::Auto>
   {
     using OneOf::OneOf;

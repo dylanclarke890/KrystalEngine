@@ -7862,7 +7862,7 @@
       },
       "specification": {
         "module": "css-position-4",
-        "url": "https://drafts.csswg.org/css-position-4/#overlay"
+        "url": "https://drafts.csswg.org/css-position-4/#propdef-overlay"
       }
     },
     "backface-visibility": {
