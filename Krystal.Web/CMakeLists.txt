@@ -1401,6 +1401,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/SVG/Specified/SVGMarkerResource.hpp
   include/Krystal.Web/Css/FillStroke/Specified/SVGPaint.hpp
   include/Krystal.Web/Css/FillStroke/Specified/Types/SVGPaintUrlAndFallback.hpp
+  include/Krystal.Web/Css/Forms/Computed/FieldSizing.hpp
+  include/Krystal.Web/Css/Forms/Computed/InputSecurity.hpp
+  include/Krystal.Web/Css/Forms/Specified/FieldSizing.hpp
+  include/Krystal.Web/Css/Forms/Specified/InputSecurity.hpp
   include/Krystal.Web/Css/SVG/Specified/PaintOrder.hpp
   include/Krystal.Web/Css/SVG/Specified/SVGPathData.hpp
   include/Krystal.Web/Css/SVG/Specified/SVGRadius.hpp
@@ -1643,8 +1647,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/UI/Computed/Appearance.hpp
   include/Krystal.Web/Css/UI/Computed/Cursor.hpp
   include/Krystal.Web/Css/UI/Computed/CursorType.hpp
-  include/Krystal.Web/Css/UI/Computed/FieldSizing.hpp
-  include/Krystal.Web/Css/UI/Computed/InputSecurity.hpp
   include/Krystal.Web/Css/UI/Computed/OutlineStyle.hpp
   include/Krystal.Web/Css/UI/Computed/PointerEvents.hpp
   include/Krystal.Web/Css/UI/Computed/Resize.hpp
@@ -1657,11 +1659,12 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/UI/Specified/Appearance.hpp
   include/Krystal.Web/Css/UI/Specified/CaretColor.hpp
   include/Krystal.Web/Css/UI/Specified/Cursor.hpp
-  include/Krystal.Web/Css/UI/Specified/FieldSizing.hpp
-  include/Krystal.Web/Css/UI/Specified/InputSecurity.hpp
   include/Krystal.Web/Css/UI/Specified/OutlineStyle.hpp
   include/Krystal.Web/Css/UI/Specified/PointerEvents.hpp
   include/Krystal.Web/Css/UI/Specified/Resize.hpp
+  include/Krystal.Web/Css/UI/Specified/Types/CursorHotSpot.hpp
+  include/Krystal.Web/Css/UI/Specified/Types/CursorImage.hpp
+  include/Krystal.Web/Css/UI/Specified/Types/CursorPredefined.hpp
   include/Krystal.Web/Css/UI/Specified/UserDrag.hpp
   include/Krystal.Web/Css/UI/Specified/UserModify.hpp
   include/Krystal.Web/Css/UI/Specified/UserSelect.hpp

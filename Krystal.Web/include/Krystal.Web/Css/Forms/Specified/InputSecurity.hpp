@@ -5,9 +5,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'field-sizing'> = fixed | content
-  // https://drafts.csswg.org/css-ui-4/#propdef-field-sizing
-  struct FieldSizing : OneOf<keywords::Fixed, keywords::Content>
+  // <'input-security'> = auto | none
+  // https://drafts.csswg.org/css-forms-1/#propdef-input-security
+  struct InputSecurity : OneOf<keywords::Auto, keywords::None>
   {
     using OneOf::OneOf;
   };

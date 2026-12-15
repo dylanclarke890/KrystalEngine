@@ -369,8 +369,8 @@
         "computed-style-type": "css::computed::FieldSizing"
       },
       "specification": {
-        "module": "css-ui",
-        "url": "https://drafts.csswg.org/css-ui-4/#propdef-field-sizing"
+        "module": "css-forms",
+        "url": "https://drafts.csswg.org/css-forms-1/#propdef-field-sizing"
       }
     },
     "font-family": {
@@ -4370,8 +4370,8 @@
         "specified-type": "css::specified::InputSecurity"
       },
       "specification": {
-        "module": "css-ui",
-        "url": "https://drafts.csswg.org/css-ui-4/#propdef-input-security"
+        "module": "css-forms",
+        "url": "https://drafts.csswg.org/css-forms-1/#propdef-input-security"
       }
     },
     "inset": {
