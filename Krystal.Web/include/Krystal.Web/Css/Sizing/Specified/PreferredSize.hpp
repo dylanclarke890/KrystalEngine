@@ -6,13 +6,15 @@
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
-  // <'width'> = auto | min-content | max-content | fit-content | stretch | <length-percentage [0,∞]>
-  // https://drafts.csswg.org/css-sizing-3/#preferred-size-properties
-  // FIXME: Support contain, fit-content() and calc-size().
+  // <'width'> = auto | <box-size>
+  // <box-size> = <length-percentage [0,∞]> | stretch | min-content | max-content | fit-content
+  // https://drafts.csswg.org/css-sizing-3/#propdef-width
+  // FIXME: Support css-sizing-4's <box-size> additions: contain, stretch(), fit-content() and calc-size()
+  // (with interpolate-size); and its size, min-size and max-size shorthands, frame-sizing and
+  // min-intrinsic-sizing.
   struct PreferredSize : NumericVariant<LengthPercentage<NonNegative>, keywords::Auto, keywords::MinContent,
                                         keywords::MaxContent, keywords::FitContent, keywords::Stretch>
   {

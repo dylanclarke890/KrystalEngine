@@ -2064,8 +2064,8 @@
         "parser-function": "Parse<css::specified::PreferredSize>"
       },
       "specification": {
-        "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#dimension-properties"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-block-size"
       }
     },
     "border": {
@@ -4354,8 +4354,8 @@
         "parser-function": "Parse<css::specified::PreferredSize>"
       },
       "specification": {
-        "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#dimension-properties"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-inline-size"
       }
     },
     "input-security": {
@@ -5488,8 +5488,8 @@
         "parser-function": "Parse<css::specified::MaximumSize>"
       },
       "specification": {
-        "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#dimension-properties"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-max-block-size"
       }
     },
     "max-height": {
@@ -5545,8 +5545,8 @@
         "parser-function": "Parse<css::specified::MaximumSize>"
       },
       "specification": {
-        "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#dimension-properties"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-max-inline-size"
       }
     },
     "max-lines": {
@@ -5620,8 +5620,8 @@
         "parser-function": "Parse<css::specified::MinimumSize>"
       },
       "specification": {
-        "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#dimension-properties"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-min-block-size"
       }
     },
     "min-height": {
@@ -5678,8 +5678,8 @@
         "parser-function": "Parse<css::specified::MinimumSize>"
       },
       "specification": {
-        "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#dimension-properties"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-min-inline-size"
       }
     },
     "min-width": {
@@ -7693,7 +7693,7 @@
       },
       "specification": {
         "module": "css-sizing",
-        "url": "https://drafts.csswg.org/css-sizing-4/#aspect-ratio"
+        "url": "https://drafts.csswg.org/css-sizing-4/#propdef-aspect-ratio"
       }
     },
     "contain-intrinsic-size": {
@@ -7703,7 +7703,7 @@
       },
       "specification": {
         "module": "css-sizing",
-        "url": "https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override"
+        "url": "https://drafts.csswg.org/css-sizing-4/#propdef-contain-intrinsic-size"
       }
     },
     "contain-intrinsic-height": {
@@ -7722,7 +7722,7 @@
       },
       "specification": {
         "module": "css-sizing",
-        "url": "https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override"
+        "url": "https://drafts.csswg.org/css-sizing-4/#propdef-contain-intrinsic-height"
       }
     },
     "contain-intrinsic-width": {
@@ -7741,7 +7741,7 @@
       },
       "specification": {
         "module": "css-sizing",
-        "url": "https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override"
+        "url": "https://drafts.csswg.org/css-sizing-4/#propdef-contain-intrinsic-width"
       }
     },
     "contain-intrinsic-block-size": {
@@ -7758,7 +7758,7 @@
       },
       "specification": {
         "module": "css-sizing",
-        "url": "https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override"
+        "url": "https://drafts.csswg.org/css-sizing-4/#propdef-contain-intrinsic-block-size"
       }
     },
     "contain-intrinsic-inline-size": {
@@ -7775,7 +7775,7 @@
       },
       "specification": {
         "module": "css-sizing",
-        "url": "https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override"
+        "url": "https://drafts.csswg.org/css-sizing-4/#propdef-contain-intrinsic-inline-size"
       }
     },
     "contain": {
