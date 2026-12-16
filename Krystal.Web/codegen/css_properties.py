@@ -169,39 +169,6 @@ class Schema:
             )
 
 
-class Specification:
-    """Represents the specification information for a CSS style property or descriptor."""
-
-    schema = Schema(
-        Schema.Entry("module", allowed_types=[str], required=True),
-        Schema.Entry("url", allowed_types=[str], required=True),
-    )
-
-    module: str
-    url: str
-    comment: str | None
-
-    def __init__(self, **dictionary):
-        Specification.schema.set_attributes_from_dictionary(dictionary, instance=self)
-
-    def __str__(self):
-        return f"Specification {vars(self)}"
-
-    def __repr__(self):
-        return self.__str__()
-
-    @staticmethod
-    def from_json(parsing_context: ParsingContext, key_path: str, json_value: dict):
-        assert type(json_value) is dict
-        Specification.schema.validate_dictionary(
-            parsing_context,
-            f"{key_path}.specification",
-            json_value,
-            label=f"Specification",
-        )
-        return Specification(**json_value)
-
-
 class LogicalPropertyGroup:
     schema = Schema(
         Schema.Entry("name", allowed_types=[str], required=True),
@@ -646,7 +613,6 @@ class StyleProperty:
         Schema.Entry("inherited", allowed_types=[bool], default_value=False),
         Schema.Entry("animation-type", allowed_types=[str]),
         Schema.Entry("codegen-properties", allowed_types=[dict]),
-        Schema.Entry("specification", allowed_types=[dict], convert_to=Specification),
     )
 
     initial: InitialValue | None
@@ -654,7 +620,6 @@ class StyleProperty:
     animation_type: str | None
     internal_only: bool
     codegen_properties: StylePropertyCodeGenProperties
-    specification: Specification | None
 
     def __init__(self, **dictionary):
         StyleProperty.schema.set_attributes_from_dictionary(dictionary, instance=self)
@@ -1152,14 +1117,12 @@ class DescriptorCodeGenProperties:
 class Descriptor:
     schema = Schema(
         Schema.Entry("codegen-properties", allowed_types=[dict]),
-        Schema.Entry("specification", allowed_types=[dict], convert_to=Specification),
     )
 
     descriptor_set_name: str
     descriptor_name: PropertyName
 
     codegen_properties: DescriptorCodeGenProperties
-    specification: Specification | None
 
     def __init__(self, descriptor_set_name: str, **dictionary):
         Descriptor.schema.set_attributes_from_dictionary(dictionary, instance=self)
@@ -1918,14 +1881,18 @@ class GeneratePropertyId:
 
     # region PropertyQueries.hpp and PropertyQueries.cpp
 
+    # The logical property groups code asks about membership of (`Is<Group>Property`); add a group when it's needed.
+    QUERIED_LOGICAL_PROPERTY_GROUPS = ["inset", "margin", "max-size", "min-size", "size"]
+
+    def _queried_logical_property_groups(self):
+        groups = self.generation_context.properties_and_descriptors.style_properties.logical_property_groups
+        for name in self.QUERIED_LOGICAL_PROPERTY_GROUPS:
+            if name not in groups:
+                raise Exception(f"'{name}' in QUERIED_LOGICAL_PROPERTY_GROUPS isn't a logical property group.")
+        return [(name, groups[name]) for name in sorted(self.QUERIED_LOGICAL_PROPERTY_GROUPS)]
+
     def _generate_property_queries_hpp(self):
-        groups = [
-            (name, PropertyName.convert_name_to_id(name))
-            for name, _ in sorted(
-                self.generation_context.properties_and_descriptors.style_properties.logical_property_groups.items(),
-                key=lambda x: x[0],
-            )
-        ]
+        groups = [(name, PropertyName.convert_name_to_id(name)) for name, _ in self._queried_logical_property_groups()]
         with open(self.generation_context.output_hpp_path("Krystal.Web/CSS/Properties/PropertyQueries.hpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
@@ -2074,10 +2041,7 @@ class GeneratePropertyId:
                     )
                 )
 
-                for group_name, property_group in sorted(
-                    self.generation_context.properties_and_descriptors.style_properties.logical_property_groups.items(),
-                    key=lambda x: x[0],
-                ):
+                for group_name, property_group in self._queried_logical_property_groups():
                     properties = set()
                     for kind in ["logical", "physical"]:
                         for property in property_group[kind].values():
@@ -2390,18 +2354,6 @@ class GeneratePropertyId:
             {
                 return static_cast<uint16>(property) >= static_cast<uint16>(FirstShorthandProperty)
                     && static_cast<uint16>(property) <= static_cast<uint16>(LastShorthandProperty);
-            }
-
-            KRYS_NODISCARD constexpr bool IsLogicalPropertyGroupProperty(PropertyId property) noexcept
-            {
-                return static_cast<uint16>(property) >= static_cast<uint16>(FirstLogicalGroupPhysicalProperty)
-                    && static_cast<uint16>(property) <= static_cast<uint16>(LastLogicalGroupLogicalProperty);
-            }
-
-            KRYS_NODISCARD constexpr bool IsLogicalPropertyGroupPhysicalProperty(PropertyId property) noexcept
-            {
-                return static_cast<uint16>(property) >= static_cast<uint16>(FirstLogicalGroupPhysicalProperty)
-                    && static_cast<uint16>(property) <= static_cast<uint16>(LastLogicalGroupPhysicalProperty);
             }
 
             KRYS_NODISCARD constexpr bool IsLogicalPropertyGroupLogicalProperty(PropertyId property) noexcept
@@ -3033,7 +2985,7 @@ PROPERTY_PARSER_HEADERS = [
 
 
 class GeneratePropertyParsing:
-    """Generates `PropertyTraits.hpp` and `PropertySpecified.cpp`"""
+    """Generates `PropertyTraits.hpp`"""
 
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
@@ -3057,7 +3009,6 @@ class GeneratePropertyParsing:
 
     def generate(self):
         self._generate_property_traits_hpp()
-        self._generate_property_specified_cpp()
 
     def _generate_property_traits_hpp(self):
         with open(self.generation_context.output_hpp_path("Krystal.Web/CSS/Properties/PropertyTraits.hpp"), "w") as output_file:
@@ -3132,39 +3083,6 @@ class GeneratePropertyParsing:
             with to.block():
                 to.write(f"return {parser}(tokens, state, {codegen_properties.parser_shorthand}(), result);")
         to.newline()
-
-    def _generate_property_specified_cpp(self):
-        with open(self.generation_context.output_cpp_path("CSS/Properties/PropertySpecified.cpp"), "w") as output_file:
-            writer = Writer(output_file)
-            writer.cpp_prelude(
-                generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/CSS/Properties/PropertyTraits.hpp",
-                headers=[
-                    "Krystal.Core/Containers/Array.hpp",
-                    "Krystal.Web/CSS/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp",
-                    "Krystal.Web/CSS/CSSOM/PropertyValueVTableFor.hpp",
-                    "Krystal.Web/CSS/Values/Specified/Numbers/NumberSerialisation.hpp",
-                ],
-            )
-
-            with writer.namespace(namespace="krys::web::css"):
-                with writer.function_block(
-                    signature="const PropertyValueVTable &VTableOfProperty(PropertyId id) noexcept"
-                ):
-                    writer.write("// Indexed by id.")
-                    writer.write("constexpr static Array<const PropertyValueVTable *, ToUnderlying(LastLogicalGroupProperty) + 1> tables = []")
-                    writer.write("{")
-                    with writer.indent():
-                        writer.write("Array<const PropertyValueVTable *, ToUnderlying(LastLogicalGroupProperty) + 1> table {};")
-                        writer.write("table[ToUnderlying(PropertyId::Custom)] = &PropertyValueVTableFor<PropertySpecified<PropertyId::Custom>>;")
-                        for consumer in self.all_property_consumers:
-                            if consumer.specified_type:
-                                id = consumer.property.id
-                                writer.write(f"table[ToUnderlying({id})] = &PropertyValueVTableFor<PropertySpecified<{id}>>;")
-                        writer.write("return table;")
-                    writer.write("}();")
-                    writer.write("krys_debug_assert(tables[ToUnderlying(id)]);")
-                    writer.write("return *tables[ToUnderlying(id)];")
 
 
 class GenerateDescriptors:
@@ -4990,8 +4908,29 @@ class GenerateComputedStyleStorage:
 
 # Generates `StyleComputedStyleProperties.h`, `StyleComputedStyleProperties+GettersInlines.h`, `StyleComputedStyleProperties+SettersInlines.h` and `StyleComputedStyleProperties+InitialInlines.h`.
 class GenerateStyleComputedStyleProperties:
+    # The logical property groups code reads or writes by logical side or axis (`MarginStart()`,
+    # `SetLogicalWidth()`); add a group when it's needed.
+    LOGICAL_ACCESSOR_GROUPS = [
+        "border-width",
+        "contain-intrinsic-size",
+        "inset",
+        "margin",
+        "max-size",
+        "min-size",
+        "padding",
+        "size",
+    ]
+
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
+
+    @property
+    def logical_accessor_groups(self):
+        groups = self.style_properties.logical_property_groups
+        for name in self.LOGICAL_ACCESSOR_GROUPS:
+            if name not in groups:
+                raise Exception(f"'{name}' in LOGICAL_ACCESSOR_GROUPS isn't a logical property group.")
+        return [(name, group) for name, group in groups.items() if name in self.LOGICAL_ACCESSOR_GROUPS]
 
     @property
     def properties_and_descriptors(self):
@@ -5174,7 +5113,7 @@ class GenerateStyleComputedStyleProperties:
         for (
             property_group_name,
             property_group,
-        ) in self.style_properties.logical_property_groups.items():
+        ) in self.logical_accessor_groups:
             to.write(
                 f"// Logical getters and setters for '{property_group_name}' properties of type '{property_group['kind']}'."
             )
@@ -5463,7 +5402,7 @@ class GenerateStyleComputedStyleProperties:
         for (
             property_group_name,
             property_group,
-        ) in self.style_properties.logical_property_groups.items():
+        ) in self.logical_accessor_groups:
             if property_group["kind"] == "axis":
                 horizontal = property_group["physical"]["horizontal"]
                 vertical = property_group["physical"]["vertical"]
@@ -5798,7 +5737,7 @@ class GenerateStyleComputedStyleProperties:
         for (
             property_group_name,
             property_group,
-        ) in self.style_properties.logical_property_groups.items():
+        ) in self.logical_accessor_groups:
             if property_group["kind"] == "axis":
                 horizontal = property_group["physical"]["horizontal"]
                 vertical = property_group["physical"]["vertical"]

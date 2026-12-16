@@ -4,6 +4,7 @@
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordId.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordVariant.hpp"
+#include "Krystal.Web/CSS/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/CSS/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Parse.hpp"
 #include <utility>
