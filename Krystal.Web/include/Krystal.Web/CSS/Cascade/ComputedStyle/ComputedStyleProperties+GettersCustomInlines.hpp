@@ -46,7 +46,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SurroundData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/TransformData.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontFeatureSettings.hpp"

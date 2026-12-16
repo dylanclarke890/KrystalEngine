@@ -8,7 +8,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SurroundData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/TransformData.hpp"
 #include "Krystal.Web/CSS/CSS2/Used/ZIndex.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
@@ -114,8 +114,8 @@ namespace krys::web::tests
 
   TEST_CASE("SVG render style", "[Css][Cascade][ComputedStyle][Storage]")
   {
-    auto defaults = css::computed::SVGRenderStyle::Create();
-    auto style = css::computed::SVGRenderStyle::Create();
+    auto defaults = css::computed::SVGData::Create();
+    auto style = css::computed::SVGData::Create();
     // New styles share the groups of a single default style.
     CHECK(style->FillData.get() == defaults->FillData.get());
     CHECK(style->LayoutData.get() == defaults->LayoutData.get());

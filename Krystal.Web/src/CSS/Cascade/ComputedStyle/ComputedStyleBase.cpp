@@ -29,7 +29,7 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGData.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"

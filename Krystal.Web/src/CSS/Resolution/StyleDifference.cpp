@@ -163,8 +163,7 @@ namespace krys::web::css
     return false;
   }
 
-  static bool SvgDataChangeRequiresLayout(const computed::SVGRenderStyle &a,
-                                          const computed::SVGRenderStyle &b) noexcept
+  static bool SvgDataChangeRequiresLayout(const computed::SVGData &a, const computed::SVGData &b) noexcept
   {
     // Markers influence layout, as marker boundaries are cached in RenderSVGPath.
     if (a.InheritedResourceData != b.InheritedResourceData)
@@ -948,8 +947,7 @@ namespace krys::web::css
     return false;
   }
 
-  static bool SvgDataChangeRequiresRepaint(const computed::SVGRenderStyle &a,
-                                           const computed::SVGRenderStyle &b,
+  static bool SvgDataChangeRequiresRepaint(const computed::SVGData &a, const computed::SVGData &b,
                                            bool currentColorDiffers) noexcept
   {
     if (&a == &b)

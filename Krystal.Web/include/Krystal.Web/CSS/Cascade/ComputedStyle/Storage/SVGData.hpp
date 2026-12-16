@@ -21,7 +21,7 @@
 namespace krys::web::css::computed
 {
   /// @brief Computed style storage, shared until written (`DataRef`).
-  class SVGRenderStyle final : public RefCounted<SVGRenderStyle>
+  class SVGData final : public RefCounted<SVGData>
   {
   public:
     struct NonInheritedFlagsValues
@@ -55,23 +55,23 @@ namespace krys::web::css::computed
     DataRef<computed::StopData> StopData;
     DataRef<computed::StrokeData> StrokeData;
 
-    KRYS_NODISCARD static Ref<SVGRenderStyle> Create() noexcept;
+    KRYS_NODISCARD static Ref<SVGData> Create() noexcept;
 
-    KRYS_NODISCARD Ref<SVGRenderStyle> Copy() const noexcept;
+    KRYS_NODISCARD Ref<SVGData> Copy() const noexcept;
 
-    KRYS_NODISCARD bool operator==(const SVGRenderStyle &) const noexcept;
+    KRYS_NODISCARD bool operator==(const SVGData &) const noexcept;
 
     /// @brief Whether the inherited properties are the same.
-    KRYS_NODISCARD bool InheritedEqual(const SVGRenderStyle &) const noexcept;
+    KRYS_NODISCARD bool InheritedEqual(const SVGData &) const noexcept;
 
     /// @brief Whether the properties that aren't inherited are the same.
-    KRYS_NODISCARD bool NonInheritedEqual(const SVGRenderStyle &) const noexcept;
+    KRYS_NODISCARD bool NonInheritedEqual(const SVGData &) const noexcept;
 
     /// @brief Shares the inherited properties of @p other.
-    void InheritFrom(const SVGRenderStyle &other) noexcept;
+    void InheritFrom(const SVGData &other) noexcept;
 
     /// @brief Shares the properties of @p other that aren't inherited.
-    void CopyNonInheritedFrom(const SVGRenderStyle &other) noexcept;
+    void CopyNonInheritedFrom(const SVGData &other) noexcept;
 
   private:
     struct DefaultTag
@@ -79,12 +79,12 @@ namespace krys::web::css::computed
     };
 
     /// @brief The style new ones share their groups with.
-    KRYS_NODISCARD static const SVGRenderStyle &Default() noexcept;
+    KRYS_NODISCARD static const SVGData &Default() noexcept;
 
-    explicit SVGRenderStyle(DefaultTag) noexcept;
+    explicit SVGData(DefaultTag) noexcept;
 
-    SVGRenderStyle() noexcept;
+    SVGData() noexcept;
 
-    SVGRenderStyle(const SVGRenderStyle &other) noexcept;
+    SVGData(const SVGData &other) noexcept;
   };
 }

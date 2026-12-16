@@ -706,7 +706,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedFlags.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StopData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StrokeData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SurroundData.hpp
@@ -2001,7 +2001,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Cascade/ComputedStyle/Storage/NonInheritedFlags.cpp
   src/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/SVGRenderStyle.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/SVGData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/StopData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/StrokeData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/SurroundData.cpp

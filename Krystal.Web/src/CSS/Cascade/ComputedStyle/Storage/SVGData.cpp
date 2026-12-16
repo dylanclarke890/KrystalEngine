@@ -1,17 +1,17 @@
-﻿#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGData.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/CSS/CSS2/Used/ZIndex.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 
 namespace krys::web::css::computed
 {
-  const SVGRenderStyle &SVGRenderStyle::Default() noexcept
+  const SVGData &SVGData::Default() noexcept
   {
-    static NeverDestroyed<DataRef<SVGRenderStyle>> style {AdoptRef(*new SVGRenderStyle(DefaultTag {}))};
+    static NeverDestroyed<DataRef<SVGData>> style {AdoptRef(*new SVGData(DefaultTag {}))};
     return **style;
   }
 
-  SVGRenderStyle::SVGRenderStyle(DefaultTag) noexcept
+  SVGData::SVGData(DefaultTag) noexcept
       : NonInheritedFlags(NonInheritedFlagsValues {
           .AlignmentBaseline = ToUnderlying(css::computed::InitialAlignmentBaseline()),
           .DominantBaseline = ToUnderlying(css::computed::InitialDominantBaseline()),
@@ -31,7 +31,7 @@ namespace krys::web::css::computed
   {
   }
 
-  SVGRenderStyle::SVGRenderStyle() noexcept
+  SVGData::SVGData() noexcept
       : NonInheritedFlags(NonInheritedFlagsValues {
           .AlignmentBaseline = ToUnderlying(css::computed::InitialAlignmentBaseline()),
           .DominantBaseline = ToUnderlying(css::computed::InitialDominantBaseline()),
@@ -51,7 +51,7 @@ namespace krys::web::css::computed
   {
   }
 
-  SVGRenderStyle::SVGRenderStyle(const SVGRenderStyle &other) noexcept
+  SVGData::SVGData(const SVGData &other) noexcept
       : RefCounted(), NonInheritedFlags(other.NonInheritedFlags), MiscData(other.MiscData),
         InheritedFlags(other.InheritedFlags), LayoutData(other.LayoutData), FillData(other.FillData),
         InheritedResourceData(other.InheritedResourceData), StopData(other.StopData),
@@ -59,17 +59,17 @@ namespace krys::web::css::computed
   {
   }
 
-  Ref<SVGRenderStyle> SVGRenderStyle::Create() noexcept
+  Ref<SVGData> SVGData::Create() noexcept
   {
-    return AdoptRef(*new SVGRenderStyle);
+    return AdoptRef(*new SVGData);
   }
 
-  Ref<SVGRenderStyle> SVGRenderStyle::Copy() const noexcept
+  Ref<SVGData> SVGData::Copy() const noexcept
   {
-    return AdoptRef(*new SVGRenderStyle(*this));
+    return AdoptRef(*new SVGData(*this));
   }
 
-  bool SVGRenderStyle::operator==(const SVGRenderStyle &other) const noexcept
+  bool SVGData::operator==(const SVGData &other) const noexcept
   {
     return NonInheritedFlags == other.NonInheritedFlags && MiscData == other.MiscData
            && InheritedFlags == other.InheritedFlags && LayoutData == other.LayoutData
@@ -77,19 +77,19 @@ namespace krys::web::css::computed
            && StopData == other.StopData && StrokeData == other.StrokeData;
   }
 
-  bool SVGRenderStyle::InheritedEqual(const SVGRenderStyle &other) const noexcept
+  bool SVGData::InheritedEqual(const SVGData &other) const noexcept
   {
     return InheritedFlags == other.InheritedFlags && FillData == other.FillData
            && InheritedResourceData == other.InheritedResourceData && StrokeData == other.StrokeData;
   }
 
-  bool SVGRenderStyle::NonInheritedEqual(const SVGRenderStyle &other) const noexcept
+  bool SVGData::NonInheritedEqual(const SVGData &other) const noexcept
   {
     return NonInheritedFlags == other.NonInheritedFlags && MiscData == other.MiscData
            && LayoutData == other.LayoutData && StopData == other.StopData;
   }
 
-  void SVGRenderStyle::InheritFrom(const SVGRenderStyle &other) noexcept
+  void SVGData::InheritFrom(const SVGData &other) noexcept
   {
     InheritedFlags = other.InheritedFlags;
     FillData = other.FillData;
@@ -97,7 +97,7 @@ namespace krys::web::css::computed
     StrokeData = other.StrokeData;
   }
 
-  void SVGRenderStyle::CopyNonInheritedFrom(const SVGRenderStyle &other) noexcept
+  void SVGData::CopyNonInheritedFrom(const SVGData &other) noexcept
   {
     NonInheritedFlags = other.NonInheritedFlags;
     MiscData = other.MiscData;
