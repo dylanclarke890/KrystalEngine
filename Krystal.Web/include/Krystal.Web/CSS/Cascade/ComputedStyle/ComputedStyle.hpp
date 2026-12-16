@@ -8,7 +8,7 @@ namespace krys::web::css
 
   enum class GridTrackSizingDirection : bool;
 
-  /// @brief A computed style: the generated property accessors and operations on the whole style, plus the
+  /// @brief A computed style: the property accessors and operations on the whole style, plus the
   /// operations the cascade and the style adjuster use on parts of it.
   class ComputedStyle final : public ComputedStyleProperties
   {

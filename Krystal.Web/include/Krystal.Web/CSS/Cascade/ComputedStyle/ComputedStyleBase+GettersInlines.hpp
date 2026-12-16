@@ -409,7 +409,7 @@ namespace krys::web::css
     return _nonInheritedData->SurroundData->BorderTop;
   }
 
-  // MARK: - Properties/descriptors that are not yet generated
+  // MARK: - Other property accessors
 
   inline computed::CursorType ComputedStyleBase::GetCursorType() const noexcept
   {

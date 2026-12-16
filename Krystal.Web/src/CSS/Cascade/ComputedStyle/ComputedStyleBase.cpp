@@ -375,7 +375,7 @@ namespace krys::web::css
     SynchronizeWordSpacingWithFontCascade();
   }
 
-  // MARK: - Properties/descriptors that are not yet generated
+  // MARK: - Other property accessors
 
   const computed::Counters &ComputedStyleBase::GetCounters() const noexcept
   {

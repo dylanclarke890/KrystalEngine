@@ -76,14 +76,10 @@
 
 namespace krys::web::css
 {
-  // FIXME: Support generating properties that have their storage spread out
-
   inline computed::Cursor ComputedStyleProperties::Cursor() const noexcept
   {
     return {_rareInheritedData->CursorImages, static_cast<computed::CursorType>(_inheritedFlags.CursorType)};
   }
-
-  // FIXME: Support writing mode properties.
 
   inline text::TextDirection ComputedStyleProperties::ComputedDirection() const noexcept
   {
@@ -100,8 +96,8 @@ namespace krys::web::css
     return GetWritingMode().ComputedTextOrientation();
   }
 
-  // FIXME: Support properties where the getter returns a different value than the setter checks for equality
-  // or rename these to be used*() and generate the real getters.
+  // FIXME: These return a different value from the one their setters compare: rename them Used*() and add
+  // getters for the stored values.
 
   inline computed::LineWidth ComputedStyleProperties::BorderBottomWidth() const noexcept
   {

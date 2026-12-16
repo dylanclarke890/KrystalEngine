@@ -14,7 +14,7 @@ namespace krys::web::css::computed
   /// @see https://drafts.csswg.org/css-backgrounds-3/#border-shorthands
   struct BorderSide
   {
-    // In the order of their properties, which the generated storage initialises them in.
+    // In the order of their properties, which the storage initialises them in.
     computed::Color Color {computed::Color::GetCurrentColor()};
     uint8 Style : EnumBitWidth<BorderStyle> {ToUnderlying(BorderStyle::None)};
     LineWidth Width {LineWidth::Length {3.0f}};

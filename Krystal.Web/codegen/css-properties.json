@@ -100,8 +100,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ColorOrAuto",
         "color-property": true,
         "specified-type": "css::specified::AccentColor"
@@ -122,8 +120,6 @@
       "animation-type": "discrete",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::BlockStepAlign",
         "specified-type": "css::specified::BlockStepAlign"
       }
@@ -132,8 +128,6 @@
       "animation-type": "discrete",
       "initial": "margin-box",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::BlockStepInsert",
         "specified-type": "css::specified::BlockStepInsert"
       }
@@ -142,8 +136,6 @@
       "animation-type": "discrete",
       "initial": "up",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::BlockStepRound",
         "specified-type": "css::specified::BlockStepRound"
       }
@@ -152,8 +144,6 @@
       "animation-type": "by computed value",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BlockStepSize",
         "specified-type": "css::specified::BlockStepSize"
       }
@@ -164,8 +154,6 @@
       "initial": "auto",
       "codegen-properties": {
         "color-property": true,
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ColorOrAuto",
         "style-extractor-custom": true,
         "specified-type": "css::specified::CaretColor"
@@ -182,14 +170,7 @@
         "style-builder-custom": "All",
         "style-extractor-custom": true,
         "inherited-fast-path": true,
-        "computed-style-initial-custom": true,
-        "computed-style-getter-custom": true,
-        "computed-style-getter-exported": true,
-        "computed-style-getter-inline": false,
-        "computed-style-has-explicitly-set-storage-path": ["_inheritedFlags"],
-        "computed-style-has-explicitly-set-storage-container": "struct",
-        "computed-style-storage-path": ["_inheritedData"],
-        "computed-style-storage-kind": "reference",
+        "computed-style-has-explicitly-set": true,
         "computed-style-type": "Colour",
         "specified-type": "css::specified::Color"
       }
@@ -199,8 +180,6 @@
       "initial": "auto",
       "codegen-properties": {
         "computed-style-name-for-methods": "OverflowContinue",
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::OverflowContinue",
         "specified-type": "css::specified::OverflowContinue"
       }
@@ -213,17 +192,8 @@
         "affected-by-all": false,
         "style-builder-custom": "Value",
         "style-extractor-custom": true,
-        "computed-style-has-explicitly-set-storage-path": [
-          "_nonInheritedData",
-          "MiscData"
-        ],
+        "computed-style-has-explicitly-set": true,
         "computed-style-getter": "ComputedDirection",
-        "computed-style-getter-custom": true,
-        "computed-style-setter-custom": true,
-        "computed-style-setter-returns-if-changed": true,
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "text::TextDirection",
         "high-priority": true,
         "specified-type": "css::specified::Direction"
@@ -235,12 +205,6 @@
       "codegen-properties": {
         "animation-wrapper-requires-non-normalized-discrete-interpolation": true,
         "high-priority": true,
-        "computed-style-getter-constexpr": true,
-        "computed-style-setter-custom": true,
-        "computed-style-storage-name": "EffectiveDisplay",
-        "computed-style-storage-path": ["_nonInheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::Display",
         "specified-type": "css::specified::Display"
       }
@@ -250,8 +214,6 @@
       "initial": "fixed",
       "codegen-properties": {
         "specified-type": "css::specified::FieldSizing",
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::FieldSizing"
       }
     },
@@ -263,13 +225,6 @@
       "codegen-properties": {
         "style-builder-custom": "All",
         "high-priority": true,
-        "skip-computed-style-initial": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
         "computed-style-type": "css::computed::FontFamily",
         "specified-type": "css::specified::FontFamily"
       }
@@ -285,14 +240,7 @@
         "style-builder-custom": "All",
         "style-extractor-custom": true,
         "high-priority": true,
-        "skip-computed-style-initial": true,
         "computed-style-getter": "SpecifiedFontSize",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
         "computed-style-type": "float",
         "specified-type": "css::specified::FontSize"
       }
@@ -305,13 +253,6 @@
         "font-property": true,
         "high-priority": true,
         "separator": " ",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::FontSizeAdjust",
         "specified-type": "css::specified::FontSizeAdjust",
         "parser-function-allows-number-or-integer-input": true,
@@ -325,13 +266,6 @@
       "codegen-properties": {
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::FontStyle",
         "specified-type": "css::specified::FontStyle"
       }
@@ -344,13 +278,6 @@
         "font-description-name-for-methods": "Weight",
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::FontWeight",
         "specified-type": "css::specified::FontWeight",
         "parser-function-allows-number-or-integer-input": true
@@ -364,13 +291,6 @@
         "font-description-name-for-methods": "Width",
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::FontWidth",
         "specified-type": "css::specified::FontWidth"
       }
@@ -388,9 +308,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::TextBoxEdge",
         "specified-type": "css::specified::TextBoxEdge"
       }
@@ -399,8 +316,6 @@
       "animation-type": "discrete",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TextBoxTrim",
         "specified-type": "css::specified::TextBoxTrim"
       }
@@ -413,13 +328,6 @@
         "font-description-name-for-methods": "TextRenderingMode",
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "web::TextRenderingMode",
         "specified-type": "css::specified::TextRendering"
       }
@@ -432,13 +340,6 @@
         "font-description-name-for-methods": "FeatureSettings",
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::FontFeatureSettings",
         "specified-type": "css::specified::FontFeatureSettings"
       }
@@ -451,13 +352,6 @@
         "font-description-name-for-methods": "VariationSettings",
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::FontVariationSettings",
         "specified-type": "css::specified::FontVariationSettings"
       }
@@ -470,13 +364,6 @@
         "font-description-name-for-methods": "Kerning",
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "web::Kerning",
         "specified-type": "css::specified::FontKerning"
       }
@@ -489,13 +376,6 @@
       "codegen-properties": {
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::FontPalette",
         "specified-type": "css::specified::FontPalette"
       }
@@ -508,14 +388,6 @@
         "font-description-name-for-methods": "VariantLigatures",
         "font-property": true,
         "high-priority": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::FontVariantLigatures",
         "specified-type": "css::specified::FontVariantLigatures"
       }
@@ -528,13 +400,6 @@
         "font-description-name-for-methods": "VariantPosition",
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "web::FontVariantPosition",
         "specified-type": "css::specified::FontVariantPosition"
       }
@@ -547,13 +412,6 @@
         "font-description-name-for-methods": "VariantCaps",
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "web::FontVariantCaps",
         "specified-type": "css::specified::FontVariantCaps"
       }
@@ -566,14 +424,6 @@
         "font-description-name-for-methods": "VariantNumeric",
         "font-property": true,
         "high-priority": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::FontVariantNumeric",
         "specified-type": "css::specified::FontVariantNumeric"
       }
@@ -586,13 +436,6 @@
         "font-description-name-for-methods": "VariantAlternates",
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::FontVariantAlternates",
         "specified-type": "css::specified::FontVariantAlternates"
       }
@@ -605,14 +448,6 @@
         "font-description-name-for-methods": "VariantEastAsian",
         "font-property": true,
         "high-priority": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::FontVariantEastAsian",
         "specified-type": "css::specified::FontVariantEastAsian"
       }
@@ -625,13 +460,6 @@
         "font-description-name-for-methods": "VariantEmoji",
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "web::FontVariantEmoji",
         "specified-type": "css::specified::FontVariantEmoji"
       }
@@ -654,13 +482,6 @@
       "codegen-properties": {
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "web::FontSynthesisLonghandValue",
         "specified-type": "css::specified::FontSynthesisWeight"
       }
@@ -672,13 +493,6 @@
       "codegen-properties": {
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "web::FontSynthesisLonghandValue",
         "specified-type": "css::specified::FontSynthesisStyle"
       }
@@ -690,13 +504,6 @@
       "codegen-properties": {
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "web::FontSynthesisLonghandValue",
         "specified-type": "css::specified::FontSynthesisSmallCaps"
       }
@@ -709,13 +516,6 @@
         "font-description-name-for-methods": "OpticalSizing",
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "web::FontOpticalSizing",
         "specified-type": "css::specified::FontOpticalSizing"
       }
@@ -773,13 +573,6 @@
         "font-description-name-for-methods": "SpecifiedLocale",
         "font-property": true,
         "high-priority": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::ContentLanguage",
         "specified-type": "css::specified::ContentLanguage"
       }
@@ -791,12 +584,6 @@
       "codegen-properties": {
         "style-builder-custom": "Value",
         "computed-style-getter": "ComputedTextOrientation",
-        "computed-style-getter-custom": true,
-        "computed-style-setter-custom": true,
-        "computed-style-setter-returns-if-changed": true,
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "web::TextOrientation",
         "high-priority": true,
         "specified-type": "css::specified::TextOrientation"
@@ -811,14 +598,6 @@
         "font-property": true,
         "high-priority": true,
         "sink-priority": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::TextSpacingTrim",
         "specified-type": "css::specified::TextSpacingTrim",
         "specified-type-comment": "Current spec grammar is 'space-all | normal | space-first | trim-start | trim-both | trim-all | auto'"
@@ -833,14 +612,6 @@
         "font-property": true,
         "high-priority": true,
         "sink-priority": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_inheritedData",
-          "FontData",
-          "FontCascade"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::TextAutospace",
         "specified-type": "css::specified::TextAutospace",
         "specified-type-comment": "Current spec grammar is 'normal | auto | no-autospace | [ [ ideograph-alpha || ideograph-numeric || punctuation ] || [ insert | replace ] ]'"
@@ -853,17 +624,8 @@
       "codegen-properties": {
         "style-builder-custom": "Value",
         "style-extractor-custom": true,
-        "computed-style-has-explicitly-set-storage-path": [
-          "_nonInheritedData",
-          "MiscData"
-        ],
+        "computed-style-has-explicitly-set": true,
         "computed-style-getter": "ComputedWritingMode",
-        "computed-style-getter-custom": true,
-        "computed-style-setter-custom": true,
-        "computed-style-setter-returns-if-changed": true,
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "web::StyleWritingMode",
         "top-priority": true,
         "top-priority-reason": "This is top priority because vi/vb units (depending on writing-mode) may be used by other properties",
@@ -876,11 +638,6 @@
       "codegen-properties": {
         "style-builder-custom": "All",
         "high-priority": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-setter-custom": true,
-        "computed-style-setter-returns-if-changed": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Zoom",
         "specified-type": "css::specified::Zoom",
         "parser-function-allows-number-or-integer-input": true
@@ -894,8 +651,6 @@
       "codegen-properties": {
         "top-priority": true,
         "top-priority-reason": "This is a top priority property to ensure that its value can be checked when determining a smart default font size', (<https://trac.webkit.org/browser/trunk/Source/WebCore/ChangeLog?rev=172861>).",
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::RubyPosition",
         "specified-type": "css::specified::RubyPosition",
         "specified-type-comment": "Current spec grammar is '[ alternate || [ over | under ] ] | inter-character'"
@@ -905,9 +660,6 @@
       "animation-type": "discrete",
       "initial": "baseline",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "NonInheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::AlignmentBaseline",
         "specified-type": "css::specified::AlignmentBaseline"
       }
@@ -943,12 +695,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "krys::CompositeOperation",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Animations"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleAnimationComposition, 0>>"
       }
@@ -959,12 +705,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::SingleAnimationDelay",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Animations"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleAnimationDelay, 0>>"
       }
@@ -975,12 +715,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::AnimationDirection",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Animations"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleAnimationDirection, 0>>"
       }
@@ -991,12 +725,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::SingleAnimationDuration",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Animations"
-        ],
         "style-extractor-custom": true,
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleAnimationDuration, 0>>"
@@ -1008,12 +736,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::AnimationFillMode",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Animations"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleAnimationFillMode, 0>>"
       }
@@ -1024,12 +746,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::SingleAnimationIterationCount",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Animations"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleAnimationIterationCount, 0>>",
         "parser-function-allows-number-or-integer-input": true
@@ -1041,12 +757,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::SingleAnimationName",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Animations"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleAnimationName, 0>>"
       }
@@ -1057,12 +767,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::AnimationPlayState",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Animations"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleAnimationPlayState, 0>>"
       }
@@ -1081,12 +785,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::SingleAnimationRangeStart",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Animations"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleAnimationRangeStart, 0>>"
       }
@@ -1097,12 +795,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::SingleAnimationRangeEnd",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Animations"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleAnimationRangeEnd, 0>>"
       }
@@ -1113,12 +805,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::SingleAnimationTimeline",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Animations"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleAnimationTimeline, 0>>"
       }
@@ -1129,12 +815,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::EasingFunction",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Animations"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::EasingFunction, 0>>"
       }
@@ -1161,12 +841,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::FillAttachment",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "BackgroundData",
-          "Background"
-        ],
         "disables-native-appearance": true,
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::BackgroundAttachment, 0>>"
@@ -1178,12 +852,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "krys::BlendMode",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "BackgroundData",
-          "Background"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::MixBlendMode, 0>>"
       }
@@ -1195,12 +863,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "BackgroundData",
-          "Background"
-        ],
         "separator": ",",
         "disables-native-appearance": true,
         "specified-type": "CommaSeparated<SmallList<css::specified::BackgroundClip, 0>>"
@@ -1213,8 +875,6 @@
         "accepts-quirky-color": true,
         "color-property": true,
         "disables-native-appearance": true,
-        "computed-style-storage-path": ["_nonInheritedData", "BackgroundData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Color",
         "specified-type": "css::specified::Color"
       }
@@ -1227,12 +887,6 @@
         "animation-wrapper-comment": "Explicitly set to CoordinatedValueListPropertyWrapper to override 'discrete' animation-type.",
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::ImageOrNone",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "BackgroundData",
-          "Background"
-        ],
         "disables-native-appearance": true,
         "medium-priority": true,
         "separator": ",",
@@ -1246,12 +900,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "BackgroundData",
-          "Background"
-        ],
         "disables-native-appearance": true,
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::BackgroundOrigin, 0>>"
@@ -1272,12 +920,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::PositionX",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "BackgroundData",
-          "Background"
-        ],
         "disables-native-appearance": true,
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::PositionX, 0>>"
@@ -1289,12 +931,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::PositionY",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "BackgroundData",
-          "Background"
-        ],
         "disables-native-appearance": true,
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::PositionY, 0>>"
@@ -1306,12 +942,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::RepeatStyle",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "BackgroundData",
-          "Background"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::RepeatStyle, 0>>"
       }
@@ -1322,12 +952,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::BackgroundSize",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "BackgroundData",
-          "Background"
-        ],
         "disables-native-appearance": true,
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::BackgroundSize, 0>>"
@@ -1337,8 +961,6 @@
       "animation-type": "by computed value",
       "initial": "0px",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "MiscData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BaselineShift",
         "specified-type": "css::specified::BaselineShift"
       }
@@ -1348,8 +970,6 @@
       "inherited": true,
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BlockEllipsis",
         "specified-type": "css::specified::BlockEllipsis"
       }
@@ -1542,14 +1162,6 @@
         "accepts-quirky-color": true,
         "color-property": true,
         "disables-native-appearance": true,
-        "computed-style-storage-name": "Color",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderBottom"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Color",
         "specified-type": "css::specified::Color"
       }
@@ -1563,17 +1175,7 @@
           "resolver": "bottom-left"
         },
         "disables-native-appearance": true,
-        "computed-style-has-explicitly-set-storage-path": [
-          "_nonInheritedData",
-          "SurroundData"
-        ],
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderRadii"
-        ],
-        "computed-style-storage-container": "physical-group",
-        "computed-style-storage-kind": "reference",
+        "computed-style-has-explicitly-set": true,
         "computed-style-type": "css::computed::BorderRadiusValue",
         "specified-type": "css::specified::BorderCornerRadius"
       }
@@ -1587,17 +1189,7 @@
           "resolver": "bottom-right"
         },
         "disables-native-appearance": true,
-        "computed-style-has-explicitly-set-storage-path": [
-          "_nonInheritedData",
-          "SurroundData"
-        ],
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderRadii"
-        ],
-        "computed-style-storage-container": "physical-group",
-        "computed-style-storage-kind": "reference",
+        "computed-style-has-explicitly-set": true,
         "computed-style-type": "css::computed::BorderRadiusValue",
         "specified-type": "css::specified::BorderCornerRadius"
       }
@@ -1611,14 +1203,6 @@
           "resolver": "bottom"
         },
         "disables-native-appearance": true,
-        "computed-style-storage-name": "Style",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderBottom"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::BorderStyle",
         "specified-type": "css::specified::BorderStyle"
       }
@@ -1633,16 +1217,6 @@
         },
         "accepts-quirky-length": true,
         "disables-native-appearance": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-getter-custom": true,
-        "computed-style-storage-name": "Width",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderBottom"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::LineWidth",
         "specified-type": "css::specified::LineWidth"
       }
@@ -1652,9 +1226,6 @@
       "inherited": true,
       "initial": "separate",
       "codegen-properties": {
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::BorderCollapse",
         "specified-type": "css::specified::BorderCollapse"
       }
@@ -1714,15 +1285,6 @@
       "initial": "0",
       "codegen-properties": {
         "disables-native-appearance": true,
-        "computed-style-storage-name": "Outset",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderImage",
-          "BorderImage"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BorderImageOutset",
         "specified-type": "css::specified::BorderImageOutset",
         "parser-function-allows-number-or-integer-input": true
@@ -1733,15 +1295,6 @@
       "initial": "stretch",
       "codegen-properties": {
         "disables-native-appearance": true,
-        "computed-style-storage-name": "Repeat",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderImage",
-          "BorderImage"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BorderImageRepeat",
         "specified-type": "css::specified::BorderImageRepeat"
       }
@@ -1751,15 +1304,6 @@
       "initial": "100%",
       "codegen-properties": {
         "disables-native-appearance": true,
-        "computed-style-storage-name": "Slice",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderImage",
-          "BorderImage"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BorderImageSlice",
         "specified-type": "css::specified::BorderImageSlice",
         "parser-function-allows-number-or-integer-input": true
@@ -1771,15 +1315,6 @@
       "initial": "none",
       "codegen-properties": {
         "disables-native-appearance": true,
-        "computed-style-storage-name": "Source",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderImage",
-          "BorderImage"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BorderImageSource",
         "specified-type": "css::specified::BorderImageSource"
       }
@@ -1790,15 +1325,6 @@
       "codegen-properties": {
         "style-extractor-custom": true,
         "disables-native-appearance": true,
-        "computed-style-storage-name": "Width",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderImage",
-          "BorderImage"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BorderImageWidth",
         "specified-type": "css::specified::BorderImageWidth",
         "parser-function-allows-number-or-integer-input": true
@@ -1956,14 +1482,6 @@
         "accepts-quirky-color": true,
         "color-property": true,
         "disables-native-appearance": true,
-        "computed-style-storage-name": "Color",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderLeft"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Color",
         "specified-type": "css::specified::Color"
       }
@@ -1977,14 +1495,6 @@
           "resolver": "left"
         },
         "disables-native-appearance": true,
-        "computed-style-storage-name": "Style",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderLeft"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::BorderStyle",
         "specified-type": "css::specified::BorderStyle"
       }
@@ -1999,16 +1509,6 @@
         },
         "accepts-quirky-length": true,
         "disables-native-appearance": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-getter-custom": true,
-        "computed-style-storage-name": "Width",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderLeft"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::LineWidth",
         "specified-type": "css::specified::LineWidth"
       }
@@ -2045,14 +1545,6 @@
         "accepts-quirky-color": true,
         "color-property": true,
         "disables-native-appearance": true,
-        "computed-style-storage-name": "Color",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderRight"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Color",
         "specified-type": "css::specified::Color"
       }
@@ -2066,14 +1558,6 @@
           "resolver": "right"
         },
         "disables-native-appearance": true,
-        "computed-style-storage-name": "Style",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderRight"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::BorderStyle",
         "specified-type": "css::specified::BorderStyle"
       }
@@ -2088,16 +1572,6 @@
         },
         "accepts-quirky-length": true,
         "disables-native-appearance": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-getter-custom": true,
-        "computed-style-storage-name": "Width",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderRight"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::LineWidth",
         "specified-type": "css::specified::LineWidth"
       }
@@ -2108,9 +1582,6 @@
       "initial": "0px",
       "codegen-properties": {
         "accepts-quirky-length": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_inheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BorderSpacing",
         "specified-type": "css::specified::BorderSpacing"
       }
@@ -2173,14 +1644,6 @@
         "accepts-quirky-color": true,
         "color-property": true,
         "disables-native-appearance": true,
-        "computed-style-storage-name": "Color",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderTop"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Color",
         "specified-type": "css::specified::Color"
       }
@@ -2194,17 +1657,7 @@
           "resolver": "top-left"
         },
         "disables-native-appearance": true,
-        "computed-style-has-explicitly-set-storage-path": [
-          "_nonInheritedData",
-          "SurroundData"
-        ],
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderRadii"
-        ],
-        "computed-style-storage-container": "physical-group",
-        "computed-style-storage-kind": "reference",
+        "computed-style-has-explicitly-set": true,
         "computed-style-type": "css::computed::BorderRadiusValue",
         "specified-type": "css::specified::BorderCornerRadius"
       }
@@ -2218,17 +1671,7 @@
           "resolver": "top-right"
         },
         "disables-native-appearance": true,
-        "computed-style-has-explicitly-set-storage-path": [
-          "_nonInheritedData",
-          "SurroundData"
-        ],
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderRadii"
-        ],
-        "computed-style-storage-container": "physical-group",
-        "computed-style-storage-kind": "reference",
+        "computed-style-has-explicitly-set": true,
         "computed-style-type": "css::computed::BorderRadiusValue",
         "specified-type": "css::specified::BorderCornerRadius"
       }
@@ -2242,14 +1685,6 @@
           "resolver": "top"
         },
         "disables-native-appearance": true,
-        "computed-style-storage-name": "Style",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderTop"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::BorderStyle",
         "specified-type": "css::specified::BorderStyle"
       }
@@ -2264,16 +1699,6 @@
         },
         "accepts-quirky-length": true,
         "disables-native-appearance": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-getter-custom": true,
-        "computed-style-storage-name": "Width",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "BorderTop"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::LineWidth",
         "specified-type": "css::specified::LineWidth"
       }
@@ -2300,13 +1725,6 @@
         },
         "accepts-quirky-length": true,
         "style-extractor-custom": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "Inset"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::InsetEdge",
         "specified-type": "css::specified::InsetEdge"
       }
@@ -2315,8 +1733,6 @@
       "animation-type": "see prose",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::BoxShadow",
         "specified-type": "css::specified::BoxShadow"
       }
@@ -2325,8 +1741,6 @@
       "animation-type": "discrete",
       "initial": "content-box",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "BoxData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::BoxSizing",
         "specified-type": "css::specified::BoxSizing"
       }
@@ -2335,8 +1749,6 @@
       "animation-type": "discrete",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::BreakBetween",
         "specified-type": "css::specified::BreakBetween"
       }
@@ -2345,8 +1757,6 @@
       "animation-type": "discrete",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::BreakBetween",
         "specified-type": "css::specified::BreakBetween"
       }
@@ -2355,8 +1765,6 @@
       "animation-type": "discrete",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::BreakInside",
         "specified-type": "css::specified::BreakInside"
       }
@@ -2366,9 +1774,6 @@
       "inherited": true,
       "initial": "top",
       "codegen-properties": {
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::CaptionSide",
         "specified-type": "css::specified::CaptionSide"
       }
@@ -2377,9 +1782,6 @@
       "animation-type": "discrete",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::Clear",
         "specified-type": "css::specified::Clear"
       }
@@ -2389,8 +1791,6 @@
       "initial": "auto",
       "codegen-properties": {
         "accepts-quirky-length": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Clip",
         "specified-type": "css::specified::Clip"
       }
@@ -2399,8 +1799,6 @@
       "animation-type": "see prose",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ClipPath",
         "specified-type": "css::specified::ClipPath"
       }
@@ -2410,9 +1808,6 @@
       "inherited": true,
       "initial": "nonzero",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "InheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "WindRule",
         "specified-type": "css::specified::ClipRule"
       }
@@ -2422,9 +1817,6 @@
       "inherited": true,
       "initial": "sRGB",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "InheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::ColorInterpolation",
         "specified-type": "css::specified::ColorInterpolation"
       }
@@ -2434,9 +1826,6 @@
       "inherited": true,
       "initial": "linearRGB",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "InheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::ColorInterpolation",
         "specified-type": "css::specified::ColorInterpolation"
       }
@@ -2446,8 +1835,6 @@
       "initial": "normal",
       "codegen-properties": {
         "style-extractor-custom": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Content",
         "separator": " ",
         "specified-type": "css::specified::Content",
@@ -2477,14 +1864,6 @@
           "resolver": "top-left"
         },
         "disables-native-appearance": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "CornerShapes"
-        ],
-        "computed-style-storage-container": "physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::CornerShapeValue",
         "specified-type": "css::specified::CornerShapeValue"
       }
@@ -2498,14 +1877,6 @@
           "resolver": "top-right"
         },
         "disables-native-appearance": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "CornerShapes"
-        ],
-        "computed-style-storage-container": "physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::CornerShapeValue",
         "specified-type": "css::specified::CornerShapeValue"
       }
@@ -2519,14 +1890,6 @@
           "resolver": "bottom-left"
         },
         "disables-native-appearance": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "CornerShapes"
-        ],
-        "computed-style-storage-container": "physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::CornerShapeValue",
         "specified-type": "css::specified::CornerShapeValue"
       }
@@ -2540,14 +1903,6 @@
           "resolver": "bottom-right"
         },
         "disables-native-appearance": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "CornerShapes"
-        ],
-        "computed-style-storage-container": "physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::CornerShapeValue",
         "specified-type": "css::specified::CornerShapeValue"
       }
@@ -2615,15 +1970,6 @@
         ],
         "style-builder-custom": "All",
         "style-extractor-custom": true,
-        "skip-computed-style-getter": true,
-        "skip-computed-style-setter": true,
-        "skip-computed-style-initial": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "Counters"
-        ],
         "specified-type": "css::specified::CounterIncrement"
       }
     },
@@ -2638,15 +1984,6 @@
         ],
         "style-builder-custom": "All",
         "style-extractor-custom": true,
-        "skip-computed-style-getter": true,
-        "skip-computed-style-setter": true,
-        "skip-computed-style-initial": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "Counters"
-        ],
         "specified-type": "css::specified::CounterReset",
         "specified-type-comment": "Current spec grammar is '[ <counter-name> <integer>? | <reversed-counter-name> <integer>? ]+ | none'"
       }
@@ -2662,15 +1999,6 @@
         ],
         "style-builder-custom": "All",
         "style-extractor-custom": true,
-        "skip-computed-style-getter": true,
-        "skip-computed-style-setter": true,
-        "skip-computed-style-initial": true,
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "Counters"
-        ],
         "specified-type": "css::specified::CounterSet"
       }
     },
@@ -2679,11 +2007,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-changed-for-animation-custom": true,
-        "computed-style-getter-custom": true,
-        "computed-style-setter-custom": true,
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-path": ["_inheritedFlags"],
         "computed-style-type": "css::computed::Cursor",
         "specified-type": "css::specified::Cursor"
       }
@@ -2692,8 +2015,6 @@
       "animation-type": "by computed value",
       "initial": "0px",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "LayoutData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::SVGCenterCoordinateComponent",
         "specified-type": "css::specified::SVGCenterCoordinateComponent"
       }
@@ -2702,8 +2023,6 @@
       "animation-type": "by computed value",
       "initial": "0px",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "LayoutData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::SVGCenterCoordinateComponent",
         "specified-type": "css::specified::SVGCenterCoordinateComponent"
       }
@@ -2712,8 +2031,6 @@
       "animation-type": "by computed value",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "LayoutData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::SVGPathData",
         "specified-type": "css::specified::SVGPathData"
       }
@@ -2722,9 +2039,6 @@
       "animation-type": "discrete",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "NonInheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::DominantBaseline",
         "specified-type": "css::specified::DominantBaseline"
       }
@@ -2734,8 +2048,6 @@
       "inherited": true,
       "initial": "no-limit",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::DynamicRangeLimit",
         "specified-type": "css::specified::DynamicRangeLimit"
       }
@@ -2745,9 +2057,6 @@
       "inherited": true,
       "initial": "show",
       "codegen-properties": {
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::EmptyCells",
         "specified-type": "css::specified::EmptyCells"
       }
@@ -2763,8 +2072,6 @@
           "&ComputedStyle::Fill",
           "&ComputedStyle::SetFill"
         ],
-        "computed-style-storage-path": ["_svgStyle", "FillData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::SVGPaint",
         "color-property": true,
         "specified-type": "css::specified::SVGPaint",
@@ -2777,9 +2084,6 @@
       "inherited": true,
       "initial": "1",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_svgStyle", "FillData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Opacity",
         "specified-type": "css::specified::Opacity",
         "parser-function-allows-number-or-integer-input": true
@@ -2790,9 +2094,6 @@
       "inherited": true,
       "initial": "nonzero",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "InheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "WindRule",
         "specified-type": "css::specified::FillRule"
       }
@@ -2803,10 +2104,6 @@
       "codegen-properties": {
         "computed-style-name-for-methods": "Floating",
         "style-extractor-custom": true,
-        "computed-style-storage-name": "Floating",
-        "computed-style-storage-path": ["_nonInheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::Float",
         "specified-type": "css::specified::Float"
       }
@@ -2816,8 +2113,6 @@
       "initial": "black",
       "codegen-properties": {
         "color-property": true,
-        "computed-style-storage-path": ["_svgStyle", "MiscData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Color",
         "specified-type": "css::specified::Color"
       }
@@ -2826,9 +2121,6 @@
       "animation-type": "by computed value",
       "initial": "1",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_svgStyle", "MiscData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Opacity",
         "specified-type": "css::specified::Opacity",
         "parser-function-allows-number-or-integer-input": true
@@ -2846,8 +2138,6 @@
       "inherited": true,
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "raw",
         "computed-style-type": "css::computed::HangingPunctuation",
         "specified-type": "css::specified::HangingPunctuation"
       }
@@ -2861,8 +2151,6 @@
           "resolver": "vertical"
         },
         "accepts-quirky-length": true,
-        "computed-style-storage-path": ["_nonInheritedData", "BoxData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::PreferredSize",
         "style-extractor-custom": true,
         "specified-type": "css::specified::PreferredSize"
@@ -2873,8 +2161,6 @@
       "inherited": true,
       "initial": "from-image",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::ImageOrientation",
         "specified-type": "css::specified::ImageOrientation",
         "specified-type-comment": "Current spec grammar is 'from-image | none | [ <angle> || flip ]'"
@@ -2885,8 +2171,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::ImageRendering",
         "specified-type": "css::specified::ImageRendering"
       }
@@ -2908,8 +2192,6 @@
       "animation-type-comment": "Current spec animation type is 'by computed value'",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::InputSecurity",
         "specified-type": "css::specified::InputSecurity"
       }
@@ -2980,8 +2262,6 @@
       "animation-type": "by computed value",
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::FitTolerance",
         "specified-type": "css::specified::FitTolerance"
       }
@@ -2996,13 +2276,6 @@
         },
         "accepts-quirky-length": true,
         "style-extractor-custom": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "Inset"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::InsetEdge",
         "specified-type": "css::specified::InsetEdge"
       }
@@ -3021,9 +2294,6 @@
         "high-priority": true,
         "sink-priority": true,
         "computed-style-getter": "ComputedLetterSpacing",
-        "computed-style-storage-name": "LetterSpacing",
-        "computed-style-storage-path": ["_inheritedData", "FontData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::LetterSpacing",
         "specified-type": "css::specified::LetterSpacing"
       }
@@ -3033,8 +2303,6 @@
       "initial": "white",
       "codegen-properties": {
         "color-property": true,
-        "computed-style-storage-path": ["_svgStyle", "MiscData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Color",
         "specified-type": "css::specified::Color"
       }
@@ -3044,9 +2312,6 @@
       "inherited": true,
       "initial": "leading",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::LineFitEdge",
         "specified-type": "css::specified::LineFitEdge"
       }
@@ -3057,8 +2322,6 @@
       "initial": "normal",
       "codegen-properties": {
         "style-extractor-custom": true,
-        "computed-style-storage-path": ["_inheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::LineHeight",
         "specified-type": "css::specified::LineHeight",
         "parser-function-allows-number-or-integer-input": true
@@ -3081,8 +2344,6 @@
       "inherited": true,
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ImageOrNone",
         "specified-type": "css::specified::ImageOrNone"
       }
@@ -3092,9 +2353,6 @@
       "inherited": true,
       "initial": "outside",
       "codegen-properties": {
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::ListStylePosition",
         "specified-type": "css::specified::ListStylePosition"
       }
@@ -3104,8 +2362,6 @@
       "inherited": true,
       "initial": "disc",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ListStyleType",
         "specified-type": "css::specified::ListStyleType"
       }
@@ -3162,13 +2418,6 @@
         },
         "accepts-quirky-length": true,
         "style-extractor-custom": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "Margin"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::MarginEdge",
         "specified-type": "css::specified::MarginEdge"
       }
@@ -3213,13 +2462,6 @@
         },
         "accepts-quirky-length": true,
         "style-extractor-custom": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "Margin"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::MarginEdge",
         "specified-type": "css::specified::MarginEdge"
       }
@@ -3234,13 +2476,6 @@
         },
         "accepts-quirky-length": true,
         "style-extractor-custom": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "Margin"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::MarginEdge",
         "specified-type": "css::specified::MarginEdge"
       }
@@ -3255,13 +2490,6 @@
         },
         "accepts-quirky-length": true,
         "style-extractor-custom": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "Margin"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::MarginEdge",
         "specified-type": "css::specified::MarginEdge"
       }
@@ -3270,8 +2498,6 @@
       "animation-type": "discrete",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "raw",
         "computed-style-type": "css::computed::MarginTrim",
         "specified-type": "css::specified::MarginTrim"
       }
@@ -3288,8 +2514,6 @@
       "inherited": true,
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "InheritedResourceData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::SVGMarkerResource",
         "specified-type": "css::specified::SVGMarkerResource"
       }
@@ -3299,8 +2523,6 @@
       "inherited": true,
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "InheritedResourceData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::SVGMarkerResource",
         "specified-type": "css::specified::SVGMarkerResource"
       }
@@ -3310,8 +2532,6 @@
       "inherited": true,
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "InheritedResourceData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::SVGMarkerResource",
         "specified-type": "css::specified::SVGMarkerResource"
       }
@@ -3353,15 +2573,6 @@
       "animation-type": "by computed value",
       "initial": "0",
       "codegen-properties": {
-        "computed-style-storage-name": "Outset",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "MaskBorder",
-          "MaskBorder"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::MaskBorderOutset",
         "specified-type": "css::specified::MaskBorderOutset",
         "parser-function-allows-number-or-integer-input": true
@@ -3371,15 +2582,6 @@
       "animation-type": "discrete",
       "initial": "stretch",
       "codegen-properties": {
-        "computed-style-storage-name": "Repeat",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "MaskBorder",
-          "MaskBorder"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::MaskBorderRepeat",
         "specified-type": "css::specified::MaskBorderRepeat"
       }
@@ -3388,15 +2590,6 @@
       "animation-type": "by computed value",
       "initial": "0",
       "codegen-properties": {
-        "computed-style-storage-name": "Slice",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "MaskBorder",
-          "MaskBorder"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::MaskBorderSlice",
         "specified-type": "css::specified::MaskBorderSlice",
         "parser-function-allows-number-or-integer-input": true
@@ -3407,15 +2600,6 @@
       "animation-type-comment": "Current spec animation type is 'discrete'",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-name": "Source",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "MaskBorder",
-          "MaskBorder"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::MaskBorderSource",
         "specified-type": "css::specified::MaskBorderSource"
       }
@@ -3424,15 +2608,6 @@
       "animation-type": "by computed value",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-name": "Width",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "MaskBorder",
-          "MaskBorder"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::MaskBorderWidth",
         "specified-type": "css::specified::MaskBorderWidth",
         "parser-function-allows-number-or-integer-input": true
@@ -3444,8 +2619,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::MaskClip, 0>>"
       }
@@ -3456,8 +2629,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::MaskComposite",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::MaskComposite, 0>>"
       }
@@ -3468,8 +2639,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::ImageOrNone",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "medium-priority": true,
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::ImageOrNone, 0>>"
@@ -3481,8 +2650,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::MaskMode",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::MaskMode, 0>>"
       }
@@ -3493,8 +2660,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::MaskOrigin, 0>>"
       }
@@ -3512,8 +2677,6 @@
         "internal-only": true,
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::PositionX",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::PositionX, 0>>"
       }
@@ -3525,8 +2688,6 @@
         "internal-only": true,
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::PositionY",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::PositionY, 0>>"
       }
@@ -3537,8 +2698,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::RepeatStyle",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::RepeatStyle, 0>>"
       }
@@ -3549,8 +2708,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::BackgroundSize",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::MaskSize, 0>>"
       }
@@ -3559,9 +2716,6 @@
       "animation-type": "discrete",
       "initial": "luminance",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "NonInheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::MaskType",
         "specified-type": "css::specified::MaskType"
       }
@@ -3573,9 +2727,6 @@
       "codegen-properties": {
         "top-priority": true,
         "top-priority-reason": "This is top priority since it affects 'font-size', which is 'high-priority'",
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::MathDepth",
         "specified-type": "css::specified::MathDepth",
         "parser-function-allows-number-or-integer-input": true
@@ -3586,8 +2737,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::MathShift",
         "specified-type": "css::specified::MathShift"
       }
@@ -3597,8 +2746,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::MathStyle",
         "specified-type": "css::specified::MathStyle"
       }
@@ -3624,8 +2771,6 @@
           "resolver": "vertical"
         },
         "accepts-quirky-length": true,
-        "computed-style-storage-path": ["_nonInheritedData", "BoxData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::MaximumSize",
         "specified-type": "css::specified::MaximumSize"
       }
@@ -3647,9 +2792,6 @@
       "animation-type-comment": "Current spec animation type is 'by computed value'",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::MaxLines",
         "specified-type": "css::specified::MaxLines",
         "parser-function-allows-number-or-integer-input": true
@@ -3664,8 +2806,6 @@
           "resolver": "horizontal"
         },
         "accepts-quirky-length": true,
-        "computed-style-storage-path": ["_nonInheritedData", "BoxData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::MaximumSize",
         "specified-type": "css::specified::MaximumSize"
       }
@@ -3691,8 +2831,6 @@
           "resolver": "vertical"
         },
         "accepts-quirky-length": true,
-        "computed-style-storage-path": ["_nonInheritedData", "BoxData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::MinimumSize",
         "style-extractor-custom": true,
         "specified-type": "css::specified::MinimumSize"
@@ -3719,8 +2857,6 @@
           "resolver": "horizontal"
         },
         "accepts-quirky-length": true,
-        "computed-style-storage-path": ["_nonInheritedData", "BoxData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::MinimumSize",
         "style-extractor-custom": true,
         "specified-type": "css::specified::MinimumSize"
@@ -3730,8 +2866,6 @@
       "animation-type": "discrete",
       "initial": "fill",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::ObjectFit",
         "specified-type": "css::specified::ObjectFit"
       }
@@ -3740,8 +2874,6 @@
       "animation-type": "by computed value",
       "initial": "50% 50%",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ObjectPosition",
         "specified-type": "css::specified::ObjectPosition"
       }
@@ -3750,8 +2882,6 @@
       "animation-type": "by computed value",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::OffsetPath",
         "specified-type": "css::specified::OffsetPath"
       }
@@ -3760,8 +2890,6 @@
       "animation-type": "by computed value",
       "initial": "0px",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::OffsetDistance",
         "specified-type": "css::specified::OffsetDistance"
       }
@@ -3770,8 +2898,6 @@
       "animation-type": "by computed value",
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::OffsetPosition",
         "specified-type": "css::specified::OffsetPosition"
       }
@@ -3780,8 +2906,6 @@
       "animation-type": "by computed value",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::OffsetAnchor",
         "specified-type": "css::specified::OffsetAnchor"
       }
@@ -3790,9 +2914,6 @@
       "animation-type": "by computed value",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::OffsetRotate",
         "specified-type": "css::specified::OffsetRotate"
       }
@@ -3814,9 +2935,6 @@
       "initial": "1",
       "codegen-properties": {
         "animation-wrapper-acceleration": "always",
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Opacity",
         "specified-type": "css::specified::Opacity",
         "parser-function-allows-number-or-integer-input": true
@@ -3829,9 +2947,6 @@
       "initial-comment": "Current spec initial value is '2'.",
       "codegen-properties": {
         "style-extractor-custom": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Orphans",
         "specified-type": "css::specified::Orphans",
         "parser-function-allows-number-or-integer-input": true
@@ -3849,13 +2964,6 @@
       "initial-comment": "Current spec initial value is 'auto'.",
       "codegen-properties": {
         "color-property": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "BackgroundData",
-          "Outline"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Color",
         "specified-type": "css::specified::Color",
         "specified-type-comment": "Current spec grammar is 'auto | <color> | <image-1D>'"
@@ -3865,16 +2973,6 @@
       "animation-type": "by computed value",
       "initial": "0px",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-getter-custom": true,
-        "computed-style-getter-inline": false,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "BackgroundData",
-          "Outline"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Length<>",
         "specified-type": "css::specified::Length<>"
       }
@@ -3884,13 +2982,6 @@
       "animation-type-comment": "Current spec animation type is 'by computed value'",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "BackgroundData",
-          "Outline"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::OutlineStyle",
         "specified-type": "css::specified::OutlineStyle"
       }
@@ -3899,16 +2990,6 @@
       "animation-type": "by computed value",
       "initial": "medium",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-getter-custom": true,
-        "computed-style-getter-inline": false,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "BackgroundData",
-          "Outline"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::LineWidth",
         "specified-type": "css::specified::LineWidth"
       }
@@ -3924,8 +3005,6 @@
       "animation-type": "discrete",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "web::OverflowAnchor",
         "specified-type": "css::specified::OverflowAnchor"
       }
@@ -3935,8 +3014,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::OverflowWrap",
         "specified-type": "css::specified::OverflowWrap"
       }
@@ -3949,9 +3026,6 @@
           "name": "overflow",
           "resolver": "horizontal"
         },
-        "computed-style-storage-path": ["_nonInheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::Overflow",
         "specified-type": "css::specified::Overflow"
       }
@@ -3964,9 +3038,6 @@
           "name": "overflow",
           "resolver": "vertical"
         },
-        "computed-style-storage-path": ["_nonInheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::Overflow",
         "specified-type": "css::specified::Overflow"
       }
@@ -4010,8 +3081,6 @@
           "name": "overscroll-behavior",
           "resolver": "horizontal"
         },
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "web::OverscrollBehavior",
         "specified-type": "css::specified::OverscrollBehavior"
       }
@@ -4025,8 +3094,6 @@
           "name": "overscroll-behavior",
           "resolver": "vertical"
         },
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "web::OverscrollBehavior",
         "specified-type": "css::specified::OverscrollBehavior"
       }
@@ -4109,13 +3176,6 @@
         },
         "accepts-quirky-length": true,
         "style-extractor-custom": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "Padding"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::PaddingEdge",
         "specified-type": "css::specified::PaddingEdge"
       }
@@ -4160,13 +3220,6 @@
         },
         "accepts-quirky-length": true,
         "style-extractor-custom": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "Padding"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::PaddingEdge",
         "specified-type": "css::specified::PaddingEdge"
       }
@@ -4181,13 +3234,6 @@
         },
         "accepts-quirky-length": true,
         "style-extractor-custom": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "Padding"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::PaddingEdge",
         "specified-type": "css::specified::PaddingEdge"
       }
@@ -4202,13 +3248,6 @@
         },
         "accepts-quirky-length": true,
         "style-extractor-custom": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "Padding"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::PaddingEdge",
         "specified-type": "css::specified::PaddingEdge"
       }
@@ -4236,9 +3275,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "raw",
         "computed-style-type": "css::computed::PaintOrder",
         "specified-type": "css::specified::PaintOrder"
       }
@@ -4248,9 +3284,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::PointerEvents",
         "specified-type": "css::specified::PointerEvents"
       }
@@ -4259,9 +3292,6 @@
       "animation-type": "discrete",
       "initial": "static",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::PositionType",
         "specified-type": "css::specified::PositionType"
       }
@@ -4271,8 +3301,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Quotes",
         "specified-type": "css::specified::Quotes"
       }
@@ -4281,8 +3309,6 @@
       "animation-type": "by computed value",
       "initial": "0px",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "LayoutData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::SVGRadius",
         "specified-type": "css::specified::SVGRadius"
       }
@@ -4291,8 +3317,6 @@
       "animation-type": "discrete",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::Resize",
         "specified-type": "css::specified::Resize"
       }
@@ -4307,13 +3331,6 @@
         },
         "accepts-quirky-length": true,
         "style-extractor-custom": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "Inset"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::InsetEdge",
         "specified-type": "css::specified::InsetEdge"
       }
@@ -4324,8 +3341,6 @@
       "inherited": true,
       "initial": "space-around",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::RubyAlign",
         "specified-type": "css::specified::RubyAlign"
       }
@@ -4336,8 +3351,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::RubyOverhang",
         "specified-type": "css::specified::RubyOverhang"
       }
@@ -4346,8 +3359,6 @@
       "animation-type": "by computed value",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "LayoutData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::SVGRadiusComponent",
         "specified-type": "css::specified::SVGRadiusComponent"
       }
@@ -4356,8 +3367,6 @@
       "animation-type": "by computed value",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "LayoutData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::SVGRadiusComponent",
         "specified-type": "css::specified::SVGRadiusComponent"
       }
@@ -4367,9 +3376,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "InheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::ShapeRendering",
         "specified-type": "css::specified::ShapeRendering"
       }
@@ -4379,8 +3385,6 @@
       "initial": "black",
       "codegen-properties": {
         "color-property": true,
-        "computed-style-storage-path": ["_svgStyle", "StopData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Color",
         "specified-type": "css::specified::Color"
       }
@@ -4389,9 +3393,6 @@
       "animation-type": "by computed value",
       "initial": "1",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_svgStyle", "StopData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Opacity",
         "specified-type": "css::specified::Opacity",
         "parser-function-allows-number-or-integer-input": true
@@ -4408,8 +3409,6 @@
           "&ComputedStyle::Stroke",
           "&ComputedStyle::SetStroke"
         ],
-        "computed-style-storage-path": ["_svgStyle", "StrokeData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::SVGPaint",
         "color-property": true,
         "specified-type": "css::specified::SVGPaint",
@@ -4424,8 +3423,6 @@
       "codegen-properties": {
         "animation-wrapper-requires-non-additive-or-cumulative-interpolation": true,
         "computed-style-name-for-methods": "StrokeDashArray",
-        "computed-style-storage-path": ["_svgStyle", "StrokeData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::StrokeDasharray",
         "specified-type": "css::specified::StrokeDasharray",
         "parser-function-allows-number-or-integer-input": true,
@@ -4438,8 +3435,6 @@
       "initial": "0",
       "codegen-properties": {
         "computed-style-name-for-methods": "StrokeDashOffset",
-        "computed-style-storage-path": ["_svgStyle", "StrokeData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::StrokeDashoffset",
         "specified-type": "css::specified::StrokeDashoffset",
         "parser-function-allows-number-or-integer-input": true
@@ -4451,8 +3446,6 @@
       "initial": "butt",
       "codegen-properties": {
         "computed-style-name-for-methods": "CapStyle",
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "LineCap",
         "specified-type": "css::specified::StrokeLinecap"
       }
@@ -4463,8 +3456,6 @@
       "initial": "miter",
       "codegen-properties": {
         "computed-style-name-for-methods": "JoinStyle",
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "LineJoin",
         "specified-type": "css::specified::StrokeLinejoin",
         "comment": "SVG 2's values: Fill and Stroke 3's [ crop | arcs | miter ] || [ bevel | round | fallback ] isn't supported."
@@ -4475,10 +3466,7 @@
       "inherited": true,
       "initial": "4",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
         "computed-style-name-for-methods": "StrokeMiterLimit",
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::StrokeMiterlimit",
         "specified-type": "css::specified::StrokeMiterlimit",
         "parser-function-allows-number-or-integer-input": true,
@@ -4490,9 +3478,6 @@
       "inherited": true,
       "initial": "1",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_svgStyle", "StrokeData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Opacity",
         "specified-type": "css::specified::Opacity",
         "parser-function-allows-number-or-integer-input": true
@@ -4509,9 +3494,7 @@
           "&ComputedStyle::StrokeColor",
           "&ComputedStyle::SetStrokeColor"
         ],
-        "computed-style-has-explicitly-set-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
+        "computed-style-has-explicitly-set": true,
         "computed-style-type": "css::computed::Color",
         "color-property": true,
         "specified-type": "css::specified::Color"
@@ -4522,9 +3505,7 @@
       "inherited": true,
       "initial": "1px",
       "codegen-properties": {
-        "computed-style-has-explicitly-set-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
+        "computed-style-has-explicitly-set": true,
         "computed-style-type": "css::computed::StrokeWidth",
         "specified-type": "css::specified::StrokeWidth",
         "parser-function-allows-number-or-integer-input": true
@@ -4535,8 +3516,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "raw",
         "computed-style-type": "css::computed::SpeakAs",
         "specified-type": "css::specified::SpeakAs"
       }
@@ -4545,8 +3524,6 @@
       "animation-type": "discrete",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TableLayout",
         "specified-type": "css::specified::TableLayout"
       }
@@ -4556,9 +3533,6 @@
       "inherited": true,
       "initial": "8",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::TabSize",
         "specified-type": "css::specified::TabSize",
         "parser-function-allows-number-or-integer-input": true
@@ -4569,9 +3543,6 @@
       "inherited": true,
       "initial": "start",
       "codegen-properties": {
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TextAlign",
         "specified-type": "css::specified::TextAlign"
       }
@@ -4581,8 +3552,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TextAlignLast",
         "specified-type": "css::specified::TextAlignLast"
       }
@@ -4592,9 +3561,6 @@
       "inherited": true,
       "initial": "start",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "InheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TextAnchor",
         "specified-type": "css::specified::TextAnchor"
       }
@@ -4603,8 +3569,6 @@
       "animation-type": "discrete",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TextGroupAlign",
         "specified-type": "css::specified::TextGroupAlign"
       }
@@ -4615,8 +3579,6 @@
       "initial": "0px",
       "codegen-properties": {
         "accepts-quirky-length": true,
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::TextIndent",
         "specified-type": "css::specified::TextIndent"
       }
@@ -4626,8 +3588,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TextJustify",
         "specified-type": "css::specified::TextJustify"
       }
@@ -4636,8 +3596,6 @@
       "animation-type": "discrete",
       "initial": "clip",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TextOverflow",
         "specified-type": "css::specified::TextOverflow"
       }
@@ -4647,8 +3605,6 @@
       "inherited": true,
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::TextShadow",
         "specified-type": "css::specified::TextShadow",
         "specified-type-comment": "Level 3 only: Level 4's spread distance and inset keyword aren't supported."
@@ -4659,9 +3615,6 @@
       "inherited": true,
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "raw",
         "computed-style-type": "css::computed::TextTransform",
         "specified-type": "css::specified::TextTransform"
       }
@@ -4678,9 +3631,6 @@
       "inherited": true,
       "initial": "wrap",
       "codegen-properties": {
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TextWrapMode",
         "specified-type": "css::specified::TextWrapMode"
       }
@@ -4690,9 +3640,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TextWrapStyle",
         "specified-type": "css::specified::TextWrapStyle"
       }
@@ -4707,13 +3654,6 @@
         },
         "accepts-quirky-length": true,
         "style-extractor-custom": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "SurroundData",
-          "Inset"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::InsetEdge",
         "specified-type": "css::specified::InsetEdge"
       }
@@ -4737,12 +3677,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::SingleTransitionBehavior",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Transitions"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleTransitionBehavior, 0>>"
       }
@@ -4753,12 +3687,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::SingleTransitionDelay",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Transitions"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleTransitionDelay, 0>>"
       }
@@ -4769,12 +3697,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::SingleTransitionDuration",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Transitions"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleTransitionDuration, 0>>"
       }
@@ -4785,12 +3707,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::SingleTransitionProperty",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Transitions"
-        ],
         "separator": ",",
         "parser-function": "ConsumeTransitionProperty"
       }
@@ -4801,12 +3717,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::EasingFunction",
-        "computed-style-storage-container": "opaque",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Transitions"
-        ],
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::EasingFunction, 0>>"
       }
@@ -4816,9 +3726,6 @@
       "initial": "normal",
       "codegen-properties": {
         "affected-by-all": false,
-        "computed-style-storage-path": ["_nonInheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::UnicodeBidi",
         "specified-type": "css::specified::UnicodeBidi"
       }
@@ -4827,9 +3734,6 @@
       "animation-type": "discrete",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "NonInheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::VectorEffect",
         "specified-type": "css::specified::VectorEffect"
       }
@@ -4839,8 +3743,6 @@
       "initial": "baseline",
       "codegen-properties": {
         "accepts-quirky-length": true,
-        "computed-style-storage-path": ["_nonInheritedData", "BoxData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::VerticalAlign",
         "specified-type": "css::specified::VerticalAlign",
         "specified-type-comment": "Current spec has 'vertical-align' specified as a shorthand with grammar '[ first | last] || <<'alignment-baseline'>> || <<'baseline-shift'>>'"
@@ -4852,9 +3754,6 @@
       "initial": "visible",
       "codegen-properties": {
         "animation-wrapper": "StyleTypeWrapper",
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::Visibility",
         "specified-type": "css::specified::Visibility",
         "inherited-fast-path": true
@@ -4872,9 +3771,6 @@
       "inherited": true,
       "initial": "collapse",
       "codegen-properties": {
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::WhiteSpaceCollapse",
         "specified-type": "css::specified::WhiteSpaceCollapse"
       }
@@ -4886,9 +3782,6 @@
       "initial-comment": "Current spec initial value is '2'.",
       "codegen-properties": {
         "style-extractor-custom": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Widows",
         "specified-type": "css::specified::Widows",
         "parser-function-allows-number-or-integer-input": true
@@ -4903,8 +3796,6 @@
           "resolver": "horizontal"
         },
         "accepts-quirky-length": true,
-        "computed-style-storage-path": ["_nonInheritedData", "BoxData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::PreferredSize",
         "style-extractor-custom": true,
         "specified-type": "css::specified::PreferredSize"
@@ -4914,8 +3805,6 @@
       "animation-type": "not animatable",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::WillChange",
         "specified-type": "css::specified::WillChange"
       }
@@ -4925,8 +3814,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::WordBreak",
         "specified-type": "css::specified::WordBreak"
       }
@@ -4945,9 +3832,6 @@
         "high-priority": true,
         "sink-priority": true,
         "computed-style-getter": "ComputedWordSpacing",
-        "computed-style-storage-name": "WordSpacing",
-        "computed-style-storage-path": ["_inheritedData", "FontData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::WordSpacing",
         "specified-type": "css::specified::WordSpacing"
       }
@@ -4956,8 +3840,6 @@
       "animation-type": "by computed value",
       "initial": "0px",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "LayoutData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::SVGCoordinateComponent",
         "specified-type": "css::specified::SVGCoordinateComponent"
       }
@@ -4966,8 +3848,6 @@
       "animation-type": "by computed value",
       "initial": "0px",
       "codegen-properties": {
-        "computed-style-storage-path": ["_svgStyle", "LayoutData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::SVGCoordinateComponent",
         "specified-type": "css::specified::SVGCoordinateComponent"
       }
@@ -4977,9 +3857,6 @@
       "initial": "auto",
       "codegen-properties": {
         "computed-style-name-for-methods": "SpecifiedZIndex",
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "BoxData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::ZIndex",
         "specified-type": "css::specified::ZIndex",
         "parser-function-allows-number-or-integer-input": true
@@ -4990,9 +3867,6 @@
       "initial": "none",
       "codegen-properties": {
         "high-priority": true,
-        "computed-style-setter-custom": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::Appearance",
         "specified-type": "css::specified::Appearance"
       }
@@ -5001,8 +3875,6 @@
       "animation-type": "by computed value",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::AspectRatio",
         "specified-type": "css::specified::AspectRatio"
       }
@@ -5021,8 +3893,6 @@
           "name": "contain-intrinsic-size",
           "resolver": "vertical"
         },
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ContainIntrinsicSize",
         "specified-type": "css::specified::ContainIntrinsicSize"
       }
@@ -5035,8 +3905,6 @@
           "name": "contain-intrinsic-size",
           "resolver": "horizontal"
         },
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ContainIntrinsicSize",
         "specified-type": "css::specified::ContainIntrinsicSize"
       }
@@ -5069,8 +3937,6 @@
       "animation-type": "not animatable",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "raw",
         "computed-style-type": "css::computed::Contain",
         "specified-type": "css::specified::Contain"
       }
@@ -5086,8 +3952,6 @@
       "initial": "none",
       "codegen-properties": {
         "computed-style-name-for-methods": "ContainerNames",
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ContainerName",
         "specified-type": "css::specified::ContainerName"
       }
@@ -5096,8 +3960,6 @@
       "animation-type": "not animatable",
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::ContainerType",
         "specified-type": "css::specified::ContainerType"
       }
@@ -5107,8 +3969,6 @@
       "initial": "visible",
       "codegen-properties": {
         "animation-wrapper-requires-non-normalized-discrete-interpolation": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::ContentVisibility",
         "specified-type": "css::specified::ContentVisibility"
       }
@@ -5118,8 +3978,6 @@
       "initial": "none",
       "codegen-properties": {
         "animation-wrapper-requires-non-normalized-discrete-interpolation": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::Overlay",
         "specified-type": "css::specified::Overlay"
       }
@@ -5128,8 +3986,6 @@
       "animation-type": "discrete",
       "initial": "visible",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::BackfaceVisibility",
         "specified-type": "css::specified::BackfaceVisibility"
       }
@@ -5138,13 +3994,6 @@
       "animation-type": "by computed value",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "MultiCol"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::ColumnCount",
         "specified-type": "css::specified::ColumnCount",
         "parser-function-allows-number-or-integer-input": true
@@ -5154,12 +4003,6 @@
       "animation-type": "discrete",
       "initial": "balance",
       "codegen-properties": {
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "MultiCol"
-        ],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::ColumnFill",
         "specified-type": "css::specified::ColumnFill"
       }
@@ -5168,8 +4011,6 @@
       "animation-type": "by computed value",
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::GapGutter",
         "specified-type": "css::specified::GapGutter"
       }
@@ -5178,8 +4019,6 @@
       "animation-type": "by computed value",
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::GapGutter",
         "specified-type": "css::specified::GapGutter"
       }
@@ -5206,15 +4045,6 @@
       "initial": "currentcolor",
       "codegen-properties": {
         "color-property": true,
-        "computed-style-storage-name": "Color",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "MultiCol",
-          "ColumnRule"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Color",
         "specified-type": "css::specified::Color"
       }
@@ -5223,15 +4053,6 @@
       "animation-type": "discrete",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-name": "Style",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "MultiCol",
-          "ColumnRule"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::BorderStyle",
         "specified-type": "css::specified::BorderStyle"
       }
@@ -5240,17 +4061,6 @@
       "animation-type": "by computed value",
       "initial": "medium",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-getter-custom": true,
-        "computed-style-storage-name": "Width",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "MultiCol",
-          "ColumnRule"
-        ],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::LineWidth",
         "specified-type": "css::specified::LineWidth"
       }
@@ -5259,12 +4069,6 @@
       "animation-type": "discrete",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "MultiCol"
-        ],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::ColumnSpan",
         "specified-type": "css::specified::ColumnSpan"
       }
@@ -5273,13 +4077,6 @@
       "animation-type": "by computed value",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "MultiCol"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::ColumnWidth",
         "specified-type": "css::specified::ColumnWidth"
       }
@@ -5294,8 +4091,6 @@
       "animation-type": "discrete",
       "initial": "slice",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "BoxData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::BoxDecorationBreak",
         "specified-type": "css::specified::BoxDecorationBreak"
       }
@@ -5305,10 +4100,6 @@
       "initial": "normal",
       "codegen-properties": {
         "computed-style-name-for-methods": "BlendMode",
-        "computed-style-setter-custom": true,
-        "computed-style-storage-name": "EffectiveBlendMode",
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "krys::BlendMode",
         "specified-type": "css::specified::MixBlendMode"
       }
@@ -5317,8 +4108,6 @@
       "animation-type": "discrete",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::Isolation",
         "specified-type": "css::specified::Isolation"
       }
@@ -5328,12 +4117,6 @@
       "initial": "none",
       "codegen-properties": {
         "animation-wrapper-acceleration": "always",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Filter"
-        ],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Filter",
         "specified-type": "css::specified::Filter"
       }
@@ -5342,9 +4125,6 @@
       "animation-type": "discrete",
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::AlignContent",
         "specified-type": "css::specified::AlignContent",
         "comment": "Alternate definition in css-flexbox - flex-start | flex-end | center | space-between | space-around | stretch"
@@ -5354,9 +4134,6 @@
       "animation-type": "discrete",
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::AlignItems",
         "specified-type": "css::specified::AlignItems",
         "comment": "Alternate definition in css-flexbox - flex-start | flex-end | center | baseline | stretch"
@@ -5366,9 +4143,6 @@
       "animation-type": "discrete",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::AlignSelf",
         "specified-type": "css::specified::AlignSelf",
         "comment": "Alternate definition in css-flexbox - auto | flex-start | flex-end | center | baseline | stretch"
@@ -5385,12 +4159,6 @@
       "animation-type": "by computed value",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "FlexibleBox"
-        ],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::FlexBasis",
         "specified-type": "css::specified::FlexBasis"
       }
@@ -5399,12 +4167,6 @@
       "animation-type": "discrete",
       "initial": "row",
       "codegen-properties": {
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "FlexibleBox"
-        ],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::FlexDirection",
         "specified-type": "css::specified::FlexDirection"
       }
@@ -5419,13 +4181,6 @@
       "animation-type": "by computed value",
       "initial": "0",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "FlexibleBox"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::FlexGrow",
         "specified-type": "css::specified::FlexGrow",
         "parser-function-allows-number-or-integer-input": true
@@ -5435,13 +4190,6 @@
       "animation-type": "by computed value",
       "initial": "1",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "FlexibleBox"
-        ],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::FlexShrink",
         "specified-type": "css::specified::FlexShrink",
         "parser-function-allows-number-or-integer-input": true
@@ -5451,12 +4199,6 @@
       "animation-type": "discrete",
       "initial": "nowrap",
       "codegen-properties": {
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "FlexibleBox"
-        ],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::FlexWrap",
         "specified-type": "css::specified::FlexWrap"
       }
@@ -5465,9 +4207,6 @@
       "animation-type": "discrete",
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::JustifyContent",
         "specified-type": "css::specified::JustifyContent",
         "comment": "Alternate definition in css-flexbox - flex-start | flex-end | center | space-between | space-around"
@@ -5478,12 +4217,6 @@
       "initial": "none",
       "codegen-properties": {
         "animation-wrapper-acceleration": "always",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "BackdropFilter"
-        ],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Filter",
         "specified-type": "css::specified::Filter"
       }
@@ -5492,9 +4225,6 @@
       "animation-type": "discrete",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::JustifySelf",
         "specified-type": "css::specified::JustifySelf"
       }
@@ -5503,9 +4233,6 @@
       "animation-type": "discrete",
       "initial": "legacy",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::JustifyItems",
         "specified-type": "css::specified::JustifyItems"
       }
@@ -5563,8 +4290,6 @@
       "initial": "auto",
       "codegen-properties": {
         "separator": " ",
-        "computed-style-storage-path": ["_nonInheritedData", "RareData", "Grid"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::GridTrackSizes",
         "specified-type": "css::specified::GridTrackSizes"
       }
@@ -5575,8 +4300,6 @@
       "initial": "auto",
       "codegen-properties": {
         "separator": " ",
-        "computed-style-storage-path": ["_nonInheritedData", "RareData", "Grid"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::GridTrackSizes",
         "specified-type": "css::specified::GridTrackSizes"
       }
@@ -5586,12 +4309,6 @@
       "initial": "auto",
       "codegen-properties": {
         "computed-style-name-for-methods": "GridItemColumnEnd",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "GridItem"
-        ],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::GridPosition",
         "specified-type": "css::specified::GridLine"
       }
@@ -5601,12 +4318,6 @@
       "initial": "auto",
       "codegen-properties": {
         "computed-style-name-for-methods": "GridItemColumnStart",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "GridItem"
-        ],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::GridPosition",
         "specified-type": "css::specified::GridLine"
       }
@@ -5627,8 +4338,6 @@
       "initial": "none",
       "codegen-properties": {
         "style-extractor-custom": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData", "Grid"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::GridTemplateList",
         "specified-type": "css::specified::GridTemplateList"
       }
@@ -5638,8 +4347,6 @@
       "initial": "none",
       "codegen-properties": {
         "style-extractor-custom": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData", "Grid"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::GridTemplateList",
         "specified-type": "css::specified::GridTemplateList"
       }
@@ -5649,12 +4356,6 @@
       "initial": "auto",
       "codegen-properties": {
         "computed-style-name-for-methods": "GridItemRowEnd",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "GridItem"
-        ],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::GridPosition",
         "specified-type": "css::specified::GridLine"
       }
@@ -5664,12 +4365,6 @@
       "initial": "auto",
       "codegen-properties": {
         "computed-style-name-for-methods": "GridItemRowStart",
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "GridItem"
-        ],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::GridPosition",
         "specified-type": "css::specified::GridLine"
       }
@@ -5692,8 +4387,6 @@
       "animation-type": "discrete",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData", "Grid"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::GridTemplateAreas",
         "specified-type": "css::specified::GridTemplateAreas"
       }
@@ -5704,9 +4397,6 @@
       "initial-comment": "Current spec initial value is 'row'.",
       "codegen-properties": {
         "style-extractor-custom": true,
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData", "Grid"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::GridAutoFlow",
         "specified-type": "css::specified::GridAutoFlow"
       }
@@ -5716,8 +4406,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::HyphenateCharacter",
         "specified-type": "css::specified::HyphenateCharacter"
       }
@@ -5728,9 +4416,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::HyphenateLimitChars",
         "specified-type": "css::specified::HyphenateLimitChars",
         "parser-function-allows-number-or-integer-input": true
@@ -5742,9 +4427,6 @@
       "inherited": true,
       "initial": "no-limit",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::HyphenateLimitLines",
         "specified-type": "css::specified::HyphenateLimitLines",
         "parser-function-allows-number-or-integer-input": true
@@ -5755,8 +4437,6 @@
       "inherited": true,
       "initial": "manual",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::Hyphens",
         "specified-type": "css::specified::Hyphens"
       }
@@ -5765,9 +4445,6 @@
       "animation-type": "discrete",
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::InitialLetter",
         "specified-type": "css::specified::InitialLetter",
         "parser-function-allows-number-or-integer-input": true,
@@ -5779,8 +4456,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::LineBreak",
         "specified-type": "css::specified::LineBreak"
       }
@@ -5797,12 +4472,7 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-has-explicitly-set-storage-path": [
-          "_nonInheritedData",
-          "MiscData"
-        ],
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "value",
+        "computed-style-has-explicitly-set": true,
         "computed-style-type": "css::computed::ColorScheme",
         "top-priority": true,
         "top-priority-reason": "This is a top priority property to ensure that its value can be checked when resolving colors.",
@@ -5813,9 +4483,6 @@
       "animation-type": "by computed value",
       "initial": "0",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::Order",
         "specified-type": "css::specified::Order",
         "parser-function-allows-number-or-integer-input": true
@@ -5825,8 +4492,6 @@
       "animation-type": "by computed value",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Perspective",
         "specified-type": "css::specified::Perspective"
       }
@@ -5836,8 +4501,6 @@
       "initial": "50% 50%",
       "codegen-properties": {
         "style-extractor-custom": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::PerspectiveOrigin",
         "specified-type": "css::specified::PerspectiveOrigin"
       }
@@ -5847,9 +4510,6 @@
       "inherited": true,
       "initial": "economy",
       "codegen-properties": {
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::PrintColorAdjust",
         "specified-type": "css::specified::PrintColorAdjust"
       }
@@ -5860,8 +4520,6 @@
       "initial": "none",
       "codegen-properties": {
         "computed-style-name-for-methods": "TextCombine",
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TextCombineUpright",
         "specified-type": "css::specified::TextCombineUpright"
       }
@@ -5882,9 +4540,6 @@
       "animation-type": "discrete",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "raw",
         "computed-style-type": "css::computed::TextDecorationLine",
         "specified-type": "css::specified::TextDecorationLine"
       }
@@ -5893,8 +4548,6 @@
       "animation-type": "discrete",
       "initial": "solid",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TextDecorationStyle",
         "specified-type": "css::specified::TextDecorationStyle"
       }
@@ -5904,8 +4557,6 @@
       "initial": "currentcolor",
       "codegen-properties": {
         "color-property": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Color",
         "specified-type": "css::specified::Color"
       }
@@ -5922,8 +4573,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TextDecorationSkipInk",
         "specified-type": "css::specified::TextDecorationSkipInk"
       }
@@ -5933,8 +4582,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "raw",
         "computed-style-type": "css::computed::TextUnderlinePosition",
         "specified-type": "css::specified::TextUnderlinePosition"
       }
@@ -5944,8 +4591,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::TextUnderlineOffset",
         "specified-type": "css::specified::TextUnderlineOffset"
       }
@@ -5954,8 +4599,6 @@
       "animation-type": "by computed value",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::TextDecorationThickness",
         "specified-type": "css::specified::TextDecorationThickness"
       }
@@ -5969,9 +4612,6 @@
         "internal-only": true,
         "skip-style-builder": true,
         "computed-style-name-for-methods": "TextDecorationLineInEffect",
-        "computed-style-storage-path": ["_inheritedFlags"],
-        "computed-style-storage-container": "struct",
-        "computed-style-storage-kind": "raw",
         "computed-style-type": "css::computed::TextDecorationLine",
         "specified-type": "css::specified::TextDecorationLine"
       }
@@ -5989,8 +4629,6 @@
       "initial": "currentcolor",
       "codegen-properties": {
         "color-property": true,
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Color",
         "specified-type": "css::specified::Color"
       }
@@ -6000,9 +4638,6 @@
       "inherited": true,
       "initial": "over right",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "raw",
         "computed-style-type": "css::computed::TextEmphasisPosition",
         "specified-type": "css::specified::TextEmphasisPosition"
       }
@@ -6012,8 +4647,6 @@
       "inherited": true,
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::TextEmphasisStyle",
         "specified-type": "css::specified::TextEmphasisStyle"
       }
@@ -6025,8 +4658,6 @@
       "codegen-properties": {
         "affected-by-all": false,
         "internal-only": true,
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TextSecurity",
         "specified-type": "css::specified::TextSecurity"
       }
@@ -6037,12 +4668,6 @@
       "codegen-properties": {
         "animation-wrapper-acceleration": "always",
         "style-extractor-custom": true,
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Transform"
-        ],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Transform",
         "specified-type": "css::specified::Transform"
       }
@@ -6051,12 +4676,6 @@
       "animation-type": "discrete",
       "initial": "view-box",
       "codegen-properties": {
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "MiscData",
-          "Transform"
-        ],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TransformBox",
         "specified-type": "css::specified::TransformBox"
       }
@@ -6066,9 +4685,6 @@
       "initial": "50% 50%",
       "codegen-properties": {
         "style-extractor-custom": true,
-        "computed-style-storage-name": "Origin",
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData", "Transform"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::TransformOrigin",
         "specified-type": "css::specified::TransformOrigin"
       }
@@ -6078,8 +4694,6 @@
       "initial": "flat",
       "codegen-properties": {
         "computed-style-name-for-methods": "TransformStyle3D",
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::TransformStyle",
         "specified-type": "css::specified::TransformStyle"
       }
@@ -6090,8 +4704,6 @@
       "codegen-properties": {
         "animation-wrapper-acceleration": "always",
         "style-extractor-custom": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Translate",
         "specified-type": "css::specified::Translate"
       }
@@ -6102,8 +4714,6 @@
       "codegen-properties": {
         "animation-wrapper-acceleration": "always",
         "style-extractor-custom": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Scale",
         "specified-type": "css::specified::Scale",
         "parser-function-allows-number-or-integer-input": true
@@ -6115,8 +4725,6 @@
       "codegen-properties": {
         "animation-wrapper-acceleration": "always",
         "style-extractor-custom": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::Rotate",
         "specified-type": "css::specified::Rotate"
       }
@@ -6127,8 +4735,6 @@
       "codegen-properties": {
         "affected-by-all": false,
         "internal-only": true,
-        "computed-style-storage-path": ["_nonInheritedData", "MiscData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::UserDrag",
         "specified-type": "css::specified::UserDrag"
       }
@@ -6140,8 +4746,6 @@
       "codegen-properties": {
         "affected-by-all": false,
         "internal-only": true,
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::UserModify",
         "specified-type": "css::specified::UserModify"
       }
@@ -6153,8 +4757,6 @@
       "initial": "text",
       "initial-comment": "Current spec for standard 'user-select' initial is 'auto'",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::UserSelect",
         "specified-type": "css::specified::UserSelect"
       }
@@ -6164,8 +4766,6 @@
       "animation-type-comment": "Current spec animation type is 'not animatable'",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::ScrollBehavior",
         "specified-type": "css::specified::ScrollBehavior"
       }
@@ -6190,13 +4790,6 @@
           "name": "scroll-margin",
           "resolver": "bottom"
         },
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "ScrollMargin"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ScrollMarginEdge",
         "specified-type": "css::specified::ScrollMarginEdge"
       }
@@ -6210,13 +4803,6 @@
           "name": "scroll-margin",
           "resolver": "left"
         },
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "ScrollMargin"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ScrollMarginEdge",
         "specified-type": "css::specified::ScrollMarginEdge"
       }
@@ -6230,13 +4816,6 @@
           "name": "scroll-margin",
           "resolver": "right"
         },
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "ScrollMargin"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ScrollMarginEdge",
         "specified-type": "css::specified::ScrollMarginEdge"
       }
@@ -6250,13 +4829,6 @@
           "name": "scroll-margin",
           "resolver": "top"
         },
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "ScrollMargin"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ScrollMarginEdge",
         "specified-type": "css::specified::ScrollMarginEdge"
       }
@@ -6345,13 +4917,6 @@
           "name": "scroll-padding",
           "resolver": "bottom"
         },
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "ScrollPadding"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ScrollPaddingEdge",
         "specified-type": "css::specified::ScrollPaddingEdge"
       }
@@ -6365,13 +4930,6 @@
           "name": "scroll-padding",
           "resolver": "left"
         },
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "ScrollPadding"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ScrollPaddingEdge",
         "specified-type": "css::specified::ScrollPaddingEdge"
       }
@@ -6385,13 +4943,6 @@
           "name": "scroll-padding",
           "resolver": "right"
         },
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "ScrollPadding"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ScrollPaddingEdge",
         "specified-type": "css::specified::ScrollPaddingEdge"
       }
@@ -6405,13 +4956,6 @@
           "name": "scroll-padding",
           "resolver": "top"
         },
-        "computed-style-storage-path": [
-          "_nonInheritedData",
-          "RareData",
-          "ScrollPadding"
-        ],
-        "computed-style-storage-container": "wrapped-physical-group",
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ScrollPaddingEdge",
         "specified-type": "css::specified::ScrollPaddingEdge"
       }
@@ -6487,9 +5031,6 @@
       "animation-type": "discrete",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ScrollSnapAlign",
         "specified-type": "css::specified::ScrollSnapAlign"
       }
@@ -6498,9 +5039,6 @@
       "animation-type": "discrete",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ScrollSnapType",
         "specified-type": "css::specified::ScrollSnapType"
       }
@@ -6509,9 +5047,6 @@
       "animation-type": "discrete",
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::ScrollSnapStop",
         "specified-type": "css::specified::ScrollSnapStop"
       }
@@ -6527,8 +5062,6 @@
       "initial": "block",
       "codegen-properties": {
         "computed-style-name-for-methods": "ScrollTimelineAxes",
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ProgressTimelineAxes",
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::ScrollTimelineAxis, 0>>"
@@ -6539,8 +5072,6 @@
       "initial": "none",
       "codegen-properties": {
         "computed-style-name-for-methods": "ScrollTimelineNames",
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ProgressTimelineNames",
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleScrollTimelineName, 0>>"
@@ -6551,8 +5082,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_rareInheritedData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ScrollbarColor",
         "specified-type": "css::specified::ScrollbarColor"
       }
@@ -6561,9 +5090,6 @@
       "animation-type": "discrete",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ScrollbarGutter",
         "specified-type": "css::specified::ScrollbarGutter"
       }
@@ -6572,8 +5098,6 @@
       "animation-type": "discrete",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::ScrollbarWidth",
         "specified-type": "css::specified::ScrollbarWidth"
       }
@@ -6582,8 +5106,6 @@
       "animation-type": "see prose",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ShapeOutside",
         "specified-type": "css::specified::ShapeOutside"
       }
@@ -6592,8 +5114,6 @@
       "animation-type": "by computed value",
       "initial": "0px",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ShapeMargin",
         "specified-type": "css::specified::ShapeMargin"
       }
@@ -6602,9 +5122,6 @@
       "animation-type": "by computed value",
       "initial": "0",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::ShapeImageThreshold",
         "specified-type": "css::specified::ShapeImageThreshold",
         "parser-function-allows-number-or-integer-input": true,
@@ -6615,8 +5132,6 @@
       "animation-type": "not animatable",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::NameScope",
         "specified-type": "css::specified::TimelineScope"
       }
@@ -6636,8 +5151,6 @@
       "initial": "block",
       "codegen-properties": {
         "computed-style-name-for-methods": "ViewTimelineAxes",
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ProgressTimelineAxes",
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::ScrollTimelineAxis, 0>>"
@@ -6649,8 +5162,6 @@
       "initial": "auto",
       "codegen-properties": {
         "computed-style-name-for-methods": "ViewTimelineInsets",
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ViewTimelineInset",
         "separator": ",",
         "specified-type": "css::specified::ViewTimelineInset"
@@ -6661,8 +5172,6 @@
       "initial": "none",
       "codegen-properties": {
         "computed-style-name-for-methods": "ViewTimelineNames",
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::ProgressTimelineNames",
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleScrollTimelineName, 0>>"
@@ -6673,8 +5182,6 @@
       "initial": "none",
       "codegen-properties": {
         "computed-style-name-for-methods": "AnchorNames",
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::AnchorName",
         "specified-type": "css::specified::AnchorName"
       }
@@ -6683,8 +5190,6 @@
       "animation-type": "discrete",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::NameScope",
         "specified-type": "css::specified::AnchorScope"
       }
@@ -6693,8 +5198,6 @@
       "animation-type": "discrete",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::PositionAnchor",
         "specified-type": "css::specified::PositionAnchor"
       }
@@ -6704,8 +5207,6 @@
       "animation-type-comment": "Current spec animation type is 'TDB'",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "value",
         "computed-style-type": "css::computed::PositionArea",
         "specified-type": "css::specified::PositionArea"
       }
@@ -6720,8 +5221,6 @@
       "animation-type": "discrete",
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "enum",
         "computed-style-type": "css::computed::PositionTryOrder",
         "specified-type": "css::specified::PositionTryOrder"
       }
@@ -6730,8 +5229,6 @@
       "animation-type": "discrete",
       "initial": "none",
       "codegen-properties": {
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "reference",
         "computed-style-type": "css::computed::PositionTryFallbacks",
         "specified-type": "css::specified::PositionTryFallbacks"
       }
@@ -6740,9 +5237,6 @@
       "animation-type": "discrete",
       "initial": "anchors-visible",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "raw",
         "computed-style-type": "css::computed::PositionVisibility",
         "specified-type": "css::specified::PositionVisibility"
       }
@@ -6751,9 +5245,6 @@
       "animation-type": "discrete",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-initial-constexpr": true,
-        "computed-style-storage-path": ["_nonInheritedData", "RareData"],
-        "computed-style-storage-kind": "value",
         "specified-type": "css::specified::TouchAction",
         "computed-style-type": "css::computed::TouchAction",
         "specified-type-comment": "Current spec grammar is 'auto | none | [ [ pan-x | pan-left | pan-right ] || [ pan-y | pan-up | pan-down ] || pinch-zoom ] | manipulation'"

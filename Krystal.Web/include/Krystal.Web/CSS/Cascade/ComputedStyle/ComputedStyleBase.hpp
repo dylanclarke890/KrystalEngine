@@ -354,7 +354,7 @@ namespace krys::web
     /// @brief The storage of a computed style: its groups, which styles share until one writes to them, the
     /// flags it holds itself, and what isn't a property (the state of its element and the values the
     /// adjuster works out).
-    /// @note The properties' accessors are generated in `ComputedStyleProperties`, which derives from this.
+    /// @note The properties' accessors are in `ComputedStyleProperties`, which derives from this.
     class ComputedStyleBase
     {
       friend class ChangedAnimatablePropertiesFunctions;
@@ -813,7 +813,7 @@ namespace krys::web
 
 #pragma endregion
 
-#pragma region Properties without generated accessors
+#pragma region Other property accessors
 
       /// @brief The keyword of `cursor`.
       KRYS_NODISCARD inline computed::CursorType GetCursorType() const noexcept;

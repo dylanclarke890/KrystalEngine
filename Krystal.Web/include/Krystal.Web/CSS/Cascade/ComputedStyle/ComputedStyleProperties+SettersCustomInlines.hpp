@@ -68,9 +68,6 @@
 
 namespace krys::web::css
 {
-  // FIXME: - Below are property setters that are not yet generated
-
-  // FIXME: Support setters that need to return a `bool` value to indicate if the property changed.
   inline bool ComputedStyleProperties::SetDirection(text::TextDirection bidiDirection) noexcept
   {
     if (GetWritingMode().ComputedTextDirection() == bidiDirection)
