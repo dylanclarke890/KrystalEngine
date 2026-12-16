@@ -664,7 +664,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Break/BreakParsing.hpp
   include/Krystal.Web/CSS/Break/Computed/BoxDecorationBreak.hpp
   include/Krystal.Web/CSS/Break/Computed/BreakBetween.hpp
+  include/Krystal.Web/CSS/Break/Computed/BreakInheritedData.hpp
   include/Krystal.Web/CSS/Break/Computed/BreakInside.hpp
+  include/Krystal.Web/CSS/Break/Computed/BreakNonInheritedData.hpp
   include/Krystal.Web/CSS/Break/Computed/Orphans.hpp
   include/Krystal.Web/CSS/Break/Computed/Widows.hpp
   include/Krystal.Web/CSS/Cascade/Inheritance.hpp

@@ -3,8 +3,7 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Paint/StrokeStyle.hpp"
-#include "Krystal.Web/CSS/Break/Computed/Orphans.hpp"
-#include "Krystal.Web/CSS/Break/Computed/Widows.hpp"
+#include "Krystal.Web/CSS/Break/Computed/BreakInheritedData.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Color.hpp"
 #include "Krystal.Web/CSS/Color/Computed/ColorOrAuto.hpp"
 #include "Krystal.Web/CSS/ColorAdjust/Computed/ColorScheme.hpp"
@@ -87,7 +86,7 @@ namespace krys::web::css::computed
     css::computed::ListStyleType ListStyleType;
     uint8 MathShift : EnumBitWidth<css::computed::MathShift>;
     uint8 MathStyle : EnumBitWidth<css::computed::MathStyle>;
-    css::computed::Orphans Orphans;
+    BreakInheritedData Break;
     uint8 OverflowWrap : EnumBitWidth<css::computed::OverflowWrap>;
     css::computed::PaintOrder::RawType PaintOrder;
     css::computed::Quotes Quotes;
@@ -114,7 +113,6 @@ namespace krys::web::css::computed
     css::computed::TextUnderlineOffset TextUnderlineOffset;
     css::computed::TextUnderlinePosition::RawType TextUnderlinePosition;
     uint8 UserSelect : EnumBitWidth<css::computed::UserSelect>;
-    css::computed::Widows Widows;
     uint8 WordBreak : EnumBitWidth<css::computed::WordBreak>;
     uint8 TextSecurity : EnumBitWidth<css::computed::TextSecurity>;
     uint8 UserModify : EnumBitWidth<css::computed::UserModify>;

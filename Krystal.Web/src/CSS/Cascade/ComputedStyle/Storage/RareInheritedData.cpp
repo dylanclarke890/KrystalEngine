@@ -23,7 +23,7 @@ namespace krys::web::css::computed
         ListStyleImage(css::computed::InitialListStyleImage()),
         ListStyleType(css::computed::InitialListStyleType()),
         MathShift(ToUnderlying(css::computed::InitialMathShift())),
-        MathStyle(ToUnderlying(css::computed::InitialMathStyle())), Orphans(css::computed::InitialOrphans()),
+        MathStyle(ToUnderlying(css::computed::InitialMathStyle())),
         OverflowWrap(ToUnderlying(css::computed::InitialOverflowWrap())),
         PaintOrder(css::computed::InitialPaintOrder().ToRaw()), Quotes(css::computed::InitialQuotes()),
         RubyAlign(ToUnderlying(css::computed::InitialRubyAlign())),
@@ -46,7 +46,7 @@ namespace krys::web::css::computed
         TextShadow(css::computed::InitialTextShadow()),
         TextUnderlineOffset(css::computed::InitialTextUnderlineOffset()),
         TextUnderlinePosition(css::computed::InitialTextUnderlinePosition().ToRaw()),
-        UserSelect(ToUnderlying(css::computed::InitialUserSelect())), Widows(css::computed::InitialWidows()),
+        UserSelect(ToUnderlying(css::computed::InitialUserSelect())),
         WordBreak(ToUnderlying(css::computed::InitialWordBreak())),
         TextSecurity(ToUnderlying(css::computed::InitialTextSecurity())),
         UserModify(ToUnderlying(css::computed::InitialUserModify())),
@@ -72,7 +72,7 @@ namespace krys::web::css::computed
         ImageOrientation(other.ImageOrientation), ImageRendering(other.ImageRendering),
         LineBreak(other.LineBreak), LineFitEdge(other.LineFitEdge), ListStyleImage(other.ListStyleImage),
         ListStyleType(other.ListStyleType), MathShift(other.MathShift), MathStyle(other.MathStyle),
-        Orphans(other.Orphans), OverflowWrap(other.OverflowWrap), PaintOrder(other.PaintOrder),
+        Break(other.Break), OverflowWrap(other.OverflowWrap), PaintOrder(other.PaintOrder),
         Quotes(other.Quotes), RubyAlign(other.RubyAlign), RubyOverhang(other.RubyOverhang),
         ScrollbarColor(other.ScrollbarColor), SpeakAs(other.SpeakAs), StrokeColor(other.StrokeColor),
         CapStyle(other.CapStyle), JoinStyle(other.JoinStyle), StrokeMiterLimit(other.StrokeMiterLimit),
@@ -82,12 +82,12 @@ namespace krys::web::css::computed
         TextEmphasisPosition(other.TextEmphasisPosition), TextEmphasisStyle(other.TextEmphasisStyle),
         TextIndent(other.TextIndent), TextJustify(other.TextJustify), TextShadow(other.TextShadow),
         TextUnderlineOffset(other.TextUnderlineOffset), TextUnderlinePosition(other.TextUnderlinePosition),
-        UserSelect(other.UserSelect), Widows(other.Widows), WordBreak(other.WordBreak),
-        TextSecurity(other.TextSecurity), UserModify(other.UserModify), UsedZoom(other.UsedZoom),
-        DeviceScaleFactor(other.DeviceScaleFactor), CursorImages(other.CursorImages),
-        CustomProperties(other.CustomProperties), UsedTouchAction(other.UsedTouchAction),
-        LineBoxSizing(other.LineBoxSizing), UsedContentVisibility(other.UsedContentVisibility),
-        EffectiveInert(other.EffectiveInert), EffectivelyTransparent(other.EffectivelyTransparent),
+        UserSelect(other.UserSelect), WordBreak(other.WordBreak), TextSecurity(other.TextSecurity),
+        UserModify(other.UserModify), UsedZoom(other.UsedZoom), DeviceScaleFactor(other.DeviceScaleFactor),
+        CursorImages(other.CursorImages), CustomProperties(other.CustomProperties),
+        UsedTouchAction(other.UsedTouchAction), LineBoxSizing(other.LineBoxSizing),
+        UsedContentVisibility(other.UsedContentVisibility), EffectiveInert(other.EffectiveInert),
+        EffectivelyTransparent(other.EffectivelyTransparent),
         IsInSubtreeWithBlendMode(other.IsInSubtreeWithBlendMode), IsForceHidden(other.IsForceHidden),
         AutoRevealsWhenFound(other.AutoRevealsWhenFound), InsideSubmitButton(other.InsideSubmitButton)
   {
@@ -117,7 +117,7 @@ namespace krys::web::css::computed
            && ImageOrientation == other.ImageOrientation && ImageRendering == other.ImageRendering
            && LineBreak == other.LineBreak && LineFitEdge == other.LineFitEdge
            && ListStyleImage == other.ListStyleImage && ListStyleType == other.ListStyleType
-           && MathShift == other.MathShift && MathStyle == other.MathStyle && Orphans == other.Orphans
+           && MathShift == other.MathShift && MathStyle == other.MathStyle && Break == other.Break
            && OverflowWrap == other.OverflowWrap && PaintOrder == other.PaintOrder && Quotes == other.Quotes
            && RubyAlign == other.RubyAlign && RubyOverhang == other.RubyOverhang
            && ScrollbarColor == other.ScrollbarColor && SpeakAs == other.SpeakAs
@@ -132,7 +132,7 @@ namespace krys::web::css::computed
            && TextJustify == other.TextJustify && TextShadow == other.TextShadow
            && TextUnderlineOffset == other.TextUnderlineOffset
            && TextUnderlinePosition == other.TextUnderlinePosition && UserSelect == other.UserSelect
-           && Widows == other.Widows && WordBreak == other.WordBreak && TextSecurity == other.TextSecurity
+           && WordBreak == other.WordBreak && TextSecurity == other.TextSecurity
            && UserModify == other.UserModify && UsedZoom == other.UsedZoom
            && DeviceScaleFactor == other.DeviceScaleFactor && CursorImages == other.CursorImages
            && CustomProperties == other.CustomProperties && UsedTouchAction == other.UsedTouchAction

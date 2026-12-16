@@ -107,7 +107,7 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::MathDepth);
       }
-      if (a.Orphans != b.Orphans)
+      if (a.Break.Orphans != b.Break.Orphans)
       {
         changingProperties.Set(css::PropertyId::Orphans);
       }
@@ -207,7 +207,7 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::TextUnderlinePosition);
       }
-      if (a.Widows != b.Widows)
+      if (a.Break.Widows != b.Break.Widows)
       {
         changingProperties.Set(css::PropertyId::Widows);
       }
@@ -649,15 +649,19 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::BlockStepSize);
       }
-      if (a.BreakAfter != b.BreakAfter)
+      if (a.Break.BoxDecorationBreak != b.Break.BoxDecorationBreak)
+      {
+        changingProperties.Set(css::PropertyId::BoxDecorationBreak);
+      }
+      if (a.Break.BreakAfter != b.Break.BreakAfter)
       {
         changingProperties.Set(css::PropertyId::BreakAfter);
       }
-      if (a.BreakBefore != b.BreakBefore)
+      if (a.Break.BreakBefore != b.Break.BreakBefore)
       {
         changingProperties.Set(css::PropertyId::BreakBefore);
       }
-      if (a.BreakInside != b.BreakInside)
+      if (a.Break.BreakInside != b.Break.BreakInside)
       {
         changingProperties.Set(css::PropertyId::BreakInside);
       }
@@ -1161,10 +1165,6 @@ namespace krys::web::css
     static void Collect__nonInheritedData_BoxData(const auto &a, const auto &b,
                                                   CSSPropertiesBitSet &changingProperties) noexcept
     {
-      if (a.BoxDecorationBreak != b.BoxDecorationBreak)
-      {
-        changingProperties.Set(css::PropertyId::BoxDecorationBreak);
-      }
       if (a.BoxSizing != b.BoxSizing)
       {
         changingProperties.Set(css::PropertyId::BoxSizing);

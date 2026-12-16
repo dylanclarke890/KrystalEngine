@@ -11,10 +11,7 @@ namespace krys::web::css::computed
         BlockStepAlign(ToUnderlying(css::computed::InitialBlockStepAlign())),
         BlockStepInsert(ToUnderlying(css::computed::InitialBlockStepInsert())),
         BlockStepRound(ToUnderlying(css::computed::InitialBlockStepRound())),
-        BlockStepSize(css::computed::InitialBlockStepSize()),
-        BreakAfter(ToUnderlying(css::computed::InitialBreakAfter())),
-        BreakBefore(ToUnderlying(css::computed::InitialBreakBefore())),
-        BreakInside(ToUnderlying(css::computed::InitialBreakInside())), Clip(css::computed::InitialClip()),
+        BlockStepSize(css::computed::InitialBlockStepSize()), Clip(css::computed::InitialClip()),
         ClipPath(css::computed::InitialClipPath()), Contain(css::computed::InitialContain().ToRaw()),
         ContainerNames(css::computed::InitialContainerNames()),
         ContainerType(ToUnderlying(css::computed::InitialContainerType())),
@@ -85,11 +82,11 @@ namespace krys::web::css::computed
       : RefCounted(), Zoom(other.Zoom), AnchorNames(other.AnchorNames), AnchorScope(other.AnchorScope),
         BackfaceVisibility(other.BackfaceVisibility), BlockStepAlign(other.BlockStepAlign),
         BlockStepInsert(other.BlockStepInsert), BlockStepRound(other.BlockStepRound),
-        BlockStepSize(other.BlockStepSize), BreakAfter(other.BreakAfter), BreakBefore(other.BreakBefore),
-        BreakInside(other.BreakInside), Clip(other.Clip), ClipPath(other.ClipPath), Gaps(other.Gaps),
-        Contain(other.Contain), ContainerNames(other.ContainerNames), ContainerType(other.ContainerType),
-        ContentVisibility(other.ContentVisibility), OverflowContinue(other.OverflowContinue),
-        FieldSizing(other.FieldSizing), FitTolerance(other.FitTolerance), InitialLetter(other.InitialLetter),
+        BlockStepSize(other.BlockStepSize), Break(other.Break), Clip(other.Clip), ClipPath(other.ClipPath),
+        Gaps(other.Gaps), Contain(other.Contain), ContainerNames(other.ContainerNames),
+        ContainerType(other.ContainerType), ContentVisibility(other.ContentVisibility),
+        OverflowContinue(other.OverflowContinue), FieldSizing(other.FieldSizing),
+        FitTolerance(other.FitTolerance), InitialLetter(other.InitialLetter),
         InputSecurity(other.InputSecurity), Isolation(other.Isolation), MarginTrim(other.MarginTrim),
         MaxLines(other.MaxLines), EffectiveBlendMode(other.EffectiveBlendMode),
         OffsetAnchor(other.OffsetAnchor), OffsetDistance(other.OffsetDistance), OffsetPath(other.OffsetPath),
@@ -143,8 +140,7 @@ namespace krys::web::css::computed
     return Zoom == other.Zoom && AnchorNames == other.AnchorNames && AnchorScope == other.AnchorScope
            && BackfaceVisibility == other.BackfaceVisibility && BlockStepAlign == other.BlockStepAlign
            && BlockStepInsert == other.BlockStepInsert && BlockStepRound == other.BlockStepRound
-           && BlockStepSize == other.BlockStepSize && BreakAfter == other.BreakAfter
-           && BreakBefore == other.BreakBefore && BreakInside == other.BreakInside && Clip == other.Clip
+           && BlockStepSize == other.BlockStepSize && Break == other.Break && Clip == other.Clip
            && ClipPath == other.ClipPath && Gaps == other.Gaps && Contain == other.Contain
            && ContainerNames == other.ContainerNames && ContainerType == other.ContainerType
            && ContentVisibility == other.ContentVisibility && OverflowContinue == other.OverflowContinue

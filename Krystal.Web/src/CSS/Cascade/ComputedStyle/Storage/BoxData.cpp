@@ -5,8 +5,7 @@
 namespace krys::web::css::computed
 {
   BoxData::BoxData() noexcept
-      : BoxDecorationBreak(ToUnderlying(css::computed::InitialBoxDecorationBreak())),
-        BoxSizing(ToUnderlying(css::computed::InitialBoxSizing())),
+      : BoxSizing(ToUnderlying(css::computed::InitialBoxSizing())),
         VerticalAlign(css::computed::InitialVerticalAlign()),
         SpecifiedZIndex(css::computed::InitialSpecifiedZIndex()), Height(css::computed::InitialHeight()),
         MaxHeight(css::computed::InitialMaxHeight()), MaxWidth(css::computed::InitialMaxWidth()),
@@ -16,10 +15,10 @@ namespace krys::web::css::computed
   }
 
   BoxData::BoxData(const BoxData &other) noexcept
-      : RefCounted(), BoxDecorationBreak(other.BoxDecorationBreak), BoxSizing(other.BoxSizing),
-        VerticalAlign(other.VerticalAlign), SpecifiedZIndex(other.SpecifiedZIndex), Height(other.Height),
-        MaxHeight(other.MaxHeight), MaxWidth(other.MaxWidth), MinHeight(other.MinHeight),
-        MinWidth(other.MinWidth), Width(other.Width), UsedZIndex(other.UsedZIndex)
+      : RefCounted(), BoxSizing(other.BoxSizing), VerticalAlign(other.VerticalAlign),
+        SpecifiedZIndex(other.SpecifiedZIndex), Height(other.Height), MaxHeight(other.MaxHeight),
+        MaxWidth(other.MaxWidth), MinHeight(other.MinHeight), MinWidth(other.MinWidth), Width(other.Width),
+        UsedZIndex(other.UsedZIndex)
   {
   }
 
@@ -35,10 +34,9 @@ namespace krys::web::css::computed
 
   bool BoxData::operator==(const BoxData &other) const noexcept
   {
-    return BoxDecorationBreak == other.BoxDecorationBreak && BoxSizing == other.BoxSizing
-           && VerticalAlign == other.VerticalAlign && SpecifiedZIndex == other.SpecifiedZIndex
-           && Height == other.Height && MaxHeight == other.MaxHeight && MaxWidth == other.MaxWidth
-           && MinHeight == other.MinHeight && MinWidth == other.MinWidth && Width == other.Width
-           && UsedZIndex == other.UsedZIndex;
+    return BoxSizing == other.BoxSizing && VerticalAlign == other.VerticalAlign
+           && SpecifiedZIndex == other.SpecifiedZIndex && Height == other.Height
+           && MaxHeight == other.MaxHeight && MaxWidth == other.MaxWidth && MinHeight == other.MinHeight
+           && MinWidth == other.MinWidth && Width == other.Width && UsedZIndex == other.UsedZIndex;
   }
 }

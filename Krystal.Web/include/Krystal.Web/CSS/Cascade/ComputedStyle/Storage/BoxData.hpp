@@ -2,7 +2,6 @@
 
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
-#include "Krystal.Web/CSS/Break/Computed/BoxDecorationBreak.hpp"
 #include "Krystal.Web/CSS/CSS2/Computed/ZIndex.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/VerticalAlign.hpp"
 #include "Krystal.Web/CSS/Sizing/Computed/BoxSizing.hpp"
@@ -16,7 +15,6 @@ namespace krys::web::css::computed
   class BoxData final : public RefCounted<BoxData>
   {
   public:
-    uint8 BoxDecorationBreak : EnumBitWidth<css::computed::BoxDecorationBreak>;
     uint8 BoxSizing : EnumBitWidth<css::computed::BoxSizing>;
     css::computed::VerticalAlign VerticalAlign;
     css::computed::ZIndex SpecifiedZIndex;

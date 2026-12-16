@@ -272,10 +272,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetBoxDecorationBreak(css::computed::BoxDecorationBreak value) noexcept
   {
-    if (value
-        != static_cast<css::computed::BoxDecorationBreak>(_nonInheritedData->BoxData->BoxDecorationBreak))
+    if (value != _nonInheritedData->RareData->Break.BoxDecorationBreak)
     {
-      _nonInheritedData.Access().BoxData.Access().BoxDecorationBreak = ToUnderlying(value);
+      _nonInheritedData.Access().RareData.Access().Break.BoxDecorationBreak = value;
     }
   }
 
@@ -297,25 +296,25 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetBreakAfter(css::computed::BreakBetween value) noexcept
   {
-    if (value != static_cast<css::computed::BreakBetween>(_nonInheritedData->RareData->BreakAfter))
+    if (value != _nonInheritedData->RareData->Break.BreakAfter)
     {
-      _nonInheritedData.Access().RareData.Access().BreakAfter = ToUnderlying(value);
+      _nonInheritedData.Access().RareData.Access().Break.BreakAfter = value;
     }
   }
 
   inline void ComputedStyleProperties::SetBreakBefore(css::computed::BreakBetween value) noexcept
   {
-    if (value != static_cast<css::computed::BreakBetween>(_nonInheritedData->RareData->BreakBefore))
+    if (value != _nonInheritedData->RareData->Break.BreakBefore)
     {
-      _nonInheritedData.Access().RareData.Access().BreakBefore = ToUnderlying(value);
+      _nonInheritedData.Access().RareData.Access().Break.BreakBefore = value;
     }
   }
 
   inline void ComputedStyleProperties::SetBreakInside(css::computed::BreakInside value) noexcept
   {
-    if (value != static_cast<css::computed::BreakInside>(_nonInheritedData->RareData->BreakInside))
+    if (value != _nonInheritedData->RareData->Break.BreakInside)
     {
-      _nonInheritedData.Access().RareData.Access().BreakInside = ToUnderlying(value);
+      _nonInheritedData.Access().RareData.Access().Break.BreakInside = value;
     }
   }
 
@@ -1096,9 +1095,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetOrphans(css::computed::Orphans value) noexcept
   {
-    if (value != _rareInheritedData->Orphans)
+    if (value != _rareInheritedData->Break.Orphans)
     {
-      _rareInheritedData.Access().Orphans = value;
+      _rareInheritedData.Access().Break.Orphans = value;
     }
   }
 
@@ -1894,9 +1893,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetWidows(css::computed::Widows value) noexcept
   {
-    if (value != _rareInheritedData->Widows)
+    if (value != _rareInheritedData->Break.Widows)
     {
-      _rareInheritedData.Access().Widows = value;
+      _rareInheritedData.Access().Break.Widows = value;
     }
   }
 

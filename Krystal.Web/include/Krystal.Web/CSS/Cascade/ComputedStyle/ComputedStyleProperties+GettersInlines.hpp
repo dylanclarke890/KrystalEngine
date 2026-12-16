@@ -185,7 +185,7 @@ namespace krys::web::css
 
   inline css::computed::BoxDecorationBreak ComputedStyleProperties::BoxDecorationBreak() const noexcept
   {
-    return static_cast<css::computed::BoxDecorationBreak>(_nonInheritedData->BoxData->BoxDecorationBreak);
+    return _nonInheritedData->RareData->Break.BoxDecorationBreak;
   }
 
   inline const css::computed::BoxShadow &ComputedStyleProperties::BoxShadow() const noexcept
@@ -200,17 +200,17 @@ namespace krys::web::css
 
   inline css::computed::BreakBetween ComputedStyleProperties::BreakAfter() const noexcept
   {
-    return static_cast<css::computed::BreakBetween>(_nonInheritedData->RareData->BreakAfter);
+    return _nonInheritedData->RareData->Break.BreakAfter;
   }
 
   inline css::computed::BreakBetween ComputedStyleProperties::BreakBefore() const noexcept
   {
-    return static_cast<css::computed::BreakBetween>(_nonInheritedData->RareData->BreakBefore);
+    return _nonInheritedData->RareData->Break.BreakBefore;
   }
 
   inline css::computed::BreakInside ComputedStyleProperties::BreakInside() const noexcept
   {
-    return static_cast<css::computed::BreakInside>(_nonInheritedData->RareData->BreakInside);
+    return _nonInheritedData->RareData->Break.BreakInside;
   }
 
   inline css::computed::CaptionSide ComputedStyleProperties::CaptionSide() const noexcept
@@ -690,7 +690,7 @@ namespace krys::web::css
 
   inline css::computed::Orphans ComputedStyleProperties::Orphans() const noexcept
   {
-    return _rareInheritedData->Orphans;
+    return _rareInheritedData->Break.Orphans;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::OutlineColor() const noexcept
@@ -1176,7 +1176,7 @@ namespace krys::web::css
 
   inline css::computed::Widows ComputedStyleProperties::Widows() const noexcept
   {
-    return _rareInheritedData->Widows;
+    return _rareInheritedData->Break.Widows;
   }
 
   inline const css::computed::WillChange &ComputedStyleProperties::WillChange() const noexcept

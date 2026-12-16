@@ -14,8 +14,7 @@
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionVisibility.hpp"
 #include "Krystal.Web/CSS/Box/Computed/MarginTrim.hpp"
-#include "Krystal.Web/CSS/Break/Computed/BreakBetween.hpp"
-#include "Krystal.Web/CSS/Break/Computed/BreakInside.hpp"
+#include "Krystal.Web/CSS/Break/Computed/BreakNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackdropFilterData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/GridData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/GridItemData.hpp"
@@ -95,9 +94,7 @@ namespace krys::web::css::computed
     uint8 BlockStepInsert : EnumBitWidth<css::computed::BlockStepInsert>;
     uint8 BlockStepRound : EnumBitWidth<css::computed::BlockStepRound>;
     css::computed::BlockStepSize BlockStepSize;
-    uint8 BreakAfter : EnumBitWidth<css::computed::BreakBetween>;
-    uint8 BreakBefore : EnumBitWidth<css::computed::BreakBetween>;
-    uint8 BreakInside : EnumBitWidth<css::computed::BreakInside>;
+    BreakNonInheritedData Break;
     css::computed::Clip Clip;
     css::computed::ClipPath ClipPath;
     GapsNonInheritedData Gaps;

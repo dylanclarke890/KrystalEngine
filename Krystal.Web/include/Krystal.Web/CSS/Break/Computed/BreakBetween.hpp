@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -66,5 +67,15 @@ namespace krys::web::css::computed
       {BreakBetween::RectoPage, KeywordId::Recto},
       {BreakBetween::VersoPage, KeywordId::Verso},
     });
+  }
+
+  KRYS_NODISCARD constexpr BreakBetween InitialBreakAfter() noexcept
+  {
+    return BreakBetween::Auto;
+  }
+
+  KRYS_NODISCARD constexpr BreakBetween InitialBreakBefore() noexcept
+  {
+    return BreakBetween::Auto;
   }
 }

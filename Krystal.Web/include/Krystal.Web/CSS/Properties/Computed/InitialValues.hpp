@@ -523,11 +523,6 @@ namespace krys::web::css::computed
     return 0_css_px;
   }
 
-  KRYS_NODISCARD constexpr css::computed::BoxDecorationBreak InitialBoxDecorationBreak() noexcept
-  {
-    return css::computed::BoxDecorationBreak::Slice;
-  }
-
   KRYS_NODISCARD inline css::computed::BoxShadow InitialBoxShadow() noexcept
   {
     return css::keywords::None {};
@@ -536,21 +531,6 @@ namespace krys::web::css::computed
   KRYS_NODISCARD constexpr css::computed::BoxSizing InitialBoxSizing() noexcept
   {
     return css::computed::BoxSizing::ContentBox;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::BreakBetween InitialBreakAfter() noexcept
-  {
-    return css::computed::BreakBetween::Auto;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::BreakBetween InitialBreakBefore() noexcept
-  {
-    return css::computed::BreakBetween::Auto;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::BreakInside InitialBreakInside() noexcept
-  {
-    return css::computed::BreakInside::Auto;
   }
 
   KRYS_NODISCARD constexpr css::computed::CaptionSide InitialCaptionSide() noexcept
@@ -1023,11 +1003,6 @@ namespace krys::web::css::computed
   {
     using namespace css::literals;
     return 0_css_number;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::Orphans InitialOrphans() noexcept
-  {
-    return css::keywords::Auto {};
   }
 
   KRYS_NODISCARD inline css::computed::Color InitialOutlineColor() noexcept
@@ -1511,11 +1486,6 @@ namespace krys::web::css::computed
   KRYS_NODISCARD constexpr css::computed::WhiteSpaceCollapse InitialWhiteSpaceCollapse() noexcept
   {
     return css::computed::WhiteSpaceCollapse::Collapse;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::Widows InitialWidows() noexcept
-  {
-    return css::keywords::Auto {};
   }
 
   KRYS_NODISCARD inline css::computed::WillChange InitialWillChange() noexcept

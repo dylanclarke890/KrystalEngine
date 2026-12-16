@@ -322,7 +322,7 @@ namespace krys::web::css
       // Don't return; keep looking for another change
     }
 
-    if (a.BreakBefore != b.BreakBefore || a.BreakAfter != b.BreakAfter || a.BreakInside != b.BreakInside)
+    if (a.Break != b.Break)
     {
       return true;
     }
