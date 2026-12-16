@@ -26,8 +26,6 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp"
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FilterData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FlexibleBoxData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MultiColData.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/TransformData.hpp"
@@ -35,15 +33,12 @@
 namespace krys::web::css::computed
 {
   MiscNonInheritedData::MiscNonInheritedData() noexcept
-      : Opacity(css::computed::InitialOpacity()), FlexibleBox(FlexibleBoxData::Create()),
-        MultiCol(MultiColData::Create()), Filter(FilterData::Create()), Transform(TransformData::Create()),
-        Mask(css::keywords::None {}), Animations(css::keywords::None {}), Transitions(css::keywords::All {}),
-        BoxShadow(css::computed::InitialBoxShadow()), AspectRatio(css::computed::InitialAspectRatio()),
-        ObjectPosition(css::computed::InitialObjectPosition()), Order(css::computed::InitialOrder()),
-        TableLayout(static_cast<unsigned>(css::computed::InitialTableLayout())),
+      : Opacity(css::computed::InitialOpacity()), Filter(FilterData::Create()),
+        Transform(TransformData::Create()), Mask(css::keywords::None {}), Animations(css::keywords::None {}),
+        Transitions(css::keywords::All {}), BoxShadow(css::computed::InitialBoxShadow()),
+        ObjectPosition(css::computed::InitialObjectPosition()),
         Appearance(static_cast<unsigned>(css::computed::InitialAppearance())),
         UsedAppearance(static_cast<unsigned>(css::computed::InitialAppearance())),
-        TextOverflow(static_cast<unsigned>(css::computed::InitialTextOverflow())),
         UserDrag(static_cast<unsigned>(css::computed::InitialUserDrag())),
         ObjectFit(static_cast<unsigned>(css::computed::InitialObjectFit())),
         Resize(static_cast<unsigned>(css::computed::InitialResize()))
@@ -51,16 +46,13 @@ namespace krys::web::css::computed
   }
 
   MiscNonInheritedData::MiscNonInheritedData(const MiscNonInheritedData &o) noexcept
-      : Opacity(o.Opacity), FlexibleBox(o.FlexibleBox), MultiCol(o.MultiCol), Filter(o.Filter),
-        Transform(o.Transform), Mask(o.Mask), Animations(o.Animations), Transitions(o.Transitions),
-        BoxShadow(o.BoxShadow), AspectRatio(o.AspectRatio), Align(o.Align), ObjectPosition(o.ObjectPosition),
-        Order(o.Order), HasAttrContent(o.HasAttrContent),
-        HasDisplayAffectedByAnimations(o.HasDisplayAffectedByAnimations),
+      : Opacity(o.Opacity), Filter(o.Filter), Transform(o.Transform), Mask(o.Mask), Animations(o.Animations),
+        Transitions(o.Transitions), BoxShadow(o.BoxShadow), Align(o.Align), ObjectPosition(o.ObjectPosition),
+        HasAttrContent(o.HasAttrContent), HasDisplayAffectedByAnimations(o.HasDisplayAffectedByAnimations),
         HasExplicitlySetColorScheme(o.HasExplicitlySetColorScheme),
         HasExplicitlySetDirection(o.HasExplicitlySetDirection),
-        HasExplicitlySetWritingMode(o.HasExplicitlySetWritingMode), TableLayout(o.TableLayout),
-        Appearance(o.Appearance), UsedAppearance(o.UsedAppearance), TextOverflow(o.TextOverflow),
-        UserDrag(o.UserDrag), ObjectFit(o.ObjectFit), Resize(o.Resize)
+        HasExplicitlySetWritingMode(o.HasExplicitlySetWritingMode), Appearance(o.Appearance),
+        UsedAppearance(o.UsedAppearance), UserDrag(o.UserDrag), ObjectFit(o.ObjectFit), Resize(o.Resize)
   {
   }
 
@@ -73,17 +65,14 @@ namespace krys::web::css::computed
 
   bool MiscNonInheritedData::operator==(const MiscNonInheritedData &o) const noexcept
   {
-    return Opacity == o.Opacity && FlexibleBox == o.FlexibleBox && MultiCol == o.MultiCol
-           && Filter == o.Filter && Transform == o.Transform && Mask == o.Mask && Animations == o.Animations
-           && Transitions == o.Transitions && BoxShadow == o.BoxShadow && AspectRatio == o.AspectRatio
-           && Align == o.Align && ObjectPosition == o.ObjectPosition && Order == o.Order
-           && HasAttrContent == o.HasAttrContent
+    return Opacity == o.Opacity && Filter == o.Filter && Transform == o.Transform && Mask == o.Mask
+           && Animations == o.Animations && Transitions == o.Transitions && BoxShadow == o.BoxShadow
+           && Align == o.Align && ObjectPosition == o.ObjectPosition && HasAttrContent == o.HasAttrContent
            && HasDisplayAffectedByAnimations == o.HasDisplayAffectedByAnimations
            && HasExplicitlySetColorScheme == o.HasExplicitlySetColorScheme
            && HasExplicitlySetDirection == o.HasExplicitlySetDirection
-           && HasExplicitlySetWritingMode == o.HasExplicitlySetWritingMode && TableLayout == o.TableLayout
-           && Appearance == o.Appearance && UsedAppearance == o.UsedAppearance
-           && TextOverflow == o.TextOverflow && UserDrag == o.UserDrag && ObjectFit == o.ObjectFit
+           && HasExplicitlySetWritingMode == o.HasExplicitlySetWritingMode && Appearance == o.Appearance
+           && UsedAppearance == o.UsedAppearance && UserDrag == o.UserDrag && ObjectFit == o.ObjectFit
            && Resize == o.Resize;
   }
 

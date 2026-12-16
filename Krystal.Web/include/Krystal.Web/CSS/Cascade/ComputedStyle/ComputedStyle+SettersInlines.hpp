@@ -27,9 +27,9 @@ namespace krys::web::css
 
   inline void ComputedStyle::SetGridAutoFlowDirection(computed::GridAutoFlow::Direction direction) noexcept
   {
-    if (_nonInheritedData->RareData->Grid->GridAutoFlow.GetDirection() != direction)
+    if (_nonInheritedData->RareData->Grid.GridAutoFlow.GetDirection() != direction)
     {
-      _nonInheritedData.Access().RareData.Access().Grid.Access().GridAutoFlow.SetDirection(direction);
+      _nonInheritedData.Access().RareData.Access().Grid.GridAutoFlow.SetDirection(direction);
     }
   }
 }

@@ -114,7 +114,10 @@ namespace krys::web::css
 
   inline void ComputedStyleBase::SetEffectiveDisplay(computed::Display display) noexcept
   {
-    _nonInheritedFlags.EffectiveDisplay = ToUnderlying(display);
+    if (_nonInheritedData->RareData->Display.EffectiveDisplay != display)
+    {
+      _nonInheritedData.Access().RareData.Access().Display.EffectiveDisplay = display;
+    }
   }
 
   inline void ComputedStyleBase::SetUsedAppearance(computed::Appearance appearance) noexcept
@@ -144,9 +147,9 @@ namespace krys::web::css
 
   inline void ComputedStyleBase::SetUsedZIndex(computed::ZIndex zIndex) noexcept
   {
-    if (_nonInheritedData->BoxData->UsedZIndex != zIndex)
+    if (_nonInheritedData->RareData->UsedCSS2.ZIndex != zIndex)
     {
-      _nonInheritedData.Access().BoxData.Access().UsedZIndex = zIndex;
+      _nonInheritedData.Access().RareData.Access().UsedCSS2.ZIndex = zIndex;
     }
   }
 
@@ -200,9 +203,9 @@ namespace krys::web::css
 
   inline void ComputedStyleBase::SetUsedPositionOptionIndex(Maybe<size_t> index) noexcept
   {
-    if (_nonInheritedData->RareData->UsedPositionOptionIndex != index)
+    if (_nonInheritedData->RareData->UsedAnchorPosition.PositionOptionIndex != index)
     {
-      _nonInheritedData.Access().RareData.Access().UsedPositionOptionIndex = index;
+      _nonInheritedData.Access().RareData.Access().UsedAnchorPosition.PositionOptionIndex = index;
     }
   }
 
@@ -402,25 +405,25 @@ namespace krys::web::css
 
   inline void ComputedStyleBase::SetInsetBox(computed::InsetBox box) noexcept
   {
-    if (_nonInheritedData->SurroundData->Inset != box)
+    if (_nonInheritedData->RareData->Position.Inset != box)
     {
-      _nonInheritedData.Access().SurroundData.Access().Inset = krys::move(box);
+      _nonInheritedData.Access().RareData.Access().Position.Inset = krys::move(box);
     }
   }
 
   inline void ComputedStyleBase::SetMarginBox(computed::MarginBox box) noexcept
   {
-    if (_nonInheritedData->SurroundData->Margin != box)
+    if (_nonInheritedData->RareData->Box.Margin != box)
     {
-      _nonInheritedData.Access().SurroundData.Access().Margin = krys::move(box);
+      _nonInheritedData.Access().RareData.Access().Box.Margin = krys::move(box);
     }
   }
 
   inline void ComputedStyleBase::SetPaddingBox(computed::PaddingBox box) noexcept
   {
-    if (_nonInheritedData->SurroundData->Padding != box)
+    if (_nonInheritedData->RareData->Box.Padding != box)
     {
-      _nonInheritedData.Access().SurroundData.Access().Padding = krys::move(box);
+      _nonInheritedData.Access().RareData.Access().Box.Padding = krys::move(box);
     }
   }
 

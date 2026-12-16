@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 
@@ -153,6 +154,16 @@ namespace krys::web::css::computed
     ContainIntrinsicSizeType _type;
     Length _length;
   };
+
+  KRYS_NODISCARD inline ContainIntrinsicSize InitialContainIntrinsicWidth() noexcept
+  {
+    return keywords::None {};
+  }
+
+  KRYS_NODISCARD inline ContainIntrinsicSize InitialContainIntrinsicHeight() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

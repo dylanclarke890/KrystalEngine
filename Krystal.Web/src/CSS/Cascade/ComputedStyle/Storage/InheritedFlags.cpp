@@ -5,10 +5,7 @@
 namespace krys::web::css::computed
 {
   InheritedFlags::InheritedFlags() noexcept
-      : BorderCollapse(ToUnderlying(css::computed::InitialBorderCollapse())),
-        CaptionSide(ToUnderlying(css::computed::InitialCaptionSide())),
-        EmptyCells(ToUnderlying(css::computed::InitialEmptyCells())),
-        ListStylePosition(ToUnderlying(css::computed::InitialListStylePosition())),
+      : ListStylePosition(ToUnderlying(css::computed::InitialListStylePosition())),
         PointerEvents(ToUnderlying(css::computed::InitialPointerEvents())),
         TextAlign(ToUnderlying(css::computed::InitialTextAlign())),
         TextTransform(css::computed::InitialTextTransform().ToRaw()),

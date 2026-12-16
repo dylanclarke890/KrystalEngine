@@ -32,16 +32,11 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackdropFilterData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackgroundData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BorderImageData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BoxData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FilterData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FlexibleBoxData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FontData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/GridData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/GridItemData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MaskBorderData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MultiColData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp"
@@ -190,17 +185,17 @@ namespace krys::web::css
 
   inline Maybe<size_t> ComputedStyleBase::UsedPositionOptionIndex() const noexcept
   {
-    return _nonInheritedData->RareData->UsedPositionOptionIndex;
+    return _nonInheritedData->RareData->UsedAnchorPosition.PositionOptionIndex;
   }
 
   constexpr inline computed::Display ComputedStyleBase::OriginalDisplay() const noexcept
   {
-    return static_cast<computed::Display>(_nonInheritedFlags.OriginalDisplay);
+    return _nonInheritedData->RareData->Display.OriginalDisplay;
   }
 
   inline computed::Display ComputedStyleBase::EffectiveDisplay() const noexcept
   {
-    return static_cast<computed::Display>(_nonInheritedFlags.EffectiveDisplay);
+    return _nonInheritedData->RareData->Display.EffectiveDisplay;
   }
 
   inline computed::Appearance ComputedStyleBase::UsedAppearance() const noexcept
@@ -220,7 +215,7 @@ namespace krys::web::css
 
   inline computed::ZIndex ComputedStyleBase::UsedZIndex() const noexcept
   {
-    return _nonInheritedData->BoxData->UsedZIndex;
+    return _nonInheritedData->RareData->UsedCSS2.ZIndex;
   }
 
   inline Maybe<css::PseudoElementType> ComputedStyleBase::GetPseudoElementType() const noexcept
@@ -306,27 +301,27 @@ namespace krys::web::css
 
   inline const computed::InsetBox &ComputedStyleBase::GetInsetBox() const noexcept
   {
-    return _nonInheritedData->SurroundData->Inset;
+    return _nonInheritedData->RareData->Position.Inset;
   }
 
   inline const computed::MarginBox &ComputedStyleBase::GetMarginBox() const noexcept
   {
-    return _nonInheritedData->SurroundData->Margin;
+    return _nonInheritedData->RareData->Box.Margin;
   }
 
   inline const computed::PaddingBox &ComputedStyleBase::GetPaddingBox() const noexcept
   {
-    return _nonInheritedData->SurroundData->Padding;
+    return _nonInheritedData->RareData->Box.Padding;
   }
 
   inline const computed::ScrollMarginBox &ComputedStyleBase::GetScrollMarginBox() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollMargin;
+    return _nonInheritedData->RareData->ScrollSnap.ScrollMargin;
   }
 
   inline const computed::ScrollPaddingBox &ComputedStyleBase::GetScrollPaddingBox() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollPadding;
+    return _nonInheritedData->RareData->ScrollSnap.ScrollPadding;
   }
 
   inline const computed::ScrollTimelines &ComputedStyleBase::GetScrollTimelines() const noexcept

@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/CSS/Overflow/Specified/BlockEllipsis.hpp"
@@ -92,6 +93,11 @@ namespace krys::web::css::computed
     Type _type {Type::None};
     CSSOMStringAtom _string {null};
   };
+
+  KRYS_NODISCARD inline BlockEllipsis InitialBlockEllipsis() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

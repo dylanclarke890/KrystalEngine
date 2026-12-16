@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Sizing/Specified/AspectRatio.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Ratio.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
@@ -135,6 +136,11 @@ namespace krys::web::css::computed
     AspectRatioType _type;
     computed::Ratio _ratio;
   };
+
+  KRYS_NODISCARD inline AspectRatio InitialAspectRatio() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

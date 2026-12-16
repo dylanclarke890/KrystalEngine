@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -71,5 +72,10 @@ namespace krys::web::css::computed
   KRYS_NODISCARD constexpr bool IsReverseDirection(FlexDirection direction) noexcept
   {
     return direction == FlexDirection::RowReverse || direction == FlexDirection::ColumnReverse;
+  }
+
+  KRYS_NODISCARD constexpr FlexDirection InitialFlexDirection() noexcept
+  {
+    return FlexDirection::Row;
   }
 }

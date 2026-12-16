@@ -37,9 +37,6 @@ namespace krys::web::css
   bool ComputedStyleProperties::InheritedEqual(const ComputedStyleProperties &other) const noexcept
   {
     return _rareInheritedData == other._rareInheritedData
-           && _inheritedFlags.BorderCollapse == other._inheritedFlags.BorderCollapse
-           && _inheritedFlags.CaptionSide == other._inheritedFlags.CaptionSide
-           && _inheritedFlags.EmptyCells == other._inheritedFlags.EmptyCells
            && _inheritedFlags.ListStylePosition == other._inheritedFlags.ListStylePosition
            && _inheritedFlags.PointerEvents == other._inheritedFlags.PointerEvents
            && _inheritedFlags.TextAlign == other._inheritedFlags.TextAlign

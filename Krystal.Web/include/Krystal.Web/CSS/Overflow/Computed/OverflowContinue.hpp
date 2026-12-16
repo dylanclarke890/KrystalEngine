@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -50,5 +51,10 @@ namespace krys::web::css::computed
       {OverflowContinue::Auto, KeywordId::Auto},
       {OverflowContinue::Discard, KeywordId::Discard},
     });
+  }
+
+  KRYS_NODISCARD constexpr OverflowContinue InitialOverflowContinue() noexcept
+  {
+    return OverflowContinue::Auto;
   }
 }

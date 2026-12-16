@@ -215,6 +215,11 @@ namespace krys::web::css::computed
            || display == Display::ListItem || display == Display::TableCell
            || display == Display::TableCaption;
   }
+
+  KRYS_NODISCARD constexpr Display InitialDisplay() noexcept
+  {
+    return Display::Inline;
+  }
 }
 
 namespace krys::web::css::traits

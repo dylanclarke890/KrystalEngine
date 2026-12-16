@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Sizing/Specified/MaximumSize.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/CSS/Values/Generic/WidthAndHeight.hpp"
@@ -79,6 +80,16 @@ namespace krys::web::css::computed
   };
 
   using MaximumSizePair = SpaceSeparated<WidthAndHeight<MaximumSize>>;
+
+  KRYS_NODISCARD inline MaximumSize InitialMaxWidth() noexcept
+  {
+    return keywords::None {};
+  }
+
+  KRYS_NODISCARD inline MaximumSize InitialMaxHeight() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

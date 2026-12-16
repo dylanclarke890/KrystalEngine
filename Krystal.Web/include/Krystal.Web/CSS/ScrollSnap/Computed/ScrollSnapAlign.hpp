@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/ScrollSnap/Specified/ScrollSnapAlign.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Internals/TupleLike.hpp"
@@ -61,6 +62,11 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr bool operator==(const ScrollSnapAlign &) const noexcept = default;
   };
+
+  KRYS_NODISCARD constexpr ScrollSnapAlign InitialScrollSnapAlign() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
@@ -48,5 +49,10 @@ namespace krys::web::css::computed
       {ScrollBehavior::Auto, KeywordId::Auto},
       {ScrollBehavior::Smooth, KeywordId::Smooth},
     });
+  }
+
+  KRYS_NODISCARD constexpr ScrollBehavior InitialScrollBehavior() noexcept
+  {
+    return ScrollBehavior::Auto;
   }
 }

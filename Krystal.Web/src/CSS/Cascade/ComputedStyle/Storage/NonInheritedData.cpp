@@ -27,7 +27,6 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp"
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackgroundData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BoxData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SurroundData.hpp"
@@ -35,15 +34,14 @@
 namespace krys::web::css::computed
 {
   NonInheritedData::NonInheritedData() noexcept
-      : BoxData(computed::BoxData::Create()), BackgroundData(computed::BackgroundData::Create()),
-        SurroundData(computed::SurroundData::Create()), MiscData(MiscNonInheritedData::Create()),
-        RareData(RareNonInheritedData::Create())
+      : BackgroundData(computed::BackgroundData::Create()), SurroundData(computed::SurroundData::Create()),
+        MiscData(MiscNonInheritedData::Create()), RareData(RareNonInheritedData::Create())
   {
   }
 
   NonInheritedData::NonInheritedData(const NonInheritedData &other) noexcept
-      : BoxData(other.BoxData), BackgroundData(other.BackgroundData), SurroundData(other.SurroundData),
-        MiscData(other.MiscData), RareData(other.RareData)
+      : BackgroundData(other.BackgroundData), SurroundData(other.SurroundData), MiscData(other.MiscData),
+        RareData(other.RareData)
   {
     krys_debug_assert_msg(other == *this, "NonInheritedData should be properly copied.");
   }
@@ -60,7 +58,7 @@ namespace krys::web::css::computed
 
   bool NonInheritedData::operator==(const NonInheritedData &other) const noexcept
   {
-    return BoxData == other.BoxData && BackgroundData == other.BackgroundData
-           && SurroundData == other.SurroundData && MiscData == other.MiscData && RareData == other.RareData;
+    return BackgroundData == other.BackgroundData && SurroundData == other.SurroundData
+           && MiscData == other.MiscData && RareData == other.RareData;
   }
 }

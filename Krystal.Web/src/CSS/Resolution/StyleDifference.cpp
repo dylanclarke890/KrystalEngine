@@ -215,22 +215,12 @@ namespace krys::web::css
   {
     krys_debug_assert(&a != &b);
 
-    if (a.UsedAppearance != b.UsedAppearance || a.TextOverflow != b.TextOverflow)
+    if (a.UsedAppearance != b.UsedAppearance)
     {
       return true;
     }
 
-    if (a.FlexibleBox != b.FlexibleBox)
-    {
-      return true;
-    }
-
-    if (a.Order != b.Order || a.Align != b.Align)
-    {
-      return true;
-    }
-
-    if (a.MultiCol != b.MultiCol)
+    if (a.Align != b.Align)
     {
       return true;
     }
@@ -263,11 +253,6 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.AspectRatio != b.AspectRatio)
-    {
-      return true;
-    }
-
     return false;
   }
 
@@ -277,7 +262,8 @@ namespace krys::web::css
   {
     krys_debug_assert(&a != &b);
 
-    if (a.InitialLetter != b.InitialLetter)
+    if (a.Inline.InitialLetter != b.Inline.InitialLetter || a.Display.Order != b.Display.Order
+        || a.Sizing.AspectRatio != b.Sizing.AspectRatio || a.Overflow.TextOverflow != b.Overflow.TextOverflow)
     {
       return true;
     }
@@ -309,7 +295,7 @@ namespace krys::web::css
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Transform);
     }
 
-    if (a.Grid != b.Grid || a.GridItem != b.GridItem)
+    if (a.Flexbox != b.Flexbox || a.Grid != b.Grid || a.Multicol != b.Multicol)
     {
       return true;
     }
@@ -326,7 +312,7 @@ namespace krys::web::css
     }
 
     // Whether an element in the top layer is rendered there changes its position and its layer's parent.
-    if (a.Overlay != b.Overlay)
+    if (a.Position.Overlay != b.Position.Overlay)
     {
       return true;
     }
@@ -367,30 +353,24 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.ScrollPadding != b.ScrollPadding)
-    {
-      return true;
-    }
-
     // These move the snap positions, which are found in layout.
-    if (a.ScrollSnapType != b.ScrollSnapType || a.ScrollSnapAlign != b.ScrollSnapAlign
-        || a.ScrollSnapStop != b.ScrollSnapStop || a.ScrollMargin != b.ScrollMargin)
+    if (a.ScrollSnap != b.ScrollSnap)
     {
       return true;
     }
 
-    if (a.ContainIntrinsicWidth != b.ContainIntrinsicWidth
-        || a.ContainIntrinsicHeight != b.ContainIntrinsicHeight)
+    if (a.Sizing.ContainIntrinsicWidth != b.Sizing.ContainIntrinsicWidth
+        || a.Sizing.ContainIntrinsicHeight != b.Sizing.ContainIntrinsicHeight)
     {
       return true;
     }
 
-    if (a.MarginTrim != b.MarginTrim)
+    if (a.Box.MarginTrim != b.Box.MarginTrim)
     {
       return true;
     }
 
-    if (a.ScrollbarGutter != b.ScrollbarGutter)
+    if (a.Overflow.ScrollbarGutter != b.Overflow.ScrollbarGutter)
     {
       return true;
     }
@@ -400,23 +380,24 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.TextBoxTrim != b.TextBoxTrim)
+    if (a.Inline.TextBoxTrim != b.Inline.TextBoxTrim)
     {
       return true;
     }
 
-    if (a.MaxLines != b.MaxLines)
+    if (a.Overflow.MaxLines != b.Overflow.MaxLines)
     {
       return true;
     }
 
-    if (a.OverflowContinue != b.OverflowContinue)
+    if (a.Overflow.OverflowContinue != b.Overflow.OverflowContinue)
     {
       return true;
     }
 
     // CSS Anchor Positioning.
-    if (a.AnchorScope != b.AnchorScope || a.PositionArea != b.PositionArea)
+    if (a.AnchorPosition.AnchorScope != b.AnchorPosition.AnchorScope
+        || a.AnchorPosition.PositionArea != b.AnchorPosition.PositionArea)
     {
       return true;
     }
@@ -447,7 +428,8 @@ namespace krys::web::css
         || a.HangingPunctuation != b.HangingPunctuation
         || a.UsedContain.ContentVisibility != b.UsedContain.ContentVisibility
         || a.ListStyleType != b.ListStyleType || a.ListStyleImage != b.ListStyleImage
-        || a.BlockEllipsis != b.BlockEllipsis)
+        || a.Overflow.BlockEllipsis != b.Overflow.BlockEllipsis
+        || a.Tables.BorderSpacing != b.Tables.BorderSpacing)
     {
       return true;
     }
@@ -478,58 +460,53 @@ namespace krys::web::css
 
     if (&a.NonInheritedData() != &b.NonInheritedData())
     {
-      if (a.NonInheritedData().BoxData.get() != b.NonInheritedData().BoxData.get())
+      if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
       {
-        if (a.NonInheritedData().BoxData->Width != b.NonInheritedData().BoxData->Width
-            || a.NonInheritedData().BoxData->MinWidth != b.NonInheritedData().BoxData->MinWidth
-            || a.NonInheritedData().BoxData->MaxWidth != b.NonInheritedData().BoxData->MaxWidth
-            || a.NonInheritedData().BoxData->Height != b.NonInheritedData().BoxData->Height
-            || a.NonInheritedData().BoxData->MinHeight != b.NonInheritedData().BoxData->MinHeight
-            || a.NonInheritedData().BoxData->MaxHeight != b.NonInheritedData().BoxData->MaxHeight)
+        if (a.NonInheritedData().RareData->Sizing.Width != b.NonInheritedData().RareData->Sizing.Width
+            || a.NonInheritedData().RareData->Sizing.MinWidth
+                 != b.NonInheritedData().RareData->Sizing.MinWidth
+            || a.NonInheritedData().RareData->Sizing.MaxWidth
+                 != b.NonInheritedData().RareData->Sizing.MaxWidth
+            || a.NonInheritedData().RareData->Sizing.Height != b.NonInheritedData().RareData->Sizing.Height
+            || a.NonInheritedData().RareData->Sizing.MinHeight
+                 != b.NonInheritedData().RareData->Sizing.MinHeight
+            || a.NonInheritedData().RareData->Sizing.MaxHeight
+                 != b.NonInheritedData().RareData->Sizing.MaxHeight)
         {
           return true;
         }
 
-        if (a.NonInheritedData().BoxData->VerticalAlign != b.NonInheritedData().BoxData->VerticalAlign)
+        if (a.NonInheritedData().RareData->Inline.VerticalAlign
+            != b.NonInheritedData().RareData->Inline.VerticalAlign)
         {
           return true;
         }
 
-        if (a.NonInheritedData().BoxData->BoxSizing != b.NonInheritedData().BoxData->BoxSizing)
+        if (a.NonInheritedData().RareData->Sizing.BoxSizing
+            != b.NonInheritedData().RareData->Sizing.BoxSizing)
         {
           return true;
         }
 
-        if (a.NonInheritedData().BoxData->UsedZIndex.IsAuto()
-            != b.NonInheritedData().BoxData->UsedZIndex.IsAuto())
-        {
-          return true;
-        }
-      }
-
-      if (a.NonInheritedData().SurroundData.get() != b.NonInheritedData().SurroundData.get())
-      {
-        if (a.NonInheritedData().SurroundData->Margin != b.NonInheritedData().SurroundData->Margin)
+        if (a.NonInheritedData().RareData->UsedCSS2.ZIndex.IsAuto()
+            != b.NonInheritedData().RareData->UsedCSS2.ZIndex.IsAuto())
         {
           return true;
         }
 
-        if (a.NonInheritedData().SurroundData->Padding != b.NonInheritedData().SurroundData->Padding)
+        if (a.NonInheritedData().RareData->Box.Margin != b.NonInheritedData().RareData->Box.Margin)
         {
           return true;
         }
 
-        // If our border widths change, then we need to layout. Other changes to borders only necessitate a
-        // repaint.
-        if (a.BorderLeftWidth() != b.BorderLeftWidth() || a.BorderTopWidth() != b.BorderTopWidth()
-            || a.BorderBottomWidth() != b.BorderBottomWidth() || a.BorderRightWidth() != b.BorderRightWidth())
+        if (a.NonInheritedData().RareData->Box.Padding != b.NonInheritedData().RareData->Box.Padding)
         {
           return true;
         }
 
         if (a.Position() != computed::PositionType::Static)
         {
-          if (a.NonInheritedData().SurroundData->Inset != b.NonInheritedData().SurroundData->Inset)
+          if (a.NonInheritedData().RareData->Position.Inset != b.NonInheritedData().RareData->Position.Inset)
           {
             // FIXME: We would like to use SimplifiedLayout for relative positioning, but we can't quite do
             // that yet. We need to make sure SimplifiedLayout can operate correctly on RenderInlines (we will
@@ -540,13 +517,24 @@ namespace krys::web::css
             }
 
             // Optimize for the case where a positioned layer is moving but not changing size.
-            if (!PositionChangeIsMovementOnly(a.NonInheritedData().SurroundData->Inset,
-                                              b.NonInheritedData().SurroundData->Inset,
-                                              a.NonInheritedData().BoxData->Width))
+            if (!PositionChangeIsMovementOnly(a.NonInheritedData().RareData->Position.Inset,
+                                              b.NonInheritedData().RareData->Position.Inset,
+                                              a.NonInheritedData().RareData->Sizing.Width))
             {
               return true;
             }
           }
+        }
+      }
+
+      if (a.NonInheritedData().SurroundData.get() != b.NonInheritedData().SurroundData.get())
+      {
+        // If our border widths change, then we need to layout. Other changes to borders only necessitate a
+        // repaint.
+        if (a.BorderLeftWidth() != b.BorderLeftWidth() || a.BorderTopWidth() != b.BorderTopWidth()
+            || a.BorderBottomWidth() != b.BorderBottomWidth() || a.BorderRightWidth() != b.BorderRightWidth())
+        {
+          return true;
         }
       }
     }
@@ -582,8 +570,7 @@ namespace krys::web::css
 
     if (&a.InheritedData() != &b.InheritedData())
     {
-      if (a.InheritedData().LineHeight != b.InheritedData().LineHeight
-          || a.InheritedData().BorderSpacing != b.InheritedData().BorderSpacing)
+      if (a.InheritedData().LineHeight != b.InheritedData().LineHeight)
       {
         return true;
       }
@@ -594,26 +581,23 @@ namespace krys::web::css
       }
     }
 
-    if (a.GetNonInheritedFlags().Position != b.GetNonInheritedFlags().Position
-        || a.GetNonInheritedFlags().Floating != b.GetNonInheritedFlags().Floating
-        || a.GetNonInheritedFlags().OriginalDisplay != b.GetNonInheritedFlags().OriginalDisplay)
+    if (a.Position() != b.Position() || a.Floating() != b.Floating()
+        || a.OriginalDisplay() != b.OriginalDisplay())
     {
       return true;
     }
 
-    if (static_cast<computed::Display>(a.GetNonInheritedFlags().EffectiveDisplay) >= computed::Display::Table)
+    if (a.Display() >= computed::Display::Table)
     {
-      if (a.GetInheritedFlags().BorderCollapse != b.GetInheritedFlags().BorderCollapse
-          || a.GetInheritedFlags().EmptyCells != b.GetInheritedFlags().EmptyCells
-          || a.GetInheritedFlags().CaptionSide != b.GetInheritedFlags().CaptionSide
-          || a.TableLayout() != b.TableLayout())
+      if (a.BorderCollapse() != b.BorderCollapse() || a.EmptyCells() != b.EmptyCells()
+          || a.CaptionSide() != b.CaptionSide() || a.TableLayout() != b.TableLayout())
       {
         return true;
       }
 
       // In the collapsing border model, 'hidden' suppresses other borders, while 'none'
       // does not, so these style differences can be width differences.
-      if (a.GetInheritedFlags().BorderCollapse
+      if (a.BorderCollapse() == computed::BorderCollapse::Collapse
           && ((a.BorderTopStyle() == computed::BorderStyle::Hidden
                && b.BorderTopStyle() == computed::BorderStyle::None)
               || (a.BorderTopStyle() == computed::BorderStyle::None
@@ -635,8 +619,7 @@ namespace krys::web::css
       }
     }
 
-    if (static_cast<computed::Display>(a.GetNonInheritedFlags().EffectiveDisplay)
-        == computed::Display::ListItem)
+    if (a.Display() == computed::Display::ListItem)
     {
       if (a.GetInheritedFlags().ListStylePosition != b.GetInheritedFlags().ListStylePosition
           || a.RareInheritedData().ListStyleType != b.RareInheritedData().ListStyleType)
@@ -650,7 +633,7 @@ namespace krys::web::css
         || a.GetInheritedFlags().WhiteSpaceCollapse != b.GetInheritedFlags().WhiteSpaceCollapse
         || a.GetInheritedFlags().TextWrapMode != b.GetInheritedFlags().TextWrapMode
         || a.GetInheritedFlags().TextWrapStyle != b.GetInheritedFlags().TextWrapStyle
-        || a.GetNonInheritedFlags().Clear != b.GetNonInheritedFlags().Clear
+        || a.Clear() != b.Clear()
         || a.GetNonInheritedFlags().UnicodeBidi != b.GetNonInheritedFlags().UnicodeBidi)
     {
       return true;
@@ -662,8 +645,7 @@ namespace krys::web::css
     }
 
     // Overflow returns a layout hint.
-    if (a.GetNonInheritedFlags().OverflowX != b.GetNonInheritedFlags().OverflowX
-        || a.GetNonInheritedFlags().OverflowY != b.GetNonInheritedFlags().OverflowY)
+    if (a.OverflowX() != b.OverflowX() || a.OverflowY() != b.OverflowY())
     {
       return true;
     }
@@ -714,10 +696,10 @@ namespace krys::web::css
     }
 
     // Optimize for the case where a out-of-flow box is moving but not changing size.
-    return a.NonInheritedData().SurroundData->Inset != b.NonInheritedData().SurroundData->Inset
-           && PositionChangeIsMovementOnly(a.NonInheritedData().SurroundData->Inset,
-                                           b.NonInheritedData().SurroundData->Inset,
-                                           a.NonInheritedData().BoxData->Width);
+    return a.NonInheritedData().RareData->Position.Inset != b.NonInheritedData().RareData->Position.Inset
+           && PositionChangeIsMovementOnly(a.NonInheritedData().RareData->Position.Inset,
+                                           b.NonInheritedData().RareData->Position.Inset,
+                                           a.NonInheritedData().RareData->Sizing.Width);
   }
 
   // MARK: StyleDifferenceResult::RepaintLayer
@@ -779,9 +761,9 @@ namespace krys::web::css
 
     if (&a.NonInheritedData() != &b.NonInheritedData())
     {
-      if (a.NonInheritedData().BoxData.get() != b.NonInheritedData().BoxData.get())
+      if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
       {
-        if (a.NonInheritedData().BoxData->UsedZIndex != b.NonInheritedData().BoxData->UsedZIndex)
+        if (a.NonInheritedData().RareData->UsedCSS2.ZIndex != b.NonInheritedData().RareData->UsedCSS2.ZIndex)
         {
           return true;
         }
@@ -1228,10 +1210,10 @@ namespace krys::web::css
           || a.NonInheritedData().RareData->Perspective != b.NonInheritedData().RareData->Perspective
           || a.NonInheritedData().RareData->PerspectiveOrigin
                != b.NonInheritedData().RareData->PerspectiveOrigin
-          || a.NonInheritedData().RareData->OverscrollBehaviorX
-               != b.NonInheritedData().RareData->OverscrollBehaviorX
-          || a.NonInheritedData().RareData->OverscrollBehaviorY
-               != b.NonInheritedData().RareData->OverscrollBehaviorY)
+          || a.NonInheritedData().RareData->Overscroll.OverscrollBehaviorX
+               != b.NonInheritedData().RareData->Overscroll.OverscrollBehaviorX
+          || a.NonInheritedData().RareData->Overscroll.OverscrollBehaviorY
+               != b.NonInheritedData().RareData->Overscroll.OverscrollBehaviorY)
       {
         return true;
       }
@@ -1333,12 +1315,14 @@ namespace krys::web::css
     {
       return false;
     }
-    const auto &box = after.NonInheritedData().BoxData;
-    const auto &beforeBox = before->NonInheritedData().BoxData;
-    if (box.get() != beforeBox.get()
-        && (box->Width != beforeBox->Width || box->MinWidth != beforeBox->MinWidth
-            || box->MaxWidth != beforeBox->MaxWidth || box->Height != beforeBox->Height
-            || box->MinHeight != beforeBox->MinHeight || box->MaxHeight != beforeBox->MaxHeight))
+    const auto &data = after.NonInheritedData().RareData;
+    const auto &beforeData = before->NonInheritedData().RareData;
+    const auto &sizing = data->Sizing;
+    const auto &beforeSizing = beforeData->Sizing;
+    if (data.get() != beforeData.get()
+        && (sizing.Width != beforeSizing.Width || sizing.MinWidth != beforeSizing.MinWidth
+            || sizing.MaxWidth != beforeSizing.MaxWidth || sizing.Height != beforeSizing.Height
+            || sizing.MinHeight != beforeSizing.MinHeight || sizing.MaxHeight != beforeSizing.MaxHeight))
     {
       return true;
     }
@@ -1350,14 +1334,13 @@ namespace krys::web::css
     {
       return true;
     }
-    const auto &surround = after.NonInheritedData().SurroundData;
-    const auto &beforeSurround = before->NonInheritedData().SurroundData;
-    if (surround.get() != beforeSurround.get()
-        && (surround->Margin != beforeSurround->Margin || surround->Padding != beforeSurround->Padding))
+    if (data.get() != beforeData.get()
+        && (data->Box.Margin != beforeData->Box.Margin || data->Box.Padding != beforeData->Box.Padding))
     {
       return true;
     }
-    if (after.Position() != computed::PositionType::Static && surround->Inset != beforeSurround->Inset)
+    if (after.Position() != computed::PositionType::Static
+        && data->Position.Inset != beforeData->Position.Inset)
     {
       return true;
     }

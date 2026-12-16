@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridNamedAreaMap.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridNamedLinesMap.hpp"
@@ -83,6 +84,11 @@ namespace krys::web::css::computed
       return Map == other.Map;
     }
   };
+
+  KRYS_NODISCARD inline GridTemplateAreas InitialGridTemplateAreas() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

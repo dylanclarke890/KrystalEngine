@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -32,5 +33,10 @@ namespace krys::web::css::computed
       {Clear::InlineEnd, KeywordId::InlineEnd},
       {Clear::Both, KeywordId::Both},
     });
+  }
+
+  KRYS_NODISCARD constexpr Clear InitialClear() noexcept
+  {
+    return Clear::None;
   }
 }

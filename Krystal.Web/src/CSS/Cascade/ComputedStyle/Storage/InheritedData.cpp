@@ -5,14 +5,13 @@
 namespace krys::web::css::computed
 {
   InheritedData::InheritedData() noexcept
-      : BorderSpacing(css::computed::InitialBorderSpacing()), Color(css::computed::InitialColor()),
-        LineHeight(css::computed::InitialLineHeight()), FontData(computed::FontData::Create())
+      : Color(css::computed::InitialColor()), LineHeight(css::computed::InitialLineHeight()),
+        FontData(computed::FontData::Create())
   {
   }
 
   InheritedData::InheritedData(const InheritedData &other) noexcept
-      : RefCounted(), BorderSpacing(other.BorderSpacing), Color(other.Color), LineHeight(other.LineHeight),
-        FontData(other.FontData)
+      : RefCounted(), Color(other.Color), LineHeight(other.LineHeight), FontData(other.FontData)
   {
   }
 
@@ -28,8 +27,7 @@ namespace krys::web::css::computed
 
   bool InheritedData::operator==(const InheritedData &other) const noexcept
   {
-    return BorderSpacing == other.BorderSpacing && Color == other.Color && LineHeight == other.LineHeight
-           && FontData == other.FontData;
+    return Color == other.Color && LineHeight == other.LineHeight && FontData == other.FontData;
   }
 
   bool InheritedData::InheritedEqualFastPath(const InheritedData &other) const noexcept
@@ -39,8 +37,7 @@ namespace krys::web::css::computed
 
   bool InheritedData::InheritedEqual(const InheritedData &other) const noexcept
   {
-    return BorderSpacing == other.BorderSpacing && LineHeight == other.LineHeight
-           && FontData == other.FontData;
+    return LineHeight == other.LineHeight && FontData == other.FontData;
   }
 
   void InheritedData::InheritFromFastPath(const InheritedData &other) noexcept

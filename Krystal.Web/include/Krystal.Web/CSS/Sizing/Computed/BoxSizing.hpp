@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
@@ -23,5 +24,10 @@ namespace krys::web::css::computed
       {BoxSizing::ContentBox, KeywordId::ContentBox},
       {BoxSizing::BorderBox, KeywordId::BorderBox},
     });
+  }
+
+  KRYS_NODISCARD constexpr BoxSizing InitialBoxSizing() noexcept
+  {
+    return BoxSizing::ContentBox;
   }
 }

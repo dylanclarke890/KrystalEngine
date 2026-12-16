@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Shadow/Computed/ScopedName.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ValueOrKeyword.hpp"
@@ -62,6 +63,11 @@ namespace krys::web::css::computed
       return TryValue();
     }
   };
+
+  KRYS_NODISCARD inline PositionAnchor InitialPositionAnchor() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

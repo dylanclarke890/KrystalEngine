@@ -6,7 +6,6 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FontData.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/LineHeight.hpp"
-#include "Krystal.Web/CSS/Tables/Computed/BorderSpacing.hpp"
 
 namespace krys::web::css::computed
 {
@@ -14,7 +13,6 @@ namespace krys::web::css::computed
   class InheritedData final : public RefCounted<InheritedData>
   {
   public:
-    css::computed::BorderSpacing BorderSpacing;
     Colour Color;
     css::computed::LineHeight LineHeight;
     DataRef<computed::FontData> FontData;

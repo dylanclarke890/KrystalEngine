@@ -12,9 +12,10 @@ namespace krys::web::css
 
   inline bool ComputedStyle::ColumnSpanEqual(const ComputedStyle &other) const noexcept
   {
-    const auto &multiCol = _nonInheritedData->MiscData->MultiCol;
-    const auto &otherMultiCol = other._nonInheritedData->MiscData->MultiCol;
-    return multiCol.get() == otherMultiCol.get() || multiCol->ColumnSpan == otherMultiCol->ColumnSpan;
+    const auto &rareData = _nonInheritedData->RareData;
+    const auto &otherRareData = other._nonInheritedData->RareData;
+    return rareData.get() == otherRareData.get()
+           || rareData->Multicol.ColumnSpan == otherRareData->Multicol.ColumnSpan;
   }
 
   inline bool ComputedStyle::ContainerTypeAndNamesEqual(const ComputedStyle &other) const noexcept
@@ -27,7 +28,8 @@ namespace krys::web::css
   {
     const auto &rareData = _nonInheritedData->RareData;
     const auto &otherRareData = other._nonInheritedData->RareData;
-    return rareData.get() == otherRareData.get() || rareData->ScrollPadding == otherRareData->ScrollPadding;
+    return rareData.get() == otherRareData.get()
+           || rareData->ScrollSnap.ScrollPadding == otherRareData->ScrollSnap.ScrollPadding;
   }
 
   inline bool ComputedStyle::FontCascadeEqual(const ComputedStyle &other) const noexcept

@@ -23,11 +23,8 @@ namespace krys::web::css::computed
         BorderTop(css::computed::BorderSide {.Color = css::computed::InitialBorderTopColor(),
                                              .Style = ToUnderlying(css::computed::InitialBorderTopStyle()),
                                              .Width = css::computed::InitialBorderTopWidth()}),
-        Inset(css::computed::InsetBox {css::computed::InitialBottom()}),
         CornerShapes(
-          RectCorners<css::computed::CornerShapeValue> {css::computed::InitialCornerBottomLeftShape()}),
-        Margin(css::computed::MarginBox {css::computed::InitialMarginBottom()}),
-        Padding(css::computed::PaddingBox {css::computed::InitialPaddingBottom()})
+          RectCorners<css::computed::CornerShapeValue> {css::computed::InitialCornerBottomLeftShape()})
   {
   }
 
@@ -38,7 +35,7 @@ namespace krys::web::css::computed
         HasExplicitlySetBorderTopRightRadius(other.HasExplicitlySetBorderTopRightRadius),
         BorderImage(other.BorderImage), BorderBottom(other.BorderBottom), BorderRadii(other.BorderRadii),
         BorderLeft(other.BorderLeft), BorderRight(other.BorderRight), BorderTop(other.BorderTop),
-        Inset(other.Inset), CornerShapes(other.CornerShapes), Margin(other.Margin), Padding(other.Padding)
+        CornerShapes(other.CornerShapes)
   {
   }
 
@@ -60,7 +57,7 @@ namespace krys::web::css::computed
            && HasExplicitlySetBorderTopRightRadius == other.HasExplicitlySetBorderTopRightRadius
            && BorderImage == other.BorderImage && BorderBottom == other.BorderBottom
            && BorderRadii == other.BorderRadii && BorderLeft == other.BorderLeft
-           && BorderRight == other.BorderRight && BorderTop == other.BorderTop && Inset == other.Inset
-           && CornerShapes == other.CornerShapes && Margin == other.Margin && Padding == other.Padding;
+           && BorderRight == other.BorderRight && BorderTop == other.BorderTop
+           && CornerShapes == other.CornerShapes;
   }
 }

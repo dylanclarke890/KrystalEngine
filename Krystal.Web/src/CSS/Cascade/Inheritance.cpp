@@ -51,7 +51,7 @@ namespace krys::web::css
 
   void Inheritance::InheritColumnProperties(ComputedStyle &style, const ComputedStyle &parent) noexcept
   {
-    style._nonInheritedData.Access().MiscData.Access().MultiCol =
-      parent._nonInheritedData->MiscData->MultiCol;
+    style._nonInheritedData.Access().RareData.Access().Multicol =
+      parent._nonInheritedData->RareData->Multicol;
   }
 }

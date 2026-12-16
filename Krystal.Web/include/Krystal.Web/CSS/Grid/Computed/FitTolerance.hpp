@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Grid/Specified/FitTolerance.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
@@ -53,6 +54,11 @@ namespace krys::web::css::computed
       return HoldsAlternative<keywords::Infinite>();
     }
   };
+
+  KRYS_NODISCARD inline FitTolerance InitialFitTolerance() noexcept
+  {
+    return keywords::Normal {};
+  }
 }
 
 namespace krys::web::css::traits

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Sizing/Specified/PreferredSize.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/CSS/Values/Generic/WidthAndHeight.hpp"
@@ -97,6 +98,16 @@ namespace krys::web::css::computed
   };
 
   using PreferredSizePair = SpaceSeparated<WidthAndHeight<PreferredSize>>;
+
+  KRYS_NODISCARD inline PreferredSize InitialWidth() noexcept
+  {
+    return keywords::Auto {};
+  }
+
+  KRYS_NODISCARD inline PreferredSize InitialHeight() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

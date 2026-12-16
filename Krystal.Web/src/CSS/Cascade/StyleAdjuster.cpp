@@ -235,11 +235,6 @@ namespace krys::web::css
       return sharedTouchActions;
     }
 
-    KRYS_NODISCARD bool IsOverflowClipOrVisible(computed::Overflow overflow) noexcept
-    {
-      return overflow == computed::Overflow::Clip || overflow == computed::Overflow::Visible;
-    }
-
     KRYS_NODISCARD bool ShouldInlinifyForRuby(const ComputedStyle &style,
                                               const ComputedStyle &parentBoxStyle) noexcept
     {
@@ -693,7 +688,7 @@ namespace krys::web::css
     }
 
     bool overflowIsClipOrVisible =
-      IsOverflowClipOrVisible(style.OverflowY()) && IsOverflowClipOrVisible(style.OverflowX());
+      computed::IsVisibleOrClip(style.OverflowY()) && computed::IsVisibleOrClip(style.OverflowX());
 
     if (!overflowIsClipOrVisible
         && (style.Display() == computed::Display::Table || style.Display() == computed::Display::InlineTable))
@@ -721,31 +716,11 @@ namespace krys::web::css
         style.SetOverflowX(computed::Overflow::Visible);
       }
     }
-    else if (!IsOverflowClipOrVisible(style.OverflowY()))
+    else
     {
-      // Values of 'clip' and 'visible' can only be used with 'clip' and 'visible'.
-      // If they aren't, 'clip' and 'visible' is reset.
-      if (style.OverflowX() == computed::Overflow::Visible)
-      {
-        style.SetOverflowX(computed::Overflow::Auto);
-      }
-      else if (style.OverflowX() == computed::Overflow::Clip)
-      {
-        style.SetOverflowX(computed::Overflow::Hidden);
-      }
-    }
-    else if (!IsOverflowClipOrVisible(style.OverflowX()))
-    {
-      // Values of 'clip' and 'visible' can only be used with 'clip' and 'visible'.
-      // If they aren't, 'clip' and 'visible' is reset.
-      if (style.OverflowY() == computed::Overflow::Visible)
-      {
-        style.SetOverflowY(computed::Overflow::Auto);
-      }
-      else if (style.OverflowY() == computed::Overflow::Clip)
-      {
-        style.SetOverflowY(computed::Overflow::Hidden);
-      }
+      auto overflowX = computed::ResolveOverflow(style.OverflowX(), style.OverflowY());
+      style.SetOverflowY(computed::ResolveOverflow(style.OverflowY(), style.OverflowX()));
+      style.SetOverflowX(overflowX);
     }
 
     // Let the theme also have a crack at adjusting the style.

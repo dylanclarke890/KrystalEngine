@@ -131,8 +131,13 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetDisplay(computed::Display value) noexcept
   {
-    _nonInheritedFlags.OriginalDisplay = static_cast<unsigned>(value);
-    _nonInheritedFlags.EffectiveDisplay = static_cast<unsigned>(value);
+    if (_nonInheritedData->RareData->Display.OriginalDisplay != value
+        || _nonInheritedData->RareData->Display.EffectiveDisplay != value)
+    {
+      auto &data = _nonInheritedData.Access().RareData.Access().Display;
+      data.OriginalDisplay = value;
+      data.EffectiveDisplay = value;
+    }
   }
 
   inline void ComputedStyleProperties::SetCursor(computed::Cursor cursor) noexcept

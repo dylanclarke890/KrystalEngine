@@ -1,9 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BoxData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MultiColData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp"
@@ -20,25 +18,11 @@ namespace krys::web::tests
 
   TEST_CASE("Style data groups: initial values", "[Css][Cascade][ComputedStyle][Storage]")
   {
-    auto box = css::computed::BoxData::Create();
-    CHECK(box->Width == css::computed::InitialWidth());
-    CHECK(box->MaxHeight == css::computed::InitialMaxHeight());
-    CHECK(box->SpecifiedZIndex == css::computed::InitialSpecifiedZIndex());
-    CHECK(box->UsedZIndex == css::used::InitialZIndex());
-
-    auto multiCol = css::computed::MultiColData::Create();
-    CHECK(multiCol->ColumnCount == css::computed::InitialColumnCount());
-    CHECK(multiCol->ColumnRule.Width == css::computed::InitialColumnRuleWidth());
-    CHECK(static_cast<css::computed::BorderStyle>(multiCol->ColumnRule.Style)
-          == css::computed::InitialColumnRuleStyle());
-
     auto transform = css::computed::TransformData::Create();
     CHECK(transform->Origin.X == css::computed::InitialTransformOrigin().X);
     CHECK(transform->Origin.Z == css::computed::InitialTransformOrigin().Z);
 
     auto surround = css::computed::SurroundData::Create();
-    CHECK(surround->Margin->Top() == css::computed::InitialMarginTop());
-    CHECK(surround->Inset->Left() == css::computed::InitialLeft());
     CHECK(surround->BorderRadii.BottomRight() == css::computed::InitialBorderBottomRightRadius());
     CHECK_FALSE(surround->HasExplicitlySetBorderTopLeftRadius);
     // A border side's defaults are its properties' initial values.
@@ -48,15 +32,29 @@ namespace krys::web::tests
 
     auto inherited = css::computed::InheritedData::Create();
     CHECK(inherited->Color == css::computed::InitialColor());
-    CHECK(inherited->BorderSpacing == css::computed::InitialBorderSpacing());
 
     auto rareInherited = css::computed::RareInheritedData::Create();
     CHECK(rareInherited->TabSize == css::computed::InitialTabSize());
     CHECK(rareInherited->MathML.MathDepth == css::computed::InitialMathDepth());
+    CHECK(rareInherited->Tables.BorderSpacing == css::computed::InitialBorderSpacing());
 
     auto rareNonInherited = css::computed::RareNonInheritedData::Create();
     CHECK(rareNonInherited->Viewport.Zoom == css::computed::InitialZoom());
-    CHECK(rareNonInherited->AnchorScope == css::computed::InitialAnchorScope());
+    CHECK(rareNonInherited->AnchorPosition.AnchorScope == css::computed::InitialAnchorScope());
+    CHECK(rareNonInherited->Sizing.Width == css::computed::InitialWidth());
+    CHECK(rareNonInherited->Sizing.MaxHeight == css::computed::InitialMaxHeight());
+    CHECK(rareNonInherited->CSS2.SpecifiedZIndex == css::computed::InitialSpecifiedZIndex());
+    CHECK(rareNonInherited->UsedCSS2.ZIndex == css::used::InitialZIndex());
+    CHECK(rareNonInherited->Display.OriginalDisplay == css::computed::InitialDisplay());
+    CHECK(rareNonInherited->Display.EffectiveDisplay == css::computed::InitialDisplay());
+    CHECK(rareNonInherited->Multicol.ColumnCount == css::computed::InitialColumnCount());
+    CHECK(rareNonInherited->Multicol.ColumnRuleStyle == css::computed::InitialColumnRuleStyle());
+    CHECK(rareNonInherited->Multicol.ColumnRuleWidth == css::computed::InitialColumnRuleWidth());
+    // A box's initial value is the same on every edge.
+    CHECK(rareNonInherited->Box.Margin->Top() == css::computed::InitialMarginTop());
+    CHECK(rareNonInherited->Position.Inset->Left() == css::computed::InitialLeft());
+    CHECK(rareNonInherited->ScrollSnap.ScrollPadding->Bottom()
+          == css::computed::InitialScrollPaddingBottom());
     CHECK(rareNonInherited->ScrollTimelines.empty());
 
     auto misc = css::computed::MiscNonInheritedData::Create();
@@ -86,12 +84,12 @@ namespace krys::web::tests
     CHECK(first.get() == second.get());
 
     // Writing through one reference copies the shared data first, down the nested groups that are written.
-    second.Access().BoxData.Access().Width = css::computed::PreferredSize {10_css_px};
+    second.Access().RareData.Access().Sizing.Width = css::computed::PreferredSize {10_css_px};
     CHECK(first.get() != second.get());
-    CHECK(first->BoxData.get() != second->BoxData.get());
-    CHECK(first->RareData.get() == second->RareData.get());
-    CHECK(first->BoxData->Width == css::computed::InitialWidth());
-    CHECK(second->BoxData->Width == css::computed::PreferredSize {10_css_px});
+    CHECK(first->RareData.get() != second->RareData.get());
+    CHECK(first->MiscData.get() == second->MiscData.get());
+    CHECK(first->RareData->Sizing.Width == css::computed::InitialWidth());
+    CHECK(second->RareData->Sizing.Width == css::computed::PreferredSize {10_css_px});
     CHECK_FALSE(first == second);
   }
 

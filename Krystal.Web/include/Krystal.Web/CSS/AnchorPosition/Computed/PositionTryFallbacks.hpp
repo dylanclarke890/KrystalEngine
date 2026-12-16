@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionTryFallback.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ListOrNone.hpp"
@@ -39,4 +40,9 @@ namespace krys::web::css::computed
   {
     using ListOrNone<PositionTryFallbackList>::ListOrNone;
   };
+
+  KRYS_NODISCARD inline PositionTryFallbacks InitialPositionTryFallbacks() noexcept
+  {
+    return keywords::None {};
+  }
 }

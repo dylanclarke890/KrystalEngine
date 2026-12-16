@@ -116,6 +116,11 @@ namespace krys::web::css::computed
              && (Names.empty() || std::ranges::equal(Names, other.Names));
     }
   };
+
+  KRYS_NODISCARD inline NameScope InitialAnchorScope() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

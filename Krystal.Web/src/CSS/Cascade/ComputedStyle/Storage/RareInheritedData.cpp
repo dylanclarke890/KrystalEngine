@@ -6,8 +6,7 @@ namespace krys::web::css::computed
 {
   RareInheritedData::RareInheritedData() noexcept
       : HasExplicitlySetStrokeColor(false), HasExplicitlySetStrokeWidth(false),
-        AccentColor(css::computed::InitialAccentColor()),
-        BlockEllipsis(css::computed::InitialBlockEllipsis()), CaretColor(css::computed::InitialCaretColor()),
+        AccentColor(css::computed::InitialAccentColor()), CaretColor(css::computed::InitialCaretColor()),
         HangingPunctuation(css::computed::InitialHangingPunctuation().ToRaw()),
         HyphenateCharacter(css::computed::InitialHyphenateCharacter()),
         HyphenateLimitChars(css::computed::InitialHyphenateLimitChars()),
@@ -54,22 +53,22 @@ namespace krys::web::css::computed
   RareInheritedData::RareInheritedData(const RareInheritedData &other) noexcept
       : RefCounted(), HasExplicitlySetStrokeColor(other.HasExplicitlySetStrokeColor),
         HasExplicitlySetStrokeWidth(other.HasExplicitlySetStrokeWidth), AccentColor(other.AccentColor),
-        BlockEllipsis(other.BlockEllipsis), CaretColor(other.CaretColor),
-        HangingPunctuation(other.HangingPunctuation), HyphenateCharacter(other.HyphenateCharacter),
-        HyphenateLimitChars(other.HyphenateLimitChars), HyphenateLimitLines(other.HyphenateLimitLines),
-        Hyphens(other.Hyphens), ImageOrientation(other.ImageOrientation),
-        ImageRendering(other.ImageRendering), LineBreak(other.LineBreak), LineFitEdge(other.LineFitEdge),
-        ListStyleImage(other.ListStyleImage), ListStyleType(other.ListStyleType), Break(other.Break),
-        UsedViewport(other.UsedViewport), UsedContain(other.UsedContain), Speech(other.Speech),
-        Scrollbars(other.Scrollbars), Ruby(other.Ruby), MathML(other.MathML), Content(other.Content),
-        ColorHDR(other.ColorHDR), ColorAdjust(other.ColorAdjust), OverflowWrap(other.OverflowWrap),
-        PaintOrder(other.PaintOrder), StrokeColor(other.StrokeColor), CapStyle(other.CapStyle),
-        JoinStyle(other.JoinStyle), StrokeMiterLimit(other.StrokeMiterLimit), StrokeWidth(other.StrokeWidth),
-        TabSize(other.TabSize), TextAlignLast(other.TextAlignLast), TextBoxEdge(other.TextBoxEdge),
-        TextCombine(other.TextCombine), TextDecorationSkipInk(other.TextDecorationSkipInk),
-        TextEmphasisColor(other.TextEmphasisColor), TextEmphasisPosition(other.TextEmphasisPosition),
-        TextEmphasisStyle(other.TextEmphasisStyle), TextIndent(other.TextIndent),
-        TextJustify(other.TextJustify), TextShadow(other.TextShadow),
+        CaretColor(other.CaretColor), HangingPunctuation(other.HangingPunctuation),
+        HyphenateCharacter(other.HyphenateCharacter), HyphenateLimitChars(other.HyphenateLimitChars),
+        HyphenateLimitLines(other.HyphenateLimitLines), Hyphens(other.Hyphens),
+        ImageOrientation(other.ImageOrientation), ImageRendering(other.ImageRendering),
+        LineBreak(other.LineBreak), LineFitEdge(other.LineFitEdge), ListStyleImage(other.ListStyleImage),
+        ListStyleType(other.ListStyleType), Break(other.Break), Tables(other.Tables),
+        Overflow(other.Overflow), UsedViewport(other.UsedViewport), UsedContain(other.UsedContain),
+        Speech(other.Speech), Scrollbars(other.Scrollbars), Ruby(other.Ruby), MathML(other.MathML),
+        Content(other.Content), ColorHDR(other.ColorHDR), ColorAdjust(other.ColorAdjust),
+        OverflowWrap(other.OverflowWrap), PaintOrder(other.PaintOrder), StrokeColor(other.StrokeColor),
+        CapStyle(other.CapStyle), JoinStyle(other.JoinStyle), StrokeMiterLimit(other.StrokeMiterLimit),
+        StrokeWidth(other.StrokeWidth), TabSize(other.TabSize), TextAlignLast(other.TextAlignLast),
+        TextBoxEdge(other.TextBoxEdge), TextCombine(other.TextCombine),
+        TextDecorationSkipInk(other.TextDecorationSkipInk), TextEmphasisColor(other.TextEmphasisColor),
+        TextEmphasisPosition(other.TextEmphasisPosition), TextEmphasisStyle(other.TextEmphasisStyle),
+        TextIndent(other.TextIndent), TextJustify(other.TextJustify), TextShadow(other.TextShadow),
         TextUnderlineOffset(other.TextUnderlineOffset), TextUnderlinePosition(other.TextUnderlinePosition),
         UserSelect(other.UserSelect), WordBreak(other.WordBreak), TextSecurity(other.TextSecurity),
         UserModify(other.UserModify), DeviceScaleFactor(other.DeviceScaleFactor),
@@ -95,23 +94,23 @@ namespace krys::web::css::computed
   {
     return HasExplicitlySetStrokeColor == other.HasExplicitlySetStrokeColor
            && HasExplicitlySetStrokeWidth == other.HasExplicitlySetStrokeWidth
-           && AccentColor == other.AccentColor && BlockEllipsis == other.BlockEllipsis
-           && CaretColor == other.CaretColor && HangingPunctuation == other.HangingPunctuation
-           && HyphenateCharacter == other.HyphenateCharacter
+           && AccentColor == other.AccentColor && CaretColor == other.CaretColor
+           && HangingPunctuation == other.HangingPunctuation && HyphenateCharacter == other.HyphenateCharacter
            && HyphenateLimitChars == other.HyphenateLimitChars
            && HyphenateLimitLines == other.HyphenateLimitLines && Hyphens == other.Hyphens
            && ImageOrientation == other.ImageOrientation && ImageRendering == other.ImageRendering
            && LineBreak == other.LineBreak && LineFitEdge == other.LineFitEdge
            && ListStyleImage == other.ListStyleImage && ListStyleType == other.ListStyleType
-           && Break == other.Break && UsedViewport == other.UsedViewport && UsedContain == other.UsedContain
-           && Speech == other.Speech && Scrollbars == other.Scrollbars && Ruby == other.Ruby
-           && MathML == other.MathML && Content == other.Content && ColorHDR == other.ColorHDR
-           && ColorAdjust == other.ColorAdjust && OverflowWrap == other.OverflowWrap
-           && PaintOrder == other.PaintOrder && StrokeColor == other.StrokeColor && CapStyle == other.CapStyle
-           && JoinStyle == other.JoinStyle && StrokeMiterLimit == other.StrokeMiterLimit
-           && StrokeWidth == other.StrokeWidth && TabSize == other.TabSize
-           && TextAlignLast == other.TextAlignLast && TextBoxEdge == other.TextBoxEdge
-           && TextCombine == other.TextCombine && TextDecorationSkipInk == other.TextDecorationSkipInk
+           && Break == other.Break && Tables == other.Tables && Overflow == other.Overflow
+           && UsedViewport == other.UsedViewport && UsedContain == other.UsedContain && Speech == other.Speech
+           && Scrollbars == other.Scrollbars && Ruby == other.Ruby && MathML == other.MathML
+           && Content == other.Content && ColorHDR == other.ColorHDR && ColorAdjust == other.ColorAdjust
+           && OverflowWrap == other.OverflowWrap && PaintOrder == other.PaintOrder
+           && StrokeColor == other.StrokeColor && CapStyle == other.CapStyle && JoinStyle == other.JoinStyle
+           && StrokeMiterLimit == other.StrokeMiterLimit && StrokeWidth == other.StrokeWidth
+           && TabSize == other.TabSize && TextAlignLast == other.TextAlignLast
+           && TextBoxEdge == other.TextBoxEdge && TextCombine == other.TextCombine
+           && TextDecorationSkipInk == other.TextDecorationSkipInk
            && TextEmphasisColor == other.TextEmphasisColor
            && TextEmphasisPosition == other.TextEmphasisPosition
            && TextEmphasisStyle == other.TextEmphasisStyle && TextIndent == other.TextIndent

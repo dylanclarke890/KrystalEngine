@@ -409,6 +409,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/CounterStyles/Specified/Types/CounterStyleSymbol.hpp
   include/Krystal.Web/CSS/CounterStyles/Specified/Types/ExtendsCounterStyleSystem.hpp
   include/Krystal.Web/CSS/CounterStyles/Specified/Types/FixedCounterStyleSystem.hpp
+  include/Krystal.Web/CSS/CSS2/Computed/CSS2NonInheritedData.hpp
   include/Krystal.Web/CSS/CSS2/Computed/Clear.hpp
   include/Krystal.Web/CSS/CSS2/Computed/Float.hpp
   include/Krystal.Web/CSS/CSS2/Specified/Clear.hpp
@@ -535,6 +536,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp
   include/Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp
   include/Krystal.Web/CSS/AnchorPosition/AnchorPositionParsing.hpp
+  include/Krystal.Web/CSS/AnchorPosition/Computed/AnchorPositionNonInheritedData.hpp
   include/Krystal.Web/CSS/AnchorPosition/Computed/NameScope.hpp
   include/Krystal.Web/CSS/AnchorPosition/Computed/PositionAnchor.hpp
   include/Krystal.Web/CSS/AnchorPosition/Computed/PositionArea.hpp
@@ -581,6 +583,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/AnchorPosition/Specified/Types/TrySize.hpp
   include/Krystal.Web/CSS/AnchorPosition/Specified/Types/TryTactic.hpp
   include/Krystal.Web/CSS/AnchorPosition/Specified/Types/TryTacticKeyword.hpp
+  include/Krystal.Web/CSS/AnchorPosition/Used/AnchorPositionNonInheritedData.hpp
   include/Krystal.Web/CSS/AnchorPosition/Used/PositionArea.hpp
   include/Krystal.Web/CSS/Animations/AnimationsParsing.hpp
   include/Krystal.Web/CSS/Animations/Computed/Animation.hpp
@@ -654,6 +657,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Borders/Specified/Types/SingleBoxShadow.hpp
   include/Krystal.Web/CSS/Borders/Specified/Types/SuperellipseFunction.hpp
   include/Krystal.Web/CSS/Borders/Used/BorderImageOutset.hpp
+  include/Krystal.Web/CSS/Box/Computed/BoxNonInheritedData.hpp
   include/Krystal.Web/CSS/Box/Computed/GeometryBox.hpp
   include/Krystal.Web/CSS/Box/Computed/Margin.hpp
   include/Krystal.Web/CSS/Box/Computed/MarginTrim.hpp
@@ -692,13 +696,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackdropFilterData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackgroundData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BorderImageData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BoxData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FillData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FilterData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FlexibleBoxData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FontData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/GridData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/GridItemData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedFlags.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedResourceData.hpp
@@ -706,7 +706,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MaskBorderData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MultiColData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedFlags.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp
@@ -823,6 +822,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/CounterStyles/CSSCounterStyleRule.hpp
   include/Krystal.Web/CSS/CSS2/Computed/ZIndex.hpp
   include/Krystal.Web/CSS/CSS2/Specified/ZIndex.hpp
+  include/Krystal.Web/CSS/CSS2/Used/CSS2NonInheritedData.hpp
   include/Krystal.Web/CSS/CSS2/Used/Clear.hpp
   include/Krystal.Web/CSS/CSS2/Used/Float.hpp
   include/Krystal.Web/CSS/CSS2/Used/ZIndex.hpp
@@ -873,6 +873,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/CSSOMView/MediaQueryListEvent.hpp
   include/Krystal.Web/CSS/CSSOMView/MediaQueryMatcher.hpp
   include/Krystal.Web/CSS/Display/Computed/Display.hpp
+  include/Krystal.Web/CSS/Display/Computed/DisplayNonInheritedData.hpp
   include/Krystal.Web/CSS/Display/Computed/Order.hpp
   include/Krystal.Web/CSS/Display/Computed/Visibility.hpp
   include/Krystal.Web/CSS/Display/Specified/Display.hpp
@@ -924,6 +925,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Flexbox/Computed/FlexGrow.hpp
   include/Krystal.Web/CSS/Flexbox/Computed/FlexShrink.hpp
   include/Krystal.Web/CSS/Flexbox/Computed/FlexWrap.hpp
+  include/Krystal.Web/CSS/Flexbox/Computed/FlexboxNonInheritedData.hpp
   include/Krystal.Web/CSS/Flexbox/FlexboxParsing.hpp
   include/Krystal.Web/CSS/Flexbox/Specified/FlexBasis.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontDisplay.hpp
@@ -996,6 +998,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Grid/Computed/GridAutoFlow.hpp
   include/Krystal.Web/CSS/Grid/Computed/GridNamedAreaMap.hpp
   include/Krystal.Web/CSS/Grid/Computed/GridNamedLinesMap.hpp
+  include/Krystal.Web/CSS/Grid/Computed/GridNonInheritedData.hpp
   include/Krystal.Web/CSS/Grid/Computed/GridOrderedNamedLinesMap.hpp
   include/Krystal.Web/CSS/Grid/Computed/GridPosition.hpp
   include/Krystal.Web/CSS/Grid/Computed/GridTemplateAreas.hpp
@@ -1062,6 +1065,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Images/Specified/Types/RadialGradient.hpp
   include/Krystal.Web/CSS/Inline/Computed/AlignmentBaseline.hpp
   include/Krystal.Web/CSS/Inline/Computed/DominantBaseline.hpp
+  include/Krystal.Web/CSS/Inline/Computed/InlineNonInheritedData.hpp
   include/Krystal.Web/CSS/Inline/Computed/LineFitEdge.hpp
   include/Krystal.Web/CSS/Inline/Computed/LineHeight.hpp
   include/Krystal.Web/CSS/Inline/Computed/TextBoxEdge.hpp
@@ -1165,6 +1169,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Multicol/Computed/ColumnFill.hpp
   include/Krystal.Web/CSS/Multicol/Computed/ColumnSpan.hpp
   include/Krystal.Web/CSS/Multicol/Computed/ColumnWidth.hpp
+  include/Krystal.Web/CSS/Multicol/Computed/MulticolNonInheritedData.hpp
   include/Krystal.Web/CSS/Multicol/Computed/MulticolQueries.hpp
   include/Krystal.Web/CSS/Multicol/MulticolParsing.hpp
   include/Krystal.Web/CSS/Multicol/Specified/ColumnCount.hpp
@@ -1176,10 +1181,13 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Overflow/Computed/MaxLines.hpp
   include/Krystal.Web/CSS/Overflow/Computed/Overflow.hpp
   include/Krystal.Web/CSS/Overflow/Computed/OverflowContinue.hpp
+  include/Krystal.Web/CSS/Overflow/Computed/OverflowInheritedData.hpp
+  include/Krystal.Web/CSS/Overflow/Computed/OverflowNonInheritedData.hpp
   include/Krystal.Web/CSS/Overflow/Computed/OverflowQueries.hpp
   include/Krystal.Web/CSS/Overflow/Computed/ScrollbarGutter.hpp
   include/Krystal.Web/CSS/Overflow/Computed/ScrollBehavior.hpp
   include/Krystal.Web/CSS/Overflow/Computed/TextOverflow.hpp
+  include/Krystal.Web/CSS/Overscroll/Computed/OverscrollNonInheritedData.hpp
   include/Krystal.Web/CSS/Overflow/OverflowParsing.hpp
   include/Krystal.Web/CSS/Overflow/Specified/BlockEllipsis.hpp
   include/Krystal.Web/CSS/Overflow/Specified/MaxLines.hpp
@@ -1195,6 +1203,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/PointerEvents/TouchAction.hpp
   include/Krystal.Web/CSS/Position/Computed/Inset.hpp
   include/Krystal.Web/CSS/Position/Computed/Overlay.hpp
+  include/Krystal.Web/CSS/Position/Computed/PositionNonInheritedData.hpp
   include/Krystal.Web/CSS/Position/Computed/PositionQueries.hpp
   include/Krystal.Web/CSS/Position/Computed/PositionType.hpp
   include/Krystal.Web/CSS/Position/Specified/InsetEdge.hpp
@@ -1235,6 +1244,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Ruby/Specified/RubyOverhang.hpp
   include/Krystal.Web/CSS/Ruby/Specified/RubyPosition.hpp
   include/Krystal.Web/CSS/ScrollAnchoring/Specified/OverflowAnchor.hpp
+  include/Krystal.Web/CSS/ScrollAnchoring/Computed/ScrollAnchoringNonInheritedData.hpp
   include/Krystal.Web/CSS/ScrollAnimations/Computed/ProgressTimelineAxes.hpp
   include/Krystal.Web/CSS/ScrollAnimations/Computed/ProgressTimelineName.hpp
   include/Krystal.Web/CSS/ScrollAnimations/Computed/ScrollAnimationsQueries.hpp
@@ -1274,6 +1284,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapAlign.hpp
   include/Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapAxis.hpp
   include/Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapAxisAlignType.hpp
+  include/Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapNonInheritedData.hpp
   include/Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapStop.hpp
   include/Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapStrictness.hpp
   include/Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapType.hpp
@@ -1367,6 +1378,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Sizing/Computed/MaximumSize.hpp
   include/Krystal.Web/CSS/Sizing/Computed/MinimumSize.hpp
   include/Krystal.Web/CSS/Sizing/Computed/PreferredSize.hpp
+  include/Krystal.Web/CSS/Sizing/Computed/SizingNonInheritedData.hpp
   include/Krystal.Web/CSS/Sizing/Computed/SizingQueries.hpp
   include/Krystal.Web/CSS/Sizing/Specified/AspectRatio.hpp
   include/Krystal.Web/CSS/Sizing/Specified/BoxSizing.hpp
@@ -1441,6 +1453,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Tables/Computed/CaptionSide.hpp
   include/Krystal.Web/CSS/Tables/Computed/EmptyCells.hpp
   include/Krystal.Web/CSS/Tables/Computed/TableLayout.hpp
+  include/Krystal.Web/CSS/Tables/Computed/TablesInheritedData.hpp
+  include/Krystal.Web/CSS/Tables/Computed/TablesNonInheritedData.hpp
   include/Krystal.Web/CSS/Tables/Computed/TablesQueries.hpp
   include/Krystal.Web/CSS/Tables/Specified/BorderCollapse.hpp
   include/Krystal.Web/CSS/Tables/Specified/BorderSpacing.hpp
@@ -2005,13 +2019,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Cascade/ComputedStyle/Storage/BackdropFilterData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/BackgroundData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/BorderImageData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/BoxData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/FillData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/FilterData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/FlexibleBoxData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/FontData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/GridData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/GridItemData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/InheritedData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/InheritedFlags.cpp
   src/CSS/Cascade/ComputedStyle/Storage/InheritedResourceData.cpp
@@ -2019,7 +2029,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Cascade/ComputedStyle/Storage/MaskBorderData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/MiscData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/MultiColData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/NonInheritedFlags.cpp
   src/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.cpp

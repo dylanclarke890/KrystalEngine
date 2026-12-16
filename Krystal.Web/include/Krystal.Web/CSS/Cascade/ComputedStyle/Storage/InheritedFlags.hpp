@@ -4,9 +4,6 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Display/Computed/Visibility.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStylePosition.hpp"
-#include "Krystal.Web/CSS/Tables/Computed/BorderCollapse.hpp"
-#include "Krystal.Web/CSS/Tables/Computed/CaptionSide.hpp"
-#include "Krystal.Web/CSS/Tables/Computed/EmptyCells.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TextAlign.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TextWrapMode.hpp"
@@ -22,9 +19,6 @@ namespace krys::web::css::computed
   /// @brief The computed properties that are inherited that fit in a few bits, stored in the style itself.
   struct InheritedFlags
   {
-    uint8 BorderCollapse : EnumBitWidth<css::computed::BorderCollapse>;
-    uint8 CaptionSide : EnumBitWidth<css::computed::CaptionSide>;
-    uint8 EmptyCells : EnumBitWidth<css::computed::EmptyCells>;
     uint8 ListStylePosition : EnumBitWidth<css::computed::ListStylePosition>;
     uint8 PointerEvents : EnumBitWidth<css::computed::PointerEvents>;
     uint8 TextAlign : EnumBitWidth<css::computed::TextAlign>;

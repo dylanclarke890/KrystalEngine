@@ -33,15 +33,10 @@
 #include "Krystal.Web/CSS/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackdropFilterData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackgroundData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BoxData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FilterData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FlexibleBoxData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FontData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/GridData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/GridItemData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MultiColData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp"
@@ -127,7 +122,7 @@ namespace krys::web::css
     {
       return computed::LineWidth {0_css_px};
     }
-    return _nonInheritedData->MiscData->MultiCol->ColumnRule.Width;
+    return _nonInheritedData->RareData->Multicol.ColumnRuleWidth;
   }
 
   // FIXME: Support font properties.

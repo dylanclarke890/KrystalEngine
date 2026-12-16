@@ -34,10 +34,8 @@
 #include "Krystal.Web/CSS/Borders/Computed/BoxShadow.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Opacity.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/CSS/Display/Computed/Order.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ObjectPosition.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskLayers.hpp"
-#include "Krystal.Web/CSS/Sizing/Computed/AspectRatio.hpp"
 #include "Krystal.Web/CSS/Transitions/Computed/Transitions.hpp"
 #include "Krystal.Web/CSS/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/CSS/UI/Computed/Resize.hpp"
@@ -46,8 +44,6 @@
 namespace krys::web::css::computed
 {
   class FilterData;
-  class FlexibleBoxData;
-  class MultiColData;
   class TransformData;
 
   class MiscNonInheritedData : public RefCounted<MiscNonInheritedData>
@@ -69,8 +65,6 @@ namespace krys::web::css::computed
     // This is here to pack in with _refCount.
     css::computed::Opacity Opacity;
 
-    DataRef<FlexibleBoxData> FlexibleBox;
-    DataRef<MultiColData> MultiCol;   // CSS3 multicol properties
     DataRef<FilterData> Filter;       // Filter operations (url, sepia, blur, etc.)
     DataRef<TransformData> Transform; // Transform properties (rotate, scale, skew, etc.)
 
@@ -78,22 +72,18 @@ namespace krys::web::css::computed
     css::computed::Animations Animations;
     css::computed::Transitions Transitions;
     css::computed::BoxShadow BoxShadow;
-    css::computed::AspectRatio AspectRatio;
 
     AlignNonInheritedData Align;
 
     css::computed::ObjectPosition ObjectPosition;
-    css::computed::Order Order;
 
     unsigned HasAttrContent : 1 {false};
     unsigned HasDisplayAffectedByAnimations : 1 {false};
     unsigned HasExplicitlySetColorScheme : 1 {false};
     unsigned HasExplicitlySetDirection : 1 {false};
     unsigned HasExplicitlySetWritingMode : 1 {false};
-    unsigned TableLayout : 1;
     unsigned Appearance : css::computed::AppearanceBitWidth;
     unsigned UsedAppearance : css::computed::AppearanceBitWidth;
-    unsigned TextOverflow : 1; // Whether or not lines that spill out should be truncated with "..."
     unsigned UserDrag : 2;
     unsigned ObjectFit : 3;
     unsigned Resize : 3;

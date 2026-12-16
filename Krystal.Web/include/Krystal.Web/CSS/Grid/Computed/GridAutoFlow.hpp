@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Internals/VariantLike.hpp"
@@ -151,6 +152,11 @@ namespace krys::web::css::computed
           case Packing::Sparse: return visitor(keywords::Normal {});
         }
     }
+  }
+
+  KRYS_NODISCARD constexpr GridAutoFlow InitialGridAutoFlow() noexcept
+  {
+    return keywords::Normal {};
   }
 }
 

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
@@ -31,6 +32,7 @@
 #include "Krystal.Web/CSS/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToUsed.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
@@ -94,6 +96,30 @@ namespace krys::web::css::computed
 
   /// @see https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-margin
   using ScrollMarginBox = SpaceSeparated<Coalescing<RectEdges<ScrollMarginEdge>>>;
+
+  KRYS_NODISCARD inline ScrollMarginEdge InitialScrollMarginTop() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
+
+  KRYS_NODISCARD inline ScrollMarginEdge InitialScrollMarginRight() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
+
+  KRYS_NODISCARD inline ScrollMarginEdge InitialScrollMarginBottom() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
+
+  KRYS_NODISCARD inline ScrollMarginEdge InitialScrollMarginLeft() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
 }
 
 namespace krys::web::css::traits

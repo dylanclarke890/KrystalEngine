@@ -6,10 +6,7 @@
 #include "Krystal.Web/CSS/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderSide.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/CornerShapeValue.hpp"
-#include "Krystal.Web/CSS/Box/Computed/Margin.hpp"
-#include "Krystal.Web/CSS/Box/Computed/Padding.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BorderImageData.hpp"
-#include "Krystal.Web/CSS/Position/Computed/Inset.hpp"
 
 namespace krys::web::css::computed
 {
@@ -29,10 +26,7 @@ namespace krys::web::css::computed
     css::computed::BorderSide BorderLeft;
     css::computed::BorderSide BorderRight;
     css::computed::BorderSide BorderTop;
-    css::computed::InsetBox Inset;
     RectCorners<css::computed::CornerShapeValue> CornerShapes;
-    css::computed::MarginBox Margin;
-    css::computed::PaddingBox Padding;
 
     KRYS_NODISCARD static Ref<SurroundData> Create() noexcept;
 

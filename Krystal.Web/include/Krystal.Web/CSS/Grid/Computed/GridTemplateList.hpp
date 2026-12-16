@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridNamedLinesMap.hpp"
@@ -109,6 +110,16 @@ namespace krys::web::css::computed
       return Tracks == other.Tracks;
     }
   };
+
+  KRYS_NODISCARD inline GridTemplateList InitialGridTemplateColumns() noexcept
+  {
+    return keywords::None {};
+  }
+
+  KRYS_NODISCARD inline GridTemplateList InitialGridTemplateRows() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

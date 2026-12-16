@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridTrackSize.hpp"
 #include "Krystal.Web/CSS/Grid/Specified/GridTrackSizes.hpp"
@@ -59,6 +60,16 @@ namespace krys::web::css::computed
     {
     }
   };
+
+  KRYS_NODISCARD inline GridTrackSizes InitialGridAutoColumns() noexcept
+  {
+    return keywords::Auto {};
+  }
+
+  KRYS_NODISCARD inline GridTrackSizes InitialGridAutoRows() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

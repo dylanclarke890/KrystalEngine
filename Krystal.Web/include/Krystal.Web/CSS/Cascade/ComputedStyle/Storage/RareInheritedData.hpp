@@ -20,12 +20,13 @@
 #include "Krystal.Web/CSS/Inline/Computed/TextBoxEdge.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/MathML/Computed/MathMLInheritedData.hpp"
-#include "Krystal.Web/CSS/Overflow/Computed/BlockEllipsis.hpp"
+#include "Krystal.Web/CSS/Overflow/Computed/OverflowInheritedData.hpp"
 #include "Krystal.Web/CSS/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/CSS/Ruby/Computed/RubyInheritedData.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsInheritedData.hpp"
 #include "Krystal.Web/CSS/Speech/Computed/SpeechInheritedData.hpp"
 #include "Krystal.Web/CSS/SVG/Computed/PaintOrder.hpp"
+#include "Krystal.Web/CSS/Tables/Computed/TablesInheritedData.hpp"
 #include "Krystal.Web/CSS/Text/Computed/HangingPunctuation.hpp"
 #include "Krystal.Web/CSS/Text/Computed/HyphenateCharacter.hpp"
 #include "Krystal.Web/CSS/Text/Computed/HyphenateLimitChars.hpp"
@@ -65,7 +66,6 @@ namespace krys::web::css::computed
     bool HasExplicitlySetStrokeWidth : 1;
 
     css::computed::ColorOrAuto AccentColor;
-    css::computed::BlockEllipsis BlockEllipsis;
     css::computed::ColorOrAuto CaretColor;
     css::computed::HangingPunctuation::RawType HangingPunctuation;
     css::computed::HyphenateCharacter HyphenateCharacter;
@@ -79,6 +79,8 @@ namespace krys::web::css::computed
     css::computed::ImageOrNone ListStyleImage;
     css::computed::ListStyleType ListStyleType;
     BreakInheritedData Break;
+    TablesInheritedData Tables;
+    OverflowInheritedData Overflow;
     used::ViewportInheritedData UsedViewport;
     used::ContainInheritedData UsedContain;
     SpeechInheritedData Speech;
