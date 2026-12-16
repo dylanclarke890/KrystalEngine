@@ -1,6 +1,9 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/BuilderTestUtils.hpp"
+#include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/AlignmentBaseline.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/BaselineShift.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/DominantBaseline.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/LineFitEdge.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/LineHeight.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/TextBoxEdge.hpp"
@@ -64,5 +67,17 @@ namespace krys::web::css::tests
     CHECK(Convert<css::computed::BaselineShift, PropertyId::BaselineShift>(u8"sub").IsSub());
     CHECK(Convert<css::computed::BaselineShift, PropertyId::BaselineShift>(u8"super").IsSuper());
     CHECK(Serialised(Convert<css::computed::BaselineShift, PropertyId::BaselineShift>(u8"10px")) == "10px");
+  }
+
+  TEST_CASE("The dominant baseline is inherited, and how a box is aligned isn't", "[Style][Values][Inline]")
+  {
+    ResolverFixture fixture {u8R"html(<!DOCTYPE html>
+    <div style="dominant-baseline: middle; alignment-baseline: central; baseline-shift: 5px"><div id=child></div></div>)html"};
+    fixture.Document->UpdateStyleIfNeeded();
+
+    const auto &child = *fixture.ById(u8"child").BoxStyle();
+    CHECK(child.DominantBaseline() == css::computed::DominantBaseline::Middle);
+    CHECK(child.AlignmentBaseline() == css::computed::InitialAlignmentBaseline());
+    CHECK(child.BaselineShift() == css::computed::InitialBaselineShift());
   }
 }

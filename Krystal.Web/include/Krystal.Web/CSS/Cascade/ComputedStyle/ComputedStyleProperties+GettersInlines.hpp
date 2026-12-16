@@ -340,7 +340,7 @@ namespace krys::web::css
 
   inline css::computed::DominantBaseline ComputedStyleProperties::DominantBaseline() const noexcept
   {
-    return _nonInheritedData->RareData->Inline.DominantBaseline;
+    return _rareInheritedData->Inline.DominantBaseline;
   }
 
   inline const css::computed::DynamicRangeLimit &ComputedStyleProperties::DynamicRangeLimit() const noexcept

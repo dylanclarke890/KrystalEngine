@@ -2037,6 +2037,7 @@
     },
     "dominant-baseline": {
       "animation-type": "discrete",
+      "inherited": true,
       "initial": "auto",
       "codegen-properties": {
         "computed-style-type": "css::computed::DominantBaseline",

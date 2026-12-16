@@ -175,6 +175,10 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::PointerEvents);
       }
+      if (a.Inline.DominantBaseline != b.Inline.DominantBaseline)
+      {
+        changingProperties.Set(css::PropertyId::DominantBaseline);
+      }
       if (a.Break.Orphans != b.Break.Orphans)
       {
         changingProperties.Set(css::PropertyId::Orphans);
@@ -625,10 +629,6 @@ namespace krys::web::css
       if (a.Inline.AlignmentBaseline != b.Inline.AlignmentBaseline)
       {
         changingProperties.Set(css::PropertyId::AlignmentBaseline);
-      }
-      if (a.Inline.DominantBaseline != b.Inline.DominantBaseline)
-      {
-        changingProperties.Set(css::PropertyId::DominantBaseline);
       }
       if (a.Inline.BaselineShift != b.Inline.BaselineShift)
       {

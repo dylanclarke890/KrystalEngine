@@ -531,9 +531,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetDominantBaseline(css::computed::DominantBaseline value) noexcept
   {
-    if (value != _nonInheritedData->RareData->Inline.DominantBaseline)
+    if (value != _rareInheritedData->Inline.DominantBaseline)
     {
-      _nonInheritedData.Access().RareData.Access().Inline.DominantBaseline = value;
+      _rareInheritedData.Access().Inline.DominantBaseline = value;
     }
   }
 
