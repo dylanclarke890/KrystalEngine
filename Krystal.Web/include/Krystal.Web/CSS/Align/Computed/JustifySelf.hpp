@@ -230,6 +230,11 @@ namespace krys::web::css::computed
   };
 
   static_assert(sizeof(JustifySelf) == 1uz);
+
+  KRYS_NODISCARD constexpr JustifySelf InitialJustifySelf() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

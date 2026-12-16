@@ -225,6 +225,11 @@ namespace krys::web::css::computed
   };
 
   static_assert(sizeof(AlignSelf) == 1uz);
+
+  KRYS_NODISCARD constexpr AlignSelf InitialAlignSelf() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

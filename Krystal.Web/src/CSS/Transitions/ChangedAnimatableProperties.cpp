@@ -421,15 +421,15 @@ namespace krys::web::css
         Collect__nonInheritedData_MiscData_Mask(a.Mask, b.Mask, changingProperties);
       }
 
-      if (a.AlignContent != b.AlignContent)
+      if (a.Align.AlignContent != b.Align.AlignContent)
       {
         changingProperties.Set(css::PropertyId::AlignContent);
       }
-      if (a.AlignItems != b.AlignItems)
+      if (a.Align.AlignItems != b.Align.AlignItems)
       {
         changingProperties.Set(css::PropertyId::AlignItems);
       }
-      if (a.AlignSelf != b.AlignSelf)
+      if (a.Align.AlignSelf != b.Align.AlignSelf)
       {
         changingProperties.Set(css::PropertyId::AlignSelf);
       }
@@ -449,15 +449,15 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::Content);
       }
-      if (a.JustifyContent != b.JustifyContent)
+      if (a.Align.JustifyContent != b.Align.JustifyContent)
       {
         changingProperties.Set(css::PropertyId::JustifyContent);
       }
-      if (a.JustifyItems != b.JustifyItems)
+      if (a.Align.JustifyItems != b.Align.JustifyItems)
       {
         changingProperties.Set(css::PropertyId::JustifyItems);
       }
-      if (a.JustifySelf != b.JustifySelf)
+      if (a.Align.JustifySelf != b.Align.JustifySelf)
       {
         changingProperties.Set(css::PropertyId::JustifySelf);
       }

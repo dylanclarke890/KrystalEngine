@@ -70,17 +70,17 @@ namespace krys::web::css
 
   inline css::computed::AlignContent ComputedStyleProperties::AlignContent() const noexcept
   {
-    return _nonInheritedData->MiscData->AlignContent;
+    return _nonInheritedData->MiscData->Align.AlignContent;
   }
 
   inline css::computed::AlignItems ComputedStyleProperties::AlignItems() const noexcept
   {
-    return _nonInheritedData->MiscData->AlignItems;
+    return _nonInheritedData->MiscData->Align.AlignItems;
   }
 
   inline css::computed::AlignSelf ComputedStyleProperties::AlignSelf() const noexcept
   {
-    return _nonInheritedData->MiscData->AlignSelf;
+    return _nonInheritedData->MiscData->Align.AlignSelf;
   }
 
   inline css::computed::AlignmentBaseline ComputedStyleProperties::AlignmentBaseline() const noexcept
@@ -525,17 +525,17 @@ namespace krys::web::css
 
   inline css::computed::JustifyContent ComputedStyleProperties::JustifyContent() const noexcept
   {
-    return _nonInheritedData->MiscData->JustifyContent;
+    return _nonInheritedData->MiscData->Align.JustifyContent;
   }
 
   inline css::computed::JustifyItems ComputedStyleProperties::JustifyItems() const noexcept
   {
-    return _nonInheritedData->MiscData->JustifyItems;
+    return _nonInheritedData->MiscData->Align.JustifyItems;
   }
 
   inline css::computed::JustifySelf ComputedStyleProperties::JustifySelf() const noexcept
   {
-    return _nonInheritedData->MiscData->JustifySelf;
+    return _nonInheritedData->MiscData->Align.JustifySelf;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::LightingColor() const noexcept

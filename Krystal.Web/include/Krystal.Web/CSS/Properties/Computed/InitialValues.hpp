@@ -418,21 +418,6 @@ namespace krys::web::css::computed
     return css::keywords::Auto {};
   }
 
-  KRYS_NODISCARD constexpr css::computed::AlignContent InitialAlignContent() noexcept
-  {
-    return css::keywords::Normal {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::AlignItems InitialAlignItems() noexcept
-  {
-    return css::keywords::Normal {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::AlignSelf InitialAlignSelf() noexcept
-  {
-    return css::keywords::Auto {};
-  }
-
   KRYS_NODISCARD constexpr css::computed::AlignmentBaseline InitialAlignmentBaseline() noexcept
   {
     return css::computed::AlignmentBaseline::Baseline;
@@ -887,21 +872,6 @@ namespace krys::web::css::computed
   KRYS_NODISCARD constexpr css::computed::Isolation InitialIsolation() noexcept
   {
     return css::computed::Isolation::Auto;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::JustifyContent InitialJustifyContent() noexcept
-  {
-    return css::keywords::Normal {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::JustifyItems InitialJustifyItems() noexcept
-  {
-    return css::keywords::Legacy {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::JustifySelf InitialJustifySelf() noexcept
-  {
-    return css::keywords::Auto {};
   }
 
   KRYS_NODISCARD inline css::computed::Color InitialLightingColor() noexcept

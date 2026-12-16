@@ -518,6 +518,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Align/AlignParsing.hpp
   include/Krystal.Web/CSS/Align/Computed/AlignContent.hpp
   include/Krystal.Web/CSS/Align/Computed/AlignItems.hpp
+  include/Krystal.Web/CSS/Align/Computed/AlignNonInheritedData.hpp
   include/Krystal.Web/CSS/Align/Computed/AlignSelf.hpp
   include/Krystal.Web/CSS/Align/Computed/JustifyContent.hpp
   include/Krystal.Web/CSS/Align/Computed/JustifyItems.hpp

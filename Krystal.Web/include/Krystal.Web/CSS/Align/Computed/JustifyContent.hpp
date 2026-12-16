@@ -180,6 +180,11 @@ namespace krys::web::css::computed
   };
 
   static_assert(sizeof(JustifyContent) == 1uz);
+
+  KRYS_NODISCARD constexpr JustifyContent InitialJustifyContent() noexcept
+  {
+    return keywords::Normal {};
+  }
 }
 
 namespace krys::web::css::traits

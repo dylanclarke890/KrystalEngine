@@ -774,15 +774,7 @@ namespace krys::web::css
       AdjustSVGElementStyle(style, *element);
     }
 
-    // A bare `legacy` computes to the inherited value if that's `legacy` with a position, and otherwise to
-    // `normal`.
-    // @see https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
-    if (style.JustifyItems().IsLegacyNone())
-    {
-      style.SetJustifyItems(_parentBoxStyle.JustifyItems().Legacy()
-                              ? _parentBoxStyle.JustifyItems()
-                              : css::computed::JustifyItems {css::keywords::Normal {}});
-    }
+    style.SetJustifyItems(style.JustifyItems().ResolveLegacy(_parentBoxStyle.JustifyItems()));
 
     style.SetUsedTouchAction(ComputeUsedTouchAction(style, _parentStyle.UsedTouchAction()));
 

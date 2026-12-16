@@ -82,25 +82,25 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetAlignContent(css::computed::AlignContent value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->AlignContent)
+    if (value != _nonInheritedData->MiscData->Align.AlignContent)
     {
-      _nonInheritedData.Access().MiscData.Access().AlignContent = value;
+      _nonInheritedData.Access().MiscData.Access().Align.AlignContent = value;
     }
   }
 
   inline void ComputedStyleProperties::SetAlignItems(css::computed::AlignItems value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->AlignItems)
+    if (value != _nonInheritedData->MiscData->Align.AlignItems)
     {
-      _nonInheritedData.Access().MiscData.Access().AlignItems = value;
+      _nonInheritedData.Access().MiscData.Access().Align.AlignItems = value;
     }
   }
 
   inline void ComputedStyleProperties::SetAlignSelf(css::computed::AlignSelf value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->AlignSelf)
+    if (value != _nonInheritedData->MiscData->Align.AlignSelf)
     {
-      _nonInheritedData.Access().MiscData.Access().AlignSelf = value;
+      _nonInheritedData.Access().MiscData.Access().Align.AlignSelf = value;
     }
   }
 
@@ -840,25 +840,25 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetJustifyContent(css::computed::JustifyContent value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->JustifyContent)
+    if (value != _nonInheritedData->MiscData->Align.JustifyContent)
     {
-      _nonInheritedData.Access().MiscData.Access().JustifyContent = value;
+      _nonInheritedData.Access().MiscData.Access().Align.JustifyContent = value;
     }
   }
 
   inline void ComputedStyleProperties::SetJustifyItems(css::computed::JustifyItems value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->JustifyItems)
+    if (value != _nonInheritedData->MiscData->Align.JustifyItems)
     {
-      _nonInheritedData.Access().MiscData.Access().JustifyItems = value;
+      _nonInheritedData.Access().MiscData.Access().Align.JustifyItems = value;
     }
   }
 
   inline void ComputedStyleProperties::SetJustifySelf(css::computed::JustifySelf value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->JustifySelf)
+    if (value != _nonInheritedData->MiscData->Align.JustifySelf)
     {
-      _nonInheritedData.Access().MiscData.Access().JustifySelf = value;
+      _nonInheritedData.Access().MiscData.Access().Align.JustifySelf = value;
     }
   }
 

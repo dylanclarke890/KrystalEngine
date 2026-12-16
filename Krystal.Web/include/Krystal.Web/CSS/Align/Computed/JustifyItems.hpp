@@ -234,16 +234,33 @@ namespace krys::web::css::computed
       return Baseline() == BaselinePreference::First;
     }
 
-    /// @brief Whether it's `legacy` on its own, before the style adjuster computes it from the parent's.
+    /// @brief Whether it's `legacy` on its own, before `ResolveLegacy`.
     KRYS_NODISCARD constexpr bool IsLegacyNone() const noexcept
     {
       return Alternative() == Kind::Legacy && !Legacy();
+    }
+
+    /// @brief The computed value, given the parent's: `legacy` on its own (the initial value) is the parent's
+    /// value if that's `legacy` with a position, and otherwise `normal`.
+    /// @see https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
+    KRYS_NODISCARD constexpr JustifyItems ResolveLegacy(const JustifyItems &parent) const noexcept
+    {
+      if (!IsLegacyNone())
+      {
+        return *this;
+      }
+      return parent.Legacy() ? parent : JustifyItems {keywords::Normal {}};
     }
 
     KRYS_NODISCARD constexpr bool operator==(const JustifyItems &) const noexcept = default;
   };
 
   static_assert(sizeof(JustifyItems) == 1uz);
+
+  KRYS_NODISCARD constexpr JustifyItems InitialJustifyItems() noexcept
+  {
+    return keywords::Legacy {};
+  }
 }
 
 namespace krys::web::css::traits
