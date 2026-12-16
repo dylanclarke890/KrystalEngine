@@ -7,9 +7,9 @@
 namespace krys::web::css
 {
   inline ComputedStyleBase::ComputedStyleBase(CreateDefaultStyleTag) noexcept
-      : _nonInheritedData(StyleNonInheritedData::Create()),
-        _rareInheritedData(StyleRareInheritedData::Create()), _inheritedData(StyleInheritedData::Create()),
-        _svgStyle(SVGRenderStyle::Create())
+      : _nonInheritedData(computed::NonInheritedData::Create()),
+        _rareInheritedData(computed::RareInheritedData::Create()),
+        _inheritedData(computed::InheritedData::Create()), _svgStyle(computed::SVGRenderStyle::Create())
   {
   }
 

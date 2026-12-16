@@ -27,11 +27,6 @@
 #include "Krystal.Web/CSS/CSS2/Specified/ZIndex.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
 
-namespace krys::web
-{
-  class StyleBoxData;
-}
-
 namespace krys::web::css
 {
   class ComputedStyle;
@@ -94,14 +89,14 @@ namespace krys::web::css::computed
 
   private:
     // NOTE: This type is stored represented using an explicit `bool` and `Value`, rather than a `Variant`,
-    // to allow compact storage and efficient construction in `StyleBoxData`. It is not using a
+    // to allow compact storage and efficient construction in `BoxData`. It is not using a
     // `ValueOrKeyword` to preserve the entire `int` value range for `z-index`. If we determine its
     // ok for `z-index` to only have `MAX_INT - 1` values, we can switch this out for
     // `ValueOrKeyword` with a custom `MarkableTraits`.
     friend class ComputedStyleBase;
     friend class ComputedStyleProperties;
     friend class ComputedStyle;
-    friend class web::StyleBoxData;
+    friend class BoxData;
 
     constexpr ZIndex(bool isAuto, Value value) noexcept : _isAuto {isAuto}, _value {value}
     {

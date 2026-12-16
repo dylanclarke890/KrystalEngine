@@ -163,7 +163,8 @@ namespace krys::web::css
     return false;
   }
 
-  static bool SvgDataChangeRequiresLayout(const SVGRenderStyle &a, const SVGRenderStyle &b) noexcept
+  static bool SvgDataChangeRequiresLayout(const computed::SVGRenderStyle &a,
+                                          const computed::SVGRenderStyle &b) noexcept
   {
     // Markers influence layout, as marker boundaries are cached in RenderSVGPath.
     if (a.InheritedResourceData != b.InheritedResourceData)
@@ -210,7 +211,7 @@ namespace krys::web::css
   }
 
   static bool MiscDataChangeRequiresLayout(
-    const StyleMiscNonInheritedData &a, const StyleMiscNonInheritedData &b,
+    const computed::MiscNonInheritedData &a, const computed::MiscNonInheritedData &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
     krys_debug_assert(&a != &b);
@@ -274,7 +275,7 @@ namespace krys::web::css
   }
 
   static bool RareDataChangeRequiresLayout(
-    const StyleRareNonInheritedData &a, const StyleRareNonInheritedData &b,
+    const computed::RareNonInheritedData &a, const computed::RareNonInheritedData &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
     krys_debug_assert(&a != &b);
@@ -436,8 +437,8 @@ namespace krys::web::css
     return false;
   }
 
-  static bool RareInheritedDataChangeRequiresLayout(const StyleRareInheritedData &a,
-                                                    const StyleRareInheritedData &b) noexcept
+  static bool RareInheritedDataChangeRequiresLayout(const computed::RareInheritedData &a,
+                                                    const computed::RareInheritedData &b) noexcept
   {
     krys_debug_assert(&a != &b);
 
@@ -728,7 +729,7 @@ namespace krys::web::css
   // MARK: StyleDifferenceResult::RepaintLayer
 
   static bool MiscDataChangeRequiresLayerRepaint(
-    const StyleMiscNonInheritedData &a, const StyleMiscNonInheritedData &b,
+    const computed::MiscNonInheritedData &a, const computed::MiscNonInheritedData &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
     if (a.Opacity != b.Opacity)
@@ -753,7 +754,7 @@ namespace krys::web::css
   }
 
   static bool RareDataChangeRequiresLayerRepaint(
-    const StyleRareNonInheritedData &a, const StyleRareNonInheritedData &b,
+    const computed::RareNonInheritedData &a, const computed::RareNonInheritedData &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
     if (a.EffectiveBlendMode != b.EffectiveBlendMode)
@@ -855,7 +856,7 @@ namespace krys::web::css
     return true;
   }
 
-  static bool OutlineIsVisible(const StyleBackgroundData::OutlineValues &outline) noexcept
+  static bool OutlineIsVisible(const computed::BackgroundData::OutlineValues &outline) noexcept
   {
     if (!outline.OutlineWidth
         || static_cast<computed::OutlineStyle>(outline.OutlineStyle) == computed::OutlineStyle::None)
@@ -867,7 +868,7 @@ namespace krys::web::css
              && !color.GetResolvedColor().IsVisible());
   }
 
-  static bool IsEquivalentForPainting(const StyleBackgroundData &a, const StyleBackgroundData &b,
+  static bool IsEquivalentForPainting(const computed::BackgroundData &a, const computed::BackgroundData &b,
                                       bool currentColorDiffers) noexcept
   {
     if (&a == &b)
@@ -947,7 +948,8 @@ namespace krys::web::css
     return false;
   }
 
-  static bool SvgDataChangeRequiresRepaint(const SVGRenderStyle &a, const SVGRenderStyle &b,
+  static bool SvgDataChangeRequiresRepaint(const computed::SVGRenderStyle &a,
+                                           const computed::SVGRenderStyle &b,
                                            bool currentColorDiffers) noexcept
   {
     if (&a == &b)
@@ -1009,8 +1011,8 @@ namespace krys::web::css
     return false;
   }
 
-  static bool MiscDataChangeRequiresRepaint(const StyleMiscNonInheritedData &a,
-                                            const StyleMiscNonInheritedData &b,
+  static bool MiscDataChangeRequiresRepaint(const computed::MiscNonInheritedData &a,
+                                            const computed::MiscNonInheritedData &b,
                                             EnumSet<StyleDifferenceContextSensitiveProperty> &) noexcept
   {
     if (a.UserDrag != b.UserDrag || a.ObjectFit != b.ObjectFit || a.ObjectPosition != b.ObjectPosition)
@@ -1022,7 +1024,7 @@ namespace krys::web::css
   }
 
   static bool RareDataChangeRequiresRepaint(
-    const StyleRareNonInheritedData &a, const StyleRareNonInheritedData &b,
+    const computed::RareNonInheritedData &a, const computed::RareNonInheritedData &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
     if (a.ShapeOutside != b.ShapeOutside)
@@ -1046,8 +1048,8 @@ namespace krys::web::css
     return false;
   }
 
-  static bool RareInheritedDataChangeRequiresRepaint(const StyleRareInheritedData &a,
-                                                     const StyleRareInheritedData &b) noexcept
+  static bool RareInheritedDataChangeRequiresRepaint(const computed::RareInheritedData &a,
+                                                     const computed::RareInheritedData &b) noexcept
   {
     return a.EffectiveInert != b.EffectiveInert || a.UserModify != b.UserModify
            || a.UserSelect != b.UserSelect || a.ImageRendering != b.ImageRendering
@@ -1056,9 +1058,9 @@ namespace krys::web::css
   }
 
   static bool ChangedCustomPaintWatchedProperty(const ComputedStyle &a,
-                                                const StyleRareNonInheritedData &aData,
+                                                const computed::RareNonInheritedData &aData,
                                                 const ComputedStyle &b,
-                                                const StyleRareNonInheritedData &bData) noexcept
+                                                const computed::RareNonInheritedData &bData) noexcept
   {
     auto &propertiesA = aData.CustomPaintWatchedProperties;
     auto &propertiesB = bData.CustomPaintWatchedProperties;

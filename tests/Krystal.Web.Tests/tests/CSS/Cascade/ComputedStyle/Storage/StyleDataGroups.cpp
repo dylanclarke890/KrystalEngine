@@ -1,15 +1,15 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleMiscNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleRareInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleRareNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleSurroundData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleTransformData.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BoxData.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MultiColData.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SurroundData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/TransformData.hpp"
 #include "Krystal.Web/CSS/CSS2/Used/ZIndex.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 
@@ -20,23 +20,23 @@ namespace krys::web::tests
 
   TEST_CASE("Style data groups: initial values", "[Css][Cascade][ComputedStyle][Storage]")
   {
-    auto box = StyleBoxData::Create();
+    auto box = css::computed::BoxData::Create();
     CHECK(box->Width == css::computed::InitialWidth());
     CHECK(box->MaxHeight == css::computed::InitialMaxHeight());
     CHECK(box->SpecifiedZIndex == css::computed::InitialSpecifiedZIndex());
     CHECK(box->UsedZIndex == css::used::InitialZIndex());
 
-    auto multiCol = StyleMultiColData::Create();
+    auto multiCol = css::computed::MultiColData::Create();
     CHECK(multiCol->ColumnCount == css::computed::InitialColumnCount());
     CHECK(multiCol->ColumnRule.Width == css::computed::InitialColumnRuleWidth());
     CHECK(static_cast<css::computed::BorderStyle>(multiCol->ColumnRule.Style)
           == css::computed::InitialColumnRuleStyle());
 
-    auto transform = StyleTransformData::Create();
+    auto transform = css::computed::TransformData::Create();
     CHECK(transform->Origin.X == css::computed::InitialTransformOrigin().X);
     CHECK(transform->Origin.Z == css::computed::InitialTransformOrigin().Z);
 
-    auto surround = StyleSurroundData::Create();
+    auto surround = css::computed::SurroundData::Create();
     CHECK(surround->Margin->Top() == css::computed::InitialMarginTop());
     CHECK(surround->Inset->Left() == css::computed::InitialLeft());
     CHECK(surround->BorderRadii.BottomRight() == css::computed::InitialBorderBottomRightRadius());
@@ -46,26 +46,26 @@ namespace krys::web::tests
     CHECK(surround->BorderTop.Width == css::computed::InitialBorderTopWidth());
     CHECK(surround->BorderImage->BorderImage.Source == css::computed::InitialBorderImageSource());
 
-    auto inherited = StyleInheritedData::Create();
+    auto inherited = css::computed::InheritedData::Create();
     CHECK(inherited->Color == css::computed::InitialColor());
     CHECK(inherited->BorderSpacing == css::computed::InitialBorderSpacing());
 
-    auto rareInherited = StyleRareInheritedData::Create();
+    auto rareInherited = css::computed::RareInheritedData::Create();
     CHECK(rareInherited->TabSize == css::computed::InitialTabSize());
     CHECK(rareInherited->MathDepth == css::computed::InitialMathDepth());
 
-    auto rareNonInherited = StyleRareNonInheritedData::Create();
+    auto rareNonInherited = css::computed::RareNonInheritedData::Create();
     CHECK(rareNonInherited->Zoom == css::computed::InitialZoom());
     CHECK(rareNonInherited->AnchorScope == css::computed::InitialAnchorScope());
     CHECK(rareNonInherited->ScrollTimelines.empty());
 
-    auto misc = StyleMiscNonInheritedData::Create();
+    auto misc = css::computed::MiscNonInheritedData::Create();
     CHECK(misc->Opacity == css::computed::InitialOpacity());
   }
 
   TEST_CASE("Style data groups: copies and equality", "[Css][Cascade][ComputedStyle][Storage]")
   {
-    auto data = StyleRareInheritedData::Create();
+    auto data = css::computed::RareInheritedData::Create();
     auto copy = data->Copy();
     CHECK(copy.get() != data.get());
     CHECK(*copy == *data);
@@ -74,14 +74,14 @@ namespace krys::web::tests
     CHECK_FALSE(*copy == *data);
 
     // Nested groups compare by value, not identity.
-    auto nonInherited = StyleNonInheritedData::Create();
-    auto other = StyleNonInheritedData::Create();
+    auto nonInherited = css::computed::NonInheritedData::Create();
+    auto other = css::computed::NonInheritedData::Create();
     CHECK(*nonInherited == *other);
   }
 
   TEST_CASE("Style data groups: copy on write", "[Css][Cascade][ComputedStyle][Storage]")
   {
-    DataRef<StyleNonInheritedData> first {StyleNonInheritedData::Create()};
+    DataRef<css::computed::NonInheritedData> first {css::computed::NonInheritedData::Create()};
     auto second = first;
     CHECK(first.get() == second.get());
 
@@ -97,11 +97,11 @@ namespace krys::web::tests
 
   TEST_CASE("Style data groups: fast path inheritance", "[Css][Cascade][ComputedStyle][Storage]")
   {
-    auto parent = StyleInheritedData::Create();
+    auto parent = css::computed::InheritedData::Create();
     parent->Color = Colour {Colour::white};
     parent->LineHeight = css::computed::LineHeight {20_css_px};
 
-    auto child = StyleInheritedData::Create();
+    auto child = css::computed::InheritedData::Create();
     CHECK_FALSE(child->InheritedEqualFastPath(*parent));
     CHECK_FALSE(child->InheritedEqual(*parent));
 
@@ -114,8 +114,8 @@ namespace krys::web::tests
 
   TEST_CASE("SVG render style", "[Css][Cascade][ComputedStyle][Storage]")
   {
-    auto defaults = SVGRenderStyle::Create();
-    auto style = SVGRenderStyle::Create();
+    auto defaults = css::computed::SVGRenderStyle::Create();
+    auto style = css::computed::SVGRenderStyle::Create();
     // New styles share the groups of a single default style.
     CHECK(style->FillData.get() == defaults->FillData.get());
     CHECK(style->LayoutData.get() == defaults->LayoutData.get());

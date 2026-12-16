@@ -15,8 +15,8 @@
 #include "Krystal.Web/CSS/Break/Computed/BoxDecorationBreak.hpp"
 #include "Krystal.Web/CSS/Break/Computed/BreakBetween.hpp"
 #include "Krystal.Web/CSS/Break/Computed/BreakInside.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/ComputedStyleInheritedFlags.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/ComputedStyleNonInheritedFlags.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedFlags.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedFlags.hpp"
 #include "Krystal.Web/CSS/ColorAdjust/Computed/PrintColorAdjust.hpp"
 #include "Krystal.Web/CSS/Compositing/Computed/Isolation.hpp"
 #include "Krystal.Web/CSS/Contain/Computed/ContainerType.hpp"
@@ -118,6 +118,10 @@ namespace krys
 namespace krys::web::css::computed
 {
   class CustomPropertyMap;
+  class InheritedData;
+  class NonInheritedData;
+  class RareInheritedData;
+  class SVGRenderStyle;
 }
 
 namespace krys::web
@@ -128,10 +132,6 @@ namespace krys::web
   class FontCascade;
   struct FontCascadeDescription;
   struct FontMetrics;
-  class SVGRenderStyle;
-  class StyleInheritedData;
-  class StyleNonInheritedData;
-  class StyleRareInheritedData;
 
   template <typename>
   class RectEdges;
@@ -362,12 +362,12 @@ namespace krys::web
       friend class Inheritance;
 
     protected:
-      DataRef<StyleNonInheritedData> _nonInheritedData;
-      ComputedStyleNonInheritedFlags _nonInheritedFlags;
-      DataRef<StyleRareInheritedData> _rareInheritedData;
-      DataRef<StyleInheritedData> _inheritedData;
-      ComputedStyleInheritedFlags _inheritedFlags;
-      DataRef<SVGRenderStyle> _svgStyle;
+      DataRef<computed::NonInheritedData> _nonInheritedData;
+      computed::NonInheritedFlags _nonInheritedFlags;
+      DataRef<computed::RareInheritedData> _rareInheritedData;
+      DataRef<computed::InheritedData> _inheritedData;
+      computed::InheritedFlags _inheritedFlags;
+      DataRef<computed::SVGRenderStyle> _svgStyle;
       // The styles of the element's pseudo-elements, which aren't shared or copied with the style.
       UniquePtr<PseudoStyleCache> _cachedPseudoStyles;
 #if KRYS_DEBUG
@@ -398,32 +398,32 @@ namespace krys::web
 
 #pragma region The storage
 
-      KRYS_NODISCARD const StyleNonInheritedData &NonInheritedData() const noexcept
+      KRYS_NODISCARD const computed::NonInheritedData &NonInheritedData() const noexcept
       {
         return _nonInheritedData;
       }
 
-      KRYS_NODISCARD const ComputedStyleNonInheritedFlags &GetNonInheritedFlags() const noexcept
+      KRYS_NODISCARD const computed::NonInheritedFlags &GetNonInheritedFlags() const noexcept
       {
         return _nonInheritedFlags;
       }
 
-      KRYS_NODISCARD const StyleRareInheritedData &RareInheritedData() const noexcept
+      KRYS_NODISCARD const computed::RareInheritedData &RareInheritedData() const noexcept
       {
         return _rareInheritedData;
       }
 
-      KRYS_NODISCARD const StyleInheritedData &InheritedData() const noexcept
+      KRYS_NODISCARD const computed::InheritedData &InheritedData() const noexcept
       {
         return _inheritedData;
       }
 
-      KRYS_NODISCARD const ComputedStyleInheritedFlags &GetInheritedFlags() const noexcept
+      KRYS_NODISCARD const computed::InheritedFlags &GetInheritedFlags() const noexcept
       {
         return _inheritedFlags;
       }
 
-      KRYS_NODISCARD const SVGRenderStyle &SvgStyle() const noexcept
+      KRYS_NODISCARD const computed::SVGRenderStyle &SvgStyle() const noexcept
       {
         return _svgStyle;
       }

@@ -684,33 +684,33 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties+SettersCustomInlines.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties+SettersInlines.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/ComputedStyleInheritedFlags.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/ComputedStyleNonInheritedFlags.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackdropFilterData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackgroundData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BorderImageData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BoxData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FillData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FilterData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FlexibleBoxData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FontData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/GridData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/GridItemData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedFlags.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedResourceData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/LayoutData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MaskBorderData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MultiColData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedFlags.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleBackdropFilterData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleBackgroundData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleBorderImageData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleBoxData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleFillData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleFilterData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleFlexibleBoxData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleFontData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleGridData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleGridItemData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleInheritedData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleInheritedResourceData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleLayoutData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleMaskBorderData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleMiscData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleMiscNonInheritedData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleNonInheritedData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleRareInheritedData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleRareNonInheritedData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleStopData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleStrokeData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleSurroundData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleTransformData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StopData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StrokeData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SurroundData.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/TransformData.hpp
   include/Krystal.Web/CSS/Cascade/CSSLayerBlockRule.hpp
   include/Krystal.Web/CSS/Cascade/CSSLayerStatementRule.hpp
   include/Krystal.Web/CSS/Cascade/CSSScopeRule.hpp
@@ -1979,33 +1979,33 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Cascade/ComputedStyle/ComputedStyleBase.cpp
   src/CSS/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustom.cpp
   src/CSS/Cascade/ComputedStyle/ComputedStyleProperties.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/ComputedStyleInheritedFlags.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/ComputedStyleNonInheritedFlags.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/BackdropFilterData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/BackgroundData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/BorderImageData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/BoxData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/FillData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/FilterData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/FlexibleBoxData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/FontData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/GridData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/GridItemData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/InheritedData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/InheritedFlags.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/InheritedResourceData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/LayoutData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/MaskBorderData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/MiscData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/MultiColData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/NonInheritedFlags.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/SVGRenderStyle.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleBackdropFilterData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleBackgroundData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleBorderImageData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleBoxData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleFillData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleFilterData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleFlexibleBoxData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleFontData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleGridData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleGridItemData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleInheritedData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleInheritedResourceData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleLayoutData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleMaskBorderData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleMiscData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleMiscNonInheritedData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleMultiColData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleNonInheritedData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleRareInheritedData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleRareNonInheritedData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleStopData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleStrokeData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleSurroundData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StyleTransformData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/StopData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/StrokeData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/SurroundData.cpp
+  src/CSS/Cascade/ComputedStyle/Storage/TransformData.cpp
   src/CSS/Cascade/CSSLayerBlockRule.cpp
   src/CSS/Cascade/CSSLayerStatementRule.cpp
   src/CSS/Cascade/CSSScopeRule.cpp

@@ -4,12 +4,12 @@
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Paint/WindRule.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleFillData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleInheritedResourceData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleLayoutData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleMiscData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleStopData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleStrokeData.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FillData.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedResourceData.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/LayoutData.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscData.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StopData.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StrokeData.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/AlignmentBaseline.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/DominantBaseline.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskType.hpp"
@@ -18,7 +18,7 @@
 #include "Krystal.Web/CSS/SVG/Computed/TextAnchor.hpp"
 #include "Krystal.Web/CSS/SVG/Computed/VectorEffect.hpp"
 
-namespace krys::web
+namespace krys::web::css::computed
 {
   /// @brief Computed style storage, shared until written (`DataRef`).
   class SVGRenderStyle final : public RefCounted<SVGRenderStyle>
@@ -47,13 +47,13 @@ namespace krys::web
     };
 
     NonInheritedFlagsValues NonInheritedFlags;
-    DataRef<StyleMiscData> MiscData;
+    DataRef<computed::MiscData> MiscData;
     InheritedFlagsValues InheritedFlags;
-    DataRef<StyleLayoutData> LayoutData;
-    DataRef<StyleFillData> FillData;
-    DataRef<StyleInheritedResourceData> InheritedResourceData;
-    DataRef<StyleStopData> StopData;
-    DataRef<StyleStrokeData> StrokeData;
+    DataRef<computed::LayoutData> LayoutData;
+    DataRef<computed::FillData> FillData;
+    DataRef<computed::InheritedResourceData> InheritedResourceData;
+    DataRef<computed::StopData> StopData;
+    DataRef<computed::StrokeData> StrokeData;
 
     KRYS_NODISCARD static Ref<SVGRenderStyle> Create() noexcept;
 

@@ -3,7 +3,7 @@
 #include "Krystal.Web/CSS/CSS2/Used/ZIndex.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 
-namespace krys::web
+namespace krys::web::css::computed
 {
   const SVGRenderStyle &SVGRenderStyle::Default() noexcept
   {
@@ -17,7 +17,7 @@ namespace krys::web
           .DominantBaseline = ToUnderlying(css::computed::InitialDominantBaseline()),
           .MaskType = ToUnderlying(css::computed::InitialMaskType()),
           .VectorEffect = ToUnderlying(css::computed::InitialVectorEffect())}),
-        MiscData(StyleMiscData::Create()),
+        MiscData(computed::MiscData::Create()),
         InheritedFlags(InheritedFlagsValues {
           .ClipRule = ToUnderlying(css::computed::InitialClipRule()),
           .ColorInterpolation = ToUnderlying(css::computed::InitialColorInterpolation()),
@@ -25,9 +25,9 @@ namespace krys::web
           .FillRule = ToUnderlying(css::computed::InitialFillRule()),
           .ShapeRendering = ToUnderlying(css::computed::InitialShapeRendering()),
           .TextAnchor = ToUnderlying(css::computed::InitialTextAnchor())}),
-        LayoutData(StyleLayoutData::Create()), FillData(StyleFillData::Create()),
-        InheritedResourceData(StyleInheritedResourceData::Create()), StopData(StyleStopData::Create()),
-        StrokeData(StyleStrokeData::Create())
+        LayoutData(computed::LayoutData::Create()), FillData(computed::FillData::Create()),
+        InheritedResourceData(computed::InheritedResourceData::Create()),
+        StopData(computed::StopData::Create()), StrokeData(computed::StrokeData::Create())
   {
   }
 
