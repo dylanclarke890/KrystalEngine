@@ -367,7 +367,7 @@ namespace krys::web
       DataRef<computed::RareInheritedData> _rareInheritedData;
       DataRef<computed::InheritedData> _inheritedData;
       computed::InheritedFlags _inheritedFlags;
-      DataRef<computed::SVGData> _svgStyle;
+      DataRef<computed::SVGData> _svgData;
       // The styles of the element's pseudo-elements, which aren't shared or copied with the style.
       UniquePtr<PseudoStyleCache> _cachedPseudoStyles;
 #if KRYS_DEBUG
@@ -423,9 +423,9 @@ namespace krys::web
         return _inheritedFlags;
       }
 
-      KRYS_NODISCARD const computed::SVGData &SvgStyle() const noexcept
+      KRYS_NODISCARD const computed::SVGData &SvgData() const noexcept
       {
-        return _svgStyle;
+        return _svgData;
       }
 
 #pragma endregion

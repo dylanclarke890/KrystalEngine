@@ -7,23 +7,23 @@ namespace krys::web::css
   {
     return _rareInheritedData == other._rareInheritedData && _inheritedFlags == other._inheritedFlags
            && _nonInheritedData == other._nonInheritedData && _nonInheritedFlags == other._nonInheritedFlags
-           && _inheritedData == other._inheritedData && _svgStyle == other._svgStyle;
+           && _inheritedData == other._inheritedData && _svgData == other._svgData;
   }
 
   void ComputedStyleProperties::CopyNonInheritedFrom(const ComputedStyleProperties &other) noexcept
   {
     _nonInheritedData = other._nonInheritedData;
     _nonInheritedFlags.CopyNonInheritedFrom(other._nonInheritedFlags);
-    if (_svgStyle.get() != other._svgStyle.get())
+    if (_svgData.get() != other._svgData.get())
     {
-      _svgStyle.Access().CopyNonInheritedFrom(*other._svgStyle);
+      _svgData.Access().CopyNonInheritedFrom(*other._svgData);
     }
   }
 
   bool ComputedStyleProperties::NonInheritedEqual(const ComputedStyleProperties &other) const noexcept
   {
     return _nonInheritedData == other._nonInheritedData && _nonInheritedFlags == other._nonInheritedFlags
-           && (_svgStyle.get() == other._svgStyle.get() || _svgStyle->NonInheritedEqual(*other._svgStyle));
+           && (_svgData.get() == other._svgData.get() || _svgData->NonInheritedEqual(*other._svgData));
   }
 
   bool ComputedStyleProperties::InheritedEqualFastPath(const ComputedStyleProperties &other) const noexcept
@@ -53,6 +53,6 @@ namespace krys::web::css
            && _inheritedFlags.CursorType == other._inheritedFlags.CursorType
            && (_inheritedData.get() == other._inheritedData.get()
                || _inheritedData->InheritedEqual(*other._inheritedData))
-           && (_svgStyle.get() == other._svgStyle.get() || _svgStyle->InheritedEqual(*other._svgStyle));
+           && (_svgData.get() == other._svgData.get() || _svgData->InheritedEqual(*other._svgData));
   }
 }

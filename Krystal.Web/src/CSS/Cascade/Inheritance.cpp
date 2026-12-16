@@ -8,9 +8,9 @@ namespace krys::web::css
     style._rareInheritedData = parent._rareInheritedData;
     style._inheritedFlags = parent._inheritedFlags;
     style._inheritedData = parent._inheritedData;
-    if (style._svgStyle.get() != parent._svgStyle.get())
+    if (style._svgData.get() != parent._svgData.get())
     {
-      style._svgStyle.Access().InheritFrom(*parent._svgStyle);
+      style._svgData.Access().InheritFrom(*parent._svgData);
     }
   }
 

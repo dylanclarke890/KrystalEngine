@@ -1555,9 +1555,9 @@ namespace krys::web::css
       {
         Collect__rareInheritedData(*a._rareInheritedData, *b._rareInheritedData, changingProperties);
       }
-      if (a._svgStyle.get() != b._svgStyle.get())
+      if (a._svgData.get() != b._svgData.get())
       {
-        Collect__svgStyle(*a._svgStyle, *b._svgStyle, changingProperties);
+        Collect__svgStyle(*a._svgData, *b._svgData, changingProperties);
       }
 
       Collect__inheritedFlags(a._inheritedFlags, b._inheritedFlags, changingProperties);

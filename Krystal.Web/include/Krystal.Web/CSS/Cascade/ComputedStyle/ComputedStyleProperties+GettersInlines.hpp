@@ -85,7 +85,7 @@ namespace krys::web::css
 
   inline css::computed::AlignmentBaseline ComputedStyleProperties::AlignmentBaseline() const noexcept
   {
-    return static_cast<css::computed::AlignmentBaseline>(_svgStyle->NonInheritedFlags.AlignmentBaseline);
+    return static_cast<css::computed::AlignmentBaseline>(_svgData->NonInheritedFlags.AlignmentBaseline);
   }
 
   inline const css::computed::AnchorName &ComputedStyleProperties::AnchorNames() const noexcept
@@ -120,7 +120,7 @@ namespace krys::web::css
 
   inline const css::computed::BaselineShift &ComputedStyleProperties::BaselineShift() const noexcept
   {
-    return _svgStyle->MiscData->BaselineShift;
+    return _svgData->MiscData->BaselineShift;
   }
 
   inline const css::computed::BlockEllipsis &ComputedStyleProperties::BlockEllipsis() const noexcept
@@ -240,7 +240,7 @@ namespace krys::web::css
 
   inline WindRule ComputedStyleProperties::ClipRule() const noexcept
   {
-    return static_cast<WindRule>(_svgStyle->InheritedFlags.ClipRule);
+    return static_cast<WindRule>(_svgData->InheritedFlags.ClipRule);
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetColor() const noexcept
@@ -250,13 +250,12 @@ namespace krys::web::css
 
   inline css::computed::ColorInterpolation ComputedStyleProperties::ColorInterpolation() const noexcept
   {
-    return static_cast<css::computed::ColorInterpolation>(_svgStyle->InheritedFlags.ColorInterpolation);
+    return static_cast<css::computed::ColorInterpolation>(_svgData->InheritedFlags.ColorInterpolation);
   }
 
   inline css::computed::ColorInterpolation ComputedStyleProperties::ColorInterpolationFilters() const noexcept
   {
-    return static_cast<css::computed::ColorInterpolation>(
-      _svgStyle->InheritedFlags.ColorInterpolationFilters);
+    return static_cast<css::computed::ColorInterpolation>(_svgData->InheritedFlags.ColorInterpolationFilters);
   }
 
   inline css::computed::ColumnCount ComputedStyleProperties::ColumnCount() const noexcept
@@ -326,22 +325,22 @@ namespace krys::web::css
 
   inline const css::computed::SVGCenterCoordinateComponent &ComputedStyleProperties::Cx() const noexcept
   {
-    return _svgStyle->LayoutData->Cx;
+    return _svgData->LayoutData->Cx;
   }
 
   inline const css::computed::SVGCenterCoordinateComponent &ComputedStyleProperties::Cy() const noexcept
   {
-    return _svgStyle->LayoutData->Cy;
+    return _svgData->LayoutData->Cy;
   }
 
   inline const css::computed::SVGPathData &ComputedStyleProperties::D() const noexcept
   {
-    return _svgStyle->LayoutData->D;
+    return _svgData->LayoutData->D;
   }
 
   inline css::computed::DominantBaseline ComputedStyleProperties::DominantBaseline() const noexcept
   {
-    return static_cast<css::computed::DominantBaseline>(_svgStyle->NonInheritedFlags.DominantBaseline);
+    return static_cast<css::computed::DominantBaseline>(_svgData->NonInheritedFlags.DominantBaseline);
   }
 
   inline const css::computed::DynamicRangeLimit &ComputedStyleProperties::DynamicRangeLimit() const noexcept
@@ -361,17 +360,17 @@ namespace krys::web::css
 
   inline const css::computed::SVGPaint &ComputedStyleProperties::Fill() const noexcept
   {
-    return _svgStyle->FillData->Fill;
+    return _svgData->FillData->Fill;
   }
 
   inline css::computed::Opacity ComputedStyleProperties::FillOpacity() const noexcept
   {
-    return _svgStyle->FillData->FillOpacity;
+    return _svgData->FillData->FillOpacity;
   }
 
   inline WindRule ComputedStyleProperties::FillRule() const noexcept
   {
-    return static_cast<WindRule>(_svgStyle->InheritedFlags.FillRule);
+    return static_cast<WindRule>(_svgData->InheritedFlags.FillRule);
   }
 
   inline const css::computed::Filter &ComputedStyleProperties::Filter() const noexcept
@@ -416,12 +415,12 @@ namespace krys::web::css
 
   inline const css::computed::Color &ComputedStyleProperties::FloodColor() const noexcept
   {
-    return _svgStyle->MiscData->FloodColor;
+    return _svgData->MiscData->FloodColor;
   }
 
   inline css::computed::Opacity ComputedStyleProperties::FloodOpacity() const noexcept
   {
-    return _svgStyle->MiscData->FloodOpacity;
+    return _svgData->MiscData->FloodOpacity;
   }
 
   inline const css::computed::GridTrackSizes &ComputedStyleProperties::GridAutoColumns() const noexcept
@@ -541,7 +540,7 @@ namespace krys::web::css
 
   inline const css::computed::Color &ComputedStyleProperties::LightingColor() const noexcept
   {
-    return _svgStyle->MiscData->LightingColor;
+    return _svgData->MiscData->LightingColor;
   }
 
   inline css::computed::LineBreak ComputedStyleProperties::LineBreak() const noexcept
@@ -581,17 +580,17 @@ namespace krys::web::css
 
   inline const css::computed::SVGMarkerResource &ComputedStyleProperties::MarkerEnd() const noexcept
   {
-    return _svgStyle->InheritedResourceData->MarkerEnd;
+    return _svgData->InheritedResourceData->MarkerEnd;
   }
 
   inline const css::computed::SVGMarkerResource &ComputedStyleProperties::MarkerMid() const noexcept
   {
-    return _svgStyle->InheritedResourceData->MarkerMid;
+    return _svgData->InheritedResourceData->MarkerMid;
   }
 
   inline const css::computed::SVGMarkerResource &ComputedStyleProperties::MarkerStart() const noexcept
   {
-    return _svgStyle->InheritedResourceData->MarkerStart;
+    return _svgData->InheritedResourceData->MarkerStart;
   }
 
   inline const css::computed::MaskBorderOutset &ComputedStyleProperties::MaskBorderOutset() const noexcept
@@ -621,7 +620,7 @@ namespace krys::web::css
 
   inline css::computed::MaskType ComputedStyleProperties::MaskType() const noexcept
   {
-    return static_cast<css::computed::MaskType>(_svgStyle->NonInheritedFlags.MaskType);
+    return static_cast<css::computed::MaskType>(_svgData->NonInheritedFlags.MaskType);
   }
 
   inline css::computed::MathShift ComputedStyleProperties::MathShift() const noexcept
@@ -782,7 +781,7 @@ namespace krys::web::css
 
   inline const css::computed::SVGRadius &ComputedStyleProperties::R() const noexcept
   {
-    return _svgStyle->LayoutData->R;
+    return _svgData->LayoutData->R;
   }
 
   inline css::computed::Resize ComputedStyleProperties::Resize() const noexcept
@@ -812,12 +811,12 @@ namespace krys::web::css
 
   inline const css::computed::SVGRadiusComponent &ComputedStyleProperties::Rx() const noexcept
   {
-    return _svgStyle->LayoutData->Rx;
+    return _svgData->LayoutData->Rx;
   }
 
   inline const css::computed::SVGRadiusComponent &ComputedStyleProperties::Ry() const noexcept
   {
-    return _svgStyle->LayoutData->Ry;
+    return _svgData->LayoutData->Ry;
   }
 
   inline const css::computed::Scale &ComputedStyleProperties::Scale() const noexcept
@@ -889,7 +888,7 @@ namespace krys::web::css
 
   inline css::computed::ShapeRendering ComputedStyleProperties::ShapeRendering() const noexcept
   {
-    return static_cast<css::computed::ShapeRendering>(_svgStyle->InheritedFlags.ShapeRendering);
+    return static_cast<css::computed::ShapeRendering>(_svgData->InheritedFlags.ShapeRendering);
   }
 
   inline css::computed::SpeakAs ComputedStyleProperties::SpeakAs() const noexcept
@@ -899,17 +898,17 @@ namespace krys::web::css
 
   inline const css::computed::Color &ComputedStyleProperties::StopColor() const noexcept
   {
-    return _svgStyle->StopData->StopColor;
+    return _svgData->StopData->StopColor;
   }
 
   inline css::computed::Opacity ComputedStyleProperties::StopOpacity() const noexcept
   {
-    return _svgStyle->StopData->StopOpacity;
+    return _svgData->StopData->StopOpacity;
   }
 
   inline const css::computed::SVGPaint &ComputedStyleProperties::Stroke() const noexcept
   {
-    return _svgStyle->StrokeData->Stroke;
+    return _svgData->StrokeData->Stroke;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::StrokeColor() const noexcept
@@ -924,12 +923,12 @@ namespace krys::web::css
 
   inline const css::computed::StrokeDasharray &ComputedStyleProperties::StrokeDashArray() const noexcept
   {
-    return _svgStyle->StrokeData->StrokeDashArray;
+    return _svgData->StrokeData->StrokeDashArray;
   }
 
   inline const css::computed::StrokeDashoffset &ComputedStyleProperties::StrokeDashOffset() const noexcept
   {
-    return _svgStyle->StrokeData->StrokeDashOffset;
+    return _svgData->StrokeData->StrokeDashOffset;
   }
 
   inline LineCap ComputedStyleProperties::CapStyle() const noexcept
@@ -949,7 +948,7 @@ namespace krys::web::css
 
   inline css::computed::Opacity ComputedStyleProperties::StrokeOpacity() const noexcept
   {
-    return _svgStyle->StrokeData->StrokeOpacity;
+    return _svgData->StrokeData->StrokeOpacity;
   }
 
   inline const css::computed::StrokeWidth &ComputedStyleProperties::StrokeWidth() const noexcept
@@ -984,7 +983,7 @@ namespace krys::web::css
 
   inline css::computed::TextAnchor ComputedStyleProperties::TextAnchor() const noexcept
   {
-    return static_cast<css::computed::TextAnchor>(_svgStyle->InheritedFlags.TextAnchor);
+    return static_cast<css::computed::TextAnchor>(_svgData->InheritedFlags.TextAnchor);
   }
 
   inline css::computed::TextBoxEdge ComputedStyleProperties::TextBoxEdge() const noexcept
@@ -1141,7 +1140,7 @@ namespace krys::web::css
 
   inline css::computed::VectorEffect ComputedStyleProperties::VectorEffect() const noexcept
   {
-    return static_cast<css::computed::VectorEffect>(_svgStyle->NonInheritedFlags.VectorEffect);
+    return static_cast<css::computed::VectorEffect>(_svgData->NonInheritedFlags.VectorEffect);
   }
 
   inline const css::computed::VerticalAlign &ComputedStyleProperties::VerticalAlign() const noexcept
@@ -1192,12 +1191,12 @@ namespace krys::web::css
 
   inline const css::computed::SVGCoordinateComponent &ComputedStyleProperties::X() const noexcept
   {
-    return _svgStyle->LayoutData->X;
+    return _svgData->LayoutData->X;
   }
 
   inline const css::computed::SVGCoordinateComponent &ComputedStyleProperties::Y() const noexcept
   {
-    return _svgStyle->LayoutData->Y;
+    return _svgData->LayoutData->Y;
   }
 
   inline css::computed::ZIndex ComputedStyleProperties::SpecifiedZIndex() const noexcept

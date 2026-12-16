@@ -476,7 +476,7 @@ namespace krys::web::css
     const ComputedStyle &a, const ComputedStyle &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
-    if (&a.SvgStyle() != &b.SvgStyle() && SvgDataChangeRequiresLayout(a.SvgStyle(), b.SvgStyle()))
+    if (&a.SvgData() != &b.SvgData() && SvgDataChangeRequiresLayout(a.SvgData(), b.SvgData()))
     {
       return true;
     }
@@ -1103,9 +1103,9 @@ namespace krys::web::css
   {
     bool currentColorDiffers = a.InheritedData().Color != b.InheritedData().Color;
 
-    if (currentColorDiffers || &a.SvgStyle() != &b.SvgStyle())
+    if (currentColorDiffers || &a.SvgData() != &b.SvgData())
     {
-      if (SvgDataChangeRequiresRepaint(a.SvgStyle(), b.SvgStyle(), currentColorDiffers))
+      if (SvgDataChangeRequiresRepaint(a.SvgData(), b.SvgData(), currentColorDiffers))
       {
         return true;
       }

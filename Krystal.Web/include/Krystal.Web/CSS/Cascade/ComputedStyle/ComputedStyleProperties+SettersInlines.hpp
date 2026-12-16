@@ -106,10 +106,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetAlignmentBaseline(css::computed::AlignmentBaseline value) noexcept
   {
-    if (value
-        != static_cast<css::computed::AlignmentBaseline>(_svgStyle->NonInheritedFlags.AlignmentBaseline))
+    if (value != static_cast<css::computed::AlignmentBaseline>(_svgData->NonInheritedFlags.AlignmentBaseline))
     {
-      _svgStyle.Access().NonInheritedFlags.AlignmentBaseline = ToUnderlying(value);
+      _svgData.Access().NonInheritedFlags.AlignmentBaseline = ToUnderlying(value);
     }
   }
 
@@ -164,9 +163,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetBaselineShift(css::computed::BaselineShift value) noexcept
   {
-    if (value != _svgStyle->MiscData->BaselineShift)
+    if (value != _svgData->MiscData->BaselineShift)
     {
-      _svgStyle.Access().MiscData.Access().BaselineShift = krys::move(value);
+      _svgData.Access().MiscData.Access().BaselineShift = krys::move(value);
     }
   }
 
@@ -362,9 +361,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetClipRule(WindRule value) noexcept
   {
-    if (value != static_cast<WindRule>(_svgStyle->InheritedFlags.ClipRule))
+    if (value != static_cast<WindRule>(_svgData->InheritedFlags.ClipRule))
     {
-      _svgStyle.Access().InheritedFlags.ClipRule = ToUnderlying(value);
+      _svgData.Access().InheritedFlags.ClipRule = ToUnderlying(value);
     }
   }
 
@@ -386,9 +385,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetColorInterpolation(css::computed::ColorInterpolation value) noexcept
   {
-    if (value != static_cast<css::computed::ColorInterpolation>(_svgStyle->InheritedFlags.ColorInterpolation))
+    if (value != static_cast<css::computed::ColorInterpolation>(_svgData->InheritedFlags.ColorInterpolation))
     {
-      _svgStyle.Access().InheritedFlags.ColorInterpolation = ToUnderlying(value);
+      _svgData.Access().InheritedFlags.ColorInterpolation = ToUnderlying(value);
     }
   }
 
@@ -396,10 +395,9 @@ namespace krys::web::css
     ComputedStyleProperties::SetColorInterpolationFilters(css::computed::ColorInterpolation value) noexcept
   {
     if (value
-        != static_cast<css::computed::ColorInterpolation>(
-          _svgStyle->InheritedFlags.ColorInterpolationFilters))
+        != static_cast<css::computed::ColorInterpolation>(_svgData->InheritedFlags.ColorInterpolationFilters))
     {
-      _svgStyle.Access().InheritedFlags.ColorInterpolationFilters = ToUnderlying(value);
+      _svgData.Access().InheritedFlags.ColorInterpolationFilters = ToUnderlying(value);
     }
   }
 
@@ -519,33 +517,33 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetCx(css::computed::SVGCenterCoordinateComponent value) noexcept
   {
-    if (value != _svgStyle->LayoutData->Cx)
+    if (value != _svgData->LayoutData->Cx)
     {
-      _svgStyle.Access().LayoutData.Access().Cx = krys::move(value);
+      _svgData.Access().LayoutData.Access().Cx = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetCy(css::computed::SVGCenterCoordinateComponent value) noexcept
   {
-    if (value != _svgStyle->LayoutData->Cy)
+    if (value != _svgData->LayoutData->Cy)
     {
-      _svgStyle.Access().LayoutData.Access().Cy = krys::move(value);
+      _svgData.Access().LayoutData.Access().Cy = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetD(css::computed::SVGPathData value) noexcept
   {
-    if (value != _svgStyle->LayoutData->D)
+    if (value != _svgData->LayoutData->D)
     {
-      _svgStyle.Access().LayoutData.Access().D = krys::move(value);
+      _svgData.Access().LayoutData.Access().D = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetDominantBaseline(css::computed::DominantBaseline value) noexcept
   {
-    if (value != static_cast<css::computed::DominantBaseline>(_svgStyle->NonInheritedFlags.DominantBaseline))
+    if (value != static_cast<css::computed::DominantBaseline>(_svgData->NonInheritedFlags.DominantBaseline))
     {
-      _svgStyle.Access().NonInheritedFlags.DominantBaseline = ToUnderlying(value);
+      _svgData.Access().NonInheritedFlags.DominantBaseline = ToUnderlying(value);
     }
   }
 
@@ -575,25 +573,25 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetFill(css::computed::SVGPaint value) noexcept
   {
-    if (value != _svgStyle->FillData->Fill)
+    if (value != _svgData->FillData->Fill)
     {
-      _svgStyle.Access().FillData.Access().Fill = krys::move(value);
+      _svgData.Access().FillData.Access().Fill = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetFillOpacity(css::computed::Opacity value) noexcept
   {
-    if (value != _svgStyle->FillData->FillOpacity)
+    if (value != _svgData->FillData->FillOpacity)
     {
-      _svgStyle.Access().FillData.Access().FillOpacity = value;
+      _svgData.Access().FillData.Access().FillOpacity = value;
     }
   }
 
   inline void ComputedStyleProperties::SetFillRule(WindRule value) noexcept
   {
-    if (value != static_cast<WindRule>(_svgStyle->InheritedFlags.FillRule))
+    if (value != static_cast<WindRule>(_svgData->InheritedFlags.FillRule))
     {
-      _svgStyle.Access().InheritedFlags.FillRule = ToUnderlying(value);
+      _svgData.Access().InheritedFlags.FillRule = ToUnderlying(value);
     }
   }
 
@@ -664,17 +662,17 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetFloodColor(css::computed::Color value) noexcept
   {
-    if (value != _svgStyle->MiscData->FloodColor)
+    if (value != _svgData->MiscData->FloodColor)
     {
-      _svgStyle.Access().MiscData.Access().FloodColor = krys::move(value);
+      _svgData.Access().MiscData.Access().FloodColor = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetFloodOpacity(css::computed::Opacity value) noexcept
   {
-    if (value != _svgStyle->MiscData->FloodOpacity)
+    if (value != _svgData->MiscData->FloodOpacity)
     {
-      _svgStyle.Access().MiscData.Access().FloodOpacity = value;
+      _svgData.Access().MiscData.Access().FloodOpacity = value;
     }
   }
 
@@ -866,9 +864,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetLightingColor(css::computed::Color value) noexcept
   {
-    if (value != _svgStyle->MiscData->LightingColor)
+    if (value != _svgData->MiscData->LightingColor)
     {
-      _svgStyle.Access().MiscData.Access().LightingColor = krys::move(value);
+      _svgData.Access().MiscData.Access().LightingColor = krys::move(value);
     }
   }
 
@@ -930,25 +928,25 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetMarkerEnd(css::computed::SVGMarkerResource value) noexcept
   {
-    if (value != _svgStyle->InheritedResourceData->MarkerEnd)
+    if (value != _svgData->InheritedResourceData->MarkerEnd)
     {
-      _svgStyle.Access().InheritedResourceData.Access().MarkerEnd = krys::move(value);
+      _svgData.Access().InheritedResourceData.Access().MarkerEnd = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetMarkerMid(css::computed::SVGMarkerResource value) noexcept
   {
-    if (value != _svgStyle->InheritedResourceData->MarkerMid)
+    if (value != _svgData->InheritedResourceData->MarkerMid)
     {
-      _svgStyle.Access().InheritedResourceData.Access().MarkerMid = krys::move(value);
+      _svgData.Access().InheritedResourceData.Access().MarkerMid = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetMarkerStart(css::computed::SVGMarkerResource value) noexcept
   {
-    if (value != _svgStyle->InheritedResourceData->MarkerStart)
+    if (value != _svgData->InheritedResourceData->MarkerStart)
     {
-      _svgStyle.Access().InheritedResourceData.Access().MarkerStart = krys::move(value);
+      _svgData.Access().InheritedResourceData.Access().MarkerStart = krys::move(value);
     }
   }
 
@@ -994,9 +992,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetMaskType(css::computed::MaskType value) noexcept
   {
-    if (value != static_cast<css::computed::MaskType>(_svgStyle->NonInheritedFlags.MaskType))
+    if (value != static_cast<css::computed::MaskType>(_svgData->NonInheritedFlags.MaskType))
     {
-      _svgStyle.Access().NonInheritedFlags.MaskType = ToUnderlying(value);
+      _svgData.Access().NonInheritedFlags.MaskType = ToUnderlying(value);
     }
   }
 
@@ -1260,9 +1258,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetR(css::computed::SVGRadius value) noexcept
   {
-    if (value != _svgStyle->LayoutData->R)
+    if (value != _svgData->LayoutData->R)
     {
-      _svgStyle.Access().LayoutData.Access().R = krys::move(value);
+      _svgData.Access().LayoutData.Access().R = krys::move(value);
     }
   }
 
@@ -1308,17 +1306,17 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetRx(css::computed::SVGRadiusComponent value) noexcept
   {
-    if (value != _svgStyle->LayoutData->Rx)
+    if (value != _svgData->LayoutData->Rx)
     {
-      _svgStyle.Access().LayoutData.Access().Rx = krys::move(value);
+      _svgData.Access().LayoutData.Access().Rx = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetRy(css::computed::SVGRadiusComponent value) noexcept
   {
-    if (value != _svgStyle->LayoutData->Ry)
+    if (value != _svgData->LayoutData->Ry)
     {
-      _svgStyle.Access().LayoutData.Access().Ry = krys::move(value);
+      _svgData.Access().LayoutData.Access().Ry = krys::move(value);
     }
   }
 
@@ -1431,9 +1429,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetShapeRendering(css::computed::ShapeRendering value) noexcept
   {
-    if (value != static_cast<css::computed::ShapeRendering>(_svgStyle->InheritedFlags.ShapeRendering))
+    if (value != static_cast<css::computed::ShapeRendering>(_svgData->InheritedFlags.ShapeRendering))
     {
-      _svgStyle.Access().InheritedFlags.ShapeRendering = ToUnderlying(value);
+      _svgData.Access().InheritedFlags.ShapeRendering = ToUnderlying(value);
     }
   }
 
@@ -1447,25 +1445,25 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetStopColor(css::computed::Color value) noexcept
   {
-    if (value != _svgStyle->StopData->StopColor)
+    if (value != _svgData->StopData->StopColor)
     {
-      _svgStyle.Access().StopData.Access().StopColor = krys::move(value);
+      _svgData.Access().StopData.Access().StopColor = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetStopOpacity(css::computed::Opacity value) noexcept
   {
-    if (value != _svgStyle->StopData->StopOpacity)
+    if (value != _svgData->StopData->StopOpacity)
     {
-      _svgStyle.Access().StopData.Access().StopOpacity = value;
+      _svgData.Access().StopData.Access().StopOpacity = value;
     }
   }
 
   inline void ComputedStyleProperties::SetStroke(css::computed::SVGPaint value) noexcept
   {
-    if (value != _svgStyle->StrokeData->Stroke)
+    if (value != _svgData->StrokeData->Stroke)
     {
-      _svgStyle.Access().StrokeData.Access().Stroke = krys::move(value);
+      _svgData.Access().StrokeData.Access().Stroke = krys::move(value);
     }
   }
 
@@ -1487,17 +1485,17 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetStrokeDashArray(css::computed::StrokeDasharray value) noexcept
   {
-    if (value != _svgStyle->StrokeData->StrokeDashArray)
+    if (value != _svgData->StrokeData->StrokeDashArray)
     {
-      _svgStyle.Access().StrokeData.Access().StrokeDashArray = krys::move(value);
+      _svgData.Access().StrokeData.Access().StrokeDashArray = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetStrokeDashOffset(css::computed::StrokeDashoffset value) noexcept
   {
-    if (value != _svgStyle->StrokeData->StrokeDashOffset)
+    if (value != _svgData->StrokeData->StrokeDashOffset)
     {
-      _svgStyle.Access().StrokeData.Access().StrokeDashOffset = krys::move(value);
+      _svgData.Access().StrokeData.Access().StrokeDashOffset = krys::move(value);
     }
   }
 
@@ -1527,9 +1525,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetStrokeOpacity(css::computed::Opacity value) noexcept
   {
-    if (value != _svgStyle->StrokeData->StrokeOpacity)
+    if (value != _svgData->StrokeData->StrokeOpacity)
     {
-      _svgStyle.Access().StrokeData.Access().StrokeOpacity = value;
+      _svgData.Access().StrokeData.Access().StrokeOpacity = value;
     }
   }
 
@@ -1583,9 +1581,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetTextAnchor(css::computed::TextAnchor value) noexcept
   {
-    if (value != static_cast<css::computed::TextAnchor>(_svgStyle->InheritedFlags.TextAnchor))
+    if (value != static_cast<css::computed::TextAnchor>(_svgData->InheritedFlags.TextAnchor))
     {
-      _svgStyle.Access().InheritedFlags.TextAnchor = ToUnderlying(value);
+      _svgData.Access().InheritedFlags.TextAnchor = ToUnderlying(value);
     }
   }
 
@@ -1839,9 +1837,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetVectorEffect(css::computed::VectorEffect value) noexcept
   {
-    if (value != static_cast<css::computed::VectorEffect>(_svgStyle->NonInheritedFlags.VectorEffect))
+    if (value != static_cast<css::computed::VectorEffect>(_svgData->NonInheritedFlags.VectorEffect))
     {
-      _svgStyle.Access().NonInheritedFlags.VectorEffect = ToUnderlying(value);
+      _svgData.Access().NonInheritedFlags.VectorEffect = ToUnderlying(value);
     }
   }
 
@@ -1920,17 +1918,17 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetX(css::computed::SVGCoordinateComponent value) noexcept
   {
-    if (value != _svgStyle->LayoutData->X)
+    if (value != _svgData->LayoutData->X)
     {
-      _svgStyle.Access().LayoutData.Access().X = krys::move(value);
+      _svgData.Access().LayoutData.Access().X = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetY(css::computed::SVGCoordinateComponent value) noexcept
   {
-    if (value != _svgStyle->LayoutData->Y)
+    if (value != _svgData->LayoutData->Y)
     {
-      _svgStyle.Access().LayoutData.Access().Y = krys::move(value);
+      _svgData.Access().LayoutData.Access().Y = krys::move(value);
     }
   }
 
