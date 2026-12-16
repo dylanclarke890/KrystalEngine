@@ -30,7 +30,7 @@
 
 #include "Krystal.Web/CSS/Contain/ContainParsing.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
-#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/CSS/Syntax/TokenRange.hpp"
 #include "Krystal.Web/CSS/Values/Identifiers/CustomIdentifier.hpp"

@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Rhythm/RhythmParsing.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/CSS/Rhythm/Specified/BlockStepSize.hpp"
 #include "Krystal.Web/CSS/Syntax/TokenRange.hpp"

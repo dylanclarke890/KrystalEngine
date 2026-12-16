@@ -4,7 +4,6 @@
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web/CSS/Backgrounds/Specified/BackgroundOrigin.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
-#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
@@ -26,7 +25,7 @@ namespace krys::web::css::tests
 
       Tokens tokens {css};
       auto range = tokens.Tokenizer.Tokens();
-      if (!PropertyParsing::ParseStylePropertyShorthand(range, shorthand, state, result) || !range.IsAtEnd())
+      if (!css::ParseShorthand(range, shorthand, state, result) || !range.IsAtEnd())
       {
         return "<null>";
       }

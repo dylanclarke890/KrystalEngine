@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/CSS/Tables/Specified/BorderSpacing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ConsumerTestUtils.hpp"
-#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
 
 namespace krys::web::css::tests
 {

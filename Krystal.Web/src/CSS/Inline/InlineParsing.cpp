@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Inline/InlineParsing.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/CSS/Inline/Specified/TextBoxEdge.hpp"
-#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserMode.hpp"
 #include "Krystal.Web/CSS/Syntax/TokenRange.hpp"

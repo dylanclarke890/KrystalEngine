@@ -1627,7 +1627,8 @@ class InitialValue(object):
 #   - `TypedPropertyConsumer`: as its `specified-type`, by `Parse<>`.
 #   - `CustomPropertyConsumer`: by its `parser-function`, whose result is its specified value.
 #
-# They give each longhand's `PropertyTraits`, from which `CSS/Properties/LonghandParsing.cpp` parses it.
+# They give each longhand's `PropertyTraits`, from which `CSS/Properties/PropertyParsing.cpp` parses it. A shorthand's
+# traits call its `parser-function` or `shorthand-parser-pattern`.
 
 
 class PropertyConsumer(object):
@@ -3032,7 +3033,7 @@ PROPERTY_PARSER_HEADERS = [
 
 
 class GeneratePropertyParsing:
-    """Generates `PropertyParsing.hpp` and `PropertyParsing.cpp`"""
+    """Generates `PropertyTraits.hpp` and `PropertySpecified.cpp`"""
 
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
@@ -3054,29 +3055,7 @@ class GeneratePropertyParsing:
             for property in self.properties_and_descriptors.style_properties.all
         )
 
-    @property
-    def all_property_parsing_collections(self):
-        ParsingCollection = collections.namedtuple(
-            "ParsingCollection",
-            ["id", "name", "noun", "supports_shorthands", "consumers"],
-        )
-
-        result: list[ParsingCollection] = []
-        for set in [self.properties_and_descriptors.style_properties]:
-            result += [
-                ParsingCollection(
-                    set.id,
-                    set.name,
-                    set.noun,
-                    set.supports_shorthands,
-                    list(self.property_consumers[property] for property in set.all),
-                )
-            ]
-        return result
-
     def generate(self):
-        self._generate_property_parsing_hpp()
-        self._generate_property_parsing_cpp()
         self._generate_property_traits_hpp()
         self._generate_property_specified_cpp()
 
@@ -3086,16 +3065,21 @@ class GeneratePropertyParsing:
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
+                    "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp",
                     "Krystal.Web/CSS/CSSOM/Property.hpp",
                     *PROPERTY_PARSER_HEADERS,
-                    "Krystal.Web/CSS/Variables/Specified/CustomProperty.hpp",
                     "Krystal.Web/CSS/Properties/PropertyId.hpp",
+                    "Krystal.Web/CSS/Properties/PropertyShorthandFunctions.hpp",
+                    "Krystal.Web/CSS/Properties/ShorthandParsing.hpp",
+                    "Krystal.Web/CSS/Variables/Specified/CustomProperty.hpp",
                 ],
             )
 
             with writer.namespace(namespace="krys::web::css"):
-                writer.write("/// @brief What longhand @p Id is parsed into: `Specified`, its specified value's type, and a `Parse`")
-                writer.write("/// function where it isn't parsed by `Parse<Specified>`. Empty for a property that isn't parsed as a longhand.")
+                writer.forward_declarations(classes=[], structs=["ShorthandResult"])
+                writer.write("/// @brief How property @p Id is parsed. A longhand's has `Specified`, its specified value's type, and a")
+                writer.write("/// `Parse` function where it isn't parsed by `Parse<Specified>`; a shorthand's has `ParseShorthand`, which")
+                writer.write("/// adds its longhands to a `ShorthandResult`. Empty for a property that isn't parsed.")
                 writer.write("template <PropertyId Id>")
                 with writer.struct_block(name="PropertyTraits"):
                     pass
@@ -3105,6 +3089,10 @@ class GeneratePropertyParsing:
                     writer.write("using Specified = specified::CustomProperty;")
                 writer.newline()
                 for consumer in self.all_property_consumers:
+                    property = consumer.property
+                    if property.codegen_properties.longhands and not property.codegen_properties.skip_parser:
+                        self._generate_shorthand_traits(to=writer, property=property)
+                        continue
                     if not consumer.specified_type:
                         continue
                     writer.write("template <>")
@@ -3127,6 +3115,23 @@ class GeneratePropertyParsing:
                 writer.write("KRYS_NODISCARD const PropertySpecified<Id> &SpecifiedValue(const Property &property) noexcept")
                 with writer.block():
                     writer.write("return property.Get<PropertySpecified<Id>>();")
+
+    @staticmethod
+    def _generate_shorthand_traits(*, to: Writer, property):
+        codegen_properties = property.codegen_properties
+        if codegen_properties.parser_function:
+            parser = codegen_properties.parser_function
+        elif codegen_properties.shorthand_parser_pattern:
+            parser = f"parse_property::Consume{codegen_properties.shorthand_parser_pattern}Shorthand"
+        else:
+            raise Exception(f"Shorthand property '{property}' has unknown parsing method.")
+
+        to.write("template <>")
+        with to.struct_block(name=f"PropertyTraits<{property.id}>"):
+            to.write("KRYS_NODISCARD static bool ParseShorthand(TokenRange &tokens, PropertyParserState &state, ShorthandResult &result) noexcept")
+            with to.block():
+                to.write(f"return {parser}(tokens, state, {codegen_properties.parser_shorthand}(), result);")
+        to.newline()
 
     def _generate_property_specified_cpp(self):
         with open(self.generation_context.output_cpp_path("CSS/Properties/PropertySpecified.cpp"), "w") as output_file:
@@ -3160,93 +3165,6 @@ class GeneratePropertyParsing:
                     writer.write("}();")
                     writer.write("krys_debug_assert(tables[ToUnderlying(id)]);")
                     writer.write("return *tables[ToUnderlying(id)];")
-
-    def _generate_property_parsing_hpp(self):
-        with open(self.generation_context.output_hpp_path("Krystal.Web/CSS/Properties/PropertyParsing.hpp"), "w") as output_file:
-            writer = Writer(output_file)
-            writer.hpp_prelude(
-                generator_name=GENERATOR_NAME,
-                headers=[
-                    "Krystal.Core/Attributes.hpp",
-                    "Krystal.Web/CSS/Properties/PropertyId.hpp",
-                ],
-            )
-
-            with writer.namespace(namespace="krys::web::css"):
-                writer.forward_declarations(
-                    classes=[
-                        "TokenRange",
-                    ],
-                    structs=[
-                        "PropertyParserState",
-                        "ShorthandResult",
-                    ],
-                )
-
-                with writer.struct_block(name="PropertyParsing"):
-                    for parsing_collection in self.all_property_parsing_collections:
-                        if parsing_collection.supports_shorthands:
-                            writer.write(
-                                f"/// @brief Parse a shorthand {parsing_collection.name} {parsing_collection.noun}, adding longhands to the provided result collection."
-                            )
-                            writer.write("/// @returns true on success, false on failure.")
-                            writer.write(
-                                f"KRYS_NODISCARD static bool Parse{parsing_collection.id}Shorthand(TokenRange &tokens, PropertyId id, PropertyParserState &state, ShorthandResult &result) noexcept;"
-                            )
-
-    def _generate_property_parsing_cpp(self):
-        with open(self.generation_context.output_cpp_path("CSS/Properties/PropertyParsing.cpp"), "w") as output_file:
-            writer = Writer(output_file)
-            writer.cpp_prelude(
-                generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/CSS/Properties/PropertyParsing.hpp",
-                headers=[
-                    "Krystal.Web/CSS/Properties/PropertyShorthandFunctions.hpp",
-                    *[header for header in PROPERTY_PARSER_HEADERS if header.endswith("Parsing.hpp")],
-                    "Krystal.Web/CSS/Properties/ShorthandParsing.hpp",
-                    "Krystal.Web/CSS/Values/Parsing/PropertyParserState.hpp",
-                    "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp",
-                ],
-            )
-
-            with writer.namespace(namespace="krys::web::css"):
-                for parsing_collection in self.all_property_parsing_collections:
-                    self._generate_property_parsing_cpp_parse_shorthand_property(
-                        to=writer, parsing_collection=parsing_collection
-                    )
-
-    def _generate_property_parsing_cpp_parse_shorthand_property(self, *, to: Writer, parsing_collection):
-        if not parsing_collection.supports_shorthands:
-            return
-
-        with to.function_block(
-            signature=f"bool PropertyParsing::Parse{parsing_collection.id}Shorthand(TokenRange &range, PropertyId id, PropertyParserState &state, ShorthandResult &result) noexcept"
-        ):
-            to.write(f"krys_debug_assert(IsShorthand(id));")
-            to.newline()
-
-            with to.switch_block(expr="id"):
-                for consumer in parsing_collection.consumers:
-                    if not consumer.property.codegen_properties.longhands:
-                        continue
-                    if consumer.property.codegen_properties.skip_parser:
-                        continue
-
-                    with to.case_block(case=consumer.property.id):
-                        if consumer.property.codegen_properties.parser_function:
-                            to.write(
-                                f"return {consumer.property.codegen_properties.parser_function}(range, state, {consumer.property.codegen_properties.parser_shorthand}(), result);"
-                            )
-                        elif consumer.property.codegen_properties.shorthand_parser_pattern:
-                            to.write(
-                                f"return parse_property::Consume{consumer.property.codegen_properties.shorthand_parser_pattern}Shorthand(range, state, {consumer.property.codegen_properties.parser_shorthand}(), result);"
-                            )
-                        else:
-                            raise Exception(f"Shorthand property '{consumer.property}' has unknown parsing method.")
-
-                with to.default_case_block():
-                    to.write(f"return false;")
-        to.newline()
 
 
 class GenerateDescriptors:

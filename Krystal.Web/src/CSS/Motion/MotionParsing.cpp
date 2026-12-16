@@ -29,7 +29,7 @@
 #include "Krystal.Web/CSS/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/CSS/Motion/Specified/OffsetPosition.hpp"
 #include "Krystal.Web/CSS/Motion/Specified/OffsetRotate.hpp"
-#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/CSS/Syntax/TokenRange.hpp"
 #include "Krystal.Web/CSS/Values/Parsing/Primitives.hpp"

@@ -41,7 +41,7 @@
 #include "Krystal.Web/CSS/Fonts/Specified/FontVariantNumeric.hpp"
 #include "Krystal.Web/CSS/Fonts/Specified/FontWeight.hpp"
 #include "Krystal.Web/CSS/Fonts/Specified/FontWidth.hpp"
-#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserMode.hpp"

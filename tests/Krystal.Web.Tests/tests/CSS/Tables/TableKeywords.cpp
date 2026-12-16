@@ -1,6 +1,6 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ConsumerTestUtils.hpp"
-#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyTraits.hpp"
 #include "Krystal.Web/CSS/Tables/Specified/BorderCollapse.hpp"
 #include "Krystal.Web/CSS/Tables/Specified/CaptionSide.hpp"

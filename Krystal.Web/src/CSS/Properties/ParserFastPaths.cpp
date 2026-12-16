@@ -46,7 +46,7 @@
 #include "Krystal.Web/CSS/FillStroke/Specified/SVGPaint.hpp"
 #include "Krystal.Web/CSS/Fonts/Specified/FontSize.hpp"
 #include "Krystal.Web/CSS/Position/Specified/InsetEdge.hpp"
-#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/CSS/Sizing/Specified/PreferredSize.hpp"
 #include "Krystal.Web/CSS/SVG/Specified/SVGRadiusComponent.hpp"

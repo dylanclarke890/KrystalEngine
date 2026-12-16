@@ -9,6 +9,7 @@ namespace krys::web::css
 {
   enum class KeywordId : uint16;
   struct PropertyParserState;
+  struct ShorthandResult;
   class TokenRange;
 
   /// @brief The declaration of the longhand @p id that @p tokens start with, parsed as its specified type
@@ -25,4 +26,10 @@ namespace krys::web::css
   /// @brief The declaration of the keyword-only longhand @p id with @p keyword, or null if there's no
   /// keyword, or @p id doesn't take it.
   KRYS_NODISCARD Maybe<Property> CreateKeywordProperty(PropertyId id, Maybe<KeywordId> keyword) noexcept;
+
+  /// @brief Parses the shorthand @p id from the start of @p tokens, by its `PropertyTraits<Id>`, adding its
+  /// longhands to @p result.
+  /// @return Whether it parsed; it may have added some longhands even if not.
+  KRYS_NODISCARD bool ParseShorthand(TokenRange &tokens, PropertyId id, PropertyParserState &state,
+                                     ShorthandResult &result) noexcept;
 }

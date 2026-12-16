@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/Properties/LonghandParsing.hpp"
+﻿#include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyTraits.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
@@ -81,6 +81,31 @@ namespace krys::web::css
       return creators;
     }(std::make_integer_sequence<uint16, TotalLonghandProperties> {});
 
+    template <PropertyId Id>
+    concept ParsedShorthand = requires { &PropertyTraits<Id>::ParseShorthand; };
+
+    using ShorthandParser = bool (*)(TokenRange &, PropertyParserState &, ShorthandResult &) noexcept;
+
+    constexpr auto TotalShorthandProperties =
+      static_cast<uint16>(ToUnderlying(LastShorthandProperty) - ToUnderlying(FirstShorthandProperty) + 1);
+
+    /// @brief Each shorthand's parser, indexed from `FirstShorthandProperty`; null for one that isn't parsed.
+    constexpr auto ShorthandParsers = []<uint16... I>(std::integer_sequence<uint16, I...>)
+    {
+      Array<ShorthandParser, TotalShorthandProperties> parsers {};
+      (
+        [&]
+        {
+          constexpr auto id = static_cast<PropertyId>(ToUnderlying(FirstShorthandProperty) + I);
+          if constexpr (ParsedShorthand<id>)
+          {
+            parsers[I] = &PropertyTraits<id>::ParseShorthand;
+          }
+        }(),
+        ...);
+      return parsers;
+    }(std::make_integer_sequence<uint16, TotalShorthandProperties> {});
+
     /// @brief @p id's entry in a table indexed from `FirstProperty`, or null if @p id isn't a longhand.
     template <typename T>
     KRYS_NODISCARD T LonghandEntry(const Array<T, TotalLonghandProperties> &table, PropertyId id) noexcept
@@ -132,5 +157,18 @@ namespace krys::web::css
       return creator(*keyword);
     }
     return null;
+  }
+
+  bool ParseShorthand(TokenRange &tokens, PropertyId id, PropertyParserState &state,
+                      ShorthandResult &result) noexcept
+  {
+    krys_debug_assert(IsShorthand(id));
+    if (!IsShorthand(id))
+    {
+      return false;
+    }
+
+    auto parser = ShorthandParsers[ToUnderlying(id) - ToUnderlying(FirstShorthandProperty)];
+    return parser && parser(tokens, state, result);
   }
 }

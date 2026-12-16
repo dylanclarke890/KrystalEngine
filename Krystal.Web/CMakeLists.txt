@@ -90,7 +90,6 @@ set(KRYSTAL_WEB_GENERATED_HEADERS
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/CSS/Properties/Descriptors.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/CSS/Properties/Computed/InitialValues.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/CSS/Properties/Specified/InitialValues.hpp
-  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/CSS/Properties/PropertyParsing.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/CSS/Properties/PropertyQueries.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/CSS/Properties/PropertyShorthandFunctions.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/CSS/Properties/PropertyTraits.hpp
@@ -135,7 +134,6 @@ set(KRYSTAL_WEB_GENERATED_SOURCES
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/CSS/Properties/Descriptors.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/CSS/Properties/PropertySpecified.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/CSS/Properties/PropertyId.cpp
-  ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/CSS/Properties/PropertyParsing.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/CSS/Properties/PropertyQueries.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/CSS/Properties/PropertyShorthandFunctions.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/CSS/Transitions/ChangedAnimatablePropertiesGenerated.cpp
@@ -1208,9 +1206,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Position/Specified/InsetEdge.hpp
   include/Krystal.Web/CSS/Position/Specified/Overlay.hpp
   include/Krystal.Web/CSS/Position/Specified/PositionType.hpp
-  include/Krystal.Web/CSS/Properties/LonghandParsing.hpp
   include/Krystal.Web/CSS/Properties/ParserFastPaths.hpp
   include/Krystal.Web/CSS/Properties/PropertyParser.hpp
+  include/Krystal.Web/CSS/Properties/PropertyParsing.hpp
   include/Krystal.Web/CSS/Properties/ShorthandParsing.hpp
   include/Krystal.Web/CSS/Properties/ShorthandResult.hpp
   include/Krystal.Web/CSS/PropertiesValuesApi/CSSPropertyRule.hpp
@@ -2230,9 +2228,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Position/Computed/Overlay.cpp
   src/CSS/Position/Computed/PositionQueries.cpp
   src/CSS/Position/Specified/InsetEdge.cpp
-  src/CSS/Properties/LonghandParsing.cpp
   src/CSS/Properties/ParserFastPaths.cpp
   src/CSS/Properties/PropertyParser.cpp
+  src/CSS/Properties/PropertyParsing.cpp
   src/CSS/Properties/ShorthandParsing.cpp
   src/CSS/Properties/ShorthandResult.cpp
   src/CSS/PropertiesValuesApi/CSSPropertyRule.cpp
