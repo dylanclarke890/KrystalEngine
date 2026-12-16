@@ -25,7 +25,7 @@ namespace krys::web::css::tests
 
       Tokens tokens {css};
       auto range = tokens.Tokenizer.Tokens();
-      if (!PropertyParsing::ParseStylePropertyShorthand(range, shorthand, state, result) || !range.IsAtEnd())
+      if (!css::ParseShorthand(range, shorthand, state, result) || !range.IsAtEnd())
       {
         return "<null>";
       }
@@ -56,7 +56,7 @@ namespace krys::web::css::tests
     KRYS_NODISCARD std::string ConsumeLonghandToText(utf8_stringview css, PropertyId property)
     {
       return ConsumeToText(css, [property](TokenRange &range, PropertyParserState &state)
-                           { return PropertyParsing::ParseStylePropertyLonghand(range, property, state); });
+                           { return ParseLonghand(range, property, state); });
     }
   }
 

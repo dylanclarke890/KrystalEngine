@@ -43,17 +43,15 @@ namespace krys::web::css::parse_property
       {
         case KeywordId::None:
         {
-          result.Add(
-            PropertyId::TextDecorationSkipInk,
-            PropertyParsing::CreateKeywordProperty(PropertyId::TextDecorationSkipInk, KeywordId::None));
+          result.Add(PropertyId::TextDecorationSkipInk,
+                     CreateKeywordProperty(PropertyId::TextDecorationSkipInk, KeywordId::None));
           return true;
         }
         case KeywordId::Auto:
         case KeywordId::Ink:
         {
-          result.Add(
-            PropertyId::TextDecorationSkipInk,
-            PropertyParsing::CreateKeywordProperty(PropertyId::TextDecorationSkipInk, KeywordId::Auto));
+          result.Add(PropertyId::TextDecorationSkipInk,
+                     CreateKeywordProperty(PropertyId::TextDecorationSkipInk, KeywordId::Auto));
           return true;
         }
         default:

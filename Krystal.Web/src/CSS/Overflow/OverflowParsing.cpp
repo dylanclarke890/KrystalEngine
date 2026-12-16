@@ -44,7 +44,8 @@ namespace krys::web::css::parse_property
     KeywordId xKeywordId = tokens.Consume().KeywordId();
     tokens.DiscardWhitespace();
 
-    if (!PropertyParsing::IsKeywordValidForStyleProperty(PropertyId::OverflowY, xKeywordId, state))
+    auto x = ParseKeywordLonghand(PropertyId::OverflowX, xKeywordId, state);
+    if (!x)
     {
       return false;
     }
@@ -60,15 +61,14 @@ namespace krys::web::css::parse_property
       tokens.DiscardWhitespace();
     }
 
-    if (!PropertyParsing::IsKeywordValidForStyleProperty(PropertyId::OverflowY, yKeywordId, state))
+    auto y = ParseKeywordLonghand(PropertyId::OverflowY, yKeywordId, state);
+    if (!y)
     {
       return false;
     }
 
-    result.Add(PropertyId::OverflowX,
-               PropertyParsing::CreateKeywordProperty(PropertyId::OverflowX, xKeywordId));
-    result.Add(PropertyId::OverflowY,
-               PropertyParsing::CreateKeywordProperty(PropertyId::OverflowY, yKeywordId));
+    result.Add(PropertyId::OverflowX, krys::move(x));
+    result.Add(PropertyId::OverflowY, krys::move(y));
 
     return true;
   }
@@ -80,8 +80,7 @@ namespace krys::web::css::parse_property
     {
       // Sets max-lines to none, continue to auto, and block-ellipsis to none.
       result.Add(PropertyId::MaxLines, specified::MaxLines {keywords::None {}});
-      result.Add(PropertyId::Continue,
-                 PropertyParsing::CreateKeywordProperty(PropertyId::Continue, KeywordId::Auto));
+      result.Add(PropertyId::Continue, CreateKeywordProperty(PropertyId::Continue, KeywordId::Auto));
       result.Add(PropertyId::BlockEllipsis, specified::BlockEllipsis {keywords::None {}});
 
       DiscardIdent(tokens);
@@ -119,8 +118,7 @@ namespace krys::web::css::parse_property
     }
 
     result.Add(PropertyId::MaxLines, krys::move(maxLines));
-    result.Add(PropertyId::Continue,
-               PropertyParsing::CreateKeywordProperty(PropertyId::Continue, KeywordId::Discard));
+    result.Add(PropertyId::Continue, CreateKeywordProperty(PropertyId::Continue, KeywordId::Discard));
     result.Add(PropertyId::BlockEllipsis, krys::move(blockEllipsis));
     return true;
   }

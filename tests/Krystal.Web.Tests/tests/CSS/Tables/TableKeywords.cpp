@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ConsumerTestUtils.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/CSS/Properties/PropertySpecified.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyTraits.hpp"
 #include "Krystal.Web/CSS/Tables/Specified/BorderCollapse.hpp"
 #include "Krystal.Web/CSS/Tables/Specified/CaptionSide.hpp"
 #include "Krystal.Web/CSS/Tables/Specified/EmptyCells.hpp"
@@ -18,7 +18,7 @@ namespace krys::web::css::tests
     KRYS_NODISCARD std::string TableKeywordToText(utf8_stringview css)
     {
       auto text = ConsumeToText(css, [](TokenRange &tokens, PropertyParserState &state)
-                                { return PropertyParsing::ParseStylePropertyLonghand(tokens, Id, state); });
+                                { return ParseLonghand(tokens, Id, state); });
       CHECK(ConsumeToText(css, [](TokenRange &tokens, PropertyParserState &state)
                           { return Parse<PropertySpecified<Id>>(tokens, state); })
             == text);

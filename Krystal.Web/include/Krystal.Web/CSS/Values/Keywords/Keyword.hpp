@@ -57,8 +57,10 @@ namespace krys::web::css
 
   namespace detail
   {
-    /// @return Whether the next token was @p keyword.
-    KRYS_NODISCARD bool ConsumeKeyword(TokenRange &tokens, KeywordId keyword) noexcept;
+    /// @return Whether the next token was @p keyword, which a `-internal-` keyword only is in a user agent
+    /// style sheet.
+    KRYS_NODISCARD bool ConsumeKeyword(TokenRange &tokens, KeywordId keyword,
+                                       const PropertyParserState &state) noexcept;
 
     void SerialiseKeyword(StringBuilder &builder, KeywordId keyword) noexcept;
   }
@@ -69,10 +71,10 @@ namespace krys::web::css::traits
   template <KeywordId C>
   struct Parse<Keyword<C>>
   {
-    KRYS_NODISCARD Maybe<Keyword<C>> operator()(TokenRange &tokens, PropertyParserState &,
+    KRYS_NODISCARD Maybe<Keyword<C>> operator()(TokenRange &tokens, PropertyParserState &state,
                                                 const NumberParsingOptions &) noexcept
     {
-      return detail::ConsumeKeyword(tokens, C) ? Maybe<Keyword<C>> {Keyword<C> {}} : null;
+      return detail::ConsumeKeyword(tokens, C, state) ? Maybe<Keyword<C>> {Keyword<C> {}} : null;
     }
   };
 

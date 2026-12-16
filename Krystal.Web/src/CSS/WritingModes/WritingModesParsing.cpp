@@ -41,8 +41,7 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.Add(PropertyId::TextOrientation,
-               PropertyParsing::CreateKeywordProperty(PropertyId::TextOrientation, value));
+    result.Add(PropertyId::TextOrientation, CreateKeywordProperty(PropertyId::TextOrientation, value));
     return true;
   }
 }

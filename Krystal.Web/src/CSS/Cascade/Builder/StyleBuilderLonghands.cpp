@@ -7,7 +7,7 @@
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderStateInlines.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
-#include "Krystal.Web/CSS/Properties/PropertySpecified.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyTraits.hpp"
 #include <utility>
 
 namespace krys::web::css

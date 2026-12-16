@@ -12,7 +12,7 @@
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleProperties.hpp"
-#include "Krystal.Web/CSS/Properties/PropertySpecified.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyTraits.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"

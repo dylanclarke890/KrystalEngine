@@ -45,7 +45,7 @@ namespace krys::web::css::parse_property
   bool ConsumeContainerShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                  ShorthandResult &result) noexcept
   {
-    auto name = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ContainerName, state);
+    auto name = ParseLonghand(tokens, PropertyId::ContainerName, state);
     if (!name)
     {
       return false;
@@ -65,7 +65,7 @@ namespace krys::web::css::parse_property
       }
 
       sawSlash = true;
-      return PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ContainerType, state);
+      return ParseLonghand(tokens, PropertyId::ContainerType, state);
     };
 
     auto type = ConsumeSlashType();

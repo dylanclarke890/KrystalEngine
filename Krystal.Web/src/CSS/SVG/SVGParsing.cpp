@@ -35,7 +35,7 @@ namespace krys::web::css::parse_property
   bool ConsumeMarkerShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                               ShorthandResult &result) noexcept
   {
-    auto marker = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::MarkerStart, state);
+    auto marker = ParseLonghand(tokens, PropertyId::MarkerStart, state);
     if (!marker)
     {
       return false;

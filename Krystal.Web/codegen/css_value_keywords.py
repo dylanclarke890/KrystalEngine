@@ -187,6 +187,16 @@ class GenerationContext:
         to.write(f"constexpr size_t MaxValueKeywordLength = {max_length};")
         to.newline()
 
+        to.write("/// @brief Whether @p id is a `-internal-` keyword, which only user agent style sheets may use.")
+        with to.function_block(signature="KRYS_NODISCARD constexpr bool IsInternalKeyword(KeywordId id) noexcept"):
+            with to.switch_block(expr="id"):
+                internal = [value for value in self.values if value.name.startswith("-internal-")]
+                with to.multi_case_block(cases=[value.id for value in internal]):
+                    to.write("return true;")
+                with to.default_case_block():
+                    to.write("return false;")
+        to.newline()
+
     def _generate_hpp_forward_declarations(self, *, to: Writer):
         to.write_block("""\
             KRYS_NODISCARD KeywordId FindValueKeyword(CSSOMStringView characters) noexcept;

@@ -62,8 +62,7 @@ namespace krys::web::css::parse_property
       {
         if (!components.Width)
         {
-          components.Width =
-            PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::BorderLeftWidth, state);
+          components.Width = ParseLonghand(tokens, PropertyId::BorderLeftWidth, state);
 
           if (components.Width)
           {
@@ -73,8 +72,7 @@ namespace krys::web::css::parse_property
 
         if (!components.Style)
         {
-          components.Style =
-            PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::BorderLeftStyle, state);
+          components.Style = ParseLonghand(tokens, PropertyId::BorderLeftStyle, state);
 
           if (components.Style)
           {
@@ -84,8 +82,7 @@ namespace krys::web::css::parse_property
 
         if (!components.Color)
         {
-          components.Color =
-            PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::BorderLeftColor, state);
+          components.Color = ParseLonghand(tokens, PropertyId::BorderLeftColor, state);
 
           if (components.Color)
           {

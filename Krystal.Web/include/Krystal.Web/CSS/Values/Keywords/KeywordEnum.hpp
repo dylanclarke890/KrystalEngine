@@ -220,12 +220,12 @@ namespace krys::web::css::traits
   template <KeywordEnum T>
   struct Parse<T>
   {
-    KRYS_NODISCARD Maybe<T> operator()(TokenRange &tokens, PropertyParserState &,
+    KRYS_NODISCARD Maybe<T> operator()(TokenRange &tokens, PropertyParserState &state,
                                        const NumberParsingOptions &) noexcept
     {
       for (const auto &entry : detail::KeywordsOf<T>)
       {
-        if (detail::ConsumeKeyword(tokens, entry.Keyword))
+        if (detail::ConsumeKeyword(tokens, entry.Keyword, state))
         {
           return entry.Value;
         }

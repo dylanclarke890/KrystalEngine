@@ -80,7 +80,7 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.Add(PropertyId::BreakAfter, PropertyParsing::CreateKeywordProperty(PropertyId::BreakAfter, value));
+    result.Add(PropertyId::BreakAfter, CreateKeywordProperty(PropertyId::BreakAfter, value));
 
     return true;
   }
@@ -100,8 +100,7 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.Add(PropertyId::BreakBefore,
-               PropertyParsing::CreateKeywordProperty(PropertyId::BreakBefore, value));
+    result.Add(PropertyId::BreakBefore, CreateKeywordProperty(PropertyId::BreakBefore, value));
 
     return true;
   }
@@ -121,8 +120,7 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.Add(PropertyId::BreakInside,
-               PropertyParsing::CreateKeywordProperty(PropertyId::BreakInside, value));
+    result.Add(PropertyId::BreakInside, CreateKeywordProperty(PropertyId::BreakInside, value));
 
     return true;
   }

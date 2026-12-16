@@ -51,17 +51,17 @@ namespace krys::web::css::parse_property
         continue;
       }
 
-      if (!insert && (insert = PropertyParsing::ConsumeBlockStepInsert(tokens)))
+      if (!insert && (insert = ParseLonghand(tokens, PropertyId::BlockStepInsert, state)))
       {
         continue;
       }
 
-      if (!align && (align = PropertyParsing::ConsumeBlockStepAlign(tokens)))
+      if (!align && (align = ParseLonghand(tokens, PropertyId::BlockStepAlign, state)))
       {
         continue;
       }
 
-      if (!round && (round = PropertyParsing::ConsumeBlockStepRound(tokens)))
+      if (!round && (round = ParseLonghand(tokens, PropertyId::BlockStepRound, state)))
       {
         continue;
       }
@@ -78,17 +78,17 @@ namespace krys::web::css::parse_property
 
     if (!insert)
     {
-      insert = PropertyParsing::CreateKeywordProperty(PropertyId::BlockStepInsert, KeywordId::MarginBox);
+      insert = CreateKeywordProperty(PropertyId::BlockStepInsert, KeywordId::MarginBox);
     }
 
     if (!align)
     {
-      align = PropertyParsing::CreateKeywordProperty(PropertyId::BlockStepAlign, KeywordId::Auto);
+      align = CreateKeywordProperty(PropertyId::BlockStepAlign, KeywordId::Auto);
     }
 
     if (!round)
     {
-      round = PropertyParsing::CreateKeywordProperty(PropertyId::BlockStepRound, KeywordId::Up);
+      round = CreateKeywordProperty(PropertyId::BlockStepRound, KeywordId::Up);
     }
 
     result.Add(PropertyId::BlockStepSize, krys::move(size));

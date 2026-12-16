@@ -65,7 +65,7 @@ namespace krys::web::css::parse_property
           continue;
         }
 
-        longhands[i] = PropertyParsing::ParseStylePropertyLonghand(tokens, shorthandProperties[i], state);
+        longhands[i] = ParseLonghand(tokens, shorthandProperties[i], state);
 
         if (longhands[i])
         {
@@ -94,13 +94,13 @@ namespace krys::web::css::parse_property
     krys_debug_assert(shorthand.Size() == 2uz);
 
     auto longhands = shorthand.Properties();
-    auto start = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[0], state);
+    auto start = ParseLonghand(tokens, longhands[0], state);
     if (!start)
     {
       return false;
     }
 
-    auto end = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[1], state);
+    auto end = ParseLonghand(tokens, longhands[1], state);
     auto endImplicit = IsImplicit(!end);
     if (!end)
     {
@@ -120,21 +120,21 @@ namespace krys::web::css::parse_property
     krys_debug_assert(shorthand.Size() == 4uz);
 
     auto longhands = shorthand.Properties();
-    auto top = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[0], state);
+    auto top = ParseLonghand(tokens, longhands[0], state);
     if (!top)
     {
       return false;
     }
 
-    auto right = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[1], state);
+    auto right = ParseLonghand(tokens, longhands[1], state);
     Maybe<Property> bottom;
     Maybe<Property> left;
     if (right)
     {
-      bottom = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[2], state);
+      bottom = ParseLonghand(tokens, longhands[2], state);
       if (bottom)
       {
-        left = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[3], state);
+        left = ParseLonghand(tokens, longhands[3], state);
       }
     }
 

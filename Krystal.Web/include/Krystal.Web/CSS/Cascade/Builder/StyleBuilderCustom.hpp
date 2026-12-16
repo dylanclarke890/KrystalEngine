@@ -41,7 +41,7 @@
 #include "Krystal.Web/CSS/Lists/Specified/CounterSet.hpp"
 #include "Krystal.Web/CSS/Lists/Specified/Types/CounterDirectives.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
-#include "Krystal.Web/CSS/Properties/PropertySpecified.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyTraits.hpp"
 #include "Krystal.Web/CSS/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"

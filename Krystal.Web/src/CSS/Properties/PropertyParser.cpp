@@ -88,7 +88,7 @@ namespace krys::web::css
         return Property(state.CurrentProperty, *keyword);
       }
 
-      auto property = PropertyParsing::ParseStylePropertyLonghand(tokens, state.CurrentProperty, state);
+      auto property = css::ParseLonghand(tokens, state.CurrentProperty, state);
       if (!tokens.IsAtEnd())
       {
         return null;
@@ -109,8 +109,7 @@ namespace krys::web::css
       }
 
       auto originalSize = properties.size();
-      if (PropertyParsing::ParseStylePropertyShorthand(tokens, state.CurrentProperty, state, result)
-          && tokens.IsAtEnd())
+      if (css::ParseShorthand(tokens, state.CurrentProperty, state, result) && tokens.IsAtEnd())
       {
         return true;
       }

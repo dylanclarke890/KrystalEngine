@@ -26,13 +26,19 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/Syntax/TokenRange.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordId.hpp"
+#include "Krystal.Web/CSS/Values/Parsing/PropertyParserState.hpp"
 
 namespace krys::web::css::detail
 {
-  bool ConsumeKeyword(TokenRange &tokens, KeywordId keyword) noexcept
+  bool ConsumeKeyword(TokenRange &tokens, KeywordId keyword, const PropertyParserState &state) noexcept
   {
     const auto &token = tokens.Peek();
     if (token.Type() != TokenType::Ident || token.KeywordId() != keyword)
+    {
+      return false;
+    }
+
+    if (IsInternalKeyword(keyword) && !IsUASheetBehavior(state.Context.Mode))
     {
       return false;
     }

@@ -48,16 +48,12 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        if (!columnWidth
-            && (columnWidth =
-                  PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ColumnWidth, state)))
+        if (!columnWidth && (columnWidth = ParseLonghand(tokens, PropertyId::ColumnWidth, state)))
         {
           continue;
         }
 
-        if (!columnCount
-            && (columnCount =
-                  PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ColumnCount, state)))
+        if (!columnCount && (columnCount = ParseLonghand(tokens, PropertyId::ColumnCount, state)))
         {
           continue;
         }

@@ -59,9 +59,8 @@ namespace krys::web::css::parse_property
   bool ConsumePositionTryShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                    ShorthandResult &result) noexcept
   {
-    auto order = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::PositionTryOrder, state);
-    auto fallbacks =
-      PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::PositionTryFallbacks, state);
+    auto order = ParseLonghand(tokens, PropertyId::PositionTryOrder, state);
+    auto fallbacks = ParseLonghand(tokens, PropertyId::PositionTryFallbacks, state);
     if (!fallbacks)
     {
       return false;
