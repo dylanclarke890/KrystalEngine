@@ -42,6 +42,7 @@
 #include "Krystal.Web/CSS/ColorAdjust/Computed/ColorScheme.hpp"
 #include "Krystal.Web/CSS/ColorAdjust/Computed/PrintColorAdjust.hpp"
 #include "Krystal.Web/CSS/ColorHDR/Computed/DynamicRangeLimit.hpp"
+#include "Krystal.Web/CSS/Compositing/Computed/CompositingNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Compositing/Computed/Isolation.hpp"
 #include "Krystal.Web/CSS/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/CSS/Contain/Computed/ContainerName.hpp"
@@ -241,22 +242,6 @@
 
 namespace krys::web::css::computed
 {
-  KRYS_NODISCARD inline css::computed::ColorScheme InitialColorScheme() noexcept
-  {
-    return css::keywords::Normal {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::MathDepth InitialMathDepth() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_number;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::RubyPosition InitialRubyPosition() noexcept
-  {
-    return css::computed::RubyPosition::Over;
-  }
-
   KRYS_NODISCARD constexpr web::StyleWritingMode InitialWritingMode() noexcept
   {
     return web::StyleWritingMode::HorizontalTb;
@@ -382,12 +367,6 @@ namespace krys::web::css::computed
     return web::TextRenderingMode::Auto;
   }
 
-  KRYS_NODISCARD constexpr css::computed::Zoom InitialZoom() noexcept
-  {
-    using namespace css::literals;
-    return 1_css_number;
-  }
-
   KRYS_NODISCARD inline css::computed::ContentLanguage InitialLocale() noexcept
   {
     return css::keywords::Auto {};
@@ -460,26 +439,6 @@ namespace krys::web::css::computed
   }
 
   KRYS_NODISCARD inline css::computed::BlockEllipsis InitialBlockEllipsis() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::BlockStepAlign InitialBlockStepAlign() noexcept
-  {
-    return css::computed::BlockStepAlign::Auto;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::BlockStepInsert InitialBlockStepInsert() noexcept
-  {
-    return css::computed::BlockStepInsert::MarginBox;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::BlockStepRound InitialBlockStepRound() noexcept
-  {
-    return css::computed::BlockStepRound::Up;
-  }
-
-  KRYS_NODISCARD inline css::computed::BlockStepSize InitialBlockStepSize() noexcept
   {
     return css::keywords::None {};
   }
@@ -608,31 +567,6 @@ namespace krys::web::css::computed
     return css::keywords::Auto {};
   }
 
-  KRYS_NODISCARD constexpr css::computed::Contain InitialContain() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD inline css::computed::ContainerName InitialContainerNames() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::ContainerType InitialContainerType() noexcept
-  {
-    return css::computed::ContainerType::Normal;
-  }
-
-  KRYS_NODISCARD inline css::computed::Content InitialContent() noexcept
-  {
-    return css::keywords::Normal {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::ContentVisibility InitialContentVisibility() noexcept
-  {
-    return css::computed::ContentVisibility::Visible;
-  }
-
   KRYS_NODISCARD constexpr css::computed::OverflowContinue InitialOverflowContinue() noexcept
   {
     return css::computed::OverflowContinue::Auto;
@@ -665,19 +599,9 @@ namespace krys::web::css::computed
     return css::computed::DominantBaseline::Auto;
   }
 
-  KRYS_NODISCARD inline css::computed::DynamicRangeLimit InitialDynamicRangeLimit() noexcept
-  {
-    return css::keywords::NoLimit {};
-  }
-
   KRYS_NODISCARD constexpr css::computed::EmptyCells InitialEmptyCells() noexcept
   {
     return css::computed::EmptyCells::Show;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::FieldSizing InitialFieldSizing() noexcept
-  {
-    return css::computed::FieldSizing::Fixed;
   }
 
   KRYS_NODISCARD inline css::computed::SVGPaint InitialFill() noexcept
@@ -839,16 +763,6 @@ namespace krys::web::css::computed
     return css::keywords::Normal {};
   }
 
-  KRYS_NODISCARD constexpr css::computed::InputSecurity InitialInputSecurity() noexcept
-  {
-    return css::computed::InputSecurity::Auto;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::Isolation InitialIsolation() noexcept
-  {
-    return css::computed::Isolation::Auto;
-  }
-
   KRYS_NODISCARD inline css::computed::Color InitialLightingColor() noexcept
   {
     return css::keywords::White {};
@@ -936,24 +850,9 @@ namespace krys::web::css::computed
     return css::computed::MaskType::Luminance;
   }
 
-  KRYS_NODISCARD constexpr css::computed::MathShift InitialMathShift() noexcept
-  {
-    return css::computed::MathShift::Normal;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::MathStyle InitialMathStyle() noexcept
-  {
-    return css::computed::MathStyle::Normal;
-  }
-
   KRYS_NODISCARD constexpr css::computed::MaxLines InitialMaxLines() noexcept
   {
     return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD constexpr krys::BlendMode InitialBlendMode() noexcept
-  {
-    return krys::BlendMode::Normal;
   }
 
   KRYS_NODISCARD constexpr css::computed::ObjectFit InitialObjectFit() noexcept
@@ -965,32 +864,6 @@ namespace krys::web::css::computed
   {
     using namespace css::literals;
     return {50_css_percentage, 50_css_percentage};
-  }
-
-  KRYS_NODISCARD inline css::computed::OffsetAnchor InitialOffsetAnchor() noexcept
-  {
-    return css::keywords::Auto {};
-  }
-
-  KRYS_NODISCARD inline css::computed::OffsetDistance InitialOffsetDistance() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_px;
-  }
-
-  KRYS_NODISCARD inline css::computed::OffsetPath InitialOffsetPath() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD inline css::computed::OffsetPosition InitialOffsetPosition() noexcept
-  {
-    return css::keywords::Normal {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::OffsetRotate InitialOffsetRotate() noexcept
-  {
-    return css::keywords::Auto {};
   }
 
   KRYS_NODISCARD constexpr css::computed::Opacity InitialOpacity() noexcept
@@ -1092,16 +965,6 @@ namespace krys::web::css::computed
     return css::keywords::AnchorsVisible {};
   }
 
-  KRYS_NODISCARD constexpr css::computed::PrintColorAdjust InitialPrintColorAdjust() noexcept
-  {
-    return css::computed::PrintColorAdjust::Economy;
-  }
-
-  KRYS_NODISCARD inline css::computed::Quotes InitialQuotes() noexcept
-  {
-    return css::keywords::Auto {};
-  }
-
   KRYS_NODISCARD inline css::computed::SVGRadius InitialR() noexcept
   {
     using namespace css::literals;
@@ -1116,16 +979,6 @@ namespace krys::web::css::computed
   KRYS_NODISCARD inline css::computed::Rotate InitialRotate() noexcept
   {
     return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::RubyAlign InitialRubyAlign() noexcept
-  {
-    return css::computed::RubyAlign::SpaceAround;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::RubyOverhang InitialRubyOverhang() noexcept
-  {
-    return css::computed::RubyOverhang::Auto;
   }
 
   KRYS_NODISCARD inline css::computed::SVGRadiusComponent InitialRx() noexcept
@@ -1173,46 +1026,14 @@ namespace krys::web::css::computed
     return css::keywords::None {};
   }
 
-  KRYS_NODISCARD inline css::computed::ScrollbarColor InitialScrollbarColor() noexcept
-  {
-    return css::keywords::Auto {};
-  }
-
   KRYS_NODISCARD constexpr css::computed::ScrollbarGutter InitialScrollbarGutter() noexcept
   {
     return css::keywords::Auto {};
   }
 
-  KRYS_NODISCARD constexpr css::computed::ScrollbarWidth InitialScrollbarWidth() noexcept
-  {
-    return css::computed::ScrollbarWidth::Auto;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::ShapeImageThreshold InitialShapeImageThreshold() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_number;
-  }
-
-  KRYS_NODISCARD inline css::computed::ShapeMargin InitialShapeMargin() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_px;
-  }
-
-  KRYS_NODISCARD inline css::computed::ShapeOutside InitialShapeOutside() noexcept
-  {
-    return css::keywords::None {};
-  }
-
   KRYS_NODISCARD constexpr css::computed::ShapeRendering InitialShapeRendering() noexcept
   {
     return css::computed::ShapeRendering::Auto;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::SpeakAs InitialSpeakAs() noexcept
-  {
-    return css::keywords::Normal {};
   }
 
   KRYS_NODISCARD inline css::computed::Color InitialStopColor() noexcept
@@ -1486,11 +1307,6 @@ namespace krys::web::css::computed
   KRYS_NODISCARD constexpr css::computed::WhiteSpaceCollapse InitialWhiteSpaceCollapse() noexcept
   {
     return css::computed::WhiteSpaceCollapse::Collapse;
-  }
-
-  KRYS_NODISCARD inline css::computed::WillChange InitialWillChange() noexcept
-  {
-    return css::keywords::Auto {};
   }
 
   KRYS_NODISCARD constexpr css::computed::WordBreak InitialWordBreak() noexcept

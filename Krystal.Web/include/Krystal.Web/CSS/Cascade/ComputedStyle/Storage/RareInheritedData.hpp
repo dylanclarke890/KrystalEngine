@@ -6,10 +6,11 @@
 #include "Krystal.Web/CSS/Break/Computed/BreakInheritedData.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Color.hpp"
 #include "Krystal.Web/CSS/Color/Computed/ColorOrAuto.hpp"
-#include "Krystal.Web/CSS/ColorAdjust/Computed/ColorScheme.hpp"
-#include "Krystal.Web/CSS/ColorHDR/Computed/DynamicRangeLimit.hpp"
+#include "Krystal.Web/CSS/ColorAdjust/Computed/ColorAdjustInheritedData.hpp"
+#include "Krystal.Web/CSS/ColorHDR/Computed/ColorHDRInheritedData.hpp"
 #include "Krystal.Web/CSS/Contain/Computed/ContentVisibility.hpp"
-#include "Krystal.Web/CSS/Content/Computed/Quotes.hpp"
+#include "Krystal.Web/CSS/Contain/Used/ContainInheritedData.hpp"
+#include "Krystal.Web/CSS/Content/Computed/ContentInheritedData.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/StrokeMiterlimit.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/StrokeWidth.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
@@ -18,16 +19,12 @@
 #include "Krystal.Web/CSS/Inline/Computed/LineFitEdge.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/TextBoxEdge.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
-#include "Krystal.Web/CSS/MathML/Computed/MathDepth.hpp"
-#include "Krystal.Web/CSS/MathML/Computed/MathShift.hpp"
-#include "Krystal.Web/CSS/MathML/Computed/MathStyle.hpp"
+#include "Krystal.Web/CSS/MathML/Computed/MathMLInheritedData.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/BlockEllipsis.hpp"
 #include "Krystal.Web/CSS/PointerEvents/Computed/TouchAction.hpp"
-#include "Krystal.Web/CSS/Ruby/Computed/RubyAlign.hpp"
-#include "Krystal.Web/CSS/Ruby/Computed/RubyOverhang.hpp"
-#include "Krystal.Web/CSS/Ruby/Computed/RubyPosition.hpp"
-#include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarColor.hpp"
-#include "Krystal.Web/CSS/Speech/Computed/SpeakAs.hpp"
+#include "Krystal.Web/CSS/Ruby/Computed/RubyInheritedData.hpp"
+#include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsInheritedData.hpp"
+#include "Krystal.Web/CSS/Speech/Computed/SpeechInheritedData.hpp"
 #include "Krystal.Web/CSS/SVG/Computed/PaintOrder.hpp"
 #include "Krystal.Web/CSS/Text/Computed/HangingPunctuation.hpp"
 #include "Krystal.Web/CSS/Text/Computed/HyphenateCharacter.hpp"
@@ -53,6 +50,7 @@
 #include "Krystal.Web/CSS/UI/Computed/UserSelect.hpp"
 #include "Krystal.Web/CSS/Variables/Computed/CustomPropertyMap.hpp"
 #include "Krystal.Web/CSS/Viewport/Computed/Zoom.hpp"
+#include "Krystal.Web/CSS/Viewport/Used/ViewportInheritedData.hpp"
 #include "Krystal.Web/CSS/WritingModes/Computed/TextCombineUpright.hpp"
 #include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
 
@@ -66,13 +64,9 @@ namespace krys::web::css::computed
     bool HasExplicitlySetStrokeColor : 1;
     bool HasExplicitlySetStrokeWidth : 1;
 
-    css::computed::ColorScheme ColorScheme;
-    css::computed::MathDepth MathDepth;
-    uint8 RubyPosition : EnumBitWidth<css::computed::RubyPosition>;
     css::computed::ColorOrAuto AccentColor;
     css::computed::BlockEllipsis BlockEllipsis;
     css::computed::ColorOrAuto CaretColor;
-    css::computed::DynamicRangeLimit DynamicRangeLimit;
     css::computed::HangingPunctuation::RawType HangingPunctuation;
     css::computed::HyphenateCharacter HyphenateCharacter;
     css::computed::HyphenateLimitChars HyphenateLimitChars;
@@ -84,16 +78,18 @@ namespace krys::web::css::computed
     css::computed::LineFitEdge LineFitEdge;
     css::computed::ImageOrNone ListStyleImage;
     css::computed::ListStyleType ListStyleType;
-    uint8 MathShift : EnumBitWidth<css::computed::MathShift>;
-    uint8 MathStyle : EnumBitWidth<css::computed::MathStyle>;
     BreakInheritedData Break;
+    used::ViewportInheritedData UsedViewport;
+    used::ContainInheritedData UsedContain;
+    SpeechInheritedData Speech;
+    ScrollbarsInheritedData Scrollbars;
+    RubyInheritedData Ruby;
+    MathMLInheritedData MathML;
+    ContentInheritedData Content;
+    ColorHDRInheritedData ColorHDR;
+    ColorAdjustInheritedData ColorAdjust;
     uint8 OverflowWrap : EnumBitWidth<css::computed::OverflowWrap>;
     css::computed::PaintOrder::RawType PaintOrder;
-    css::computed::Quotes Quotes;
-    uint8 RubyAlign : EnumBitWidth<css::computed::RubyAlign>;
-    uint8 RubyOverhang : EnumBitWidth<css::computed::RubyOverhang>;
-    css::computed::ScrollbarColor ScrollbarColor;
-    css::computed::SpeakAs::RawType SpeakAs;
     css::computed::Color StrokeColor;
     uint8 CapStyle : EnumBitWidth<LineCap>;
     uint8 JoinStyle : EnumBitWidth<LineJoin>;
@@ -118,13 +114,11 @@ namespace krys::web::css::computed
     uint8 UserModify : EnumBitWidth<css::computed::UserModify>;
 
     // Not properties.
-    float UsedZoom;
     float DeviceScaleFactor;
     css::computed::Cursor::ImagesType CursorImages;
     DataRef<css::computed::CustomPropertyMap> CustomProperties;
     css::computed::TouchAction UsedTouchAction;
     uint8 LineBoxSizing : EnumBitWidth<web::LineBoxSizing>;
-    uint8 UsedContentVisibility : EnumBitWidth<css::computed::ContentVisibility>;
     bool EffectiveInert : 1;
     bool EffectivelyTransparent : 1;
     bool IsInSubtreeWithBlendMode : 1;

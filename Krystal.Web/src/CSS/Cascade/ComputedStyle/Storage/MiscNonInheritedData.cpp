@@ -38,8 +38,7 @@ namespace krys::web::css::computed
       : Opacity(css::computed::InitialOpacity()), FlexibleBox(FlexibleBoxData::Create()),
         MultiCol(MultiColData::Create()), Filter(FilterData::Create()), Transform(TransformData::Create()),
         Mask(css::keywords::None {}), Animations(css::keywords::None {}), Transitions(css::keywords::All {}),
-        Content(css::computed::InitialContent()), BoxShadow(css::computed::InitialBoxShadow()),
-        AspectRatio(css::computed::InitialAspectRatio()),
+        BoxShadow(css::computed::InitialBoxShadow()), AspectRatio(css::computed::InitialAspectRatio()),
         ObjectPosition(css::computed::InitialObjectPosition()), Order(css::computed::InitialOrder()),
         TableLayout(static_cast<unsigned>(css::computed::InitialTableLayout())),
         Appearance(static_cast<unsigned>(css::computed::InitialAppearance())),
@@ -54,8 +53,8 @@ namespace krys::web::css::computed
   MiscNonInheritedData::MiscNonInheritedData(const MiscNonInheritedData &o) noexcept
       : Opacity(o.Opacity), FlexibleBox(o.FlexibleBox), MultiCol(o.MultiCol), Filter(o.Filter),
         Transform(o.Transform), Mask(o.Mask), Animations(o.Animations), Transitions(o.Transitions),
-        Content(o.Content), BoxShadow(o.BoxShadow), AspectRatio(o.AspectRatio), Align(o.Align),
-        ObjectPosition(o.ObjectPosition), Order(o.Order), HasAttrContent(o.HasAttrContent),
+        BoxShadow(o.BoxShadow), AspectRatio(o.AspectRatio), Align(o.Align), ObjectPosition(o.ObjectPosition),
+        Order(o.Order), HasAttrContent(o.HasAttrContent),
         HasDisplayAffectedByAnimations(o.HasDisplayAffectedByAnimations),
         HasExplicitlySetColorScheme(o.HasExplicitlySetColorScheme),
         HasExplicitlySetDirection(o.HasExplicitlySetDirection),
@@ -76,9 +75,9 @@ namespace krys::web::css::computed
   {
     return Opacity == o.Opacity && FlexibleBox == o.FlexibleBox && MultiCol == o.MultiCol
            && Filter == o.Filter && Transform == o.Transform && Mask == o.Mask && Animations == o.Animations
-           && Transitions == o.Transitions && Content == o.Content && BoxShadow == o.BoxShadow
-           && AspectRatio == o.AspectRatio && Align == o.Align && ObjectPosition == o.ObjectPosition
-           && Order == o.Order && HasAttrContent == o.HasAttrContent
+           && Transitions == o.Transitions && BoxShadow == o.BoxShadow && AspectRatio == o.AspectRatio
+           && Align == o.Align && ObjectPosition == o.ObjectPosition && Order == o.Order
+           && HasAttrContent == o.HasAttrContent
            && HasDisplayAffectedByAnimations == o.HasDisplayAffectedByAnimations
            && HasExplicitlySetColorScheme == o.HasExplicitlySetColorScheme
            && HasExplicitlySetDirection == o.HasExplicitlySetDirection

@@ -282,7 +282,7 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.ShapeMargin != b.ShapeMargin)
+    if (a.Shapes.ShapeMargin != b.Shapes.ShapeMargin)
     {
       return true;
     }
@@ -304,9 +304,7 @@ namespace krys::web::css
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Transform);
     }
 
-    if (a.OffsetPath != b.OffsetPath || a.OffsetPosition != b.OffsetPosition
-        || a.OffsetDistance != b.OffsetDistance || a.OffsetAnchor != b.OffsetAnchor
-        || a.OffsetRotate != b.OffsetRotate)
+    if (a.Motion != b.Motion)
     {
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Transform);
     }
@@ -316,13 +314,13 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.WillChange != b.WillChange)
+    if (a.WillChange.WillChange != b.WillChange.WillChange)
     {
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::WillChange);
       // Don't return; keep looking for another change
     }
 
-    if (a.Break != b.Break)
+    if (a.Break != b.Break || a.Rhythm != b.Rhythm)
     {
       return true;
     }
@@ -333,7 +331,7 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.Isolation != b.Isolation)
+    if (a.Compositing.Isolation != b.Compositing.Isolation)
     {
       // Ideally this would trigger a cheaper layout that just updates layer z-order trees
       // (webkit.org/b/190088).
@@ -345,15 +343,13 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.InputSecurity != b.InputSecurity)
+    if (a.Forms.InputSecurity != b.Forms.InputSecurity)
     {
       return true;
     }
 
-    auto usedContainA = css::used::Contain(computed::Contain::FromRaw(a.Contain),
-                                           static_cast<computed::ContainerType>(a.ContainerType));
-    auto usedContainB = css::used::Contain(computed::Contain::FromRaw(b.Contain),
-                                           static_cast<computed::ContainerType>(b.ContainerType));
+    auto usedContainA = css::used::Contain(a.Contain.Contain, a.Contain.ContainerType);
+    auto usedContainB = css::used::Contain(b.Contain.Contain, b.Contain.ContainerType);
     if (usedContainA.Contains(computed::ContainValue::Size)
           != usedContainB.Contains(computed::ContainValue::Size)
         || usedContainA.Contains(computed::ContainValue::InlineSize)
@@ -365,9 +361,8 @@ namespace krys::web::css
     }
 
     // content-visibility:hidden turns on contain:size which requires relayout.
-    if ((static_cast<computed::ContentVisibility>(a.ContentVisibility) == computed::ContentVisibility::Hidden)
-        != (static_cast<computed::ContentVisibility>(b.ContentVisibility)
-            == computed::ContentVisibility::Hidden))
+    if ((a.Contain.ContentVisibility == computed::ContentVisibility::Hidden)
+        != (b.Contain.ContentVisibility == computed::ContentVisibility::Hidden))
     {
       return true;
     }
@@ -400,7 +395,7 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.ScrollbarWidth != b.ScrollbarWidth)
+    if (a.Scrollbars.ScrollbarWidth != b.Scrollbars.ScrollbarWidth)
     {
       return true;
     }
@@ -426,7 +421,7 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.FieldSizing != b.FieldSizing)
+    if (a.Forms.FieldSizing != b.Forms.FieldSizing)
     {
       return true;
     }
@@ -440,15 +435,17 @@ namespace krys::web::css
     krys_debug_assert(&a != &b);
 
     if (a.TextIndent != b.TextIndent || a.TextAlignLast != b.TextAlignLast || a.TextJustify != b.TextJustify
-        || a.TextBoxEdge != b.TextBoxEdge || a.LineFitEdge != b.LineFitEdge || a.UsedZoom != b.UsedZoom
-        || a.WordBreak != b.WordBreak || a.OverflowWrap != b.OverflowWrap || a.LineBreak != b.LineBreak
-        || a.TextSecurity != b.TextSecurity || a.Hyphens != b.Hyphens
-        || a.HyphenateLimitChars != b.HyphenateLimitChars || a.HyphenateCharacter != b.HyphenateCharacter
-        || a.RubyPosition != b.RubyPosition || a.RubyAlign != b.RubyAlign || a.RubyOverhang != b.RubyOverhang
+        || a.TextBoxEdge != b.TextBoxEdge || a.LineFitEdge != b.LineFitEdge
+        || a.UsedViewport.Zoom != b.UsedViewport.Zoom || a.WordBreak != b.WordBreak
+        || a.OverflowWrap != b.OverflowWrap || a.LineBreak != b.LineBreak || a.TextSecurity != b.TextSecurity
+        || a.Hyphens != b.Hyphens || a.HyphenateLimitChars != b.HyphenateLimitChars
+        || a.HyphenateCharacter != b.HyphenateCharacter || a.Ruby.RubyPosition != b.Ruby.RubyPosition
+        || a.Ruby.RubyAlign != b.Ruby.RubyAlign || a.Ruby.RubyOverhang != b.Ruby.RubyOverhang
         || a.TextCombine != b.TextCombine || a.TextEmphasisStyle != b.TextEmphasisStyle
         || a.TextEmphasisPosition != b.TextEmphasisPosition || a.TabSize != b.TabSize
         || a.LineBoxSizing != b.LineBoxSizing || a.ImageOrientation != b.ImageOrientation
-        || a.HangingPunctuation != b.HangingPunctuation || a.UsedContentVisibility != b.UsedContentVisibility
+        || a.HangingPunctuation != b.HangingPunctuation
+        || a.UsedContain.ContentVisibility != b.UsedContain.ContentVisibility
         || a.ListStyleType != b.ListStyleType || a.ListStyleImage != b.ListStyleImage
         || a.BlockEllipsis != b.BlockEllipsis)
     {
@@ -462,7 +459,7 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.Quotes != b.Quotes)
+    if (a.Content.Quotes != b.Content.Quotes)
     {
       return true;
     }
@@ -754,7 +751,7 @@ namespace krys::web::css
     const computed::RareNonInheritedData &a, const computed::RareNonInheritedData &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
-    if (a.EffectiveBlendMode != b.EffectiveBlendMode)
+    if (a.Compositing.EffectiveBlendMode != b.Compositing.EffectiveBlendMode)
     {
       return true;
     }
@@ -820,7 +817,8 @@ namespace krys::web::css
     }
 
     if (&a.RareInheritedData() != &b.RareInheritedData()
-        && a.RareInheritedData().DynamicRangeLimit != b.RareInheritedData().DynamicRangeLimit)
+        && a.RareInheritedData().ColorHDR.DynamicRangeLimit
+             != b.RareInheritedData().ColorHDR.DynamicRangeLimit)
     {
       return true;
     }
@@ -1023,7 +1021,7 @@ namespace krys::web::css
     const computed::RareNonInheritedData &a, const computed::RareNonInheritedData &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
-    if (a.ShapeOutside != b.ShapeOutside)
+    if (a.Shapes.ShapeOutside != b.Shapes.ShapeOutside)
     {
       return true;
     }
@@ -1049,8 +1047,9 @@ namespace krys::web::css
   {
     return a.EffectiveInert != b.EffectiveInert || a.UserModify != b.UserModify
            || a.UserSelect != b.UserSelect || a.ImageRendering != b.ImageRendering
-           || a.AccentColor != b.AccentColor || a.ScrollbarColor != b.ScrollbarColor
-           || a.InsideSubmitButton != b.InsideSubmitButton || a.ColorScheme != b.ColorScheme;
+           || a.AccentColor != b.AccentColor || a.Scrollbars.ScrollbarColor != b.Scrollbars.ScrollbarColor
+           || a.InsideSubmitButton != b.InsideSubmitButton
+           || a.ColorAdjust.ColorScheme != b.ColorAdjust.ColorScheme;
   }
 
   static bool ChangedCustomPaintWatchedProperty(const ComputedStyle &a,
@@ -1115,7 +1114,8 @@ namespace krys::web::css
     }
 
     if (css::used::Visibility(a) != css::used::Visibility(b)
-        || a.GetInheritedFlags().PrintColorAdjust != b.GetInheritedFlags().PrintColorAdjust)
+        || a.RareInheritedData().ColorAdjust.PrintColorAdjust
+             != b.RareInheritedData().ColorAdjust.PrintColorAdjust)
     {
       return true;
     }

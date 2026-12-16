@@ -35,6 +35,11 @@ namespace krys::web::css::computed
       {ContentVisibility::Hidden, KeywordId::Hidden},
     });
   }
+
+  KRYS_NODISCARD constexpr ContentVisibility InitialContentVisibility() noexcept
+  {
+    return ContentVisibility::Visible;
+  }
 }
 
 namespace krys::web::css::traits

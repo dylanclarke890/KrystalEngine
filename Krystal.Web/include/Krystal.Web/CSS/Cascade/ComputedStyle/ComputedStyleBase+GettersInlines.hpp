@@ -210,7 +210,7 @@ namespace krys::web::css
 
   inline computed::ContentVisibility ComputedStyleBase::UsedContentVisibility() const noexcept
   {
-    return static_cast<computed::ContentVisibility>(_rareInheritedData->UsedContentVisibility);
+    return _rareInheritedData->UsedContain.ContentVisibility;
   }
 
   inline computed::TouchAction ComputedStyleBase::UsedTouchAction() const noexcept
@@ -272,7 +272,7 @@ namespace krys::web::css
 
   inline float ComputedStyleBase::UsedZoom() const noexcept
   {
-    return _rareInheritedData->UsedZoom;
+    return _rareInheritedData->UsedViewport.Zoom;
   }
 
   inline ZoomFactor ComputedStyleBase::UsedZoomForLength() const noexcept

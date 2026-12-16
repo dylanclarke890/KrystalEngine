@@ -96,10 +96,10 @@ namespace krys::web::css
 
   void ComputedStyle::CopyContentFrom(const ComputedStyle &other) noexcept
   {
-    const auto &content = other._nonInheritedData->MiscData->Content;
+    const auto &content = other._nonInheritedData->RareData->Content.Content;
     if (content.IsData())
     {
-      _nonInheritedData.Access().MiscData.Access().Content = content;
+      _nonInheritedData.Access().RareData.Access().Content.Content = content;
     }
   }
 

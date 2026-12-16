@@ -128,9 +128,9 @@ namespace krys::web::css
   inline void
     ComputedStyleBase::SetUsedContentVisibility(computed::ContentVisibility contentVisibility) noexcept
   {
-    if (_rareInheritedData->UsedContentVisibility != ToUnderlying(contentVisibility))
+    if (_rareInheritedData->UsedContain.ContentVisibility != contentVisibility)
     {
-      _rareInheritedData.Access().UsedContentVisibility = ToUnderlying(contentVisibility);
+      _rareInheritedData.Access().UsedContain.ContentVisibility = contentVisibility;
     }
   }
 
@@ -275,11 +275,11 @@ namespace krys::web::css
 
   inline bool ComputedStyleBase::SetUsedZoom(float zoom) noexcept
   {
-    if (_rareInheritedData->UsedZoom == zoom)
+    if (_rareInheritedData->UsedViewport.Zoom == zoom)
     {
       return false;
     }
-    _rareInheritedData.Access().UsedZoom = zoom;
+    _rareInheritedData.Access().UsedViewport.Zoom = zoom;
     return true;
   }
 

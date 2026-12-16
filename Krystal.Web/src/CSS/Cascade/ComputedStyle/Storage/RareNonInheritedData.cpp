@@ -5,30 +5,13 @@
 namespace krys::web::css::computed
 {
   RareNonInheritedData::RareNonInheritedData() noexcept
-      : Zoom(css::computed::InitialZoom()), AnchorNames(css::computed::InitialAnchorNames()),
-        AnchorScope(css::computed::InitialAnchorScope()),
+      : AnchorNames(css::computed::InitialAnchorNames()), AnchorScope(css::computed::InitialAnchorScope()),
         BackfaceVisibility(ToUnderlying(css::computed::InitialBackfaceVisibility())),
-        BlockStepAlign(ToUnderlying(css::computed::InitialBlockStepAlign())),
-        BlockStepInsert(ToUnderlying(css::computed::InitialBlockStepInsert())),
-        BlockStepRound(ToUnderlying(css::computed::InitialBlockStepRound())),
-        BlockStepSize(css::computed::InitialBlockStepSize()), Clip(css::computed::InitialClip()),
-        ClipPath(css::computed::InitialClipPath()), Contain(css::computed::InitialContain().ToRaw()),
-        ContainerNames(css::computed::InitialContainerNames()),
-        ContainerType(ToUnderlying(css::computed::InitialContainerType())),
-        ContentVisibility(ToUnderlying(css::computed::InitialContentVisibility())),
+        Clip(css::computed::InitialClip()), ClipPath(css::computed::InitialClipPath()),
         OverflowContinue(ToUnderlying(css::computed::InitialOverflowContinue())),
-        FieldSizing(ToUnderlying(css::computed::InitialFieldSizing())),
         FitTolerance(css::computed::InitialFitTolerance()),
         InitialLetter(css::computed::InitialInitialLetter()),
-        InputSecurity(ToUnderlying(css::computed::InitialInputSecurity())),
-        Isolation(ToUnderlying(css::computed::InitialIsolation())),
         MarginTrim(css::computed::InitialMarginTrim().ToRaw()), MaxLines(css::computed::InitialMaxLines()),
-        EffectiveBlendMode(ToUnderlying(css::computed::InitialBlendMode())),
-        OffsetAnchor(css::computed::InitialOffsetAnchor()),
-        OffsetDistance(css::computed::InitialOffsetDistance()),
-        OffsetPath(css::computed::InitialOffsetPath()),
-        OffsetPosition(css::computed::InitialOffsetPosition()),
-        OffsetRotate(css::computed::InitialOffsetRotate()),
         OverflowAnchor(ToUnderlying(css::computed::InitialOverflowAnchor())),
         Overlay(ToUnderlying(css::computed::InitialOverlay())),
         Perspective(css::computed::InitialPerspective()),
@@ -46,9 +29,6 @@ namespace krys::web::css::computed
         ScrollTimelineAxes(css::computed::InitialScrollTimelineAxes()),
         ScrollTimelineNames(css::computed::InitialScrollTimelineNames()),
         ScrollbarGutter(css::computed::InitialScrollbarGutter()),
-        ScrollbarWidth(ToUnderlying(css::computed::InitialScrollbarWidth())),
-        ShapeImageThreshold(css::computed::InitialShapeImageThreshold()),
-        ShapeMargin(css::computed::InitialShapeMargin()), ShapeOutside(css::computed::InitialShapeOutside()),
         TextBoxTrim(ToUnderlying(css::computed::InitialTextBoxTrim())),
         TextDecorationColor(css::computed::InitialTextDecorationColor()),
         TextDecorationStyle(ToUnderlying(css::computed::InitialTextDecorationStyle())),
@@ -61,7 +41,6 @@ namespace krys::web::css::computed
         ViewTimelineAxes(css::computed::InitialViewTimelineAxes()),
         ViewTimelineInsets(css::computed::InitialViewTimelineInsets()),
         ViewTimelineNames(css::computed::InitialViewTimelineNames()),
-        WillChange(css::computed::InitialWillChange()),
         ContainIntrinsicHeight(css::computed::InitialContainIntrinsicHeight()),
         ContainIntrinsicWidth(css::computed::InitialContainIntrinsicWidth()),
         OverscrollBehaviorX(ToUnderlying(css::computed::InitialOverscrollBehaviorX())),
@@ -79,18 +58,13 @@ namespace krys::web::css::computed
   }
 
   RareNonInheritedData::RareNonInheritedData(const RareNonInheritedData &other) noexcept
-      : RefCounted(), Zoom(other.Zoom), AnchorNames(other.AnchorNames), AnchorScope(other.AnchorScope),
-        BackfaceVisibility(other.BackfaceVisibility), BlockStepAlign(other.BlockStepAlign),
-        BlockStepInsert(other.BlockStepInsert), BlockStepRound(other.BlockStepRound),
-        BlockStepSize(other.BlockStepSize), Break(other.Break), Clip(other.Clip), ClipPath(other.ClipPath),
-        Gaps(other.Gaps), Contain(other.Contain), ContainerNames(other.ContainerNames),
-        ContainerType(other.ContainerType), ContentVisibility(other.ContentVisibility),
-        OverflowContinue(other.OverflowContinue), FieldSizing(other.FieldSizing),
-        FitTolerance(other.FitTolerance), InitialLetter(other.InitialLetter),
-        InputSecurity(other.InputSecurity), Isolation(other.Isolation), MarginTrim(other.MarginTrim),
-        MaxLines(other.MaxLines), EffectiveBlendMode(other.EffectiveBlendMode),
-        OffsetAnchor(other.OffsetAnchor), OffsetDistance(other.OffsetDistance), OffsetPath(other.OffsetPath),
-        OffsetPosition(other.OffsetPosition), OffsetRotate(other.OffsetRotate),
+      : RefCounted(), AnchorNames(other.AnchorNames), AnchorScope(other.AnchorScope),
+        BackfaceVisibility(other.BackfaceVisibility), Break(other.Break), Compositing(other.Compositing),
+        Viewport(other.Viewport), WillChange(other.WillChange), Shapes(other.Shapes),
+        Scrollbars(other.Scrollbars), Rhythm(other.Rhythm), Motion(other.Motion), Forms(other.Forms),
+        Content(other.Content), Contain(other.Contain), Clip(other.Clip), ClipPath(other.ClipPath),
+        Gaps(other.Gaps), OverflowContinue(other.OverflowContinue), FitTolerance(other.FitTolerance),
+        InitialLetter(other.InitialLetter), MarginTrim(other.MarginTrim), MaxLines(other.MaxLines),
         OverflowAnchor(other.OverflowAnchor), Overlay(other.Overlay), Perspective(other.Perspective),
         PerspectiveOrigin(other.PerspectiveOrigin), PositionAnchor(other.PositionAnchor),
         PositionArea(other.PositionArea), PositionTryFallbacks(other.PositionTryFallbacks),
@@ -99,15 +73,13 @@ namespace krys::web::css::computed
         ScrollSnapAlign(other.ScrollSnapAlign), ScrollSnapStop(other.ScrollSnapStop),
         ScrollSnapType(other.ScrollSnapType), ScrollTimelineAxes(other.ScrollTimelineAxes),
         ScrollTimelineNames(other.ScrollTimelineNames), ScrollbarGutter(other.ScrollbarGutter),
-        ScrollbarWidth(other.ScrollbarWidth), ShapeImageThreshold(other.ShapeImageThreshold),
-        ShapeMargin(other.ShapeMargin), ShapeOutside(other.ShapeOutside), TextBoxTrim(other.TextBoxTrim),
-        TextDecorationColor(other.TextDecorationColor), TextDecorationStyle(other.TextDecorationStyle),
+        TextBoxTrim(other.TextBoxTrim), TextDecorationColor(other.TextDecorationColor),
+        TextDecorationStyle(other.TextDecorationStyle),
         TextDecorationThickness(other.TextDecorationThickness), TextGroupAlign(other.TextGroupAlign),
         TimelineScope(other.TimelineScope), TouchAction(other.TouchAction),
         TransformStyle3D(other.TransformStyle3D), Translate(other.Translate),
         ViewTimelineAxes(other.ViewTimelineAxes), ViewTimelineInsets(other.ViewTimelineInsets),
-        ViewTimelineNames(other.ViewTimelineNames), WillChange(other.WillChange),
-        ContainIntrinsicHeight(other.ContainIntrinsicHeight),
+        ViewTimelineNames(other.ViewTimelineNames), ContainIntrinsicHeight(other.ContainIntrinsicHeight),
         ContainIntrinsicWidth(other.ContainIntrinsicWidth), OverscrollBehaviorX(other.OverscrollBehaviorX),
         OverscrollBehaviorY(other.OverscrollBehaviorY), BackdropFilter(other.BackdropFilter),
         Counters(other.Counters), Grid(other.Grid), GridItem(other.GridItem), MaskBorder(other.MaskBorder),
@@ -137,19 +109,15 @@ namespace krys::web::css::computed
 
   bool RareNonInheritedData::operator==(const RareNonInheritedData &other) const noexcept
   {
-    return Zoom == other.Zoom && AnchorNames == other.AnchorNames && AnchorScope == other.AnchorScope
-           && BackfaceVisibility == other.BackfaceVisibility && BlockStepAlign == other.BlockStepAlign
-           && BlockStepInsert == other.BlockStepInsert && BlockStepRound == other.BlockStepRound
-           && BlockStepSize == other.BlockStepSize && Break == other.Break && Clip == other.Clip
-           && ClipPath == other.ClipPath && Gaps == other.Gaps && Contain == other.Contain
-           && ContainerNames == other.ContainerNames && ContainerType == other.ContainerType
-           && ContentVisibility == other.ContentVisibility && OverflowContinue == other.OverflowContinue
-           && FieldSizing == other.FieldSizing && FitTolerance == other.FitTolerance
-           && InitialLetter == other.InitialLetter && InputSecurity == other.InputSecurity
-           && Isolation == other.Isolation && MarginTrim == other.MarginTrim && MaxLines == other.MaxLines
-           && EffectiveBlendMode == other.EffectiveBlendMode && OffsetAnchor == other.OffsetAnchor
-           && OffsetDistance == other.OffsetDistance && OffsetPath == other.OffsetPath
-           && OffsetPosition == other.OffsetPosition && OffsetRotate == other.OffsetRotate
+    return AnchorNames == other.AnchorNames && AnchorScope == other.AnchorScope
+           && BackfaceVisibility == other.BackfaceVisibility && Break == other.Break
+           && Compositing == other.Compositing && Viewport == other.Viewport && WillChange == other.WillChange
+           && Shapes == other.Shapes && Scrollbars == other.Scrollbars && Rhythm == other.Rhythm
+           && Motion == other.Motion && Forms == other.Forms && Content == other.Content
+           && Contain == other.Contain && Clip == other.Clip && ClipPath == other.ClipPath
+           && Gaps == other.Gaps && OverflowContinue == other.OverflowContinue
+           && FitTolerance == other.FitTolerance && InitialLetter == other.InitialLetter
+           && MarginTrim == other.MarginTrim && MaxLines == other.MaxLines
            && OverflowAnchor == other.OverflowAnchor && Overlay == other.Overlay
            && Perspective == other.Perspective && PerspectiveOrigin == other.PerspectiveOrigin
            && PositionAnchor == other.PositionAnchor && PositionArea == other.PositionArea
@@ -159,8 +127,6 @@ namespace krys::web::css::computed
            && ScrollSnapStop == other.ScrollSnapStop && ScrollSnapType == other.ScrollSnapType
            && ScrollTimelineAxes == other.ScrollTimelineAxes
            && ScrollTimelineNames == other.ScrollTimelineNames && ScrollbarGutter == other.ScrollbarGutter
-           && ScrollbarWidth == other.ScrollbarWidth && ShapeImageThreshold == other.ShapeImageThreshold
-           && ShapeMargin == other.ShapeMargin && ShapeOutside == other.ShapeOutside
            && TextBoxTrim == other.TextBoxTrim && TextDecorationColor == other.TextDecorationColor
            && TextDecorationStyle == other.TextDecorationStyle
            && TextDecorationThickness == other.TextDecorationThickness
@@ -168,7 +134,7 @@ namespace krys::web::css::computed
            && TouchAction == other.TouchAction && TransformStyle3D == other.TransformStyle3D
            && Translate == other.Translate && ViewTimelineAxes == other.ViewTimelineAxes
            && ViewTimelineInsets == other.ViewTimelineInsets && ViewTimelineNames == other.ViewTimelineNames
-           && WillChange == other.WillChange && ContainIntrinsicHeight == other.ContainIntrinsicHeight
+           && ContainIntrinsicHeight == other.ContainIntrinsicHeight
            && ContainIntrinsicWidth == other.ContainIntrinsicWidth
            && OverscrollBehaviorX == other.OverscrollBehaviorX
            && OverscrollBehaviorY == other.OverscrollBehaviorY && BackdropFilter == other.BackdropFilter

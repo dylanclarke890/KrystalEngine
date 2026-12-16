@@ -27,6 +27,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
@@ -83,6 +84,11 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const ColorScheme &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline ColorScheme InitialColorScheme() noexcept
+  {
+    return keywords::Normal {};
+  }
 }
 
 namespace krys::web::css::traits

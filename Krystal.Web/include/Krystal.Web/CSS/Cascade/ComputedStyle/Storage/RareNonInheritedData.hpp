@@ -20,14 +20,11 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/GridItemData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MaskBorderData.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Color.hpp"
-#include "Krystal.Web/CSS/Compositing/Computed/Isolation.hpp"
-#include "Krystal.Web/CSS/Contain/Computed/Contain.hpp"
-#include "Krystal.Web/CSS/Contain/Computed/ContainerName.hpp"
-#include "Krystal.Web/CSS/Contain/Computed/ContainerType.hpp"
-#include "Krystal.Web/CSS/Contain/Computed/ContentVisibility.hpp"
+#include "Krystal.Web/CSS/Compositing/Computed/CompositingNonInheritedData.hpp"
+#include "Krystal.Web/CSS/Contain/Computed/ContainNonInheritedData.hpp"
+#include "Krystal.Web/CSS/Content/Computed/ContentNonInheritedData.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/CSS/Forms/Computed/FieldSizing.hpp"
-#include "Krystal.Web/CSS/Forms/Computed/InputSecurity.hpp"
+#include "Krystal.Web/CSS/Forms/Computed/FormsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Gaps/Computed/GapsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/FitTolerance.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/InitialLetter.hpp"
@@ -35,35 +32,26 @@
 #include "Krystal.Web/CSS/Lists/Computed/Counters.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/Clip.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
-#include "Krystal.Web/CSS/Motion/Computed/OffsetAnchor.hpp"
-#include "Krystal.Web/CSS/Motion/Computed/OffsetDistance.hpp"
-#include "Krystal.Web/CSS/Motion/Computed/OffsetPath.hpp"
-#include "Krystal.Web/CSS/Motion/Computed/OffsetPosition.hpp"
-#include "Krystal.Web/CSS/Motion/Computed/OffsetRotate.hpp"
+#include "Krystal.Web/CSS/Motion/Computed/MotionNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/MaxLines.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/OverflowContinue.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/ScrollbarGutter.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/CSS/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/CSS/Position/Computed/Overlay.hpp"
-#include "Krystal.Web/CSS/Rhythm/Computed/BlockStepAlign.hpp"
-#include "Krystal.Web/CSS/Rhythm/Computed/BlockStepInsert.hpp"
-#include "Krystal.Web/CSS/Rhythm/Computed/BlockStepRound.hpp"
-#include "Krystal.Web/CSS/Rhythm/Computed/BlockStepSize.hpp"
+#include "Krystal.Web/CSS/Rhythm/Computed/RhythmNonInheritedData.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/ProgressTimelineAxes.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/ProgressTimelineName.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/ScrollTimelines.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/ViewTimelineInset.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/ViewTimelines.hpp"
-#include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarWidth.hpp"
+#include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollMargin.hpp"
 #include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapAlign.hpp"
 #include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapStop.hpp"
 #include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapType.hpp"
-#include "Krystal.Web/CSS/Shapes/Computed/ShapeImageThreshold.hpp"
-#include "Krystal.Web/CSS/Shapes/Computed/ShapeMargin.hpp"
-#include "Krystal.Web/CSS/Shapes/Computed/ShapeOutside.hpp"
+#include "Krystal.Web/CSS/Shapes/Computed/ShapesNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Sizing/Computed/ContainIntrinsicSize.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TextGroupAlign.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationStyle.hpp"
@@ -76,8 +64,8 @@
 #include "Krystal.Web/CSS/Transforms/Computed/TransformStyle.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/Translate.hpp"
 #include "Krystal.Web/CSS/Variables/Computed/CustomPropertyMap.hpp"
-#include "Krystal.Web/CSS/Viewport/Computed/Zoom.hpp"
-#include "Krystal.Web/CSS/WillChange/Computed/WillChange.hpp"
+#include "Krystal.Web/CSS/Viewport/Computed/ViewportNonInheritedData.hpp"
+#include "Krystal.Web/CSS/WillChange/Computed/WillChangeNonInheritedData.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 
 namespace krys::web::css::computed
@@ -86,36 +74,28 @@ namespace krys::web::css::computed
   class RareNonInheritedData final : public RefCounted<RareNonInheritedData>
   {
   public:
-    css::computed::Zoom Zoom;
     css::computed::AnchorName AnchorNames;
     css::computed::NameScope AnchorScope;
     uint8 BackfaceVisibility : EnumBitWidth<css::computed::BackfaceVisibility>;
-    uint8 BlockStepAlign : EnumBitWidth<css::computed::BlockStepAlign>;
-    uint8 BlockStepInsert : EnumBitWidth<css::computed::BlockStepInsert>;
-    uint8 BlockStepRound : EnumBitWidth<css::computed::BlockStepRound>;
-    css::computed::BlockStepSize BlockStepSize;
     BreakNonInheritedData Break;
+    CompositingNonInheritedData Compositing;
+    ViewportNonInheritedData Viewport;
+    WillChangeNonInheritedData WillChange;
+    ShapesNonInheritedData Shapes;
+    ScrollbarsNonInheritedData Scrollbars;
+    RhythmNonInheritedData Rhythm;
+    MotionNonInheritedData Motion;
+    FormsNonInheritedData Forms;
+    ContentNonInheritedData Content;
+    ContainNonInheritedData Contain;
     css::computed::Clip Clip;
     css::computed::ClipPath ClipPath;
     GapsNonInheritedData Gaps;
-    css::computed::Contain::RawType Contain;
-    css::computed::ContainerName ContainerNames;
-    uint8 ContainerType : EnumBitWidth<css::computed::ContainerType>;
-    uint8 ContentVisibility : EnumBitWidth<css::computed::ContentVisibility>;
     uint8 OverflowContinue : EnumBitWidth<css::computed::OverflowContinue>;
-    uint8 FieldSizing : EnumBitWidth<css::computed::FieldSizing>;
     css::computed::FitTolerance FitTolerance;
     css::computed::InitialLetter InitialLetter;
-    uint8 InputSecurity : EnumBitWidth<css::computed::InputSecurity>;
-    uint8 Isolation : EnumBitWidth<css::computed::Isolation>;
     css::computed::MarginTrim::RawType MarginTrim;
     css::computed::MaxLines MaxLines;
-    uint8 EffectiveBlendMode : EnumBitWidth<krys::BlendMode>;
-    css::computed::OffsetAnchor OffsetAnchor;
-    css::computed::OffsetDistance OffsetDistance;
-    css::computed::OffsetPath OffsetPath;
-    css::computed::OffsetPosition OffsetPosition;
-    css::computed::OffsetRotate OffsetRotate;
     uint8 OverflowAnchor : EnumBitWidth<web::OverflowAnchor>;
     uint8 Overlay : EnumBitWidth<css::computed::Overlay>;
     css::computed::Perspective Perspective;
@@ -134,10 +114,6 @@ namespace krys::web::css::computed
     css::computed::ProgressTimelineAxes ScrollTimelineAxes;
     css::computed::ProgressTimelineNames ScrollTimelineNames;
     css::computed::ScrollbarGutter ScrollbarGutter;
-    uint8 ScrollbarWidth : EnumBitWidth<css::computed::ScrollbarWidth>;
-    css::computed::ShapeImageThreshold ShapeImageThreshold;
-    css::computed::ShapeMargin ShapeMargin;
-    css::computed::ShapeOutside ShapeOutside;
     uint8 TextBoxTrim : EnumBitWidth<css::computed::TextBoxTrim>;
     css::computed::Color TextDecorationColor;
     uint8 TextDecorationStyle : EnumBitWidth<css::computed::TextDecorationStyle>;
@@ -150,7 +126,6 @@ namespace krys::web::css::computed
     css::computed::ProgressTimelineAxes ViewTimelineAxes;
     css::computed::ViewTimelineInset ViewTimelineInsets;
     css::computed::ProgressTimelineNames ViewTimelineNames;
-    css::computed::WillChange WillChange;
     css::computed::ContainIntrinsicSize ContainIntrinsicHeight;
     css::computed::ContainIntrinsicSize ContainIntrinsicWidth;
     uint8 OverscrollBehaviorX : EnumBitWidth<web::OverscrollBehavior>;

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/CSS/Shadow/Computed/ScopedName.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ListOrNone.hpp"
@@ -49,6 +50,11 @@ namespace krys::web::css::computed
   {
     using ListOrNone<ContainerNameList>::ListOrNone;
   };
+
+  KRYS_NODISCARD inline ContainerName InitialContainerNames() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

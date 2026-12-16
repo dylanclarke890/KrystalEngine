@@ -51,11 +51,15 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::CaretColor);
       }
-      if (a.ColorScheme != b.ColorScheme)
+      if (a.ColorAdjust.ColorScheme != b.ColorAdjust.ColorScheme)
       {
         changingProperties.Set(css::PropertyId::ColorScheme);
       }
-      if (a.DynamicRangeLimit != b.DynamicRangeLimit)
+      if (a.ColorAdjust.PrintColorAdjust != b.ColorAdjust.PrintColorAdjust)
+      {
+        changingProperties.Set(css::PropertyId::PrintColorAdjust);
+      }
+      if (a.ColorHDR.DynamicRangeLimit != b.ColorHDR.DynamicRangeLimit)
       {
         changingProperties.Set(css::PropertyId::DynamicRangeLimit);
       }
@@ -103,7 +107,7 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::ListStyleType);
       }
-      if (a.MathDepth != b.MathDepth)
+      if (a.MathML.MathDepth != b.MathML.MathDepth)
       {
         changingProperties.Set(css::PropertyId::MathDepth);
       }
@@ -119,23 +123,23 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::PaintOrder);
       }
-      if (a.Quotes != b.Quotes)
+      if (a.Content.Quotes != b.Content.Quotes)
       {
         changingProperties.Set(css::PropertyId::Quotes);
       }
-      if (a.RubyAlign != b.RubyAlign)
+      if (a.Ruby.RubyAlign != b.Ruby.RubyAlign)
       {
         changingProperties.Set(css::PropertyId::RubyAlign);
       }
-      if (a.RubyOverhang != b.RubyOverhang)
+      if (a.Ruby.RubyOverhang != b.Ruby.RubyOverhang)
       {
         changingProperties.Set(css::PropertyId::RubyOverhang);
       }
-      if (a.RubyPosition != b.RubyPosition)
+      if (a.Ruby.RubyPosition != b.Ruby.RubyPosition)
       {
         changingProperties.Set(css::PropertyId::RubyPosition);
       }
-      if (a.ScrollbarColor != b.ScrollbarColor)
+      if (a.Scrollbars.ScrollbarColor != b.Scrollbars.ScrollbarColor)
       {
         changingProperties.Set(css::PropertyId::ScrollbarColor);
       }
@@ -252,10 +256,6 @@ namespace krys::web::css
       if (a.PointerEvents != b.PointerEvents)
       {
         changingProperties.Set(css::PropertyId::PointerEvents);
-      }
-      if (a.PrintColorAdjust != b.PrintColorAdjust)
-      {
-        changingProperties.Set(css::PropertyId::PrintColorAdjust);
       }
       if (a.TextAlign != b.TextAlign)
       {
@@ -445,10 +445,6 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::BoxShadow);
       }
-      if (a.Content != b.Content)
-      {
-        changingProperties.Set(css::PropertyId::Content);
-      }
       if (a.Align.JustifyContent != b.Align.JustifyContent)
       {
         changingProperties.Set(css::PropertyId::JustifyContent);
@@ -633,19 +629,19 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::BackfaceVisibility);
       }
-      if (a.BlockStepAlign != b.BlockStepAlign)
+      if (a.Rhythm.BlockStepAlign != b.Rhythm.BlockStepAlign)
       {
         changingProperties.Set(css::PropertyId::BlockStepAlign);
       }
-      if (a.BlockStepInsert != b.BlockStepInsert)
+      if (a.Rhythm.BlockStepInsert != b.Rhythm.BlockStepInsert)
       {
         changingProperties.Set(css::PropertyId::BlockStepInsert);
       }
-      if (a.BlockStepRound != b.BlockStepRound)
+      if (a.Rhythm.BlockStepRound != b.Rhythm.BlockStepRound)
       {
         changingProperties.Set(css::PropertyId::BlockStepRound);
       }
-      if (a.BlockStepSize != b.BlockStepSize)
+      if (a.Rhythm.BlockStepSize != b.Rhythm.BlockStepSize)
       {
         changingProperties.Set(css::PropertyId::BlockStepSize);
       }
@@ -685,7 +681,11 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::ContainIntrinsicWidth);
       }
-      if (a.ContentVisibility != b.ContentVisibility)
+      if (a.Content.Content != b.Content.Content)
+      {
+        changingProperties.Set(css::PropertyId::Content);
+      }
+      if (a.Contain.ContentVisibility != b.Contain.ContentVisibility)
       {
         changingProperties.Set(css::PropertyId::ContentVisibility);
       }
@@ -693,7 +693,7 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::Continue);
       }
-      if (a.FieldSizing != b.FieldSizing)
+      if (a.Forms.FieldSizing != b.Forms.FieldSizing)
       {
         changingProperties.Set(css::PropertyId::FieldSizing);
       }
@@ -705,7 +705,7 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::InitialLetter);
       }
-      if (a.Isolation != b.Isolation)
+      if (a.Compositing.Isolation != b.Compositing.Isolation)
       {
         changingProperties.Set(css::PropertyId::Isolation);
       }
@@ -717,27 +717,27 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::MaxLines);
       }
-      if (a.EffectiveBlendMode != b.EffectiveBlendMode)
+      if (a.Compositing.EffectiveBlendMode != b.Compositing.EffectiveBlendMode)
       {
         changingProperties.Set(css::PropertyId::MixBlendMode);
       }
-      if (a.OffsetAnchor != b.OffsetAnchor)
+      if (a.Motion.OffsetAnchor != b.Motion.OffsetAnchor)
       {
         changingProperties.Set(css::PropertyId::OffsetAnchor);
       }
-      if (a.OffsetDistance != b.OffsetDistance)
+      if (a.Motion.OffsetDistance != b.Motion.OffsetDistance)
       {
         changingProperties.Set(css::PropertyId::OffsetDistance);
       }
-      if (a.OffsetPath != b.OffsetPath)
+      if (a.Motion.OffsetPath != b.Motion.OffsetPath)
       {
         changingProperties.Set(css::PropertyId::OffsetPath);
       }
-      if (a.OffsetPosition != b.OffsetPosition)
+      if (a.Motion.OffsetPosition != b.Motion.OffsetPosition)
       {
         changingProperties.Set(css::PropertyId::OffsetPosition);
       }
-      if (a.OffsetRotate != b.OffsetRotate)
+      if (a.Motion.OffsetRotate != b.Motion.OffsetRotate)
       {
         changingProperties.Set(css::PropertyId::OffsetRotate);
       }
@@ -809,19 +809,19 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::ScrollbarGutter);
       }
-      if (a.ScrollbarWidth != b.ScrollbarWidth)
+      if (a.Scrollbars.ScrollbarWidth != b.Scrollbars.ScrollbarWidth)
       {
         changingProperties.Set(css::PropertyId::ScrollbarWidth);
       }
-      if (a.ShapeImageThreshold != b.ShapeImageThreshold)
+      if (a.Shapes.ShapeImageThreshold != b.Shapes.ShapeImageThreshold)
       {
         changingProperties.Set(css::PropertyId::ShapeImageThreshold);
       }
-      if (a.ShapeMargin != b.ShapeMargin)
+      if (a.Shapes.ShapeMargin != b.Shapes.ShapeMargin)
       {
         changingProperties.Set(css::PropertyId::ShapeMargin);
       }
-      if (a.ShapeOutside != b.ShapeOutside)
+      if (a.Shapes.ShapeOutside != b.Shapes.ShapeOutside)
       {
         changingProperties.Set(css::PropertyId::ShapeOutside);
       }

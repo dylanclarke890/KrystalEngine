@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Web/CSS/Shapes/Computed/BasicShape.hpp"
@@ -205,6 +206,11 @@ namespace krys::web::css::computed
                  : shapeAndShapeBox.Box;
       },
       [](const computed::ShapeOutside::Image &) { return css::computed::GeometryBox::ContentBox; });
+  }
+
+  KRYS_NODISCARD inline ShapeOutside InitialShapeOutside() noexcept
+  {
+    return keywords::None {};
   }
 }
 

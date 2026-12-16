@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -24,5 +25,10 @@ namespace krys::web::css::computed
       {RubyOverhang::Auto, KeywordId::Auto},
       {RubyOverhang::None, KeywordId::None},
     });
+  }
+
+  KRYS_NODISCARD constexpr RubyOverhang InitialRubyOverhang() noexcept
+  {
+    return RubyOverhang::Auto;
   }
 }

@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
@@ -193,6 +194,11 @@ namespace krys::web::css::computed
                      Style != CustomIdentifier {CSSOMStringAtom {css::ToString(KeywordId::Decimal)}}
                        ? Maybe<computed::CounterStyle> {Style}
                        : null}});
+  }
+
+  KRYS_NODISCARD inline Content InitialContent() noexcept
+  {
+    return keywords::Normal {};
   }
 }
 

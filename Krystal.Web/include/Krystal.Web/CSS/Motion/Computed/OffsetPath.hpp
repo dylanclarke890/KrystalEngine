@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/PathOperationWrappers.hpp"
@@ -254,6 +255,11 @@ namespace krys::web::css::computed
       return computed::BoxPath {ShareRef(*box)};
     }
     return {};
+  }
+
+  KRYS_NODISCARD inline OffsetPath InitialOffsetPath() noexcept
+  {
+    return keywords::None {};
   }
 }
 

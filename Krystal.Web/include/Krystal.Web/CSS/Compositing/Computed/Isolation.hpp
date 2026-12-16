@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -24,5 +25,10 @@ namespace krys::web::css::computed
       {Isolation::Auto, KeywordId::Auto},
       {Isolation::Isolate, KeywordId::Isolate},
     });
+  }
+
+  KRYS_NODISCARD constexpr Isolation InitialIsolation() noexcept
+  {
+    return Isolation::Auto;
   }
 }

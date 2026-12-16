@@ -10,7 +10,6 @@ namespace krys::web::css::computed
         EmptyCells(ToUnderlying(css::computed::InitialEmptyCells())),
         ListStylePosition(ToUnderlying(css::computed::InitialListStylePosition())),
         PointerEvents(ToUnderlying(css::computed::InitialPointerEvents())),
-        PrintColorAdjust(ToUnderlying(css::computed::InitialPrintColorAdjust())),
         TextAlign(ToUnderlying(css::computed::InitialTextAlign())),
         TextTransform(css::computed::InitialTextTransform().ToRaw()),
         TextWrapMode(ToUnderlying(css::computed::InitialTextWrapMode())),

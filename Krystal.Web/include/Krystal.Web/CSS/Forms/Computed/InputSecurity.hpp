@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -49,5 +50,10 @@ namespace krys::web::css::computed
       {InputSecurity::Auto, KeywordId::Auto},
       {InputSecurity::None, KeywordId::None},
     });
+  }
+
+  KRYS_NODISCARD constexpr InputSecurity InitialInputSecurity() noexcept
+  {
+    return InputSecurity::Auto;
   }
 }

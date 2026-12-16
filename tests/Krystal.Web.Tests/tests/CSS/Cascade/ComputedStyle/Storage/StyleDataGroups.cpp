@@ -52,10 +52,10 @@ namespace krys::web::tests
 
     auto rareInherited = css::computed::RareInheritedData::Create();
     CHECK(rareInherited->TabSize == css::computed::InitialTabSize());
-    CHECK(rareInherited->MathDepth == css::computed::InitialMathDepth());
+    CHECK(rareInherited->MathML.MathDepth == css::computed::InitialMathDepth());
 
     auto rareNonInherited = css::computed::RareNonInheritedData::Create();
-    CHECK(rareNonInherited->Zoom == css::computed::InitialZoom());
+    CHECK(rareNonInherited->Viewport.Zoom == css::computed::InitialZoom());
     CHECK(rareNonInherited->AnchorScope == css::computed::InitialAnchorScope());
     CHECK(rareNonInherited->ScrollTimelines.empty());
 

@@ -107,11 +107,11 @@ namespace krys::web::css
     std::ignore =
       SetUsedZoom(ClampTo<float>(UsedZoom() * css::ToUsed<float>(zoom), minEffectiveZoom, maxEffectiveZoom));
 
-    if (CompareEqual(_nonInheritedData->RareData->Zoom, zoom))
+    if (CompareEqual(_nonInheritedData->RareData->Viewport.Zoom, zoom))
     {
       return false;
     }
-    _nonInheritedData.Access().RareData.Access().Zoom = zoom;
+    _nonInheritedData.Access().RareData.Access().Viewport.Zoom = zoom;
     return true;
   }
 
@@ -125,7 +125,7 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetBlendMode(krys::BlendMode mode) noexcept
   {
-    KRYS_SET_NESTED(_nonInheritedData, RareData, EffectiveBlendMode, static_cast<unsigned>(mode));
+    KRYS_SET_NESTED(_nonInheritedData, RareData, Compositing.EffectiveBlendMode, mode);
     KRYS_SET(_rareInheritedData, IsInSubtreeWithBlendMode, mode != BlendMode::Normal);
   }
 

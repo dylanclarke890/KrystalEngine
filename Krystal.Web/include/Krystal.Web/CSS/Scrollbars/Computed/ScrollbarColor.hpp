@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Color.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ValueOrKeyword.hpp"
@@ -77,6 +78,11 @@ namespace krys::web::css::computed
       return IsValue();
     }
   };
+
+  KRYS_NODISCARD inline ScrollbarColor InitialScrollbarColor() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

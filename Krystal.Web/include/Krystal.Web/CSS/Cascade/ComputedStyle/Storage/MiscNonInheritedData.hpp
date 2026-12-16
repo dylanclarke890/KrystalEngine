@@ -33,7 +33,6 @@
 #include "Krystal.Web/CSS/Animations/Computed/Animations.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BoxShadow.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Opacity.hpp"
-#include "Krystal.Web/CSS/Content/Computed/Content.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/CSS/Display/Computed/Order.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ObjectPosition.hpp"
@@ -78,7 +77,6 @@ namespace krys::web::css::computed
     css::computed::MaskLayers Mask;
     css::computed::Animations Animations;
     css::computed::Transitions Transitions;
-    css::computed::Content Content;
     css::computed::BoxShadow BoxShadow;
     css::computed::AspectRatio AspectRatio;
 

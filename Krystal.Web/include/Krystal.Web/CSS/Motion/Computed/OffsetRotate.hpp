@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
@@ -93,6 +94,11 @@ namespace krys::web::css::computed
     Angle _angle;
     Maybe<keywords::Auto> _autoKeyword;
   };
+
+  KRYS_NODISCARD constexpr OffsetRotate InitialOffsetRotate() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

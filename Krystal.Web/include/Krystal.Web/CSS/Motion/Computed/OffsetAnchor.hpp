@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Position.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Blend.hpp"
@@ -100,6 +101,11 @@ namespace krys::web::css::computed
   decltype(auto) OffsetAnchor::SwitchOn(F &&...f) const noexcept
   {
     return krys::SwitchOn(_value, std::forward<F>(f)...);
+  }
+
+  KRYS_NODISCARD inline OffsetAnchor InitialOffsetAnchor() noexcept
+  {
+    return keywords::Auto {};
   }
 }
 

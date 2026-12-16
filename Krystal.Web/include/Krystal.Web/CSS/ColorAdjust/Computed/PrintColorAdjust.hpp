@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
@@ -49,5 +50,10 @@ namespace krys::web::css::computed
       {PrintColorAdjust::Economy, KeywordId::Economy},
       {PrintColorAdjust::Exact, KeywordId::Exact},
     });
+  }
+
+  KRYS_NODISCARD constexpr PrintColorAdjust InitialPrintColorAdjust() noexcept
+  {
+    return PrintColorAdjust::Economy;
   }
 }

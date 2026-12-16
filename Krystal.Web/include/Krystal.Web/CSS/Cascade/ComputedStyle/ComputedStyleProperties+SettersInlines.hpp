@@ -10,9 +10,9 @@ namespace krys::web::css
 {
   inline void ComputedStyleProperties::SetColorScheme(css::computed::ColorScheme value) noexcept
   {
-    if (value != _rareInheritedData->ColorScheme)
+    if (value != _rareInheritedData->ColorAdjust.ColorScheme)
     {
-      _rareInheritedData.Access().ColorScheme = value;
+      _rareInheritedData.Access().ColorAdjust.ColorScheme = value;
     }
   }
 
@@ -26,17 +26,17 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetMathDepth(css::computed::MathDepth value) noexcept
   {
-    if (value != _rareInheritedData->MathDepth)
+    if (value != _rareInheritedData->MathML.MathDepth)
     {
-      _rareInheritedData.Access().MathDepth = value;
+      _rareInheritedData.Access().MathML.MathDepth = value;
     }
   }
 
   inline void ComputedStyleProperties::SetRubyPosition(css::computed::RubyPosition value) noexcept
   {
-    if (value != static_cast<css::computed::RubyPosition>(_rareInheritedData->RubyPosition))
+    if (value != _rareInheritedData->Ruby.RubyPosition)
     {
-      _rareInheritedData.Access().RubyPosition = ToUnderlying(value);
+      _rareInheritedData.Access().Ruby.RubyPosition = value;
     }
   }
 
@@ -179,33 +179,33 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetBlockStepAlign(css::computed::BlockStepAlign value) noexcept
   {
-    if (value != static_cast<css::computed::BlockStepAlign>(_nonInheritedData->RareData->BlockStepAlign))
+    if (value != _nonInheritedData->RareData->Rhythm.BlockStepAlign)
     {
-      _nonInheritedData.Access().RareData.Access().BlockStepAlign = ToUnderlying(value);
+      _nonInheritedData.Access().RareData.Access().Rhythm.BlockStepAlign = value;
     }
   }
 
   inline void ComputedStyleProperties::SetBlockStepInsert(css::computed::BlockStepInsert value) noexcept
   {
-    if (value != static_cast<css::computed::BlockStepInsert>(_nonInheritedData->RareData->BlockStepInsert))
+    if (value != _nonInheritedData->RareData->Rhythm.BlockStepInsert)
     {
-      _nonInheritedData.Access().RareData.Access().BlockStepInsert = ToUnderlying(value);
+      _nonInheritedData.Access().RareData.Access().Rhythm.BlockStepInsert = value;
     }
   }
 
   inline void ComputedStyleProperties::SetBlockStepRound(css::computed::BlockStepRound value) noexcept
   {
-    if (value != static_cast<css::computed::BlockStepRound>(_nonInheritedData->RareData->BlockStepRound))
+    if (value != _nonInheritedData->RareData->Rhythm.BlockStepRound)
     {
-      _nonInheritedData.Access().RareData.Access().BlockStepRound = ToUnderlying(value);
+      _nonInheritedData.Access().RareData.Access().Rhythm.BlockStepRound = value;
     }
   }
 
   inline void ComputedStyleProperties::SetBlockStepSize(css::computed::BlockStepSize value) noexcept
   {
-    if (value != _nonInheritedData->RareData->BlockStepSize)
+    if (value != _nonInheritedData->RareData->Rhythm.BlockStepSize)
     {
-      _nonInheritedData.Access().RareData.Access().BlockStepSize = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().Rhythm.BlockStepSize = krys::move(value);
     }
   }
 
@@ -467,42 +467,41 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetContain(css::computed::Contain value) noexcept
   {
-    if (value != css::computed::Contain::FromRaw(_nonInheritedData->RareData->Contain))
+    if (value != _nonInheritedData->RareData->Contain.Contain)
     {
-      _nonInheritedData.Access().RareData.Access().Contain = value.ToRaw();
+      _nonInheritedData.Access().RareData.Access().Contain.Contain = value;
     }
   }
 
   inline void ComputedStyleProperties::SetContainerNames(css::computed::ContainerName value) noexcept
   {
-    if (value != _nonInheritedData->RareData->ContainerNames)
+    if (value != _nonInheritedData->RareData->Contain.ContainerNames)
     {
-      _nonInheritedData.Access().RareData.Access().ContainerNames = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().Contain.ContainerNames = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetContainerType(css::computed::ContainerType value) noexcept
   {
-    if (value != static_cast<css::computed::ContainerType>(_nonInheritedData->RareData->ContainerType))
+    if (value != _nonInheritedData->RareData->Contain.ContainerType)
     {
-      _nonInheritedData.Access().RareData.Access().ContainerType = ToUnderlying(value);
+      _nonInheritedData.Access().RareData.Access().Contain.ContainerType = value;
     }
   }
 
   inline void ComputedStyleProperties::SetContent(css::computed::Content value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->Content)
+    if (value != _nonInheritedData->RareData->Content.Content)
     {
-      _nonInheritedData.Access().MiscData.Access().Content = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().Content.Content = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetContentVisibility(css::computed::ContentVisibility value) noexcept
   {
-    if (value
-        != static_cast<css::computed::ContentVisibility>(_nonInheritedData->RareData->ContentVisibility))
+    if (value != _nonInheritedData->RareData->Contain.ContentVisibility)
     {
-      _nonInheritedData.Access().RareData.Access().ContentVisibility = ToUnderlying(value);
+      _nonInheritedData.Access().RareData.Access().Contain.ContentVisibility = value;
     }
   }
 
@@ -548,9 +547,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetDynamicRangeLimit(css::computed::DynamicRangeLimit value) noexcept
   {
-    if (value != _rareInheritedData->DynamicRangeLimit)
+    if (value != _rareInheritedData->ColorHDR.DynamicRangeLimit)
     {
-      _rareInheritedData.Access().DynamicRangeLimit = krys::move(value);
+      _rareInheritedData.Access().ColorHDR.DynamicRangeLimit = krys::move(value);
     }
   }
 
@@ -564,9 +563,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetFieldSizing(css::computed::FieldSizing value) noexcept
   {
-    if (value != static_cast<css::computed::FieldSizing>(_nonInheritedData->RareData->FieldSizing))
+    if (value != _nonInheritedData->RareData->Forms.FieldSizing)
     {
-      _nonInheritedData.Access().RareData.Access().FieldSizing = ToUnderlying(value);
+      _nonInheritedData.Access().RareData.Access().Forms.FieldSizing = value;
     }
   }
 
@@ -823,17 +822,17 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetInputSecurity(css::computed::InputSecurity value) noexcept
   {
-    if (value != static_cast<css::computed::InputSecurity>(_nonInheritedData->RareData->InputSecurity))
+    if (value != _nonInheritedData->RareData->Forms.InputSecurity)
     {
-      _nonInheritedData.Access().RareData.Access().InputSecurity = ToUnderlying(value);
+      _nonInheritedData.Access().RareData.Access().Forms.InputSecurity = value;
     }
   }
 
   inline void ComputedStyleProperties::SetIsolation(css::computed::Isolation value) noexcept
   {
-    if (value != static_cast<css::computed::Isolation>(_nonInheritedData->RareData->Isolation))
+    if (value != _nonInheritedData->RareData->Compositing.Isolation)
     {
-      _nonInheritedData.Access().RareData.Access().Isolation = ToUnderlying(value);
+      _nonInheritedData.Access().RareData.Access().Compositing.Isolation = value;
     }
   }
 
@@ -999,17 +998,17 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetMathShift(css::computed::MathShift value) noexcept
   {
-    if (value != static_cast<css::computed::MathShift>(_rareInheritedData->MathShift))
+    if (value != _rareInheritedData->MathML.MathShift)
     {
-      _rareInheritedData.Access().MathShift = ToUnderlying(value);
+      _rareInheritedData.Access().MathML.MathShift = value;
     }
   }
 
   inline void ComputedStyleProperties::SetMathStyle(css::computed::MathStyle value) noexcept
   {
-    if (value != static_cast<css::computed::MathStyle>(_rareInheritedData->MathStyle))
+    if (value != _rareInheritedData->MathML.MathStyle)
     {
-      _rareInheritedData.Access().MathStyle = ToUnderlying(value);
+      _rareInheritedData.Access().MathML.MathStyle = value;
     }
   }
 
@@ -1039,41 +1038,41 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetOffsetAnchor(css::computed::OffsetAnchor value) noexcept
   {
-    if (value != _nonInheritedData->RareData->OffsetAnchor)
+    if (value != _nonInheritedData->RareData->Motion.OffsetAnchor)
     {
-      _nonInheritedData.Access().RareData.Access().OffsetAnchor = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().Motion.OffsetAnchor = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetOffsetDistance(css::computed::OffsetDistance value) noexcept
   {
-    if (value != _nonInheritedData->RareData->OffsetDistance)
+    if (value != _nonInheritedData->RareData->Motion.OffsetDistance)
     {
-      _nonInheritedData.Access().RareData.Access().OffsetDistance = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().Motion.OffsetDistance = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetOffsetPath(css::computed::OffsetPath value) noexcept
   {
-    if (value != _nonInheritedData->RareData->OffsetPath)
+    if (value != _nonInheritedData->RareData->Motion.OffsetPath)
     {
-      _nonInheritedData.Access().RareData.Access().OffsetPath = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().Motion.OffsetPath = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetOffsetPosition(css::computed::OffsetPosition value) noexcept
   {
-    if (value != _nonInheritedData->RareData->OffsetPosition)
+    if (value != _nonInheritedData->RareData->Motion.OffsetPosition)
     {
-      _nonInheritedData.Access().RareData.Access().OffsetPosition = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().Motion.OffsetPosition = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetOffsetRotate(css::computed::OffsetRotate value) noexcept
   {
-    if (value != _nonInheritedData->RareData->OffsetRotate)
+    if (value != _nonInheritedData->RareData->Motion.OffsetRotate)
     {
-      _nonInheritedData.Access().RareData.Access().OffsetRotate = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().Motion.OffsetRotate = krys::move(value);
     }
   }
 
@@ -1241,17 +1240,17 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetPrintColorAdjust(css::computed::PrintColorAdjust value) noexcept
   {
-    if (value != static_cast<css::computed::PrintColorAdjust>(_inheritedFlags.PrintColorAdjust))
+    if (value != _rareInheritedData->ColorAdjust.PrintColorAdjust)
     {
-      _inheritedFlags.PrintColorAdjust = ToUnderlying(value);
+      _rareInheritedData.Access().ColorAdjust.PrintColorAdjust = value;
     }
   }
 
   inline void ComputedStyleProperties::SetQuotes(css::computed::Quotes value) noexcept
   {
-    if (value != _rareInheritedData->Quotes)
+    if (value != _rareInheritedData->Content.Quotes)
     {
-      _rareInheritedData.Access().Quotes = krys::move(value);
+      _rareInheritedData.Access().Content.Quotes = krys::move(value);
     }
   }
 
@@ -1289,17 +1288,17 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetRubyAlign(css::computed::RubyAlign value) noexcept
   {
-    if (value != static_cast<css::computed::RubyAlign>(_rareInheritedData->RubyAlign))
+    if (value != _rareInheritedData->Ruby.RubyAlign)
     {
-      _rareInheritedData.Access().RubyAlign = ToUnderlying(value);
+      _rareInheritedData.Access().Ruby.RubyAlign = value;
     }
   }
 
   inline void ComputedStyleProperties::SetRubyOverhang(css::computed::RubyOverhang value) noexcept
   {
-    if (value != static_cast<css::computed::RubyOverhang>(_rareInheritedData->RubyOverhang))
+    if (value != _rareInheritedData->Ruby.RubyOverhang)
     {
-      _rareInheritedData.Access().RubyOverhang = ToUnderlying(value);
+      _rareInheritedData.Access().Ruby.RubyOverhang = value;
     }
   }
 
@@ -1379,9 +1378,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetScrollbarColor(css::computed::ScrollbarColor value) noexcept
   {
-    if (value != _rareInheritedData->ScrollbarColor)
+    if (value != _rareInheritedData->Scrollbars.ScrollbarColor)
     {
-      _rareInheritedData.Access().ScrollbarColor = krys::move(value);
+      _rareInheritedData.Access().Scrollbars.ScrollbarColor = krys::move(value);
     }
   }
 
@@ -1395,34 +1394,34 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetScrollbarWidth(css::computed::ScrollbarWidth value) noexcept
   {
-    if (value != static_cast<css::computed::ScrollbarWidth>(_nonInheritedData->RareData->ScrollbarWidth))
+    if (value != _nonInheritedData->RareData->Scrollbars.ScrollbarWidth)
     {
-      _nonInheritedData.Access().RareData.Access().ScrollbarWidth = ToUnderlying(value);
+      _nonInheritedData.Access().RareData.Access().Scrollbars.ScrollbarWidth = value;
     }
   }
 
   inline void
     ComputedStyleProperties::SetShapeImageThreshold(css::computed::ShapeImageThreshold value) noexcept
   {
-    if (value != _nonInheritedData->RareData->ShapeImageThreshold)
+    if (value != _nonInheritedData->RareData->Shapes.ShapeImageThreshold)
     {
-      _nonInheritedData.Access().RareData.Access().ShapeImageThreshold = value;
+      _nonInheritedData.Access().RareData.Access().Shapes.ShapeImageThreshold = value;
     }
   }
 
   inline void ComputedStyleProperties::SetShapeMargin(css::computed::ShapeMargin value) noexcept
   {
-    if (value != _nonInheritedData->RareData->ShapeMargin)
+    if (value != _nonInheritedData->RareData->Shapes.ShapeMargin)
     {
-      _nonInheritedData.Access().RareData.Access().ShapeMargin = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().Shapes.ShapeMargin = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetShapeOutside(css::computed::ShapeOutside value) noexcept
   {
-    if (value != _nonInheritedData->RareData->ShapeOutside)
+    if (value != _nonInheritedData->RareData->Shapes.ShapeOutside)
     {
-      _nonInheritedData.Access().RareData.Access().ShapeOutside = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().Shapes.ShapeOutside = krys::move(value);
     }
   }
 
@@ -1436,9 +1435,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetSpeakAs(css::computed::SpeakAs value) noexcept
   {
-    if (value != css::computed::SpeakAs::FromRaw(_rareInheritedData->SpeakAs))
+    if (value != _rareInheritedData->Speech.SpeakAs)
     {
-      _rareInheritedData.Access().SpeakAs = value.ToRaw();
+      _rareInheritedData.Access().Speech.SpeakAs = value;
     }
   }
 
@@ -1901,9 +1900,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetWillChange(css::computed::WillChange value) noexcept
   {
-    if (value != _nonInheritedData->RareData->WillChange)
+    if (value != _nonInheritedData->RareData->WillChange.WillChange)
     {
-      _nonInheritedData.Access().RareData.Access().WillChange = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().WillChange.WillChange = krys::move(value);
     }
   }
 

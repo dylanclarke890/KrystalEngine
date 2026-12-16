@@ -24,8 +24,10 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/MathML/Specified/MathDepth.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web::css::computed
 {
@@ -35,6 +37,12 @@ namespace krys::web::css::computed
     using Base = computed::Integer<>;
     using Base::Base;
   };
+
+  KRYS_NODISCARD constexpr MathDepth InitialMathDepth() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_number;
+  }
 }
 
 namespace krys::web::css::traits

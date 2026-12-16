@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/CompactVariant.hpp"
@@ -151,6 +152,11 @@ namespace krys::web::css::computed
       other, []<KeywordId Id>(const Keyword<Id> &keyword) { return Kind {keyword}; },
       [](const UniquePtr<DynamicRangeLimitMixFunction> &mix)
       { return Kind {CreateUnique<DynamicRangeLimitMixFunction>(*mix)}; });
+  }
+
+  KRYS_NODISCARD inline DynamicRangeLimit InitialDynamicRangeLimit() noexcept
+  {
+    return keywords::NoLimit {};
   }
 }
 

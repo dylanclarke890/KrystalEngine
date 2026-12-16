@@ -10,7 +10,7 @@ namespace krys::web::css
 {
   inline css::computed::ColorScheme ComputedStyleProperties::ColorScheme() const noexcept
   {
-    return _rareInheritedData->ColorScheme;
+    return _rareInheritedData->ColorAdjust.ColorScheme;
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetColorScheme() const noexcept
@@ -20,12 +20,12 @@ namespace krys::web::css
 
   inline css::computed::MathDepth ComputedStyleProperties::MathDepth() const noexcept
   {
-    return _rareInheritedData->MathDepth;
+    return _rareInheritedData->MathML.MathDepth;
   }
 
   inline css::computed::RubyPosition ComputedStyleProperties::RubyPosition() const noexcept
   {
-    return static_cast<css::computed::RubyPosition>(_rareInheritedData->RubyPosition);
+    return _rareInheritedData->Ruby.RubyPosition;
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetWritingMode() const noexcept
@@ -50,7 +50,7 @@ namespace krys::web::css
 
   inline css::computed::Zoom ComputedStyleProperties::Zoom() const noexcept
   {
-    return _nonInheritedData->RareData->Zoom;
+    return _nonInheritedData->RareData->Viewport.Zoom;
   }
 
   inline const css::computed::LetterSpacing &ComputedStyleProperties::ComputedLetterSpacing() const noexcept
@@ -130,22 +130,22 @@ namespace krys::web::css
 
   inline css::computed::BlockStepAlign ComputedStyleProperties::BlockStepAlign() const noexcept
   {
-    return static_cast<css::computed::BlockStepAlign>(_nonInheritedData->RareData->BlockStepAlign);
+    return _nonInheritedData->RareData->Rhythm.BlockStepAlign;
   }
 
   inline css::computed::BlockStepInsert ComputedStyleProperties::BlockStepInsert() const noexcept
   {
-    return static_cast<css::computed::BlockStepInsert>(_nonInheritedData->RareData->BlockStepInsert);
+    return _nonInheritedData->RareData->Rhythm.BlockStepInsert;
   }
 
   inline css::computed::BlockStepRound ComputedStyleProperties::BlockStepRound() const noexcept
   {
-    return static_cast<css::computed::BlockStepRound>(_nonInheritedData->RareData->BlockStepRound);
+    return _nonInheritedData->RareData->Rhythm.BlockStepRound;
   }
 
   inline const css::computed::BlockStepSize &ComputedStyleProperties::BlockStepSize() const noexcept
   {
-    return _nonInheritedData->RareData->BlockStepSize;
+    return _nonInheritedData->RareData->Rhythm.BlockStepSize;
   }
 
   inline css::computed::BorderCollapse ComputedStyleProperties::BorderCollapse() const noexcept
@@ -295,27 +295,27 @@ namespace krys::web::css
 
   inline css::computed::Contain ComputedStyleProperties::Contain() const noexcept
   {
-    return css::computed::Contain::FromRaw(_nonInheritedData->RareData->Contain);
+    return _nonInheritedData->RareData->Contain.Contain;
   }
 
   inline const css::computed::ContainerName &ComputedStyleProperties::ContainerNames() const noexcept
   {
-    return _nonInheritedData->RareData->ContainerNames;
+    return _nonInheritedData->RareData->Contain.ContainerNames;
   }
 
   inline css::computed::ContainerType ComputedStyleProperties::ContainerType() const noexcept
   {
-    return static_cast<css::computed::ContainerType>(_nonInheritedData->RareData->ContainerType);
+    return _nonInheritedData->RareData->Contain.ContainerType;
   }
 
   inline const css::computed::Content &ComputedStyleProperties::Content() const noexcept
   {
-    return _nonInheritedData->MiscData->Content;
+    return _nonInheritedData->RareData->Content.Content;
   }
 
   inline css::computed::ContentVisibility ComputedStyleProperties::ContentVisibility() const noexcept
   {
-    return static_cast<css::computed::ContentVisibility>(_nonInheritedData->RareData->ContentVisibility);
+    return _nonInheritedData->RareData->Contain.ContentVisibility;
   }
 
   inline css::computed::OverflowContinue ComputedStyleProperties::OverflowContinue() const noexcept
@@ -345,7 +345,7 @@ namespace krys::web::css
 
   inline const css::computed::DynamicRangeLimit &ComputedStyleProperties::DynamicRangeLimit() const noexcept
   {
-    return _rareInheritedData->DynamicRangeLimit;
+    return _rareInheritedData->ColorHDR.DynamicRangeLimit;
   }
 
   inline css::computed::EmptyCells ComputedStyleProperties::EmptyCells() const noexcept
@@ -355,7 +355,7 @@ namespace krys::web::css
 
   inline css::computed::FieldSizing ComputedStyleProperties::FieldSizing() const noexcept
   {
-    return static_cast<css::computed::FieldSizing>(_nonInheritedData->RareData->FieldSizing);
+    return _nonInheritedData->RareData->Forms.FieldSizing;
   }
 
   inline const css::computed::SVGPaint &ComputedStyleProperties::Fill() const noexcept
@@ -515,12 +515,12 @@ namespace krys::web::css
 
   inline css::computed::InputSecurity ComputedStyleProperties::InputSecurity() const noexcept
   {
-    return static_cast<css::computed::InputSecurity>(_nonInheritedData->RareData->InputSecurity);
+    return _nonInheritedData->RareData->Forms.InputSecurity;
   }
 
   inline css::computed::Isolation ComputedStyleProperties::Isolation() const noexcept
   {
-    return static_cast<css::computed::Isolation>(_nonInheritedData->RareData->Isolation);
+    return _nonInheritedData->RareData->Compositing.Isolation;
   }
 
   inline css::computed::JustifyContent ComputedStyleProperties::JustifyContent() const noexcept
@@ -625,12 +625,12 @@ namespace krys::web::css
 
   inline css::computed::MathShift ComputedStyleProperties::MathShift() const noexcept
   {
-    return static_cast<css::computed::MathShift>(_rareInheritedData->MathShift);
+    return _rareInheritedData->MathML.MathShift;
   }
 
   inline css::computed::MathStyle ComputedStyleProperties::MathStyle() const noexcept
   {
-    return static_cast<css::computed::MathStyle>(_rareInheritedData->MathStyle);
+    return _rareInheritedData->MathML.MathStyle;
   }
 
   inline css::computed::MaxLines ComputedStyleProperties::MaxLines() const noexcept
@@ -640,7 +640,7 @@ namespace krys::web::css
 
   inline krys::BlendMode ComputedStyleProperties::BlendMode() const noexcept
   {
-    return static_cast<krys::BlendMode>(_nonInheritedData->RareData->EffectiveBlendMode);
+    return _nonInheritedData->RareData->Compositing.EffectiveBlendMode;
   }
 
   inline css::computed::ObjectFit ComputedStyleProperties::ObjectFit() const noexcept
@@ -655,27 +655,27 @@ namespace krys::web::css
 
   inline const css::computed::OffsetAnchor &ComputedStyleProperties::OffsetAnchor() const noexcept
   {
-    return _nonInheritedData->RareData->OffsetAnchor;
+    return _nonInheritedData->RareData->Motion.OffsetAnchor;
   }
 
   inline const css::computed::OffsetDistance &ComputedStyleProperties::OffsetDistance() const noexcept
   {
-    return _nonInheritedData->RareData->OffsetDistance;
+    return _nonInheritedData->RareData->Motion.OffsetDistance;
   }
 
   inline const css::computed::OffsetPath &ComputedStyleProperties::OffsetPath() const noexcept
   {
-    return _nonInheritedData->RareData->OffsetPath;
+    return _nonInheritedData->RareData->Motion.OffsetPath;
   }
 
   inline const css::computed::OffsetPosition &ComputedStyleProperties::OffsetPosition() const noexcept
   {
-    return _nonInheritedData->RareData->OffsetPosition;
+    return _nonInheritedData->RareData->Motion.OffsetPosition;
   }
 
   inline const css::computed::OffsetRotate &ComputedStyleProperties::OffsetRotate() const noexcept
   {
-    return _nonInheritedData->RareData->OffsetRotate;
+    return _nonInheritedData->RareData->Motion.OffsetRotate;
   }
 
   inline css::computed::Opacity ComputedStyleProperties::Opacity() const noexcept
@@ -771,12 +771,12 @@ namespace krys::web::css
 
   inline css::computed::PrintColorAdjust ComputedStyleProperties::PrintColorAdjust() const noexcept
   {
-    return static_cast<css::computed::PrintColorAdjust>(_inheritedFlags.PrintColorAdjust);
+    return _rareInheritedData->ColorAdjust.PrintColorAdjust;
   }
 
   inline const css::computed::Quotes &ComputedStyleProperties::Quotes() const noexcept
   {
-    return _rareInheritedData->Quotes;
+    return _rareInheritedData->Content.Quotes;
   }
 
   inline const css::computed::SVGRadius &ComputedStyleProperties::R() const noexcept
@@ -801,12 +801,12 @@ namespace krys::web::css
 
   inline css::computed::RubyAlign ComputedStyleProperties::RubyAlign() const noexcept
   {
-    return static_cast<css::computed::RubyAlign>(_rareInheritedData->RubyAlign);
+    return _rareInheritedData->Ruby.RubyAlign;
   }
 
   inline css::computed::RubyOverhang ComputedStyleProperties::RubyOverhang() const noexcept
   {
-    return static_cast<css::computed::RubyOverhang>(_rareInheritedData->RubyOverhang);
+    return _rareInheritedData->Ruby.RubyOverhang;
   }
 
   inline const css::computed::SVGRadiusComponent &ComputedStyleProperties::Rx() const noexcept
@@ -858,7 +858,7 @@ namespace krys::web::css
 
   inline const css::computed::ScrollbarColor &ComputedStyleProperties::ScrollbarColor() const noexcept
   {
-    return _rareInheritedData->ScrollbarColor;
+    return _rareInheritedData->Scrollbars.ScrollbarColor;
   }
 
   inline const css::computed::ScrollbarGutter &ComputedStyleProperties::ScrollbarGutter() const noexcept
@@ -868,22 +868,22 @@ namespace krys::web::css
 
   inline css::computed::ScrollbarWidth ComputedStyleProperties::ScrollbarWidth() const noexcept
   {
-    return static_cast<css::computed::ScrollbarWidth>(_nonInheritedData->RareData->ScrollbarWidth);
+    return _nonInheritedData->RareData->Scrollbars.ScrollbarWidth;
   }
 
   inline css::computed::ShapeImageThreshold ComputedStyleProperties::ShapeImageThreshold() const noexcept
   {
-    return _nonInheritedData->RareData->ShapeImageThreshold;
+    return _nonInheritedData->RareData->Shapes.ShapeImageThreshold;
   }
 
   inline const css::computed::ShapeMargin &ComputedStyleProperties::ShapeMargin() const noexcept
   {
-    return _nonInheritedData->RareData->ShapeMargin;
+    return _nonInheritedData->RareData->Shapes.ShapeMargin;
   }
 
   inline const css::computed::ShapeOutside &ComputedStyleProperties::ShapeOutside() const noexcept
   {
-    return _nonInheritedData->RareData->ShapeOutside;
+    return _nonInheritedData->RareData->Shapes.ShapeOutside;
   }
 
   inline css::computed::ShapeRendering ComputedStyleProperties::ShapeRendering() const noexcept
@@ -893,7 +893,7 @@ namespace krys::web::css
 
   inline css::computed::SpeakAs ComputedStyleProperties::SpeakAs() const noexcept
   {
-    return css::computed::SpeakAs::FromRaw(_rareInheritedData->SpeakAs);
+    return _rareInheritedData->Speech.SpeakAs;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::StopColor() const noexcept
@@ -1181,7 +1181,7 @@ namespace krys::web::css
 
   inline const css::computed::WillChange &ComputedStyleProperties::WillChange() const noexcept
   {
-    return _nonInheritedData->RareData->WillChange;
+    return _nonInheritedData->RareData->WillChange.WillChange;
   }
 
   inline css::computed::WordBreak ComputedStyleProperties::WordBreak() const noexcept

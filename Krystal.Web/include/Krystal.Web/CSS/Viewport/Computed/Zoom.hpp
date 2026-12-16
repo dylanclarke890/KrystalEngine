@@ -24,7 +24,9 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web::css::computed
 {
@@ -73,6 +75,12 @@ namespace krys::web::css::computed
       return Value == other;
     }
   };
+
+  KRYS_NODISCARD constexpr Zoom InitialZoom() noexcept
+  {
+    using namespace css::literals;
+    return 1_css_number;
+  }
 }
 
 namespace krys::web::css::traits

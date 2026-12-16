@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
@@ -357,6 +358,11 @@ namespace krys::web::css::computed
       return _data.get() == other._data.get() || (_data && other._data && *_data == *other._data);
     }
   };
+
+  KRYS_NODISCARD inline WillChange InitialWillChange() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

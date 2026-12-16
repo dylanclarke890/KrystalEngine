@@ -2,7 +2,6 @@
 
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/CSS/ColorAdjust/Computed/PrintColorAdjust.hpp"
 #include "Krystal.Web/CSS/Display/Computed/Visibility.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStylePosition.hpp"
 #include "Krystal.Web/CSS/Tables/Computed/BorderCollapse.hpp"
@@ -28,7 +27,6 @@ namespace krys::web::css::computed
     uint8 EmptyCells : EnumBitWidth<css::computed::EmptyCells>;
     uint8 ListStylePosition : EnumBitWidth<css::computed::ListStylePosition>;
     uint8 PointerEvents : EnumBitWidth<css::computed::PointerEvents>;
-    uint8 PrintColorAdjust : EnumBitWidth<css::computed::PrintColorAdjust>;
     uint8 TextAlign : EnumBitWidth<css::computed::TextAlign>;
     css::computed::TextTransform::RawType TextTransform;
     uint8 TextWrapMode : EnumBitWidth<css::computed::TextWrapMode>;

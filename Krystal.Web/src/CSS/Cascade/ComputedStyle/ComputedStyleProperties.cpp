@@ -42,7 +42,6 @@ namespace krys::web::css
            && _inheritedFlags.EmptyCells == other._inheritedFlags.EmptyCells
            && _inheritedFlags.ListStylePosition == other._inheritedFlags.ListStylePosition
            && _inheritedFlags.PointerEvents == other._inheritedFlags.PointerEvents
-           && _inheritedFlags.PrintColorAdjust == other._inheritedFlags.PrintColorAdjust
            && _inheritedFlags.TextAlign == other._inheritedFlags.TextAlign
            && _inheritedFlags.TextTransform == other._inheritedFlags.TextTransform
            && _inheritedFlags.TextWrapMode == other._inheritedFlags.TextWrapMode

@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -49,5 +50,10 @@ namespace krys::web::css::computed
       {FieldSizing::Fixed, KeywordId::Fixed},
       {FieldSizing::Content, KeywordId::Content},
     });
+  }
+
+  KRYS_NODISCARD constexpr FieldSizing InitialFieldSizing() noexcept
+  {
+    return FieldSizing::Fixed;
   }
 }
