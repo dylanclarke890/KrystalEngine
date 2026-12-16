@@ -603,11 +603,6 @@ namespace krys::web::css::computed
     return css::computed::ColumnFill::Balance;
   }
 
-  KRYS_NODISCARD inline css::computed::GapGutter InitialColumnGap() noexcept
-  {
-    return css::keywords::Normal {};
-  }
-
   KRYS_NODISCARD inline css::computed::Color InitialColumnRuleColor() noexcept
   {
     return css::keywords::Currentcolor {};
@@ -1146,11 +1141,6 @@ namespace krys::web::css::computed
   KRYS_NODISCARD inline css::computed::Rotate InitialRotate() noexcept
   {
     return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD inline css::computed::GapGutter InitialRowGap() noexcept
-  {
-    return css::keywords::Normal {};
   }
 
   KRYS_NODISCARD constexpr css::computed::RubyAlign InitialRubyAlign() noexcept

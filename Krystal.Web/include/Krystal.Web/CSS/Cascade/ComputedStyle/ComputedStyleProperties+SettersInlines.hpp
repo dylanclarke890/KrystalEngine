@@ -419,9 +419,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetColumnGap(css::computed::GapGutter value) noexcept
   {
-    if (value != _nonInheritedData->RareData->ColumnGap)
+    if (value != _nonInheritedData->RareData->Gaps.ColumnGap)
     {
-      _nonInheritedData.Access().RareData.Access().ColumnGap = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().Gaps.ColumnGap = krys::move(value);
     }
   }
 
@@ -1282,9 +1282,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetRowGap(css::computed::GapGutter value) noexcept
   {
-    if (value != _nonInheritedData->RareData->RowGap)
+    if (value != _nonInheritedData->RareData->Gaps.RowGap)
     {
-      _nonInheritedData.Access().RareData.Access().RowGap = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().Gaps.RowGap = krys::move(value);
     }
   }
 

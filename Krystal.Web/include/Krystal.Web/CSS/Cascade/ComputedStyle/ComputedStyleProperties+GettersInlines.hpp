@@ -270,7 +270,7 @@ namespace krys::web::css
 
   inline const css::computed::GapGutter &ComputedStyleProperties::ColumnGap() const noexcept
   {
-    return _nonInheritedData->RareData->ColumnGap;
+    return _nonInheritedData->RareData->Gaps.ColumnGap;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::ColumnRuleColor() const noexcept
@@ -796,7 +796,7 @@ namespace krys::web::css
 
   inline const css::computed::GapGutter &ComputedStyleProperties::RowGap() const noexcept
   {
-    return _nonInheritedData->RareData->RowGap;
+    return _nonInheritedData->RareData->Gaps.RowGap;
   }
 
   inline css::computed::RubyAlign ComputedStyleProperties::RubyAlign() const noexcept

@@ -287,7 +287,7 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.ColumnGap != b.ColumnGap || a.RowGap != b.RowGap)
+    if (a.Gaps != b.Gaps)
     {
       return true;
     }

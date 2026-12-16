@@ -29,7 +29,7 @@
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/CSS/Forms/Computed/FieldSizing.hpp"
 #include "Krystal.Web/CSS/Forms/Computed/InputSecurity.hpp"
-#include "Krystal.Web/CSS/Gaps/Computed/GapGutter.hpp"
+#include "Krystal.Web/CSS/Gaps/Computed/GapsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/FitTolerance.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/InitialLetter.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/TextBoxTrim.hpp"
@@ -100,7 +100,7 @@ namespace krys::web::css::computed
     uint8 BreakInside : EnumBitWidth<css::computed::BreakInside>;
     css::computed::Clip Clip;
     css::computed::ClipPath ClipPath;
-    css::computed::GapGutter ColumnGap;
+    GapsNonInheritedData Gaps;
     css::computed::Contain::RawType Contain;
     css::computed::ContainerName ContainerNames;
     uint8 ContainerType : EnumBitWidth<css::computed::ContainerType>;
@@ -129,7 +129,6 @@ namespace krys::web::css::computed
     uint8 PositionTryOrder : EnumBitWidth<css::computed::PositionTryOrder>;
     css::computed::PositionVisibility::RawType PositionVisibility;
     css::computed::Rotate Rotate;
-    css::computed::GapGutter RowGap;
     css::computed::Scale Scale;
     uint8 ScrollBehavior : EnumBitWidth<css::computed::ScrollBehavior>;
     css::computed::ScrollSnapAlign ScrollSnapAlign;

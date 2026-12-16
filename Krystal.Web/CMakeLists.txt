@@ -457,6 +457,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Fonts/Specified/Types/FontObliqueWithAngle.hpp
   include/Krystal.Web/CSS/Fonts/Specified/Types/FontWeightNumber.hpp
   include/Krystal.Web/CSS/Gaps/Computed/GapGutter.hpp
+  include/Krystal.Web/CSS/Gaps/Computed/GapsNonInheritedData.hpp
   include/Krystal.Web/CSS/Gaps/Specified/GapGutter.hpp
   include/Krystal.Web/CSS/Grid/Generic/GridNamedAreaMap.hpp
   include/Krystal.Web/CSS/Images/Generic/Gradient.hpp

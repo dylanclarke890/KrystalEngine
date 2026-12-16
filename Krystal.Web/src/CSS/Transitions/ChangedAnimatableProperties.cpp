@@ -669,7 +669,7 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::ClipPath);
       }
-      if (a.ColumnGap != b.ColumnGap)
+      if (a.Gaps.ColumnGap != b.Gaps.ColumnGap)
       {
         changingProperties.Set(css::PropertyId::ColumnGap);
       }
@@ -777,7 +777,7 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::Rotate);
       }
-      if (a.RowGap != b.RowGap)
+      if (a.Gaps.RowGap != b.Gaps.RowGap)
       {
         changingProperties.Set(css::PropertyId::RowGap);
       }

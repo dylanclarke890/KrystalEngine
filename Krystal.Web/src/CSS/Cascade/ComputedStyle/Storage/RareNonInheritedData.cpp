@@ -15,8 +15,7 @@ namespace krys::web::css::computed
         BreakAfter(ToUnderlying(css::computed::InitialBreakAfter())),
         BreakBefore(ToUnderlying(css::computed::InitialBreakBefore())),
         BreakInside(ToUnderlying(css::computed::InitialBreakInside())), Clip(css::computed::InitialClip()),
-        ClipPath(css::computed::InitialClipPath()), ColumnGap(css::computed::InitialColumnGap()),
-        Contain(css::computed::InitialContain().ToRaw()),
+        ClipPath(css::computed::InitialClipPath()), Contain(css::computed::InitialContain().ToRaw()),
         ContainerNames(css::computed::InitialContainerNames()),
         ContainerType(ToUnderlying(css::computed::InitialContainerType())),
         ContentVisibility(ToUnderlying(css::computed::InitialContentVisibility())),
@@ -42,8 +41,7 @@ namespace krys::web::css::computed
         PositionTryFallbacks(css::computed::InitialPositionTryFallbacks()),
         PositionTryOrder(ToUnderlying(css::computed::InitialPositionTryOrder())),
         PositionVisibility(css::computed::InitialPositionVisibility().ToRaw()),
-        Rotate(css::computed::InitialRotate()), RowGap(css::computed::InitialRowGap()),
-        Scale(css::computed::InitialScale()),
+        Rotate(css::computed::InitialRotate()), Scale(css::computed::InitialScale()),
         ScrollBehavior(ToUnderlying(css::computed::InitialScrollBehavior())),
         ScrollSnapAlign(css::computed::InitialScrollSnapAlign()),
         ScrollSnapStop(ToUnderlying(css::computed::InitialScrollSnapStop())),
@@ -88,11 +86,10 @@ namespace krys::web::css::computed
         BackfaceVisibility(other.BackfaceVisibility), BlockStepAlign(other.BlockStepAlign),
         BlockStepInsert(other.BlockStepInsert), BlockStepRound(other.BlockStepRound),
         BlockStepSize(other.BlockStepSize), BreakAfter(other.BreakAfter), BreakBefore(other.BreakBefore),
-        BreakInside(other.BreakInside), Clip(other.Clip), ClipPath(other.ClipPath),
-        ColumnGap(other.ColumnGap), Contain(other.Contain), ContainerNames(other.ContainerNames),
-        ContainerType(other.ContainerType), ContentVisibility(other.ContentVisibility),
-        OverflowContinue(other.OverflowContinue), FieldSizing(other.FieldSizing),
-        FitTolerance(other.FitTolerance), InitialLetter(other.InitialLetter),
+        BreakInside(other.BreakInside), Clip(other.Clip), ClipPath(other.ClipPath), Gaps(other.Gaps),
+        Contain(other.Contain), ContainerNames(other.ContainerNames), ContainerType(other.ContainerType),
+        ContentVisibility(other.ContentVisibility), OverflowContinue(other.OverflowContinue),
+        FieldSizing(other.FieldSizing), FitTolerance(other.FitTolerance), InitialLetter(other.InitialLetter),
         InputSecurity(other.InputSecurity), Isolation(other.Isolation), MarginTrim(other.MarginTrim),
         MaxLines(other.MaxLines), EffectiveBlendMode(other.EffectiveBlendMode),
         OffsetAnchor(other.OffsetAnchor), OffsetDistance(other.OffsetDistance), OffsetPath(other.OffsetPath),
@@ -101,7 +98,7 @@ namespace krys::web::css::computed
         PerspectiveOrigin(other.PerspectiveOrigin), PositionAnchor(other.PositionAnchor),
         PositionArea(other.PositionArea), PositionTryFallbacks(other.PositionTryFallbacks),
         PositionTryOrder(other.PositionTryOrder), PositionVisibility(other.PositionVisibility),
-        Rotate(other.Rotate), RowGap(other.RowGap), Scale(other.Scale), ScrollBehavior(other.ScrollBehavior),
+        Rotate(other.Rotate), Scale(other.Scale), ScrollBehavior(other.ScrollBehavior),
         ScrollSnapAlign(other.ScrollSnapAlign), ScrollSnapStop(other.ScrollSnapStop),
         ScrollSnapType(other.ScrollSnapType), ScrollTimelineAxes(other.ScrollTimelineAxes),
         ScrollTimelineNames(other.ScrollTimelineNames), ScrollbarGutter(other.ScrollbarGutter),
@@ -148,7 +145,7 @@ namespace krys::web::css::computed
            && BlockStepInsert == other.BlockStepInsert && BlockStepRound == other.BlockStepRound
            && BlockStepSize == other.BlockStepSize && BreakAfter == other.BreakAfter
            && BreakBefore == other.BreakBefore && BreakInside == other.BreakInside && Clip == other.Clip
-           && ClipPath == other.ClipPath && ColumnGap == other.ColumnGap && Contain == other.Contain
+           && ClipPath == other.ClipPath && Gaps == other.Gaps && Contain == other.Contain
            && ContainerNames == other.ContainerNames && ContainerType == other.ContainerType
            && ContentVisibility == other.ContentVisibility && OverflowContinue == other.OverflowContinue
            && FieldSizing == other.FieldSizing && FitTolerance == other.FitTolerance
@@ -161,10 +158,10 @@ namespace krys::web::css::computed
            && Perspective == other.Perspective && PerspectiveOrigin == other.PerspectiveOrigin
            && PositionAnchor == other.PositionAnchor && PositionArea == other.PositionArea
            && PositionTryFallbacks == other.PositionTryFallbacks && PositionTryOrder == other.PositionTryOrder
-           && PositionVisibility == other.PositionVisibility && Rotate == other.Rotate
-           && RowGap == other.RowGap && Scale == other.Scale && ScrollBehavior == other.ScrollBehavior
-           && ScrollSnapAlign == other.ScrollSnapAlign && ScrollSnapStop == other.ScrollSnapStop
-           && ScrollSnapType == other.ScrollSnapType && ScrollTimelineAxes == other.ScrollTimelineAxes
+           && PositionVisibility == other.PositionVisibility && Rotate == other.Rotate && Scale == other.Scale
+           && ScrollBehavior == other.ScrollBehavior && ScrollSnapAlign == other.ScrollSnapAlign
+           && ScrollSnapStop == other.ScrollSnapStop && ScrollSnapType == other.ScrollSnapType
+           && ScrollTimelineAxes == other.ScrollTimelineAxes
            && ScrollTimelineNames == other.ScrollTimelineNames && ScrollbarGutter == other.ScrollbarGutter
            && ScrollbarWidth == other.ScrollbarWidth && ShapeImageThreshold == other.ShapeImageThreshold
            && ShapeMargin == other.ShapeMargin && ShapeOutside == other.ShapeOutside
