@@ -74,7 +74,7 @@ namespace krys::web::css
     {
       return false;
     }
-    _inheritedFlags.WritingMode.SetTextDirection(bidiDirection);
+    _rareInheritedData.Access().WritingModes.WritingMode.SetTextDirection(bidiDirection);
     return true;
   }
 
@@ -84,7 +84,7 @@ namespace krys::web::css
     {
       return false;
     }
-    _inheritedFlags.WritingMode.SetTextOrientation(textOrientation);
+    _rareInheritedData.Access().WritingModes.WritingMode.SetTextOrientation(textOrientation);
     return true;
   }
 
@@ -94,7 +94,7 @@ namespace krys::web::css
     {
       return false;
     }
-    _inheritedFlags.WritingMode.SetWritingMode(mode);
+    _rareInheritedData.Access().WritingModes.WritingMode.SetWritingMode(mode);
     return true;
   }
 

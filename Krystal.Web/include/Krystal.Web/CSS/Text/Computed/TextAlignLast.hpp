@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Text/Specified/TextAlignLast.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
@@ -65,6 +66,11 @@ namespace krys::web::css::computed
       {TextAlignLast::Center, KeywordId::Center},
       {TextAlignLast::Justify, KeywordId::Justify},
     });
+  }
+
+  KRYS_NODISCARD constexpr TextAlignLast InitialTextAlignLast() noexcept
+  {
+    return TextAlignLast::Auto;
   }
 }
 

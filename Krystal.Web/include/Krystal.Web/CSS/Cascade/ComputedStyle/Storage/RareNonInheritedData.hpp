@@ -12,7 +12,6 @@
 #include "Krystal.Web/CSS/Break/Computed/BreakNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackdropFilterData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MaskBorderData.hpp"
-#include "Krystal.Web/CSS/Color/Computed/Color.hpp"
 #include "Krystal.Web/CSS/Compositing/Computed/CompositingNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Contain/Computed/ContainNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Content/Computed/ContentNonInheritedData.hpp"
@@ -25,7 +24,7 @@
 #include "Krystal.Web/CSS/Gaps/Computed/GapsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/InlineNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Lists/Computed/Counters.hpp"
+#include "Krystal.Web/CSS/Lists/Computed/ListsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/Clip.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/CSS/Motion/Computed/MotionNonInheritedData.hpp"
@@ -46,9 +45,8 @@
 #include "Krystal.Web/CSS/Shapes/Computed/ShapesNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Sizing/Computed/SizingNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Tables/Computed/TablesNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Text/Computed/TextGroupAlign.hpp"
-#include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationStyle.hpp"
-#include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationThickness.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TextNonInheritedData.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/BackfaceVisibility.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/Perspective.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/PerspectiveOrigin.hpp"
@@ -59,6 +57,7 @@
 #include "Krystal.Web/CSS/Variables/Computed/CustomPropertyMap.hpp"
 #include "Krystal.Web/CSS/Viewport/Computed/ViewportNonInheritedData.hpp"
 #include "Krystal.Web/CSS/WillChange/Computed/WillChangeNonInheritedData.hpp"
+#include "Krystal.Web/CSS/WritingModes/Computed/WritingModesNonInheritedData.hpp"
 
 namespace krys::web::css::computed
 {
@@ -68,6 +67,10 @@ namespace krys::web::css::computed
   public:
     uint8 BackfaceVisibility : EnumBitWidth<css::computed::BackfaceVisibility>;
     BreakNonInheritedData Break;
+    WritingModesNonInheritedData WritingModes;
+    ListsNonInheritedData Lists;
+    TextDecorationNonInheritedData TextDecoration;
+    TextNonInheritedData Text;
     used::AnchorPositionNonInheritedData UsedAnchorPosition;
     used::CSS2NonInheritedData UsedCSS2;
     TablesNonInheritedData Tables;
@@ -104,10 +107,6 @@ namespace krys::web::css::computed
     css::computed::Scale Scale;
     css::computed::ProgressTimelineAxes ScrollTimelineAxes;
     css::computed::ProgressTimelineNames ScrollTimelineNames;
-    css::computed::Color TextDecorationColor;
-    uint8 TextDecorationStyle : EnumBitWidth<css::computed::TextDecorationStyle>;
-    css::computed::TextDecorationThickness TextDecorationThickness;
-    uint8 TextGroupAlign : EnumBitWidth<css::computed::TextGroupAlign>;
     css::computed::NameScope TimelineScope;
     css::computed::TouchAction TouchAction;
     uint8 TransformStyle3D : EnumBitWidth<css::computed::TransformStyle>;
@@ -116,7 +115,6 @@ namespace krys::web::css::computed
     css::computed::ViewTimelineInset ViewTimelineInsets;
     css::computed::ProgressTimelineNames ViewTimelineNames;
     DataRef<BackdropFilterData> BackdropFilter;
-    css::computed::Counters Counters;
     DataRef<MaskBorderData> MaskBorder;
 
     // Not properties.

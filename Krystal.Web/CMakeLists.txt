@@ -698,7 +698,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BorderImageData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FillData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FilterData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FontData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedFlags.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedResourceData.hpp
@@ -928,6 +927,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Flexbox/Computed/FlexboxNonInheritedData.hpp
   include/Krystal.Web/CSS/Flexbox/FlexboxParsing.hpp
   include/Krystal.Web/CSS/Flexbox/Specified/FlexBasis.hpp
+  include/Krystal.Web/CSS/Fonts/Computed/FontData.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontDisplay.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontFamily.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontFamilyName.hpp
@@ -943,6 +943,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Fonts/Computed/FontVariationSettings.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontWeight.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontWidth.hpp
+  include/Krystal.Web/CSS/Fonts/Computed/FontsInheritedData.hpp
   include/Krystal.Web/CSS/Fonts/CSSFontFaceDescriptors.hpp
   include/Krystal.Web/CSS/Fonts/CSSFontFaceRule.hpp
   include/Krystal.Web/CSS/Fonts/CSSFontFeatureValuesRule.hpp
@@ -1065,6 +1066,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Images/Specified/Types/RadialGradient.hpp
   include/Krystal.Web/CSS/Inline/Computed/AlignmentBaseline.hpp
   include/Krystal.Web/CSS/Inline/Computed/DominantBaseline.hpp
+  include/Krystal.Web/CSS/Inline/Computed/InlineInheritedData.hpp
   include/Krystal.Web/CSS/Inline/Computed/InlineNonInheritedData.hpp
   include/Krystal.Web/CSS/Inline/Computed/LineFitEdge.hpp
   include/Krystal.Web/CSS/Inline/Computed/LineHeight.hpp
@@ -1081,6 +1083,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Lists/Computed/Counters.hpp
   include/Krystal.Web/CSS/Lists/Computed/ListStylePosition.hpp
   include/Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp
+  include/Krystal.Web/CSS/Lists/Computed/ListsInheritedData.hpp
+  include/Krystal.Web/CSS/Lists/Computed/ListsNonInheritedData.hpp
   include/Krystal.Web/CSS/Lists/ListsParsing.hpp
   include/Krystal.Web/CSS/Lists/Specified/CounterIncrement.hpp
   include/Krystal.Web/CSS/Lists/Specified/CounterReset.hpp
@@ -1187,6 +1191,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Overflow/Computed/ScrollbarGutter.hpp
   include/Krystal.Web/CSS/Overflow/Computed/ScrollBehavior.hpp
   include/Krystal.Web/CSS/Overflow/Computed/TextOverflow.hpp
+  include/Krystal.Web/CSS/TextDecoration/Used/TextDecorationInheritedData.hpp
   include/Krystal.Web/CSS/Overscroll/Computed/OverscrollNonInheritedData.hpp
   include/Krystal.Web/CSS/Overflow/OverflowParsing.hpp
   include/Krystal.Web/CSS/Overflow/Specified/BlockEllipsis.hpp
@@ -1477,7 +1482,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Text/Computed/TextAutospace.hpp
   include/Krystal.Web/CSS/Text/Computed/TextGroupAlign.hpp
   include/Krystal.Web/CSS/Text/Computed/TextIndent.hpp
+  include/Krystal.Web/CSS/Text/Computed/TextInheritedData.hpp
   include/Krystal.Web/CSS/Text/Computed/TextJustify.hpp
+  include/Krystal.Web/CSS/Text/Computed/TextNonInheritedData.hpp
   include/Krystal.Web/CSS/Text/Computed/TextQueries.hpp
   include/Krystal.Web/CSS/Text/Computed/TextSecurity.hpp
   include/Krystal.Web/CSS/Text/Computed/TextSpacingTrim.hpp
@@ -1520,7 +1527,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Text/Specified/WordSpacing.hpp
   include/Krystal.Web/CSS/Text/TextParsing.hpp
   include/Krystal.Web/CSS/Text/Used/HyphenateCharacter.hpp
+  include/Krystal.Web/CSS/TextDecoration/Computed/TextDecorationInheritedData.hpp
   include/Krystal.Web/CSS/TextDecoration/Computed/TextDecorationLine.hpp
+  include/Krystal.Web/CSS/TextDecoration/Computed/TextDecorationNonInheritedData.hpp
   include/Krystal.Web/CSS/TextDecoration/Computed/TextDecorationSkipInk.hpp
   include/Krystal.Web/CSS/TextDecoration/Computed/TextDecorationStyle.hpp
   include/Krystal.Web/CSS/TextDecoration/Computed/TextDecorationThickness.hpp
@@ -1844,6 +1853,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Viewport/ZoomPrimitives.hpp
   include/Krystal.Web/CSS/WritingModes/Computed/TextCombineUpright.hpp
   include/Krystal.Web/CSS/WritingModes/Computed/UnicodeBidi.hpp
+  include/Krystal.Web/CSS/WritingModes/Computed/WritingModesInheritedData.hpp
+  include/Krystal.Web/CSS/WritingModes/Computed/WritingModesNonInheritedData.hpp
   include/Krystal.Web/CSS/WritingModes/Specified/Direction.hpp
   include/Krystal.Web/CSS/WritingModes/Specified/TextCombineUpright.hpp
   include/Krystal.Web/CSS/WritingModes/Specified/TextOrientation.hpp
@@ -2021,7 +2032,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Cascade/ComputedStyle/Storage/BorderImageData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/FillData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/FilterData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/FontData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/InheritedData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/InheritedFlags.cpp
   src/CSS/Cascade/ComputedStyle/Storage/InheritedResourceData.cpp
@@ -2151,6 +2161,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/FilterEffects/FilterEffectsParsing.cpp
   src/CSS/Flexbox/Computed/FlexBasis.cpp
   src/CSS/Flexbox/FlexboxParsing.cpp
+  src/CSS/Fonts/Computed/FontData.cpp
   src/CSS/Fonts/Computed/FontFamily.cpp
   src/CSS/Fonts/Computed/FontFamilyName.cpp
   src/CSS/Fonts/Computed/FontFeatureSettings.cpp

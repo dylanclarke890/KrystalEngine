@@ -33,6 +33,7 @@
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
 #include "Krystal.Web/CSS/Animations/StyleOriginatedAnimation.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/CSSOM/MutableStyleProperties.hpp"

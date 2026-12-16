@@ -104,8 +104,7 @@ namespace krys::web::css
 
     auto textDecorationsDiffer = [&]
     {
-      if (a.GetInheritedFlags().TextDecorationLineInEffect
-          != b.GetInheritedFlags().TextDecorationLineInEffect)
+      if (a.TextDecorationLineInEffect() != b.TextDecorationLineInEffect())
       {
         return true;
       }
@@ -113,10 +112,10 @@ namespace krys::web::css
       if (&a.NonInheritedData() != &b.NonInheritedData()
           && a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
       {
-        if (a.NonInheritedData().RareData->TextDecorationStyle
-              != b.NonInheritedData().RareData->TextDecorationStyle
-            || a.NonInheritedData().RareData->TextDecorationThickness
-                 != b.NonInheritedData().RareData->TextDecorationThickness)
+        if (a.NonInheritedData().RareData->TextDecoration.TextDecorationStyle
+              != b.NonInheritedData().RareData->TextDecoration.TextDecorationStyle
+            || a.NonInheritedData().RareData->TextDecoration.TextDecorationThickness
+                 != b.NonInheritedData().RareData->TextDecoration.TextDecorationThickness)
         {
           return true;
         }
@@ -124,8 +123,10 @@ namespace krys::web::css
 
       if (&a.RareInheritedData() != &b.RareInheritedData())
       {
-        if (a.RareInheritedData().TextUnderlineOffset != b.RareInheritedData().TextUnderlineOffset
-            || a.RareInheritedData().TextUnderlinePosition != b.RareInheritedData().TextUnderlinePosition)
+        if (a.RareInheritedData().TextDecoration.TextUnderlineOffset
+              != b.RareInheritedData().TextDecoration.TextUnderlineOffset
+            || a.RareInheritedData().TextDecoration.TextUnderlinePosition
+                 != b.RareInheritedData().TextDecoration.TextUnderlinePosition)
         {
           return true;
         }
@@ -140,7 +141,7 @@ namespace krys::web::css
     }
 
     if (&a.RareInheritedData() != &b.RareInheritedData()
-        && a.RareInheritedData().TextShadow != b.RareInheritedData().TextShadow)
+        && a.RareInheritedData().TextDecoration.TextShadow != b.RareInheritedData().TextDecoration.TextShadow)
     {
       return true;
     }
@@ -172,15 +173,7 @@ namespace krys::web::css
     }
 
     // All text related properties influence layout.
-    if (a.InheritedFlags.TextAnchor != b.InheritedFlags.TextAnchor
-        || a.NonInheritedFlags.AlignmentBaseline != b.NonInheritedFlags.AlignmentBaseline
-        || a.NonInheritedFlags.DominantBaseline != b.NonInheritedFlags.DominantBaseline)
-    {
-      return true;
-    }
-
-    // Text related properties influence layout.
-    if (a.MiscData->BaselineShift != b.MiscData->BaselineShift)
+    if (a.InheritedFlags.TextAnchor != b.InheritedFlags.TextAnchor)
     {
       return true;
     }
@@ -262,7 +255,7 @@ namespace krys::web::css
   {
     krys_debug_assert(&a != &b);
 
-    if (a.Inline.InitialLetter != b.Inline.InitialLetter || a.Display.Order != b.Display.Order
+    if (a.Inline != b.Inline || a.WritingModes != b.WritingModes || a.Display.Order != b.Display.Order
         || a.Sizing.AspectRatio != b.Sizing.AspectRatio || a.Overflow.TextOverflow != b.Overflow.TextOverflow)
     {
       return true;
@@ -280,7 +273,7 @@ namespace krys::web::css
 
     // If the counter directives change, trigger a relayout to re-calculate counter values and rebuild the
     // counter node tree.
-    if (a.Counters != b.Counters)
+    if (a.Lists.Counters != b.Lists.Counters)
     {
       return true;
     }
@@ -380,11 +373,6 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.Inline.TextBoxTrim != b.Inline.TextBoxTrim)
-    {
-      return true;
-    }
-
     if (a.Overflow.MaxLines != b.Overflow.MaxLines)
     {
       return true;
@@ -415,19 +403,14 @@ namespace krys::web::css
   {
     krys_debug_assert(&a != &b);
 
-    if (a.TextIndent != b.TextIndent || a.TextAlignLast != b.TextAlignLast || a.TextJustify != b.TextJustify
-        || a.TextBoxEdge != b.TextBoxEdge || a.LineFitEdge != b.LineFitEdge
-        || a.UsedViewport.Zoom != b.UsedViewport.Zoom || a.WordBreak != b.WordBreak
-        || a.OverflowWrap != b.OverflowWrap || a.LineBreak != b.LineBreak || a.TextSecurity != b.TextSecurity
-        || a.Hyphens != b.Hyphens || a.HyphenateLimitChars != b.HyphenateLimitChars
-        || a.HyphenateCharacter != b.HyphenateCharacter || a.Ruby.RubyPosition != b.Ruby.RubyPosition
+    if (a.Text != b.Text || a.Inline != b.Inline || a.WritingModes != b.WritingModes || a.Fonts != b.Fonts
+        || a.UsedViewport.Zoom != b.UsedViewport.Zoom || a.Ruby.RubyPosition != b.Ruby.RubyPosition
         || a.Ruby.RubyAlign != b.Ruby.RubyAlign || a.Ruby.RubyOverhang != b.Ruby.RubyOverhang
-        || a.TextCombine != b.TextCombine || a.TextEmphasisStyle != b.TextEmphasisStyle
-        || a.TextEmphasisPosition != b.TextEmphasisPosition || a.TabSize != b.TabSize
+        || a.TextDecoration.TextEmphasisStyle != b.TextDecoration.TextEmphasisStyle
+        || a.TextDecoration.TextEmphasisPosition != b.TextDecoration.TextEmphasisPosition
         || a.LineBoxSizing != b.LineBoxSizing || a.ImageOrientation != b.ImageOrientation
-        || a.HangingPunctuation != b.HangingPunctuation
         || a.UsedContain.ContentVisibility != b.UsedContain.ContentVisibility
-        || a.ListStyleType != b.ListStyleType || a.ListStyleImage != b.ListStyleImage
+        || a.Lists.ListStyleType != b.Lists.ListStyleType || a.Lists.ListStyleImage != b.Lists.ListStyleImage
         || a.Overflow.BlockEllipsis != b.Overflow.BlockEllipsis
         || a.Tables.BorderSpacing != b.Tables.BorderSpacing)
     {
@@ -472,12 +455,6 @@ namespace krys::web::css
                  != b.NonInheritedData().RareData->Sizing.MinHeight
             || a.NonInheritedData().RareData->Sizing.MaxHeight
                  != b.NonInheritedData().RareData->Sizing.MaxHeight)
-        {
-          return true;
-        }
-
-        if (a.NonInheritedData().RareData->Inline.VerticalAlign
-            != b.NonInheritedData().RareData->Inline.VerticalAlign)
         {
           return true;
         }
@@ -568,19 +545,6 @@ namespace krys::web::css
       return true;
     }
 
-    if (&a.InheritedData() != &b.InheritedData())
-    {
-      if (a.InheritedData().LineHeight != b.InheritedData().LineHeight)
-      {
-        return true;
-      }
-
-      if (a.InheritedData().FontData != b.InheritedData().FontData)
-      {
-        return true;
-      }
-    }
-
     if (a.Position() != b.Position() || a.Floating() != b.Floating()
         || a.OriginalDisplay() != b.OriginalDisplay())
     {
@@ -621,25 +585,13 @@ namespace krys::web::css
 
     if (a.Display() == computed::Display::ListItem)
     {
-      if (a.GetInheritedFlags().ListStylePosition != b.GetInheritedFlags().ListStylePosition
-          || a.RareInheritedData().ListStyleType != b.RareInheritedData().ListStyleType)
+      if (a.ListStylePosition() != b.ListStylePosition())
       {
         return true;
       }
     }
 
-    if (a.GetInheritedFlags().TextAlign != b.GetInheritedFlags().TextAlign
-        || a.GetInheritedFlags().TextTransform != b.GetInheritedFlags().TextTransform
-        || a.GetInheritedFlags().WhiteSpaceCollapse != b.GetInheritedFlags().WhiteSpaceCollapse
-        || a.GetInheritedFlags().TextWrapMode != b.GetInheritedFlags().TextWrapMode
-        || a.GetInheritedFlags().TextWrapStyle != b.GetInheritedFlags().TextWrapStyle
-        || a.Clear() != b.Clear()
-        || a.GetNonInheritedFlags().UnicodeBidi != b.GetNonInheritedFlags().UnicodeBidi)
-    {
-      return true;
-    }
-
-    if (a.GetWritingMode() != b.GetWritingMode())
+    if (a.Clear() != b.Clear())
     {
       return true;
     }
@@ -1015,8 +967,9 @@ namespace krys::web::css
       // Don't return true; keep looking for another change.
     }
 
-    if (a.TextDecorationStyle != b.TextDecorationStyle || a.TextDecorationColor != b.TextDecorationColor
-        || a.TextDecorationThickness != b.TextDecorationThickness)
+    if (a.TextDecoration.TextDecorationStyle != b.TextDecoration.TextDecorationStyle
+        || a.TextDecoration.TextDecorationColor != b.TextDecoration.TextDecorationColor
+        || a.TextDecoration.TextDecorationThickness != b.TextDecoration.TextDecorationThickness)
     {
       return true;
     }
@@ -1169,20 +1122,24 @@ namespace krys::web::css
 
     // Note that we may reach this function with mutated text-decoration values (e.g. thickness), when visual
     // overflow recompute is not required. see `changeAffectsVisualOverflow`
-    if (a.GetInheritedFlags().TextDecorationLineInEffect != b.GetInheritedFlags().TextDecorationLineInEffect
-        || a.GetNonInheritedFlags().TextDecorationLine != b.GetNonInheritedFlags().TextDecorationLine)
+    if (a.TextDecorationLineInEffect() != b.TextDecorationLineInEffect()
+        || a.TextDecorationLine() != b.TextDecorationLine())
     {
       return true;
     }
 
     if (&a.RareInheritedData() != &b.RareInheritedData())
     {
-      if (a.RareInheritedData().TextDecorationSkipInk != b.RareInheritedData().TextDecorationSkipInk
-          || a.RareInheritedData().TextEmphasisColor != b.RareInheritedData().TextEmphasisColor
-          || a.RareInheritedData().TextEmphasisStyle != b.RareInheritedData().TextEmphasisStyle
+      if (a.RareInheritedData().TextDecoration.TextDecorationSkipInk
+            != b.RareInheritedData().TextDecoration.TextDecorationSkipInk
+          || a.RareInheritedData().TextDecoration.TextEmphasisColor
+               != b.RareInheritedData().TextDecoration.TextEmphasisColor
+          || a.RareInheritedData().TextDecoration.TextEmphasisStyle
+               != b.RareInheritedData().TextDecoration.TextEmphasisStyle
           || a.RareInheritedData().StrokeColor != b.RareInheritedData().StrokeColor
           || a.RareInheritedData().CaretColor != b.RareInheritedData().CaretColor
-          || a.RareInheritedData().TextUnderlineOffset != b.RareInheritedData().TextUnderlineOffset)
+          || a.RareInheritedData().TextDecoration.TextUnderlineOffset
+               != b.RareInheritedData().TextDecoration.TextUnderlineOffset)
       {
         return true;
       }

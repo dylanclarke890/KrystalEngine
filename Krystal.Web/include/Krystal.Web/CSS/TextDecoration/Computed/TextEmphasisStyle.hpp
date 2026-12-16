@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Specified/TextEmphasisStyle.hpp"
 #include "Krystal.Web/CSS/Values/Identifiers/String.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
@@ -128,6 +129,11 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const TextEmphasisStyle &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline TextEmphasisStyle InitialTextEmphasisStyle() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

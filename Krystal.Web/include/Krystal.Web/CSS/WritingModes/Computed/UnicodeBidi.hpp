@@ -70,4 +70,9 @@ namespace krys::web::css::computed
   {
     return unicodeBidi == UnicodeBidi::Override || unicodeBidi == UnicodeBidi::IsolateOverride;
   }
+
+  KRYS_NODISCARD constexpr UnicodeBidi InitialUnicodeBidi() noexcept
+  {
+    return UnicodeBidi::Normal;
+  }
 }

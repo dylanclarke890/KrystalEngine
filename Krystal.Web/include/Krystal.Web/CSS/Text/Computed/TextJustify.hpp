@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -52,5 +53,10 @@ namespace krys::web::css::computed
       {TextJustify::InterWord, KeywordId::InterWord},
       {TextJustify::InterCharacter, KeywordId::InterCharacter},
     });
+  }
+
+  KRYS_NODISCARD constexpr TextJustify InitialTextJustify() noexcept
+  {
+    return TextJustify::Auto;
   }
 }

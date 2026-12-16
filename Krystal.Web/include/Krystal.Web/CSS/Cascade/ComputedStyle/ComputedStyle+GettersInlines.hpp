@@ -34,8 +34,8 @@ namespace krys::web::css
 
   inline bool ComputedStyle::FontCascadeEqual(const ComputedStyle &other) const noexcept
   {
-    const auto &fontData = _inheritedData->FontData;
-    const auto &otherFontData = other._inheritedData->FontData;
+    const auto &fontData = _rareInheritedData->Fonts.FontData;
+    const auto &otherFontData = other._rareInheritedData->Fonts.FontData;
     return fontData.get() == otherFontData.get() || fontData->FontCascade == otherFontData->FontCascade;
   }
 

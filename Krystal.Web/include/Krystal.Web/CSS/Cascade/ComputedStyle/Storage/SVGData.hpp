@@ -26,8 +26,6 @@ namespace krys::web::css::computed
   public:
     struct NonInheritedFlagsValues
     {
-      uint8 AlignmentBaseline : EnumBitWidth<css::computed::AlignmentBaseline>;
-      uint8 DominantBaseline : EnumBitWidth<css::computed::DominantBaseline>;
       uint8 MaskType : EnumBitWidth<css::computed::MaskType>;
       uint8 VectorEffect : EnumBitWidth<css::computed::VectorEffect>;
 

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -54,5 +55,10 @@ namespace krys::web::css::computed
       {WordBreak::BreakWord, KeywordId::BreakWord},
       {WordBreak::AutoPhrase, KeywordId::AutoPhrase},
     });
+  }
+
+  KRYS_NODISCARD constexpr WordBreak InitialWordBreak() noexcept
+  {
+    return WordBreak::Normal;
   }
 }

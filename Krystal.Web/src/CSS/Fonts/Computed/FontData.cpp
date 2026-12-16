@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FontData.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontData.hpp"
 
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 

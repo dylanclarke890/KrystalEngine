@@ -55,12 +55,12 @@ namespace krys::web::css
 
   inline const css::computed::LetterSpacing &ComputedStyleProperties::ComputedLetterSpacing() const noexcept
   {
-    return _inheritedData->FontData->LetterSpacing;
+    return _rareInheritedData->Fonts.FontData->LetterSpacing;
   }
 
   inline const css::computed::WordSpacing &ComputedStyleProperties::ComputedWordSpacing() const noexcept
   {
-    return _inheritedData->FontData->WordSpacing;
+    return _rareInheritedData->Fonts.FontData->WordSpacing;
   }
 
   inline const css::computed::ColorOrAuto &ComputedStyleProperties::AccentColor() const noexcept
@@ -85,7 +85,7 @@ namespace krys::web::css
 
   inline css::computed::AlignmentBaseline ComputedStyleProperties::AlignmentBaseline() const noexcept
   {
-    return static_cast<css::computed::AlignmentBaseline>(_svgData->NonInheritedFlags.AlignmentBaseline);
+    return _nonInheritedData->RareData->Inline.AlignmentBaseline;
   }
 
   inline const css::computed::AnchorName &ComputedStyleProperties::AnchorNames() const noexcept
@@ -120,7 +120,7 @@ namespace krys::web::css
 
   inline const css::computed::BaselineShift &ComputedStyleProperties::BaselineShift() const noexcept
   {
-    return _svgData->MiscData->BaselineShift;
+    return _nonInheritedData->RareData->Inline.BaselineShift;
   }
 
   inline const css::computed::BlockEllipsis &ComputedStyleProperties::BlockEllipsis() const noexcept
@@ -340,7 +340,7 @@ namespace krys::web::css
 
   inline css::computed::DominantBaseline ComputedStyleProperties::DominantBaseline() const noexcept
   {
-    return static_cast<css::computed::DominantBaseline>(_svgData->NonInheritedFlags.DominantBaseline);
+    return _nonInheritedData->RareData->Inline.DominantBaseline;
   }
 
   inline const css::computed::DynamicRangeLimit &ComputedStyleProperties::DynamicRangeLimit() const noexcept
@@ -475,27 +475,27 @@ namespace krys::web::css
 
   inline css::computed::HangingPunctuation ComputedStyleProperties::HangingPunctuation() const noexcept
   {
-    return css::computed::HangingPunctuation::FromRaw(_rareInheritedData->HangingPunctuation);
+    return _rareInheritedData->Text.HangingPunctuation;
   }
 
   inline const css::computed::HyphenateCharacter &ComputedStyleProperties::HyphenateCharacter() const noexcept
   {
-    return _rareInheritedData->HyphenateCharacter;
+    return _rareInheritedData->Text.HyphenateCharacter;
   }
 
   inline css::computed::HyphenateLimitChars ComputedStyleProperties::HyphenateLimitChars() const noexcept
   {
-    return _rareInheritedData->HyphenateLimitChars;
+    return _rareInheritedData->Text.HyphenateLimitChars;
   }
 
   inline css::computed::HyphenateLimitLines ComputedStyleProperties::HyphenateLimitLines() const noexcept
   {
-    return _rareInheritedData->HyphenateLimitLines;
+    return _rareInheritedData->Text.HyphenateLimitLines;
   }
 
   inline css::computed::Hyphens ComputedStyleProperties::Hyphens() const noexcept
   {
-    return static_cast<css::computed::Hyphens>(_rareInheritedData->Hyphens);
+    return _rareInheritedData->Text.Hyphens;
   }
 
   inline css::computed::ImageOrientation ComputedStyleProperties::ImageOrientation() const noexcept
@@ -545,32 +545,32 @@ namespace krys::web::css
 
   inline css::computed::LineBreak ComputedStyleProperties::LineBreak() const noexcept
   {
-    return static_cast<css::computed::LineBreak>(_rareInheritedData->LineBreak);
+    return _rareInheritedData->Text.LineBreak;
   }
 
   inline css::computed::LineFitEdge ComputedStyleProperties::LineFitEdge() const noexcept
   {
-    return _rareInheritedData->LineFitEdge;
+    return _rareInheritedData->Inline.LineFitEdge;
   }
 
   inline const css::computed::LineHeight &ComputedStyleProperties::LineHeight() const noexcept
   {
-    return _inheritedData->LineHeight;
+    return _rareInheritedData->Inline.LineHeight;
   }
 
   inline const css::computed::ImageOrNone &ComputedStyleProperties::ListStyleImage() const noexcept
   {
-    return _rareInheritedData->ListStyleImage;
+    return _rareInheritedData->Lists.ListStyleImage;
   }
 
   inline css::computed::ListStylePosition ComputedStyleProperties::ListStylePosition() const noexcept
   {
-    return static_cast<css::computed::ListStylePosition>(_inheritedFlags.ListStylePosition);
+    return _rareInheritedData->Lists.ListStylePosition;
   }
 
   inline const css::computed::ListStyleType &ComputedStyleProperties::ListStyleType() const noexcept
   {
-    return _rareInheritedData->ListStyleType;
+    return _rareInheritedData->Lists.ListStyleType;
   }
 
   inline css::computed::MarginTrim ComputedStyleProperties::MarginTrim() const noexcept
@@ -710,7 +710,7 @@ namespace krys::web::css
 
   inline css::computed::OverflowWrap ComputedStyleProperties::OverflowWrap() const noexcept
   {
-    return static_cast<css::computed::OverflowWrap>(_rareInheritedData->OverflowWrap);
+    return _rareInheritedData->Text.OverflowWrap;
   }
 
   inline css::computed::Overlay ComputedStyleProperties::Overlay() const noexcept
@@ -963,7 +963,7 @@ namespace krys::web::css
 
   inline const css::computed::TabSize &ComputedStyleProperties::TabSize() const noexcept
   {
-    return _rareInheritedData->TabSize;
+    return _rareInheritedData->Text.TabSize;
   }
 
   inline css::computed::TableLayout ComputedStyleProperties::TableLayout() const noexcept
@@ -973,12 +973,12 @@ namespace krys::web::css
 
   inline css::computed::TextAlign ComputedStyleProperties::TextAlign() const noexcept
   {
-    return static_cast<css::computed::TextAlign>(_inheritedFlags.TextAlign);
+    return _rareInheritedData->Text.TextAlign;
   }
 
   inline css::computed::TextAlignLast ComputedStyleProperties::TextAlignLast() const noexcept
   {
-    return static_cast<css::computed::TextAlignLast>(_rareInheritedData->TextAlignLast);
+    return _rareInheritedData->Text.TextAlignLast;
   }
 
   inline css::computed::TextAnchor ComputedStyleProperties::TextAnchor() const noexcept
@@ -988,7 +988,7 @@ namespace krys::web::css
 
   inline css::computed::TextBoxEdge ComputedStyleProperties::TextBoxEdge() const noexcept
   {
-    return _rareInheritedData->TextBoxEdge;
+    return _rareInheritedData->Inline.TextBoxEdge;
   }
 
   inline css::computed::TextBoxTrim ComputedStyleProperties::TextBoxTrim() const noexcept
@@ -998,63 +998,63 @@ namespace krys::web::css
 
   inline css::computed::TextCombineUpright ComputedStyleProperties::TextCombine() const noexcept
   {
-    return static_cast<css::computed::TextCombineUpright>(_rareInheritedData->TextCombine);
+    return _rareInheritedData->WritingModes.TextCombine;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::TextDecorationColor() const noexcept
   {
-    return _nonInheritedData->RareData->TextDecorationColor;
+    return _nonInheritedData->RareData->TextDecoration.TextDecorationColor;
   }
 
   inline css::computed::TextDecorationLine ComputedStyleProperties::TextDecorationLine() const noexcept
   {
-    return css::computed::TextDecorationLine::FromRaw(_nonInheritedFlags.TextDecorationLine);
+    return _nonInheritedData->RareData->TextDecoration.TextDecorationLine;
   }
 
   inline css::computed::TextDecorationSkipInk ComputedStyleProperties::TextDecorationSkipInk() const noexcept
   {
-    return static_cast<css::computed::TextDecorationSkipInk>(_rareInheritedData->TextDecorationSkipInk);
+    return _rareInheritedData->TextDecoration.TextDecorationSkipInk;
   }
 
   inline css::computed::TextDecorationStyle ComputedStyleProperties::TextDecorationStyle() const noexcept
   {
-    return static_cast<css::computed::TextDecorationStyle>(_nonInheritedData->RareData->TextDecorationStyle);
+    return _nonInheritedData->RareData->TextDecoration.TextDecorationStyle;
   }
 
   inline const css::computed::TextDecorationThickness &
     ComputedStyleProperties::TextDecorationThickness() const noexcept
   {
-    return _nonInheritedData->RareData->TextDecorationThickness;
+    return _nonInheritedData->RareData->TextDecoration.TextDecorationThickness;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::TextEmphasisColor() const noexcept
   {
-    return _rareInheritedData->TextEmphasisColor;
+    return _rareInheritedData->TextDecoration.TextEmphasisColor;
   }
 
   inline css::computed::TextEmphasisPosition ComputedStyleProperties::TextEmphasisPosition() const noexcept
   {
-    return css::computed::TextEmphasisPosition::FromRaw(_rareInheritedData->TextEmphasisPosition);
+    return _rareInheritedData->TextDecoration.TextEmphasisPosition;
   }
 
   inline const css::computed::TextEmphasisStyle &ComputedStyleProperties::TextEmphasisStyle() const noexcept
   {
-    return _rareInheritedData->TextEmphasisStyle;
+    return _rareInheritedData->TextDecoration.TextEmphasisStyle;
   }
 
   inline css::computed::TextGroupAlign ComputedStyleProperties::TextGroupAlign() const noexcept
   {
-    return static_cast<css::computed::TextGroupAlign>(_nonInheritedData->RareData->TextGroupAlign);
+    return _nonInheritedData->RareData->Text.TextGroupAlign;
   }
 
   inline const css::computed::TextIndent &ComputedStyleProperties::TextIndent() const noexcept
   {
-    return _rareInheritedData->TextIndent;
+    return _rareInheritedData->Text.TextIndent;
   }
 
   inline css::computed::TextJustify ComputedStyleProperties::TextJustify() const noexcept
   {
-    return static_cast<css::computed::TextJustify>(_rareInheritedData->TextJustify);
+    return _rareInheritedData->Text.TextJustify;
   }
 
   inline css::computed::TextOverflow ComputedStyleProperties::TextOverflow() const noexcept
@@ -1064,33 +1064,33 @@ namespace krys::web::css
 
   inline const css::computed::TextShadow &ComputedStyleProperties::TextShadow() const noexcept
   {
-    return _rareInheritedData->TextShadow;
+    return _rareInheritedData->TextDecoration.TextShadow;
   }
 
   inline css::computed::TextTransform ComputedStyleProperties::TextTransform() const noexcept
   {
-    return css::computed::TextTransform::FromRaw(_inheritedFlags.TextTransform);
+    return _rareInheritedData->Text.TextTransform;
   }
 
   inline const css::computed::TextUnderlineOffset &
     ComputedStyleProperties::TextUnderlineOffset() const noexcept
   {
-    return _rareInheritedData->TextUnderlineOffset;
+    return _rareInheritedData->TextDecoration.TextUnderlineOffset;
   }
 
   inline css::computed::TextUnderlinePosition ComputedStyleProperties::TextUnderlinePosition() const noexcept
   {
-    return css::computed::TextUnderlinePosition::FromRaw(_rareInheritedData->TextUnderlinePosition);
+    return _rareInheritedData->TextDecoration.TextUnderlinePosition;
   }
 
   inline css::computed::TextWrapMode ComputedStyleProperties::TextWrapMode() const noexcept
   {
-    return static_cast<css::computed::TextWrapMode>(_inheritedFlags.TextWrapMode);
+    return _rareInheritedData->Text.TextWrapMode;
   }
 
   inline css::computed::TextWrapStyle ComputedStyleProperties::TextWrapStyle() const noexcept
   {
-    return static_cast<css::computed::TextWrapStyle>(_inheritedFlags.TextWrapStyle);
+    return _rareInheritedData->Text.TextWrapStyle;
   }
 
   inline const css::computed::NameScope &ComputedStyleProperties::TimelineScope() const noexcept
@@ -1130,7 +1130,7 @@ namespace krys::web::css
 
   inline css::computed::UnicodeBidi ComputedStyleProperties::UnicodeBidi() const noexcept
   {
-    return static_cast<css::computed::UnicodeBidi>(_nonInheritedFlags.UnicodeBidi);
+    return _nonInheritedData->RareData->WritingModes.UnicodeBidi;
   }
 
   inline css::computed::UserSelect ComputedStyleProperties::UserSelect() const noexcept
@@ -1171,7 +1171,7 @@ namespace krys::web::css
 
   inline css::computed::WhiteSpaceCollapse ComputedStyleProperties::WhiteSpaceCollapse() const noexcept
   {
-    return static_cast<css::computed::WhiteSpaceCollapse>(_inheritedFlags.WhiteSpaceCollapse);
+    return _rareInheritedData->Text.WhiteSpaceCollapse;
   }
 
   inline css::computed::Widows ComputedStyleProperties::Widows() const noexcept
@@ -1186,7 +1186,7 @@ namespace krys::web::css
 
   inline css::computed::WordBreak ComputedStyleProperties::WordBreak() const noexcept
   {
-    return static_cast<css::computed::WordBreak>(_rareInheritedData->WordBreak);
+    return _rareInheritedData->Text.WordBreak;
   }
 
   inline const css::computed::SVGCoordinateComponent &ComputedStyleProperties::X() const noexcept
@@ -1207,12 +1207,12 @@ namespace krys::web::css
   inline css::computed::TextDecorationLine
     ComputedStyleProperties::TextDecorationLineInEffect() const noexcept
   {
-    return css::computed::TextDecorationLine::FromRaw(_inheritedFlags.TextDecorationLineInEffect);
+    return _rareInheritedData->UsedTextDecoration.TextDecorationLineInEffect;
   }
 
   inline css::computed::TextSecurity ComputedStyleProperties::TextSecurity() const noexcept
   {
-    return static_cast<css::computed::TextSecurity>(_rareInheritedData->TextSecurity);
+    return _rareInheritedData->Text.TextSecurity;
   }
 
   inline css::computed::UserDrag ComputedStyleProperties::UserDrag() const noexcept

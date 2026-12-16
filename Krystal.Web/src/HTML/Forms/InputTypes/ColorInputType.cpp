@@ -32,6 +32,7 @@
 #include "Krystal.Web/HTML/Forms/InputTypes/ColorInputType.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Color/ColorParsingInlines.hpp"
 #include "Krystal.Web/CSS/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"

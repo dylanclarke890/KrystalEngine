@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -55,5 +56,10 @@ namespace krys::web::css::computed
       {TextDecorationStyle::Dashed, KeywordId::Dashed},
       {TextDecorationStyle::Wavy, KeywordId::Wavy},
     });
+  }
+
+  KRYS_NODISCARD constexpr TextDecorationStyle InitialTextDecorationStyle() noexcept
+  {
+    return TextDecorationStyle::Solid;
   }
 }

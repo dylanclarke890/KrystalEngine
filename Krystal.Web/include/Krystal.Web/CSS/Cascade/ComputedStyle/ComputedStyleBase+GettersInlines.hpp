@@ -33,7 +33,6 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackgroundData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BorderImageData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FilterData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FontData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MaskBorderData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp"
@@ -42,6 +41,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SurroundData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/TransformData.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontData.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontFeatureSettings.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontPalette.hpp"
@@ -277,9 +277,14 @@ namespace krys::web::css
 
   // MARK: - Fonts
 
+  inline WritingMode ComputedStyleBase::GetWritingMode() const noexcept
+  {
+    return _rareInheritedData->WritingModes.WritingMode;
+  }
+
   inline const FontCascade &ComputedStyleBase::GetFontCascade() const noexcept
   {
-    return _inheritedData->FontData->FontCascade;
+    return _rareInheritedData->Fonts.FontData->FontCascade;
   }
 
   inline computed::ContentLanguage ComputedStyleBase::ComputedLocale() const noexcept

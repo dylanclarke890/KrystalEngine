@@ -45,10 +45,10 @@ namespace krys::web::css::tests
     css::computed::TextDecorationLine spelling {css::keywords::SpellingError {}};
     CHECK(spelling.IsSpellingError());
     css::computed::TextDecorationLine combined {Flag::Overline};
-    (void)combined.AddOrReplaceIfNotNone(css::computed::TextDecorationLine {Flag::Blink});
+    combined.AddOrReplaceIfNotNone(css::computed::TextDecorationLine {Flag::Blink});
     CHECK(combined.HasOverline());
     CHECK(combined.HasBlink());
-    (void)combined.AddOrReplaceIfNotNone(spelling);
+    combined.AddOrReplaceIfNotNone(spelling);
     CHECK(combined.IsSpellingError());
   }
 

@@ -877,7 +877,7 @@ namespace krys::web
                                const TextDecorationPainter::Styles &textDecorationStyles) noexcept
   {
     auto textDecorations = styleToUse.TextDecorationLineInEffect();
-    (void)textDecorations.AddOrReplaceIfNotNone(
+    textDecorations.AddOrReplaceIfNotNone(
       TextDecorationPainter::TextDecorationsInEffectForStyle(textDecorationStyles));
     return textDecorations;
   }
@@ -1121,7 +1121,7 @@ namespace krys::web
     auto computedTextDecorationType = [&]
     {
       auto textDecorations = styleForDecoration.TextDecorationLineInEffect();
-      (void)textDecorations.AddOrReplaceIfNotNone(
+      textDecorations.AddOrReplaceIfNotNone(
         TextDecorationPainter::TextDecorationsInEffectForStyle(markedText.MarkedStyle.TextDecorationStyles));
       return textDecorations;
     }();

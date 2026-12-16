@@ -23,6 +23,7 @@
 #include "Krystal.Maths/Geometry/Region.hpp"
 #include "Krystal.Web/CSS/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Resolution/Styleable.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"

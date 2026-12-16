@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -51,5 +52,10 @@ namespace krys::web::css::computed
       {TextDecorationSkipInk::Auto, KeywordId::Auto},
       {TextDecorationSkipInk::All, KeywordId::All},
     });
+  }
+
+  KRYS_NODISCARD constexpr TextDecorationSkipInk InitialTextDecorationSkipInk() noexcept
+  {
+    return TextDecorationSkipInk::Auto;
   }
 }

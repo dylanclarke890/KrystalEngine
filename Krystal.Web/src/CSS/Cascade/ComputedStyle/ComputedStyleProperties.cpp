@@ -30,25 +30,14 @@ namespace krys::web::css
   {
     return _inheritedFlags.Visibility == other._inheritedFlags.Visibility
            && _inheritedFlags.HasExplicitlySetColor == other._inheritedFlags.HasExplicitlySetColor
-           && (_inheritedData.get() == other._inheritedData.get()
-               || _inheritedData->InheritedEqualFastPath(*other._inheritedData));
+           && _inheritedData == other._inheritedData;
   }
 
   bool ComputedStyleProperties::InheritedEqual(const ComputedStyleProperties &other) const noexcept
   {
     return _rareInheritedData == other._rareInheritedData
-           && _inheritedFlags.ListStylePosition == other._inheritedFlags.ListStylePosition
            && _inheritedFlags.PointerEvents == other._inheritedFlags.PointerEvents
-           && _inheritedFlags.TextAlign == other._inheritedFlags.TextAlign
-           && _inheritedFlags.TextTransform == other._inheritedFlags.TextTransform
-           && _inheritedFlags.TextWrapMode == other._inheritedFlags.TextWrapMode
-           && _inheritedFlags.TextWrapStyle == other._inheritedFlags.TextWrapStyle
-           && _inheritedFlags.WhiteSpaceCollapse == other._inheritedFlags.WhiteSpaceCollapse
-           && _inheritedFlags.TextDecorationLineInEffect == other._inheritedFlags.TextDecorationLineInEffect
-           && _inheritedFlags.WritingMode == other._inheritedFlags.WritingMode
            && _inheritedFlags.CursorType == other._inheritedFlags.CursorType
-           && (_inheritedData.get() == other._inheritedData.get()
-               || _inheritedData->InheritedEqual(*other._inheritedData))
            && (_svgData.get() == other._svgData.get() || _svgData->InheritedEqual(*other._svgData));
   }
 }

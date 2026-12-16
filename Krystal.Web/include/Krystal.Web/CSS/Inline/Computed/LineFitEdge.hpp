@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/TextEdge.hpp"
 
 namespace krys::web::css::specified
@@ -43,6 +44,11 @@ namespace krys::web::css::computed
       return IsKeyword();
     }
   };
+
+  KRYS_NODISCARD constexpr LineFitEdge InitialLineFitEdge() noexcept
+  {
+    return keywords::Leading {};
+  }
 }
 
 namespace krys::web::css::traits

@@ -19,18 +19,7 @@ namespace krys::web::css
     krys_debug_assert(!style._nonInheritedFlags.DisallowsInheritanceFastPath);
     style._inheritedFlags.Visibility = parent._inheritedFlags.Visibility;
     style._inheritedFlags.HasExplicitlySetColor = parent._inheritedFlags.HasExplicitlySetColor;
-    if (style._inheritedData.get() != parent._inheritedData.get())
-    {
-      // Sharing the parent's group saves memory when the rest of it is the same.
-      if (style._inheritedData->InheritedEqual(*parent._inheritedData))
-      {
-        style._inheritedData = parent._inheritedData;
-      }
-      else
-      {
-        style._inheritedData.Access().InheritFromFastPath(*parent._inheritedData);
-      }
-    }
+    style._inheritedData = parent._inheritedData;
   }
 
   void Inheritance::InheritIgnoringCustomProperties(ComputedStyle &style,
@@ -46,7 +35,10 @@ namespace krys::web::css
 
   void Inheritance::InheritUnicodeBidi(ComputedStyle &style, const ComputedStyle &parent) noexcept
   {
-    style._nonInheritedFlags.UnicodeBidi = parent._nonInheritedFlags.UnicodeBidi;
+    if (style.UnicodeBidi() != parent.UnicodeBidi())
+    {
+      style._nonInheritedData.Access().RareData.Access().WritingModes.UnicodeBidi = parent.UnicodeBidi();
+    }
   }
 
   void Inheritance::InheritColumnProperties(ComputedStyle &style, const ComputedStyle &parent) noexcept

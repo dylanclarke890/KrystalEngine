@@ -4,7 +4,6 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Paint/StrokeStyle.hpp"
 #include "Krystal.Web/CSS/Break/Computed/BreakInheritedData.hpp"
-#include "Krystal.Web/CSS/Color/Computed/Color.hpp"
 #include "Krystal.Web/CSS/Color/Computed/ColorOrAuto.hpp"
 #include "Krystal.Web/CSS/ColorAdjust/Computed/ColorAdjustInheritedData.hpp"
 #include "Krystal.Web/CSS/ColorHDR/Computed/ColorHDRInheritedData.hpp"
@@ -13,12 +12,11 @@
 #include "Krystal.Web/CSS/Content/Computed/ContentInheritedData.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/StrokeMiterlimit.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/StrokeWidth.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontsInheritedData.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
-#include "Krystal.Web/CSS/Images/Computed/ImageOrNone.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageRendering.hpp"
-#include "Krystal.Web/CSS/Inline/Computed/LineFitEdge.hpp"
-#include "Krystal.Web/CSS/Inline/Computed/TextBoxEdge.hpp"
-#include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/InlineInheritedData.hpp"
+#include "Krystal.Web/CSS/Lists/Computed/ListsInheritedData.hpp"
 #include "Krystal.Web/CSS/MathML/Computed/MathMLInheritedData.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/OverflowInheritedData.hpp"
 #include "Krystal.Web/CSS/PointerEvents/Computed/TouchAction.hpp"
@@ -27,32 +25,16 @@
 #include "Krystal.Web/CSS/Speech/Computed/SpeechInheritedData.hpp"
 #include "Krystal.Web/CSS/SVG/Computed/PaintOrder.hpp"
 #include "Krystal.Web/CSS/Tables/Computed/TablesInheritedData.hpp"
-#include "Krystal.Web/CSS/Text/Computed/HangingPunctuation.hpp"
-#include "Krystal.Web/CSS/Text/Computed/HyphenateCharacter.hpp"
-#include "Krystal.Web/CSS/Text/Computed/HyphenateLimitChars.hpp"
-#include "Krystal.Web/CSS/Text/Computed/HyphenateLimitLines.hpp"
-#include "Krystal.Web/CSS/Text/Computed/Hyphens.hpp"
-#include "Krystal.Web/CSS/Text/Computed/LineBreak.hpp"
-#include "Krystal.Web/CSS/Text/Computed/OverflowWrap.hpp"
-#include "Krystal.Web/CSS/Text/Computed/TabSize.hpp"
-#include "Krystal.Web/CSS/Text/Computed/TextAlignLast.hpp"
-#include "Krystal.Web/CSS/Text/Computed/TextIndent.hpp"
-#include "Krystal.Web/CSS/Text/Computed/TextJustify.hpp"
-#include "Krystal.Web/CSS/Text/Computed/TextSecurity.hpp"
-#include "Krystal.Web/CSS/Text/Computed/WordBreak.hpp"
-#include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationSkipInk.hpp"
-#include "Krystal.Web/CSS/TextDecoration/Computed/TextEmphasisPosition.hpp"
-#include "Krystal.Web/CSS/TextDecoration/Computed/TextEmphasisStyle.hpp"
-#include "Krystal.Web/CSS/TextDecoration/Computed/TextShadow.hpp"
-#include "Krystal.Web/CSS/TextDecoration/Computed/TextUnderlineOffset.hpp"
-#include "Krystal.Web/CSS/TextDecoration/Computed/TextUnderlinePosition.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TextInheritedData.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationInheritedData.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Used/TextDecorationInheritedData.hpp"
 #include "Krystal.Web/CSS/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/CSS/UI/Computed/UserModify.hpp"
 #include "Krystal.Web/CSS/UI/Computed/UserSelect.hpp"
 #include "Krystal.Web/CSS/Variables/Computed/CustomPropertyMap.hpp"
 #include "Krystal.Web/CSS/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/CSS/Viewport/Used/ViewportInheritedData.hpp"
-#include "Krystal.Web/CSS/WritingModes/Computed/TextCombineUpright.hpp"
+#include "Krystal.Web/CSS/WritingModes/Computed/WritingModesInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
 
 namespace krys::web::css::computed
@@ -67,18 +49,16 @@ namespace krys::web::css::computed
 
     css::computed::ColorOrAuto AccentColor;
     css::computed::ColorOrAuto CaretColor;
-    css::computed::HangingPunctuation::RawType HangingPunctuation;
-    css::computed::HyphenateCharacter HyphenateCharacter;
-    css::computed::HyphenateLimitChars HyphenateLimitChars;
-    css::computed::HyphenateLimitLines HyphenateLimitLines;
-    uint8 Hyphens : EnumBitWidth<css::computed::Hyphens>;
     uint8 ImageOrientation : EnumBitWidth<css::computed::ImageOrientation>;
     uint8 ImageRendering : EnumBitWidth<css::computed::ImageRendering>;
-    uint8 LineBreak : EnumBitWidth<css::computed::LineBreak>;
-    css::computed::LineFitEdge LineFitEdge;
-    css::computed::ImageOrNone ListStyleImage;
-    css::computed::ListStyleType ListStyleType;
     BreakInheritedData Break;
+    used::TextDecorationInheritedData UsedTextDecoration;
+    InlineInheritedData Inline;
+    FontsInheritedData Fonts;
+    WritingModesInheritedData WritingModes;
+    ListsInheritedData Lists;
+    TextDecorationInheritedData TextDecoration;
+    TextInheritedData Text;
     TablesInheritedData Tables;
     OverflowInheritedData Overflow;
     used::ViewportInheritedData UsedViewport;
@@ -90,29 +70,13 @@ namespace krys::web::css::computed
     ContentInheritedData Content;
     ColorHDRInheritedData ColorHDR;
     ColorAdjustInheritedData ColorAdjust;
-    uint8 OverflowWrap : EnumBitWidth<css::computed::OverflowWrap>;
     css::computed::PaintOrder::RawType PaintOrder;
     css::computed::Color StrokeColor;
     uint8 CapStyle : EnumBitWidth<LineCap>;
     uint8 JoinStyle : EnumBitWidth<LineJoin>;
     css::computed::StrokeMiterlimit StrokeMiterLimit;
     css::computed::StrokeWidth StrokeWidth;
-    css::computed::TabSize TabSize;
-    uint8 TextAlignLast : EnumBitWidth<css::computed::TextAlignLast>;
-    css::computed::TextBoxEdge TextBoxEdge;
-    uint8 TextCombine : EnumBitWidth<css::computed::TextCombineUpright>;
-    uint8 TextDecorationSkipInk : EnumBitWidth<css::computed::TextDecorationSkipInk>;
-    css::computed::Color TextEmphasisColor;
-    css::computed::TextEmphasisPosition::RawType TextEmphasisPosition;
-    css::computed::TextEmphasisStyle TextEmphasisStyle;
-    css::computed::TextIndent TextIndent;
-    uint8 TextJustify : EnumBitWidth<css::computed::TextJustify>;
-    css::computed::TextShadow TextShadow;
-    css::computed::TextUnderlineOffset TextUnderlineOffset;
-    css::computed::TextUnderlinePosition::RawType TextUnderlinePosition;
     uint8 UserSelect : EnumBitWidth<css::computed::UserSelect>;
-    uint8 WordBreak : EnumBitWidth<css::computed::WordBreak>;
-    uint8 TextSecurity : EnumBitWidth<css::computed::TextSecurity>;
     uint8 UserModify : EnumBitWidth<css::computed::UserModify>;
 
     // Not properties.

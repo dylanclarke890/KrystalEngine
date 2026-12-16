@@ -4,7 +4,6 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Color.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Opacity.hpp"
-#include "Krystal.Web/CSS/Inline/Computed/BaselineShift.hpp"
 
 namespace krys::web::css::computed
 {
@@ -12,7 +11,6 @@ namespace krys::web::css::computed
   class MiscData final : public RefCounted<MiscData>
   {
   public:
-    css::computed::BaselineShift BaselineShift;
     css::computed::Color FloodColor;
     css::computed::Opacity FloodOpacity;
     css::computed::Color LightingColor;

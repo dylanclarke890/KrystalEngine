@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
@@ -146,6 +147,11 @@ namespace krys::web::css::computed
   private:
     TextEmphasisPositionValueEnumSet _value;
   };
+
+  KRYS_NODISCARD constexpr TextEmphasisPosition InitialTextEmphasisPosition() noexcept
+  {
+    return {keywords::Over {}, keywords::Right {}};
+  }
 }
 
 namespace krys::web::css::traits

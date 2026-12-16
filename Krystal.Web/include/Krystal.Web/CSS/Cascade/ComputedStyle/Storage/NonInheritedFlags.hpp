@@ -3,17 +3,12 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
-#include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationLine.hpp"
-#include "Krystal.Web/CSS/WritingModes/Computed/UnicodeBidi.hpp"
 
 namespace krys::web::css::computed
 {
   /// @brief The computed properties that aren't inherited that fit in a few bits, stored in the style itself.
   struct NonInheritedFlags
   {
-    css::computed::TextDecorationLine::RawType TextDecorationLine;
-    uint8 UnicodeBidi : EnumBitWidth<css::computed::UnicodeBidi>;
-
     // Not properties.
     bool UsesViewportUnits : 1;
     bool UsesContainerUnits : 1;

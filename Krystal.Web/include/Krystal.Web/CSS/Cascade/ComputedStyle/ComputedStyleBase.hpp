@@ -722,10 +722,7 @@ namespace krys::web
 #pragma region Writing modes
 
       /// @brief The writing mode `writing-mode`, `direction` and `text-orientation` make together.
-      KRYS_NODISCARD WritingMode GetWritingMode() const noexcept
-      {
-        return _inheritedFlags.WritingMode;
-      }
+      KRYS_NODISCARD inline WritingMode GetWritingMode() const noexcept;
 
       /// @brief Whether the bidi direction is left to right.
       KRYS_NODISCARD bool IsLeftToRightDirection() const noexcept

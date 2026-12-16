@@ -5,15 +5,14 @@
 namespace krys::web::css::computed
 {
   MiscData::MiscData() noexcept
-      : BaselineShift(css::computed::InitialBaselineShift()), FloodColor(css::computed::InitialFloodColor()),
-        FloodOpacity(css::computed::InitialFloodOpacity()),
+      : FloodColor(css::computed::InitialFloodColor()), FloodOpacity(css::computed::InitialFloodOpacity()),
         LightingColor(css::computed::InitialLightingColor())
   {
   }
 
   MiscData::MiscData(const MiscData &other) noexcept
-      : RefCounted(), BaselineShift(other.BaselineShift), FloodColor(other.FloodColor),
-        FloodOpacity(other.FloodOpacity), LightingColor(other.LightingColor)
+      : RefCounted(), FloodColor(other.FloodColor), FloodOpacity(other.FloodOpacity),
+        LightingColor(other.LightingColor)
   {
   }
 
@@ -29,7 +28,7 @@ namespace krys::web::css::computed
 
   bool MiscData::operator==(const MiscData &other) const noexcept
   {
-    return BaselineShift == other.BaselineShift && FloodColor == other.FloodColor
-           && FloodOpacity == other.FloodOpacity && LightingColor == other.LightingColor;
+    return FloodColor == other.FloodColor && FloodOpacity == other.FloodOpacity
+           && LightingColor == other.LightingColor;
   }
 }

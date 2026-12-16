@@ -32,6 +32,7 @@
 #include "Krystal.Web/CSS/Animations/AnimationsParsing.hpp"
 #include "Krystal.Web/CSS/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/CSS/Animations/KeyframeRule.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"

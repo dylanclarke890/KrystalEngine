@@ -12,11 +12,9 @@ namespace krys::web::css::computed
   }
 
   SVGData::SVGData(DefaultTag) noexcept
-      : NonInheritedFlags(NonInheritedFlagsValues {
-          .AlignmentBaseline = ToUnderlying(css::computed::InitialAlignmentBaseline()),
-          .DominantBaseline = ToUnderlying(css::computed::InitialDominantBaseline()),
-          .MaskType = ToUnderlying(css::computed::InitialMaskType()),
-          .VectorEffect = ToUnderlying(css::computed::InitialVectorEffect())}),
+      : NonInheritedFlags(
+          NonInheritedFlagsValues {.MaskType = ToUnderlying(css::computed::InitialMaskType()),
+                                   .VectorEffect = ToUnderlying(css::computed::InitialVectorEffect())}),
         MiscData(computed::MiscData::Create()),
         InheritedFlags(InheritedFlagsValues {
           .ClipRule = ToUnderlying(css::computed::InitialClipRule()),
@@ -32,11 +30,9 @@ namespace krys::web::css::computed
   }
 
   SVGData::SVGData() noexcept
-      : NonInheritedFlags(NonInheritedFlagsValues {
-          .AlignmentBaseline = ToUnderlying(css::computed::InitialAlignmentBaseline()),
-          .DominantBaseline = ToUnderlying(css::computed::InitialDominantBaseline()),
-          .MaskType = ToUnderlying(css::computed::InitialMaskType()),
-          .VectorEffect = ToUnderlying(css::computed::InitialVectorEffect())}),
+      : NonInheritedFlags(
+          NonInheritedFlagsValues {.MaskType = ToUnderlying(css::computed::InitialMaskType()),
+                                   .VectorEffect = ToUnderlying(css::computed::InitialVectorEffect())}),
         MiscData(Default().MiscData),
         InheritedFlags(InheritedFlagsValues {
           .ClipRule = ToUnderlying(css::computed::InitialClipRule()),

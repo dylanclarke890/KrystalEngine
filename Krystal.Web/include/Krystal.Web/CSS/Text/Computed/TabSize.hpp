@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Text/Specified/TabSize.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
@@ -32,6 +33,7 @@
 #include "Krystal.Web/CSS/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToPlatform.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web
 {
@@ -116,6 +118,12 @@ namespace krys::web::css::computed
 
     Variant<Spaces, Length> _value;
   };
+
+  KRYS_NODISCARD constexpr TabSize InitialTabSize() noexcept
+  {
+    using namespace css::literals;
+    return 8_css_number;
+  }
 }
 
 namespace krys::web::css::traits

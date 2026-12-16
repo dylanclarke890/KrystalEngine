@@ -36,12 +36,11 @@
 
 namespace krys::web::css::computed
 {
-  uint8 TextDecorationLine::AddOrReplaceIfNotNone(const TextDecorationLine &value) noexcept
+  void TextDecorationLine::AddOrReplaceIfNotNone(const TextDecorationLine &value) noexcept
   {
     value.SwitchOn([&](keywords::None) {}, [&](keywords::SpellingError) { SetSpellingError(); },
                    [&](keywords::GrammarError) { SetGrammarError(); },
                    [&](const EnumSet<TextDecorationLine::Flag> &newValue) { SetFlags(newValue); });
-    return _packed;
   }
 }
 

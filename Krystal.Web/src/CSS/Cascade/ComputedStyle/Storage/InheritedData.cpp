@@ -4,14 +4,11 @@
 
 namespace krys::web::css::computed
 {
-  InheritedData::InheritedData() noexcept
-      : Color(css::computed::InitialColor()), LineHeight(css::computed::InitialLineHeight()),
-        FontData(computed::FontData::Create())
+  InheritedData::InheritedData() noexcept : Color(css::computed::InitialColor())
   {
   }
 
-  InheritedData::InheritedData(const InheritedData &other) noexcept
-      : RefCounted(), Color(other.Color), LineHeight(other.LineHeight), FontData(other.FontData)
+  InheritedData::InheritedData(const InheritedData &other) noexcept : RefCounted(), Color(other.Color)
   {
   }
 
@@ -27,21 +24,6 @@ namespace krys::web::css::computed
 
   bool InheritedData::operator==(const InheritedData &other) const noexcept
   {
-    return Color == other.Color && LineHeight == other.LineHeight && FontData == other.FontData;
-  }
-
-  bool InheritedData::InheritedEqualFastPath(const InheritedData &other) const noexcept
-  {
     return Color == other.Color;
-  }
-
-  bool InheritedData::InheritedEqual(const InheritedData &other) const noexcept
-  {
-    return LineHeight == other.LineHeight && FontData == other.FontData;
-  }
-
-  void InheritedData::InheritFromFastPath(const InheritedData &other) noexcept
-  {
-    Color = other.Color;
   }
 }

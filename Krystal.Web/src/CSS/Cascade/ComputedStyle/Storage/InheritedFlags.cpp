@@ -5,18 +5,8 @@
 namespace krys::web::css::computed
 {
   InheritedFlags::InheritedFlags() noexcept
-      : ListStylePosition(ToUnderlying(css::computed::InitialListStylePosition())),
-        PointerEvents(ToUnderlying(css::computed::InitialPointerEvents())),
-        TextAlign(ToUnderlying(css::computed::InitialTextAlign())),
-        TextTransform(css::computed::InitialTextTransform().ToRaw()),
-        TextWrapMode(ToUnderlying(css::computed::InitialTextWrapMode())),
-        TextWrapStyle(ToUnderlying(css::computed::InitialTextWrapStyle())),
-        Visibility(ToUnderlying(css::computed::InitialVisibility())),
-        WhiteSpaceCollapse(ToUnderlying(css::computed::InitialWhiteSpaceCollapse())),
-        TextDecorationLineInEffect(css::computed::InitialTextDecorationLineInEffect().ToRaw()),
-        HasExplicitlySetColor(false),
-        WritingMode(css::computed::InitialWritingMode(), css::computed::InitialDirection(),
-                    css::computed::InitialTextOrientation()),
+      : PointerEvents(ToUnderlying(css::computed::InitialPointerEvents())),
+        Visibility(ToUnderlying(css::computed::InitialVisibility())), HasExplicitlySetColor(false),
         CursorType(ToUnderlying(css::computed::InitialCursor().Predefined))
   {
   }

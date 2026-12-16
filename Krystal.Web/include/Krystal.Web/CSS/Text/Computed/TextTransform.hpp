@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Generic/EnumSetOrKeyword.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
@@ -73,6 +74,11 @@ namespace krys::web::css::computed
       return IsKeyword();
     }
   };
+
+  KRYS_NODISCARD constexpr TextTransform InitialTextTransform() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

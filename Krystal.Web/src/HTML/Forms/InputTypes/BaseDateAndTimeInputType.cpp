@@ -32,6 +32,7 @@
 #include "Krystal.Web/HTML/Forms/InputTypes/BaseDateAndTimeInputType.hpp"
 #include "Krystal.I18n/Locale.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"

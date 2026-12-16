@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Text/Specified/TextAlign.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
@@ -71,6 +72,11 @@ namespace krys::web::css::computed
       {TextAlign::Start, KeywordId::Start},
       {TextAlign::End, KeywordId::End},
     });
+  }
+
+  KRYS_NODISCARD constexpr TextAlign InitialTextAlign() noexcept
+  {
+    return TextAlign::Start;
   }
 }
 

@@ -12,7 +12,9 @@ namespace krys::web::css
 {
   inline void ComputedStyle::AddToTextDecorationLineInEffect(computed::TextDecorationLine line) noexcept
   {
-    _inheritedFlags.TextDecorationLineInEffect = TextDecorationLineInEffect().AddOrReplaceIfNotNone(line);
+    auto lines = TextDecorationLineInEffect();
+    lines.AddOrReplaceIfNotNone(line);
+    SetTextDecorationLineInEffect(lines);
   }
 
   inline void ComputedStyle::ContainIntrinsicWidthAddAuto() noexcept

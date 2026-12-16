@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -52,5 +53,10 @@ namespace krys::web::css::computed
       {TextWrapStyle::Pretty, KeywordId::Pretty},
       {TextWrapStyle::Stable, KeywordId::Stable},
     });
+  }
+
+  KRYS_NODISCARD constexpr TextWrapStyle InitialTextWrapStyle() noexcept
+  {
+    return TextWrapStyle::Auto;
   }
 }

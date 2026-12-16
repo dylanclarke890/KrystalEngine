@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Text/Computed/HyphenateLimitEdge.hpp"
 #include "Krystal.Web/CSS/Text/Specified/HyphenateLimitChars.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
@@ -46,6 +47,11 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr bool operator==(const HyphenateLimitChars &) const noexcept = default;
   };
+
+  KRYS_NODISCARD constexpr HyphenateLimitChars InitialHyphenateLimitChars() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

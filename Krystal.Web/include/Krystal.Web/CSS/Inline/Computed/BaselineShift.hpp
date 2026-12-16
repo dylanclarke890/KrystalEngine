@@ -24,8 +24,10 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Inline/Specified/BaselineShift.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web::css::computed
 {
@@ -86,6 +88,12 @@ namespace krys::web::css::computed
 
     Variant<keywords::Sub, keywords::Super, BaselineShiftLength> _value;
   };
+
+  KRYS_NODISCARD inline BaselineShift InitialBaselineShift() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
 }
 
 namespace krys::web::css::traits

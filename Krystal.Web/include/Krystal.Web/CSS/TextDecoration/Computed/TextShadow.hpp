@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Color.hpp"
@@ -65,6 +66,11 @@ namespace krys::web::css::computed
   KRYS_NODISCARD constexpr LayoutUnit PaintingSpread(const SingleTextShadow &, const ZoomFactor &) noexcept
   {
     return LayoutUnit();
+  }
+
+  KRYS_NODISCARD inline TextShadow InitialTextShadow() noexcept
+  {
+    return keywords::None {};
   }
 }
 

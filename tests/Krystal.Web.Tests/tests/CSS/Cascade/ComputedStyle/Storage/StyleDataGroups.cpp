@@ -34,7 +34,12 @@ namespace krys::web::tests
     CHECK(inherited->Color == css::computed::InitialColor());
 
     auto rareInherited = css::computed::RareInheritedData::Create();
-    CHECK(rareInherited->TabSize == css::computed::InitialTabSize());
+    CHECK(rareInherited->Text.TabSize == css::computed::InitialTabSize());
+    CHECK(rareInherited->Inline.LineHeight == css::computed::InitialLineHeight());
+    CHECK(rareInherited->WritingModes.WritingMode.ComputedWritingMode()
+          == css::computed::InitialWritingMode());
+    CHECK(rareInherited->Fonts.FontData->LetterSpacing == css::computed::InitialLetterSpacing());
+    CHECK(rareInherited->UsedTextDecoration.TextDecorationLineInEffect.IsNone());
     CHECK(rareInherited->MathML.MathDepth == css::computed::InitialMathDepth());
     CHECK(rareInherited->Tables.BorderSpacing == css::computed::InitialBorderSpacing());
 
@@ -68,7 +73,7 @@ namespace krys::web::tests
     CHECK(copy.get() != data.get());
     CHECK(*copy == *data);
 
-    copy->TabSize = css::computed::TabSize {4_css_number};
+    copy->Text.TabSize = css::computed::TabSize {4_css_number};
     CHECK_FALSE(*copy == *data);
 
     // Nested groups compare by value, not identity.
@@ -91,23 +96,6 @@ namespace krys::web::tests
     CHECK(first->RareData->Sizing.Width == css::computed::InitialWidth());
     CHECK(second->RareData->Sizing.Width == css::computed::PreferredSize {10_css_px});
     CHECK_FALSE(first == second);
-  }
-
-  TEST_CASE("Style data groups: fast path inheritance", "[Css][Cascade][ComputedStyle][Storage]")
-  {
-    auto parent = css::computed::InheritedData::Create();
-    parent->Color = Colour {Colour::white};
-    parent->LineHeight = css::computed::LineHeight {20_css_px};
-
-    auto child = css::computed::InheritedData::Create();
-    CHECK_FALSE(child->InheritedEqualFastPath(*parent));
-    CHECK_FALSE(child->InheritedEqual(*parent));
-
-    child->InheritFromFastPath(*parent);
-    CHECK(child->InheritedEqualFastPath(*parent));
-    CHECK(child->Color == Colour {Colour::white});
-    // The line height isn't inherited through the fast path.
-    CHECK_FALSE(child->InheritedEqual(*parent));
   }
 
   TEST_CASE("SVG render style", "[Css][Cascade][ComputedStyle][Storage]")

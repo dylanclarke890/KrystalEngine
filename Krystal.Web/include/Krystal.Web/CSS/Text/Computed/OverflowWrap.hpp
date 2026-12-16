@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -50,5 +51,10 @@ namespace krys::web::css::computed
       {OverflowWrap::BreakWord, KeywordId::BreakWord},
       {OverflowWrap::Anywhere, KeywordId::Anywhere},
     });
+  }
+
+  KRYS_NODISCARD constexpr OverflowWrap InitialOverflowWrap() noexcept
+  {
+    return OverflowWrap::Normal;
   }
 }

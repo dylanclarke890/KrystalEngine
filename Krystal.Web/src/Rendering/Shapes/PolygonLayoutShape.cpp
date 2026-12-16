@@ -28,6 +28,7 @@
  */
 
 #include "Krystal.Web/Rendering/Shapes/PolygonLayoutShape.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp"
 #include <cmath>
 
 namespace krys::web

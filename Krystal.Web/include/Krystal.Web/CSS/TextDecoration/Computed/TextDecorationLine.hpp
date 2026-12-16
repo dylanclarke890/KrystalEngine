@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
@@ -205,7 +206,7 @@ namespace krys::web::css::computed
       }
     }
 
-    KRYS_NODISCARD uint8 AddOrReplaceIfNotNone(const TextDecorationLine &) noexcept;
+    void AddOrReplaceIfNotNone(const TextDecorationLine &) noexcept;
 
     template <typename... F>
     constexpr decltype(auto) SwitchOn(F &&...f) const noexcept
@@ -350,6 +351,16 @@ namespace krys::web::css::computed
       {TextDecorationLine::Flag::LineThrough, KeywordId::LineThrough},
       {TextDecorationLine::Flag::Blink, KeywordId::Blink},
     });
+  }
+
+  KRYS_NODISCARD constexpr TextDecorationLine InitialTextDecorationLine() noexcept
+  {
+    return keywords::None {};
+  }
+
+  KRYS_NODISCARD constexpr TextDecorationLine InitialTextDecorationLineInEffect() noexcept
+  {
+    return keywords::None {};
   }
 }
 
