@@ -6,9 +6,9 @@ namespace krys::web::tests
   TEST_CASE("Collapsed borders", "[Rendering][Tables]")
   {
     css::computed::BorderSide solid;
-    solid.Style = ToUnderlying(css::computed::BorderStyle::Solid);
+    solid.Style = css::computed::BorderStyle::Solid;
     auto hidden = solid;
-    hidden.Style = ToUnderlying(css::computed::BorderStyle::Hidden);
+    hidden.Style = css::computed::BorderStyle::Hidden;
 
     CollapsedBorder none;
     CHECK_FALSE(none.Exists());

@@ -36,8 +36,6 @@ namespace krys::web::css
   bool ComputedStyleProperties::InheritedEqual(const ComputedStyleProperties &other) const noexcept
   {
     return _rareInheritedData == other._rareInheritedData
-           && _inheritedFlags.PointerEvents == other._inheritedFlags.PointerEvents
-           && _inheritedFlags.CursorType == other._inheritedFlags.CursorType
            && (_svgData.get() == other._svgData.get() || _svgData->InheritedEqual(*other._svgData));
   }
 }

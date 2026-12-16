@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/CSS/Borders/Specified/BoxShadow.hpp"
@@ -69,6 +70,11 @@ namespace krys::web::css::computed
                                                   const ZoomFactor &zoomFactor) noexcept
   {
     return LayoutUnit {shadow.Spread.ResolveZoom(zoomFactor)};
+  }
+
+  KRYS_NODISCARD inline BoxShadow InitialBoxShadow() noexcept
+  {
+    return keywords::None {};
   }
 }
 

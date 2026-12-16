@@ -24,10 +24,18 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Position.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web::css::computed
 {
   /// @see https://drafts.csswg.org/css-transforms-2/#propdef-perspective-origin
   using PerspectiveOrigin = computed::Position;
+
+  KRYS_NODISCARD inline PerspectiveOrigin InitialPerspectiveOrigin() noexcept
+  {
+    using namespace css::literals;
+    return {50_css_percentage, 50_css_percentage};
+  }
 }

@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -53,5 +54,10 @@ namespace krys::web::css::computed
       // Also accepted, but not how it's written out.
       {UserSelect::Text, KeywordId::Auto},
     });
+  }
+
+  KRYS_NODISCARD constexpr UserSelect InitialUserSelect() noexcept
+  {
+    return UserSelect::Text;
   }
 }

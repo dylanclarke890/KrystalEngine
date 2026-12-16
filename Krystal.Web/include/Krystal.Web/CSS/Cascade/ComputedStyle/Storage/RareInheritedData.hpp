@@ -4,7 +4,6 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Paint/StrokeStyle.hpp"
 #include "Krystal.Web/CSS/Break/Computed/BreakInheritedData.hpp"
-#include "Krystal.Web/CSS/Color/Computed/ColorOrAuto.hpp"
 #include "Krystal.Web/CSS/ColorAdjust/Computed/ColorAdjustInheritedData.hpp"
 #include "Krystal.Web/CSS/ColorHDR/Computed/ColorHDRInheritedData.hpp"
 #include "Krystal.Web/CSS/Contain/Computed/ContentVisibility.hpp"
@@ -12,14 +11,16 @@
 #include "Krystal.Web/CSS/Content/Computed/ContentInheritedData.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/StrokeMiterlimit.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/StrokeWidth.hpp"
+#include "Krystal.Web/CSS/FilterEffects/Computed/FilterEffectsInheritedData.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontsInheritedData.hpp"
-#include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
-#include "Krystal.Web/CSS/Images/Computed/ImageRendering.hpp"
+#include "Krystal.Web/CSS/Images/Computed/ImagesInheritedData.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/InlineInheritedData.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListsInheritedData.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskingInheritedData.hpp"
 #include "Krystal.Web/CSS/MathML/Computed/MathMLInheritedData.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/OverflowInheritedData.hpp"
 #include "Krystal.Web/CSS/PointerEvents/Computed/TouchAction.hpp"
+#include "Krystal.Web/CSS/PointerEvents/Used/PointerEventsInheritedData.hpp"
 #include "Krystal.Web/CSS/Ruby/Computed/RubyInheritedData.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsInheritedData.hpp"
 #include "Krystal.Web/CSS/Speech/Computed/SpeechInheritedData.hpp"
@@ -28,9 +29,7 @@
 #include "Krystal.Web/CSS/Text/Computed/TextInheritedData.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationInheritedData.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Used/TextDecorationInheritedData.hpp"
-#include "Krystal.Web/CSS/UI/Computed/Cursor.hpp"
-#include "Krystal.Web/CSS/UI/Computed/UserModify.hpp"
-#include "Krystal.Web/CSS/UI/Computed/UserSelect.hpp"
+#include "Krystal.Web/CSS/UI/Computed/UIInheritedData.hpp"
 #include "Krystal.Web/CSS/Variables/Computed/CustomPropertyMap.hpp"
 #include "Krystal.Web/CSS/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/CSS/Viewport/Used/ViewportInheritedData.hpp"
@@ -47,11 +46,12 @@ namespace krys::web::css::computed
     bool HasExplicitlySetStrokeColor : 1;
     bool HasExplicitlySetStrokeWidth : 1;
 
-    css::computed::ColorOrAuto AccentColor;
-    css::computed::ColorOrAuto CaretColor;
-    uint8 ImageOrientation : EnumBitWidth<css::computed::ImageOrientation>;
-    uint8 ImageRendering : EnumBitWidth<css::computed::ImageRendering>;
     BreakInheritedData Break;
+    used::PointerEventsInheritedData UsedPointerEvents;
+    UIInheritedData UI;
+    FilterEffectsInheritedData FilterEffects;
+    ImagesInheritedData Images;
+    MaskingInheritedData Masking;
     used::TextDecorationInheritedData UsedTextDecoration;
     InlineInheritedData Inline;
     FontsInheritedData Fonts;
@@ -76,14 +76,10 @@ namespace krys::web::css::computed
     uint8 JoinStyle : EnumBitWidth<LineJoin>;
     css::computed::StrokeMiterlimit StrokeMiterLimit;
     css::computed::StrokeWidth StrokeWidth;
-    uint8 UserSelect : EnumBitWidth<css::computed::UserSelect>;
-    uint8 UserModify : EnumBitWidth<css::computed::UserModify>;
 
     // Not properties.
     float DeviceScaleFactor;
-    css::computed::Cursor::ImagesType CursorImages;
     DataRef<css::computed::CustomPropertyMap> CustomProperties;
-    css::computed::TouchAction UsedTouchAction;
     uint8 LineBoxSizing : EnumBitWidth<web::LineBoxSizing>;
     bool EffectiveInert : 1;
     bool EffectivelyTransparent : 1;

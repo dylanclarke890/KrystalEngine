@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToPlatform.hpp"
 
@@ -53,6 +54,11 @@ namespace krys::web::css::computed
       {ImageOrientation::FromImage, KeywordId::FromImage},
       {ImageOrientation::None, KeywordId::None},
     });
+  }
+
+  KRYS_NODISCARD constexpr ImageOrientation InitialImageOrientation() noexcept
+  {
+    return ImageOrientation::FromImage;
   }
 }
 

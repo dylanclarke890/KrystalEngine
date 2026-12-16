@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformList.hpp"
 #include "Krystal.Web/CSS/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ListOrNone.hpp"
@@ -124,6 +125,11 @@ namespace krys::web::css::computed
   inline TransformFunctionSizeDependencies Transform::ComputeSizeDependencies() const noexcept
   {
     return _value.ComputeSizeDependencies();
+  }
+
+  KRYS_NODISCARD inline Transform InitialTransform() noexcept
+  {
+    return keywords::None {};
   }
 }
 

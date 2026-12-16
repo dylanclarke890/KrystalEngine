@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -48,5 +49,10 @@ namespace krys::web::css::computed
       {TransformStyle::Flat, KeywordId::Flat},
       {TransformStyle::Preserve3D, KeywordId::Preserve3d},
     });
+  }
+
+  KRYS_NODISCARD constexpr TransformStyle InitialTransformStyle3D() noexcept
+  {
+    return TransformStyle::Flat;
   }
 }

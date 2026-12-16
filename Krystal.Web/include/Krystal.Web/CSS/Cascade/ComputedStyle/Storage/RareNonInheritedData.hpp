@@ -8,10 +8,11 @@
 #include "Krystal.Paint/BlendMode.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Computed/AnchorPositionNonInheritedData.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Used/AnchorPositionNonInheritedData.hpp"
+#include "Krystal.Web/CSS/Backgrounds/Computed/BackgroundsNonInheritedData.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BordersNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Box/Computed/BoxNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Break/Computed/BreakNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackdropFilterData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MaskBorderData.hpp"
+#include "Krystal.Web/CSS/Color/Computed/ColorNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Compositing/Computed/CompositingNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Contain/Computed/ContainNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Content/Computed/ContentNonInheritedData.hpp"
@@ -19,19 +20,20 @@
 #include "Krystal.Web/CSS/CSS2/Used/CSS2NonInheritedData.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/CSS/Display/Computed/DisplayNonInheritedData.hpp"
+#include "Krystal.Web/CSS/FilterEffects/Computed/FilterEffectsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Flexbox/Computed/FlexboxNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Forms/Computed/FormsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Gaps/Computed/GapsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridNonInheritedData.hpp"
+#include "Krystal.Web/CSS/Images/Computed/ImagesNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/InlineNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListsNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Masking/Computed/Clip.hpp"
-#include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskingNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Motion/Computed/MotionNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Multicol/Computed/MulticolNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/OverflowNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Overscroll/Computed/OverscrollNonInheritedData.hpp"
-#include "Krystal.Web/CSS/PointerEvents/Computed/TouchAction.hpp"
+#include "Krystal.Web/CSS/PointerEvents/Computed/PointerEventsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Position/Computed/PositionNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Rhythm/Computed/RhythmNonInheritedData.hpp"
 #include "Krystal.Web/CSS/ScrollAnchoring/Computed/ScrollAnchoringNonInheritedData.hpp"
@@ -47,13 +49,9 @@
 #include "Krystal.Web/CSS/Tables/Computed/TablesNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TextNonInheritedData.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Transforms/Computed/BackfaceVisibility.hpp"
-#include "Krystal.Web/CSS/Transforms/Computed/Perspective.hpp"
-#include "Krystal.Web/CSS/Transforms/Computed/PerspectiveOrigin.hpp"
-#include "Krystal.Web/CSS/Transforms/Computed/Rotate.hpp"
-#include "Krystal.Web/CSS/Transforms/Computed/Scale.hpp"
-#include "Krystal.Web/CSS/Transforms/Computed/TransformStyle.hpp"
-#include "Krystal.Web/CSS/Transforms/Computed/Translate.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/TransformsNonInheritedData.hpp"
+#include "Krystal.Web/CSS/UI/Computed/UINonInheritedData.hpp"
+#include "Krystal.Web/CSS/UI/Used/UINonInheritedData.hpp"
 #include "Krystal.Web/CSS/Variables/Computed/CustomPropertyMap.hpp"
 #include "Krystal.Web/CSS/Viewport/Computed/ViewportNonInheritedData.hpp"
 #include "Krystal.Web/CSS/WillChange/Computed/WillChangeNonInheritedData.hpp"
@@ -65,8 +63,17 @@ namespace krys::web::css::computed
   class RareNonInheritedData final : public RefCounted<RareNonInheritedData>
   {
   public:
-    uint8 BackfaceVisibility : EnumBitWidth<css::computed::BackfaceVisibility>;
     BreakNonInheritedData Break;
+    used::UINonInheritedData UsedUI;
+    UINonInheritedData UI;
+    PointerEventsNonInheritedData PointerEvents;
+    TransformsNonInheritedData Transforms;
+    FilterEffectsNonInheritedData FilterEffects;
+    ImagesNonInheritedData Images;
+    MaskingNonInheritedData Masking;
+    BordersNonInheritedData Borders;
+    BackgroundsNonInheritedData Backgrounds;
+    ColorNonInheritedData Color;
     WritingModesNonInheritedData WritingModes;
     ListsNonInheritedData Lists;
     TextDecorationNonInheritedData TextDecoration;
@@ -98,24 +105,13 @@ namespace krys::web::css::computed
     FormsNonInheritedData Forms;
     ContentNonInheritedData Content;
     ContainNonInheritedData Contain;
-    css::computed::Clip Clip;
-    css::computed::ClipPath ClipPath;
     GapsNonInheritedData Gaps;
-    css::computed::Perspective Perspective;
-    css::computed::PerspectiveOrigin PerspectiveOrigin;
-    css::computed::Rotate Rotate;
-    css::computed::Scale Scale;
     css::computed::ProgressTimelineAxes ScrollTimelineAxes;
     css::computed::ProgressTimelineNames ScrollTimelineNames;
     css::computed::NameScope TimelineScope;
-    css::computed::TouchAction TouchAction;
-    uint8 TransformStyle3D : EnumBitWidth<css::computed::TransformStyle>;
-    css::computed::Translate Translate;
     css::computed::ProgressTimelineAxes ViewTimelineAxes;
     css::computed::ViewTimelineInset ViewTimelineInsets;
     css::computed::ProgressTimelineNames ViewTimelineNames;
-    DataRef<BackdropFilterData> BackdropFilter;
-    DataRef<MaskBorderData> MaskBorder;
 
     // Not properties.
     DataRef<css::computed::CustomPropertyMap> CustomProperties;
@@ -129,6 +125,10 @@ namespace krys::web::css::computed
     bool UsesAnchorFunctions : 1;
     bool IsPopoverInvoker : 1;
     bool UseSVGZoomRulesForLength : 1;
+    bool HasExplicitlySetBorderTopLeftRadius : 1;
+    bool HasExplicitlySetBorderTopRightRadius : 1;
+    bool HasExplicitlySetBorderBottomRightRadius : 1;
+    bool HasExplicitlySetBorderBottomLeftRadius : 1;
 
     KRYS_NODISCARD static Ref<RareNonInheritedData> Create() noexcept;
 

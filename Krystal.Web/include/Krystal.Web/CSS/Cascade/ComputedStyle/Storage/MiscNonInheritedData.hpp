@@ -31,21 +31,12 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/CSS/Align/Computed/AlignNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Animations/Computed/Animations.hpp"
-#include "Krystal.Web/CSS/Borders/Computed/BoxShadow.hpp"
-#include "Krystal.Web/CSS/Color/Computed/Opacity.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/CSS/Images/Computed/ObjectPosition.hpp"
-#include "Krystal.Web/CSS/Masking/Computed/MaskLayers.hpp"
 #include "Krystal.Web/CSS/Transitions/Computed/Transitions.hpp"
-#include "Krystal.Web/CSS/UI/Computed/Appearance.hpp"
-#include "Krystal.Web/CSS/UI/Computed/Resize.hpp"
 #include <memory>
 
 namespace krys::web::css::computed
 {
-  class FilterData;
-  class TransformData;
-
   class MiscNonInheritedData : public RefCounted<MiscNonInheritedData>
   {
   public:
@@ -60,33 +51,16 @@ namespace krys::web::css::computed
 
     bool operator==(const MiscNonInheritedData &) const noexcept;
 
-    KRYS_NODISCARD bool HasFilters() const noexcept;
-
-    // This is here to pack in with _refCount.
-    css::computed::Opacity Opacity;
-
-    DataRef<FilterData> Filter;       // Filter operations (url, sepia, blur, etc.)
-    DataRef<TransformData> Transform; // Transform properties (rotate, scale, skew, etc.)
-
-    css::computed::MaskLayers Mask;
     css::computed::Animations Animations;
     css::computed::Transitions Transitions;
-    css::computed::BoxShadow BoxShadow;
 
     AlignNonInheritedData Align;
-
-    css::computed::ObjectPosition ObjectPosition;
 
     unsigned HasAttrContent : 1 {false};
     unsigned HasDisplayAffectedByAnimations : 1 {false};
     unsigned HasExplicitlySetColorScheme : 1 {false};
     unsigned HasExplicitlySetDirection : 1 {false};
     unsigned HasExplicitlySetWritingMode : 1 {false};
-    unsigned Appearance : css::computed::AppearanceBitWidth;
-    unsigned UsedAppearance : css::computed::AppearanceBitWidth;
-    unsigned UserDrag : 2;
-    unsigned ObjectFit : 3;
-    unsigned Resize : 3;
 
   private:
     MiscNonInheritedData() noexcept;

@@ -122,9 +122,9 @@ namespace krys::web::css
 
   inline void ComputedStyleBase::SetUsedAppearance(computed::Appearance appearance) noexcept
   {
-    if (_nonInheritedData->MiscData->UsedAppearance != ToUnderlying(appearance))
+    if (_nonInheritedData->RareData->UsedUI.Appearance != appearance)
     {
-      _nonInheritedData.Access().MiscData.Access().UsedAppearance = ToUnderlying(appearance);
+      _nonInheritedData.Access().RareData.Access().UsedUI.Appearance = appearance;
     }
   }
 
@@ -139,9 +139,9 @@ namespace krys::web::css
 
   inline void ComputedStyleBase::SetUsedTouchAction(computed::TouchAction touchAction) noexcept
   {
-    if (_rareInheritedData->UsedTouchAction != touchAction)
+    if (_rareInheritedData->UsedPointerEvents.TouchAction != touchAction)
     {
-      _rareInheritedData.Access().UsedTouchAction = touchAction;
+      _rareInheritedData.Access().UsedPointerEvents.TouchAction = touchAction;
     }
   }
 
@@ -316,71 +316,71 @@ namespace krys::web::css
 
   inline computed::BackgroundLayers &ComputedStyleBase::EnsureBackgroundLayers() noexcept
   {
-    return _nonInheritedData.Access().BackgroundData.Access().Background.Access();
+    return _nonInheritedData.Access().RareData.Access().Backgrounds.BackgroundLayers.Access();
   }
 
   inline void ComputedStyleBase::SetBackgroundLayers(computed::BackgroundLayers layers) noexcept
   {
-    if (_nonInheritedData->BackgroundData->Background != layers)
+    if (_nonInheritedData->RareData->Backgrounds.BackgroundLayers != layers)
     {
-      _nonInheritedData.Access().BackgroundData.Access().Background = krys::move(layers);
+      _nonInheritedData.Access().RareData.Access().Backgrounds.BackgroundLayers = krys::move(layers);
     }
   }
 
   inline computed::MaskLayers &ComputedStyleBase::EnsureMaskLayers() noexcept
   {
-    return _nonInheritedData.Access().MiscData.Access().Mask.Access();
+    return _nonInheritedData.Access().RareData.Access().Masking.MaskLayers.Access();
   }
 
   inline void ComputedStyleBase::SetMaskLayers(computed::MaskLayers layers) noexcept
   {
-    if (_nonInheritedData->MiscData->Mask != layers)
+    if (_nonInheritedData->RareData->Masking.MaskLayers != layers)
     {
-      _nonInheritedData.Access().MiscData.Access().Mask = krys::move(layers);
+      _nonInheritedData.Access().RareData.Access().Masking.MaskLayers = krys::move(layers);
     }
   }
 
   inline void ComputedStyleBase::SetBorderTop(computed::BorderSide side) noexcept
   {
-    if (_nonInheritedData->SurroundData->BorderTop != side)
+    if (_nonInheritedData->RareData->Borders.BorderTop != side)
     {
-      _nonInheritedData.Access().SurroundData.Access().BorderTop = krys::move(side);
+      _nonInheritedData.Access().RareData.Access().Borders.BorderTop = krys::move(side);
     }
   }
 
   inline void ComputedStyleBase::SetBorderRight(computed::BorderSide side) noexcept
   {
-    if (_nonInheritedData->SurroundData->BorderRight != side)
+    if (_nonInheritedData->RareData->Borders.BorderRight != side)
     {
-      _nonInheritedData.Access().SurroundData.Access().BorderRight = krys::move(side);
+      _nonInheritedData.Access().RareData.Access().Borders.BorderRight = krys::move(side);
     }
   }
 
   inline void ComputedStyleBase::SetBorderBottom(computed::BorderSide side) noexcept
   {
-    if (_nonInheritedData->SurroundData->BorderBottom != side)
+    if (_nonInheritedData->RareData->Borders.BorderBottom != side)
     {
-      _nonInheritedData.Access().SurroundData.Access().BorderBottom = krys::move(side);
+      _nonInheritedData.Access().RareData.Access().Borders.BorderBottom = krys::move(side);
     }
   }
 
   inline void ComputedStyleBase::SetBorderLeft(computed::BorderSide side) noexcept
   {
-    if (_nonInheritedData->SurroundData->BorderLeft != side)
+    if (_nonInheritedData->RareData->Borders.BorderLeft != side)
     {
-      _nonInheritedData.Access().SurroundData.Access().BorderLeft = krys::move(side);
+      _nonInheritedData.Access().RareData.Access().Borders.BorderLeft = krys::move(side);
     }
   }
 
   inline void ComputedStyleBase::SetBorderRadius(computed::BorderRadiusValue radius) noexcept
   {
-    const auto &radii = _nonInheritedData->SurroundData->BorderRadii;
+    const auto &radii = _nonInheritedData->RareData->Borders.BorderRadii;
     if (radii.TopLeft() == radius && radii.TopRight() == radius && radii.BottomRight() == radius
         && radii.BottomLeft() == radius)
     {
       return;
     }
-    auto &writable = _nonInheritedData.Access().SurroundData.Access().BorderRadii;
+    auto &writable = _nonInheritedData.Access().RareData.Access().Borders.BorderRadii;
     writable.TopLeft() = radius;
     writable.TopRight() = radius;
     writable.BottomRight() = radius;
@@ -389,17 +389,17 @@ namespace krys::web::css
 
   inline void ComputedStyleBase::SetBorderImage(computed::BorderImage image) noexcept
   {
-    if (_nonInheritedData->SurroundData->BorderImage->BorderImage != image)
+    if (_nonInheritedData->RareData->Borders.BorderImage != image)
     {
-      _nonInheritedData.Access().SurroundData.Access().BorderImage.Access().BorderImage = krys::move(image);
+      _nonInheritedData.Access().RareData.Access().Borders.BorderImage = krys::move(image);
     }
   }
 
   inline void ComputedStyleBase::SetMaskBorder(computed::MaskBorder maskBorder) noexcept
   {
-    if (_nonInheritedData->RareData->MaskBorder->MaskBorder != maskBorder)
+    if (_nonInheritedData->RareData->Masking.MaskBorder != maskBorder)
     {
-      _nonInheritedData.Access().RareData.Access().MaskBorder.Access().MaskBorder = krys::move(maskBorder);
+      _nonInheritedData.Access().RareData.Access().Masking.MaskBorder = krys::move(maskBorder);
     }
   }
 

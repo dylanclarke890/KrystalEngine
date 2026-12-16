@@ -5,9 +5,7 @@
 namespace krys::web::css::computed
 {
   InheritedFlags::InheritedFlags() noexcept
-      : PointerEvents(ToUnderlying(css::computed::InitialPointerEvents())),
-        Visibility(ToUnderlying(css::computed::InitialVisibility())), HasExplicitlySetColor(false),
-        CursorType(ToUnderlying(css::computed::InitialCursor().Predefined))
+      : Visibility(ToUnderlying(css::computed::InitialVisibility())), HasExplicitlySetColor(false)
   {
   }
 }

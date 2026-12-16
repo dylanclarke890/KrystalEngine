@@ -13,13 +13,9 @@ namespace krys::web::css::computed
 
   SVGData::SVGData(DefaultTag) noexcept
       : NonInheritedFlags(
-          NonInheritedFlagsValues {.MaskType = ToUnderlying(css::computed::InitialMaskType()),
-                                   .VectorEffect = ToUnderlying(css::computed::InitialVectorEffect())}),
-        MiscData(computed::MiscData::Create()),
+          NonInheritedFlagsValues {.VectorEffect = ToUnderlying(css::computed::InitialVectorEffect())}),
         InheritedFlags(InheritedFlagsValues {
-          .ClipRule = ToUnderlying(css::computed::InitialClipRule()),
           .ColorInterpolation = ToUnderlying(css::computed::InitialColorInterpolation()),
-          .ColorInterpolationFilters = ToUnderlying(css::computed::InitialColorInterpolationFilters()),
           .FillRule = ToUnderlying(css::computed::InitialFillRule()),
           .ShapeRendering = ToUnderlying(css::computed::InitialShapeRendering()),
           .TextAnchor = ToUnderlying(css::computed::InitialTextAnchor())}),
@@ -31,13 +27,9 @@ namespace krys::web::css::computed
 
   SVGData::SVGData() noexcept
       : NonInheritedFlags(
-          NonInheritedFlagsValues {.MaskType = ToUnderlying(css::computed::InitialMaskType()),
-                                   .VectorEffect = ToUnderlying(css::computed::InitialVectorEffect())}),
-        MiscData(Default().MiscData),
+          NonInheritedFlagsValues {.VectorEffect = ToUnderlying(css::computed::InitialVectorEffect())}),
         InheritedFlags(InheritedFlagsValues {
-          .ClipRule = ToUnderlying(css::computed::InitialClipRule()),
           .ColorInterpolation = ToUnderlying(css::computed::InitialColorInterpolation()),
-          .ColorInterpolationFilters = ToUnderlying(css::computed::InitialColorInterpolationFilters()),
           .FillRule = ToUnderlying(css::computed::InitialFillRule()),
           .ShapeRendering = ToUnderlying(css::computed::InitialShapeRendering()),
           .TextAnchor = ToUnderlying(css::computed::InitialTextAnchor())}),
@@ -48,8 +40,8 @@ namespace krys::web::css::computed
   }
 
   SVGData::SVGData(const SVGData &other) noexcept
-      : RefCounted(), NonInheritedFlags(other.NonInheritedFlags), MiscData(other.MiscData),
-        InheritedFlags(other.InheritedFlags), LayoutData(other.LayoutData), FillData(other.FillData),
+      : RefCounted(), NonInheritedFlags(other.NonInheritedFlags), InheritedFlags(other.InheritedFlags),
+        LayoutData(other.LayoutData), FillData(other.FillData),
         InheritedResourceData(other.InheritedResourceData), StopData(other.StopData),
         StrokeData(other.StrokeData)
   {
@@ -67,10 +59,10 @@ namespace krys::web::css::computed
 
   bool SVGData::operator==(const SVGData &other) const noexcept
   {
-    return NonInheritedFlags == other.NonInheritedFlags && MiscData == other.MiscData
-           && InheritedFlags == other.InheritedFlags && LayoutData == other.LayoutData
-           && FillData == other.FillData && InheritedResourceData == other.InheritedResourceData
-           && StopData == other.StopData && StrokeData == other.StrokeData;
+    return NonInheritedFlags == other.NonInheritedFlags && InheritedFlags == other.InheritedFlags
+           && LayoutData == other.LayoutData && FillData == other.FillData
+           && InheritedResourceData == other.InheritedResourceData && StopData == other.StopData
+           && StrokeData == other.StrokeData;
   }
 
   bool SVGData::InheritedEqual(const SVGData &other) const noexcept
@@ -81,8 +73,8 @@ namespace krys::web::css::computed
 
   bool SVGData::NonInheritedEqual(const SVGData &other) const noexcept
   {
-    return NonInheritedFlags == other.NonInheritedFlags && MiscData == other.MiscData
-           && LayoutData == other.LayoutData && StopData == other.StopData;
+    return NonInheritedFlags == other.NonInheritedFlags && LayoutData == other.LayoutData
+           && StopData == other.StopData;
   }
 
   void SVGData::InheritFrom(const SVGData &other) noexcept
@@ -96,7 +88,6 @@ namespace krys::web::css::computed
   void SVGData::CopyNonInheritedFrom(const SVGData &other) noexcept
   {
     NonInheritedFlags = other.NonInheritedFlags;
-    MiscData = other.MiscData;
     LayoutData = other.LayoutData;
     StopData = other.StopData;
   }

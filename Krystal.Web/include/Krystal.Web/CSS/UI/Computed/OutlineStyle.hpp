@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderStyle.hpp"
@@ -87,5 +88,10 @@ namespace krys::web::css::computed
       case OutlineStyle::Double: return BorderStyle::Double;
     }
     return null;
+  }
+
+  KRYS_NODISCARD constexpr OutlineStyle InitialOutlineStyle() noexcept
+  {
+    return OutlineStyle::None;
   }
 }

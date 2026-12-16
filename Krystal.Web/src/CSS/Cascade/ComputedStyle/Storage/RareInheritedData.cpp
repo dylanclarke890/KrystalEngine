@@ -6,20 +6,13 @@ namespace krys::web::css::computed
 {
   RareInheritedData::RareInheritedData() noexcept
       : HasExplicitlySetStrokeColor(false), HasExplicitlySetStrokeWidth(false),
-        AccentColor(css::computed::InitialAccentColor()), CaretColor(css::computed::InitialCaretColor()),
-        ImageOrientation(ToUnderlying(css::computed::InitialImageOrientation())),
-        ImageRendering(ToUnderlying(css::computed::InitialImageRendering())),
         PaintOrder(css::computed::InitialPaintOrder().ToRaw()),
         StrokeColor(css::computed::InitialStrokeColor()),
         CapStyle(ToUnderlying(css::computed::InitialCapStyle())),
         JoinStyle(ToUnderlying(css::computed::InitialJoinStyle())),
         StrokeMiterLimit(css::computed::InitialStrokeMiterLimit()),
-        StrokeWidth(css::computed::InitialStrokeWidth()),
-        UserSelect(ToUnderlying(css::computed::InitialUserSelect())),
-        UserModify(ToUnderlying(css::computed::InitialUserModify())), DeviceScaleFactor(1.0f),
-        CursorImages(css::computed::InitialCursor().Images),
+        StrokeWidth(css::computed::InitialStrokeWidth()), DeviceScaleFactor(1.0f),
         CustomProperties(css::computed::CustomPropertyMap::Create()),
-        UsedTouchAction(css::computed::InitialTouchAction()),
         LineBoxSizing(ToUnderlying(web::LineBoxSizing::Normal)), EffectiveInert(false),
         EffectivelyTransparent(false), IsInSubtreeWithBlendMode(false), IsForceHidden(false),
         AutoRevealsWhenFound(false), InsideSubmitButton(false)
@@ -28,19 +21,17 @@ namespace krys::web::css::computed
 
   RareInheritedData::RareInheritedData(const RareInheritedData &other) noexcept
       : RefCounted(), HasExplicitlySetStrokeColor(other.HasExplicitlySetStrokeColor),
-        HasExplicitlySetStrokeWidth(other.HasExplicitlySetStrokeWidth), AccentColor(other.AccentColor),
-        CaretColor(other.CaretColor), ImageOrientation(other.ImageOrientation),
-        ImageRendering(other.ImageRendering), Break(other.Break),
-        UsedTextDecoration(other.UsedTextDecoration), Inline(other.Inline), Fonts(other.Fonts),
-        WritingModes(other.WritingModes), Lists(other.Lists), TextDecoration(other.TextDecoration),
-        Text(other.Text), Tables(other.Tables), Overflow(other.Overflow), UsedViewport(other.UsedViewport),
-        UsedContain(other.UsedContain), Speech(other.Speech), Scrollbars(other.Scrollbars), Ruby(other.Ruby),
-        MathML(other.MathML), Content(other.Content), ColorHDR(other.ColorHDR),
-        ColorAdjust(other.ColorAdjust), PaintOrder(other.PaintOrder), StrokeColor(other.StrokeColor),
-        CapStyle(other.CapStyle), JoinStyle(other.JoinStyle), StrokeMiterLimit(other.StrokeMiterLimit),
-        StrokeWidth(other.StrokeWidth), UserSelect(other.UserSelect), UserModify(other.UserModify),
-        DeviceScaleFactor(other.DeviceScaleFactor), CursorImages(other.CursorImages),
-        CustomProperties(other.CustomProperties), UsedTouchAction(other.UsedTouchAction),
+        HasExplicitlySetStrokeWidth(other.HasExplicitlySetStrokeWidth), Break(other.Break),
+        UsedPointerEvents(other.UsedPointerEvents), UI(other.UI), FilterEffects(other.FilterEffects),
+        Images(other.Images), Masking(other.Masking), UsedTextDecoration(other.UsedTextDecoration),
+        Inline(other.Inline), Fonts(other.Fonts), WritingModes(other.WritingModes), Lists(other.Lists),
+        TextDecoration(other.TextDecoration), Text(other.Text), Tables(other.Tables),
+        Overflow(other.Overflow), UsedViewport(other.UsedViewport), UsedContain(other.UsedContain),
+        Speech(other.Speech), Scrollbars(other.Scrollbars), Ruby(other.Ruby), MathML(other.MathML),
+        Content(other.Content), ColorHDR(other.ColorHDR), ColorAdjust(other.ColorAdjust),
+        PaintOrder(other.PaintOrder), StrokeColor(other.StrokeColor), CapStyle(other.CapStyle),
+        JoinStyle(other.JoinStyle), StrokeMiterLimit(other.StrokeMiterLimit), StrokeWidth(other.StrokeWidth),
+        DeviceScaleFactor(other.DeviceScaleFactor), CustomProperties(other.CustomProperties),
         LineBoxSizing(other.LineBoxSizing), EffectiveInert(other.EffectiveInert),
         EffectivelyTransparent(other.EffectivelyTransparent),
         IsInSubtreeWithBlendMode(other.IsInSubtreeWithBlendMode), IsForceHidden(other.IsForceHidden),
@@ -61,11 +52,11 @@ namespace krys::web::css::computed
   bool RareInheritedData::operator==(const RareInheritedData &other) const noexcept
   {
     return HasExplicitlySetStrokeColor == other.HasExplicitlySetStrokeColor
-           && HasExplicitlySetStrokeWidth == other.HasExplicitlySetStrokeWidth
-           && AccentColor == other.AccentColor && CaretColor == other.CaretColor
-           && ImageOrientation == other.ImageOrientation && ImageRendering == other.ImageRendering
-           && Break == other.Break && UsedTextDecoration == other.UsedTextDecoration && Inline == other.Inline
-           && Fonts == other.Fonts && WritingModes == other.WritingModes && Lists == other.Lists
+           && HasExplicitlySetStrokeWidth == other.HasExplicitlySetStrokeWidth && Break == other.Break
+           && UsedPointerEvents == other.UsedPointerEvents && UI == other.UI
+           && FilterEffects == other.FilterEffects && Images == other.Images && Masking == other.Masking
+           && UsedTextDecoration == other.UsedTextDecoration && Inline == other.Inline && Fonts == other.Fonts
+           && WritingModes == other.WritingModes && Lists == other.Lists
            && TextDecoration == other.TextDecoration && Text == other.Text && Tables == other.Tables
            && Overflow == other.Overflow && UsedViewport == other.UsedViewport
            && UsedContain == other.UsedContain && Speech == other.Speech && Scrollbars == other.Scrollbars
@@ -73,9 +64,7 @@ namespace krys::web::css::computed
            && ColorHDR == other.ColorHDR && ColorAdjust == other.ColorAdjust && PaintOrder == other.PaintOrder
            && StrokeColor == other.StrokeColor && CapStyle == other.CapStyle && JoinStyle == other.JoinStyle
            && StrokeMiterLimit == other.StrokeMiterLimit && StrokeWidth == other.StrokeWidth
-           && UserSelect == other.UserSelect && UserModify == other.UserModify
-           && DeviceScaleFactor == other.DeviceScaleFactor && CursorImages == other.CursorImages
-           && CustomProperties == other.CustomProperties && UsedTouchAction == other.UsedTouchAction
+           && DeviceScaleFactor == other.DeviceScaleFactor && CustomProperties == other.CustomProperties
            && LineBoxSizing == other.LineBoxSizing && EffectiveInert == other.EffectiveInert
            && EffectivelyTransparent == other.EffectivelyTransparent
            && IsInSubtreeWithBlendMode == other.IsInSubtreeWithBlendMode

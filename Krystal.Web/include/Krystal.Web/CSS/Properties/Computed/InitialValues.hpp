@@ -18,12 +18,14 @@
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionTryFallbacks.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionVisibility.hpp"
+#include "Krystal.Web/CSS/Backgrounds/Computed/BackgroundsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderImageOutset.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderImageRepeat.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderImageSlice.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderImageSource.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderImageWidth.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderRadius.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BordersNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderStyle.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BoxShadow.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/CornerShapeValue.hpp"
@@ -62,6 +64,8 @@
 #include "Krystal.Web/CSS/FillStroke/Computed/StrokeWidth.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/SVGPaint.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/CSS/FilterEffects/Computed/FilterEffectsInheritedData.hpp"
+#include "Krystal.Web/CSS/FilterEffects/Computed/FilterEffectsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Flexbox/Computed/FlexBasis.hpp"
 #include "Krystal.Web/CSS/Flexbox/Computed/FlexDirection.hpp"
 #include "Krystal.Web/CSS/Flexbox/Computed/FlexGrow.hpp"
@@ -111,6 +115,7 @@
 #include "Krystal.Web/CSS/Masking/Computed/MaskBorderSlice.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskBorderSource.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskBorderWidth.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskingInheritedData.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskType.hpp"
 #include "Krystal.Web/CSS/MathML/Computed/MathDepth.hpp"
 #include "Krystal.Web/CSS/MathML/Computed/MathShift.hpp"
@@ -231,6 +236,8 @@
 #include "Krystal.Web/CSS/UI/Computed/OutlineStyle.hpp"
 #include "Krystal.Web/CSS/UI/Computed/PointerEvents.hpp"
 #include "Krystal.Web/CSS/UI/Computed/Resize.hpp"
+#include "Krystal.Web/CSS/UI/Computed/UIInheritedData.hpp"
+#include "Krystal.Web/CSS/UI/Computed/UINonInheritedData.hpp"
 #include "Krystal.Web/CSS/UI/Computed/UserDrag.hpp"
 #include "Krystal.Web/CSS/UI/Computed/UserModify.hpp"
 #include "Krystal.Web/CSS/UI/Computed/UserSelect.hpp"
@@ -249,11 +256,6 @@
 
 namespace krys::web::css::computed
 {
-  KRYS_NODISCARD constexpr css::computed::Appearance InitialAppearance() noexcept
-  {
-    return css::computed::Appearance::None;
-  }
-
   KRYS_NODISCARD inline css::computed::FontFeatureSettings InitialFontFeatureSettings() noexcept
   {
     return css::keywords::Normal {};
@@ -379,92 +381,9 @@ namespace krys::web::css::computed
     return css::keywords::Normal {};
   }
 
-  KRYS_NODISCARD inline css::computed::ColorOrAuto InitialAccentColor() noexcept
-  {
-    return css::keywords::Auto {};
-  }
-
-  KRYS_NODISCARD inline css::computed::Filter InitialBackdropFilter() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::BackfaceVisibility InitialBackfaceVisibility() noexcept
-  {
-    return css::computed::BackfaceVisibility::Visible;
-  }
-
-  KRYS_NODISCARD inline css::computed::Color InitialBackgroundColor() noexcept
-  {
-    return css::keywords::Transparent {};
-  }
-
-  KRYS_NODISCARD inline css::computed::BorderImageOutset InitialBorderImageOutset() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_number;
-  }
-
-  KRYS_NODISCARD inline css::computed::BorderImageRepeat InitialBorderImageRepeat() noexcept
-  {
-    return css::keywords::Stretch {};
-  }
-
-  KRYS_NODISCARD inline css::computed::BorderImageSlice InitialBorderImageSlice() noexcept
-  {
-    using namespace css::literals;
-    return 100_css_percentage;
-  }
-
-  KRYS_NODISCARD inline css::computed::BorderImageSource InitialBorderImageSource() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD inline css::computed::BorderImageWidth InitialBorderImageWidth() noexcept
-  {
-    using namespace css::literals;
-    return 1_css_number;
-  }
-
-  KRYS_NODISCARD inline css::computed::BoxShadow InitialBoxShadow() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD inline css::computed::ColorOrAuto InitialCaretColor() noexcept
-  {
-    return css::keywords::Auto {};
-  }
-
-  KRYS_NODISCARD inline css::computed::Clip InitialClip() noexcept
-  {
-    return css::keywords::Auto {};
-  }
-
-  KRYS_NODISCARD inline css::computed::ClipPath InitialClipPath() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD constexpr WindRule InitialClipRule() noexcept
-  {
-    return WindRule::NonZero;
-  }
-
   KRYS_NODISCARD constexpr css::computed::ColorInterpolation InitialColorInterpolation() noexcept
   {
     return css::computed::ColorInterpolation::SRGB;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::ColorInterpolation InitialColorInterpolationFilters() noexcept
-  {
-    return css::computed::ColorInterpolation::LinearRGB;
-  }
-
-  KRYS_NODISCARD inline css::computed::Cursor InitialCursor() noexcept
-  {
-    return css::keywords::Auto {};
   }
 
   KRYS_NODISCARD inline css::computed::SVGCenterCoordinateComponent InitialCx() noexcept
@@ -500,37 +419,6 @@ namespace krys::web::css::computed
     return WindRule::NonZero;
   }
 
-  KRYS_NODISCARD inline css::computed::Filter InitialFilter() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD inline css::computed::Color InitialFloodColor() noexcept
-  {
-    return css::keywords::Black {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::Opacity InitialFloodOpacity() noexcept
-  {
-    using namespace css::literals;
-    return 1_css_number;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::ImageOrientation InitialImageOrientation() noexcept
-  {
-    return css::computed::ImageOrientation::FromImage;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::ImageRendering InitialImageRendering() noexcept
-  {
-    return css::computed::ImageRendering::Auto;
-  }
-
-  KRYS_NODISCARD inline css::computed::Color InitialLightingColor() noexcept
-  {
-    return css::keywords::White {};
-  }
-
   KRYS_NODISCARD inline css::computed::SVGMarkerResource InitialMarkerEnd() noexcept
   {
     return css::keywords::None {};
@@ -546,111 +434,15 @@ namespace krys::web::css::computed
     return css::keywords::None {};
   }
 
-  KRYS_NODISCARD inline css::computed::MaskBorderOutset InitialMaskBorderOutset() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_number;
-  }
-
-  KRYS_NODISCARD inline css::computed::MaskBorderRepeat InitialMaskBorderRepeat() noexcept
-  {
-    return css::keywords::Stretch {};
-  }
-
-  KRYS_NODISCARD inline css::computed::MaskBorderSlice InitialMaskBorderSlice() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_number;
-  }
-
-  KRYS_NODISCARD inline css::computed::MaskBorderSource InitialMaskBorderSource() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD inline css::computed::MaskBorderWidth InitialMaskBorderWidth() noexcept
-  {
-    return css::keywords::Auto {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::MaskType InitialMaskType() noexcept
-  {
-    return css::computed::MaskType::Luminance;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::ObjectFit InitialObjectFit() noexcept
-  {
-    return css::computed::ObjectFit::Fill;
-  }
-
-  KRYS_NODISCARD inline css::computed::ObjectPosition InitialObjectPosition() noexcept
-  {
-    using namespace css::literals;
-    return {50_css_percentage, 50_css_percentage};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::Opacity InitialOpacity() noexcept
-  {
-    using namespace css::literals;
-    return 1_css_number;
-  }
-
-  KRYS_NODISCARD inline css::computed::Color InitialOutlineColor() noexcept
-  {
-    return css::keywords::Currentcolor {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::Length<> InitialOutlineOffset() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_px;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::OutlineStyle InitialOutlineStyle() noexcept
-  {
-    return css::computed::OutlineStyle::None;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::LineWidth InitialOutlineWidth() noexcept
-  {
-    return css::keywords::Medium {};
-  }
-
   KRYS_NODISCARD constexpr css::computed::PaintOrder InitialPaintOrder() noexcept
   {
     return css::keywords::Normal {};
-  }
-
-  KRYS_NODISCARD inline css::computed::Perspective InitialPerspective() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD inline css::computed::PerspectiveOrigin InitialPerspectiveOrigin() noexcept
-  {
-    using namespace css::literals;
-    return {50_css_percentage, 50_css_percentage};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::PointerEvents InitialPointerEvents() noexcept
-  {
-    return css::computed::PointerEvents::Auto;
   }
 
   KRYS_NODISCARD inline css::computed::SVGRadius InitialR() noexcept
   {
     using namespace css::literals;
     return 0_css_px;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::Resize InitialResize() noexcept
-  {
-    return css::computed::Resize::None;
-  }
-
-  KRYS_NODISCARD inline css::computed::Rotate InitialRotate() noexcept
-  {
-    return css::keywords::None {};
   }
 
   KRYS_NODISCARD inline css::computed::SVGRadiusComponent InitialRx() noexcept
@@ -661,11 +453,6 @@ namespace krys::web::css::computed
   KRYS_NODISCARD inline css::computed::SVGRadiusComponent InitialRy() noexcept
   {
     return css::keywords::Auto {};
-  }
-
-  KRYS_NODISCARD inline css::computed::Scale InitialScale() noexcept
-  {
-    return css::keywords::None {};
   }
 
   KRYS_NODISCARD inline css::computed::ProgressTimelineAxes InitialScrollTimelineAxes() noexcept
@@ -753,42 +540,6 @@ namespace krys::web::css::computed
     return css::keywords::None {};
   }
 
-  KRYS_NODISCARD constexpr css::computed::TouchAction InitialTouchAction() noexcept
-  {
-    return css::keywords::Auto {};
-  }
-
-  KRYS_NODISCARD inline css::computed::Transform InitialTransform() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::TransformBox InitialTransformBox() noexcept
-  {
-    return css::computed::TransformBox::ViewBox;
-  }
-
-  KRYS_NODISCARD inline css::computed::TransformOrigin InitialTransformOrigin() noexcept
-  {
-    using namespace css::literals;
-    return {50_css_percentage, 50_css_percentage};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::TransformStyle InitialTransformStyle3D() noexcept
-  {
-    return css::computed::TransformStyle::Flat;
-  }
-
-  KRYS_NODISCARD inline css::computed::Translate InitialTranslate() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::UserSelect InitialUserSelect() noexcept
-  {
-    return css::computed::UserSelect::Text;
-  }
-
   KRYS_NODISCARD constexpr css::computed::VectorEffect InitialVectorEffect() noexcept
   {
     return css::computed::VectorEffect::None;
@@ -824,119 +575,5 @@ namespace krys::web::css::computed
   {
     using namespace css::literals;
     return 0_css_px;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::UserDrag InitialUserDrag() noexcept
-  {
-    return css::computed::UserDrag::Auto;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::UserModify InitialUserModify() noexcept
-  {
-    return css::computed::UserModify::ReadOnly;
-  }
-
-  KRYS_NODISCARD inline css::computed::Color InitialBorderBottomColor() noexcept
-  {
-    return css::keywords::Currentcolor {};
-  }
-
-  KRYS_NODISCARD inline css::computed::BorderRadiusValue InitialBorderBottomLeftRadius() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_px;
-  }
-
-  KRYS_NODISCARD inline css::computed::BorderRadiusValue InitialBorderBottomRightRadius() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_px;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::BorderStyle InitialBorderBottomStyle() noexcept
-  {
-    return css::computed::BorderStyle::None;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::LineWidth InitialBorderBottomWidth() noexcept
-  {
-    return css::keywords::Medium {};
-  }
-
-  KRYS_NODISCARD inline css::computed::Color InitialBorderLeftColor() noexcept
-  {
-    return css::keywords::Currentcolor {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::BorderStyle InitialBorderLeftStyle() noexcept
-  {
-    return css::computed::BorderStyle::None;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::LineWidth InitialBorderLeftWidth() noexcept
-  {
-    return css::keywords::Medium {};
-  }
-
-  KRYS_NODISCARD inline css::computed::Color InitialBorderRightColor() noexcept
-  {
-    return css::keywords::Currentcolor {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::BorderStyle InitialBorderRightStyle() noexcept
-  {
-    return css::computed::BorderStyle::None;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::LineWidth InitialBorderRightWidth() noexcept
-  {
-    return css::keywords::Medium {};
-  }
-
-  KRYS_NODISCARD inline css::computed::Color InitialBorderTopColor() noexcept
-  {
-    return css::keywords::Currentcolor {};
-  }
-
-  KRYS_NODISCARD inline css::computed::BorderRadiusValue InitialBorderTopLeftRadius() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_px;
-  }
-
-  KRYS_NODISCARD inline css::computed::BorderRadiusValue InitialBorderTopRightRadius() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_px;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::BorderStyle InitialBorderTopStyle() noexcept
-  {
-    return css::computed::BorderStyle::None;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::LineWidth InitialBorderTopWidth() noexcept
-  {
-    return css::keywords::Medium {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::CornerShapeValue InitialCornerBottomLeftShape() noexcept
-  {
-    return css::keywords::Round {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::CornerShapeValue InitialCornerBottomRightShape() noexcept
-  {
-    return css::keywords::Round {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::CornerShapeValue InitialCornerTopLeftShape() noexcept
-  {
-    return css::keywords::Round {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::CornerShapeValue InitialCornerTopRightShape() noexcept
-  {
-    return css::keywords::Round {};
   }
 }

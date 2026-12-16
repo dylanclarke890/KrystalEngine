@@ -81,13 +81,14 @@ namespace krys::web::css
         return false;
       }
 
-      if (a.NonInheritedData().MiscData.get() != b.NonInheritedData().MiscData.get()
-          && a.NonInheritedData().MiscData->BoxShadow != b.NonInheritedData().MiscData->BoxShadow)
+      if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get()
+          && a.NonInheritedData().RareData->Borders.BoxShadow
+               != b.NonInheritedData().RareData->Borders.BoxShadow)
       {
         return true;
       }
 
-      if (a.NonInheritedData().BackgroundData.get() != b.NonInheritedData().BackgroundData.get())
+      if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
       {
         auto aHasOutlineInVisualOverflow = css::used::HasOutlineInVisualOverflow(a);
         auto bHasOutlineInVisualOverflow = css::used::HasOutlineInVisualOverflow(b);
@@ -202,46 +203,12 @@ namespace krys::web::css
     return false;
   }
 
-  static bool MiscDataChangeRequiresLayout(
-    const computed::MiscNonInheritedData &a, const computed::MiscNonInheritedData &b,
-    EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
+  static bool MiscDataChangeRequiresLayout(const computed::MiscNonInheritedData &a,
+                                           const computed::MiscNonInheritedData &b) noexcept
   {
     krys_debug_assert(&a != &b);
 
-    if (a.UsedAppearance != b.UsedAppearance)
-    {
-      return true;
-    }
-
     if (a.Align != b.Align)
-    {
-      return true;
-    }
-
-    if (a.Transform.get() != b.Transform.get())
-    {
-      if (a.Transform->Transform.IsNone() != b.Transform->Transform.IsNone())
-      {
-        return true;
-      }
-      if (*a.Transform != *b.Transform)
-      {
-        changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Transform);
-        // Don't return; keep looking for another change
-      }
-    }
-
-    if (a.Opacity.IsOpaque() != b.Opacity.IsOpaque())
-    {
-      // FIXME: We would like to use SimplifiedLayout here, but we can't quite do that yet.
-      // We need to make sure SimplifiedLayout can operate correctly on RenderInlines (we will need
-      // to add a selfNeedsSimplifiedLayout bit in order to not get confused and taint every line).
-      // In addition we need to solve the floating object issue when layers come and go. Right now
-      // a full layout is necessary to keep floating object lists sane.
-      return true;
-    }
-
-    if (a.HasFilters() != b.HasFilters())
     {
       return true;
     }
@@ -254,6 +221,34 @@ namespace krys::web::css
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
     krys_debug_assert(&a != &b);
+
+    if (a.UsedUI != b.UsedUI || a.Transforms.Transform.IsNone() != b.Transforms.Transform.IsNone())
+    {
+      return true;
+    }
+
+    if (a.Transforms.Transform != b.Transforms.Transform
+        || a.Transforms.TransformBox != b.Transforms.TransformBox
+        || a.Transforms.TransformOrigin != b.Transforms.TransformOrigin)
+    {
+      changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Transform);
+      // Don't return; keep looking for another change
+    }
+
+    if (a.Color.Opacity.IsOpaque() != b.Color.Opacity.IsOpaque())
+    {
+      // FIXME: We would like to use SimplifiedLayout here, but we can't quite do that yet.
+      // We need to make sure SimplifiedLayout can operate correctly on RenderInlines (we will need
+      // to add a selfNeedsSimplifiedLayout bit in order to not get confused and taint every line).
+      // In addition we need to solve the floating object issue when layers come and go. Right now
+      // a full layout is necessary to keep floating object lists sane.
+      return true;
+    }
+
+    if (a.FilterEffects.Filter.IsNone() != b.FilterEffects.Filter.IsNone())
+    {
+      return true;
+    }
 
     if (a.Inline != b.Inline || a.WritingModes != b.WritingModes || a.Display.Order != b.Display.Order
         || a.Sizing.AspectRatio != b.Sizing.AspectRatio || a.Overflow.TextOverflow != b.Overflow.TextOverflow)
@@ -278,7 +273,8 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.Scale != b.Scale || a.Rotate != b.Rotate || a.Translate != b.Translate)
+    if (a.Transforms.Scale != b.Transforms.Scale || a.Transforms.Rotate != b.Transforms.Rotate
+        || a.Transforms.Translate != b.Transforms.Translate)
     {
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Transform);
     }
@@ -317,7 +313,7 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.BackdropFilter->BackdropFilter.IsNone() != b.BackdropFilter->BackdropFilter.IsNone())
+    if (a.FilterEffects.BackdropFilter.IsNone() != b.FilterEffects.BackdropFilter.IsNone())
     {
       return true;
     }
@@ -408,7 +404,7 @@ namespace krys::web::css
         || a.Ruby.RubyAlign != b.Ruby.RubyAlign || a.Ruby.RubyOverhang != b.Ruby.RubyOverhang
         || a.TextDecoration.TextEmphasisStyle != b.TextDecoration.TextEmphasisStyle
         || a.TextDecoration.TextEmphasisPosition != b.TextDecoration.TextEmphasisPosition
-        || a.LineBoxSizing != b.LineBoxSizing || a.ImageOrientation != b.ImageOrientation
+        || a.LineBoxSizing != b.LineBoxSizing || a.Images.ImageOrientation != b.Images.ImageOrientation
         || a.UsedContain.ContentVisibility != b.UsedContain.ContentVisibility
         || a.Lists.ListStyleType != b.Lists.ListStyleType || a.Lists.ListStyleImage != b.Lists.ListStyleImage
         || a.Overflow.BlockEllipsis != b.Overflow.BlockEllipsis
@@ -504,7 +500,7 @@ namespace krys::web::css
         }
       }
 
-      if (a.NonInheritedData().SurroundData.get() != b.NonInheritedData().SurroundData.get())
+      if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
       {
         // If our border widths change, then we need to layout. Other changes to borders only necessitate a
         // repaint.
@@ -525,8 +521,7 @@ namespace krys::web::css
     if (&a.NonInheritedData() != &b.NonInheritedData())
     {
       if (a.NonInheritedData().MiscData.get() != b.NonInheritedData().MiscData.get()
-          && MiscDataChangeRequiresLayout(*a.NonInheritedData().MiscData, *b.NonInheritedData().MiscData,
-                                          changedContextSensitiveProperties))
+          && MiscDataChangeRequiresLayout(*a.NonInheritedData().MiscData, *b.NonInheritedData().MiscData))
       {
         return true;
       }
@@ -656,48 +651,41 @@ namespace krys::web::css
 
   // MARK: StyleDifferenceResult::RepaintLayer
 
-  static bool MiscDataChangeRequiresLayerRepaint(
-    const computed::MiscNonInheritedData &a, const computed::MiscNonInheritedData &b,
+  static bool RareDataChangeRequiresLayerRepaint(
+    const computed::RareNonInheritedData &a, const computed::RareNonInheritedData &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
-    if (a.Opacity != b.Opacity)
+    if (a.Color.Opacity != b.Color.Opacity)
     {
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Opacity);
       // Don't return true; keep looking for another change.
     }
 
-    if (a.Filter != b.Filter)
+    if (a.FilterEffects.Filter != b.FilterEffects.Filter)
     {
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Filter);
       // Don't return true; keep looking for another change.
     }
 
     // FIXME: In SVG this needs to trigger a layout.
-    if (a.Mask != b.Mask)
+    if (a.Masking.MaskLayers != b.Masking.MaskLayers)
     {
       return true;
     }
 
-    return false;
-  }
-
-  static bool RareDataChangeRequiresLayerRepaint(
-    const computed::RareNonInheritedData &a, const computed::RareNonInheritedData &b,
-    EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
-  {
     if (a.Compositing.EffectiveBlendMode != b.Compositing.EffectiveBlendMode)
     {
       return true;
     }
 
-    if (a.BackdropFilter != b.BackdropFilter)
+    if (a.FilterEffects.BackdropFilter != b.FilterEffects.BackdropFilter)
     {
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Filter);
       // Don't return true; keep looking for another change.
     }
 
     // FIXME: In SVG this needs to trigger a layout.
-    if (a.MaskBorder != b.MaskBorder)
+    if (a.Masking.MaskBorder != b.Masking.MaskBorder)
     {
       return true;
     }
@@ -725,20 +713,12 @@ namespace krys::web::css
       {
         if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
         {
-          if (a.NonInheritedData().RareData->Clip != b.NonInheritedData().RareData->Clip)
+          if (a.NonInheritedData().RareData->Masking.Clip != b.NonInheritedData().RareData->Masking.Clip)
           {
             changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::ClipRect);
             return true;
           }
         }
-      }
-
-      if (a.NonInheritedData().MiscData.get() != b.NonInheritedData().MiscData.get()
-          && MiscDataChangeRequiresLayerRepaint(*a.NonInheritedData().MiscData,
-                                                *b.NonInheritedData().MiscData,
-                                                changedContextSensitiveProperties))
-      {
-        return true;
       }
 
       if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get()
@@ -785,44 +765,46 @@ namespace krys::web::css
     return true;
   }
 
-  static bool OutlineIsVisible(const computed::BackgroundData::OutlineValues &outline) noexcept
+  static bool OutlineIsVisible(const computed::UINonInheritedData &ui) noexcept
   {
-    if (!outline.OutlineWidth
-        || static_cast<computed::OutlineStyle>(outline.OutlineStyle) == computed::OutlineStyle::None)
+    if (!ui.OutlineWidth || ui.OutlineStyle == computed::OutlineStyle::None)
     {
       return false;
     }
-    const auto &color = outline.OutlineColor;
+    const auto &color = ui.OutlineColor;
     return !(color.IsResolvedColor() && color.GetResolvedColor().IsValid()
              && !color.GetResolvedColor().IsVisible());
   }
 
-  static bool IsEquivalentForPainting(const computed::BackgroundData &a, const computed::BackgroundData &b,
-                                      bool currentColorDiffers) noexcept
+  static bool BackgroundAndOutlineAreEquivalentForPainting(const computed::RareNonInheritedData &a,
+                                                           const computed::RareNonInheritedData &b,
+                                                           bool currentColorDiffers) noexcept
   {
     if (&a == &b)
     {
       krys_debug_assert(currentColorDiffers);
-      return !a.BackgroundColor.ContainsCurrentColor() && !a.Outline.OutlineColor.ContainsCurrentColor();
+      return !a.Backgrounds.BackgroundColor.ContainsCurrentColor()
+             && !a.UI.OutlineColor.ContainsCurrentColor();
     }
 
-    if (a.Background != b.Background || a.BackgroundColor != b.BackgroundColor)
+    if (a.Backgrounds != b.Backgrounds)
     {
       return false;
     }
-    if (currentColorDiffers && a.BackgroundColor.ContainsCurrentColor())
+    if (currentColorDiffers && a.Backgrounds.BackgroundColor.ContainsCurrentColor())
     {
       return false;
     }
-    if (!OutlineIsVisible(a.Outline) && !OutlineIsVisible(b.Outline))
+    if (!OutlineIsVisible(a.UI) && !OutlineIsVisible(b.UI))
     {
       return true;
     }
-    if (currentColorDiffers && a.Outline.OutlineColor.ContainsCurrentColor())
+    if (currentColorDiffers && a.UI.OutlineColor.ContainsCurrentColor())
     {
       return false;
     }
-    return a.Outline == b.Outline;
+    return a.UI.OutlineColor == b.UI.OutlineColor && a.UI.OutlineOffset == b.UI.OutlineOffset
+           && a.UI.OutlineStyle == b.UI.OutlineStyle && a.UI.OutlineWidth == b.UI.OutlineWidth;
   }
 
   static bool BorderContainsCurrentColor(const ComputedStyle &style) noexcept
@@ -841,7 +823,7 @@ namespace krys::web::css
   static bool BorderIsEquivalentForPainting(const ComputedStyle &a, const ComputedStyle &b,
                                             bool currentColorDiffers) noexcept
   {
-    if (a.NonInheritedData().SurroundData.get() == b.NonInheritedData().SurroundData.get())
+    if (a.NonInheritedData().RareData.get() == b.NonInheritedData().RareData.get())
     {
       krys_debug_assert(currentColorDiffers);
       return !BorderContainsCurrentColor(a);
@@ -883,22 +865,12 @@ namespace krys::web::css
     if (&a == &b)
     {
       krys_debug_assert(currentColorDiffers);
-      return ContainsCurrentColor(a.StrokeData->Stroke) || a.MiscData->FloodColor.ContainsCurrentColor()
-             || a.MiscData->LightingColor.ContainsCurrentColor() || ContainsCurrentColor(a.FillData->Fill);
+      return ContainsCurrentColor(a.StrokeData->Stroke) || ContainsCurrentColor(a.FillData->Fill);
     }
 
     if (a.StrokeData->StrokeOpacity != b.StrokeData->StrokeOpacity
         || ColorChangeRequiresRepaint(a.StrokeData->Stroke.ColorDisregardingType(),
                                       b.StrokeData->Stroke.ColorDisregardingType(), currentColorDiffers))
-    {
-      return true;
-    }
-
-    // Painting related properties only need repaints.
-    if (ColorChangeRequiresRepaint(a.MiscData->FloodColor, b.MiscData->FloodColor, currentColorDiffers)
-        || a.MiscData->FloodOpacity != b.MiscData->FloodOpacity
-        || ColorChangeRequiresRepaint(a.MiscData->LightingColor, b.MiscData->LightingColor,
-                                      currentColorDiffers))
     {
       return true;
     }
@@ -923,15 +895,8 @@ namespace krys::web::css
 
     // Changes of these flags only cause repaints.
     if (a.InheritedFlags.ShapeRendering != b.InheritedFlags.ShapeRendering
-        || a.InheritedFlags.ClipRule != b.InheritedFlags.ClipRule
         || a.InheritedFlags.FillRule != b.InheritedFlags.FillRule
-        || a.InheritedFlags.ColorInterpolation != b.InheritedFlags.ColorInterpolation
-        || a.InheritedFlags.ColorInterpolationFilters != b.InheritedFlags.ColorInterpolationFilters)
-    {
-      return true;
-    }
-
-    if (a.NonInheritedFlags.MaskType != b.NonInheritedFlags.MaskType)
+        || a.InheritedFlags.ColorInterpolation != b.InheritedFlags.ColorInterpolation)
     {
       return true;
     }
@@ -939,29 +904,30 @@ namespace krys::web::css
     return false;
   }
 
-  static bool MiscDataChangeRequiresRepaint(const computed::MiscNonInheritedData &a,
-                                            const computed::MiscNonInheritedData &b,
-                                            EnumSet<StyleDifferenceContextSensitiveProperty> &) noexcept
+  /// @brief Whether the properties of the elements that define filters, clips and masks changed, which are
+  /// painted through the elements that refer to them.
+  static bool EffectDefinitionChangeRequiresRepaint(const ComputedStyle &a, const ComputedStyle &b,
+                                                    bool currentColorDiffers) noexcept
   {
-    if (a.UserDrag != b.UserDrag || a.ObjectFit != b.ObjectFit || a.ObjectPosition != b.ObjectPosition)
-    {
-      return true;
-    }
-
-    return false;
+    return ColorChangeRequiresRepaint(a.FloodColor(), b.FloodColor(), currentColorDiffers)
+           || a.FloodOpacity() != b.FloodOpacity()
+           || ColorChangeRequiresRepaint(a.LightingColor(), b.LightingColor(), currentColorDiffers)
+           || a.ColorInterpolationFilters() != b.ColorInterpolationFilters() || a.ClipRule() != b.ClipRule()
+           || a.MaskType() != b.MaskType();
   }
 
   static bool RareDataChangeRequiresRepaint(
     const computed::RareNonInheritedData &a, const computed::RareNonInheritedData &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
-    if (a.Shapes.ShapeOutside != b.Shapes.ShapeOutside)
+    if (a.UI.UserDrag != b.UI.UserDrag || a.Images != b.Images
+        || a.Shapes.ShapeOutside != b.Shapes.ShapeOutside)
     {
       return true;
     }
 
     // FIXME: this should probably be moved to changeRequiresLayerRepaint().
-    if (a.ClipPath != b.ClipPath)
+    if (a.Masking.ClipPath != b.Masking.ClipPath)
     {
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::ClipPath);
       // Don't return true; keep looking for another change.
@@ -980,9 +946,10 @@ namespace krys::web::css
   static bool RareInheritedDataChangeRequiresRepaint(const computed::RareInheritedData &a,
                                                      const computed::RareInheritedData &b) noexcept
   {
-    return a.EffectiveInert != b.EffectiveInert || a.UserModify != b.UserModify
-           || a.UserSelect != b.UserSelect || a.ImageRendering != b.ImageRendering
-           || a.AccentColor != b.AccentColor || a.Scrollbars.ScrollbarColor != b.Scrollbars.ScrollbarColor
+    return a.EffectiveInert != b.EffectiveInert || a.UI.UserModify != b.UI.UserModify
+           || a.UI.UserSelect != b.UI.UserSelect || a.Images.ImageRendering != b.Images.ImageRendering
+           || a.UI.AccentColor != b.UI.AccentColor
+           || a.Scrollbars.ScrollbarColor != b.Scrollbars.ScrollbarColor
            || a.InsideSubmitButton != b.InsideSubmitButton
            || a.ColorAdjust.ColorScheme != b.ColorAdjust.ColorScheme;
   }
@@ -1043,6 +1010,11 @@ namespace krys::web::css
       }
     }
 
+    if (EffectDefinitionChangeRequiresRepaint(a, b, currentColorDiffers))
+    {
+      return true;
+    }
+
     if (!RequiresPainting(a) && !RequiresPainting(b))
     {
       return false;
@@ -1057,18 +1029,16 @@ namespace krys::web::css
 
     if (currentColorDiffers || &a.NonInheritedData() != &b.NonInheritedData())
     {
-      if (currentColorDiffers
-          || a.NonInheritedData().BackgroundData.get() != b.NonInheritedData().BackgroundData.get())
+      if (currentColorDiffers || a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
       {
-        if (!IsEquivalentForPainting(*a.NonInheritedData().BackgroundData,
-                                     *b.NonInheritedData().BackgroundData, currentColorDiffers))
+        if (!BackgroundAndOutlineAreEquivalentForPainting(
+              *a.NonInheritedData().RareData, *b.NonInheritedData().RareData, currentColorDiffers))
         {
           return true;
         }
       }
 
-      if (currentColorDiffers
-          || a.NonInheritedData().SurroundData.get() != b.NonInheritedData().SurroundData.get())
+      if (currentColorDiffers || a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
       {
         if (!BorderIsEquivalentForPainting(a, b, currentColorDiffers))
         {
@@ -1079,13 +1049,6 @@ namespace krys::web::css
 
     if (&a.NonInheritedData() != &b.NonInheritedData())
     {
-      if (a.NonInheritedData().MiscData.get() != b.NonInheritedData().MiscData.get()
-          && MiscDataChangeRequiresRepaint(*a.NonInheritedData().MiscData, *b.NonInheritedData().MiscData,
-                                           changedContextSensitiveProperties))
-      {
-        return true;
-      }
-
       if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get()
           && RareDataChangeRequiresRepaint(*a.NonInheritedData().RareData, *b.NonInheritedData().RareData,
                                            changedContextSensitiveProperties))
@@ -1137,7 +1100,7 @@ namespace krys::web::css
           || a.RareInheritedData().TextDecoration.TextEmphasisStyle
                != b.RareInheritedData().TextDecoration.TextEmphasisStyle
           || a.RareInheritedData().StrokeColor != b.RareInheritedData().StrokeColor
-          || a.RareInheritedData().CaretColor != b.RareInheritedData().CaretColor
+          || a.RareInheritedData().UI.CaretColor != b.RareInheritedData().UI.CaretColor
           || a.RareInheritedData().TextDecoration.TextUnderlineOffset
                != b.RareInheritedData().TextDecoration.TextUnderlineOffset)
       {
@@ -1153,7 +1116,7 @@ namespace krys::web::css
   static bool ChangeRequiresRecompositeLayer(const ComputedStyle &a, const ComputedStyle &b,
                                              EnumSet<StyleDifferenceContextSensitiveProperty> &) noexcept
   {
-    if (a.GetInheritedFlags().PointerEvents != b.GetInheritedFlags().PointerEvents)
+    if (a.RareInheritedData().UI.PointerEvents != b.RareInheritedData().UI.PointerEvents)
     {
       return true;
     }
@@ -1162,11 +1125,12 @@ namespace krys::web::css
         && a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
     {
       if (css::used::TransformStyle(a) != css::used::TransformStyle(b)
-          || a.NonInheritedData().RareData->BackfaceVisibility
-               != b.NonInheritedData().RareData->BackfaceVisibility
-          || a.NonInheritedData().RareData->Perspective != b.NonInheritedData().RareData->Perspective
-          || a.NonInheritedData().RareData->PerspectiveOrigin
-               != b.NonInheritedData().RareData->PerspectiveOrigin
+          || a.NonInheritedData().RareData->Transforms.BackfaceVisibility
+               != b.NonInheritedData().RareData->Transforms.BackfaceVisibility
+          || a.NonInheritedData().RareData->Transforms.Perspective
+               != b.NonInheritedData().RareData->Transforms.Perspective
+          || a.NonInheritedData().RareData->Transforms.PerspectiveOrigin
+               != b.NonInheritedData().RareData->Transforms.PerspectiveOrigin
           || a.NonInheritedData().RareData->Overscroll.OverscrollBehaviorX
                != b.NonInheritedData().RareData->Overscroll.OverscrollBehaviorX
           || a.NonInheritedData().RareData->Overscroll.OverscrollBehaviorY
@@ -1256,7 +1220,7 @@ namespace krys::web::css
 
     if (!colorDiffers
         && (&a.NonInheritedData() == &b.NonInheritedData()
-            || a.NonInheritedData().SurroundData.get() == b.NonInheritedData().SurroundData.get()
+            || a.NonInheritedData().RareData.get() == b.NonInheritedData().RareData.get()
             || a.BorderEqual(b)))
     {
       return true;

@@ -5,9 +5,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SurroundData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/TransformData.hpp"
 #include "Krystal.Web/CSS/CSS2/Used/ZIndex.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 
@@ -18,18 +16,6 @@ namespace krys::web::tests
 
   TEST_CASE("Style data groups: initial values", "[Css][Cascade][ComputedStyle][Storage]")
   {
-    auto transform = css::computed::TransformData::Create();
-    CHECK(transform->Origin.X == css::computed::InitialTransformOrigin().X);
-    CHECK(transform->Origin.Z == css::computed::InitialTransformOrigin().Z);
-
-    auto surround = css::computed::SurroundData::Create();
-    CHECK(surround->BorderRadii.BottomRight() == css::computed::InitialBorderBottomRightRadius());
-    CHECK_FALSE(surround->HasExplicitlySetBorderTopLeftRadius);
-    // A border side's defaults are its properties' initial values.
-    CHECK(surround->BorderTop == css::computed::BorderSide {});
-    CHECK(surround->BorderTop.Width == css::computed::InitialBorderTopWidth());
-    CHECK(surround->BorderImage->BorderImage.Source == css::computed::InitialBorderImageSource());
-
     auto inherited = css::computed::InheritedData::Create();
     CHECK(inherited->Color == css::computed::InitialColor());
 
@@ -62,8 +48,18 @@ namespace krys::web::tests
           == css::computed::InitialScrollPaddingBottom());
     CHECK(rareNonInherited->ScrollTimelines.empty());
 
-    auto misc = css::computed::MiscNonInheritedData::Create();
-    CHECK(misc->Opacity == css::computed::InitialOpacity());
+    CHECK(rareNonInherited->Color.Opacity == css::computed::InitialOpacity());
+    CHECK(rareNonInherited->UI.Appearance == rareNonInherited->UsedUI.Appearance);
+    CHECK(rareNonInherited->Transforms.TransformOrigin == css::computed::InitialTransformOrigin());
+    // A border side's defaults are its properties' initial values.
+    CHECK(rareNonInherited->Borders.BorderTop.Style == css::computed::InitialBorderTopStyle());
+    CHECK(rareNonInherited->Borders.BorderTop.Width == css::computed::InitialBorderTopWidth());
+    CHECK(rareNonInherited->Borders.BorderTop.Color == css::computed::InitialBorderTopColor());
+    CHECK(rareNonInherited->Borders.BorderRadii.BottomRight()
+          == css::computed::InitialBorderBottomRightRadius());
+    CHECK(rareNonInherited->Borders.BorderImage.Source == css::computed::InitialBorderImageSource());
+    CHECK(rareNonInherited->Masking.MaskBorder.Slice == css::computed::InitialMaskBorderSlice());
+    CHECK_FALSE(rareNonInherited->HasExplicitlySetBorderTopLeftRadius);
   }
 
   TEST_CASE("Style data groups: copies and equality", "[Css][Cascade][ComputedStyle][Storage]")
@@ -109,7 +105,7 @@ namespace krys::web::tests
     CHECK(style->InheritedEqual(*defaults));
     CHECK(style->NonInheritedEqual(*defaults));
     CHECK(style->FillData->Fill == css::computed::InitialFill());
-    CHECK(static_cast<WindRule>(style->InheritedFlags.ClipRule) == css::computed::InitialClipRule());
+    CHECK(static_cast<WindRule>(style->InheritedFlags.FillRule) == css::computed::InitialFillRule());
 
     auto copy = style->Copy();
     copy->InheritedFlags.FillRule = ToUnderlying(WindRule::EvenOdd);

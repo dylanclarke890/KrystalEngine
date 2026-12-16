@@ -27,6 +27,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
@@ -104,6 +105,16 @@ namespace krys::web::css::computed
     /// @brief How far the filter draws outside the box with its lengths used at @p zoom.
     KRYS_NODISCARD IntOutsets Outsets(float zoom) const noexcept;
   };
+
+  KRYS_NODISCARD inline Filter InitialFilter() noexcept
+  {
+    return keywords::None {};
+  }
+
+  KRYS_NODISCARD inline Filter InitialBackdropFilter() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

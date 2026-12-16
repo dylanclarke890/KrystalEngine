@@ -29,18 +29,11 @@
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
 #include "Krystal.Web/CSS/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderImage.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackdropFilterData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackgroundData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BorderImageData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FilterData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MaskBorderData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SurroundData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/TransformData.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontData.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontFeatureSettings.hpp"
@@ -200,7 +193,7 @@ namespace krys::web::css
 
   inline computed::Appearance ComputedStyleBase::UsedAppearance() const noexcept
   {
-    return static_cast<computed::Appearance>(_nonInheritedData->MiscData->UsedAppearance);
+    return _nonInheritedData->RareData->UsedUI.Appearance;
   }
 
   inline computed::ContentVisibility ComputedStyleBase::UsedContentVisibility() const noexcept
@@ -210,7 +203,7 @@ namespace krys::web::css
 
   inline computed::TouchAction ComputedStyleBase::UsedTouchAction() const noexcept
   {
-    return _rareInheritedData->UsedTouchAction;
+    return _rareInheritedData->UsedPointerEvents.TouchAction;
   }
 
   inline computed::ZIndex ComputedStyleBase::UsedZIndex() const noexcept
@@ -351,22 +344,22 @@ namespace krys::web::css
 
   inline const computed::BackgroundLayers &ComputedStyleBase::BackgroundLayers() const noexcept
   {
-    return _nonInheritedData->BackgroundData->Background;
+    return _nonInheritedData->RareData->Backgrounds.BackgroundLayers;
   }
 
   inline const computed::MaskLayers &ComputedStyleBase::MaskLayers() const noexcept
   {
-    return _nonInheritedData->MiscData->Mask;
+    return _nonInheritedData->RareData->Masking.MaskLayers;
   }
 
   inline const computed::MaskBorder &ComputedStyleBase::MaskBorder() const noexcept
   {
-    return _nonInheritedData->RareData->MaskBorder->MaskBorder;
+    return _nonInheritedData->RareData->Masking.MaskBorder;
   }
 
   inline const computed::BorderImage &ComputedStyleBase::BorderImage() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderImage->BorderImage;
+    return _nonInheritedData->RareData->Borders.BorderImage;
   }
 
   inline computed::LineWidthBox ComputedStyleBase::BorderWidth() const noexcept
@@ -377,13 +370,13 @@ namespace krys::web::css
 
   inline const computed::BorderRadius &ComputedStyleBase::BorderRadii() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderRadii;
+    return _nonInheritedData->RareData->Borders.BorderRadii;
   }
 
   inline bool ComputedStyleBase::BorderEqual(const ComputedStyleBase &other) const noexcept
   {
-    const auto &a = *_nonInheritedData->SurroundData;
-    const auto &b = *other._nonInheritedData->SurroundData;
+    const auto &a = _nonInheritedData->RareData->Borders;
+    const auto &b = other._nonInheritedData->RareData->Borders;
     return a.BorderTop == b.BorderTop && a.BorderRight == b.BorderRight && a.BorderBottom == b.BorderBottom
            && a.BorderLeft == b.BorderLeft && a.BorderRadii == b.BorderRadii
            && a.CornerShapes == b.CornerShapes && a.BorderImage == b.BorderImage;
@@ -391,29 +384,29 @@ namespace krys::web::css
 
   inline const computed::BorderSide &ComputedStyleBase::BorderBottom() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderBottom;
+    return _nonInheritedData->RareData->Borders.BorderBottom;
   }
 
   inline const computed::BorderSide &ComputedStyleBase::BorderLeft() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderLeft;
+    return _nonInheritedData->RareData->Borders.BorderLeft;
   }
 
   inline const computed::BorderSide &ComputedStyleBase::BorderRight() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderRight;
+    return _nonInheritedData->RareData->Borders.BorderRight;
   }
 
   inline const computed::BorderSide &ComputedStyleBase::BorderTop() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderTop;
+    return _nonInheritedData->RareData->Borders.BorderTop;
   }
 
   // MARK: - Other property accessors
 
   inline computed::CursorType ComputedStyleBase::GetCursorType() const noexcept
   {
-    return static_cast<computed::CursorType>(_inheritedFlags.CursorType);
+    return _rareInheritedData->UI.Cursor.Predefined;
   }
 
   // FIXME: Support descriptors

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/CSS/Borders/BorderRadiusSerialisation.hpp"
 #include "Krystal.Web/CSS/Borders/Specified/Types/BorderRadius.hpp"
@@ -31,6 +32,7 @@
 #include "Krystal.Web/CSS/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectCorners.hpp"
@@ -62,6 +64,30 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const BorderRadius &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline BorderRadiusValue InitialBorderTopLeftRadius() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
+
+  KRYS_NODISCARD inline BorderRadiusValue InitialBorderTopRightRadius() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
+
+  KRYS_NODISCARD inline BorderRadiusValue InitialBorderBottomRightRadius() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
+
+  KRYS_NODISCARD inline BorderRadiusValue InitialBorderBottomLeftRadius() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
 }
 
 namespace krys::web::css::traits

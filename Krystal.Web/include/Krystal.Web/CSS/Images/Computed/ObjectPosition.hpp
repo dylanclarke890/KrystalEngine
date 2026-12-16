@@ -24,10 +24,18 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Position.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web::css::computed
 {
   /// @see https://www.w3.org/TR/css-images-3/#the-object-position
   using ObjectPosition = computed::Position;
+
+  KRYS_NODISCARD inline ObjectPosition InitialObjectPosition() noexcept
+  {
+    using namespace css::literals;
+    return {50_css_percentage, 50_css_percentage};
+  }
 }

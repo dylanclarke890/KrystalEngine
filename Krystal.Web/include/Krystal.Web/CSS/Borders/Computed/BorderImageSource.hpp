@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Internals/VariantLike.hpp"
 
@@ -86,6 +87,11 @@ namespace krys::web::css::computed
   private:
     RefPtr<StyleImage> _image;
   };
+
+  KRYS_NODISCARD inline BorderImageSource InitialBorderImageSource() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

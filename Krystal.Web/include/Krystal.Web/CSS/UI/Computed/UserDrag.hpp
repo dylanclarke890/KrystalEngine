@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -25,5 +26,10 @@ namespace krys::web::css::computed
       {UserDrag::None, KeywordId::None},
       {UserDrag::Element, KeywordId::Element},
     });
+  }
+
+  KRYS_NODISCARD constexpr UserDrag InitialUserDrag() noexcept
+  {
+    return UserDrag::Auto;
   }
 }

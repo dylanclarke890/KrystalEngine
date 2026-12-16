@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/PathOperationWrappers.hpp"
@@ -230,6 +231,11 @@ namespace krys::web::css::computed
       return computed::BoxPath {ShareRef(*box)};
     }
     return {};
+  }
+
+  KRYS_NODISCARD inline ClipPath InitialClipPath() noexcept
+  {
+    return keywords::None {};
   }
 }
 

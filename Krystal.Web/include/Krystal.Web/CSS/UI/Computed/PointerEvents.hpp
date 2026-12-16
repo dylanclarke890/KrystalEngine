@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -42,5 +43,10 @@ namespace krys::web::css::computed
       {PointerEvents::BoundingBox, KeywordId::BoundingBox},
       {PointerEvents::All, KeywordId::All},
     });
+  }
+
+  KRYS_NODISCARD constexpr PointerEvents InitialPointerEvents() noexcept
+  {
+    return PointerEvents::Auto;
   }
 }

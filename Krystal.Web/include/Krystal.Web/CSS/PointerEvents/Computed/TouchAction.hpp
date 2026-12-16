@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -121,6 +122,11 @@ namespace krys::web::css::computed
   private:
     Variant<keywords::Auto, keywords::None, TouchActionValueEnumSet, keywords::Manipulation> _value;
   };
+
+  KRYS_NODISCARD constexpr TouchAction InitialTouchAction() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

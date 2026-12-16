@@ -31,17 +31,12 @@
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/CSS/Backgrounds/FillLayers.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackdropFilterData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/BackgroundData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FilterData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SurroundData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/TransformData.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontData.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontFeatureSettings.hpp"
@@ -73,7 +68,7 @@ namespace krys::web::css
 {
   inline computed::Cursor ComputedStyleProperties::Cursor() const noexcept
   {
-    return {_rareInheritedData->CursorImages, static_cast<computed::CursorType>(_inheritedFlags.CursorType)};
+    return _rareInheritedData->UI.Cursor;
   }
 
   inline text::TextDirection ComputedStyleProperties::ComputedDirection() const noexcept

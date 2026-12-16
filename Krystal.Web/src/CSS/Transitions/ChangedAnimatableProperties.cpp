@@ -39,7 +39,7 @@ namespace krys::web::css
     static void Collect__rareInheritedData(const auto &a, const auto &b,
                                            CSSPropertiesBitSet &changingProperties) noexcept
     {
-      if (a.AccentColor != b.AccentColor)
+      if (a.UI.AccentColor != b.UI.AccentColor)
       {
         changingProperties.Set(css::PropertyId::AccentColor);
       }
@@ -47,7 +47,7 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::BlockEllipsis);
       }
-      if (a.CaretColor != b.CaretColor)
+      if (a.UI.CaretColor != b.UI.CaretColor)
       {
         changingProperties.Set(css::PropertyId::CaretColor);
       }
@@ -83,11 +83,11 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::Hyphens);
       }
-      if (a.ImageOrientation != b.ImageOrientation)
+      if (a.Images.ImageOrientation != b.Images.ImageOrientation)
       {
         changingProperties.Set(css::PropertyId::ImageOrientation);
       }
-      if (a.ImageRendering != b.ImageRendering)
+      if (a.Images.ImageRendering != b.Images.ImageRendering)
       {
         changingProperties.Set(css::PropertyId::ImageRendering);
       }
@@ -158,6 +158,22 @@ namespace krys::web::css
       if (a.Fonts.FontData.get() != b.Fonts.FontData.get())
       {
         Collect__rareInheritedData_FontData(*a.Fonts.FontData, *b.Fonts.FontData, changingProperties);
+      }
+      if (a.Masking.ClipRule != b.Masking.ClipRule)
+      {
+        changingProperties.Set(css::PropertyId::ClipRule);
+      }
+      if (a.FilterEffects.ColorInterpolationFilters != b.FilterEffects.ColorInterpolationFilters)
+      {
+        changingProperties.Set(css::PropertyId::ColorInterpolationFilters);
+      }
+      if (a.UI.Cursor != b.UI.Cursor)
+      {
+        changingProperties.Set(css::PropertyId::Cursor);
+      }
+      if (a.UI.PointerEvents != b.UI.PointerEvents)
+      {
+        changingProperties.Set(css::PropertyId::PointerEvents);
       }
       if (a.Break.Orphans != b.Break.Orphans)
       {
@@ -281,14 +297,6 @@ namespace krys::web::css
     static void Collect__inheritedFlags(const auto &a, const auto &b,
                                         CSSPropertiesBitSet &changingProperties) noexcept
     {
-      if (a.CursorType != b.CursorType)
-      {
-        changingProperties.Set(css::PropertyId::Cursor);
-      }
-      if (a.PointerEvents != b.PointerEvents)
-      {
-        changingProperties.Set(css::PropertyId::PointerEvents);
-      }
       if (a.Visibility != b.Visibility)
       {
         changingProperties.Set(css::PropertyId::Visibility);
@@ -301,8 +309,9 @@ namespace krys::web::css
       // SKIPPED 'writing-mode' - not animatable
     }
 
-    static void Collect__nonInheritedData_MiscData_Mask(const auto &, const auto &,
-                                                        CSSPropertiesBitSet &changingProperties) noexcept
+    static void
+      Collect__nonInheritedData_RareData_MaskLayers(const auto &, const auto &,
+                                                    CSSPropertiesBitSet &changingProperties) noexcept
     {
       changingProperties.Set(css::PropertyId::InternalMaskPositionX);
       changingProperties.Set(css::PropertyId::InternalMaskPositionY);
@@ -348,15 +357,6 @@ namespace krys::web::css
       }
     }
 
-    static void Collect__nonInheritedData_MiscData_Filter(const auto &a, const auto &b,
-                                                          CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.Filter != b.Filter)
-      {
-        changingProperties.Set(css::PropertyId::Filter);
-      }
-    }
-
     static void Collect__nonInheritedData_RareData_Flexbox(const auto &a, const auto &b,
                                                            CSSPropertiesBitSet &changingProperties) noexcept
     {
@@ -382,40 +382,9 @@ namespace krys::web::css
       }
     }
 
-    static void Collect__nonInheritedData_MiscData_Transform(const auto &a, const auto &b,
-                                                             CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.Transform != b.Transform)
-      {
-        changingProperties.Set(css::PropertyId::Transform);
-      }
-      if (a.TransformBox != b.TransformBox)
-      {
-        changingProperties.Set(css::PropertyId::TransformBox);
-      }
-      if (a.Origin != b.Origin)
-      {
-        changingProperties.Set(css::PropertyId::TransformOrigin);
-      }
-    }
-
     static void Collect__nonInheritedData_MiscData(const auto &a, const auto &b,
                                                    CSSPropertiesBitSet &changingProperties) noexcept
     {
-      if (a.Filter.get() != b.Filter.get())
-      {
-        Collect__nonInheritedData_MiscData_Filter(*a.Filter, *b.Filter, changingProperties);
-      }
-      if (a.Transform.get() != b.Transform.get())
-      {
-        Collect__nonInheritedData_MiscData_Transform(*a.Transform, *b.Transform, changingProperties);
-      }
-
-      if (a.Mask != b.Mask)
-      {
-        Collect__nonInheritedData_MiscData_Mask(a.Mask, b.Mask, changingProperties);
-      }
-
       if (a.Align.AlignContent != b.Align.AlignContent)
       {
         changingProperties.Set(css::PropertyId::AlignContent);
@@ -427,14 +396,6 @@ namespace krys::web::css
       if (a.Align.AlignSelf != b.Align.AlignSelf)
       {
         changingProperties.Set(css::PropertyId::AlignSelf);
-      }
-      if (a.Appearance != b.Appearance)
-      {
-        changingProperties.Set(css::PropertyId::Appearance);
-      }
-      if (a.BoxShadow != b.BoxShadow)
-      {
-        changingProperties.Set(css::PropertyId::BoxShadow);
       }
       if (a.Align.JustifyContent != b.Align.JustifyContent)
       {
@@ -448,35 +409,9 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::JustifySelf);
       }
-      if (a.ObjectFit != b.ObjectFit)
-      {
-        changingProperties.Set(css::PropertyId::ObjectFit);
-      }
-      if (a.ObjectPosition != b.ObjectPosition)
-      {
-        changingProperties.Set(css::PropertyId::ObjectPosition);
-      }
-      if (a.Opacity != b.Opacity)
-      {
-        changingProperties.Set(css::PropertyId::Opacity);
-      }
-      if (a.Resize != b.Resize)
-      {
-        changingProperties.Set(css::PropertyId::Resize);
-      }
 
       // Non-animatable properties:
       // SKIPPED '-internal-user-drag' - not animatable (internal)
-    }
-
-    static void
-      Collect__nonInheritedData_RareData_BackdropFilter(const auto &a, const auto &b,
-                                                        CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.BackdropFilter != b.BackdropFilter)
-      {
-        changingProperties.Set(css::PropertyId::BackdropFilter);
-      }
     }
 
     static void Collect__nonInheritedData_RareData_Counters(const auto &, const auto &,
@@ -537,8 +472,9 @@ namespace krys::web::css
       }
     }
 
-    static void Collect__nonInheritedData_RareData_MaskBorder_MaskBorder(
-      const auto &a, const auto &b, CSSPropertiesBitSet &changingProperties) noexcept
+    static void
+      Collect__nonInheritedData_RareData_MaskBorder(const auto &a, const auto &b,
+                                                    CSSPropertiesBitSet &changingProperties) noexcept
     {
       if (a.Outset != b.Outset)
       {
@@ -562,27 +498,9 @@ namespace krys::web::css
       }
     }
 
-    static void
-      Collect__nonInheritedData_RareData_MaskBorder(const auto &a, const auto &b,
-                                                    CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      Collect__nonInheritedData_RareData_MaskBorder_MaskBorder(a.MaskBorder, b.MaskBorder,
-                                                               changingProperties);
-    }
-
     static void Collect__nonInheritedData_RareData(const auto &a, const auto &b,
                                                    CSSPropertiesBitSet &changingProperties) noexcept
     {
-      if (a.BackdropFilter.get() != b.BackdropFilter.get())
-      {
-        Collect__nonInheritedData_RareData_BackdropFilter(*a.BackdropFilter, *b.BackdropFilter,
-                                                          changingProperties);
-      }
-      if (a.MaskBorder.get() != b.MaskBorder.get())
-      {
-        Collect__nonInheritedData_RareData_MaskBorder(*a.MaskBorder, *b.MaskBorder, changingProperties);
-      }
-
       if (a.Lists.Counters != b.Lists.Counters)
       {
         Collect__nonInheritedData_RareData_Counters(a.Lists.Counters, b.Lists.Counters, changingProperties);
@@ -596,7 +514,7 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::AnchorScope);
       }
-      if (a.BackfaceVisibility != b.BackfaceVisibility)
+      if (a.Transforms.BackfaceVisibility != b.Transforms.BackfaceVisibility)
       {
         changingProperties.Set(css::PropertyId::BackfaceVisibility);
       }
@@ -716,6 +634,113 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::BaselineShift);
       }
+      if (a.FilterEffects.Filter != b.FilterEffects.Filter)
+      {
+        changingProperties.Set(css::PropertyId::Filter);
+      }
+      if (a.FilterEffects.BackdropFilter != b.FilterEffects.BackdropFilter)
+      {
+        changingProperties.Set(css::PropertyId::BackdropFilter);
+      }
+      if (a.Transforms.Transform != b.Transforms.Transform)
+      {
+        changingProperties.Set(css::PropertyId::Transform);
+      }
+      if (a.Transforms.TransformBox != b.Transforms.TransformBox)
+      {
+        changingProperties.Set(css::PropertyId::TransformBox);
+      }
+      if (a.Transforms.TransformOrigin != b.Transforms.TransformOrigin)
+      {
+        changingProperties.Set(css::PropertyId::TransformOrigin);
+      }
+      if (a.Masking.MaskLayers != b.Masking.MaskLayers)
+      {
+        Collect__nonInheritedData_RareData_MaskLayers(a.Masking.MaskLayers, b.Masking.MaskLayers,
+                                                      changingProperties);
+      }
+      if (a.UI.Appearance != b.UI.Appearance)
+      {
+        changingProperties.Set(css::PropertyId::Appearance);
+      }
+      if (a.Borders.BoxShadow != b.Borders.BoxShadow)
+      {
+        changingProperties.Set(css::PropertyId::BoxShadow);
+      }
+      if (a.Images.ObjectFit != b.Images.ObjectFit)
+      {
+        changingProperties.Set(css::PropertyId::ObjectFit);
+      }
+      if (a.Images.ObjectPosition != b.Images.ObjectPosition)
+      {
+        changingProperties.Set(css::PropertyId::ObjectPosition);
+      }
+      if (a.Color.Opacity != b.Color.Opacity)
+      {
+        changingProperties.Set(css::PropertyId::Opacity);
+      }
+      if (a.UI.Resize != b.UI.Resize)
+      {
+        changingProperties.Set(css::PropertyId::Resize);
+      }
+      if (a.Backgrounds.BackgroundLayers != b.Backgrounds.BackgroundLayers)
+      {
+        Collect__nonInheritedData_RareData_BackgroundLayers(
+          a.Backgrounds.BackgroundLayers, b.Backgrounds.BackgroundLayers, changingProperties);
+      }
+      if (a.Backgrounds.BackgroundColor != b.Backgrounds.BackgroundColor)
+      {
+        changingProperties.Set(css::PropertyId::BackgroundColor);
+      }
+      if (a.UI.OutlineColor != b.UI.OutlineColor)
+      {
+        changingProperties.Set(css::PropertyId::OutlineColor);
+      }
+      if (a.UI.OutlineOffset != b.UI.OutlineOffset)
+      {
+        changingProperties.Set(css::PropertyId::OutlineOffset);
+      }
+      if (a.UI.OutlineStyle != b.UI.OutlineStyle)
+      {
+        changingProperties.Set(css::PropertyId::OutlineStyle);
+      }
+      if (a.UI.OutlineWidth != b.UI.OutlineWidth)
+      {
+        changingProperties.Set(css::PropertyId::OutlineWidth);
+      }
+      Collect__nonInheritedData_RareData_BorderImage(a.Borders.BorderImage, b.Borders.BorderImage,
+                                                     changingProperties);
+
+      Collect__nonInheritedData_RareData_BorderBottom(a.Borders.BorderBottom, b.Borders.BorderBottom,
+                                                      changingProperties);
+      Collect__nonInheritedData_RareData_BorderLeft(a.Borders.BorderLeft, b.Borders.BorderLeft,
+                                                    changingProperties);
+      Collect__nonInheritedData_RareData_BorderRadii(a.Borders.BorderRadii, b.Borders.BorderRadii,
+                                                     changingProperties);
+      Collect__nonInheritedData_RareData_BorderRight(a.Borders.BorderRight, b.Borders.BorderRight,
+                                                     changingProperties);
+      Collect__nonInheritedData_RareData_BorderTop(a.Borders.BorderTop, b.Borders.BorderTop,
+                                                   changingProperties);
+      Collect__nonInheritedData_RareData_CornerShapes(a.Borders.CornerShapes, b.Borders.CornerShapes,
+                                                      changingProperties);
+      Collect__nonInheritedData_RareData_MaskBorder(a.Masking.MaskBorder, b.Masking.MaskBorder,
+                                                    changingProperties);
+      if (a.Masking.MaskType != b.Masking.MaskType)
+      {
+        changingProperties.Set(css::PropertyId::MaskType);
+      }
+      if (a.FilterEffects.FloodColor != b.FilterEffects.FloodColor)
+      {
+        changingProperties.Set(css::PropertyId::FloodColor);
+      }
+      if (a.FilterEffects.FloodOpacity != b.FilterEffects.FloodOpacity)
+      {
+        changingProperties.Set(css::PropertyId::FloodOpacity);
+      }
+      if (a.FilterEffects.LightingColor != b.FilterEffects.LightingColor)
+      {
+        changingProperties.Set(css::PropertyId::LightingColor);
+      }
       if (a.Break.BoxDecorationBreak != b.Break.BoxDecorationBreak)
       {
         changingProperties.Set(css::PropertyId::BoxDecorationBreak);
@@ -732,11 +757,11 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::BreakInside);
       }
-      if (a.Clip != b.Clip)
+      if (a.Masking.Clip != b.Masking.Clip)
       {
         changingProperties.Set(css::PropertyId::Clip);
       }
-      if (a.ClipPath != b.ClipPath)
+      if (a.Masking.ClipPath != b.Masking.ClipPath)
       {
         changingProperties.Set(css::PropertyId::ClipPath);
       }
@@ -820,11 +845,11 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::Overlay);
       }
-      if (a.Perspective != b.Perspective)
+      if (a.Transforms.Perspective != b.Transforms.Perspective)
       {
         changingProperties.Set(css::PropertyId::Perspective);
       }
-      if (a.PerspectiveOrigin != b.PerspectiveOrigin)
+      if (a.Transforms.PerspectiveOrigin != b.Transforms.PerspectiveOrigin)
       {
         changingProperties.Set(css::PropertyId::PerspectiveOrigin);
       }
@@ -848,7 +873,7 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::PositionVisibility);
       }
-      if (a.Rotate != b.Rotate)
+      if (a.Transforms.Rotate != b.Transforms.Rotate)
       {
         changingProperties.Set(css::PropertyId::Rotate);
       }
@@ -856,7 +881,7 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::RowGap);
       }
-      if (a.Scale != b.Scale)
+      if (a.Transforms.Scale != b.Transforms.Scale)
       {
         changingProperties.Set(css::PropertyId::Scale);
       }
@@ -916,15 +941,15 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::TextGroupAlign);
       }
-      if (a.TouchAction != b.TouchAction)
+      if (a.PointerEvents.TouchAction != b.PointerEvents.TouchAction)
       {
         changingProperties.Set(css::PropertyId::TouchAction);
       }
-      if (a.TransformStyle3D != b.TransformStyle3D)
+      if (a.Transforms.TransformStyle3D != b.Transforms.TransformStyle3D)
       {
         changingProperties.Set(css::PropertyId::TransformStyle);
       }
-      if (a.Translate != b.Translate)
+      if (a.Transforms.Translate != b.Transforms.Translate)
       {
         changingProperties.Set(css::PropertyId::Translate);
       }
@@ -947,7 +972,7 @@ namespace krys::web::css
     }
 
     static void
-      Collect__nonInheritedData_BackgroundData_Background(const auto &, const auto &,
+      Collect__nonInheritedData_RareData_BackgroundLayers(const auto &, const auto &,
                                                           CSSPropertiesBitSet &changingProperties) noexcept
     {
       changingProperties.Set(css::PropertyId::BackgroundAttachment);
@@ -962,45 +987,8 @@ namespace krys::web::css
     }
 
     static void
-      Collect__nonInheritedData_BackgroundData_Outline(const auto &a, const auto &b,
-                                                       CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.OutlineColor != b.OutlineColor)
-      {
-        changingProperties.Set(css::PropertyId::OutlineColor);
-      }
-      if (a.OutlineOffset != b.OutlineOffset)
-      {
-        changingProperties.Set(css::PropertyId::OutlineOffset);
-      }
-      if (a.OutlineStyle != b.OutlineStyle)
-      {
-        changingProperties.Set(css::PropertyId::OutlineStyle);
-      }
-      if (a.OutlineWidth != b.OutlineWidth)
-      {
-        changingProperties.Set(css::PropertyId::OutlineWidth);
-      }
-    }
-
-    static void Collect__nonInheritedData_BackgroundData(const auto &a, const auto &b,
-                                                         CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.Background != b.Background)
-      {
-        Collect__nonInheritedData_BackgroundData_Background(a.Background, b.Background, changingProperties);
-      }
-
-      Collect__nonInheritedData_BackgroundData_Outline(a.Outline, b.Outline, changingProperties);
-
-      if (a.BackgroundColor != b.BackgroundColor)
-      {
-        changingProperties.Set(css::PropertyId::BackgroundColor);
-      }
-    }
-
-    static void Collect__nonInheritedData_SurroundData_BorderImage_BorderImage(
-      const auto &a, const auto &b, CSSPropertiesBitSet &changingProperties) noexcept
+      Collect__nonInheritedData_RareData_BorderImage(const auto &a, const auto &b,
+                                                     CSSPropertiesBitSet &changingProperties) noexcept
     {
       if (a.Outset != b.Outset)
       {
@@ -1025,16 +1013,8 @@ namespace krys::web::css
     }
 
     static void
-      Collect__nonInheritedData_SurroundData_BorderImage(const auto &a, const auto &b,
-                                                         CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      Collect__nonInheritedData_SurroundData_BorderImage_BorderImage(a.BorderImage, b.BorderImage,
-                                                                     changingProperties);
-    }
-
-    static void
-      Collect__nonInheritedData_SurroundData_BorderBottom(const auto &a, const auto &b,
-                                                          CSSPropertiesBitSet &changingProperties) noexcept
+      Collect__nonInheritedData_RareData_BorderBottom(const auto &a, const auto &b,
+                                                      CSSPropertiesBitSet &changingProperties) noexcept
     {
       if (a.Color != b.Color)
       {
@@ -1051,8 +1031,8 @@ namespace krys::web::css
     }
 
     static void
-      Collect__nonInheritedData_SurroundData_BorderRadii(const auto &a, const auto &b,
-                                                         CSSPropertiesBitSet &changingProperties) noexcept
+      Collect__nonInheritedData_RareData_BorderRadii(const auto &a, const auto &b,
+                                                     CSSPropertiesBitSet &changingProperties) noexcept
     {
       if (a.BottomLeft() != b.BottomLeft())
       {
@@ -1073,8 +1053,8 @@ namespace krys::web::css
     }
 
     static void
-      Collect__nonInheritedData_SurroundData_BorderLeft(const auto &a, const auto &b,
-                                                        CSSPropertiesBitSet &changingProperties) noexcept
+      Collect__nonInheritedData_RareData_BorderLeft(const auto &a, const auto &b,
+                                                    CSSPropertiesBitSet &changingProperties) noexcept
     {
       if (a.Color != b.Color)
       {
@@ -1091,8 +1071,8 @@ namespace krys::web::css
     }
 
     static void
-      Collect__nonInheritedData_SurroundData_BorderRight(const auto &a, const auto &b,
-                                                         CSSPropertiesBitSet &changingProperties) noexcept
+      Collect__nonInheritedData_RareData_BorderRight(const auto &a, const auto &b,
+                                                     CSSPropertiesBitSet &changingProperties) noexcept
     {
       if (a.Color != b.Color)
       {
@@ -1108,9 +1088,8 @@ namespace krys::web::css
       }
     }
 
-    static void
-      Collect__nonInheritedData_SurroundData_BorderTop(const auto &a, const auto &b,
-                                                       CSSPropertiesBitSet &changingProperties) noexcept
+    static void Collect__nonInheritedData_RareData_BorderTop(const auto &a, const auto &b,
+                                                             CSSPropertiesBitSet &changingProperties) noexcept
     {
       if (a.Color != b.Color)
       {
@@ -1148,8 +1127,8 @@ namespace krys::web::css
     }
 
     static void
-      Collect__nonInheritedData_SurroundData_CornerShapes(const auto &a, const auto &b,
-                                                          CSSPropertiesBitSet &changingProperties) noexcept
+      Collect__nonInheritedData_RareData_CornerShapes(const auto &a, const auto &b,
+                                                      CSSPropertiesBitSet &changingProperties) noexcept
     {
       if (a.BottomLeft() != b.BottomLeft())
       {
@@ -1211,30 +1190,9 @@ namespace krys::web::css
       }
     }
 
-    static void Collect__nonInheritedData_SurroundData(const auto &a, const auto &b,
-                                                       CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.BorderImage.get() != b.BorderImage.get())
-      {
-        Collect__nonInheritedData_SurroundData_BorderImage(*a.BorderImage, *b.BorderImage,
-                                                           changingProperties);
-      }
-
-      Collect__nonInheritedData_SurroundData_BorderBottom(a.BorderBottom, b.BorderBottom, changingProperties);
-      Collect__nonInheritedData_SurroundData_BorderLeft(a.BorderLeft, b.BorderLeft, changingProperties);
-      Collect__nonInheritedData_SurroundData_BorderRadii(a.BorderRadii, b.BorderRadii, changingProperties);
-      Collect__nonInheritedData_SurroundData_BorderRight(a.BorderRight, b.BorderRight, changingProperties);
-      Collect__nonInheritedData_SurroundData_BorderTop(a.BorderTop, b.BorderTop, changingProperties);
-      Collect__nonInheritedData_SurroundData_CornerShapes(a.CornerShapes, b.CornerShapes, changingProperties);
-    }
-
     static void Collect__nonInheritedData(const auto &a, const auto &b,
                                           CSSPropertiesBitSet &changingProperties) noexcept
     {
-      if (a.BackgroundData.get() != b.BackgroundData.get())
-      {
-        Collect__nonInheritedData_BackgroundData(*a.BackgroundData, *b.BackgroundData, changingProperties);
-      }
       if (a.MiscData.get() != b.MiscData.get())
       {
         Collect__nonInheritedData_MiscData(*a.MiscData, *b.MiscData, changingProperties);
@@ -1242,10 +1200,6 @@ namespace krys::web::css
       if (a.RareData.get() != b.RareData.get())
       {
         Collect__nonInheritedData_RareData(*a.RareData, *b.RareData, changingProperties);
-      }
-      if (a.SurroundData.get() != b.SurroundData.get())
-      {
-        Collect__nonInheritedData_SurroundData(*a.SurroundData, *b.SurroundData, changingProperties);
       }
     }
 
@@ -1312,47 +1266,18 @@ namespace krys::web::css
     static void Collect__svgStyle_NonInheritedFlags(const auto &a, const auto &b,
                                                     CSSPropertiesBitSet &changingProperties) noexcept
     {
-      if (a.MaskType != b.MaskType)
-      {
-        changingProperties.Set(css::PropertyId::MaskType);
-      }
       if (a.VectorEffect != b.VectorEffect)
       {
         changingProperties.Set(css::PropertyId::VectorEffect);
       }
     }
 
-    static void Collect__svgStyle_MiscData(const auto &a, const auto &b,
-                                           CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.FloodColor != b.FloodColor)
-      {
-        changingProperties.Set(css::PropertyId::FloodColor);
-      }
-      if (a.FloodOpacity != b.FloodOpacity)
-      {
-        changingProperties.Set(css::PropertyId::FloodOpacity);
-      }
-      if (a.LightingColor != b.LightingColor)
-      {
-        changingProperties.Set(css::PropertyId::LightingColor);
-      }
-    }
-
     static void Collect__svgStyle_InheritedFlags(const auto &a, const auto &b,
                                                  CSSPropertiesBitSet &changingProperties) noexcept
     {
-      if (a.ClipRule != b.ClipRule)
-      {
-        changingProperties.Set(css::PropertyId::ClipRule);
-      }
       if (a.ColorInterpolation != b.ColorInterpolation)
       {
         changingProperties.Set(css::PropertyId::ColorInterpolation);
-      }
-      if (a.ColorInterpolationFilters != b.ColorInterpolationFilters)
-      {
-        changingProperties.Set(css::PropertyId::ColorInterpolationFilters);
       }
       if (a.FillRule != b.FillRule)
       {
@@ -1484,10 +1409,6 @@ namespace krys::web::css
       if (a.LayoutData.get() != b.LayoutData.get())
       {
         Collect__svgStyle_LayoutData(*a.LayoutData, *b.LayoutData, changingProperties);
-      }
-      if (a.MiscData.get() != b.MiscData.get())
-      {
-        Collect__svgStyle_MiscData(*a.MiscData, *b.MiscData, changingProperties);
       }
       if (a.StopData.get() != b.StopData.get())
       {

@@ -5,47 +5,39 @@
 namespace krys::web::css::computed
 {
   RareNonInheritedData::RareNonInheritedData() noexcept
-      : BackfaceVisibility(ToUnderlying(css::computed::InitialBackfaceVisibility())),
-        Clip(css::computed::InitialClip()), ClipPath(css::computed::InitialClipPath()),
-        Perspective(css::computed::InitialPerspective()),
-        PerspectiveOrigin(css::computed::InitialPerspectiveOrigin()), Rotate(css::computed::InitialRotate()),
-        Scale(css::computed::InitialScale()), ScrollTimelineAxes(css::computed::InitialScrollTimelineAxes()),
+      : ScrollTimelineAxes(css::computed::InitialScrollTimelineAxes()),
         ScrollTimelineNames(css::computed::InitialScrollTimelineNames()),
         TimelineScope(css::computed::InitialTimelineScope()),
-        TouchAction(css::computed::InitialTouchAction()),
-        TransformStyle3D(ToUnderlying(css::computed::InitialTransformStyle3D())),
-        Translate(css::computed::InitialTranslate()),
         ViewTimelineAxes(css::computed::InitialViewTimelineAxes()),
         ViewTimelineInsets(css::computed::InitialViewTimelineInsets()),
         ViewTimelineNames(css::computed::InitialViewTimelineNames()),
-        BackdropFilter(BackdropFilterData::Create()), MaskBorder(MaskBorderData::Create()),
         CustomProperties(css::computed::CustomPropertyMap::Create()), CustomPaintWatchedProperties(),
         ScrollTimelines(), ViewTimelines(), PseudoElementNameArgument(null),
         AnchorFunctionScrollCompensatedAxes(0), TransformStyleForcedToFlat(false),
         NativeAppearanceDisabled(false), UsesAnchorFunctions(false), IsPopoverInvoker(false),
-        UseSVGZoomRulesForLength(false)
+        UseSVGZoomRulesForLength(false), HasExplicitlySetBorderTopLeftRadius(false),
+        HasExplicitlySetBorderTopRightRadius(false), HasExplicitlySetBorderBottomRightRadius(false),
+        HasExplicitlySetBorderBottomLeftRadius(false)
   {
   }
 
   RareNonInheritedData::RareNonInheritedData(const RareNonInheritedData &other) noexcept
-      : RefCounted(), BackfaceVisibility(other.BackfaceVisibility), Break(other.Break),
-        WritingModes(other.WritingModes), Lists(other.Lists), TextDecoration(other.TextDecoration),
-        Text(other.Text), UsedAnchorPosition(other.UsedAnchorPosition), UsedCSS2(other.UsedCSS2),
-        Tables(other.Tables), Multicol(other.Multicol), Grid(other.Grid), Flexbox(other.Flexbox),
-        AnchorPosition(other.AnchorPosition), ScrollSnap(other.ScrollSnap),
+      : RefCounted(), Break(other.Break), UsedUI(other.UsedUI), UI(other.UI),
+        PointerEvents(other.PointerEvents), Transforms(other.Transforms), FilterEffects(other.FilterEffects),
+        Images(other.Images), Masking(other.Masking), Borders(other.Borders), Backgrounds(other.Backgrounds),
+        Color(other.Color), WritingModes(other.WritingModes), Lists(other.Lists),
+        TextDecoration(other.TextDecoration), Text(other.Text), UsedAnchorPosition(other.UsedAnchorPosition),
+        UsedCSS2(other.UsedCSS2), Tables(other.Tables), Multicol(other.Multicol), Grid(other.Grid),
+        Flexbox(other.Flexbox), AnchorPosition(other.AnchorPosition), ScrollSnap(other.ScrollSnap),
         ScrollAnchoring(other.ScrollAnchoring), Overscroll(other.Overscroll), Overflow(other.Overflow),
         Display(other.Display), Box(other.Box), Position(other.Position), CSS2(other.CSS2),
         Inline(other.Inline), Sizing(other.Sizing), Compositing(other.Compositing), Viewport(other.Viewport),
         WillChange(other.WillChange), Shapes(other.Shapes), Scrollbars(other.Scrollbars),
         Rhythm(other.Rhythm), Motion(other.Motion), Forms(other.Forms), Content(other.Content),
-        Contain(other.Contain), Clip(other.Clip), ClipPath(other.ClipPath), Gaps(other.Gaps),
-        Perspective(other.Perspective), PerspectiveOrigin(other.PerspectiveOrigin), Rotate(other.Rotate),
-        Scale(other.Scale), ScrollTimelineAxes(other.ScrollTimelineAxes),
+        Contain(other.Contain), Gaps(other.Gaps), ScrollTimelineAxes(other.ScrollTimelineAxes),
         ScrollTimelineNames(other.ScrollTimelineNames), TimelineScope(other.TimelineScope),
-        TouchAction(other.TouchAction), TransformStyle3D(other.TransformStyle3D), Translate(other.Translate),
         ViewTimelineAxes(other.ViewTimelineAxes), ViewTimelineInsets(other.ViewTimelineInsets),
-        ViewTimelineNames(other.ViewTimelineNames), BackdropFilter(other.BackdropFilter),
-        MaskBorder(other.MaskBorder), CustomProperties(other.CustomProperties),
+        ViewTimelineNames(other.ViewTimelineNames), CustomProperties(other.CustomProperties),
         CustomPaintWatchedProperties(other.CustomPaintWatchedProperties),
         ScrollTimelines(other.ScrollTimelines), ViewTimelines(other.ViewTimelines),
         PseudoElementNameArgument(other.PseudoElementNameArgument),
@@ -53,7 +45,11 @@ namespace krys::web::css::computed
         TransformStyleForcedToFlat(other.TransformStyleForcedToFlat),
         NativeAppearanceDisabled(other.NativeAppearanceDisabled),
         UsesAnchorFunctions(other.UsesAnchorFunctions), IsPopoverInvoker(other.IsPopoverInvoker),
-        UseSVGZoomRulesForLength(other.UseSVGZoomRulesForLength)
+        UseSVGZoomRulesForLength(other.UseSVGZoomRulesForLength),
+        HasExplicitlySetBorderTopLeftRadius(other.HasExplicitlySetBorderTopLeftRadius),
+        HasExplicitlySetBorderTopRightRadius(other.HasExplicitlySetBorderTopRightRadius),
+        HasExplicitlySetBorderBottomRightRadius(other.HasExplicitlySetBorderBottomRightRadius),
+        HasExplicitlySetBorderBottomLeftRadius(other.HasExplicitlySetBorderBottomLeftRadius)
   {
   }
 
@@ -69,7 +65,10 @@ namespace krys::web::css::computed
 
   bool RareNonInheritedData::operator==(const RareNonInheritedData &other) const noexcept
   {
-    return BackfaceVisibility == other.BackfaceVisibility && Break == other.Break
+    return Break == other.Break && UsedUI == other.UsedUI && UI == other.UI
+           && PointerEvents == other.PointerEvents && Transforms == other.Transforms
+           && FilterEffects == other.FilterEffects && Images == other.Images && Masking == other.Masking
+           && Borders == other.Borders && Backgrounds == other.Backgrounds && Color == other.Color
            && WritingModes == other.WritingModes && Lists == other.Lists
            && TextDecoration == other.TextDecoration && Text == other.Text
            && UsedAnchorPosition == other.UsedAnchorPosition && UsedCSS2 == other.UsedCSS2
@@ -81,16 +80,11 @@ namespace krys::web::css::computed
            && Sizing == other.Sizing && Compositing == other.Compositing && Viewport == other.Viewport
            && WillChange == other.WillChange && Shapes == other.Shapes && Scrollbars == other.Scrollbars
            && Rhythm == other.Rhythm && Motion == other.Motion && Forms == other.Forms
-           && Content == other.Content && Contain == other.Contain && Clip == other.Clip
-           && ClipPath == other.ClipPath && Gaps == other.Gaps && Perspective == other.Perspective
-           && PerspectiveOrigin == other.PerspectiveOrigin && Rotate == other.Rotate && Scale == other.Scale
+           && Content == other.Content && Contain == other.Contain && Gaps == other.Gaps
            && ScrollTimelineAxes == other.ScrollTimelineAxes
            && ScrollTimelineNames == other.ScrollTimelineNames && TimelineScope == other.TimelineScope
-           && TouchAction == other.TouchAction && TransformStyle3D == other.TransformStyle3D
-           && Translate == other.Translate && ViewTimelineAxes == other.ViewTimelineAxes
-           && ViewTimelineInsets == other.ViewTimelineInsets && ViewTimelineNames == other.ViewTimelineNames
-           && BackdropFilter == other.BackdropFilter && MaskBorder == other.MaskBorder
-           && CustomProperties == other.CustomProperties
+           && ViewTimelineAxes == other.ViewTimelineAxes && ViewTimelineInsets == other.ViewTimelineInsets
+           && ViewTimelineNames == other.ViewTimelineNames && CustomProperties == other.CustomProperties
            && CustomPaintWatchedProperties == other.CustomPaintWatchedProperties
            && ScrollTimelines == other.ScrollTimelines && ViewTimelines == other.ViewTimelines
            && PseudoElementNameArgument == other.PseudoElementNameArgument
@@ -98,6 +92,10 @@ namespace krys::web::css::computed
            && TransformStyleForcedToFlat == other.TransformStyleForcedToFlat
            && NativeAppearanceDisabled == other.NativeAppearanceDisabled
            && UsesAnchorFunctions == other.UsesAnchorFunctions && IsPopoverInvoker == other.IsPopoverInvoker
-           && UseSVGZoomRulesForLength == other.UseSVGZoomRulesForLength;
+           && UseSVGZoomRulesForLength == other.UseSVGZoomRulesForLength
+           && HasExplicitlySetBorderTopLeftRadius == other.HasExplicitlySetBorderTopLeftRadius
+           && HasExplicitlySetBorderTopRightRadius == other.HasExplicitlySetBorderTopRightRadius
+           && HasExplicitlySetBorderBottomRightRadius == other.HasExplicitlySetBorderBottomRightRadius
+           && HasExplicitlySetBorderBottomLeftRadius == other.HasExplicitlySetBorderBottomLeftRadius;
   }
 }

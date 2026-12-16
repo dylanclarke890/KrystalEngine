@@ -7,7 +7,6 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FillData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedResourceData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/LayoutData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StopData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StrokeData.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/AlignmentBaseline.hpp"
@@ -26,7 +25,6 @@ namespace krys::web::css::computed
   public:
     struct NonInheritedFlagsValues
     {
-      uint8 MaskType : EnumBitWidth<css::computed::MaskType>;
       uint8 VectorEffect : EnumBitWidth<css::computed::VectorEffect>;
 
       KRYS_NODISCARD bool operator==(const NonInheritedFlagsValues &) const noexcept = default;
@@ -34,9 +32,7 @@ namespace krys::web::css::computed
 
     struct InheritedFlagsValues
     {
-      uint8 ClipRule : EnumBitWidth<WindRule>;
       uint8 ColorInterpolation : EnumBitWidth<css::computed::ColorInterpolation>;
-      uint8 ColorInterpolationFilters : EnumBitWidth<css::computed::ColorInterpolation>;
       uint8 FillRule : EnumBitWidth<WindRule>;
       uint8 ShapeRendering : EnumBitWidth<css::computed::ShapeRendering>;
       uint8 TextAnchor : EnumBitWidth<css::computed::TextAnchor>;
@@ -45,7 +41,6 @@ namespace krys::web::css::computed
     };
 
     NonInheritedFlagsValues NonInheritedFlags;
-    DataRef<computed::MiscData> MiscData;
     InheritedFlagsValues InheritedFlags;
     DataRef<computed::LayoutData> LayoutData;
     DataRef<computed::FillData> FillData;

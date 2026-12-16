@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -92,7 +93,6 @@ namespace krys::web::css::computed
   }
 
   /// @brief The bits a bitfield needs to hold an `Appearance`.
-  constexpr int AppearanceBitWidth = 7;
 
   TextStream &operator<<(TextStream &ts, Appearance appearance) noexcept;
 
@@ -101,5 +101,10 @@ namespace krys::web::css::computed
   {
     return appearance != Appearance::None && appearance != Appearance::Base
            && appearance != Appearance::BaseSelect;
+  }
+
+  KRYS_NODISCARD constexpr Appearance InitialAppearance() noexcept
+  {
+    return Appearance::None;
   }
 }

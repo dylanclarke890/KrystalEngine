@@ -27,45 +27,6 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Fonts/FontSizeFunctions.hpp"
 
-#define KRYS_SET_STYLE_PROPERTY_BASE(read, value, write)                                                     \
-  do                                                                                                         \
-  {                                                                                                          \
-    if (!CompareEqual(read, value))                                                                          \
-    {                                                                                                        \
-      write;                                                                                                 \
-    }                                                                                                        \
-  } while (0)
-#define KRYS_SET_STYLE_PROPERTY(read, write, value) KRYS_SET_STYLE_PROPERTY_BASE(read, value, write = value)
-#define KRYS_SET(group, variable, value)                                                                     \
-  KRYS_SET_STYLE_PROPERTY(group->variable, group.Access().variable, value)
-#define KRYS_SET_NESTED(group, parent, variable, value)                                                      \
-  KRYS_SET_STYLE_PROPERTY(group->parent->variable, group.Access().parent.Access().variable, value)
-#define KRYS_SET_DOUBLY_NESTED(group, grandparent, parent, variable, value)                                  \
-  KRYS_SET_STYLE_PROPERTY(group->grandparent->parent->variable,                                              \
-                          group.Access().grandparent.Access().parent.Access().variable, value)
-#define KRYS_SET_NESTED_STRUCT(group, parent, variable, value)                                               \
-  KRYS_SET_STYLE_PROPERTY(group->parent.variable, group.Access().parent.variable, value)
-#define KRYS_SET_STYLE_PROPERTY_PAIR(read, write, variable1, value1, variable2, value2)                      \
-  do                                                                                                         \
-  {                                                                                                          \
-    auto &readable = *read;                                                                                  \
-    if (!CompareEqual(readable.variable1, value1) || !CompareEqual(readable.variable2, value2))              \
-    {                                                                                                        \
-      auto &writable = write;                                                                                \
-      writable.variable1 = value1;                                                                           \
-      writable.variable2 = value2;                                                                           \
-    }                                                                                                        \
-  } while (0)
-#define KRYS_SET_PAIR(group, variable1, value1, variable2, value2)                                           \
-  KRYS_SET_STYLE_PROPERTY_PAIR(group, group.Access(), variable1, value1, variable2, value2)
-#define KRYS_SET_NESTED_PAIR(group, parent, variable1, value1, variable2, value2)                            \
-  KRYS_SET_STYLE_PROPERTY_PAIR(group->parent, group.Access().parent.Access(), variable1, value1, variable2,  \
-                               value2)
-#define KRYS_SET_DOUBLY_NESTED_PAIR(group, grandparent, parent, variable1, value1, variable2, value2)        \
-  KRYS_SET_STYLE_PROPERTY_PAIR(group->grandparent->parent,                                                   \
-                               group.Access().grandparent.Access().parent.Access(), variable1, value1,       \
-                               variable2, value2)
-
 namespace krys::web::css
 {
   inline bool ComputedStyleProperties::SetDirection(text::TextDirection bidiDirection) noexcept
@@ -119,14 +80,27 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetAppearance(computed::Appearance appearance) noexcept
   {
-    KRYS_SET_NESTED_PAIR(_nonInheritedData, MiscData, Appearance, static_cast<unsigned>(appearance),
-                         UsedAppearance, static_cast<unsigned>(appearance));
+    if (_nonInheritedData->RareData->UI.Appearance != appearance
+        || _nonInheritedData->RareData->UsedUI.Appearance != appearance)
+    {
+      auto &data = _nonInheritedData.Access().RareData.Access();
+      data.UI.Appearance = appearance;
+      data.UsedUI.Appearance = appearance;
+    }
   }
 
   inline void ComputedStyleProperties::SetBlendMode(krys::BlendMode mode) noexcept
   {
-    KRYS_SET_NESTED(_nonInheritedData, RareData, Compositing.EffectiveBlendMode, mode);
-    KRYS_SET(_rareInheritedData, IsInSubtreeWithBlendMode, mode != BlendMode::Normal);
+    if (_nonInheritedData->RareData->Compositing.EffectiveBlendMode != mode)
+    {
+      _nonInheritedData.Access().RareData.Access().Compositing.EffectiveBlendMode = mode;
+    }
+
+    bool isInSubtree = mode != BlendMode::Normal;
+    if (_rareInheritedData->IsInSubtreeWithBlendMode != isInSubtree)
+    {
+      _rareInheritedData.Access().IsInSubtreeWithBlendMode = isInSubtree;
+    }
   }
 
   inline void ComputedStyleProperties::SetDisplay(computed::Display value) noexcept
@@ -142,8 +116,10 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetCursor(computed::Cursor cursor) noexcept
   {
-    _inheritedFlags.CursorType = static_cast<unsigned>(cursor.Predefined);
-    KRYS_SET(_rareInheritedData, CursorImages, krys::move(cursor.Images));
+    if (_rareInheritedData->UI.Cursor != cursor)
+    {
+      _rareInheritedData.Access().UI.Cursor = krys::move(cursor);
+    }
   }
 
   // MARK: Support Font properties
@@ -310,14 +286,3 @@ namespace krys::web::css
     UpdateFontDescription([&](FontCascadeDescription &font) { font.RenderingMode = value; });
   }
 }
-
-#undef KRYS_SET
-#undef KRYS_SET_DOUBLY_NESTED
-#undef KRYS_SET_DOUBLY_NESTED_PAIR
-#undef KRYS_SET_NESTED
-#undef KRYS_SET_NESTED_PAIR
-#undef KRYS_SET_NESTED_STRUCT
-#undef KRYS_SET_PAIR
-#undef KRYS_SET_STYLE_PROPERTY
-#undef KRYS_SET_STYLE_PROPERTY_BASE
-#undef KRYS_SET_STYLE_PROPERTY_PAIR

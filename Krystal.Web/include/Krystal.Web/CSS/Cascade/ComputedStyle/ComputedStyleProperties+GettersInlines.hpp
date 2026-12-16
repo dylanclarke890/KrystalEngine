@@ -35,7 +35,7 @@ namespace krys::web::css
 
   inline css::computed::Appearance ComputedStyleProperties::Appearance() const noexcept
   {
-    return static_cast<css::computed::Appearance>(_nonInheritedData->MiscData->Appearance);
+    return _nonInheritedData->RareData->UI.Appearance;
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetDirection() const noexcept
@@ -65,7 +65,7 @@ namespace krys::web::css
 
   inline const css::computed::ColorOrAuto &ComputedStyleProperties::AccentColor() const noexcept
   {
-    return _rareInheritedData->AccentColor;
+    return _rareInheritedData->UI.AccentColor;
   }
 
   inline css::computed::AlignContent ComputedStyleProperties::AlignContent() const noexcept
@@ -105,17 +105,17 @@ namespace krys::web::css
 
   inline const css::computed::Filter &ComputedStyleProperties::BackdropFilter() const noexcept
   {
-    return _nonInheritedData->RareData->BackdropFilter->BackdropFilter;
+    return _nonInheritedData->RareData->FilterEffects.BackdropFilter;
   }
 
   inline css::computed::BackfaceVisibility ComputedStyleProperties::BackfaceVisibility() const noexcept
   {
-    return static_cast<css::computed::BackfaceVisibility>(_nonInheritedData->RareData->BackfaceVisibility);
+    return _nonInheritedData->RareData->Transforms.BackfaceVisibility;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::BackgroundColor() const noexcept
   {
-    return _nonInheritedData->BackgroundData->BackgroundColor;
+    return _nonInheritedData->RareData->Backgrounds.BackgroundColor;
   }
 
   inline const css::computed::BaselineShift &ComputedStyleProperties::BaselineShift() const noexcept
@@ -155,27 +155,27 @@ namespace krys::web::css
 
   inline const css::computed::BorderImageOutset &ComputedStyleProperties::BorderImageOutset() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderImage->BorderImage.Outset;
+    return _nonInheritedData->RareData->Borders.BorderImage.Outset;
   }
 
   inline const css::computed::BorderImageRepeat &ComputedStyleProperties::BorderImageRepeat() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderImage->BorderImage.Repeat;
+    return _nonInheritedData->RareData->Borders.BorderImage.Repeat;
   }
 
   inline const css::computed::BorderImageSlice &ComputedStyleProperties::BorderImageSlice() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderImage->BorderImage.Slice;
+    return _nonInheritedData->RareData->Borders.BorderImage.Slice;
   }
 
   inline const css::computed::BorderImageSource &ComputedStyleProperties::BorderImageSource() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderImage->BorderImage.Source;
+    return _nonInheritedData->RareData->Borders.BorderImage.Source;
   }
 
   inline const css::computed::BorderImageWidth &ComputedStyleProperties::BorderImageWidth() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderImage->BorderImage.Width;
+    return _nonInheritedData->RareData->Borders.BorderImage.Width;
   }
 
   inline const css::computed::BorderSpacing &ComputedStyleProperties::BorderSpacing() const noexcept
@@ -190,7 +190,7 @@ namespace krys::web::css
 
   inline const css::computed::BoxShadow &ComputedStyleProperties::BoxShadow() const noexcept
   {
-    return _nonInheritedData->MiscData->BoxShadow;
+    return _nonInheritedData->RareData->Borders.BoxShadow;
   }
 
   inline css::computed::BoxSizing ComputedStyleProperties::BoxSizing() const noexcept
@@ -220,7 +220,7 @@ namespace krys::web::css
 
   inline const css::computed::ColorOrAuto &ComputedStyleProperties::CaretColor() const noexcept
   {
-    return _rareInheritedData->CaretColor;
+    return _rareInheritedData->UI.CaretColor;
   }
 
   inline css::computed::Clear ComputedStyleProperties::Clear() const noexcept
@@ -230,17 +230,17 @@ namespace krys::web::css
 
   inline const css::computed::Clip &ComputedStyleProperties::Clip() const noexcept
   {
-    return _nonInheritedData->RareData->Clip;
+    return _nonInheritedData->RareData->Masking.Clip;
   }
 
   inline const css::computed::ClipPath &ComputedStyleProperties::ClipPath() const noexcept
   {
-    return _nonInheritedData->RareData->ClipPath;
+    return _nonInheritedData->RareData->Masking.ClipPath;
   }
 
   inline WindRule ComputedStyleProperties::ClipRule() const noexcept
   {
-    return static_cast<WindRule>(_svgData->InheritedFlags.ClipRule);
+    return _rareInheritedData->Masking.ClipRule;
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetColor() const noexcept
@@ -255,7 +255,7 @@ namespace krys::web::css
 
   inline css::computed::ColorInterpolation ComputedStyleProperties::ColorInterpolationFilters() const noexcept
   {
-    return static_cast<css::computed::ColorInterpolation>(_svgData->InheritedFlags.ColorInterpolationFilters);
+    return _rareInheritedData->FilterEffects.ColorInterpolationFilters;
   }
 
   inline css::computed::ColumnCount ComputedStyleProperties::ColumnCount() const noexcept
@@ -375,7 +375,7 @@ namespace krys::web::css
 
   inline const css::computed::Filter &ComputedStyleProperties::Filter() const noexcept
   {
-    return _nonInheritedData->MiscData->Filter->Filter;
+    return _nonInheritedData->RareData->FilterEffects.Filter;
   }
 
   inline const css::computed::FitTolerance &ComputedStyleProperties::FitTolerance() const noexcept
@@ -415,12 +415,12 @@ namespace krys::web::css
 
   inline const css::computed::Color &ComputedStyleProperties::FloodColor() const noexcept
   {
-    return _svgData->MiscData->FloodColor;
+    return _nonInheritedData->RareData->FilterEffects.FloodColor;
   }
 
   inline css::computed::Opacity ComputedStyleProperties::FloodOpacity() const noexcept
   {
-    return _svgData->MiscData->FloodOpacity;
+    return _nonInheritedData->RareData->FilterEffects.FloodOpacity;
   }
 
   inline const css::computed::GridTrackSizes &ComputedStyleProperties::GridAutoColumns() const noexcept
@@ -500,12 +500,12 @@ namespace krys::web::css
 
   inline css::computed::ImageOrientation ComputedStyleProperties::ImageOrientation() const noexcept
   {
-    return static_cast<css::computed::ImageOrientation>(_rareInheritedData->ImageOrientation);
+    return _rareInheritedData->Images.ImageOrientation;
   }
 
   inline css::computed::ImageRendering ComputedStyleProperties::ImageRendering() const noexcept
   {
-    return static_cast<css::computed::ImageRendering>(_rareInheritedData->ImageRendering);
+    return _rareInheritedData->Images.ImageRendering;
   }
 
   inline const css::computed::InitialLetter &ComputedStyleProperties::InitialLetter() const noexcept
@@ -540,7 +540,7 @@ namespace krys::web::css
 
   inline const css::computed::Color &ComputedStyleProperties::LightingColor() const noexcept
   {
-    return _svgData->MiscData->LightingColor;
+    return _nonInheritedData->RareData->FilterEffects.LightingColor;
   }
 
   inline css::computed::LineBreak ComputedStyleProperties::LineBreak() const noexcept
@@ -595,32 +595,32 @@ namespace krys::web::css
 
   inline const css::computed::MaskBorderOutset &ComputedStyleProperties::MaskBorderOutset() const noexcept
   {
-    return _nonInheritedData->RareData->MaskBorder->MaskBorder.Outset;
+    return _nonInheritedData->RareData->Masking.MaskBorder.Outset;
   }
 
   inline const css::computed::MaskBorderRepeat &ComputedStyleProperties::MaskBorderRepeat() const noexcept
   {
-    return _nonInheritedData->RareData->MaskBorder->MaskBorder.Repeat;
+    return _nonInheritedData->RareData->Masking.MaskBorder.Repeat;
   }
 
   inline const css::computed::MaskBorderSlice &ComputedStyleProperties::MaskBorderSlice() const noexcept
   {
-    return _nonInheritedData->RareData->MaskBorder->MaskBorder.Slice;
+    return _nonInheritedData->RareData->Masking.MaskBorder.Slice;
   }
 
   inline const css::computed::MaskBorderSource &ComputedStyleProperties::MaskBorderSource() const noexcept
   {
-    return _nonInheritedData->RareData->MaskBorder->MaskBorder.Source;
+    return _nonInheritedData->RareData->Masking.MaskBorder.Source;
   }
 
   inline const css::computed::MaskBorderWidth &ComputedStyleProperties::MaskBorderWidth() const noexcept
   {
-    return _nonInheritedData->RareData->MaskBorder->MaskBorder.Width;
+    return _nonInheritedData->RareData->Masking.MaskBorder.Width;
   }
 
   inline css::computed::MaskType ComputedStyleProperties::MaskType() const noexcept
   {
-    return static_cast<css::computed::MaskType>(_svgData->NonInheritedFlags.MaskType);
+    return _nonInheritedData->RareData->Masking.MaskType;
   }
 
   inline css::computed::MathShift ComputedStyleProperties::MathShift() const noexcept
@@ -645,12 +645,12 @@ namespace krys::web::css
 
   inline css::computed::ObjectFit ComputedStyleProperties::ObjectFit() const noexcept
   {
-    return static_cast<css::computed::ObjectFit>(_nonInheritedData->MiscData->ObjectFit);
+    return _nonInheritedData->RareData->Images.ObjectFit;
   }
 
   inline const css::computed::ObjectPosition &ComputedStyleProperties::ObjectPosition() const noexcept
   {
-    return _nonInheritedData->MiscData->ObjectPosition;
+    return _nonInheritedData->RareData->Images.ObjectPosition;
   }
 
   inline const css::computed::OffsetAnchor &ComputedStyleProperties::OffsetAnchor() const noexcept
@@ -680,7 +680,7 @@ namespace krys::web::css
 
   inline css::computed::Opacity ComputedStyleProperties::Opacity() const noexcept
   {
-    return _nonInheritedData->MiscData->Opacity;
+    return _nonInheritedData->RareData->Color.Opacity;
   }
 
   inline css::computed::Order ComputedStyleProperties::Order() const noexcept
@@ -695,12 +695,12 @@ namespace krys::web::css
 
   inline const css::computed::Color &ComputedStyleProperties::OutlineColor() const noexcept
   {
-    return _nonInheritedData->BackgroundData->Outline.OutlineColor;
+    return _nonInheritedData->RareData->UI.OutlineColor;
   }
 
   inline css::computed::OutlineStyle ComputedStyleProperties::OutlineStyle() const noexcept
   {
-    return static_cast<css::computed::OutlineStyle>(_nonInheritedData->BackgroundData->Outline.OutlineStyle);
+    return _nonInheritedData->RareData->UI.OutlineStyle;
   }
 
   inline web::OverflowAnchor ComputedStyleProperties::OverflowAnchor() const noexcept
@@ -725,17 +725,17 @@ namespace krys::web::css
 
   inline const css::computed::Perspective &ComputedStyleProperties::Perspective() const noexcept
   {
-    return _nonInheritedData->RareData->Perspective;
+    return _nonInheritedData->RareData->Transforms.Perspective;
   }
 
   inline const css::computed::PerspectiveOrigin &ComputedStyleProperties::PerspectiveOrigin() const noexcept
   {
-    return _nonInheritedData->RareData->PerspectiveOrigin;
+    return _nonInheritedData->RareData->Transforms.PerspectiveOrigin;
   }
 
   inline css::computed::PointerEvents ComputedStyleProperties::PointerEvents() const noexcept
   {
-    return static_cast<css::computed::PointerEvents>(_inheritedFlags.PointerEvents);
+    return _rareInheritedData->UI.PointerEvents;
   }
 
   inline css::computed::PositionType ComputedStyleProperties::Position() const noexcept
@@ -786,12 +786,12 @@ namespace krys::web::css
 
   inline css::computed::Resize ComputedStyleProperties::Resize() const noexcept
   {
-    return static_cast<css::computed::Resize>(_nonInheritedData->MiscData->Resize);
+    return _nonInheritedData->RareData->UI.Resize;
   }
 
   inline const css::computed::Rotate &ComputedStyleProperties::Rotate() const noexcept
   {
-    return _nonInheritedData->RareData->Rotate;
+    return _nonInheritedData->RareData->Transforms.Rotate;
   }
 
   inline const css::computed::GapGutter &ComputedStyleProperties::RowGap() const noexcept
@@ -821,7 +821,7 @@ namespace krys::web::css
 
   inline const css::computed::Scale &ComputedStyleProperties::Scale() const noexcept
   {
-    return _nonInheritedData->RareData->Scale;
+    return _nonInheritedData->RareData->Transforms.Scale;
   }
 
   inline css::computed::ScrollBehavior ComputedStyleProperties::ScrollBehavior() const noexcept
@@ -1100,32 +1100,32 @@ namespace krys::web::css
 
   inline css::computed::TouchAction ComputedStyleProperties::TouchAction() const noexcept
   {
-    return _nonInheritedData->RareData->TouchAction;
+    return _nonInheritedData->RareData->PointerEvents.TouchAction;
   }
 
   inline const css::computed::Transform &ComputedStyleProperties::Transform() const noexcept
   {
-    return _nonInheritedData->MiscData->Transform->Transform;
+    return _nonInheritedData->RareData->Transforms.Transform;
   }
 
   inline css::computed::TransformBox ComputedStyleProperties::TransformBox() const noexcept
   {
-    return static_cast<css::computed::TransformBox>(_nonInheritedData->MiscData->Transform->TransformBox);
+    return _nonInheritedData->RareData->Transforms.TransformBox;
   }
 
   inline const css::computed::TransformOrigin &ComputedStyleProperties::TransformOrigin() const noexcept
   {
-    return _nonInheritedData->MiscData->Transform->Origin;
+    return _nonInheritedData->RareData->Transforms.TransformOrigin;
   }
 
   inline css::computed::TransformStyle ComputedStyleProperties::TransformStyle3D() const noexcept
   {
-    return static_cast<css::computed::TransformStyle>(_nonInheritedData->RareData->TransformStyle3D);
+    return _nonInheritedData->RareData->Transforms.TransformStyle3D;
   }
 
   inline const css::computed::Translate &ComputedStyleProperties::Translate() const noexcept
   {
-    return _nonInheritedData->RareData->Translate;
+    return _nonInheritedData->RareData->Transforms.Translate;
   }
 
   inline css::computed::UnicodeBidi ComputedStyleProperties::UnicodeBidi() const noexcept
@@ -1135,7 +1135,7 @@ namespace krys::web::css
 
   inline css::computed::UserSelect ComputedStyleProperties::UserSelect() const noexcept
   {
-    return static_cast<css::computed::UserSelect>(_rareInheritedData->UserSelect);
+    return _rareInheritedData->UI.UserSelect;
   }
 
   inline css::computed::VectorEffect ComputedStyleProperties::VectorEffect() const noexcept
@@ -1217,95 +1217,95 @@ namespace krys::web::css
 
   inline css::computed::UserDrag ComputedStyleProperties::UserDrag() const noexcept
   {
-    return static_cast<css::computed::UserDrag>(_nonInheritedData->MiscData->UserDrag);
+    return _nonInheritedData->RareData->UI.UserDrag;
   }
 
   inline css::computed::UserModify ComputedStyleProperties::UserModify() const noexcept
   {
-    return static_cast<css::computed::UserModify>(_rareInheritedData->UserModify);
+    return _rareInheritedData->UI.UserModify;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::BorderBottomColor() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderBottom.Color;
+    return _nonInheritedData->RareData->Borders.BorderBottom.Color;
   }
 
   inline const css::computed::BorderRadiusValue &
     ComputedStyleProperties::BorderBottomLeftRadius() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderRadii.BottomLeft();
+    return _nonInheritedData->RareData->Borders.BorderRadii.BottomLeft();
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetBorderBottomLeftRadius() const noexcept
   {
-    return _nonInheritedData->SurroundData->HasExplicitlySetBorderBottomLeftRadius;
+    return _nonInheritedData->RareData->HasExplicitlySetBorderBottomLeftRadius;
   }
 
   inline const css::computed::BorderRadiusValue &
     ComputedStyleProperties::BorderBottomRightRadius() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderRadii.BottomRight();
+    return _nonInheritedData->RareData->Borders.BorderRadii.BottomRight();
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetBorderBottomRightRadius() const noexcept
   {
-    return _nonInheritedData->SurroundData->HasExplicitlySetBorderBottomRightRadius;
+    return _nonInheritedData->RareData->HasExplicitlySetBorderBottomRightRadius;
   }
 
   inline css::computed::BorderStyle ComputedStyleProperties::BorderBottomStyle() const noexcept
   {
-    return static_cast<css::computed::BorderStyle>(_nonInheritedData->SurroundData->BorderBottom.Style);
+    return _nonInheritedData->RareData->Borders.BorderBottom.Style;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::BorderLeftColor() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderLeft.Color;
+    return _nonInheritedData->RareData->Borders.BorderLeft.Color;
   }
 
   inline css::computed::BorderStyle ComputedStyleProperties::BorderLeftStyle() const noexcept
   {
-    return static_cast<css::computed::BorderStyle>(_nonInheritedData->SurroundData->BorderLeft.Style);
+    return _nonInheritedData->RareData->Borders.BorderLeft.Style;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::BorderRightColor() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderRight.Color;
+    return _nonInheritedData->RareData->Borders.BorderRight.Color;
   }
 
   inline css::computed::BorderStyle ComputedStyleProperties::BorderRightStyle() const noexcept
   {
-    return static_cast<css::computed::BorderStyle>(_nonInheritedData->SurroundData->BorderRight.Style);
+    return _nonInheritedData->RareData->Borders.BorderRight.Style;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::BorderTopColor() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderTop.Color;
+    return _nonInheritedData->RareData->Borders.BorderTop.Color;
   }
 
   inline const css::computed::BorderRadiusValue &ComputedStyleProperties::BorderTopLeftRadius() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderRadii.TopLeft();
+    return _nonInheritedData->RareData->Borders.BorderRadii.TopLeft();
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetBorderTopLeftRadius() const noexcept
   {
-    return _nonInheritedData->SurroundData->HasExplicitlySetBorderTopLeftRadius;
+    return _nonInheritedData->RareData->HasExplicitlySetBorderTopLeftRadius;
   }
 
   inline const css::computed::BorderRadiusValue &
     ComputedStyleProperties::BorderTopRightRadius() const noexcept
   {
-    return _nonInheritedData->SurroundData->BorderRadii.TopRight();
+    return _nonInheritedData->RareData->Borders.BorderRadii.TopRight();
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetBorderTopRightRadius() const noexcept
   {
-    return _nonInheritedData->SurroundData->HasExplicitlySetBorderTopRightRadius;
+    return _nonInheritedData->RareData->HasExplicitlySetBorderTopRightRadius;
   }
 
   inline css::computed::BorderStyle ComputedStyleProperties::BorderTopStyle() const noexcept
   {
-    return static_cast<css::computed::BorderStyle>(_nonInheritedData->SurroundData->BorderTop.Style);
+    return _nonInheritedData->RareData->Borders.BorderTop.Style;
   }
 
   inline const css::computed::InsetEdge &ComputedStyleProperties::Bottom() const noexcept
@@ -1328,23 +1328,23 @@ namespace krys::web::css
   inline const css::computed::CornerShapeValue &
     ComputedStyleProperties::CornerBottomLeftShape() const noexcept
   {
-    return _nonInheritedData->SurroundData->CornerShapes.BottomLeft();
+    return _nonInheritedData->RareData->Borders.CornerShapes.BottomLeft();
   }
 
   inline const css::computed::CornerShapeValue &
     ComputedStyleProperties::CornerBottomRightShape() const noexcept
   {
-    return _nonInheritedData->SurroundData->CornerShapes.BottomRight();
+    return _nonInheritedData->RareData->Borders.CornerShapes.BottomRight();
   }
 
   inline const css::computed::CornerShapeValue &ComputedStyleProperties::CornerTopLeftShape() const noexcept
   {
-    return _nonInheritedData->SurroundData->CornerShapes.TopLeft();
+    return _nonInheritedData->RareData->Borders.CornerShapes.TopLeft();
   }
 
   inline const css::computed::CornerShapeValue &ComputedStyleProperties::CornerTopRightShape() const noexcept
   {
-    return _nonInheritedData->SurroundData->CornerShapes.TopRight();
+    return _nonInheritedData->RareData->Borders.CornerShapes.TopRight();
   }
 
   inline const css::computed::PreferredSize &ComputedStyleProperties::Height() const noexcept

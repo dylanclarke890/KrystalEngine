@@ -25,9 +25,11 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified
@@ -180,6 +182,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const BorderImageWidth &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline BorderImageWidth InitialBorderImageWidth() noexcept
+  {
+    using namespace css::literals;
+    return 1_css_number;
+  }
 }
 
 namespace krys::web::css::traits

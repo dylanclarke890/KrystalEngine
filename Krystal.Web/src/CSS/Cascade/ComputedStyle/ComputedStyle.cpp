@@ -117,10 +117,10 @@ namespace krys::web::css
   {
     const auto &miscData = _nonInheritedData->MiscData;
     const auto &otherMiscData = other._nonInheritedData->MiscData;
-    return miscData.get() == otherMiscData.get()
-           || (miscData->Align.AlignItems == otherMiscData->Align.AlignItems
-               && miscData->Align.JustifyItems == otherMiscData->Align.JustifyItems
-               && miscData->UsedAppearance == otherMiscData->UsedAppearance);
+    return UsedAppearance() == other.UsedAppearance()
+           && (miscData.get() == otherMiscData.get()
+               || (miscData->Align.AlignItems == otherMiscData->Align.AlignItems
+                   && miscData->Align.JustifyItems == otherMiscData->Align.JustifyItems));
   }
 
   bool ComputedStyle::BorderAndBackgroundEqual(const ComputedStyle &other) const noexcept

@@ -25,10 +25,12 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified
@@ -137,6 +139,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const MaskBorderSlice &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline MaskBorderSlice InitialMaskBorderSlice() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_number;
+  }
 }
 
 namespace krys::web::css::traits

@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -25,5 +26,10 @@ namespace krys::web::css::computed
       {UserModify::ReadWrite, KeywordId::ReadWrite},
       {UserModify::ReadWritePlaintextOnly, KeywordId::ReadWritePlaintextOnly},
     });
+  }
+
+  KRYS_NODISCARD constexpr UserModify InitialUserModify() noexcept
+  {
+    return UserModify::ReadOnly;
   }
 }

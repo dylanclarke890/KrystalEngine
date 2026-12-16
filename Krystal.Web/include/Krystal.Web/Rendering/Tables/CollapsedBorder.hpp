@@ -41,7 +41,7 @@ namespace krys::web
     /// @brief The border that @p side gives, drawn in @p colour, from a box of @p precedence.
     CollapsedBorder(const css::computed::BorderSide &side, Colour colour, BorderPrecedence precedence,
                     css::ZoomFactor zoom) noexcept
-        : _colour(krys::move(colour)), _transparent(side.IsTransparent()), _style(side.GetStyle()),
+        : _colour(krys::move(colour)), _transparent(side.IsTransparent()), _style(side.Style),
           _precedence(precedence), _width(side.NonZero() ? css::ToUsed<LayoutUnit>(side.Width, zoom) : 0_lu)
     {
     }

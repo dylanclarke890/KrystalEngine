@@ -25,34 +25,21 @@
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp"
 
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FilterData.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
-
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/TransformData.hpp"
 
 namespace krys::web::css::computed
 {
   MiscNonInheritedData::MiscNonInheritedData() noexcept
-      : Opacity(css::computed::InitialOpacity()), Filter(FilterData::Create()),
-        Transform(TransformData::Create()), Mask(css::keywords::None {}), Animations(css::keywords::None {}),
-        Transitions(css::keywords::All {}), BoxShadow(css::computed::InitialBoxShadow()),
-        ObjectPosition(css::computed::InitialObjectPosition()),
-        Appearance(static_cast<unsigned>(css::computed::InitialAppearance())),
-        UsedAppearance(static_cast<unsigned>(css::computed::InitialAppearance())),
-        UserDrag(static_cast<unsigned>(css::computed::InitialUserDrag())),
-        ObjectFit(static_cast<unsigned>(css::computed::InitialObjectFit())),
-        Resize(static_cast<unsigned>(css::computed::InitialResize()))
+      : Animations(css::keywords::None {}), Transitions(css::keywords::All {})
   {
   }
 
   MiscNonInheritedData::MiscNonInheritedData(const MiscNonInheritedData &o) noexcept
-      : Opacity(o.Opacity), Filter(o.Filter), Transform(o.Transform), Mask(o.Mask), Animations(o.Animations),
-        Transitions(o.Transitions), BoxShadow(o.BoxShadow), Align(o.Align), ObjectPosition(o.ObjectPosition),
+      : Animations(o.Animations), Transitions(o.Transitions), Align(o.Align),
         HasAttrContent(o.HasAttrContent), HasDisplayAffectedByAnimations(o.HasDisplayAffectedByAnimations),
         HasExplicitlySetColorScheme(o.HasExplicitlySetColorScheme),
         HasExplicitlySetDirection(o.HasExplicitlySetDirection),
-        HasExplicitlySetWritingMode(o.HasExplicitlySetWritingMode), Appearance(o.Appearance),
-        UsedAppearance(o.UsedAppearance), UserDrag(o.UserDrag), ObjectFit(o.ObjectFit), Resize(o.Resize)
+        HasExplicitlySetWritingMode(o.HasExplicitlySetWritingMode)
   {
   }
 
@@ -65,19 +52,11 @@ namespace krys::web::css::computed
 
   bool MiscNonInheritedData::operator==(const MiscNonInheritedData &o) const noexcept
   {
-    return Opacity == o.Opacity && Filter == o.Filter && Transform == o.Transform && Mask == o.Mask
-           && Animations == o.Animations && Transitions == o.Transitions && BoxShadow == o.BoxShadow
-           && Align == o.Align && ObjectPosition == o.ObjectPosition && HasAttrContent == o.HasAttrContent
+    return Animations == o.Animations && Transitions == o.Transitions && Align == o.Align
+           && HasAttrContent == o.HasAttrContent
            && HasDisplayAffectedByAnimations == o.HasDisplayAffectedByAnimations
            && HasExplicitlySetColorScheme == o.HasExplicitlySetColorScheme
            && HasExplicitlySetDirection == o.HasExplicitlySetDirection
-           && HasExplicitlySetWritingMode == o.HasExplicitlySetWritingMode && Appearance == o.Appearance
-           && UsedAppearance == o.UsedAppearance && UserDrag == o.UserDrag && ObjectFit == o.ObjectFit
-           && Resize == o.Resize;
-  }
-
-  bool MiscNonInheritedData::HasFilters() const noexcept
-  {
-    return !Filter->Filter.IsNone();
+           && HasExplicitlySetWritingMode == o.HasExplicitlySetWritingMode;
   }
 }

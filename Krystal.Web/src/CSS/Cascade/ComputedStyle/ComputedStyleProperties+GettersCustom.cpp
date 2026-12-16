@@ -36,28 +36,28 @@ namespace krys::web::css
 
   computed::LineWidth ComputedStyleProperties::OutlineWidth() const noexcept
   {
-    auto &outline = _nonInheritedData->BackgroundData->Outline;
-    if (static_cast<computed::OutlineStyle>(outline.OutlineStyle) == computed::OutlineStyle::None)
+    const auto &ui = _nonInheritedData->RareData->UI;
+    if (ui.OutlineStyle == computed::OutlineStyle::None)
     {
       return 0_css_px;
     }
-    if (static_cast<computed::OutlineStyle>(outline.OutlineStyle) == computed::OutlineStyle::Auto)
+    if (ui.OutlineStyle == computed::OutlineStyle::Auto)
     {
       return computed::LineWidth {
-        std::max(outline.OutlineWidth.Value.UnresolvedValue(), RenderTheme::PlatformFocusRingWidth())};
+        std::max(ui.OutlineWidth.Value.UnresolvedValue(), RenderTheme::PlatformFocusRingWidth())};
     }
-    return outline.OutlineWidth;
+    return ui.OutlineWidth;
   }
 
   computed::Length<> ComputedStyleProperties::OutlineOffset() const noexcept
   {
-    auto &outline = _nonInheritedData->BackgroundData->Outline;
-    if (static_cast<computed::OutlineStyle>(outline.OutlineStyle) == computed::OutlineStyle::Auto)
+    const auto &ui = _nonInheritedData->RareData->UI;
+    if (ui.OutlineStyle == computed::OutlineStyle::Auto)
     {
       return computed::Length<> {
-        outline.OutlineOffset.UnresolvedValue()
-        + RenderTheme::PlatformFocusRingOffset(outline.OutlineWidth.Value.UnresolvedValue())};
+        ui.OutlineOffset.UnresolvedValue()
+        + RenderTheme::PlatformFocusRingOffset(ui.OutlineWidth.Value.UnresolvedValue())};
     }
-    return outline.OutlineOffset;
+    return ui.OutlineOffset;
   }
 }
