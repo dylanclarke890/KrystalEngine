@@ -14,77 +14,73 @@ namespace krys::web::tests
 
   TEST_CASE("Style data groups: initial values", "[Css][Cascade][ComputedStyle][Storage]")
   {
-    auto inherited = css::computed::InheritedData::Create();
-    CHECK(inherited->Color == css::computed::InitialColor());
+    css::computed::InheritedData inherited;
+    CHECK(inherited.Color == css::computed::InitialColor());
 
-    auto rareInherited = css::computed::RareInheritedData::Create();
-    CHECK(rareInherited->Text.TabSize == css::computed::InitialTabSize());
-    CHECK(rareInherited->Inline.LineHeight == css::computed::InitialLineHeight());
-    CHECK(rareInherited->FillStroke.Fill == css::computed::InitialFill());
-    CHECK(rareInherited->FillStroke.StrokeWidth == css::computed::InitialStrokeWidth());
-    CHECK(rareInherited->WritingModes.WritingMode.ComputedWritingMode()
+    css::computed::RareInheritedData rareInherited;
+    CHECK(rareInherited.Text.TabSize == css::computed::InitialTabSize());
+    CHECK(rareInherited.Inline.LineHeight == css::computed::InitialLineHeight());
+    CHECK(rareInherited.FillStroke.Fill == css::computed::InitialFill());
+    CHECK(rareInherited.FillStroke.StrokeWidth == css::computed::InitialStrokeWidth());
+    CHECK(rareInherited.WritingModes.WritingMode.ComputedWritingMode()
           == css::computed::InitialWritingMode());
-    CHECK(rareInherited->Fonts.FontData->LetterSpacing == css::computed::InitialLetterSpacing());
-    CHECK(rareInherited->UsedTextDecoration.TextDecorationLineInEffect.IsNone());
-    CHECK(rareInherited->MathML.MathDepth == css::computed::InitialMathDepth());
-    CHECK(rareInherited->Tables.BorderSpacing == css::computed::InitialBorderSpacing());
+    CHECK(rareInherited.Fonts.FontData->LetterSpacing == css::computed::InitialLetterSpacing());
+    CHECK(rareInherited.UsedTextDecoration.TextDecorationLineInEffect.IsNone());
+    CHECK(rareInherited.MathML.MathDepth == css::computed::InitialMathDepth());
+    CHECK(rareInherited.Tables.BorderSpacing == css::computed::InitialBorderSpacing());
 
-    auto rareNonInherited = css::computed::RareNonInheritedData::Create();
-    CHECK(rareNonInherited->Viewport.Zoom == css::computed::InitialZoom());
-    CHECK(rareNonInherited->AnchorPosition.AnchorScope == css::computed::InitialAnchorScope());
-    CHECK(rareNonInherited->Sizing.Width == css::computed::InitialWidth());
-    CHECK(rareNonInherited->Sizing.MaxHeight == css::computed::InitialMaxHeight());
-    CHECK(rareNonInherited->CSS2.SpecifiedZIndex == css::computed::InitialSpecifiedZIndex());
-    CHECK(rareNonInherited->UsedCSS2.ZIndex == css::used::InitialZIndex());
-    CHECK(rareNonInherited->Display.OriginalDisplay == css::computed::InitialDisplay());
-    CHECK(rareNonInherited->Display.EffectiveDisplay == css::computed::InitialDisplay());
-    CHECK(rareNonInherited->Multicol.ColumnCount == css::computed::InitialColumnCount());
-    CHECK(rareNonInherited->Multicol.ColumnRuleStyle == css::computed::InitialColumnRuleStyle());
-    CHECK(rareNonInherited->Multicol.ColumnRuleWidth == css::computed::InitialColumnRuleWidth());
+    css::computed::RareNonInheritedData rareNonInherited;
+    CHECK(rareNonInherited.Viewport.Zoom == css::computed::InitialZoom());
+    CHECK(rareNonInherited.AnchorPosition.AnchorScope == css::computed::InitialAnchorScope());
+    CHECK(rareNonInherited.Sizing.Width == css::computed::InitialWidth());
+    CHECK(rareNonInherited.Sizing.MaxHeight == css::computed::InitialMaxHeight());
+    CHECK(rareNonInherited.CSS2.SpecifiedZIndex == css::computed::InitialSpecifiedZIndex());
+    CHECK(rareNonInherited.UsedCSS2.ZIndex == css::used::InitialZIndex());
+    CHECK(rareNonInherited.Display.OriginalDisplay == css::computed::InitialDisplay());
+    CHECK(rareNonInherited.Display.EffectiveDisplay == css::computed::InitialDisplay());
+    CHECK(rareNonInherited.Multicol.ColumnCount == css::computed::InitialColumnCount());
+    CHECK(rareNonInherited.Multicol.ColumnRuleStyle == css::computed::InitialColumnRuleStyle());
+    CHECK(rareNonInherited.Multicol.ColumnRuleWidth == css::computed::InitialColumnRuleWidth());
     // A box's initial value is the same on every edge.
-    CHECK(rareNonInherited->Box.Margin->Top() == css::computed::InitialMarginTop());
-    CHECK(rareNonInherited->Position.Inset->Left() == css::computed::InitialLeft());
-    CHECK(rareNonInherited->ScrollSnap.ScrollPadding->Bottom()
-          == css::computed::InitialScrollPaddingBottom());
-    CHECK(rareNonInherited->UsedScrollAnimations.ScrollTimelines.empty());
-    CHECK(rareNonInherited->Animations.Animations.IsInitial());
-    CHECK(rareNonInherited->Transitions.Transitions.IsInitial());
-    CHECK(rareNonInherited->SVG.Rx == css::computed::InitialRx());
-    CHECK(rareNonInherited->SVG.StopColor == css::computed::InitialStopColor());
+    CHECK(rareNonInherited.Box.Margin->Top() == css::computed::InitialMarginTop());
+    CHECK(rareNonInherited.Position.Inset->Left() == css::computed::InitialLeft());
+    CHECK(rareNonInherited.ScrollSnap.ScrollPadding->Bottom() == css::computed::InitialScrollPaddingBottom());
+    CHECK(rareNonInherited.UsedScrollAnimations.ScrollTimelines.empty());
+    CHECK(rareNonInherited.Animations.Animations.IsInitial());
+    CHECK(rareNonInherited.Transitions.Transitions.IsInitial());
+    CHECK(rareNonInherited.SVG.Rx == css::computed::InitialRx());
+    CHECK(rareNonInherited.SVG.StopColor == css::computed::InitialStopColor());
 
-    CHECK(rareNonInherited->Color.Opacity == css::computed::InitialOpacity());
-    CHECK(rareNonInherited->UI.Appearance == rareNonInherited->UsedUI.Appearance);
-    CHECK(rareNonInherited->Transforms.TransformOrigin == css::computed::InitialTransformOrigin());
+    CHECK(rareNonInherited.Color.Opacity == css::computed::InitialOpacity());
+    CHECK(rareNonInherited.UI.Appearance == rareNonInherited.UsedUI.Appearance);
+    CHECK(rareNonInherited.Transforms.TransformOrigin == css::computed::InitialTransformOrigin());
     // A border side's defaults are its properties' initial values.
-    CHECK(rareNonInherited->Borders.BorderTop.Style == css::computed::InitialBorderTopStyle());
-    CHECK(rareNonInherited->Borders.BorderTop.Width == css::computed::InitialBorderTopWidth());
-    CHECK(rareNonInherited->Borders.BorderTop.Color == css::computed::InitialBorderTopColor());
-    CHECK(rareNonInherited->Borders.BorderRadii.BottomRight()
+    CHECK(rareNonInherited.Borders.BorderTop.Style == css::computed::InitialBorderTopStyle());
+    CHECK(rareNonInherited.Borders.BorderTop.Width == css::computed::InitialBorderTopWidth());
+    CHECK(rareNonInherited.Borders.BorderTop.Color == css::computed::InitialBorderTopColor());
+    CHECK(rareNonInherited.Borders.BorderRadii.BottomRight()
           == css::computed::InitialBorderBottomRightRadius());
-    CHECK(rareNonInherited->Borders.BorderImage.Source == css::computed::InitialBorderImageSource());
-    CHECK(rareNonInherited->Masking.MaskBorder.Slice == css::computed::InitialMaskBorderSlice());
-    CHECK_FALSE(rareNonInherited->HasExplicitlySetBorderTopLeftRadius);
+    CHECK(rareNonInherited.Borders.BorderImage.Source == css::computed::InitialBorderImageSource());
+    CHECK(rareNonInherited.Masking.MaskBorder.Slice == css::computed::InitialMaskBorderSlice());
+    CHECK_FALSE(rareNonInherited.HasExplicitlySetBorderTopLeftRadius);
   }
 
   TEST_CASE("Style data groups: copies and equality", "[Css][Cascade][ComputedStyle][Storage]")
   {
-    auto data = css::computed::RareInheritedData::Create();
-    auto copy = data->Copy();
-    CHECK(copy.get() != data.get());
-    CHECK(*copy == *data);
+    css::computed::RareInheritedData data;
+    auto copy = data;
+    CHECK(copy == data);
 
-    copy->Text.TabSize = css::computed::TabSize {4_css_number};
-    CHECK_FALSE(*copy == *data);
+    copy.Text.TabSize = css::computed::TabSize {4_css_number};
+    CHECK_FALSE(copy == data);
 
     // Nested groups compare by value, not identity.
-    auto nonInherited = css::computed::NonInheritedData::Create();
-    auto other = css::computed::NonInheritedData::Create();
-    CHECK(*nonInherited == *other);
+    CHECK(css::computed::NonInheritedData {} == css::computed::NonInheritedData {});
   }
 
   TEST_CASE("Style data groups: copy on write", "[Css][Cascade][ComputedStyle][Storage]")
   {
-    DataRef<css::computed::NonInheritedData> first {css::computed::NonInheritedData::Create()};
+    DataRef<css::computed::NonInheritedData> first;
     auto second = first;
     CHECK(first.get() == second.get());
 

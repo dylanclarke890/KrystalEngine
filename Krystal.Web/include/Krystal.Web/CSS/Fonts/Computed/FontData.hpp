@@ -25,34 +25,19 @@
 
 #pragma once
 
-#include "Krystal.Core/Memory/DataRef.hpp"
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Text/Computed/LetterSpacing.hpp"
 #include "Krystal.Web/CSS/Text/Computed/WordSpacing.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 
 namespace krys::web::css::computed
 {
-  class FontData : public RefCounted<FontData>
+  struct FontData
   {
-  public:
-    FontData &operator=(const FontData &) noexcept = delete;
+    computed::LetterSpacing LetterSpacing {InitialLetterSpacing()};
+    computed::WordSpacing WordSpacing {InitialWordSpacing()};
+    web::FontCascade FontCascade;
 
-    KRYS_NODISCARD static Ref<FontData> Create() noexcept
-    {
-      return AdoptRef(*new FontData);
-    }
-
-    KRYS_NODISCARD Ref<FontData> Copy() const noexcept;
-
-    bool operator==(const FontData &) const noexcept;
-
-    css::computed::LetterSpacing LetterSpacing;
-    css::computed::WordSpacing WordSpacing;
-    FontCascade FontCascade;
-
-  private:
-    FontData() noexcept;
-
-    FontData(const FontData &) noexcept;
+    KRYS_NODISCARD bool operator==(const FontData &) const noexcept = default;
   };
 }

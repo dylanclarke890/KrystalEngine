@@ -2034,12 +2034,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Cascade/ComputedStyle/ComputedStyleBase.cpp
   src/CSS/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustom.cpp
   src/CSS/Cascade/ComputedStyle/ComputedStyleProperties.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/InheritedData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/InheritedFlags.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/NonInheritedFlags.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.cpp
   src/CSS/Cascade/CSSLayerBlockRule.cpp
   src/CSS/Cascade/CSSLayerStatementRule.cpp
   src/CSS/Cascade/CSSScopeRule.cpp
@@ -2153,7 +2149,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/FilterEffects/FilterEffectsParsing.cpp
   src/CSS/Flexbox/Computed/FlexBasis.cpp
   src/CSS/Flexbox/FlexboxParsing.cpp
-  src/CSS/Fonts/Computed/FontData.cpp
   src/CSS/Fonts/Computed/FontFamily.cpp
   src/CSS/Fonts/Computed/FontFamilyName.cpp
   src/CSS/Fonts/Computed/FontFeatureSettings.cpp

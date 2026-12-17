@@ -51,6 +51,11 @@ namespace krys::web::css::computed
     {
     }
   };
+
+  KRYS_NODISCARD inline LetterSpacing InitialLetterSpacing() noexcept
+  {
+    return keywords::Normal {};
+  }
 }
 
 namespace krys::web::css::traits

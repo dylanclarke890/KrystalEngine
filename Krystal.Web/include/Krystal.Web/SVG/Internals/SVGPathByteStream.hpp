@@ -24,7 +24,6 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Memory/DataRef.hpp"
-#include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/DOM/Types/DOMString.hpp"
@@ -43,23 +42,17 @@ namespace krys::web
     using DataIterator = Bytes::const_iterator;
 
     /// @brief The bytes of one or more streams, and the path built from them.
-    class Data final : public RefCounted<Data>
+    class Data final
     {
     private:
       Bytes _bytes;
       mutable Maybe<Path> _path;
 
     public:
-      KRYS_NODISCARD static Ref<Data> Create(Bytes &&bytes) noexcept
-      {
-        return AdoptRef(*new Data(krys::move(bytes)));
-      }
+      Data() noexcept = default;
 
-      KRYS_NODISCARD static Ref<Data> Empty() noexcept;
-
-      KRYS_NODISCARD Ref<Data> Copy() const noexcept
+      explicit Data(Bytes bytes) noexcept : _bytes(krys::move(bytes))
       {
-        return AdoptRef(*new Data(*this));
       }
 
       KRYS_NODISCARD friend bool operator==(const Data &a, const Data &b) noexcept
@@ -87,21 +80,10 @@ namespace krys::web
         _path.reset();
         _bytes.insert(_bytes.end(), bytes.begin(), bytes.end());
       }
-
-    private:
-      Data() noexcept = default;
-
-      explicit Data(Bytes &&bytes) noexcept : _bytes(krys::move(bytes))
-      {
-      }
-
-      Data(const Data &other) noexcept : _bytes(other._bytes), _path(other._path)
-      {
-      }
     };
 
   private:
-    DataRef<Data> _data {Data::Empty()};
+    DataRef<Data> _data {EmptyData()};
 
   public:
     SVGPathByteStream() noexcept = default;
@@ -109,7 +91,7 @@ namespace krys::web
     /// @brief Parses `string` as SVG path data; on a parse error the stream holds the segments before it.
     explicit SVGPathByteStream(DOMStringView string) noexcept;
 
-    explicit SVGPathByteStream(Bytes &&data) noexcept : _data(Data::Create(krys::move(data)))
+    explicit SVGPathByteStream(Bytes &&data) noexcept : _data(Data(krys::move(data)))
     {
     }
 
@@ -118,8 +100,7 @@ namespace krys::web
     SVGPathByteStream &operator=(const SVGPathByteStream &) noexcept = default;
 
     /// @note A moved-from stream is empty.
-    SVGPathByteStream(SVGPathByteStream &&other) noexcept
-        : _data(std::exchange(other._data, DataRef<Data>(Data::Empty())))
+    SVGPathByteStream(SVGPathByteStream &&other) noexcept : _data(std::exchange(other._data, EmptyData()))
     {
     }
 
@@ -127,7 +108,7 @@ namespace krys::web
     {
       if (this != &other)
       {
-        _data = std::exchange(other._data, DataRef<Data>(Data::Empty()));
+        _data = std::exchange(other._data, EmptyData());
       }
       return *this;
     }
@@ -173,7 +154,7 @@ namespace krys::web
 
     void Clear() noexcept
     {
-      _data = Data::Empty();
+      _data = EmptyData();
     }
 
     KRYS_NODISCARD bool IsEmpty() const noexcept
@@ -207,5 +188,9 @@ namespace krys::web
     {
       _data->CachePath(path);
     }
+
+  private:
+    /// @brief The data every empty stream shares.
+    KRYS_NODISCARD static const DataRef<Data> &EmptyData() noexcept;
   };
 }

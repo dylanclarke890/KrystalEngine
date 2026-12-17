@@ -118,9 +118,9 @@ namespace krys
 namespace krys::web::css::computed
 {
   class CustomPropertyMap;
-  class InheritedData;
-  class NonInheritedData;
-  class RareInheritedData;
+  struct InheritedData;
+  struct NonInheritedData;
+  struct RareInheritedData;
 }
 
 namespace krys::web
@@ -396,20 +396,11 @@ namespace krys::web
 
 #pragma region The storage
 
-      KRYS_NODISCARD const computed::NonInheritedData &NonInheritedData() const noexcept
-      {
-        return _nonInheritedData;
-      }
+      KRYS_NODISCARD inline const computed::NonInheritedData &NonInheritedData() const noexcept;
 
-      KRYS_NODISCARD const computed::RareInheritedData &RareInheritedData() const noexcept
-      {
-        return _rareInheritedData;
-      }
+      KRYS_NODISCARD inline const computed::RareInheritedData &RareInheritedData() const noexcept;
 
-      KRYS_NODISCARD const computed::InheritedData &InheritedData() const noexcept
-      {
-        return _inheritedData;
-      }
+      KRYS_NODISCARD inline const computed::InheritedData &InheritedData() const noexcept;
 
 #pragma endregion
 

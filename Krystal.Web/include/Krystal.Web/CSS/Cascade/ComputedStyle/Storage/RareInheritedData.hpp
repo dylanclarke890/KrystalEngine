@@ -1,7 +1,7 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Web/CSS/Break/Computed/BreakInheritedData.hpp"
 #include "Krystal.Web/CSS/ColorAdjust/Computed/ColorAdjustInheritedData.hpp"
 #include "Krystal.Web/CSS/ColorHDR/Computed/ColorHDRInheritedData.hpp"
@@ -36,12 +36,8 @@
 
 namespace krys::web::css::computed
 {
-  class RareInheritedData final : public RefCounted<RareInheritedData>
+  struct RareInheritedData
   {
-  public:
-    bool HasExplicitlySetStrokeColor : 1;
-    bool HasExplicitlySetStrokeWidth : 1;
-
     BreakInheritedData Break;
     FillStrokeInheritedData FillStroke;
     SVGInheritedData SVG;
@@ -69,25 +65,18 @@ namespace krys::web::css::computed
     ColorHDRInheritedData ColorHDR;
     ColorAdjustInheritedData ColorAdjust;
 
-    float DeviceScaleFactor;
-    DataRef<css::computed::CustomPropertyMap> CustomProperties;
-    uint8 LineBoxSizing : EnumBitWidth<web::LineBoxSizing>;
-    bool EffectiveInert : 1;
-    bool EffectivelyTransparent : 1;
-    bool IsInSubtreeWithBlendMode : 1;
-    bool IsForceHidden : 1;
-    bool AutoRevealsWhenFound : 1;
-    bool InsideSubmitButton : 1;
+    float DeviceScaleFactor {1.0f};
+    CustomPropertyMap CustomProperties;
+    uint8 LineBoxSizing : EnumBitWidth<web::LineBoxSizing> {ToUnderlying(web::LineBoxSizing::Normal)};
+    bool EffectiveInert : 1 {false};
+    bool EffectivelyTransparent : 1 {false};
+    bool IsInSubtreeWithBlendMode : 1 {false};
+    bool IsForceHidden : 1 {false};
+    bool AutoRevealsWhenFound : 1 {false};
+    bool InsideSubmitButton : 1 {false};
+    bool HasExplicitlySetStrokeColor : 1 {false};
+    bool HasExplicitlySetStrokeWidth : 1 {false};
 
-    KRYS_NODISCARD static Ref<RareInheritedData> Create() noexcept;
-
-    KRYS_NODISCARD Ref<RareInheritedData> Copy() const noexcept;
-
-    KRYS_NODISCARD bool operator==(const RareInheritedData &) const noexcept;
-
-  private:
-    RareInheritedData() noexcept;
-
-    RareInheritedData(const RareInheritedData &other) noexcept;
+    KRYS_NODISCARD bool operator==(const RareInheritedData &) const noexcept = default;
   };
 }

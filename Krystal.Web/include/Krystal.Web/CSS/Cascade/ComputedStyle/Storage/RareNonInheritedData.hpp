@@ -1,9 +1,8 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Core/Memory/DataRef.hpp"
-#include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Paint/BlendMode.hpp"
 #include "Krystal.Web/CSS/Align/Computed/AlignNonInheritedData.hpp"
@@ -62,9 +61,8 @@
 
 namespace krys::web::css::computed
 {
-  class RareNonInheritedData final : public RefCounted<RareNonInheritedData>
+  struct RareNonInheritedData
   {
-  public:
     BreakNonInheritedData Break;
     AlignNonInheritedData Align;
     used::ScrollAnimationsNonInheritedData UsedScrollAnimations;
@@ -115,34 +113,25 @@ namespace krys::web::css::computed
     ContainNonInheritedData Contain;
     GapsNonInheritedData Gaps;
 
-    DataRef<css::computed::CustomPropertyMap> CustomProperties;
+    CustomPropertyMap CustomProperties;
     HashSet<CSSOMStringAtom> CustomPaintWatchedProperties;
-    CSSOMStringAtom PseudoElementNameArgument;
-    uint8 AnchorFunctionScrollCompensatedAxes : 2;
-    bool TransformStyleForcedToFlat : 1;
-    bool NativeAppearanceDisabled : 1;
-    bool UsesAnchorFunctions : 1;
-    bool IsPopoverInvoker : 1;
-    bool UseSVGZoomRulesForLength : 1;
-    bool HasAttrContent : 1;
-    bool HasDisplayAffectedByAnimations : 1;
-    bool HasExplicitlySetColorScheme : 1;
-    bool HasExplicitlySetDirection : 1;
-    bool HasExplicitlySetWritingMode : 1;
-    bool HasExplicitlySetBorderTopLeftRadius : 1;
-    bool HasExplicitlySetBorderTopRightRadius : 1;
-    bool HasExplicitlySetBorderBottomRightRadius : 1;
-    bool HasExplicitlySetBorderBottomLeftRadius : 1;
+    CSSOMStringAtom PseudoElementNameArgument {null};
+    uint8 AnchorFunctionScrollCompensatedAxes : 2 {0};
+    bool TransformStyleForcedToFlat : 1 {false};
+    bool NativeAppearanceDisabled : 1 {false};
+    bool UsesAnchorFunctions : 1 {false};
+    bool IsPopoverInvoker : 1 {false};
+    bool UseSVGZoomRulesForLength : 1 {false};
+    bool HasAttrContent : 1 {false};
+    bool HasDisplayAffectedByAnimations : 1 {false};
+    bool HasExplicitlySetColorScheme : 1 {false};
+    bool HasExplicitlySetDirection : 1 {false};
+    bool HasExplicitlySetWritingMode : 1 {false};
+    bool HasExplicitlySetBorderTopLeftRadius : 1 {false};
+    bool HasExplicitlySetBorderTopRightRadius : 1 {false};
+    bool HasExplicitlySetBorderBottomRightRadius : 1 {false};
+    bool HasExplicitlySetBorderBottomLeftRadius : 1 {false};
 
-    KRYS_NODISCARD static Ref<RareNonInheritedData> Create() noexcept;
-
-    KRYS_NODISCARD Ref<RareNonInheritedData> Copy() const noexcept;
-
-    KRYS_NODISCARD bool operator==(const RareNonInheritedData &) const noexcept;
-
-  private:
-    RareNonInheritedData() noexcept;
-
-    RareNonInheritedData(const RareNonInheritedData &other) noexcept;
+    KRYS_NODISCARD bool operator==(const RareNonInheritedData &) const noexcept = default;
   };
 }

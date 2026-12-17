@@ -58,6 +58,21 @@
 
 namespace krys::web::css
 {
+  inline const computed::NonInheritedData &ComputedStyleBase::NonInheritedData() const noexcept
+  {
+    return *_nonInheritedData;
+  }
+
+  inline const computed::RareInheritedData &ComputedStyleBase::RareInheritedData() const noexcept
+  {
+    return *_rareInheritedData;
+  }
+
+  inline const computed::InheritedData &ComputedStyleBase::InheritedData() const noexcept
+  {
+    return *_inheritedData;
+  }
+
   // MARK: - Non-property getters
 
   inline bool ComputedStyleBase::UsesViewportUnits() const noexcept
@@ -237,12 +252,12 @@ namespace krys::web::css
 
   inline const computed::CustomPropertyMap &ComputedStyleBase::InheritedCustomProperties() const noexcept
   {
-    return *_rareInheritedData->CustomProperties;
+    return _rareInheritedData->CustomProperties;
   }
 
   inline const computed::CustomPropertyMap &ComputedStyleBase::NonInheritedCustomProperties() const noexcept
   {
-    return *_nonInheritedData->RareData->CustomProperties;
+    return _nonInheritedData->RareData->CustomProperties;
   }
 
   // MARK: - Zoom

@@ -121,18 +121,18 @@ namespace krys::web::css
     auto &name = value->GetName();
     if (isInherited)
     {
-      if (const auto *existingValue = _rareInheritedData->CustomProperties->Get(name);
+      if (const auto *existingValue = _rareInheritedData->CustomProperties.Get(name);
           !existingValue || *existingValue != *value)
       {
-        _rareInheritedData.Access().CustomProperties.Access().Set(name, krys::move(value));
+        _rareInheritedData.Access().CustomProperties.Set(name, krys::move(value));
       }
     }
     else
     {
-      if (const auto *existingValue = _nonInheritedData->RareData->CustomProperties->Get(name);
+      if (const auto *existingValue = _nonInheritedData->RareData->CustomProperties.Get(name);
           !existingValue || *existingValue != *value)
       {
-        _nonInheritedData.Access().RareData.Access().CustomProperties.Access().Set(name, krys::move(value));
+        _nonInheritedData.Access().RareData.Access().CustomProperties.Set(name, krys::move(value));
       }
     }
   }
@@ -170,13 +170,11 @@ namespace krys::web::css
   {
     auto deduplicate = [&]<typename T>(const DataRef<T> &data, const DataRef<T> &otherData)
     {
-      auto &properties = const_cast<DataRef<computed::CustomPropertyMap> &>(data->CustomProperties);
-      auto &otherProperties = otherData->CustomProperties;
-      if (properties.get() == otherProperties.get() || *properties != *otherProperties)
+      auto &properties = const_cast<computed::CustomPropertyMap &>(data->CustomProperties);
+      if (properties == otherData->CustomProperties)
       {
-        return;
+        properties = otherData->CustomProperties;
       }
-      properties = otherProperties;
     };
 
     deduplicate(_rareInheritedData, other._rareInheritedData);

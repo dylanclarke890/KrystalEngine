@@ -364,11 +364,6 @@ namespace krys::web::css::computed
     return css::keywords::Auto {};
   }
 
-  KRYS_NODISCARD inline css::computed::LetterSpacing InitialLetterSpacing() noexcept
-  {
-    return css::keywords::Normal {};
-  }
-
   KRYS_NODISCARD constexpr css::computed::TextAutospace InitialTextAutospace() noexcept
   {
     return css::keywords::NoAutospace {};
@@ -377,11 +372,6 @@ namespace krys::web::css::computed
   KRYS_NODISCARD constexpr css::computed::TextSpacingTrim InitialTextSpacingTrim() noexcept
   {
     return css::keywords::SpaceAll {};
-  }
-
-  KRYS_NODISCARD inline css::computed::WordSpacing InitialWordSpacing() noexcept
-  {
-    return css::keywords::Normal {};
   }
 
   KRYS_NODISCARD constexpr css::computed::Visibility InitialVisibility() noexcept

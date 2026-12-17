@@ -1,26 +1,50 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Move.hpp"
+#include <utility>
 
 namespace krys
 {
-  /// @brief A copy-on-write reference to shared data: copies share the data until one of them calls
-  /// `Access()`.
-  /// @note `T` must be ref-counted and have a `Copy()` returning a `Ref<T>`.
-  template <typename T>
+  /// @brief A copy-on-write reference to a shared value: copies share it until one of them calls `Access()`.
+  /// @tparam TRefCounted What counts the references: `ThreadSafeRefCounted` if threads share the value.
+  /// @note It's never null, except once moved from.
+  template <typename T, template <typename> typename TRefCounted = RefCounted>
   class DataRef
   {
   private:
-    Ref<T> _data;
+    struct Box final : TRefCounted<Box>
+    {
+      T Value;
+
+      Box() noexcept : Value()
+      {
+      }
+
+      explicit Box(const T &value) noexcept : Value(value)
+      {
+      }
+
+      explicit Box(T &&value) noexcept : Value(krys::move(value))
+      {
+      }
+    };
+
+    Ref<Box> _box;
 
   public:
-    constexpr DataRef(Ref<T> &&data) noexcept : _data(krys::move(data))
+    /// @brief A value of its own, default constructed.
+    DataRef() noexcept : _box(AdoptRef(*new Box))
     {
     }
 
-    constexpr DataRef(const DataRef &other) noexcept : _data(other._data)
+    explicit DataRef(T &&value) noexcept : _box(AdoptRef(*new Box(krys::move(value))))
+    {
+    }
+
+    constexpr DataRef(const DataRef &other) noexcept : _box(other._box)
     {
     }
 
@@ -32,37 +56,37 @@ namespace krys
 
     KRYS_NODISCARD constexpr operator const T &() const noexcept KRYS_LIFETIME_BOUND
     {
-      return *_data;
+      return _box->Value;
     }
 
     KRYS_NODISCARD constexpr const T *get() const noexcept KRYS_LIFETIME_BOUND
     {
-      return _data.get();
+      return &_box->Value;
     }
 
     KRYS_NODISCARD constexpr const T &operator*() const noexcept KRYS_LIFETIME_BOUND
     {
-      return *_data;
+      return _box->Value;
     }
 
     KRYS_NODISCARD constexpr const T *operator->() const noexcept KRYS_LIFETIME_BOUND
     {
-      return _data.get();
+      return &_box->Value;
     }
 
-    /// @brief The data for writing, copied first if it's shared.
+    /// @brief The value for writing, copied first if it's shared.
     KRYS_NODISCARD constexpr T &Access() noexcept KRYS_LIFETIME_BOUND
     {
-      if (!_data->HasOneRef())
+      if (!_box->HasOneRef())
       {
-        _data = _data->Copy();
+        _box = AdoptRef(*new Box(std::as_const(_box->Value)));
       }
-      return *_data;
+      return _box->Value;
     }
 
     KRYS_NODISCARD constexpr bool operator==(const DataRef &other) const noexcept
     {
-      return _data.get() == other._data.get() || *_data == *other._data;
+      return _box.get() == other._box.get() || _box->Value == other._box->Value;
     }
   };
 }

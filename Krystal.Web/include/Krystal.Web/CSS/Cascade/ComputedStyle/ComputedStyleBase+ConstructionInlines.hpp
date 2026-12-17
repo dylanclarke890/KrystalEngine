@@ -7,9 +7,6 @@
 namespace krys::web::css
 {
   inline ComputedStyleBase::ComputedStyleBase(CreateDefaultStyleTag) noexcept
-      : _nonInheritedData(computed::NonInheritedData::Create()),
-        _rareInheritedData(computed::RareInheritedData::Create()),
-        _inheritedData(computed::InheritedData::Create())
   {
   }
 

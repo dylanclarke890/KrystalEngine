@@ -1,26 +1,15 @@
 ﻿#pragma once
 
 #include "Krystal.Colour/Colour.hpp"
-#include "Krystal.Core/Enum.hpp"
-#include "Krystal.Core/Memory/DataRef.hpp"
-#include "Krystal.Core/Memory/RefCounted.hpp"
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Web/CSS/Color/Computed/Color.hpp"
 
 namespace krys::web::css::computed
 {
-  class InheritedData final : public RefCounted<InheritedData>
+  struct InheritedData
   {
-  public:
-    Colour Color;
+    Colour Color {InitialColor()};
 
-    KRYS_NODISCARD static Ref<InheritedData> Create() noexcept;
-
-    KRYS_NODISCARD Ref<InheritedData> Copy() const noexcept;
-
-    KRYS_NODISCARD bool operator==(const InheritedData &) const noexcept;
-
-  private:
-    InheritedData() noexcept;
-
-    InheritedData(const InheritedData &other) noexcept;
+    KRYS_NODISCARD bool operator==(const InheritedData &) const noexcept = default;
   };
 }

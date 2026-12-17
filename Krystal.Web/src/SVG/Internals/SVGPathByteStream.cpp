@@ -28,9 +28,9 @@ namespace krys::web
     (void)svg::BuildSVGPathByteStreamFromString(string, *this, svg::PathParsingMode::UnalteredParsing);
   }
 
-  Ref<SVGPathByteStream::Data> SVGPathByteStream::Data::Empty() noexcept
+  const DataRef<SVGPathByteStream::Data> &SVGPathByteStream::EmptyData() noexcept
   {
-    static const Ref<Data> empty = AdoptRef(*new Data);
+    static const DataRef<Data> empty;
     return empty;
   }
 
