@@ -255,7 +255,9 @@ namespace krys::web
     struct Clip;
     struct ClipPath;
     struct Color;
-    struct ColorOrAuto;
+    struct AccentColor;
+    struct CaretColor;
+    struct FontSize;
     struct ColorScheme;
     struct ColumnCount;
     struct ColumnWidth;

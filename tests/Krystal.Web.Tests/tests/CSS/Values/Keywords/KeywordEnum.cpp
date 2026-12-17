@@ -1,5 +1,6 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
+#include "Krystal.Web/CSS/Animations/Computed/AnimationComposition.hpp"
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/FillRule.hpp"
@@ -71,8 +72,6 @@ namespace krys::web::css::tests
       CHECK(RoundTrips({css::computed::PointerEvents::Auto, css::computed::PointerEvents::None,
                         css::computed::PointerEvents::Stroke}));
       CHECK(RoundTrips({ScrollAxis::Block, ScrollAxis::Inline, ScrollAxis::X, ScrollAxis::Y}));
-      CHECK(
-        RoundTrips({CompositeOperation::Replace, CompositeOperation::Add, CompositeOperation::Accumulate}));
       CHECK(RoundTrips({css::computed::MixBlendMode::Normal, css::computed::MixBlendMode::ColorDodge,
                         css::computed::MixBlendMode::PlusLighter}));
       CHECK(RoundTrips({css::computed::StrokeLinecap::Butt, css::computed::StrokeLinecap::Round,
@@ -86,6 +85,7 @@ namespace krys::web::css::tests
 
     SECTION("Conversions to the engine's enums")
     {
+      CHECK(ConvertsToPlatformAndBack<css::computed::AnimationComposition>());
       CHECK(ConvertsToPlatformAndBack<css::computed::MixBlendMode>());
       CHECK(ConvertsToPlatformAndBack<css::computed::FontKerning>());
       CHECK(ConvertsToPlatformAndBack<css::computed::FontOpticalSizing>());

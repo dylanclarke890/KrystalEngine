@@ -132,20 +132,11 @@ namespace krys::web::css
     UpdateFontDescription([&](FontCascadeDescription &font) { font.Autospace = ConvertToPlatform(value); });
   }
 
-  inline void ComputedStyleProperties::SetFontSize(float size) noexcept
+  inline void ComputedStyleProperties::SetFontSize(computed::FontSize value) noexcept
   {
     // size must be specifiedSize if Text Autosizing is enabled, but computedSize if text
     // zoom is enabled (if neither is enabled it's irrelevant as they're probably the same).
-
-    krys_debug_assert(std::isfinite(size));
-    if (!std::isfinite(size) || size < 0)
-    {
-      size = 0;
-    }
-    else
-    {
-      size = std::min(css::MaximumAllowedFontSize, size);
-    }
+    float size = value.Value.UnresolvedValue();
 
     UpdateFontDescription(
       [&](FontCascadeDescription &font)

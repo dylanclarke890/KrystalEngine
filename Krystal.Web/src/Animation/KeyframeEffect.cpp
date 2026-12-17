@@ -1140,7 +1140,7 @@ namespace krys::web
       }
 
       const auto &backingStyleAnimation = cssAnimation->BackingStyleAnimation();
-      auto defaultCompositeOperation = backingStyleAnimation.GetCompositeOperation();
+      auto defaultCompositeOperation = css::ConvertToPlatform(backingStyleAnimation.GetComposition());
       const auto &defaultTimingFunction = backingStyleAnimation.GetTimingFunction().Value;
 
       auto compositeOperation = keyframe.CompositeOperation().value_or(defaultCompositeOperation);

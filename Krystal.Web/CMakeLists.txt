@@ -590,6 +590,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/AnchorPosition/Used/PositionArea.hpp
   include/Krystal.Web/CSS/Animations/AnimationsParsing.hpp
   include/Krystal.Web/CSS/Animations/Computed/Animation.hpp
+  include/Krystal.Web/CSS/Animations/Computed/AnimationComposition.hpp
   include/Krystal.Web/CSS/Animations/Computed/AnimationDirection.hpp
   include/Krystal.Web/CSS/Animations/Computed/AnimationFillMode.hpp
   include/Krystal.Web/CSS/Animations/Computed/AnimationPlayState.hpp
@@ -929,6 +930,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Fonts/Computed/FontOpentypeTag.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontOpticalSizing.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontPalette.hpp
+  include/Krystal.Web/CSS/Fonts/Computed/FontSize.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontSizeAdjust.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontStyle.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontSynthesisSmallCaps.hpp
@@ -1685,7 +1687,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/TypedOM/Transform/CSSTransformComponent.hpp
   include/Krystal.Web/CSS/TypedOM/Transform/CSSTransformValue.hpp
   include/Krystal.Web/CSS/TypedOM/Transform/CSSTranslate.hpp
+  include/Krystal.Web/CSS/UI/Computed/AccentColor.hpp
   include/Krystal.Web/CSS/UI/Computed/Appearance.hpp
+  include/Krystal.Web/CSS/UI/Computed/CaretColor.hpp
   include/Krystal.Web/CSS/UI/Computed/Cursor.hpp
   include/Krystal.Web/CSS/UI/Computed/CursorType.hpp
   include/Krystal.Web/CSS/UI/Computed/OutlineStyle.hpp

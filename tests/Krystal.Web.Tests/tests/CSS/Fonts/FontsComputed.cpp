@@ -5,6 +5,7 @@
 #include "Krystal.Web/CSS/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontFeatureSettings.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontPalette.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontSize.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontSizeAdjust.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontStyle.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontVariantAlternates.hpp"
@@ -21,10 +22,20 @@
 #include "Krystal.Web/CSS/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
+#include <limits>
 
 namespace krys::web::css::tests
 {
   using css::PropertyId;
+
+  TEST_CASE("Font sizes are limited to the sizes fonts are used at", "[Style][Fonts]")
+  {
+    using css::computed::FontSize;
+    STATIC_CHECK(FontSize {16}.Value.UnresolvedValue() == 16);
+    STATIC_CHECK(FontSize {-1} == FontSize {0});
+    STATIC_CHECK(FontSize {std::numeric_limits<float>::quiet_NaN()} == FontSize {0});
+    STATIC_CHECK(FontSize {std::numeric_limits<float>::infinity()} == FontSize {css::MaximumAllowedFontSize});
+  }
 
   TEST_CASE_METHOD(BuilderFixture, "Style system fonts", "[Style][Values][Fonts]")
   {

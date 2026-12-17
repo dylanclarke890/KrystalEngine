@@ -156,7 +156,7 @@ namespace krys::web::css
     {
       if (auto *keyframeEffect = DynamicDowncast<KeyframeEffect>(animationEffect.get()))
       {
-        keyframeEffect->SetCompositeWithoutOverridingStyle(animation.GetCompositeOperation());
+        keyframeEffect->SetCompositeWithoutOverridingStyle(ConvertToPlatform(animation.GetComposition()));
       }
     }
 

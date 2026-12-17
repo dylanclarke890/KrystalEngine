@@ -100,7 +100,7 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-type": "css::computed::ColorOrAuto",
+        "computed-style-type": "css::computed::AccentColor",
         "color-property": true,
         "specified-type": "css::specified::AccentColor"
       }
@@ -154,7 +154,7 @@
       "initial": "auto",
       "codegen-properties": {
         "color-property": true,
-        "computed-style-type": "css::computed::ColorOrAuto",
+        "computed-style-type": "css::computed::CaretColor",
         "style-extractor-custom": true,
         "specified-type": "css::specified::CaretColor"
       }
@@ -241,7 +241,7 @@
         "style-extractor-custom": true,
         "high-priority": true,
         "computed-style-getter": "SpecifiedFontSize",
-        "computed-style-type": "float",
+        "computed-style-type": "css::computed::FontSize",
         "specified-type": "css::specified::FontSize"
       }
     },
@@ -694,7 +694,7 @@
       "initial": "replace",
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-item-type": "krys::CompositeOperation",
+        "coordinated-value-list-property-item-type": "css::computed::AnimationComposition",
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::SingleAnimationComposition, 0>>"
       }

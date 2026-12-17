@@ -30,7 +30,6 @@
 
 #pragma once
 
-#include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Text/TextDirection.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
@@ -41,18 +40,6 @@
 /// @file
 /// @brief The keywords of enums from code that doesn't know about CSS. The other enums have theirs next to
 /// them.
-
-namespace krys
-{
-  consteval auto EnumKeywords(CompositeOperation) noexcept
-  {
-    return web::css::KeywordTable<CompositeOperation>({
-      {CompositeOperation::Replace, web::css::KeywordId::Replace},
-      {CompositeOperation::Add, web::css::KeywordId::Add},
-      {CompositeOperation::Accumulate, web::css::KeywordId::Accumulate},
-    });
-  }
-}
 
 namespace krys::text
 {

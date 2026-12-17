@@ -38,6 +38,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontSize.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/Counters.hpp"
 #include "Krystal.Web/CSS/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
@@ -189,7 +190,8 @@ namespace krys::web::css::lerp
     void Interpolate(ComputedStyle &destination, const ComputedStyle &fromStyle, const ComputedStyle &toStyle,
                      const Context &context) const noexcept final
     {
-      destination.SetFontSize(Blend(fromStyle.ComputedFontSize(), toStyle.ComputedFontSize(), context));
+      destination.SetFontSize(
+        computed::FontSize {Blend(fromStyle.ComputedFontSize(), toStyle.ComputedFontSize(), context)});
     }
 
   private:

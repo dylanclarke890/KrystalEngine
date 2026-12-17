@@ -129,13 +129,13 @@ namespace krys::web::css::tests
     {
       State->SetFontDescriptionKeywordSizeFromIdentifier(css::KeywordId::Medium);
       State->SetFontDescriptionIsAbsoluteSize(false);
-      State->SetFontDescriptionFontSize(16);
+      State->SetFontDescriptionFontSize(css::computed::FontSize {16});
       CHECK_FALSE(State->FontDirty());
     }
 
     SECTION("The font size sets the specified and computed sizes")
     {
-      State->SetFontDescriptionFontSize(20);
+      State->SetFontDescriptionFontSize(css::computed::FontSize {20});
       CHECK(State->FontDirty());
       CHECK(Style.GetFontDescription().SpecifiedSize == 20);
       CHECK(Style.GetFontDescription().ComputedSize == 20);
@@ -145,13 +145,13 @@ namespace krys::web::css::tests
     {
       State->SetUsedZoom(2);
       CHECK(State->FontDirty());
-      State->SetFontDescriptionFontSize(10);
+      State->SetFontDescriptionFontSize(css::computed::FontSize {10});
       CHECK(Style.GetFontDescription().SpecifiedSize == 10);
       CHECK(Style.GetFontDescription().ComputedSize == 20);
       CHECK(Style.GetFontDescription().UsedZoomFactor == 2);
 
       FontCascadeDescription description;
-      State->SetFontSize(description, 5);
+      State->SetFontSize(description, css::computed::FontSize {5});
       CHECK(description.SpecifiedSize == 5);
       CHECK(description.ComputedSize == 10);
     }

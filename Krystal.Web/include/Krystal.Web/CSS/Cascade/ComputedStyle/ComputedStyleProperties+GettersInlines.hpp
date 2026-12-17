@@ -63,7 +63,7 @@ namespace krys::web::css
     return FontsInheritedData().FontData->WordSpacing;
   }
 
-  inline const css::computed::ColorOrAuto &ComputedStyleProperties::AccentColor() const noexcept
+  inline const css::computed::AccentColor &ComputedStyleProperties::AccentColor() const noexcept
   {
     return UIInheritedData().AccentColor;
   }
@@ -218,7 +218,7 @@ namespace krys::web::css
     return TablesInheritedData().CaptionSide;
   }
 
-  inline const css::computed::ColorOrAuto &ComputedStyleProperties::CaretColor() const noexcept
+  inline const css::computed::CaretColor &ComputedStyleProperties::CaretColor() const noexcept
   {
     return UIInheritedData().CaretColor;
   }

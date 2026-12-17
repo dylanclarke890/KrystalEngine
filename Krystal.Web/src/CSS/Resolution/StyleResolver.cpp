@@ -491,7 +491,7 @@ namespace krys::web::css
     auto compositeOperationForKeyframe = [](const KeyframeRule &keyframe) -> CompositeOperation
     {
       return KeyframeRuleCompositeOperation(keyframe).value_or(
-        computed::Animation::InitialCompositeOperation());
+        ConvertToPlatform(computed::Animation::InitialComposition()));
     };
 
     auto timingFunctionForKeyframe = [&](const KeyframeRule &keyframe) -> TimingFunction

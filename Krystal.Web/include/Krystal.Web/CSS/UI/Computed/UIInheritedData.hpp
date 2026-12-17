@@ -1,7 +1,8 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/CSS/Color/Computed/ColorOrAuto.hpp"
+#include "Krystal.Web/CSS/UI/Computed/AccentColor.hpp"
+#include "Krystal.Web/CSS/UI/Computed/CaretColor.hpp"
 #include "Krystal.Web/CSS/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/CSS/UI/Computed/PointerEvents.hpp"
 #include "Krystal.Web/CSS/UI/Computed/UserModify.hpp"
@@ -9,20 +10,10 @@
 
 namespace krys::web::css::computed
 {
-  KRYS_NODISCARD inline ColorOrAuto InitialAccentColor() noexcept
-  {
-    return keywords::Auto {};
-  }
-
-  KRYS_NODISCARD inline ColorOrAuto InitialCaretColor() noexcept
-  {
-    return keywords::Auto {};
-  }
-
   struct UIInheritedData
   {
-    ColorOrAuto AccentColor {InitialAccentColor()};
-    ColorOrAuto CaretColor {InitialCaretColor()};
+    computed::AccentColor AccentColor {InitialAccentColor()};
+    computed::CaretColor CaretColor {InitialCaretColor()};
     computed::Cursor Cursor {InitialCursor()};
     computed::PointerEvents PointerEvents {InitialPointerEvents()};
     computed::UserModify UserModify {InitialUserModify()};

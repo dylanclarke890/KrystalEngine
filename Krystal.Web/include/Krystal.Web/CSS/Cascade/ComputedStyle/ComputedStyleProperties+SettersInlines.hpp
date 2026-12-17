@@ -72,7 +72,7 @@ namespace krys::web::css
     }
   }
 
-  inline void ComputedStyleProperties::SetAccentColor(css::computed::ColorOrAuto value) noexcept
+  inline void ComputedStyleProperties::SetAccentColor(css::computed::AccentColor value) noexcept
   {
     if (value != UIInheritedData().AccentColor)
     {
@@ -320,7 +320,7 @@ namespace krys::web::css
     }
   }
 
-  inline void ComputedStyleProperties::SetCaretColor(css::computed::ColorOrAuto value) noexcept
+  inline void ComputedStyleProperties::SetCaretColor(css::computed::CaretColor value) noexcept
   {
     if (value != UIInheritedData().CaretColor)
     {

@@ -279,7 +279,7 @@ namespace krys::web::css
       return;
     }
 
-    SetFontDescriptionFontSize(_style.GetFontDescription().SpecifiedSize);
+    SetFontDescriptionFontSize(_style.SpecifiedFontSize());
   }
 
   void StyleBuilderState::UpdateFontForGenericFamilyChange() noexcept
@@ -320,7 +320,7 @@ namespace krys::web::css
     }();
 
     auto newFontDescription = childFont;
-    SetFontSize(newFontDescription, size);
+    SetFontSize(newFontDescription, computed::FontSize {size});
     std::ignore = _style.SetFontDescriptionWithoutUpdate(krys::move(newFontDescription));
   }
 
@@ -347,8 +347,10 @@ namespace krys::web::css
     _style.SynchronizeWordSpacingWithFontCascadeWithoutUpdate();
   }
 
-  void StyleBuilderState::SetFontSize(FontCascadeDescription &fontDescription, float size) noexcept
+  void StyleBuilderState::SetFontSize(FontCascadeDescription &fontDescription,
+                                      computed::FontSize value) noexcept
   {
+    float size = value.Value.UnresolvedValue();
     fontDescription.SpecifiedSize = size;
     auto computedFontSize = css::ComputedFontSizeFromSpecifiedSize(
       size, fontDescription.IsAbsoluteSize, UseSVGZoomRules(), &Style(), GetDocument());

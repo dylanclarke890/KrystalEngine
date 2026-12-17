@@ -62,8 +62,8 @@ namespace krys::web::css
     inline void SetFontPalette(css::computed::FontPalette) noexcept;
 
     // 'font-size'
-    KRYS_NODISCARD inline float SpecifiedFontSize() const noexcept;
-    inline void SetFontSize(float) noexcept;
+    KRYS_NODISCARD inline css::computed::FontSize SpecifiedFontSize() const noexcept;
+    inline void SetFontSize(css::computed::FontSize) noexcept;
 
     // 'font-size-adjust'
     KRYS_NODISCARD inline css::computed::FontSizeAdjust FontSizeAdjust() const noexcept;
@@ -158,8 +158,8 @@ namespace krys::web::css
     inline void SetWordSpacing(css::computed::WordSpacing) noexcept;
 
     // 'accent-color'
-    KRYS_NODISCARD inline const css::computed::ColorOrAuto &AccentColor() const noexcept;
-    inline void SetAccentColor(css::computed::ColorOrAuto) noexcept;
+    KRYS_NODISCARD inline const css::computed::AccentColor &AccentColor() const noexcept;
+    inline void SetAccentColor(css::computed::AccentColor) noexcept;
 
     // 'align-content'
     KRYS_NODISCARD inline css::computed::AlignContent AlignContent() const noexcept;
@@ -282,8 +282,8 @@ namespace krys::web::css
     inline void SetCaptionSide(css::computed::CaptionSide) noexcept;
 
     // 'caret-color'
-    KRYS_NODISCARD inline const css::computed::ColorOrAuto &CaretColor() const noexcept;
-    inline void SetCaretColor(css::computed::ColorOrAuto) noexcept;
+    KRYS_NODISCARD inline const css::computed::CaretColor &CaretColor() const noexcept;
+    inline void SetCaretColor(css::computed::CaretColor) noexcept;
 
     // 'clear'
     KRYS_NODISCARD inline css::computed::Clear Clear() const noexcept;

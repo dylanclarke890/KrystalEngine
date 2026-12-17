@@ -1675,9 +1675,9 @@ namespace krys::web::css
     {
       list.Append(animation.GetTimeline());
     }
-    if (animation.GetCompositeOperation() != computed::Animation::InitialCompositeOperation())
+    if (animation.GetComposition() != computed::Animation::InitialComposition())
     {
-      list.Append(animation.GetCompositeOperation());
+      list.Append(animation.GetComposition());
     }
     if (list.IsEmpty())
     {

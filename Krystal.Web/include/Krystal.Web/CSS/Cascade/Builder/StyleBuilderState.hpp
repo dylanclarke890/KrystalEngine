@@ -256,13 +256,13 @@ namespace krys::web::css
     // setFontDescriptionXXX() variants below, then remove these functions.
     inline void SetFontDescription(FontCascadeDescription) noexcept;
 
-    void SetFontSize(FontCascadeDescription &, float size) noexcept;
+    void SetFontSize(FontCascadeDescription &, computed::FontSize) noexcept;
 
     inline void SetFontDescriptionKeywordSizeFromIdentifier(KeywordId) noexcept;
 
     inline void SetFontDescriptionIsAbsoluteSize(bool) noexcept;
 
-    inline void SetFontDescriptionFontSize(float) noexcept;
+    inline void SetFontDescriptionFontSize(computed::FontSize) noexcept;
 
     inline void SetFontDescriptionFamilies(computed::FontFamily) noexcept;
 

@@ -46,12 +46,12 @@ namespace krys::web::css::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style accent-color and caret-color", "[Style][Values][UI]")
   {
-    CHECK(Convert<css::computed::ColorOrAuto, PropertyId::AccentColor>(u8"auto").IsAuto());
-    CHECK(Serialised(Convert<css::computed::ColorOrAuto, PropertyId::AccentColor>(u8"red"))
+    CHECK(Convert<css::computed::AccentColor, PropertyId::AccentColor>(u8"auto").IsAuto());
+    CHECK(Serialised(Convert<css::computed::AccentColor, PropertyId::AccentColor>(u8"red"))
           == "rgb(255, 0, 0)");
-    CHECK(Convert<css::computed::ColorOrAuto, PropertyId::CaretColor>(u8"auto").IsAuto());
-    CHECK(Convert<css::computed::ColorOrAuto, PropertyId::CaretColor>(u8"currentcolor").IsColor());
-    CHECK(css::computed::ColorOrAuto {css::keywords::Auto {}}.ColorOrCurrentColor().IsCurrentColor());
+    CHECK(Convert<css::computed::CaretColor, PropertyId::CaretColor>(u8"auto").IsAuto());
+    CHECK(Convert<css::computed::CaretColor, PropertyId::CaretColor>(u8"currentcolor").IsColor());
+    CHECK(css::computed::CaretColor {css::keywords::Auto {}}.ColorOrCurrentColor().IsCurrentColor());
   }
 
   TEST_CASE("Outline styles as border styles", "[Rendering][Style]")

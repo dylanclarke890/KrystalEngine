@@ -113,8 +113,9 @@ namespace krys::web::css
     SetFontDescriptionMember([](auto &font) -> auto & { return font.IsAbsoluteSize; }, isAbsoluteSize);
   }
 
-  inline void StyleBuilderState::SetFontDescriptionFontSize(float fontSize) noexcept
+  inline void StyleBuilderState::SetFontDescriptionFontSize(computed::FontSize value) noexcept
   {
+    float fontSize = value.Value.UnresolvedValue();
     if (_style.GetFontDescription().SpecifiedSize != fontSize)
     {
       _fontDirty = true;

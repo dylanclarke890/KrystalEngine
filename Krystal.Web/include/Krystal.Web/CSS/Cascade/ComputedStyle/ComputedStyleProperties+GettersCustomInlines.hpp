@@ -37,6 +37,7 @@
 #include "Krystal.Web/CSS/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontFeatureSettings.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontPalette.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontSize.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontSizeAdjust.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontStyle.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontVariantAlternates.hpp"
@@ -118,9 +119,9 @@ namespace krys::web::css
 
   // FIXME: Support font properties.
 
-  inline float ComputedStyleProperties::SpecifiedFontSize() const noexcept
+  inline computed::FontSize ComputedStyleProperties::SpecifiedFontSize() const noexcept
   {
-    return GetFontDescription().SpecifiedSize;
+    return computed::FontSize {GetFontDescription().SpecifiedSize};
   }
 
   inline computed::FontFamily ComputedStyleProperties::FontFamily() const noexcept

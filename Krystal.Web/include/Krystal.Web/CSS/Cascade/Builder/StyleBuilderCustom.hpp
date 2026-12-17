@@ -333,8 +333,8 @@ namespace krys::web::css
       if (KeywordId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
           sizeIdentifier != KeywordId::Invalid)
       {
-        builderState.SetFontDescriptionFontSize(
-          css::FontSizeForKeyword(static_cast<uint32>(sizeIdentifier), false, builderState.GetDocument()));
+        builderState.SetFontDescriptionFontSize(computed::FontSize {
+          css::FontSizeForKeyword(static_cast<uint32>(sizeIdentifier), false, builderState.GetDocument())});
       }
     }
 
@@ -365,8 +365,8 @@ namespace krys::web::css
       if (KeywordId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
           sizeIdentifier != KeywordId::Invalid)
       {
-        builderState.SetFontDescriptionFontSize(css::FontSizeForKeyword(
-          static_cast<uint32>(sizeIdentifier), !oldFamilyUsedFixedDefaultSize, builderState.GetDocument()));
+        builderState.SetFontDescriptionFontSize(computed::FontSize {css::FontSizeForKeyword(
+          static_cast<uint32>(sizeIdentifier), !oldFamilyUsedFixedDefaultSize, builderState.GetDocument())});
       }
     }
   }
@@ -403,8 +403,7 @@ namespace krys::web::css
         builderState.SetFontDescriptionIsAbsoluteSize(true);
         if (font.Size >= 0)
         {
-          builderState.SetFontDescriptionFontSize(
-            std::min(css::MaximumAllowedFontSize, static_cast<float>(font.Size)));
+          builderState.SetFontDescriptionFontSize(computed::FontSize {static_cast<float>(font.Size)});
         }
         return true;
       case PropertyId::FontWeight: builderState.SetFontDescriptionWeight(font.Weight); return true;
@@ -522,7 +521,7 @@ namespace krys::web::css
     }
 
     fontDescription.SetKeywordSizeFromIdentifier(KeywordId::Medium);
-    builderState.SetFontSize(fontDescription, size);
+    builderState.SetFontSize(fontDescription, computed::FontSize {size});
     builderState.SetFontDescription(krys::move(fontDescription));
   }
 
@@ -537,7 +536,7 @@ namespace krys::web::css
     }
 
     builderState.SetFontDescriptionKeywordSize(parentFontDescription.KeywordSize);
-    builderState.SetFontDescriptionFontSize(size);
+    builderState.SetFontDescriptionFontSize(computed::FontSize {size});
   }
 
   // When the CSS keyword "larger" is used, this function will attempt to match within the keyword
@@ -680,7 +679,7 @@ namespace krys::web::css
       return;
     }
 
-    builderState.SetFontDescriptionFontSize(std::min(css::MaximumAllowedFontSize, size));
+    builderState.SetFontDescriptionFontSize(computed::FontSize {size});
   }
 
   // For the color property, "currentcolor" is actually the inherited computed color.
